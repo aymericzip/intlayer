@@ -1,7 +1,7 @@
+import { afterEach, describe, expect, it } from 'bun:test';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
 import {
   GITHUB_FILL_WORKFLOW_PATH,
   GITHUB_TEST_WORKFLOW_PATH,

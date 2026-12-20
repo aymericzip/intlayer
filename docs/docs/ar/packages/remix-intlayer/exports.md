@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-19
-updatedAt: 2026-09-19
+updatedAt: 2026-12-12
 priority: 5
 title: توثيق حزمة remix-intlayer
 description: تكامل Remix 3 لـ Intlayer، يوفّر برمجية وسيطة، وسياق، وخطافات، ومنسقات للتوجيه المستند إلى اللغة وإدارة المحتوى.
@@ -17,6 +17,9 @@ slugs:
   - remix-intlayer
   - exports
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "إضافة المسارين الفرعيين `remix-intlayer/navigation` و`remix-intlayer/jsx-runtime`"
   - version: 9.5.5
     date: 2026-09-19
     changes: "توثيق موحد لجميع الصادرات"
@@ -43,8 +46,8 @@ npm install remix-intlayer
 import { intlayer } from "remix-intlayer";
 ```
 
-| الدالة     | الوصف                                                                                                                                                                                 | المستند المرتبط                                                                                                         |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| الدالة     | الوصف                                                                                                                                                                                | المستند المرتبط                                                                                                         |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
 | `intlayer` | برمجية وسيطة لموجّه Remix 3 تتعامل مع التوجيه المستند إلى اللغة (عمليات إعادة التوجيه وإعادة الكتابة الداخلية)، وتحدد لغة الطلب، وتثبتها في الكوكيز/الترويسات، وتنشئ نطاق سياق الطلب. | [intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/remix-intlayer/intlayerMiddleware.md) |
 
 ### السياق (Context)
@@ -68,11 +71,11 @@ import { Intlayer, INTLAYER_CONTEXT_PROPERTY } from "remix-intlayer";
 import { useIntlayer, useDictionary, useLocale } from "remix-intlayer";
 ```
 
-| الخطاف          | الوصف                                                                                                                  | المستند المرتبط                                                                                                         |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| الخطاف          | الوصف                                                                                                              | المستند المرتبط                                                                                                         |
+| --------------- | ------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
 | `useIntlayer`   | يختار قاموسًا واحدًا بواسطة مفتاحه ويُرجع محتواه للغة الطلب الجاري التعامل معه. يقرأ تلقائيًا من سياق الطلب / التخزين. | [useIntlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/remix-intlayer/useIntlayer.md)     |
 | `useDictionary` | يُحوّل كائن قاموس مستورد ويُرجع محتواه للغة الطلب الحالية. يدعم تجاوزات المحدّد (selector overrides).                  | [useDictionary](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/remix-intlayer/useDictionary.md) |
-| `useLocale`     | يُرجع اللغة المحددة للطلب الحالي، بالإضافة إلى `defaultLocale` و `availableLocales` التي تم تكوينها.                   | [useLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/remix-intlayer/useLocale.md)         |
+| `useLocale`     | يُرجع اللغة المحددة للطلب الحالي، بالإضافة إلى `defaultLocale` و `availableLocales` التي تم تكوينها.                 | [useLocale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/remix-intlayer/useLocale.md)         |
 
 ### الأدوات المساعدة (Utilities)
 
@@ -105,17 +108,17 @@ import {
 } from "remix-intlayer/format";
 ```
 
-| الخطاف            | الوصف                                                                               |
-| ----------------- | ----------------------------------------------------------------------------------- |
-| `useIntl`         | يُرجع مثيل Intl مرتبطًا بلغة الطلب مع إمكانيات التخزين المؤقت والاشتراك.            |
+| الخطاف            | الوصف                                                                             |
+| ----------------- | --------------------------------------------------------------------------------- |
+| `useIntl`         | يُرجع مثيل Intl مرتبطًا بلغة الطلب مع إمكانيات التخزين المؤقت والاشتراك.             |
 | `useDate`         | يُرجع دالة تنسيق التاريخ مرتبطة مسبقًا بلغة الطلب (`Intl.DateTimeFormat`).          |
-| `useNumber`       | يُرجع دالة تنسيق الأرقام مرتبطة مسبقًا بلغة الطلب (`Intl.NumberFormat`).            |
+| `useNumber`       | يُرجع دالة تنسيق الأرقام مرتبطة مسبقًا بلغة الطلب (`Intl.NumberFormat`).             |
 | `useCurrency`     | يُرجع دالة تنسيق العملة مرتبطة مسبقًا بلغة الطلب.                                   |
 | `usePercentage`   | يُرجع دالة تنسيق النسبة المئوية مرتبطة مسبقًا بلغة الطلب.                           |
 | `useRelativeTime` | يُرجع دالة تنسيق الوقت النسبي مرتبطة مسبقًا بلغة الطلب (`Intl.RelativeTimeFormat`). |
 | `useList`         | يُرجع دالة تنسيق القوائم مرتبطة مسبقًا بلغة الطلب (`Intl.ListFormat`).              |
 | `useUnit`         | يُرجع دالة تنسيق الوحدات مرتبطة مسبقًا بلغة الطلب.                                  |
-| `useCompact`      | يُرجع دالة تنسيق الأرقام المضغوطة مرتبطة مسبقًا بلغة الطلب (مثل `1.5K`).            |
+| `useCompact`      | يُرجع دالة تنسيق الأرقام المضغوطة مرتبطة مسبقًا بلغة الطلب (مثل `1.5K`).             |
 
 ### أدوات HTML (remix-intlayer/html)
 
@@ -129,7 +132,7 @@ import { renderHTML, useHTML, useHTMLRenderer } from "remix-intlayer/html";
 | ----------------- | ---------- | ----------------------------------------------------- |
 | `renderHTML`      | `Function` | دالة مساعدة مستقلة لعرض عقد HTML خارج واجهة المستخدم. |
 | `useHTML`         | `Hook`     | خطاف للحصول على سياق وتكوين موفر HTML.                |
-| `useHTMLRenderer` | `Hook`     | خطاف للحصول على دالة عارض HTML مهيأة مسبقًا.          |
+| `useHTMLRenderer` | `Hook`     | خطاف للحصول على دالة عارض HTML مهيأة مسبقًا.           |
 
 ### أدوات Markdown (remix-intlayer/markdown)
 
@@ -145,13 +148,27 @@ import {
 } from "remix-intlayer/markdown";
 ```
 
-| التصدير               | النوع      | الوصف                                                          |
-| --------------------- | ---------- | -------------------------------------------------------------- |
-| `compileMarkdown`     | `Function` | تُصرّف سلاسل Markdown إلى تمثيل مهيكل.                         |
-| `renderMarkdown`      | `Function` | تعرض محتوى Markdown في عقد إخراج.                              |
+| التصدير               | النوع      | الوصف                                                         |
+| --------------------- | ---------- | ------------------------------------------------------------- |
+| `compileMarkdown`     | `Function` | تُصرّف سلاسل Markdown إلى تمثيل مهيكل.                           |
+| `renderMarkdown`      | `Function` | تعرض محتوى Markdown في عقد إخراج.                             |
 | `parseMarkdown`       | `Function` | تُحلل محتوى Markdown الخام إلى شجرة بناء الجملة المجردة (AST). |
-| `useMarkdown`         | `Hook`     | خطاف للحصول على سياق موفر Markdown.                            |
+| `useMarkdown`         | `Hook`     | خطاف للحصول على سياق موفر Markdown.                           |
 | `useMarkdownRenderer` | `Hook`     | خطاف للحصول على دالة عارض Markdown مهيأة مسبقًا.               |
+
+### التنقل الموطّن
+
+يوطّن الروابط وعمليات إعادة التوجيه وفق لغة الطلب: ينتقل `/about` إلى `/fr/about`. راجع [الروابط الدولية](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_remix_3.md).
+
+| الصادر (`remix-intlayer/navigation`) | الوصف                                                                           |
+| ------------------------------------ | ------------------------------------------------------------------------------- |
+| `localize`                           | يغلّف دالة، مثل `redirect` (`remix/response/redirect`)، لتتبع وجهاتها لغة الطلب. |
+
+```tsx
+import { localize } from "remix-intlayer/navigation";
+```
+
+اضبط `"jsxImportSource": "remix-intlayer"` في `tsconfig.json` (`remix-intlayer/jsx-runtime`) لتوطين `href` عناصر `<a>` عند عرضها.
 
 ### الأنواع (Types)
 
@@ -172,7 +189,7 @@ import type {
 | --------------------------- | ---------------------------------------------------------------------------------------------------- |
 | `IntlayerState`             | كائن الحالة الذي يحتفظ بـ `locale` و `defaultLocale` و `availableLocales` والمخزن في سياق طلب Remix. |
 | `IntlayerMiddlewareOptions` | خيارات التكوين الممررة إلى البرمجية الوسيطة `intlayer()`.                                            |
-| `LocaleRoutingOptions`      | خيارات لتخصيص بادئة اللغة والاكتشاف وإعادة التوجيه.                                                  |
+| `LocaleRoutingOptions`      | خيارات لتخصيص بادئة اللغة والاكتشاف وإعادة التوجيه.                                                   |
 | `LocaleRoutingAction`       | اتحاد مميز يمثل قرار التوجيه: `redirect` أو `rewrite` أو `pass`.                                     |
 | `LocaleRoutingRequest`      | تمثيل أدنى للطلب مطلوب بواسطة `createLocaleRouting`.                                                 |
-| `UseLocaleResult`           | نوع الإرجاع لـ `useLocale()`، يحتوي على `locale` و `defaultLocale` و `availableLocales`.             |
+| `UseLocaleResult`           | نوع الإرجاع لـ `useLocale()`، يحتوي على `locale` و `defaultLocale` و `availableLocales`.              |

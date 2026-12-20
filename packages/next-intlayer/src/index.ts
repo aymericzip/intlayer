@@ -2,6 +2,7 @@ export {
   type ConversionParams,
   type ExperimentState,
   getDictionary,
+  getDictionaryAsync,
   getIntlayer,
   IntlayerClientContext,
   type IntlayerNode,

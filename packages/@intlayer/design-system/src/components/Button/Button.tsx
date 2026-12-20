@@ -361,6 +361,61 @@ export const Button: FC<ButtonProps> = ({
     size === 'icon-lg' ||
     size === 'icon-xl';
 
+  const resolvedTextAlign = textAlign ?? (IconRight ? 'left' : 'center');
+
+  /**
+   * Centered text-only buttons lay out as `[loader | text | empty]` in a flex
+   * row: the two `flex-1 basis-0` side slots grow equally so the text stays
+   * centered when the loader appears, the loader slot never shrinks below the
+   * spinner, and the empty end slot collapses to 0 when space runs out.
+   * Flex (not grid) keeps the text's min-content width as the button's
+   * minimum, so it cannot collapse in a shrinking row (navbar locale switcher)
+   * while a constrained width still truncates the text.
+   */
+  const isCenteredTextOnly =
+    resolvedTextAlign === 'center' &&
+    Boolean(children) &&
+    !Icon &&
+    !IconRight &&
+    !isSquareButton;
+
+  if (isCenteredTextOnly) {
+    return (
+      <button
+        disabled={isLoading || disabled}
+        role={isLink ? 'link' : 'button'}
+        type={type}
+        className={buttonVariants({
+          variant,
+          size,
+          color,
+          isFullWidth,
+          roundedSize,
+          textAlign: resolvedTextAlign,
+          className,
+        })}
+        {...accessibilityProps}
+        {...props}
+      >
+        <span className="flex min-w-0 grow items-center">
+          <span className="flex flex-1 basis-0 justify-end">
+            <Loader
+              className={buttonIconVariants({
+                size,
+                className: cn('me-3', iconClassName),
+              })}
+              isLoading={isLoading}
+              aria-hidden="true"
+              data-testid="loader"
+            />
+          </span>
+          <span className="min-w-0 truncate whitespace-nowrap">{children}</span>
+          <span className="flex-1 basis-0" aria-hidden="true" />
+        </span>
+      </button>
+    );
+  }
+
   return (
     <button
       disabled={isLoading || disabled}
@@ -372,7 +427,7 @@ export const Button: FC<ButtonProps> = ({
         color,
         isFullWidth,
         roundedSize,
-        textAlign: textAlign ?? (IconRight ? 'left' : 'center'),
+        textAlign: resolvedTextAlign,
         className,
       })}
       {...accessibilityProps}

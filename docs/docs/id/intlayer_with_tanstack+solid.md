@@ -1,8 +1,8 @@
 ---
 createdAt: 2025-03-25
-updatedAt: 2026-10-08
+updatedAt: 2026-12-12
 priority: 9
-title: "i18n TanStack Start + Solid: panduan terjemahan lengkap"
+title: "i18n TanStack Start + Solid (1 & 2): panduan terjemahan lengkap"
 description: "Siapkan Intlayer di TanStack Start dengan Solid: parameter locale di rute, konten terjemahan reaktif, metadata head terlokalisasi, dan hreflang."
 keywords:
   - Internasionalisasi
@@ -22,6 +22,21 @@ applicationTemplate: https://github.com/aymericzip/intlayer-tanstack-start-solid
 applicationShowcase: https://intlayer-tanstack-start-solid.vercel.app
 youtubeVideo: https://www.youtube.com/watch?v=_XTdKVWaeqg
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "Membaca metadata dengan `await getIntlayer`, pengganti `getIntlayerAsync` yang sudah deprecated"
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "Gunakan `localize` untuk link dan navigasi yang dilokalkan"
+  - version: 9.11.0
+    date: 2026-12-08
+    changes: "Menambahkan tab Solid 2 / Solid 1 pada contoh kode"
+  - version: 9.8.2
+    date: 2026-11-18
+    changes: "Dokumentasikan dukungan Solid 1 dan Solid 2"
+  - version: 9.8.2
+    date: 2026-11-17
+    changes: "Pertahankan tujuan relatif dan reducer params di LocalizedLink, abaikan klik dengan tombol pengubah di pengalih bahasa"
   - version: 9.4.0
     date: 2026-08-25
     changes: "Membandingkan resolusi statis, dinamis, dan dinamis dengan cache untuk kamus metadata pada fungsi head rute"
@@ -127,15 +142,12 @@ Lebih dari sekedar solusi i18n, Intlayer menyediakan **[editor visual](https://g
 
 Lihat [Templat Aplikasi](https://github.com/aymericzip/intlayer-tanstack-start-solid-template) di GitHub.
 
+Mulailah dari aplikasi TanStack Start yang sudah ada, atau buat aplikasi baru dengan [panduan quick start TanStack Start](https://tanstack.com/start/latest/docs/framework/solid/quick-start). Untuk Solid 2, TanStack Start dipublikasikan dengan tag `rc`: instal `@tanstack/solid-start@rc` dan `@tanstack/solid-router@rc`.
+
 <Steps>
-<Step number={1} title="Pembuatan Proyek">
+<Step number={1} title="Penyiapan cepat dengan `intlayer init`">
 
-Pertama, buat proyek TanStack Start baru mengikuti panduan [Memulai Proyek Baru](https://tanstack.com/start/latest/docs/framework/solid/quick-start) di situs web TanStack Start.
-
-</Step>
-<Step number={2} title="Instal Paket Intlayer">
-
-Instal paket-paket yang diperlukan menggunakan pengelola paket pilihan Anda:
+Jalankan perintah `init` di root proyek Anda:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -153,9 +165,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> flag `--interactive` bersifat opsional. Gunakan `intlayer-cli init` jika Anda adalah agen AI.
+Perintah ini mendeteksi framework dan package manager Anda, lalu:
 
-> Perintah ini akan mendeteksi lingkungan Anda dan menginstal paket yang diperlukan. Misalnya:
+- menginstal paket Intlayer yang sesuai dengan stack Anda
+- membuat file konfigurasi `intlayer.config.ts`
+- menambahkan tipe Intlayer ke `tsconfig.json` dan `.intlayer` ke `.gitignore`
+- menambahkan plugin `intlayer()` ke `vite.config.ts` dan mencegah TanStack Router menganggap file `.content` sebagai route
+- mendaftarkan plugin lint dan Prettier dari Intlayer jika proyek Anda memakai ESLint, oxlint, atau Prettier
+
+Dengan `--interactive`, perintah ini juga menanyakan bagaimana locale muncul di URL Anda dan bagaimana Anda mendeklarasikan konten, lalu memungkinkan Anda menambahkan tool opsional: terjemahan AI, workflow GitHub Actions, skill untuk agent, server MCP, ekstensi VS Code, dan CMS.
+
+> Agent AI dan job CI tidak dapat menjawab prompt: jalankan `npx intlayer init` tanpa `--interactive`.
+
+Perintah ini melewati apa yang sudah disiapkan, jadi aman untuk dijalankan ulang. Lihat [referensi perintah `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/init.md) untuk semua opsi dan sub-perintah.
+
+- [Referensi perintah `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/init.md)
+
+Jika Anda menjalankan `init`, langkah 2 hingga 4 sudah selesai: periksa file yang dihasilkan dan tambahkan locale Anda di `intlayer.config.ts`, lalu lanjutkan ke langkah 5.
+
+</Step>
+<Step number={2} title="Instal paket Intlayer">
+
+Instal paket dengan package manager Anda:
 
 ```bash packageManager="npm"
 npm install intlayer solid-intlayer
@@ -183,6 +214,8 @@ bun add vite-intlayer --dev
 
 - **solid-intlayer**
   Paket yang mengintegrasikan Intlayer ke dalam aplikasi Solid. Paket ini menyediakan penyedia konteks (context providers) dan hook untuk internasionalisasi Solid.
+
+> `solid-intlayer` mendukung Solid 1.9 dan Solid 2 dengan package dan API yang sama. Package ini mendeteksi versi `solid-js` yang terpasang saat runtime, dan plugin Vite milik Solid mengompilasi komponennya dengan runtime Solid aplikasi Anda (melalui kondisi ekspor `solid`). Tidak ada yang perlu dikonfigurasi.
 
 - **vite-intlayer**
   Menyertakan plugin Vite untuk mengintegrasikan Intlayer dengan [Vite bundler](https://vite.dev/guide/why.html#why-bundle-for-production), serta middleware untuk mendeteksi lokal pilihan pengguna, mengelola cookie, dan menangani pengalihan URL.
@@ -255,7 +288,7 @@ import { intlayer } from "vite-intlayer";
 import { defineConfig } from "vite";
 import { devtools } from "@tanstack/devtools-vite";
 import { tanstackStart } from "@tanstack/solid-start/plugin/vite";
-import solidPlugin from "vite-plugin-solid";
+import solidPlugin from "@solidjs/vite-plugin"; // Solid 1: vite-plugin-solid
 
 export default defineConfig({
   plugins: [
@@ -283,6 +316,51 @@ export default defineConfig({
 
 Konfigurasikan root layout Anda untuk mendukung internasionalisasi dengan menggunakan `useParams` untuk mendeteksi lokal saat ini dan mengatur atribut `lang` serta `dir` pada tag `html`.
 
+<Tabs group="solid-version">
+<Tab label="Solid 2" value="solid-2">
+
+```tsx fileName="src/routes/__root.tsx"
+import {
+  HeadContent,
+  Scripts,
+  createRootRouteWithContext,
+  getRouteApi,
+} from "@tanstack/solid-router";
+import { Loading, type ParentComponent } from "solid-js";
+import { IntlayerProvider } from "solid-intlayer";
+import { defaultLocale, getHTMLTextDir } from "intlayer";
+
+const localeRoute = getRouteApi("/{-$locale}");
+
+const RootComponent: ParentComponent = (props) => {
+  const params = localeRoute.useParams();
+  const locale = params()?.locale ?? defaultLocale;
+
+  return (
+    <html dir={getHTMLTextDir(locale)} lang={locale}>
+      <head>
+        <HeadContent />
+      </head>
+      <body>
+        <IntlayerProvider locale={locale}>
+          <Loading>{props.children}</Loading>
+        </IntlayerProvider>
+        <Scripts />
+      </body>
+    </html>
+  );
+};
+
+export const Route = createRootRouteWithContext()({
+  shellComponent: RootComponent,
+});
+```
+
+> Di Solid 2, `<HeadContent />` juga me-render script hydration, dan `<Loading>` menggantikan `<Suspense>`.
+
+</Tab>
+<Tab label="Solid 1" value="solid-1">
+
 ```tsx fileName="src/routes/__root.tsx"
 import {
   HeadContent,
@@ -296,10 +374,6 @@ import { IntlayerProvider } from "solid-intlayer";
 import { defaultLocale, getHTMLTextDir } from "intlayer";
 
 const localeRoute = getRouteApi("/{-$locale}");
-
-export const Route = createRootRouteWithContext()({
-  shellComponent: RootComponent,
-});
 
 const RootComponent: ParentComponent = (props) => {
   const params = localeRoute.useParams();
@@ -320,7 +394,14 @@ const RootComponent: ParentComponent = (props) => {
     </html>
   );
 };
+
+export const Route = createRootRouteWithContext()({
+  shellComponent: RootComponent,
+});
 ```
+
+</Tab>
+</Tabs>
 
 </Step>
 <Step number={6} title="Buat Locale Layout">
@@ -410,87 +491,140 @@ export default appContent;
 </Step>
 <Step number={8} title="Gunakan Komponen dan Hook yang Sadar akan Lokal">
 
-Buat komponen `LocalizedLink` untuk navigasi yang sadar akan lokal:
+Pilih salah satu dari tiga pendekatan: komponen kecil (paling ringan), `localize()` (mempertahankan tipe router) atau opsi `navigation` dari plugin (tanpa mengubah import, untuk aplikasi yang sudah ada).
+
+<Tabs group="localized-link">
+  <Tab label="Komponen" value="component">
+
+Komponen yang menambahkan segmen `{-$locale}` dan mengisi parameter `locale`:
 
 ```tsx fileName="src/components/LocalizedLink.tsx"
-import { Link, type LinkProps } from "@tanstack/solid-router";
-import { getPrefix } from "intlayer";
+import { Link, type LinkComponentProps } from "@tanstack/solid-router";
+import { getPrefix, type LocalesValues } from "intlayer";
 import { useLocale } from "solid-intlayer";
-import type { JSX } from "solid-js";
 
-export const LOCALE_ROUTE = "{-$locale}" as const;
-
-export type RemoveLocaleParam<TVal> = TVal extends string
-  ? RemoveLocaleFromString<TVal>
-  : TVal;
-
-export type To = RemoveLocaleParam<LinkProps["to"]>;
-
-type CollapseDoubleSlashes<TString extends string> =
-  TString extends `${infer THead}//${infer TTail}`
-    ? CollapseDoubleSlashes<`${THead}/${TTail}`>
-    : TString;
-
-export type LocalizedLinkProps = Omit<LinkProps, "to"> & {
-  to?: To;
-} & JSX.AnchorHTMLAttributes<HTMLAnchorElement>;
-
-type RemoveAll<
-  TString extends string,
-  TSub extends string,
-> = TString extends `${infer THead}${TSub}${infer TTail}`
-  ? RemoveAll<`${THead}${TTail}`, TSub>
-  : TString;
-
-type RemoveLocaleFromString<TString extends string> = CollapseDoubleSlashes<
-  RemoveAll<TString, typeof LOCALE_ROUTE>
->;
+type LocalizedLinkProps = Omit<LinkComponentProps, "to"> & {
+  to: string;
+  locale?: LocalesValues;
+};
 
 export const LocalizedLink = (props: LocalizedLinkProps) => {
   const { locale } = useLocale();
+  const localePrefix = () => getPrefix(props.locale ?? locale()).localePrefix;
 
   return (
     <Link
       {...props}
-      params={{
-        locale: getPrefix(locale()).localePrefix,
-        ...(typeof props.params === "object" ? props.params : {}),
-      }}
-      to={`/${LOCALE_ROUTE}${props.to ?? ""}` as LinkProps["to"]}
+      to={`/{-$locale}${props.to}` as LinkComponentProps["to"]}
+      params={{ locale: localePrefix() } as LinkComponentProps["params"]}
     />
   );
 };
 ```
 
-Komponen ini melayani dua tujuan:
+Dari kode, lokalkan tujuan dengan cara yang sama. Dengan hook di bawah, `navigate({ to: "/about" })` menuju ke `/fr/about`:
 
-- Menghapus prefiks `{-$locale}` yang tidak perlu dari URL.
-- Menyuntikkan parameter lokal ke dalam URL untuk memastikan pengguna diarahkan langsung ke rute yang dilokalisasi.
-
-Kemudian, kita dapat membuat hook `useLocalizedNavigate` untuk navigasi programatik:
-
-```tsx fileName="src/hooks/useLocalizedNavigate.tsx"
-import { useNavigate } from "@tanstack/solid-router";
-import { getLocalizedUrl } from "intlayer";
+```tsx fileName="src/hooks/useLocalizedNavigate.ts"
+import { type NavigateOptions, useNavigate } from "@tanstack/solid-router";
+import { getPrefix, type LocalesValues } from "intlayer";
 import { useLocale } from "solid-intlayer";
+
+type LocalizedNavigateOptions = Omit<NavigateOptions, "to"> & {
+  to: string;
+  locale?: LocalesValues;
+};
 
 export const useLocalizedNavigate = () => {
   const navigate = useNavigate();
-  const { locale } = useLocale();
+  const { locale: currentLocale } = useLocale();
 
-  const localizedNavigate = (to: string) => {
-    const localizedTo = getLocalizedUrl(to, locale());
-    return navigate({ to: localizedTo });
-  };
-
-  return localizedNavigate;
+  return ({ to, locale, ...options }: LocalizedNavigateOptions) =>
+    navigate({
+      ...options,
+      to: `/{-$locale}${to}` as NavigateOptions["to"],
+      params: {
+        locale: getPrefix(locale ?? currentLocale()).localePrefix,
+      } as NavigateOptions["params"],
+    });
 };
 ```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+Bungkus `Link` dan `navigate` dari TanStack Router dengan `localize` agar keduanya bernavigasi dalam locale saat ini:
+
+```tsx fileName="src/components/LocalizedLink.tsx"
+import { Link } from "@tanstack/solid-router";
+import { localize } from "solid-intlayer/navigation";
+
+export const LocalizedLink = localize(Link, { prefix: "{-$locale}" });
+```
+
+```tsx fileName="src/hooks/useLocalizedNavigate.ts"
+import { useNavigate } from "@tanstack/solid-router";
+import { localize } from "solid-intlayer/navigation";
+
+export const useLocalizedNavigate = localize(useNavigate);
+```
+
+`localize` mempertahankan tipe TanStack, dan `prefix` membuat `to` menerima rute Anda dengan atau tanpa segmen `{-$locale}`: `to="/about"` dan `to="/{-$locale}/about"` sama-sama disarankan, dan rute yang tidak dikenal menjadi error tipe. Intlayer menambahkan prefix dan mengisi parameter `locale`: `/fr/about` dalam bahasa Prancis, `/about` dalam locale default.
+
+`useLocalizedNavigate` mempertahankan tipe TanStack: tulis rute beserta segmennya, `navigate({ to: "/{-$locale}/about" })`, dan Intlayer mengisi parameter `locale`.
+
+- Berikan `locale` untuk menautkan ke locale lain: `<LocalizedLink to="/about" locale="es" />` menautkan ke `/es/about`.
+- Path yang dihitung saat runtime, seperti `to={pathWithoutLocale()}` pada pengalih bahasa, tetap diterima dan dilokalkan.
+- `prefix` adalah segmen yang memuat locale di route Anda: `"$locale"` untuk segmen wajib (mode `prefix-all`). Dalam mode `no-prefix` dan `search-params`, opsi ini diabaikan: path tetap sama, dan `search-params` menambahkan `?locale=`.
+- Dengan `prefix`, `params` dan `search` tidak diperiksa terhadap tujuan. Untuk mempertahankan pemeriksaan TanStack, gunakan `localize(Link)` tanpa `prefix` dan tulis pola rutenya: `to="/{-$locale}/about"`.
+- Tujuan relatif (`.`, `..`), situs lain, dan file tetap apa adanya.
+
+  </Tab>
+  <Tab label="Plugin" value="plugin">
+
+Opsi `navigation` melokalkan `Link`, `Navigate`, `useNavigate` (`@tanstack/solid-router`) saat build, hanya di kode Anda: import tetap sama dan `<Link to="/{-$locale}/about">` menuju ke `/fr/about`.
+
+```ts fileName="vite.config.ts"
+import solidPlugin from "@solidjs/vite-plugin";
+import { tanstackStart } from "@tanstack/solid-start/plugin/vite";
+import { defineConfig } from "vite";
+import { intlayer } from "vite-intlayer";
+import { tanstackRouterNavigation } from "vite-intlayer/navigation";
+
+export default defineConfig({
+  plugins: [
+    tanstackStart(),
+    solidPlugin({ ssr: true }),
+    intlayer({
+      navigation: tanstackRouterNavigation({
+        framework: "solid",
+        prefix: "{-$locale}",
+      }),
+    }),
+  ],
+});
+```
+
+`prefix` adalah segmen yang memuat locale di route Anda: `{-$locale}` dalam panduan ini, `$locale` untuk segmen wajib (mode `prefix-all`). Saat startup, Intlayer memberi peringatan jika route Anda tidak cocok dengannya atau dengan `routing.mode` Anda.
+
+Dengan plugin, link mengikuti locale saat ini. Untuk link ke locale lain, seperti pada pengalih bahasa, gunakan `localize()` dan prop `locale`-nya (tab sebelumnya).
+
+  </Tab>
+</Tabs>
+
+#### Pendekatan mana yang harus saya pilih?
+
+|                    | Komponen                        | `localize()`                                                          | Plugin                              |
+| ------------------ | ------------------------------- | --------------------------------------------------------------------- | ----------------------------------- |
+| Bobot              | paling ringan                   | sedikit overhead runtime, bundle sedikit lebih besar                  | runtime ringan, dipasang saat build |
+| Type safety        | seketat tipe yang Anda tulis    | rute diperiksa, `params` dan `search` tidak diperiksa dengan `prefix` | `{-$locale}` wajib di setiap `to`   |
+| Kustomisasi        | penuh, kode milik Anda          | melalui mapper                                                        | hanya opsi preset                   |
+| Import yang diubah | setiap `Link` dan `useNavigate` | setiap `Link` dan `useNavigate`                                       | tidak ada                           |
+| Cocok untuk        | kontrol penuh                   | kode bersih dengan tipe TanStack                                      | migrasi codebase yang sudah ada     |
 
 </Step>
 <Step number={9} title="Gunakan Intlayer di Halaman Anda">
 
-> Gunakan **`useIntlayer`** secara default: ini cara yang direkomendasikan untuk membaca konten di dalam komponen, dan compiler meresolusinya ke locale yang sedang dirender. Gunakan `getIntlayer` / `getIntlayerAsync` hanya di luar pohon Solid: `head` rute, loader, dan server function.
+> Gunakan **`useIntlayer`** secara default: ini cara yang direkomendasikan untuk membaca konten di dalam komponen, dan compiler meresolusinya ke locale yang sedang dirender. Gunakan `getIntlayer` hanya di luar pohon Solid: `head` rute, loader, dan server function.
 
 Akses kamus konten Anda di seluruh aplikasi:
 
@@ -540,10 +674,10 @@ Buat komponen yang memungkinkan pengguna untuk mengubah bahasa:
 
 ```tsx fileName="src/components/LocaleSwitcher.tsx"
 import { useLocation } from "@tanstack/solid-router";
-import { getLocaleName, getPathWithoutLocale, getPrefix } from "intlayer";
+import { getLocaleName, getPathWithoutLocale } from "intlayer";
 import { For } from "solid-js";
 import { useIntlayer, useLocale } from "solid-intlayer";
-import { LocalizedLink, type To } from "./LocalizedLink";
+import { LocalizedLink } from "./LocalizedLink";
 
 export const LocaleSwitcher = () => {
   const content = useIntlayer("locale-switcher");
@@ -560,8 +694,8 @@ export const LocaleSwitcher = () => {
           <LocalizedLink
             aria-current={localeEl === locale() ? "page" : undefined}
             onClick={() => setLocale(localeEl)}
-            params={{ locale: getPrefix(localeEl).localePrefix }}
-            to={pathWithoutLocale() as To}
+            locale={localeEl}
+            to={pathWithoutLocale()}
           >
             {getLocaleName(localeEl)}
           </LocalizedLink>
@@ -611,7 +745,7 @@ Anda juga dapat menggunakan `intlayerProxy` untuk menambahkan perutean sisi serv
 
 ```typescript fileName="vite.config.ts"
 import { tanstackStart } from "@tanstack/solid-start/plugin/vite";
-import solid from "vite-plugin-solid";
+import solid from "@solidjs/vite-plugin"; // Solid 1: vite-plugin-solid
 import { nitro } from "nitro/vite";
 import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
@@ -696,61 +830,7 @@ Paling cocok untuk kamus metadata kecil, sedikit locale, atau saat membuat proto
 
 <Tab label="Resolusi dinamis" value="dynamic">
 
-`getIntlayerAsync` (tersedia mulai **v9.4**) berperilaku seperti `getIntlayer`, tetapi plugin build mengarahkannya ke chunk per-locale di `.intlayer/dynamic_dictionaries/` alih-alih kamus gabungan. Dengan begitu sebuah halaman hanya mengirim locale yang dirender. Karena chunk itu dimuat sesuai kebutuhan, `head` menjadi `async`:
-
-```tsx fileName="src/routes/{-$locale}/index.tsx"
-import { createFileRoute } from "@tanstack/solid-router";
-import {
-  defaultLocale,
-  getIntlayerAsync,
-  getLocalizedUrl,
-  localeMap,
-} from "intlayer";
-
-export const Route = createFileRoute("/{-$locale}/")({
-  component: RouteComponent,
-  head: async ({ params }) => {
-    const { locale = defaultLocale } = params;
-    const path = "/"; // The path for this route
-
-    const metaContent = await getIntlayerAsync("app", locale);
-
-    return {
-      links: [
-        // Canonical link: Points to the current localized page
-        { rel: "canonical", href: getLocalizedUrl(path, locale) },
-
-        // Hreflang: Tell Google about all localized versions
-        ...localeMap(({ locale: mapLocale }) => ({
-          rel: "alternate",
-          hrefLang: mapLocale,
-          href: getLocalizedUrl(path, mapLocale),
-        })),
-
-        // x-default: For users in unmatched languages
-        // Define the default fallback locale (usually your primary language)
-        {
-          rel: "alternate",
-          hrefLang: "x-default",
-          href: getLocalizedUrl(path, defaultLocale),
-        },
-      ],
-      meta: [
-        { title: metaContent.title },
-        { name: "description", content: metaContent.meta.description },
-      ],
-    };
-  },
-});
-```
-
-> Jika sebuah `head` membaca beberapa kamus, selesaikan dengan `Promise.all`; meng-await setiap `getIntlayerAsync` di barisnya sendiri membuat permintaan berantai alih-alih berjalan paralel.
-
-Kompromnya: import dinamis diselesaikan saat `head` berjalan, di jalur kritis rendering dokumen. Pada rute dingin hal ini menunda `head` beberapa milidetik dan dapat sedikit memperburuk **LCP**.
-
-</Tab>
-
-<Tab label="Resolusi dinamis dengan cache" value="cached">
+Dengan `await`, `getIntlayer` (tersedia mulai **v9.11**) memuat chunk per-locale dari kamus alih-alih kamus gabungan, jika `importMode`-nya `dynamic` atau `fetch`. Dengan begitu sebuah halaman hanya mengirim locale yang dirender.
 
 Selesaikan kamus di `loader` rute lalu baca kembali dari `loaderData` di `head`. Loader rute yang cocok berjalan paralel, dan `staleTime: Infinity` memberi tahu TanStack Router bahwa hasilnya tidak pernah basi, sehingga chunk per-locale diselesaikan sekali lalu disajikan dari cache router, dan `head` tetap sinkron.
 
@@ -758,7 +838,7 @@ Selesaikan kamus di `loader` rute lalu baca kembali dari `loaderData` di `head`.
 import { createFileRoute } from "@tanstack/solid-router";
 import {
   defaultLocale,
-  getIntlayerAsync,
+  getIntlayer,
   getLocalizedUrl,
   localeMap,
 } from "intlayer";
@@ -769,12 +849,12 @@ export const Route = createFileRoute("/{-$locale}/")({
   loader: async ({ params }) => {
     const { locale = defaultLocale } = params;
 
-    return { metaContent: await getIntlayerAsync("app", locale) };
+    return { metaContent: await getIntlayer("app", locale) };
   },
   // The dictionary never changes for a given locale: resolve the chunk once
   staleTime: Infinity,
   head: ({ params, loaderData }) => {
-    const { locale = defaultLocale } = params;
+    const { locale } = params;
     const path = "/"; // The path for this route
 
     return {
@@ -813,19 +893,21 @@ export const Route = createFileRoute("/{-$locale}/")({
 
 Anda tetap mendapat chunk per-locale tanpa membayar biayanya di jalur kritis `head`. Harganya adalah developer experience: konten harus diteruskan secara eksplisit dari loader ke `head` melalui `loaderData`.
 
+> Mengapa tidak langsung `await getIntlayer` di dalam `head`? `head` dijalankan ulang setiap kali rute cocok sehingga memicu permintaan tambahan, dan memuat chunk di jalur kritis render dokumen sehingga menurunkan **LCP**.
+
 </Tab>
 
 </Tabs>
 
-### Resolusi mana yang sebaiknya dipilih?
+#### Resolusi mana yang sebaiknya dipilih?
 
-|                      | Resolusi statis                   | Resolusi dinamis                   | Resolusi dinamis dengan cache          |
-| -------------------- | --------------------------------- | ---------------------------------- | -------------------------------------- |
-| API                  | `getIntlayer`                     | `getIntlayerAsync` (v9.4+)         | `getIntlayerAsync` di `loader` (v9.4+) |
-| Signature `head`     | sinkron                           | `async`                            | sinkron, membaca `loaderData`          |
-| Locale yang dikirim  | semua locale yang dideklarasikan  | hanya locale yang diminta          | hanya locale yang diminta              |
-| Navigasi klien       | tidak ada yang perlu diselesaikan | dijalankan ulang setiap kali cocok | disajikan dari cache router            |
-| Developer experience | paling sederhana                  | satu `await`                       | konten diteruskan lewat `loaderData`   |
+|                      | Resolusi statis                   | Resolusi dinamis                         |
+| -------------------- | --------------------------------- | ---------------------------------------- |
+| API                  | `getIntlayer`                     | `await getIntlayer` di `loader` (v9.11+) |
+| Signature `head`     | sinkron                           | sinkron, membaca `loaderData`            |
+| Locale yang dikirim  | semua locale yang dideklarasikan  | hanya locale yang diminta                |
+| Navigasi klien       | tidak ada yang perlu diselesaikan | disajikan dari cache router              |
+| Developer experience | paling sederhana                  | konten diteruskan lewat `loaderData`     |
 
 </Step>
 <Step number={14} title="Ambil lokal di server action Anda">
@@ -1067,7 +1149,7 @@ bun run build # Atau bun run dev
 </Tabs>
 
 </Step>
-<Step number={16} title="Pre-render & Buat Sitemap">
+<Step number={17} title="Pre-render & Buat Sitemap">
 
 Intlayer dilengkapi dengan generator sitemap bawaan untuk membantu Anda membuat sitemap untuk aplikasi Anda dengan mudah. Ini menangani rute yang dilokalisasi dan menambahkan metadata yang diperlukan untuk mesin pencari.
 
@@ -1139,7 +1221,7 @@ export const Route = createFileRoute("/sitemap.xml")({
 ```
 
 </Step>
-<Step number={17} title="Konfigurasi TypeScript">
+<Step number={18} title="Konfigurasi TypeScript">
 
 Intlayer menggunakan module augmentation untuk mendapatkan manfaat TypeScript dan membuat basis kode Anda lebih kuat.
 
@@ -1147,6 +1229,10 @@ Pastikan konfigurasi TypeScript Anda menyertakan tipe yang dihasilkan secara oto
 
 ```json5 fileName="tsconfig.json"
 {
+  compilerOptions: {
+    jsx: "preserve",
+    jsxImportSource: "@solidjs/web", // Solid 1: solid-js
+  },
   // ... pengaturan Anda yang sudah ada
   include: [
     // ... penyertaan Anda yang sudah ada
@@ -1207,6 +1293,13 @@ Untuk melangkah lebih jauh, Anda dapat mengimplementasikan [visual editor](https
 
 <FAQ>
 
+<Question title="Apakah Intlayer mendukung Solid 2?">
+
+Ya. `solid-intlayer` bekerja dengan Solid 1.9 dan Solid 2 dari package yang sama, dengan API yang sama (`IntlayerProvider`, `useIntlayer`, `useLocale`, dll.). Package ini mendeteksi versi `solid-js` yang terpasang saat runtime dan memakai primitive yang sesuai, misalnya `<Suspense>` di Solid 1 dan `<Loading>` di Solid 2 untuk kamus dinamis. Framework Anda yang menentukan versi Solid yang dipakai, dan Intlayer mengikutinya. Setup Solid 2 lengkap tersedia di [contoh Vite + Solid](https://github.com/aymericzip/intlayer/tree/main/examples/vite-solid-app).
+
+- [contoh Vite + Solid](https://github.com/aymericzip/intlayer/tree/main/examples/vite-solid-app)
+
+</Question>
 <Question title="Apa saja solusi berbeda yang tersedia untuk menginternasionalkan aplikasi TanStack Start dan Solid?">
 
 TanStack Start tidak memiliki lapisan i18n sendiri:
@@ -1272,7 +1365,7 @@ Lima bagian, semuanya opsional:
 </Question>
 <Question title="Apakah Intlayer menyediakan dukungan server side rendering dan SSG?">
 
-Ya. Konten diselesaikan saat SSR, dan langkah 16 membahas pembuatan dokumen statis untuk setiap bahasa.
+Ya. Konten diselesaikan saat SSR, dan langkah 17 membahas pembuatan dokumen statis untuk setiap bahasa.
 
 </Question>
 <Question title="Apakah pergantian bahasa me-render ulang seluruh aplikasi?">
@@ -1287,7 +1380,7 @@ Gunakan fungsi `generateSitemap` di rute `src/routes/sitemap[.]xml.ts`, yang men
 </Question>
 <Question title="Bagaimana cara menangani halaman 404 pada rute terlokalisasi?">
 
-Langkah 14 membahas hal ini. `validatePrefix` memvalidasi locale di URL, mengembalikan 404 untuk bahasa yang tidak dikenal.
+Langkah 15 membahas hal ini. `validatePrefix` memvalidasi locale di URL, mengembalikan 404 untuk bahasa yang tidak dikenal.
 
 </Question>
 <Question title="Apakah saya harus mencantumkan locale di URL?">
@@ -1299,7 +1392,7 @@ Tidak. `routing.mode` menerima `"prefix-no-default"` (default), `"prefix-all"`, 
 </Question>
 <Question title="Bagaimana cara membuat pengalih bahasa yang mempertahankan rute saat ini?">
 
-Langkah 9 mendemonstrasikan komponen. `useLocale` menyediakan bahasa aktif dan fungsi setter untuk mempertahankan path saat beralih.
+Langkah 10 mendemonstrasikan komponen. `useLocale` menyediakan bahasa aktif dan fungsi setter untuk mempertahankan path saat beralih.
 
 </Question>
 <Question title="Bagaimana cara menerjemahkan aplikasi secara otomatis dengan AI?">

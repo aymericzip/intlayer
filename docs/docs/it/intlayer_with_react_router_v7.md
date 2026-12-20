@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-04
-updatedAt: 2026-09-27
+updatedAt: 2026-12-12
 priority: 10
 title: "React Router v7 i18n - Guida completa per tradurre la tua applicazione"
 description: "Configura Intlayer in React Router v7: segmenti di route localizzati, loader e componenti tradotti, hreflang e sitemap multilingue."
@@ -22,6 +22,9 @@ applicationTemplate: https://github.com/aymericzip/intlayer-react-router-v7-temp
 applicationShowcase: https://intlayer-react-router-v7.vercel.app
 youtubeVideo: https://www.youtube.com/watch?v=dS9L7uJeak4
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "Usare `localize` per i link e la navigazione localizzati"
   - version: 8.9.0
     date: 2026-05-04
     changes: "Aggiornare l'uso dell'API useIntlayer di Solid all'accesso diretto alle proprietà"
@@ -147,9 +150,9 @@ Più di una semplice soluzione i18n, Intlayer fornisce un **[editor visivo](http
 See the [Config-Based Routing Template](https://github.com/aymericzip/intlayer-react-router-v7-template) or [File-System Routes Template](https://github.com/aymericzip/intlayer-react-router-v7-fs-routes-template) on GitHub.
 
 <Steps>
-<Step number={1} title="Installare le dipendenze">
+<Step number={1} title="Configurazione rapida con `intlayer init`">
 
-Installa i pacchetti necessari usando il tuo gestore di pacchetti preferito:
+Esegui il comando `init` nella root del tuo progetto:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -167,9 +170,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> il flag `--interactive` è opzionale. Usa `intlayer-cli init` se sei un agente IA.
+Rileva il tuo framework e il tuo package manager, poi:
 
-> Questo comando rileverà il tuo ambiente e installerà i pacchetti richiesti. Ad esempio:
+- installa i pacchetti Intlayer per il tuo stack
+- crea il file di configurazione `intlayer.config.ts`
+- aggiunge i tipi di Intlayer a `tsconfig.json` e `.intlayer` a `.gitignore`
+- aggiunge il plugin `intlayer()` a `vite.config.ts`
+- registra i plugin Intlayer per lint e Prettier se il tuo progetto usa ESLint, oxlint o Prettier
+
+Con `--interactive`, chiede anche come appare la locale nei tuoi URL e come dichiari i tuoi contenuti, poi ti permette di aggiungere strumenti opzionali: traduzione con IA, workflow GitHub Actions, skill per agenti, server MCP, estensione VS Code e CMS.
+
+> Gli agenti IA e i job di CI non possono rispondere ai prompt: esegui `npx intlayer init` senza `--interactive`.
+
+Il comando salta ciò che è già configurato, quindi puoi rieseguirlo senza rischi. Consulta il [riferimento del comando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/cli/init.md) per tutte le opzioni e i sottocomandi.
+
+- [Riferimento del comando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/cli/init.md)
+
+Se hai eseguito `init`, i passi da 2 a 4 sono già fatti: controlla i file generati e aggiungi le tue locale in `intlayer.config.ts`, poi prosegui con il passo 5.
+
+</Step>
+<Step number={2} title="Installare i pacchetti Intlayer">
+
+Installa i pacchetti con il tuo package manager:
 
 ```bash packageManager="npm"
 npm install intlayer react-intlayer
@@ -202,7 +224,7 @@ bun add vite-intlayer --dev
   Include il plugin Vite per integrare Intlayer con il [bundler Vite](https://vite.dev/guide/why.html#why-bundle-for-production), oltre a middleware per rilevare la locale preferita dall'utente, gestire i cookie e gestire il reindirizzamento degli URL.
 
 </Step>
-<Step number={2} title="Configurazione del tuo progetto">
+<Step number={3} title="Configurazione del tuo progetto">
 
 <Tabs group="routing-type">
 <Tab label="Config-based routing" value="config-based">
@@ -222,7 +244,7 @@ In questa architettura, le route sono definite a livello di codice in `app/route
 │   │   └── navbar.tsx
 │   ├── hooks
 │   │   ├── useI18nHTMLAttributes.tsx
-│   │   └── useLocalizedNavigate.tsx
+│   │   └── useLocalizedNavigate.ts
 │   ├── routes
 │   │   ├── about
 │   │   │   ├── page.content.ts
@@ -274,7 +296,7 @@ In questa architettura, le route seguono le convenzioni del file system di React
 │   │   └── navbar.tsx
 │   ├── hooks
 │   │   ├── useI18nHTMLAttributes.tsx
-│   │   └── useLocalizedNavigate.tsx
+│   │   └── useLocalizedNavigate.ts
 │   ├── routes
 │   │   ├── ($locale)._index.content.ts
 │   │   ├── ($locale)._index.tsx
@@ -314,7 +336,7 @@ export default config;
 - [documentazione di configurazione](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/configuration.md)
 
 </Step>
-<Step number={3} title="Integra Intlayer nella tua configurazione Vite">
+<Step number={4} title="Integra Intlayer nella tua configurazione Vite">
 
 Aggiungi il plugin intlayer nella tua configurazione:
 
@@ -331,7 +353,7 @@ export default defineConfig({
 > Il plugin Vite `intlayer()` viene utilizzato per integrare Intlayer con Vite. Garantisce la creazione dei file di dichiarazione dei contenuti e li monitora in modalità sviluppo. Definisce le variabili d'ambiente di Intlayer all'interno dell'applicazione Vite. Inoltre, fornisce alias per ottimizzare le prestazioni.
 
 </Step>
-<Step number={4} title="Configurare le rotte di React Router v7">
+<Step number={5} title="Configurare le rotte di React Router v7">
 
 <Tabs group="routing-type">
 <Tab label="Config-based routing" value="config-based">
@@ -373,7 +395,7 @@ export default routes;
 </Tabs>
 
 </Step>
-<Step number={5} title="Crea i Componenti di Layout">
+<Step number={6} title="Crea i Componenti di Layout">
 
 Configura il layout principale e i layout specifici per la localizzazione:
 
@@ -428,7 +450,7 @@ export function Layout({
 ```
 
 </Step>
-<Step number={6} title="Dichiarare il Tuo Contenuto">
+<Step number={7} title="Dichiarare il Tuo Contenuto">
 
 Crea e gestisci le tue dichiarazioni di contenuto per memorizzare le traduzioni:
 
@@ -473,71 +495,92 @@ export default pageContent;
 - [documentazione sulla dichiarazione del contenuto](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/dictionary/content_file.md)
 
 </Step>
-<Step number={7} title="Crea Componenti Consapevoli della Locale">
+<Step number={8} title="Crea Componenti Consapevoli della Locale">
 
-Crea un componente `LocalizedLink` per una navigazione consapevole della locale:
+Scegli uno dei tre approcci: un piccolo componente (il più leggero), `localize()` (mantiene i tipi del router) o l'opzione `navigation` del plugin (nessun import da cambiare, per le app esistenti).
+
+<Tabs group="localized-link">
+  <Tab label="Componente" value="component">
+
+Un componente che localizza la sua destinazione con `localizeHref`:
 
 ```tsx fileName="app/components/localized-link.tsx"
-import type { FC } from "react";
-
-import { getLocalizedUrl, type LocalesValues } from "intlayer";
+import { localizeHref } from "intlayer";
 import { useLocale } from "react-intlayer";
-import { Link, type LinkProps, type To } from "react-router";
+import { Link, type LinkProps } from "react-router";
 
-const isExternalLink = (to: string) => /^(https?:)?\/\//.test(to);
-
-// Funzione per localizzare l'URL in base alla lingua
-export const locacalizeTo = (to: To, locale: LocalesValues): To => {
-  if (typeof to === "string") {
-    if (isExternalLink(to)) {
-      return to;
-    }
-
-    return getLocalizedUrl(to, locale);
-  }
-
-  if (isExternalLink(to.pathname ?? "")) {
-    return to;
-  }
-
-  return {
-    ...to,
-    pathname: getLocalizedUrl(to.pathname ?? "", locale),
-  };
-};
-
-// Componente per link localizzati
-export const LocalizedLink: FC<LinkProps> = (props) => {
+export const LocalizedLink = ({ to, ...props }: LinkProps) => {
   const { locale } = useLocale();
 
-  return <Link {...props} to={locacalizeTo(props.to, locale)} />;
+  return <Link {...props} to={localizeHref(to, locale)} />;
 };
 ```
 
-Nel caso in cui desideri navigare verso le rotte localizzate, puoi utilizzare l'hook `useLocalizedNavigate`:
+- I link esterni, i percorsi relativi (`#faq`, `../`) e i file (`/logo.png`) restano invariati.
+
+Dal codice, localizza la destinazione allo stesso modo. Con l'hook seguente, `navigate("/about")` porta a `/fr/about`:
 
 ```tsx fileName="app/hooks/useLocalizedNavigate.ts"
+import { localizeHref } from "intlayer";
 import { useLocale } from "react-intlayer";
 import { type NavigateOptions, type To, useNavigate } from "react-router";
-
-import { locacalizeTo } from "~/components/localized-link";
 
 export const useLocalizedNavigate = () => {
   const navigate = useNavigate();
   const { locale } = useLocale();
 
-  const localizedNavigate = (to: To, options?: NavigateOptions) => {
-    const localedTo = locacalizeTo(to, locale);
-
-    navigate(localedTo, options);
-  };
-
-  return localizedNavigate;
+  return (to: To, options?: NavigateOptions) =>
+    navigate(localizeHref(to, locale), options);
 };
 ```
 
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+Avvolgi `Link` (`react-router`) con `localize`: le props e i tipi restano invariati, e gli URL interni vengono localizzati per la lingua corrente. Un utente francofono che clicca su `/about` arriva su `/fr/about`.
+
+```tsx fileName="app/components/localized-link.tsx"
+import { localize } from "react-intlayer/navigation";
+import { Link } from "react-router";
+
+export const LocalizedLink = localize(Link);
+```
+
+- I link esterni, i percorsi relativi (`#faq`, `../`) e i file (`/logo.png`) restano invariati.
+- Passa `locale` per puntare a un'altra lingua: `<LocalizedLink to="/about" locale="es">` punta a `/es/about`.
+
+`localize` avvolge anche gli hook di navigazione. Con l'hook seguente, `navigate("/about")` porta a `/fr/about`:
+
+```tsx fileName="app/hooks/useLocalizedNavigate.ts"
+import { localize } from "react-intlayer/navigation";
+import { useNavigate } from "react-router";
+
+export const useLocalizedNavigate = localize(useNavigate);
+```
+
+  </Tab>
+  <Tab label="Plugin" value="plugin">
+
+L'opzione `navigation` localizza `Link`, `NavLink`, `Navigate`, `useNavigate` (`react-router`) in fase di build, solo nel tuo codice: gli import restano invariati e `<Link to="/about">` porta a `/fr/about`.
+
+```ts fileName="vite.config.ts"
+import { reactRouter } from "@react-router/dev/vite";
+import { defineConfig } from "vite";
+import { intlayer } from "vite-intlayer";
+import { reactRouterNavigation } from "vite-intlayer/navigation";
+
+export default defineConfig({
+  plugins: [reactRouter(), intlayer({ navigation: reactRouterNavigation() })],
+});
+```
+
+Con il plugin, i link seguono la lingua corrente. Per un link verso un'altra lingua, come in un selettore di lingua, usa `localize()` e la sua prop `locale` (scheda precedente).
+
+  </Tab>
+</Tabs>
+
 </Step>
-<Step number={8} title="Utilizza Intlayer nelle tue Pagine">
+<Step number={9} title="Utilizza Intlayer nelle tue Pagine">
 
 Accedi ai tuoi dizionari di contenuti in tutta l'applicazione:
 
@@ -650,7 +693,7 @@ export default function Page() {
 - [comando extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/cli/extract.md)
 
 </Step>
-<Step number={9} title="Crea un Componente per il Selettore di Lingua">
+<Step number={10} title="Crea un Componente per il Selettore di Lingua">
 
 Crea un componente per permettere agli utenti di cambiare lingua:
 
@@ -780,7 +823,7 @@ export const LocaleSwitcher: FC = () => {
 - [Documentazione Hook useLocale | react-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/packages/react-intlayer/useLocale.md)
 
 </Step>
-<Step number={10} title="Aggiungere la gestione degli attributi HTML">
+<Step number={11} title="Aggiungere la gestione degli attributi HTML">
 
 Crea un hook per gestire gli attributi lang e dir dell'HTML:
 
@@ -819,7 +862,7 @@ export default function RootLayout() {
 ```
 
 </Step>
-<Step number={11} title="Aggiungi middleware">
+<Step number={12} title="Aggiungi middleware">
 
 Puoi anche utilizzare `intlayerProxy` per aggiungere il routing lato server alla tua applicazione. Questo plugin rileverà automaticamente la locale corrente in base all'URL e imposterà il cookie della locale appropriato. Se nessuna locale è specificata, il plugin determinerà la locale più appropriata in base alle preferenze linguistiche del browser dell'utente. Se nessuna locale viene rilevata, reindirizzerà alla locale predefinita.
 
@@ -848,7 +891,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={12} title="Estrarre il contenuto dei tuoi componenti" isOptional={true}>
+<Step number={13} title="Estrarre il contenuto dei tuoi componenti" isOptional={true}>
 
 Se hai una base di codice esistente, trasformare migliaia di file può richiedere molto tempo.
 
@@ -1073,7 +1116,7 @@ Sì. Il [plugin di sincronizzazione JSON](https://github.com/aymericzip/intlayer
 </Question>
 <Question title="Devo spostare il mio contenuto chiave per chiave?">
 
-No. Esegui `npx intlayer extract` e Intlayer legge i tuoi componenti, estrae le stringhe visibili all'utente e scrive un file `.content` accanto a ciascuno, così puoi rivedere un diff invece di copiare le stringhe in un catalogo una alla volta. Il passo 12 di questa guida lo illustra.
+No. Esegui `npx intlayer extract` e Intlayer legge i tuoi componenti, estrae le stringhe visibili all'utente e scrive un file `.content` accanto a ciascuno, così puoi rivedere un diff invece di copiare le stringhe in un catalogo una alla volta. Il passo 13 di questa guida lo illustra.
 
 Per una pipeline completamente automatizzata, il [Compilatore Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/compiler.md) fa lo stesso in fase di build: analizza il tuo codice sorgente JSX, TSX, Vue e Svelte ad ogni modifica, genera i dizionari e li mantiene sincronizzati attraverso l'hot module replacement, così non ci sono affatto chiavi da mantenere a mano.
 

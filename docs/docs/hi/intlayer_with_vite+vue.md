@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-10-08
+updatedAt: 2026-12-12
 priority: 9
 title: "Vite + Vue i18n - अपने ऐप को अनुवाद करने का पूर्ण गाइड"
 description: "Vite और Vue ऐप में Intlayer सेट करें: composable से प्रति कंपोनेंट टाइप्ड कंटेंट, भाषा स्विचर और स्थानीयकृत रूट।"
@@ -19,6 +19,9 @@ applicationTemplate: https://github.com/aymericzip/intlayer-vite-vue-template
 applicationShowcase: https://intlayer-vite-vue-template.vercel.app
 youtubeVideo: https://www.youtube.com/watch?v=IE3XWkZ6a5U
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "स्थानीयकृत लिंक और नेविगेशन के लिए `localize` का उपयोग"
   - version: 8.9.0
     date: 2026-05-04
     changes: "सॉलिड useIntlayer API उपयोग को सीधे प्रॉपर्टी एक्सेस में अपडेट करें"
@@ -123,9 +126,9 @@ Intlayer को **घटक-स्तरीय सामग्री स्क�
 GitHub पर [एप्लिकेशन टेम्पलेट](https://github.com/aymericzip/intlayer-vite-vue-template) देखें।
 
 <Steps>
-<Step number={1} title="निर्भरताएँ स्थापित करें">
+<Step number={1} title="`intlayer init` के साथ क्विक सेटअप">
 
-npm का उपयोग करके आवश्यक पैकेज स्थापित करें:
+अपने प्रोजेक्ट के रूट में `init` कमांड चलाएँ:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -143,9 +146,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` ध्वज (flag) वैकल्पिक है। यदि आप एक AI एजेंट हैं तो `intlayer-cli init` का उपयोग करें।
+यह आपके फ्रेमवर्क और पैकेज मैनेजर को पहचानता है, फिर:
 
-> यह कमांड आपके एनवायरनमेंट को डिटेक्ट करेगी और आवश्यक पैकेज इंस्टॉल करेगी। उदाहरण के लिए:
+- आपके stack के लिए Intlayer पैकेज इंस्टॉल करता है
+- `intlayer.config.ts` कॉन्फ़िगरेशन फ़ाइल बनाता है
+- Intlayer टाइप्स को `tsconfig.json` में और `.intlayer` को `.gitignore` में जोड़ता है
+- `vite.config.ts` में `intlayer()` प्लगइन जोड़ता है
+- अगर आपका प्रोजेक्ट ESLint, oxlint या Prettier इस्तेमाल करता है, तो Intlayer के lint और Prettier प्लगइन रजिस्टर करता है
+
+`--interactive` के साथ, यह यह भी पूछता है कि locale आपके URLs में कैसे दिखे और आप अपना कंटेंट कैसे डिक्लेयर करते हैं, फिर आपको वैकल्पिक टूल जोड़ने देता है: AI अनुवाद, GitHub Actions workflows, एजेंट skills, MCP सर्वर, VS Code एक्सटेंशन और CMS।
+
+> AI एजेंट और CI jobs प्रॉम्प्ट का जवाब नहीं दे सकते: `npx intlayer init` को `--interactive` के बिना चलाएँ।
+
+जो पहले से सेट है उसे यह कमांड छोड़ देता है, इसलिए इसे दोबारा चलाना सुरक्षित है। सभी विकल्पों और सब-कमांड के लिए [`init` कमांड रेफ़रेंस](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/init.md) देखें।
+
+- [`init` कमांड रेफ़रेंस](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/init.md)
+
+अगर आपने `init` चलाया है, तो चरण 2 से 4 तक पूरे हो चुके हैं: बनी हुई फ़ाइलें जाँचें और `intlayer.config.ts` में अपने locales जोड़ें, फिर चरण 5 पर जाएँ।
+
+</Step>
+<Step number={2} title="Intlayer पैकेज इंस्टॉल करें">
+
+अपने पैकेज मैनेजर से पैकेज इंस्टॉल करें:
 
 ```bash packageManager="npm"
 npm install intlayer vue-intlayer
@@ -178,7 +200,7 @@ bun add vite-intlayer --dev
   Vite प्लगइन शामिल है जो Intlayer को [Vite बंडलर](https://vite.dev/guide/why.html#why-bundle-for-production) के साथ एकीकृत करता है, साथ ही उपयोगकर्ता की पसंदीदा भाषा का पता लगाने, कुकीज़ प्रबंधित करने, और URL पुनर्निर्देशन को संभालने के लिए मिडलवेयर भी प्रदान करता है।
 
 </Step>
-<Step number={2} title="अपने प्रोजेक्ट का कॉन्फ़िगरेशन">
+<Step number={3} title="अपने प्रोजेक्ट का कॉन्फ़िगरेशन">
 
 ### आर्किटेक्चर
 
@@ -230,7 +252,7 @@ export default config;
 - [कॉन्फ़िगरेशन दस्तावेज़](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md)
 
 </Step>
-<Step number={3} title="अपने Vite कॉन्फ़िगरेशन में Intlayer को एकीकृत करें">
+<Step number={4} title="अपने Vite कॉन्फ़िगरेशन में Intlayer को एकीकृत करें">
 
 अपने कॉन्फ़िगरेशन में intlayer प्लगइन जोड़ें।
 
@@ -248,7 +270,7 @@ export default defineConfig({
 > `intlayer()` Vite प्लगइन का उपयोग Intlayer को Vite के साथ एकीकृत करने के लिए किया जाता है। यह कंटेंट घोषणा फ़ाइलों के निर्माण को सुनिश्चित करता है और विकास मोड में उनका निरीक्षण करता है। यह Vite एप्लिकेशन के भीतर Intlayer पर्यावरण चर को परिभाषित करता है। इसके अतिरिक्त, यह प्रदर्शन को अनुकूलित करने के लिए उपनाम प्रदान करता है।
 
 </Step>
-<Step number={4} title="अपनी सामग्री घोषित करें">
+<Step number={5} title="अपनी सामग्री घोषित करें">
 
 अनुवाद संग्रहीत करने के लिए अपनी सामग्री घोषणाएँ बनाएं और प्रबंधित करें:
 
@@ -372,7 +394,7 @@ export default helloWorldContent;
 - [सामग्री घोषणा प्रलेखन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/content_file.md)
 
 </Step>
-<Step number={5} title="अपने कोड में Intlayer का उपयोग करें">
+<Step number={6} title="अपने कोड में Intlayer का उपयोग करें">
 
 अपने Vue एप्लिकेशन में Intlayer के अंतरराष्ट्रीयकरण फीचर्स का उपयोग करने के लिए, आपको सबसे पहले अपने मुख्य फ़ाइल में Intlayer सिंगलटन इंस्टेंस को रजिस्टर करना होगा। यह चरण महत्वपूर्ण है क्योंकि यह आपके एप्लिकेशन के सभी कंपोनेंट्स को अंतरराष्ट्रीयकरण संदर्भ प्रदान करता है, जिससे अनुवाद आपके कंपोनेंट ट्री में कहीं भी सुलभ हो जाते हैं।
 
@@ -470,7 +492,7 @@ Intlayer आपकी सामग्री तक पहुंचने के 
   - या `const { myContent } = useIntlayer(\"myContent\");` का उपयोग करें और `{{ myContent}}` / `<myContent/>` से सामग्री को डिस्ट्रक्चर करें।
 
 </Step>
-<Step number={6} title="अपनी सामग्री की भाषा बदलें" isOptional={true}>
+<Step number={7} title="अपनी सामग्री की भाषा बदलें" isOptional={true}>
 
 अपनी सामग्री की भाषा बदलने के लिए, आप `useLocale` कॉम्पोज़ेबल द्वारा प्रदान किया गया `setLocale` फ़ंक्शन उपयोग कर सकते हैं। यह फ़ंक्शन एप्लिकेशन की लोकल सेट करने और सामग्री को तदनुसार अपडेट करने की अनुमति देता है।
 
@@ -538,7 +560,7 @@ const content = useIntlayer("app"); // संबंधित intlayer घोष�
 ```
 
 </Step>
-<Step number={7} title="अपने एप्लिकेशन में स्थानीयकृत राउटिंग जोड़ें" isOptional={true}>
+<Step number={8} title="अपने एप्लिकेशन में स्थानीयकृत राउटिंग जोड़ें" isOptional={true}>
 
 Vue एप्लिकेशन में स्थानीयकृत राउटिंग जोड़ना आमतौर पर Vue Router का उपयोग करके लोकल प्रीफिक्स के साथ किया जाता है। यह प्रत्येक भाषा के लिए अद्वितीय रूट बनाता है, जो SEO और SEO-अनुकूल URL के लिए उपयोगी है।
 
@@ -679,7 +701,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={8} title="जब स्थानीयता बदलती है तो URL बदलें" isOptional={true}>
+<Step number={9} title="जब स्थानीयता बदलती है तो URL बदलें" isOptional={true}>
 
 जब उपयोगकर्ता भाषा बदलता है तो URL को स्वचालित रूप से अपडेट करने के लिए, आप `LocaleSwitcher` घटक को Vue Router का उपयोग करने के लिए संशोधित कर सकते हैं:
 
@@ -733,7 +755,7 @@ watch(
 </script>
 ```
 
-टिप: बेहतर SEO और पहुँच के लिए, स्थानीयकृत पृष्ठों से लिंक करने के लिए `<a href="/fr/home" hreflang="fr">` जैसे टैग का उपयोग करें, जैसा कि चरण 10 में दिखाया गया है। इससे खोज इंजन भाषा-विशिष्ट URL को सही ढंग से खोज और अनुक्रमित कर सकते हैं। SPA व्यवहार बनाए रखने के लिए, आप @click.prevent के साथ डिफ़ॉल्ट नेविगेशन को रोक सकते हैं, useLocale का उपयोग करके स्थानीयता बदल सकते हैं, और Vue Router का उपयोग करके प्रोग्रामेटिक रूप से नेविगेट कर सकते हैं।
+टिप: बेहतर SEO और पहुँच के लिए, स्थानीयकृत पृष्ठों से लिंक करने के लिए `<a href="/fr/home" hreflang="fr">` जैसे टैग का उपयोग करें, जैसा कि चरण 11 में दिखाया गया है। इससे खोज इंजन भाषा-विशिष्ट URL को सही ढंग से खोज और अनुक्रमित कर सकते हैं। SPA व्यवहार बनाए रखने के लिए, आप @click.prevent के साथ डिफ़ॉल्ट नेविगेशन को रोक सकते हैं, useLocale का उपयोग करके स्थानीयता बदल सकते हैं, और Vue Router का उपयोग करके प्रोग्रामेटिक रूप से नेविगेट कर सकते हैं।
 
 ```html
 <ol>
@@ -770,7 +792,7 @@ watch(
 ```
 
 </Step>
-<Step number={9} title="HTML भाषा और दिशा विशेषताओं को स्विच करें" isOptional={true}>
+<Step number={10} title="HTML भाषा और दिशा विशेषताओं को स्विच करें" isOptional={true}>
 
 जब आपका एप्लिकेशन कई भाषाओं का समर्थन करता है, तो वर्तमान लोकल के अनुसार `<html>` टैग के `lang` और `dir` विशेषताओं को अपडेट करना महत्वपूर्ण होता है। ऐसा करने से सुनिश्चित होता है कि:
 
@@ -830,107 +852,102 @@ useI18nHTMLAttributes();
 ```
 
 </Step>
-<Step number={10} title="एक स्थानीयकृत लिंक कॉम्पोनेंट बनाना" isOptional={true}>
+<Step number={11} title="एक स्थानीयकृत लिंक कॉम्पोनेंट बनाना" isOptional={true}>
 
-यह सुनिश्चित करने के लिए कि आपके एप्लिकेशन की नेविगेशन वर्तमान लोकल का सम्मान करती है, आप एक कस्टम `Link` कॉम्पोनेंट बना सकते हैं। यह कॉम्पोनेंट स्वचालित रूप से आंतरिक URL को वर्तमान भाषा के साथ प्रीफिक्स करता है। उदाहरण के लिए, जब एक फ्रेंच-भाषी उपयोगकर्ता "About" पेज के लिंक पर क्लिक करता है, तो वे `/about` के बजाय `/fr/about` पर पुनः निर्देशित होते हैं।
+तीन तरीकों में से एक चुनें: एक छोटा component (सबसे हल्का), `localize()` (router के types बनाए रखता है) या plugin का `navigation` option (कोई import बदलने की ज़रूरत नहीं, मौजूदा apps के लिए)।
 
-यह व्यवहार कई कारणों से उपयोगी है:
+<Tabs group="localized-link">
+  <Tab label="Component" value="component">
 
-- **SEO और उपयोगकर्ता अनुभव**: स्थानीयकृत URL खोज इंजन को भाषा-विशिष्ट पृष्ठों को सही ढंग से इंडेक्स करने में मदद करते हैं और उपयोगकर्ताओं को उनकी पसंदीदा भाषा में सामग्री प्रदान करते हैं।
-- **संगति**: अपने एप्लिकेशन में स्थानीयकृत लिंक का उपयोग करके, आप सुनिश्चित करते हैं कि नेविगेशन वर्तमान लोकल के भीतर ही रहता है, जिससे अप्रत्याशित भाषा परिवर्तन से बचा जा सके।
-- **रखरखाव योग्यता**: स्थानीयकरण लॉजिक को एकल घटक में केंद्रीकृत करने से URL प्रबंधन सरल हो जाता है, जिससे आपका कोडबेस बनाए रखना और विस्तार करना आसान हो जाता है क्योंकि आपका एप्लिकेशन बढ़ता है।
+एक component जो `localizeHref` से अपने destination को localize करता है:
 
-```vue fileName="src/components/Link.vue"
-<template>
-  <a :href="localizedHref" v-bind="$attrs">
-    <slot />
-  </a>
-</template>
-
-<script setup lang="ts">
-import { computed } from "vue";
-import { getLocalizedUrl } from "intlayer";
+```ts fileName="src/components/LocalizedLink.ts"
+import { localizeHref } from "intlayer";
+import { defineComponent, h } from "vue";
+import { RouterLink } from "vue-router";
 import { useLocale } from "vue-intlayer";
 
-const props = defineProps({
-  href: {
-    type: String,
-    required: true,
+export const LocalizedLink = defineComponent({
+  props: { to: { type: String, required: true } },
+  setup: (props, { slots }) => {
+    const { locale } = useLocale();
+
+    return () =>
+      h(RouterLink, { to: localizeHref(props.to, locale.value) }, slots);
   },
 });
-
-const { locale } = useLocale();
-
-// जांचें कि लिंक बाहरी है या नहीं
-const isExternalLink = computed(() => /^https?:\/\//.test(props.href || ""));
-
-// आंतरिक लिंक के लिए स्थानीयकृत href बनाएं
-const localizedHref = computed(() =>
-  isExternalLink.value ? props.href : getLocalizedUrl(props.href, locale.value)
-);
-</script>
 ```
 
-Vue Router के साथ उपयोग के लिए, एक राउटर-विशिष्ट संस्करण बनाएं:
+- बाहरी लिंक, relative paths (`#faq`, `../`) और फ़ाइलें (`/logo.png`) जैसी हैं वैसी ही रहती हैं।
 
-```vue fileName="src/components/RouterLink.vue"
-<template>
-  <router-link :to="localizedTo" v-bind="$attrs">
-    <slot />
-  </router-link>
-</template>
+कोड से navigate करते समय destination को इसी तरह localize करें। नीचे दिए गए hook के साथ, `router.push("/about")` `/fr/about` पर ले जाता है:
 
-<script setup lang="ts">
-import { computed } from "vue";
-import { getLocalizedUrl } from "intlayer";
+```ts fileName="src/composables/useLocalizedRouter.ts"
+import { localizeHref } from "intlayer";
+import { type Router, useRouter } from "vue-router";
 import { useLocale } from "vue-intlayer";
 
-const props = defineProps({
-  to: {
-    type: [String, Object],
-    required: true,
-  },
-});
+export const useLocalizedRouter = (): Router => {
+  const router = useRouter();
+  const { locale } = useLocale();
 
-const { locale } = useLocale();
-
-// router-link के लिए localized to-prop बनाएं
-const localizedTo = computed(() => {
-  if (typeof props.to === "string") {
-    return getLocalizedUrl(props.to, locale.value);
-  } else {
-    // यदि 'to' एक ऑब्जेक्ट है, तो path प्रॉपर्टी को स्थानीयकृत करें
-    return {
-      ...props.to,
-      path: getLocalizedUrl(props.to.path ?? "/", locale.value),
-    };
-  }
-});
-</script>
+  return {
+    ...router,
+    push: (to) => router.push(localizeHref(to, locale.value)),
+    replace: (to) => router.replace(localizeHref(to, locale.value)),
+  };
+};
 ```
 
-अपने एप्लिकेशन में इन कॉम्पोनेंट्स का उपयोग करें:
+  </Tab>
+  <Tab label="localize()" value="localize">
 
-```vue fileName="src/App.vue"
-<template>
-  <div>
-    <!-- Vue राउटर  -->
-    <RouterLink to="/">रूट</RouterLink>
-    <RouterLink to="/home">होम</RouterLink>
-    <!-- अन्य -->
-    <Link href="/">रूट</Link>
-    <Link href="/home">होम</Link>
-  </div>
-</template>
+`RouterLink` को `localize` से रैप करें: इसके props और types वैसे ही रहते हैं, और आंतरिक URL वर्तमान लोकेल के अनुसार स्थानीयकृत होते हैं। `/about` पर क्लिक करने वाला फ़्रेंच भाषी उपयोगकर्ता `/fr/about` पर पहुँचता है।
 
-<script setup lang="ts">
-import Link from "@components/Link.vue";
-import RouterLink from "@components/RouterLink.vue";
-</script>
+```ts fileName="src/components/LocalizedLink.ts"
+import { RouterLink } from "vue-router";
+import { localize } from "vue-intlayer/navigation";
+
+export const LocalizedLink = localize(RouterLink);
 ```
+
+- बाहरी लिंक, relative paths (`#faq`, `../`) और फ़ाइलें (`/logo.png`) जैसी हैं वैसी ही रहती हैं।
+- किसी दूसरे लोकेल से लिंक करने के लिए `locale` पास करें: `<LocalizedLink to="/about" locale="es">` `/es/about` पर ले जाता है।
+
+`localize` नेविगेशन hooks को भी रैप करता है। नीचे दिए गए hook के साथ, `router.push("/about")` `/fr/about` पर ले जाता है:
+
+```ts fileName="src/composables/useLocalizedRouter.ts"
+import { useRouter } from "vue-router";
+import { localize } from "vue-intlayer/navigation";
+
+export const useLocalizedRouter = localize(useRouter);
+```
+
+  </Tab>
+  <Tab label="Plugin" value="plugin">
+
+`navigation` option build के समय, केवल आपके कोड में, `RouterLink`, `useRouter` (`vue-router`) को localize करता है: imports वैसे ही रहते हैं और `<RouterLink to="/about">` `/fr/about` पर ले जाता है।
+
+```ts fileName="vite.config.ts"
+import vue from "@vitejs/plugin-vue";
+import { defineConfig } from "vite";
+import { intlayer } from "vite-intlayer";
+import { vueRouterNavigation } from "vite-intlayer/navigation";
+
+export default defineConfig({
+  plugins: [vue(), intlayer({ navigation: vueRouterNavigation() })],
+});
+```
+
+templates में `<RouterLink>` वही है जिसे `app.use(router)` रजिस्टर करता है: जिन components में `RouterLink` इस्तेमाल होता है, उनमें उसे `vue-router` से import करें।
+
+plugin के साथ लिंक वर्तमान लोकेल का पालन करते हैं। किसी दूसरी भाषा के लिंक के लिए, जैसे language switcher में, `localize()` और उसका `locale` prop इस्तेमाल करें (पिछला tab)।
+
+  </Tab>
+</Tabs>
 
 </Step>
-<Step number={1} title="अपने घटकों की सामग्री निकालें" isOptional={true}>
+<Step number={12} title="अपने घटकों की सामग्री निकालें" isOptional={true}>
 
 यदि आपके पास मौजूदा कोडबेस है, तो हजारों फ़ाइलों को बदलना समय लेने वाला हो सकता है।
 
@@ -1261,7 +1278,7 @@ Extension के उपयोग के बारे में अधिक व�
 </Question>
 <Question title="दाएं से बाएं भाषाओं के लिए html lang और dir विशेषताएँ कैसे सेट करें?">
 
-चरण 9 इसे समझाता है। फ़ंक्शन `getHTMLTextDir` अरबी या हिब्रू के लिए `rtl` लौटाता है, जिससे आप रूट तत्व पर `lang` और `dir` बाइंड कर सकते हैं।
+चरण 10 इसे समझाता है। फ़ंक्शन `getHTMLTextDir` अरबी या हिब्रू के लिए `rtl` लौटाता है, जिससे आप रूट तत्व पर `lang` और `dir` बाइंड कर सकते हैं।
 
 </Question>
 <Question title="AI के साथ Vue ऐप का स्वचालित अनुवाद कैसे करें?">

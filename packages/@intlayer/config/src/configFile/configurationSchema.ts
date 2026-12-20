@@ -182,6 +182,9 @@ export const compilerSchema = z.object({
   output: z.optional(z.unknown()),
   noMetadata: z.optional(z.boolean()),
   saveComponents: z.optional(z.boolean()),
+  extractAttributes: z.optional(z.array(z.string())),
+  extractComponentProps: z.optional(z.boolean()),
+  cache: z.optional(z.boolean()),
 });
 
 export const dictionarySchema = z.object({
@@ -202,6 +205,7 @@ export const dictionarySchema = z.object({
 });
 
 export const intlayerConfigSchema = z.object({
+  preset: z.optional(z.union([z.string(), z.array(z.string())])),
   internationalization: z.optional(internationalizationSchema),
   routing: z.optional(routingSchema),
   content: z.optional(contentSchema),

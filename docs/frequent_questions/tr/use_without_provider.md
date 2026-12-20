@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-28
-updatedAt: 2026-10-02
+updatedAt: 2026-12-12
 priority: 4
 title: "Intlayer'ı global bir provider olmadan kullanabilir miyim?"
 description: "Intlayer içeriğini bir provider eklemeden okuma, locale'in sunucuda ve tarayıcıda nasıl çözümlendiği ve bir provider'a göre performans farkı."
@@ -8,7 +8,6 @@ keywords:
   - provider
   - IntlayerProvider
   - getIntlayer
-  - getIntlayerAsync
   - useIntlayer
   - locale
   - performans
@@ -50,15 +49,15 @@ Aynı çözümleme `getDictionary` için, [build optimizasyonunun](https://githu
 
 ### Next.js Server Components
 
-Next.js'te isteğin locale'i yalnızca asenkron olarak, `headers()` ve `cookies()` üzerinden okunabilir. `next-intlayer/server` içindeki `getLocale()` gibi onu bekleyen [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/intlayer/getIntlayerAsync.md) fonksiyonunu kullanın:
+Next.js'te isteğin locale'i yalnızca asenkron olarak, `headers()` ve `cookies()` üzerinden okunabilir. `next-intlayer/server` içindeki `getLocale()` gibi onu bekleyen [`await getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/intlayer/getIntlayer.md) fonksiyonunu kullanın:
 
-- [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/intlayer/getIntlayerAsync.md)
+- [`await getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/intlayer/getIntlayer.md)
 
 ```tsx
-import { getIntlayerAsync } from "intlayer";
+import { getIntlayer } from "intlayer";
 
 export const generateMetadata = async () => {
-  const { title } = await getIntlayerAsync("app"); // İsteğin locale'i
+  const { title } = await getIntlayer("app"); // İsteğin locale'i
 
   return { title };
 };

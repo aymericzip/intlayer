@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-10-08
+updatedAt: 2026-12-09
 priority: 7
 title: "next-intl から Intlayer への移行"
 description: "Next.js アプリを next-intl から Intlayer へ段階的に移行。まず @intlayer/next-intl アダプターで何も壊さずに始めます。"
@@ -93,9 +93,9 @@ author: aymericzip
 以下の手順は、コードを変更せずに既存の`next-intl`アプリをIntlayer上で実行するために必要な最小限のステップです。
 
 <Steps>
-<Step number={1} title="依存関係のインストール">
+<Step number={1} title="`intlayer init` によるクイックセットアップ">
 
-Intlayerのコアパッケージと互換性アダプター`@intlayer/next-intl`をインストールします：
+プロジェクトのルートで `init` コマンドを実行します：
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -113,9 +113,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` フラグはオプションです。AI エージェントの場合は `intlayer-cli init` を使用してください。
+`next-intl` を検出し、コンポーネントを変更せずにその背後へ Intlayer を接続します：
 
-> このコマンドは環境を検出し、必要なパッケージをインストールします。例えば：
+- Intlayer、`@intlayer/next-intl` アダプタ、`syncJSON` プラグインをインストールする
+- `next-intl` を `devDependencies` に移動する（バンドル内ではアダプタがその代わりになるため）
+- 既存のメッセージファイルを参照する `syncJSON` プラグイン付きで `intlayer.config.ts` を作成する
+- `next.config.ts` をアダプタのプラグインでラップする
+- ルート、プロバイダー、レイアウトには手を加えない
+
+`--interactive` を付けると、オプションのツールも追加できます：AI 翻訳、GitHub Actions ワークフロー、エージェント用 skills、MCP サーバー、VS Code 拡張機能、CMS。
+
+> AI エージェントや CI ジョブはプロンプトに回答できません。`--interactive` を付けずに `npx intlayer init` を実行してください。
+
+設定済みの項目はスキップされるため、何度実行しても安全です。すべてのオプションとサブコマンドは [`init` コマンドのリファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/init.md) を参照してください。
+
+- [`init` コマンドのリファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/init.md)
+
+`init` を実行した場合、ステップ 2 から 4 は完了しています。生成されたファイルを確認すれば、クイック移行は完了です。
+
+</Step>
+<Step number={2} title="Intlayer パッケージのインストール">
+
+Intlayerのコアパッケージと互換性アダプター`@intlayer/next-intl`をインストールします：
 
 ```bash packageManager="npm"
 npm install intlayer next-intlayer @intlayer/next-intl @intlayer/sync-json-plugin
@@ -136,7 +155,7 @@ bun add intlayer next-intlayer @intlayer/next-intl @intlayer/sync-json-plugin
 > `next-intl`はインストールしたままにしておいてください。**URLルーティング** (`createNavigation`、`createMiddleware`、`Link`、`redirect`、`usePathname`、`useRouter`) のために引き続き必要です。互換性アダプターはルーティングレイヤーを置き換え**ません**。
 
 </Step>
-<Step number={2} title="Intlayerの設定">
+<Step number={3} title="Intlayerの設定">
 
 `intlayer init`コマンドにより、初期の`intlayer.config.ts`ファイルが作成されます。既存のロケールに合わせて設定を更新し、`syncJSON`プラグインがメッセージファイルを指すようにします：
 
@@ -174,7 +193,7 @@ export default config;
 - [設定ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)
 
 </Step>
-<Step number={3} title="IntlayerプラグインをNext.jsに追加する">
+<Step number={4} title="IntlayerプラグインをNext.jsに追加する">
 
 既存のNext.js設定を`@intlayer/next-intl/plugin`の`createNextIntlPlugin`でラップします。このラッパーは`withIntlayer`を合成**しつつ**、`next-intl` → `@intlayer/next-intl`のエイリアスを登録します：
 
@@ -191,7 +210,7 @@ export default withIntlayer(nextConfig);
 
 > `createNextIntlPlugin()`は`withIntlayer`をラップし、**Webpack**または**Turbopack**を自動検出して、コンテンツ監視や辞書のコンパイルをフックアップし、最も重要なこととして**モジュールエイリアスを注入**します。これにより、既存の`import … from 'next-intl'`への呼び出しがビルド時に透過的に`@intlayer/next-intl`にリダイレクトされます。`next-intl/routing`のエントリは実際のパッケージを指し続けます。ソースファイルの変更は不要です。
 >
-> 通常の`next-intlayer/server`の`withIntlayer`を使用したい場合は、辞書はコンパイルされますがエイリアスは追加され**ません**、その場合、インポートを手動で`@intlayer/next-intl`に変更する必要があります（ステップ4を参照）。
+> 通常の`next-intlayer/server`の`withIntlayer`を使用したい場合は、辞書はコンパイルされますがエイリアスは追加され**ません**、その場合、インポートを手動で`@intlayer/next-intl`に変更する必要があります（ステップ5を参照）。
 
 > **`getRequestConfig`や`loadMessages`は不要になります。** `next-intl`では、リクエストごとに`getRequestConfig`を介してJSONメッセージバンドルを読み込む`src/i18n.ts`ファイルを作成する必要がありました。Intlayerはすべての辞書を**ビルド時**にコンパイルするため、実行時のロードステップはありません。このファイルは完全に削除できます（引き続き`createNavigation`を使用する場合は、ルーティングの部分だけを残してください）。
 
@@ -219,7 +238,7 @@ export default withIntlayer(nextConfig);
 以下のステップはオプションであり、段階的に行うことができます。これにより、ビジュアルエディタ、CMS、型付けされたコンテンツファイル、AIを利用した翻訳自動化など、Intlayerの全機能が解放されます。
 
 <Steps>
-<Step number={4} title="インポートの明示的な変更（オプション）" isOptional={true}>
+<Step number={5} title="インポートの明示的な変更（オプション）" isOptional={true}>
 
 `createNextIntlPlugin()`ラッパーは既にバンドラレベルでの`next-intl` → `@intlayer/next-intl`のエイリアス化を処理しています。ソースファイル内で依存関係を明示的にしたい場合（および代わりに通常の`withIntlayer`プラグインを使用する場合）、手動でインポート名を変更できます：
 
@@ -245,7 +264,7 @@ export default withIntlayer(nextConfig);
 > または、`@intlayer/next-intl/routing`から`defineRouting`を使用することで、`intlayer.config.ts`のロケール設定を自動的にマージすることができます。
 
 </Step>
-<Step number={5} title="AIを利用した翻訳自動化の有効化" isOptional={true}>
+<Step number={6} title="AIを利用した翻訳自動化の有効化" isOptional={true}>
 
 Intlayerが設定されたら、CLIを使用して、お好みのLLMを使用し不足している翻訳を自動入力することができます：
 

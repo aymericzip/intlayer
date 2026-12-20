@@ -1,5 +1,5 @@
+import { describe, expect, it, vi } from 'bun:test';
 import type { FastifyReply } from 'fastify';
-import { describe, expect, it, vi } from 'vitest';
 import { beginServerSentEventStream } from './serverSentEvents';
 
 const createReplyMock = (

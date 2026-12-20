@@ -1,5 +1,5 @@
+import { describe, expect, test } from 'bun:test';
 import { render, screen } from '@testing-library/react';
-import { describe, expect, test } from 'vitest';
 import { Button } from './Button';
 
 describe('Button', () => {
@@ -22,5 +22,26 @@ describe('Button', () => {
     const labelResult = buttonByTestID.getAttribute('aria-label');
 
     expect(labelResult).toBe(buttonLabel);
+  });
+
+  test('keeps centered text between equal side slots while loading', () => {
+    const buttonContent = 'Save';
+
+    render(
+      <Button label="save" isLoading>
+        {buttonContent}
+      </Button>
+    );
+
+    const textElement = screen.getByText(buttonContent);
+    const rowElement = textElement.parentElement;
+    const loaderElement = screen.getByTestId('loader');
+
+    expect(rowElement?.children).toHaveLength(3);
+    expect(rowElement?.firstElementChild?.className).toContain(
+      'flex-1 basis-0'
+    );
+    expect(rowElement?.lastElementChild?.className).toContain('flex-1 basis-0');
+    expect(rowElement?.firstElementChild?.contains(loaderElement)).toBe(true);
   });
 });

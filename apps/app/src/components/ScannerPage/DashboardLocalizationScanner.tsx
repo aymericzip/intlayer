@@ -153,6 +153,7 @@ export const DashboardLocalizationScanner: FC = () => {
           <p className="max-w-sm text-sm text-neutral">{noApplicationUrl}</p>
           <Link
             to={App_Dashboard_Projects_Path}
+            hash="configuration"
             color="text"
             variant="button"
             label={goToProjectSettings.value}
@@ -191,7 +192,7 @@ export const DashboardLocalizationScanner: FC = () => {
         </div>
 
         <ul
-          className="flex-1 divide-y divide-dotted divide-neutral/30 overflow-y-auto p-1"
+          className="flex flex-1 flex-col gap-0.5 overflow-y-auto p-1"
           aria-label={searchAriaLabel.value}
         >
           {isDiscovering ? (
@@ -208,19 +209,27 @@ export const DashboardLocalizationScanner: FC = () => {
               const isActive = selectedUrl === url;
 
               return (
-                <li key={url} className="py-0.5">
+                <li key={url}>
                   <Button
                     variant="hoverable"
                     color="text"
                     size="sm"
                     label={url}
                     onClick={() => handleSelectUrl(url)}
+                    textAlign="left"
                     className={cn(
-                      'w-full justify-start rounded text-start',
-                      isActive && 'bg-card font-medium text-text'
+                      'group w-full rounded-lg',
+                      isActive && 'bg-card'
                     )}
+                    isFullWidth
                   >
-                    <span className="block max-w-full truncate text-xs">
+                    <span
+                      dir="ltr"
+                      className={cn(
+                        'block w-full max-w-full truncate text-start font-mono text-xs font-normal transition-colors group-hover:text-text',
+                        isActive ? 'text-text' : 'text-neutral'
+                      )}
+                    >
                       {path}
                     </span>
                   </Button>

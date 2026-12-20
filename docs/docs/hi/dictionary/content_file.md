@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-09-27
+updatedAt: 2026-11-25
 priority: 8
 title: "कंटेंट डिक्लेरेशन फ़ाइलें (.content.ts)"
 description: "कंपोनेंट के पास .content फ़ाइलों में बहुभाषी कंटेंट घोषित करें: समर्थित फ़ॉर्मैट, फ़ाइल एक्सटेंशन और Intlayer उन्हें कैसे खोजता है।"
@@ -13,6 +13,9 @@ slugs:
   - concept
   - content
 history:
+  - version: 9.9.0
+    date: 2026-11-25
+    changes: "Schema वैलिडेशन गाइड का लिंक जोड़ा गया"
   - version: 9.1.0
     date: 2026-07-30
     changes: "चयन-आधारित सामग्री प्रस्तुत की गई"
@@ -412,7 +415,7 @@ Intlayer में एक शब्दकोश `Dictionary` प्रकार 
 
 #### `schema` (SchemaKeys)
 
-शब्दकोश सामग्री का स्कीमा। यदि सेट किया गया है, तो सामग्री को इस स्कीमा के खिलाफ मान्य किया जाएगा। यह आपको अपने Intlayer कॉन्फ़िगरेशन में परिभाषित कस्टम सत्यापन स्कीमा का उपयोग करके अपनी शब्दकोश सामग्री के लिए एक विशिष्ट संरचना लागू करने की अनुमति देता है।
+आपके Intlayer कॉन्फ़िगरेशन के `schemas` फ़ील्ड में घोषित schema का नाम। सेट होने पर, build के समय हर locale के लिए कंटेंट को इस schema से वैलिडेट किया जाता है, और आपके एडिटर में इसी से टाइप किया जाता है। देखें [Schema से डिक्शनरी वैलिडेट करें](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/schema.md).
 
 **उदाहरण:**
 
@@ -829,15 +832,13 @@ fileContent: file("./path/to/content.txt");
 
 एक सामग्री फ़ाइल एक डिफ़ॉल्ट ऑब्जेक्ट निर्यात करती है जो `Dictionary` प्रकार को संतुष्ट करता है:
 
-```typescript
-// example.content.ts
+```typescript fileName="example.content.ts"
 import { t, cond, nest, md, insert, file } from "intlayer";
 
 export default {
   key: "welcome-page",
   title: "स्वागत पृष्ठ सामग्री",
-  description:
-    "मुख्य स्वागत पृष्ठ के लिए सामग्री जिसमें हीरो सेक्शन और फीचर्स शामिल हैं",
+  description: "मुख्य स्वागत पृष्ठ के लिए सामग्री जिसमें हीरो सेक्शन और फीचर्स शामिल हैं",
   tags: ["पृष्ठ", "स्वागत", "मुख्यपृष्ठ"],
   content: {
     hero: {
@@ -953,8 +954,7 @@ content:
 
 प्रति-स्थान शब्दकोशों के लिए, `locale` गुण निर्दिष्ट करें:
 
-```typescript
-// welcome-page.en.content.ts
+```typescript fileName="welcome-page.en.content.ts"
 export default {
   key: "welcome-page",
   locale: "en",
@@ -967,8 +967,7 @@ export default {
 } satisfies Dictionary;
 ```
 
-```typescript
-// welcome-page.fr.content.ts
+```typescript fileName="welcome-page.fr.content.ts"
 export default {
   key: "welcome-page",
   locale: "fr",

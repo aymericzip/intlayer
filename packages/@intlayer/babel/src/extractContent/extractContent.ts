@@ -1,4 +1,3 @@
-import { execSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { extname, relative } from 'node:path';
 import type * as t from '@babel/types';
@@ -6,6 +5,7 @@ import * as ANSIColors from '@intlayer/config/colors';
 import {
   ATTRIBUTES_TO_EXTRACT,
   getExtractionIgnoreDirectives,
+  isTranslatableAttribute,
   shouldExtract,
 } from '@intlayer/config/extract';
 import { colorize, colorizePath, getAppLogger } from '@intlayer/config/logger';
@@ -15,9 +15,16 @@ import {
 } from '@intlayer/config/node';
 import { getProjectRequire } from '@intlayer/config/utils';
 import { getUnmergedDictionaries } from '@intlayer/dictionaries-entry/unmerged';
-import { detectFormatCommand } from '@intlayer/engine/cli';
+import { runFormatCommand } from '@intlayer/engine/cli';
 import type { IntlayerConfig } from '@intlayer/types/config';
+import type { SourceMap } from 'magic-string';
 import { extractTsContent, type SourceSelection } from './babelProcessor';
+import {
+  type CompilerCacheInput,
+  isCompilerCacheEnabled,
+  readCompilerCache,
+  writeCompilerCache,
+} from './compilerCache';
 import { writeContentHelper } from './contentWriter';
 import { processTsxFile } from './processTsxFile';
 import { extractDictionaryKeyFromPath, type PackageName } from './utils';
@@ -36,6 +43,12 @@ export type ExtractIntlayerOptions = {
    * The content is merged into the existing dictionary, never pruned.
    */
   selection?: SourceSelection;
+  /**
+   * Reuse the stored extraction of an unchanged source (`compiler.cache`).
+   * A cache hit skips `onExtract`: its dictionaries are already on disk.
+   * Ignored when the component is saved or a selection is extracted.
+   */
+  cache?: boolean;
   onExtract?: (result: {
     key: string;
     content: Record<string, string>;
@@ -51,7 +64,12 @@ type ExternalCompilerResult = {
 type ExternalCompilerOptions = {
   generateKey: typeof generateKey;
   shouldExtract: typeof shouldExtract;
-  attributesToExtract: typeof ATTRIBUTES_TO_EXTRACT;
+  attributesToExtract: readonly string[];
+  isTranslatableAttribute: (
+    elementName: string | undefined,
+    attributeName: string,
+    value: string
+  ) => boolean;
   extractDictionaryKeyFromPath: typeof extractDictionaryKeyFromPath;
   extractTsContent: (
     ast: unknown,
@@ -75,6 +93,8 @@ let svelteCompiler: SvelteCompiler | null = null;
 type InternalExtractResult = {
   extractedContentMap: Record<string, Record<string, string>> | null;
   transformedCode: string | null;
+  /** Source map of `transformedCode`, when the processor can produce one. */
+  createSourceMap?: () => SourceMap | null;
 };
 
 const formatCompilerResult = (
@@ -130,7 +150,15 @@ const processFileInternal = (
   const compilerCommonOptions: ExternalCompilerOptions = {
     generateKey,
     shouldExtract,
-    attributesToExtract: ATTRIBUTES_TO_EXTRACT,
+    attributesToExtract: [
+      ...ATTRIBUTES_TO_EXTRACT,
+      ...(configuration.compiler?.extractAttributes ?? []),
+    ],
+    isTranslatableAttribute: (elementName, attributeName, value) =>
+      isTranslatableAttribute(elementName, attributeName, value, {
+        attributes: configuration.compiler?.extractAttributes,
+        componentProps: configuration.compiler?.extractComponentProps,
+      }),
     extractDictionaryKeyFromPath,
     extractTsContent: (ast, code, keys, config, path) =>
       extractTsContent(
@@ -230,18 +258,7 @@ const processFileInternal = (
 
     if (saveComponent) {
       writeFileSync(filePath, modifiedFullCode);
-
-      const formatCommand = detectFormatCommand(configuration);
-      if (formatCommand) {
-        try {
-          execSync(formatCommand.replace('{{file}}', filePath), {
-            stdio: 'inherit',
-            cwd: dependencies.configuration.system.baseDir,
-          });
-        } catch (error) {
-          console.error(error);
-        }
-      }
+      runFormatCommand(filePath, configuration);
     }
 
     return {
@@ -266,6 +283,7 @@ const processFileInternal = (
       return {
         extractedContentMap: result.extractedContent,
         transformedCode: result.modifiedCode,
+        createSourceMap: result.createSourceMap,
       };
     }
   }
@@ -314,18 +332,7 @@ const handleExtractionSideEffects = async (
   }
 
   if (saveComponent) {
-    const formatCommand = detectFormatCommand(configuration);
-
-    if (formatCommand) {
-      try {
-        execSync(formatCommand.replace('{{file}}', filePath), {
-          stdio: 'inherit',
-          cwd: baseDir,
-        });
-      } catch (error) {
-        console.error(error);
-      }
-    }
+    runFormatCommand(filePath, configuration);
 
     appLogger(
       `${colorize('Compiler:', ANSIColors.GREY_DARK)} Updated component: ${colorizePath(relative(baseDir, filePath))}`
@@ -336,6 +343,11 @@ const handleExtractionSideEffects = async (
 type ExtractResult = {
   transformedCode: string | null;
   extractedContentMap: Record<string, Record<string, string>>;
+  /**
+   * Builds the source map of `transformedCode` (JS/TS files). Absent or
+   * returning `null` when no map can be produced.
+   */
+  createSourceMap?: () => SourceMap | null;
 };
 
 type ExtractContext = {
@@ -370,11 +382,83 @@ const buildContext = (
   };
 };
 
+/** Cache input of a call whose extraction may be reused, if any. */
+const getCacheInput = (
+  filePath: string,
+  packageName: PackageName,
+  fileText: string,
+  options: ExtractIntlayerOptions | undefined,
+  { configuration, saveComponent }: ExtractContext
+): CompilerCacheInput | undefined =>
+  options?.cache &&
+  !saveComponent &&
+  !options.selection &&
+  isCompilerCacheEnabled(configuration)
+    ? { filePath, code: fileText, packageName, configuration }
+    : undefined;
+
+/**
+ * Returns the stored extraction of an unchanged source: `null` when the
+ * file had nothing to extract, `undefined` on a cache miss.
+ */
+const readCachedExtraction = (
+  cacheInput: CompilerCacheInput | undefined,
+  { appLogger, baseDir }: ExtractContext
+): ExtractResult | null | undefined => {
+  if (!cacheInput) return undefined;
+
+  const cachedExtraction = readCompilerCache(cacheInput);
+
+  if (!cachedExtraction) return undefined;
+
+  appLogger(
+    `${colorize('Compiler:', ANSIColors.GREY_DARK)} Reused cached extraction of ${colorizePath(relative(baseDir, cacheInput.filePath))}`,
+    { isVerbose: true }
+  );
+
+  const hasNothingExtracted =
+    cachedExtraction.transformedCode === null &&
+    Object.keys(cachedExtraction.extractedContentMap).length === 0;
+
+  return hasNothingExtracted ? null : cachedExtraction;
+};
+
+/**
+ * Stores an extraction for the next build. The source map is built once and
+ * shared with the caller.
+ */
+const cacheExtraction = (
+  cacheInput: CompilerCacheInput | undefined,
+  result: ExtractResult | undefined
+): ExtractResult | undefined => {
+  if (!cacheInput) return result;
+
+  if (!result) {
+    writeCompilerCache(cacheInput, {
+      transformedCode: null,
+      extractedContentMap: {},
+    });
+
+    return result;
+  }
+
+  const sourceMap = result.createSourceMap?.() ?? null;
+  const resultWithSourceMap: ExtractResult = {
+    ...result,
+    createSourceMap: () => sourceMap,
+  };
+
+  writeCompilerCache(cacheInput, resultWithSourceMap);
+
+  return resultWithSourceMap;
+};
+
 export const extractContent = async (
   filePath: string,
   packageName: PackageName,
   options?: ExtractIntlayerOptions
 ): Promise<ExtractResult | undefined> => {
+  const context = buildContext(filePath, options);
   const {
     configuration,
     appLogger,
@@ -382,7 +466,19 @@ export const extractContent = async (
     unmergedDictionaries,
     saveComponent,
     componentExtension,
-  } = buildContext(filePath, options);
+  } = context;
+
+  const fileText = options?.code ?? readFileSync(filePath, 'utf-8');
+  const cacheInput = getCacheInput(
+    filePath,
+    packageName,
+    fileText,
+    options,
+    context
+  );
+  const cachedExtraction = readCachedExtraction(cacheInput, context);
+
+  if (cachedExtraction !== undefined) return cachedExtraction ?? undefined;
 
   if (componentExtension === '.vue' && !vueCompiler) {
     try {
@@ -404,7 +500,6 @@ export const extractContent = async (
     }
   }
 
-  const fileText = options?.code ?? readFileSync(filePath, 'utf-8');
   const dictionaryKey = extractDictionaryKey(
     filePath,
     fileText,
@@ -414,7 +509,7 @@ export const extractContent = async (
   const result = processFileInternal(
     filePath,
     packageName,
-    options,
+    { ...options, code: fileText },
     { vueCompiler, svelteCompiler, unmergedDictionaries, configuration },
     saveComponent,
     dictionaryKey
@@ -425,7 +520,7 @@ export const extractContent = async (
       `${colorize('Compiler:', ANSIColors.GREY_DARK)} No extractable text found in ${colorizePath(relative(baseDir, filePath))}`,
       { isVerbose: true }
     );
-    return undefined;
+    return cacheExtraction(cacheInput, undefined);
   }
 
   await handleExtractionSideEffects(
@@ -436,10 +531,12 @@ export const extractContent = async (
     saveComponent
   );
 
-  return {
+  // Stored once the dictionaries are written, so their state is fingerprinted
+  return cacheExtraction(cacheInput, {
     transformedCode: result.transformedCode,
     extractedContentMap: result.extractedContentMap,
-  };
+    createSourceMap: result.createSourceMap,
+  });
 };
 
 /**
@@ -457,6 +554,7 @@ export const extractContentSync = (
   packageName: PackageName,
   options?: ExtractIntlayerOptions
 ): ExtractResult | undefined => {
+  const context = buildContext(filePath, options);
   const {
     configuration,
     appLogger,
@@ -464,7 +562,19 @@ export const extractContentSync = (
     unmergedDictionaries,
     saveComponent,
     componentExtension,
-  } = buildContext(filePath, options);
+  } = context;
+
+  const fileText = options?.code ?? readFileSync(filePath, 'utf-8');
+  const cacheInput = getCacheInput(
+    filePath,
+    packageName,
+    fileText,
+    options,
+    context
+  );
+  const cachedExtraction = readCachedExtraction(cacheInput, context);
+
+  if (cachedExtraction !== undefined) return cachedExtraction ?? undefined;
 
   const requireFn = getProjectRequire();
 
@@ -491,7 +601,7 @@ export const extractContentSync = (
   const result = processFileInternal(
     filePath,
     packageName,
-    options,
+    { ...options, code: fileText },
     { vueCompiler, svelteCompiler, unmergedDictionaries, configuration },
     saveComponent
   );
@@ -501,7 +611,7 @@ export const extractContentSync = (
       `${colorize('Compiler:', ANSIColors.GREY_DARK)} No extractable text found in ${colorizePath(relative(baseDir, filePath))}`,
       { isVerbose: true }
     );
-    return undefined;
+    return cacheExtraction(cacheInput, undefined);
   }
 
   const { extractedContentMap, transformedCode } = result;
@@ -512,5 +622,11 @@ export const extractContentSync = (
     }
   }
 
-  return { transformedCode, extractedContentMap };
+  // The writes above are not awaited: a dictionary still missing on disk
+  // leaves the extraction uncached until the next build
+  return cacheExtraction(cacheInput, {
+    transformedCode,
+    extractedContentMap,
+    createSourceMap: result.createSourceMap,
+  });
 };

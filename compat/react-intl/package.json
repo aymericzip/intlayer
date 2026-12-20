@@ -1,6 +1,6 @@
 {
   "name": "@intlayer/react-intl",
-  "version": "9.8.0",
+  "version": "9.13.0-canary.0",
   "private": false,
   "description": "react-intl API adapter for intlayer — drop-in compatibility layer",
   "keywords": [
@@ -42,6 +42,9 @@
     "*": {
       "plugin": [
         "./dist/types/plugin/index.d.ts"
+      ],
+      "server": [
+        "./dist/types/server.d.ts"
       ]
     }
   },
@@ -49,6 +52,11 @@
     ".": {
       "types": "./dist/types/index.d.ts",
       "import": "./dist/esm/index.mjs"
+    },
+    "./server": {
+      "types": "./dist/types/server.d.ts",
+      "require": "./dist/cjs/server.cjs",
+      "import": "./dist/esm/server.mjs"
     },
     "./plugin": {
       "types": "./dist/types/plugin/index.d.ts",
@@ -61,18 +69,18 @@
     "build:ci": "bun --bun tsdown --config tsdown.config.ts",
     "clean": "bun --bun rimraf ./dist .turbo",
     "dev": "bun --bun tsdown --config tsdown.config.ts --watch",
-    "format": "oxfmt --check .",
-    "format:fix": "oxfmt .",
-    "lint": "oxlint .",
-    "lint:fix": "oxlint --fix .",
+    "format": "bun fmt --check",
+    "format:fix": "bun fmt",
+    "lint": "bun lint",
+    "lint:fix": "bun lint --fix",
     "prepublish": "cp -f ../../README.md ./README.md",
     "publish": "bun publish || true",
     "publish:canary": "bun publish --access public --tag canary || true",
-    "publish:ci": "bun ../../scripts/publish-package.mjs",
+    "publish:ci": "bun ../../scripts/publish-package.ts",
     "publish:latest": "bun publish --access public --tag latest || true",
-    "test": "bun --bun vitest run",
-    "test:watch": "bun --bun vitest",
-    "typecheck": "tsc --noEmit --project tsconfig.types.json"
+    "test": "bun exec 'bun check --no-follow-imports src/**/*.test-d.ts*' && bun test --isolate",
+    "test:watch": "bun test --isolate --watch",
+    "typecheck": "bun check --noEmit --project tsconfig.types.json"
   },
   "dependencies": {
     "@intlayer/config": "workspace:*",
@@ -85,20 +93,20 @@
   },
   "devDependencies": {
     "@types/node": "^26",
-    "@types/react": "19.3.0",
+    "@types/react": "19.3.4",
+    "@utils/compat-api-parity": "workspace:*",
     "@utils/ts-config": "workspace:*",
     "@utils/ts-config-types": "workspace:*",
     "@utils/tsdown-config": "workspace:*",
-    "react-intl": "^12.1.6",
-    "rimraf": "6.1.4",
-    "tsdown": "0.23.7",
-    "typescript": "7.0.2",
-    "vite": "8.3.8",
-    "vitest": "5.1.0"
+    "react-intl": "^13.0.0",
+    "rimraf": "6.1.5",
+    "tsdown": "0.23.11",
+    "typescript": "7.1.2",
+    "vite": "8.4.4"
   },
   "peerDependencies": {
-    "react": ">=16.0.0",
-    "react-dom": ">=16.0.0",
+    "react": ">=16.8.0",
+    "react-dom": ">=16.8.0",
     "react-intl": ">=10.1.13",
     "vite": ">=4.0.0"
   },

@@ -1,6 +1,6 @@
 import { Website_Contributors } from '@intlayer/design-system/routes';
 import { createFileRoute } from '@tanstack/react-router';
-import { defaultLocale, getIntlayerAsync } from 'intlayer';
+import { defaultLocale, getIntlayer } from 'intlayer';
 import { useIntlayer } from 'react-intlayer';
 import { BackgroundLayout } from '~/components/BackgroundLayout';
 import { ContributorsList } from '~/components/Contributors/ContributorsList';
@@ -18,7 +18,7 @@ export const Route = createFileRoute('/{-$locale}/contributors')({
 
     const [contributors, metadata, siteStructuredData] = await Promise.all([
       loadContributors(),
-      getIntlayerAsync('contributors-metadata', locale),
+      getIntlayer('contributors-metadata', locale),
       getSiteStructuredData({ data: locale }),
     ]);
 

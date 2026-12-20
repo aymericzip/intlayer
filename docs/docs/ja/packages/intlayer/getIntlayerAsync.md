@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-23
-updatedAt: 2026-10-08
+updatedAt: 2026-12-05
 priority: 5
 title: "getIntlayerAsync 関数ドキュメント | intlayer"
 description: "getIntlayerAsync で辞書のコンテンツを 1 つのロケール分だけ読み込み、他の言語をバンドルせずに取得します。"
@@ -22,6 +22,9 @@ slugs:
   - intlayer
   - getIntlayerAsync
 history:
+  - version: 9.11.0
+    date: 2026-12-05
+    changes: "非推奨: 代わりに await getIntlayer を使用"
   - version: 9.5.12
     date: 2026-09-28
     changes: "ロケール省略時、リクエストのロケール（Next.js の headers と cookies）を待機"
@@ -32,6 +35,8 @@ author: aymericzip
 ---
 
 # ドキュメント: `intlayer` の `getIntlayerAsync` 関数
+
+> **v9.11 以降非推奨。** [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/intlayer/getIntlayer.md#コンテンツを-await-する) は `await` できるようになり、同じ方法で単一のロケールを読み込みます。`await getIntlayerAsync("app", locale)` を `await getIntlayer("app", locale)` に置き換えてください。`getIntlayerAsync` は引き続き動作します。
 
 ## 説明
 

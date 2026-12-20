@@ -1,5 +1,5 @@
+import { describe, expect, it } from 'bun:test';
 import type { Dictionary } from '@intlayer/types/dictionary';
-import { describe, expect, it } from 'vitest';
 import { t } from '../transpiler';
 import { getMultilingualDictionary } from './getMultilingualDictionary';
 

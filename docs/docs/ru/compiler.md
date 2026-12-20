@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-11-12
+updatedAt: 2026-12-09
 priority: 8
 title: Intlayer Compiler | Автоматизированное извлечение контента для i18n
 description: "Автоматически извлекайте контент из компонентов с компилятором Intlayer для более быстрой i18n в Vite, Next.js и других."
@@ -21,6 +21,12 @@ slugs:
   - doc
   - compiler
 history:
+  - version: 9.11.0
+    date: 2026-12-09
+    changes: "Исправлена подсказка по настройке компилятора через `intlayer init --interactive`"
+  - version: 9.9.7
+    date: 2026-12-02
+    changes: "Extract `description` by default, add `extractAttributes`, `extractComponentProps` and `cache`, document module-scope strings after a locale switch"
   - version: 9.7.4
     date: 2026-11-12
     changes: "Extract single capitalized words, add intlayer-ignore comment directives"
@@ -34,9 +40,12 @@ history:
     date: 2025-11-27
     changes: "Выпуск Compiler"
 author: aymericzip
+youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1230s
 ---
 
 # Intlayer Compiler: Автоматизированное извлечение контента для i18n
+
+<iframe title="Всё об i18n: полное руководство по интернационализации веба" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=1230&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 ## Что такое Intlayer Compiler?
 
@@ -79,7 +88,7 @@ author: aymericzip
 
 ## Использование
 
-> Самый быстрый способ подключить компилятор, интерактивная настройка: выполните `npx intlayer init --interactive` и выберите **Compiler**. В Next.js и Vite он активируется автоматически, как только установлено `compiler.enabled` и настроен путь `compiler.output`.
+> Быстрее всего подключить компилятор через `npx intlayer init --interactive`: когда команда спросит, как вы объявляете контент, выберите вариант с файлами `.content` (мультиязычный или по локалям), и она сама задаст `compiler.output`. См. [справку по команде `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/init.md). В Next.js и Vite компилятор включается автоматически, как только задан `compiler.enabled` и настроен путь `compiler.output`.
 
 <Tabs>
  <Tab value='vite'>
@@ -274,6 +283,23 @@ const config: IntlayerConfig = {
      * Префикс ключа словаря
      */
     dictionaryKeyPrefix: "", // Добавьте необязательный префикс для извлеченных ключей словаря
+
+    /**
+     * Атрибуты, извлекаемые на каждом элементе, в дополнение к встроенным
+     * `title`, `description`, `placeholder`, `alt`, `aria-label` и `label`.
+     */
+    extractAttributes: ["subtitle", "tooltip"],
+
+    /**
+     * Также извлекать строковые пропсы компонентов, похожие на обычный текст
+     * (`<SettingsRow hint="Shown in the sidebar" />`).
+     */
+    extractComponentProps: false,
+
+    /**
+     * Повторно использовать извлечение неизменённых компонентов между сборками.
+     */
+    cache: true,
   },
 };
 ````
@@ -336,6 +362,56 @@ const config: IntlayerConfig = {
   - _Тип_: `boolean`
   - _По умолчанию_: `false`
   - _Описание_: Указывает, должны ли компоненты сохраняться после трансформации.
+
+- **extractAttributes**:
+  - _Тип_: `string[]`
+  - _По умолчанию_: `undefined`
+  - _Описание_: Атрибуты, извлекаемые на каждом элементе, в дополнение к встроенным `title`, `description`, `placeholder`, `alt`, `aria-label` и `label`. Применяется к компонентам React, Vue и Svelte.
+  - _Пример_: `extractAttributes: ['subtitle', 'tooltip']`
+
+- **extractComponentProps**:
+  - _Тип_: `boolean`
+  - _По умолчанию_: `false`
+  - _Описание_: Также извлекает строковые пропсы компонентов, похожие на обычный текст, например `<SettingsRow hint="Shown in the sidebar" />`.
+  - _Примечание_: Применяется только к элементам с заглавной буквы (`SettingsRow`, `Menu.Item`) и к значениям из двух и более слов. Пропсы идентификаторов и стилей никогда не извлекаются: `className`, `variant`, `href`, `type`, `size`, `*Id`, `data-*`, `on*`…
+
+- **cache**:
+  - _Тип_: `boolean`
+  - _По умолчанию_: `true`
+  - _Описание_: Повторно использует результат извлечения компонента, если с последней сборки не изменились ни его исходный код, ни конфигурация компилятора, ни его декларация контента, поэтому повторная сборка не извлекает те же компоненты заново. Результаты хранятся в `.intlayer/cache/compiler`.
+  - _Примечание_: Изменение компонента или файла контента, в который он был извлечён, приводит к повторному извлечению только этого компонента. Установите `false`, чтобы извлекать все компоненты при каждой сборке.
+
+### Извлекаемые атрибуты
+
+В шаблонах JSX, Vue и Svelte компилятор извлекает строковое значение этих атрибутов на каждом элементе: `title`, `description`, `placeholder`, `alt`, `aria-label` и `label`.
+
+```tsx
+<SettingsRow title="Theme" description="Choose how the app looks" />
+// → <SettingsRow title={content.theme.value} description={content.chooseHowTheAppLooks.value} />
+```
+
+Добавьте другие атрибуты через `compiler.extractAttributes` или позвольте компилятору выбирать пропсы ваших компонентов, похожие на обычный текст, с помощью `compiler.extractComponentProps`. Чтобы исключить отдельное значение из словаря, отметьте его директивой `intlayer-ignore-next-line` (см. ниже).
+
+### Строки, объявленные на уровне модуля
+
+Строки, объявленные вне компонента (константа, массив конфигурации), читаются при загрузке модуля. Вместо этого компилятор читает их словарь при каждом обращении, поэтому они следуют за сменой локали:
+
+```ts fileName="src/settings/labels.ts"
+export const SETTINGS = [{ id: "theme", label: "Theme" }];
+
+// Скомпилировано в:
+const content = () => getIntlayer("labels");
+export const SETTINGS = [
+  {
+    id: "theme",
+    get label() {
+      return content().theme;
+    },
+  },
+];
+```
+
+Свойства объектов становятся геттерами, а функции читают словарь в момент вызова. Значение, вычисленное один раз на уровне модуля, например `const LABEL = "Theme"` или строка внутри массива, сохраняет локаль того момента. Сборка перечисляет такие строки в предупреждении. Перенесите их в компонент, функцию или свойство объекта, чтобы они следовали за локалью.
 
 ### Исключение строк из извлечения
 

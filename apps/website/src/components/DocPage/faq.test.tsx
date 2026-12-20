@@ -1,6 +1,6 @@
+import { describe, expect, it } from 'bun:test';
 import { MarkdownRenderer } from '@intlayer/design-system/mark-down-render';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
 import { FAQ, INITIAL_VISIBLE_QUESTIONS_COUNT, Question } from './FAQ';
 
 /** Builds `count` uniquely-titled questions, so fixtures track the threshold. */

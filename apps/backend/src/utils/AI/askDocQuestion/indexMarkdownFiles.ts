@@ -145,6 +145,15 @@ export const indexMarkdownFiles = async (): Promise<void> => {
     quiet: true,
   });
 
+  // Without a key every call fails and the chunks would be written as empty
+  // vectors, which also materializes the folder in a sparse checkout
+  if (!process.env.OPENAI_API_KEY) {
+    logger.warn(
+      'OPENAI_API_KEY is not set, skipping the doc embeddings indexation'
+    );
+    return;
+  }
+
   // Retrieve documentation and blog posts in English locale
   const frequentQuestions = await getFrequentQuestions();
   const docs = await getDocs();

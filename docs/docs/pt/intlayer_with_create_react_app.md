@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-10-08
+updatedAt: 2026-12-12
 priority: 3
 title: "i18n no Create React App: guia completo de tradução"
 description: "Configure o Intlayer em um projeto Create React App: conteúdo tipado ao lado dos componentes, seletor de idioma e traduções carregadas por locale."
@@ -18,6 +18,9 @@ slugs:
   - create-react-app
 applicationTemplate: https://github.com/aymericzip/intlayer-react-cra-template
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "Usar `localize` para links e navegação localizados"
   - version: 8.9.0
     date: 2026-05-04
     changes: "Atualizar o uso da API useIntlayer do Solid para acesso direto a propriedades"
@@ -96,9 +99,9 @@ Mais do que apenas uma solução i18n, o Intlayer fornece um **[editor visual] a
 ## Guia Passo a Passo para Configurar o Intlayer em uma Aplicação React
 
 <Steps>
-<Step number={1} title="Instalar Dependências">
+<Step number={1} title="Configuração rápida com `intlayer init`">
 
-Instale os pacotes necessários usando npm:
+Execute o comando `init` na raiz do seu projeto:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -116,9 +119,27 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> a flag `--interactive` é opcional. Use `intlayer-cli init` se você for um agente de IA.
+Ele detecta seu framework e seu gerenciador de pacotes e, em seguida:
 
-> Este comando detectará seu ambiente e instalará os pacotes necessários. Por exemplo:
+- instala os pacotes do Intlayer para a sua stack
+- cria o arquivo de configuração `intlayer.config.ts`
+- adiciona os tipos do Intlayer ao `tsconfig.json` e `.intlayer` ao `.gitignore`
+- registra os plugins de lint e Prettier do Intlayer se o seu projeto usa ESLint, oxlint ou Prettier
+
+Com `--interactive`, ele também pergunta como o locale aparece nas suas URLs e como você declara seu conteúdo, e depois permite adicionar ferramentas opcionais: tradução com IA, workflows do GitHub Actions, skills para agentes, servidor MCP, extensão do VS Code e CMS.
+
+> Agentes de IA e jobs de CI não conseguem responder a prompts: execute `npx intlayer init` sem `--interactive`.
+
+O comando pula o que já está configurado, então você pode executá-lo novamente sem risco. Veja a [referência do comando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/cli/init.md) para todas as opções e subcomandos.
+
+- [Referência do comando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/cli/init.md)
+
+Se você executou o `init`, os passos 2 e 3 já estão feitos: revise os arquivos gerados e adicione seus locales em `intlayer.config.ts`, depois continue com o passo 4.
+
+</Step>
+<Step number={2} title="Instalar os pacotes do Intlayer">
+
+Instale os pacotes com o seu gerenciador de pacotes:
 
 ```bash packageManager="npm"
 npm install intlayer react-intlayer react-scripts-intlayer
@@ -149,7 +170,7 @@ bun add intlayer react-intlayer react-scripts-intlayer
 Inclui os comandos e plugins `react-scripts-intlayer` para integrar o Intlayer com a aplicação baseada no Create React App. Esses plugins são baseados no [craco](https://craco.js.org/) e incluem configuração adicional para o empacotador [Webpack](https://webpack.js.org/).
 
 </Step>
-<Step number={2} title="Configuração do seu projeto">
+<Step number={3} title="Configuração do seu projeto">
 
 Crie um arquivo de configuração para configurar os idiomas da sua aplicação:
 
@@ -176,7 +197,7 @@ export default config;
 - [documentação de configuração](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/configuration.md)
 
 </Step>
-<Step number={3} title="Integrar o Intlayer na Configuração do CRA">
+<Step number={4} title="Integrar o Intlayer na Configuração do CRA">
 
 Altere seus scripts para usar o react-intlayer
 
@@ -191,7 +212,7 @@ Altere seus scripts para usar o react-intlayer
 > Os scripts `react-scripts-intlayer` são baseados no [CRACO](https://craco.js.org/). Você também pode implementar sua própria configuração baseada no plugin craco do intlayer. [Veja o exemplo aqui](https://github.com/aymericzip/intlayer/blob/main/examples/react-app/craco.config.js).
 
 </Step>
-<Step number={4} title="Declarar Seu Conteúdo">
+<Step number={5} title="Declarar Seu Conteúdo">
 
 Crie e gerencie suas declarações de conteúdo para armazenar traduções:
 
@@ -242,7 +263,7 @@ export default appContent;
 > Se o seu arquivo de conteúdo incluir código TSX, você deve considerar importar `import React from "react";` no seu arquivo de conteúdo.
 
 </Step>
-<Step number={5} title="Utilize o Intlayer no Seu Código">
+<Step number={6} title="Utilize o Intlayer no Seu Código">
 
 Acesse seus dicionários de conteúdo em toda a sua aplicação:
 
@@ -296,7 +317,7 @@ export default App;
 > Para saber mais sobre o hook `useIntlayer`, consulte a [documentação](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/packages/react-intlayer/useIntlayer.md).
 
 </Step>
-<Step number={6} title="Alterar o idioma do seu conteúdo" isOptional={true}>
+<Step number={7} title="Alterar o idioma do seu conteúdo" isOptional={true}>
 
 Para alterar o idioma do seu conteúdo, você pode usar a função `setLocale` fornecida pelo hook `useLocale`. Essa função permite definir o idioma da aplicação e atualizar o conteúdo de acordo.
 
@@ -320,7 +341,7 @@ const LocaleSwitcher = () => {
 - [Documentação do Hook useLocale | react-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/packages/react-intlayer/useLocale.md)
 
 </Step>
-<Step number={7} title="Adicionar Rotas Localizadas à sua aplicação" isOptional={true}>
+<Step number={8} title="Adicionar Rotas Localizadas à sua aplicação" isOptional={true}>
 
 O objetivo deste passo é criar rotas únicas para cada idioma. Isso é útil para SEO e URLs amigáveis para SEO.
 Exemplo:
@@ -468,7 +489,7 @@ const App: FC = () => (
 ```
 
 </Step>
-<Step number={8} title="Alterar a URL quando o idioma muda" isOptional={true}>
+<Step number={9} title="Alterar a URL quando o idioma muda" isOptional={true}>
 
 Para alterar a URL quando o idioma muda, você pode usar a prop `onLocaleChange` fornecida pelo hook `useLocale`. Paralelamente, você pode usar os hooks `useLocation` e `useNavigate` do `react-router-dom` para atualizar o caminho da URL.
 
@@ -554,7 +575,7 @@ const LocaleSwitcher: FC = () => {
 - [Function `getHTMLTextDir`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/packages/intlayer/getHTMLTextDir.md)
 
 </Step>
-<Step number={9} title="Alterar os Atributos de Idioma e Direção do HTML" isOptional={true}>
+<Step number={10} title="Alterar os Atributos de Idioma e Direção do HTML" isOptional={true}>
 
 Quando sua aplicação suporta vários idiomas, é crucial atualizar os atributos `lang` e `dir` da tag `<html>` para corresponder ao idioma atual. Isso garante:
 
@@ -620,6 +641,99 @@ Ao aplicar essas alterações, sua aplicação irá:
 - Garantir que o atributo **language** (`lang`) reflita corretamente o idioma atual, o que é importante para SEO e para o comportamento do navegador.
 - Ajustar a **direção do texto** (`dir`) de acordo com o idioma, melhorando a legibilidade e usabilidade para idiomas com diferentes ordens de leitura.
 - Proporcionar uma experiência mais **acessível**, pois tecnologias assistivas dependem desses atributos para funcionar de forma otimizada.
+</Step>
+
+<Step number={11} title="Criando um Componente de Link Localizado" isOptional={true}>
+
+Escolha uma das três abordagens: um pequeno componente (a mais leve), `localize()` (mantém os tipos do router) ou a opção `navigation` do plugin (sem alterar imports, para apps existentes).
+
+<Tabs group="localized-link">
+  <Tab label="Componente" value="component">
+
+Um componente que localiza seu destino com `localizeHref`:
+
+```tsx fileName="src/components/Link.tsx" codeFormat={["typescript", "esm"]}
+import { localizeHref } from "intlayer";
+import { useLocale } from "react-intlayer";
+import { type LinkProps, Link as RouterLink } from "react-router-dom";
+
+export const Link = ({ to, ...props }: LinkProps) => {
+  const { locale } = useLocale();
+
+  return <RouterLink {...props} to={localizeHref(to, locale)} />;
+};
+```
+
+- Links externos, caminhos relativos (`#faq`, `../`) e arquivos (`/logo.png`) permanecem inalterados.
+
+No código, localize o destino da mesma forma. Com o hook abaixo, `navigate("/about")` leva a `/fr/about`:
+
+```tsx fileName="src/hooks/useLocalizedNavigate.ts" codeFormat={["typescript", "esm"]}
+import { localizeHref } from "intlayer";
+import { useLocale } from "react-intlayer";
+import { type NavigateOptions, type To, useNavigate } from "react-router-dom";
+
+export const useLocalizedNavigate = () => {
+  const navigate = useNavigate();
+  const { locale } = useLocale();
+
+  return (to: To, options?: NavigateOptions) =>
+    navigate(localizeHref(to, locale), options);
+};
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+Envolva `Link` (`react-router-dom`) com `localize`: as props e os tipos são mantidos, e as URLs internas são localizadas para o idioma atual. Um usuário francófono que clica em `/about` chega a `/fr/about`.
+
+```tsx fileName="src/components/Link.tsx" codeFormat={["typescript", "esm"]}
+import { localize } from "react-intlayer/navigation";
+import { Link as RouterLink } from "react-router-dom";
+
+export const Link = localize(RouterLink);
+```
+
+- Links externos, caminhos relativos (`#faq`, `../`) e arquivos (`/logo.png`) permanecem inalterados.
+- Passe `locale` para apontar para outro idioma: `<Link to="/about" locale="es">` aponta para `/es/about`.
+
+`localize` também envolve os hooks de navegação. Com o hook abaixo, `navigate("/about")` leva a `/fr/about`:
+
+```tsx fileName="src/hooks/useLocalizedNavigate.ts" codeFormat={["typescript", "esm"]}
+import { localize } from "react-intlayer/navigation";
+import { useNavigate } from "react-router-dom";
+
+export const useLocalizedNavigate = localize(useNavigate);
+```
+
+  </Tab>
+  <Tab label="Plugin" value="plugin">
+
+A opção `navigation` localiza `Link`, `NavLink`, `Navigate`, `useNavigate` (`react-router-dom`) no build, apenas no seu código: os imports não mudam e `<Link to="/about">` leva a `/fr/about`.
+
+Passe-a ao plugin do Intlayer em `craco.config.js` e execute `craco start` e `craco build` no lugar dos scripts de `react-scripts-intlayer`:
+
+```js fileName="craco.config.js"
+const {
+  intlayerCracoPlugin,
+  reactRouterNavigation,
+} = require("react-scripts-intlayer");
+
+module.exports = {
+  plugins: [
+    {
+      plugin: intlayerCracoPlugin,
+      options: { navigation: reactRouterNavigation() },
+    },
+  ],
+};
+```
+
+Com o plugin, os links seguem o idioma atual. Para um link para outro idioma, como em um seletor de idioma, use `localize()` e sua prop `locale` (aba anterior).
+
+  </Tab>
+</Tabs>
+
 </Step>
 
 </Steps>
@@ -755,14 +869,14 @@ Se você já planeja essa migração, faça-a primeiro e siga o [guia do Vite + 
 </Question>
 <Question title="Como configuro o roteamento localizado em um projeto Create React App?">
 
-Os passos 7 e 8 cobrem rotas localizadas e reescrita de URL na mudança de idioma. Se não desejar o locale no caminho da URL, defina `routing.mode` como `"no-prefix"` ou `"search-params"` para que ele seja resolvido a partir de cookies ou parâmetros de busca. Consulte a [referência de configuração](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/configuration.md).
+Os passos 8 e 9 cobrem rotas localizadas e reescrita de URL na mudança de idioma. Se não desejar o locale no caminho da URL, defina `routing.mode` como `"no-prefix"` ou `"search-params"` para que ele seja resolvido a partir de cookies ou parâmetros de busca. Consulte a [referência de configuração](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/configuration.md).
 
 - [referência de configuração](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/configuration.md)
 
 </Question>
 <Question title="Como lido com metadados de SEO em um app React renderizado exclusivamente no cliente?">
 
-Defina os atributos `lang` e `dir` no elemento `html` a partir do locale ativo, como mostrado no passo 9, e emita alternativas `hreflang` para cada locale declarado com `getMultilingualUrls`, incluindo `x-default`. Como o Create React App envia apenas um shell de página renderizado no cliente, prefira uma solução pré-renderizada ou renderizada no servidor como [TanStack Start](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_with_tanstack.md) ou [React Router v7](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_with_react_router_v7.md) para páginas que precisam de indexação rigorosa por robôs de busca.
+Defina os atributos `lang` e `dir` no elemento `html` a partir do locale ativo, como mostrado no passo 10, e emita alternativas `hreflang` para cada locale declarado com `getMultilingualUrls`, incluindo `x-default`. Como o Create React App envia apenas um shell de página renderizado no cliente, prefira uma solução pré-renderizada ou renderizada no servidor como [TanStack Start](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_with_tanstack.md) ou [React Router v7](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_with_react_router_v7.md) para páginas que precisam de indexação rigorosa por robôs de busca.
 
 - [TanStack Start](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_with_tanstack.md)
 - [React Router v7](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_with_react_router_v7.md)
@@ -770,7 +884,7 @@ Defina os atributos `lang` e `dir` no elemento `html` a partir do locale ativo, 
 </Question>
 <Question title="Como dou suporte a idiomas da direita para a esquerda (RTL), como Árabe ou Hebraico?">
 
-O passo 9 aborda isso. A função `getHTMLTextDir` retorna `ltr`, `rtl` ou `auto` para um locale, permitindo vincular `lang` e `dir` no elemento raiz a partir do locale ativo e deixando que as propriedades lógicas do CSS tratem da orientação do layout.
+O passo 10 aborda isso. A função `getHTMLTextDir` retorna `ltr`, `rtl` ou `auto` para um locale, permitindo vincular `lang` e `dir` no elemento raiz a partir do locale ativo e deixando que as propriedades lógicas do CSS tratem da orientação do layout.
 
 </Question>
 <Question title="Como traduzo o app automaticamente com IA?">

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-02
 priority: 5
 title: "intlayer fill : traduire les dictionnaires avec l'IA"
 description: "Complétez les traductions manquantes, auditez les existantes et traduisez vos dictionnaires Intlayer par IA depuis la CLI, en local ou en CI."
@@ -45,6 +45,7 @@ Cette commande analyse vos fichiers de déclaration de contenu pour détecter d�
 - Divise les fichiers JSON volumineux en chunks pour rester dans les limites de la fenêtre contextuelle du modèle d'IA.
 - Réessaye la traduction si le format de sortie est incorrect.
 - Intègre le contexte spécifique à l'application et au fichier pour améliorer la précision de la traduction.
+- Pour le contenu extrait par le compilateur, envoie le composant source avec les strings, pour que chacune soit traduite en sachant où elle est affichée (bouton, titre, placeholder…).
 - Préserve les traductions existantes en ne les remplaçant pas.
 - Traite les fichiers, chunks et locales en parallèle en utilisant un système de file d'attente pour augmenter la vitesse.
 
@@ -172,6 +173,8 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 - **`--build`** : Construire les dictionnaires avant de pousser pour s’assurer que le contenu est à jour. True forcera la construction, false sautera la construction, undefined permettra d’utiliser le cache de la construction.
 
 - **`--skip-metadata`** : Ignorer le remplissage des métadonnées manquantes (description, titre, tags) pour les dictionnaires.
+
+- **`--no-component-context`** : Ne pas envoyer à l'IA le composant source des dictionnaires extraits par le compilateur. Par défaut, le code du composant (tronqué à 30 000 caractères) est joint à la requête de traduction comme contexte.
 
 **Options de journalisation :**
 

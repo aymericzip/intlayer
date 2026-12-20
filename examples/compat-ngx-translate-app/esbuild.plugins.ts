@@ -1,4 +1,3 @@
-import { ngxTranslateEsbuildPlugin } from '@intlayer/ngx-translate/esbuild';
 import type { EsbuildPlugin } from 'angular-intlayer/esbuild';
 
 /**
@@ -22,11 +21,4 @@ const dedupeAngularPlugin: EsbuildPlugin = {
   },
 };
 
-export default [
-  dedupeAngularPlugin,
-  /**
-   * Resolves `@ngx-translate/core` to `@intlayer/ngx-translate` and registers
-   * angular-intlayer's build integration (dictionary build, optimize, purge).
-   */
-  ngxTranslateEsbuildPlugin(),
-];
+export default [dedupeAngularPlugin];

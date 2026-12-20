@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-23
-updatedAt: 2026-09-28
+updatedAt: 2026-12-05
 priority: 5
 title: "Documentação da função getIntlayerAsync | intlayer"
 description: "Use getIntlayerAsync para carregar e ler o conteúdo de um dicionário para um único locale, sem incluir os outros idiomas."
@@ -22,6 +22,9 @@ slugs:
   - intlayer
   - getIntlayerAsync
 history:
+  - version: 9.11.0
+    date: 2026-12-05
+    changes: "Obsoleto: use await getIntlayer em vez disso"
   - version: 9.5.12
     date: 2026-09-28
     changes: "Sem locale, aguarda o locale da requisição (headers e cookies do Next.js)"
@@ -32,6 +35,8 @@ author: aymericzip
 ---
 
 # Documentação: Função `getIntlayerAsync` em `intlayer`
+
+> **Obsoleto desde a v9.11.** [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/packages/intlayer/getIntlayer.md#aguardar-o-conteudo-com-await) agora pode ser aguardado com `await` e carrega um único locale da mesma forma. Substitua `await getIntlayerAsync("app", locale)` por `await getIntlayer("app", locale)`. `getIntlayerAsync` continua funcionando.
 
 ## Descrição
 

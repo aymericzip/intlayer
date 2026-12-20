@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-06
-updatedAt: 2026-10-08
+updatedAt: 2026-12-12
 priority: 9
 title: "Next.js 15 i18n - Guia completo para traduzir seu aplicativo"
 description: "Configure o Intlayer no Next.js 15 App Router: middleware de roteamento, params assíncronos, Server e Client Components, metadados e sitemap localizados."
@@ -20,6 +20,9 @@ applicationTemplate: https://github.com/aymericzip/intlayer-next-15-template
 applicationShowcase: https://next-15-intlayer-template-xt83.vercel.app
 youtubeVideo: https://www.youtube.com/watch?v=e_PPG7PTqGU
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "Usar `localize` para links e navegação localizados"
   - version: 8.9.0
     date: 2026-05-04
     changes: "Atualizar o uso da API useIntlayer do Solid para acesso direto a propriedades"
@@ -132,9 +135,9 @@ Mais do que apenas uma solução i18n, o Intlayer fornece um **[editor visual] a
 Veja [Application Template](https://github.com/aymericzip/intlayer-next-15-template) no GitHub.
 
 <Steps>
-<Step number={1} title="Instalar dependências">
+<Step number={1} title="Configuração rápida com `intlayer init`">
 
-Instale os pacotes necessários usando npm:
+Execute o comando `init` na raiz do seu projeto:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -152,9 +155,29 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> a flag `--interactive` é opcional. Use `intlayer-cli init` se você for um agente de IA.
+Ele detecta seu framework e seu gerenciador de pacotes e, em seguida:
 
-> Este comando detectará seu ambiente e instalará os pacotes necessários. Por exemplo:
+- instala os pacotes do Intlayer para a sua stack
+- cria o arquivo de configuração `intlayer.config.ts`
+- adiciona os tipos do Intlayer ao `tsconfig.json` e `.intlayer` ao `.gitignore`
+- envolve o `next.config.ts` com `withIntlayer()`
+- cria o `middleware.ts` e envolve seu layout com `IntlayerProvider`, movendo suas páginas para `app/[locale]` quando o locale faz parte da URL
+- registra os plugins de lint e Prettier do Intlayer se o seu projeto usa ESLint, oxlint ou Prettier
+
+Com `--interactive`, ele também pergunta como o locale aparece nas suas URLs e como você declara seu conteúdo, e depois permite adicionar ferramentas opcionais: tradução com IA, workflows do GitHub Actions, skills para agentes, servidor MCP, extensão do VS Code e CMS.
+
+> Agentes de IA e jobs de CI não conseguem responder a prompts: execute `npx intlayer init` sem `--interactive`.
+
+O comando pula o que já está configurado, então você pode executá-lo novamente sem risco. Veja a [referência do comando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/cli/init.md) para todas as opções e subcomandos.
+
+- [Referência do comando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/cli/init.md)
+
+Se você executou o `init`, os passos 2 a 4 já estão feitos: revise os arquivos gerados e adicione seus locales em `intlayer.config.ts`, depois continue com o passo 5.
+
+</Step>
+<Step number={2} title="Instalar os pacotes do Intlayer">
+
+Instale os pacotes com o seu gerenciador de pacotes:
 
 ```bash packageManager="npm"
 npm install intlayer next-intlayer
@@ -181,7 +204,7 @@ bun add intlayer next-intlayer
   O pacote que integra o Intlayer com o Next.js. Ele fornece provedores de contexto e hooks para internacionalização no Next.js. Além disso, inclui o plugin do Next.js para integrar o Intlayer com [Webpack](https://webpack.js.org/) ou [Turbopack](https://nextjs.org/docs/app/api-reference/turbopack), bem como middleware para detectar o idioma preferido do usuário, gerenciar cookies e lidar com redirecionamento de URL.
 
 </Step>
-<Step number={2} title="Configure Seu Projeto">
+<Step number={3} title="Configure Seu Projeto">
 
 Here is the final structure that we will make:
 
@@ -238,7 +261,7 @@ export default config;
 - [documentação de configuração](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/configuration.md)
 
 </Step>
-<Step number={3} title="Integre o Intlayer na sua Configuração Next.js">
+<Step number={4} title="Integre o Intlayer na sua Configuração Next.js">
 
 Configure seu setup Next.js para usar o Intlayer:
 
@@ -272,7 +295,7 @@ export default withIntlayer(nextConfig);
 > ```
 
 </Step>
-<Step number={4} title="Definir Rotas Dinâmicas de Locale">
+<Step number={5} title="Definir Rotas Dinâmicas de Locale">
 
 Remova tudo do `RootLayout` e substitua pelo seguinte código:
 
@@ -347,7 +370,7 @@ export default LocaleLayout;
 
 > O segmento de caminho `[locale]` é usado para definir o locale. Exemplo: `/en-US/about` se referirá a `en-US` e `/fr/about` a `fr`.
 
-> Nesta etapa, você encontrará o erro: `Error: Missing <html> and <body> tags in the root layout.`. Isso é esperado porque o arquivo `/app/page.tsx` não está mais em uso e pode ser removido. Em vez disso, o segmento de caminho `[locale]` ativará a página `/app/[locale]/page.tsx`. Consequentemente, as páginas estarão acessíveis via caminhos como `/en`, `/fr`, `/es` no seu navegador. Para definir o locale padrão como a página raiz, consulte a configuração do `middleware` no passo 7.
+> Nesta etapa, você encontrará o erro: `Error: Missing <html> and <body> tags in the root layout.`. Isso é esperado porque o arquivo `/app/page.tsx` não está mais em uso e pode ser removido. Em vez disso, o segmento de caminho `[locale]` ativará a página `/app/[locale]/page.tsx`. Consequentemente, as páginas estarão acessíveis via caminhos como `/en`, `/fr`, `/es` no seu navegador. Para definir o locale padrão como a página raiz, consulte a configuração do `middleware` no passo 8.
 
 Então, implemente a função `generateStaticParams` no Layout da sua aplicação.
 
@@ -366,7 +389,7 @@ export default LocaleLayout;
 > O Intlayer funciona com `export const dynamic = 'force-static';` para garantir que as páginas sejam pré-construídas para todos os locales.
 
 </Step>
-<Step number={5} title="Declare Seu Conteúdo">
+<Step number={6} title="Declare Seu Conteúdo">
 
 Crie e gerencie suas declarações de conteúdo para armazenar traduções:
 
@@ -416,7 +439,7 @@ export default pageContent;
 - [documentação de declaração de conteúdo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/dictionary/content_file.md)
 
 </Step>
-<Step number={6} title="Utilize o Conteúdo no Seu Código">
+<Step number={7} title="Utilize o Conteúdo no Seu Código">
 
 Acesse seus dicionários de conteúdo em toda a sua aplicação:
 
@@ -574,7 +597,7 @@ export const ServerComponentExample: FC = () => {
 - [Documentação do Hook useIntlayer | next-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/packages/next-intlayer/useIntlayer.md)
 
 </Step>
-<Step number={7} title="Configurar Middleware para Detecção de Localidade" isOptional={true}>
+<Step number={8} title="Configurar Middleware para Detecção de Localidade" isOptional={true}>
 
 Configure o middleware para detectar a localidade preferida do usuário:
 
@@ -611,7 +634,7 @@ export const middleware = multipleMiddlewares([
 ```
 
 </Step>
-<Step number={8} title="Internacionalização dos seus metadados" isOptional={true}>
+<Step number={9} title="Internacionalização dos seus metadados" isOptional={true}>
 
 No caso de você querer internacionalizar seus metadados, como o título da sua página, você pode usar a função `generateMetadata` fornecida pelo Next.js. Dentro dela, você pode recuperar o conteúdo da função `getIntlayer` para traduzir seus metadados.
 
@@ -715,7 +738,7 @@ export const generateMetadata = async ({
 > Saiba mais sobre a otimização de metadados [na documentação oficial do Next.js](https://nextjs.org/docs/app/building-your-application/optimizing/metadata).
 
 </Step>
-<Step number={9} title="Internacionalização do seu sitemap.xml e robots.txt" isOptional={true}>
+<Step number={10} title="Internacionalização do seu sitemap.xml e robots.txt" isOptional={true}>
 
 Para internacionalizar seu `sitemap.xml` e `robots.txt`, você pode usar a função `getMultilingualUrls` fornecida pelo Intlayer. Essa função permite gerar URLs multilíngues para seu sitemap.
 
@@ -781,7 +804,7 @@ export default robots;
 > Saiba mais sobre a otimização do sitemap [na documentação oficial do Next.js](https://nextjs.org/docs/app/api-reference/file-conventions/metadata/sitemap). Saiba mais sobre a otimização do robots.txt [na documentação oficial do Next.js](https://nextjs.org/docs/app/api-reference/file-conventions/metadata/robots).
 
 </Step>
-<Step number={10} title="Alterar o idioma do seu conteúdo" isOptional={true}>
+<Step number={11} title="Alterar o idioma do seu conteúdo" isOptional={true}>
 
 Para alterar o idioma do seu conteúdo no Next.js, a forma recomendada é usar o componente `Link` para redirecionar os usuários para a página localizada apropriada. O componente `Link` permite o pré-carregamento da página, o que ajuda a evitar um recarregamento completo da página.
 
@@ -848,7 +871,7 @@ export const LocaleSwitcher: FC = () => {
 "use client";
 
 import { useLocale } from "next-intlayer";
-import { getLocalizedUrl } from "intlayer";
+import { getLocalizedUrl, Locales } from "intlayer";
 
 // ... Resto do código
 
@@ -876,76 +899,103 @@ return (
 - [`getHTMLTextDir` function](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/packages/intlayer/getHTMLTextDir.md)
 
 </Step>
-<Step number={11} title="Criando um Componente de Link Localizado" isOptional={true}>
+<Step number={12} title="Criando um Componente de Link Localizado" isOptional={true}>
 
-Para garantir que a navegação da sua aplicação respeite o idioma atual, você pode criar um componente `Link` personalizado. Este componente adiciona automaticamente o prefixo do idioma atual às URLs internas. Por exemplo, quando um usuário que fala francês clica em um link para a página "Sobre", ele é redirecionado para `/fr/about` em vez de `/about`.
+Escolha uma das três abordagens: um pequeno componente (a mais leve), `localize()` (mantém os tipos do router) ou a opção `navigation` do plugin (sem alterar imports, para apps existentes).
 
-Esse comportamento é útil por várias razões:
+<Tabs group="localized-link">
+  <Tab label="Componente" value="component">
 
-- **SEO e Experiência do Usuário**: URLs localizadas ajudam os motores de busca a indexar corretamente páginas específicas por idioma e fornecem aos usuários conteúdo no idioma de sua preferência.
-- **Consistência**: Ao usar um link localizado em toda a sua aplicação, você garante que a navegação permaneça dentro do idioma atual, evitando mudanças inesperadas de idioma.
-- **Manutenção**: Centralizar a lógica de localização em um único componente simplifica o gerenciamento das URLs, tornando sua base de código mais fácil de manter e expandir conforme sua aplicação cresce.
-
-Abaixo está a implementação de um componente `Link` localizado em TypeScript:
+Um componente que localiza seu destino com `localizeHref`:
 
 ```tsx fileName="src/components/Link.tsx" codeFormat={["typescript", "esm"]}
 "use client";
 
-import { getLocalizedUrl } from "intlayer";
-import NextLink, { type LinkProps as NextLinkProps } from "next/link";
+import { localizeHref } from "intlayer";
 import { useLocale } from "next-intlayer";
-import type { PropsWithChildren, FC } from "react";
+import NextLink from "next/link";
+import type { ComponentProps } from "react";
 
-/**
- * Função utilitária para verificar se uma URL dada é externa.
- * Se a URL começar com http:// ou https://, é considerada externa.
- */
-export const checkIsExternalLink = (href?: string): boolean =>
-  /^https?:\/\//.test(href ?? "");
-
-/**
- * Um componente Link personalizado que adapta o atributo href com base no idioma atual.
- * Para links internos, ele usa `getLocalizedUrl` para prefixar a URL com o idioma (ex: /fr/about).
- * Isso garante que a navegação permaneça dentro do mesmo contexto de idioma.
- */
-export const Link: FC<PropsWithChildren<NextLinkProps>> = ({
-  href,
-  children,
-  ...props
-}) => {
+export const Link = ({ href, ...props }: ComponentProps<typeof NextLink>) => {
   const { locale } = useLocale();
-  const isExternalLink = checkIsExternalLink(href.toString());
 
-  // Se o link for interno e um href válido for fornecido, obtenha a URL localizada.
-  const hrefI18n: NextLinkProps["href"] =
-    href && !isExternalLink ? getLocalizedUrl(href.toString(), locale) : href;
-
-  return (
-    <NextLink href={hrefI18n} {...props}>
-      {children}
-    </NextLink>
-  );
+  return <NextLink {...props} href={localizeHref(href, locale)} />;
 };
 ```
 
-### Como Funciona
+- Links externos, caminhos relativos (`#faq`, `../`) e arquivos (`/logo.png`) permanecem inalterados.
 
-- **Detectando Links Externos**:  
-  A função auxiliar `checkIsExternalLink` determina se uma URL é externa. Links externos são mantidos inalterados porque não precisam de localização.
+No código, localize o destino da mesma forma. Com o hook abaixo, `router.push("/about")` leva a `/fr/about`:
 
-- **Recuperando a Localização Atual**:  
-  O hook `useLocale` fornece a localidade atual (por exemplo, `fr` para francês).
+```tsx fileName="src/hooks/useLocalizedRouter.ts" codeFormat={["typescript", "esm"]}
+"use client";
 
-- **Localizando a URL**:  
-  Para links internos (ou seja, não externos), `getLocalizedUrl` é usado para prefixar automaticamente a URL com a localidade atual. Isso significa que, se o usuário estiver em francês, passar `/about` como `href` será transformado em `/fr/about`.
+import { localizeHref } from "intlayer";
+import { useLocale } from "next-intlayer";
+import { useRouter } from "next/navigation";
 
-- **Retornando o Link**:  
-  O componente retorna um elemento `<a>` com a URL localizada, garantindo que a navegação seja consistente com a localidade.
+export const useLocalizedRouter = (): ReturnType<typeof useRouter> => {
+  const router = useRouter();
+  const { locale } = useLocale();
 
-Ao integrar este componente `Link` em toda a sua aplicação, você mantém uma experiência de usuário coerente e consciente do idioma, além de se beneficiar de uma melhor SEO e usabilidade.
+  return {
+    ...router,
+    push: (href, options) => router.push(localizeHref(href, locale), options),
+    replace: (href, options) =>
+      router.replace(localizeHref(href, locale), options),
+  };
+};
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+Envolva `Link` (`next/link`) com `localize`: as props e os tipos são mantidos, e as URLs internas são localizadas para o idioma atual. Um usuário francófono que clica em `/about` chega a `/fr/about`.
+
+```tsx fileName="src/components/Link.tsx" codeFormat={["typescript", "esm"]}
+"use client";
+
+import NextLink from "next/link";
+import { localize } from "next-intlayer/navigation";
+
+export const Link = localize(NextLink);
+```
+
+- Links externos, caminhos relativos (`#faq`, `../`) e arquivos (`/logo.png`) permanecem inalterados.
+- Passe `locale` para apontar para outro idioma: `<Link href="/about" locale="es">` aponta para `/es/about`.
+
+`localize` também envolve os hooks de navegação. Com o hook abaixo, `router.push("/about")` leva a `/fr/about`:
+
+```tsx fileName="src/hooks/useLocalizedRouter.ts" codeFormat={["typescript", "esm"]}
+"use client";
+
+import { useRouter } from "next/navigation";
+import { localize } from "next-intlayer/navigation";
+
+export const useLocalizedRouter = localize(useRouter);
+```
+
+  </Tab>
+  <Tab label="Plugin" value="plugin">
+
+A opção `navigation` localiza `Link` (`next/link`), `useRouter` (`next/navigation`) no build, apenas no seu código: os imports não mudam e `<Link href="/about">` leva a `/fr/about`.
+
+```ts fileName="next.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import type { NextConfig } from "next";
+import { withIntlayer } from "next-intlayer/server";
+
+const nextConfig: NextConfig = {};
+
+export default withIntlayer(nextConfig, { navigation: true });
+```
+
+Com o plugin, os links seguem o idioma atual. Para um link para outro idioma, como em um seletor de idioma, use `localize()` e sua prop `locale` (aba anterior).
+
+  </Tab>
+</Tabs>
 
 </Step>
-<Step number={12} title="Otimize o tamanho do seu bundle" isOptional={true}>
+<Step number={13} title="Otimize o tamanho do seu bundle" isOptional={true}>
 
 Se você precisar da locale ativa dentro de uma Server Action (por exemplo, para localizar emails ou executar lógica dependente da locale), chame `getLocale` de `next-intlayer/server`:
 
@@ -971,7 +1021,7 @@ export const myServerAction = async () => {
 > Isso garante que a localidade mais apropriada seja selecionada com base no contexto disponível.
 
 </Step>
-<Step number={13} title="Otimizar o tamanho do seu bundle" isOptional={true}>
+<Step number={14} title="Otimizar o tamanho do seu bundle" isOptional={true}>
 
 Ao usar o `next-intlayer`, os dicionários são incluídos no bundle para cada página por padrão. Para otimizar o tamanho do bundle, o Intlayer fornece um plugin SWC opcional que substitui inteligentemente as chamadas `useIntlayer` usando macros. Isso garante que os dicionários sejam incluídos apenas nos bundles das páginas que realmente os utilizam.
 
@@ -1175,17 +1225,17 @@ Não. O `routing.mode` aceita `"prefix-no-default"` (o padrão, `/about` para o 
 </Question>
 <Question title="Como adiciono tags hreflang e metadados localizados para SEO?">
 
-O passo 8 cobre `generateMetadata`, e o passo 9 aborda `sitemap.xml` e `robots.txt`. O helper `getMultilingualUrls` constrói o mapa `alternates.languages` para cada locale declarado, incluindo a entrada `x-default`, para que os mecanismos de busca entreguem a versão de idioma correta.
+O passo 9 cobre `generateMetadata`, e o passo 10 aborda `sitemap.xml` e `robots.txt`. O helper `getMultilingualUrls` constrói o mapa `alternates.languages` para cada locale declarado, incluindo a entrada `x-default`, para que os mecanismos de busca entreguem a versão de idioma correta.
 
 </Question>
 <Question title="Eu preciso do middleware?">
 
-Ele é quem detecta o locale do visitante e o redireciona para o prefixo correspondente, sendo essencial a menos que você gerencie o roteamento de locales por conta própria. O passo 7 mostra a configuração, incluindo o matcher que ignora rotas de API, assets estáticos e `_next`.
+Ele é quem detecta o locale do visitante e o redireciona para o prefixo correspondente, sendo essencial a menos que você gerencie o roteamento de locales por conta própria. O passo 8 mostra a configuração, incluindo o matcher que ignora rotas de API, assets estáticos e `_next`.
 
 </Question>
 <Question title="Como construo um componente Link localizado?">
 
-O passo 11 demonstra isso. O componente envolve o `Link` do Next.js e passa o `href` por meio de `getLocalizedUrl`, transformando um link interno escrito como `/about` em `/pt/about` para um visitante em português sem que você precise repetir o locale em cada chamada.
+O passo 12 demonstra isso. `localize` envolve o `Link` do Next.js, transformando um link interno escrito como `/about` em `/fr/about` para um visitante francês, sem que você precise repetir o idioma em cada chamada.
 
 </Question>
 <Question title="Como traduzo o app automaticamente com IA?">

@@ -5,7 +5,7 @@ import {
   Website_Playground,
 } from '@intlayer/design-system/routes';
 import { createFileRoute, getRouteApi } from '@tanstack/react-router';
-import { defaultLocale, getIntlayerAsync, getLocalizedPath } from 'intlayer';
+import { defaultLocale, getIntlayer, getLocalizedPath } from 'intlayer';
 import { lazy, Suspense } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { BackgroundLayout } from '~/components/BackgroundLayout';
@@ -32,7 +32,7 @@ export const Route = createFileRoute('/{-$locale}/_playground/playground')({
 
     const [metadata, siteStructuredData, softwareStructuredData] =
       await Promise.all([
-        getIntlayerAsync('playground-metadata', locale),
+        getIntlayer('playground-metadata', locale),
         getSiteStructuredData({ data: locale }),
         getSoftwareStructuredData({ data: locale }),
       ]);

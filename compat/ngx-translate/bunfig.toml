@@ -1,0 +1,6 @@
+[test]
+pathIgnorePatterns = ["**/dist/**"]
+preload = ["./test/setup.ts"]
+clearMocks = true
+mockReset = true
+restoreMocks = true

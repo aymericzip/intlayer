@@ -42,8 +42,7 @@ author: aymericzip
 
 העבר אפשרויות `proxy` לתוסף הראשי במקום לרשום את `intlayerProxy` בנפרד:
 
-```ts
-// vite.config.ts
+```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
 
@@ -60,8 +59,7 @@ export default defineConfig({
 
 ### באופן עצמאי (כאשר נדרש)
 
-```ts
-// vite.config.ts
+```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
 
@@ -110,8 +108,7 @@ app.use(handler);
 
 ### SSR בייצור (TanStack Start / Nitro דרך h3)
 
-```ts
-// server/middleware/intlayerProxy.ts
+```ts fileName="server/middleware/intlayerProxy.ts"
 import { fromNodeMiddleware } from "h3";
 import { createIntlayerProxyHandler } from "vite-intlayer";
 

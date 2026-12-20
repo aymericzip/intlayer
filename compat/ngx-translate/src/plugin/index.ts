@@ -9,6 +9,7 @@ import { getConfiguration } from '@intlayer/config/node';
 import { runOnce } from '@intlayer/engine/utils';
 import type { PluginOption } from 'vite';
 import { intlayer } from 'vite-intlayer';
+import { linkPartialDeclarationsPlugin } from './linkPartialDeclarations';
 
 /**
  * ngx-translate callers as the field-usage analysis must see them.
@@ -27,8 +28,9 @@ export const NGX_TRANSLATE_BUILD_CALLERS: CallerDescriptor[] =
   }));
 
 /**
- * Vite plugin for Angular apps built with Vite (Analog): wraps vite-intlayer
- * and aliases `@ngx-translate/core` to `@intlayer/ngx-translate`.
+ * Vite plugin for Angular apps built with Vite (Analog): wraps vite-intlayer,
+ * aliases `@ngx-translate/core` to `@intlayer/ngx-translate` and links the
+ * Angular declarations of that package.
  *
  * Angular CLI apps use `@intlayer/ngx-translate/esbuild` instead.
  */
@@ -84,6 +86,7 @@ export const ngxTranslateVitePlugin = (
   return [
     ...(Array.isArray(basePlugins) ? basePlugins : [basePlugins]),
     compatPlugin,
+    linkPartialDeclarationsPlugin(),
   ];
 };
 

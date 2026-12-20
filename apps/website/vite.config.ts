@@ -21,9 +21,14 @@ import { visualizer } from 'rollup-plugin-visualizer';
 import { defineConfig, loadEnv } from 'vite';
 import { intlayer } from 'vite-intlayer';
 import {
+  getRawMarkdownPathname,
+  prefersMarkdown,
+} from './server/markdownRewrite.ts';
+import {
   buildDynamicPrerenderPaths,
   staticPrerenderPaths,
 } from './src/siteRoutes.ts';
+import { LOCAL_DOC_ASSETS_PATH } from './src/utils/localDocAsset.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -99,8 +104,7 @@ const MD_REWRITE_PATTERN =
  */
 /**
  * Vite's command for the current run, captured so `closeBundle` can tell a real
- * production build from a dev server or a Vitest run — both of which also close
- * bundles, against directories that hold no shippable output.
+ * production build from a dev server that closes bundles without shipping them.
  */
 let viteCommand: 'build' | 'serve' | undefined;
 
@@ -164,17 +168,6 @@ const staticPagesPlugin = (options?: StaticPagesPluginOptions) => ({
 });
 
 /**
- * Same rewrite, driven by content negotiation instead of a `.md` suffix, so a
- * documentation URL answers with markdown when an agent asks for it while the
- * address stays unchanged. Mirrors `server/middleware/0.mdAcceptRewrite.ts`,
- * which performs the production-side rewrite.
- */
-const MD_ACCEPT_PATTERN =
-  /^(\/[a-z]{2}(?:-[A-Z]{2})?)?\/(doc|blog|frequent-questions)\/([^?]+)(\?.*)?$/;
-
-const NON_DOCUMENT_PATHS = new Set(['doc/search', 'doc/chat']);
-
-/**
  * Matches the API reference pages — `/doc/packages/...` and every localized
  * variant — which are excluded from prerendering: they are the largest part of
  * the page list, and are served on demand instead of being baked at build time.
@@ -182,33 +175,10 @@ const NON_DOCUMENT_PATHS = new Set(['doc/search', 'doc/chat']);
 const PACKAGE_DOC_PATH_PATTERN =
   /^(?:\/[a-z]{2}(?:-[A-Z]{2})?)?\/doc\/packages(?:\/|$)/;
 
-/** Compares Accept quality values so a browser is never served markdown. */
-const prefersMarkdown = (acceptHeader: string | undefined): boolean => {
-  if (!acceptHeader) return false;
-
-  let markdownQuality = 0;
-  let htmlQuality = 0;
-
-  for (const entry of acceptHeader.split(',')) {
-    const trimmed = entry.trim();
-    const mediaType = trimmed.split(';')[0]?.trim().toLowerCase();
-    const rawQuality = trimmed.match(/;\s*q=([0-9.]+)/)?.[1];
-    const parsedQuality =
-      rawQuality === undefined ? 1 : Number.parseFloat(rawQuality);
-    const quality = Number.isNaN(parsedQuality) ? 1 : parsedQuality;
-
-    if (mediaType === 'text/markdown') {
-      markdownQuality = Math.max(markdownQuality, quality);
-    } else if (mediaType === 'text/html') {
-      htmlQuality = Math.max(htmlQuality, quality);
-    }
-  }
-
-  return markdownQuality > 0 && markdownQuality >= htmlQuality;
-};
-
 const mdRawRewritePlugin = {
   name: 'md-raw-rewrite',
+  // Preserve the locale before the proxy strips prefixes from file URLs.
+  enforce: 'pre' as const,
   configureServer(server: {
     middlewares: {
       use: (
@@ -234,21 +204,46 @@ const mdRawRewritePlugin = {
       }
 
       const accept = req.headers?.accept;
-      if (prefersMarkdown(typeof accept === 'string' ? accept : undefined)) {
-        const acceptMatch = url.match(MD_ACCEPT_PATTERN);
-        if (acceptMatch) {
-          const locale = acceptMatch[1] ?? '';
-          const section = acceptMatch[2];
-          const slug = acceptMatch[3];
-          const query = acceptMatch[4] ?? '';
+      const queryStart = url.indexOf('?');
+      const pathname = queryStart < 0 ? url : url.slice(0, queryStart);
+      const query = url.slice(pathname.length);
+      const hasMarkdownSuffix = pathname.endsWith('.md');
 
-          if (
-            !slug.startsWith('raw/') &&
-            !NON_DOCUMENT_PATHS.has(`${section}/${slug}`)
-          ) {
-            req.url = `${locale}/${section}/raw/${slug}${query}`;
-          }
-        }
+      if (
+        hasMarkdownSuffix ||
+        prefersMarkdown(typeof accept === 'string' ? accept : undefined)
+      ) {
+        const rawPath = getRawMarkdownPathname(
+          hasMarkdownSuffix ? pathname.slice(0, -3) : pathname
+        );
+        if (rawPath) req.url = rawPath + query;
+      }
+      next();
+    });
+  },
+};
+
+/** Repository `docs/assets` folder, linked from docs through GitHub URLs. */
+const DOC_ASSETS_DIRECTORY = resolve(__dirname, '../../docs/assets');
+
+/**
+ * Dev only: maps `LOCAL_DOC_ASSETS_PATH` onto `docs/assets` through Vite's
+ * `/@fs/` route, which keeps its `server.fs` access checks. Lets docs render
+ * images that are not pushed to GitHub yet (see `getDocImageProps`).
+ */
+const localDocAssetsPlugin = {
+  name: 'local-doc-assets',
+  apply: 'serve' as const,
+  configureServer(server: {
+    middlewares: {
+      use: (
+        fn: (req: { url?: string }, _: unknown, next: () => void) => void
+      ) => void;
+    };
+  }) {
+    server.middlewares.use((req, _, next) => {
+      if (req.url?.startsWith(`${LOCAL_DOC_ASSETS_PATH}/`)) {
+        req.url = `/@fs${DOC_ASSETS_DIRECTORY}${req.url.slice(LOCAL_DOC_ASSETS_PATH.length)}`;
       }
       next();
     });
@@ -381,7 +376,7 @@ export default defineConfig(async ({ mode }) => {
       siteUrl,
       cmsUrl,
       mode === 'development' && editorUrl,
-    ],
+    ].filter(Boolean),
     'manifest-src': ["'self'"],
     'child-src': ["'self'", '*.googletagmanager.com'],
   };
@@ -445,6 +440,7 @@ export default defineConfig(async ({ mode }) => {
     plugins: [
       rawMarkdownPlugin,
       mdRawRewritePlugin,
+      localDocAssetsPlugin,
       nitro({
         preset: 'bun',
         serverDir: resolve(__dirname, 'server'),
@@ -459,7 +455,6 @@ export default defineConfig(async ({ mode }) => {
           '/logo.svg': { headers: immutableAssetHeaders },
           '/logo.png': { headers: immutableAssetHeaders },
           '/cover.png': { headers: immutableAssetHeaders },
-          '/github-social-preview.png': { headers: immutableAssetHeaders },
           '/thumbnail.jpeg': { headers: immutableAssetHeaders },
           '/api/og': {
             headers: {

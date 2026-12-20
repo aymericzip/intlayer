@@ -1,10 +1,12 @@
 //! Injection of the dictionary import declarations collected by the optimize
 //! transform.
 
+#[allow(unused_imports)] // only the `next-15.2` build resolves to it
+use crate::ast::LossyText as _;
 use crate::{
     ast::{make_ident, make_str},
     dictionary_imports::InjectedImports,
-    packages::NESTED_DICTIONARIES_SUBDIR,
+    packages::{ASYNC_READ_HELPER, NESTED_DICTIONARIES_SUBDIR},
     paths::relative_import_path,
 };
 use std::{collections::HashSet, path::Path};
@@ -47,6 +49,23 @@ fn default_import(local: Ident, specifier: String, with_json_attribute: bool) ->
     }))
 }
 
+/// Builds `import { <imported> as <local> } from "<specifier>"`.
+fn named_import(local: Ident, imported: &str, specifier: &str) -> ModuleItem {
+    ModuleItem::ModuleDecl(ModuleDecl::Import(ImportDecl {
+        span: DUMMY_SP,
+        specifiers: vec![ImportSpecifier::Named(ImportNamedSpecifier {
+            span: DUMMY_SP,
+            local,
+            imported: Some(ModuleExportName::Ident(make_ident(imported))),
+            is_type_only: false,
+        })],
+        src: Box::new(Str::from(specifier.to_string())),
+        type_only: false,
+        with: None,
+        phase: ImportPhase::Evaluation,
+    }))
+}
+
 /// Returns the index at which injected imports must be inserted so the leading
 /// directive prologue (`'use client'`, `'use server'`, `'use strict'`, …) stays
 /// at the top of the module.
@@ -64,9 +83,7 @@ fn import_insert_position(body: &[ModuleItem]) -> usize {
         let Expr::Lit(Lit::Str(Str { value, .. })) = &**expr else {
             break;
         };
-        let Some(directive) = value.as_str() else {
-            break;
-        };
+        let directive = value.to_string_lossy();
         if directive.starts_with("import") || directive.starts_with("require") {
             break;
         }
@@ -140,6 +157,16 @@ pub fn inject_dictionary_imports(
                 relative_import_path(&dictionary_file_abs, file_dir_abs),
                 false,
             ),
+        );
+
+        insert_position += 1;
+    }
+
+    // `getDictionaryAsync` of each package with an awaited `getIntlayer` call.
+    for (package, ident) in &injected_imports.async_read_helpers {
+        body.insert(
+            insert_position,
+            named_import(ident.clone(), ASYNC_READ_HELPER, package),
         );
 
         insert_position += 1;

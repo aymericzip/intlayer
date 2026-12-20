@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-10-03
+updatedAt: 2026-12-08
 priority: 8
 title: "Formato dei Messaggi ICU: Sintassi, Plurali e Select"
 description: Un riferimento pratico su ICU MessageFormat, interpolazione di argomenti, ramificazioni plural e select, categorie di plurali CLDR per lingua ed errori comuni.
@@ -16,9 +16,12 @@ slugs:
   - blog
   - icu-message-format
 author: aymericzip
+youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=864s
 ---
 
 # Formato dei Messaggi ICU: la sintassi e i punti critici
+
+<iframe title="Tutto sull'i18n: la guida completa all'internazionalizzazione web" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=864&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 ICU MessageFormat è una sintassi di stringhe che consente a una traduzione di contenere la propria logica condizionale: plurali, forme di genere, formattazione di numeri e date. Esiste perché la grammatica appartiene al traduttore, non allo sviluppatore che scrive `if (count === 1)`. Questo articolo esamina la sintassi, le peculiarità linguistiche che mandano in crisi le implementazioni superficiali e il modo in cui l'ecosistema JS gestisce queste sfide.
 
@@ -221,7 +224,7 @@ Intlayer non si affida a un DSL basato su stringhe. Gli operatori di ramificazio
 import { plural, t, type Dictionary } from "intlayer";
 
 const openingsContent = {
-  key: "total_openings",
+  key: "total-openings",
   content: {
     totalOpenings: t({
       en: plural({
@@ -246,7 +249,7 @@ export default openingsContent;
 ```
 
 ```tsx fileName="**/*.tsx"
-const { totalOpenings } = useIntlayer("total_openings");
+const { totalOpenings } = useIntlayer("total-openings");
 
 totalOpenings(5); // Locale polacco → "5 ofert"
 ```

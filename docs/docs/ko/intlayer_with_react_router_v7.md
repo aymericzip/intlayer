@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-04
-updatedAt: 2026-10-08
+updatedAt: 2026-12-12
 priority: 10
 title: "React Router v7 i18n - 앱을 번역하는 완전 가이드"
 description: "React Router v7에 Intlayer 설정: 현지화된 라우트 세그먼트, 번역된 로더와 컴포넌트, hreflang, 다국어 사이트맵."
@@ -22,6 +22,9 @@ applicationTemplate: https://github.com/aymericzip/intlayer-react-router-v7-temp
 applicationShowcase: https://intlayer-react-router-v7.vercel.app
 youtubeVideo: https://www.youtube.com/watch?v=dS9L7uJeak4
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "현지화된 링크와 내비게이션에 `localize` 사용"
   - version: 8.9.0
     date: 2026-05-04
     changes: "Solid useIntlayer API 사용법을 직접 속성 액세스로 업데이트"
@@ -147,9 +150,9 @@ CI/CD 파이프라인에서 원하는 LLM을 사용하여 자체 AI 제공업체
 See the [Config-Based Routing Template](https://github.com/aymericzip/intlayer-react-router-v7-template) or [File-System Routes Template](https://github.com/aymericzip/intlayer-react-router-v7-fs-routes-template) on GitHub.
 
 <Steps>
-<Step number={1} title="의존성 설치">
+<Step number={1} title="`intlayer init`으로 빠르게 설정하기">
 
-선호하는 패키지 관리자를 사용하여 필요한 패키지를 설치하세요:
+프로젝트 루트에서 `init` 명령을 실행합니다:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -167,9 +170,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` 플래그는 선택 사항입니다. AI 에이전트인 경우 `intlayer-cli init`를 사용하세요.
+프레임워크와 패키지 매니저를 감지한 뒤 다음 작업을 수행합니다:
 
-> 이 명령은 환경을 감지하고 필요한 패키지를 설치합니다. 예를 들어:
+- 스택에 맞는 Intlayer 패키지를 설치합니다
+- `intlayer.config.ts` 설정 파일을 생성합니다
+- Intlayer 타입을 `tsconfig.json`에, `.intlayer`를 `.gitignore`에 추가합니다
+- `vite.config.ts`에 `intlayer()` 플러그인을 추가합니다
+- 프로젝트에서 ESLint, oxlint 또는 Prettier를 사용한다면 Intlayer lint 및 Prettier 플러그인을 등록합니다
+
+`--interactive`를 사용하면 로케일이 URL에 어떻게 표시될지와 콘텐츠를 어떻게 선언할지도 묻고, 이어서 선택 도구를 추가할 수 있습니다: AI 번역, GitHub Actions 워크플로, 에이전트 skills, MCP 서버, VS Code 확장 프로그램, CMS.
+
+> AI 에이전트와 CI 작업은 프롬프트에 응답할 수 없습니다. `--interactive` 없이 `npx intlayer init`을 실행하세요.
+
+이미 설정된 항목은 건너뛰므로 다시 실행해도 안전합니다. 모든 옵션과 하위 명령은 [`init` 명령 레퍼런스](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/init.md)를 참고하세요.
+
+- [`init` 명령 레퍼런스](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/init.md)
+
+`init`을 실행했다면 2~4단계는 이미 완료되었습니다. 생성된 파일을 검토하고 `intlayer.config.ts`에 로케일을 추가한 뒤 5단계로 진행하세요.
+
+</Step>
+<Step number={2} title="Intlayer 패키지 설치">
+
+패키지 매니저로 패키지를 설치합니다:
 
 ```bash packageManager="npm"
 npm install intlayer react-intlayer
@@ -203,7 +225,7 @@ bun add vite-intlayer --dev
   Intlayer를 [Vite 번들러](https://vite.dev/guide/why.html#why-bundle-for-production)와 통합하기 위한 Vite 플러그인과, 사용자의 선호 로케일 감지, 쿠키 관리, URL 리디렉션 처리를 위한 미들웨어를 포함합니다.
 
 </Step>
-<Step number={2} title="프로젝트 구성">
+<Step number={3} title="프로젝트 구성">
 
 <Tabs group="routing-type">
 <Tab label="Config-based routing" value="config-based">
@@ -223,7 +245,7 @@ bun add vite-intlayer --dev
 │   │   └── navbar.tsx
 │   ├── hooks
 │   │   ├── useI18nHTMLAttributes.tsx
-│   │   └── useLocalizedNavigate.tsx
+│   │   └── useLocalizedNavigate.ts
 │   ├── routes
 │   │   ├── about
 │   │   │   ├── page.content.ts
@@ -275,7 +297,7 @@ export default config;
 │   │   └── navbar.tsx
 │   ├── hooks
 │   │   ├── useI18nHTMLAttributes.tsx
-│   │   └── useLocalizedNavigate.tsx
+│   │   └── useLocalizedNavigate.ts
 │   ├── routes
 │   │   ├── ($locale)._index.content.ts
 │   │   ├── ($locale)._index.tsx
@@ -315,7 +337,7 @@ export default config;
 - [구성 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md)
 
 </Step>
-<Step number={3} title="Vite 구성에 Intlayer 통합하기">
+<Step number={4} title="Vite 구성에 Intlayer 통합하기">
 
 구성에 intlayer 플러그인을 추가하세요:
 
@@ -332,7 +354,7 @@ export default defineConfig({
 > `intlayer()` Vite 플러그인은 Intlayer를 Vite와 통합하는 데 사용됩니다. 이 플러그인은 콘텐츠 선언 파일의 빌드를 보장하고 개발 모드에서 이를 모니터링합니다. 또한 Vite 애플리케이션 내에서 Intlayer 환경 변수를 정의하며, 성능 최적화를 위한 별칭(alias)도 제공합니다.
 
 </Step>
-<Step number={4} title="React Router v7 라우트 구성">
+<Step number={5} title="React Router v7 라우트 구성">
 
 <Tabs group="routing-type">
 <Tab label="Config-based routing" value="config-based">
@@ -374,7 +396,7 @@ export default routes;
 </Tabs>
 
 </Step>
-<Step number={5} title="레이아웃 컴포넌트 생성">
+<Step number={6} title="레이아웃 컴포넌트 생성">
 
 루트 레이아웃과 로케일별 레이아웃을 설정하세요:
 
@@ -429,7 +451,7 @@ export function Layout({
 ```
 
 </Step>
-<Step number={6} title="콘텐츠 선언하기">
+<Step number={7} title="콘텐츠 선언하기">
 
 번역을 저장하기 위해 콘텐츠 선언을 생성하고 관리하세요:
 
@@ -474,70 +496,92 @@ export default pageContent;
 - [콘텐츠 선언 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/content_file.md)
 
 </Step>
-<Step number={7} title="로케일 인식 컴포넌트 생성">
+<Step number={8} title="로케일 인식 컴포넌트 생성">
 
-로케일 인식 내비게이션을 위한 `LocalizedLink` 컴포넌트를 생성합니다:
+세 가지 방법 중 하나를 선택하세요: 작은 컴포넌트(가장 가벼움), `localize()`(라우터의 타입 유지), 플러그인의 `navigation` 옵션(import 변경 불필요, 기존 앱에 적합).
+
+<Tabs group="localized-link">
+  <Tab label="컴포넌트" value="component">
+
+`localizeHref`로 목적지를 현지화하는 컴포넌트입니다:
 
 ```tsx fileName="app/components/localized-link.tsx"
-import type { FC } from "react";
-
-import { getLocalizedUrl, type LocalesValues } from "intlayer";
+import { localizeHref } from "intlayer";
 import { useLocale } from "react-intlayer";
-import { Link, type LinkProps, type To } from "react-router";
+import { Link, type LinkProps } from "react-router";
 
-const isExternalLink = (to: string) => /^(https?:)?\/\//.test(to);
-
-// 외부 링크인지 확인하는 함수
-export const locacalizeTo = (to: To, locale: LocalesValues): To => {
-  if (typeof to === "string") {
-    if (isExternalLink(to)) {
-      return to; // 외부 링크면 그대로 반환
-    }
-
-    return getLocalizedUrl(to, locale); // 내부 링크면 로케일에 맞게 변환
-  }
-
-  if (isExternalLink(to.pathname ?? "")) {
-    return to; // 외부 링크면 그대로 반환
-  }
-
-  return {
-    ...to,
-    pathname: getLocalizedUrl(to.pathname ?? "", locale), // 내부 경로를 로케일에 맞게 변환
-  };
-};
-
-export const LocalizedLink: FC<LinkProps> = (props) => {
+export const LocalizedLink = ({ to, ...props }: LinkProps) => {
   const { locale } = useLocale();
 
-  return <Link {...props} to={locacalizeTo(props.to, locale)} />;
+  return <Link {...props} to={localizeHref(to, locale)} />;
 };
 ```
 
-로컬라이즈된 경로로 이동하려는 경우, `useLocalizedNavigate` 훅을 사용할 수 있습니다:
+- 외부 링크, 상대 경로(`#faq`, `../`), 파일(`/logo.png`)은 그대로 유지됩니다.
+
+코드에서도 같은 방식으로 목적지를 현지화합니다. 아래 훅을 사용하면 `navigate("/about")` 로 `/fr/about`에 이동합니다:
 
 ```tsx fileName="app/hooks/useLocalizedNavigate.ts"
+import { localizeHref } from "intlayer";
 import { useLocale } from "react-intlayer";
 import { type NavigateOptions, type To, useNavigate } from "react-router";
-
-import { locacalizeTo } from "~/components/localized-link";
 
 export const useLocalizedNavigate = () => {
   const navigate = useNavigate();
   const { locale } = useLocale();
 
-  const localizedNavigate = (to: To, options?: NavigateOptions) => {
-    const localedTo = locacalizeTo(to, locale);
-
-    navigate(localedTo, options);
-  };
-
-  return localizedNavigate;
+  return (to: To, options?: NavigateOptions) =>
+    navigate(localizeHref(to, locale), options);
 };
 ```
 
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+`Link` (`react-router`) 컴포넌트를 `localize`로 감싸세요. props와 타입은 그대로 유지되고, 내부 URL은 현재 로케일에 맞게 현지화됩니다. 프랑스어 사용자가 `/about`을 클릭하면 `/fr/about`으로 이동합니다.
+
+```tsx fileName="app/components/localized-link.tsx"
+import { localize } from "react-intlayer/navigation";
+import { Link } from "react-router";
+
+export const LocalizedLink = localize(Link);
+```
+
+- 외부 링크, 상대 경로(`#faq`, `../`), 파일(`/logo.png`)은 그대로 유지됩니다.
+- 다른 로케일로 연결하려면 `locale`을 전달하세요. `<LocalizedLink to="/about" locale="es">` 는 `/es/about`으로 연결됩니다.
+
+`localize`는 내비게이션 훅도 감쌉니다. 아래 훅을 사용하면 `navigate("/about")` 로 `/fr/about`에 이동합니다:
+
+```tsx fileName="app/hooks/useLocalizedNavigate.ts"
+import { localize } from "react-intlayer/navigation";
+import { useNavigate } from "react-router";
+
+export const useLocalizedNavigate = localize(useNavigate);
+```
+
+  </Tab>
+  <Tab label="플러그인" value="plugin">
+
+`navigation` 옵션은 빌드 시 여러분의 코드에서만 `Link`, `NavLink`, `Navigate`, `useNavigate` (`react-router`)를 현지화합니다. import는 그대로이며 `<Link to="/about">` 로 `/fr/about`에 이동합니다.
+
+```ts fileName="vite.config.ts"
+import { reactRouter } from "@react-router/dev/vite";
+import { defineConfig } from "vite";
+import { intlayer } from "vite-intlayer";
+import { reactRouterNavigation } from "vite-intlayer/navigation";
+
+export default defineConfig({
+  plugins: [reactRouter(), intlayer({ navigation: reactRouterNavigation() })],
+});
+```
+
+플러그인을 사용하면 링크는 현재 로케일을 따릅니다. 언어 전환기처럼 다른 언어로 연결하는 링크에는 `localize()`와 그 `locale` prop을 사용하세요(이전 탭).
+
+  </Tab>
+</Tabs>
+
 </Step>
-<Step number={8} title="페이지에서 Intlayer 활용하기">
+<Step number={9} title="페이지에서 Intlayer 활용하기">
 
 애플리케이션 전반에서 콘텐츠 사전을 액세스하세요:
 
@@ -650,7 +694,7 @@ export default function Page() {
 - [extract 명령어](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/extract.md)
 
 </Step>
-<Step number={9} title="로케일 스위처 컴포넌트 만들기">
+<Step number={10} title="로케일 스위처 컴포넌트 만들기">
 
 사용자가 언어를 변경할 수 있도록 컴포넌트를 만드세요:
 
@@ -780,7 +824,7 @@ export const LocaleSwitcher: FC = () => {
 - [useLocale 훅 문서 | react-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/react-intlayer/useLocale.md)
 
 </Step>
-<Step number={10} title="HTML 속성 관리 추가 (선택 사항)" isOptional={true}>
+<Step number={11} title="HTML 속성 관리 추가 (선택 사항)" isOptional={true}>
 
 HTML의 lang 및 dir 속성을 관리하는 훅을 만듭니다:
 
@@ -819,7 +863,7 @@ export default function RootLayout() {
 ```
 
 </Step>
-<Step number={11} title="미들웨어 추가">
+<Step number={12} title="미들웨어 추가">
 
 `intlayerProxy`를 사용하여 애플리케이션에 서버 측 라우팅을 추가할 수도 있습니다. 이 플러그인은 URL을 기반으로 현재 로케일을 자동으로 감지하고 적절한 로케일 쿠키를 설정합니다. 로케일이 지정되지 않으면 플러그인이 사용자의 브라우저 언어 기본 설정을 기반으로 가장 적절한 로케일을 결정합니다. 로케일이 감지되지 않으면 기본 로케일로 리다이렉트됩니다.
 
@@ -848,7 +892,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={12} title="컴포넌트에서 콘텐츠 추출" isOptional={true}>
+<Step number={13} title="컴포넌트에서 콘텐츠 추출" isOptional={true}>
 
 기존 codebase가 있는 경우, 수천 개의 파일을 변환하는 것은 시간이 많이 걸릴 수 있습니다.
 
@@ -1077,7 +1121,7 @@ React Router v7은 자체 메시지 레이어를 제공하지 않으므로 i18n 
 </Question>
 <Question title="콘텐츠를 키 단위로 하나씩 옮겨야 하나요?">
 
-아닙니다. `npx intlayer extract`를 실행하면 Intlayer가 컴포넌트를 읽고 사용자 대면 문자열을 추출하여 각 컴포넌트 옆에 `.content` 파일을 생성하므로 카탈로그에 일일이 복사할 필요 없이 diff만 검토하면 됩니다. 이 가이드의 12단계를 확인하세요.
+아닙니다. `npx intlayer extract`를 실행하면 Intlayer가 컴포넌트를 읽고 사용자 대면 문자열을 추출하여 각 컴포넌트 옆에 `.content` 파일을 생성하므로 카탈로그에 일일이 복사할 필요 없이 diff만 검토하면 됩니다. 이 가이드의 13단계를 확인하세요.
 
 완전 자동화된 파이프라인을 위해 [Intlayer 컴파일러](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/compiler.md)는 빌드 타임에 JSX, TSX, Vue 및 Svelte 소스에서 동일한 작업을 수행하여 변경될 때마다 사전을 생성하고 HMR을 통해 동기화하므로 수동으로 키를 관리할 필요가 없습니다.
 

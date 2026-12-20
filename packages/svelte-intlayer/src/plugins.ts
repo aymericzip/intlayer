@@ -22,6 +22,7 @@ import type {
   InsertionContent,
   MarkdownContent,
 } from '@intlayer/core/transpiler';
+import { defineLazyProperty } from '@intlayer/core/utils';
 import type { KeyPath } from '@intlayer/types/keyPath';
 import type {
   DeclaredLocales,
@@ -331,8 +332,8 @@ export const insertionPlugin: Plugins =
                 ...subProps,
                 children: node,
                 plugins: (props.plugins ?? ([] as Plugins[])).filter(
-                    (plugin) => plugin.id !== 'intlayer-node-plugin'
-                  ),
+                  (plugin) => plugin.id !== 'intlayer-node-plugin'
+                ),
               });
 
               return (values: {
@@ -387,8 +388,6 @@ export const markdownStringPlugin: Plugins =
         transform: (node: string, props, deepTransformNode) => {
           const { ...rest } = props;
 
-          const metadata = _getMarkdownMetadata?.(node) ?? {};
-
           const metadataPlugins: Plugins = {
             id: 'markdown-metadata-plugin',
             canHandle: (metadataNode) =>
@@ -408,34 +407,40 @@ export const markdownStringPlugin: Plugins =
               }),
           };
 
-          // Transform metadata while keeping the same structure
-          const metadataNodes =
-            deepTransformNode(metadata, {
-              plugins: [metadataPlugins],
-              dictionaryKey: rest.dictionaryKey,
-              keyPath: [],
-            }) ?? {};
+          // The front matter is parsed on the first read of `.metadata`:
+          // most markdown is only rendered
+          let metadataNodes: unknown;
+          const getMetadataNodes = () =>
+            (metadataNodes ??=
+              deepTransformNode(_getMarkdownMetadata?.(node) ?? {}, {
+                plugins: [metadataPlugins],
+                dictionaryKey: rest.dictionaryKey,
+                keyPath: [],
+              }) ?? {});
 
           const render = (components?: any): any =>
-            renderIntlayerNode({
-              value: node,
-              component: resolveMarkdownRenderer(),
-              props: {
-                ...rest,
+            defineLazyProperty(
+              renderIntlayerNode({
                 value: node,
-                ...components,
-              },
-              additionalProps: {
-                metadata: metadataNodes,
-                use: render,
-                toString: () =>
-                  _compile?.(
-                    node,
-                    { runtime: _svelteHtmlRuntime, components: components },
-                    {}
-                  ) ?? node,
-              },
-            });
+                component: resolveMarkdownRenderer(),
+                props: {
+                  ...rest,
+                  value: node,
+                  ...components,
+                },
+                additionalProps: {
+                  use: render,
+                  toString: () =>
+                    _compile?.(
+                      node,
+                      { runtime: _svelteHtmlRuntime, components: components },
+                      {}
+                    ) ?? node,
+                },
+              }),
+              'metadata',
+              getMetadataNodes
+            );
 
           return render();
         },

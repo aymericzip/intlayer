@@ -1,6 +1,6 @@
+import { beforeAll, describe, expect, test, vi } from 'bun:test';
 import { fireEvent, render, screen } from '@testing-library/react';
 import type { FC } from 'react';
-import { beforeAll, describe, expect, test, vi } from 'vitest';
 import { useListKeyboardNavigation } from './useListKeyboardNavigation';
 
 const ROW_LABELS = ['English', 'Français', 'Español'];

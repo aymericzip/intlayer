@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'bun:test';
 
 const getServerContextMock = vi.fn();
 const getLocaleMock = vi.fn();
@@ -20,7 +20,7 @@ vi.mock('./getLocale', () => ({
 }));
 
 // The suspending reader needs a memoizing `React.cache` to hold its
-// request-scoped store; the React client build used by vitest ships a
+// request-scoped store; the React client build used by Bun tests ships a
 // passthrough, which would mint a fresh store on every call.
 vi.mock('react', async (importOriginal) => {
   const actual = await importOriginal<typeof import('react')>();

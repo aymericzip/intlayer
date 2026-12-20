@@ -1,12 +1,7 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { getHTML } from './getHTML';
 
 describe('getHTML – HTML parsing and component rendering', () => {
-  // Note: Clear the cache before each test to ensure tests don't interfere
-  beforeEach(() => {
-    // The cache is module-level, but tests should be isolated
-  });
-
   describe('basic HTML tag rendering', () => {
     it('renders standard HTML tags without custom components', () => {
       const result = getHTML('<div><p>Hello</p></div>', {});
@@ -21,6 +16,38 @@ describe('getHTML – HTML parsing and component rendering', () => {
     it('renders nested HTML tags', () => {
       const result = getHTML('<div><span>Nested</span></div>', {});
       expect(result).toBe('Nested');
+    });
+  });
+
+  describe('HTML entities in text nodes', () => {
+    it('decodes the reserved and decimal entities left by the build', () => {
+      expect(getHTML('&lt;a&gt; &amp; &quot;b&quot; &#123;c&#125;', {})).toBe(
+        '<a> & "b" {c}'
+      );
+    });
+
+    it('decodes text before, inside and after components', () => {
+      expect(
+        getHTML('&lt;<Strong>&#128512;</Strong>&gt;', {
+          Strong: ({ children }) => `[${children?.join('')}]`,
+        })
+      ).toEqual(['<', '[😀]', '>']);
+    });
+
+    it('decodes once without interpreting escaped tags', () => {
+      expect(getHTML('&lt;br/&gt; &amp;lt; &unknown; A & B', {})).toBe(
+        '<br/> &lt; &unknown; A & B'
+      );
+    });
+
+    it('leaves invalid references as written', () => {
+      expect(getHTML('&#0; &#99999999;', {})).toBe('&#0; &#99999999;');
+    });
+
+    it('preserves entities for renderers that emit HTML strings', () => {
+      const source = '&lt;br/&gt;';
+      expect(getHTML(source, {})).toBe('<br/>');
+      expect(getHTML(source, {}, { decodeEntities: false })).toBe(source);
     });
   });
 
@@ -153,7 +180,7 @@ describe('getHTML – HTML parsing and component rendering', () => {
 
     it('handles empty tags', () => {
       const components = {
-        Empty: (props: any) => '<empty/>',
+        Empty: () => '<empty/>',
       };
       const html = '<Empty></Empty>';
       const result = getHTML(html, components);

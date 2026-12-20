@@ -26,12 +26,20 @@ export const DYNAMIC_DICTIONARIES_JSON_SUBDIR = 'json';
 export const QUALIFIER_DYNAMIC_TYPES_KEY = '__intlayerQualifierTypes';
 
 /**
+ * Marker property carrying the per-locale metadata index loaders on a qualified
+ * dynamic loader map (`locale → () => import('json/<key>/<locale>.json')`).
+ * The index holds the `metadata` of every entry without their content, so a
+ * `{ metadataOnly: true }` read of a collection never downloads the entries.
+ */
+export const QUALIFIER_DYNAMIC_METADATA_KEY = '__intlayerMetadata';
+
+/**
  * Marker property carrying the dictionary a generated dynamic entry point
  * already resolved for the browsing locale, before any component rendered.
  *
- * Build-tool plugins prepend a top-level `await` to those entry points, so the
- * chunk that statically imports one only finishes evaluating once the awaited
- * locale chunk has landed. A read during render then finds the content in place
+ * Build-tool plugins append a preamble to those entry points that starts the
+ * browsing locale's load as the entry point evaluates and stores the result
+ * here once it lands. A read during render then finds the content in place
  * instead of suspending.
  */
 export const PRELOADED_DYNAMIC_KEY = '__intlayerPreloaded';
@@ -45,3 +53,15 @@ export const PRELOADED_DYNAMIC_KEY = '__intlayerPreloaded';
  * name — hence the shared constant rather than a literal repeated in both.
  */
 export const DYNAMIC_ENTRY_LOADER_MAP_IDENTIFIER = 'content';
+
+/**
+ * Global a server bundle assigns, at startup, the browser file names of every
+ * `importMode: 'dynamic'` chunk to (`key → locale → URLs`).
+ *
+ * Written by a build-tool plugin once the client build has emitted its chunks,
+ * read by the bindings' server renderers to announce the chunks a page reads
+ * (`<link rel="modulepreload">`), so the browser downloads them alongside the
+ * page's JavaScript instead of after it evaluates.
+ */
+export const CLIENT_DICTIONARY_CHUNKS_GLOBAL =
+  '__INTLAYER_CLIENT_DICTIONARY_CHUNKS__';

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-09-19
+updatedAt: 2026-12-12
 priority: 5
 title: Dokumentacja integracji intlayer | astro-intlayer
 description: Zobacz, jak skonfigurować i używać integracji Astro intlayer w pliku astro.config.mjs.
@@ -18,6 +18,9 @@ slugs:
   - astro-intlayer
   - intlayer
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "Dodano opcję `navigation`"
   - version: 9.5.5
     date: 2026-09-19
     changes: "Zaktualizowano dokumentację integracji o szczegóły middleware i hooków"
@@ -49,6 +52,12 @@ Polecenie codemod Astro CLI (`astro add astro-intlayer`) generuje również domy
 ```ts
 import intlayer from "astro-intlayer";
 ```
+
+## Opcje
+
+| Opcja        | Typ                            | Domyślnie | Opis                                                                                                                                                                                                                                                                                                                            |
+| ------------ | ------------------------------ | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `navigation` | `boolean`, `NavigationAlias[]` | `false`   | Lokalizuje elementy `<a>` Twoich plików `.astro` oraz `navigate` (`astro:transitions/client`): na francuskiej stronie `<a href="/about">` prowadzi do `/fr/about`. Link do innego języka wskazuje go przez `hreflang`. Przekaż aliasy nawigacji z `vite-intlayer/navigation` zamiast `true`, aby wybrać routery do lokalizacji. |
 
 ## Opis
 

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { BEIGE, BLUE, GREY, GREY_DARK, GREY_LIGHT, RED, WHITE } from './colors';
 import { colorizeObject, removeColor } from './logger';
 

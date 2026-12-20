@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-09
-updatedAt: 2026-10-08
+updatedAt: 2026-12-12
 priority: 9
 title: "Remix 3 i18n - 앱 다국어 번역 완벽 가이드"
 description: "Remix 3에 Intlayer 설정: 라우터 미들웨어에서 로케일 감지, 번역된 라우트 핸들러와 뷰, 현지화된 URL."
@@ -20,6 +20,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-remix-3-template
 applicationShowcase: https://intlayer-remix-3-template.vercel.app
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "현지화된 링크 추가: `localizeHref`, `localize(redirect)`, `remix-intlayer` JSX 런타임"
   - version: 9.5.5
     date: 2026-09-19
     changes: "remix-intlayer 미들웨어 및 훅 사용"
@@ -381,6 +384,7 @@ export const HomePage = () => () => {
                 <li key={localeItem} class="p-1">
                   <a
                     href={getLocalizedUrl(pathWithoutLocale, localeItem)}
+                    hreflang={localeItem}
                     class={isActive ? "active" : undefined}
                     aria-current={isActive ? "page" : undefined}
                   >
@@ -470,7 +474,82 @@ export default {
 ```
 
 </Step>
-<Step number={9} title="번역 검사 및 자동 채우기">
+<Step number={9} title="국제화된 링크" isOptional={true}>
+
+미들웨어는 프랑스어 방문자를 `/about`에서 `/fr/about`로 리디렉션합니다. 현지화된 URL로 바로 연결하면 리디렉션이 줄고 검색 엔진도 올바른 URL을 받습니다. 이 컴포넌트는 요청 로케일에 맞게 `href`를 현지화합니다.
+
+```tsx fileName="src/views/localized-link.tsx" codeFormat={["typescript", "esm"]}
+import { localizeHref } from "intlayer";
+import { useLocale } from "remix-intlayer";
+import type { Handle, Props } from "remix/component";
+
+export const LocalizedLink =
+  (handle: Handle<Props<"a"> & { href: string }>) => () => {
+    const { locale } = useLocale();
+
+    return (
+      <a {...handle.props} href={localizeHref(handle.props.href, locale)} />
+    );
+  };
+```
+
+외부 링크, 상대 경로(`#faq`, `../`), 파일(`/logo.png`)은 그대로 유지됩니다.
+
+<Tabs group="localized-link">
+  <Tab label="컴포넌트" value="component">
+
+라우트 핸들러에서도 같은 방식으로 리디렉션을 현지화합니다. 아래 함수에서 `localizedRedirect("/about")`는 `/fr/about`로 리디렉션합니다.
+
+```ts fileName="src/localized-redirect.ts" codeFormat={["typescript", "esm"]}
+import { localizeHref } from "intlayer";
+import { useLocale } from "remix-intlayer";
+import { redirect } from "remix/response/redirect";
+
+export const localizedRedirect = (
+  location: string,
+  init?: ResponseInit | number
+) => {
+  const { locale } = useLocale();
+
+  return redirect(localizeHref(location, locale), init);
+};
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+라우트 핸들러에서 `redirect`(`remix/response/redirect`)를 `localize`로 감싸세요. `localizedRedirect("/about")`는 `/fr/about`로 리디렉션합니다.
+
+```ts fileName="src/localized-redirect.ts" codeFormat={["typescript", "esm"]}
+import { localize } from "remix-intlayer/navigation";
+import { redirect } from "remix/response/redirect";
+
+export const localizedRedirect = localize(redirect);
+```
+
+- 다른 로케일로 리디렉션하려면 `locale`을 전달하세요. `localize(redirect, { locale: "es" })("/about")`는 `/es/about`로 리디렉션합니다.
+
+  </Tab>
+  <Tab label="플러그인" value="plugin">
+
+JSX import 소스로 `remix/component` 대신 `remix-intlayer`를 사용하세요. 뷰의 `<a>` 요소는 렌더링 시 현지화되며, `LocalizedLink` 없이 `<a href="/about">`는 `/fr/about`로 이동합니다.
+
+```json fileName="tsconfig.json"
+{
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "jsxImportSource": "remix-intlayer"
+  }
+}
+```
+
+플러그인을 사용하면 링크는 요청 로케일을 따릅니다. 언어 전환기처럼 다른 언어로 연결하는 링크는 `hreflang`으로 그 언어를 지정합니다. `<a href="/about" hreflang="es">`는 `/es/about`로 이동합니다. 리디렉션에는 `localize(redirect)`를 사용하세요(이전 탭).
+
+  </Tab>
+</Tabs>
+
+</Step>
+<Step number={10} title="번역 검사 및 자동 채우기">
 
 Intlayer는 누락된 번역을 감사하고 AI를 사용하여 자동으로 채울 수 있는 CLI를 제공합니다.
 

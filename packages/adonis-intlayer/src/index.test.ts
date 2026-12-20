@@ -1,3 +1,4 @@
+import { describe, expect, it, vi } from 'bun:test';
 import { IncomingMessage } from 'node:http';
 import { Socket } from 'node:net';
 import {
@@ -5,7 +6,6 @@ import {
   RequestFactory,
 } from '@adonisjs/core/factories/http';
 import * as Locales from '@intlayer/types/locales';
-import { describe, expect, it, vi } from 'vitest';
 
 // Mock heavy deps before any imports that transitively load them.
 const mockConfig = vi.hoisted(() => ({

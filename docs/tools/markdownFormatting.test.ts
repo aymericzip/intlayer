@@ -1,5 +1,5 @@
+import { describe, expect, it } from 'bun:test';
 import { validateMarkdown } from '@intlayer/core/transpiler';
-import { describe, expect, it } from 'vitest';
 import {
   getMarkdownHeadings,
   runMarkdownFormattingTest,

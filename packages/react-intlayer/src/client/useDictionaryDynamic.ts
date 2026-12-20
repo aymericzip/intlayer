@@ -1,14 +1,12 @@
 'use client';
 
 import {
-  getPreloadedDictionary,
-  isQualifiedDynamicLoaderMap,
-  parseDictionarySelector,
+  type DynamicLoaderMap,
+  getDynamicChunks,
   type QualifiedDynamicLoaderMap,
-  resolveDictionaryArgument,
-  resolveQualifiedDynamicContent,
+  resolveDictionaryRead,
+  resolveDynamicContent,
 } from '@intlayer/core/dictionaryManipulator';
-import { resolveInterpreterLocale } from '@intlayer/core/interpreter';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import type {
   DeclaredLocales,
@@ -19,19 +17,43 @@ import type {
 } from '@intlayer/types/module_augmentation';
 import { useContext } from 'react';
 import { getDictionary } from '../getDictionary';
+import { DynamicDictionaryCollectorContext } from './dynamicDictionaryCollectorContext';
 import { IntlayerClientContext } from './IntlayerProvider';
 // `useLoadDynamic` is a suspender cache, not a React hook — aliased to a
 // non-hook name so it can be invoked in loops / conditionally (e.g. when a
 // collection loads several chunks at once).
-import { useLoadDynamic as loadDynamicChunk } from './useLoadDynamic';
+import {
+  hasDynamicEntry,
+  useLoadDynamic as loadDynamicChunk,
+  peekDynamic,
+} from './useLoadDynamic';
+import {
+  createDynamicLocaleWarmer,
+  registerDynamicLocaleWarmer,
+  warmDynamicLocale,
+} from './warmDynamicLocale';
+
+/**
+ * Reads a chunk; on a cache miss, first starts every rendered dictionary's
+ * load for that locale so a locale switch costs one round trip, not one per
+ * dictionary.
+ */
+const readDynamicChunk = <T>(
+  cacheKey: string,
+  promise: Promise<T>,
+  locale: string
+): T => {
+  if (!hasDynamicEntry(cacheKey)) warmDynamicLocale(locale);
+
+  return loadDynamicChunk<T>(cacheKey, promise);
+};
 
 /**
  * Client-side hook that lazily loads a dictionary and returns its content.
  *
- * The dictionary entry is either a plain dynamic loader map
- * (`locale → loader`) or a qualified one (`locale → qualifierId → loader`,
- * tagged with the qualifier dimension). For qualified maps, only the chunk(s)
- * the selector targets are loaded; the resolution mirrors static mode.
+ * The locale, selector, chunk selection and transform are resolved by the
+ * shared `resolveDictionaryRead` / `resolveDynamicContent`, so this hook only
+ * contributes the provider context and the Suspense cache.
  *
  * If the locale is not provided (directly or through the selector), the client
  * context locale is used.
@@ -49,60 +71,56 @@ export const useDictionaryDynamic = <
 ) => {
   const { locale: currentLocale, variant: contextVariant } =
     useContext(IntlayerClientContext) ?? {};
-
-  const { locale: selectorLocale, selector } =
-    process.env.INTLAYER_DICTIONARY_SELECTOR !== 'false'
-      ? parseDictionarySelector<LocalesValues>(
-          // Layers the provider's ambient variant under the call-site argument
-          // before the chunk walk, so only the targeted chunk is loaded.
-          resolveDictionaryArgument({
-            localeOrSelector,
-            contextLocale: currentLocale,
-            contextVariant,
-            dictionaryKey: String(key),
-          })
-        )
-      : {
-          locale: localeOrSelector as LocalesValues | undefined,
-          selector: undefined,
-        };
-
-  const localeTarget =
-    selectorLocale ?? currentLocale ?? resolveInterpreterLocale();
-
-  if (
-    process.env.INTLAYER_DICTIONARY_SELECTOR !== 'false' &&
-    isQualifiedDynamicLoaderMap(dictionaryPromise)
-  ) {
-    return resolveQualifiedDynamicContent({
-      loaderMap: dictionaryPromise,
-      key: String(key),
-      locale: localeTarget,
-      selector,
-      loadChunk: (cacheKey, promise) => loadDynamicChunk(cacheKey, promise),
-      transform: (dictionary) => getDictionary(dictionary, localeTarget),
-    });
-  }
-
-  // A build-tool plugin may have started this locale's chunk while the entry
-  // point itself was evaluating, in which case the content is already here and
-  // reading it must not go through the suspender — see `getPreloadedDictionary`.
-  const preloadedDictionary = getPreloadedDictionary(
-    dictionaryPromise,
-    localeTarget
-  );
-  if (preloadedDictionary) {
-    return getDictionary(preloadedDictionary as T, localeTarget);
-  }
-
-  const plainLoaders = dictionaryPromise as StrictModeLocaleMap<
-    () => Promise<T>
-  >;
-
-  const dictionary = loadDynamicChunk<T>(
-    `${String(key)}.${localeTarget}`,
-    plainLoaders[localeTarget as keyof typeof plainLoaders]?.() as Promise<T>
+  const dynamicDictionaryCollector = useContext(
+    DynamicDictionaryCollectorContext
   );
 
-  return getDictionary(dictionary, localeTarget);
+  const dictionaryKey = String(key);
+  const loaderMap = dictionaryPromise as DynamicLoaderMap;
+
+  const { locale, selector } = resolveDictionaryRead({
+    localeOrSelector,
+    contextLocale: currentLocale,
+    contextVariant,
+    dictionaryKey,
+  });
+
+  registerDynamicLocaleWarmer(
+    dictionaryKey,
+    createDynamicLocaleWarmer((warmedLocale) =>
+      getDynamicChunks(
+        loaderMap,
+        dictionaryKey,
+        warmedLocale as LocalesValues,
+        selector
+      )
+    )
+  );
+
+  return resolveDynamicContent({
+    loaderMap,
+    key: dictionaryKey,
+    locale,
+    selector,
+    // A server render records what it reads, to stream it with the HTML
+    peekChunk: dynamicDictionaryCollector
+      ? (cacheKey) =>
+          dynamicDictionaryCollector.record(
+            cacheKey,
+            peekDynamic<Dictionary>(cacheKey)
+          )
+      : peekDynamic,
+    loadChunk: (cacheKey, promise) => {
+      const dictionary = readDynamicChunk<Dictionary>(
+        cacheKey,
+        promise,
+        String(locale)
+      );
+
+      return (
+        dynamicDictionaryCollector?.record(cacheKey, dictionary) ?? dictionary
+      );
+    },
+    transform: (dictionary, argument) => getDictionary(dictionary, argument),
+  });
 };

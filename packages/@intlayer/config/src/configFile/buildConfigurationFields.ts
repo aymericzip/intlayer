@@ -23,6 +23,7 @@ import {
   TYPE_CHECKING,
 } from '../defaultValues/build';
 import {
+  COMPILER_CACHE,
   COMPILER_DICTIONARY_KEY_PREFIX,
   COMPILER_ENABLED,
   COMPILER_NO_METADATA,
@@ -63,10 +64,7 @@ import {
   buildInternationalizationFields,
   buildLogFields,
 } from './buildBrowserConfiguration';
-import {
-  intlayerConfigSchema,
-  intlayerConfigSchemaParseContext,
-} from './configurationSchema';
+import { validateConfiguration } from './validateConfiguration';
 
 export {
   type BrowserIntlayerConfig,
@@ -620,6 +618,25 @@ const buildCompilerFields = (
    */
   saveComponents:
     customConfiguration?.saveComponents ?? COMPILER_SAVE_COMPONENTS,
+
+  /**
+   * Attributes extracted on every element, on top of the built-in ones.
+   */
+  ...(customConfiguration?.extractAttributes && {
+    extractAttributes: customConfiguration.extractAttributes,
+  }),
+
+  /**
+   * Also extract the prose-like string props of components.
+   */
+  ...(customConfiguration?.extractComponentProps !== undefined && {
+    extractComponentProps: customConfiguration.extractComponentProps,
+  }),
+
+  /**
+   * Reuse the extraction of unchanged components between builds.
+   */
+  cache: customConfiguration?.cache ?? COMPILER_CACHE,
 });
 
 /**
@@ -682,15 +699,15 @@ const buildDictionaryFields = (
      *
      *
      * Variable list:
-     *   - `fileName`: The name of the file.
-     *   - `key`: The key of the content.
-     *   - `locale`: The locale of the content.
-     *   - `extension`: The extension of the file.
-     *   - `componentFileName`: The name of the component file.
+     *   - `fileName`:           The name of the file.
+     *   - `key`:                The key of the content.
+     *   - `locale`:             The locale of the content.
+     *   - `extension`:          The extension of the file.
+     *   - `componentFileName`:  The name of the component file.
      *   - `componentExtension`: The extension of the component file.
-     *   - `format`: The format of the dictionary.
-     *   - `componentFormat`: The format of the component dictionary.
-     *   - `componentDirPath`: The directory path of the component.
+     *   - `format`:             The format of the dictionary.
+     *   - `componentFormat`:    The format of the component dictionary.
+     *   - `componentDirPath`:   The directory path of the component.
      */
     fill: customConfiguration?.fill ?? FILL,
 
@@ -791,18 +808,18 @@ export const buildConfigurationFields = (
   logFunctions?: LogFunctions
 ): IntlayerConfig => {
   if (customConfiguration) {
-    const result = intlayerConfigSchema.safeParse(
-      customConfiguration,
-      intlayerConfigSchemaParseContext
-    );
+    const logError = bindLogFunction(logFunctions, 'error') ?? console.error;
 
-    if (!result.success) {
-      const logError = bindLogFunction(logFunctions, 'error') ?? console.error;
-
-      for (const issue of result.error.issues) {
-        logError(`${issue.path.join('.')}: ${issue.message}`);
-      }
-    }
+    // Non-blocking: the schema (and zod) is only loaded when a configuration
+    // is provided, and issues are logged once it resolves. A throwing custom
+    // logger must not surface as an unhandled rejection.
+    validateConfiguration(customConfiguration)
+      .then((issues) => {
+        for (const issue of issues) {
+          logError(`${issue.path}: ${issue.message}`);
+        }
+      })
+      .catch(() => undefined);
   }
 
   // build browser-safe config (shared defaults, no Node.js deps)

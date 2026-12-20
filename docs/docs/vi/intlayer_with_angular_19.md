@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-09-27
+updatedAt: 2026-12-12
 priority: 9
 title: "Angular 19 i18n - Hướng dẫn đầy đủ để dịch ứng dụng của bạn"
 description: "Thiết lập Intlayer trong Angular 19 với Angular CLI: nội dung có kiểu cạnh component, chuyển locale khi chạy và định tuyến bản địa hóa."
@@ -18,6 +18,12 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-angular-19-template
 applicationShowcase: https://intlayer-angular-19-template.vercel.app
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "Thêm route và link đã bản địa hóa: `localeMap`, `localizeHref` và `localize`"
+  - version: 9.11.0
+    date: 2026-12-08
+    changes: "Ghim phiên bản Angular builder theo phiên bản chính của Angular"
   - version: 8.9.0
     date: 2026-05-04
     changes: "Cập nhật cách sử dụng API useIntlayer của Solid sang truy cập thuộc tính trực tiếp"
@@ -117,9 +123,9 @@ Không chỉ là giải pháp i18n, Intlayer còn cung cấp **[trình chỉnh s
 Xem [Mẫu ứng dụng](https://github.com/aymericzip/intlayer-angular-19-template) trên GitHub.
 
 <Steps>
-<Step number={1} title="Cài đặt các phụ thuộc">
+<Step number={1} title="Thiết lập nhanh với `intlayer init`">
 
-Cài đặt các gói cần thiết bằng npm:
+Chạy lệnh `init` tại thư mục gốc của dự án:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -137,28 +143,46 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> cờ `--interactive` là tùy chọn. Sử dụng `intlayer-cli init` nếu bạn là tác nhân AI.
+Lệnh này phát hiện framework và trình quản lý gói của bạn, sau đó:
 
-> Lệnh này sẽ phát hiện môi trường của bạn và cài đặt các gói cần thiết. Ví dụ:
+- cài đặt các gói Intlayer phù hợp với stack của bạn
+- tạo tệp cấu hình `intlayer.config.ts`
+- thêm các kiểu của Intlayer vào `tsconfig.json` và `.intlayer` vào `.gitignore`
+- đăng ký các plugin lint và Prettier của Intlayer nếu dự án của bạn dùng ESLint, oxlint hoặc Prettier
+
+Với `--interactive`, lệnh còn hỏi locale xuất hiện thế nào trong URL và bạn khai báo nội dung ra sao, sau đó cho phép bạn thêm các công cụ tùy chọn: dịch bằng AI, workflow GitHub Actions, skills cho agent, máy chủ MCP, tiện ích mở rộng VS Code và CMS.
+
+> AI agent và job CI không thể trả lời các câu hỏi tương tác: hãy chạy `npx intlayer init` mà không có `--interactive`.
+
+Lệnh bỏ qua những gì đã được thiết lập, vì vậy bạn có thể chạy lại một cách an toàn. Xem [tài liệu tham khảo lệnh `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/init.md) để biết mọi tùy chọn và lệnh con.
+
+- [Tài liệu tham khảo lệnh `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/init.md)
+
+Nếu bạn đã chạy `init`, các bước 2 và 3 đã hoàn tất: hãy kiểm tra các tệp được tạo và thêm các locale của bạn vào `intlayer.config.ts`, sau đó tiếp tục với bước 4.
+
+</Step>
+<Step number={2} title="Cài đặt các gói Intlayer">
+
+Cài đặt các gói bằng trình quản lý gói của bạn:
 
 ```bash packageManager="npm"
 npm install intlayer angular-intlayer
-npm install @angular-builders/custom-webpack --save-dev
+npm install @angular-builders/custom-webpack@19 --save-dev
 ```
 
 ```bash packageManager="pnpm"
 pnpm add intlayer angular-intlayer
-pnpm add @angular-builders/custom-webpack --save-dev
+pnpm add @angular-builders/custom-webpack@19 --save-dev
 ```
 
 ```bash packageManager="yarn"
 yarn add intlayer angular-intlayer
-yarn add @angular-builders/custom-webpack --save-dev
+yarn add @angular-builders/custom-webpack@19 --save-dev
 ```
 
 ```bash packageManager="bun"
 bun add intlayer angular-intlayer
-bun add @angular-builders/custom-webpack --dev
+bun add @angular-builders/custom-webpack@19 --dev
 ```
 
 - **intlayer**
@@ -172,7 +196,7 @@ bun add @angular-builders/custom-webpack --dev
   Yêu cầu để tùy chỉnh cấu hình Webpack của Angular CLI.
 
 </Step>
-<Step number={2} title="Cấu hình dự án của bạn">
+<Step number={3} title="Cấu hình dự án của bạn">
 
 ### Kiến trúc
 
@@ -222,7 +246,7 @@ export default config;
 - [tài liệu cấu hình](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md)
 
 </Step>
-<Step number={3} title="Tích hợp Intlayer vào cấu hình Angular của bạn">
+<Step number={4} title="Tích hợp Intlayer vào cấu hình Angular của bạn">
 
 Để tích hợp Intlayer với Angular CLI, bạn cần sử dụng một trình xây dựng (builder) tùy chỉnh. Hướng dẫn này giả định bạn đang sử dụng Webpack (mặc định cho nhiều dự án Angular).
 
@@ -266,7 +290,7 @@ export default mergeConfig({});
 > Hàm `mergeConfig` cấu hình Webpack với Intlayer. Nó chèn `IntlayerPlugin` (để xử lý các tệp khai báo nội dung) và thiết lập các biệt danh (aliases) để đạt hiệu suất tối ưu.
 
 </Step>
-<Step number={4} title="Khai báo nội dung của bạn">
+<Step number={5} title="Khai báo nội dung của bạn">
 
 Tạo và quản lý các khai báo nội dung để lưu trữ các bản dịch:
 
@@ -319,7 +343,7 @@ export default appContent;
 - [tài liệu khai báo nội dung](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/content_file.md)
 
 </Step>
-<Step number={5} title="Sử dụng Intlayer trong mã của bạn">
+<Step number={6} title="Sử dụng Intlayer trong mã của bạn">
 
 Để sử dụng các tính năng quốc tế hóa của Intlayer trong toàn bộ ứng dụng Angular của bạn, bạn cần cung cấp Intlayer trong cấu hình ứng dụng.
 
@@ -368,7 +392,7 @@ Và trong template của bạn:
 Nội dung Intlayer được trả về dưới dạng một `Signal`, vì vậy bạn truy cập các giá trị bằng cách gọi signal đó: `content().title`.
 
 </Step>
-<Step number={6} title="Thay đổi ngôn ngữ nội dung của bạn" isOptional={true}>
+<Step number={7} title="Thay đổi ngôn ngữ nội dung của bạn" isOptional={true}>
 
 Để thay đổi ngôn ngữ của nội dung, bạn có thể sử dụng hàm `setLocale` được cung cấp bởi hàm `useLocale`. Điều này cho phép bạn thiết lập ngôn ngữ của ứng dụng và cập nhật nội dung tương ứng.
 
@@ -424,6 +448,132 @@ export class AppComponent {
   content = useIntlayer("app");
 }
 ```
+
+</Step>
+<Step number={8} title="Bản địa hóa route và link" isOptional={true}>
+
+Để mỗi ngôn ngữ có URL riêng (`/about`, `/fr/about`) với chế độ routing mặc định (`prefix-no-default`), hãy khai báo route cho từng ngôn ngữ bằng `localeMap`. Guard đặt ngôn ngữ của route:
+
+```typescript fileName="src/app/app.routes.ts"
+import type { Routes } from "@angular/router";
+import { useLocale } from "angular-intlayer";
+import { localeMap } from "intlayer";
+import { AboutComponent } from "./about.component";
+import { HomeComponent } from "./home.component";
+
+const pageRoutes: Routes = [
+  { path: "", component: HomeComponent },
+  { path: "about", component: AboutComponent },
+];
+
+export const routes: Routes = localeMap(({ locale, urlPrefix }) => ({
+  path: urlPrefix.slice(1),
+  canActivate: [
+    () => {
+      useLocale().setLocale(locale);
+      return true;
+    },
+  ],
+  children: pageRoutes,
+}));
+```
+
+Sau đó bộ chuyển ngôn ngữ sẽ đi tới URL đã bản địa hóa của trang hiện tại:
+
+```typescript fileName="src/app/locale-switcher.component.ts"
+import { Component, inject } from "@angular/core";
+import { Router } from "@angular/router";
+import { useLocale } from "angular-intlayer";
+import { getLocalizedUrl, type LocalesValues } from "intlayer";
+
+@Component({
+  selector: "app-locale-switcher",
+  standalone: true,
+  template: `
+    <select (change)="switchLocale($any($event.target).value)">
+      @for (localeItem of availableLocales; track localeItem) {
+        <option [value]="localeItem" [selected]="localeItem === locale()">
+          {{ localeItem }}
+        </option>
+      }
+    </select>
+  `,
+})
+export class LocaleSwitcherComponent {
+  private router = inject(Router);
+  private localeContext = useLocale();
+
+  locale = this.localeContext.locale;
+  availableLocales = this.localeContext.availableLocales;
+
+  switchLocale(locale: LocalesValues) {
+    this.router.navigateByUrl(getLocalizedUrl(this.router.url, locale));
+  }
+}
+```
+
+`<a routerLink="/about">` đưa người đọc tiếng Pháp tới trang tiếng Anh. Hãy bản địa hóa link theo ngôn ngữ hiện tại bằng pipe này:
+
+```typescript fileName="src/app/localize-href.pipe.ts"
+import { Pipe, type PipeTransform } from "@angular/core";
+import { useLocale } from "angular-intlayer";
+import { localizeHref } from "intlayer";
+
+@Pipe({ name: "localizeHref", standalone: true, pure: false })
+export class LocalizeHrefPipe implements PipeTransform {
+  private locale = useLocale().locale;
+
+  transform(href: string): string {
+    return localizeHref(href, this.locale());
+  }
+}
+```
+
+Thêm `LocalizeHrefPipe` vào `imports` của component, rồi:
+
+```html
+<a [routerLink]="'/about' | localizeHref">About</a>
+```
+
+Link bên ngoài, đường dẫn tương đối (`#faq`, `../`) và file (`/logo.png`) được giữ nguyên.
+
+<Tabs group="localized-link">
+  <Tab label="Component" value="component">
+
+Trong code, bản địa hóa đích đến theo cùng cách. Với hàm bên dưới, `navigate("/about")` sẽ đi tới `/fr/about`:
+
+```typescript fileName="src/app/localized-navigate.ts"
+import { inject } from "@angular/core";
+import { Router } from "@angular/router";
+import { useLocale } from "angular-intlayer";
+import { localizeHref } from "intlayer";
+
+export const injectLocalizedNavigate = () => {
+  const router = inject(Router);
+  const { locale } = useLocale();
+
+  return (url: string) => router.navigateByUrl(localizeHref(url, locale()));
+};
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+Bọc `Router` bằng `localize`: `router.navigateByUrl("/about")` và `router.navigate(["/about"])` sẽ đi tới `/fr/about`.
+
+```typescript fileName="src/app/localized-router.ts"
+import { inject } from "@angular/core";
+import { Router } from "@angular/router";
+import { localize } from "angular-intlayer/navigation";
+
+export const injectLocalizedRouter = () => localize(inject(Router));
+```
+
+- Truyền `locale` để chuyển sang ngôn ngữ khác: `localize(inject(Router), { locale: "es" })`.
+
+  </Tab>
+
+</Tabs>
 
 </Step>
 
@@ -561,7 +711,7 @@ Có. Nội dung được cung cấp thông qua signals, vì vậy template sẽ 
 </Question>
 <Question title="Làm cách nào để chuyển đổi ngôn ngữ lúc runtime?">
 
-Bước 6 đề cập đến điều này. `useLocale` cung cấp locale đang hoạt động, các locale đã khai báo và một setter lưu lại lựa chọn, còn `getLocalizedUrl` viết lại đường dẫn hiện tại để người dùng vẫn ở cùng route sau khi chuyển đổi.
+Bước 7 đề cập đến điều này. `useLocale` cung cấp locale đang hoạt động, các locale đã khai báo và một setter lưu lại lựa chọn, còn `getLocalizedUrl` viết lại đường dẫn hiện tại để người dùng vẫn ở cùng route sau khi chuyển đổi.
 
 </Question>
 <Question title="Nó có hoạt động với server side rendering của Angular Universal không?">

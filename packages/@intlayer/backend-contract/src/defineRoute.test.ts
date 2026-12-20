@@ -1,5 +1,5 @@
+import { describe, expect, it } from 'bun:test';
 import { readdirSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
 import { z } from 'zod/mini';
 import { buildRouteURL, type RouteGroup } from './defineRoute';
 import { projectContract } from './project';

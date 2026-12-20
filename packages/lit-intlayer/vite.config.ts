@@ -49,7 +49,8 @@ export default defineConfig({
     copyPublicDir: false,
     sourcemap: false,
     manifest: false,
-    minify: true,
+    // Libraries ship readable code; the consuming app's bundler minifies.
+    minify: false,
     lib: {
       entry,
       name: 'LitIntlayer',

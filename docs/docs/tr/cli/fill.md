@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-02
 priority: 5
 title: "intlayer fill: sözlükleri yapay zekayla çevirin"
 description: "CLI'dan, yerelde veya CI'da eksik çevirileri tamamlayın, mevcut olanları denetleyin ve Intlayer sözlüklerini yapay zekayla çevirin."
@@ -45,6 +45,7 @@ Bu komut, içerik bildirim dosyalarınızı eksik çeviriler, yapısal tutarsız
 - Büyük JSON dosyalarını AI modelinin context window limitine uymak için parçalara böler.
 - Çıktı formatı yanlışsa çeviriye yeniden dener.
 - Çeviri doğruluğunu artırmak için uygulamaya ve dosyaya özgü context'i içerir.
+- Derleyicinin çıkardığı içerik için kaynak bileşeni string'lerle birlikte gönderir, böylece her biri nerede gösterildiği bilinerek çevrilir (buton, başlık, placeholder…).
 - Mevcut çevirileri korur ve bunların üzerine yazılmasını engeller.
 - Dosyaları, parçaları ve locale'leri bir kuyruk sistemi kullanarak paralel olarak işler hız artışı için.
 
@@ -172,6 +173,8 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 - **`--build`**: İçeriğin güncel olmasını sağlamak için itmeden önce sözlükleri oluşturun. True yapı oluşturmayı zorlar, false yapı oluşturmayı atlar, undefined ise yapının önbelleğini kullanmaya izin verir.
 
 - **`--skip-metadata`**: Sözlükler için eksik meta verilerin (açıklama, başlık, etiketler) doldurulmasını atlayın.
+
+- **`--no-component-context`**: Derleyicinin çıkardığı sözlüklerin kaynak bileşenini AI'ya göndermeyin. Varsayılan olarak bileşen kodu (30.000 karaktere kısaltılmış) çeviri isteğine context olarak eklenir.
 
 **Günlük seçenekleri:**
 

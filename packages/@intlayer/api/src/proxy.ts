@@ -7,6 +7,7 @@ import { getAnalyticsAPI } from './getIntlayerAPI/analytics';
 import { getAssetAPI } from './getIntlayerAPI/asset';
 import { getAuditAPI } from './getIntlayerAPI/audit';
 import { getBitbucketAPI } from './getIntlayerAPI/bitbucket';
+import { getBlogCommentAPI } from './getIntlayerAPI/blogComment';
 import { getCodebergAPI } from './getIntlayerAPI/codeberg';
 import { getDictionaryAPI } from './getIntlayerAPI/dictionary';
 import { getEditorAPI } from './getIntlayerAPI/editor';
@@ -55,6 +56,7 @@ const sectionFactories: SectionFactories = {
   ai: getAiAPI,
   analytics: getAnalyticsAPI,
   audit: getAuditAPI,
+  blogComment: getBlogCommentAPI,
   tag: getTagAPI,
   search: getSearchAPI,
   editor: getEditorAPI,

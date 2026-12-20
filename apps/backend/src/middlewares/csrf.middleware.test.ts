@@ -1,5 +1,5 @@
+import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
 import Fastify, { type FastifyInstance } from 'fastify';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { csrfMiddleware } from './csrf.middleware';
 
 const SESSION_COOKIE = 'intlayer.session_token=abc123';

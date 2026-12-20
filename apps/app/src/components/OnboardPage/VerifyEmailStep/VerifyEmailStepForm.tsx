@@ -1,5 +1,5 @@
 import { useIntlayerOAuth, useUser } from '@intlayer/design-system/api';
-import { Form, useForm } from '@intlayer/design-system/form';
+import { Form, useForm, useFormState } from '@intlayer/design-system/form';
 import { H2 } from '@intlayer/design-system/headers';
 import { Loader } from '@intlayer/design-system/loader';
 import { useSearch } from '@tanstack/react-router';
@@ -23,11 +23,13 @@ export const VerifyEmailStepForm: FC = () => {
   const { state: registrationState } = useStep(Steps.Password);
   const { formData, goNextStep, goPreviousStep, setState, setFormData } =
     useStep(Steps.VerifyEmail);
-  const { form, isSubmitting } = useForm(VerifyEmailSchema, {
+  const form = useForm(VerifyEmailSchema, {
     defaultValues: formData,
   });
+  const { isSubmitting } = useFormState(form);
 
   const targetedUserId = userId ?? registrationState?.user?.id ?? user?.id;
+  const sentToEmail = registrationState?.user?.email ?? user?.email;
 
   const onSubmitSuccess = async (data: VerifyEmail) => {
     setState({
@@ -78,19 +80,24 @@ export const VerifyEmailStepForm: FC = () => {
   ]);
 
   return (
-    <Form
-      schema={VerifyEmailSchema}
-      autoComplete
-      {...form}
-      onSubmitSuccess={onSubmitSuccess}
-    >
+    <Form autoComplete form={form} onSubmitSuccess={onSubmitSuccess}>
       <StepLayout
         onGoToPreviousStep={goPreviousStep}
         isLoading={isSubmitting}
         disabled={!isEmailVerified}
       >
         <H2>{verifyEmail.title}</H2>
-        <span className="text-sm text-neutral">{verifyEmail.description}</span>
+        <span className="text-sm text-neutral">
+          {sentToEmail
+            ? verifyEmail.descriptionWithEmail({
+                email: (
+                  <strong className="font-semibold text-text" dir="ltr">
+                    {sentToEmail}
+                  </strong>
+                ),
+              })
+            : verifyEmail.description}
+        </span>
         <Loader isLoading={!isEmailVerified}>
           <div className="m-auto aspect-square rounded-full bg-success/30 p-5">
             <Check className="text-success" size={50} />

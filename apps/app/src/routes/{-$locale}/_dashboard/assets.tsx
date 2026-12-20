@@ -23,7 +23,7 @@ import {
 import { createFileRoute } from '@tanstack/react-router';
 import {
   defaultLocale,
-  getIntlayerAsync,
+  getIntlayer,
   getLocalizedUrl,
   localeMap,
 } from 'intlayer';
@@ -44,7 +44,7 @@ export const Route = createFileRoute('/{-$locale}/_dashboard/assets')({
   loader: async ({ params }) => {
     const { locale } = params;
 
-    return { content: await getIntlayerAsync('assets-dashboard-page', locale) };
+    return { content: await getIntlayer('assets-dashboard-page', locale) };
   },
   staleTime: Infinity,
   head: ({ params, loaderData }) => {

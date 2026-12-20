@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-09-27
+updatedAt: 2026-12-08
 priority: 5
 title: "Документація: функція getHTMLTextDir | intlayer"
 description: "Використовуйте getHTMLTextDir, щоб отримати напрямок тексту локалі (ltr, rtl чи auto) та задати атрибут dir у HTML."
@@ -51,7 +51,7 @@ author: aymericzip
 ### Визначення напряму тексту
 
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
-import { getHTMLTextDir } from "intlayer";
+import { getHTMLTextDir, Locales } from "intlayer";
 
 getHTMLTextDir(Locales.ENGLISH); // Output: "ltr"
 getHTMLTextDir(Locales.FRENCH); // Output: "ltr"

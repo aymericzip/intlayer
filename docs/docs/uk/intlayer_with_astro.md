@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-10-08
+updatedAt: 2026-12-12
 priority: 10
 title: "Astro i18n - Повний посібник з перекладу вашого застосунку"
 description: "Налаштування Intlayer в Astro: локалізовані маршрути, перекладені сторінки .astro й острови, теги hreflang і багатомовна карта сайту."
@@ -19,6 +19,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-astro-template
 applicationShowcase: https://intlayer-astro-template.vercel.app
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "Локалізовані посилання: `localizeHref`, `localize` і опція `navigation`"
   - version: 9.5.5
     date: 2026-09-19
     changes: "Додано хуки useIntlayer / useLocale та middleware Astro.locals до astro-intlayer"
@@ -121,9 +124,9 @@ Intlayer оптимізовано для ідеальної роботи з Astr
 Перегляньте [шаблон додатка](https://github.com/aymericzip/intlayer-astro-template) на GitHub.
 
 <Steps>
-<Step number={1} title="Встановіть залежності">
+<Step number={1} title="Швидке налаштування з `intlayer init`">
 
-Встановіть необхідні пакети за допомогою бажаного менеджера пакетів:
+Запустіть команду `init` у корені вашого проєкту:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -141,9 +144,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> прапорець `--interactive` є необов'язковим. Використовуйте `intlayer-cli init`, якщо ви AI-агент.
+Вона визначає ваш фреймворк і пакетний менеджер, а потім:
 
-> Ця команда визначить ваше середовище та встановить необхідні пакети. Наприклад:
+- встановлює пакети Intlayer для вашого стеку
+- створює файл конфігурації `intlayer.config.ts`
+- додає типи Intlayer до `tsconfig.json` і `.intlayer` до `.gitignore`
+- додає інтеграцію `intlayer()` до `astro.config.mjs`
+- підключає плагіни Intlayer для лінтера та Prettier, якщо проєкт використовує ESLint, oxlint або Prettier
+
+З прапорцем `--interactive` вона також питає, як локаль відображається у ваших URL і як ви оголошуєте контент, а потім пропонує додаткові інструменти: переклад за допомогою ШІ, workflows GitHub Actions, skills для агентів, MCP-сервер, розширення VS Code і CMS.
+
+> ШІ-агенти та CI-завдання не можуть відповідати на запитання в терміналі: запускайте `npx intlayer init` без `--interactive`.
+
+Команда пропускає те, що вже налаштовано, тож її можна безпечно запускати повторно. Усі опції та підкоманди описано в [довідці до команди `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/init.md).
+
+- [Довідка до команди `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/init.md)
+
+Якщо ви запустили `init`, кроки 2–4 уже виконано: перевірте створені файли й додайте свої локалі до `intlayer.config.ts`, а потім переходьте до кроку 5.
+
+</Step>
+<Step number={2} title="Встановлення пакетів Intlayer">
+
+Встановіть пакети за допомогою вашого пакетного менеджера:
 
 ```bash packageManager="npm"
 npm install intlayer astro-intlayer
@@ -168,7 +190,7 @@ bun add intlayer astro-intlayer
   Включає плагін інтеграції Astro для інтеграції Intlayer із [бандлером Vite](https://vite.dev/guide/why.html#why-bundle-for-production), middleware, що розпізнає локаль кожного запиту в `Astro.locals.intlayer`, та хуки `useIntlayer` / `useDictionary` / `useLocale`. Той самий шлях імпорту розпізнається як серверна реалізація у фронтматтері `.astro` та як клієнтська (на базі `vanilla-intlayer`) у блоках `<script>`.
 
 </Step>
-<Step number={2} title="Налаштуйте свій проект">
+<Step number={3} title="Налаштуйте свій проект">
 
 ### Архітектура
 
@@ -219,7 +241,7 @@ export default config;
 - [документації з конфігурації](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/configuration.md)
 
 </Step>
-<Step number={3} title="Інтегруйте Intlayer у вашу конфігурацію Astro">
+<Step number={4} title="Інтегруйте Intlayer у вашу конфігурацію Astro">
 
 Додайте плагін `intlayer` до вашої конфігурації Astro.
 
@@ -238,7 +260,7 @@ export default defineConfig({
 > Плагін інтеграції `intlayer()` використовується для інтеграції Intlayer з Astro. Він забезпечує генерацію файлів декларації вмісту та стежить за ними в режимі розробки. Він визначає змінні середовища Intlayer всередині додатка Astro та надає аліаси для оптимізації продуктивності.
 
 </Step>
-<Step number={4} title="Декларуйте свій вміст">
+<Step number={5} title="Декларуйте свій вміст">
 
 Створюйте та керуйте своїми деклараціями вмісту для зберігання перекладів:
 
@@ -268,7 +290,7 @@ export default appContent;
 - [документацію з декларації вмісту](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/dictionary/content_file.md)
 
 </Step>
-<Step number={5} title="Використання вмісту в Astro">
+<Step number={6} title="Використання вмісту в Astro">
 
 Використовуйте ваші словники у файлах `.astro` за допомогою хуків, що експортуються `astro-intlayer`. Вони мають такі ж сигнатури, як і `react-intlayer`: `useIntlayer("key")` повертає вміст словника, а `useLocale()` поточну локаль, без необхідності передавати аргументи.
 
@@ -346,7 +368,7 @@ const { title } = useIntlayer("app");
 > `Astro.locals.intlayer` також надає доступ до `locale`, `defaultLocale` та `availableLocales` у ваших власних middleware та ендпоінтах. Передайте локаль або селектор другим аргументом (`useIntlayer("app", "fr")`, `useIntlayer("faq", { item: 2 })`), щоб перевизначити локаль запиту для одного виклику.
 
 </Step>
-<Step number={6} title="Локалізована маршрутизація">
+<Step number={7} title="Локалізована маршрутизація">
 
 Створіть динамічні сегменти маршрутів (наприклад, `src/pages/[locale]/index.astro`) для обслуговування локалізованих сторінок:
 
@@ -362,8 +384,81 @@ const { title } = getIntlayer('app');
 
 Інтеграція Astro додає middleware Vite, який допомагає з маршрутизацією з урахуванням мови та визначеннями середовища під час розробки. Ви також можете використовувати власну логіку або інструменти `intlayer`, такі як `getLocalizedUrl`, для посилань між мовами.
 
+### Інтернаціоналізовані посилання
+
+`<a href="/about">` веде французьких читачів на англійську сторінку. Локалізуйте посилання для поточної локалі за допомогою `localizeHref`:
+
+```astro fileName="src/components/LocalizedLink.astro"
+---
+import { localizeHref } from "intlayer";
+import { useLocale } from "astro-intlayer";
+import type { HTMLAttributes } from "astro/types";
+
+type Props = HTMLAttributes<"a"> & { href: string };
+
+const { href, ...attributes } = Astro.props;
+const { locale } = useLocale();
+---
+
+<a href={localizeHref(href, locale)} {...attributes}><slot /></a>
+```
+
+Зовнішні посилання, відносні шляхи (`#faq`, `../`) і файли (`/logo.png`) залишаються без змін.
+
+<Tabs group="localized-link">
+  <Tab label="Компонент" value="component">
+
+У `<script>` локалізуйте адресу призначення так само. З функцією нижче `localizedNavigate("/about")` веде на `/fr/about`:
+
+```ts fileName="src/scripts/localizedNavigate.ts"
+import { navigate } from "astro:transitions/client";
+import { getLocaleFromPath, localizeHref } from "intlayer";
+
+export const localizedNavigate = (
+  href: string,
+  options?: Parameters<typeof navigate>[1]
+) =>
+  navigate(
+    localizeHref(href, getLocaleFromPath(window.location.href)),
+    options
+  );
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+У `<script>` обгорніть `navigate` (`astro:transitions/client`) у `localize`: `localizedNavigate("/about")` веде на `/fr/about`.
+
+```ts fileName="src/scripts/localizedNavigate.ts"
+import { navigate } from "astro:transitions/client";
+import { localize } from "astro-intlayer/navigation";
+
+export const localizedNavigate = localize(navigate);
+```
+
+- Передайте `locale`, щоб перейти на іншу мову: `localize(navigate, { locale: "es" })("/about")` веде на `/es/about`.
+
+  </Tab>
+  <Tab label="Плагін" value="plugin">
+
+Опція `navigation` локалізує елементи `<a>` ваших файлів `.astro` і `navigate` (`astro:transitions/client`) під час збірки, лише у вашому коді: `<a href="/about">` веде на `/fr/about`, без `LocalizedLink`.
+
+```ts fileName="astro.config.ts"
+import { intlayer } from "astro-intlayer";
+import { defineConfig } from "astro/config";
+
+export default defineConfig({
+  integrations: [intlayer({ navigation: true })],
+});
+```
+
+З плагіном посилання слідують поточній локалі. Посилання на іншу мову, наприклад у перемикачі мови, вказує її через `hreflang`: `<a href="/about" hreflang="es">` веде на `/es/about`.
+
+  </Tab>
+</Tabs>
+
 </Step>
-<Step number={7} title="Додавання перемикача мов">
+<Step number={8} title="Додавання перемикача мов">
 
 Щоб користувачі могли перемикатися між мовами, ви можете створити компонент `LocaleSwitcher`. Цей компонент має відображати список усіх підтримуваних мов та посилатися на ту саму сторінку кожною мовою.
 
@@ -383,6 +478,7 @@ const pathWithoutLocale = getPathWithoutLocale(Astro.url.pathname);
         <li key={localeItem} class="p-1">
           <a
             href={getLocalizedUrl(pathWithoutLocale, localeItem)}
+            hreflang={localeItem}
             data-locale={localeItem}
             aria-current={localeItem === locale ? "page" : undefined}
           >
@@ -444,7 +540,7 @@ const pathWithoutLocale = getPathWithoutLocale(Astro.url.pathname);
 > `astro-intlayer` розпізнається як серверні хуки у фронтматтері (зчитуючи `Astro.locals`) та як клієнтські хуки `vanilla-intlayer` у блоках `<script>` та островах (islands), з тими самими іменами та структурою даних. `setLocale` та `onChange` діють лише на клієнті, викличте `installIntlayer()` один раз для ініціалізації клієнтського сховища. `astro-intlayer/client` експортує клієнтську точку входу явно.
 
 </Step>
-<Step number={8} title="Sitemap та Robots.txt">
+<Step number={9} title="Sitemap та Robots.txt">
 
 Intlayer пропонує інструменти для динамічного створення локалізованої карти сайту та файлу robots.txt.
 
@@ -505,7 +601,7 @@ export const GET: APIRoute = ({ site }) => {
 ```
 
 </Step>
-<Step number={9} title="Продовжуйте використовувати ваш улюблений фреймворк">
+<Step number={10} title="Продовжуйте використовувати ваш улюблений фреймворк">
 
 Продовжуйте будувати свій додаток, використовуючи фреймворк за вашим вибором.
 
@@ -517,7 +613,7 @@ export const GET: APIRoute = ({ site }) => {
 - [Intlayer з Lit](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_with_astro_lit.md)
 </Step>
 
-<Step number={15} title="Витягніть вміст ваших компонентів" isOptional={true}>
+<Step number={11} title="Витягніть вміст ваших компонентів" isOptional={true}>
 
 Якщо у вас є існуюча кодова база, перетворення тисяч файлів може зайняти багато часу.
 
@@ -708,7 +804,7 @@ Astro надає маршрутизацію `i18n` для префіксів URL
 </Question>
 <Question title="Чи потрібно переносити вміст ключ за ключем?">
 
-Ні. Запустіть `npx intlayer extract`, і Intlayer прочитає ваші файли, витягне призначені для користувача рядки і створить файл `.content` поруч із кожним компонентом, завдяки чому ви переглядаєте diff замість копіювання рядків у каталог вручну. Крок 15 цього посібника пояснює це.
+Ні. Запустіть `npx intlayer extract`, і Intlayer прочитає ваші файли, витягне призначені для користувача рядки і створить файл `.content` поруч із кожним компонентом, завдяки чому ви переглядаєте diff замість копіювання рядків у каталог вручну. Крок 11 цього посібника пояснює це.
 
 Для повної автоматизації [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/compiler.md) робить те саме під час збирання: сканує код під час кожної зміни, генерує словники та синхронізує їх із HMR.
 
@@ -746,12 +842,12 @@ Astro надає маршрутизацію `i18n` для префіксів URL
 </Question>
 <Question title="Як налаштувати локалізовану маршрутизацію та перемикач мов?">
 
-Кроки 6 та 7 цього посібника описують це. `routing.mode` визначає, чи отримує основна мова префікс (`"prefix-no-default"`), чи всі мови (`"prefix-all"`), чи мова не залежить від шляху (`"no-prefix"`). `getLocalizedUrl` перетворює поточний шлях на цільову мову, зберігаючи відвідувача на тій самій сторінці.
+Кроки 7 та 8 цього посібника описують це. `routing.mode` визначає, чи отримує основна мова префікс (`"prefix-no-default"`), чи всі мови (`"prefix-all"`), чи мова не залежить від шляху (`"no-prefix"`). `getLocalizedUrl` перетворює поточний шлях на цільову мову, зберігаючи відвідувача на тій самій сторінці.
 
 </Question>
 <Question title="Як створити локалізовану карту сайту та теги hreflang?">
 
-Крок 8 описує налаштування `sitemap.xml` та `robots.txt`. Функція `getMultilingualUrls` створює альтернативні адреси для кожної оголошеної мови, включно з `x-default`, для правильного індексування пошуковими системами.
+Крок 9 описує налаштування `sitemap.xml` та `robots.txt`. Функція `getMultilingualUrls` створює альтернативні адреси для кожної оголошеної мови, включно з `x-default`, для правильного індексування пошуковими системами.
 
 </Question>
 <Question title="Як автоматично перекласти сайт Astro за допомогою AI?">

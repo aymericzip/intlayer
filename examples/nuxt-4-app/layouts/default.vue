@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import Links from '~/components/Links.vue';
 import LocaleSwitcher from '~/components/LocaleSwitcher.vue';
+import LocalizedLink from '~/components/LocalizedLink';
 </script>
 
 <template>
@@ -12,7 +12,7 @@ import LocaleSwitcher from '~/components/LocaleSwitcher.vue';
       <slot />
     </main>
 
-    <Links href="/">Home</Links>
-    <Links href="/about">About</Links>
+    <LocalizedLink to="/">Home</LocalizedLink>
+    <LocalizedLink to="/about">About</LocalizedLink>
   </div>
 </template>

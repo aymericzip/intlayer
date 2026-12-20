@@ -30,7 +30,7 @@ export const UserEditForm: FC<{ userId: string }> = ({ userId }) => {
     useUpdateOrganizationMembersById();
 
   const UserEditSchema = useUserEditSchema();
-  const { form, isSubmitting } = useForm(UserEditSchema);
+  const form = useForm(UserEditSchema);
 
   const {
     formLabels,
@@ -192,10 +192,9 @@ export const UserEditForm: FC<{ userId: string }> = ({ userId }) => {
               <H3 className="mb-8">{formLabels.title}</H3>
 
               <Form
-                schema={UserEditSchema}
                 onSubmitSuccess={onSubmitSuccess}
                 className="w-full"
-                {...form}
+                form={form}
               >
                 <UserFormFields
                   organizations={organizations}
@@ -208,7 +207,6 @@ export const UserEditForm: FC<{ userId: string }> = ({ userId }) => {
                   className="mt-4 w-full"
                   label={formLabels.updateButton.value}
                   isLoading={
-                    isSubmitting ||
                     updateUserMutation.isPending ||
                     updateOrganizationMembersByIdMutation.isPending
                   }

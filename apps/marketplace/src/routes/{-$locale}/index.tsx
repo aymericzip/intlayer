@@ -2,7 +2,7 @@ import { Marketplace_Root } from '@intlayer/design-system/routes';
 import { createFileRoute } from '@tanstack/react-router';
 import {
   defaultLocale,
-  getIntlayerAsync,
+  getIntlayer,
   getLocalizedUrl,
   localeMap,
 } from 'intlayer';
@@ -13,7 +13,7 @@ export const Route = createFileRoute('/{-$locale}/')({
   component: MarketplacePage,
   loader: async ({ params }) => {
     const { locale } = params;
-    const content = await getIntlayerAsync('find-reviewer-page', locale);
+    const content = await getIntlayer('find-reviewer-page', locale);
 
     return {
       title: String(content.title),

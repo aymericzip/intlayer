@@ -1,5 +1,15 @@
 'use client';
 
+import type {
+  BlogCommentPublicAPI,
+  GetBlogCommentsResult,
+} from '@intlayer/backend-contract/blogComment';
+import {
+  useGetApprovedBlogComments,
+  useToggleBlogCommentLike,
+  useSubmitBlogComment,
+} from '@intlayer/design-system/api';
+import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import {
   Form,
@@ -8,62 +18,17 @@ import {
   FormTextArea,
   useForm,
 } from '@intlayer/design-system/form';
-import { type FC, useEffect, useState } from 'react';
+import { Tag } from '@intlayer/design-system/tag';
+import { cn } from '@intlayer/design-system/utils';
+import { Heart } from 'lucide-react';
+import { type FC, useMemo, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { z } from 'zod/mini';
+import { buildCommentTree, type CommentTreeNode } from './buildCommentTree';
+import { useBlogVisitorId } from './useBlogVisitorId';
 
-type CommentStatus = 'pending' | 'approved' | 'rejected';
-
-type BlogCommentPublicAPI = {
-  id: string;
-  blogSlug: string;
-  authorName: string;
-  content: string;
-  status: CommentStatus;
-  createdAt: string;
-  updatedAt: string;
-};
-
-type SubmitState = 'idle' | 'success';
-
-type BlogCommentSectionProps = {
-  blogSlug: string;
-};
-
-const BACKEND_URL = import.meta.env.VITE_BACKEND_URL ?? '';
-const COMMENTS_API_BASE = `${BACKEND_URL}/api/blog-comments`;
-
-const fetchApprovedComments = async (
-  blogSlug: string
-): Promise<BlogCommentPublicAPI[]> => {
-  const response = await fetch(`${COMMENTS_API_BASE}/${blogSlug}`);
-
-  if (!response.ok) return [];
-
-  const json = await response.json();
-
-  return (json.data ?? []) as BlogCommentPublicAPI[];
-};
-
-const postComment = async (
-  payload: {
-    blogSlug: string;
-    authorName: string;
-    authorEmail: string;
-    content: string;
-  },
-  errorMessage: string
-): Promise<void> => {
-  const response = await fetch(COMMENTS_API_BASE, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-  });
-
-  if (!response.ok) {
-    throw new Error(errorMessage);
-  }
-};
+/** Nesting levels that get an extra indent; deeper replies stay aligned. */
+const MAX_INDENTED_DEPTH = 3;
 
 const commentSchema = z.object({
   authorName: z.string().check(z.minLength(1), z.maxLength(100)),
@@ -72,6 +37,14 @@ const commentSchema = z.object({
 });
 
 type CommentFormData = z.infer<typeof commentSchema>;
+
+type CommentNode = CommentTreeNode<BlogCommentPublicAPI>;
+
+/**
+ * Where the last submission happened: `null` for a top-level comment, the
+ * parent id for a reply, `undefined` when nothing was submitted yet.
+ */
+type SubmittedTarget = string | null | undefined;
 
 const formatDate = (iso: string): string =>
   new Date(iso).toLocaleDateString(undefined, {
@@ -82,26 +55,31 @@ const formatDate = (iso: string): string =>
 
 type CommentFormProps = {
   blogSlug: string;
+  /** Comment replied to; omitted for a top-level comment. */
+  parentComment?: BlogCommentPublicAPI;
   onSuccess: () => void;
   onCancel: () => void;
 };
 
 const CommentForm: FC<CommentFormProps> = ({
   blogSlug,
+  parentComment,
   onSuccess,
   onCancel,
 }) => {
   const content = useIntlayer('blog-comment-section');
-  const { form, isSubmitting } = useForm(commentSchema);
+  const form = useForm(commentSchema);
+  const { mutateAsync: submitComment } = useSubmitBlogComment();
 
   const handleSubmit = async (data: CommentFormData) => {
-    await postComment(
-      { blogSlug, ...data },
-      content.failedToSubmitComment.value
-    );
+    await submitComment({ blogSlug, parentId: parentComment?.id, ...data });
     form.reset();
     onSuccess();
   };
+
+  const submitLabel = parentComment
+    ? content.submitReply
+    : content.submitComment;
 
   return (
     <Container
@@ -112,12 +90,21 @@ const CommentForm: FC<CommentFormProps> = ({
       transparency="sm"
     >
       <Form
-        schema={commentSchema}
         onSubmitSuccess={handleSubmit}
-        toolName="submitBlogComment"
-        toolDescription="Post a public comment under this blog post. The user reviews the form before it is sent."
-        {...form}
+        toolName={parentComment ? 'replyToBlogComment' : 'submitBlogComment'}
+        toolDescription={
+          parentComment
+            ? 'Post a public reply to a comment under this blog post. The user reviews the form before it is sent.'
+            : 'Post a public comment under this blog post. The user reviews the form before it is sent.'
+        }
+        form={form}
       >
+        {parentComment && (
+          <p className="text-sm text-muted-foreground">
+            {content.replyingTo({ authorName: parentComment.authorName })}
+          </p>
+        )}
+
         <div className="grid gap-4 sm:grid-cols-2">
           <FormInput
             name="authorName"
@@ -152,10 +139,9 @@ const CommentForm: FC<CommentFormProps> = ({
             variant="default"
             color="text"
             size="md"
-            isLoading={isSubmitting}
-            label={content.submitComment.value}
+            label={submitLabel.value}
           >
-            {content.submitComment}
+            {submitLabel}
           </FormButton>
           <FormButton
             type="button"
@@ -177,33 +163,215 @@ const CommentForm: FC<CommentFormProps> = ({
   );
 };
 
+const SubmittedBanner: FC = () => {
+  const content = useIntlayer('blog-comment-section');
+
+  return (
+    <Container
+      roundedSize="xl"
+      padding="sm"
+      border
+      borderColor="success"
+      transparency="sm"
+      className="text-sm text-success"
+    >
+      {content.yourCommentHasBeenSubmitted}
+    </Container>
+  );
+};
+
+type LikeButtonProps = {
+  comment: BlogCommentPublicAPI;
+  /** Anonymous id of this browser; the button is disabled until it is read. */
+  visitorId: string | undefined;
+};
+
+/** Heart toggle with the like count of a comment. */
+const LikeButton: FC<LikeButtonProps> = ({ comment, visitorId }) => {
+  const content = useIntlayer('blog-comment-section');
+  const { mutate: toggleLike, isPending } = useToggleBlogCommentLike();
+
+  const label = comment.isLiked ? content.unlike : content.like;
+
+  return (
+    <Button
+      variant="hoverable"
+      color="text"
+      size="sm"
+      label={label.value}
+      aria-pressed={Boolean(comment.isLiked)}
+      disabled={!visitorId || isPending}
+      onClick={() =>
+        visitorId && toggleLike({ commentId: comment.id, visitorId })
+      }
+      className="gap-1.5"
+    >
+      <Heart
+        aria-hidden
+        className={cn(
+          'size-4 transition-colors',
+          comment.isLiked && 'fill-current text-error'
+        )}
+      />
+      {comment.likeCount > 0 && (
+        <span className="tabular-nums">{comment.likeCount}</span>
+      )}
+    </Button>
+  );
+};
+
+type CommentThreadProps = {
+  comment: CommentNode;
+  depth: number;
+  blogSlug: string;
+  replyingToId: string | null;
+  submittedTarget: SubmittedTarget;
+  onReply: (commentId: string | null) => void;
+  onReplySubmitted: (parentId: string) => void;
+  visitorId: string | undefined;
+};
+
+/** A comment, its reply form and, recursively, its replies. */
+const CommentThread: FC<CommentThreadProps> = ({
+  comment,
+  depth,
+  blogSlug,
+  replyingToId,
+  submittedTarget,
+  onReply,
+  onReplySubmitted,
+  visitorId,
+}) => {
+  const content = useIntlayer('blog-comment-section');
+  const isReplying = replyingToId === comment.id;
+
+  return (
+    <li className="flex flex-col gap-3">
+      <Container
+        roundedSize="xl"
+        padding="md"
+        border
+        borderColor={comment.isAdminReply ? 'text' : 'neutral'}
+        transparency="sm"
+        gap="sm"
+      >
+        <div className="flex items-center justify-between gap-2">
+          <span className="flex items-center gap-2 text-sm font-medium text-foreground">
+            {comment.authorName}
+            {comment.isAdminReply && (
+              <Tag size="xs" roundedSize="full" color="text">
+                {content.teamBadge}
+              </Tag>
+            )}
+          </span>
+          <time
+            dateTime={comment.createdAt}
+            className="text-xs text-muted-foreground"
+          >
+            {formatDate(comment.createdAt)}
+          </time>
+        </div>
+        <p className="text-sm whitespace-pre-wrap text-foreground">
+          {comment.content}
+        </p>
+        <div className="flex items-center gap-2">
+          <LikeButton comment={comment} visitorId={visitorId} />
+          {!isReplying && (
+            <FormButton
+              type="button"
+              variant="hoverable"
+              color="text"
+              size="sm"
+              label={content.reply.value}
+              onClick={() => onReply(comment.id)}
+            >
+              {content.reply}
+            </FormButton>
+          )}
+        </div>
+      </Container>
+
+      {submittedTarget === comment.id && <SubmittedBanner />}
+
+      {isReplying && (
+        <CommentForm
+          blogSlug={blogSlug}
+          parentComment={comment}
+          onSuccess={() => onReplySubmitted(comment.id)}
+          onCancel={() => onReply(null)}
+        />
+      )}
+
+      {comment.replies.length > 0 && (
+        <ul
+          className={cn(
+            'flex flex-col gap-3',
+            depth < MAX_INDENTED_DEPTH && 'ms-4 border-s border-border ps-4'
+          )}
+        >
+          {comment.replies.map((replyComment) => (
+            <CommentThread
+              key={replyComment.id}
+              comment={replyComment}
+              depth={depth + 1}
+              blogSlug={blogSlug}
+              replyingToId={replyingToId}
+              submittedTarget={submittedTarget}
+              onReply={onReply}
+              onReplySubmitted={onReplySubmitted}
+              visitorId={visitorId}
+            />
+          ))}
+        </ul>
+      )}
+    </li>
+  );
+};
+
+type BlogCommentSectionProps = {
+  blogSlug: string;
+};
+
 /**
- * Blog comment section — displays approved comments and provides a submission
- * form. New comments are held in "pending" state until an admin approves them.
+ * Blog comment section: threaded validated comments, a reply form on each
+ * comment and a top-level form. New comments and replies stay hidden until
+ * an admin validates them.
  */
 export const BlogCommentSection: FC<BlogCommentSectionProps> = ({
   blogSlug,
 }) => {
   const content = useIntlayer('blog-comment-section');
 
-  const [comments, setComments] = useState<BlogCommentPublicAPI[]>([]);
+  const visitorId = useBlogVisitorId();
+  // Wait for the visitor id so the list is fetched once, with `isLiked` set.
+  const { data } = useGetApprovedBlogComments(blogSlug, visitorId, {
+    enabled: Boolean(visitorId),
+  });
+  const comments = (data as GetBlogCommentsResult | undefined)?.data;
+
+  const commentTree = useMemo(
+    () => buildCommentTree(comments ?? []),
+    [comments]
+  );
+
   const [showForm, setShowForm] = useState(false);
-  const [submitState, setSubmitState] = useState<SubmitState>('idle');
+  const [replyingToId, setReplyingToId] = useState<string | null>(null);
+  const [submittedTarget, setSubmittedTarget] =
+    useState<SubmittedTarget>(undefined);
 
-  useEffect(() => {
-    fetchApprovedComments(blogSlug)
-      .then(setComments)
-      .catch(() => {});
-  }, [blogSlug]);
-
-  const handleSuccess = () => {
-    setSubmitState('success');
+  const handleReply = (commentId: string | null) => {
+    setReplyingToId(commentId);
     setShowForm(false);
   };
 
-  const handleCancel = () => {
+  const handleReplySubmitted = (parentId: string) => {
+    setReplyingToId(null);
+    setSubmittedTarget(parentId);
+  };
+
+  const handleCommentSubmitted = () => {
     setShowForm(false);
-    setSubmitState('idle');
+    setSubmittedTarget(null);
   };
 
   return (
@@ -212,77 +380,57 @@ export const BlogCommentSection: FC<BlogCommentSectionProps> = ({
         {content.comments}
       </h3>
 
-      {/* Approved comments list */}
-      {comments.length === 0 && submitState !== 'success' ? (
-        <p className="mb-8 border-dotted text-sm text-muted-foreground">
-          {content.noCommentsYetBeThe}
-        </p>
+      {commentTree.length === 0 ? (
+        submittedTarget !== null && (
+          <p className="mb-8 text-sm text-muted-foreground">
+            {content.noCommentsYetBeThe}
+          </p>
+        )
       ) : (
         <ul className="mb-8 flex flex-col gap-4">
-          {comments.map((comment) => (
-            <li key={comment.id}>
-              <Container
-                roundedSize="xl"
-                padding="md"
-                border
-                borderColor="neutral"
-                transparency="sm"
-                gap="sm"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-medium text-foreground">
-                    {comment.authorName}
-                  </span>
-                  <time
-                    dateTime={comment.createdAt}
-                    className="text-xs text-muted-foreground"
-                  >
-                    {formatDate(comment.createdAt)}
-                  </time>
-                </div>
-                <p className="text-sm whitespace-pre-wrap text-foreground">
-                  {comment.content}
-                </p>
-              </Container>
-            </li>
+          {commentTree.map((comment) => (
+            <CommentThread
+              key={comment.id}
+              comment={comment}
+              depth={0}
+              blogSlug={blogSlug}
+              replyingToId={replyingToId}
+              submittedTarget={submittedTarget}
+              onReply={handleReply}
+              onReplySubmitted={handleReplySubmitted}
+              visitorId={visitorId}
+            />
           ))}
         </ul>
       )}
 
-      {/* Success banner */}
-      {submitState === 'success' && (
-        <Container
-          roundedSize="xl"
-          padding="sm"
-          border
-          borderColor="success"
-          transparency="sm"
-          className="mb-6 text-sm text-success"
-        >
-          {content.yourCommentHasBeenSubmitted}
-        </Container>
+      {submittedTarget === null && (
+        <div className="mb-6">
+          <SubmittedBanner />
+        </div>
       )}
 
-      {/* Toggle form */}
-      {!showForm && submitState !== 'success' && (
+      {!showForm && submittedTarget !== null && (
         <FormButton
           type="button"
           variant="hoverable"
           color="text"
           size="sm"
           label={content.addAComment.value}
-          onClick={() => setShowForm(true)}
+          onClick={() => {
+            setShowForm(true);
+            setReplyingToId(null);
+          }}
         >
           {content.addAComment}
         </FormButton>
       )}
 
-      {/* Comment form */}
       {showForm && (
         <CommentForm
           blogSlug={blogSlug}
-          onSuccess={handleSuccess}
-          onCancel={handleCancel}
+          onSuccess={handleCommentSubmitted}
+          onCancel={() => setShowForm(false)}
         />
       )}
     </section>

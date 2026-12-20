@@ -1,128 +1,211 @@
 import type { FormatCodec } from '@intlayer/engine/syncPluginKit';
-
-const unescapePO = (str: string): string =>
-  str
-    .replace(/\\n/g, '\n')
-    .replace(/\\t/g, '\t')
-    .replace(/\\r/g, '\r')
-    .replace(/\\"/g, '"')
-    .replace(/\\\\/g, '\\');
-
-const escapePO = (str: string): string =>
-  str
-    .replace(/\\/g, '\\\\')
-    .replace(/"/g, '\\"')
-    .replace(/\n/g, '\\n')
-    .replace(/\t/g, '\\t')
-    .replace(/\r/g, '\\r');
+import type { Locale } from '@intlayer/types/allLocales';
+import {
+  createPOEntry,
+  createPOHeader,
+  FUZZY_FLAG,
+  type PortableObjectEntry,
+  parsePOFile,
+  renderPOFile,
+  setPOEntryTranslation,
+} from './poFile';
 
 /**
- * Parse a PO file string into a flat msgid → msgstr record.
- * Skips the PO header (msgid ""), comment lines, and plural/context keywords.
+ * Separator between `msgctxt` and `msgid` in the dictionary key of a message
+ * with a context, as gettext joins them in compiled catalogs.
  */
-export const parsePO = (fileContent: string): Record<string, string> => {
-  const result: Record<string, string> = {};
-  const lines = fileContent
-    .replace(/\r\n/g, '\n')
-    .replace(/\r/g, '\n')
-    .split('\n');
+export const PO_CONTEXT_SEPARATOR = '\u0004';
 
-  let msgid = '';
-  let msgstr = '';
-  let currentField: 'msgid' | 'msgstr' | null = null;
+export type ParsePOOptions = {
+  /** Locale of the file. */
+  locale?: string;
+  /**
+   * Source language of the messages. In its file an untranslated message
+   * reads as its `msgid`; in other locales it is left out as missing.
+   */
+  defaultLocale?: string;
+};
 
-  const finalize = () => {
-    if (msgid !== '') {
-      result[msgid] = msgstr;
-    }
-    msgid = '';
-    msgstr = '';
-    currentField = null;
+export type SerializePOOptions = {
+  /** Source language of the messages, see {@link ParsePOOptions}. */
+  defaultLocale?: string;
+  /**
+   * Current content of the file. When given, translations are merged into it
+   * and everything else (comments, header, plural and obsolete entries) is
+   * kept as is.
+   */
+  previous?: string;
+};
+
+/** Dictionary key of an entry: its `msgid`, prefixed by its `msgctxt`. */
+export const getPOEntryKey = ({
+  msgctxt,
+  msgid,
+}: Pick<PortableObjectEntry, 'msgctxt' | 'msgid'>): string =>
+  msgctxt === undefined ? msgid : `${msgctxt}${PO_CONTEXT_SEPARATOR}${msgid}`;
+
+/** Inverse of {@link getPOEntryKey}. */
+const splitPOEntryKey = (
+  key: string
+): Pick<PortableObjectEntry, 'msgctxt' | 'msgid'> => {
+  const separatorIndex = key.indexOf(PO_CONTEXT_SEPARATOR);
+
+  if (separatorIndex === -1) return { msgid: key };
+
+  return {
+    msgctxt: key.slice(0, separatorIndex),
+    msgid: key.slice(separatorIndex + 1),
   };
+};
 
-  for (const line of lines) {
-    // Skip all comment types (#, #., #:, #,, #|)
-    if (line.startsWith('#')) continue;
+/** Whether an entry is an active `msgid`/`msgstr` pair (header included). */
+const hasActiveMsgstr = (entry: PortableObjectEntry): boolean =>
+  entry.msgstrLineIndex !== -1 && !entry.isObsolete;
 
-    if (line.trim() === '') {
-      finalize();
-      continue;
-    }
+/** Whether an entry is the header (`msgid ""` without context). */
+const isPOHeader = (entry: PortableObjectEntry): boolean =>
+  hasActiveMsgstr(entry) && entry.msgid === '' && entry.msgctxt === undefined;
 
-    const msgidMatch = line.match(/^msgid\s+"((?:[^"\\]|\\.)*)"$/);
-    if (msgidMatch?.[1]) {
-      // Starting a new entry — finalize the previous one first
-      finalize();
-      msgid = unescapePO(msgidMatch[1]);
-      currentField = 'msgid';
-      continue;
-    }
+/** Whether an entry is an active message, not the header nor obsolete. */
+const isPOMessage = (entry: PortableObjectEntry): boolean =>
+  hasActiveMsgstr(entry) && !isPOHeader(entry);
 
-    const msgstrMatch = line.match(/^msgstr\s+"((?:[^"\\]|\\.)*)"$/);
-    if (msgstrMatch?.[1]) {
-      msgstr = unescapePO(msgstrMatch[1]);
-      currentField = 'msgstr';
-      continue;
-    }
+/**
+ * Value a singular entry gives to the dictionary. An empty or fuzzy
+ * translation is not one: gettext shows the `msgid` instead, which is the
+ * right text only in the source language.
+ */
+const getPOEntryValue = (
+  entry: PortableObjectEntry,
+  isSourceLocale: boolean
+): string | undefined => {
+  const [translation] = entry.msgstr;
 
-    // Continuation line: `"..."` appends to the current keyword's value
-    const contMatch = line.match(/^"((?:[^"\\]|\\.)*)"$/);
-    if (contMatch?.[1]) {
-      if (currentField === 'msgid') {
-        msgid += unescapePO(contMatch[1]);
-      } else if (currentField === 'msgstr') {
-        msgstr += unescapePO(contMatch[1]);
-      }
-      continue;
-    }
+  if (translation && !entry.flags.includes(FUZZY_FLAG)) return translation;
 
-    // Other keywords (msgid_plural, msgstr[n], msgctxt) — not supported; reset field
-    currentField = null;
+  return isSourceLocale ? entry.msgid : undefined;
+};
+
+const isSourceLocaleFile = ({
+  locale,
+  defaultLocale,
+}: ParsePOOptions): boolean => locale !== undefined && locale === defaultLocale;
+
+/**
+ * Parses a PO file into a flat `msgid → msgstr` record.
+ *
+ * - A message with a `msgctxt` is keyed `msgctxt + '\u0004' + msgid`.
+ * - Untranslated and fuzzy messages are left out, except in the source
+ *   language where they read as their `msgid`.
+ * - The header, obsolete and plural messages are not mapped (plural messages
+ *   stay in the file on write).
+ */
+export const parsePO = (
+  fileContent: string,
+  options: ParsePOOptions = {}
+): Record<string, string> => {
+  const isSourceLocale = isSourceLocaleFile(options);
+  const messages = new Map<string, string>();
+
+  for (const entry of parsePOFile(fileContent).entries) {
+    if (!isPOMessage(entry) || entry.msgidPlural !== undefined) continue;
+
+    const key = getPOEntryKey(entry);
+    const value = getPOEntryValue(entry, isSourceLocale);
+
+    // A duplicated message is invalid PO: keep the first, as on write
+    if (value === undefined || messages.has(key)) continue;
+
+    messages.set(key, value);
   }
 
-  // Finalize the last entry in the file (no trailing blank line needed)
-  finalize();
-
-  return result;
+  return Object.fromEntries(messages);
 };
 
 /**
- * Serialize a flat key → value record to PO file format.
- * Non-string values are silently skipped.
+ * Serializes a flat key → value record to PO.
+ *
+ * With `options.previous`, the record is merged into the existing file: a
+ * changed translation replaces its `msgstr` (and clears `fuzzy`), a new key is
+ * appended, and every other line is kept. A file without changes is returned
+ * unchanged. Non-string values have no PO mapping and are skipped.
  */
 export const serializePO = (
   content: Record<string, unknown>,
-  locale?: string
+  locale?: string,
+  { defaultLocale, previous }: SerializePOOptions = {}
 ): string => {
-  const lines: string[] = [];
+  const isSourceLocale = isSourceLocaleFile({ locale, defaultLocale });
+  const document =
+    previous === undefined
+      ? { entries: [createPOHeader(locale)], lineEnding: '\n' as const }
+      : parsePOFile(previous);
 
-  // PO header entry
-  lines.push('msgid ""');
-  lines.push('msgstr ""');
-  lines.push('"Content-Type: text/plain; charset=UTF-8\\n"');
-  lines.push('"Content-Transfer-Encoding: 8bit\\n"');
-  if (locale) {
-    lines.push(`"Language: ${locale}\\n"`);
+  const entries = [...document.entries];
+  const entryIndexByKey = new Map<string, number>();
+
+  entries.forEach((entry, index) => {
+    const key = getPOEntryKey(entry);
+    if (isPOMessage(entry) && !entryIndexByKey.has(key)) {
+      entryIndexByKey.set(key, index);
+    }
+  });
+
+  let hasChanges = previous === undefined;
+
+  for (const [key, value] of Object.entries(content)) {
+    if (typeof value !== 'string') continue;
+
+    const index = entryIndexByKey.get(key);
+
+    if (index === undefined) {
+      entries.push(createPOEntry({ ...splitPOEntryKey(key), msgstr: value }));
+      entryIndexByKey.set(key, entries.length - 1);
+      hasChanges = true;
+      continue;
+    }
+
+    const entry = entries[index]!;
+
+    // Plural messages are not mapped yet: the file keeps its own forms.
+    // An empty value is no translation, so it never clears one.
+    if (
+      entry.msgidPlural !== undefined ||
+      value === '' ||
+      getPOEntryValue(entry, isSourceLocale) === value
+    ) {
+      continue;
+    }
+
+    entries[index] = setPOEntryTranslation(entry, value);
+    hasChanges = true;
   }
-  lines.push('"MIME-Version: 1.0\\n"');
-  lines.push('');
 
-  for (const [msgid, msgstr] of Object.entries(content)) {
-    if (typeof msgstr !== 'string') continue;
+  if (!hasChanges && previous !== undefined) return previous;
 
-    lines.push(`msgid "${escapePO(msgid)}"`);
-    lines.push(`msgstr "${escapePO(msgstr)}"`);
-    lines.push('');
-  }
-
-  return `${lines.join('\n')}\n`;
+  return renderPOFile({
+    ...document,
+    entries: entries.some(isPOHeader)
+      ? entries
+      : [createPOHeader(locale), ...entries],
+  });
 };
 
 /**
  * PO payload codec bridging {@link parsePO} / {@link serializePO} to the
  * sync-plugin kit.
+ *
+ * @param options.locale - Locale every file is read as, overriding the one
+ * discovered from its path (`loadPO({ locale })`).
  */
-export const poCodec: FormatCodec = {
-  parse: parsePO,
-  serialize: (content, { locale }) => serializePO(content, locale),
-};
+export const createPOCodec = (
+  options: { locale?: Locale } = {}
+): FormatCodec => ({
+  parse: (raw, { locale, defaultLocale }) =>
+    parsePO(raw, { locale: options.locale ?? locale, defaultLocale }),
+  serialize: (content, { locale, defaultLocale, previous }) =>
+    serializePO(content, locale, { defaultLocale, previous }),
+});
+
+/** PO codec using the locale discovered from each file path. */
+export const poCodec: FormatCodec = createPOCodec();

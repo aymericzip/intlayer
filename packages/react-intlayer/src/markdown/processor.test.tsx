@@ -1,3 +1,4 @@
+import { afterEach, describe, expect, it, vi } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { RuleType, sanitizer } from '@intlayer/core/markdown';
 import { cleanup, render } from '@testing-library/react';
@@ -13,7 +14,6 @@ import {
 } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
-import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { HTMLComponents } from '../html/HTMLComponentTypes';
 import { compileMarkdown } from './processor';
 
@@ -169,8 +169,8 @@ describe('inline textual elements', () => {
   it('should handle double-emphasized text with spaces', () => {
     renderFn(compileMarkdown('\n**Hello World.**'));
 
-    expect(container.innerHTML).toMatchInlineSnapshot(
-      `"<span>\n<strong>Hello World.</strong></span>"`
+    expect(container.innerHTML).toBe(
+      '<span>\n<strong>Hello World.</strong></span>'
     );
   });
 
@@ -397,9 +397,9 @@ describe('misc block level elements', () => {
   it('should handle lazy continuation lines of blockquotes', () => {
     renderFn(compileMarkdown('> Line 1\nLine 2\n>Line 3'));
 
-    expect(container.innerHTML).toMatchInlineSnapshot(`
-      "<blockquote><p>Line 1\nLine 2\nLine 3</p>\n</blockquote>"
-    `);
+    expect(container.innerHTML).toBe(
+      '<blockquote><p>Line 1\nLine 2\nLine 3</p>\n</blockquote>'
+    );
   });
 
   it('should handle consecutive blockquotes', () => {
@@ -442,8 +442,8 @@ describe('misc block level elements', () => {
   it('should handle a code block in a blockquotes in multiple lines', () => {
     renderFn(compileMarkdown('> `foo`\n> `bar`'));
 
-    expect(container.innerHTML).toMatchInlineSnapshot(
-      `"<blockquote><p><code>foo</code>\n<code>bar</code></p>\n</blockquote>"`
+    expect(container.innerHTML).toBe(
+      '<blockquote><p><code>foo</code>\n<code>bar</code></p>\n</blockquote>'
     );
   });
 });
@@ -597,7 +597,7 @@ describe('images', () => {
     renderFn(compileMarkdown('![\\-\\<stuff](https://somewhere)'));
 
     expect(container.innerHTML).toMatchInlineSnapshot(
-      `"<img alt="-<stuff" src="https://somewhere">"`
+      `"<img alt="-&lt;stuff" src="https://somewhere">"`
     );
   });
 
@@ -3131,9 +3131,7 @@ describe('components', () => {
       })
     );
 
-    expect(container.innerHTML).toMatchInlineSnapshot(`
-      "<p class="foo">Hello.</p>"
-    `);
+    expect(container.innerHTML).toBe('<p class="foo">Hello.</p>');
   });
 
   it('should substitute custom components when found', () => {
@@ -3169,9 +3167,9 @@ describe('components', () => {
 
     expect(container.innerHTML).toMatchInlineSnapshot(
       `
-      "<tabs><tab label="Intlayer >=9.4" value=">=9.4">
+      "<tabs><tab label="Intlayer &gt;=9.4" value="&gt;=9.4">
       <p>recent</p>
-      </tab><tab label="Intlayer <9.4" value="<9.4">
+      </tab><tab label="Intlayer &lt;9.4" value="&lt;9.4">
       <p>legacy</p>
       </tab></tabs>"
     `
@@ -3182,7 +3180,7 @@ describe('components', () => {
     renderFn(compileMarkdown(`<span data-range='a>b'>hi</span>`));
 
     expect(container.innerHTML).toMatchInlineSnapshot(
-      `"<span data-range="a>b">hi</span>"`
+      `"<span data-range="a&gt;b">hi</span>"`
     );
   });
 
@@ -3223,9 +3221,7 @@ describe('components', () => {
       compileMarkdown('Hello.\n\n', { components: { p: FakeParagraph } as any })
     );
 
-    expect(container.innerHTML).toMatchInlineSnapshot(`
-      "<p class="foo">Hello.</p>"
-    `);
+    expect(container.innerHTML).toBe('<p class="foo">Hello.</p>');
   });
 
   it('should override the title property when parsing a link', () => {

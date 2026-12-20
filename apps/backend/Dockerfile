@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1.28.0
 
 # Base stage: system deps shared between builder and runner
-FROM oven/bun:1.4.4-alpine AS base
+FROM oven/bun:1.5.0-alpine AS base
 
 # System deps for headless Chromium (Puppeteer)
 RUN apk add --no-cache \
@@ -32,7 +32,8 @@ COPY \
     --exclude=apps/app \
     --exclude=apps/marketplace \
     --exclude=apps/showcase \
-    --exclude=apps/vscode-extension \
+    --exclude=apps/vscode-extension \    
+    --exclude=apps/zed-extension \
     --exclude=apps/website \
     --exclude=compat \
     --exclude=docs/assets \
@@ -43,7 +44,6 @@ COPY \
     --exclude=packages/@intlayer/chrome-extension \
     --exclude=packages/@intlayer/design-system \
     --exclude=packages/@intlayer/editor \
-    --exclude=packages/@intlayer/editor-react \
     --exclude=packages/@intlayer/lsp \
     --exclude=packages/@intlayer/swc \
     --exclude=packages/@intlayer/webpack \

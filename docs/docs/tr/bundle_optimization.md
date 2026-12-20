@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-10-09
+updatedAt: 2026-12-05
 priority: 8
 title: i18n Paket Boyutu ve Performans Optimizasyonu
 description: Uluslararasılaştırma (i18n) içeriğini optimize ederek uygulama paket boyutunuzu küçültün. Intlayer ile sözlükler için tree shaking ve lazy loading'i nasıl kullanacağınızı öğrenin.
@@ -17,6 +17,12 @@ slugs:
   - concept
   - bundle-optimization
 history:
+  - version: 9.11.0
+    date: 2026-12-05
+    changes: "Import modunu bileşenler dışında okunan içeriğe de uygulamak için `getIntlayer` await ile çağrılır"
+  - version: 9.10.0
+    date: 2026-12-03
+    changes: "Dinamik mod bölümüne Yükleme Optimizasyonu belgesi bağlantısı eklendi"
   - version: 9.2.1
     date: 2026-08-09
     changes: "`purge` ve `minify` artık `@intlayer/swc` aracılığıyla Next.js'te çalışıyor, `babel.config.js` gerekmiyor"
@@ -30,9 +36,12 @@ history:
     date: 2026-04-08
     changes: "Derleme (build) yapılandırmasına `minify` ve `purge` seçenekleri eklendi"
 author: aymericzip
+youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=260s
 ---
 
 # i18n Paket Boyutu ve Performans Optimizasyonu
+
+<iframe title="i18n hakkında her şey: Web uluslararasılaştırmasının tam rehberi" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=260&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 JSON dosyalarına dayanan geleneksel i18n çözümlerinde en yaygın zorluklardan biri içerik boyutunu yönetmektir. Geliştiriciler içeriği manuel olarak isim alanlarına (namespaces) ayırmazlarsa, kullanıcılar genellikle yalnızca tek bir sayfayı görüntülemek için her sayfanın ve potansiyel olarak her dilin çevirilerini indirir.
 
@@ -496,6 +505,8 @@ const content = useDictionaryAsync({
 });
 ```
 
+> Üretim build'lerinde Intlayer bu indirmeleri erken başlatır ve sayfayı göstermeden önce tamamlanmalarını bekler. Böylece dinamik mod yükleme fallback'i olmadan render edilir. Bkz. [Yükleme Optimizasyonu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/load_optimization.md).
+
 > `importMode: 'dynamic'` seçeneği kullanıyorken bir bileşende (component) `useIntlayer` kullanan 100 ayrı alanınız varsa, sistem bu alanlara ayrı ayrı olarak ulaşmak için 100 adet istek yapmaya çalışacaktır. Bu tür karmaşık olan istek (request) trafiğinden ve performans kaybından kaçınmak için atom parçalar (atom component) yerine içeriği genel alanlara ayırarak `.content` (örneğin sayfa bölümüne özel bir sözlük dosyası) gruplandırmalarına koyun. Ek olarak aynı isme sahip birkaç `.content` dosyasını kullanmak da mümkündür. İsimler (keyler) aynı ise Intlayer bunları tamamen tek bir sözlük dosyası altında gruplandıracaktır.
 
 ### 3. Fetch Mode
@@ -526,6 +537,12 @@ const content = useDictionaryAsync({
 - [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_CMS.md)
 
 > API tarafında verilerin tamamen orijinal alan (key) bilgisi barındırması gerektiği için uzak (fetch) çalışma alanlarında (minify) küçültme ve (purge) tamamen temizleme sistemleri uygulanmaz.
+
+### Bileşenler dışında içerik okuma
+
+İstemci tarafı fonksiyonların yüklediği içeriği optimize etmek için `getIntlayer("my-key", locale)` çağrısını async bir çağrıya, `await getIntlayer("my-key", locale)` biçimine dönüştürün. `dynamic` ve `fetch` modlarında yalnızca gereken içerik yüklenir.
+
+- [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/intlayer/getIntlayer.md#await-ile-icerik-okuma)
 
 ## Özet: Static (Statik) vs Dynamic (Dinamik)
 

@@ -4,6 +4,7 @@ import { TechLogos } from '@intlayer/design-system/tech-logo';
 import { cn } from '@intlayer/design-system/utils';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { LINK_SCOPES } from '#components/Dashboard/ProjectForm/RepositoryLink/providers';
 import { AppleLogo } from '#components/logos/AppleLogo';
 import { useOAuthCallbackError } from '#hooks/useOAuthCallbackError.ts';
 import { LastUsedIndicator } from '../LastUsedIndicator';
@@ -22,13 +23,16 @@ export const GitHubLoginButton: FC<ExternalsLoginButtonsProps> = ({
 
     await getAuthAPI().signInSocial({
       provider: 'github',
+      // Repository access up front: the account can import a project right
+      // after sign-in, without a second consent screen.
+      scopes: LINK_SCOPES.github,
       callbackURL: finalCallbackUrl,
       errorCallbackURL: origin,
     });
   };
 
   return (
-    <div className="flex flex-col gap-1">
+    <LastUsedIndicator method="github">
       <Button
         className={cn('w-full', className)}
         label={externalsLoginButtons.github.label.value}
@@ -38,8 +42,7 @@ export const GitHubLoginButton: FC<ExternalsLoginButtonsProps> = ({
       >
         {externalsLoginButtons.github.label}
       </Button>
-      <LastUsedIndicator method="github" />
-    </div>
+    </LastUsedIndicator>
   );
 };
 
@@ -63,7 +66,7 @@ export const GoogleLoginButton: FC<ExternalsLoginButtonsProps> = ({
   };
 
   return (
-    <div className="flex flex-col gap-1">
+    <LastUsedIndicator method="google">
       <Button
         className={cn(
           'w-full bg-red-400 text-white ring-red-400/20 hover:bg-error',
@@ -76,8 +79,7 @@ export const GoogleLoginButton: FC<ExternalsLoginButtonsProps> = ({
       >
         {externalsLoginButtons.google.label}
       </Button>
-      <LastUsedIndicator method="google" />
-    </div>
+    </LastUsedIndicator>
   );
 };
 
@@ -165,6 +167,9 @@ export const BitbucketLoginButton: FC<ExternalsLoginButtonsProps> = ({
 
     await getAuthAPI().signInSocial({
       provider: 'atlassian',
+      // Repository access up front: the account can import a project right
+      // after sign-in, without a second consent screen.
+      scopes: LINK_SCOPES.bitbucket,
       callbackURL: finalCallbackUrl,
       errorCallbackURL: origin,
     });
@@ -200,6 +205,9 @@ export const GitLabLoginButton: FC<ExternalsLoginButtonsProps> = ({
 
     await getAuthAPI().signInSocial({
       provider: 'gitlab',
+      // Repository access up front: the account can import a project right
+      // after sign-in, without a second consent screen.
+      scopes: LINK_SCOPES.gitlab,
       callbackURL: finalCallbackUrl,
       errorCallbackURL: origin,
     });

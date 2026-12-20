@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-04-24
-updatedAt: 2026-09-27
+updatedAt: 2026-12-12
 priority: 9
-title: "Astro + Solid i18n - Guía completa para traducir tu aplicación"
+title: "Astro + Solid (1 & 2) i18n - Guía completa para traducir tu aplicación"
 description: "Configura Intlayer en Astro con islas Solid: componentes traducidos, rutas localizadas y hreflang, con contenido tipado por componente."
 keywords:
   - internacionalización
@@ -20,6 +20,15 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-astro-template
 applicationShowcase: https://intlayer-astro-template.vercel.app
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "Añadir enlaces localizados: `localizeHref`, `localize` y la opción `navigation`"
+  - version: 9.11.0
+    date: 2026-12-08
+    changes: "Añadir pestañas Solid 2 / Solid 1 a los ejemplos de código"
+  - version: 9.8.2
+    date: 2026-11-18
+    changes: "Documentar la compatibilidad con Solid 1 y Solid 2"
   - version: 9.5.5
     date: 2026-09-19
     changes: "Uso de los hooks useIntlayer / useLocale de astro-intlayer en la página de Astro"
@@ -119,9 +128,9 @@ Más que una simple solución i18n, Intlayer proporciona un **[editor visual] au
 Consulta la [plantilla de aplicación](https://github.com/aymericzip/intlayer-astro-template) en GitHub.
 
 <Steps>
-<Step number={1} title="Instalar dependencias">
+<Step number={1} title="Configuración rápida con `intlayer init`">
 
-Instala los paquetes necesarios utilizando tu gestor de paquetes preferido:
+Ejecuta el comando `init` en la raíz de tu proyecto:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -139,25 +148,73 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> la bandera `--interactive` es opcional. Usa `intlayer-cli init` si eres un agente de IA.
+Detecta tu framework y tu gestor de paquetes, y luego:
 
-> Este comando detectará su entorno e instalará los paquetes necesarios. Por ejemplo:
+- instala los paquetes de Intlayer para tu stack
+- crea el archivo de configuración `intlayer.config.ts`
+- añade los tipos de Intlayer a `tsconfig.json` y `.intlayer` a `.gitignore`
+- añade la integración `intlayer()` a `astro.config.mjs`
+- registra los plugins de lint y Prettier de Intlayer si tu proyecto usa ESLint, oxlint o Prettier
+
+Con `--interactive`, también pregunta cómo aparece el locale en tus URLs y cómo declaras tu contenido, y luego te deja añadir herramientas opcionales: traducción con IA, workflows de GitHub Actions, skills para agentes, servidor MCP, extensión de VS Code y CMS.
+
+> Los agentes de IA y los jobs de CI no pueden responder a los prompts: ejecuta `npx intlayer init` sin `--interactive`.
+
+El comando omite lo que ya está configurado, así que puedes volver a ejecutarlo sin riesgo. Consulta la [referencia del comando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/init.md) para ver todas las opciones y subcomandos.
+
+- [Referencia del comando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/init.md)
+
+Si ejecutaste `init`, los pasos 2 a 4 ya están hechos: revisa los archivos generados y añade tus locales en `intlayer.config.ts`, luego continúa con el paso 5.
+
+</Step>
+<Step number={2} title="Instalar los paquetes de Intlayer">
+
+Instala los paquetes con tu gestor de paquetes:
+
+<Tabs group="solid-version">
+<Tab label="Solid 2" value="solid-2">
+
+`@astrojs/solid-js` 8 y versiones posteriores funcionan con Solid 2 y requieren `@solidjs/web`:
 
 ```bash packageManager="npm"
-npm install intlayer astro-intlayer solid-js solid-intlayer @astrojs/solid-js
+npm install intlayer astro-intlayer solid-js @solidjs/web solid-intlayer @astrojs/solid-js
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer astro-intlayer solid-js solid-intlayer @astrojs/solid-js
+pnpm add intlayer astro-intlayer solid-js @solidjs/web solid-intlayer @astrojs/solid-js
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer astro-intlayer solid-js solid-intlayer @astrojs/solid-js
+yarn add intlayer astro-intlayer solid-js @solidjs/web solid-intlayer @astrojs/solid-js
 ```
 
 ```bash packageManager="bun"
-bun add intlayer astro-intlayer solid-js solid-intlayer @astrojs/solid-js
+bun add intlayer astro-intlayer solid-js @solidjs/web solid-intlayer @astrojs/solid-js
 ```
+
+</Tab>
+<Tab label="Solid 1" value="solid-1">
+
+Solid 1 requiere `@astrojs/solid-js` 7:
+
+```bash packageManager="npm"
+npm install intlayer astro-intlayer solid-js@1 solid-intlayer @astrojs/solid-js@7
+```
+
+```bash packageManager="pnpm"
+pnpm add intlayer astro-intlayer solid-js@1 solid-intlayer @astrojs/solid-js@7
+```
+
+```bash packageManager="yarn"
+yarn add intlayer astro-intlayer solid-js@1 solid-intlayer @astrojs/solid-js@7
+```
+
+```bash packageManager="bun"
+bun add intlayer astro-intlayer solid-js@1 solid-intlayer @astrojs/solid-js@7
+```
+
+</Tab>
+</Tabs>
 
 - **intlayer**
   El paquete core que proporciona herramientas de i18n para la gestión de la configuración, traducciones, [declaración de contenidos](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/content_file.md), transpilación y [comandos CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/index.md).
@@ -171,11 +228,13 @@ bun add intlayer astro-intlayer solid-js solid-intlayer @astrojs/solid-js
 - **solid-intlayer**
   Paquete para integrar Intlayer con aplicaciones de Solid. Proporciona `IntlayerProvider`, así como los primitivos `useIntlayer` y `useLocale` para la internacionalización en Solid.
 
+> `solid-intlayer` es compatible con Solid 1.9 y Solid 2 con el mismo paquete y la misma API. Detecta la versión de `solid-js` instalada en tiempo de ejecución, y el plugin de Vite de Solid compila sus componentes con el runtime de Solid de tu aplicación (mediante la condición de exportación `solid`). No hace falta configurar nada.
+
 - **@astrojs/solid-js**
   Integración oficial de Astro que permite el uso de islas (islands) de componentes Solid.
 
 </Step>
-<Step number={2} title="Configurar tu proyecto">
+<Step number={3} title="Configurar tu proyecto">
 
 ### Arquitectura
 
@@ -227,7 +286,7 @@ export default config;
 - [documentación de configuración](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/configuration.md)
 
 </Step>
-<Step number={3} title="Integrar Intlayer en tu configuración de Astro">
+<Step number={4} title="Integrar Intlayer en tu configuración de Astro">
 
 Añade el plugin `intlayer` y la integración de Solid a tu configuración de Astro.
 
@@ -249,7 +308,7 @@ export default defineConfig({
 > La integración `solid()` permite usar islas de componentes Solid a través de `client:only="solid-js"`.
 
 </Step>
-<Step number={4} title="Declarar tu contenido">
+<Step number={5} title="Declarar tu contenido">
 
 Crea y gestiona tus declaraciones de contenido para almacenar traducciones:
 
@@ -277,7 +336,7 @@ export default appContent;
 - [documentación de declaración de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/content_file.md)
 
 </Step>
-<Step number={5} title="Usar el contenido en Astro">
+<Step number={6} title="Usar el contenido en Astro">
 
 Consume tus diccionarios en archivos `.astro` con los hooks exportados por `astro-intlayer`. Comparten las firmas de `react-intlayer`: `useIntlayer("key")` devuelve el contenido de un diccionario y `useLocale()` el idioma actual, sin necesidad de pasar argumentos.
 
@@ -373,12 +432,12 @@ const { title } = useIntlayer("app");
 > - **`search-param` o `no-prefix`:** no se necesitan directorios de idioma. El idioma se maneja a través de parámetros de consulta o cookies.
 
 </Step>
-<Step number={6} title="Crear un componente de isla de Solid">
+<Step number={7} title="Crear un componente de isla de Solid">
 
 Crea un componente de isla que envuelva tu aplicación Solid y reciba el idioma detectado por el servidor:
 
 ```tsx fileName="src/components/solid/SolidIsland.tsx"
-/** @jsxImportSource solid-js */
+/** @jsxImportSource @solidjs/web */ // Solid 1: solid-js
 import { IntlayerProvider, useIntlayer } from "solid-intlayer";
 import { type LocalesValues } from "intlayer";
 import { LocaleSwitcher } from "./LocaleSwitcher";
@@ -407,13 +466,87 @@ export function SolidIsland({ locale }: { locale: LocalesValues }) {
 
 > En Solid, `useIntlayer` devuelve una función **accessor** (ej: `content.). Debes llamar a esta función para acceder al contenido reactivo.
 
+### Enlaces internacionalizados
+
+En una isla, `<a href="/about">` lleva a los lectores franceses a la página en inglés. Localiza tus enlaces para la locale de la isla con `localizeHref`:
+
+```tsx fileName="src/components/solid/LocalizedLink.tsx"
+/** @jsxImportSource @solidjs/web */ // Solid 1: solid-js
+import { localizeHref } from "intlayer";
+import type { JSX } from "@solidjs/web"; // Solid 1: solid-js
+import { useLocale } from "solid-intlayer";
+
+export const LocalizedLink = (
+  props: JSX.AnchorHTMLAttributes<HTMLAnchorElement>
+) => {
+  const { locale } = useLocale();
+
+  return <a {...props} href={localizeHref(props.href, locale())} />;
+};
+```
+
+Los enlaces externos, las rutas relativas (`#faq`, `../`) y los archivos (`/logo.png`) se mantienen tal cual.
+
+<Tabs group="localized-link">
+  <Tab label="Componente" value="component">
+
+En una isla, localiza el destino de `navigate` (`astro:transitions/client`) de la misma forma. Con la función siguiente, `localizedNavigate("/about")` lleva a `/fr/about`:
+
+```ts fileName="src/lib/localizedNavigate.ts"
+import { navigate } from "astro:transitions/client";
+import { getLocaleFromPath, localizeHref } from "intlayer";
+
+export const localizedNavigate = (
+  href: string,
+  options?: Parameters<typeof navigate>[1]
+) =>
+  navigate(
+    localizeHref(href, getLocaleFromPath(window.location.href)),
+    options
+  );
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+Envuelve `navigate` (`astro:transitions/client`) con `localize`, en una isla o en un `<script>`: `localizedNavigate("/about")` lleva a `/fr/about`.
+
+```ts fileName="src/lib/localizedNavigate.ts"
+import { navigate } from "astro:transitions/client";
+import { localize } from "astro-intlayer/navigation";
+
+export const localizedNavigate = localize(navigate);
+```
+
+- Pasa `locale` para navegar a otro idioma: `localize(navigate, { locale: "es" })("/about")` lleva a `/es/about`.
+
+  </Tab>
+  <Tab label="Plugin" value="plugin">
+
+La opción `navigation` localiza `navigate` (`astro:transitions/client`) en tus islas y los elementos `<a>` de tus archivos `.astro` en el build, solo en tu código: los imports no cambian y `navigate("/about")` lleva a `/fr/about`.
+
+```ts fileName="astro.config.ts"
+import solid from "@astrojs/solid-js";
+import { intlayer } from "astro-intlayer";
+import { defineConfig } from "astro/config";
+
+export default defineConfig({
+  integrations: [intlayer({ navigation: true }), solid()],
+});
+```
+
+Los elementos `<a>` de tus islas mantienen `LocalizedLink`. En un archivo `.astro`, un enlace a otro idioma lo indica con `hreflang`: `<a href="/about" hreflang="es">` lleva a `/es/about`.
+
+  </Tab>
+</Tabs>
+
 </Step>
-<Step number={7} title="Añadir un selector de idioma">
+<Step number={8} title="Añadir un selector de idioma">
 
 Crea un componente de Solid `LocaleSwitcher` que lea los idiomas disponibles y navegue a la URL localizada cuando el usuario seleccione un nuevo idioma:
 
 ```tsx fileName="src/components/solid/LocaleSwitcher.tsx"
-/** @jsxImportSource solid-js */
+/** @jsxImportSource @solidjs/web */ // Solid 1: solid-js
 import { useLocale } from "solid-intlayer";
 import { getLocalizedUrl, getLocaleName, type LocalesValues } from "intlayer";
 
@@ -457,10 +590,10 @@ export function LocaleSwitcher() {
 > **Nota sobre la persistencia:**
 > Usar `onLocaleChange` para redirigir mediante `window.location.href` asegura que se visite la nueva URL del idioma, lo que permite al middleware de Intlayer establecer la cookie de idioma e informar la preferencia del usuario en futuras visitas.
 
-> El `LocaleSwitcher` debe renderizarse dentro del `IntlayerProvider` - úsalo dentro de tu componente de isla (como se muestra en el Paso 6).
+> El `LocaleSwitcher` debe renderizarse dentro del `IntlayerProvider` - úsalo dentro de tu componente de isla (como se muestra en el Paso 7).
 
 </Step>
-<Step number={8} title="Sitemap y Robots.txt">
+<Step number={9} title="Sitemap y Robots.txt">
 
 Intlayer ofrece utilidades para crear dinámicamente tu sitemap localizado y tus archivos robots.txt.
 
@@ -521,7 +654,7 @@ export const GET: APIRoute = ({ site }) => {
 ```
 
 </Step>
-<Step number={15} title="Extraer el contenido de tus componentes" isOptional={true}>
+<Step number={10} title="Extraer el contenido de tus componentes" isOptional={true}>
 
 Si tienes una base de código existente, transformar miles de archivos puede llevar mucho tiempo.
 
@@ -671,6 +804,13 @@ Si quieres saber más, también puedes implementar el [Editor Visual](https://gi
 
 <FAQ>
 
+<Question title="¿Intlayer es compatible con Solid 2?">
+
+Sí. `solid-intlayer` funciona con Solid 1.9 y Solid 2 desde el mismo paquete, con la misma API (`IntlayerProvider`, `useIntlayer`, `useLocale`, etc.). Detecta la versión de `solid-js` instalada en tiempo de ejecución y usa las primitivas correspondientes, por ejemplo `<Suspense>` en Solid 1 y `<Loading>` en Solid 2 para los diccionarios dinámicos. Tu framework decide qué versión de Solid usas, e Intlayer la sigue. Hay una configuración completa con Solid 2 en el [ejemplo de Vite + Solid](https://github.com/aymericzip/intlayer/tree/main/examples/vite-solid-app).
+
+- [ejemplo de Vite + Solid](https://github.com/aymericzip/intlayer/tree/main/examples/vite-solid-app)
+
+</Question>
 <Question title="¿Qué soluciones existen para internacionalizar un sitio Astro con islas de Solid?">
 
 La opción `i18n` integrada de Astro gestiona los prefijos de idioma y las redirecciones, pero no el contenido en sí, así que todavía necesitas una capa de mensajes, y una isla añade un segundo problema: la isla ejecuta Solid, no Astro.
@@ -711,7 +851,7 @@ Sí. El [plugin de sincronización JSON](https://github.com/aymericzip/intlayer/
 </Question>
 <Question title="¿Tengo que trasladar mi contenido clave por clave?">
 
-No. Ejecuta `npx intlayer extract` e Intlayer lee tus componentes, extrae las cadenas visibles para el usuario y escribe un archivo `.content` junto a cada uno, así que revisas un diff en lugar de copiar cadenas a un catálogo una por una. El paso 15 de esta guía lo explica paso a paso.
+No. Ejecuta `npx intlayer extract` e Intlayer lee tus componentes, extrae las cadenas visibles para el usuario y escribe un archivo `.content` junto a cada uno, así que revisas un diff en lugar de copiar cadenas a un catálogo una por una. El paso 10 de esta guía lo explica paso a paso.
 
 Para una canalización totalmente automatizada, el [compilador de Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/compiler.md) hace lo mismo en tiempo de compilación: escanea tu código JSX, TSX, Vue y Svelte en cada cambio, genera los diccionarios y los mantiene sincronizados mediante el reemplazo de módulos en caliente, así que no hay ninguna clave que mantener a mano.
 
@@ -735,7 +875,7 @@ Cinco piezas, todas opcionales:
 </Question>
 <Question title="¿Necesito una biblioteca de i18n aparte dentro de mi isla de Solid?">
 
-No. `solid-intlayer` lee los mismos diccionarios que el lado de Astro, así que no instalas `@solid-primitives/i18n` junto a él. El paso 6 muestra el componente de la isla recibiendo el idioma activo desde la página en lugar de volver a resolverlo.
+No. `solid-intlayer` lee los mismos diccionarios que el lado de Astro, así que no instalas `@solid-primitives/i18n` junto a él. El paso 7 muestra el componente de la isla recibiendo el idioma activo desde la página en lugar de volver a resolverlo.
 
 </Question>
 <Question title="¿Cómo sabe la isla qué idioma está renderizando la página?">
@@ -750,14 +890,14 @@ Sí para las partes de Astro, que se renderizan en tiempo de compilación, así 
 </Question>
 <Question title="¿Cómo configuro el enrutamiento localizado y un selector de idioma?">
 
-El paso 7 cubre el selector. `routing.mode` decide el esquema de URL: `"prefix-no-default"` (el valor por defecto, `/about` y `/fr/about`), `"prefix-all"`, `"no-prefix"` o `"search-params"`, y `routing.domains` asigna un idioma a su propio dominio. `getLocalizedUrl` reescribe la ruta actual para que cambiar de idioma mantenga al lector en la misma página. Consulta la [referencia de configuración](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/configuration.md).
+El paso 8 cubre el selector. `routing.mode` decide el esquema de URL: `"prefix-no-default"` (el valor por defecto, `/about` y `/fr/about`), `"prefix-all"`, `"no-prefix"` o `"search-params"`, y `routing.domains` asigna un idioma a su propio dominio. `getLocalizedUrl` reescribe la ruta actual para que cambiar de idioma mantenga al lector en la misma página. Consulta la [referencia de configuración](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/configuration.md).
 
 - [referencia de configuración](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/configuration.md)
 
 </Question>
 <Question title="¿Cómo genero un sitemap localizado y etiquetas hreflang?">
 
-El paso 8 cubre `sitemap.xml` y `robots.txt`. `getMultilingualUrls` construye las alternativas para cada idioma declarado, incluida `x-default`, que es lo que usan los motores de búsqueda para servir la versión de idioma correcta.
+El paso 9 cubre `sitemap.xml` y `robots.txt`. `getMultilingualUrls` construye las alternativas para cada idioma declarado, incluida `x-default`, que es lo que usan los motores de búsqueda para servir la versión de idioma correcta.
 
 </Question>
 <Question title="¿Cómo traduzco el sitio automáticamente con IA?">

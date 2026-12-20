@@ -1,8 +1,8 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-10-08
+updatedAt: 2026-12-12
 priority: 9
-title: "Vite + Solid i18n - 翻译你的应用的完整指南"
+title: "Vite + Solid (1 & 2) i18n - 翻译你的应用的完整指南"
 description: "在 Vite 和 Solid 应用中配置 Intlayer：响应式翻译内容、语言切换器、本地化路由和类型化字典。"
 keywords:
   - 国际化
@@ -17,6 +17,15 @@ slugs:
   - vite-and-solid
 applicationTemplate: https://github.com/aymericzip/intlayer-vite-solid-template
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "使用 `localize` 实现本地化链接和导航"
+  - version: 9.11.0
+    date: 2026-12-08
+    changes: "为代码示例添加 Solid 2 / Solid 1 标签页"
+  - version: 9.8.2
+    date: 2026-11-18
+    changes: "说明对 Solid 1 和 Solid 2 的支持"
   - version: 8.9.0
     date: 2026-05-04
     changes: "更新 Solid useIntlayer API 用法以直接访问属性"
@@ -118,14 +127,10 @@ Intlayer 不仅仅是一个 i18n 解决方案，它还提供 **自托管 [visual
 
 ## Vite 和 Solid 应用程序中 Intlayer 的分步设置指南
 
-## 目录
-
-<TOC/>
-
 <Steps>
-<Step number={1} title="安装依赖">
+<Step number={1} title="使用 `intlayer init` 快速设置">
 
-使用 npm 安装必要的包：
+在项目根目录运行 `init` 命令：
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -143,9 +148,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` 标志是可选的。如果您是 AI agent，请使用 `intlayer-cli init`。
+它会检测你的框架和包管理器，然后：
 
-> 此命令将检测您的环境并安装必要的包。例如：
+- 安装适合你技术栈的 Intlayer 包
+- 创建配置文件 `intlayer.config.ts`
+- 将 Intlayer 类型添加到 `tsconfig.json`，并将 `.intlayer` 添加到 `.gitignore`
+- 将 `intlayer()` 插件添加到 `vite.config.ts`
+- 如果你的项目使用 ESLint、oxlint 或 Prettier，注册 Intlayer 的 lint 和 Prettier 插件
+
+使用 `--interactive` 时，它还会询问 locale 在 URL 中如何呈现、你如何声明内容，然后让你添加可选工具：AI 翻译、GitHub Actions 工作流、智能体 skills、MCP 服务器、VS Code 扩展和 CMS。
+
+> AI 智能体和 CI 任务无法回答交互式提问：请不带 `--interactive` 运行 `npx intlayer init`。
+
+该命令会跳过已经设置好的部分，因此可以放心重复运行。所有选项和子命令请参阅 [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)。
+
+- [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)
+
+如果你运行了 `init`，第 2 到 4 步已经完成：检查生成的文件，并在 `intlayer.config.ts` 中添加你的 locale，然后继续第 5 步。
+
+</Step>
+<Step number={2} title="安装 Intlayer 包">
+
+使用你的包管理器安装这些包：
 
 ```bash packageManager="npm"
 npm install intlayer solid-intlayer
@@ -174,11 +198,13 @@ bun add vite-intlayer --dev
 - **solid-intlayer**
   将 Intlayer 与 Solid 应用程序集成的包。它为 Solid 国际化提供上下文 Provider和 hooks。
 
+> `solid-intlayer` 使用同一个包和同一套 API 同时支持 Solid 1.9 和 Solid 2。它会在运行时检测已安装的 `solid-js` 版本，而 Solid 的 Vite 插件会使用你应用自身的 Solid 运行时编译它的组件（通过 `solid` 导出条件）。无需任何配置。
+
 - **vite-intlayer**
   包括用于将 Intlayer 与 [Vite bundler](https://vite.dev/guide/why.html#why-bundle-for-production) 集成的 Vite 插件，以及用于检测用户首选语言、管理 cookie 和处理 URL 重定向的中间件。
 
 </Step>
-<Step number={2} title="配置您的项目">
+<Step number={3} title="配置您的项目">
 
 ### 架构
 
@@ -227,9 +253,48 @@ export default config;
 - [配置文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)
 
 </Step>
-<Step number={3} title="在您的 Vite 配置中集成 Intlayer">
+<Step number={4} title="在您的 Vite 配置中集成 Intlayer">
 
 将 intlayer 插件添加到您的配置中。
+
+<Tabs group="solid-version">
+<Tab label="Solid 2" value="solid-2">
+
+Solid 2 使用 `@solidjs/vite-plugin` 代替 `vite-plugin-solid`，并搭配 `@solidjs/web` 运行时：
+
+```bash packageManager="npm"
+npm install solid-js @solidjs/web
+npm install @solidjs/vite-plugin --save-dev
+```
+
+```bash packageManager="pnpm"
+pnpm add solid-js @solidjs/web
+pnpm add @solidjs/vite-plugin --save-dev
+```
+
+```bash packageManager="yarn"
+yarn add solid-js @solidjs/web
+yarn add @solidjs/vite-plugin --save-dev
+```
+
+```bash packageManager="bun"
+bun add solid-js @solidjs/web
+bun add @solidjs/vite-plugin --dev
+```
+
+```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import { defineConfig } from "vite";
+import solid from "@solidjs/vite-plugin";
+import { intlayer } from "vite-intlayer";
+
+// https://vitejs.dev/config/
+export default defineConfig({
+  plugins: [solid(), intlayer()],
+});
+```
+
+</Tab>
+<Tab label="Solid 1" value="solid-1">
 
 ```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { defineConfig } from "vite";
@@ -242,10 +307,13 @@ export default defineConfig({
 });
 ```
 
+</Tab>
+</Tabs>
+
 > `intlayer()` Vite 插件用于将 Intlayer 与 Vite 集成。它确保内容声明文件的构建，并在开发模式下监视它们。它在 Vite 应用程序中定义 Intlayer 环境变量。此外，它提供别名以优化性能。
 
 </Step>
-<Step number={4} title="声明您的内容">
+<Step number={5} title="声明您的内容">
 
 创建和管理您的内容声明来存储翻译：
 
@@ -362,7 +430,7 @@ export default appContent;
 - [内容声明文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md)
 
 </Step>
-<Step number={5} title="在您的代码中使用 Intlayer">
+<Step number={6} title="在您的代码中使用 Intlayer">
 
 在整个应用程序中访问您的内容字典：
 
@@ -423,7 +491,7 @@ export default App;
 > ```
 
 </Step>
-<Step number={6} title="更改内容的语言" isOptional={true}>
+<Step number={7} title="更改内容的语言" isOptional={true}>
 
 要更改内容的语言，您可以使用 `useLocale` hook 提供的 `setLocale` 函数。此函数允许您设置应用程序的语言环境并相应地更新内容。
 
@@ -453,7 +521,7 @@ const LocaleSwitcher: Component = () => {
 ```
 
 </Step>
-<Step number={7} title="为您的应用程序添加本地化路由" isOptional={true}>
+<Step number={8} title="为您的应用程序添加本地化路由" isOptional={true}>
 
 此步骤的目的是为每种语言创建独特的路由。这对 SEO 和 SEO 友好的 URL 很有用。
 示例：
@@ -466,10 +534,54 @@ const LocaleSwitcher: Component = () => {
 
 要为您的应用程序添加本地化路由，您可以使用 `@solidjs/router`。
 
+<Tabs group="solid-version">
+<Tab label="Solid 2" value="solid-2">
+
 首先，安装必要的依赖：
 
 ```bash packageManager="npm"
 npm install @solidjs/router
+```
+
+然后，使用 `createRouter` 创建 router，并使用 `localeMap` 定义您的路由：
+
+```tsx fileName="src/index.tsx" codeFormat="typescript"
+import { render } from "@solidjs/web";
+import { Router } from "./App";
+
+const root = document.getElementById("root");
+
+render(() => <Router>{(props) => props.children}</Router>, root!);
+```
+
+```tsx fileName="src/App.tsx" codeFormat="typescript"
+import { createRouter, type RouteSectionProps } from "@solidjs/router";
+import { localeMap } from "intlayer";
+import { IntlayerProvider } from "solid-intlayer";
+import Home from "./pages/Home";
+import About from "./pages/About";
+
+export const Router = createRouter({
+  routes: localeMap(({ locale, urlPrefix }) => ({
+    path: urlPrefix || "/",
+    component: (props: RouteSectionProps) => (
+      <IntlayerProvider locale={locale}>{props.children}</IntlayerProvider>
+    ),
+    children: [
+      { path: "/", component: Home },
+      { path: "/about", component: About },
+    ],
+  })),
+});
+```
+
+</Tab>
+<Tab label="Solid 1" value="solid-1">
+
+首先，安装必要的依赖：
+
+```bash packageManager="npm"
+npm install @solidjs/router@1
 ```
 
 然后，使用 `Router` 包装您的应用程序，并使用 `localeMap` 定义您的路由：
@@ -518,8 +630,11 @@ const App: Component = () => (
 export default App;
 ```
 
+</Tab>
+</Tabs>
+
 </Step>
-<Step number={8} title="当语言环境更改时更改 URL" isOptional={true}>
+<Step number={9} title="当语言环境更改时更改 URL" isOptional={true}>
 
 要在语言环境更改时更改 URL，您可以使用 `useLocale` hook 提供的 `onLocaleChange` 属性。您可以使用 `@solidjs/router` 中的 `useNavigate` 和 `useLocation` hooks 来更新 URL 路径。
 
@@ -557,9 +672,37 @@ const LocaleSwitcher: Component = () => {
 ```
 
 </Step>
-<Step number={9} title="切换 HTML 语言和方向属性" isOptional={true}>
+<Step number={10} title="切换 HTML 语言和方向属性" isOptional={true}>
 
 更新 `<html>` 标签的 `lang` 和 `dir` 属性以匹配当前的语言环境，以提高可访问性和 SEO。
+
+<Tabs group="solid-version">
+<Tab label="Solid 2" value="solid-2">
+
+```tsx fileName="src/App.tsx" codeFormat="typescript"
+import { createEffect, type Component } from "solid-js";
+import { useLocale } from "solid-intlayer";
+import { getHTMLTextDir } from "intlayer";
+
+const AppContent: Component = () => {
+  const { locale } = useLocale();
+
+  createEffect(
+    () => locale(),
+    (currentLocale) => {
+      document.documentElement.lang = currentLocale;
+      document.documentElement.dir = getHTMLTextDir(currentLocale);
+    }
+  );
+
+  return (
+    // ... 您的应用程序内容
+  );
+};
+```
+
+</Tab>
+<Tab label="Solid 1" value="solid-1">
 
 ```tsx fileName="src/App.tsx" codeFormat="typescript"
 import { createEffect, type Component } from "solid-js";
@@ -580,27 +723,119 @@ const AppContent: Component = () => {
 };
 ```
 
-</Step>
-<Step number={10} title="创建本地化链接组件" isOptional={true}>
+</Tab>
+</Tabs>
 
-创建一个自定义 `Link` 组件，该组件自动为内部 URL 添加当前语言的前缀。
+</Step>
+<Step number={11} title="创建本地化链接组件" isOptional={true}>
+
+三种方式任选其一：一个小组件（最轻量）、`localize()`（保留路由器的类型）或 插件的 `navigation` 选项（无需修改 import，适合现有应用）。
+
+<Tabs group="localized-link">
+  <Tab label="组件" value="component">
+
+一个使用 `localizeHref` 本地化目标地址的组件：
 
 ```tsx fileName="src/components/Link.tsx" codeFormat="typescript"
-import { type ParentComponent } from "solid-js";
-import { A, type AnchorProps } from "@solidjs/router";
-import { getLocalizedUrl } from "intlayer";
+import { localizeHref } from "intlayer";
+import type { JSX } from "@solidjs/web"; // Solid 1: solid-js
 import { useLocale } from "solid-intlayer";
 
-export const Link: ParentComponent<AnchorProps> = (props) => {
+export const Link = (props: JSX.AnchorHTMLAttributes<HTMLAnchorElement>) => {
   const { locale } = useLocale();
 
-  const isExternal = () => props.href.startsWith("http");
-  const localizedHref = () =>
-    isExternal() ? props.href : getLocalizedUrl(props.href, locale());
-
-  return <A {...props} href={localizedHref()} />;
+  return <a {...props} href={localizeHref(props.href, locale())} />;
 };
 ```
+
+- 外部链接、相对路径（`#faq`、`../`）和文件（`/logo.png`）保持不变。
+
+在代码中，以同样的方式本地化目标地址。使用下面的 hook，`navigate("/about")` 会跳转到 `/fr/about`：
+
+```tsx fileName="src/hooks/useLocalizedNavigate.ts" codeFormat="typescript"
+import { type NavigateOptions, useNavigate } from "@solidjs/router";
+import { localizeHref } from "intlayer";
+import { useLocale } from "solid-intlayer";
+
+export const useLocalizedNavigate = () => {
+  const navigate = useNavigate();
+  const { locale } = useLocale();
+
+  return (to: string, options?: Partial<NavigateOptions>) =>
+    navigate(localizeHref(to, locale()), options);
+};
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+用 `localize` 包裹 `A` (Solid 1) / `<a>` (Solid 2)：它的 props 和类型保持不变，内部 URL 会按当前语言本地化。法语用户点击 `/about` 时会进入 `/fr/about`。
+
+<Tabs group="solid-version">
+<Tab label="Solid 2" value="solid-2">
+
+```tsx fileName="src/components/Link.tsx" codeFormat="typescript"
+import type { JSX } from "@solidjs/web";
+import { localize } from "solid-intlayer/navigation";
+
+const Anchor = (props: JSX.AnchorHTMLAttributes<HTMLAnchorElement>) => (
+  <a {...props} />
+);
+
+export const Link = localize(Anchor);
+```
+
+> Solid Router 2 没有 `<A>` 组件：它会拦截普通 `<a>` 元素上的点击，并为当前页面的链接设置 `aria-current`。
+
+</Tab>
+<Tab label="Solid 1" value="solid-1">
+
+```tsx fileName="src/components/Link.tsx" codeFormat="typescript"
+import { A } from "@solidjs/router";
+import { localize } from "solid-intlayer/navigation";
+
+export const Link = localize(A);
+```
+
+</Tab>
+</Tabs>
+
+- 外部链接、相对路径（`#faq`、`../`）和文件（`/logo.png`）保持不变。
+- 传入 `locale` 即可链接到其他语言：`<Link href="/about" locale="es">` 会链接到 `/es/about`。
+
+`localize` 也可以包裹导航 hooks。使用下面的 hook，`navigate("/about")` 会跳转到 `/fr/about`：
+
+```tsx fileName="src/hooks/useLocalizedNavigate.ts" codeFormat="typescript"
+import { useNavigate } from "@solidjs/router";
+import { localize } from "solid-intlayer/navigation";
+
+export const useLocalizedNavigate = localize(useNavigate);
+```
+
+  </Tab>
+  <Tab label="插件" value="plugin">
+
+`navigation` 选项在构建时仅在你的代码中本地化 `A`, `Navigate` (Solid 1), `useNavigate` (`@solidjs/router`)：import 保持不变，`navigate("/about")` 会跳转到 `/fr/about`。
+
+```ts fileName="vite.config.ts"
+import solid from "@solidjs/vite-plugin";
+import { defineConfig } from "vite";
+import { intlayer } from "vite-intlayer";
+import { solidRouterNavigation } from "vite-intlayer/navigation";
+
+export default defineConfig({
+  plugins: [
+    solid(),
+    // Solid 1: solidRouterNavigation()
+    intlayer({ navigation: solidRouterNavigation({ version: 2 }) }),
+  ],
+});
+```
+
+使用插件时，链接会跟随当前语言。指向其他语言的链接（例如语言切换器中的链接）请使用 `localize()` 及其 `locale` prop（上一个标签页）。
+
+  </Tab>
+</Tabs>
 
 同时，您也可以使用 `intlayerProxy` 为您的应用程序添加服务器端路由。此插件将根据 URL 自动检测当前语言环境并设置相应的语言环境 cookie。如果未指定语言环境，该插件将根据用户的浏览器语言偏好确定最合适的语言环境。如果未检测到语言环境，它将重定向到默认语言环境。
 
@@ -612,7 +847,7 @@ export const Link: ParentComponent<AnchorProps> = (props) => {
 
 ```typescript {3,7} fileName="vite.config.ts"
 import { defineConfig } from "vite";
-import solid from "vite-plugin-solid";
+import solid from "@solidjs/vite-plugin"; // Solid 1: vite-plugin-solid
 import { intlayer } from "vite-intlayer";
 
 // https://vitejs.dev/config/
@@ -629,7 +864,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={11} title="提取您的组件的内容" isOptional={true}>
+<Step number={12} title="提取您的组件的内容" isOptional={true}>
 
 如果您有现有的 codebase，转换数千个文件可能很耗时。
 
@@ -748,9 +983,9 @@ bun run build # 或 bun run dev
 
 </Steps>
 
-### 第3步：在你的 Vite 配置中集成 Intlayer
+### （可选）站点地图和 robots.txt（构建时）
 
-> `intlayer()` 是用于将 Intlayer 集成到 Vite 中的插件。它确保内容声明文件的构建，并在开发模式下监视这些文件。它在 Vite 应用中定义了 Intlayer 的环境变量。此外，它还提供别名以优化性能。
+Intlayer 提供 `generateSitemap` 和 `getMultilingualUrls` 等格式化函数，可生成适合爬虫的多语言 `sitemap.xml` 和 `robots.txt`，你可以将其写入项目的 `public/` 文件夹。实际做法是在 Vite **之前**运行一个小型 Node 脚本（例如 `predev` / `prebuild` npm hooks），这样在构建或启动应用时这些文件就已存在。
 
 #### 网站地图
 
@@ -835,6 +1070,8 @@ console.log("SEO files generated successfully.");
 {
   "compilerOptions": {
     // ...
+    "jsx": "preserve",
+    "jsxImportSource": "@solidjs/web", // Solid 1: solid-js
   },
   "include": ["src", ".intlayer/**/*.ts"],
 }
@@ -879,6 +1116,13 @@ console.log("SEO files generated successfully.");
 
 <FAQ>
 
+<Question title="Intlayer 支持 Solid 2 吗？">
+
+支持。`solid-intlayer` 通过同一个包、同一套 API（`IntlayerProvider`、`useIntlayer`、`useLocale` 等）同时适用于 Solid 1.9 和 Solid 2。它会在运行时检测已安装的 `solid-js` 版本并使用对应的原语，例如动态字典在 Solid 1 中使用 `<Suspense>`，在 Solid 2 中使用 `<Loading>`。使用哪个 Solid 版本由你的框架决定，Intlayer 会随之适配。完整的 Solid 2 配置可参考 [Vite + Solid 示例](https://github.com/aymericzip/intlayer/tree/main/examples/vite-solid-app)。
+
+- [Vite + Solid 示例](https://github.com/aymericzip/intlayer/tree/main/examples/vite-solid-app)
+
+</Question>
 <Question title="国际化 Vite + Solid 应用有哪些不同的解决方案？">
 
 Vite 本身对 i18n 没有特定偏好，因此选择主要来自 Solid 生态：
@@ -921,7 +1165,7 @@ Vite 本身对 i18n 没有特定偏好，因此选择主要来自 Solid 生态�
 </Question>
 <Question title="我必须逐个键迁移我的内容吗？">
 
-不需要。运行 `npx intlayer extract`，Intlayer 会读取您的组件，提取面向用户的字符串，并在每个组件旁边生成 `.content` 文件，这样您只需审查 diff，而无需手动逐一复制字符串到语言目录中。本指南的第 11 步详细介绍了此过程。
+不需要。运行 `npx intlayer extract`，Intlayer 会读取您的组件，提取面向用户的字符串，并在每个组件旁边生成 `.content` 文件，这样您只需审查 diff，而无需手动逐一复制字符串到语言目录中。本指南的第 12 步详细介绍了此过程。
 
 如需全自动流程，[Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compiler.md) 可在构建时执行相同操作：它在每次更改时扫描您的 JSX、TSX、Vue 和 Svelte 源代码，生成字典并通过模块热替换 (HMR) 保持同步，因此完全无需手动维护键名。
 
@@ -945,7 +1189,7 @@ Vite 本身对 i18n 没有特定偏好，因此选择主要来自 Solid 生态�
 </Question>
 <Question title="如何在 Solid 组件中使用翻译内容？">
 
-在组件中调用 `useIntlayer` 并直接访问属性值。内容由 Solid Signal 提供支持，因此更改语言环境仅会更新读取该内容的 DOM 节点，而不会造成组件重新渲染。第 5 步展示了具体用法。
+在组件中调用 `useIntlayer` 并直接访问属性值。内容由 Solid Signal 提供支持，因此更改语言环境仅会更新读取该内容的 DOM 节点，而不会造成组件重新渲染。第 6 步展示了具体用法。
 
 </Question>
 <Question title="Intlayer 是否支持 Vite 开发服务器和热重载？">
@@ -955,14 +1199,14 @@ Vite 本身对 i18n 没有特定偏好，因此选择主要来自 Solid 生态�
 </Question>
 <Question title="如何设置支持语言环境的路由？">
 
-第 7 步和第 8 步介绍了本地化路由以及在语言环境变更时重写 URL，第 10 步添加了本地化的链接组件。`routing.mode` 决定 URL 方案：`"prefix-no-default"`（默认，`/about` 与 `/fr/about`）、`"prefix-all"`、`"no-prefix"`（从 Cookie、Header 或域名解析）或 `"search-params"`（`/about?locale=fr`）。请参阅 [配置参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)。
+第 8 步和第 9 步介绍了本地化路由以及在语言环境变更时重写 URL，第 11 步添加了本地化的链接组件。`routing.mode` 决定 URL 方案：`"prefix-no-default"`（默认，`/about` 与 `/fr/about`）、`"prefix-all"`、`"no-prefix"`（从 Cookie、Header 或域名解析）或 `"search-params"`（`/about?locale=fr`）。请参阅 [配置参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)。
 
 - [配置参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)
 
 </Question>
 <Question title="如何支持阿拉伯语或希伯来语等从右到左 (RTL) 的语言？">
 
-第 9 步对此进行了介绍。`getHTMLTextDir` 会为特定语言环境返回 `ltr`、`rtl` 或 `auto`，因此您可以根据当前活动的语言环境在根元素上绑定 `lang` 和 `dir`，让 CSS 逻辑属性处理布局反转。
+第 10 步对此进行了介绍。`getHTMLTextDir` 会为特定语言环境返回 `ltr`、`rtl` 或 `auto`，因此您可以根据当前活动的语言环境在根元素上绑定 `lang` 和 `dir`，让 CSS 逻辑属性处理布局反转。
 
 </Question>
 <Question title="如何在客户端渲染的 Vite 应用中处理 SEO 元数据？">

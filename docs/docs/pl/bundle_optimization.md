@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-10-09
+updatedAt: 2026-12-05
 priority: 8
 title: Optymalizacja Rozmiaru Paczki i Wydajności i18n
 description: Zmniejsz rozmiar paczki swojej aplikacji, optymalizując treści umiędzynarodowienia (i18n). Dowiedz się, jak wykorzystać tree shaking i leniwe ładowanie (lazy loading) dla słowników dzięki Intlayer.
@@ -17,6 +17,12 @@ slugs:
   - concept
   - bundle-optimization
 history:
+  - version: 9.11.0
+    date: 2026-12-05
+    changes: "Użycie await z `getIntlayer`, aby tryb importu obejmował też treść odczytywaną poza komponentami"
+  - version: 9.10.0
+    date: 2026-12-03
+    changes: "Link do optymalizacji ładowania w sekcji trybu dynamicznego"
   - version: 9.2.1
     date: 2026-08-09
     changes: "`purge` i `minify` działają teraz w Next.js poprzez `@intlayer/swc`, plik `babel.config.js` nie jest wymagany"
@@ -30,9 +36,12 @@ history:
     date: 2026-04-08
     changes: "Dodano opcje `minify` i `purge` do konfiguracji budowania"
 author: aymericzip
+youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=260s
 ---
 
 # Optymalizacja Rozmiaru Paczki i Wydajności i18n
+
+<iframe title="Wszystko o i18n: kompletny przewodnik po internacjonalizacji stron" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=260&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 Jednym z najczęstszych wyzwań w tradycyjnych rozwiązaniach i18n opartych na plikach JSON jest zarządzanie rozmiarem treści. Jeśli programiści nie rozdzielą treści na przestrzenie nazw (namespaces) ręcznie, użytkownicy często pobierają tłumaczenia dla każdej strony i potencjalnie każdego języka, tylko po to, aby wyświetlić pojedynczą stronę.
 
@@ -495,6 +504,8 @@ const content = useDictionaryAsync({
 });
 ```
 
+> W buildach produkcyjnych Intlayer rozpoczyna pobieranie wcześniej i czeka na jego zakończenie przed pokazaniem strony. Dzięki temu tryb dynamiczny renderuje bez fallbacku ładowania. Zobacz [Optymalizacja ładowania](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/load_optimization.md).
+
 > Mając na karku włączone systemowe rozwiązanie ukierunkowane opcją pod `importMode: 'dynamic'`, pamiętaj, że na jednej powiązanej karcie strony mającej np. ok 100 powiązanych żądań typu odniesieniowego i wzywających formułę `useIntlayer` strona posiłkująca się wybranym standardem wyleje żale w liczbie dokładnie tych samych 100 wywołań. Reaguj zawczasu. Postaraj się sprytnie redukować poszczególne tablice plikami np. ograniczając je w jedną, spójniejszą formułę typu podzbioru dla np. mniejszych wycinków danej strony. Istnieje opcja dodania atutów w postać nadpisywanych wycinków operujących nad tym samym imieniem, które w późniejszym etapie łączą wywołania w postać i strukturę połączonego spoiwa.
 
 ### 3. Zastosowania W Formule Fetch
@@ -525,6 +536,12 @@ const content = useDictionaryAsync({
 - [Rozwiązania Typu CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_CMS.md)
 
 > W środowisku opartym modelem o formy z API o parametrze fetch całkowicie ominięte obłożone procesy z grupy eliminowania (purge) i ukrywania z modyfikacjami optycznymi (minify) kluczy tablicy ulegają trwałemu przeistoczeniu, z powodem opartym m.in. użyciu zapytania przez wektor o relacje klucza zachowującego swoje parametry oryginału.
+
+### Odczyt treści poza komponentami
+
+Aby zoptymalizować treść ładowaną przez funkcje po stronie klienta, zamień `getIntlayer("my-key", locale)` na wywołanie async, `await getIntlayer("my-key", locale)`. W trybach `dynamic` i `fetch` ładowana jest wtedy tylko potrzebna treść.
+
+- [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/packages/intlayer/getIntlayer.md#oczekiwanie-na-tresc-przez-await)
 
 ## Tabelaryczne Oświadczenie - Statyczny oraz Formuła Dynamiki
 

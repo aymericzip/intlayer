@@ -1,7 +1,6 @@
 import { existsSync } from 'node:fs';
 import { mkdir } from 'node:fs/promises';
 import { basename } from 'node:path';
-import { normalizePath } from '@intlayer/config/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import fg from 'fast-glob';
 
@@ -23,7 +22,7 @@ export const getBuiltDynamicDictionariesPath = async (
   const extension = format === 'cjs' ? 'cjs' : 'mjs';
 
   const dictionariesPath: string[] = await fg(
-    `${normalizePath(dynamicDictionariesDir)}/*.${extension}`
+    `${fg.convertPathToPattern(dynamicDictionariesDir)}/*.${extension}`
   );
 
   return dictionariesPath.filter((path) => {

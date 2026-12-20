@@ -1,4 +1,10 @@
-import { commands, type ExtensionContext, languages, window } from 'vscode';
+import {
+  commands,
+  type ExtensionContext,
+  languages,
+  window,
+  workspace,
+} from 'vscode';
 import { startCmsSync } from './cms/cmsSync';
 import { buildCommand } from './commands/buildAllCommand';
 import { extractCommand } from './commands/extractCommand';
@@ -12,8 +18,14 @@ import { fillCommand, reviewCommand } from './commands/fillAllCommand';
 import { initMCP } from './commands/initMCP';
 import { initProject } from './commands/initProject';
 import { initSkills } from './commands/initSkills';
+import { registerOpenRelatedContent } from './commands/openRelatedContentCommand';
 import { pullCommand } from './commands/pullCommand';
 import { pushCommand } from './commands/pushCommand';
+import {
+  RENAME_DICTIONARY_KEY_COMMAND,
+  renameDictionaryKeyCommand,
+  watchDictionaryKeyContext,
+} from './commands/renameDictionaryKeyCommand';
 import { selectEnvironment } from './commands/selectEnvironment';
 import {
   initESLintCommand,
@@ -50,6 +62,7 @@ import { startLSPClient } from './lsp/client';
 import { promptCompatSetup } from './prompts/compatSetupPrompt';
 import { promptIntlayerUpgrade } from './prompts/upgradePrompt';
 import { dictionaryKeyDefinitionProvider } from './providers/dictionaryKeyDefinitionProvider';
+import { dictionaryKeyRenameHoverProvider } from './providers/dictionaryKeyRenameHoverProvider';
 import { intlayerContentDefinitionProvider } from './providers/intlayerContentDefinitionProvider';
 import { intlayerContentRedirectionProvider } from './providers/intlayerContentRedirectionProvider';
 import { intlayerDecorationProvider } from './providers/intlayerDecoration';
@@ -57,6 +70,8 @@ import { intlayerDefinitionProvider } from './providers/intlayerDefinitionProvid
 import { intlayerExtractInlayHintsProvider } from './providers/intlayerExtractInlayHints';
 import { intlayerHoverProvider } from './providers/intlayerHoverProvider';
 import { intlayerUnusedDecorationProvider } from './providers/intlayerUnusedDecoration';
+import { intlayerUpgradeInlayHintsProvider } from './providers/intlayerUpgradeInlayHints';
+import { remoteDictionaryContentProvider } from './providers/remoteDictionaryContentProvider';
 import {
   invalidateConfigurationCaches,
   onDidChangeConfiguration,
@@ -69,6 +84,7 @@ import {
   getCachedConfig,
   isContentDeclarationFile,
 } from './utils/intlayerCache';
+import { REMOTE_DICTIONARY_SCHEME } from './utils/remoteDictionaryDocument';
 import { contentFileSaveWatcher } from './watchers/contentFileSaveWatcher';
 
 /** Delay before revealing the active content file in the dictionaries tree. */
@@ -112,10 +128,22 @@ const registerLanguageProviders = (context: ExtensionContext): void => {
       PROVIDER_DOCUMENT_SELECTOR,
       intlayerHoverProvider
     ),
+    // `Rename key` link on dictionary keys
+    languages.registerHoverProvider(
+      PROVIDER_DOCUMENT_SELECTOR,
+      dictionaryKeyRenameHoverProvider
+    ),
+    // Read-only previews of remote dictionaries, Go-to-Definition targets
+    workspace.registerTextDocumentContentProvider(
+      REMOTE_DICTIONARY_SCHEME,
+      remoteDictionaryContentProvider
+    ),
     ...intlayerDecorationProvider(),
     ...intlayerUnusedDecorationProvider(),
     // End-of-line `Extract · Ignore` hints on hardcoded component strings
-    ...intlayerExtractInlayHintsProvider()
+    ...intlayerExtractInlayHintsProvider(),
+    // End-of-line `upgrade → ^x.y.z` hints on outdated Intlayer dependencies
+    ...intlayerUpgradeInlayHintsProvider()
   );
 };
 
@@ -166,7 +194,13 @@ const registerCommands = (context: ExtensionContext): void => {
     commands.registerCommand('intlayer.extract', extractCommand),
     commands.registerCommand('intlayer.initSkills', initSkills),
     commands.registerCommand('intlayer.initMCP', initMCP),
-    commands.registerCommand('intlayer.initProject', () => initProject())
+    commands.registerCommand('intlayer.initProject', () => initProject()),
+    commands.registerCommand(
+      RENAME_DICTIONARY_KEY_COMMAND,
+      renameDictionaryKeyCommand
+    ),
+    // Scopes the Ctrl+R / F2 rename keybindings to dictionary keys
+    ...watchDictionaryKeyContext()
   );
 };
 
@@ -276,6 +310,7 @@ export const activate = (context: ExtensionContext) => {
   registerCommands(context);
   registerDictionaryExplorer(context);
   registerEditorPanel(context);
+  registerOpenRelatedContent(context);
 
   context.subscriptions.push(contentFileSaveWatcher());
 

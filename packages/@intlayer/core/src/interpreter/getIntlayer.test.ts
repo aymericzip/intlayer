@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'bun:test';
 import { getIntlayer } from './getIntlayer';
 
 vi.mock('@intlayer/config/built', () => {

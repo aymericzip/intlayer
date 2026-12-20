@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-24
-updatedAt: 2026-09-27
+updatedAt: 2026-12-12
 priority: 9
 title: "Astro + Lit i18n - Guide complet pour traduire votre application"
 description: "Configurez Intlayer dans Astro avec des îlots Lit : web components traduits, routes localisées et hreflang, avec du contenu typé par composant."
@@ -21,6 +21,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-astro-template
 applicationShowcase: https://intlayer-astro-template.vercel.app
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "Ajouter les liens localisés : `localizeHref`, `localize` et l'option `navigation`"
   - version: 9.5.5
     date: 2026-09-19
     changes: "Utilisation des hooks useIntlayer / useLocale d'astro-intlayer dans la page Astro"
@@ -120,9 +123,9 @@ Bien plus qu'une simple solution i18n, Intlayer propose un **[éditeur visuel](h
 Voir le [Modèle d'application](https://github.com/aymericzip/intlayer-astro-template) sur GitHub.
 
 <Steps>
-<Step number={1} title="Installer les dépendances">
+<Step number={1} title="Installation rapide avec `intlayer init`">
 
-Installez les packages nécessaires en utilisant votre gestionnaire de packages préféré :
+Lancez la commande `init` à la racine de votre projet :
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -140,9 +143,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> l'indicateur `--interactive` est facultatif. Utilisez `intlayer-cli init` si vous êtes un agent IA.
+Elle détecte votre framework et votre gestionnaire de paquets, puis :
 
-> Cette commande détectera votre environnement et installera les packages requis. Par exemple :
+- installe les packages Intlayer adaptés à votre stack
+- crée le fichier de configuration `intlayer.config.ts`
+- ajoute les types Intlayer à `tsconfig.json` et `.intlayer` au `.gitignore`
+- ajoute l'intégration `intlayer()` à `astro.config.mjs`
+- enregistre les plugins Intlayer pour le lint et Prettier si votre projet utilise ESLint, oxlint ou Prettier
+
+Avec `--interactive`, elle demande aussi comment la locale apparaît dans vos URL et comment vous déclarez votre contenu, puis vous propose des outils optionnels : traduction par IA, workflows GitHub Actions, skills pour agents, serveur MCP, extension VS Code et CMS.
+
+> Les agents IA et les jobs de CI ne peuvent pas répondre aux prompts : lancez `npx intlayer init` sans `--interactive`.
+
+La commande ignore ce qui est déjà configuré, vous pouvez donc la relancer sans risque. Consultez la [référence de la commande `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/cli/init.md) pour toutes les options et sous-commandes.
+
+- [Référence de la commande `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/cli/init.md)
+
+Si vous avez lancé `init`, les étapes 2 à 4 sont déjà faites : vérifiez les fichiers générés et ajoutez vos locales dans `intlayer.config.ts`, puis passez à l'étape 5.
+
+</Step>
+<Step number={2} title="Installer les packages Intlayer">
+
+Installez les packages avec votre gestionnaire de paquets :
 
 ```bash packageManager="npm"
 npm install intlayer astro-intlayer lit lit-intlayer @astrojs/lit
@@ -176,7 +198,7 @@ bun add intlayer astro-intlayer lit lit-intlayer @astrojs/lit
   L'intégration Astro officielle qui permet d'utiliser des éléments personnalisés Lit sur vos pages Astro.
 
 </Step>
-<Step number={2} title="Configurer votre projet">
+<Step number={3} title="Configurer votre projet">
 
 ### Architecture
 
@@ -227,7 +249,7 @@ export default config;
 - [documentation de configuration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/configuration.md)
 
 </Step>
-<Step number={3} title="Intégrer Intlayer dans votre configuration Astro">
+<Step number={4} title="Intégrer Intlayer dans votre configuration Astro">
 
 Ajoutez le plugin intlayer et l'intégration Lit à votre configuration Astro.
 
@@ -249,7 +271,7 @@ export default defineConfig({
 > L'intégration `lit()` permet d'utiliser des éléments personnalisés Lit sur vos pages Astro.
 
 </Step>
-<Step number={4} title="Déclarer votre contenu">
+<Step number={5} title="Déclarer votre contenu">
 
 Créez et gérez vos déclarations de contenu pour stocker vos traductions :
 
@@ -282,7 +304,7 @@ export default litDemoContent;
 - [documentation de déclaration de contenu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/dictionary/content_file.md)
 
 </Step>
-<Step number={5} title="Utiliser le contenu dans Astro">
+<Step number={6} title="Utiliser le contenu dans Astro">
 
 Consommez vos dictionnaires dans les fichiers `.astro` avec les hooks exportés par `astro-intlayer`. Ils partagent les signatures de `react-intlayer` : `useIntlayer("key")` renvoie le contenu d'un dictionnaire et `useLocale()` la locale actuelle, sans aucun argument à transmettre.
 
@@ -380,7 +402,7 @@ const { greeting } = useIntlayer("lit-demo");
 > - **`search-param` ou `no-prefix` :** Pas besoin de dossier de locale. La locale est gérée via les paramètres de recherche ou les cookies.
 
 </Step>
-<Step number={6} title="Créer l'élément personnalisé Lit">
+<Step number={7} title="Créer l'élément personnalisé Lit">
 
 Créez l'élément personnalisé Lit. Appelez `installIntlayer` dans le `connectedCallback` avec la `locale` définie par le serveur pour initialiser le singleton Intlayer sur le client.
 
@@ -459,13 +481,84 @@ customElements.define("lit-demo", LitDemo);
 
 > `useIntlayer` est enregistré en tant que `ReactiveController`. L'élément se re-rendra automatiquement lors des changements de langue - aucun setup supplémentaire requis.
 
-</Step>
-<Step number={7} title="Ajouter un sélecteur de langue">
+### Liens internationalisés
 
-La fonctionnalité de changement de langue est directement intégrée dans la méthode `render()` de l'élément personnalisé Lit (voir Étape 6 ci-dessus). Elle utilise `useLocale` de `lit-intlayer` et navigue vers l'URL localisée lorsqu'un utilisateur sélectionne une nouvelle langue :
+Dans votre élément, `<a href="/about">` mène les lecteurs français vers la page anglaise. Dans `render()`, localisez vos liens avec `localizeHref` et la locale du contrôleur `useLocale` :
 
 ```typescript fileName="src/components/lit/LitDemo.ts"
-// Au sein de la classe LitElement, après le setup de useLocale (de l'Étape 6) :
+import { localizeHref } from "intlayer";
+
+// ...
+
+override render() {
+  const { locale } = this._localeCtrl;
+
+  return html`<a href=${localizeHref("/about", locale)}>About</a>`;
+}
+```
+
+Les liens externes, les chemins relatifs (`#faq`, `../`) et les fichiers (`/logo.png`) restent inchangés.
+
+<Tabs group="localized-link">
+  <Tab label="Composant" value="component">
+
+Dans une île, localisez la destination de `navigate` (`astro:transitions/client`) de la même façon. Avec la fonction ci-dessous, `localizedNavigate("/about")` mène à `/fr/about` :
+
+```ts fileName="src/lib/localizedNavigate.ts"
+import { navigate } from "astro:transitions/client";
+import { getLocaleFromPath, localizeHref } from "intlayer";
+
+export const localizedNavigate = (
+  href: string,
+  options?: Parameters<typeof navigate>[1]
+) =>
+  navigate(
+    localizeHref(href, getLocaleFromPath(window.location.href)),
+    options
+  );
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+Enveloppez `navigate` (`astro:transitions/client`) avec `localize`, dans une île ou un `<script>` : `localizedNavigate("/about")` mène à `/fr/about`.
+
+```ts fileName="src/lib/localizedNavigate.ts"
+import { navigate } from "astro:transitions/client";
+import { localize } from "astro-intlayer/navigation";
+
+export const localizedNavigate = localize(navigate);
+```
+
+- Passez `locale` pour naviguer vers une autre langue : `localize(navigate, { locale: "es" })("/about")` mène à `/es/about`.
+
+  </Tab>
+  <Tab label="Plugin" value="plugin">
+
+L'option `navigation` localise `navigate` (`astro:transitions/client`) dans vos îles et les éléments `<a>` de vos fichiers `.astro` au build, dans votre code uniquement : les imports restent inchangés et `navigate("/about")` mène à `/fr/about`.
+
+```ts fileName="astro.config.ts"
+import lit from "@astrojs/lit";
+import { intlayer } from "astro-intlayer";
+import { defineConfig } from "astro/config";
+
+export default defineConfig({
+  integrations: [intlayer({ navigation: true }), lit()],
+});
+```
+
+Les liens de vos éléments gardent `localizeHref`. Dans un fichier `.astro`, un lien vers une autre langue la nomme avec `hreflang` : `<a href="/about" hreflang="es">` mène à `/es/about`.
+
+  </Tab>
+</Tabs>
+
+</Step>
+<Step number={8} title="Ajouter un sélecteur de langue">
+
+La fonctionnalité de changement de langue est directement intégrée dans la méthode `render()` de l'élément personnalisé Lit (voir Étape 7 ci-dessus). Elle utilise `useLocale` de `lit-intlayer` et navigue vers l'URL localisée lorsqu'un utilisateur sélectionne une nouvelle langue :
+
+```typescript fileName="src/components/lit/LitDemo.ts"
+// Au sein de la classe LitElement, après le setup de useLocale (de l'Étape 7) :
 
 private _localeCtrl = useLocale(this, {
   onLocaleChange: (newLocale: LocalesValues) => {
@@ -507,7 +600,7 @@ override render() {
 > L’utilisation de `onLocaleChange` pour rediriger via `window.location.href` garantit que la nouvelle URL de langue est bien visitée, permettant au middleware Intlayer de définir le cookie de langue et de mémoriser la préférence de l’utilisateur pour les visites futures.
 
 </Step>
-<Step number={8} title="Sitemap et Robots.txt">
+<Step number={9} title="Sitemap et Robots.txt">
 
 Intlayer fournit des utilitaires pour créer dynamiquement vos sitemaps localisés et fichiers robots.txt.
 
@@ -568,7 +661,7 @@ export const GET: APIRoute = ({ site }) => {
 ```
 
 </Step>
-<Step number={15} title="Extracter le contenu de vos composants" isOptional={true}>
+<Step number={10} title="Extracter le contenu de vos composants" isOptional={true}>
 
 Si vous avez une base de code existante, transformer des milliers de fichiers peut prendre beaucoup de temps.
 
@@ -762,7 +855,7 @@ Oui. Le [plugin de synchronisation JSON](https://github.com/aymericzip/intlayer/
 </Question>
 <Question title="Dois-je déplacer mon contenu clé par clé ?">
 
-Non. Lancez `npx intlayer extract` et Intlayer lit vos composants, en extrait les chaînes destinées aux utilisateurs et écrit un fichier `.content` à côté de chacun, de sorte que vous relisez un diff plutôt que de copier des chaînes dans un catalogue une par une. L'étape 15 de ce guide le détaille.
+Non. Lancez `npx intlayer extract` et Intlayer lit vos composants, en extrait les chaînes destinées aux utilisateurs et écrit un fichier `.content` à côté de chacun, de sorte que vous relisez un diff plutôt que de copier des chaînes dans un catalogue une par une. L'étape 10 de ce guide le détaille.
 
 Pour un pipeline entièrement automatisé, le [compilateur Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/compiler.md) fait la même chose au moment du build : il analyse votre code source JSX, TSX, Vue et Svelte à chaque changement, génère les dictionnaires et les garde synchronisés via le remplacement de module à chaud, de sorte qu'il n'y a plus aucune clé à maintenir à la main.
 
@@ -786,7 +879,7 @@ Cinq éléments, tous optionnels :
 </Question>
 <Question title="Ai-je besoin d'une bibliothèque d'i18n séparée à l'intérieur de mon îlot Lit ?">
 
-Non. `lit-intlayer` lit les mêmes dictionnaires que le côté Astro, vous n'installez donc pas `@lit/localize` à côté. L'étape 6 montre le composant d'îlot recevant la locale active de la page au lieu de la résoudre à nouveau.
+Non. `lit-intlayer` lit les mêmes dictionnaires que le côté Astro, vous n'installez donc pas `@lit/localize` à côté. L'étape 7 montre le composant d'îlot recevant la locale active de la page au lieu de la résoudre à nouveau.
 
 </Question>
 <Question title="Comment l'îlot sait-il quelle locale la page affiche ?">
@@ -801,14 +894,14 @@ Oui pour les parties Astro, qui sont rendues au moment du build, si bien que les
 </Question>
 <Question title="Comment mettre en place un routage localisé et un sélecteur de langue ?">
 
-L'étape 7 couvre le sélecteur. `routing.mode` décide du schéma d'URL : `"prefix-no-default"` (la valeur par défaut, `/about` et `/fr/about`), `"prefix-all"`, `"no-prefix"` ou `"search-params"`, et `routing.domains` associe une locale à son propre domaine. `getLocalizedUrl` réécrit le chemin actuel afin que le changement de langue garde le lecteur sur la même page. Voir la [référence de configuration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/configuration.md).
+L'étape 8 couvre le sélecteur. `routing.mode` décide du schéma d'URL : `"prefix-no-default"` (la valeur par défaut, `/about` et `/fr/about`), `"prefix-all"`, `"no-prefix"` ou `"search-params"`, et `routing.domains` associe une locale à son propre domaine. `getLocalizedUrl` réécrit le chemin actuel afin que le changement de langue garde le lecteur sur la même page. Voir la [référence de configuration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/configuration.md).
 
 - [référence de configuration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/configuration.md)
 
 </Question>
 <Question title="Comment générer un sitemap localisé et des balises hreflang ?">
 
-L'étape 8 couvre `sitemap.xml` et `robots.txt`. `getMultilingualUrls` construit les alternates pour chaque locale déclarée, y compris `x-default`, ce que les moteurs de recherche utilisent pour servir la bonne version linguistique.
+L'étape 9 couvre `sitemap.xml` et `robots.txt`. `getMultilingualUrls` construit les alternates pour chaque locale déclarée, y compris `x-default`, ce que les moteurs de recherche utilisent pour servir la bonne version linguistique.
 
 </Question>
 <Question title="Comment traduire le site automatiquement avec l'IA ?">

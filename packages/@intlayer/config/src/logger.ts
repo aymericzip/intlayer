@@ -142,6 +142,7 @@ export const colorizeObject = (
   obj: any,
   indentLevel = 0,
   indentSize = 2,
+  // oxlint-disable-next-line oxc/only-used-in-recursion -- keep the public signature of colorizeObject
   key?: string
 ): string => {
   const indent = ' '.repeat(indentLevel * indentSize);

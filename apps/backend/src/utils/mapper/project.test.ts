@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import type { ProjectAPI } from '@/types/project.types';
 import { mapProjectToAPI } from './project';
 

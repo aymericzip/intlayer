@@ -1,6 +1,6 @@
 {
   "name": "vite-intlayer",
-  "version": "9.8.0",
+  "version": "9.13.0-canary.0",
   "private": false,
   "description": "A Vite plugin for seamless internationalization (i18n), providing locale detection, redirection, and environment-based configuration",
   "keywords": [
@@ -56,6 +56,11 @@
       "import": "./dist/esm/index.mjs",
       "default": "./dist/esm/index.mjs"
     },
+    "./navigation": {
+      "types": "./dist/types/navigation.d.ts",
+      "import": "./dist/esm/navigation.mjs",
+      "default": "./dist/esm/navigation.mjs"
+    },
     "./nitro-handler": {
       "types": "./dist/types/intlayerNitroHandler.d.ts",
       "import": "./dist/esm/intlayerNitroHandler.mjs",
@@ -73,18 +78,18 @@
     "build:ci": "bun --bun tsdown --config tsdown.config.ts",
     "clean": "bun --bun rimraf ./dist .turbo",
     "dev": "bun --bun tsdown --config tsdown.config.ts --watch",
-    "format": "oxfmt --check .",
-    "format:fix": "oxfmt .",
-    "lint": "oxlint .",
-    "lint:fix": "oxlint --fix .",
+    "format": "bun fmt --check",
+    "format:fix": "bun fmt",
+    "lint": "bun lint",
+    "lint:fix": "bun lint --fix",
     "prepublish": "cp -f ../../README.md ./README.md",
     "publish": "bun publish || true",
     "publish:canary": "bun publish --access public --tag canary || true",
-    "publish:ci": "bun ../../scripts/publish-package.mjs",
+    "publish:ci": "bun ../../scripts/publish-package.ts",
     "publish:latest": "bun publish --access public --tag latest || true",
-    "test": "bun --bun vitest run",
-    "test:watch": "bun --bun vitest",
-    "typecheck": "tsc --noEmit --project tsconfig.types.json"
+    "test": "bun test --isolate",
+    "test:watch": "bun test --isolate --watch",
+    "typecheck": "bun check --noEmit --project tsconfig.types.json"
   },
   "dependencies": {
     "@intlayer/babel": "workspace:*",
@@ -92,17 +97,18 @@
     "@intlayer/core": "workspace:*",
     "@intlayer/dictionaries-entry": "workspace:*",
     "@intlayer/engine": "workspace:*",
-    "@intlayer/types": "workspace:*"
+    "@intlayer/types": "workspace:*",
+    "@jridgewell/sourcemap-codec": "1.6.0",
+    "magic-string": "1.5.1"
   },
   "devDependencies": {
     "@types/node": "^26",
     "@utils/ts-config": "workspace:*",
     "@utils/ts-config-types": "workspace:*",
     "@utils/tsdown-config": "workspace:*",
-    "rimraf": "6.1.4",
-    "tsdown": "0.23.7",
-    "typescript": "7.0.2",
-    "vitest": "5.1.0"
+    "rimraf": "6.1.5",
+    "tsdown": "0.23.11",
+    "typescript": "7.1.2"
   },
   "peerDependencies": {
     "@babel/core": ">=6.0.0",

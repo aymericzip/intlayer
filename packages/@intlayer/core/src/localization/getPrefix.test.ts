@@ -1,6 +1,6 @@
+import { describe, expect, it } from 'bun:test';
 import * as Locales from '@intlayer/types/locales';
 import type { LocalesValues } from '@intlayer/types/module_augmentation';
-import { describe, expect, it } from 'vitest';
 import { getPrefix } from './getPrefix';
 
 describe('getPrefix', () => {

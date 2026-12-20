@@ -1,8 +1,8 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
 import { act, render } from '@testing-library/react';
 import type { FC } from 'react';
 import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { usePersistedStore as UsePersistedStore } from './usePersistedStore';
 
 let usePersistedStore: typeof UsePersistedStore;

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-18
-updatedAt: 2026-10-08
+updatedAt: 2026-12-12
 priority: 9
 title: "Nuxt i18n - अपने ऐप को अनुवाद करने का पूर्ण गाइड"
 description: "Nuxt में Intlayer सेट करें: प्रति कंपोनेंट टाइप्ड कंटेंट, लोकेल रूटिंग और पहचान, स्थानीयकृत SEO मेटा टैग और बहुभाषी साइटमैप।"
@@ -19,6 +19,9 @@ applicationTemplate: https://github.com/aymericzip/intlayer-nuxt-4-template
 applicationShowcase: https://intlayer-nuxt-4-template.vercel.app
 youtubeVideo: https://www.youtube.com/watch?v=nhUcUAVQ6eQ
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "स्थानीयकृत लिंक और नेविगेशन के लिए `localize` का उपयोग"
   - version: 8.9.0
     date: 2026-05-04
     changes: "सॉलिड useIntlayer API उपयोग को सीधे प्रॉपर्टी एक्सेस में अपडेट करें"
@@ -123,9 +126,9 @@ Intlayer को **बहुभाषी रूटिंग**, **लोकेल 
 GitHub पर [एप्लिकेशन टेम्पलेट](https://github.com/aymericzip/intlayer-nuxt-4-template) देखें।
 
 <Steps>
-<Step number={1} title="Dependencies इंस्टॉल करें">
+<Step number={1} title="`intlayer init` के साथ क्विक सेटअप">
 
-npm का उपयोग करके आवश्यक पैकेज इंस्टॉल करें:
+अपने प्रोजेक्ट के रूट में `init` कमांड चलाएँ:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -143,9 +146,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` ध्वज (flag) वैकल्पिक है। यदि आप एक AI एजेंट हैं तो `intlayer-cli init` का उपयोग करें।
+यह आपके फ्रेमवर्क और पैकेज मैनेजर को पहचानता है, फिर:
 
-> यह कमांड आपके एनवायरनमेंट को डिटेक्ट करेगी और आवश्यक पैकेज इंस्टॉल करेगी। उदाहरण के लिए:
+- आपके stack के लिए Intlayer पैकेज इंस्टॉल करता है
+- `intlayer.config.ts` कॉन्फ़िगरेशन फ़ाइल बनाता है
+- Intlayer टाइप्स को `tsconfig.json` में और `.intlayer` को `.gitignore` में जोड़ता है
+- `nuxt.config.ts` में `nuxt-intlayer` मॉड्यूल जोड़ता है
+- अगर आपका प्रोजेक्ट ESLint, oxlint या Prettier इस्तेमाल करता है, तो Intlayer के lint और Prettier प्लगइन रजिस्टर करता है
+
+`--interactive` के साथ, यह यह भी पूछता है कि locale आपके URLs में कैसे दिखे और आप अपना कंटेंट कैसे डिक्लेयर करते हैं, फिर आपको वैकल्पिक टूल जोड़ने देता है: AI अनुवाद, GitHub Actions workflows, एजेंट skills, MCP सर्वर, VS Code एक्सटेंशन और CMS।
+
+> AI एजेंट और CI jobs प्रॉम्प्ट का जवाब नहीं दे सकते: `npx intlayer init` को `--interactive` के बिना चलाएँ।
+
+जो पहले से सेट है उसे यह कमांड छोड़ देता है, इसलिए इसे दोबारा चलाना सुरक्षित है। सभी विकल्पों और सब-कमांड के लिए [`init` कमांड रेफ़रेंस](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/init.md) देखें।
+
+- [`init` कमांड रेफ़रेंस](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/init.md)
+
+अगर आपने `init` चलाया है, तो चरण 2 से 4 तक पूरे हो चुके हैं: बनी हुई फ़ाइलें जाँचें और `intlayer.config.ts` में अपने locales जोड़ें, फिर चरण 5 पर जाएँ।
+
+</Step>
+<Step number={2} title="Intlayer पैकेज इंस्टॉल करें">
+
+अपने पैकेज मैनेजर से पैकेज इंस्टॉल करें:
 
 ```bash packageManager="npm"
 npm install intlayer vue-intlayer
@@ -178,7 +200,7 @@ bun add --dev nuxt-intlayer
   Nuxt मॉड्यूल जो Intlayer को Nuxt एप्लिकेशन के साथ एकीकृत करता है। यह स्वचालित सेटअप, लोकल डिटेक्शन के लिए मिडलवेयर, कुकी प्रबंधन, और URL पुनर्निर्देशन प्रदान करता है।
 
 </Step>
-<Step number={2} title="अपने प्रोजेक्ट का कॉन्फ़िगरेशन">
+<Step number={3} title="अपने प्रोजेक्ट का कॉन्फ़िगरेशन">
 
 ### आर्किटेक्चर
 
@@ -188,8 +210,8 @@ bun add --dev nuxt-intlayer
 .
 ├── app.vue                           # Root component
 ├── components
-│   ├── Links.vue
-│   └── LocaleSwitcher.vue
+│   ├── LocaleSwitcher.vue
+│   └── LocalizedLink.ts
 ├── composables
 │   └── useI18nHTMLAttributes.ts
 ├── content
@@ -233,7 +255,7 @@ export default config;
 - [कॉन्फ़िगरेशन दस्तावेज़](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md)
 
 </Step>
-<Step number={3} title="अपने Nuxt कॉन्फ़िगरेशन में Intlayer को एकीकृत करें">
+<Step number={4} title="अपने Nuxt कॉन्फ़िगरेशन में Intlayer को एकीकृत करें">
 
 अपने Nuxt कॉन्फ़िगरेशन में intlayer मॉड्यूल जोड़ें:
 
@@ -249,7 +271,7 @@ export default defineNuxtConfig({
 > `nuxt-intlayer` मॉड्यूल स्वचालित रूप से Intlayer को Nuxt के साथ एकीकृत करता है। यह कंटेंट घोषणा निर्माण सेट करता है, विकास मोड में फ़ाइलों की निगरानी करता है, स्थानीय पहचान के लिए मिडलवेयर प्रदान करता है, और स्थानीयकृत रूटिंग का प्रबंधन करता है।
 
 </Step>
-<Step number={4} title="अपनी सामग्री घोषित करें">
+<Step number={5} title="अपनी सामग्री घोषित करें">
 
 अनुवाद संग्रहीत करने के लिए अपनी कंटेंट घोषणाएँ बनाएं और प्रबंधित करें:
 
@@ -287,7 +309,7 @@ export default content;
 - [content declaration documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/content_file.md)
 
 </Step>
-<Step number={5} title="अपने कोड में Intlayer का उपयोग करें">
+<Step number={6} title="अपने कोड में Intlayer का उपयोग करें">
 
 अपने Nuxt एप्लिकेशन में `useIntlayer` composable का उपयोग करके अपनी कंटेंट डिक्शनरीज़ तक पहुँचें:
 
@@ -357,7 +379,7 @@ Intlayer आपकी कंटेंट तक पहुँचने के ल
   - या `const { myContent } = useIntlayer("myContent");` का उपयोग करें और `{{ myContent}}` / `<myContent/>` से कंटेंट को डीस्ट्रक्चर करें।
 
 </Step>
-<Step number={6} title="अपनी सामग्री की भाषा बदलें" isOptional={true}>
+<Step number={7} title="अपनी सामग्री की भाषा बदलें" isOptional={true}>
 
 अपनी सामग्री की भाषा बदलने के लिए, आप `useLocale` कॉम्पोज़ेबल द्वारा प्रदान किए गए `setLocale` फ़ंक्शन का उपयोग कर सकते हैं। यह फ़ंक्शन आपको एप्लिकेशन की लोकल सेट करने और सामग्री को तदनुसार अपडेट करने की अनुमति देता है।
 
@@ -402,7 +424,7 @@ const { locale, availableLocales, setLocale } = useLocale();
 ```
 
 </Step>
-<Step number={7} title="अपने एप्लिकेशन में स्थानीयकृत रूटिंग जोड़ें" isOptional={true}>
+<Step number={8} title="अपने एप्लिकेशन में स्थानीयकृत रूटिंग जोड़ें" isOptional={true}>
 
 जब आप `nuxt-intlayer` मॉड्यूल का उपयोग करते हैं, तो Nuxt स्वचालित रूप से स्थानीयकृत रूटिंग को संभालता है। यह आपकी pages डायरेक्टरी संरचना के आधार पर प्रत्येक भाषा के लिए स्वचालित रूप से रूट बनाता है।
 
@@ -477,50 +499,77 @@ useHead({
 - उपयोगकर्ताओं को उपयुक्त स्थानीयकृत URL पर रीडायरेक्ट करता है
 
 </Step>
-<Step number={8} title="एक स्थानीयकृत लिंक कंपोनेंट बनाना" isOptional={true}>
+<Step number={9} title="एक स्थानीयकृत लिंक कंपोनेंट बनाना" isOptional={true}>
 
-अपने एप्लिकेशन की नेविगेशन को वर्तमान locale का सम्मान करने के लिए, आप एक कस्टम `Links` कंपोनेंट बना सकते हैं। यह कंपोनेंट स्वचालित रूप से आंतरिक URLs के साथ वर्तमान भाषा का प्रीफिक्स जोड़ता है, जो **SEO और पेज की खोज योग्यता** के लिए आवश्यक है।
+<Tabs group="localized-link">
+  <Tab label="Component" value="component">
 
-```vue fileName="components/Links.vue"
-<script setup lang="ts">
-import { getLocalizedUrl } from "intlayer";
+एक component जो `localizeHref` से अपने destination को localize करता है:
+
+```ts fileName="components/LocalizedLink.ts"
+import { NuxtLink } from "#components";
+import { localizeHref } from "intlayer";
 import { useLocale } from "vue-intlayer";
 
-interface Props {
-  href: string;
-  locale?: string;
-}
+export default defineComponent({
+  props: { to: { type: String, required: true } },
+  setup: (props, { slots }) => {
+    const { locale } = useLocale();
 
-const props = defineProps<Props>();
-
-const { locale: currentLocale } = useLocale();
-
-// अंतिम पथ की गणना करें
-const finalPath = computed(() => {
-  // 1. जांचें कि लिंक बाहरी है या नहीं
-  const isExternal = /^https?:\/\//.test(props.href || "");
-
-  // 2. यदि बाहरी है, तो जैसा है वैसा लौटाएं (NuxtLink <a> टैग जनरेशन को संभालता है)
-  if (isExternal) return props.href;
-
-  // 3. यदि आंतरिक है, तो URL को स्थानीयकृत करें
-  const targetLocale = props.locale || currentLocale.value;
-  return getLocalizedUrl(props.href, targetLocale);
+    return () =>
+      h(NuxtLink, { to: localizeHref(props.to, locale.value) }, slots);
+  },
 });
-</script>
-
-<template>
-  <NuxtLink :to="finalPath" v-bind="$attrs">
-    <slot />
-  </NuxtLink>
-</template>
 ```
+
+- बाहरी लिंक, relative paths (`#faq`, `../`) और फ़ाइलें (`/logo.png`) जैसी हैं वैसी ही रहती हैं।
+
+कोड से navigate करते समय destination को इसी तरह localize करें। नीचे दिए गए hook के साथ, `navigate("/about")` `/fr/about` पर ले जाता है:
+
+```ts fileName="composables/useLocalizedNavigate.ts"
+import { localizeHref } from "intlayer";
+import { useLocale } from "vue-intlayer";
+
+export const useLocalizedNavigate = () => {
+  const { locale } = useLocale();
+
+  return (to: string) => navigateTo(localizeHref(to, locale.value));
+};
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+`NuxtLink` को `localize` से रैप करें: इसके props और types वैसे ही रहते हैं, और आंतरिक URL वर्तमान लोकेल के अनुसार स्थानीयकृत होते हैं। `/about` पर क्लिक करने वाला फ़्रेंच भाषी उपयोगकर्ता `/fr/about` पर पहुँचता है।
+
+```ts fileName="components/LocalizedLink.ts"
+import { NuxtLink } from "#components";
+import { localize } from "vue-intlayer/navigation";
+
+export default localize(NuxtLink);
+```
+
+- बाहरी लिंक, relative paths (`#faq`, `../`) और फ़ाइलें (`/logo.png`) जैसी हैं वैसी ही रहती हैं।
+- किसी दूसरे लोकेल से लिंक करने के लिए `locale` पास करें: `<LocalizedLink to="/about" locale="es">` `/es/about` पर ले जाता है।
+
+कोड से नेविगेट करने के लिए Nuxt के `navigateTo` को `localize` से रैप करें: `localizedNavigateTo("/about")` `/fr/about` पर ले जाता है।
+
+```ts fileName="utils/localizedNavigateTo.ts"
+import { navigateTo } from "#imports";
+import { localize } from "vue-intlayer/navigation";
+
+export const localizedNavigateTo = localize(navigateTo);
+```
+
+  </Tab>
+
+</Tabs>
 
 फिर इस कंपोनेंट का उपयोग अपने एप्लिकेशन में पूरे स्थान पर करें:
 
 ```vue fileName="layouts/default.vue"
 <script setup lang="ts">
-import Links from "~/components/Links.vue";
+import LocalizedLink from "~/components/LocalizedLink";
 import LocaleSwitcher from "~/components/LocaleSwitcher.vue";
 </script>
 
@@ -533,8 +582,8 @@ import LocaleSwitcher from "~/components/LocaleSwitcher.vue";
       <slot />
     </main>
 
-    <Links href="/">होम</Links>
-    <Links href="/about">अबाउट</Links>
+    <LocalizedLink to="/">होम</LocalizedLink>
+    <LocalizedLink to="/about">अबाउट</LocalizedLink>
   </div>
 </template>
 ```
@@ -546,7 +595,7 @@ import LocaleSwitcher from "~/components/LocaleSwitcher.vue";
 > - ब्राउज़र इतिहास स्थानीयकृत-पूर्वसर्ग वाले URLs के साथ सही ढंग से काम करता है
 
 </Step>
-<Step number={9} title="मेटाडेटा और SEO को संभालना" isOptional={true}>
+<Step number={10} title="मेटाडेटा और SEO को संभालना" isOptional={true}>
 
 Nuxt `useHead` कॉम्पोज़ेबल (स्वतः-आयातित) के माध्यम से उत्कृष्ट SEO क्षमताएँ प्रदान करता है। आप Intlayer का उपयोग स्थानीयकृत मेटाडेटा को संभालने के लिए कर सकते हैं, `.raw` या `.value` एक्सेसर का उपयोग करके प्रिमिटिव स्ट्रिंग मान प्राप्त करने के लिए:
 
@@ -653,7 +702,7 @@ Nuxt layouts आपको अपने पृष्ठों के लिए �
 
 ```vue fileName="layouts/default.vue"
 <script setup lang="ts">
-import Links from "~/components/Links.vue";
+import LocalizedLink from "~/components/LocalizedLink";
 import LocaleSwitcher from "~/components/LocaleSwitcher.vue";
 </script>
 
@@ -666,13 +715,13 @@ import LocaleSwitcher from "~/components/LocaleSwitcher.vue";
       <slot />
     </main>
 
-    <Links href="/">होम</Links>
-    <Links href="/about">परिचय</Links>
+    <LocalizedLink to="/">होम</LocalizedLink>
+    <LocalizedLink to="/about">परिचय</LocalizedLink>
   </div>
 </template>
 ```
 
-`Links` component (नीचे दिखाया गया है) यह सुनिश्चित करता है कि आंतरिक नेविगेशन लिंक्स स्वचालित रूप से स्थानीयकृत हों।
+`LocalizedLink` component (नीचे दिखाया गया है) यह सुनिश्चित करता है कि आंतरिक नेविगेशन लिंक्स स्वचालित रूप से स्थानीयकृत हों।
 
 </Step>
 
@@ -798,12 +847,12 @@ Intlayer के साथ अपने विकास अनुभव को �
 </Question>
 <Question title="Nuxt में SEO मेटाडेटा और hreflang टैग कैसे प्रबंधित करें?">
 
-चरण 9 इसे समझाता है। `useHead` मेटाडेटा शब्दकोशों से निकाला जाता है और `getMultilingualUrls` सर्च इंजनों के लिए `hreflang` लिंक बनाता है।
+चरण 10 इसे समझाता है। `useHead` मेटाडेटा शब्दकोशों से निकाला जाता है और `getMultilingualUrls` सर्च इंजनों के लिए `hreflang` लिंक बनाता है।
 
 </Question>
 <Question title="वर्तमान पृष्ठ को बनाए रखने वाला भाषा स्विचर कैसे बनाएं?">
 
-सक्रिय भाषा के लिए `useLocale` और चरण 8 से स्थानीयकृत लिंक घटक का उपयोग करें।
+सक्रिय भाषा के लिए `useLocale` और चरण 9 से स्थानीयकृत लिंक घटक का उपयोग करें।
 
 </Question>
 <Question title="AI के साथ Nuxt ऐप का स्वचालित अनुवाद कैसे करें?">

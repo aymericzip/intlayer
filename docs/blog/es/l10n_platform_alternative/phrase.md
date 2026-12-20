@@ -1,13 +1,16 @@
 ---
 createdAt: 2025-12-18
-updatedAt: 2026-09-27
+updatedAt: 2026-12-10
 priority: 8
-title: "Alternativa open source a Phrase para localización"
-description: "Phrase frente a Intlayer, un sistema de gestión de traducciones open source: flujo de trabajo, integración para desarrolladores, traducción con IA y precios."
+title: "Alternativa open source a Phrase Strings para apps JS"
+description: "Phrase Strings frente a Intlayer para apps JavaScript: modelo de precios, flujo de trabajo del desarrollador, traducción con IA y tus propias claves, self-hosting y límites."
 keywords:
-  - L10n
+  - alternativa a phrase
+  - alternativa a phrase strings
+  - alternativa a memsource
+  - phrase tms
+  - tms open source
   - TMS
-  - Phrase
 slugs:
   - blog
   - l10n-platform-alternative
@@ -17,64 +20,129 @@ history:
     date: 2025-12-18
     changes: Versión inicial
 author: aymericzip
+youtubeVideo: https://www.youtube.com/watch?v=MpGMxniDHNg
 ---
 
-# Una alternativa de L10n de código abierto a Phrase (TMS)
+# Una alternativa open source a Phrase Strings para apps JavaScript
 
-## Tabla de contenidos
+Phrase son dos productos bajo una misma marca. Memsource, un sistema de gestión de traducciones (TMS) para documentos, compró Phrase, una herramienta basada en claves para strings de software, en enero de 2021. Las marcas se fusionaron en septiembre de 2022: Memsource pasó a ser Phrase TMS y el producto original pasó a ser Phrase Strings.
+
+Esa historia explica para quién está hecho Phrase: equipos de localización que gestionan la traducción como un departamento, con agencias, memorias de traducción, puntuación de calidad y workflows que abarcan documentos, apps y contenido de marketing. Muchos equipos no se parecen en nada a eso: unos pocos desarrolladores publican una app JavaScript y traducen casi todo con IA.
+
+## Índice
 
 <TOC/>
 
-## Sistema de Gestión de Traducciones
+## Respuesta corta
 
-Un Sistema de Gestión de Traducciones (TMS) es una plataforma de software diseñada para automatizar y agilizar el proceso de traducción y localización (L10n). Tradicionalmente, un TMS funciona como un hub centralizado donde se sube, organiza y asigna contenido a traductores humanos. Gestiona los flujos de trabajo, almacena memorias de traducción (para evitar volver a traducir la misma frase dos veces) y se encarga de la entrega de los archivos traducidos a los desarrolladores o gestores de contenido.
+Quédate con Phrase si:
 
-En esencia, un TMS ha sido históricamente el puente entre el código técnico (donde viven las cadenas) y los lingüistas humanos (que entienden la cultura).
+- un equipo de localización coordina agencias y traductores freelance, con memoria de traducción y puntuación de calidad;
+- traduces documentos, archivos de InDesign o subtítulos además de tu app;
+- compras exige un proveedor enterprise con SSO, registros de auditoría y contrato de soporte.
 
-## Phrase (anteriormente PhraseApp)
+Mira Intlayer si:
 
-Phrase es un actor de peso en el espacio de localización empresarial. Originalmente conocido como PhraseApp, ha crecido significativamente, especialmente tras su fusión con Memsource. Se presenta como una Localization Suite integral diseñada para la localización de software, ofreciendo capacidades de API robustas y un amplio soporte de formatos.
+- los desarrolladores son responsables de las traducciones y no hay un departamento de localización que equipar;
+- tu app corre en React, Next.js, Vue, Nuxt, Svelte, Angular u otro framework JavaScript;
+- quieres traducción con IA facturada por tu proveedor de modelos, y la opción de alojarlo todo tú mismo.
 
-Phrase está diseñado para escalar. Es la opción preferida para grandes empresas que necesitan gestionar flujos de trabajo complejos, vastas memorias de traducción y estrictos procesos de aseguramiento de la calidad a lo largo de muchos equipos distintos. Su fortaleza radica en su capacidad para manejar tareas de localización "heavy duty", ofreciendo un ecosistema todo-en-uno tanto para cadenas de software como para la traducción de documentos.
+## Cómo gana dinero Phrase
 
-## Intlayer
+Phrase vende sus planes en tres líneas: empresas, desarrolladores y diseñadores, y freelancers y LSP. Su página de precios también vende traducción profesional a través de la plataforma, desde 0,06 US$ por palabra (consultado el 10 de diciembre de 2026).
 
-Intlayer es conocido principalmente como una solución de i18n, pero también integra un headless CMS. A diferencia de Phrase, que funciona como una suite empresarial masiva y externa, Intlayer actúa como una capa ágil integrada al código. Controla toda la pila, desde la capa de bundling hasta la entrega remota de contenido, lo que resulta en un flujo de contenido más fluido y eficiente para aplicaciones web modernas.
+Es un negocio legítimo, y la plataforma está construida a su alrededor: borradores con IA, puntuaciones de calidad que marcan segmentos para revisión humana y proveedores a un clic. Si tu app solo necesita traducción con IA revisada por el desarrollador que escribió la funcionalidad, pagas por un pipeline que no usas.
 
-## ¿Por qué han cambiado los paradigmas con la llegada de la IA?
+## El flujo del desarrollador, comparado
 
-Phrase fue creado para resolver los problemas de la década anterior: gestionar equipos masivos de traductores humanos y estandarizar flujos de trabajo a través de departamentos empresariales fragmentados. Sobresale en la gobernanza de flujos de trabajo.
+Con Phrase Strings, el código guarda las claves y la plataforma guarda el texto. Un ciclo típico:
 
-Sin embargo, la llegada de los Large Language Models (LLMs) ha cambiado fundamentalmente los paradigmas de la localización. El reto ya no es "¿cómo gestionamos a 50 traductores?" sino "¿cómo validamos de forma eficiente el contenido generado por AI?"
+1. Un desarrollador añade claves a un archivo JSON o YAML y las sube con la CLI de Phrase o la sincronización con GitHub.
+2. Traductores o la IA completan los demás locales en Phrase.
+3. El desarrollador descarga las traducciones antes de la release.
 
-Aunque Phrase ha integrado funciones de AI, a menudo están superpuestas sobre una arquitectura legacy diseñada para flujos de trabajo centrados en humanos y licencias por asiento. En la era moderna, la fricción de "pushing to TMS" y "pulling from TMS" está quedando obsoleta. Los desarrolladores esperan que el contenido sea tan fluido como el código.
+Con Intlayer, el ciclo se queda en el repo:
 
-Hoy en día, el flujo de trabajo más eficiente es traducir y posicionar tus páginas globalmente usando AI primero. Después, en una segunda fase, utilizas copywriters para optimizar el contenido específico de alto tráfico y aumentar la conversión una vez que el producto ya esté generando ingresos.
+1. Un desarrollador escribe el componente y su archivo `.content.ts`, o deja que `npx intlayer extract` saque los strings del componente.
+2. `npx intlayer fill` traduce los locales que faltan con tu propia clave de IA.
+3. `npx intlayer test` hace fallar la CI si todavía falta un locale.
 
-## ¿Por qué Intlayer es una buena alternativa a Phrase?
+<iframe title="Cómo automatizar tus traducciones JSON de next-intl usando Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
-Intlayer es una solución nacida en la era de la IA, diseñada específicamente para el ecosistema moderno de JavaScript/TypeScript. Desafía el pesado modelo empresarial de Phrase con agilidad y transparencia.
+Sin paso de sincronización no hay conflictos entre el repo y la plataforma, ni releases bloqueadas por un pull que nadie ejecutó. Quienes no programan siguen teniendo una interfaz: el editor visual edita la app en ejecución y escribe en los archivos de contenido, y el CMS edita el contenido que cambia sin deploy.
 
-1.  **Transparencia de precios:** Phrase es conocido por sus precios Enterprise, que pueden ser opacos y costosos para empresas en crecimiento. Intlayer te permite usar tus propias API keys (OpenAI, Anthropic, etc.), asegurando que pagues las tarifas del mercado por la inteligencia en lugar de un recargo en la suscripción de la plataforma.
-2.  **Experiencia de desarrollador (DX):** Phrase depende en gran medida de herramientas CLI y llamadas a la API para sincronizar archivos. Intlayer se integra directamente en el bundler y el runtime. Esto significa que tus definiciones están fuertemente tipadas (TypeScript), y las claves faltantes se detectan en tiempo de compilación, no en producción.
-3.  **Velocidad de lanzamiento al mercado:** Intlayer elimina la "caja negra" del TMS. No envías archivos y esperas a que regresen. Generas traducciones al instante mediante AI en tu pipeline de CI o en tu entorno local, manteniendo el ciclo de desarrollo ajustado.
+- [comando extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/extract.md)
+- [comando fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/fill.md)
+- [comando test](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/test.md)
+- [editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_visual_editor.md)
 
-## Comparación lado a lado
+## Lado a lado
 
-| Característica          | Phrase (TMS empresarial)                               | Intlayer (AI nativo)                                         |
-| :---------------------- | :----------------------------------------------------- | :----------------------------------------------------------- |
-| **Filosofía principal** | Gobernanza empresarial y flujo de trabajo.             | Gestiona la lógica de contenido y la generación por IA.      |
-| **Modelo de precios**   | Empresa personalizada / por asiento (Alto).            | Paga por tu propia inferencia (BYO Key).                     |
-| **Integración**         | Uso intensivo de API / CLI.                            | Integración profunda en el código (Declarativa).             |
-| **Actualizaciones**     | Sincronización requerida / Dependiente de la pipeline. | Sincronización instantánea con la codebase o la app en vivo. |
-| **Formatos de archivo** | Extremadamente amplio (Legado y documentos).           | Web moderna (JSON, JS, TS).                                  |
-| **Pruebas**             | Controles de QA / pasos de LQA.                        | CI / CLI / pruebas A/B.                                      |
-| **Alojamiento**         | SaaS (Exclusivamente Enterprise).                      | Open Source y auto-hospedable (Docker).                      |
+|                           | Phrase Strings                                       | Intlayer                                     |
+| :------------------------ | :--------------------------------------------------- | :------------------------------------------- |
+| Pensado para              | Equipos de localización, agencias, empresas          | Desarrolladores que publican apps JavaScript |
+| Licencia                  | Propietaria                                          | Apache-2.0, CMS y editor incluidos           |
+| Alojamiento               | Cloud de Phrase                                      | Self-hosted gratis, o cloud de Intlayer      |
+| Traducción con IA         | Integrada, según los planes de Phrase                | Tu propia clave o un modelo local            |
+| Traducción humana         | Vendida en la plataforma, desde 0,06 US$ por palabra | Tus propios revisores                        |
+| Memoria de traducción, QA | Sí                                                   | No                                           |
+| Fuente de verdad          | Proyecto de Phrase, sincronizado con el repo         | El repo y, opcionalmente, el CMS             |
+| Tipado                    | Depende de tu librería i18n                          | Generado a partir del contenido              |
+| Agentes de IA             | Servidor MCP                                         | Servidor MCP, Agent Skills, LSP              |
+| Documentos                | Sí, a través de Phrase TMS                           | Solo Markdown (`intlayer doc translate`)     |
+| Plataformas               | Todas                                                | Solo frameworks JavaScript                   |
+| Auditoría i18n y SEO      | No                                                   | `intlayer scan`, extensión de Chrome         |
 
-Intlayer ofrece una solución i18n completa e integral que permite una integración profunda de tu contenido. Tu contenido remoto puede sincronizarse directamente con tu codebase o con tu aplicación en vivo. En comparación, Phrase es una dependencia externa potente pero compleja que a menudo requiere gestores de localización dedicados para funcionar de forma eficaz.
+## Dónde se queda corto Intlayer
 
-Además, Intlayer puede utilizarse como una herramienta de Feature Flag o de pruebas A/B, permitiéndote testear diferentes variaciones de contenido de forma dinámica. Phrase está diseñado para garantizar la consistencia lingüística, mientras que Intlayer te ayuda a optimizar la conversión y la experiencia de usuario mediante datos dinámicos.
+- No tiene ninguna de las herramientas de las que depende un equipo de localización: ni memoria de traducción, ni gestor de glosarios, ni puntuación de calidad, ni gestión de proveedores. La terminología y el tono van en el prompt `applicationContext`.
+- Markdown es el único formato de documento. Word, InDesign y los subtítulos no están soportados.
+- Solo cubre frameworks JavaScript: nada de PHP, Ruby, Python, Java, .NET, iOS nativo ni Android nativo. React Native y Expo están soportados.
+- Si lo alojas tú, las copias de seguridad, las actualizaciones y la factura del modelo corren de tu cuenta.
 
-Aunque Phrase es indiscutible para necesidades empresariales complejas y multi-formato (por ejemplo, traducir PDFs, subtítulos y software simultáneamente), Intlayer es la opción superior para equipos de producto que construyen aplicaciones web y desean propiedad total, type safety y un flujo de trabajo moderno, AI-driven, sin la sobrecarga propia de las soluciones empresariales.
+## Qué cubre «gratis»
 
-Finalmente, para quienes priorizan la soberanía y el control de los datos, Intlayer es open-source y puede ser self-hosted. Los archivos Docker están disponibles directamente en el repositorio, dándote la propiedad completa de tu infraestructura de localización, algo imposible con el ecosistema SaaS cerrado de Phrase.
+Intlayer es Apache-2.0 de principio a fin: la librería, la CLI, el editor visual, el backend del CMS y el dashboard. En modo self-hosted, el backend desactiva la facturación por completo: sin límite de asientos, proyectos ni almacenamiento, y la IA funciona con la configuración de tu propio proveedor. El cloud alojado de Intlayer tiene planes de pago para equipos que prefieren no gestionar servidores.
+
+Sigues pagando dos cosas: la máquina donde corre y los tokens que consume tu modelo.
+
+- [guía de self-hosting](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/self_hosting.md)
+
+## Preguntas frecuentes
+
+<FAQ>
+
+<Question title="¿Phrase y Memsource son lo mismo?">
+
+Memsource compró Phrase en enero de 2021, y las dos marcas se fusionaron en septiembre de 2022. Memsource TMS pasó a ser Phrase TMS, y el producto Phrase original pasó a ser Phrase Strings.
+
+</Question>
+
+<Question title="¿Hay una alternativa open source a Phrase?">
+
+Para apps JavaScript, Intlayer sustituye a Phrase Strings y se puede alojar por tu cuenta bajo Apache-2.0. Para traducción de documentos y workflows TMS clásicos, Weblate es totalmente open source bajo GPL. Tolgee es open core: la mayor parte del código es Apache-2.0 y las funciones enterprise requieren una clave de licencia.
+
+</Question>
+
+<Question title="¿Intlayer se integra con un stack existente?">
+
+Sí, si el stack es JavaScript. Los adaptadores de compatibilidad mantienen las API de `next-intl`, `vue-i18n`, `react-i18next`, `react-intl` y Lingui, y los plugins de sincronización dejan tus archivos JSON o PO como están.
+
+- [adaptadores de compatibilidad](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/compat/index.md)
+
+</Question>
+
+<Question title="¿Puedo usar Phrase e Intlayer a la vez?">
+
+Sí. Intlayer puede escribir su contenido en archivos JSON o PO, que Phrase Strings importa. Puedes mantener Phrase para los documentos de marketing y dejar que los desarrolladores gestionen la app con Intlayer.
+
+</Question>
+
+</FAQ>
+
+## Para ir más lejos
+
+- [Alternativa a Crowdin](https://github.com/aymericzip/intlayer/blob/main/docs/blog/es/l10n_platform_alternative/crowdin.md)
+- [Alternativa a Lokalise](https://github.com/aymericzip/intlayer/blob/main/docs/blog/es/l10n_platform_alternative/Lokalise.md)
+- [Automatizar traducciones en CI/CD](https://github.com/aymericzip/intlayer/blob/main/docs/blog/es/i18n_in_ci_cd_pipelines.md)
+- [CMS de Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_CMS.md)

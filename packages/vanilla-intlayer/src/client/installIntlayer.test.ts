@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'bun:test';
 
 vi.mock('@intlayer/config/built', () => {
   const config = {
@@ -16,7 +16,11 @@ vi.mock('@intlayer/config/built', () => {
   return { ...config, default: config };
 });
 
-import { IntlayerClient } from './installIntlayer';
+import {
+  getIntlayerClient,
+  IntlayerClient,
+  installIntlayer,
+} from './installIntlayer';
 
 describe('IntlayerClient initial locale', () => {
   it('starts from the stored locale when none is passed', () => {
@@ -25,5 +29,21 @@ describe('IntlayerClient initial locale', () => {
 
     expect(new IntlayerClient().locale).toBe('fr');
     expect(new IntlayerClient('en').locale).toBe('en');
+  });
+});
+
+describe('installIntlayer', () => {
+  it('applies its locale to a client created before it', () => {
+    const client = getIntlayerClient();
+    client.setLocale('en');
+    const listener = vi.fn();
+    const unsubscribe = client.subscribe(listener);
+
+    const installedClient = installIntlayer({ locale: 'fr' });
+    unsubscribe();
+
+    expect(installedClient).toBe(client);
+    expect(client.locale).toBe('fr');
+    expect(listener).toHaveBeenCalledWith('fr');
   });
 });

@@ -1,4 +1,4 @@
-import { useDictionariesRecordActions } from '@intlayer/editor-react';
+import { useDictionariesRecordActions } from '@intlayer/design-system/editor';
 import type { FC } from 'react';
 import { useEffect } from 'react';
 

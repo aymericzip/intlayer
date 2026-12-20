@@ -45,9 +45,12 @@ history:
     date: 2025-08-20
     changes: "Додано утиліти обробки контенту (getContent, getTranslation, getIntlayer тощо)"
 author: aymericzip
+youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=864s
 ---
 
 # Форматери Intlayer
+
+<iframe title="Усе про i18n: повний посібник з інтернаціоналізації вебу" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=864&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 ## Зміст
 
@@ -90,8 +93,8 @@ list(["яблуко", "банан"]); // "яблуко et банан"
 import { getLocaleName } from "intlayer";
 
 getLocaleName("fr", "en"); // англійською: "French"
-getLocaleName("en", "fr"); // французькою: "anglais"
-getLocaleName("de", "es"); // іспанською: "alemán"
+getLocaleName("en", "fr"); // французькою: "Anglais"
+getLocaleName("de", "es"); // іспанською: "Alemán"
 ```
 
 ### `getLocalizedUrl(url, currentLocale, locales?, defaultLocale?, prefixDefault?)`
@@ -381,8 +384,8 @@ pluralRules.select(11); // "many"
 import { getLocaleName } from "intlayer";
 
 getLocaleName("fr", "en"); // "French"
-getLocaleName("en", "fr"); // "anglais"
-getLocaleName("de", "es"); // "alemán"
+getLocaleName("en", "fr"); // "Anglais"
+getLocaleName("de", "es"); // "Alemán"
 ```
 
 ### `getLocaleLang(locale?)`

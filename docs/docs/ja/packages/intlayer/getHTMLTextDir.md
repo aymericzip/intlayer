@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2025-06-29
+updatedAt: 2026-12-08
 priority: 5
 title: getHTMLTextDir 関数ドキュメント | intlayer
 description: "getHTMLTextDir でロケールの文字方向（ltr、rtl、auto）を取得し、HTML の dir 属性を設定します。"
@@ -51,7 +51,7 @@ author: aymericzip
 ### テキスト方向の判定
 
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
-import { getHTMLTextDir } from "intlayer";
+import { getHTMLTextDir, Locales } from "intlayer";
 
 getHTMLTextDir(Locales.ENGLISH); // 出力: "ltr"
 getHTMLTextDir(Locales.FRENCH); // 出力: "ltr"

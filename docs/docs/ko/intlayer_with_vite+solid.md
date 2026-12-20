@@ -1,8 +1,8 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-10-08
+updatedAt: 2026-12-12
 priority: 9
-title: "Vite + Solid i18n - 앱을 번역하는 완전 가이드"
+title: "Vite + Solid (1 & 2) i18n - 앱을 번역하는 완전 가이드"
 description: "Vite와 Solid 앱에 Intlayer 설정: 반응형 번역 콘텐츠, 언어 전환기, 현지화된 라우트, 타입 사전."
 keywords:
   - 국제화
@@ -17,6 +17,15 @@ slugs:
   - vite-and-solid
 applicationTemplate: https://github.com/aymericzip/intlayer-vite-solid-template
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "현지화된 링크와 내비게이션에 `localize` 사용"
+  - version: 9.11.0
+    date: 2026-12-08
+    changes: "코드 예제에 Solid 2 / Solid 1 탭 추가"
+  - version: 9.8.2
+    date: 2026-11-18
+    changes: "Solid 1 및 Solid 2 지원 문서화"
   - version: 8.9.0
     date: 2026-05-04
     changes: "Solid useIntlayer API 사용법을 직접 속성 액세스로 업데이트"
@@ -118,14 +127,10 @@ Intlayer는 단순한 i18n 솔루션 그 이상으로 관리에 도움이 되는
 
 ## Vite 및 Solid 애플리케이션에서 Intlayer 설정 단계별 가이드
 
-## 목차
-
-<TOC/>
-
 <Steps>
-<Step number={1} title="의존성 설치">
+<Step number={1} title="`intlayer init`으로 빠르게 설정하기">
 
-npm을 사용하여 필요한 패키지를 설치하세요:
+프로젝트 루트에서 `init` 명령을 실행합니다:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -143,9 +148,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` 플래그는 선택 사항입니다. AI 에이전트인 경우 `intlayer-cli init`를 사용하세요.
+프레임워크와 패키지 매니저를 감지한 뒤 다음 작업을 수행합니다:
 
-> 이 명령은 환경을 감지하고 필요한 패키지를 설치합니다. 예를 들어:
+- 스택에 맞는 Intlayer 패키지를 설치합니다
+- `intlayer.config.ts` 설정 파일을 생성합니다
+- Intlayer 타입을 `tsconfig.json`에, `.intlayer`를 `.gitignore`에 추가합니다
+- `vite.config.ts`에 `intlayer()` 플러그인을 추가합니다
+- 프로젝트에서 ESLint, oxlint 또는 Prettier를 사용한다면 Intlayer lint 및 Prettier 플러그인을 등록합니다
+
+`--interactive`를 사용하면 로케일이 URL에 어떻게 표시될지와 콘텐츠를 어떻게 선언할지도 묻고, 이어서 선택 도구를 추가할 수 있습니다: AI 번역, GitHub Actions 워크플로, 에이전트 skills, MCP 서버, VS Code 확장 프로그램, CMS.
+
+> AI 에이전트와 CI 작업은 프롬프트에 응답할 수 없습니다. `--interactive` 없이 `npx intlayer init`을 실행하세요.
+
+이미 설정된 항목은 건너뛰므로 다시 실행해도 안전합니다. 모든 옵션과 하위 명령은 [`init` 명령 레퍼런스](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/init.md)를 참고하세요.
+
+- [`init` 명령 레퍼런스](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/init.md)
+
+`init`을 실행했다면 2~4단계는 이미 완료되었습니다. 생성된 파일을 검토하고 `intlayer.config.ts`에 로케일을 추가한 뒤 5단계로 진행하세요.
+
+</Step>
+<Step number={2} title="Intlayer 패키지 설치">
+
+패키지 매니저로 패키지를 설치합니다:
 
 ```bash packageManager="npm"
 npm install intlayer solid-intlayer
@@ -174,11 +198,13 @@ bun add vite-intlayer --dev
 - **solid-intlayer**
   Intlayer를 Solid 애플리케이션과 통합하는 패키지입니다. Solid 국제화를 위한 컨텍스트 제공자와 훅을 제공합니다.
 
+> `solid-intlayer`는 동일한 패키지와 동일한 API로 Solid 1.9와 Solid 2를 모두 지원합니다. 설치된 `solid-js` 버전을 런타임에 감지하며, Solid의 Vite 플러그인이 앱의 Solid 런타임으로 컴포넌트를 컴파일합니다(`solid` export 조건 사용). 별도의 설정은 필요 없습니다.
+
 - **vite-intlayer**
   Intlayer를 [Vite 번들러](https://vite.dev/guide/why.html#why-bundle-for-production)와 통합하기 위한 Vite 플러그인과, 사용자의 선호 로케일 감지, 쿠키 관리, URL 리디렉션 처리를 위한 미들웨어를 포함합니다.
 
 </Step>
-<Step number={2} title="프로젝트 구성">
+<Step number={3} title="프로젝트 구성">
 
 ### 아키텍처
 
@@ -227,25 +253,67 @@ export default config;
 - [구성 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md)
 
 </Step>
-<Step number={3} title="Vite 구성에 Intlayer 통합하기">
+<Step number={4} title="Vite 구성에 Intlayer 통합하기">
 
 intlayer 플러그인을 구성에 추가하세요.
 
+<Tabs group="solid-version">
+<Tab label="Solid 2" value="solid-2">
+
+Solid 2는 `vite-plugin-solid` 대신 `@solidjs/vite-plugin`과 `@solidjs/web` 런타임을 사용합니다:
+
+```bash packageManager="npm"
+npm install solid-js @solidjs/web
+npm install @solidjs/vite-plugin --save-dev
+```
+
+```bash packageManager="pnpm"
+pnpm add solid-js @solidjs/web
+pnpm add @solidjs/vite-plugin --save-dev
+```
+
+```bash packageManager="yarn"
+yarn add solid-js @solidjs/web
+yarn add @solidjs/vite-plugin --save-dev
+```
+
+```bash packageManager="bun"
+bun add solid-js @solidjs/web
+bun add @solidjs/vite-plugin --dev
+```
+
 ```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react-swc";
+import solid from "@solidjs/vite-plugin";
 import { intlayer } from "vite-intlayer";
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [react(), intlayer()],
+  plugins: [solid(), intlayer()],
 });
 ```
+
+</Tab>
+<Tab label="Solid 1" value="solid-1">
+
+```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import { defineConfig } from "vite";
+import solid from "vite-plugin-solid";
+import { intlayer } from "vite-intlayer";
+
+// https://vitejs.dev/config/
+export default defineConfig({
+  plugins: [solid(), intlayer()],
+});
+```
+
+</Tab>
+</Tabs>
 
 > `intlayer()` Vite 플러그인은 Intlayer를 Vite와 통합하는 데 사용됩니다. 이 플러그인은 콘텐츠 선언 파일의 빌드를 보장하고 개발 모드에서 이를 모니터링합니다. 또한 Vite 애플리케이션 내에서 Intlayer 환경 변수를 정의하며, 성능 최적화를 위한 별칭(alias)도 제공합니다.
 
 </Step>
-<Step number={4} title="콘텐츠 선언하기">
+<Step number={5} title="콘텐츠 선언하기">
 
 번역을 저장하기 위해 콘텐츠 선언을 생성하고 관리하세요:
 
@@ -275,7 +343,7 @@ export default appContent;
 - [콘텐츠 선언 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/content_file.md)
 
 </Step>
-<Step number={5} title="코드에서 Intlayer 활용하기">
+<Step number={6} title="코드에서 Intlayer 활용하기">
 
 애플리케이션 전체에서 콘텐츠 사전에 액세스하세요:
 
@@ -336,7 +404,7 @@ export default App;
 > ```
 
 </Step>
-<Step number={6} title="콘텐츠 언어 변경하기" isOptional={true}>
+<Step number={7} title="콘텐츠 언어 변경하기" isOptional={true}>
 
 콘텐츠의 언어를 변경하려면 `useLocale` 훅에서 제공하는 `setLocale` 함수를 사용할 수 있습니다. 이 함수를 사용하면 애플리케이션의 로케일을 설정하고 그에 따라 콘텐츠를 업데이트할 수 있습니다.
 
@@ -366,7 +434,7 @@ const LocaleSwitcher: Component = () => {
 ```
 
 </Step>
-<Step number={7} title="애플리케이션에 지역화된 라우팅 추가하기" isOptional={true}>
+<Step number={8} title="애플리케이션에 지역화된 라우팅 추가하기" isOptional={true}>
 
 이 단계의 목적은 각 언어에 대해 고유한 경로를 만드는 것입니다. 이는 SEO 및 SEO 친화적인 URL에 유용합니다.
 예:
@@ -379,10 +447,54 @@ const LocaleSwitcher: Component = () => {
 
 애플리케이션에 지역화된 라우팅을 추가하려면 `@solidjs/router`를 사용할 수 있습니다.
 
+<Tabs group="solid-version">
+<Tab label="Solid 2" value="solid-2">
+
 먼저 필요한 종속성을 설치하세요:
 
 ```bash packageManager="npm"
 npm install @solidjs/router
+```
+
+그런 다음 `createRouter`로 router를 만들고 `localeMap`을 사용하여 경로를 정의하세요:
+
+```tsx fileName="src/index.tsx" codeFormat="typescript"
+import { render } from "@solidjs/web";
+import { Router } from "./App";
+
+const root = document.getElementById("root");
+
+render(() => <Router>{(props) => props.children}</Router>, root!);
+```
+
+```tsx fileName="src/App.tsx" codeFormat="typescript"
+import { createRouter, type RouteSectionProps } from "@solidjs/router";
+import { localeMap } from "intlayer";
+import { IntlayerProvider } from "solid-intlayer";
+import Home from "./pages/Home";
+import About from "./pages/About";
+
+export const Router = createRouter({
+  routes: localeMap(({ locale, urlPrefix }) => ({
+    path: urlPrefix || "/",
+    component: (props: RouteSectionProps) => (
+      <IntlayerProvider locale={locale}>{props.children}</IntlayerProvider>
+    ),
+    children: [
+      { path: "/", component: Home },
+      { path: "/about", component: About },
+    ],
+  })),
+});
+```
+
+</Tab>
+<Tab label="Solid 1" value="solid-1">
+
+먼저 필요한 종속성을 설치하세요:
+
+```bash packageManager="npm"
+npm install @solidjs/router@1
 ```
 
 그런 다음 애플리케이션을 `Router`로 감싸고 `localeMap`을 사용하여 경로를 정의하세요:
@@ -431,8 +543,11 @@ const App: Component = () => (
 export default App;
 ```
 
+</Tab>
+</Tabs>
+
 </Step>
-<Step number={8} title="로케일 변경 시 URL 변경하기" isOptional={true}>
+<Step number={9} title="로케일 변경 시 URL 변경하기" isOptional={true}>
 
 로케일이 변경될 때 URL을 변경하려면 `useLocale` 훅에서 제공하는 `onLocaleChange` prop을 사용할 수 있습니다. `@solidjs/router`의 `useNavigate` 및 `useLocation` 훅을 사용하여 URL 경로를 업데이트할 수 있습니다.
 
@@ -470,9 +585,37 @@ const LocaleSwitcher: Component = () => {
 ```
 
 </Step>
-<Step number={9} title="HTML 언어 및 방향 속성 전환하기" isOptional={true}>
+<Step number={10} title="HTML 언어 및 방향 속성 전환하기" isOptional={true}>
 
 접근성 및 SEO를 위해 `<html>` 태그의 `lang` 및 `dir` 속성을 현재 로케일과 일치하도록 업데이트하세요.
+
+<Tabs group="solid-version">
+<Tab label="Solid 2" value="solid-2">
+
+```tsx fileName="src/App.tsx" codeFormat="typescript"
+import { createEffect, type Component } from "solid-js";
+import { useLocale } from "solid-intlayer";
+import { getHTMLTextDir } from "intlayer";
+
+const AppContent: Component = () => {
+  const { locale } = useLocale();
+
+  createEffect(
+    () => locale(),
+    (currentLocale) => {
+      document.documentElement.lang = currentLocale;
+      document.documentElement.dir = getHTMLTextDir(currentLocale);
+    }
+  );
+
+  return (
+    // ... 애플리케이션 콘텐츠
+  );
+};
+```
+
+</Tab>
+<Tab label="Solid 1" value="solid-1">
 
 ```tsx fileName="src/App.tsx" codeFormat="typescript"
 import { createEffect, type Component } from "solid-js";
@@ -493,27 +636,119 @@ const AppContent: Component = () => {
 };
 ```
 
-</Step>
-<Step number={10} title="지역화된 링크 컴포넌트 생성하기" isOptional={true}>
+</Tab>
+</Tabs>
 
-내부 URL을 현재 언어로 자동 접두사하는 사용자 정의 `Link` 컴포넌트를 만드세요.
+</Step>
+<Step number={11} title="지역화된 링크 컴포넌트 생성하기" isOptional={true}>
+
+세 가지 방법 중 하나를 선택하세요: 작은 컴포넌트(가장 가벼움), `localize()`(라우터의 타입 유지), 플러그인의 `navigation` 옵션(import 변경 불필요, 기존 앱에 적합).
+
+<Tabs group="localized-link">
+  <Tab label="컴포넌트" value="component">
+
+`localizeHref`로 목적지를 현지화하는 컴포넌트입니다:
 
 ```tsx fileName="src/components/Link.tsx" codeFormat="typescript"
-import { type ParentComponent } from "solid-js";
-import { A, type AnchorProps } from "@solidjs/router";
-import { getLocalizedUrl } from "intlayer";
+import { localizeHref } from "intlayer";
+import type { JSX } from "@solidjs/web"; // Solid 1: solid-js
 import { useLocale } from "solid-intlayer";
 
-export const Link: ParentComponent<AnchorProps> = (props) => {
+export const Link = (props: JSX.AnchorHTMLAttributes<HTMLAnchorElement>) => {
   const { locale } = useLocale();
 
-  const isExternal = () => props.href.startsWith("http");
-  const localizedHref = () =>
-    isExternal() ? props.href : getLocalizedUrl(props.href, locale());
-
-  return <A {...props} href={localizedHref()} />;
+  return <a {...props} href={localizeHref(props.href, locale())} />;
 };
 ```
+
+- 외부 링크, 상대 경로(`#faq`, `../`), 파일(`/logo.png`)은 그대로 유지됩니다.
+
+코드에서도 같은 방식으로 목적지를 현지화합니다. 아래 훅을 사용하면 `navigate("/about")` 로 `/fr/about`에 이동합니다:
+
+```tsx fileName="src/hooks/useLocalizedNavigate.ts" codeFormat="typescript"
+import { type NavigateOptions, useNavigate } from "@solidjs/router";
+import { localizeHref } from "intlayer";
+import { useLocale } from "solid-intlayer";
+
+export const useLocalizedNavigate = () => {
+  const navigate = useNavigate();
+  const { locale } = useLocale();
+
+  return (to: string, options?: Partial<NavigateOptions>) =>
+    navigate(localizeHref(to, locale()), options);
+};
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+`A` (Solid 1) / `<a>` (Solid 2) 컴포넌트를 `localize`로 감싸세요. props와 타입은 그대로 유지되고, 내부 URL은 현재 로케일에 맞게 현지화됩니다. 프랑스어 사용자가 `/about`을 클릭하면 `/fr/about`으로 이동합니다.
+
+<Tabs group="solid-version">
+<Tab label="Solid 2" value="solid-2">
+
+```tsx fileName="src/components/Link.tsx" codeFormat="typescript"
+import type { JSX } from "@solidjs/web";
+import { localize } from "solid-intlayer/navigation";
+
+const Anchor = (props: JSX.AnchorHTMLAttributes<HTMLAnchorElement>) => (
+  <a {...props} />
+);
+
+export const Link = localize(Anchor);
+```
+
+> Solid Router 2에는 `<A>` 컴포넌트가 없습니다. 일반 `<a>` 요소의 클릭을 가로채고, 현재 페이지 링크에 `aria-current`를 설정합니다.
+
+</Tab>
+<Tab label="Solid 1" value="solid-1">
+
+```tsx fileName="src/components/Link.tsx" codeFormat="typescript"
+import { A } from "@solidjs/router";
+import { localize } from "solid-intlayer/navigation";
+
+export const Link = localize(A);
+```
+
+</Tab>
+</Tabs>
+
+- 외부 링크, 상대 경로(`#faq`, `../`), 파일(`/logo.png`)은 그대로 유지됩니다.
+- 다른 로케일로 연결하려면 `locale`을 전달하세요. `<Link href="/about" locale="es">` 는 `/es/about`으로 연결됩니다.
+
+`localize`는 내비게이션 훅도 감쌉니다. 아래 훅을 사용하면 `navigate("/about")` 로 `/fr/about`에 이동합니다:
+
+```tsx fileName="src/hooks/useLocalizedNavigate.ts" codeFormat="typescript"
+import { useNavigate } from "@solidjs/router";
+import { localize } from "solid-intlayer/navigation";
+
+export const useLocalizedNavigate = localize(useNavigate);
+```
+
+  </Tab>
+  <Tab label="플러그인" value="plugin">
+
+`navigation` 옵션은 빌드 시 여러분의 코드에서만 `A`, `Navigate` (Solid 1), `useNavigate` (`@solidjs/router`)를 현지화합니다. import는 그대로이며 `navigate("/about")` 로 `/fr/about`에 이동합니다.
+
+```ts fileName="vite.config.ts"
+import solid from "@solidjs/vite-plugin";
+import { defineConfig } from "vite";
+import { intlayer } from "vite-intlayer";
+import { solidRouterNavigation } from "vite-intlayer/navigation";
+
+export default defineConfig({
+  plugins: [
+    solid(),
+    // Solid 1: solidRouterNavigation()
+    intlayer({ navigation: solidRouterNavigation({ version: 2 }) }),
+  ],
+});
+```
+
+플러그인을 사용하면 링크는 현재 로케일을 따릅니다. 언어 전환기처럼 다른 언어로 연결하는 링크에는 `localize()`와 그 `locale` prop을 사용하세요(이전 탭).
+
+  </Tab>
+</Tabs>
 
 동시에 `intlayerProxy`를 사용하여 애플리케이션에 서버 측 라우팅을 추가할 수도 있습니다. 이 플러그인은 URL을 기반으로 현재 로케일을 자동으로 감지하고 적절한 로케일 쿠키를 설정합니다. 로케일이 지정되지 않으면 플러그인은 사용자의 브라우저 언어 기본 설정을 기반으로 가장 적절한 로케일을 결정합니다. 로케일이 감지되지 않으면 기본 로케일로 리디렉션됩니다.
 
@@ -525,7 +760,7 @@ export const Link: ParentComponent<AnchorProps> = (props) => {
 
 ```typescript {3,7} fileName="vite.config.ts"
 import { defineConfig } from "vite";
-import solid from "vite-plugin-solid";
+import solid from "@solidjs/vite-plugin"; // Solid 1: vite-plugin-solid
 import { intlayer } from "vite-intlayer";
 
 // https://vitejs.dev/config/
@@ -542,7 +777,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={11} title="컴포넌트의 콘텐츠 추출하기" isOptional={true}>
+<Step number={12} title="컴포넌트의 콘텐츠 추출하기" isOptional={true}>
 
 기존 codebase가 있다면, 수천 개의 파일을 변환하는 것은 시간이 많이 소요될 수 있습니다.
 
@@ -727,6 +962,8 @@ TypeScript 구성에 자동 생성된 타입이 포함되어 있는지 확인하
 {
   "compilerOptions": {
     // ...
+    "jsx": "preserve",
+    "jsxImportSource": "@solidjs/web", // Solid 1: solid-js
   },
   "include": ["src", ".intlayer/**/*.ts"],
 }
@@ -771,6 +1008,13 @@ Intlayer를 사용한 개발 경험을 개선하기 위해 공식 **Intlayer VS 
 
 <FAQ>
 
+<Question title="Intlayer는 Solid 2를 지원하나요?">
+
+네. `solid-intlayer`는 동일한 패키지와 동일한 API(`IntlayerProvider`, `useIntlayer`, `useLocale` 등)로 Solid 1.9와 Solid 2에서 동작합니다. 설치된 `solid-js` 버전을 런타임에 감지하고 그에 맞는 프리미티브를 사용합니다. 예를 들어 동적 사전에는 Solid 1에서 `<Suspense>`, Solid 2에서 `<Loading>`을 사용합니다. 어떤 Solid 버전을 쓸지는 프레임워크가 결정하며, Intlayer는 이를 따릅니다. 완전한 Solid 2 설정은 [Vite + Solid 예제](https://github.com/aymericzip/intlayer/tree/main/examples/vite-solid-app)에서 확인할 수 있습니다.
+
+- [Vite + Solid 예제](https://github.com/aymericzip/intlayer/tree/main/examples/vite-solid-app)
+
+</Question>
 <Question title="Vite 및 Solid 앱을 국제화하는 데 사용할 수 있는 다양한 솔루션은 무엇인가요?">
 
 Vite는 i18n에 대해 특정 방식을 강제하지 않으므로 Solid 생태계에서 라이브러리를 선택합니다:
@@ -813,7 +1057,7 @@ Vite 특화된 장점은 번역이 런타임에 JSON으로 가져오는 대신 �
 </Question>
 <Question title="콘텐츠를 키 단위로 하나씩 옮겨야 하나요?">
 
-아닙니다. `npx intlayer extract`를 실행하면 Intlayer가 컴포넌트를 읽고 사용자 대면 문자열을 추출하여 각 컴포넌트 옆에 `.content` 파일을 생성하므로 카탈로그에 일일이 복사할 필요 없이 diff만 검토하면 됩니다. 이 가이드의 11단계를 확인하세요.
+아닙니다. `npx intlayer extract`를 실행하면 Intlayer가 컴포넌트를 읽고 사용자 대면 문자열을 추출하여 각 컴포넌트 옆에 `.content` 파일을 생성하므로 카탈로그에 일일이 복사할 필요 없이 diff만 검토하면 됩니다. 이 가이드의 12단계를 확인하세요.
 
 완전 자동화된 파이프라인을 위해 [Intlayer 컴파일러](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/compiler.md)는 빌드 타임에 JSX, TSX, Vue 및 Svelte 소스에서 동일한 작업을 수행하여 변경될 때마다 사전을 생성하고 HMR을 통해 동기화하므로 수동으로 키를 관리할 필요가 없습니다.
 
@@ -837,7 +1081,7 @@ Vite 특화된 장점은 번역이 런타임에 JSON으로 가져오는 대신 �
 </Question>
 <Question title="Solid 컴포넌트에서 번역된 콘텐츠를 어떻게 사용하나요?">
 
-컴포넌트에서 `useIntlayer`를 호출하고 값에 직접 접근하면 됩니다. 콘텐츠는 Solid 시그널(signal)에 의해 구동되므로 로케일을 변경하면 컴포넌트 전체의 다시 렌더링 없이 해당 값을 읽는 DOM 부분만 정밀하게 업데이트됩니다. 5단계에서 사용법을 보여줍니다.
+컴포넌트에서 `useIntlayer`를 호출하고 값에 직접 접근하면 됩니다. 콘텐츠는 Solid 시그널(signal)에 의해 구동되므로 로케일을 변경하면 컴포넌트 전체의 다시 렌더링 없이 해당 값을 읽는 DOM 부분만 정밀하게 업데이트됩니다. 6단계에서 사용법을 보여줍니다.
 
 </Question>
 <Question title="Intlayer는 Vite 개발 서버 및 핫 리로드와 호환되나요?">
@@ -847,14 +1091,14 @@ Vite 특화된 장점은 번역이 런타임에 JSON으로 가져오는 대신 �
 </Question>
 <Question title="지역화된 라우팅은 어떻게 설정하나요?">
 
-7단계와 8단계에서 지역화된 라우트 및 로케일 변경 시 URL 다시 쓰기를 다루고, 10단계에서 지역화된 링크 컴포넌트를 추가합니다. `routing.mode`는 URL 체계를 결정합니다: `"prefix-no-default"`(기본값: `/about`, `/ko/about`), `"prefix-all"`, `"no-prefix"`(쿠키, 헤더 또는 도메인에서 확인) 또는 `"search-params"`(`/about?locale=ko`). [설정 참조](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md)를 참조하세요.
+8단계와 9단계에서 지역화된 라우트 및 로케일 변경 시 URL 다시 쓰기를 다루고, 11단계에서 지역화된 링크 컴포넌트를 추가합니다. `routing.mode`는 URL 체계를 결정합니다: `"prefix-no-default"`(기본값: `/about`, `/ko/about`), `"prefix-all"`, `"no-prefix"`(쿠키, 헤더 또는 도메인에서 확인) 또는 `"search-params"`(`/about?locale=ko`). [설정 참조](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md)를 참조하세요.
 
 - [설정 참조](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md)
 
 </Question>
 <Question title="아랍어나 히브리어 같은 우측에서 좌측으로 쓰는 언어(RTL)는 어떻게 지원하나요?">
 
-9단계에서 다룹니다. `getHTMLTextDir`은 로케일에 대해 `ltr`, `rtl` 또는 `auto`를 반환하므로 활성 로케일에서 루트 요소에 `lang`과 `dir`을 바인딩하고 CSS 논리 속성을 통해 레이아웃을 처리할 수 있습니다.
+10단계에서 다룹니다. `getHTMLTextDir`은 로케일에 대해 `ltr`, `rtl` 또는 `auto`를 반환하므로 활성 로케일에서 루트 요소에 `lang`과 `dir`을 바인딩하고 CSS 논리 속성을 통해 레이아웃을 처리할 수 있습니다.
 
 </Question>
 <Question title="클라이언트 렌더링 Vite 앱에서 SEO 메타데이터는 어떻게 처리하나요?">

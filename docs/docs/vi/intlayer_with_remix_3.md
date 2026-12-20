@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-09
-updatedAt: 2026-09-27
+updatedAt: 2026-12-12
 priority: 9
 title: "Remix 3 i18n - Hướng dẫn đầy đủ để dịch ứng dụng của bạn"
 description: "Thiết lập Intlayer trong Remix 3: nhận diện locale trong middleware của router, handler route và view đã dịch, URL bản địa hóa."
@@ -20,6 +20,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-remix-3-template
 applicationShowcase: https://intlayer-remix-3-template.vercel.app
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "Thêm link đã bản địa hóa: `localizeHref`, `localize(redirect)` và JSX runtime của `remix-intlayer`"
   - version: 9.5.5
     date: 2026-09-19
     changes: "Sử dụng middleware và hook remix-intlayer"
@@ -396,6 +399,7 @@ export const HomePage = () => () => {
                 <li key={localeItem} class="p-1">
                   <a
                     href={getLocalizedUrl(pathWithoutLocale, localeItem)}
+                    hreflang={localeItem}
                     class={isActive ? "active" : undefined}
                     aria-current={isActive ? "page" : undefined}
                   >
@@ -485,7 +489,82 @@ export default {
 ```
 
 </Step>
-<Step number={9} title="Kiểm tra và tự động điền bản dịch">
+<Step number={9} title="Liên kết quốc tế hóa" isOptional={true}>
+
+Middleware chuyển hướng khách truy cập tiếng Pháp từ `/about` sang `/fr/about`. Hãy liên kết thẳng tới URL đã bản địa hóa: bạn bớt được một lần chuyển hướng và công cụ tìm kiếm nhận đúng URL. Component này bản địa hóa `href` của nó theo locale của request:
+
+```tsx fileName="src/views/localized-link.tsx" codeFormat={["typescript", "esm"]}
+import { localizeHref } from "intlayer";
+import { useLocale } from "remix-intlayer";
+import type { Handle, Props } from "remix/component";
+
+export const LocalizedLink =
+  (handle: Handle<Props<"a"> & { href: string }>) => () => {
+    const { locale } = useLocale();
+
+    return (
+      <a {...handle.props} href={localizeHref(handle.props.href, locale)} />
+    );
+  };
+```
+
+Link bên ngoài, đường dẫn tương đối (`#faq`, `../`) và file (`/logo.png`) được giữ nguyên.
+
+<Tabs group="localized-link">
+  <Tab label="Component" value="component">
+
+Trong route handler, bản địa hóa việc chuyển hướng theo cùng cách. Với hàm bên dưới, `localizedRedirect("/about")` chuyển hướng tới `/fr/about`:
+
+```ts fileName="src/localized-redirect.ts" codeFormat={["typescript", "esm"]}
+import { localizeHref } from "intlayer";
+import { useLocale } from "remix-intlayer";
+import { redirect } from "remix/response/redirect";
+
+export const localizedRedirect = (
+  location: string,
+  init?: ResponseInit | number
+) => {
+  const { locale } = useLocale();
+
+  return redirect(localizeHref(location, locale), init);
+};
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+Trong route handler, bọc `redirect` (`remix/response/redirect`) bằng `localize`: `localizedRedirect("/about")` chuyển hướng tới `/fr/about`.
+
+```ts fileName="src/localized-redirect.ts" codeFormat={["typescript", "esm"]}
+import { localize } from "remix-intlayer/navigation";
+import { redirect } from "remix/response/redirect";
+
+export const localizedRedirect = localize(redirect);
+```
+
+- Truyền `locale` để chuyển hướng tới locale khác: `localize(redirect, { locale: "es" })("/about")` chuyển hướng tới `/es/about`.
+
+  </Tab>
+  <Tab label="Plugin" value="plugin">
+
+Dùng `remix-intlayer` làm nguồn import JSX thay cho `remix/component`: các phần tử `<a>` trong view của bạn được bản địa hóa khi render, không cần `LocalizedLink`, và `<a href="/about">` sẽ đi tới `/fr/about`.
+
+```json fileName="tsconfig.json"
+{
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "jsxImportSource": "remix-intlayer"
+  }
+}
+```
+
+Với plugin, link sẽ theo ngôn ngữ của request. Link sang ngôn ngữ khác, như trong bộ chuyển ngôn ngữ, chỉ rõ ngôn ngữ đó bằng `hreflang`: `<a href="/about" hreflang="es">` sẽ đi tới `/es/about`. Với chuyển hướng, hãy dùng `localize(redirect)` (tab trước).
+
+  </Tab>
+</Tabs>
+
+</Step>
+<Step number={10} title="Kiểm tra và tự động điền bản dịch">
 
 Intlayer cung cấp một CLI để kiểm tra các bản dịch còn thiếu và tự động điền chúng bằng AI:
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-11-03
+updatedAt: 2026-12-09
 priority: 7
 title: "הגירה מ-next-i18next ל-Intlayer"
 description: "הגרו אפליקציית Next.js מ-next-i18next ל-Intlayer שלב אחר שלב, החל ממתאם התאימות @intlayer/next-i18next כך ששום דבר לא יישבר."
@@ -97,9 +97,9 @@ Intlayer היא גם הפתרון עם **הפיתוח הפעיל ביותר** ב
 השלבים הבאים הם המינימום הנדרש כדי להפעיל את אפליקציית ال-Pages Router הקיימת שלכם ב-Next.js על Intlayer ללא שינויי קוד בדפים וברכיבים שלכם.
 
 <Steps>
-<Step number={1} title="התקנת תלויות">
+<Step number={1} title="התקנה מהירה עם `intlayer init`">
 
-התקינו את חבילות הליבה של Intlayer ואת מתאמי התאימות:
+הריצו את הפקודה `init` בתיקיית השורש של הפרויקט:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -117,9 +117,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> הדגל `--interactive` הוא אופציונלי. השתמשו ב-`intlayer-cli init` אם אתם סוכני AI.
+היא מזהה את `next-i18next` ומחברת את Intlayer מאחוריה, בלי לשנות את הקומפוננטות שלכם:
 
-> פקודה זו תזהה את הסביבה שלכם ותתקין את החבילות הנדרשות. לדוגמה:
+- מתקינה את Intlayer, את המתאמים `@intlayer/next-i18next`, `@intlayer/react-i18next` ו-`@intlayer/i18next` ואת הפלאגין `syncJSON`
+- מעבירה את `next-i18next` ל-`devDependencies`, כי המתאם תופס את מקומה ב-bundle
+- יוצרת את `intlayer.config.ts` עם הפלאגין `syncJSON` שמצביע על קובצי ההודעות הקיימים שלכם
+- עוטפת את `next.config.ts` בפלאגין המתאם
+- לא נוגעת ב-routes, ב-providers וב-layouts שלכם
+
+עם `--interactive`, אפשר גם להוסיף כלים אופציונליים: תרגום באמצעות AI, workflows של GitHub Actions, skills לסוכנים, שרת MCP, תוסף VS Code ו-CMS.
+
+> סוכני AI ו-jobs של CI לא יכולים לענות על שאלות בטרמינל: הריצו `npx intlayer init` בלי `--interactive`.
+
+הפקודה מדלגת על מה שכבר מוגדר, כך שאפשר להריץ אותה שוב בבטחה. לכל האפשרויות ופקודות המשנה, ראו את [התיעוד של הפקודה `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md).
+
+- [התיעוד של הפקודה `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md)
+
+אם הרצתם `init`, שלבים 2 עד 4 כבר בוצעו: בדקו את הקבצים שנוצרו כדי להשלים את המיגרציה המהירה.
+
+</Step>
+<Step number={2} title="התקנת חבילות Intlayer">
+
+התקינו את חבילות הליבה של Intlayer ואת מתאמי התאימות:
 
 ```bash packageManager="npm"
 npm install intlayer next-intlayer react-intlayer @intlayer/next-i18next @intlayer/react-i18next @intlayer/i18next @intlayer/sync-json-plugin
@@ -140,7 +159,7 @@ bun add intlayer next-intlayer react-intlayer @intlayer/next-i18next @intlayer/r
 > תוכלו להשאיר בבטחה את `next-i18next`, `react-i18next` ו-`i18next` מותקנות במהלך ההגירה, אם כי תוכלו להסיר אותן לאחר הגדרת הכינויים.
 
 </Step>
-<Step number={2} title="הגדרת Intlayer">
+<Step number={3} title="הגדרת Intlayer">
 
 הפקודה `intlayer init` יוצרת קובץ `intlayer.config.ts` התחלתי. עדכנו אותו כך שיתאים לשפות הקיימות שלכם והפנו את התוסף `syncJSON` לקובצי ההודעות של `next-i18next` (בדרך כלל בתוך `public/locales`):
 
@@ -174,7 +193,7 @@ export default config;
 > **`source`** ממפה שפה ומרחב שמות (`key`) לנתיב קובץ ה-JSON שלו. **`location`** מורה למנגנון המעקב של Intlayer על איזו תיקייה להשגיח לצורך זיהוי שינויים. האפשרות `format: 'i18next'` מבטיחה שמשתנים ינותחו בצורה נכונה עבור `next-i18next`.
 
 </Step>
-<Step number={3} title="עדכון תצורת Next.js">
+<Step number={4} title="עדכון תצורת Next.js">
 
 עטפו את קובץ `next.config.ts` (או `.js`) הקיים שלכם ב-`createNextI18nPlugin` מתוך `@intlayer/next-i18next/plugin`. עוטף זה משלב את `withIntlayer` **ומזריק** את הכינויים `next-i18next` / `react-i18next` / `i18next` → `@intlayer/*`, כך שקריאות ה-`import { useTranslation } from 'next-i18next'` הקיימות שלכם מנותבות מחדש באופן שקוף בזמן ה-build. אין צורך בשינויי קובצי מקור.
 
@@ -196,7 +215,7 @@ export default withIntlayer(nextConfig);
 
 > **אינכם זקוקים עוד ל-`next-i18next.config.js`.** Intlayer מהדרת את כל המילונים ב**זמן build**, ומטפלת בזיהוי שפה, ניתוב וטעינת מילונים בצורה חלקה.
 >
-> מעדיפים את `withIntlayer` הפשוט מ-`next-intlayer/server`? הוא מהדר את המילונים שלכם אך **אינו** מוסיף את הכינויים עבור `next-i18next` / `react-i18next` / `i18next`. במקרה כזה תצטרכו לשנות את שמות הייבואים ל-`@intlayer/*` ידנית (ראו שלב 4).
+> מעדיפים את `withIntlayer` הפשוט מ-`next-intlayer/server`? הוא מהדר את המילונים שלכם אך **אינו** מוסיף את הכינויים עבור `next-i18next` / `react-i18next` / `i18next`. במקרה כזה תצטרכו לשנות את שמות הייבואים ל-`@intlayer/*` ידנית (ראו שלב 5).
 
 </Step>
 
@@ -222,7 +241,7 @@ export default withIntlayer(nextConfig);
 השלבים הבאים הם אופציונליים וניתן לבצע אותם בהדרגה. הם פותחים את מלוא סט התכונות של Intlayer: עורך ויזואלי, CMS, קובצי תוכן עם טיפוסים, תרגום מבוסס AI ועוד.
 
 <Steps>
-<Step number={4} title="שינוי שמות ייבוא מפורש (אופציונלי)" isOptional={true}>
+<Step number={5} title="שינוי שמות ייבוא מפורש (אופציונלי)" isOptional={true}>
 
 תוסף Intlayer כבר מטפל בכינויים ברמת ה-bundler. אם אתם מעדיפים להפוך את התלות למפורשת בקובצי המקור שלכם, תוכלו לשנות את שמות הייבוא ידנית:
 
@@ -236,7 +255,7 @@ export default withIntlayer(nextConfig);
 אלו הם **תחליפים ישירים**, אין צורך בשינויים בחתימות הקריאה, בארגומנטים או בטיפוסי ההחזרה.
 
 </Step>
-<Step number={5} title="הפעלת אוטומציית תרגום מבוססת AI" isOptional={true}>
+<Step number={6} title="הפעלת אוטומציית תרגום מבוססת AI" isOptional={true}>
 
 לאחר ש-Intlayer מחוברת, השתמשו ב-CLI שלה כדי להשלים תרגומים חסרים באופן אוטומטי:
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-10-09
+updatedAt: 2026-12-05
 priority: 8
 title: i18n Bundle Size & Performance Optimisation
 description: Reduce your application bundle size by optimising internationalisation (i18n) content. Learn how to leverage tree shaking and lazy loading for dictionaries with Intlayer.
@@ -17,6 +17,12 @@ slugs:
   - concept
   - bundle-optimization
 history:
+  - version: 9.11.0
+    date: 2026-12-05
+    changes: "Await `getIntlayer` to apply the import mode to content read outside of components"
+  - version: 9.10.0
+    date: 2026-12-03
+    changes: "Link to the Load Optimisation doc from the dynamic mode section"
   - version: 9.2.1
     date: 2026-08-09
     changes: "`purge` and `minify` now work on Next.js through `@intlayer/swc`, no `babel.config.js` required"
@@ -30,9 +36,12 @@ history:
     date: 2026-04-08
     changes: "Added `minify` and `purge` options to build configuration"
 author: aymericzip
+youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=260s
 ---
 
 # i18n Bundle Size & Performance Optimisation
+
+<iframe title="All About i18n: The Complete Guide to Web Internationalisation" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=260&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 One of the most common challenges with traditional i18n solutions relying on JSON files is managing content size. If developers do not manually separate content into namespaces, users often end up downloading the translations for every page and potentially every language just to view a single page.
 
@@ -496,6 +505,8 @@ const content = useDictionaryAsync({
 });
 ```
 
+> In production builds, Intlayer starts these downloads early and waits for them before showing a page, so dynamic mode renders without a loading fallback. See [Load Optimisation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/load_optimization.md).
+
 > When using `importMode: 'dynamic'`, if you have 100 components using `useIntlayer` on a single page, the browser will attempt 100 separate fetches. To avoid this "waterfall" of requests, group content into fewer `.content` files (e.g. one dictionary per page section) instead of one per atom component. You can also use multiple `.content` files that use the same key. Intlayer will merge them into a single dictionary.
 
 ### 3. Fetch Mode
@@ -526,6 +537,12 @@ const content = useDictionaryAsync({
 - [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_CMS.md)
 
 > In fetch mode, purge and minification are not applied because the JSON is served from a remote API using the original field names.
+
+### Reading content outside of components
+
+To optimise the content loaded by client-side functions, turn `getIntlayer("my-key", locale)` into an async call, `await getIntlayer("my-key", locale)`. In `dynamic` and `fetch` modes, it then loads only the needed content.
+
+- [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/packages/intlayer/getIntlayer.md#awaiting-the-content)
 
 ## Summary: Static vs Dynamic
 

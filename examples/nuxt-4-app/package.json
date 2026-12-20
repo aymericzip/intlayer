@@ -11,10 +11,10 @@
   },
   "dependencies": {
     "intlayer": "workspace:*",
-    "nuxt": "4.5.2",
-    "vue": "3.5.44",
+    "nuxt": "4.7.1",
+    "vue": "3.5.48",
     "vue-intlayer": "workspace:*",
-    "vue-router": "5.4.0"
+    "vue-router": "5.7.6"
   },
   "devDependencies": {
     "nuxt-intlayer": "workspace:*"

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-11-12
+updatedAt: 2026-12-09
 priority: 8
 title: Compilateur Intlayer | Extraction automatique de contenu pour l'i18n
 description: "Extrayez automatiquement le contenu de vos composants avec le compilateur Intlayer, pour une i18n plus rapide dans Vite, Next.js et plus."
@@ -21,6 +21,12 @@ slugs:
   - doc
   - compiler
 history:
+  - version: 9.11.0
+    date: 2026-12-09
+    changes: "Correction de l'indication de configuration du compilateur avec `intlayer init --interactive`"
+  - version: 9.9.7
+    date: 2026-12-02
+    changes: "Extract `description` by default, add `extractAttributes`, `extractComponentProps` and `cache`, document module-scope strings after a locale switch"
   - version: 9.7.4
     date: 2026-11-12
     changes: "Extract single capitalized words, add intlayer-ignore comment directives"
@@ -34,9 +40,12 @@ history:
     date: 2025-11-27
     changes: "Sortie du Compiler"
 author: aymericzip
+youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1230s
 ---
 
 # Intlayer Compiler: Extraction Automatisée de Contenu pour i18n
+
+<iframe title="Tout sur l'i18n : le guide complet de l'internationalisation web" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=1230&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 ## Qu'est-ce que l'Intlayer Compiler ?
 
@@ -79,7 +88,7 @@ Comme alternative, pour automatiser votre processus i18n tout en gardant un cont
 
 ## Utilisation
 
-> La façon la plus rapide d'intégrer le compilateur est la configuration interactive : exécutez `npx intlayer init --interactive` et sélectionnez **Compiler**. Sur Next.js et Vite, il s'active automatiquement dès que `compiler.enabled` est défini et qu'un chemin `compiler.output` est configuré.
+> Le moyen le plus rapide de brancher le compilateur est `npx intlayer init --interactive` : quand la commande demande comment vous déclarez votre contenu, choisissez une organisation en fichiers `.content` (multilingue ou par locale) et elle définit `compiler.output` pour vous. Consultez la [référence de la commande `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/cli/init.md). Sur Next.js et Vite, le compilateur s'active automatiquement dès que `compiler.enabled` est défini et qu'un chemin `compiler.output` est configuré.
 
 <Tabs>
  <Tab value='vite'>
@@ -277,6 +286,23 @@ const config: IntlayerConfig = {
      * Préfixe de clé de dictionnaire
      */
     dictionaryKeyPrefix: "", // Ajouter un préfixe optionnel pour les clés de dictionnaire extraites
+
+    /**
+     * Attributs extraits sur chaque élément, en plus des attributs intégrés
+     * `title`, `description`, `placeholder`, `alt`, `aria-label` et `label`.
+     */
+    extractAttributes: ["subtitle", "tooltip"],
+
+    /**
+     * Extraire aussi les props de type chaîne des composants qui contiennent du texte rédigé
+     * (`<SettingsRow hint="Shown in the sidebar" />`).
+     */
+    extractComponentProps: false,
+
+    /**
+     * Réutiliser l'extraction des composants inchangés d'un build à l'autre.
+     */
+    cache: true,
   },
 };
 
@@ -343,6 +369,56 @@ Les propriétés suivantes peuvent être configurées dans le bloc `compiler` de
   - _Description_: Indique si les composants doivent être enregistrés après avoir été transformés.
     - Si `true`, le compilateur réécrira le fichier du composant sur le disque. La transformation sera permanente et le compilateur pourra ensuite être supprimé.
     - Si `false`, le compilateur injectera l'appel de fonction `useIntlayer()` dans le code du build uniquement et gardera la base de code intacte. La transformation sera effectuée uniquement en mémoire.
+
+- **extractAttributes**:
+  - _Type_: `string[]`
+  - _Par défaut_: `undefined`
+  - _Description_: Attributs extraits sur chaque élément, en plus des attributs intégrés `title`, `description`, `placeholder`, `alt`, `aria-label` et `label`. S'applique aux composants React, Vue et Svelte.
+  - _Exemple_: `extractAttributes: ['subtitle', 'tooltip']`
+
+- **extractComponentProps**:
+  - _Type_: `boolean`
+  - _Par défaut_: `false`
+  - _Description_: Extrait aussi les props de type chaîne des composants qui contiennent du texte rédigé, comme `<SettingsRow hint="Shown in the sidebar" />`.
+  - _Note_: S'applique uniquement aux éléments dont le nom commence par une majuscule (`SettingsRow`, `Menu.Item`) et aux valeurs de deux mots ou plus. Les props d'identifiant et de style ne sont jamais extraites : `className`, `variant`, `href`, `type`, `size`, `*Id`, `data-*`, `on*`…
+
+- **cache**:
+  - _Type_: `boolean`
+  - _Par défaut_: `true`
+  - _Description_: Réutilise l'extraction d'un composant lorsque ni sa source, ni la configuration du compilateur, ni sa déclaration de contenu n'ont changé depuis le dernier build : un second build n'extrait donc pas à nouveau les mêmes composants. Les résultats sont stockés dans `.intlayer/cache/compiler`.
+  - _Note_: Modifier un composant, ou le fichier de contenu vers lequel il a été extrait, ne réextrait que ce composant. Passez-le à `false` pour extraire tous les composants à chaque build.
+
+### Attributs extraits
+
+Dans les templates JSX, Vue et Svelte, le compilateur extrait la valeur texte de ces attributs sur chaque élément : `title`, `description`, `placeholder`, `alt`, `aria-label` et `label`.
+
+```tsx
+<SettingsRow title="Theme" description="Choose how the app looks" />
+// → <SettingsRow title={content.theme.value} description={content.chooseHowTheAppLooks.value} />
+```
+
+Ajoutez d'autres attributs avec `compiler.extractAttributes`, ou laissez le compilateur choisir les props textuelles de vos composants avec `compiler.extractComponentProps`. Pour garder une valeur hors du dictionnaire, marquez-la avec `intlayer-ignore-next-line` (voir ci-dessous).
+
+### Chaînes déclarées au niveau du module
+
+Les chaînes déclarées en dehors d'un composant (une constante, un tableau de configuration) sont lues au chargement du module. Le compilateur lit plutôt leur dictionnaire à chaque accès, pour qu'elles suivent un changement de locale :
+
+```ts fileName="src/settings/labels.ts"
+export const SETTINGS = [{ id: "theme", label: "Theme" }];
+
+// Compilé en :
+const content = () => getIntlayer("labels");
+export const SETTINGS = [
+  {
+    id: "theme",
+    get label() {
+      return content().theme;
+    },
+  },
+];
+```
+
+Les propriétés d'objet deviennent des getters, et les fonctions lisent le dictionnaire lorsqu'elles sont appelées. Une valeur calculée une seule fois au niveau du module, comme `const LABEL = "Theme"` ou une chaîne dans un tableau, conserve la locale de ce moment-là. Le build liste ces chaînes dans un avertissement. Déplacez-les dans un composant, une fonction ou une propriété d'objet pour qu'elles suivent la locale.
 
 ### Exclure des chaînes de l'extraction
 

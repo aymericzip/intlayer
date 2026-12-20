@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-10-02
+updatedAt: 2026-12-12
 priority: 8
 title: "フォーマッター：ロケールに応じた数値・日付・通貨"
 description: "Intlayer のキャッシュ付き Intl ヘルパーで、数値、パーセント、通貨、日付、相対時間、単位をロケールに応じて整形します。"
@@ -48,9 +48,12 @@ history:
     date: 2025-08-20
     changes: "コンテンツ処理ユーティリティ（getContent、getTranslation、getIntlayerなど）を追加"
 author: aymericzip
+youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=864s
 ---
 
 # Intlayer フォーマッター
+
+<iframe title="i18nのすべて：Web国際化の完全ガイド" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=864&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 ## 概要
 
@@ -155,16 +158,6 @@ import { getIntlayer } from "intlayer";
 
 const content = getIntlayer("common", "fr");
 const nestedContent = getIntlayer("common", "fr", customPlugins);
-```
-
-### `getIntlayerAsync(dictionaryKey, locale?, plugins?)`
-
-遠隔の辞書から非同期にコンテンツを取得します：
-
-```ts
-import { getIntlayerAsync } from "intlayer";
-
-const content = await getIntlayerAsync("common", "fr");
 ```
 
 ## フォーマッター

@@ -1,6 +1,6 @@
-import { getLocalizedUrl } from '@intlayer/core/localization';
 import {
   checkIsExternalLink,
+  checkIsRelativeLink,
   isTextChildren,
   type LinkProps as LinkUIProps,
   linkVariants,
@@ -12,17 +12,15 @@ import {
 } from '@tanstack/react-router';
 import { ExternalLink } from 'lucide-react';
 import type { FC } from 'react';
-import { useLocale } from 'react-intlayer';
+import { localize } from 'react-intlayer/navigation';
 
 export const LOCALE_ROUTE = '{-$locale}' as const;
 
-export type StripLocalePrefix<T extends string | undefined> = T extends
-  | `/${typeof LOCALE_ROUTE}/`
-  | `/${typeof LOCALE_ROUTE}`
-  ? '/'
-  : T extends `/${typeof LOCALE_ROUTE}/${infer Rest}`
-    ? `/${Rest}`
-    : T;
+/**
+ * TanStack Router's `Link` for the current locale. No route `prefix`: paths go
+ * through `getLocalizedUrl`, which applies the `routing.rewrite` slugs.
+ */
+const LocalizedTanStackLink = localize(TanStackLink);
 
 export type LinkProps = Omit<TanStackLinkProps, 'to'> &
   Omit<LinkUIProps, 'href'> & { to: TanStackLinkProps['to'] | (string & {}) };
@@ -32,12 +30,13 @@ const URL = import.meta.env.VITE_URL;
 interface LinkInfo {
   isExternalLink: boolean;
   isAsset: boolean;
+  /** Same-page target (`#hash`, `?query`): rendered as a plain anchor */
+  isSamePage: boolean;
   href: string;
 }
 
 const getLinkInfo = (
   toProp: string | { pathname?: string; search?: string } | undefined,
-  locale: string | undefined,
   isExternalLinkProp: boolean | undefined
 ): LinkInfo => {
   let normalizedHref:
@@ -85,19 +84,16 @@ const getLinkInfo = (
       pathnameString
     );
 
-  const href =
-    locale && normalizedHref && !isExternalLink && !isAsset
-      ? typeof normalizedHref === 'string'
-        ? getLocalizedUrl(normalizedHref, locale)
-        : typeof normalizedHref === 'object' &&
-            normalizedHref !== null &&
-            typeof pathnameString === 'string'
-          ? getLocalizedUrl(pathnameString, locale)
-          : (pathnameString ?? '/')
-      : (pathnameString ??
-        (typeof normalizedHref === 'string' ? normalizedHref : '/'));
+  // Same-page targets (`#commands`, `?tab=x`) stay plain anchors
+  const isSamePage =
+    checkIsRelativeLink(pathnameString) &&
+    /^[?#]/.test(pathnameString as string);
 
-  return { isExternalLink, isAsset, href };
+  const href =
+    pathnameString ??
+    (typeof normalizedHref === 'string' ? normalizedHref : '/');
+
+  return { isExternalLink, isAsset, isSamePage, href };
 };
 
 export const Link: FC<LinkProps> = (props) => {
@@ -109,7 +105,7 @@ export const Link: FC<LinkProps> = (props) => {
     className,
     isActive,
     underlined,
-    locale: localeProp,
+    locale,
     isExternalLink: isExternalLinkProp,
     to: toProp,
     roundedSize,
@@ -119,12 +115,9 @@ export const Link: FC<LinkProps> = (props) => {
     'aria-current': ariaCurrentProp,
     ...otherProps
   } = props;
-  const { locale: currentLocale } = useLocale();
-  const locale = localeProp ?? currentLocale;
 
-  const { isExternalLink, isAsset, href } = getLinkInfo(
+  const { isExternalLink, isAsset, isSamePage, href } = getLinkInfo(
     toProp,
-    locale,
     isExternalLinkProp
   );
 
@@ -154,7 +147,7 @@ export const Link: FC<LinkProps> = (props) => {
   // from doc markdown) must never reach `<TanStackLink>`: the router resolves
   // `to` through `new URL(to, origin)`, which throws and aborts SSR when the
   // value is not a valid URL. A plain anchor also avoids pointless router work.
-  if (isAsset || isExternalLink) {
+  if (isAsset || isExternalLink || isSamePage) {
     return (
       <a
         {...(otherProps as any)}
@@ -183,8 +176,9 @@ export const Link: FC<LinkProps> = (props) => {
   }
 
   return (
-    <TanStackLink
+    <LocalizedTanStackLink
       {...(otherProps as any)}
+      locale={locale}
       aria-label={label}
       rel={rel}
       target={target}
@@ -209,6 +203,6 @@ export const Link: FC<LinkProps> = (props) => {
       {isExternalLink && isChildrenString && (
         <ExternalLink className="ms-2 inline-block size-4" />
       )}
-    </TanStackLink>
+    </LocalizedTanStackLink>
   );
 };

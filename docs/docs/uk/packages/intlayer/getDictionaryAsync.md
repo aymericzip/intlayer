@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-23
-updatedAt: 2026-10-08
+updatedAt: 2026-12-12
 priority: 5
 title: "Документація функції getDictionaryAsync | intlayer"
 description: "Використовуйте getDictionaryAsync, щоб завантажити одну локаль словника й прочитати його оброблений контент без інших мов."
@@ -22,6 +22,9 @@ slugs:
   - intlayer
   - getDictionaryAsync
 history:
+  - version: 9.11.0
+    date: 2026-12-12
+    changes: "Використовувати `await getIntlayer` замість застарілого `getIntlayerAsync`"
   - version: 9.4.0
     date: 2026-08-23
     changes: "Initial documentation"
@@ -38,9 +41,9 @@ author: aymericzip
 
 - [`getDictionary`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/intlayer/getDictionary.md)
 
-> У коді застосунку ви зазвичай викликаєте [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/intlayer/getIntlayerAsync.md), а не цю функцію. [Плагіни збирання](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/bundle_optimization.md) переписують кожний виклик `getIntlayerAsync('key', locale)` на `getDictionaryAsync(loaderMap, 'key', locale)`. `getDictionaryAsync` експортується для користувацьких завантажувачів та для утиліт, які будують власні карти завантажувачів.
+> У коді застосунку ви зазвичай викликаєте [`await getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/intlayer/getIntlayer.md), а не цю функцію. [Плагіни збирання](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/bundle_optimization.md) переписують кожний виклик `await getIntlayer('key', locale)` на `getDictionaryAsync(loaderMap, 'key', locale)`. `getDictionaryAsync` експортується для користувацьких завантажувачів та для утиліт, які будують власні карти завантажувачів.
 
-- [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/intlayer/getIntlayerAsync.md)
+- [`await getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/intlayer/getIntlayer.md)
 - [Плагіни збирання](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/bundle_optimization.md)
 
 **Ключові можливості:**
@@ -135,7 +138,7 @@ const promoBanner = await getDictionaryAsync(bannerLoaderMap, "banner", {
 
 ## Пов'язані функції
 
-- [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/intlayer/getIntlayerAsync.md)
+- [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/intlayer/getIntlayer.md)
 - [`getDictionary`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/intlayer/getDictionary.md)
 - [Динамічні словники](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/dynamic_dictionaries/index.md)
 

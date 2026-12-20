@@ -1,5 +1,6 @@
 'use client';
 
+import { useEditorLocale } from '@editor/index';
 import {
   getContentNodeByKeyPath,
   getNodeType,
@@ -16,7 +17,6 @@ import type {
   SelectContent,
   TranslationContent,
 } from '@intlayer/core/transpiler';
-import { useEditorLocale } from '@intlayer/editor-react';
 import type { Locale } from '@intlayer/types/allLocales';
 import type { ContentNode, Dictionary } from '@intlayer/types/dictionary';
 import type { KeyPath } from '@intlayer/types/keyPath';

@@ -1,0 +1,6 @@
+[test]
+pathIgnorePatterns = ["**/dist/**"]
+environment = "jsdom"
+clearMocks = true
+mockReset = true
+restoreMocks = true

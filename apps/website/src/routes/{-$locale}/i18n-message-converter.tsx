@@ -4,7 +4,7 @@ import {
 } from '@intlayer/design-system/routes';
 import { buildSoftwareFeaturePageJsonLd } from '@intlayer/design-system/structured-data';
 import { createFileRoute } from '@tanstack/react-router';
-import { defaultLocale, getIntlayerAsync } from 'intlayer';
+import { defaultLocale, getIntlayer } from 'intlayer';
 import { MessageConverterPage } from '~/components/MessageConverterPage';
 import { PageLayout } from '~/layouts/PageLayout';
 import { getAbsoluteUrl, getHreflangLinks } from '~/utils/seo';
@@ -20,7 +20,7 @@ export const Route = createFileRoute('/{-$locale}/i18n-message-converter')({
 
     const [metadata, siteStructuredData, softwareStructuredData] =
       await Promise.all([
-        getIntlayerAsync('i18n-message-converter-metadata', locale),
+        getIntlayer('i18n-message-converter-metadata', locale),
         getSiteStructuredData({ data: locale }),
         getSoftwareStructuredData({ data: locale }),
       ]);

@@ -8,19 +8,20 @@ import type {
   LocalesValues,
 } from '@intlayer/types/module_augmentation';
 import {
-  findPlainDynamicLoader,
-  type PlainDynamicLoaderMap,
-} from '../dictionaryManipulator/plainDynamicLoader';
+  type DynamicLoaderMap,
+  resolveDynamicContentAsync,
+} from '../dictionaryManipulator/dynamicDictionary';
+import type { PlainDynamicLoaderMap } from '../dictionaryManipulator/plainDynamicLoader';
 import {
   getDictionarySelectorCacheKey,
   parseDictionarySelector,
 } from '../dictionaryManipulator/qualifiedDictionary';
+import type { QualifiedDynamicLoaderMap } from '../dictionaryManipulator/qualifiedDynamicLoader';
+import type { PluginsForLocale } from './awaitableContent';
 import {
-  isQualifiedDynamicLoaderMap,
-  type QualifiedDynamicLoaderMap,
-  resolveQualifiedDynamicContentAsync,
-} from '../dictionaryManipulator/qualifiedDynamicLoader';
-import { getPluginsCacheKey } from './dictionaryTransformCache';
+  createPluginScopedStore,
+  getPluginScopedEntries,
+} from './dictionaryTransformCache';
 import type {
   DeepTransformContent,
   IInterpreterPluginState,
@@ -31,29 +32,99 @@ import { resolveInterpreterLocaleAsync } from './resolveInterpreterLocale';
 
 /**
  * Content already resolved for a `key + locale + selector` triple, or the
- * in-flight promise resolving it. Storing the promise itself makes the cache
- * double as an in-flight deduplication table: concurrent calls for the same
- * chunk await one single load.
+ * in-flight promise resolving it, scoped by plugin array (see
+ * `PluginScopedStore`). Storing the promise itself makes the cache double as
+ * an in-flight deduplication table: concurrent calls for the same chunk await
+ * one single load.
  */
-const contentPromiseCache = new Map<string, Promise<unknown>>();
+const contentPromiseCache = createPluginScopedStore<Promise<unknown>>();
 
 /**
- * Awaits the chunk a plain loader map holds for `locale` — walking the same
- * fallback chain as static mode — and transforms it.
- *
- * Returns `null` when the map emitted no chunk for the locale nor for any of
- * its fallbacks, mirroring how a missing qualified coordinate resolves.
+ * Whether the build plugins passed the bundled dictionary itself (static import
+ * mode) instead of a loader map. A loader map only holds locales and markers,
+ * never `content`.
  */
-const loadPlainChunk = async <T extends Dictionary, Content>(
-  dictionaryLoaders: PlainDynamicLoaderMap<T>,
-  locale: LocalesValues,
-  transform: (dictionary: Dictionary) => Content
-): Promise<Content | null> => {
-  const resolved = findPlainDynamicLoader<T>(dictionaryLoaders, locale);
+const isBundledDictionary = (value: unknown): value is Dictionary =>
+  typeof value === 'object' && value !== null && 'content' in value;
 
-  if (!resolved) return null;
+/**
+ * Implementation behind every `getDictionaryAsync`: loads the chunk of the
+ * resolved locale and transforms it with the plugins built for that locale.
+ *
+ * The locale is only known once the asynchronous resolvers ran, so framework
+ * bindings pass their `getPlugins` instead of a plugin array.
+ *
+ * @param dictionaryLoaders - Plain or qualified per-locale loader map, or the
+ *                            bundled dictionary in static import mode.
+ * @param key - Dictionary key, used to namespace the chunk cache.
+ * @param localeOrSelector - The locale, or a selector object.
+ * @param getPluginsForLocale - Builds the plugins for the resolved locale.
+ */
+export const getDictionaryAsyncWithPlugins = async (
+  dictionaryLoaders:
+    | PlainDynamicLoaderMap<Dictionary>
+    | QualifiedDynamicLoaderMap
+    | Dictionary,
+  key: string,
+  localeOrSelector: LocalesValues | DictionarySelector | undefined,
+  getPluginsForLocale: PluginsForLocale
+): Promise<unknown> => {
+  let locale: LocalesValues | undefined;
+  let selector: DictionarySelector | undefined;
 
-  return transform(await resolved.loader());
+  if (process.env.INTLAYER_DICTIONARY_SELECTOR !== 'false') {
+    const parsed = parseDictionarySelector<LocalesValues>(localeOrSelector);
+    locale = parsed.locale;
+    selector = parsed.selector;
+  } else {
+    // Selectors are unused in this project (build-time flag): the argument can
+    // only be a locale, so the selector parsing is dead code.
+    locale = localeOrSelector as LocalesValues | undefined;
+  }
+
+  const localeTarget = locale ?? (await resolveInterpreterLocaleAsync());
+  const plugins = getPluginsForLocale(localeTarget);
+
+  if (isBundledDictionary(dictionaryLoaders)) {
+    return getDictionary(
+      dictionaryLoaders,
+      process.env.INTLAYER_DICTIONARY_SELECTOR !== 'false' && selector
+        ? { ...selector, locale: localeTarget }
+        : localeTarget,
+      plugins
+    );
+  }
+
+  const selectorCacheKey =
+    process.env.INTLAYER_DICTIONARY_SELECTOR !== 'false'
+      ? getDictionarySelectorCacheKey(selector)
+      : '';
+  const cacheKey = `${key}_${localeTarget}_${selectorCacheKey}`;
+  const cachedContents = getPluginScopedEntries(
+    contentPromiseCache,
+    plugins,
+    true
+  )!;
+
+  const cachedContent = cachedContents.get(cacheKey);
+  if (cachedContent) return cachedContent;
+
+  const contentPromise = resolveDynamicContentAsync({
+    loaderMap: dictionaryLoaders as DynamicLoaderMap,
+    key,
+    locale: localeTarget,
+    selector,
+    transform: (dictionary, argument) =>
+      getDictionary(dictionary, argument, plugins),
+  });
+
+  cachedContents.set(cacheKey, contentPromise);
+
+  // A rejected load must not stay cached, or every later call replays the
+  // same failure without ever retrying the chunk.
+  contentPromise.catch(() => cachedContents.delete(cacheKey));
+
+  return contentPromise;
 };
 
 /**
@@ -69,17 +140,20 @@ const loadPlainChunk = async <T extends Dictionary, Content>(
  * (`locale → qualifierId → loader`, for collections and variants). For a
  * qualified map, only the chunk(s) the selector targets are loaded.
  *
- * Build plugins rewrite every `getIntlayerAsync('key', locale)` call into a
+ * Build plugins rewrite every awaited `getIntlayer('key', locale)` call into a
  * `getDictionaryAsync(loaderMap, 'key', locale)` one, so applications call
- * {@link getIntlayerAsync} and never this function directly.
+ * {@link getIntlayer} and never this function directly. For a dictionary in
+ * `static` import mode, they pass the bundled dictionary instead of a loader
+ * map: it already holds every locale, so it is resolved without loading.
  *
- * @param dictionaryLoaders - Plain or qualified per-locale loader map.
+ * @param dictionaryLoaders - Plain or qualified per-locale loader map, or the
+ *                            bundled dictionary in static import mode.
  * @param key - Dictionary key, used to namespace the chunk cache.
  * @param localeOrSelector - The locale, or a selector object (`{ item }`,
  *                           `{ variant }`, optionally with `locale`).
  * @param plugins - Node transformers. Defaults to the base interpreter set.
  */
-export const getDictionaryAsync = async <
+export const getDictionaryAsync = <
   const T extends Dictionary,
   const A extends LocalesValues | DictionarySelector = DeclaredLocales,
 >(
@@ -93,53 +167,10 @@ export const getDictionaryAsync = async <
     IInterpreterPluginState,
     ExtractSelectorLocale<A>
   >
-> => {
-  let locale: LocalesValues | undefined;
-  let selector: DictionarySelector | undefined;
-
-  if (process.env.INTLAYER_DICTIONARY_SELECTOR !== 'false') {
-    const parsed = parseDictionarySelector<LocalesValues>(localeOrSelector);
-    locale = parsed.locale;
-    selector = parsed.selector;
-  } else {
-    // Selectors are unused in this project (build-time flag): the argument can
-    // only be a locale, so the selector parsing is dead code.
-    locale = localeOrSelector as LocalesValues | undefined;
-  }
-
-  const localeTarget = locale ?? (await resolveInterpreterLocaleAsync());
-
-  const cacheKey = `${key}_${localeTarget}_${getDictionarySelectorCacheKey(
-    selector
-  )}_${getPluginsCacheKey(plugins)}`;
-
-  const cachedContent = contentPromiseCache.get(cacheKey);
-  if (cachedContent) return cachedContent as Promise<any>;
-
-  const transform = (dictionary: Dictionary) =>
-    getDictionary(dictionary, localeTarget, plugins);
-
-  const contentPromise =
-    process.env.INTLAYER_DICTIONARY_SELECTOR !== 'false' &&
-    isQualifiedDynamicLoaderMap(dictionaryLoaders)
-      ? resolveQualifiedDynamicContentAsync({
-          loaderMap: dictionaryLoaders,
-          key,
-          locale: localeTarget,
-          selector,
-          transform,
-        })
-      : loadPlainChunk(
-          dictionaryLoaders as PlainDynamicLoaderMap<T>,
-          localeTarget,
-          transform
-        );
-
-  contentPromiseCache.set(cacheKey, contentPromise);
-
-  // A rejected load must not stay cached, or every later call replays the
-  // same failure without ever retrying the chunk.
-  contentPromise.catch(() => contentPromiseCache.delete(cacheKey));
-
-  return contentPromise as Promise<any>;
-};
+> =>
+  getDictionaryAsyncWithPlugins(
+    dictionaryLoaders as PlainDynamicLoaderMap<Dictionary>,
+    key,
+    localeOrSelector,
+    () => plugins
+  ) as Promise<any>;

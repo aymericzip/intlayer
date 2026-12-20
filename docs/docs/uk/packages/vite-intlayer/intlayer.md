@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-01-21
+updatedAt: 2026-12-12
 priority: 5
 title: Документація Vite-плагіна intlayer | vite-intlayer
 description: Дізнайтеся, як використовувати плагін intlayer для пакета vite-intlayer
@@ -18,6 +18,9 @@ slugs:
   - vite-intlayer
   - intlayer
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "Додано опцію `navigation`"
   - version: 8.0.0
     date: 2026-01-21
     changes: "Ініціалізація документації"
@@ -30,8 +33,7 @@ Vite-плагін `intlayer` інтегрує конфігурацію Intlayer 
 
 ## Використання
 
-```ts
-// vite.config.ts
+```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
 
@@ -48,10 +50,11 @@ import type { IntlayerPluginOptions } from "vite-intlayer";
 
 `IntlayerPluginOptions` розширює `GetConfigurationOptions` (див. `@intlayer/config`) з наступними додатковими полями:
 
-| Опція           | Тип                             | За замовчуванням | Опис                                                                                                                                                             |
-| --------------- | ------------------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `compatCallers` | `CompatCallerConfig[]`          | `[]`             | Додаткові шаблони для пакетів compat-adapter (наприклад `@intlayer/react-i18next`). Передаються до аналізатора використання полів під час збирання.              |
-| `proxy`         | `{ ignore?: (req) => boolean }` | `undefined`      | Опції, передані до вбудованого проксі маршрутизації локалі. Використовуйте `ignore`, щоб виключити певні шляхи (наприклад маршрути API) із маршрутизації локалі. |
+| Опція           | Тип                             | За замовчуванням | Опис                                                                                                                                                                                                                                                                                                 |
+| --------------- | ------------------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `compatCallers` | `CompatCallerConfig[]`          | `[]`             | Додаткові шаблони для пакетів compat-adapter (наприклад `@intlayer/react-i18next`). Передаються до аналізатора використання полів під час збирання.                                                                                                                                                  |
+| `proxy`         | `{ ignore?: (req) => boolean }` | `undefined`      | Опції, передані до вбудованого проксі маршрутизації локалі. Використовуйте `ignore`, щоб виключити певні шляхи (наприклад маршрути API) із маршрутизації локалі.                                                                                                                                     |
+| `navigation`    | `NavigationAlias[]`             | `undefined`      | Локалізує посилання та функції навігації вашого роутера без зміни імпортів. Пресети: `tanstackRouterNavigation()`, `reactRouterNavigation()`, `vueRouterNavigation()`, `solidRouterNavigation()`, `svelteKitNavigation()`, `preactIsoNavigation()`, `nextNavigation()` (`vite-intlayer/navigation`). |
 
 Усі інші опції (`override`, `configFile`, …) передаються безпосередньо до `getConfiguration()`.
 
@@ -59,8 +62,7 @@ import type { IntlayerPluginOptions } from "vite-intlayer";
 
 #### Ігнорування маршрутів API від маршрутизації локалі
 
-```ts
-// vite.config.ts
+```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
 
@@ -126,8 +128,7 @@ export default defineConfig({
 
 Proxy керується параметром `routing.enableProxy` (за замовчуванням `true`) у конфігурації Intlayer. Щоб повністю відключити його:
 
-```ts
-// intlayer.config.ts
+```ts fileName="intlayer.config.ts"
 import { defineConfig } from "intlayer";
 
 export default defineConfig({

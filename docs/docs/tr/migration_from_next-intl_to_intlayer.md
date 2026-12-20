@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-09-27
+updatedAt: 2026-12-09
 priority: 7
 title: "next-intl'den Intlayer'a geçiş"
 description: "Bir Next.js uygulamasını adım adım next-intl'den Intlayer'a taşıyın; hiçbir şeyi bozmamak için @intlayer/next-intl adaptörüyle başlayın."
@@ -94,9 +94,9 @@ Zamanla, görsel editör, CMS ve bileşen düzeyi bağlamından (scoping) yararl
 Aşağıdaki adımlar, mevcut `next-intl` uygulamanızı herhangi bir kod değişikliği yapmadan Intlayer üzerinde çalıştırmak için gereken minimum işlemlerdir.
 
 <Steps>
-<Step number={1} title="Bağımlılıkları Kurun">
+<Step number={1} title="`intlayer init` ile hızlı kurulum">
 
-Temel Intlayer paketlerini ve `@intlayer/next-intl` uyumluluk adaptörünü kurun:
+Projenizin kök dizininde `init` komutunu çalıştırın:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -114,9 +114,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` bayrağı isteğe bağlıdır. Bir yapay zeka aracısıysanız `intlayer-cli init` kullanın.
+Komut `next-intl` kütüphanesini algılar ve bileşenlerinizi değiştirmeden Intlayer'ı arkasına bağlar:
 
-> Bu komut ortamınızı algılayacak ve gerekli paketleri yükleyecektir. Örneğin:
+- Intlayer'ı, `@intlayer/next-intl` adaptörünü ve `syncJSON` plugin'ini yükler
+- `next-intl` kütüphanesini `devDependencies` içine taşır, çünkü bundle'da onun yerini adaptör alır
+- mevcut mesaj dosyalarınızı gösteren `syncJSON` plugin'i ile `intlayer.config.ts` dosyasını oluşturur
+- `next.config.ts` dosyasını adaptör plugin'i ile sarar
+- route'larınıza, provider'larınıza ve layout'larınıza dokunmaz
+
+`--interactive` ile isteğe bağlı araçlar da ekleyebilirsiniz: AI ile çeviri, GitHub Actions workflow'ları, agent skill'leri, MCP sunucusu, VS Code eklentisi ve CMS.
+
+> AI agent'ları ve CI job'ları prompt'lara yanıt veremez: `npx intlayer init` komutunu `--interactive` olmadan çalıştırın.
+
+Komut zaten kurulu olanı atlar, bu yüzden güvenle yeniden çalıştırabilirsiniz. Tüm seçenekler ve alt komutlar için [`init` komutu referansına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/init.md) bakın.
+
+- [`init` komutu referansı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/init.md)
+
+`init` komutunu çalıştırdıysanız 2-4. adımlar tamamlanmıştır: hızlı geçişi bitirmek için oluşturulan dosyaları kontrol edin.
+
+</Step>
+<Step number={2} title="Intlayer paketlerini yükleyin">
+
+Temel Intlayer paketlerini ve `@intlayer/next-intl` uyumluluk adaptörünü kurun:
 
 ```bash packageManager="npm"
 npm install intlayer next-intlayer @intlayer/next-intl @intlayer/sync-json-plugin
@@ -137,7 +156,7 @@ bun add intlayer next-intlayer @intlayer/next-intl @intlayer/sync-json-plugin
 > `next-intl`'i yüklü bırakın; **URL yönlendirmesi (routing)** için (`createNavigation`, `createMiddleware`, `Link`, `redirect`, `usePathname`, `useRouter`) gereklidir. Uyumluluk adaptörü yönlendirme katmanını **değiştirmez**.
 
 </Step>
-<Step number={2} title="Intlayer'ı Yapılandırın">
+<Step number={3} title="Intlayer'ı Yapılandırın">
 
 `intlayer init` komutu başlangıç olarak bir `intlayer.config.ts` dosyası oluşturur. Bunu mevcut yerel ayarlarınıza (locales) uyacak şekilde güncelleyin ve mesaj dosyalarınızı `syncJSON` eklentisine işaret edin:
 
@@ -175,7 +194,7 @@ export default config;
 - [Yapılandırma Dokümantasyonuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md)
 
 </Step>
-<Step number={3} title="Intlayer Eklentisini Next.js'e Entegre Edin">
+<Step number={4} title="Intlayer Eklentisini Next.js'e Entegre Edin">
 
 Mevcut Next.js konfigürasyonunuzu `@intlayer/next-intl/plugin` paketindeki `createNextIntlPlugin` fonksiyonu ile sarmalayın. Bu eklenti `withIntlayer` kuralını uygular **ve eşzamanlı olarak** `next-intl` → `@intlayer/next-intl` takma ad (alias) enjeksiyonunu otomatik olarak kaydeder:
 
@@ -192,7 +211,7 @@ export default withIntlayer(nextConfig);
 
 > `createNextIntlPlugin()`, `withIntlayer`'ı sarmalar, **Webpack** veya **Turbopack**'i otomatik algılar, içerik izleyicisini bağlar, sözlükleri ön derler ve en önemlisi **modül takma adları (alias) enjekte eder**. Böylece mevcut `import … from 'next-intl'` çağrıları derleme aşamasında otomatik olarak `@intlayer/next-intl` adresine yönlendirilir. `next-intl/routing` gibi yönlendirme içe aktarmaları gerçek pakete yönlendirilmeye devam edecektir. Kaynak kodunda hiçbir değişiklik yapmanıza gerek yoktur.
 >
-> Eğer saf `withIntlayer` (sadece `next-intlayer/server` kullanarak) eklentisini tercih ederseniz, bu durumda sözlükleriniz derlenecektir ancak takma adlar (aliases) **eklenmeyecektir**. İçe aktarmaları `@intlayer/next-intl` olarak manuel olarak yeniden adlandırmanız gerekecektir (Adım 4'e bakın).
+> Eğer saf `withIntlayer` (sadece `next-intlayer/server` kullanarak) eklentisini tercih ederseniz, bu durumda sözlükleriniz derlenecektir ancak takma adlar (aliases) **eklenmeyecektir**. İçe aktarmaları `@intlayer/next-intl` olarak manuel olarak yeniden adlandırmanız gerekecektir (Adım 5'e bakın).
 
 > **`getRequestConfig` yapılandırması ya da mesaj yüklemek artık gerekli değildir.** `next-intl` için `src/i18n.ts` adında, `getRequestConfig` üzerinden her istek (request) için JSON mesaj paketlerini yükleyen bir dosya oluşturmanız gerekirdi. Intlayer tüm sözlükleri **derleme (build)** anında derlediği için istek (request) başı ayrı mesaj yükleme adımına ihtiyaç kalmamaktadır. Bu dosyayı güvenle silebilirsiniz (eğer `createNavigation` için kullanıyorsanız sadece yönlendirme (routing) satırlarını tutabilirsiniz).
 
@@ -220,7 +239,7 @@ Hızlı geçiş bu kadar. Uygulamanız artık `next-intl` içe aktarmalarınız 
 Aşağıdaki adımlar isteğe bağlıdır ve kademeli olarak yapılabilir. Bunlar, görsel editör, CMS, türetilmiş (typed) içerik dosyaları, AI çeviri otomasyonu gibi Intlayer özelliklerinin tam kapsamlı kullanımını sağlar.
 
 <Steps>
-<Step number={4} title="İçe Aktarmaları Açıkça Yeniden Adlandırın (İsteğe Bağlı)" isOptional={true}>
+<Step number={5} title="İçe Aktarmaları Açıkça Yeniden Adlandırın (İsteğe Bağlı)" isOptional={true}>
 
 `createNextIntlPlugin()` sarmalayıcısı (wrapper) bundler tarafında `next-intl` → `@intlayer/next-intl` takma adlamasını (aliasing) otomatik gerçekleştirir. Bağımlılığı kaynak dosyalarınızda açık tutmayı tercih ederseniz (ve karşılığında standart saf `withIntlayer` eklentisini kullanmak isterseniz), içe aktarmaları manuel olarak şu şekilde değiştirebilirsiniz:
 
@@ -246,7 +265,7 @@ Aşağıdaki adımlar isteğe bağlıdır ve kademeli olarak yapılabilir. Bunla
 > Alternatif olarak, `@intlayer/next-intl/routing` içindeki `defineRouting`'i kullanmak, ortamları `intlayer.config.ts` dosyanızla otomatik olarak birleştirebilir.
 
 </Step>
-<Step number={5} title="AI Çeviri Otomasyonunu Etkinleştirin" isOptional={true}>
+<Step number={6} title="AI Çeviri Otomasyonunu Etkinleştirin" isOptional={true}>
 
 Intlayer yapılandırıldığında, seçtiğiniz bir LLM modeliyle eksik çevirileri otomatik olarak doldurmak için CLI'yı kullanabilirsiniz:
 

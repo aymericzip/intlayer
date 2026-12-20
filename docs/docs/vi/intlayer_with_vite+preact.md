@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-10-08
+updatedAt: 2026-12-12
 priority: 9
 title: "Vite + Preact i18n - Hướng dẫn đầy đủ để dịch ứng dụng của bạn"
 description: "Thiết lập Intlayer trong ứng dụng Vite và Preact: nội dung có kiểu theo component, bộ chuyển ngôn ngữ, route bản địa hóa và bundle nhỏ gọn."
@@ -18,6 +18,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-vite-preact-template
 applicationShowcase: https://intlayer-vite-preact-template.vercel.app
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "Dùng `localize` cho link và điều hướng đã bản địa hóa"
   - version: 8.9.0
     date: 2026-05-04
     changes: "Cập nhật cách sử dụng API useIntlayer của Solid sang truy cập thuộc tính trực tiếp"
@@ -125,9 +128,9 @@ Không chỉ là giải pháp i18n, Intlayer còn cung cấp **[trình chỉnh s
 Xem [Mẫu Ứng Dụng](https://github.com/aymericzip/intlayer-vite-preact-template) trên GitHub.
 
 <Steps>
-<Step number={1} title="Cài Đặt Các Phụ Thuộc">
+<Step number={1} title="Thiết lập nhanh với `intlayer init`">
 
-Cài đặt các gói cần thiết bằng npm:
+Chạy lệnh `init` tại thư mục gốc của dự án:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -145,9 +148,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> cờ `--interactive` là tùy chọn. Sử dụng `intlayer-cli init` nếu bạn là tác nhân AI.
+Lệnh này phát hiện framework và trình quản lý gói của bạn, sau đó:
 
-> Lệnh này sẽ phát hiện môi trường của bạn và cài đặt các gói cần thiết. Ví dụ:
+- cài đặt các gói Intlayer phù hợp với stack của bạn
+- tạo tệp cấu hình `intlayer.config.ts`
+- thêm các kiểu của Intlayer vào `tsconfig.json` và `.intlayer` vào `.gitignore`
+- thêm plugin `intlayer()` vào `vite.config.ts`
+- đăng ký các plugin lint và Prettier của Intlayer nếu dự án của bạn dùng ESLint, oxlint hoặc Prettier
+
+Với `--interactive`, lệnh còn hỏi locale xuất hiện thế nào trong URL và bạn khai báo nội dung ra sao, sau đó cho phép bạn thêm các công cụ tùy chọn: dịch bằng AI, workflow GitHub Actions, skills cho agent, máy chủ MCP, tiện ích mở rộng VS Code và CMS.
+
+> AI agent và job CI không thể trả lời các câu hỏi tương tác: hãy chạy `npx intlayer init` mà không có `--interactive`.
+
+Lệnh bỏ qua những gì đã được thiết lập, vì vậy bạn có thể chạy lại một cách an toàn. Xem [tài liệu tham khảo lệnh `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/init.md) để biết mọi tùy chọn và lệnh con.
+
+- [Tài liệu tham khảo lệnh `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/init.md)
+
+Nếu bạn đã chạy `init`, các bước 2 đến 4 đã hoàn tất: hãy kiểm tra các tệp được tạo và thêm các locale của bạn vào `intlayer.config.ts`, sau đó tiếp tục với bước 5.
+
+</Step>
+<Step number={2} title="Cài đặt các gói Intlayer">
+
+Cài đặt các gói bằng trình quản lý gói của bạn:
 
 ```bash packageManager="npm"
 npm install intlayer preact-intlayer
@@ -178,7 +200,7 @@ bun add vite-intlayer --dev
   Bao gồm plugin Vite để tích hợp Intlayer với [Vite bundler](https://vite.dev/guide/why.html#why-bundle-for-production), cũng như middleware để phát hiện ngôn ngữ ưu tiên của người dùng, quản lý cookie và xử lý chuyển hướng URL.
 
 </Step>
-<Step number={2} title="Cấu hình dự án của bạn">
+<Step number={3} title="Cấu hình dự án của bạn">
 
 ### Kiến trúc
 
@@ -233,7 +255,7 @@ export default config;
 - [tài liệu cấu hình](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md)
 
 </Step>
-<Step number={3} title="Tích hợp Intlayer vào cấu hình Vite của bạn">
+<Step number={4} title="Tích hợp Intlayer vào cấu hình Vite của bạn">
 
 Thêm plugin intlayer vào cấu hình của bạn.
 
@@ -251,7 +273,7 @@ export default defineConfig({
 > Plugin Vite `intlayer()` được sử dụng để tích hợp Intlayer với Vite. Nó đảm bảo việc xây dựng các file khai báo nội dung và giám sát chúng trong chế độ phát triển. Nó định nghĩa các biến môi trường Intlayer trong ứng dụng Vite. Ngoài ra, nó còn cung cấp các bí danh để tối ưu hiệu suất.
 
 </Step>
-<Step number={4} title="Khai báo Nội dung của Bạn">
+<Step number={5} title="Khai báo Nội dung của Bạn">
 
 Tạo và quản lý các khai báo nội dung để lưu trữ bản dịch:
 
@@ -376,7 +398,7 @@ export default appContent;
 > Nếu file nội dung của bạn bao gồm mã TSX, bạn có thể cần import `import { h } from "preact";` hoặc đảm bảo pragma JSX của bạn được thiết lập đúng cho Preact.
 
 </Step>
-<Step number={5} title="Sử dụng Intlayer trong Code của Bạn">
+<Step number={6} title="Sử dụng Intlayer trong Code của Bạn">
 
 Truy cập các từ điển nội dung trong toàn bộ ứng dụng của bạn:
 
@@ -454,7 +476,7 @@ export default App;
 - [lệnh extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/extract.md)
 
 </Step>
-<Step number={6} title="Thay đổi ngôn ngữ của nội dung" isOptional={true}>
+<Step number={7} title="Thay đổi ngôn ngữ của nội dung" isOptional={true}>
 
 Để thay đổi ngôn ngữ của nội dung, bạn có thể sử dụng hàm `setLocale` được cung cấp bởi hook `useLocale`. Hàm này cho phép bạn thiết lập locale của ứng dụng và cập nhật nội dung tương ứng.
 
@@ -481,7 +503,7 @@ export default LocaleSwitcher;
 - [Tài liệu Hook useLocale | react-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/react-intlayer/useLocale.md)
 
 </Step>
-<Step number={7} title="Thêm định tuyến cục bộ vào ứng dụng của bạn" isOptional={true}>
+<Step number={8} title="Thêm định tuyến cục bộ vào ứng dụng của bạn" isOptional={true}>
 
 Mục đích của bước này là tạo các route duy nhất cho mỗi ngôn ngữ. Điều này hữu ích cho SEO và các URL thân thiện với SEO.
 Ví dụ:
@@ -573,7 +595,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={8} title="Thay đổi URL khi ngôn ngữ thay đổi" isOptional={true}>
+<Step number={9} title="Thay đổi URL khi ngôn ngữ thay đổi" isOptional={true}>
 
 Để thay đổi URL khi ngôn ngữ thay đổi, bạn có thể sử dụng thuộc tính `onLocaleChange` được cung cấp bởi hook `useLocale`. Đồng thời, bạn có thể sử dụng phương thức `route` từ `useLocation` của `preact-iso` để cập nhật đường dẫn URL.
 
@@ -652,10 +674,10 @@ export default LocaleSwitcher;
 - [Function `getLocalizedUrl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/intlayer/getLocalizedUrl.md)
 - [Function `getHTMLTextDir`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/intlayer/getHTMLTextDir.md)
 
-Dưới đây là **Bước 9** được cập nhật với các giải thích bổ sung và các ví dụ mã được tinh chỉnh:
+Dưới đây là **Bước 10** được cập nhật với các giải thích bổ sung và các ví dụ mã được tinh chỉnh:
 
 </Step>
-<Step number={9} title="Chuyển đổi thuộc tính ngôn ngữ và hướng của HTML" isOptional={true}>
+<Step number={10} title="Chuyển đổi thuộc tính ngôn ngữ và hướng của HTML" isOptional={true}>
 
 Khi ứng dụng của bạn hỗ trợ nhiều ngôn ngữ, việc cập nhật các thuộc tính `lang` và `dir` của thẻ `<html>` để khớp với ngôn ngữ hiện tại là rất quan trọng. Làm như vậy đảm bảo:
 
@@ -703,13 +725,13 @@ import type { FunctionalComponent } from "preact";
 import { IntlayerProvider } from "preact-intlayer"; // useIntlayer đã được nhập nếu AppContent cần nó
 import { useI18nHTMLAttributes } from "./hooks/useI18nHTMLAttributes";
 import "./app.css";
-// Định nghĩa AppContent từ Bước 5
+// Định nghĩa AppContent từ Bước 6
 
 const AppWithHooks: FunctionalComponent = () => {
   // Áp dụng hook để cập nhật các thuộc tính lang và dir của thẻ <html> dựa trên ngôn ngữ.
   useI18nHTMLAttributes();
 
-  // Giả sử AppContent là thành phần hiển thị nội dung chính của bạn từ Bước 5
+  // Giả sử AppContent là thành phần hiển thị nội dung chính của bạn từ Bước 6
   return <AppContent />;
 };
 
@@ -729,73 +751,101 @@ Bằng cách áp dụng những thay đổi này, ứng dụng của bạn sẽ:
 - Cung cấp trải nghiệm **accessible** tốt hơn, vì các công nghệ hỗ trợ phụ thuộc vào các thuộc tính này để hoạt động tối ưu.
 
 </Step>
-<Step number={10} title="Tạo thành phần liên kết cục bộ" isOptional={true}>
+<Step number={11} title="Tạo thành phần liên kết cục bộ" isOptional={true}>
 
-Để đảm bảo rằng điều hướng của ứng dụng của bạn tôn trọng ngôn ngữ hiện tại, bạn có thể tạo một thành phần `Link` tùy chỉnh. Thành phần này tự động thêm tiền tố ngôn ngữ hiện tại vào các URL nội bộ.
+Chọn một trong ba cách: một component nhỏ (nhẹ nhất), `localize()` (giữ nguyên kiểu của router) hoặc tùy chọn `navigation` của plugin (không cần đổi import, phù hợp với ứng dụng có sẵn).
 
-Hành vi này hữu ích vì một số lý do:
+<Tabs group="localized-link">
+  <Tab label="Component" value="component">
 
-- **SEO và Trải nghiệm người dùng**: URL được bản địa hóa giúp công cụ tìm kiếm lập chỉ mục các trang dành riêng cho ngôn ngữ một cách chính xác và cung cấp cho người dùng nội dung bằng ngôn ngữ ưa thích của họ.
-- **Tính nhất quán**: Bằng cách sử dụng một liên kết được bản địa hóa trong toàn bộ ứng dụng của mình, bạn đảm bảo rằng điều hướng vẫn nằm trong ngôn ngữ hiện tại, ngăn chặn các thay đổi ngôn ngữ không mong muốn.
-- **Khả năng bảo trì**: Việc tập trung logic bản địa hóa trong một thành phần duy nhất giúp đơn giản hóa việc quản lý các URL.
-
-Dưới đây là cách triển khai thành phần `Link` được bản địa hóa trong Preact:
+Một component bản địa hóa đích đến bằng `localizeHref`:
 
 ```tsx fileName="src/components/Link.tsx" codeFormat={["typescript", "esm"]}
-import { getLocalizedUrl } from "intlayer";
+import { localizeHref } from "intlayer";
+import type { AnchorHTMLAttributes } from "preact";
 import { useLocale } from "preact-intlayer";
-import { forwardRef } from "preact/compat";
-import type { JSX } from "preact";
 
-export interface LinkProps extends JSX.HTMLAttributes<HTMLAnchorElement> {
-  href: string;
-}
+type LinkProps = AnchorHTMLAttributes & { href: string };
 
-/**
- * Hàm tiện ích để kiểm tra xem một URL nhất định có phải là bên ngoài hay không.
- * Nếu URL bắt đầu bằng http:// hoặc https://, nó được coi là bên ngoài.
- */
-export const checkIsExternalLink = (href?: string): boolean =>
-  /^https?:\/\//.test(href ?? "");
+export const Link = (props: LinkProps) => {
+  const { locale } = useLocale();
 
-/**
- * Một thành phần Link tùy chỉnh thích ứng với thuộc tính href dựa trên ngôn ngữ hiện tại.
- * Đối với các liên kết nội bộ, nó sử dụng `getLocalizedUrl` để thêm tiền tố ngôn ngữ vào URL (ví dụ: /fr/about).
- * Điều này đảm bảo rằng điều hướng vẫn nằm trong cùng một bối cảnh ngôn ngữ.
- */
-export const Link = forwardRef<HTMLAnchorElement, LinkProps>(
-  ({ href, children, ...props }, ref) => {
-    const { locale } = useLocale();
-    const isExternalLink = checkIsExternalLink(href);
-
-    // Nếu liên kết là nội bộ và một href hợp lệ được cung cấp, hãy lấy URL được bản địa hóa.
-    const hrefI18n =
-      href && !isExternalLink ? getLocalizedUrl(href, locale) : href;
-
-    return (
-      <a href={hrefI18n} ref={ref} {...props}>
-        {children}
-      </a>
-    );
-  }
-);
-
-Link.displayName = "Link";
+  return <a {...props} href={localizeHref(props.href, locale)} />;
+};
 ```
 
-#### Cách hoạt động
+- Link bên ngoài, đường dẫn tương đối (`#faq`, `../`) và file (`/logo.png`) được giữ nguyên.
 
-- **Phát hiện liên kết bên ngoài**:  
-  Hàm trợ giúp `checkIsExternalLink` xác định xem một URL có phải là bên ngoài hay không. Các liên kết bên ngoài được để nguyên vì chúng không cần bản địa hóa.
-- **Truy xuất ngôn ngữ hiện tại**:  
-  Hook `useLocale` cung cấp ngôn ngữ hiện tại (ví dụ: `fr` cho tiếng Pháp).
-- **Bản địa hóa URL**:  
-  Đối với các liên kết nội bộ (tức là không phải bên ngoài), `getLocalizedUrl` được sử dụng để tự động thêm tiền tố ngôn ngữ hiện tại vào URL. Điều này có nghĩa là nếu người dùng của bạn đang ở tiếng Pháp, việc vượt qua `/about` làm `href` sẽ chuyển nó thành `/fr/about`.
-- **Trả về liên kết**:  
-  Thành phần trả về phần tử `<a>` với URL được bản địa hóa, đảm bảo điều hướng nhất quán với ngôn ngữ.
+Trong code, bản địa hóa đích đến theo cùng cách. Với hook bên dưới, `route("/about")` sẽ đi tới `/fr/about`:
+
+```tsx fileName="src/hooks/useLocalizedLocation.ts" codeFormat={["typescript", "esm"]}
+import { localizeHref } from "intlayer";
+import { useLocale } from "preact-intlayer";
+import { useLocation } from "preact-iso";
+
+export const useLocalizedLocation = () => {
+  const location = useLocation();
+  const { locale } = useLocale();
+
+  return {
+    ...location,
+    route: (url: string, replace?: boolean) =>
+      location.route(localizeHref(url, locale), replace),
+  };
+};
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+`preact-iso` xử lý các lượt nhấp vào phần tử `<a>` cùng origin, nên link chỉ cần là một thẻ `<a>` thông thường. Bọc `Anchor` bằng `localize`: props và kiểu dữ liệu được giữ nguyên, còn các URL nội bộ được bản địa hóa theo locale hiện tại. Người dùng nói tiếng Pháp nhấp vào `/about` sẽ đến `/fr/about`.
+
+```tsx fileName="src/components/Link.tsx" codeFormat={["typescript", "esm"]}
+import type { AnchorHTMLAttributes } from "preact";
+import { localize } from "preact-intlayer/navigation";
+
+const Anchor = ({ children, ...props }: AnchorHTMLAttributes) => (
+  <a {...props}>{children}</a>
+);
+
+export const Link = localize(Anchor);
+```
+
+- Link bên ngoài, đường dẫn tương đối (`#faq`, `../`) và file (`/logo.png`) được giữ nguyên.
+- Truyền `locale` để liên kết tới locale khác: `<Link href="/about" locale="es">` trỏ tới `/es/about`.
+
+`localize` cũng bọc các hook điều hướng. Với hook bên dưới, `route("/about")` sẽ đi tới `/fr/about`:
+
+```tsx fileName="src/hooks/useLocalizedLocation.ts" codeFormat={["typescript", "esm"]}
+import { useLocation } from "preact-iso";
+import { localize } from "preact-intlayer/navigation";
+
+export const useLocalizedLocation = localize(useLocation);
+```
+
+  </Tab>
+  <Tab label="Plugin" value="plugin">
+
+Tùy chọn `navigation` bản địa hóa `useLocation` (`preact-iso`) lúc build, chỉ trong code của bạn: import giữ nguyên và `route("/about")` sẽ đi tới `/fr/about`.
+
+```ts fileName="vite.config.ts"
+import preact from "@preact/preset-vite";
+import { defineConfig } from "vite";
+import { intlayer } from "vite-intlayer";
+import { preactIsoNavigation } from "vite-intlayer/navigation";
+
+export default defineConfig({
+  plugins: [preact(), intlayer({ navigation: preactIsoNavigation() })],
+});
+```
+
+Link vẫn là các phần tử `<a>` thông thường: hãy giữ component `Link` cho chúng.
+
+  </Tab>
+</Tabs>
 
 </Step>
-<Step number={11} title="Hiển thị Markdown và HTML" isOptional={true}>
+<Step number={12} title="Hiển thị Markdown và HTML" isOptional={true}>
 
 Intlayer hỗ trợ hiển thị nội dung Markdown và HTML trong Preact.
 
@@ -830,7 +880,7 @@ return (
 ```
 
 </Step>
-<Step number={1} title="Trích xuất nội dung các thành phần của bạn" isOptional={true}>
+<Step number={13} title="Trích xuất nội dung các thành phần của bạn" isOptional={true}>
 
 Nếu bạn có một cơ sở mã hiện có, việc chuyển đổi hàng nghìn tệp có thể tốn nhiều thời gian.
 
@@ -1153,7 +1203,7 @@ Năm công cụ, tất cả đều là tùy chọn:
 </Question>
 <Question title="Làm cách nào để sử dụng nội dung dịch bên trong component Preact?">
 
-Gọi `useIntlayer` trong component của bạn giống hệt như trong React. `preact-intlayer` là binding gốc cho Preact. Bước 5 minh họa việc sử dụng và bước 11 bao gồm Markdown và HTML.
+Gọi `useIntlayer` trong component của bạn giống hệt như trong React. `preact-intlayer` là binding gốc cho Preact. Bước 6 minh họa việc sử dụng và bước 12 bao gồm Markdown và HTML.
 
 </Question>
 <Question title="Intlayer có hoạt động với dev server Vite và HMR không?">

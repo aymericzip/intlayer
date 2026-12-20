@@ -1,88 +1,67 @@
-import { extname, resolve } from 'node:path';
+import { dirname, extname, resolve } from 'node:path';
 import {
-  collectCallerBindings,
+  ALL_FIELDS_USED,
+  analyzeCompilerTextFieldUsages,
+  analyzeFileFieldUsages,
   collectCompilerTextFields,
   collectMessageUsages,
+  extractScriptContent,
+  type FileFieldUsage,
   findCompilerTextMatches,
+  getFallbackNamespaceUsages,
+  mayReadFallbackNamespaces,
   resolveComponentFilePath,
+  type TextSpan,
+  UNTRACKED_FIELDS,
 } from '@intlayer/lsp/utils';
 import type { Dictionary } from '@intlayer/types';
 import fg from 'fast-glob';
 import { Range, Uri, workspace } from 'vscode';
-import {
-  ANGULAR_INLINE_TEMPLATE_PATTERN,
-  extractScriptContent,
-} from './extractScript';
+import { inlineAngularTemplates } from './angularTemplate';
 import {
   getCachedConfig,
   getCachedUnmergedDictionaries,
 } from './intlayerCache';
 import { createOffsetToPosition } from './textPosition';
 
-/** Usage marker: field usage cannot be tracked, every field may be read. */
-export const ALL_FIELDS_USED = '__ALL__';
-
-/**
- * Usage marker: the dictionary is read, but the analyzer lost track of its
- * fields (e.g. the result is cast or passed through untraced code).
- */
-export const UNTRACKED_FIELDS = '__UNTRACKED__';
+export { ALL_FIELDS_USED, UNTRACKED_FIELDS };
 
 export interface UsageLocation {
   uri: Uri;
   range: Range;
   keysUsed: Set<string>;
   keyLocations: Map<string, Range[]>;
+  /**
+   * Reads with a runtime key (`errors[error.code]`) per parent dotted path,
+   * `''` for the content root: any field below may be read there.
+   */
+  dynamicAccessLocations: Map<string, Range[]>;
 }
 
 /**
- * Extracts script content from a given file text, with special handling for Angular templates
- * when the file is a TypeScript component.
+ * Script content of a source file, Angular component templates (inline or
+ * `templateUrl`) rewritten into expressions the analyzer can trace.
  */
-const extractScriptContentWithAngularTemplate = (
+const extractScriptContentWithAngularTemplate = async (
   text: string,
-  extension: string
-): string => {
-  let processedText = extractScriptContent(text, extension);
+  fileUri: Uri
+): Promise<string> => {
+  const extension = extname(fileUri.fsPath).toLowerCase();
+  const scriptContent = extractScriptContent(text, extension);
 
-  if (extension === '.ts' && text.includes('@Component')) {
-    processedText = processedText.replace(
-      ANGULAR_INLINE_TEMPLATE_PATTERN,
-      (_match, _quote, content) => {
-        const expressions: string[] = [];
-        const sanitize = (e: string) => {
-          let s = e;
-          s = s.replace(/;/g, ',');
-          s = s.replace(/\s+as\s+/g, ',');
-          s = s.replace(/\b\w+\s+of\s+/g, '');
-          s = s.replace(/\btrack\s+/g, '');
-          s = s.replace(/\blet\s+/g, '');
-          return s.trim();
-        };
+  if (extension !== '.ts') return scriptContent;
 
-        for (const interpolationMatch of content.matchAll(/{{([\s\S]*?)}}/g)) {
-          expressions.push(sanitize(interpolationMatch[1]));
-        }
-        for (const bindingMatch of content.matchAll(
-          /(?:\[.*?\]|bind-.*?)\s*=\s*(["'])(.*?)\1/g
-        )) {
-          expressions.push(sanitize(bindingMatch[2]));
-        }
-        for (const structMatch of content.matchAll(
-          /\*\w+\s*=\s*(["'])(.*?)\1/g
-        )) {
-          expressions.push(sanitize(structMatch[2]));
-        }
-        for (const controlFlowMatch of content.matchAll(/@\w+\s*\((.*?)\)/g)) {
-          expressions.push(sanitize(controlFlowMatch[1]));
-        }
-
-        return `template: [${expressions.join(', ')}]`;
-      }
-    );
-  }
-
-  return processedText;
+  return inlineAngularTemplates(scriptContent, async (templateUrl) => {
+    try {
+      return new TextDecoder('utf-8').decode(
+        await workspace.fs.readFile(
+          Uri.file(resolve(dirname(fileUri.fsPath), templateUrl))
+        )
+      );
+    } catch {
+      return null;
+    }
+  });
 };
 
 /**
@@ -90,7 +69,9 @@ const extractScriptContentWithAngularTemplate = (
  * compiler transform patterns, across the base and code directories, content
  * declaration files excluded.
  */
-const listProjectSourceFiles = async (projectDir: string): Promise<Uri[]> => {
+export const listProjectSourceFiles = async (
+  projectDir: string
+): Promise<Uri[]> => {
   const { build, compiler, content, system } =
     await getCachedConfig(projectDir);
 
@@ -135,13 +116,32 @@ const FILE_READ_CONCURRENCY = 10;
 
 /**
  * Every source file of the project using `dictionaryKey`, with the fields it
- * reads. Scans the files matched by the build traverse / compiler patterns.
+ * reads — including keys read through i18next's `fallbackNS` (missing from the
+ * namespace they name, declared in `dictionaryKey`). Scans the files matched
+ * by the build traverse / compiler patterns.
  */
 export const findUsagesOfDictionary = async (
   projectDir: string,
   dictionaryKey: string
 ): Promise<UsageLocation[]> => {
   const relevantFiles = await listProjectSourceFiles(projectDir);
+  const configuration = await getCachedConfig(projectDir);
+
+  // Built dictionaries read during this scan by the fallback checks
+  const loadedDictionaries = new Map<string, Promise<Dictionary[]>>();
+  const loadDictionaries = (loadedKey: string): Promise<Dictionary[]> => {
+    let dictionaries = loadedDictionaries.get(loadedKey);
+
+    if (!dictionaries) {
+      dictionaries = getCachedUnmergedDictionaries(
+        configuration,
+        loadedKey
+      ).then((loaded) => loaded ?? []);
+      loadedDictionaries.set(loadedKey, dictionaries);
+    }
+
+    return dictionaries;
+  };
 
   const usageLocations: UsageLocation[] = [];
 
@@ -150,18 +150,32 @@ export const findUsagesOfDictionary = async (
       const text = new TextDecoder('utf-8').decode(
         await workspace.fs.readFile(fileUri)
       );
+      const mayReadThroughFallback = mayReadFallbackNamespaces(text);
 
       // Cheap pre-filter before parsing
-      if (!text.includes(dictionaryKey)) return;
+      if (!text.includes(dictionaryKey) && !mayReadThroughFallback) return;
 
-      const scriptContent = extractScriptContentWithAngularTemplate(
+      const scriptContent = await extractScriptContentWithAngularTemplate(
         text,
-        extname(fileUri.fsPath).toLowerCase()
+        fileUri
       );
-      const fileUsage = analyzeFileForUsages(scriptContent, dictionaryKey);
+      const messageUsages = collectMessageUsages(scriptContent);
+      const fallbackUsages = mayReadThroughFallback
+        ? await getFallbackNamespaceUsages(
+            messageUsages,
+            dictionaryKey,
+            loadDictionaries
+          )
+        : [];
+      const fileUsage = analyzeFileFieldUsages(
+        scriptContent,
+        dictionaryKey,
+        messageUsages,
+        fallbackUsages
+      );
 
       if (fileUsage) {
-        usageLocations.push({ uri: fileUri, ...fileUsage });
+        usageLocations.push(toUsageLocation(scriptContent, fileUsage, fileUri));
       }
     } catch (error) {
       console.error(`Error parsing ${fileUri.fsPath}`, error);
@@ -274,10 +288,24 @@ const analyzeCompilerTextUsages = (
   fieldSpans: { dottedKey: string; start: number; end: number }[],
   fileUri: Uri
 ): UsageLocation | null => {
-  if (fieldSpans.length === 0) return null;
+  const fileUsage = analyzeCompilerTextFieldUsages(fieldSpans);
 
+  return fileUsage ? toUsageLocation(text, fileUsage, fileUri) : null;
+};
+
+/** A file's field usage, its offsets turned into editor ranges. */
+const toUsageLocation = (
+  text: string,
+  {
+    keysUsed,
+    keyLocations,
+    dynamicAccessLocations,
+    firstUsage,
+  }: FileFieldUsage,
+  fileUri: Uri
+): UsageLocation => {
   const offsetToPosition = createOffsetToPosition(text);
-  const offsetsToRange = (start: number, end: number): Range => {
+  const toRange = ({ start, end }: TextSpan): Range => {
     const startPosition = offsetToPosition(start);
     const endPosition = offsetToPosition(end);
 
@@ -288,137 +316,15 @@ const analyzeCompilerTextUsages = (
       endPosition.character
     );
   };
-
-  const keysUsed = new Set<string>();
-  const keyLocations = new Map<string, Range[]>();
-
-  for (const { dottedKey, start, end } of fieldSpans) {
-    const parts = dottedKey.split('.');
-
-    for (let index = 1; index <= parts.length; index++) {
-      keysUsed.add(parts.slice(0, index).join('.'));
-    }
-
-    keyLocations.set(dottedKey, [
-      ...(keyLocations.get(dottedKey) ?? []),
-      offsetsToRange(start, end),
-    ]);
-  }
-
-  const firstSpan = [...fieldSpans].sort(
-    (first, second) => first.start - second.start
-  )[0]!;
+  const toRanges = (spansByKey: Map<string, TextSpan[]>) =>
+    new Map([...spansByKey].map(([key, spans]) => [key, spans.map(toRange)]));
 
   return {
     uri: fileUri,
-    range: offsetsToRange(firstSpan.start, firstSpan.end),
+    range: toRange(firstUsage),
     keysUsed,
-    keyLocations,
-  };
-};
-
-/**
- * Analyse one file's script content for usages of `targetKey`, using the
- * registry-driven analyzer from `@intlayer/lsp` (covers useIntlayer member
- * chains and every compat form: t() calls, formatMessage, JSX components,
- * lingui tagged templates).
- *
- * Returned markers:
- *  - dotted field keys (+ parent prefixes) with precise ranges
- *  - `__ALL__` when field usage cannot be fully tracked (variable escapes,
- *    translator functions that may be forwarded or used in templates)
- *  - `__UNTRACKED__` when the dictionary is referenced without any
- *    trackable binding (e.g. `getIntlayer('key') as Section`)
- */
-const analyzeFileForUsages = (
-  scriptContent: string,
-  targetKey: string
-): {
-  range: Range;
-  keysUsed: Set<string>;
-  keyLocations: Map<string, Range[]>;
-} | null => {
-  const usages = collectMessageUsages(scriptContent).filter(
-    (usage) => usage.dictionaryKey === targetKey
-  );
-
-  if (usages.length === 0) return null;
-
-  const keysUsed = new Set<string>();
-  const keyLocations = new Map<string, Range[]>();
-
-  const offsetToPosition = createOffsetToPosition(scriptContent);
-  const offsetsToRange = (start: number, end: number): Range => {
-    const startPosition = offsetToPosition(start);
-    const endPosition = offsetToPosition(end);
-    return new Range(
-      startPosition.line,
-      startPosition.character,
-      endPosition.line,
-      endPosition.character
-    );
-  };
-
-  const addLocation = (dottedKey: string, start: number, end: number) => {
-    keysUsed.add(dottedKey);
-
-    const parts = dottedKey.split('.');
-    for (let i = 1; i < parts.length; i++) {
-      keysUsed.add(parts.slice(0, i).join('.'));
-    }
-
-    const range = offsetsToRange(start, end);
-    const list = keyLocations.get(dottedKey) ?? [];
-    list.push(range);
-    keyLocations.set(dottedKey, list);
-  };
-
-  let hasFieldUsage = false;
-
-  for (const usage of usages) {
-    if (usage.kind === 'namespace') continue;
-
-    if (usage.fieldPath.length === 0) {
-      // Bare reference to the whole content object — the variable escapes,
-      // any field may be read.
-      keysUsed.add(ALL_FIELDS_USED);
-      continue;
-    }
-
-    hasFieldUsage = true;
-
-    // Member chains anchor on the leaf property; other usages on their span.
-    const leafSpan = usage.fieldSpans?.[usage.fieldSpans.length - 1];
-    const start =
-      usage.kind === 'member' && leafSpan ? leafSpan.start : usage.start;
-    const end = usage.kind === 'member' && leafSpan ? leafSpan.end : usage.end;
-
-    addLocation(usage.fieldPath.join('.'), start, end);
-  }
-
-  const bindings = collectCallerBindings(scriptContent).filter(
-    (binding) => binding.dictionaryKey === targetKey
-  );
-
-  // Translator functions (t) may be forwarded, called with dynamic keys or
-  // used inside stripped template regions — stay conservative.
-  if (bindings.some((binding) => binding.bindingKind === 'translator')) {
-    keysUsed.add(ALL_FIELDS_USED);
-  }
-
-  if (!hasFieldUsage && keysUsed.size === 0) {
-    // Content binding without any tracked field usage: the usages are likely
-    // in a stripped template region (Vue/Svelte) — don't flag fields unused.
-    // Without any binding, the field reads cannot be traced.
-    keysUsed.add(bindings.length > 0 ? ALL_FIELDS_USED : UNTRACKED_FIELDS);
-  }
-
-  const firstUsage = usages[0]!;
-
-  return {
-    range: offsetsToRange(firstUsage.start, firstUsage.end),
-    keysUsed,
-    keyLocations,
+    keyLocations: toRanges(keyLocations),
+    dynamicAccessLocations: toRanges(dynamicAccessLocations),
   };
 };
 

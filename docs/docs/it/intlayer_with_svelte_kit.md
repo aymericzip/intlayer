@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-12
 priority: 9
 title: "SvelteKit i18n - Guida completa per tradurre la tua applicazione"
 description: "Configura Intlayer in SvelteKit: routing per locale con gli hook, contenuti tradotti in funzioni load e componenti, hreflang e sitemap."
@@ -18,6 +18,12 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-sveltekit-template
 applicationShowcase: https://intlayer-sveltekit-template.vercel.app
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "Usare `localize` per i link e la navigazione localizzati"
+  - version: 9.11.0
+    date: 2026-12-08
+    changes: "Aggiunte le schede SvelteKit 3 / SvelteKit 2 ed esempi aggiornati alla sintassi di Svelte 5"
   - version: 8.9.0
     date: 2026-05-04
     changes: "Aggiornare l'uso dell'API useIntlayer di Solid all'accesso diretto alle proprietà"
@@ -130,8 +136,7 @@ Per iniziare, crea un nuovo progetto SvelteKit. Ecco la struttura finale che rea
 │   │   ├── getLocale.ts
 │   │   ├── LocaleSwitcher.svelte
 │   │   └── LocalizedLink.svelte
-│   ├── params
-│   │   └── locale.ts
+│   ├── params.ts                 # SvelteKit 2: params/locale.ts
 │   └── routes
 │       ├── [[locale=locale]]
 │       │   ├── +layout.svelte
@@ -159,9 +164,9 @@ Per iniziare, crea un nuovo progetto SvelteKit. Ecco la struttura finale che rea
 ```
 
 <Steps>
-<Step number={1} title="Installare le Dipendenze">
+<Step number={1} title="Configurazione rapida con `intlayer init`">
 
-Installa i pacchetti necessari usando npm:
+Esegui il comando `init` nella root del tuo progetto:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -179,9 +184,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> il flag `--interactive` è opzionale. Usa `intlayer-cli init` se sei un agente IA.
+Rileva il tuo framework e il tuo package manager, poi:
 
-> Questo comando rileverà il tuo ambiente e installerà i pacchetti richiesti. Ad esempio:
+- installa i pacchetti Intlayer per il tuo stack
+- crea il file di configurazione `intlayer.config.ts`
+- aggiunge i tipi di Intlayer a `tsconfig.json` e `.intlayer` a `.gitignore`
+- aggiunge il plugin `intlayer()` a `vite.config.ts`
+- registra i plugin Intlayer per lint e Prettier se il tuo progetto usa ESLint, oxlint o Prettier
+
+Con `--interactive`, chiede anche come appare la locale nei tuoi URL e come dichiari i tuoi contenuti, poi ti permette di aggiungere strumenti opzionali: traduzione con IA, workflow GitHub Actions, skill per agenti, server MCP, estensione VS Code e CMS.
+
+> Gli agenti IA e i job di CI non possono rispondere ai prompt: esegui `npx intlayer init` senza `--interactive`.
+
+Il comando salta ciò che è già configurato, quindi puoi rieseguirlo senza rischi. Consulta il [riferimento del comando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/cli/init.md) per tutte le opzioni e i sottocomandi.
+
+- [Riferimento del comando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/cli/init.md)
+
+Se hai eseguito `init`, i passi da 2 a 4 sono già fatti: controlla i file generati e aggiungi le tue locale in `intlayer.config.ts`, poi prosegui con il passo 5.
+
+</Step>
+<Step number={2} title="Installare i pacchetti Intlayer">
+
+Installa i pacchetti con il tuo package manager:
 
 ```bash packageManager="npm"
 npm install intlayer svelte-intlayer
@@ -208,7 +232,7 @@ bun add vite-intlayer --save-dev
 - **vite-intlayer**: Il plugin Vite per integrare le dichiarazioni di contenuto nel processo di build.
 
 </Step>
-<Step number={2} title="Configurazione del tuo progetto">
+<Step number={3} title="Configurazione del tuo progetto">
 
 Crea un file di configurazione nella root del tuo progetto:
 
@@ -226,7 +250,7 @@ export default config;
 ```
 
 </Step>
-<Step number={3} title="Integrare Intlayer nella Configurazione di Vite">
+<Step number={4} title="Integrare Intlayer nella Configurazione di Vite">
 
 Aggiorna il tuo `vite.config.ts` per includere il plugin Intlayer. Questo plugin gestisce la transpilation dei tuoi file di contenuto.
 
@@ -241,7 +265,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={4} title="Dichiarare il Tuo Contenuto">
+<Step number={5} title="Dichiarare il Tuo Contenuto">
 
 Crea i tuoi file di dichiarazione del contenuto in qualsiasi punto della cartella `src` (ad esempio, `src/lib/content` o accanto ai tuoi componenti). Questi file definiscono il contenuto traducibile per la tua applicazione utilizzando la funzione `t()` per ogni locale.
 
@@ -263,7 +287,7 @@ export default heroContent;
 ```
 
 </Step>
-<Step number={5} title="Utilizzare Intlayer nei Tuoi Componenti">
+<Step number={6} title="Utilizzare Intlayer nei Tuoi Componenti">
 
 Ora puoi utilizzare la funzione `useIntlayer` in qualsiasi componente Svelte. Restituisce un reactive store che si aggiorna automaticamente quando la locale cambia. La funzione rispetterà automaticamente la locale corrente (sia durante SSR che durante la navigazione lato client).
 
@@ -273,14 +297,15 @@ per accedere al suo valore reattivo (ad esempio, `$content.title`).
 <script lang="ts">
   import { useIntlayer } from "svelte-intlayer";
 
-  // "hero-section" corrisponde alla chiave definita nel Passo 4
+  // "hero-section" corrisponde alla chiave definita nel Passo 5
   const content = useIntlayer("hero-section");
+  const Title = $derived($content.title);
 </script>
 
 <!-- Renderizza il contenuto come contenuto semplice  -->
 <h1>{$content.title}</h1>
 <!-- Per rendere il contenuto modificabile usando l'editor -->
-<h1>{@const Title = $content.title}<Title /></h1>
+<h1><Title /></h1>
 <!-- Per rendere il contenuto come stringa -->
 <div aria-label={$content.title.value}></div>
 <div aria-label={$content.title.toString()}></div>
@@ -288,7 +313,7 @@ per accedere al suo valore reattivo (ad esempio, `$content.title`).
 ```
 
 </Step>
-<Step number={6} title="Configurare il routing" isOptional={true}>
+<Step number={7} title="Configurare il routing" isOptional={true}>
 
 I passaggi seguenti mostrano come configurare il routing basato sulla locale in SvelteKit. Questo permette agli URL di includere il prefisso della locale (es. `/en/about`, `/fr/about`) per migliorare la SEO e l'esperienza utente.
 
@@ -299,8 +324,7 @@ I passaggi seguenti mostrano come configurare il routing basato sulla locale in 
     ├── hooks.server.ts           # Gestisce il routing della locale
     ├── lib
     │   └── getLocale.ts          # Controlla la locale dall'header, cookie
-    ├── params
-    │   └── locale.ts             # Definisce il parametro locale
+    ├── params.ts                 # Definisce il parametro locale (SvelteKit 2: params/locale.ts)
     └── routes
         ├── [[locale=locale]]     # Raggruppa in un gruppo di route per impostare la locale
         │   ├── +layout.svelte    # Layout locale per la route
@@ -314,7 +338,7 @@ I passaggi seguenti mostrano come configurare il routing basato sulla locale in 
 ```
 
 </Step>
-<Step number={7} title="Gestire il Rilevamento della Locale lato Server">
+<Step number={8} title="Gestire il Rilevamento della Locale lato Server">
 
 In SvelteKit, il server deve conoscere la locale dell'utente per renderizzare il contenuto corretto durante il SSR. Usiamo `hooks.server.ts` per rilevare la locale dall'URL o dai cookie.
 
@@ -410,10 +434,31 @@ export const getLocale = (event: RequestEvent): Locale => {
 
 Se la locale non è configurata, vogliamo restituire un errore 404. Per semplificare, possiamo creare una funzione `match` per verificare se la locale è valida:
 
-```ts fileName="/src/params/locale.ts"import { defaultLocale, locales, type Locale } from "intlayer";
-export const match = (param: Locale = defaultLocale): boolean =>
-  locales.includes(param);
+<Tabs group="sveltekit-version">
+<Tab label="SvelteKit 3" value="sveltekit-3">
+
+```ts fileName="src/params.ts"
+import { defineParams } from "@sveltejs/kit/params";
+import { locales, type Locale } from "intlayer";
+
+export const params = defineParams({
+  locale: (param) =>
+    locales.includes(param as Locale) ? (param as Locale) : undefined,
+});
 ```
+
+</Tab>
+<Tab label="SvelteKit 2" value="sveltekit-2">
+
+```ts fileName="src/params/locale.ts"
+import { locales, type Locale } from "intlayer";
+
+export const match = (param: string): param is Locale =>
+  locales.includes(param as Locale);
+```
+
+</Tab>
+</Tabs>
 
 > **Nota:** Assicurati che il tuo file `src/app.d.ts` includa la definizione della locale:
 >
@@ -429,7 +474,7 @@ export const match = (param: Locale = defaultLocale): boolean =>
 
 Per il file `+layout.svelte`, possiamo rimuovere tutto, mantenendo solo contenuti statici, non correlati a i18n:
 
-```svelte fileName="src/+layout.svelte"
+```svelte fileName="src/routes/+layout.svelte"
 <script lang="ts">
 	 import './layout.css';
 
@@ -467,7 +512,7 @@ export const load: Load = ({ params }) => {
 
 ```svelte fileName="src/routes/[[locale=locale]]/+layout.svelte"
 <script lang="ts">
-	import type { Snippet } from 'svelte';
+	import { untrack, type Snippet } from 'svelte';
 	import { useIntlayer, setupIntlayer } from "svelte-intlayer";
 	import Header from './Header.svelte';
 	import type { LayoutData } from './$types';
@@ -475,9 +520,11 @@ export const load: Load = ({ params }) => {
 	let { children, data }: { children: Snippet, data: LayoutData } = $props();
 
 	// Inizializza Intlayer con la locale dalla route
-  $effect(() => {
-      setupIntlayer(data.locale);
-  });
+	const intlayer = setupIntlayer(untrack(() => data.locale));
+	// Mantiene la locale sincronizzata durante la navigazione tra locale
+	$effect.pre(() => {
+		intlayer.setLocale(data.locale);
+	});
 	// Usa il dizionario dei contenuti del layout
 	const layoutContent = useIntlayer('layout');
 </script>
@@ -529,41 +576,82 @@ export const prerender = true;
 ```
 
 </Step>
-<Step number={8} title="Link Internazionalizzati" isOptional={true}>
+<Step number={9} title="Link Internazionalizzati" isOptional={true}>
 
 Per la SEO, si consiglia di anteporre alle tue rotte la locale (ad esempio, `/en/about`, `/fr/about`). Questo componente antepone automaticamente qualsiasi link con la locale corrente.
 
 ```svelte fileName="src/lib/components/LocalizedLink.svelte"
 <script lang="ts">
-  import { getLocalizedUrl } from "intlayer";
+  import type { Snippet } from "svelte";
+  import { localizeHref } from "intlayer";
   import { useLocale } from "svelte-intlayer";
 
-  let { href = "" } = $props();
+  let { href = "", children }: { href?: string; children?: Snippet } = $props();
   const { locale } = useLocale();
 
   // Helper per anteporre l'URL con la locale corrente
-  $: localizedHref = getLocalizedUrl(href, $locale);
+  const localizedHref = $derived(localizeHref(href, $locale));
 </script>
 
 <a href={localizedHref}>
-  <slot />
+  {@render children?.()}
 </a>
 ```
 
-Se usi `goto` di SvelteKit, puoi usare la stessa logica con `getLocalizedUrl` per navigare all'URL localizzato:
+I link esterni, i percorsi relativi (`#faq`, `../`) e i file (`/logo.png`) restano invariati.
 
-```typescript
+<Tabs group="localized-link">
+  <Tab label="Componente" value="component">
+
+Dal codice, localizza la destinazione allo stesso modo. Con l'hook seguente, `localizedGoto("/about")` porta a `/fr/about`:
+
+```typescript fileName="src/lib/useLocalizedGoto.ts"
 import { goto } from "$app/navigation";
-import { getLocalizedUrl } from "intlayer";
+import { localizeHref } from "intlayer";
+import { get } from "svelte/store";
 import { useLocale } from "svelte-intlayer";
 
-const { locale } = useLocale();
-const localizedPath = getLocalizedUrl("/about", $locale);
-goto(localizedPath); // Naviga verso /en/about o /fr/about a seconda della locale
+export const useLocalizedGoto = () => {
+  const { locale } = useLocale();
+
+  return (url: string, options?: Parameters<typeof goto>[1]) =>
+    goto(localizeHref(url, get(locale)), options);
+};
 ```
 
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+Per navigare dal codice, avvolgi il `goto` di SvelteKit con `localize`: `localizedGoto("/about")` porta a `/fr/about`.
+
+```typescript fileName="src/lib/navigation.ts"
+import { goto } from "$app/navigation";
+import { localize } from "svelte-intlayer/navigation";
+
+export const localizedGoto = localize(goto);
+```
+
+  </Tab>
+  <Tab label="Plugin" value="plugin">
+
+L'opzione `navigation` localizza `goto` (`$app/navigation`) in fase di build, solo nel tuo codice: gli import restano invariati e `goto("/about")` porta a `/fr/about`.
+
+```ts fileName="vite.config.ts"
+import { sveltekit } from "@sveltejs/kit/vite";
+import { defineConfig } from "vite";
+import { intlayer } from "vite-intlayer";
+import { svelteKitNavigation } from "vite-intlayer/navigation";
+
+export default defineConfig({
+  plugins: [intlayer({ navigation: svelteKitNavigation() }), sveltekit()],
+});
+```
+
+  </Tab>
+</Tabs>
+
 </Step>
-<Step number={9} title="Selettore di Lingua" isOptional={true}>
+<Step number={10} title="Selettore di Lingua" isOptional={true}>
 
 Per permettere agli utenti di cambiare lingua, aggiorna l'URL.
 
@@ -571,12 +659,12 @@ Per permettere agli utenti di cambiare lingua, aggiorna l'URL.
 <script lang="ts">
   import { getLocalizedUrl, getLocaleName } from 'intlayer';
   import { useLocale } from "svelte-intlayer";
-  import { page } from '$app/stores';
+  import { page } from '$app/state';
   import { goto } from '$app/navigation';
 
   const { locale, setLocale, availableLocales } = useLocale({
     onLocaleChange: (newLocale) => {
-      const localizedPath = getLocalizedUrl($page.url.pathname, newLocale);
+      const localizedPath = getLocalizedUrl(page.url.pathname, newLocale);
       goto(localizedPath);
     },
   });
@@ -586,7 +674,7 @@ Per permettere agli utenti di cambiare lingua, aggiorna l'URL.
   {#each availableLocales as localeEl}
     <li>
       <a
-        href={getLocalizedUrl($page.url.pathname, localeEl)}
+        href={getLocalizedUrl(page.url.pathname, localeEl)}
         onclick={(e) => {
           e.preventDefault();
           setLocale(localeEl); // Imposterà la locale nello store e attiverà onLocaleChange
@@ -605,7 +693,7 @@ Per permettere agli utenti di cambiare lingua, aggiorna l'URL.
 ```
 
 </Step>
-<Step number={10} title="Aggiungere un proxy backend" isOptional={true}>
+<Step number={11} title="Aggiungere un proxy backend" isOptional={true}>
 
 Per aggiungere un proxy backend alla tua applicazione SvelteKit, puoi usare la funzione `intlayerProxy` fornita dal plugin `vite-intlayer`. Questo plugin rileverà automaticamente la migliore locale per l'utente basandosi sull'URL, i cookie e le preferenze della lingua del browser.
 
@@ -632,7 +720,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={11} title="Configurare l'editor / CMS di intlayer" isOptional={true}>
+<Step number={12} title="Configurare l'editor / CMS di intlayer" isOptional={true}>
 
 Per configurare l'editor di intlayer, devi seguire la [documentazione dell'editor di intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_visual_editor.md).
 
@@ -649,6 +737,8 @@ Per poter visualizzare il selettore dell'editor intlayer, dovrai utilizzare la s
   import { useIntlayer } from "svelte-intlayer";
 
   const content = useIntlayer("component");
+
+  const Component = $derived($content.component);
 </script>
 
 <div>
@@ -657,12 +747,12 @@ Per poter visualizzare il selettore dell'editor intlayer, dovrai utilizzare la s
   <h1>{$content.title}</h1>
 
   <!-- Renderizza il contenuto come componente (richiesto dall'editor) -->
-  {@const Component = $content.component}<Component />
+  <Component />
 </div>
 ```
 
 </Step>
-<Step number={1} title="Estrarre il contenuto dei tuoi componenti" isOptional={true}>
+<Step number={13} title="Estrarre il contenuto dei tuoi componenti" isOptional={true}>
 
 Se hai una base di codice esistente, trasformare migliaia di file può richiedere molto tempo.
 
@@ -835,7 +925,7 @@ Sì. Il [plugin di sincronizzazione JSON](https://github.com/aymericzip/intlayer
 </Question>
 <Question title="Devo spostare il mio contenuto chiave per chiave?">
 
-No. Esegui `npx intlayer extract` e Intlayer legge i tuoi componenti, estrae le stringhe visibili all'utente e scrive un file `.content` accanto a ciascuno, così puoi rivedere un diff invece di copiare le stringhe in un catalogo una alla volta. Il passo 12 di questa guida lo illustra.
+No. Esegui `npx intlayer extract` e Intlayer legge i tuoi componenti, estrae le stringhe visibili all'utente e scrive un file `.content` accanto a ciascuno, così puoi rivedere un diff invece di copiare le stringhe in un catalogo una alla volta. Il passo 13 di questa guida lo illustra.
 
 Per una pipeline completamente automatizzata, il [Compilatore Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/compiler.md) fa lo stesso in fase di build: analizza il tuo codice sorgente JSX, TSX, Vue e Svelte ad ogni modifica, genera i dizionari e li mantiene sincronizzati attraverso l'hot module replacement, così non ci sono affatto chiavi da mantenere a mano.
 
@@ -859,19 +949,19 @@ Cinque componenti, tutti opzionali:
 </Question>
 <Question title="Intlayer funziona con il rendering lato server e il prerendering di SvelteKit?">
 
-Sì. Il passo 7 copre il rilevamento della locale lato server in `hooks.server.ts`, così la prima risposta HTML porta già la lingua giusta, che è ciò che leggono i motori di ricerca e i crawler social. Le rotte prerenderizzate risolvono il loro contenuto in fase di build.
+Sì. Il passo 8 copre il rilevamento della locale lato server in `hooks.server.ts`, così la prima risposta HTML porta già la lingua giusta, che è ciò che leggono i motori di ricerca e i crawler social. Le rotte prerenderizzate risolvono il loro contenuto in fase di build.
 
 </Question>
 <Question title="Come configuro le rotte localizzate e i link internazionalizzati?">
 
-Lo coprono i passi 6 e 8. Un segmento di locale sull'albero delle rotte più `getLocalizedUrl` per i link mantiene la navigazione all'interno della lingua attiva, e `routing.mode` decide se la locale predefinita ha il prefisso. Vedi il [riferimento di configurazione](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/configuration.md).
+Lo coprono i passi 7 e 9. Un segmento di locale sull'albero delle rotte più `localizeHref` per i link mantiene la navigazione all'interno della lingua attiva, e `routing.mode` decide se la locale predefinita ha il prefisso. Vedi il [riferimento di configurazione](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/configuration.md).
 
 - [riferimento di configurazione](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/configuration.md)
 
 </Question>
 <Question title="Come costruisco un selettore di lingua in Svelte?">
 
-Lo mostra il passo 9. `useLocale` espone la locale attiva, le locale dichiarate e un setter che persiste la scelta in un cookie, mentre `getLocalizedUrl` riscrive il percorso corrente così il lettore resta sulla stessa pagina dopo il cambio.
+Lo mostra il passo 10. `useLocale` espone la locale attiva, le locale dichiarate e un setter che persiste la scelta in un cookie, mentre `getLocalizedUrl` riscrive il percorso corrente così il lettore resta sulla stessa pagina dopo il cambio.
 
 </Question>
 <Question title="Come traduco un'app SvelteKit automaticamente con l'AI?">

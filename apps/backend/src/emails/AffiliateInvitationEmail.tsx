@@ -12,7 +12,7 @@ import {
   Section,
   Tailwind,
   Text,
-} from '@react-email/components';
+} from 'react-email';
 
 export type AffiliateInvitationEmailProps = {
   inviteLink: string;
@@ -92,3 +92,4 @@ export const AffiliateInvitationEmailPL = AffiliateInvitationEmail;
 export const AffiliateInvitationEmailID = AffiliateInvitationEmail;
 export const AffiliateInvitationEmailVI = AffiliateInvitationEmail;
 export const AffiliateInvitationEmailUK = AffiliateInvitationEmail;
+export const AffiliateInvitationEmailHE_IL = AffiliateInvitationEmail;

@@ -2,6 +2,7 @@ import {
   type AIConfig,
   type AIOptions,
   AIProvider,
+  type ComponentContext,
   type TranslateJSONResultData,
   translateJSON as translateJSONAI,
 } from '@intlayer/ai';
@@ -19,6 +20,8 @@ export type TranslateJSONOptions<T = JSON> = {
   aiConfig: AIConfig;
   mode: 'complete' | 'review';
   applicationContext?: string;
+  /** Component the content was extracted from, used as translation context. */
+  componentContext?: ComponentContext;
 };
 
 export { AIProvider, type TranslateJSONResultData };

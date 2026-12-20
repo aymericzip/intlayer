@@ -1,5 +1,5 @@
 // @vitest-environment node
-import '@angular/compiler';
+import { beforeEach, describe, expect, it, vi } from 'bun:test';
 import {
   type Injector,
   Injector as InjectorClass,
@@ -7,7 +7,6 @@ import {
   signal,
 } from '@angular/core';
 import { firstValueFrom, of } from 'rxjs';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@intlayer/config/built', () => ({
   internationalization: { defaultLocale: 'en', locales: ['en', 'fr'] },
@@ -54,6 +53,7 @@ const {
   provideTranslateLoader,
   provideTranslateService,
   TranslateLoader,
+  TranslateDefaultParser,
   TranslatePipe,
   TranslateService,
   translate,
@@ -74,6 +74,37 @@ describe('ngx-translate compat adapter', () => {
     service = injector.get(TranslateService);
   });
 
+  it('passes interpolation context through custom parser hooks', () => {
+    class ContextParser extends TranslateDefaultParser {
+      protected formatValue(
+        value: unknown,
+        context?: { lang?: string }
+      ): string {
+        return `${context?.lang}:${String(value)}`;
+      }
+    }
+    const parser = new ContextParser();
+    const context = { key: 'greeting', lang: 'fr' };
+    expect(
+      parser.interpolate('Hello {{ name }}', { name: 'Ada' }, context)
+    ).toBe('Hello fr:Ada');
+    expect(
+      parser.interpolate(
+        (_params, receivedContext) => receivedContext?.key ?? '',
+        {},
+        context
+      )
+    ).toBe('greeting');
+  });
+
+  it('reports the key and supplying language for compiled fallback translations', () => {
+    service.setCompiledTranslation('en', {
+      contextual: (_params, context) => `${context?.key}:${context?.lang}`,
+    });
+    service.use('fr');
+    expect(service.instant('contextual')).toBe('contextual:en');
+  });
+
   it('resolves keys through the intlayer dictionaries', () => {
     expect(service.instant('home.title', { name: 'Ada' })).toBe('Hello Ada');
     expect(service.instant('home.items', { count: 3 })).toBe('3 items');
@@ -83,6 +114,16 @@ describe('ngx-translate compat adapter', () => {
       missing: 'missing',
     });
     expect(service.instant('')).toBe('');
+  });
+
+  it('translates an ordered list with duplicates and missing keys', () => {
+    const keys = ['home.title', 'missing', 'home.title'] as const;
+    expect(service.instantArray(keys, { name: 'Ada' }, 'fr')).toEqual([
+      'Bonjour Ada',
+      'missing',
+      'Bonjour Ada',
+    ]);
+    expect(service.instantArray([])).toEqual([]);
   });
 
   it('shares the language with angular-intlayer', () => {

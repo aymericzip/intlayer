@@ -1,5 +1,5 @@
 import viteLogo from '/vite.svg';
-import type { FC, ReactNode } from 'react';
+import { type FC, Fragment, type ReactNode } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import {
   useCompact,
@@ -346,8 +346,8 @@ const BenchmarkTable: FC = () => {
         </thead>
         <tbody>
           {sections.map((section) => (
-            <>
-              <tr key={section.label}>
+            <Fragment key={section.label}>
+              <tr>
                 <td colSpan={4} style={sectionHdr}>
                   {section.label}
                 </td>
@@ -385,7 +385,7 @@ const BenchmarkTable: FC = () => {
                   </tr>
                 );
               })}
-            </>
+            </Fragment>
           ))}
         </tbody>
       </table>

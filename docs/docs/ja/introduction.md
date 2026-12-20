@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-10-08
+updatedAt: 2026-12-10
 priority: 10
 title: "Intlayer を始める：あらゆるフレームワークの i18n"
 description: Intlayerの仕組みを学びましょう。アプリケーションでIntlayerが使用するステップを確認します。異なるパッケージが何を行うかを発見します。
@@ -20,7 +20,7 @@ history:
 author: aymericzip
 ---
 
-# Intlayer ドキュメント
+# ドキュメント
 
 公式のIntlayerドキュメントへようこそ！ここでは、Next.js、React、Vite、Express、またはその他のJavaScript環境を使用しているかどうかにかかわらず、国際化（i18n）のすべてのニーズに合わせてIntlayerを統合、構成、およびマスターするために必要なすべてを見つけることができます。
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-10-08
+updatedAt: 2026-12-12
 priority: 8
 title: "Intlayer 配置（intlayer.config.ts）"
 description: 了解如何为您的应用程序配置 Intlayer。了解可用于根据您的需求自定义 Intlayer 的各种设置和选项。
@@ -15,6 +15,15 @@ slugs:
   - concept
   - configuration
 history:
+  - version: 9.11.0
+    date: 2026-12-08
+    changes: "默认在 `excludedPath` 中排除 test 和 spec 文件"
+  - version: 9.10.0
+    date: 2026-12-04
+    changes: "新增 `preset` 字段，用于继承配置文件"
+  - version: 9.9.7
+    date: 2026-12-02
+    changes: "默认提取 `description`；新增 `compiler.extractAttributes`、`compiler.extractComponentProps` 和 `compiler.cache` 选项"
   - version: 9.3.3
     date: 2026-08-22
     changes: "安装 `@intlayer/analytics` 后默认启用分析功能"
@@ -117,7 +126,7 @@ history:
 author: aymericzip
 ---
 
-# Intlayer 配置文档
+# 配置
 
 ## 概述
 
@@ -152,6 +161,11 @@ import { z } from "zod";
  * 包含所有可用选项的 Intlayer 配置文件示例。
  */
 const config: IntlayerConfig = {
+  /**
+   * 基于另一个 Intlayer 配置文件预设配置。
+   * 路径相对于声明它的文件解析
+   */
+  preset: "../../packages/i18n/intlayer.config.ts",
   /**
    * 国际化设置配置。
    */
@@ -809,9 +823,9 @@ routing: {
 
 **基本配置（默认值）**:
 
-```typescript
+```typescript fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-// intlayer.config.ts
+
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
@@ -829,9 +843,9 @@ export default config;
 
 **符合 GDPR 的配置**:
 
-```typescript
+```typescript fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-// intlayer.config.ts
+
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
@@ -861,9 +875,9 @@ export default config;
 
 **搜索参数 (Search Params) 模式**:
 
-```typescript
+```typescript fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-// intlayer.config.ts
+
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
@@ -881,9 +895,9 @@ export default config;
 
 **具有自定义存储的无前缀模式**:
 
-```typescript
+```typescript fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-// intlayer.config.ts
+
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
@@ -904,8 +918,7 @@ export default config;
 
 **具有动态路径的自定义 URL 重写**:
 
-```typescript
-// intlayer.config.ts
+```typescript fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
 import { nextjsRewrite } from "intlayer/routing";
 
@@ -941,14 +954,14 @@ export default config;
 
 有关应用程序中如何管理内容、目录名称、文件扩展名以及派生配置的设置。
 
-| 字段             | 说明                                                         | 类型       | 默认值                                                                                                                                                                    | 示例                                                                                                                                                                                  | 备注                                                                                                      |
-| ---------------- | ------------------------------------------------------------ | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `watch`          | 指示 Intlayer 是否应监控内容声明文件中的更改以重新生成字典。 | `boolean`  | `true`                                                                                                                                                                    |                                                                                                                                                                                       |                                                                                                           |
-| `fileExtensions` | 编译字典期间扫描的文件扩展名。                               | `string[]` | `['.content.ts', '.content.js', '.content.cjs', '.content.mjs', '.content.json', '.content.json5', '.content.jsonc', '.content.tsx', '.content.jsx']`                     | `['.data.ts', '.data.js', '.data.json']`                                                                                                                                              | 可帮助避免自定义冲突。                                                                                    |
-| `contentDir`     | 内容定义文件 (`.content.*`) 所在目录的路径。                 | `string[]` | `['.']`                                                                                                                                                                   | `['src', '../../ui-library', require.resolve("@my-package/content"), '@my-package/content']`                                                                                          | 用于内容文件跟踪和字典重新生成。                                                                          |
-| `codeDir`        | 代码所在的路径目录，相对于基础目录。                         | `string[]` | `['.']`                                                                                                                                                                   | `['src', '../../ui-library']`                                                                                                                                                         | • 用于跟踪代码文件转换（删除不必要的部分、优化）。<br/>• 与 `contentDir` 分离可提高性能。                 |
-| `excludedPath`   | 要从内容扫描中排除的目录。                                   | `string[]` | `['**/node_modules/**', '**/dist/**', '**/build/**', '**/.intlayer/**', '**/.next/**', '**/.nuxt/**', '**/.expo/**', '**/.vercel/**', '**/.turbo/**', '**/.tanstack/**']` |                                                                                                                                                                                       | 目前未使用；计划在未来使用。                                                                              |
-| `formatCommand`  | Intlayer 本地写入内容文件时对其进行格式化的命令。            | `string`   | `undefined`                                                                                                                                                               | `'npx prettier --write "{{file}}" --log-level silent'` (Prettier), `'npx biome format "{{file}}" --write --log-level none'` (Biome), `'npx eslint --fix "{{file}}" --quiet'` (ESLint) | • `{{file}}` 将被替换为文件路径。<br/>• 如果未定义，Intlayer 会尝试推断（测试 prettier, biome, eslint）。 |
+| 字段             | 说明                                                         | 类型       | 默认值                                                                                                                                                                                                                                        | 示例                                                                                                                                                                                                                                                   | 备注                                                                                                                 |
+| ---------------- | ------------------------------------------------------------ | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| `watch`          | 指示 Intlayer 是否应监控内容声明文件中的更改以重新生成字典。 | `boolean`  | `true`                                                                                                                                                                                                                                        |                                                                                                                                                                                                                                                        |                                                                                                                      |
+| `fileExtensions` | 编译字典期间扫描的文件扩展名。                               | `string[]` | `['.content.ts', '.content.js', '.content.cjs', '.content.mjs', '.content.json', '.content.json5', '.content.jsonc', '.content.tsx', '.content.jsx']`                                                                                         | `['.data.ts', '.data.js', '.data.json']`                                                                                                                                                                                                               | 可帮助避免自定义冲突。                                                                                               |
+| `contentDir`     | 内容定义文件 (`.content.*`) 所在目录的路径。                 | `string[]` | `['.']`                                                                                                                                                                                                                                       | `['src', '../../ui-library', require.resolve("@my-package/content"), '@my-package/content']`                                                                                                                                                           | 用于内容文件跟踪和字典重新生成。                                                                                     |
+| `codeDir`        | 代码所在的路径目录，相对于基础目录。                         | `string[]` | `['.']`                                                                                                                                                                                                                                       | `['src', '../../ui-library']`                                                                                                                                                                                                                          | • 用于跟踪代码文件转换（删除不必要的部分、优化）。<br/>• 与 `contentDir` 分离可提高性能。                            |
+| `excludedPath`   | 从内容搜索和代码扫描中排除的 glob 模式。                     | `string[]` | `['**/node_modules/**', '**/dist/**', '**/build/**', '**/.intlayer/**', '**/.next/**', '**/.nuxt/**', '**/.expo/**', '**/.vercel/**', '**/.turbo/**', '**/.tanstack/**', '**/.output/**', '**/.svelte-kit/**', '**/*.test.*', '**/*.spec.*']` | `['**/node_modules/**', '**/*.stories.*']`                                                                                                                                                                                                             | • 匹配的文件不会被读取为内容定义文件。<br/>• VS Code 扩展不会建议从这些文件中提取内容。<br/>• 设置后将替换默认列表。 |
+| `formatCommand`  | Intlayer 本地写入内容文件时对其进行格式化的命令。            | `string`   | `undefined`                                                                                                                                                                                                                                   | `'npx oxfmt "{{file}}"'` (oxfmt), `'vp fmt "{{file}}"'` (Vite+), `'npx prettier --write "{{file}}" --log-level silent'` (Prettier), `'npx biome format "{{file}}" --write --log-level none'` (Biome), `'npx eslint --fix "{{file}}" --quiet'` (ESLint) | • `{{file}}` 将被替换为文件路径。<br/>• 如果未定义，Intlayer 会尝试推断（测试 prettier, biome, eslint）。            |
 
 ### 系统配置
 
@@ -1080,14 +1093,17 @@ Intlayer 支持多个 AI 提供商，以提供最大的灵活性。当前支持�
 
 控制 Intlayer 编译器的设置，该编译器直接从组件中收集字典。
 
-| 字段                  | 说明                                                                                                                                                                                                                                                                          | 类型                                                                                                            | 默认值      | 示例                                                                                                                                                     | 备注                                                                                                                                       |
-| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `enabled`             | 指示编译器是否应处于活动状态以收集字典。                                                                                                                                                                                                                                      | `boolean` &#124; <br/> `'build-only'`                                                                           | `true`      | `'build-only'`                                                                                                                                           | `'build-only'` 在开发过程中跳过编译器以实现更快构建；仅在构建命令期间运行。                                                                |
-| `dictionaryKeyPrefix` | 收集的字典键的前缀。                                                                                                                                                                                                                                                          | `string`                                                                                                        | `''`        | `'my-prefix-'`                                                                                                                                           | 加在生成的键（基于文件名）之前以避免冲突。                                                                                                 |
-| `saveComponents`      | 转换组件后是否应将其保存。                                                                                                                                                                                                                                                    | `boolean`                                                                                                       | `false`     |                                                                                                                                                          | • 如果为 `true`，原始文件将被转换后的版本覆盖。<br/>• 允许运行一次编译器后将其删除。                                                       |
-| `output`              | 确定输出文件路径。替换 `outputDir`。支持模板变量：`{{fileName}}`, <br/> `{{key}}`, <br/> `{{locale}}`, <br/> `{{extension}}`, <br/> `{{componentFileName}}`, <br/> `{{componentExtension}}`, <br/> `{{format}}`, <br/> `{{componentFormat}}`, <br/> `{{componentDirPath}}` 。 | `boolean` &#124; <br/> `FilePathPattern` &#124; <br/> `Partial<Record<Locale, boolean &#124; FilePathPattern>>` | `undefined` | `'./{{fileName}}{{extension}}'` <br/> `'/locales/{{locale}}/{{key}}.json'` <br/> `{ en: ({ key }) => './locales/en/${key}.json', fr: '...', es: false }` | • `./` 路径相对于组件目录解析。<br/>• `/` 路径相对于项目基础。 <br/>• `{{locale}}` 启用按区域设置生成。<br/>• 支持按区域设置的对象表示法。 |
-| `noMetadata`          | 如果为 `true`，编译器会从输出中删除字典元数据（键、内容包装器）。                                                                                                                                                                                                             | `boolean`                                                                                                       | `false`     | `false` → `{"key":"my-key","content":{"key":"value"}}` <br/> `true` → `{"key":"value"}`                                                                  | • 对于 i18next 格式或 ICU MessageFormat JSON 输出非常有用。<br/>• 与 `loadJSON` 插件很好地配合。                                           |
-| `dictionaryKeyPrefix` | 字典键前缀                                                                                                                                                                                                                                                                    | `string`                                                                                                        | `''`        |                                                                                                                                                          | 为提取的字典键添加可选前缀                                                                                                                 |
+| 字段                    | 说明                                                                                                                                                                                                                                                                          | 类型                                                                                                            | 默认值      | 示例                                                                                                                                                     | 备注                                                                                                                                                    |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled`               | 指示编译器是否应处于活动状态以收集字典。                                                                                                                                                                                                                                      | `boolean` &#124; <br/> `'build-only'`                                                                           | `true`      | `'build-only'`                                                                                                                                           | `'build-only'` 在开发过程中跳过编译器以实现更快构建；仅在构建命令期间运行。                                                                             |
+| `dictionaryKeyPrefix`   | 收集的字典键的前缀。                                                                                                                                                                                                                                                          | `string`                                                                                                        | `''`        | `'my-prefix-'`                                                                                                                                           | 加在生成的键（基于文件名）之前以避免冲突。                                                                                                              |
+| `saveComponents`        | 转换组件后是否应将其保存。                                                                                                                                                                                                                                                    | `boolean`                                                                                                       | `false`     |                                                                                                                                                          | • 如果为 `true`，原始文件将被转换后的版本覆盖。<br/>• 允许运行一次编译器后将其删除。                                                                    |
+| `output`                | 确定输出文件路径。替换 `outputDir`。支持模板变量：`{{fileName}}`, <br/> `{{key}}`, <br/> `{{locale}}`, <br/> `{{extension}}`, <br/> `{{componentFileName}}`, <br/> `{{componentExtension}}`, <br/> `{{format}}`, <br/> `{{componentFormat}}`, <br/> `{{componentDirPath}}` 。 | `boolean` &#124; <br/> `FilePathPattern` &#124; <br/> `Partial<Record<Locale, boolean &#124; FilePathPattern>>` | `undefined` | `'./{{fileName}}{{extension}}'` <br/> `'/locales/{{locale}}/{{key}}.json'` <br/> `{ en: ({ key }) => './locales/en/${key}.json', fr: '...', es: false }` | • `./` 路径相对于组件目录解析。<br/>• `/` 路径相对于项目基础。 <br/>• `{{locale}}` 启用按区域设置生成。<br/>• 支持按区域设置的对象表示法。              |
+| `noMetadata`            | 如果为 `true`，编译器会从输出中删除字典元数据（键、内容包装器）。                                                                                                                                                                                                             | `boolean`                                                                                                       | `false`     | `false` → `{"key":"my-key","content":{"key":"value"}}` <br/> `true` → `{"key":"value"}`                                                                  | • 对于 i18next 格式或 ICU MessageFormat JSON 输出非常有用。<br/>• 与 `loadJSON` 插件很好地配合。                                                        |
+| `extractAttributes`     | 除内置的 `title`、`description`、`placeholder`、`alt`、`aria-label` 和 `label` 外，在每个元素上额外提取的属性。                                                                                                                                                               | `string[]`                                                                                                      | `undefined` | `['subtitle', 'tooltip']`                                                                                                                                | • 适用于 React、Vue 和 Svelte 组件。                                                                                                                    |
+| `extractComponentProps` | 同时提取组件中类似文案的字符串 props（`<SettingsRow hint="Shown in the sidebar" />`）。                                                                                                                                                                                       | `boolean`                                                                                                       | `false`     | `true`                                                                                                                                                   | • 仅适用于首字母大写的元素，且值包含两个或更多单词。<br/>• 标识符和样式类 props 永远不会被提取：`className`、`variant`、`href`、`*Id`、`data-*`、`on*`… |
+| `cache`                 | 当组件的源码、编译器配置及其内容声明自上次构建以来均未更改时，复用该组件的提取结果。                                                                                                                                                                                          | `boolean`                                                                                                       | `true`      | `false`                                                                                                                                                  | • 结果存储在 `.intlayer/cache/compiler` 中。<br/>• 编辑组件或其内容文件只会重新提取该组件。                                                             |
+| `dictionaryKeyPrefix`   | 字典键前缀                                                                                                                                                                                                                                                                    | `string`                                                                                                        | `''`        |                                                                                                                                                          | 为提取的字典键添加可选前缀                                                                                                                              |
 
 ### 自定义架构 (Custom Schemas)
 
@@ -1108,6 +1124,11 @@ Intlayer 支持多个 AI 提供商，以提供最大的灵活性。当前支持�
 <Question title="intlayer.config.ts 文件应该放在哪里？">
 
 放在项目的根目录下，与 `package.json` 同级。Intlayer 还支持 `intlayer.config.js`、`intlayer.config.mjs`、`intlayer.config.cjs` 以及 JSON 格式，因此您可以根据项目使用的模块系统自由选择。
+
+</Question>
+<Question title="monorepo 中的多个应用可以共享同一份配置吗？">
+
+可以。把共用的设置（语言环境、AI 提供商……）放在一个文件中，然后让每个应用的 `preset` 字段指向它：`preset: "../../packages/i18n/intlayer.config.ts"`。每个应用只声明不同的部分，且其值优先。
 
 </Question>
 <Question title="i18n 会给我的 bundle 体积增加多少？">

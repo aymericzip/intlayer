@@ -24,6 +24,7 @@ import type {
   InsertionContent,
   MarkdownContent,
 } from '@intlayer/core/transpiler';
+import { defineLazyProperty } from '@intlayer/core/utils';
 import type { KeyPath } from '@intlayer/types/keyPath';
 import type {
   DeclaredLocales,
@@ -248,8 +249,8 @@ export const insertionPlugin: Plugins =
                 ...subProps,
                 children: node,
                 plugins: (props.plugins ?? ([] as Plugins[])).filter(
-                    (plugin) => plugin.id !== 'intlayer-node-plugin'
-                  ),
+                  (plugin) => plugin.id !== 'intlayer-node-plugin'
+                ),
               });
 
               return (values: {
@@ -302,7 +303,7 @@ const MarkdownSuspenseRenderer: FC<Record<string, any>> = ({
     'markdown-renderer-plugin',
     markdownRendererModulePromise!
   );
-  return createElement(MarkdownRendererPlugin as any, { ...props, children });
+  return createElement(MarkdownRendererPlugin as any, props, children);
 };
 
 /** Markdown string plugin. Replaces string node with a component that render the markdown. */
@@ -318,8 +319,6 @@ export const markdownStringPlugin: Plugins =
             ...rest
           } = props;
 
-          const metadata = getMarkdownMetadata(node) ?? {};
-
           const metadataPlugins: Plugins = {
             id: 'markdown-metadata-plugin',
             canHandle: (metadataNode) =>
@@ -327,6 +326,7 @@ export const markdownStringPlugin: Plugins =
               typeof metadataNode === 'number' ||
               typeof metadataNode === 'boolean' ||
               !metadataNode,
+            // Renders its own value, not the markdown it comes from
             transform: (metadataNode, props) =>
               renderIntlayerNode({
                 ...props,
@@ -334,42 +334,52 @@ export const markdownStringPlugin: Plugins =
                 children:
                   process.env.INTLAYER_EDITOR_ENABLED !== 'false' &&
                   editor.enabled ? (
-                    <ContentSelector {...rest}>{node}</ContentSelector>
+                    <ContentSelector {...rest}>{metadataNode}</ContentSelector>
                   ) : (
-                    node
+                    metadataNode
                   ),
               }),
           };
 
-          // Transform metadata while keeping the same structure
-          const metadataNodes = deepTransformNode(metadata, {
-            plugins: [metadataPlugins],
-            dictionaryKey: rest.dictionaryKey,
-            keyPath: [],
-          });
+          // The front matter is parsed on the first read of `.metadata`:
+          // most markdown is only rendered
+          let metadataNodes: unknown;
+          const getMetadataNodes = () =>
+            (metadataNodes ??= deepTransformNode(
+              getMarkdownMetadata(node) ?? {},
+              {
+                plugins: [metadataPlugins],
+                dictionaryKey: rest.dictionaryKey,
+                keyPath: [],
+              }
+            ));
 
           const render = (components?: HTMLComponents) =>
-            renderIntlayerNode({
-              ...props,
-              value: node,
-              children:
-                process.env.INTLAYER_EDITOR_ENABLED !== 'false' &&
-                editor.enabled ? (
-                  <ContentSelector {...rest}>
+            defineLazyProperty(
+              renderIntlayerNode({
+                ...props,
+                value: node,
+                children:
+                  process.env.INTLAYER_EDITOR_ENABLED !== 'false' &&
+                  editor.enabled ? (
+                    <ContentSelector {...rest}>
+                      <MarkdownSuspenseRenderer
+                        {...rest}
+                        components={components}
+                      >
+                        {node}
+                      </MarkdownSuspenseRenderer>
+                    </ContentSelector>
+                  ) : (
                     <MarkdownSuspenseRenderer {...rest} components={components}>
                       {node}
                     </MarkdownSuspenseRenderer>
-                  </ContentSelector>
-                ) : (
-                  <MarkdownSuspenseRenderer {...rest} components={components}>
-                    {node}
-                  </MarkdownSuspenseRenderer>
-                ),
-              additionalProps: {
-                metadata: metadataNodes,
-                use: render,
-              },
-            });
+                  ),
+                additionalProps: { use: render },
+              }),
+              'metadata',
+              getMetadataNodes
+            );
 
           return render();
         },

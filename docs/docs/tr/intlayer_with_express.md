@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-05-31
+updatedAt: 2026-12-09
 priority: 9
 title: "Express i18n - Uygulamanızı çevirmek için eksiksiz kılavuz"
 description: "Express'te Intlayer kurulumu: middleware ile her istekte locale algılama, API yanıtlarını ve hata mesajlarını çevirme, uçtan uca tip güvenliği."
@@ -59,9 +59,9 @@ Arka ucu uluslararasılaştırarak, uygulamanız sadece kültürel farklılıkla
 
 See [Application Template](https://github.com/aymericzip/intlayer-express-template) on GitHub.
 
-### Kurulum
+### `intlayer init` ile hızlı kurulum
 
-`express-intlayer` kullanmaya başlamak için paketi npm kullanarak yükleyin:
+Projenizin kök dizininde `init` komutunu çalıştırın:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -79,9 +79,27 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` bayrağı isteğe bağlıdır. Bir yapay zeka aracısıysanız `intlayer-cli init` kullanın.
+Komut Express ve paket yöneticinizi algılar, ardından:
 
-> Bu komut ortamınızı algılayacak ve gerekli paketleri yükleyecektir. Örneğin:
+- Intlayer paketlerini yükler
+- `intlayer.config.ts` yapılandırma dosyasını oluşturur
+- Intlayer tiplerini `tsconfig.json` dosyasına, `.intlayer` klasörünü `.gitignore` dosyasına ekler
+- Intlayer middleware'ini sunucunuzun giriş dosyasına kaydeder (`app.use(intlayer())`)
+- projeniz ESLint, oxlint veya Prettier kullanıyorsa Intlayer lint ve Prettier plugin'lerini kaydeder
+
+`--interactive` ile ayrıca içeriğinizi nasıl tanımladığınızı sorar, ardından isteğe bağlı araçlar eklemenizi sağlar: AI ile çeviri, GitHub Actions workflow'ları, agent skill'leri, MCP sunucusu, VS Code eklentisi ve CMS.
+
+> AI agent'ları ve CI job'ları prompt'lara yanıt veremez: `npx intlayer init` komutunu `--interactive` olmadan çalıştırın.
+
+Komut zaten kurulu olanı atlar, bu yüzden güvenle yeniden çalıştırabilirsiniz. Tüm seçenekler ve alt komutlar için [`init` komutu referansına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/init.md) bakın.
+
+- [`init` komutu referansı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/init.md)
+
+`init` komutunu çalıştırdıysanız aşağıdaki kurulum ve yapılandırma tamamlanmıştır: oluşturulan dosyaları kontrol edin ve locale'lerinizi `intlayer.config.ts` dosyasına ekleyin.
+
+### Kurulum
+
+Paketleri paket yöneticinizle yükleyin:
 
 ```bash packageManager="npm"
 npm install intlayer express-intlayer

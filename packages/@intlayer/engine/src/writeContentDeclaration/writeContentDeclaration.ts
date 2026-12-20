@@ -1,14 +1,14 @@
-import { execSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { basename, dirname, extname, join, resolve } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { COMPILER_NO_METADATA } from '@intlayer/config/defaultValues';
+import { normalizePath } from '@intlayer/config/utils';
 import type { Locale } from '@intlayer/types/allLocales';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import type { LocalesValues } from '@intlayer/types/module_augmentation';
-import { detectFormatCommand } from '../detectFormatCommand';
+import { runFormatCommand } from '../detectFormatCommand';
 import { readDictionariesFromDisk } from '../utils/readDictionariesFromDisk';
 import type { DictionaryStatus } from './dictionaryStatus';
 import { formatContentDeclaration } from './renderContentDeclaration';
@@ -21,6 +21,16 @@ type WriteContentDeclarationOptions = {
   newDictionariesPath?: string;
   localeList?: LocalesValues[];
   fallbackLocale?: Locale;
+  /**
+   * Skip the project formatter after writing. A formatter call spawns a
+   * process synchronously, which dominates bulk writes (compiler builds).
+   */
+  skipFormat?: boolean;
+  /**
+   * Already loaded unmerged dictionaries, to avoid reading every dictionary
+   * from disk on each write.
+   */
+  unmergedDictionaries?: Record<string, Dictionary[]>;
 };
 
 const defaultOptions = {
@@ -36,16 +46,18 @@ export const writeContentDeclaration = async (
   const { baseDir } = system;
 
   const noMetadata = compiler?.noMetadata ?? COMPILER_NO_METADATA;
-  const { newDictionariesPath, localeList } = {
+  const { newDictionariesPath, localeList, skipFormat } = {
     ...defaultOptions,
     ...options,
   };
 
   const newDictionaryLocationPath = join(baseDir, newDictionariesPath);
 
-  const unmergedDictionariesRecord = readDictionariesFromDisk<
-    Record<string, Dictionary[]>
-  >(configuration.system.unmergedDictionariesDir);
+  const unmergedDictionariesRecord =
+    options?.unmergedDictionaries ??
+    readDictionariesFromDisk<Record<string, Dictionary[]>>(
+      configuration.system.unmergedDictionariesDir
+    );
   const unmergedDictionaries = unmergedDictionariesRecord[
     dictionary.key
   ] as Dictionary[];
@@ -65,7 +77,7 @@ export const writeContentDeclaration = async (
 
     const filePath = resolve(
       configuration.system.baseDir,
-      existingDictionary.filePath
+      normalizePath(existingDictionary.filePath)
     );
 
     // Up to date, nothing to do
@@ -80,20 +92,27 @@ export const writeContentDeclaration = async (
       filePath,
       formattedContentDeclaration,
       configuration,
-      noMetadata
+      noMetadata,
+      skipFormat
     );
 
     return { status: 'updated', path: filePath };
   }
 
   if (dictionary.filePath) {
-    const filePath = resolve(configuration.system.baseDir, dictionary.filePath);
+    // A dictionary pushed from Windows may carry `\` separators: on POSIX
+    // they would end up in the file name instead of creating directories
+    const filePath = resolve(
+      configuration.system.baseDir,
+      normalizePath(dictionary.filePath)
+    );
 
     await writeFileWithDirectories(
       filePath,
       formattedContentDeclaration,
       configuration,
-      noMetadata
+      noMetadata,
+      skipFormat
     );
 
     return { status: 'created', path: filePath };
@@ -109,7 +128,8 @@ export const writeContentDeclaration = async (
     contentDeclarationPath,
     formattedContentDeclaration,
     configuration,
-    noMetadata
+    noMetadata,
+    skipFormat
   );
 
   return {
@@ -122,7 +142,8 @@ const writeFileWithDirectories = async (
   absoluteFilePath: string,
   dictionary: Dictionary,
   configuration: IntlayerConfig,
-  noMetadata?: boolean
+  noMetadata?: boolean,
+  skipFormat = false
 ): Promise<void> => {
   // Extract the directory from the file path
   const dir = dirname(absoluteFilePath);
@@ -154,11 +175,23 @@ const writeFileWithDirectories = async (
       }
     }
 
-    const transformedContent = transformJSONFile(
+    const isNewFile = !existsSync(absoluteFilePath);
+
+    // Keep the existing end-of-file newline (new files get one): a build that
+    // skips the formatter must not rewrite every declaration over it.
+    const shouldEndWithNewline = isNewFile || fileContent.endsWith('\n');
+    const rawTransformedContent = transformJSONFile(
       fileContent,
       dictionary,
       noMetadata
     );
+    const transformedContent =
+      shouldEndWithNewline && !rawTransformedContent.endsWith('\n')
+        ? `${rawTransformedContent}\n`
+        : rawTransformedContent;
+
+    // Unchanged declaration: leave the file (and its mtime) untouched
+    if (!isNewFile && transformedContent === fileContent) return;
 
     // We use standard writeFile because transformedContent is already a string
     const tempDir = configuration.system?.tempDir;
@@ -182,18 +215,7 @@ const writeFileWithDirectories = async (
       throw error;
     }
 
-    const formatCommand = detectFormatCommand(configuration);
-
-    if (formatCommand) {
-      try {
-        execSync(formatCommand.replace('{{file}}', absoluteFilePath), {
-          stdio: 'inherit',
-          cwd: configuration.system.baseDir,
-        });
-      } catch (error) {
-        console.error(error);
-      }
-    }
+    if (!skipFormat) runFormatCommand(absoluteFilePath, configuration);
 
     return;
   }
@@ -213,7 +235,13 @@ const writeFileWithDirectories = async (
     return;
   }
 
-  await writeJSFile(absoluteFilePath, dictionary, configuration, noMetadata);
+  await writeJSFile(
+    absoluteFilePath,
+    dictionary,
+    configuration,
+    noMetadata,
+    skipFormat
+  );
 
   // remove the cache as content has changed
   // Will force a new preparation of the intlayer on next build

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-09-27
+updatedAt: 2026-11-30
 priority: 6
 title: "Language server Intlayer (LSP) untuk IDE Anda"
 description: Pelajari bagaimana language server Intlayer menghadirkan Go-to-Definition, pencarian referensi, pratinjau saat hover, autocomplete kunci, dan diagnostik ke IDE dan agen AI Anda.
@@ -19,6 +19,9 @@ slugs:
   - doc
   - lsp
 history:
+  - version: 9.9.4
+    date: 2026-11-30
+    changes: "Perbaikan pengaturan Zed, pratinjau nilai, serta dukungan Vue, Svelte, dan Astro"
   - version: 9.1.3
     date: 2026-08-10
     changes: "Menambahkan pencarian referensi, hover, autocomplete, dan diagnostik"
@@ -34,18 +37,22 @@ author: aymericzip
 
 ## Fitur
 
-| Fitur                    | Pintasan            | Fungsinya                                                                                                           |
-| ------------------------ | ------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| **Ke definisi**          | `F12` / `Cmd+Klik`  | Melompat dari kunci kamus atau penggunaan field ke deklarasinya di berkas konten                                    |
-| **Cari semua referensi** | `Shift+F12`         | Dari berkas konten, menampilkan setiap lokasi pemanggilan yang memakai kunci atau field tersebut                    |
-| **Hover**                | arahkan kursor      | Melihat field sebuah kamus, atau nilai terjemahan sebuah field, tanpa meninggalkan berkas                           |
-| **Autocomplete**         | `"` `'` `` ` `` `.` | Menyarankan kunci kamus yang dideklarasikan di dalam getter, dan field konten setelah `.` atau saat destrukturisasi |
-| **Diagnostik**           | otomatis            | Memperingatkan saat sebuah kunci tidak dideklarasikan di berkas konten mana pun                                     |
+| Fitur                     | Pintasan            | Fungsinya                                                                                                           |
+| ------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| **Ke definisi**           | `F12` / `Cmd+Klik`  | Melompat dari kunci kamus atau penggunaan field ke deklarasinya di berkas konten                                    |
+| **Cari semua referensi**  | `Shift+F12`         | Dari berkas konten, menampilkan setiap lokasi pemanggilan yang memakai kunci atau field tersebut                    |
+| **Hover**                 | arahkan kursor      | Melihat field sebuah kamus, atau nilai terjemahan sebuah field, tanpa meninggalkan berkas                           |
+| **Autocomplete**          | `"` `'` `` ` `` `.` | Menyarankan kunci kamus yang dideklarasikan di dalam getter, dan field konten setelah `.` atau saat destrukturisasi |
+| **Diagnostik**            | otomatis            | Memperingatkan saat sebuah kunci tidak dideklarasikan di berkas konten mana pun                                     |
+| **Pratinjau nilai**       | otomatis            | Menampilkan nilai setiap field dalam locale default di akhir baris                                                  |
+| **Konten tidak terpakai** | otomatis            | Memudarkan kamus dan field yang tidak dibaca komponen mana pun                                                      |
 
-Ada dua perilaku tambahan yang perlu diketahui:
+Ada beberapa perilaku tambahan yang perlu diketahui:
 
 - **Kamus tergabung**: kunci yang terbagi di beberapa berkas konten mengembalikan satu hasil per berkas, sehingga Anda dapat menuju setiap deklarasi.
 - **Ramah monorepo**: server menyelesaikan `intlayer.config.*` yang _terdekat_ dengan setiap berkas, sehingga beberapa proyek dalam satu workspace masing-masing memiliki kamusnya sendiri.
+- **Dua arah**: di file konten, Go-to-Definition menampilkan komponen yang menggunakan key atau field tersebut.
+- **Vue, Svelte, dan Astro**: single-file component dianalisis melalui blok script-nya.
 
 ### Pemanggilan yang didukung
 
@@ -133,29 +140,43 @@ Jika Go-to-Definition masih tidak bekerja, versi Claude Code Anda mungkin membat
   </Tab>
   <Tab label="Zed" value="zed">
 
-Zed mendukung LSP secara bawaan. Tambahkan server ke pengaturan pengguna Anda:
+Zed hanya menjalankan language server yang didaftarkan oleh Zed sendiri atau oleh sebuah ekstensi, sehingga `@intlayer/lsp` membutuhkan ekstensi **Intlayer**. Entri `lsp.intlayer-lsp.binary` saja di pengaturan (seperti `npx --yes @intlayer/lsp`) tidak menjalankan apa pun.
+
+Instal **Intlayer** dari halaman Extensions Zed. Sampai ekstensi tersebut dipublikasikan di sana, instal [`apps/zed-extension`](https://github.com/aymericzip/intlayer/tree/main/apps/zed-extension) dengan `zed: install dev extension`. Instalasi dev mengompilasi ekstensi, sehingga membutuhkan Rust yang diinstal melalui [rustup](https://rustup.rs) dengan target `wasm32-wasip2` (`rustup target add wasm32-wasip2`).
+
+Ekstensi ini menginstal `@intlayer/lsp` dari npm, menjaganya tetap mutakhir, dan menjalankannya dengan binary Node.js milik Zed di samping language server Zed lainnya: tidak perlu pengaturan apa pun. Untuk melihat nilai field langsung di kode, aktifkan inlay hints:
+
+```json fileName="~/.config/zed/settings.json"
+{
+  "inlay_hints": {
+    "enabled": true,
+    "show_type_hints": false,
+    "show_parameter_hints": false
+  }
+}
+```
+
+`show_type_hints` dan `show_parameter_hints` berlaku untuk semua language server. Mengaturnya ke `false` menyembunyikan hint tipe dan parameter dari TypeScript dan tetap menampilkan nilai Intlayer.
+
+Ekstensi ini juga mendaftarkan [server MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/mcp_server.md) Intlayer, sehingga agent Zed dapat membaca dokumentasi Intlayer dan menjalankan CLI. Aktifkan di pengaturan Agent Panel.
+
+Untuk menjalankan build server yang lain, seperti checkout lokal, atur `lsp.intlayer-lsp.binary`. Ekstensi kemudian menjalankan perintah tersebut, bukan package npm; nilai default `arguments` adalah `["--stdio"]`:
 
 ```json fileName="~/.config/zed/settings.json"
 {
   "lsp": {
     "intlayer-lsp": {
       "binary": {
-        "path": "npx",
-        "arguments": ["--yes", "@intlayer/lsp"]
+        "path": "/usr/local/bin/node",
+        "arguments": [
+          "/path/to/intlayer/packages/@intlayer/lsp/dist/esm/index.mjs",
+          "--stdio"
+        ]
       }
     }
-  },
-  "languages": {
-    "TypeScript": { "language_servers": ["intlayer-lsp", "..."] },
-    "TSX": { "language_servers": ["intlayer-lsp", "..."] },
-    "JavaScript": { "language_servers": ["intlayer-lsp", "..."] },
-    "Vue.js": { "language_servers": ["intlayer-lsp", "..."] },
-    "Svelte": { "language_servers": ["intlayer-lsp", "..."] }
   }
 }
 ```
-
-Placeholder `"..."` mempertahankan language server bawaan Zed berdampingan dengan milik Intlayer.
 
   </Tab>
   <Tab label="Neovim" value="neovim">
@@ -270,13 +291,14 @@ Pada setiap permintaan, server mem-parsing dokumen (via [oxc](https://oxc.rs/)) 
 
 ## Pemecahan masalah
 
-| Gejala                                      | Kemungkinan penyebab            | Solusi                                                                                 |
-| ------------------------------------------- | ------------------------------- | -------------------------------------------------------------------------------------- |
-| Tidak terjadi apa-apa                       | Server tidak berjalan           | Periksa `@intlayer/lsp` sudah terpasang dan editor Anda menjalankannya                 |
-| Bekerja di editor, tidak di Claude Code     | Plugin dipasang di tengah sesi  | Mulai ulang Claude Code, language server dimuat saat startup                           |
-| Definisi untuk sebuah kunci tidak ditemukan | Kamus belum dibangun            | Jalankan `npx intlayer build`, atau mulai dev server Anda                              |
-| Semua kunci dilaporkan tidak dideklarasikan | Konfigurasi tidak terselesaikan | Pastikan ada `intlayer.config.ts` (atau `.js`) di root proyek Anda                     |
-| Proyek yang salah dipakai di monorepo       | Konfigurasi per paket tidak ada | Tambahkan `intlayer.config.*` pada setiap paket yang mendeklarasikan kontennya sendiri |
-| Server crash saat mulai                     | Versi Node.js terlalu lama      | Membutuhkan Node.js ≥ 14.18                                                            |
+| Gejala                                      | Kemungkinan penyebab                | Solusi                                                                                 |
+| ------------------------------------------- | ----------------------------------- | -------------------------------------------------------------------------------------- |
+| Tidak terjadi apa-apa                       | Server tidak berjalan               | Periksa `@intlayer/lsp` sudah terpasang dan editor Anda menjalankannya                 |
+| Bekerja di editor, tidak di Claude Code     | Plugin dipasang di tengah sesi      | Mulai ulang Claude Code, language server dimuat saat startup                           |
+| Definisi untuk sebuah kunci tidak ditemukan | Kamus belum dibangun                | Jalankan `npx intlayer build`, atau mulai dev server Anda                              |
+| Semua kunci dilaporkan tidak dideklarasikan | Konfigurasi tidak terselesaikan     | Pastikan ada `intlayer.config.ts` (atau `.js`) di root proyek Anda                     |
+| Proyek yang salah dipakai di monorepo       | Konfigurasi per paket tidak ada     | Tambahkan `intlayer.config.*` pada setiap paket yang mendeklarasikan kontennya sendiri |
+| Server crash saat mulai                     | Versi Node.js terlalu lama          | Membutuhkan Node.js ≥ 14.18                                                            |
+| Tidak ada pratinjau nilai di Zed            | Inlay hints nonaktif secara default | Atur `inlay_hints.enabled` ke `true`                                                   |
 
 Di VS Code, server menulis log ke **View → Output → "Intlayer LSP"**, berguna untuk memastikan konfigurasi mana yang terselesaikan dan berapa kamus yang ditemukan.

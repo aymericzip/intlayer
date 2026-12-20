@@ -8,8 +8,9 @@ import type {
   LocalesValues,
 } from '@intlayer/types/module_augmentation';
 import { createMemo, useContext } from 'solid-js';
-import { getIntlayer } from '../getIntlayer';
 import type { DeepTransformContent } from '../plugins';
+import { readIntlayer } from '../readIntlayer';
+import { createContentProxy } from './contentProxy';
 import { IntlayerClientContext, type IntlayerValue } from './IntlayerProvider';
 
 /**
@@ -60,7 +61,7 @@ export const useIntlayer = <
 
     if (process.env.INTLAYER_DICTIONARY_SELECTOR !== 'false') {
       // Layers the provider's locale and variant under the call-site argument.
-      return getIntlayer<T, A>(
+      return readIntlayer<T, A>(
         key,
         resolveDictionaryArgument({
           localeOrSelector,
@@ -73,18 +74,10 @@ export const useIntlayer = <
 
     const localeTarget = (localeOrSelector ?? currentLocale) as A;
 
-    return getIntlayer<T, A>(key, localeTarget);
+    return readIntlayer<T, A>(key, localeTarget);
   });
 
-  return new Proxy(accessor, {
-    get(target, prop) {
-      const content = target();
-      return content?.[prop as keyof typeof content];
-    },
-    apply(target, thisArg, args) {
-      return Reflect.apply(target, thisArg, args);
-    },
-  }) as DeepTransformContent<
+  return createContentProxy(accessor) as DeepTransformContent<
     DictionaryRegistryResult<T, A>,
     ExtractSelectorLocale<A>
   >;

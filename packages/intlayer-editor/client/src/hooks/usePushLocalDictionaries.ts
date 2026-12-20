@@ -7,7 +7,7 @@ import {
 import {
   useDictionariesRecord,
   useEditedContent,
-} from '@intlayer/editor-react';
+} from '@intlayer/design-system/editor';
 import type { Dictionary, LocalDictionaryId } from '@intlayer/types/dictionary';
 import { useCallback, useEffect, useMemo, useState } from 'preact/hooks';
 import { useEditorAuth } from '../components/EditorAuthProvider';

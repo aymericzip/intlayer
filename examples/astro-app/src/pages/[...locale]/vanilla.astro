@@ -17,7 +17,7 @@ const { greeting, description, increment, switchLocale } = useIntlayer("vanilla-
   keywords={["Vanilla JS", ...metadata.keywords]}
 >
   <div class="page-header">
-    <a href={getLocalizedUrl("/", locale)} class="back-link">{backHome}</a>
+    <a href="/" class="back-link">{backHome}</a>
     <div class="page-title">
       <img src="/frameworks/Vanilla.svg" alt="Vanilla JS" width="40" height="40" />
       <h1>Vanilla JS + Intlayer</h1>
@@ -38,6 +38,7 @@ const { greeting, description, increment, switchLocale } = useIntlayer("vanilla-
           availableLocales.map((localeItem) => (
             <a
               href={getLocalizedUrl(pathWithoutLocale, localeItem)}
+              hreflang={localeItem}
               class={`locale-btn ${localeItem === locale ? "active" : ""}`}
               data-locale={localeItem}
             >

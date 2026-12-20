@@ -1,5 +1,5 @@
+import { describe, expect, it } from 'bun:test';
 import type { Dictionary } from '@intlayer/types/dictionary';
-import { describe, expect, it } from 'vitest';
 import { transformJSONFile } from './transformJSONFile';
 
 describe('transformJSONFile', () => {
@@ -23,6 +23,48 @@ describe('transformJSONFile', () => {
 
     expect(result).toContain('"hello": "monde"');
     expect(result).toContain('"newKey": "newValue"');
+  });
+
+  it('keeps the entities of the html nodes that were not edited', () => {
+    const initial = `{
+  "key": "test",
+  "content": {
+    "size": { "nodeType": "html", "html": "240 &times; 240&nbsp;px" },
+    "title": "Title"
+  }
+}`;
+
+    const result = transformJSONFile(initial, {
+      key: 'test',
+      content: {
+        size: { nodeType: 'html', html: '240 × 240\u00a0px' },
+        title: 'New title',
+      },
+    } as unknown as Dictionary);
+
+    expect(JSON.parse(result).content).toEqual({
+      size: { nodeType: 'html', html: '240 &times; 240&nbsp;px' },
+      title: 'New title',
+    });
+  });
+
+  it('writes the edited metadata, dropping the removed fields', () => {
+    const initial = `
+{
+  "key": "blog",
+  "metadata": { "title": "Old", "slug": "old" },
+  "content": { "body": "Hello" }
+}`;
+
+    const result = transformJSONFile(initial, {
+      key: 'blog',
+      metadata: { title: 'New', date: '2026-11-24' },
+      content: { body: 'Hello' },
+    } as unknown as Dictionary);
+
+    expect(result).toContain('"title": "New"');
+    expect(result).toContain('"date": "2026-11-24"');
+    expect(result).not.toContain('slug');
   });
 
   it('preserves comments in JSONC (Update existing key)', () => {

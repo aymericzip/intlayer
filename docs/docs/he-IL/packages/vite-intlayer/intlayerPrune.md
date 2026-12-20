@@ -42,8 +42,7 @@ author: aymericzip
 
 הפעל ניפוי (pruning) דרך תצורת ה-Intlayer שלך והתוסף הראשי יטפל בהכל:
 
-```ts
-// intlayer.config.ts
+```ts fileName="intlayer.config.ts"
 import { defineConfig } from "intlayer";
 
 export default defineConfig({
@@ -53,8 +52,7 @@ export default defineConfig({
 });
 ```
 
-```ts
-// vite.config.ts
+```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
 
@@ -67,8 +65,7 @@ export default defineConfig({
 
 אם אתה מרכיב את מחסנית התוספים ידנית, `intlayerPrune` ו-`intlayerMinify` חולקים אובייקט `PruneContext` שיש ליצור פעם אחת ולהעביר לשניהם:
 
-```ts
-// vite.config.ts
+```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import { intlayerPrune, intlayerMinify } from "vite-intlayer";
 import { createPruneContext } from "@intlayer/babel";

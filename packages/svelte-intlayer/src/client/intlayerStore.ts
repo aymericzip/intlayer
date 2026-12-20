@@ -2,7 +2,13 @@ import { internationalization } from '@intlayer/config/built';
 import { resolveInterpreterLocale } from '@intlayer/core/interpreter';
 import type { Locale } from '@intlayer/types/allLocales';
 import type { LocalesValues } from '@intlayer/types/module_augmentation';
-import { derived, type Readable, type Writable, writable } from 'svelte/store';
+import {
+  derived,
+  get,
+  type Readable,
+  type Writable,
+  writable,
+} from 'svelte/store';
 
 export interface IntlayerStoreType {
   locale: Locale;
@@ -31,3 +37,6 @@ const createIntlayerStore = () => {
 };
 
 export const intlayerStore = createIntlayerStore();
+
+/** The current locale, readable anywhere (not only in a component). */
+export const getStoreLocale = (): Locale => get(intlayerStore).locale;

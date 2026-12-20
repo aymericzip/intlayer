@@ -57,12 +57,14 @@ export const useLocale = (props: UseLocaleProps = {}): UseLocaleResult => {
       return;
     }
 
-    client.setLocale(newLocale);
-
+    // Persisted first: renders the change triggers may read the locale back
+    // from storage (e.g. the `intlayer` formatters).
     setLocaleInStorage(
       newLocale,
       props.isCookieEnabled ?? client.isCookieEnabled ?? true
     );
+
+    client.setLocale(newLocale);
 
     props.onLocaleChange?.(newLocale as DeclaredLocales);
   };

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-08-04
+updatedAt: 2026-12-07
 priority: 8
 title: "المتغيرات: اختبارات A/B ومحتوى بديل"
 description: "عرّف بدائل محتوى مسمّاة باستخدام متغيرات Intlayer لاختبارات A/B أو اللافتات الموسمية أو أعلام الميزات أو النصوص الخاصة بكل مستخدم."
@@ -18,18 +18,21 @@ slugs:
   - concept
   - variants
 history:
-  - version: 9.0.0
-    date: 2026-06-12
-    changes: "إصدار ميزة المتغيرات"
-  - version: 9.1.0
-    date: 2026-06-26
-    changes: "تقبل `variant` الآن سلسلة أو كائنًا، تُعلن السجلات الديناميكية أو `meta` السابقة كمتغيرات كائنات"
-  - version: 9.1.1
-    date: 2026-07-31
-    changes: "تُعرّف المتغيرة فقط المفاتيح التي تتجاوزها؛ بينما تتراجع المتغيرات غير المُعرّفة إلى الإدخال الافتراضي"
+  - version: 9.10.0
+    date: 2026-12-07
+    changes: "توثيق مشاركة الأجزاء والتحميل المعروض على الخادم للمتغيرات"
   - version: 9.1.2
     date: 2026-08-04
     changes: "تقبل المزوِّدات خاصية `variant` محيطية؛ وتقبل المحدِّدات سلسلة تفضيل مرتَّبة"
+  - version: 9.1.1
+    date: 2026-07-31
+    changes: "تُعرّف المتغيرة فقط المفاتيح التي تتجاوزها؛ بينما تتراجع المتغيرات غير المُعرّفة إلى الإدخال الافتراضي"
+  - version: 9.1.0
+    date: 2026-06-26
+    changes: "تقبل `variant` الآن سلسلة أو كائنًا، تُعلن السجلات الديناميكية أو `meta` السابقة كمتغيرات كائنات"
+  - version: 9.0.0
+    date: 2026-06-12
+    changes: "إصدار ميزة المتغيرات"
 author: aymericzip
 ---
 
@@ -654,11 +657,11 @@ useIntlayer("hero-banner", { variant: "summer" });
 
 تقبل خاصية `variant` ثلاثة أشكال:
 
-| الشكل                                                     | المعنى                        |
-| --------------------------------------------------------- | ----------------------------- |
+| الشكل                                                     | المعنى                       |
+| --------------------------------------------------------- | ---------------------------- |
 | `variant="school1"`                                       | متغير مسمّى واحد لكل المفاتيح |
-| `variant={["school1", "default"]}`                        | سلسلة تفضيل مرتَّبة           |
-| `variant={{ "hero-banner": "school1", default: "base" }}` | متغير لكل مفتاح قاموس         |
+| `variant={["school1", "default"]}`                        | سلسلة تفضيل مرتَّبة            |
+| `variant={{ "hero-banner": "school1", default: "base" }}` | متغير لكل مفتاح قاموس        |
 
 #### سلسلة التفضيل
 
@@ -711,9 +714,9 @@ const dictionary = {
 export default dictionary;
 ```
 
-راجع [تحسين الحزمة](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/bundle_optimization.md) لمعرفة تفاصيل أوضاع `static` و`dynamic` و`fetch`.
+في وضع `dynamic`، يُشحن كل متغير في جزء خاص به لكل إعداد محلي، وتتشارك المتغيرات ذات المحتوى المتطابق (مثل `variant: ["school1", "school2"]`) جزءًا واحدًا. المتغير الذي لا يصرّح به المفتاح يحمّل جزء `default` الخاص به. في صفحة معروضة على الخادم، تصل المتغيرات التي قرأتها الصفحة معها، راجع [تحسين التحميل](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/load_optimization.md).
 
-- [تحسين الحزمة](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/bundle_optimization.md)
+راجع [تحسين الحزمة](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/bundle_optimization.md) لمعرفة تفاصيل أوضاع `static` و`dynamic` و`fetch`.
 
 ## حالات الاستخدام النموذجية
 

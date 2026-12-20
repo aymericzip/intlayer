@@ -1,8 +1,8 @@
 ---
 createdAt: 2026-04-24
-updatedAt: 2026-10-08
+updatedAt: 2026-12-12
 priority: 9
-title: "Astro + Solid i18n - 앱을 번역하는 완전 가이드"
+title: "Astro + Solid (1 & 2) i18n - 앱을 번역하는 완전 가이드"
 description: "Solid 아일랜드를 사용하는 Astro에 Intlayer 설정: 번역된 컴포넌트, 현지화된 라우트와 hreflang, 컴포넌트별 타입 콘텐츠."
 keywords:
   - 국제화
@@ -20,6 +20,15 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-astro-template
 applicationShowcase: https://intlayer-astro-template.vercel.app
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "현지화된 링크 추가: `localizeHref`, `localize`, `navigation` 옵션"
+  - version: 9.11.0
+    date: 2026-12-08
+    changes: "코드 예제에 Solid 2 / Solid 1 탭 추가"
+  - version: 9.8.2
+    date: 2026-11-18
+    changes: "Solid 1 및 Solid 2 지원 문서화"
   - version: 9.5.5
     date: 2026-09-19
     changes: "Astro 페이지에서 astro-intlayer의 useIntlayer / useLocale 훅 사용"
@@ -119,14 +128,12 @@ Intlayer는 단순한 i18n 솔루션 그 이상으로 관리에 도움이 되는
 GitHub에서 [애플리케이션 템플릿](https://github.com/aymericzip/intlayer-astro-template) 보기.
 
 <Steps>
-<Step number={1} title="의존성 패키지 설치">
+<Step number={1} title="`intlayer init`으로 빠르게 설정하기">
 
-선호하는 패키지 관리자를 사용하여 필요한 패키지를 설치합니다:
+프로젝트 루트에서 `init` 명령을 실행합니다:
 
 ```bash packageManager="npm"
-npm install intlayer astro-intlayer solid-js solid-intlayer @astrojs/solid-js
-
-npx intlayer init
+npx intlayer init --interactive
 ```
 
 ```bash packageManager="pnpm"
@@ -141,35 +148,73 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `alt`, `title`, `href`, `aria-label` 등과 같은 `문자열` 속성에서 콘텐츠를 사용하려면 다음과 같이 함수의 값을 사용할 수 있습니다.
+프레임워크와 패키지 매니저를 감지한 뒤 다음 작업을 수행합니다:
 
-> ```tsx
-> <img src={content.image.src.value} alt={content.image.value} />
-> <img src={content.image.src.toString()} alt={content.image.toString()} />
-> <img src={String(content.image.src)} alt={String(content.image)} />
-> ```
+- 스택에 맞는 Intlayer 패키지를 설치합니다
+- `intlayer.config.ts` 설정 파일을 생성합니다
+- Intlayer 타입을 `tsconfig.json`에, `.intlayer`를 `.gitignore`에 추가합니다
+- `astro.config.mjs`에 `intlayer()` 통합을 추가합니다
+- 프로젝트에서 ESLint, oxlint 또는 Prettier를 사용한다면 Intlayer lint 및 Prettier 플러그인을 등록합니다
+
+`--interactive`를 사용하면 로케일이 URL에 어떻게 표시될지와 콘텐츠를 어떻게 선언할지도 묻고, 이어서 선택 도구를 추가할 수 있습니다: AI 번역, GitHub Actions 워크플로, 에이전트 skills, MCP 서버, VS Code 확장 프로그램, CMS.
+
+> AI 에이전트와 CI 작업은 프롬프트에 응답할 수 없습니다. `--interactive` 없이 `npx intlayer init`을 실행하세요.
+
+이미 설정된 항목은 건너뛰므로 다시 실행해도 안전합니다. 모든 옵션과 하위 명령은 [`init` 명령 레퍼런스](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/init.md)를 참고하세요.
+
+- [`init` 명령 레퍼런스](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/init.md)
+
+`init`을 실행했다면 2~4단계는 이미 완료되었습니다. 생성된 파일을 검토하고 `intlayer.config.ts`에 로케일을 추가한 뒤 5단계로 진행하세요.
+
+</Step>
+<Step number={2} title="Intlayer 패키지 설치">
+
+패키지 매니저로 패키지를 설치합니다:
+
+<Tabs group="solid-version">
+<Tab label="Solid 2" value="solid-2">
+
+`@astrojs/solid-js` 8 이상은 Solid 2에서 동작하며 `@solidjs/web`이 필요합니다:
 
 ```bash packageManager="npm"
-npm install intlayer astro-intlayer solid-js solid-intlayer @astrojs/solid-js
+npm install intlayer astro-intlayer solid-js @solidjs/web solid-intlayer @astrojs/solid-js
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer astro-intlayer solid-js solid-intlayer @astrojs/solid-js
-
-pnpm intlayer init
+pnpm add intlayer astro-intlayer solid-js @solidjs/web solid-intlayer @astrojs/solid-js
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer astro-intlayer solid-js solid-intlayer @astrojs/solid-js
-
-yarn intlayer init
+yarn add intlayer astro-intlayer solid-js @solidjs/web solid-intlayer @astrojs/solid-js
 ```
 
 ```bash packageManager="bun"
-bun add intlayer astro-intlayer solid-js solid-intlayer @astrojs/solid-js
-
-bun x intlayer init
+bun add intlayer astro-intlayer solid-js @solidjs/web solid-intlayer @astrojs/solid-js
 ```
+
+</Tab>
+<Tab label="Solid 1" value="solid-1">
+
+Solid 1에는 `@astrojs/solid-js` 7이 필요합니다:
+
+```bash packageManager="npm"
+npm install intlayer astro-intlayer solid-js@1 solid-intlayer @astrojs/solid-js@7
+```
+
+```bash packageManager="pnpm"
+pnpm add intlayer astro-intlayer solid-js@1 solid-intlayer @astrojs/solid-js@7
+```
+
+```bash packageManager="yarn"
+yarn add intlayer astro-intlayer solid-js@1 solid-intlayer @astrojs/solid-js@7
+```
+
+```bash packageManager="bun"
+bun add intlayer astro-intlayer solid-js@1 solid-intlayer @astrojs/solid-js@7
+```
+
+</Tab>
+</Tabs>
 
 - **intlayer**
   설정 관리, 번역, [콘텐츠 선언](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/content_file.md), 트랜스파일 및 [CLI 명령어](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/index.md)를 위한 국제화 도구를 제공하는 핵심 패키지입니다.
@@ -183,11 +228,13 @@ bun x intlayer init
 - **solid-intlayer**
   Intlayer를 Solid 애플리케이션과 통합하는 패키지입니다. Solid의 국제화를 위한 `IntlayerProvider`, `useIntlayer` 및 `useLocale` 프리미티브를 제공합니다.
 
+> `solid-intlayer`는 동일한 패키지와 동일한 API로 Solid 1.9와 Solid 2를 모두 지원합니다. 설치된 `solid-js` 버전을 런타임에 감지하며, Solid의 Vite 플러그인이 앱의 Solid 런타임으로 컴포넌트를 컴파일합니다(`solid` export 조건 사용). 별도의 설정은 필요 없습니다.
+
 - **@astrojs/solid-js**
   Solid 컴포넌트 아일랜드를 사용할 수 있게 해주는 공식 Astro 통합 도구입니다(사용할 때 `client:only="solid-js"` 적용).
 
 </Step>
-<Step number={2} title="프로젝트 설정">
+<Step number={3} title="프로젝트 설정">
 
 ### 아키텍처
 
@@ -239,7 +286,7 @@ export default config;
 - [설정 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md)
 
 </Step>
-<Step number={3} title="Astro 설정에 Intlayer 통합">
+<Step number={4} title="Astro 설정에 Intlayer 통합">
 
 Astro 설정에 intlayer 플러그인과 Solid 통합을 추가합니다.
 
@@ -261,7 +308,7 @@ export default defineConfig({
 > `solid()` 통합은 `client:only="solid-js"`를 통해 Solid 컴포넌트 아일랜드를 사용할 수 있게 합니다.
 
 </Step>
-<Step number={4} title="콘텐츠 선언">
+<Step number={5} title="콘텐츠 선언">
 
 번역을 저장하기 위해 콘텐츠 선언을 생성하고 관리합니다:
 
@@ -290,7 +337,7 @@ export default appContent;
 - [콘텐츠 선언 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/content_file.md)
 
 </Step>
-<Step number={5} title="Astro에서 콘텐츠 사용">
+<Step number={6} title="Astro에서 콘텐츠 사용">
 
 `astro-intlayer`에서 내보낸 훅을 사용하여 `.astro` 파일에서 사전을 사용하세요. 이 훅들은 `react-intlayer`와 동일한 시그니처를 공유합니다. `useIntlayer("key")`는 사전의 내용을 반환하고 `useLocale()`은 인수를 전달할 필요 없이 현재 로케일을 반환합니다.
 
@@ -386,12 +433,12 @@ const { title } = useIntlayer("app");
 > - **`search-param` 또는 `no-prefix`:** 로케일 폴더가 필요 없습니다. 로케일은 검색 파라미터나 쿠키를 통해 처리됩니다.
 
 </Step>
-<Step number={6} title="Solid 아일랜드 컴포넌트 생성">
+<Step number={7} title="Solid 아일랜드 컴포넌트 생성">
 
 Solid 애플리케이션을 감싸고 서버에서 감지된 로케일을 전달받는 아일랜드 컴포넌트를 생성합니다:
 
 ```tsx fileName="src/components/solid/SolidIsland.tsx"
-/** @jsxImportSource solid-js */
+/** @jsxImportSource @solidjs/web */ // Solid 1: solid-js
 import { IntlayerProvider, useIntlayer } from "solid-intlayer";
 import { type LocalesValues } from "intlayer";
 import { LocaleSwitcher } from "./LocaleSwitcher";
@@ -420,13 +467,87 @@ export function SolidIsland({ locale }: { locale: LocalesValues }) {
 
 > Solid에서는 `useIntlayer`가 **accessor** 함수를 반환합니다(예: `content.). 반응형 콘텐츠에 접근하려면 이 함수를 호출해야 합니다.
 
+### 국제화된 링크
+
+아일랜드 안의 `<a href="/about">`는 프랑스어 독자를 영어 페이지로 보냅니다. `localizeHref`로 링크를 아일랜드의 로케일에 맞게 현지화하세요.
+
+```tsx fileName="src/components/solid/LocalizedLink.tsx"
+/** @jsxImportSource @solidjs/web */ // Solid 1: solid-js
+import { localizeHref } from "intlayer";
+import type { JSX } from "@solidjs/web"; // Solid 1: solid-js
+import { useLocale } from "solid-intlayer";
+
+export const LocalizedLink = (
+  props: JSX.AnchorHTMLAttributes<HTMLAnchorElement>
+) => {
+  const { locale } = useLocale();
+
+  return <a {...props} href={localizeHref(props.href, locale())} />;
+};
+```
+
+외부 링크, 상대 경로(`#faq`, `../`), 파일(`/logo.png`)은 그대로 유지됩니다.
+
+<Tabs group="localized-link">
+  <Tab label="컴포넌트" value="component">
+
+아일랜드 안에서도 같은 방식으로 `navigate`(`astro:transitions/client`)의 목적지를 현지화합니다. 아래 함수에서 `localizedNavigate("/about")`는 `/fr/about`로 이동합니다.
+
+```ts fileName="src/lib/localizedNavigate.ts"
+import { navigate } from "astro:transitions/client";
+import { getLocaleFromPath, localizeHref } from "intlayer";
+
+export const localizedNavigate = (
+  href: string,
+  options?: Parameters<typeof navigate>[1]
+) =>
+  navigate(
+    localizeHref(href, getLocaleFromPath(window.location.href)),
+    options
+  );
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+아일랜드나 `<script>` 안에서 `navigate`(`astro:transitions/client`)를 `localize`로 감싸세요. `localizedNavigate("/about")`는 `/fr/about`로 이동합니다.
+
+```ts fileName="src/lib/localizedNavigate.ts"
+import { navigate } from "astro:transitions/client";
+import { localize } from "astro-intlayer/navigation";
+
+export const localizedNavigate = localize(navigate);
+```
+
+- 다른 로케일로 이동하려면 `locale`을 전달하세요. `localize(navigate, { locale: "es" })("/about")`는 `/es/about`로 이동합니다.
+
+  </Tab>
+  <Tab label="플러그인" value="plugin">
+
+`navigation` 옵션은 빌드 시 여러분의 코드에서만 아일랜드의 `navigate`(`astro:transitions/client`)와 `.astro` 파일의 `<a>` 요소를 현지화합니다. import는 그대로이고 `navigate("/about")`는 `/fr/about`로 이동합니다.
+
+```ts fileName="astro.config.ts"
+import solid from "@astrojs/solid-js";
+import { intlayer } from "astro-intlayer";
+import { defineConfig } from "astro/config";
+
+export default defineConfig({
+  integrations: [intlayer({ navigation: true }), solid()],
+});
+```
+
+아일랜드의 `<a>` 요소는 계속 `LocalizedLink`를 사용합니다. `.astro` 파일에서 다른 언어로 연결하는 링크는 `hreflang`으로 그 언어를 지정합니다. `<a href="/about" hreflang="es">`는 `/es/about`로 이동합니다.
+
+  </Tab>
+</Tabs>
+
 </Step>
-<Step number={7} title="언어 전환기 추가">
+<Step number={8} title="언어 전환기 추가">
 
 사용 가능한 로케일을 읽고 사용자가 새 언어를 선택할 때 로컬라이즈된 URL로 이동하는 Solid 컴포넌트 `LocaleSwitcher`를 생성합니다:
 
 ```tsx fileName="src/components/solid/LocaleSwitcher.tsx"
-/** @jsxImportSource solid-js */
+/** @jsxImportSource @solidjs/web */ // Solid 1: solid-js
 import { useLocale } from "solid-intlayer";
 import { getLocalizedUrl, getLocaleName, type LocalesValues } from "intlayer";
 
@@ -470,10 +591,10 @@ export function LocaleSwitcher() {
 > **영속성에 관한 참고 사항:**
 > `window.location.href`를 통한 리디렉션을 위해 `onLocaleChange`를 사용하면 새 언어 URL이 확실히 방문되도록 보장합니다. 이를 통해 Intlayer 미들웨어가 언어 쿠키를 설정하고 향후 방문 시 사용자의 선호도를 기억할 수 있습니다.
 
-> `LocaleSwitcher`는 `IntlayerProvider` 내부에서 렌더링되어야 합니다. 아일랜드 컴포넌트 내에서 사용하세요(6단계 참조).
+> `LocaleSwitcher`는 `IntlayerProvider` 내부에서 렌더링되어야 합니다. 아일랜드 컴포넌트 내에서 사용하세요(7단계 참조).
 
 </Step>
-<Step number={8} title="Sitemap 및 Robots.txt">
+<Step number={9} title="Sitemap 및 Robots.txt">
 
 Intlayer는 동적으로 로컬라이즈된 사이트맵과 robots.txt 파일을 생성하기 위한 유틸리티를 제공합니다.
 
@@ -534,7 +655,7 @@ export const GET: APIRoute = ({ site }) => {
 ```
 
 </Step>
-<Step number={15} title="컴포넌트에서 콘텐츠 추출하기" isOptional={true}>
+<Step number={10} title="컴포넌트에서 콘텐츠 추출하기" isOptional={true}>
 
 기존 codebase가 있다면 수천 개의 파일을 변환하는 데 시간이 걸릴 수 있습니다.
 
@@ -688,6 +809,13 @@ Intlayer 개발 환경을 개선하기 위해 **공식 Intlayer VS Code 확장 �
 
 <FAQ>
 
+<Question title="Intlayer는 Solid 2를 지원하나요?">
+
+네. `solid-intlayer`는 동일한 패키지와 동일한 API(`IntlayerProvider`, `useIntlayer`, `useLocale` 등)로 Solid 1.9와 Solid 2에서 동작합니다. 설치된 `solid-js` 버전을 런타임에 감지하고 그에 맞는 프리미티브를 사용합니다. 예를 들어 동적 사전에는 Solid 1에서 `<Suspense>`, Solid 2에서 `<Loading>`을 사용합니다. 어떤 Solid 버전을 쓸지는 프레임워크가 결정하며, Intlayer는 이를 따릅니다. 완전한 Solid 2 설정은 [Vite + Solid 예제](https://github.com/aymericzip/intlayer/tree/main/examples/vite-solid-app)에서 확인할 수 있습니다.
+
+- [Vite + Solid 예제](https://github.com/aymericzip/intlayer/tree/main/examples/vite-solid-app)
+
+</Question>
 <Question title="Solid 아일랜드가 포함된 Astro 사이트를 국제화하는 데 사용할 수 있는 다양한 솔루션은 무엇인가요?">
 
 Astro의 내장 `i18n` 옵션은 로케일 접두사와 리디렉션만 처리할 뿐 콘텐츠 자체는 관리하지 않으므로 메시지 레이어가 필요하며, 아일랜드 구조로 인해 두 번째 문제가 발생합니다: 아일랜드는 Astro가 아닌 Solid로 실행된다는 점입니다.
@@ -728,7 +856,7 @@ Astro의 내장 `i18n` 옵션은 로케일 접두사와 리디렉션만 처리�
 </Question>
 <Question title="콘텐츠를 키 단위로 하나씩 옮겨야 하나요?">
 
-아닙니다. `npx intlayer extract`를 실행하면 Intlayer가 컴포넌트를 읽고 사용자 대면 문자열을 추출하여 각 컴포넌트 옆에 `.content` 파일을 생성하므로 카탈로그에 일일이 복사할 필요 없이 diff만 검토하면 됩니다. 이 가이드의 15단계를 확인하세요.
+아닙니다. `npx intlayer extract`를 실행하면 Intlayer가 컴포넌트를 읽고 사용자 대면 문자열을 추출하여 각 컴포넌트 옆에 `.content` 파일을 생성하므로 카탈로그에 일일이 복사할 필요 없이 diff만 검토하면 됩니다. 이 가이드의 10단계를 확인하세요.
 
 완전 자동화된 파이프라인을 위해 [Intlayer 컴파일러](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/compiler.md)는 빌드 타임에 JSX, TSX, Vue 및 Svelte 소스에서 동일한 작업을 수행하여 변경될 때마다 사전을 생성하고 HMR을 통해 동기화하므로 수동으로 키를 관리할 필요가 없습니다.
 
@@ -752,7 +880,7 @@ Astro의 내장 `i18n` 옵션은 로케일 접두사와 리디렉션만 처리�
 </Question>
 <Question title="Solid 아일랜드 내부에 별도의 i18n 라이브러리가 필요한가요?">
 
-아닙니다. `solid-intlayer`는 Astro 측과 동일한 사전을 읽으므로 `@solid-primitives/i18n`을 함께 설치할 필요가 없습니다. 6단계에서 아일랜드 컴포넌트가 로케일을 다시 확인하는 대신 페이지로부터 활성 로케일을 직접 전달받는 모습을 보여줍니다.
+아닙니다. `solid-intlayer`는 Astro 측과 동일한 사전을 읽으므로 `@solid-primitives/i18n`을 함께 설치할 필요가 없습니다. 7단계에서 아일랜드 컴포넌트가 로케일을 다시 확인하는 대신 페이지로부터 활성 로케일을 직접 전달받는 모습을 보여줍니다.
 
 </Question>
 <Question title="아일랜드는 페이지가 어떤 로케일을 렌더링하는지 어떻게 아나요?">
@@ -767,14 +895,14 @@ Astro 페이지가 이를 prop으로 전달하고 아일랜드의 Intlayer 프�
 </Question>
 <Question title="지역화된 라우팅 및 로케일 전환기는 어떻게 설정하나요?">
 
-7단계에서 전환기를 다룹니다. `routing.mode`는 URL 체계를 결정합니다: `"prefix-no-default"`(기본값: `/about`, `/ko/about`), `"prefix-all"`, `"no-prefix"` 또는 `"search-params"`이며, `routing.domains`를 통해 로케일을 자체 도메인에 매핑할 수도 있습니다. `getLocalizedUrl`은 언어를 전환할 때 독자가 동일한 페이지에 머무를 수 있도록 현재 경로를 다시 작성합니다. [설정 참조](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md)를 참조하세요.
+8단계에서 전환기를 다룹니다. `routing.mode`는 URL 체계를 결정합니다: `"prefix-no-default"`(기본값: `/about`, `/ko/about`), `"prefix-all"`, `"no-prefix"` 또는 `"search-params"`이며, `routing.domains`를 통해 로케일을 자체 도메인에 매핑할 수도 있습니다. `getLocalizedUrl`은 언어를 전환할 때 독자가 동일한 페이지에 머무를 수 있도록 현재 경로를 다시 작성합니다. [설정 참조](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md)를 참조하세요.
 
 - [설정 참조](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md)
 
 </Question>
 <Question title="지역화된 사이트맵과 hreflang 태그는 어떻게 생성하나요?">
 
-8단계에서 `sitemap.xml`과 `robots.txt`를 다룹니다. `getMultilingualUrls`는 검색 엔진이 올바른 언어 버전을 제공할 수 있도록 `x-default`를 포함한 모든 선언 로케일에 대한 대체를 구축합니다.
+9단계에서 `sitemap.xml`과 `robots.txt`를 다룹니다. `getMultilingualUrls`는 검색 엔진이 올바른 언어 버전을 제공할 수 있도록 `x-default`를 포함한 모든 선언 로케일에 대한 대체를 구축합니다.
 
 </Question>
 <Question title="AI를 사용하여 사이트를 자동으로 번역하려면 어떻게 하나요?">

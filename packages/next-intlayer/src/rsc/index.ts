@@ -31,6 +31,7 @@
  */
 export {
   getDictionary,
+  getDictionaryAsync,
   getIntlayer,
   IntlayerClientContext,
   type IntlayerNode,

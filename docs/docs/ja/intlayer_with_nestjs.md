@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-09-27
+updatedAt: 2026-12-09
 priority: 9
 title: "NestJS i18n - あなたのアプリを翻訳する完全ガイド"
 description: "NestJS に Intlayer を導入：リクエストごとにロケールを検出し、コントローラーのレスポンスとバリデーションメッセージを翻訳、型付きで管理。"
@@ -50,16 +50,9 @@ tical Use Cases
 
 ## はじめに
 
-### 新しい NestJS プロジェクトの作成
+### `intlayer init` によるクイックセットアップ
 
-```bash packageManager="npm"
-npm install -g @nestjs/cli
-nest new my-nest-app
-```
-
-### インストール
-
-`express-intlayer` を使い始めるには、npm を使ってパッケージをインストールします。
+プロジェクトのルートで `init` コマンドを実行します：
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -77,9 +70,27 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` フラグはオプションです。AI エージェントの場合は `intlayer-cli init` を使用してください。
+NestJS とパッケージマネージャーを検出したうえで、次の処理を行います：
 
-> このコマンドは環境を検出し、必要なパッケージをインストールします。例えば：
+- Intlayer パッケージをインストールする
+- 設定ファイル `intlayer.config.ts` を作成する
+- Intlayer の型を `tsconfig.json` に、`.intlayer` を `.gitignore` に追加する
+- `src/main.ts` に Intlayer ミドルウェアを登録する（`app.use(intlayer())`）
+- プロジェクトで ESLint、oxlint、Prettier を使っている場合、Intlayer の lint プラグインと Prettier プラグインを登録する
+
+`--interactive` を付けると、コンテンツをどう宣言するかも質問され、その後でオプションのツールを追加できます：AI 翻訳、GitHub Actions ワークフロー、エージェント用 skills、MCP サーバー、VS Code 拡張機能、CMS。
+
+> AI エージェントや CI ジョブはプロンプトに回答できません。`--interactive` を付けずに `npx intlayer init` を実行してください。
+
+設定済みの項目はスキップされるため、何度実行しても安全です。すべてのオプションとサブコマンドは [`init` コマンドのリファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/init.md) を参照してください。
+
+- [`init` コマンドのリファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/init.md)
+
+`init` を実行した場合、以下のインストールとセットアップは完了しています。生成されたファイルを確認し、`intlayer.config.ts` にロケールを追加してください。
+
+### インストール
+
+パッケージマネージャーでパッケージをインストールします：
 
 ```bash packageManager="npm"
 npm install intlayer express-intlayer

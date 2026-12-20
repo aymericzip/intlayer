@@ -126,9 +126,12 @@ export const watch = async (options?: WatchOptions) => {
     segment.replace(/^\*\*\//, '').replace(/\/\*\*$/, '')
   );
 
-  const normalizedConfigPath = configurationFilePath
-    ? normalizePath(configurationFilePath)
-    : null;
+  // The configuration file and its presets: a change to any reloads the configuration
+  const normalizedConfigPaths = new Set(
+    [configurationFilePath, ...configResult.presetFilePaths]
+      .filter((filePath): filePath is string => Boolean(filePath))
+      .map(normalizePath)
+  );
 
   const { mainDir, baseDir } = configuration.system;
   const normalizedMainDir = normalizePath(mainDir);
@@ -252,7 +255,7 @@ export const watch = async (options?: WatchOptions) => {
 
   // Collect unique directories to subscribe to (dirs only, not file paths)
   const dirsToWatch = new Set<string>(contentDirs);
-  if (normalizedConfigPath) {
+  for (const normalizedConfigPath of normalizedConfigPaths) {
     dirsToWatch.add(normalizePath(dirname(normalizedConfigPath)));
   }
 
@@ -271,8 +274,7 @@ export const watch = async (options?: WatchOptions) => {
       const filePath = event.path;
       const path = normalizePath(filePath);
 
-      const isConfigFile =
-        normalizedConfigPath && path === normalizedConfigPath;
+      const isConfigFile = normalizedConfigPaths.has(path);
 
       if (!isConfigFile) {
         // Must originate from a watched content directory (the most specific)
@@ -435,7 +437,10 @@ export const buildAndWatchIntlayer = async (options?: WatchOptions) => {
     options?.configuration ?? getConfiguration(options?.configOptions);
 
   if (!skipPrepare) {
-    await prepareIntlayer(configuration, { forceRun: true });
+    await prepareIntlayer(configuration, {
+      forceRun: true,
+      failOnSchemaError: !options?.persistent,
+    });
   }
 
   // Only enter watch mode when the caller explicitly opts in via `persistent`.

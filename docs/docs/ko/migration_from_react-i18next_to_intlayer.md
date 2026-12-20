@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-09-27
+updatedAt: 2026-12-09
 priority: 7
 title: "react-i18next에서 Intlayer로 마이그레이션"
 description: "React 또는 Next.js 앱을 react-i18next에서 Intlayer로 단계별로 마이그레이션합니다. 먼저 호환 어댑터로 아무것도 깨뜨리지 않고 시작하세요."
@@ -96,9 +96,9 @@ Intlayer는 단순한 i18n 솔루션을 넘어, 자체 호스팅이 가능한 **
 다음 단계는 코드를 변경하지 않고 기존 `react-i18next` 앱을 Intlayer에서 실행하기 위해 필요한 최소한의 작업입니다.
 
 <Steps>
-<Step number={1} title="의존성 설치">
+<Step number={1} title="`intlayer init`으로 빠르게 설정하기">
 
-Intlayer 핵심 패키지와 호환성 어댑터를 설치합니다:
+프로젝트 루트에서 `init` 명령을 실행합니다:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -116,9 +116,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` 플래그는 선택 사항입니다. AI 에이전트인 경우 `intlayer-cli init`를 사용하세요.
+`react-i18next`를 감지하고, 컴포넌트를 변경하지 않은 채 그 뒤에 Intlayer를 연결합니다:
 
-> 이 명령은 환경을 감지하고 필요한 패키지를 설치합니다. 예를 들어:
+- Intlayer, `@intlayer/react-i18next` 및 `@intlayer/i18next` 어댑터, `syncJSON` 플러그인을 설치합니다
+- 번들에서 어댑터가 그 자리를 대신하므로 `react-i18next`를 `devDependencies`로 옮깁니다
+- 기존 메시지 파일을 가리키는 `syncJSON` 플러그인과 함께 `intlayer.config.ts`를 생성합니다
+- `vite.config.ts` 또는 `next.config.ts`에 어댑터 플러그인을 추가합니다
+- 라우트, provider, 레이아웃은 그대로 둡니다
+
+`--interactive`를 사용하면 선택 도구도 추가할 수 있습니다: AI 번역, GitHub Actions 워크플로, 에이전트 skills, MCP 서버, VS Code 확장 프로그램, CMS.
+
+> AI 에이전트와 CI 작업은 프롬프트에 응답할 수 없습니다. `--interactive` 없이 `npx intlayer init`을 실행하세요.
+
+이미 설정된 항목은 건너뛰므로 다시 실행해도 안전합니다. 모든 옵션과 하위 명령은 [`init` 명령 레퍼런스](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/init.md)를 참고하세요.
+
+- [`init` 명령 레퍼런스](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/init.md)
+
+`init`을 실행했다면 2~4단계는 이미 완료되었습니다. 생성된 파일을 검토하면 빠른 마이그레이션이 끝납니다.
+
+</Step>
+<Step number={2} title="Intlayer 패키지 설치">
+
+Intlayer 핵심 패키지와 호환성 어댑터를 설치합니다:
 
 ```bash packageManager="npm"
 npm install intlayer react-intlayer @intlayer/react-i18next @intlayer/i18next @intlayer/sync-json-plugin
@@ -139,7 +158,7 @@ bun add intlayer react-intlayer @intlayer/react-i18next @intlayer/i18next @intla
 > `react-i18next`와 `i18next`를 계속 설치해 둘 수 있습니다. 호환성 어댑터는 TypeScript 타입을 위해 이를 선택적 `devDependencies` / `peerDependencies`로 사용합니다. `package.json`에서 peer 의존성을 변경할 필요가 없습니다.
 
 </Step>
-<Step number={2} title="Intlayer 설정">
+<Step number={3} title="Intlayer 설정">
 
 `intlayer init` 명령어는 초기 `intlayer.config.ts` 파일을 만듭니다. 기존 로케일(언어)과 일치하도록 업데이트하고 `syncJSON` 플러그인이 메시지 파일을 가리키도록 설정하세요:
 
@@ -173,7 +192,7 @@ export default config;
 > **`source`**는 로케일을 해당 JSON 파일 경로로 매핑합니다. **`location`**은 Intlayer 관찰자(Watcher)에게 변경 사항을 모니터링할 폴더를 알려줍니다. `format: 'i18next'` 옵션은 `{{name}}`과 같은 플레이스홀더가 올바르게 분석되도록 보장합니다.
 
 </Step>
-<Step number={3} title="번들러에 Intlayer 플러그인 추가하기">
+<Step number={4} title="번들러에 Intlayer 플러그인 추가하기">
 
 기존 번들러 구성을 호환성 플러그인으로 래핑하세요. 이는 핵심 Intlayer 플러그인을 결합하고 콘텐츠 관찰을 연결하며, 가장 중요하게는 **모듈 별칭을 주입**합니다. 따라서 기존의 `import … from 'react-i18next'` (및 `'i18next'`) 호출이 빌드 시 자동으로 `@intlayer/react-i18next` / `@intlayer/i18next`로 리디렉션됩니다. 소스 코드를 변경할 필요가 없습니다.
 
@@ -189,7 +208,7 @@ export default defineConfig({
 });
 ```
 
-> `reactI18nextVitePlugin()`은 `vite-intlayer`의 `intlayer()` 플러그인을 래핑하며, `react-i18next` / `i18next` 별칭을 자동으로 추가합니다. 일반적인 `vite-intlayer`의 `intlayer()` 플러그인을 사용하면 사전은 컴파일되지만 별칭은 추가**되지 않습니다**, 이 경우 수동으로 `@intlayer/*`를 참조하도록 가져오기 경로를 이름을 변경해야 합니다(단계 4 참고).
+> `reactI18nextVitePlugin()`은 `vite-intlayer`의 `intlayer()` 플러그인을 래핑하며, `react-i18next` / `i18next` 별칭을 자동으로 추가합니다. 일반적인 `vite-intlayer`의 `intlayer()` 플러그인을 사용하면 사전은 컴파일되지만 별칭은 추가**되지 않습니다**, 이 경우 수동으로 `@intlayer/*`를 참조하도록 가져오기 경로를 이름을 변경해야 합니다(단계 5 참고).
 
 **Next.js의 경우:**
 
@@ -238,7 +257,7 @@ export default withIntlayer(nextConfig);
 아래 단계는 선택 사항이며 점진적으로 수행할 수 있습니다. 이는 시각적 에디터, CMS, 타입이 있는 콘텐츠 파일, AI 지원 번역 자동화 등 Intlayer의 전체 기능을 열어줍니다.
 
 <Steps>
-<Step number={4} title="명시적으로 가져오기 이름 변경 (선택 사항)" isOptional={true}>
+<Step number={5} title="명시적으로 가져오기 이름 변경 (선택 사항)" isOptional={true}>
 
 Intlayer 플러그인은 이미 번들러 수준에서 별칭 지정을 처리합니다. 소스 파일에서 명시적으로 의존성을 나타내고 싶다면 수동으로 가져오기 경로를 변경할 수 있습니다:
 
@@ -262,7 +281,7 @@ Next.js (`next-i18next`)의 경우:
 | `import { useTranslation } from 'next-i18next'`                                | `import { useTranslation } from '@intlayer/next-i18next'`         |
 
 </Step>
-<Step number={5} title="AI 기반 번역 자동화 활성화" isOptional={true}>
+<Step number={6} title="AI 기반 번역 자동화 활성화" isOptional={true}>
 
 Intlayer 설정이 완료되면, CLI를 사용하여 누락된 번역을 자동으로 채울 수 있습니다:
 

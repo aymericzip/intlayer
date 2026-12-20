@@ -1,7 +1,7 @@
 import { Website_Home } from '@intlayer/design-system/routes';
 import { buildProductJsonLd } from '@intlayer/design-system/structured-data';
 import { createFileRoute } from '@tanstack/react-router';
-import { defaultLocale, getIntlayerAsync } from 'intlayer';
+import { defaultLocale, getIntlayer } from 'intlayer';
 import { LandingPage as LandingPageContent } from '~/components/LandingPage';
 import { PageLayout } from '~/layouts/PageLayout';
 import {
@@ -29,10 +29,10 @@ export const Route = createFileRoute('/{-$locale}/')({
       productContent,
     ] = await Promise.all([
       getPricing(),
-      getIntlayerAsync('landing-metadata', locale),
+      getIntlayer('landing-metadata', locale),
       getSiteStructuredData({ data: locale }),
       getSoftwareStructuredData({ data: locale }),
-      getIntlayerAsync('product-header-structured-data', locale),
+      getIntlayer('product-header-structured-data', locale),
     ]);
 
     return {

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-11-12
+updatedAt: 2026-12-09
 priority: 8
 title: Intlayer Compiler | Ekstraksi Konten Otomatis untuk i18n
 description: "Ekstrak konten dari komponen secara otomatis dengan compiler Intlayer untuk i18n yang lebih cepat di Vite, Next.js, dan lainnya."
@@ -21,6 +21,12 @@ slugs:
   - doc
   - compiler
 history:
+  - version: 9.11.0
+    date: 2026-12-09
+    changes: "Perbaikan petunjuk penyiapan compiler dengan `intlayer init --interactive`"
+  - version: 9.9.7
+    date: 2026-12-02
+    changes: "Ekstrak `description` secara default, tambah `extractAttributes`, `extractComponentProps` dan `cache`, dokumentasikan string tingkat modul setelah pergantian bahasa"
   - version: 9.7.4
     date: 2026-11-12
     changes: "Extract single capitalized words, add intlayer-ignore comment directives"
@@ -34,9 +40,12 @@ history:
     date: 2025-11-27
     changes: "Rilis Compiler"
 author: aymericzip
+youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1230s
 ---
 
 # Intlayer Compiler: Ekstraksi Konten Otomatis untuk i18n
+
+<iframe title="Semua tentang i18n: Panduan lengkap internasionalisasi web" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=1230&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 ## Apa itu Intlayer Compiler?
 
@@ -79,7 +88,7 @@ Sebagai alternatif, untuk mengotomatisasi proses i18n Anda sambil mempertahankan
 
 ## Penggunaan
 
-> Cara tercepat untuk menghubungkan compiler adalah penyiapan interaktif: jalankan `npx intlayer init --interactive` dan pilih **Compiler**. Di Next.js dan Vite, ini akan aktif secara otomatis setelah `compiler.enabled` disetel dan jalur `compiler.output` dikonfigurasi.
+> Cara tercepat untuk memasang compiler adalah `npx intlayer init --interactive`: saat ditanya bagaimana Anda mendeklarasikan konten, pilih tata letak dengan file `.content` (multibahasa atau per locale) dan perintah ini akan mengatur `compiler.output` untuk Anda. Lihat [referensi perintah `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/init.md). Di Next.js dan Vite, compiler aktif otomatis begitu `compiler.enabled` diatur dan path `compiler.output` dikonfigurasi.
 
 <Tabs>
  <Tab value='vite'>
@@ -274,6 +283,23 @@ const config: IntlayerConfig = {
      * Awalan kunci kamus
      */
     dictionaryKeyPrefix: "", // Tambahkan awalan opsional untuk kunci kamus yang diekstrak
+
+    /**
+     * Atribut yang diekstrak pada setiap elemen, selain atribut bawaan
+     * `title`, `description`, `placeholder`, `alt`, `aria-label`, dan `label`.
+     */
+    extractAttributes: ["subtitle", "tooltip"],
+
+    /**
+     * Ekstrak juga props string komponen yang berupa teks
+     * (`<SettingsRow hint="Shown in the sidebar" />`).
+     */
+    extractComponentProps: false,
+
+    /**
+     * Gunakan ulang hasil ekstraksi komponen yang tidak berubah antar-build.
+     */
+    cache: true,
   },
 };
 ````
@@ -336,6 +362,56 @@ Properti berikut dapat dikonfigurasi dalam blok `compiler` pada file `intlayer.c
   - _Tipe_: `boolean`
   - _Default_: `false`
   - _Deskripsi_: Menunjukkan apakah komponen harus disimpan setelah ditransformasi.
+
+- **extractAttributes**:
+  - _Tipe_: `string[]`
+  - _Default_: `undefined`
+  - _Deskripsi_: Atribut yang diekstrak pada setiap elemen, selain atribut bawaan `title`, `description`, `placeholder`, `alt`, `aria-label`, dan `label`. Berlaku untuk komponen React, Vue, dan Svelte.
+  - _Contoh_: `extractAttributes: ['subtitle', 'tooltip']`
+
+- **extractComponentProps**:
+  - _Tipe_: `boolean`
+  - _Default_: `false`
+  - _Deskripsi_: Juga mengekstrak props string komponen yang berupa teks, seperti `<SettingsRow hint="Shown in the sidebar" />`.
+  - _Catatan_: Hanya berlaku untuk elemen berhuruf kapital (`SettingsRow`, `Menu.Item`) dan untuk nilai yang terdiri dari dua kata atau lebih. Props identifier dan gaya tidak pernah diekstrak: `className`, `variant`, `href`, `type`, `size`, `*Id`, `data-*`, `on*`…
+
+- **cache**:
+  - _Tipe_: `boolean`
+  - _Default_: `true`
+  - _Deskripsi_: Menggunakan ulang hasil ekstraksi sebuah komponen jika kode sumbernya, konfigurasi compiler, maupun deklarasi kontennya tidak berubah sejak build terakhir, sehingga build kedua tidak mengekstrak ulang komponen yang sama. Hasilnya disimpan di `.intlayer/cache/compiler`.
+  - _Catatan_: Mengedit sebuah komponen, atau file konten tempat ia diekstrak, hanya mengekstrak ulang komponen tersebut. Atur ke `false` untuk mengekstrak semua komponen pada setiap build.
+
+### Atribut yang diekstrak
+
+Di template JSX, Vue, dan Svelte, compiler mengekstrak nilai string dari atribut berikut pada setiap elemen: `title`, `description`, `placeholder`, `alt`, `aria-label`, dan `label`.
+
+```tsx
+<SettingsRow title="Theme" description="Choose how the app looks" />
+// → <SettingsRow title={content.theme.value} description={content.chooseHowTheAppLooks.value} />
+```
+
+Tambahkan atribut lain dengan `compiler.extractAttributes`, atau biarkan compiler memilih props komponen Anda yang berupa teks dengan `compiler.extractComponentProps`. Untuk mengecualikan satu nilai dari kamus, tandai dengan `intlayer-ignore-next-line` (lihat di bawah).
+
+### String yang dideklarasikan di tingkat modul
+
+String yang dideklarasikan di luar komponen (konstanta, array konfigurasi) dibaca saat modul dimuat. Sebagai gantinya, compiler membaca kamusnya setiap kali diakses, sehingga string tersebut mengikuti pergantian bahasa:
+
+```ts fileName="src/settings/labels.ts"
+export const SETTINGS = [{ id: "theme", label: "Theme" }];
+
+// Compiled to:
+const content = () => getIntlayer("labels");
+export const SETTINGS = [
+  {
+    id: "theme",
+    get label() {
+      return content().theme;
+    },
+  },
+];
+```
+
+Properti objek menjadi getter, dan fungsi membaca kamus saat dipanggil. Nilai yang dihitung sekali di tingkat modul, seperti `const LABEL = "Theme"` atau string di dalam array, tetap memakai bahasa saat itu. Build mencantumkan string-string ini dalam sebuah peringatan. Pindahkan string tersebut ke dalam komponen, fungsi, atau properti objek agar mengikuti bahasa yang aktif.
 
 ### Mengecualikan string dari ekstraksi
 

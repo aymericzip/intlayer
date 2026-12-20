@@ -110,6 +110,12 @@ export type ExtractPluginOptions = {
   onExtract?: (result: ExtractResult) => void;
   dictionaryKey?: string;
   attributesToExtract?: readonly string[];
+  /**
+   * Decides which attribute values are copy, in place of
+   * `attributesToExtract`. Components get their PascalCase name
+   * (`<settings-row>` → `SettingsRow`).
+   */
+  isTranslatableAttribute?: TranslatableAttributePredicate;
   extractDictionaryKeyFromPath?: (path: string) => string;
   generateKey?: (text: string, existingKeys: Set<string>) => string;
 };
@@ -155,6 +161,10 @@ type VueParseResult = {
 
 type VueAstNode = {
   type: number;
+  /** Tag name of an element (`div`, `settings-row`). */
+  tag?: string;
+  /** Element kind: 0 element, 1 component, 2 slot, 3 template. */
+  tagType?: number;
   content?: string;
   children?: VueAstNode[];
   props?: VueAstProp[];
@@ -167,6 +177,22 @@ type VueAstProp = {
   value?: { content: string };
   loc: { start: { offset: number }; end: { offset: number } };
 };
+
+/** Whether the string `value` of `attributeName` on `elementName` is copy. */
+export type TranslatableAttributePredicate = (
+  elementName: string | undefined,
+  attributeName: string,
+  value: string
+) => boolean;
+
+/** Vue `tagType` of a component element. */
+const COMPONENT_TAG_TYPE = 1;
+
+/** `settings-row` → `SettingsRow`; PascalCase names are kept. */
+const toPascalCase = (tagName: string): string =>
+  tagName.replace(/(?:^|-)([a-z\d])/g, (_match, character: string) =>
+    character.toUpperCase()
+  );
 
 const NODE_TYPES = {
   TEXT: 2,
@@ -188,12 +214,31 @@ export const intlayerVueExtract = (
     onExtract,
     dictionaryKey: dictionaryKeyOption,
     attributesToExtract = [],
+    isTranslatableAttribute,
     extractDictionaryKeyFromPath,
     generateKey,
   } = options;
 
   if (!shouldProcessFile(filename, filesList)) return null;
   if (!filename.endsWith('.vue')) return null;
+
+  /** Whether the `prop` of `element` holds copy to extract. */
+  const isExtractedProp = (element: VueAstNode, prop: VueAstProp): boolean => {
+    if (!isTranslatableAttribute) {
+      return (attributesToExtract as readonly string[]).includes(prop.name);
+    }
+
+    const elementName =
+      element.tag && element.tagType === COMPONENT_TAG_TYPE
+        ? toPascalCase(element.tag)
+        : element.tag;
+
+    return isTranslatableAttribute(
+      elementName,
+      prop.name,
+      prop.value?.content ?? ''
+    );
+  };
 
   const ignoreDirectives = getExtractionIgnoreDirectives(code);
 
@@ -353,9 +398,7 @@ export const intlayerVueExtract = (
               node.props?.forEach((prop) => {
                 if (
                   prop.type === NODE_TYPES.ATTRIBUTE &&
-                  (attributesToExtract as readonly string[]).includes(
-                    prop.name
-                  ) &&
+                  isExtractedProp(node, prop) &&
                   prop.value &&
                   !isPropIgnored(prop)
                 ) {
@@ -385,7 +428,7 @@ export const intlayerVueExtract = (
         node.props?.forEach((prop) => {
           if (
             prop.type === NODE_TYPES.ATTRIBUTE &&
-            (attributesToExtract as readonly string[]).includes(prop.name) &&
+            isExtractedProp(node, prop) &&
             prop.value &&
             !isPropIgnored(prop)
           ) {
@@ -591,6 +634,7 @@ type Tools = {
   shouldExtract: (text: string) => boolean;
   extractDictionaryKeyFromPath: (path: string) => string;
   attributesToExtract: readonly string[];
+  isTranslatableAttribute?: TranslatableAttributePredicate;
   extractTsContent: any;
 };
 
@@ -616,6 +660,7 @@ export const processVueFile = (
     generateKey: tools.generateKey,
     extractDictionaryKeyFromPath: tools.extractDictionaryKeyFromPath,
     attributesToExtract: tools.attributesToExtract,
+    isTranslatableAttribute: tools.isTranslatableAttribute,
     onExtract: (extractResult) => {
       extractedContent = extractResult.content;
     },

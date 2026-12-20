@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-10-09
+updatedAt: 2026-12-05
 priority: 8
 title: i18nバンドルサイズとパフォーマンスの最適化
 description: 国際化（i18n）コンテンツを最適化し、アプリケーションのバンドルサイズを削減します。Intlayerを使用して辞書のツリーシェイキングと遅延読み込みを活用する方法を学びます。
@@ -17,6 +17,12 @@ slugs:
   - concept
   - bundle-optimization
 history:
+  - version: 9.11.0
+    date: 2026-12-05
+    changes: "コンポーネント外で読み込むコンテンツにもインポートモードを適用するため、`getIntlayer` を await する"
+  - version: 9.10.0
+    date: 2026-12-03
+    changes: "動的モードの節に読み込み最適化ドキュメントへのリンクを追加"
   - version: 9.2.1
     date: 2026-08-09
     changes: "`purge` と `minify` が `@intlayer/swc` を通じて Next.js で動作するようになりました。`babel.config.js` は不要です"
@@ -30,9 +36,12 @@ history:
     date: 2026-04-08
     changes: "ビルド設定に `minify` と `purge` オプションを追加"
 author: aymericzip
+youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=260s
 ---
 
 # i18nバンドルサイズとパフォーマンスの最適化
+
+<iframe title="i18nのすべて：Web国際化の完全ガイド" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=260&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 JSONファイルに依存する従来のi18nソリューションで最も一般的な課題の1つは、コンテンツサイズの管理です。開発者が手動でコンテンツを名前空間に分割しない場合、ユーザーは1つのページを表示するためだけに、すべてのページ、さらにすべての言語の翻訳をダウンロードすることになることがよくあります。
 
@@ -496,6 +505,8 @@ const content = useDictionaryAsync({
 });
 ```
 
+> 本番ビルドでは、Intlayer がダウンロードを先行開始し、完了を待ってからページを表示します。そのため動的モードでもローディング用のフォールバックは表示されません。[読み込みの最適化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/load_optimization.md)を参照してください。
+
 > `importMode: 'dynamic'` を使用する場合、1つのページに `useIntlayer` を使用するコンポーネントが100個あると、ブラウザは100回の個別のフェッチを試みます。このリクエストの「ウォーターフォール」を避けるために、アトムコンポーネントごとに1つではなく、より少ない数の `.content` ファイル（例：ページのセクションごとに1つの辞書）にコンテンツをグループ化してください。同じキーを使用する複数の `.content` ファイルを使用することもできます。Intlayerはそれらを1つの辞書に統合します。
 
 ### 3. Fetchモード
@@ -526,6 +537,12 @@ const content = useDictionaryAsync({
 - [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_CMS.md)
 
 > fetchモードでは、JSONが元のフィールド名を使用してリモートAPIから提供されるため、purgeとminifyは適用されません。
+
+### コンポーネント外でのコンテンツの読み込み
+
+クライアント側の関数で読み込むコンテンツを最適化するには、`getIntlayer("my-key", locale)` を async な呼び出し `await getIntlayer("my-key", locale)` に置き換えます。`dynamic` と `fetch` モードでは、必要なコンテンツだけが読み込まれます。
+
+- [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/intlayer/getIntlayer.md#コンテンツを-await-する)
 
 ## 要約: 静的 vs 動的
 

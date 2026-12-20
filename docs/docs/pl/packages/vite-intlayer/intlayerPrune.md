@@ -39,8 +39,7 @@ Wtyczka Vite `intlayerPrune` służy do tree-shakingu i usuwania nieużywanych s
 
 Włącz pruning poprzez konfigurację Intlayer, a główny plugin zajmie się wszystkim:
 
-```ts
-// intlayer.config.ts
+```ts fileName="intlayer.config.ts"
 import { defineConfig } from "intlayer";
 
 export default defineConfig({
@@ -50,8 +49,7 @@ export default defineConfig({
 });
 ```
 
-```ts
-// vite.config.ts
+```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
 
@@ -64,8 +62,7 @@ export default defineConfig({
 
 Jeśli ręcznie komponujesz stos pluginów, `intlayerPrune` i `intlayerMinify` współdzielą obiekt `PruneContext`, który musi być utworzony raz i przekazany do obu:
 
-```ts
-// vite.config.ts
+```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import { intlayerPrune, intlayerMinify } from "vite-intlayer";
 import { createPruneContext } from "@intlayer/babel";

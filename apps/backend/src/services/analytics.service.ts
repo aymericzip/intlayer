@@ -8,7 +8,7 @@ import {
   AnalyticsVisitorModel,
 } from '@schemas/analyticsEvent.schema';
 import { ProjectModel } from '@schemas/project.schema';
-import { isPublicHttpUrl } from '@utils/isPublicUrl';
+import { fetchPublicHttpUrl, UnsafeUrlError } from '@utils/isPublicUrl';
 import { load } from 'cheerio';
 import type { AnyBulkWriteOperation, Types } from 'mongoose';
 import type {
@@ -1839,35 +1839,24 @@ const MAX_PAGE_METADATA_REDIRECTS = 3;
  * @returns The final response, or `null` when a hop is not public.
  */
 const fetchPublicPage = async (url: string): Promise<Response | null> => {
-  let currentUrl = url;
-
-  for (
-    let redirectCount = 0;
-    redirectCount <= MAX_PAGE_METADATA_REDIRECTS;
-    redirectCount++
-  ) {
-    if (!(await isPublicHttpUrl(currentUrl))) return null;
-
-    const response = await fetch(currentUrl, {
-      headers: {
-        'User-Agent':
-          'Mozilla/5.0 (compatible; IntlayerBot/1.0; +https://intlayer.org)',
-        Accept:
-          'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+  try {
+    return await fetchPublicHttpUrl(
+      url,
+      {
+        headers: {
+          'User-Agent':
+            'Mozilla/5.0 (compatible; IntlayerBot/1.0; +https://intlayer.org)',
+          Accept:
+            'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+        },
+        signal: AbortSignal.timeout(6000),
       },
-      signal: AbortSignal.timeout(6000),
-      redirect: 'manual',
-    });
-
-    const location = response.headers.get('location');
-    const isRedirect = response.status >= 300 && response.status < 400;
-
-    if (!isRedirect || !location) return response;
-
-    currentUrl = new URL(location, currentUrl).href;
+      MAX_PAGE_METADATA_REDIRECTS
+    );
+  } catch (error) {
+    if (error instanceof UnsafeUrlError) return null;
+    throw error;
   }
-
-  return null;
 };
 
 /**

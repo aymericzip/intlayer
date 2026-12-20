@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-11-03
+updatedAt: 2026-12-12
 priority: 9
 title: "Vite + Vue i18n - מדריך מלא לתרגום האפליקציה שלך"
 description: "הגדרת Intlayer באפליקציית Vite ו-Vue: תוכן מוקלד לפי רכיב עם composables, בורר שפות וניתוב מותאם לשפות."
@@ -19,6 +19,9 @@ applicationTemplate: https://github.com/aymericzip/intlayer-vite-vue-template
 applicationShowcase: https://intlayer-vite-vue-template.vercel.app
 youtubeVideo: https://www.youtube.com/watch?v=IE3XWkZ6a5U
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "שימוש ב-`localize` עבור קישורים וניווט מותאמים לשפה"
   - version: 8.9.0
     date: 2026-05-04
     changes: "עדכון השימוש ב-API של useIntlayer ב-Solid לגישה ישירה למאפיינים"
@@ -126,9 +129,9 @@ Intlayer מותאם לפעול בצורה מושלמת עם Vue על ידי מת
 ראו את [תבנית האפליקציה](https://github.com/aymericzip/intlayer-vite-vue-template) ב-GitHub.
 
 <Steps>
-<Step number={1} title="התקנת תלויות">
+<Step number={1} title="התקנה מהירה עם `intlayer init`">
 
-התקן את החבילות הדרושות באמצעות npm:
+הריצו את הפקודה `init` בתיקיית השורש של הפרויקט:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -146,9 +149,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> הדגל `--interactive` הוא אופציונלי. השתמש ב-`intlayer-cli init` אם אתה סוכן AI.
+היא מזהה את ה-framework ואת מנהל החבילות שלכם, ואז:
 
-> פקודה זו תזהה את הסביבה שלך ותתקין את החבילות הנדרשות. לדוגמה:
+- מתקינה את חבילות Intlayer המתאימות ל-stack שלכם
+- יוצרת את קובץ התצורה `intlayer.config.ts`
+- מוסיפה את הטיפוסים של Intlayer ל-`tsconfig.json` ואת `.intlayer` ל-`.gitignore`
+- מוסיפה את הפלאגין `intlayer()` ל-`vite.config.ts`
+- רושמת את הפלאגינים של Intlayer ל-lint ול-Prettier אם הפרויקט משתמש ב-ESLint, oxlint או Prettier
+
+עם `--interactive`, היא גם שואלת איך ה-locale מופיע ב-URL שלכם ואיך אתם מצהירים על התוכן, ואז מאפשרת להוסיף כלים אופציונליים: תרגום באמצעות AI, workflows של GitHub Actions, skills לסוכנים, שרת MCP, תוסף VS Code ו-CMS.
+
+> סוכני AI ו-jobs של CI לא יכולים לענות על שאלות בטרמינל: הריצו `npx intlayer init` בלי `--interactive`.
+
+הפקודה מדלגת על מה שכבר מוגדר, כך שאפשר להריץ אותה שוב בבטחה. לכל האפשרויות ופקודות המשנה, ראו את [התיעוד של הפקודה `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md).
+
+- [התיעוד של הפקודה `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md)
+
+אם הרצתם `init`, שלבים 2 עד 4 כבר בוצעו: בדקו את הקבצים שנוצרו והוסיפו את ה-locales שלכם ל-`intlayer.config.ts`, ואז המשיכו לשלב 5.
+
+</Step>
+<Step number={2} title="התקנת חבילות Intlayer">
+
+התקינו את החבילות עם מנהל החבילות שלכם:
 
 ```bash packageManager="npm"
 npm install intlayer vue-intlayer
@@ -181,7 +203,7 @@ bun add vite-intlayer --dev
   כולל את תוסף ה-Vite לשילוב Intlayer עם [הבאנדלר Vite](https://vite.dev/guide/why.html#why-bundle-for-production), וכן תוכנת ביניים (middleware) לזיהוי השפה המועדפת של המשתמש, ניהול עוגיות וטיפול בהפניות URL.
 
 </Step>
-<Step number={2} title="הגדרת הפרויקט שלך">
+<Step number={3} title="הגדרת הפרויקט שלך">
 
 ### ארכיטקטורה
 
@@ -233,7 +255,7 @@ export default config;
 - [תיעוד התצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md)
 
 </Step>
-<Step number={3} title="שילוב Intlayer בתצורת ה-Vite שלך">
+<Step number={4} title="שילוב Intlayer בתצורת ה-Vite שלך">
 
 הוסף את התוסף של intlayer לתצורה שלך.
 
@@ -251,7 +273,7 @@ export default defineConfig({
 > תוסף ה-Vite `intlayer()` משמש לשילוב Intlayer ב-Vite. הוא מבטיח את בניית קובצי הצהרת התוכן ומנטר אותם במצב פיתוח. הוא מגדיר משתני סביבה של Intlayer בתוך אפליקציית Vite. בנוסף, הוא מספק כינויים (aliases) לשיפור הביצועים.
 
 </Step>
-<Step number={4} title="הצהרה על התוכן שלך">
+<Step number={5} title="הצהרה על התוכן שלך">
 
 צור ונהל את הצהרות התוכן שלך כדי לאחסן תרגומים:
 
@@ -388,7 +410,7 @@ export default helloWorldContent;
 - [תיעוד הצהרת התוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/content_file.md)
 
 </Step>
-<Step number={5} title="שימוש ב-Intlayer בקוד שלך">
+<Step number={6} title="שימוש ב-Intlayer בקוד שלך">
 
 כדי להשתמש בתכונות הבינאום של Intlayer ברחבי אפליקציית ה-Vue שלך, תחילה עליך לרשום את מופע ה-singleton של Intlayer בקובץ הראשי שלך. שלב זה חיוני מכיוון שהוא מספק את הקשר הבינאום לכל הרכיבים באפליקציה שלך, ומאפשר גישה לתרגומים בכל מקום בעץ הרכיבים.
 
@@ -491,7 +513,7 @@ Intlayer מציע ממשקי API שונים לגישה לתוכן שלך:
   - או השתמש ב-`const { myContent } = useIntlayer("myContent");` ו-`{{ myContent}}` / `<myContent/>` כדי לפרק את התוכן.
 
 </Step>
-<Step number={6} title="שינוי שפת התוכן שלך" isOptional={true}>
+<Step number={7} title="שינוי שפת התוכן שלך" isOptional={true}>
 
 כדי לשנות את שפת התוכן שלך, תוכל להשתמש בפונקציה `setLocale` המסופקת על ידי ה-composable `useLocale`. פונקציה זו מאפשרת לך להגדיר את שפת האפליקציה ולעדכן את התוכן בהתאם.
 
@@ -559,7 +581,7 @@ const content = useIntlayer("app"); // יצירת קובץ הצהרת intlayer �
 ```
 
 </Step>
-<Step number={7} title="הוספת ניתוב מותאם לשפות (localized routing) לאפליקציה שלך" isOptional={true}>
+<Step number={8} title="הוספת ניתוב מותאם לשפות (localized routing) לאפליקציה שלך" isOptional={true}>
 
 הוספת ניתוב מותאם לשפות באפליקציית Vue כוללת בדרך כלל שימוש ב-Vue Router עם קידומות שפה (locale prefixes). הדבר יוצר נתיבים ייחודיים לכל שפה, דבר המועיל ל-SEO ולכתובות URL ידידותיות לקידום אתרים.
 
@@ -700,7 +722,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={8} title="שינוי כתובת ה-URL כאשר השפה משתנה" isOptional={true}>
+<Step number={9} title="שינוי כתובת ה-URL כאשר השפה משתנה" isOptional={true}>
 
 כדי לעדכן אוטומטית את כתובת ה-URL כאשר המשתמש משנה את השפה, תוכל לשנות את רכיב ה-`LocaleSwitcher` כדי להשתמש ב-Vue Router:
 
@@ -754,7 +776,7 @@ watch(
 </template>
 ```
 
-טיפ: לשיפור ה-SEO והנגישות, השתמש בתגים כמו `<a href="/fr/home" hreflang="fr">` כדי לקשר לדפים מותאמים לשפה, כפי שמוצג בשלב 10. הדבר מאפשר למנועי חיפוש לגלות ולאנדקס כראוי כתובות URL ספציפיות לשפה. כדי לשמר את התנהגות ה-SPA, תוכל למנוע את הניווט המוגדר כברירת מחדל באמצעות @click.prevent, לשנות את השפה באמצעות useLocale, ולנווט באופן תכנותי בעזרת Vue Router.
+טיפ: לשיפור ה-SEO והנגישות, השתמש בתגים כמו `<a href="/fr/home" hreflang="fr">` כדי לקשר לדפים מותאמים לשפה, כפי שמוצג בשלב 11. הדבר מאפשר למנועי חיפוש לגלות ולאנדקס כראוי כתובות URL ספציפיות לשפה. כדי לשמר את התנהגות ה-SPA, תוכל למנוע את הניווט המוגדר כברירת מחדל באמצעות @click.prevent, לשנות את השפה באמצעות useLocale, ולנווט באופן תכנותי בעזרת Vue Router.
 
 ```html
 <ol>
@@ -791,7 +813,7 @@ watch(
 ```
 
 </Step>
-<Step number={9} title="החלפת מאפייני שפה וכיוון ב-HTML" isOptional={true}>
+<Step number={10} title="החלפת מאפייני שפה וכיוון ב-HTML" isOptional={true}>
 
 כאשר האפליקציה שלך תומכת במספר שפות, חיוני לעדכן את המאפיינים `lang` ו-`dir` של תגית ה-`<html>` כך שיתאימו לשפה הנוכחית. פעולה זו מבטיחה:
 
@@ -852,107 +874,102 @@ useI18nHTMLAttributes();
 ```
 
 </Step>
-<Step number={10} title="יצירת רכיב קישור מותאם לשפה (Localized Link)" isOptional={true}>
+<Step number={11} title="יצירת רכיב קישור מותאם לשפה (Localized Link)" isOptional={true}>
 
-כדי להבטיח שהניווט באפליקציה שלך יכבד את השפה הנוכחית, תוכל ליצור רכיב `Link` מותאם אישית. רכיב זה מוסיף אוטומטית קידומת של השפה הנוכחית לכתובות URL פנימיות. לדוגמה, כאשר משתמש דובר צרפתית לוחץ על קישור לדף "About", הוא מופנה אל `/fr/about` במקום אל `/about`.
+בחר אחת משלוש גישות: רכיב קטן (הקל ביותר), `localize()` (שומר על הטיפוסים של הנתב) או האפשרות `navigation` של הפלאגין (בלי לשנות imports, לאפליקציות קיימות).
 
-התנהגות זו מועילה מכמה סיבות:
+<Tabs group="localized-link">
+  <Tab label="רכיב" value="component">
 
-- **SEO וחוויית משתמש**: כתובות URL מותאמות לשפה מסייעות למנועי חיפוש לאנדקס נכון דפים ספציפיים לשפה ומספקות למשתמשים תוכן בשפתם המועדפת.
-- **עקביות**: שימוש בקישור מותאם לשפה בכל רחבי האפליקציה מבטיח שהניווט יישאר בתוך השפה הנוכחית, ומונע מעברי שפה בלתי צפויים.
-- **תחזוקתיות**: ריכוז לוגיקת הלוקליזציה ברכיב יחיד מפשט את ניהול כתובות ה-URL, והופך את בסיס הקוד לקל יותר לתחזוקה ולהרחבה ככל שהאפליקציה גדלה.
+רכיב שמתאים את היעד שלו לשפה בעזרת `localizeHref`:
 
-```vue fileName="src/components/Link.vue"
-<script setup lang="ts">
-import { getLocalizedUrl } from "intlayer";
-import { computed } from "vue";
+```ts fileName="src/components/LocalizedLink.ts"
+import { localizeHref } from "intlayer";
+import { defineComponent, h } from "vue";
+import { RouterLink } from "vue-router";
 import { useLocale } from "vue-intlayer";
 
-const props = defineProps({
-  href: {
-    type: String,
-    required: true,
+export const LocalizedLink = defineComponent({
+  props: { to: { type: String, required: true } },
+  setup: (props, { slots }) => {
+    const { locale } = useLocale();
+
+    return () =>
+      h(RouterLink, { to: localizeHref(props.to, locale.value) }, slots);
   },
 });
-
-const { locale } = useLocale();
-
-// בדיקה אם הקישור חיצוני
-const isExternalLink = computed(() => /^https?:\/\//.test(props.href || ""));
-
-// יצירת href מותאם לשפה עבור קישורים פנימיים
-const localizedHref = computed(() =>
-  isExternalLink.value ? props.href : getLocalizedUrl(props.href, locale.value)
-);
-</script>
-
-<template>
-  <a :href="localizedHref" v-bind="$attrs">
-    <slot />
-  </a>
-</template>
 ```
 
-לשימוש עם Vue Router, צור גרסה ייעודית לנתב:
+- קישורים חיצוניים, נתיבים יחסיים (`#faq`, `../`) וקבצים (`/logo.png`) נשארים ללא שינוי.
 
-```vue fileName="src/components/RouterLink.vue"
-<script setup lang="ts">
-import { getLocalizedUrl } from "intlayer";
-import { computed } from "vue";
+מהקוד, התאימו את היעד לשפה באותה דרך. עם ה-hook שלהלן, `router.push("/about")` מוביל אל `/fr/about`:
+
+```ts fileName="src/composables/useLocalizedRouter.ts"
+import { localizeHref } from "intlayer";
+import { type Router, useRouter } from "vue-router";
 import { useLocale } from "vue-intlayer";
 
-const props = defineProps({
-  to: {
-    type: [String, Object],
-    required: true,
-  },
-});
+export const useLocalizedRouter = (): Router => {
+  const router = useRouter();
+  const { locale } = useLocale();
 
-const { locale } = useLocale();
-
-// יצירת מאפיין to מותאם לשפה עבור router-link
-const localizedTo = computed(() => {
-  if (typeof props.to === "string") {
-    return getLocalizedUrl(props.to, locale.value);
-  } else {
-    // אם 'to' הוא אובייקט, התאם את מאפיין ה-path לשפה
-    return {
-      ...props.to,
-      path: getLocalizedUrl(props.to.path ?? "/", locale.value),
-    };
-  }
-});
-</script>
-
-<template>
-  <router-link :to="localizedTo" v-bind="$attrs">
-    <slot />
-  </router-link>
-</template>
+  return {
+    ...router,
+    push: (to) => router.push(localizeHref(to, locale.value)),
+    replace: (to) => router.replace(localizeHref(to, locale.value)),
+  };
+};
 ```
 
-השתמש ברכיבים אלה באפליקציה שלך:
+  </Tab>
+  <Tab label="localize()" value="localize">
 
-```vue fileName="src/App.vue"
-<script setup lang="ts">
-import Link from "@components/Link.vue";
-import RouterLink from "@components/RouterLink.vue";
-</script>
+עטוף את `RouterLink` ב-`localize`: ה-props והטיפוסים נשמרים, וכתובות ה-URL הפנימיות מותאמות לשפה הנוכחית. משתמש דובר צרפתית שלוחץ על `/about` מגיע אל `/fr/about`.
 
-<template>
-  <div>
-    <!-- Vue router  -->
-    <RouterLink to="/">Root</RouterLink>
-    <RouterLink to="/home">Home</RouterLink>
-    <!-- קישורים אחרים -->
-    <Link href="/">Root</Link>
-    <Link href="/home">Home</Link>
-  </div>
-</template>
+```ts fileName="src/components/LocalizedLink.ts"
+import { RouterLink } from "vue-router";
+import { localize } from "vue-intlayer/navigation";
+
+export const LocalizedLink = localize(RouterLink);
 ```
+
+- קישורים חיצוניים, נתיבים יחסיים (`#faq`, `../`) וקבצים (`/logo.png`) נשארים ללא שינוי.
+- העבר `locale` כדי לקשר לשפה אחרת: `<LocalizedLink to="/about" locale="es">` מקשר אל `/es/about`.
+
+`localize` עוטף גם hooks של ניווט. עם ה-hook שלהלן, `router.push("/about")` מוביל אל `/fr/about`:
+
+```ts fileName="src/composables/useLocalizedRouter.ts"
+import { useRouter } from "vue-router";
+import { localize } from "vue-intlayer/navigation";
+
+export const useLocalizedRouter = localize(useRouter);
+```
+
+  </Tab>
+  <Tab label="פלאגין" value="plugin">
+
+האפשרות `navigation` מבצעת לוקליזציה של `RouterLink`, `useRouter` (`vue-router`) בזמן ה-build, רק בקוד שלך: ה-imports נשארים ללא שינוי, ו-`<RouterLink to="/about">` מוביל אל `/fr/about`.
+
+```ts fileName="vite.config.ts"
+import vue from "@vitejs/plugin-vue";
+import { defineConfig } from "vite";
+import { intlayer } from "vite-intlayer";
+import { vueRouterNavigation } from "vite-intlayer/navigation";
+
+export default defineConfig({
+  plugins: [vue(), intlayer({ navigation: vueRouterNavigation() })],
+});
+```
+
+בתבניות, `<RouterLink>` הוא הרכיב ש-`app.use(router)` רושם: ייבא את `RouterLink` מ-`vue-router` ברכיבים שמשתמשים בו.
+
+עם הפלאגין, הקישורים עוקבים אחר השפה הנוכחית. לקישור לשפה אחרת, כמו בבורר שפה, השתמש ב-`localize()` וב-prop `locale` שלו (הלשונית הקודמת).
+
+  </Tab>
+</Tabs>
 
 </Step>
-<Step number={11} title="חילוץ התוכן של הרכיבים שלך" isOptional={true}>
+<Step number={12} title="חילוץ התוכן של הרכיבים שלך" isOptional={true}>
 
 אם יש לך בסיס קוד קיים, המרת אלפי קבצים עלולה לגזול זמן רב.
 
@@ -1251,7 +1268,7 @@ Intlayer משתמש בהרחבת מודולים (module augmentation) כדי ל�
 </Question>
 <Question title="האם עליי להעביר את התוכן שלי מפתח אחר מפתח?">
 
-לא. הפעל את `npx intlayer extract` ו-Intlayer יקרא את הרכיבים שלך, ישלוף את המחרוזות המוצגות למשתמש ויכתוב קובץ `.content` לצד כל אחד מהם, כך שתוכל לסקור diff במקום להעתיק מחרוזות לקטלוג אחת אחת. שלב 11 במדריך זה מפרט שלב זה.
+לא. הפעל את `npx intlayer extract` ו-Intlayer יקרא את הרכיבים שלך, ישלוף את המחרוזות המוצגות למשתמש ויכתוב קובץ `.content` לצד כל אחד מהם, כך שתוכל לסקור diff במקום להעתיק מחרוזות לקטלוג אחת אחת. שלב 12 במדריך זה מפרט שלב זה.
 
 עבור צינור אוטומטי לחלוטין, [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compiler.md) מבצע את אותו הדבר בזמן הבנייה: הוא סורק את קוד המקור שלך ב-JSX, TSX, Vue ו-Svelte בכל שינוי, מייצר את המילונים ושומר אותם מסונכרנים באמצעות החלפת מודולים חמה (HMR), כך שאין מפתחות לתחזק ידנית כלל.
 
@@ -1280,14 +1297,14 @@ Intlayer משתמש בהרחבת מודולים (module augmentation) כדי ל�
 </Question>
 <Question title="כיצד אני מגדיר ניתוב מותאם לשפות ב-Vue SPA?">
 
-שלבים 7 ו-8 במדריך זה מכסים את האינטגרציה עם Vue Router: מקטע שפה (locale segment) בעץ הנתיבים, ו-watcher המשכתב את כתובת ה-URL כאשר השפה משתנה. אם אינך מעוניין בשפה בנתיב, הגדר את `routing.mode` ל-`"no-prefix"` או ל-`"search-params"` והיא תיקבע במקום זאת מתוך עוגייה (cookie) או פרמטר שאילתה. עיין ב[מדריך התצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md).
+שלבים 8 ו-9 במדריך זה מכסים את האינטגרציה עם Vue Router: מקטע שפה (locale segment) בעץ הנתיבים, ו-watcher המשכתב את כתובת ה-URL כאשר השפה משתנה. אם אינך מעוניין בשפה בנתיב, הגדר את `routing.mode` ל-`"no-prefix"` או ל-`"search-params"` והיא תיקבע במקום זאת מתוך עוגייה (cookie) או פרמטר שאילתה. עיין ב[מדריך התצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md).
 
 - [מדריך תצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md)
 
 </Question>
 <Question title="כיצד אני מגדיר את מאפייני lang ו-dir ב-HTML עבור שפות הנכתבות מימין לשמאל?">
 
-שלב 9 מכסה זאת. `getHTMLTextDir` מחזיר `rtl` עבור שפות כגון עברית, ערבית, פרסית ואורדו, כך שתוכל לקשור את `lang` ו-`dir` באלמנט השורש מתוך השפה הפעילה ולתת למאפיינים הלוגיים של ה-CSS שלך לעשות את השאר.
+שלב 10 מכסה זאת. `getHTMLTextDir` מחזיר `rtl` עבור שפות כגון עברית, ערבית, פרסית ואורדו, כך שתוכל לקשור את `lang` ו-`dir` באלמנט השורש מתוך השפה הפעילה ולתת למאפיינים הלוגיים של ה-CSS שלך לעשות את השאר.
 
 </Question>
 <Question title="כיצד אני מתרגם אפליקציית Vue באופן אוטומטי בעזרת AI?">

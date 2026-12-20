@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-24
-updatedAt: 2026-10-08
+updatedAt: 2026-12-12
 priority: 9
 title: "Astro + Preact i18n - Panduan lengkap menerjemahkan aplikasi Anda"
 description: "Siapkan Intlayer di Astro dengan island Preact: komponen terjemahan, rute terlokalisasi dan hreflang, dengan konten bertipe per komponen."
@@ -20,6 +20,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-astro-template
 applicationShowcase: https://intlayer-astro-template.vercel.app
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "Tambahkan link yang dilokalkan: `localizeHref`, `localize`, dan opsi `navigation`"
   - version: 9.5.5
     date: 2026-09-19
     changes: "Penggunaan hook useIntlayer / useLocale dari astro-intlayer di halaman Astro"
@@ -119,9 +122,9 @@ Lebih dari sekedar solusi i18n, Intlayer menyediakan **[editor visual](https://g
 Lihat [templat aplikasi](https://github.com/aymericzip/intlayer-astro-template) di GitHub.
 
 <Steps>
-<Step number={1} title="Instal Dependensi">
+<Step number={1} title="Penyiapan cepat dengan `intlayer init`">
 
-Instal paket yang diperlukan menggunakan manajer paket pilihan Anda:
+Jalankan perintah `init` di root proyek Anda:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -139,9 +142,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> flag `--interactive` bersifat opsional. Gunakan `intlayer-cli init` jika Anda adalah agen AI.
+Perintah ini mendeteksi framework dan package manager Anda, lalu:
 
-> Perintah ini akan mendeteksi lingkungan Anda dan menginstal paket yang diperlukan. Misalnya:
+- menginstal paket Intlayer yang sesuai dengan stack Anda
+- membuat file konfigurasi `intlayer.config.ts`
+- menambahkan tipe Intlayer ke `tsconfig.json` dan `.intlayer` ke `.gitignore`
+- menambahkan integrasi `intlayer()` ke `astro.config.mjs`
+- mendaftarkan plugin lint dan Prettier dari Intlayer jika proyek Anda memakai ESLint, oxlint, atau Prettier
+
+Dengan `--interactive`, perintah ini juga menanyakan bagaimana locale muncul di URL Anda dan bagaimana Anda mendeklarasikan konten, lalu memungkinkan Anda menambahkan tool opsional: terjemahan AI, workflow GitHub Actions, skill untuk agent, server MCP, ekstensi VS Code, dan CMS.
+
+> Agent AI dan job CI tidak dapat menjawab prompt: jalankan `npx intlayer init` tanpa `--interactive`.
+
+Perintah ini melewati apa yang sudah disiapkan, jadi aman untuk dijalankan ulang. Lihat [referensi perintah `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/init.md) untuk semua opsi dan sub-perintah.
+
+- [Referensi perintah `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/init.md)
+
+Jika Anda menjalankan `init`, langkah 2 hingga 4 sudah selesai: periksa file yang dihasilkan dan tambahkan locale Anda di `intlayer.config.ts`, lalu lanjutkan ke langkah 5.
+
+</Step>
+<Step number={2} title="Instal paket Intlayer">
+
+Instal paket dengan package manager Anda:
 
 ```bash packageManager="npm"
 npm install intlayer astro-intlayer preact preact-intlayer @astrojs/preact
@@ -175,7 +197,7 @@ bun add intlayer astro-intlayer preact preact-intlayer @astrojs/preact
   Integrasi resmi Astro yang memungkinkan penggunaan island komponen Preact.
 
 </Step>
-<Step number={2} title="Konfigurasikan Proyek Anda">
+<Step number={3} title="Konfigurasikan Proyek Anda">
 
 ### Arsitektur
 
@@ -228,7 +250,7 @@ export default config;
 - [dokumentasi konfigurasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md)
 
 </Step>
-<Step number={3} title="Integrasikan Intlayer ke dalam konfigurasi Astro Anda">
+<Step number={4} title="Integrasikan Intlayer ke dalam konfigurasi Astro Anda">
 
 Tambahkan plugin `intlayer` ke konfigurasi Astro Anda dan integrasi Preact.
 
@@ -250,7 +272,7 @@ export default defineConfig({
 > Integrasi `preact()` memungkinkan penggunaan island komponen Preact melalui `client:only="preact"`.
 
 </Step>
-<Step number={4} title="Deklarasikan Konten Anda">
+<Step number={5} title="Deklarasikan Konten Anda">
 
 Buat dan kelola deklarasi konten Anda untuk menyimpan terjemahan:
 
@@ -283,7 +305,7 @@ export default appContent;
 > Jika file konten Anda mengandung kode TSX, Anda mungkin perlu mengimpor `import { h } from "preact";` atau memastikan pragma JSX Anda dikonfigurasi dengan benar untuk Preact.
 
 </Step>
-<Step number={5} title="Menggunakan Konten di Astro">
+<Step number={6} title="Menggunakan Konten di Astro">
 
 Gunakan kamus Anda dalam file `.astro` dengan hook yang diekspor oleh `astro-intlayer`. Mereka memiliki tanda tangan yang sama dengan `react-intlayer`: `useIntlayer("key")` mengembalikan konten kamus dan `useLocale()` mengembalikan lokal saat ini, tanpa argumen yang perlu diteruskan.
 
@@ -379,7 +401,7 @@ const { title } = useIntlayer("app");
 > - **`search-param` atau `no-prefix`:** Direktori bahasa tidak diperlukan. Bahasa dikelola melalui parameter kueri atau cookie.
 
 </Step>
-<Step number={6} title="Membuat Komponen Island Preact">
+<Step number={7} title="Membuat Komponen Island Preact">
 
 Buat komponen island yang membungkus aplikasi Preact Anda dan menerima bahasa yang dideteksi server:
 
@@ -414,8 +436,82 @@ export const PreactIsland: FunctionalComponent<{ locale: LocalesValues }> = ({
 
 > Catatan: Di Preact, atribut HTML `class` digunakan alih-alih `className`.
 
+### Tautan Internasionalisasi
+
+Di dalam island, `<a href="/about">` membawa pembaca Prancis ke halaman bahasa Inggris. Lokalkan link Anda untuk locale island dengan `localizeHref`:
+
+```tsx fileName="src/components/preact/LocalizedLink.tsx"
+/** @jsxImportSource preact */
+import { localizeHref } from "intlayer";
+import type { AnchorHTMLAttributes } from "preact";
+import { useLocale } from "preact-intlayer";
+
+type LocalizedLinkProps = AnchorHTMLAttributes & { href: string };
+
+export const LocalizedLink = (props: LocalizedLinkProps) => {
+  const { locale } = useLocale();
+
+  return <a {...props} href={localizeHref(props.href, locale)} />;
+};
+```
+
+Link eksternal, path relatif (`#faq`, `../`) dan file (`/logo.png`) tetap apa adanya.
+
+<Tabs group="localized-link">
+  <Tab label="Komponen" value="component">
+
+Di dalam island, lokalkan tujuan `navigate` (`astro:transitions/client`) dengan cara yang sama. Dengan fungsi di bawah, `localizedNavigate("/about")` menuju ke `/fr/about`:
+
+```ts fileName="src/lib/localizedNavigate.ts"
+import { navigate } from "astro:transitions/client";
+import { getLocaleFromPath, localizeHref } from "intlayer";
+
+export const localizedNavigate = (
+  href: string,
+  options?: Parameters<typeof navigate>[1]
+) =>
+  navigate(
+    localizeHref(href, getLocaleFromPath(window.location.href)),
+    options
+  );
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+Bungkus `navigate` (`astro:transitions/client`) dengan `localize`, di dalam island atau `<script>`: `localizedNavigate("/about")` menuju ke `/fr/about`.
+
+```ts fileName="src/lib/localizedNavigate.ts"
+import { navigate } from "astro:transitions/client";
+import { localize } from "astro-intlayer/navigation";
+
+export const localizedNavigate = localize(navigate);
+```
+
+- Berikan `locale` untuk berpindah ke locale lain: `localize(navigate, { locale: "es" })("/about")` menuju ke `/es/about`.
+
+  </Tab>
+  <Tab label="Plugin" value="plugin">
+
+Opsi `navigation` melokalkan `navigate` (`astro:transitions/client`) di island Anda dan elemen `<a>` di file `.astro` Anda saat build, hanya di kode Anda: import tidak berubah dan `navigate("/about")` menuju ke `/fr/about`.
+
+```ts fileName="astro.config.ts"
+import preact from "@astrojs/preact";
+import { intlayer } from "astro-intlayer";
+import { defineConfig } from "astro/config";
+
+export default defineConfig({
+  integrations: [intlayer({ navigation: true }), preact()],
+});
+```
+
+Elemen `<a>` di island Anda tetap memakai `LocalizedLink`. Di file `.astro`, link ke locale lain menyebutkannya dengan `hreflang`: `<a href="/about" hreflang="es">` menuju ke `/es/about`.
+
+  </Tab>
+</Tabs>
+
 </Step>
-<Step number={7} title="Menambahkan Pengalih Bahasa">
+<Step number={8} title="Menambahkan Pengalih Bahasa">
 
 Buat komponen Preact `LocaleSwitcher` yang membaca bahasa yang tersedia dan menavigasi ke URL yang dilokalkan saat pengguna memilih bahasa baru:
 
@@ -463,10 +559,10 @@ export const LocaleSwitcher: FunctionalComponent = () => {
 > **Catatan tentang Persistensi:**
 > Menggunakan `onLocaleChange` untuk mengarahkan ulang melalui `window.location.href` memastikan bahwa URL bahasa baru dikunjungi. Hal ini memungkinkan middleware Intlayer menyetel cookie bahasa dan mengingat preferensi pengguna untuk kunjungan mendatang.
 
-> `LocaleSwitcher` harus dirender di dalam `IntlayerProvider` - gunakan ini di komponen island Anda (seperti yang ditunjukkan pada Langkah 6).
+> `LocaleSwitcher` harus dirender di dalam `IntlayerProvider` - gunakan ini di komponen island Anda (seperti yang ditunjukkan pada Langkah 7).
 
 </Step>
-<Step number={8} title="Sitemap dan Robots.txt">
+<Step number={9} title="Sitemap dan Robots.txt">
 
 Intlayer menawarkan utilitas untuk secara dinamis membuat peta situs yang dilokalkan dan file robots.txt Anda.
 
@@ -527,7 +623,7 @@ export const GET: APIRoute = ({ site }) => {
 ```
 
 </Step>
-<Step number={1} title="Ekstrak konten komponen Anda" isOptional={true}>
+<Step number={10} title="Ekstrak konten komponen Anda" isOptional={true}>
 
 Jika Anda memiliki basis kode yang ada, mengubah ribuan file bisa memakan waktu lama.
 
@@ -721,7 +817,7 @@ Ya. Plugin [sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/doc
 </Question>
 <Question title="Apakah saya harus memindahkan konten saya key by key?">
 
-Tidak. Jalankan `npx intlayer extract` dan Intlayer membaca file Anda, mengeluarkan string yang dihadapi pengguna, dan menulis file `.content` di sebelah masing-masing, sehingga Anda meninjau diff alih-alih menyalin string ke dalam katalog satu per satu. Langkah 15 panduan ini menjelaskannya.
+Tidak. Jalankan `npx intlayer extract` dan Intlayer membaca file Anda, mengeluarkan string yang dihadapi pengguna, dan menulis file `.content` di sebelah masing-masing, sehingga Anda meninjau diff alih-alih menyalin string ke dalam katalog satu per satu. Langkah 10 panduan ini menjelaskannya.
 
 Untuk proses otomatis penuh, [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compiler.md) melakukan hal yang sama saat build time: memindai kode pada setiap perubahan, menghasilkan kamus, dan menyinkronkannya dengan HMR.
 
@@ -745,7 +841,7 @@ Lima bagian, semuanya opsional:
 </Question>
 <Question title="Apakah saya memerlukan library i18n terpisah di dalam pulau Preact saya?">
 
-Tidak. Paket `preact-intlayer` membaca kamus yang sama dengan Astro, jadi Anda tidak menginstal `preact-i18n` di sampingnya. Langkah 6 menunjukkan bagaimana komponen pulau menerima locale langsung dari halaman.
+Tidak. Paket `preact-intlayer` membaca kamus yang sama dengan Astro, jadi Anda tidak menginstal `preact-i18n` di sampingnya. Langkah 7 menunjukkan bagaimana komponen pulau menerima locale langsung dari halaman.
 
 </Question>
 <Question title="Bagaimana pulau mengetahui bahasa apa yang di-render halaman?">
@@ -760,14 +856,14 @@ Ya. Halaman Astro secara default me-render saat build time dan Intlayer menyeles
 </Question>
 <Question title="Bagaimana cara mengatur routing terlokalisasi dan pengalih bahasa?">
 
-Langkah 6 dan 7 dari panduan ini membahas hal ini. `routing.mode` menentukan apakah bahasa default mendapatkan prefix (`"prefix-no-default"`), semua bahasa mendapatkannya (`"prefix-all"`), atau bahasa terlepas dari path (`"no-prefix"`). `getLocalizedUrl` mengubah path saat ini ke bahasa target, menjaga pengunjung tetap di halaman yang sama. Lihat [referensi konfigurasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md).
+Langkah 8 membahas pemilih bahasa. `routing.mode` menentukan apakah bahasa default mendapatkan prefix (`"prefix-no-default"`), semua bahasa mendapatkannya (`"prefix-all"`), atau bahasa terlepas dari path (`"no-prefix"`). `getLocalizedUrl` mengubah path saat ini ke bahasa target, menjaga pengunjung tetap di halaman yang sama. Lihat [referensi konfigurasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md).
 
 - [referensi konfigurasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md)
 
 </Question>
 <Question title="Bagaimana cara membuat sitemap terlokalisasi dan tag hreflang?">
 
-Langkah 8 membahas konfigurasi `sitemap.xml` dan `robots.txt`. Fungsi `getMultilingualUrls` menghasilkan alternatif untuk setiap locale yang dideklarasikan, termasuk `x-default`, agar mesin pencari mengindeks dengan benar.
+Langkah 9 membahas konfigurasi `sitemap.xml` dan `robots.txt`. Fungsi `getMultilingualUrls` menghasilkan alternatif untuk setiap locale yang dideklarasikan, termasuk `x-default`, agar mesin pencari mengindeks dengan benar.
 
 </Question>
 <Question title="Bagaimana cara menerjemahkan situs secara otomatis dengan AI?">

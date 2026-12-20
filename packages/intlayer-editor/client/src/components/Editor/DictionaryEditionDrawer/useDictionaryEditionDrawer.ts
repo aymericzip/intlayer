@@ -1,12 +1,12 @@
 import {
-  useIsRightDrawerOpen,
-  useRightDrawerActions,
-} from '@intlayer/design-system/right-drawer';
-import {
   type FileContent,
   useEditedContentActions,
   useFocusUnmergedDictionary,
-} from '@intlayer/editor-react';
+} from '@intlayer/design-system/editor';
+import {
+  useIsRightDrawerOpen,
+  useRightDrawerActions,
+} from '@intlayer/design-system/right-drawer';
 import type {
   ContentNode,
   Dictionary,

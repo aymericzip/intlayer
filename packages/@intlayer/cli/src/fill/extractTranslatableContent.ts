@@ -1,3 +1,5 @@
+import { replaceSecrets } from './secrets';
+
 export type ExtractedContentProps = {
   index: number;
   path: (string | number)[];
@@ -24,12 +26,19 @@ export const extractTranslatableContent = (
     const replacement: Record<string, string> = {};
     let varIndex = 1;
 
-    const modifiedContent = content.replace(regex, (matchStr) => {
+    const toPlaceholder = (originalText: string): string => {
       const placeholder = `<${varIndex}>`;
-      replacement[placeholder] = matchStr;
+      replacement[placeholder] = originalText;
       varIndex++;
       return placeholder;
-    });
+    };
+
+    // Secrets become placeholders too: they never reach the AI and are
+    // restored verbatim in the translation
+    const { text: modifiedContent } = replaceSecrets(
+      content.replace(regex, toPlaceholder),
+      toPlaceholder
+    );
 
     // Only extract strings that contain at least one letter or number outside of placeholders.
     // This avoids extracting strings that are only spaces, special characters, or just variables.
@@ -76,7 +85,11 @@ export const reinsertTranslatedContent = (
     if (translatedValue !== undefined) {
       if (replacement) {
         for (const [placeholder, originalVar] of Object.entries(replacement)) {
-          translatedValue = translatedValue.replace(placeholder, originalVar);
+          // Function replacer: `$&`-like patterns in the original are kept
+          translatedValue = translatedValue.replace(
+            placeholder,
+            () => originalVar
+          );
         }
       }
 

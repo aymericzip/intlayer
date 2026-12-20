@@ -34,10 +34,10 @@ export const DocPageLayoutShell: FC<DocPageLayoutShellProps> = ({
       <div className="mx-1 mb-3 flex min-h-0 min-w-0 flex-1 flex-row rounded-2xl border border-neutral/40 bg-background lg:my-3 lg:ms-0 lg:me-2">
         <article
           aria-label={contentAriaLabel}
-          className="no-scrollbar relative mb-3 h-full max-h-[calc(100vh-4.5rem)] w-auto flex-1 grow scroll-pt-6 overflow-y-auto scroll-smooth px-4 pb-24 max-md:ps-10 md:px-10"
+          className="no-scrollbar relative mb-3 h-full max-h-[calc(100vh-4.5rem)] min-w-0 flex-1 scroll-pt-6 overflow-y-auto px-4 pb-24 motion-safe:scroll-smooth max-md:ps-10 md:px-8 xl:px-10"
           id="content"
         >
-          <div className="m-auto max-w-2xl">
+          <div className="mx-auto max-w-3xl">
             {breadcrumb}
             {children}
             {innerTrailingContent}

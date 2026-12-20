@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-10-09
+updatedAt: 2026-12-05
 priority: 8
 title: Оптимизация размера сборки (bundle) i18n и производительности
 description: Уменьшите размер сборки вашего приложения за счет оптимизации контента интернационализации (i18n). Узнайте, как использовать tree shaking и ленивую загрузку (lazy loading) для словарей с помощью Intlayer.
@@ -17,6 +17,12 @@ slugs:
   - concept
   - bundle-optimization
 history:
+  - version: 9.11.0
+    date: 2026-12-05
+    changes: "Вызов `getIntlayer` через await, чтобы режим импорта применялся и к контенту вне компонентов"
+  - version: 9.10.0
+    date: 2026-12-03
+    changes: "Ссылка на оптимизацию загрузки в разделе динамического режима"
   - version: 9.2.1
     date: 2026-08-09
     changes: "`purge` и `minify` теперь работают в Next.js через `@intlayer/swc`, файл `babel.config.js` не требуется"
@@ -30,9 +36,12 @@ history:
     date: 2026-04-08
     changes: "Добавлены параметры `minify` и `purge` в конфигурацию сборки"
 author: aymericzip
+youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=260s
 ---
 
 # Оптимизация размера сборки i18n и производительности
+
+<iframe title="Всё об i18n: полное руководство по интернационализации веба" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=260&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 Одной из самых распространенных проблем при использовании традиционных решений i18n, опирающихся на JSON-файлы, является управление размером контента. Если разработчики не разделяют контент на пространства имен (namespaces) вручную, пользователи часто вынуждены скачивать переводы для каждой страницы и, потенциально, для каждого языка только для того, чтобы просмотреть одну единственную страницу.
 
@@ -496,6 +505,8 @@ const content = useDictionaryAsync({
 });
 ```
 
+> В production-сборках Intlayer начинает эти загрузки заранее и ждёт их завершения перед показом страницы. Поэтому динамический режим работает без заглушки загрузки. См. [Оптимизация загрузки](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/load_optimization.md).
+
 > Если вы используете `importMode: 'dynamic'` и у вас есть 100 компонентов на одной странице, каждый из которых вызывает `useIntlayer`, браузер предпримет 100 отдельных попыток получения файлов. Чтобы избежать этого «водопада» запросов, группируйте контент в меньшем количестве файлов `.content` (например, один словарь на раздел страницы), а не создавайте их по одному на каждый атомарный компонент. Вы также можете использовать несколько файлов `.content` с одним и тем же ключом: Intlayer объединит их в один единый словарь.
 
 ### 3. Режим Fetch
@@ -526,6 +537,12 @@ const content = useDictionaryAsync({
 - [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_CMS.md)
 
 > В режиме fetch ни purge (очистка), ни minify (минификация) не применяются, поскольку исходный JSON отдается удаленным API с оригинальными названиями полей.
+
+### Чтение контента вне компонентов
+
+Чтобы оптимизировать контент, загружаемый клиентскими функциями, замените `getIntlayer("my-key", locale)` на async-вызов `await getIntlayer("my-key", locale)`. В режимах `dynamic` и `fetch` тогда загружается только нужный контент.
+
+- [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/intlayer/getIntlayer.md#ожидание-контента-через-await)
 
 ## Итог: Статический vs Динамический
 

@@ -1,11 +1,10 @@
-import { execSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { basename, extname, join } from 'node:path';
 import { getAppLogger, logger } from '@intlayer/config/logger';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary } from '@intlayer/types/dictionary';
-import { detectFormatCommand } from '../detectFormatCommand';
+import { runFormatCommand } from '../detectFormatCommand';
 import { getContentDeclarationFileTemplate } from '../getContentDeclarationFileTemplate/getContentDeclarationFileTemplate';
 import {
   type Extension,
@@ -23,7 +22,8 @@ export const writeJSFile = async (
   filePath: string,
   dictionary: Dictionary,
   configuration: IntlayerConfig,
-  noMetadata?: boolean
+  noMetadata?: boolean,
+  skipFormat = false
 ): Promise<void> => {
   const mergedDictionary = {
     ...configuration.dictionary,
@@ -41,22 +41,24 @@ export const writeJSFile = async (
     appLogger('File does not exist, creating it', {
       isVerbose: true,
     });
+    // Only the dictionary's own metadata: the config-level defaults
+    // (`fill`, `importMode`…) apply on their own and must not be duplicated.
     const template = await getContentDeclarationFileTemplate(
       mergedDictionary.key,
       format,
       // Filter out undefined values
       Object.fromEntries(
         Object.entries({
-          id: noMetadata ? undefined : mergedDictionary.id,
-          locale: noMetadata ? undefined : mergedDictionary.locale,
-          filled: noMetadata ? undefined : mergedDictionary.filled,
-          fill: noMetadata ? undefined : mergedDictionary.fill,
-          description: noMetadata ? undefined : mergedDictionary.description,
-          title: noMetadata ? undefined : mergedDictionary.title,
-          tags: noMetadata ? undefined : mergedDictionary.tags,
-          version: noMetadata ? undefined : mergedDictionary.version,
-          priority: noMetadata ? undefined : mergedDictionary.priority,
-          importMode: noMetadata ? undefined : mergedDictionary.importMode,
+          id: noMetadata ? undefined : dictionary.id,
+          locale: noMetadata ? undefined : dictionary.locale,
+          filled: noMetadata ? undefined : dictionary.filled,
+          fill: noMetadata ? undefined : dictionary.fill,
+          description: noMetadata ? undefined : dictionary.description,
+          title: noMetadata ? undefined : dictionary.title,
+          tags: noMetadata ? undefined : dictionary.tags,
+          version: noMetadata ? undefined : dictionary.version,
+          priority: noMetadata ? undefined : dictionary.priority,
+          importMode: noMetadata ? undefined : dictionary.importMode,
         }).filter(([, value]) => value !== undefined)
       ),
       noMetadata
@@ -134,16 +136,5 @@ export const writeJSFile = async (
     throw new Error(`Failed to write updated file ${filePath}: ${err.message}`);
   }
 
-  const formatCommand = detectFormatCommand(configuration);
-
-  if (formatCommand) {
-    try {
-      execSync(formatCommand.replace('{{file}}', filePath), {
-        stdio: 'inherit',
-        cwd: configuration.system.baseDir,
-      });
-    } catch (error) {
-      console.error(error);
-    }
-  }
+  if (!skipFormat) runFormatCommand(filePath, configuration);
 };

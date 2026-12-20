@@ -1,10 +1,14 @@
+import { H2, H3 } from '@intlayer/design-system/headers';
 import {
+  baseMarkdownComponents,
+  getYoutubeVideoId,
   MarkDownIframe,
   MarkdownRenderer,
   type ParsedMarkdown,
 } from '@intlayer/design-system/mark-down-render';
 import { Website_Origin } from '@intlayer/design-system/routes';
 import { Step, Steps } from '@intlayer/design-system/steps';
+import { cn } from '@intlayer/design-system/utils';
 import {
   Children,
   type ComponentProps,
@@ -20,10 +24,12 @@ import { useLocale } from 'react-intlayer';
 import type { FrameworkKey } from '~/components/I18nBenchmark';
 import { Link } from '~/components/Link/Link';
 import { TableOfContents } from '~/components/TableOfContents';
-import type { NpmDownloadPeriod } from '~/serverFunctions/repositoryStats';
 import { getNodeText } from '~/utils/getNodeText';
+import { getDocImageProps } from '~/utils/localDocAsset';
+import type { NpmDownloadPeriod } from '~/utils/repositoryStatsCounts';
 import { Accordion, AccordionGroup } from './AccordionGroup';
 import { ClickToOpenIframe } from './ClickToOpenIframe';
+import { DocHeader, type DocHeaderProps } from './DocHeader/DocHeader';
 import { FAQ, Question } from './FAQ';
 import { LinkPreviewCard } from './LinkPreviewCard';
 import {
@@ -65,6 +71,8 @@ const splitCommaList = (value: string | undefined): string[] =>
     .filter(Boolean);
 
 type DocumentationRenderProps = {
+  /** Article metadata shown above the first top-level Markdown title. */
+  header?: DocHeaderProps;
   children: string | ParsedMarkdown;
   /**
    * Stylesheet resolving the classes of code blocks highlighted ahead of time,
@@ -277,7 +285,12 @@ const ListRenderer = (props: ComponentProps<'ul'>) => {
     return <TechGrid>{items.map(renderDocLinkItem)}</TechGrid>;
   }
 
-  return <ul {...props} className="flex flex-col gap-4" />;
+  return (
+    <ul
+      {...props}
+      className="flex list-disc flex-col gap-4 ps-5 marker:text-neutral/80"
+    />
+  );
 };
 
 const TocRenderer = (props: ComponentProps<typeof TableOfContents>) => {
@@ -324,8 +337,31 @@ const NpmDownloadsRenderer = (props: {
   />
 );
 
-const IframeRenderer = ({ src, ...props }: ComponentProps<'iframe'>) => (
-  <MarkDownIframe {...props} src={toDeploymentOrigin(src)} />
+/** Vite emits content-hashed URLs for documentation images and video posters. */
+const docImages = import.meta.glob<string>('./**/*.webp', {
+  base: '../../../../../docs/assets',
+  eager: true,
+  query: '?url&no-inline',
+  import: 'default',
+});
+
+const IframeRenderer = ({ src, ...props }: ComponentProps<'iframe'>) => {
+  const videoId = getYoutubeVideoId(src);
+  return (
+    <MarkDownIframe
+      {...props}
+      src={toDeploymentOrigin(src)}
+      youtubePoster={
+        videoId ? docImages[`./youtube/${videoId}.webp`] : undefined
+      }
+    />
+  );
+};
+
+const BaseImageRenderer = baseMarkdownComponents.img;
+
+const ImageRenderer = ({ src, ...props }: ComponentProps<'img'>) => (
+  <BaseImageRenderer {...props} {...getDocImageProps(src, docImages)} />
 );
 
 const ClickToOpenIframeRenderer = ({
@@ -335,7 +371,48 @@ const ClickToOpenIframeRenderer = ({
   <ClickToOpenIframe {...props} src={toDeploymentOrigin(src)} />
 );
 
+const ArticleTitle = ({
+  children,
+  className,
+  ...props
+}: ComponentProps<'h1'>) => (
+  <h1
+    className={cn(
+      'my-4 text-4xl leading-[1.12] font-semibold tracking-tight text-balance text-foreground sm:text-[2.75rem]',
+      className
+    )}
+    {...props}
+  >
+    {children}
+  </h1>
+);
+
+const SectionTitle = ({ className, ...props }: ComponentProps<'h2'>) => (
+  <H2
+    isClickable
+    className={cn(
+      'mb-0 scroll-mt-16 text-2xl leading-tight font-semibold tracking-tight text-foreground sm:text-[2rem]',
+      className
+    )}
+    {...props}
+  />
+);
+
+const SubsectionTitle = ({ className, ...props }: ComponentProps<'h3'>) => (
+  <H3
+    isClickable
+    className={cn(
+      'mb-0 scroll-mt-16 text-xl leading-snug font-semibold tracking-tight text-foreground sm:text-2xl',
+      className
+    )}
+    {...props}
+  />
+);
+
 const documentationComponents = {
+  h1: ArticleTitle,
+  h2: SectionTitle,
+  h3: SubsectionTitle,
   script: ScriptRenderer,
   a: DocLinkRenderer,
   p: ParagraphRenderer,
@@ -345,6 +422,7 @@ const documentationComponents = {
   GithubCommits: GithubCommitsRenderer,
   NpmDownloads: NpmDownloadsRenderer,
   Sponsor,
+  img: ImageRenderer,
   iframe: IframeRenderer,
   ClickToOpenIframe: ClickToOpenIframeRenderer,
   Step,
@@ -355,18 +433,51 @@ const documentationComponents = {
   Question,
 };
 
-/** Also an element type for the markdown renderer, hence module level. */
-const DocumentationWrapper: FC<ComponentProps<'div'>> = (props) => (
-  <>
-    <SectionScroller />
-    <div
-      className="flex flex-col gap-8 py-10 text-text/65 dark:text-text/50"
-      {...props}
-    />
-  </>
+const ArticleHeaderContext = createContext<DocHeaderProps | undefined>(
+  undefined
 );
 
+/**
+ * Extra space around top-level headings, added to the block gap. Direct children
+ * only: headings nested in `Steps`, tabs or accordions keep their own spacing.
+ */
+const ARTICLE_HEADING_SPACING =
+  '[&>h2]:mt-16 [&>h2]:mb-4 [&>h3]:mt-12 [&>h3]:mb-2 [&>h4]:mt-8 [&>:is(h2,h3,h4):first-child]:mt-0';
+
+/** Place the authored H1 above the reading bar while retaining its inline markup and anchor. */
+const DocumentationWrapper: FC<ComponentProps<'div'>> = ({
+  children,
+  ...props
+}) => {
+  const header = useContext(ArticleHeaderContext);
+  const blocks = header ? Children.toArray(children) : undefined;
+  const title = blocks?.find(
+    (block) => isValidElement(block) && block.type === ArticleTitle
+  );
+
+  return (
+    <>
+      <SectionScroller />
+      {header && (
+        <DocHeader {...header}>
+          {title ?? <ArticleTitle>{header.title}</ArticleTitle>}
+        </DocHeader>
+      )}
+      <div
+        className={cn(
+          'flex flex-col gap-5 py-8 text-base leading-7 text-foreground/50',
+          ARTICLE_HEADING_SPACING
+        )}
+        {...props}
+      >
+        {blocks ? blocks.filter((block) => block !== title) : children}
+      </div>
+    </>
+  );
+};
+
 export const DocumentationRender: FC<DocumentationRenderProps> = ({
+  header,
   children,
   codeStyleSheet,
   tocLevels = DEFAULT_TOC_LEVELS,
@@ -379,20 +490,22 @@ export const DocumentationRender: FC<DocumentationRenderProps> = ({
   );
 
   return (
-    <div className="m-auto flex max-w-3xl flex-col gap-8 p-4 text-foreground/90 max-md:px-0">
+    <div className="mx-auto w-full max-w-3xl text-foreground">
       {codeStyleSheet && (
         // oxlint-disable-next-line react/no-danger -- generated by Shiki from a fixed pair of themes
         <style dangerouslySetInnerHTML={{ __html: codeStyleSheet }} />
       )}
-      <TocDefaultsContext.Provider value={tocDefaults}>
-        <MarkdownRenderer
-          locale={locale}
-          components={documentationComponents}
-          wrapper={DocumentationWrapper}
-        >
-          {children}
-        </MarkdownRenderer>
-      </TocDefaultsContext.Provider>
+      <ArticleHeaderContext.Provider value={header}>
+        <TocDefaultsContext.Provider value={tocDefaults}>
+          <MarkdownRenderer
+            locale={locale}
+            components={documentationComponents}
+            wrapper={DocumentationWrapper}
+          >
+            {children}
+          </MarkdownRenderer>
+        </TocDefaultsContext.Provider>
+      </ArticleHeaderContext.Provider>
     </div>
   );
 };

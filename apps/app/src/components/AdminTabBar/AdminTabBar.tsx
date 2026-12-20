@@ -1,6 +1,7 @@
 import { Container } from '@intlayer/design-system/container';
 import {
   App_Admin_Affiliate_Path,
+  App_Admin_BlogComments_Path,
   App_Admin_Discussions_Path,
   App_Admin_Organizations_Path,
   App_Admin_Projects_Path,
@@ -19,6 +20,7 @@ import {
   HandCoins,
   Languages,
   MessageCircle,
+  MessagesSquare,
   ScanSearch,
   Ticket,
   Users,
@@ -26,14 +28,6 @@ import {
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { Link } from '#components/Link/Link';
-import { IS_SELF_HOSTED } from '#utils/selfHosted';
-
-/** Admin tabs backed by cloud-only (monetization) features. */
-const SELF_HOSTED_HIDDEN_KEYS = new Set([
-  'affiliate',
-  'promo-code',
-  'reviewers',
-]);
 
 type AdminTabBarProps = {
   className?: string;
@@ -73,6 +67,13 @@ export const AdminTabBar: FC<AdminTabBarProps> = ({ className }) => {
       title: navigation.management.discussions.title,
     },
     {
+      key: 'blog-comments',
+      href: App_Admin_BlogComments_Path,
+      icon: MessagesSquare,
+      label: navigation.management.blogComments.label.value,
+      title: navigation.management.blogComments.title,
+    },
+    {
       key: 'scans',
       href: App_Admin_Scans_Path,
       icon: ScanSearch,
@@ -100,9 +101,7 @@ export const AdminTabBar: FC<AdminTabBarProps> = ({ className }) => {
       label: navigation.management.reviewers.label.value,
       title: navigation.management.reviewers.title,
     },
-  ].filter(
-    (item) => !(IS_SELF_HOSTED && SELF_HOSTED_HIDDEN_KEYS.has(item.key))
-  );
+  ];
 
   const isActiveRoute = (href: string) => {
     return getPathWithoutLocale(pathname).startsWith(href);

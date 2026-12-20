@@ -1,8 +1,8 @@
 ---
 createdAt: 2025-03-25
-updatedAt: 2026-09-27
+updatedAt: 2026-12-12
 priority: 9
-title: "TanStack Start + Solid i18n: पूरी अनुवाद गाइड"
+title: "TanStack Start + Solid (1 & 2) i18n: पूरी अनुवाद गाइड"
 description: "Solid वाले TanStack Start में Intlayer सेट करें: रूट में लोकेल पैरामीटर, रिएक्टिव अनुवादित कंटेंट, स्थानीयकृत head मेटाडेटा और hreflang।"
 keywords:
   - अंतर्राष्ट्रीयकरण
@@ -22,6 +22,21 @@ applicationTemplate: https://github.com/aymericzip/intlayer-tanstack-start-solid
 applicationShowcase: https://intlayer-tanstack-start-solid.vercel.app
 youtubeVideo: https://www.youtube.com/watch?v=_XTdKVWaeqg
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "मेटाडेटा `await getIntlayer` से पढ़ें, जो deprecated `getIntlayerAsync` की जगह लेता है"
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "स्थानीयकृत लिंक और नेविगेशन के लिए `localize` का उपयोग"
+  - version: 9.11.0
+    date: 2026-12-08
+    changes: "कोड उदाहरणों में Solid 2 / Solid 1 tabs जोड़े गए"
+  - version: 9.8.2
+    date: 2026-11-18
+    changes: "Solid 1 और Solid 2 सपोर्ट का दस्तावेज़ीकरण"
+  - version: 9.8.2
+    date: 2026-11-17
+    changes: "LocalizedLink में सापेक्ष गंतव्य और params reducer बनाए रखें, भाषा स्विचर में मॉडिफ़ायर कुंजी वाले क्लिक को अनदेखा करें"
   - version: 9.4.0
     date: 2026-08-25
     changes: "रूट के head फ़ंक्शन में मेटाडेटा डिक्शनरी के स्टैटिक, डायनामिक और कैश्ड डायनामिक रिज़ॉल्यूशन की तुलना"
@@ -127,15 +142,12 @@ author: aymericzip
 
 GitHub पर [एप्लिकेशन टेम्पलेट](https://github.com/aymericzip/intlayer-tanstack-start-solid-template) देखें।
 
+किसी मौजूदा TanStack Start ऐप से शुरू करें, या [TanStack Start क्विक स्टार्ट](https://tanstack.com/start/latest/docs/framework/solid/quick-start) से नया ऐप बनाएँ। Solid 2 के लिए, TanStack Start `rc` टैग के तहत प्रकाशित होता है: `@tanstack/solid-start@rc` और `@tanstack/solid-router@rc` इंस्टॉल करें।
+
 <Steps>
-<Step number={1} title="प्रोजेक्ट निर्माण">
+<Step number={1} title="`intlayer init` के साथ क्विक सेटअप">
 
-सबसे पहले, TanStack Start वेबसाइट पर [नया प्रोजेक्ट शुरू करें](https://tanstack.com/start/latest/docs/framework/solid/quick-start) गाइड का पालन करते हुए एक नया TanStack Start प्रोजेक्ट बनाएं।
-
-</Step>
-<Step number={2} title="Intlayer पैकेज स्थापित करें">
-
-अपने पसंदीदा पैकेज मैनेजर का उपयोग करके आवश्यक पैकेज स्थापित करें:
+अपने प्रोजेक्ट के रूट में `init` कमांड चलाएँ:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -153,9 +165,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` ध्वज (flag) वैकल्पिक है। यदि आप एक AI एजेंट हैं तो `intlayer-cli init` का उपयोग करें।
+यह आपके फ्रेमवर्क और पैकेज मैनेजर को पहचानता है, फिर:
 
-> यह कमांड आपके एनवायरनमेंट को डिटेक्ट करेगी और आवश्यक पैकेज इंस्टॉल करेगी। उदाहरण के लिए:
+- आपके stack के लिए Intlayer पैकेज इंस्टॉल करता है
+- `intlayer.config.ts` कॉन्फ़िगरेशन फ़ाइल बनाता है
+- Intlayer टाइप्स को `tsconfig.json` में और `.intlayer` को `.gitignore` में जोड़ता है
+- `vite.config.ts` में `intlayer()` प्लगइन जोड़ता है और TanStack Router को `.content` फ़ाइलों को routes मानने से रोकता है
+- अगर आपका प्रोजेक्ट ESLint, oxlint या Prettier इस्तेमाल करता है, तो Intlayer के lint और Prettier प्लगइन रजिस्टर करता है
+
+`--interactive` के साथ, यह यह भी पूछता है कि locale आपके URLs में कैसे दिखे और आप अपना कंटेंट कैसे डिक्लेयर करते हैं, फिर आपको वैकल्पिक टूल जोड़ने देता है: AI अनुवाद, GitHub Actions workflows, एजेंट skills, MCP सर्वर, VS Code एक्सटेंशन और CMS।
+
+> AI एजेंट और CI jobs प्रॉम्प्ट का जवाब नहीं दे सकते: `npx intlayer init` को `--interactive` के बिना चलाएँ।
+
+जो पहले से सेट है उसे यह कमांड छोड़ देता है, इसलिए इसे दोबारा चलाना सुरक्षित है। सभी विकल्पों और सब-कमांड के लिए [`init` कमांड रेफ़रेंस](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/init.md) देखें।
+
+- [`init` कमांड रेफ़रेंस](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/init.md)
+
+अगर आपने `init` चलाया है, तो चरण 2 से 4 तक पूरे हो चुके हैं: बनी हुई फ़ाइलें जाँचें और `intlayer.config.ts` में अपने locales जोड़ें, फिर चरण 5 पर जाएँ।
+
+</Step>
+<Step number={2} title="Intlayer पैकेज इंस्टॉल करें">
+
+अपने पैकेज मैनेजर से पैकेज इंस्टॉल करें:
 
 ```bash packageManager="npm"
 npm install intlayer solid-intlayer
@@ -183,6 +214,8 @@ bun add vite-intlayer --dev
 
 - **solid-intlayer**
   वह पैकेज जो Intlayer को Solid एप्लिकेशन में एकीकृत करता है। यह Solid अंतर्राष्ट्रीयकरण के लिए संदर्भ प्रदाता (context providers) और हुक प्रदान करता है।
+
+> `solid-intlayer` एक ही package और एक ही API के साथ Solid 1.9 और Solid 2 दोनों को सपोर्ट करता है। यह runtime पर इंस्टॉल किए गए `solid-js` वर्ज़न का पता लगाता है, और Solid का Vite plugin इसके components को आपके ऐप के अपने Solid runtime के साथ compile करता है (`solid` export condition के ज़रिए)। कुछ भी configure करने की ज़रूरत नहीं है।
 
 - **vite-intlayer**
   Intlayer को [Vite बंडलर](https://vite.dev/guide/why.html#why-bundle-for-production) के साथ एकीकृत करने के लिए Vite प्लगइन शामिल है, साथ ही उपयोगकर्ता के पसंदीदा लोकेल का पता लगाने, कुकीज़ प्रबंधित करने और URL पुनर्निर्देशन को संभालने के लिए मिडलवेयर भी शामिल है।
@@ -255,7 +288,7 @@ import { intlayer } from "vite-intlayer";
 import { defineConfig } from "vite";
 import { devtools } from "@tanstack/devtools-vite";
 import { tanstackStart } from "@tanstack/solid-start/plugin/vite";
-import solidPlugin from "vite-plugin-solid";
+import solidPlugin from "@solidjs/vite-plugin"; // Solid 1: vite-plugin-solid
 
 export default defineConfig({
   plugins: [
@@ -283,6 +316,51 @@ export default defineConfig({
 
 वर्तमान लोकेल का पता लगाने के लिए `useParams` का उपयोग करके और `html` टैग पर `lang` और `dir` विशेषताओं को सेट करके अंतर्राष्ट्रीयकरण का समर्थन करने के लिए अपना रूट लेआउट कॉन्फ़िगर करें।
 
+<Tabs group="solid-version">
+<Tab label="Solid 2" value="solid-2">
+
+```tsx fileName="src/routes/__root.tsx"
+import {
+  HeadContent,
+  Scripts,
+  createRootRouteWithContext,
+  getRouteApi,
+} from "@tanstack/solid-router";
+import { Loading, type ParentComponent } from "solid-js";
+import { IntlayerProvider } from "solid-intlayer";
+import { defaultLocale, getHTMLTextDir } from "intlayer";
+
+const localeRoute = getRouteApi("/{-$locale}");
+
+const RootComponent: ParentComponent = (props) => {
+  const params = localeRoute.useParams();
+  const locale = params()?.locale ?? defaultLocale;
+
+  return (
+    <html dir={getHTMLTextDir(locale)} lang={locale}>
+      <head>
+        <HeadContent />
+      </head>
+      <body>
+        <IntlayerProvider locale={locale}>
+          <Loading>{props.children}</Loading>
+        </IntlayerProvider>
+        <Scripts />
+      </body>
+    </html>
+  );
+};
+
+export const Route = createRootRouteWithContext()({
+  shellComponent: RootComponent,
+});
+```
+
+> Solid 2 पर, `<HeadContent />` hydration script भी render करता है, और `<Loading>` `<Suspense>` की जगह लेता है।
+
+</Tab>
+<Tab label="Solid 1" value="solid-1">
+
 ```tsx fileName="src/routes/__root.tsx"
 import {
   HeadContent,
@@ -296,10 +374,6 @@ import { IntlayerProvider } from "solid-intlayer";
 import { defaultLocale, getHTMLTextDir } from "intlayer";
 
 const localeRoute = getRouteApi("/{-$locale}");
-
-export const Route = createRootRouteWithContext()({
-  shellComponent: RootComponent,
-});
 
 const RootComponent: ParentComponent = (props) => {
   const params = localeRoute.useParams();
@@ -320,7 +394,14 @@ const RootComponent: ParentComponent = (props) => {
     </html>
   );
 };
+
+export const Route = createRootRouteWithContext()({
+  shellComponent: RootComponent,
+});
 ```
+
+</Tab>
+</Tabs>
 
 </Step>
 <Step number={6} title="लोकेल लेआउट बनाएं">
@@ -410,87 +491,140 @@ export default appContent;
 </Step>
 <Step number={8} title="लोकेल-जागरूक घटकों और हुक का उपयोग करें">
 
-लोकेल-जागरूक नेविगेशन के लिए एक `LocalizedLink` घटक बनाएं:
+तीन तरीकों में से एक चुनें: एक छोटा component (सबसे हल्का), `localize()` (router के types बनाए रखता है) या plugin का `navigation` option (कोई import बदलने की ज़रूरत नहीं, मौजूदा apps के लिए)।
+
+<Tabs group="localized-link">
+  <Tab label="Component" value="component">
+
+एक component जो `{-$locale}` segment जोड़ता है और `locale` param सेट करता है:
 
 ```tsx fileName="src/components/LocalizedLink.tsx"
-import { Link, type LinkProps } from "@tanstack/solid-router";
-import { getPrefix } from "intlayer";
+import { Link, type LinkComponentProps } from "@tanstack/solid-router";
+import { getPrefix, type LocalesValues } from "intlayer";
 import { useLocale } from "solid-intlayer";
-import type { JSX } from "solid-js";
 
-export const LOCALE_ROUTE = "{-$locale}" as const;
-
-export type RemoveLocaleParam<TVal> = TVal extends string
-  ? RemoveLocaleFromString<TVal>
-  : TVal;
-
-export type To = RemoveLocaleParam<LinkProps["to"]>;
-
-type CollapseDoubleSlashes<TString extends string> =
-  TString extends `${infer THead}//${infer TTail}`
-    ? CollapseDoubleSlashes<`${THead}/${TTail}`>
-    : TString;
-
-export type LocalizedLinkProps = Omit<LinkProps, "to"> & {
-  to?: To;
-} & JSX.AnchorHTMLAttributes<HTMLAnchorElement>;
-
-type RemoveAll<
-  TString extends string,
-  TSub extends string,
-> = TString extends `${infer THead}${TSub}${infer TTail}`
-  ? RemoveAll<`${THead}${TTail}`, TSub>
-  : TString;
-
-type RemoveLocaleFromString<TString extends string> = CollapseDoubleSlashes<
-  RemoveAll<TString, typeof LOCALE_ROUTE>
->;
+type LocalizedLinkProps = Omit<LinkComponentProps, "to"> & {
+  to: string;
+  locale?: LocalesValues;
+};
 
 export const LocalizedLink = (props: LocalizedLinkProps) => {
   const { locale } = useLocale();
+  const localePrefix = () => getPrefix(props.locale ?? locale()).localePrefix;
 
   return (
     <Link
       {...props}
-      params={{
-        locale: getPrefix(locale()).localePrefix,
-        ...(typeof props.params === "object" ? props.params : {}),
-      }}
-      to={`/${LOCALE_ROUTE}${props.to ?? ""}` as LinkProps["to"]}
+      to={`/{-$locale}${props.to}` as LinkComponentProps["to"]}
+      params={{ locale: localePrefix() } as LinkComponentProps["params"]}
     />
   );
 };
 ```
 
-यह घटक दो उद्देश्यों की पूर्ति करता है:
+कोड से navigate करते समय destination को इसी तरह localize करें। नीचे दिए गए hook के साथ, `navigate({ to: "/about" })` `/fr/about` पर ले जाता है:
 
-- URL से अनावश्यक `{-$locale}` उपसर्ग हटाना।
-- URL में लोकेल मापदंड इंजेक्ट करना ताकि यह सुनिश्चित हो सके कि उपयोगकर्ता सीधे स्थानीयकृत रूट पर रीडायरेक्ट हो गया है।
-
-फिर, हम प्रोग्रामेटिक नेविगेशन के लिए `useLocalizedNavigate` हुक बना सकते हैं:
-
-```tsx fileName="src/hooks/useLocalizedNavigate.tsx"
-import { useNavigate } from "@tanstack/solid-router";
-import { getLocalizedUrl } from "intlayer";
+```tsx fileName="src/hooks/useLocalizedNavigate.ts"
+import { type NavigateOptions, useNavigate } from "@tanstack/solid-router";
+import { getPrefix, type LocalesValues } from "intlayer";
 import { useLocale } from "solid-intlayer";
+
+type LocalizedNavigateOptions = Omit<NavigateOptions, "to"> & {
+  to: string;
+  locale?: LocalesValues;
+};
 
 export const useLocalizedNavigate = () => {
   const navigate = useNavigate();
-  const { locale } = useLocale();
+  const { locale: currentLocale } = useLocale();
 
-  const localizedNavigate = (to: string) => {
-    const localizedTo = getLocalizedUrl(to, locale());
-    return navigate({ to: localizedTo });
-  };
-
-  return localizedNavigate;
+  return ({ to, locale, ...options }: LocalizedNavigateOptions) =>
+    navigate({
+      ...options,
+      to: `/{-$locale}${to}` as NavigateOptions["to"],
+      params: {
+        locale: getPrefix(locale ?? currentLocale()).localePrefix,
+      } as NavigateOptions["params"],
+    });
 };
 ```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+TanStack Router के `Link` और `navigate` को `localize` से रैप करें, ताकि वे वर्तमान लोकेल में नेविगेट करें:
+
+```tsx fileName="src/components/LocalizedLink.tsx"
+import { Link } from "@tanstack/solid-router";
+import { localize } from "solid-intlayer/navigation";
+
+export const LocalizedLink = localize(Link, { prefix: "{-$locale}" });
+```
+
+```tsx fileName="src/hooks/useLocalizedNavigate.ts"
+import { useNavigate } from "@tanstack/solid-router";
+import { localize } from "solid-intlayer/navigation";
+
+export const useLocalizedNavigate = localize(useNavigate);
+```
+
+`localize` TanStack के types बनाए रखता है, और `prefix` की वजह से `to` आपके routes को `{-$locale}` segment के साथ या उसके बिना स्वीकार करता है: `to="/about"` और `to="/{-$locale}/about"` दोनों सुझाए जाते हैं, और अनजान route एक type error है। Intlayer prefix जोड़ता है और `locale` param सेट करता है: फ़्रेंच में `/fr/about`, डिफ़ॉल्ट लोकेल में `/about`।
+
+`useLocalizedNavigate` TanStack के types बनाए रखता है: route को उसके segment के साथ लिखें, `navigate({ to: "/{-$locale}/about" })`, और Intlayer `locale` param सेट कर देगा।
+
+- किसी दूसरे लोकेल से लिंक करने के लिए `locale` पास करें: `<LocalizedLink to="/about" locale="es" />` `/es/about` पर ले जाता है।
+- runtime पर बना path, जैसे language switcher का `to={pathWithoutLocale()}`, भी स्वीकार होता है और स्थानीयकृत होता है।
+- `prefix` वह segment है जिसमें आपके routes का लोकेल होता है: ज़रूरी segment के लिए `"$locale"` (`prefix-all` mode)। `no-prefix` और `search-params` modes में इसे अनदेखा किया जाता है: paths वैसे ही रहते हैं, और `search-params` `?locale=` जोड़ता है।
+- `prefix` के साथ `params` और `search` को destination के मुकाबले जाँचा नहीं जाता। TanStack की जाँचें बनाए रखने के लिए `prefix` के बिना `localize(Link)` का उपयोग करें और route pattern लिखें: `to="/{-$locale}/about"`।
+- Relative destinations (`.`, `..`), दूसरी साइटें और फ़ाइलें जैसी हैं वैसी ही रहती हैं।
+
+  </Tab>
+  <Tab label="Plugin" value="plugin">
+
+`navigation` option build के समय, केवल आपके कोड में, `Link`, `Navigate`, `useNavigate` (`@tanstack/solid-router`) को localize करता है: imports वैसे ही रहते हैं और `<Link to="/{-$locale}/about">` `/fr/about` पर ले जाता है।
+
+```ts fileName="vite.config.ts"
+import solidPlugin from "@solidjs/vite-plugin";
+import { tanstackStart } from "@tanstack/solid-start/plugin/vite";
+import { defineConfig } from "vite";
+import { intlayer } from "vite-intlayer";
+import { tanstackRouterNavigation } from "vite-intlayer/navigation";
+
+export default defineConfig({
+  plugins: [
+    tanstackStart(),
+    solidPlugin({ ssr: true }),
+    intlayer({
+      navigation: tanstackRouterNavigation({
+        framework: "solid",
+        prefix: "{-$locale}",
+      }),
+    }),
+  ],
+});
+```
+
+`prefix` वह segment है जिसमें आपके routes का लोकेल होता है: इस गाइड में `{-$locale}`, ज़रूरी segment के लिए `$locale` (`prefix-all` mode)। शुरू होने पर, अगर आपके routes इससे या आपके `routing.mode` से मेल नहीं खाते, तो Intlayer चेतावनी देता है।
+
+plugin के साथ लिंक वर्तमान लोकेल का पालन करते हैं। किसी दूसरी भाषा के लिंक के लिए, जैसे language switcher में, `localize()` और उसका `locale` prop इस्तेमाल करें (पिछला tab)।
+
+  </Tab>
+</Tabs>
+
+#### कौन सा approach चुनना चाहिए?
+
+|                  | Component                  | `localize()`                                              | Plugin                           |
+| ---------------- | -------------------------- | --------------------------------------------------------- | -------------------------------- |
+| वज़न              | सबसे हल्का                   | थोड़ा runtime overhead, थोड़ा बड़ा bundle                    | हल्का runtime, build के समय जुड़ता है |
+| Type safety      | आपके लिखे types जितना सख़्त    | routes जाँचे जाते हैं, `prefix` के साथ `params` और `search` नहीं | हर `to` में `{-$locale}` ज़रूरी      |
+| Customization    | पूरा, code आपका है           | mapper के ज़रिए                                             | सिर्फ़ preset options              |
+| बदलने वाले imports | हर `Link` और `useNavigate` | हर `Link` और `useNavigate`                                | कोई नहीं                          |
+| किसके लिए सही     | पूरा नियंत्रण                 | TanStack के types के साथ साफ़ code                           | मौजूदा codebase को migrate करना   |
 
 </Step>
 <Step number={9} title="अपने पेजों में Intlayer का उपयोग करें">
 
-> कंपोनेंट के भीतर डिफ़ॉल्ट रूप से **`useIntlayer`** का उपयोग करें: यह कंटेंट पढ़ने का अनुशंसित तरीका है, और कंपाइलर इसे रेंडर हो रहे लोकेल पर हल कर देता है। `getIntlayer` / `getIntlayerAsync` का उपयोग केवल Solid ट्री के बाहर करें: रूट के `head`, लोडर और सर्वर फ़ंक्शन में।
+> कंपोनेंट के भीतर डिफ़ॉल्ट रूप से **`useIntlayer`** का उपयोग करें: यह कंटेंट पढ़ने का अनुशंसित तरीका है, और कंपाइलर इसे रेंडर हो रहे लोकेल पर हल कर देता है। `getIntlayer` का उपयोग केवल Solid ट्री के बाहर करें: रूट के `head`, लोडर और सर्वर फ़ंक्शन में।
 
 अपने पूरे एप्लिकेशन में अपने सामग्री शब्दकोशों तक पहुँचें:
 
@@ -540,10 +674,10 @@ function RouteComponent() {
 
 ```tsx fileName="src/components/LocaleSwitcher.tsx"
 import { useLocation } from "@tanstack/solid-router";
-import { getLocaleName, getPathWithoutLocale, getPrefix } from "intlayer";
+import { getLocaleName, getPathWithoutLocale } from "intlayer";
 import { For } from "solid-js";
 import { useIntlayer, useLocale } from "solid-intlayer";
-import { LocalizedLink, type To } from "./LocalizedLink";
+import { LocalizedLink } from "./LocalizedLink";
 
 export const LocaleSwitcher = () => {
   const content = useIntlayer("locale-switcher");
@@ -560,8 +694,8 @@ export const LocaleSwitcher = () => {
           <LocalizedLink
             aria-current={localeEl === locale() ? "page" : undefined}
             onClick={() => setLocale(localeEl)}
-            params={{ locale: getPrefix(localeEl).localePrefix }}
-            to={pathWithoutLocale() as To}
+            locale={localeEl}
+            to={pathWithoutLocale()}
           >
             {getLocaleName(localeEl)}
           </LocalizedLink>
@@ -611,7 +745,7 @@ const RootComponent: ParentComponent = (props) => {
 
 ```typescript fileName="vite.config.ts"
 import { tanstackStart } from "@tanstack/solid-start/plugin/vite";
-import solid from "vite-plugin-solid";
+import solid from "@solidjs/vite-plugin"; // Solid 1: vite-plugin-solid
 import { nitro } from "nitro/vite";
 import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
@@ -696,61 +830,7 @@ export const Route = createFileRoute("/{-$locale}/")({
 
 <Tab label="डायनामिक रिज़ॉल्यूशन" value="dynamic">
 
-`getIntlayerAsync` (**v9.4** से उपलब्ध) `getIntlayer` की तरह ही व्यवहार करता है, लेकिन बिल्ड प्लगइन इसे मर्ज की गई डिक्शनरी के बजाय `.intlayer/dynamic_dictionaries/` में मौजूद प्रति-लोकेल चंक की ओर इंगित करता है। इसलिए पेज केवल उसी लोकेल को भेजता है जिसे वह रेंडर करता है। चूँकि वह चंक माँग पर लोड होता है, `head` `async` बन जाता है:
-
-```tsx fileName="src/routes/{-$locale}/index.tsx"
-import { createFileRoute } from "@tanstack/solid-router";
-import {
-  defaultLocale,
-  getIntlayerAsync,
-  getLocalizedUrl,
-  localeMap,
-} from "intlayer";
-
-export const Route = createFileRoute("/{-$locale}/")({
-  component: RouteComponent,
-  head: async ({ params }) => {
-    const { locale = defaultLocale } = params;
-    const path = "/"; // The path for this route
-
-    const metaContent = await getIntlayerAsync("app", locale);
-
-    return {
-      links: [
-        // Canonical link: Points to the current localized page
-        { rel: "canonical", href: getLocalizedUrl(path, locale) },
-
-        // Hreflang: Tell Google about all localized versions
-        ...localeMap(({ locale: mapLocale }) => ({
-          rel: "alternate",
-          hrefLang: mapLocale,
-          href: getLocalizedUrl(path, mapLocale),
-        })),
-
-        // x-default: For users in unmatched languages
-        // Define the default fallback locale (usually your primary language)
-        {
-          rel: "alternate",
-          hrefLang: "x-default",
-          href: getLocalizedUrl(path, defaultLocale),
-        },
-      ],
-      meta: [
-        { title: metaContent.title },
-        { name: "description", content: metaContent.meta.description },
-      ],
-    };
-  },
-});
-```
-
-> यदि कोई `head` कई डिक्शनरी पढ़ता है, तो उन्हें `Promise.all` से हल करें, क्योंकि हर `getIntlayerAsync` को अलग पंक्ति में await करने से अनुरोध समानांतर चलने के बजाय एक-दूसरे से जुड़कर क्रमबद्ध हो जाते हैं।
-
-समझौता यह है: डायनामिक import तब हल होता है जब `head` चल रहा होता है, यानी डॉक्यूमेंट रेंडर के क्रिटिकल पाथ पर। कोल्ड रूट पर इससे `head` कुछ मिलीसेकंड देर से तैयार होता है और **LCP** थोड़ा बिगड़ सकता है।
-
-</Tab>
-
-<Tab label="कैश्ड डायनामिक रिज़ॉल्यूशन" value="cached">
+`await` के साथ, `getIntlayer` (**v9.11** से उपलब्ध) मर्ज की गई डिक्शनरी के बजाय डिक्शनरी का प्रति-लोकेल चंक लोड करता है, जब उसका `importMode` `dynamic` या `fetch` हो। इसलिए पेज केवल उसी लोकेल को भेजता है जिसे वह रेंडर करता है।
 
 डिक्शनरी को रूट के `loader` में हल करें और `head` में `loaderData` से वापस पढ़ें। मैच हुए रूट के लोडर समानांतर चलते हैं, और `staleTime: Infinity` TanStack Router को बताता है कि परिणाम कभी बासी नहीं होता, इसलिए प्रति-लोकेल चंक एक ही बार हल होता है और उसके बाद राउटर कैश से मिलता है, जिससे `head` सिंक्रोनस बना रहता है।
 
@@ -758,7 +838,7 @@ export const Route = createFileRoute("/{-$locale}/")({
 import { createFileRoute } from "@tanstack/solid-router";
 import {
   defaultLocale,
-  getIntlayerAsync,
+  getIntlayer,
   getLocalizedUrl,
   localeMap,
 } from "intlayer";
@@ -769,12 +849,12 @@ export const Route = createFileRoute("/{-$locale}/")({
   loader: async ({ params }) => {
     const { locale = defaultLocale } = params;
 
-    return { metaContent: await getIntlayerAsync("app", locale) };
+    return { metaContent: await getIntlayer("app", locale) };
   },
   // The dictionary never changes for a given locale: resolve the chunk once
   staleTime: Infinity,
   head: ({ params, loaderData }) => {
-    const { locale = defaultLocale } = params;
+    const { locale } = params;
     const path = "/"; // The path for this route
 
     return {
@@ -813,19 +893,21 @@ export const Route = createFileRoute("/{-$locale}/")({
 
 आप प्रति-लोकेल चंक का लाभ बनाए रखते हैं, बिना उसकी लागत `head` के क्रिटिकल पाथ पर चुकाए। कीमत डेवलपर अनुभव की है: कंटेंट को लोडर से `head` तक `loaderData` के ज़रिए स्पष्ट रूप से पहुँचाना पड़ता है।
 
+> `head` में सीधे `await getIntlayer` क्यों नहीं? `head` हर route match पर दोबारा चलता है, जिससे extra requests बनती हैं, और यह chunk को document render के critical path पर लोड करता है, जिससे **LCP** degrade होता है।
+
 </Tab>
 
 </Tabs>
 
-### कौन-सा रिज़ॉल्यूशन चुनें?
+#### कौन-सा रिज़ॉल्यूशन चुनें?
 
-|                  | स्टैटिक रिज़ॉल्यूशन | डायनामिक रिज़ॉल्यूशन       | कैश्ड डायनामिक रिज़ॉल्यूशन              |
-| ---------------- | ------------------- | -------------------------- | --------------------------------------- |
-| API              | `getIntlayer`       | `getIntlayerAsync` (v9.4+) | `loader` में `getIntlayerAsync` (v9.4+) |
-| `head` सिग्नेचर  | सिंक्रोनस           | `async`                    | सिंक्रोनस, `loaderData` पढ़ता है        |
-| भेजे गए लोकेल    | सभी घोषित लोकेल     | केवल अनुरोधित लोकेल        | केवल अनुरोधित लोकेल                     |
-| क्लाइंट नेविगेशन | हल करने को कुछ नहीं | हर मैच पर दोबारा चलता है   | राउटर कैश से मिलता है                   |
-| डेवलपर अनुभव     | सबसे सरल            | एक `await`                 | कंटेंट `loaderData` से पास होता है      |
+|               | स्टैटिक रिज़ॉल्यूशन   | डायनामिक रिज़ॉल्यूशन                       |
+| ------------- | ---------------- | --------------------------------------- |
+| API           | `getIntlayer`    | `loader` में `await getIntlayer` (v9.11+) |
+| `head` सिग्नेचर | सिंक्रोनस          | सिंक्रोनस, `loaderData` पढ़ता है            |
+| भेजे गए लोकेल    | सभी घोषित लोकेल   | केवल अनुरोधित लोकेल                        |
+| क्लाइंट नेविगेशन  | हल करने को कुछ नहीं | राउटर कैश से मिलता है                      |
+| डेवलपर अनुभव    | सबसे सरल          | कंटेंट `loaderData` से पास होता है           |
 
 </Step>
 <Step number={14} title="अपने सर्वर कार्यों में लोकेल प्राप्त करें">
@@ -1067,7 +1149,7 @@ bun run build # या bun run dev
 </Tabs>
 
 </Step>
-<Step number={16} title="Pre-render & Generate Sitemap">
+<Step number={17} title="Pre-render & Generate Sitemap">
 
 Intlayer एक built-in sitemap generator के साथ आता है जो आपके application के लिए आसानी से sitemap बनाने में मदद करता है। यह localized routes को handle करता है और search engines के लिए आवश्यक metadata जोड़ता है।
 
@@ -1142,7 +1224,7 @@ export const Route = createFileRoute("/sitemap.xml")({
 ```
 
 </Step>
-<Step number={17} title="TypeScript कॉन्फ़िगर करें">
+<Step number={18} title="TypeScript कॉन्फ़िगर करें">
 
 Intlayer TypeScript के लाभों को प्राप्त करने और आपके कोडबेस को मजबूत बनाने के लिए मॉड्यूल ऑग्मेंटेशन (module augmentation) का उपयोग करता है।
 
@@ -1150,6 +1232,10 @@ Intlayer TypeScript के लाभों को प्राप्त कर�
 
 ```json5 fileName="tsconfig.json"
 {
+  compilerOptions: {
+    jsx: "preserve",
+    jsxImportSource: "@solidjs/web", // Solid 1: solid-js
+  },
   // ... आपकी मौजूदा सेटिंग्स
   include: [
     // ... आपके मौजूदा शामिल पथ
@@ -1210,6 +1296,13 @@ Intlayer के साथ अपने विकास अनुभव को �
 
 <FAQ>
 
+<Question title="क्या Intlayer Solid 2 को सपोर्ट करता है?">
+
+हाँ। `solid-intlayer` एक ही package से, एक ही API (`IntlayerProvider`, `useIntlayer`, `useLocale` आदि) के साथ Solid 1.9 और Solid 2 पर काम करता है। यह runtime पर इंस्टॉल किए गए `solid-js` वर्ज़न का पता लगाता है और उसके अनुसार primitives इस्तेमाल करता है, जैसे dynamic dictionaries के लिए Solid 1 पर `<Suspense>` और Solid 2 पर `<Loading>`। आप कौन-सा Solid वर्ज़न चलाते हैं यह आपका framework तय करता है, और Intlayer उसी के अनुसार चलता है। पूरा Solid 2 setup [Vite + Solid उदाहरण](https://github.com/aymericzip/intlayer/tree/main/examples/vite-solid-app) में उपलब्ध है।
+
+- [Vite + Solid उदाहरण](https://github.com/aymericzip/intlayer/tree/main/examples/vite-solid-app)
+
+</Question>
 <Question title="TanStack Start और Solid अनुप्रयोगों के अंतर्राष्ट्रीयकरण के लिए कौन से विभिन्न समाधान उपलब्ध हैं?">
 
 TanStack Start की अपनी कोई i18n परत नहीं है:
@@ -1275,7 +1368,7 @@ TanStack Start की अपनी कोई i18n परत नहीं है:
 </Question>
 <Question title="क्या Intlayer सर्वर साइड रेंडरिंग और SSG समर्थन प्रदान करता है?">
 
-हाँ। SSR के दौरान सामग्री का समाधान किया जाता है, और चरण 16 प्रत्येक भाषा के लिए स्थिर दस्तावेज़ बनाने को कवर करता है।
+हाँ। SSR के दौरान सामग्री का समाधान किया जाता है, और चरण 17 प्रत्येक भाषा के लिए स्थिर दस्तावेज़ बनाने को कवर करता है।
 
 </Question>
 <Question title="क्या भाषा बदलने से पूरा ऐप फिर से रेंडर होता है?">
@@ -1290,7 +1383,7 @@ TanStack Start की अपनी कोई i18n परत नहीं है:
 </Question>
 <Question title="स्थानीयकृत मार्गों पर 404 पृष्ठों को कैसे संभालें?">
 
-चरण 14 इसे समझाता है। `validatePrefix` URL में लोकेल को मान्य करता है, अज्ञात भाषाओं के लिए 404 लौटाता है।
+चरण 15 इसे समझाता है। `validatePrefix` URL में लोकेल को मान्य करता है, अज्ञात भाषाओं के लिए 404 लौटाता है।
 
 </Question>
 <Question title="क्या मुझे URL में लोकेल शामिल करना अनिवार्य है?">
@@ -1302,7 +1395,7 @@ TanStack Start की अपनी कोई i18n परत नहीं है:
 </Question>
 <Question title="वर्तमान रूट को बनाए रखने वाला भाषा स्विचर कैसे बनाएं?">
 
-चरण 9 घटक को प्रदर्शित करता है। `useLocale` सक्रिय भाषा और स्विच करते समय पथ को बनाए रखने के लिए सेटर फ़ंक्शन प्रदान करता है।
+चरण 10 घटक को प्रदर्शित करता है। `useLocale` सक्रिय भाषा और स्विच करते समय पथ को बनाए रखने के लिए सेटर फ़ंक्शन प्रदान करता है।
 
 </Question>
 <Question title="मैं ऐप को AI के साथ स्वचालित रूप से कैसे अनुवाद करूँ?">

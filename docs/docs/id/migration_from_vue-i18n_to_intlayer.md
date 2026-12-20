@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-09-27
+updatedAt: 2026-12-09
 priority: 7
 title: "Migrasi dari vue-i18n ke Intlayer"
 description: "Migrasikan aplikasi Vue atau Nuxt dari vue-i18n ke Intlayer langkah demi langkah, dimulai dengan adaptor @intlayer/vue-i18n agar tidak ada yang rusak."
@@ -95,9 +95,9 @@ Panduan ini mencakup **Strategy 1** terlebih dahulu (compat adapter drop-in), ke
 Langkah-langkah berikut adalah minimum yang diperlukan untuk menjalankan aplikasi `vue-i18n` yang sudah ada di Intlayer tanpa perubahan kode dalam komponen Anda.
 
 <Steps>
-<Step number={1} title="Install Dependencies">
+<Step number={1} title="Penyiapan cepat dengan `intlayer init`">
 
-Install paket inti Intlayer dan adapter kompatibilitas:
+Jalankan perintah `init` di root proyek Anda:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -115,9 +115,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> flag `--interactive` bersifat opsional. Gunakan `intlayer-cli init` jika Anda adalah agen AI.
+Perintah ini mendeteksi `vue-i18n` dan menghubungkan Intlayer di belakangnya, tanpa mengubah komponen Anda:
 
-> Perintah ini akan mendeteksi lingkungan Anda dan menginstall paket yang diperlukan. Sebagai contoh:
+- menginstal Intlayer, adapter `@intlayer/vue-i18n`, dan plugin `syncJSON`
+- memindahkan `vue-i18n` ke `devDependencies`, karena adapter menggantikan posisinya di bundle
+- membuat `intlayer.config.ts` dengan plugin `syncJSON` yang mengarah ke file pesan Anda yang sudah ada
+- menambahkan `vueI18nVitePlugin` ke `vite.config.ts`
+- tidak mengubah route, provider, dan layout Anda
+
+Dengan `--interactive`, Anda juga dapat menambahkan tool opsional: terjemahan AI, workflow GitHub Actions, skill untuk agent, server MCP, ekstensi VS Code, dan CMS.
+
+> Agent AI dan job CI tidak dapat menjawab prompt: jalankan `npx intlayer init` tanpa `--interactive`.
+
+Perintah ini melewati apa yang sudah disiapkan, jadi aman untuk dijalankan ulang. Lihat [referensi perintah `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/init.md) untuk semua opsi dan sub-perintah.
+
+- [Referensi perintah `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/init.md)
+
+Jika Anda menjalankan `init`, langkah 2 hingga 4 sudah selesai: periksa file yang dihasilkan untuk menyelesaikan migrasi cepat.
+
+</Step>
+<Step number={2} title="Instal paket Intlayer">
+
+Install paket inti Intlayer dan adapter kompatibilitas:
 
 ```bash packageManager="npm"
 npm install intlayer vue-intlayer @intlayer/vue-i18n @intlayer/sync-json-plugin
@@ -138,7 +157,7 @@ bun add intlayer vue-intlayer @intlayer/vue-i18n @intlayer/sync-json-plugin
 > Anda dapat tetap menginstal `vue-i18n`, adapter kompatibilitas menggunakannya sebagai `devDependency` / `peerDependency` untuk tipe TypeScript.
 
 </Step>
-<Step number={2} title="Configure Intlayer">
+<Step number={3} title="Configure Intlayer">
 
 Perintah `intlayer init` membuat `intlayer.config.ts` pemula. Update untuk menyesuaikan dengan locale yang sudah ada dan arahkan plugin `syncJSON` ke file pesan Anda:
 
@@ -172,7 +191,7 @@ export default config;
 > **`source`** memetakan locale ke jalur file JSON-nya. **`location`** memberi tahu watcher Intlayer folder mana yang harus dipantau untuk perubahan. Opsi `format: 'vue-i18n'` memastikan bahwa placeholder diurai dengan benar untuk `vue-i18n`.
 
 </Step>
-<Step number={3} title="Add the Intlayer Plugin to your Bundler">
+<Step number={4} title="Add the Intlayer Plugin to your Bundler">
 
 Bungkus konfigurasi bundler yang sudah ada dengan plugin kompatibilitas. Plugin ini menggabungkan plugin Intlayer inti, mengatur content watching, dan, yang penting, **menyuntikkan alias modul** sehingga panggilan `import … from 'vue-i18n'` yang sudah ada dialihkan secara transparan ke `@intlayer/vue-i18n` pada saat build. Tidak ada perubahan file sumber yang diperlukan.
 
@@ -188,7 +207,7 @@ export default defineConfig({
 });
 ```
 
-> `vueI18nVitePlugin()` membungkus plugin `intlayer()` dari `vite-intlayer` dan menambahkan alias `vue-i18n`. Menggunakan plugin `intlayer()` biasa dari `vite-intlayer` mengompilasi kamus tetapi **tidak** menambahkan alias, Anda kemudian harus mengganti nama impor ke `@intlayer/vue-i18n` secara manual (lihat Langkah 4).
+> `vueI18nVitePlugin()` membungkus plugin `intlayer()` dari `vite-intlayer` dan menambahkan alias `vue-i18n`. Menggunakan plugin `intlayer()` biasa dari `vite-intlayer` mengompilasi kamus tetapi **tidak** menambahkan alias, Anda kemudian harus mengganti nama impor ke `@intlayer/vue-i18n` secara manual (lihat Langkah 5).
 
 **For Nuxt:**
 
@@ -227,7 +246,7 @@ Itu saja untuk migrasi cepat. Aplikasi Anda sekarang berjalan di Intlayer sambil
 Langkah-langkah di bawah ini bersifat opsional dan dapat dilakukan secara bertahap. Mereka membuka kumpulan fitur Intlayer lengkap: editor visual, CMS, file konten yang diketik, terjemahan bertenaga AI, dan banyak lagi.
 
 <Steps>
-<Step number={4} title="Explicit import renaming (optional)" isOptional={true}>
+<Step number={5} title="Explicit import renaming (optional)" isOptional={true}>
 
 Plugin Intlayer sudah menangani aliasing di tingkat bundler. Jika Anda lebih suka membuat dependensi eksplisit dalam file sumber Anda, Anda dapat mengganti nama impor secara manual:
 
@@ -239,7 +258,7 @@ Plugin Intlayer sudah menangani aliasing di tingkat bundler. Jika Anda lebih suk
 Ini adalah **drop-in replacements**, tidak ada perubahan pada tanda tangan panggilan, argumen, atau jenis pengembalian yang diperlukan.
 
 </Step>
-<Step number={5} title="Enable AI-Powered Translation Automation" isOptional={true}>
+<Step number={6} title="Enable AI-Powered Translation Automation" isOptional={true}>
 
 Setelah Intlayer terhubung, gunakan CLI-nya untuk mengisi terjemahan yang hilang secara otomatis:
 

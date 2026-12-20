@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-09-27
+updatedAt: 2026-12-07
 priority: 8
 title: "Từ điển động: collection và biến thể"
 description: Tổng quan về các tính năng từ điển động của Intlayer, bộ sưu tập và biến thể, để xây dựng nội dung i18n linh hoạt, được điều khiển trong thời gian chạy.
@@ -15,12 +15,15 @@ slugs:
   - concept
   - dynamic-dictionaries
 history:
-  - version: 9.0.0
-    date: 2026-06-12
-    changes: "Phát hành tính năng từ điển động"
+  - version: 9.10.0
+    date: 2026-12-07
+    changes: "Thêm tối ưu build và hành vi tải"
   - version: 9.1.0
     date: 2026-06-26
     changes: "Hợp nhất bản ghi động vào biến thể, `variant` giờ chấp nhận một chuỗi hoặc một đối tượng"
+  - version: 9.0.0
+    date: 2026-06-12
+    changes: "Phát hành tính năng từ điển động"
 author: aymericzip
 ---
 

@@ -3,13 +3,16 @@ import { resolveMessageNodeToString } from '@intlayer/core/messageFormat';
 import {
   getInterpolationValues,
   resolveTranslation,
+  type SelectorOptions,
   type TypedTFunction,
+  toTranslationKey,
 } from '@intlayer/i18next';
 import type {
   DictionaryKeys,
   LocalesValues,
 } from '@intlayer/types/module_augmentation';
 import type { TOptions } from 'i18next';
+import { getI18n } from './globalI18n';
 
 /** Untyped runtime `t()` produced by {@link createTranslationApi}. */
 export type TranslateFunction = (
@@ -71,7 +74,8 @@ export type CreateTranslationApiParams = {
   /** Default namespace (dictionary key) for `t()` lookups. */
   namespace: string;
   /** Optional prefix prepended to every `t()` key. */
-  keyPrefix?: string;
+  /** Key prefix, or a selector designating it (`$ => $.hero`). */
+  keyPrefix?: unknown;
   /**
    * Pre-resolved dictionary content for `namespace` — supplied by the
    * build-optimized `useDictionary` / `useDictionaryDynamic` variants so
@@ -89,7 +93,9 @@ export type CreateTranslationApiParams = {
  * namespace prefixes (`ns:key`), the `ns` option, plural suffixes
  * (`key_one`/`key_other` via `Intl.PluralRules`), context suffixes
  * (`key_male`), `$t()` nesting, `defaultValue` and `{{var}}` interpolation
- * are all supported.
+ * are all supported, as is the `fallbackNS` of the i18n instance registered
+ * through `initReactI18next`. Values are not HTML-escaped: React escapes
+ * rendered text already.
  */
 export const createTranslationApi = ({
   locale,
@@ -102,6 +108,19 @@ export const createTranslationApi = ({
   translate: TranslateFunction;
   i18n: I18nFacade;
 } => {
+  const instanceOptions = getI18n()?.options;
+  const fallbackNamespaces = instanceOptions?.fallbackNS;
+
+  /** A key as written, or the key a selector (`$ => $.a.b`) designates. */
+  const toKey = (key: unknown, options?: TOptions): string =>
+    toTranslationKey(key, {
+      ...(instanceOptions as SelectorOptions | undefined),
+      ns: namespace,
+      ...(options as SelectorOptions | undefined),
+    });
+  const resolvedKeyPrefix =
+    keyPrefix === undefined || keyPrefix === '' ? undefined : toKey(keyPrefix);
+
   const resolveSingleKey = (
     key: string,
     translateOptions?: TOptions
@@ -109,8 +128,9 @@ export const createTranslationApi = ({
     resolveTranslation({
       locale,
       namespace,
-      key: keyPrefix ? `${keyPrefix}.${key}` : key,
+      key: resolvedKeyPrefix ? `${resolvedKeyPrefix}.${key}` : key,
       options: translateOptions,
+      fallbackNamespaces,
       dictionaryContent,
     });
 
@@ -124,7 +144,9 @@ export const createTranslationApi = ({
         ? { defaultValue: optionsOrDefaultValue, ...extraOptions }
         : (optionsOrDefaultValue ?? {});
 
-    const keys = Array.isArray(key) ? key : [key];
+    const keys = (Array.isArray(key) ? key : [key]).map((candidate: unknown) =>
+      toKey(candidate, translateOptions)
+    );
 
     for (const candidateKey of keys) {
       const resolved = resolveSingleKey(candidateKey, translateOptions);
@@ -136,7 +158,9 @@ export const createTranslationApi = ({
       return resolveMessageNodeToString(
         defaultValue,
         getInterpolationValues(translateOptions),
-        locale
+        locale,
+        undefined,
+        'double-brace'
       );
     }
 
@@ -148,7 +172,13 @@ export const createTranslationApi = ({
     languages: (availableLocales ?? []) as string[],
     resolvedLanguage: locale as string,
     isInitialized: true,
+    // Through the registered instance too, so its `language` and
+    // `languageChanged` listeners follow, as with react-i18next
     changeLanguage: async (newLanguage: string) => {
+      const instance = getI18n();
+      if (typeof instance?.changeLanguage === 'function') {
+        await instance.changeLanguage(newLanguage);
+      }
       setLocale(newLanguage as LocalesValues);
     },
     dir: (language?: string): 'ltr' | 'rtl' => {
@@ -159,26 +189,29 @@ export const createTranslationApi = ({
       resolveTranslation({
         locale,
         namespace,
-        key,
+        key: toKey(key, existsOptions),
         options: existsOptions,
+        fallbackNamespaces,
         dictionaryContent,
       }) !== undefined,
     t: translate,
     getFixedT:
       (language?: string | null, fixedNamespace?: string | null) =>
       (key: string, fixedOptions?: TOptions): string => {
+        const resolvedKey = toKey(key, fixedOptions);
         const resolved = resolveTranslation({
           locale: (language ?? locale) as LocalesValues,
           namespace: fixedNamespace ?? namespace,
-          key,
+          key: resolvedKey,
           options: fixedOptions,
+          fallbackNamespaces,
           dictionaryContent:
             (language ?? locale) === locale &&
             (fixedNamespace ?? namespace) === namespace
               ? dictionaryContent
               : undefined,
         });
-        return resolved !== undefined ? (resolved as string) : key;
+        return resolved !== undefined ? (resolved as string) : resolvedKey;
       },
   };
 

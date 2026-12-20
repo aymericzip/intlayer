@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-23
-updatedAt: 2026-09-28
+updatedAt: 2026-12-05
 priority: 5
 title: "getIntlayerAsync फ़ंक्शन दस्तावेज़ | intlayer"
 description: "getIntlayerAsync से किसी डिक्शनरी का कंटेंट सिर्फ़ एक लोकेल के लिए लोड करके पढ़ें, बाकी भाषाएँ बंडल में न जाएँ।"
@@ -22,6 +22,9 @@ slugs:
   - intlayer
   - getIntlayerAsync
 history:
+  - version: 9.11.0
+    date: 2026-12-05
+    changes: "Deprecated: इसके बजाय await getIntlayer का उपयोग करें"
   - version: 9.5.12
     date: 2026-09-28
     changes: "locale न देने पर, request के locale की प्रतीक्षा करता है (Next.js headers और cookies)"
@@ -32,6 +35,8 @@ author: aymericzip
 ---
 
 # दस्तावेज़: `intlayer` में `getIntlayerAsync` फ़ंक्शन
+
+> **v9.11 से deprecated.** [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/intlayer/getIntlayer.md#कंटेंट-को-await-करना) को अब await किया जा सकता है और यह उसी तरह एक ही locale load करता है। `await getIntlayerAsync("app", locale)` को `await getIntlayer("app", locale)` से बदलें। `getIntlayerAsync` काम करता रहता है।
 
 ## विवरण
 
@@ -102,12 +107,12 @@ const { title } = await getIntlayerAsync("app", "fr"); // "Bonjour"
 
 ## `getIntlayer` vs `getIntlayerAsync`
 
-|                    | [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/intlayer/getIntlayer.md) | `getIntlayerAsync`                                     |
-| ------------------ | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| Returns            | सामग्री                                                                                                         | सामग्री का एक promise                                  |
-| Dictionary loaded  | मर्ज किया गया शब्दकोश (सभी locales)                                                                             | केवल अनुरोधित locale का chunk                          |
-| Best suited for    | Rendering, synchronous code paths                                                                               | Metadata, loaders, server functions                    |
-| Requires a plugin? | नहीं                                                                                                            | नहीं, per-locale split को build plugins की आवश्यकता है |
+|                    | [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/intlayer/getIntlayer.md) | `getIntlayerAsync`                                  |
+| ------------------ | --------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| Returns            | सामग्री                                                                                                          | सामग्री का एक promise                                |
+| Dictionary loaded  | मर्ज किया गया शब्दकोश (सभी locales)                                                                               | केवल अनुरोधित locale का chunk                         |
+| Best suited for    | Rendering, synchronous code paths                                                                               | Metadata, loaders, server functions                 |
+| Requires a plugin? | नहीं                                                                                                             | नहीं, per-locale split को build plugins की आवश्यकता है |
 
 दोनों एक ही arguments स्वीकार करते हैं और एक ही सामग्री return करते हैं: एक से दूसरे में स्विच करने से केवल **कब** और **कितना** load होता है, यह बदलता है।
 

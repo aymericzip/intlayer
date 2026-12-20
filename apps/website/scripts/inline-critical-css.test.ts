@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { inlineStylesheetLinks } from './inline-critical-css.ts';
 
 /** Serves a fixed set of stylesheets, and nothing else. */

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-11-12
+updatedAt: 2026-12-09
 priority: 8
 title: "מהדר Intlayer | חילוץ תוכן אוטומטי עבור i18n"
 description: "חלץ תוכן מהרכיבים שלך באופן אוטומטי באמצעות מהדר ה-Intlayer, עבור i18n מהיר יותר ב-Vite, ב-Next.js ועוד."
@@ -26,6 +26,12 @@ slugs:
   - doc
   - compiler
 history:
+  - version: 9.11.0
+    date: 2026-12-09
+    changes: "תיקון ההנחיה להגדרת הקומפיילר עם `intlayer init --interactive`"
+  - version: 9.9.7
+    date: 2026-12-02
+    changes: "חילוץ `description` כברירת מחדל, הוספת `extractAttributes`, `extractComponentProps` ו-`cache`, תיעוד מחרוזות ברמת המודול לאחר החלפת שפה"
   - version: 9.7.4
     date: 2026-11-12
     changes: "Extract single capitalized words, add intlayer-ignore comment directives"
@@ -42,9 +48,12 @@ history:
     date: 2025-11-27
     changes: "שחרור ראשוני של המהדר"
 author: aymericzip
+youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1230s
 ---
 
 # מהדר Intlayer: חילוץ תוכן אוטומטי עבור i18n
+
+<iframe title="הכול על i18n: המדריך המלא לבינאום ווב" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=1230&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 ## מהו מהדר ה-Intlayer (Intlayer Compiler)?
 
@@ -83,7 +92,7 @@ author: aymericzip
 
 ## שימוש
 
-> הדרך המהירה ביותר לחבר את המהדר היא ההגדרה האינטראקטיבית: הרץ `npx intlayer init --interactive` ובחר ב-**Compiler**. ב-Next.js וב-Vite הוא מופעל אוטומטית ברגע ש-`compiler.enabled` מוגדר ונתיב `compiler.output` מוגדר.
+> הדרך המהירה ביותר לחבר את הקומפיילר היא `npx intlayer init --interactive`: כשהיא שואלת איך אתם מצהירים על התוכן, בחרו מבנה עם קובצי `.content` (רב-לשוני או לפי locale) והיא תגדיר עבורכם את `compiler.output`. ראו את [התיעוד של הפקודה `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md). ב-Next.js וב-Vite, הקומפיילר מופעל אוטומטית ברגע ש-`compiler.enabled` מוגדר ונתיב `compiler.output` מוגדר.
 
 <Tabs>
  <Tab value='vite'>
@@ -279,6 +288,23 @@ const config: IntlayerConfig = {
      * קידומת מפתח מילון
      */
     dictionaryKeyPrefix: "", // הוספת קידומת אופציונלית עבור מפתחות המילון שחולצו
+
+    /**
+     * מאפיינים שמחולצים מכל רכיב, בנוסף למאפיינים המובנים
+     * `title`, `description`, `placeholder`, `alt`, `aria-label` ו-`label`.
+     */
+    extractAttributes: ["subtitle", "tooltip"],
+
+    /**
+     * חילוץ גם של props מחרוזת דמויי טקסט חופשי של רכיבים
+     * (`<SettingsRow hint="Shown in the sidebar" />`).
+     */
+    extractComponentProps: false,
+
+    /**
+     * שימוש חוזר בחילוץ של רכיבים שלא השתנו בין בניות.
+     */
+    cache: true,
   },
 };
 
@@ -345,6 +371,56 @@ export default config;
   - _תיאור_: מציין אם יש לשמור את הרכיבים לאחר הטרנספורמציה.
     - אם `true`, המהדר ישכתב את קובץ הרכיב בדיסק. השינוי יהיה קבוע, ולאחר מכן ניתן יהיה להסיר את המהדר.
     - אם `false`, המהדר יזריק את קריאת הפונקציה `useIntlayer()` לתוך הקוד בפלט הבנייה בלבד, וישמור על בסיס הקוד המקורי ללא שינוי. השינוי יתבצע בזיכרון בלבד.
+
+- **extractAttributes**:
+  - _סוג_: `string[]`
+  - _ברירת מחדל_: `undefined`
+  - _תיאור_: מאפיינים שמחולצים מכל רכיב, בנוסף למאפיינים המובנים `title`, `description`, `placeholder`, `alt`, `aria-label` ו-`label`. חל על רכיבי React, Vue ו-Svelte.
+  - _דוגמה_: `extractAttributes: ['subtitle', 'tooltip']`
+
+- **extractComponentProps**:
+  - _סוג_: `boolean`
+  - _ברירת מחדל_: `false`
+  - _תיאור_: מחלץ גם props מחרוזת דמויי טקסט חופשי של רכיבים, כמו `<SettingsRow hint="Shown in the sidebar" />`.
+  - _הערה_: חל רק על רכיבים ששמם מתחיל באות גדולה (`SettingsRow`, `Menu.Item`) ועל ערכים בני שתי מילים ומעלה. props של מזהים ושל עיצוב לעולם אינם מחולצים: `className`, `variant`, `href`, `type`, `size`, `*Id`, `data-*`, `on*`…
+
+- **cache**:
+  - _סוג_: `boolean`
+  - _ברירת מחדל_: `true`
+  - _תיאור_: משתמש מחדש בחילוץ של רכיב כאשר לא קוד המקור שלו, לא תצורת המהדר ולא הצהרת התוכן שלו השתנו מאז הבנייה האחרונה, כך שבנייה שנייה אינה מחלצת שוב את אותם רכיבים. התוצאות נשמרות ב-`.intlayer/cache/compiler`.
+  - _הערה_: עריכת רכיב, או קובץ התוכן שאליו הוא חולץ, מחלצת מחדש רק את הרכיב הזה. הגדירו `false` כדי לחלץ את כל הרכיבים בכל בנייה.
+
+### מאפיינים שמחולצים
+
+בתבניות JSX, Vue ו-Svelte, המהדר מחלץ את ערך המחרוזת של המאפיינים הבאים בכל רכיב: `title`, `description`, `placeholder`, `alt`, `aria-label` ו-`label`.
+
+```tsx
+<SettingsRow title="Theme" description="Choose how the app looks" />
+// → <SettingsRow title={content.theme.value} description={content.chooseHowTheAppLooks.value} />
+```
+
+הוסיפו מאפיינים נוספים באמצעות `compiler.extractAttributes`, או אפשרו למהדר לבחור את ה-props דמויי הטקסט החופשי של הרכיבים שלכם באמצעות `compiler.extractComponentProps`. כדי להשאיר ערך מסוים מחוץ למילון, סמנו אותו ב-`intlayer-ignore-next-line` (ראו בהמשך).
+
+### מחרוזות שמוצהרות ברמת המודול
+
+מחרוזות שמוצהרות מחוץ לרכיב (קבוע, מערך תצורה) נקראות בעת טעינת המודול. במקום זאת, המהדר קורא את המילון שלהן בכל גישה, כך שהן עוקבות אחר החלפת השפה:
+
+```ts fileName="src/settings/labels.ts"
+export const SETTINGS = [{ id: "theme", label: "Theme" }];
+
+// לאחר הקומפילציה:
+const content = () => getIntlayer("labels");
+export const SETTINGS = [
+  {
+    id: "theme",
+    get label() {
+      return content().theme;
+    },
+  },
+];
+```
+
+מאפייני אובייקט הופכים ל-getters, ופונקציות קוראות את המילון כשהן נקראות. ערך שמחושב פעם אחת ברמת המודול, כמו `const LABEL = "Theme"` או מחרוזת בתוך מערך, שומר על השפה של אותו רגע. הבנייה מציגה את המחרוזות האלה באזהרה. העבירו אותן לרכיב, לפונקציה או למאפיין של אובייקט כדי שיעקבו אחר השפה.
 
 ### החרגת מחרוזות מהחילוץ
 

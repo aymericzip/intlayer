@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-20
-updatedAt: 2026-10-08
+updatedAt: 2026-12-12
 priority: 9
 title: "SvelteKit i18n - Повний посібник з перекладу вашого застосунку"
 description: "Налаштування Intlayer у SvelteKit: маршрутизація за локалями через hooks, перекладений контент у функціях load і компонентах, hreflang і sitemap."
@@ -18,6 +18,12 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-sveltekit-template
 applicationShowcase: https://intlayer-sveltekit-template.vercel.app
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "Використання `localize` для локалізованих посилань і навігації"
+  - version: 9.11.0
+    date: 2026-12-08
+    changes: "Додано вкладки SvelteKit 3 / SvelteKit 2, приклади оновлено до синтаксису Svelte 5"
   - version: 8.9.0
     date: 2026-05-04
     changes: "Оновлення використання API useIntlayer у Solid для прямого доступу до властивостей"
@@ -130,8 +136,7 @@ Intlayer оптимізовано для ідеальної роботи зі Sv
 │   │   ├── getLocale.ts
 │   │   ├── LocaleSwitcher.svelte
 │   │   └── LocalizedLink.svelte
-│   ├── params
-│   │   └── locale.ts
+│   ├── params.ts                 # SvelteKit 2: params/locale.ts
 │   └── routes
 │       ├── [[locale=locale]]
 │       │   ├── +layout.svelte
@@ -159,9 +164,9 @@ Intlayer оптимізовано для ідеальної роботи зі Sv
 ```
 
 <Steps>
-<Step number={1} title="Встановлення залежностей">
+<Step number={1} title="Швидке налаштування з `intlayer init`">
 
-Встановіть необхідні пакети за допомогою npm:
+Запустіть команду `init` у корені вашого проєкту:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -179,9 +184,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> прапорець `--interactive` не є обов'язковим. Використовуйте `intlayer-cli init`, якщо ви є ШІ-агентом.
+Вона визначає ваш фреймворк і пакетний менеджер, а потім:
 
-> Ця команда виявить ваше середовище та встановить необхідні пакети. Наприклад:
+- встановлює пакети Intlayer для вашого стеку
+- створює файл конфігурації `intlayer.config.ts`
+- додає типи Intlayer до `tsconfig.json` і `.intlayer` до `.gitignore`
+- додає плагін `intlayer()` до `vite.config.ts`
+- підключає плагіни Intlayer для лінтера та Prettier, якщо проєкт використовує ESLint, oxlint або Prettier
+
+З прапорцем `--interactive` вона також питає, як локаль відображається у ваших URL і як ви оголошуєте контент, а потім пропонує додаткові інструменти: переклад за допомогою ШІ, workflows GitHub Actions, skills для агентів, MCP-сервер, розширення VS Code і CMS.
+
+> ШІ-агенти та CI-завдання не можуть відповідати на запитання в терміналі: запускайте `npx intlayer init` без `--interactive`.
+
+Команда пропускає те, що вже налаштовано, тож її можна безпечно запускати повторно. Усі опції та підкоманди описано в [довідці до команди `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/init.md).
+
+- [Довідка до команди `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/init.md)
+
+Якщо ви запустили `init`, кроки 2–4 уже виконано: перевірте створені файли й додайте свої локалі до `intlayer.config.ts`, а потім переходьте до кроку 5.
+
+</Step>
+<Step number={2} title="Встановлення пакетів Intlayer">
+
+Встановіть пакети за допомогою вашого пакетного менеджера:
 
 ```bash packageManager="npm"
 npm install intlayer svelte-intlayer
@@ -208,7 +232,7 @@ bun add vite-intlayer --save-dev
 - **vite-intlayer**: Плагін Vite для інтеграції декларацій контенту в процес збірки.
 
 </Step>
-<Step number={2} title="Налаштування вашого проєкту">
+<Step number={3} title="Налаштування вашого проєкту">
 
 Створіть файл конфігурації в корені вашого проєкту:
 
@@ -226,7 +250,7 @@ export default config;
 ```
 
 </Step>
-<Step number={3} title="Інтеграція Intlayer у вашу Vite конфігурацію">
+<Step number={4} title="Інтеграція Intlayer у вашу Vite конфігурацію">
 
 Оновіть ваш `vite.config.ts`, щоб додати плагін Intlayer. Цей плагін обробляє транспіляцію ваших файлів вмісту.
 
@@ -241,7 +265,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={4} title="Оголосіть ваш вміст">
+<Step number={5} title="Оголосіть ваш вміст">
 
 Створюйте файли декларацій контенту в будь-якому місці вашої папки `src` (наприклад, `src/lib/content` або поруч із компонентами). Ці файли визначають перекладний контент для вашого застосунку, використовуючи функцію `t()` для кожної локалі.
 
@@ -264,7 +288,7 @@ export default heroContent;
 ```
 
 </Step>
-<Step number={5} title="Використання Intlayer у ваших компонентах">
+<Step number={6} title="Використання Intlayer у ваших компонентах">
 
 Тепер ви можете використовувати функцію `useIntlayer` у будь-якому Svelte-компоненті. Вона повертає реактивний store, який автоматично оновлюється при зміні локалі. Функція автоматично враховує поточну локаль (як під час SSR, так і під час навігації на боці клієнта).
 
@@ -274,14 +298,15 @@ export default heroContent;
 <script lang="ts">
   import { useIntlayer } from "svelte-intlayer";
 
-  // "hero-section" відповідає ключу, визначеному в кроці 4
+  // "hero-section" відповідає ключу, визначеному в кроці 5
   const content = useIntlayer("hero-section");
+  const Title = $derived($content.title);
 </script>
 
 <!-- Відобразити контент у простому вигляді -->
 <h1>{$content.title}</h1>
 <!-- Щоб зробити контент редагованим за допомогою редактора -->
-<h1>{@const Title = $content.title}<Title /></h1>
+<h1><Title /></h1>
 <!-- Щоб відобразити вміст як рядок -->
 <div aria-label={$content.title.value}></div>
 <div aria-label={$content.title.toString()}></div>
@@ -289,7 +314,7 @@ export default heroContent;
 ```
 
 </Step>
-<Step number={6} title="Налаштування маршрутизації" isOptional={true}>
+<Step number={7} title="Налаштування маршрутизації" isOptional={true}>
 
 Нижче наведено кроки для налаштування маршрутизації на основі локалі в SvelteKit. Це дозволяє додавати префікс локалі до ваших URL (наприклад, `/en/about`, `/fr/about`) для кращого SEO та зручності користувача.
 
@@ -300,8 +325,7 @@ export default heroContent;
     ├── hooks.server.ts           # Керує маршрутизацією локалей
     ├── lib
     │   └── getLocale.ts          # Перевіряє локаль у заголовках та cookie
-    ├── params
-    │   └── locale.ts             # Визначає параметр локалі
+    ├── params.ts                 # Визначає параметр локалі (SvelteKit 2: params/locale.ts)
     └── routes
         ├── [[locale=locale]]     # Обгорнути в групу маршрутів для встановлення локалі
         │   ├── +layout.svelte    # Локальний layout для маршруту
@@ -315,7 +339,7 @@ export default heroContent;
 ```
 
 </Step>
-<Step number={7} title="Обробка визначення локалі на сервері">
+<Step number={8} title="Обробка визначення локалі на сервері">
 
 У SvelteKit сервер повинен знати локаль користувача, щоб відрендерити правильний вміст під час SSR. Ми використовуємо `hooks.server.ts` для виявлення локалі з URL або cookies.
 
@@ -411,10 +435,31 @@ export const getLocale = (event: RequestEvent): Locale => {
 
 Якщо локаль не налаштована, ми хочемо повернути помилку 404. Щоб спростити це, ми можемо створити функцію `match`, яка перевіряє, чи є локаль валідною:
 
-```ts fileName="/src/params/locale.ts"import { defaultLocale, locales, type Locale } from "intlayer";
-export const match = (param: Locale = defaultLocale): boolean =>
-  locales.includes(param);
+<Tabs group="sveltekit-version">
+<Tab label="SvelteKit 3" value="sveltekit-3">
+
+```ts fileName="src/params.ts"
+import { defineParams } from "@sveltejs/kit/params";
+import { locales, type Locale } from "intlayer";
+
+export const params = defineParams({
+  locale: (param) =>
+    locales.includes(param as Locale) ? (param as Locale) : undefined,
+});
 ```
+
+</Tab>
+<Tab label="SvelteKit 2" value="sveltekit-2">
+
+```ts fileName="src/params/locale.ts"
+import { locales, type Locale } from "intlayer";
+
+export const match = (param: string): param is Locale =>
+  locales.includes(param as Locale);
+```
+
+</Tab>
+</Tabs>
 
 > **Примітка:** Переконайтеся, що у вашому `src/app.d.ts` міститься визначення локалі:
 >
@@ -430,7 +475,7 @@ export const match = (param: Locale = defaultLocale): boolean =>
 
 Для файлу `+layout.svelte` ми можемо видалити все, залишивши лише статичний вміст, не пов'язаний із i18n:
 
-```svelte fileName="src/+layout.svelte"
+```svelte fileName="src/routes/+layout.svelte"
 <script lang="ts">
 	 import './layout.css';
 
@@ -468,7 +513,7 @@ export const load: Load = ({ params }) => {
 
 ```svelte fileName="src/routes/[[locale=locale]]/+layout.svelte"
 <script lang="ts">
-	import type { Snippet } from 'svelte';
+	import { untrack, type Snippet } from 'svelte';
 	import { useIntlayer, setupIntlayer } from "svelte-intlayer";
 	import Header from './Header.svelte';
 	import type { LayoutData } from './$types';
@@ -476,9 +521,11 @@ export const load: Load = ({ params }) => {
 	let { children, data }: { children: Snippet, data: LayoutData } = $props();
 
 	// Ініціалізує Intlayer з локаллю з маршруту
-  $effect(() => {
-      setupIntlayer(data.locale);
-  });
+	const intlayer = setupIntlayer(untrack(() => data.locale));
+	// Синхронізує локаль під час переходу між локалями
+	$effect.pre(() => {
+		intlayer.setLocale(data.locale);
+	});
 	// Використовує словник вмісту layout
 	const layoutContent = useIntlayer('layout');
 </script>
@@ -530,41 +577,82 @@ export const prerender = true;
 ```
 
 </Step>
-<Step number={8} title="Інтернаціоналізовані посилання" isOptional={true}>
+<Step number={9} title="Інтернаціоналізовані посилання" isOptional={true}>
 
 Для SEO рекомендується додавати префікс локалі до маршрутів (наприклад, `/en/about`, `/fr/about`). Цей компонент автоматично додає префікс поточної локалі до будь-якого посилання.
 
 ```svelte fileName="src/lib/components/LocalizedLink.svelte"
 <script lang="ts">
-  import { getLocalizedUrl } from "intlayer";
+  import type { Snippet } from "svelte";
+  import { localizeHref } from "intlayer";
   import { useLocale } from "svelte-intlayer";
 
-  let { href = "" } = $props();
+  let { href = "", children }: { href?: string; children?: Snippet } = $props();
   const { locale } = useLocale();
 
   // Допоміжна функція для додавання префікса локалі до URL
-  $: localizedHref = getLocalizedUrl(href, $locale);
+  const localizedHref = $derived(localizeHref(href, $locale));
 </script>
 
 <a href={localizedHref}>
-  <slot />
+  {@render children?.()}
 </a>
 ```
 
-Якщо ви використовуєте `goto` з SvelteKit, ви можете застосувати ту саму логіку з `getLocalizedUrl`, щоб перейти на локалізований URL:
+Зовнішні посилання, відносні шляхи (`#faq`, `../`) і файли (`/logo.png`) залишаються без змін.
 
-```typescript
+<Tabs group="localized-link">
+  <Tab label="Компонент" value="component">
+
+У коді локалізуйте адресу призначення так само. З хуком нижче `localizedGoto("/about")` веде на `/fr/about`:
+
+```typescript fileName="src/lib/useLocalizedGoto.ts"
 import { goto } from "$app/navigation";
-import { getLocalizedUrl } from "intlayer";
+import { localizeHref } from "intlayer";
+import { get } from "svelte/store";
 import { useLocale } from "svelte-intlayer";
 
-const { locale } = useLocale();
-const localizedPath = getLocalizedUrl("/about", $locale);
-goto(localizedPath); // Переходить на /en/about або /fr/about залежно від локалі
+export const useLocalizedGoto = () => {
+  const { locale } = useLocale();
+
+  return (url: string, options?: Parameters<typeof goto>[1]) =>
+    goto(localizeHref(url, get(locale)), options);
+};
 ```
 
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+Для навігації з коду оберніть `goto` зі SvelteKit у `localize`: `localizedGoto("/about")` веде на `/fr/about`.
+
+```typescript fileName="src/lib/navigation.ts"
+import { goto } from "$app/navigation";
+import { localize } from "svelte-intlayer/navigation";
+
+export const localizedGoto = localize(goto);
+```
+
+  </Tab>
+  <Tab label="Плагін" value="plugin">
+
+Опція `navigation` локалізує `goto` (`$app/navigation`) під час збірки, лише у вашому коді: імпорти не змінюються, а `goto("/about")` веде на `/fr/about`.
+
+```ts fileName="vite.config.ts"
+import { sveltekit } from "@sveltejs/kit/vite";
+import { defineConfig } from "vite";
+import { intlayer } from "vite-intlayer";
+import { svelteKitNavigation } from "vite-intlayer/navigation";
+
+export default defineConfig({
+  plugins: [intlayer({ navigation: svelteKitNavigation() }), sveltekit()],
+});
+```
+
+  </Tab>
+</Tabs>
+
 </Step>
-<Step number={9} title="Перемикач мови" isOptional={true}>
+<Step number={10} title="Перемикач мови" isOptional={true}>
 
 Щоб дозволити користувачам переключати мову, оновіть URL.
 
@@ -572,12 +660,12 @@ goto(localizedPath); // Переходить на /en/about або /fr/about з�
 <script lang="ts">
   import { getLocalizedUrl, getLocaleName } from 'intlayer';
   import { useLocale } from "svelte-intlayer";
-  import { page } from '$app/stores';
+  import { page } from '$app/state';
   import { goto } from '$app/navigation';
 
   const { locale, setLocale, availableLocales } = useLocale({
     onLocaleChange: (newLocale) => {
-      const localizedPath = getLocalizedUrl($page.url.pathname, newLocale);
+      const localizedPath = getLocalizedUrl(page.url.pathname, newLocale);
       goto(localizedPath);
     },
   });
@@ -587,7 +675,7 @@ goto(localizedPath); // Переходить на /en/about або /fr/about з�
   {#each availableLocales as localeEl}
     <li>
       <a
-        href={getLocalizedUrl($page.url.pathname, localeEl)}
+        href={getLocalizedUrl(page.url.pathname, localeEl)}
         onclick={(e) => {
           e.preventDefault();
           setLocale(localeEl); // Встановить локаль у store та викличе onLocaleChange
@@ -606,7 +694,7 @@ goto(localizedPath); // Переходить на /en/about або /fr/about з�
 ```
 
 </Step>
-<Step number={10} title="Додати backend proxy" isOptional={true}>
+<Step number={11} title="Додати backend proxy" isOptional={true}>
 
 Щоб додати backend proxy до вашого застосунку SvelteKit, ви можете використати функцію `intlayerProxy`, що надається плагіном `vite-intlayer`. Цей плагін автоматично визначатиме найкращу локаль для користувача на основі URL, cookies та мовних налаштувань браузера.
 
@@ -633,7 +721,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={11} title="Налаштування редактора intlayer / CMS" isOptional={true}>
+<Step number={12} title="Налаштування редактора intlayer / CMS" isOptional={true}>
 
 Щоб налаштувати редактор intlayer, дотримуйтесь [документації редактора intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_visual_editor.md).
 
@@ -650,6 +738,8 @@ export default defineConfig({
   import { useIntlayer } from "svelte-intlayer";
 
   const content = useIntlayer("component");
+
+  const Component = $derived($content.component);
 </script>
 
 <div>
@@ -658,12 +748,12 @@ export default defineConfig({
   <h1>{$content.title}</h1>
 
   <!-- Відобразити вміст як компонент (вимагається редактором) -->
-  {@const Component = $content.component}<Component />
+  <Component />
 </div>
 ```
 
 </Step>
-<Step number={1} title="Витягніть вміст ваших компонентів" isOptional={true}>
+<Step number={13} title="Витягніть вміст ваших компонентів" isOptional={true}>
 
 Якщо у вас є існуюча кодова база, перетворення тисяч файлів може зайняти багато часу.
 
@@ -860,19 +950,19 @@ bun run build # Or bun run dev
 </Question>
 <Question title="Чи працює Intlayer із серверним рендерингом та попереднім рендерингом у SvelteKit?">
 
-Так. Крок 7 описує визначення мови на стороні сервера в `hooks.server.ts`, тому перший HTML надходить клієнту вже перекладеним.
+Так. Крок 8 описує визначення мови на стороні сервера в `hooks.server.ts`, тому перший HTML надходить клієнту вже перекладеним.
 
 </Question>
 <Question title="Як налаштувати локалізовані маршрути та посилання?">
 
-Кроки 6 та 8 описують це. Сегмент локалі в дереві маршрутів разом із `getLocalizedUrl` для посилань утримують навігацію в межах активної мови, а `routing.mode` визначає, чи отримує локаль за замовчуванням префікс. Див. [довідник з конфігурації](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/configuration.md).
+Кроки 7 та 9 описують це. Сегмент локалі в дереві маршрутів разом із `localizeHref` для посилань утримують навігацію в межах активної мови, а `routing.mode` визначає, чи отримує локаль за замовчуванням префікс. Див. [довідник з конфігурації](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/configuration.md).
 
 - [довідник з конфігурації](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/configuration.md)
 
 </Question>
 <Question title="Як створити перемикач мов у Svelte?">
 
-Крок 9 демонструє компонент. `useLocale` надає активну мову, список мов та функцію для перемикання зі збереженням вибору.
+Крок 10 демонструє компонент. `useLocale` надає активну мову, список мов та функцію для перемикання зі збереженням вибору.
 
 </Question>
 <Question title="Як автоматично перекласти додаток SvelteKit за допомогою AI?">

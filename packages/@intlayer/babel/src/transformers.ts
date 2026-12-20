@@ -16,6 +16,7 @@ import {
   makeUsageAnalyzerBabelPlugin,
   type PruneContext,
 } from './babel-plugin-intlayer-usage-analyzer';
+import { getParserPlugins } from './extractContent/utils/getParserPlugins';
 import { extractScriptBlocks, injectScriptBlocks } from './extractScriptBlocks';
 
 // ── Shared Babel parser configuration ─────────────────────────────────────────
@@ -37,6 +38,23 @@ export const BABEL_PARSER_OPTIONS: ParserOptions = {
     'exportDefaultFrom',
   ],
 };
+
+/**
+ * {@link BABEL_PARSER_OPTIONS} for one source file: `.ts` files are parsed
+ * without `jsx`, which reads a generic arrow (`<T>(value: T) => value`) as
+ * an unclosed element.
+ */
+export const getBabelParserOptions = (
+  sourceFilePath?: string
+): ParserOptions => ({
+  ...BABEL_PARSER_OPTIONS,
+  plugins: [
+    ...getParserPlugins(sourceFilePath),
+    'decorators-legacy',
+    'functionBind',
+    'exportDefaultFrom',
+  ],
+});
 
 /**
  * Builds a fast pre-check regex that matches files potentially containing
@@ -116,11 +134,12 @@ export const SOURCE_FILE_REGEX = /\.(tsx?|[mc]?jsx?|vue|svelte|astro)$/;
  * second time — and looking the config files up costs a filesystem walk per
  * file (about two thirds of each pass's time).
  */
-const INTERNAL_TRANSFORM_OPTIONS = {
-  parserOpts: BABEL_PARSER_OPTIONS,
-  babelrc: false,
-  configFile: false,
-} as const;
+const getInternalTransformOptions = (sourceFilePath: string) =>
+  ({
+    parserOpts: getBabelParserOptions(sourceFilePath),
+    babelrc: false,
+    configFile: false,
+  }) as const;
 
 /**
  * Returns `true` when `code` is a raw SFC (Vue / Svelte / Astro source with
@@ -150,7 +169,7 @@ const analyzeScriptContent = async (
   await transformAsync(scriptContent, {
     filename: sourceFilePath,
     plugins: [makeUsageAnalyzerBabelPlugin(pruneContext, { compatCallers })],
-    ...INTERNAL_TRANSFORM_OPTIONS,
+    ...getInternalTransformOptions(sourceFilePath),
     ast: false,
     code: false, // analysis only – no output needed
   });
@@ -207,7 +226,7 @@ export const renameFieldsInCode = async (
     const result = await transformAsync(code, {
       filename: sourceFilePath,
       plugins: [makeFieldRenameBabelPlugin(pruneContext)],
-      ...INTERNAL_TRANSFORM_OPTIONS,
+      ...getInternalTransformOptions(sourceFilePath),
       ast: false,
     });
     return result?.code ?? null;
@@ -297,7 +316,7 @@ export const optimizeSourceFile = async (
         : []),
       [intlayerOptimizeBabelPlugin, options],
     ],
-    ...INTERNAL_TRANSFORM_OPTIONS,
+    ...getInternalTransformOptions(sourceFilePath),
   });
 
   if (!result?.code) return null;

@@ -1,6 +1,6 @@
 'use client';
 
-import { useConfiguration } from '@intlayer/editor-react';
+import { useConfiguration } from '@editor/index';
 import {
   type DefaultError,
   type QueryKey,
@@ -52,6 +52,8 @@ export const useAuthEnable = ({
 
   return {
     enable: isEnabled,
+    /** Active project id, used to scope project-bound query keys. */
+    projectId: project?.id,
   };
 };
 

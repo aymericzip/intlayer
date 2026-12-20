@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-01-21
+updatedAt: 2026-12-12
 priority: 5
 title: Documentation du plugin Vite intlayer | vite-intlayer
 description: Découvrez comment utiliser le plugin intlayer pour le package vite-intlayer
@@ -18,6 +18,9 @@ slugs:
   - vite-intlayer
   - intlayer
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "Ajout de l'option `navigation`"
   - version: 8.0.0
     date: 2026-01-21
     changes: "Initialisation de la doc"
@@ -30,8 +33,7 @@ Le plugin Vite `intlayer` intègre la configuration Intlayer dans le processus d
 
 ## Utilisation
 
-```ts
-// vite.config.ts
+```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
 
@@ -48,10 +50,11 @@ import type { IntlayerPluginOptions } from "vite-intlayer";
 
 `IntlayerPluginOptions` extends `GetConfigurationOptions` (voir `@intlayer/config`) avec les champs supplémentaires suivants :
 
-| Option          | Type                            | Default     | Description                                                                                                                                                                            |
-| --------------- | ------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `compatCallers` | `CompatCallerConfig[]`          | `[]`        | Patterns d'appelants supplémentaires pour les packages compat-adapter (par ex. `@intlayer/react-i18next`). Transmis à l'analyseur d'utilisation de champs au moment de la compilation. |
-| `proxy`         | `{ ignore?: (req) => boolean }` | `undefined` | Options transmises au proxy de routage de locale inclus. Utilisez `ignore` pour exclure des chemins spécifiques (par ex. les routes API) du routage de locale.                         |
+| Option          | Type                            | Default     | Description                                                                                                                                                                                                                                                                                                            |
+| --------------- | ------------------------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `compatCallers` | `CompatCallerConfig[]`          | `[]`        | Patterns d'appelants supplémentaires pour les packages compat-adapter (par ex. `@intlayer/react-i18next`). Transmis à l'analyseur d'utilisation de champs au moment de la compilation.                                                                                                                                 |
+| `proxy`         | `{ ignore?: (req) => boolean }` | `undefined` | Options transmises au proxy de routage de locale inclus. Utilisez `ignore` pour exclure des chemins spécifiques (par ex. les routes API) du routage de locale.                                                                                                                                                         |
+| `navigation`    | `NavigationAlias[]`             | `undefined` | Localise les liens et les fonctions de navigation de votre routeur sans changer les imports. Presets : `tanstackRouterNavigation()`, `reactRouterNavigation()`, `vueRouterNavigation()`, `solidRouterNavigation()`, `svelteKitNavigation()`, `preactIsoNavigation()`, `nextNavigation()` (`vite-intlayer/navigation`). |
 
 Toutes les autres options (`override`, `configFile`, …) sont transmises directement à `getConfiguration()`.
 
@@ -59,8 +62,7 @@ Toutes les autres options (`override`, `configFile`, …) sont transmises direct
 
 #### Ignorer les routes API du routage des locales
 
-```ts
-// vite.config.ts
+```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
 
@@ -126,8 +128,7 @@ Depuis Intlayer v9, le middleware `intlayerProxy` est enregistré automatiquemen
 
 Le proxy est contrôlé par `routing.enableProxy` (par défaut `true`) dans votre configuration Intlayer. Pour le désactiver complètement :
 
-```ts
-// intlayer.config.ts
+```ts fileName="intlayer.config.ts"
 import { defineConfig } from "intlayer";
 
 export default defineConfig({

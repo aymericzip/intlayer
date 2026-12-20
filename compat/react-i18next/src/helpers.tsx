@@ -57,16 +57,7 @@ export const nodesToString = (
 };
 
 // Global Instance Getters/Setters
-let globalI18n: i18n | null = null;
 let globalDefaults: unknown = {};
-
-export const setI18n = (instance: i18n): void => {
-  globalI18n = instance;
-};
-
-export const getI18n = (): i18n => {
-  return globalI18n as i18n;
-};
 
 export const setDefaults = (options: unknown): void => {
   globalDefaults = options;

@@ -1,15 +1,10 @@
-import {
-  createMessageResolver,
-  icuToIntlayerFormatter,
-} from '@intlayer/core/messageFormat';
-import type { LocalesValues } from '@intlayer/types/module_augmentation';
+import { icuToIntlayerFormatter } from '@intlayer/core/messageFormat';
 import type { Readable } from 'svelte/store';
-import { configDefaultLocale, setRuntimeOptions } from './configuration';
+import { setRuntimeOptions } from './configuration';
 import { locale } from './locale';
 import { dictionary, setMessageCompiler } from './runtimeMessages';
 import type {
   ConfigureOptionsInit,
-  InterpolationValues,
   LocaleDictionary,
   MessageObject,
   MessagesLoader,
@@ -72,7 +67,7 @@ export const register = (
 
 /** Resolves once every `register()` loader has settled. */
 export const waitLocale = async (_locale?: string): Promise<void> => {
-  await Promise.allSettled([...pendingLoads]);
+  await Promise.allSettled(pendingLoads);
 };
 
 /** Identity helper typing a message map. */
@@ -80,45 +75,25 @@ export const defineMessages = <T extends Record<string, MessageObject>>(
   messages: T
 ): T => messages;
 
-type StoreValue<S> = S extends Readable<infer V> ? V : never;
+type StoreValue<Store> = Store extends Readable<infer Value> ? Value : Store;
 
 /**
  * Turns a function store (`$_`, `$date`…) into a plain function usable
  * outside components. `freeze()` stops tracking locale changes.
  */
 export const unwrapFunctionStore = <
-  S extends Readable<(...args: never[]) => unknown>,
+  Store extends Readable<(...args: never[]) => unknown>,
+  Callback extends StoreValue<Store>,
 >(
-  store: S
-): StoreValue<S> & { freeze: () => void } => {
-  let currentFunction: StoreValue<S> | undefined;
-
-  const unsubscribe = store.subscribe((value) => {
-    currentFunction = value as StoreValue<S>;
+  store: Store
+): Callback & { freeze: () => void } => {
+  let currentFunction: (...args: never[]) => unknown;
+  const freeze = store.subscribe((value) => {
+    currentFunction = value;
   });
-
-  const unwrapped = ((...args: Parameters<StoreValue<S>>) =>
-    currentFunction?.(...args)) as StoreValue<S> & { freeze: () => void };
-
-  unwrapped.freeze = unsubscribe;
-
-  return unwrapped;
-};
-
-/**
- * Standalone ICU formatter for a raw message string — bundles the ICU
- * parser, like `addMessages`.
- */
-export const getMessageFormatter = (
-  message: string,
-  targetLocale: string = configDefaultLocale
-): { format: (values?: InterpolationValues) => string } => {
-  const resolveIcuMessage = createMessageResolver(icuToIntlayerFormatter);
-
-  return {
-    format: (values) =>
-      resolveIcuMessage(message, values ?? {}, targetLocale as LocalesValues),
-  };
+  return Object.assign((...args: never[]) => currentFunction(...args), {
+    freeze,
+  }) as Callback & { freeze: () => void };
 };
 
 const matchLocale = (value: string, pattern: RegExp): string | null => {

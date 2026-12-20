@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import {
   DashboardRightPanelId,
   type DashboardRightPanelSelection,
@@ -33,6 +33,31 @@ describe('resolveActivePanel', () => {
 
     expect(
       resolveActivePanel(undefined, available(DashboardRightPanelId.Chat))
+    ).toBe(DashboardRightPanelId.Chat);
+  });
+
+  it('opens nothing by default when defaults are disallowed (mobile)', () => {
+    expect(
+      resolveActivePanel(
+        undefined,
+        available(
+          DashboardRightPanelId.Chat,
+          DashboardRightPanelId.VisualEditor
+        ),
+        false
+      )
+    ).toBeNull();
+  });
+
+  it('still opens the selected panel when defaults are disallowed', () => {
+    const selection = selectPanel(undefined, DashboardRightPanelId.Chat);
+
+    expect(
+      resolveActivePanel(
+        selection,
+        available(DashboardRightPanelId.Chat),
+        false
+      )
     ).toBe(DashboardRightPanelId.Chat);
   });
 

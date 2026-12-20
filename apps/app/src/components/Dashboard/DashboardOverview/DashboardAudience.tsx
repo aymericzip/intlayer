@@ -9,23 +9,22 @@ import {
   useGetPageMetadata,
   useSession,
 } from '@intlayer/design-system/api';
+import { BreakdownList } from '@intlayer/design-system/breakdown-list';
 import { Container } from '@intlayer/design-system/container';
-import { ExpandCollapse } from '@intlayer/design-system/expand-collapse';
 import {
   SwitchSelector,
   type SwitchSelectorChoices,
 } from '@intlayer/design-system/switch-selector';
 import { cn } from '@intlayer/design-system/utils';
-import { getLocaleName } from 'intlayer';
 import {
-  CalendarDays,
-  ExternalLink,
-  Eye,
-  FileText,
-  Globe,
-  MapPin,
-  Users,
-} from 'lucide-react';
+  countryToFlag,
+  getCountryName,
+  UNKNOWN_COUNTRY_CODE,
+  WORLD_MAP_HEIGHT,
+  WORLD_MAP_WIDTH,
+} from '@intlayer/design-system/world-map';
+import { getLocaleName } from 'intlayer';
+import { ExternalLink, FileText, Globe, MapPin } from 'lucide-react';
 import {
   type FC,
   lazy,
@@ -48,17 +47,10 @@ import {
   type LiveVisitorSelection,
   selectLiveMinute,
 } from './WorldMap/liveVisitorSelection';
-import {
-  countryToFlag,
-  getCountryName,
-  UNKNOWN_COUNTRY_CODE,
-  WORLD_MAP_HEIGHT,
-  WORLD_MAP_WIDTH,
-} from './WorldMap/worldMap.utils';
 
 /** The map ships ~70 KB of country outlines, so it loads in its own chunk. */
 const WorldMap = lazy(() =>
-  import('./WorldMap/WorldMap').then((module) => ({
+  import('@intlayer/design-system/world-map').then((module) => ({
     default: module.WorldMap,
   }))
 );
@@ -99,36 +91,39 @@ const LIVE_REFRESH_INTERVAL_MS = 15_000;
 /** Which breakdown tab is active. */
 type BreakdownTab = 'locales' | 'location' | 'pages';
 
-/** Pulsing dot marking the realtime view. */
-const LiveDot: FC = () => (
+/**
+ * Dot marking the realtime view. Pulses only while it shows live data, so a
+ * view with nothing to report stays still.
+ */
+const LiveDot: FC<{ isPulsing?: boolean }> = ({ isPulsing = false }) => (
   <span className="relative flex size-2 shrink-0" aria-hidden>
-    <span className="absolute inline-flex size-full animate-ping rounded-full bg-success opacity-75" />
+    {isPulsing && (
+      <span className="absolute inline-flex size-full animate-ping rounded-full bg-success opacity-75" />
+    )}
     <span className="relative inline-flex size-2 rounded-full bg-success" />
   </span>
 );
 
 type StatTileProps = {
-  icon: ReactNode;
   label: ReactNode;
   value: ReactNode;
   hint?: ReactNode;
 };
 
 /** A single headline metric tile. */
-const StatTile: FC<StatTileProps> = ({ icon, label, value, hint }) => (
+const StatTile: FC<StatTileProps> = ({ label, value, hint }) => (
   <Container
-    className="flex flex-1 flex-col gap-2 p-4"
+    className="flex flex-1 flex-col gap-2 p-5"
     roundedSize="2xl"
     transparency="none"
     border
     borderColor="neutral"
   >
-    <span className="flex items-center gap-2 text-xs text-neutral">
-      {icon}
-      {label}
+    <span className="text-sm text-neutral">{label}</span>
+    <span className="text-2xl leading-none font-medium text-text tabular-nums">
+      {value}
     </span>
-    <span className="text-2xl font-semibold text-text">{value}</span>
-    {hint && <span className="text-xs text-neutral">{hint}</span>}
+    {hint && <span className="text-xs text-neutral tabular-nums">{hint}</span>}
   </Container>
 );
 
@@ -522,96 +517,6 @@ const AudienceSkeleton: FC = () => (
   </div>
 );
 
-/** Collapsed height (px) of a breakdown list before the "show all" toggle appears. */
-const BREAKDOWN_COLLAPSED_HEIGHT = 400;
-
-type BreakdownListProps = {
-  rows: { label: ReactNode; users: number; views: number }[];
-  usersLabel: string;
-  viewsLabel: string;
-  metric: 'users' | 'views';
-  /** Shown instead of the list when it has no row. */
-  emptyLabel: ReactNode;
-};
-
-/**
- * Formats the counters shown next to a breakdown row. A dimension the
- * breakdown cannot carry is left out rather than printed as a zero — pages are
- * counted in views only, countries in visitors only.
- */
-const formatRowCounters = (
-  row: { users: number; views: number },
-  usersLabel: string,
-  viewsLabel: string,
-  metric: 'users' | 'views'
-): string[] =>
-  (
-    [
-      ['users', row.users, usersLabel],
-      ['views', row.views, viewsLabel],
-    ] as const
-  )
-    .filter(([dimension, value]) => value > 0 || dimension === metric)
-    .map(([, value, label]) => `${value.toLocaleString()} ${label}`);
-
-/**
- * Ranked horizontal-bar list for a breakdown tab. Long lists (countries can run
- * to dozens of rows) collapse behind a "show all" toggle.
- */
-const BreakdownList: FC<BreakdownListProps> = ({
-  rows,
-  usersLabel,
-  viewsLabel,
-  metric,
-  emptyLabel,
-}) => {
-  if (rows.length === 0) {
-    return (
-      <p className="flex flex-1 items-center justify-center py-10 text-center text-sm text-neutral">
-        {emptyLabel}
-      </p>
-    );
-  }
-
-  const max = Math.max(1, ...rows.map((row) => row[metric]));
-
-  return (
-    <ExpandCollapse minHeight={BREAKDOWN_COLLAPSED_HEIGHT}>
-      <ul className="flex flex-col gap-3 pb-6">
-        {rows.map((row, index) => {
-          const value = row[metric];
-          const ratio = value / max;
-
-          return (
-            <li
-              // oxlint-disable-next-line react/no-array-index-key -- rows are stable per fetch and labels can repeat
-              key={index}
-              className="flex flex-col gap-1"
-            >
-              <div className="flex items-start justify-between gap-2 text-sm">
-                <div className="flex min-w-0 flex-1 items-start gap-2 text-text">
-                  {row.label}
-                </div>
-                <span className="shrink-0 text-xs text-neutral">
-                  {formatRowCounters(row, usersLabel, viewsLabel, metric).join(
-                    ' · '
-                  )}
-                </span>
-              </div>
-              <div className="h-1.5 w-full overflow-hidden rounded-full bg-neutral/10">
-                <div
-                  className="h-full min-w-1 rounded-full bg-text/60 transition-all duration-500 ease-out"
-                  style={{ width: `${Math.round(ratio * 100)}%` }}
-                />
-              </div>
-            </li>
-          );
-        })}
-      </ul>
-    </ExpandCollapse>
-  );
-};
-
 type PageBreakdownRowProps = {
   pageUrl: string;
   applicationURL?: string | null;
@@ -855,7 +760,7 @@ export const DashboardAudience: FC<DashboardAudienceProps> = ({
       {/* Header + range selector */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-col">
-          <h2 className="text-base font-semibold text-text">{content.title}</h2>
+          <h2 className="text-base font-medium text-text">{content.title}</h2>
           <span className="text-xs text-neutral">{content.subtitle}</span>
         </div>
         {/* Eight ranges overflow a narrow header — scroll rather than wrap. */}
@@ -875,7 +780,7 @@ export const DashboardAudience: FC<DashboardAudienceProps> = ({
         <AudienceSkeleton />
       ) : !hasData ? (
         <Container
-          className="m-auto flex items-center justify-center p-10"
+          className="flex min-h-64 items-center justify-center p-5"
           roundedSize="2xl"
           transparency="none"
           border
@@ -896,7 +801,6 @@ export const DashboardAudience: FC<DashboardAudienceProps> = ({
           {/* Stat tiles */}
           <div className="flex flex-wrap gap-4">
             <StatTile
-              icon={<Users className="size-4" />}
               label={content.statActiveUsers}
               value={audience.usersInRange.toLocaleString()}
               hint={
@@ -906,17 +810,14 @@ export const DashboardAudience: FC<DashboardAudienceProps> = ({
               }
             />
             <StatTile
-              icon={<CalendarDays className="size-4" />}
               label={content.statToday}
               value={audience.usersToday.toLocaleString()}
             />
             <StatTile
-              icon={<Users className="size-4" />}
               label={content.statLast7Days}
               value={audience.usersLast7Days.toLocaleString()}
             />
             <StatTile
-              icon={<Eye className="size-4" />}
               label={content.statViews}
               value={audience.viewsInRange.toLocaleString()}
             />
@@ -934,8 +835,8 @@ export const DashboardAudience: FC<DashboardAudienceProps> = ({
               border
               borderColor="neutral"
             >
-              <h3 className="flex items-center gap-2 text-sm font-semibold text-text">
-                {isLive && <LiveDot />}
+              <h3 className="flex items-center gap-2 text-sm font-medium text-text">
+                {isLive && <LiveDot isPulsing />}
                 {isLive ? content.liveEvolutionTitle : content.evolutionTitle}
               </h3>
               <EvolutionChart
@@ -986,6 +887,7 @@ export const DashboardAudience: FC<DashboardAudienceProps> = ({
 
               {tab === 'locales' && (
                 <BreakdownList
+                  locale={locale}
                   rows={localeRows}
                   usersLabel={content.usersLabel.value}
                   viewsLabel={content.viewsLabel.value}
@@ -995,6 +897,7 @@ export const DashboardAudience: FC<DashboardAudienceProps> = ({
               )}
               {tab === 'location' && (
                 <BreakdownList
+                  locale={locale}
                   rows={countryRows}
                   usersLabel={content.usersLabel.value}
                   viewsLabel={content.viewsLabel.value}
@@ -1004,6 +907,7 @@ export const DashboardAudience: FC<DashboardAudienceProps> = ({
               )}
               {tab === 'pages' && (
                 <BreakdownList
+                  locale={locale}
                   rows={pageRows}
                   usersLabel={content.usersLabel.value}
                   viewsLabel={content.viewsLabel.value}
@@ -1023,7 +927,7 @@ export const DashboardAudience: FC<DashboardAudienceProps> = ({
             border
             borderColor="neutral"
           >
-            <h3 className="text-sm font-semibold text-text">
+            <h3 className="text-sm font-medium text-text">
               {content.mapTitle}
             </h3>
             {/* Placeholder keeps the map's aspect ratio while its chunk loads. */}

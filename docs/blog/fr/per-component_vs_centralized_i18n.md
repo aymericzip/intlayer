@@ -15,9 +15,12 @@ slugs:
   - blog
   - per-component-vs-centralized-i18n
 author: aymericzip
+youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=69s
 ---
 
 # i18n par composant vs. i18n centralisé
+
+<iframe title="Tout sur l'i18n : le guide complet de l'internationalisation web" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=69&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 L'approche par composant n'est pas un concept nouveau. Par exemple, dans l'écosystème Vue, `vue-i18n` prend en charge l'[i18n SFC (Single File Component)](https://vue-i18n.intlify.dev/guide/advanced/sfc.html). Nuxt propose également des [traductions par composant](https://i18n.nuxtjs.org/docs/guide/per-component-translations), et Angular utilise un modèle similaire via ses [Feature Modules](https://v17.angular.io/guide/feature-modules).
 
@@ -173,16 +176,14 @@ Intlayer procède en plusieurs étapes :
 
 **Déclaration :**
 
-```tsx
-// src/MyComponent.tsx
+```tsx fileName="src/MyComponent.tsx"
 export const MyComponent = () => {
   const content = useIntlayer("my-key");
   return <h1>{content.title}</h1>;
 };
 ```
 
-```tsx
-// src/myComponent.content.ts
+```tsx fileName="src/myComponent.content.ts"
 export const {
   key: "my-key",
   content: t({
@@ -195,8 +196,7 @@ export const {
 
 **Traitement :** Intlayer construit le dictionnaire à partir du fichier `.content` et génère :
 
-```json5
-// .intlayer/dynamic_dictionary/fr/my-key.json
+```json5 fileName=".intlayer/dynamic_dictionary/fr/my-key.json"
 {
   "key": "my-key",
   "content": { "title": "Mon titre" },

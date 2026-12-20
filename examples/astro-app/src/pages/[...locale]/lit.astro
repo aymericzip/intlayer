@@ -1,6 +1,6 @@
 ---
 import Layout from "../../layouts/Layout.astro";
-import { getPrefix, localeMap, getLocalizedUrl } from "intlayer";
+import { getPrefix, localeMap } from "intlayer";
 import { useIntlayer, useLocale } from "astro-intlayer";
 
 export const getStaticPaths = () => localeMap(({locale} )=> ( { params: { locale: getPrefix(locale).localePrefix } }))
@@ -15,7 +15,7 @@ const { backHome, metadata } = useIntlayer("framework-page");
   keywords={["Lit", ...metadata.keywords]}
 >
   <div class="page-header">
-    <a href={getLocalizedUrl("/", locale)} class="back-link">{backHome}</a>
+    <a href="/" class="back-link">{backHome}</a>
     <div class="page-title">
       <img src="/frameworks/Lit.svg" alt="Lit" width="40" height="40" />
       <img src="/frameworks/Vitejs.svg" alt="Vite" width="32" height="32" style="opacity:0.6" />

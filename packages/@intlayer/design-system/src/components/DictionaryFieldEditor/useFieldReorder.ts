@@ -1,7 +1,7 @@
 'use client';
 
+import { useEditedContent } from '@editor/index';
 import { getContentNodeByKeyPath } from '@intlayer/core/dictionaryManipulator';
-import { useEditedContent } from '@intlayer/editor-react';
 import type { Dictionary, LocalDictionaryId } from '@intlayer/types/dictionary';
 import type { KeyPath } from '@intlayer/types/keyPath';
 import { useCallback } from 'react';

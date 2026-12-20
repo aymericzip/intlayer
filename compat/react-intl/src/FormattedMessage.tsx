@@ -3,6 +3,7 @@
 import {
   type ComponentProps,
   Fragment,
+  memo,
   type ReactElement,
   type ReactNode,
 } from 'react';
@@ -30,7 +31,7 @@ import { useIntl } from './useIntl';
  * />
  * ```
  */
-export const FormattedMessage: typeof _FormattedMessage = (({
+const FormattedMessageComponent = ({
   id = '',
   description: _description,
   defaultMessage,
@@ -62,4 +63,40 @@ export const FormattedMessage: typeof _FormattedMessage = (({
   }
 
   return <>{nodes}</>;
-}) as unknown as typeof _FormattedMessage;
+};
+
+type FormattedMessageProps = ComponentProps<typeof _FormattedMessage>;
+
+/** Whether two objects hold the same values under the same keys. */
+const isShallowEqual = (
+  first: object | undefined,
+  second: object | undefined
+): boolean => {
+  if (first === second) return true;
+  if (!first || !second) return false;
+
+  const firstKeys = Object.keys(first);
+  return (
+    firstKeys.length === Object.keys(second).length &&
+    firstKeys.every(
+      (key) =>
+        Object.hasOwn(second, key) &&
+        (first as Record<string, unknown>)[key] ===
+          (second as Record<string, unknown>)[key]
+    )
+  );
+};
+
+/** Re-render only when `values` or another prop changes, as upstream. */
+const arePropsEqual = (
+  { values, ...otherProps }: FormattedMessageProps,
+  { values: nextValues, ...nextOtherProps }: FormattedMessageProps
+): boolean =>
+  isShallowEqual(nextValues, values) &&
+  isShallowEqual(otherProps, nextOtherProps);
+
+const MemoizedFormattedMessage = memo(FormattedMessageComponent, arePropsEqual);
+MemoizedFormattedMessage.displayName = 'MemoizedFormattedMessage';
+
+export const FormattedMessage =
+  MemoizedFormattedMessage as unknown as typeof _FormattedMessage;

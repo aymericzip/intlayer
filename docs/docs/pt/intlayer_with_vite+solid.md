@@ -1,8 +1,8 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-09-27
+updatedAt: 2026-12-12
 priority: 9
-title: "Vite + Solid i18n - Guia completo para traduzir seu aplicativo"
+title: "Vite + Solid (1 & 2) i18n - Guia completo para traduzir seu aplicativo"
 description: "Configure o Intlayer em um app Vite e Solid: conteúdo traduzido reativo, seletor de idioma, rotas localizadas e dicionários tipados."
 keywords:
   - Internacionalização
@@ -17,6 +17,15 @@ slugs:
   - vite-and-solid
 applicationTemplate: https://github.com/aymericzip/intlayer-vite-solid-template
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "Usar `localize` para links e navegação localizados"
+  - version: 9.11.0
+    date: 2026-12-08
+    changes: "Adicionar abas Solid 2 / Solid 1 aos exemplos de código"
+  - version: 9.8.2
+    date: 2026-11-18
+    changes: "Documentar o suporte a Solid 1 e Solid 2"
   - version: 8.9.0
     date: 2026-05-04
     changes: "Atualizar o uso da API useIntlayer do Solid para acesso direto a propriedades"
@@ -61,7 +70,7 @@ author: aymericzip
   </Tab>
 </Tabs>
 
-## Table of Contents
+## Índice
 
 <TOC/>
 
@@ -118,14 +127,10 @@ Mais do que apenas uma solução i18n, o Intlayer fornece um **[editor visual] a
 
 ## Guia Passo a Passo para Configurar o Intlayer em uma Aplicação Vite e Solid
 
-## Table of Contents
-
-<TOC/>
-
 <Steps>
-<Step number={1} title="Instalar Dependências">
+<Step number={1} title="Configuração rápida com `intlayer init`">
 
-Instale os pacotes necessários usando npm:
+Execute o comando `init` na raiz do seu projeto:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -143,9 +148,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> a flag `--interactive` é opcional. Use `intlayer-cli init` se você for um agente de IA.
+Ele detecta seu framework e seu gerenciador de pacotes e, em seguida:
 
-> Este comando detectará seu ambiente e instalará os pacotes necessários. Por exemplo:
+- instala os pacotes do Intlayer para a sua stack
+- cria o arquivo de configuração `intlayer.config.ts`
+- adiciona os tipos do Intlayer ao `tsconfig.json` e `.intlayer` ao `.gitignore`
+- adiciona o plugin `intlayer()` ao `vite.config.ts`
+- registra os plugins de lint e Prettier do Intlayer se o seu projeto usa ESLint, oxlint ou Prettier
+
+Com `--interactive`, ele também pergunta como o locale aparece nas suas URLs e como você declara seu conteúdo, e depois permite adicionar ferramentas opcionais: tradução com IA, workflows do GitHub Actions, skills para agentes, servidor MCP, extensão do VS Code e CMS.
+
+> Agentes de IA e jobs de CI não conseguem responder a prompts: execute `npx intlayer init` sem `--interactive`.
+
+O comando pula o que já está configurado, então você pode executá-lo novamente sem risco. Veja a [referência do comando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/cli/init.md) para todas as opções e subcomandos.
+
+- [Referência do comando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/cli/init.md)
+
+Se você executou o `init`, os passos 2 a 4 já estão feitos: revise os arquivos gerados e adicione seus locales em `intlayer.config.ts`, depois continue com o passo 5.
+
+</Step>
+<Step number={2} title="Instalar os pacotes do Intlayer">
+
+Instale os pacotes com o seu gerenciador de pacotes:
 
 ```bash packageManager="npm"
 npm install intlayer solid-intlayer
@@ -174,11 +198,13 @@ bun add vite-intlayer --dev
 - **solid-intlayer**
   O pacote que integra o Intlayer com a aplicação Solid. Ele fornece provedores de contexto e hooks para internacionalização em Solid.
 
+> `solid-intlayer` suporta Solid 1.9 e Solid 2 com o mesmo pacote e a mesma API. Ele detecta a versão do `solid-js` instalada em tempo de execução, e o plugin Vite do Solid compila seus componentes com o runtime Solid da sua aplicação (pela condição de exportação `solid`). Nenhuma configuração é necessária.
+
 - **vite-intlayer**
   Inclui o plugin Vite para integrar o Intlayer com o [empacotador Vite](https://vite.dev/guide/why.html#why-bundle-for-production), assim como middleware para detectar a localidade preferida do usuário, gerenciar cookies e lidar com redirecionamento de URL.
 
 </Step>
-<Step number={2} title="Configuração do seu projeto">
+<Step number={3} title="Configuração do seu projeto">
 
 ### Arquitetura
 
@@ -227,25 +253,67 @@ export default config;
 - [documentação de configuração](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/configuration.md)
 
 </Step>
-<Step number={3} title="Integre o Intlayer na Sua Configuração do Vite">
+<Step number={4} title="Integre o Intlayer na Sua Configuração do Vite">
 
 Adicione o plugin intlayer na sua configuração.
 
+<Tabs group="solid-version">
+<Tab label="Solid 2" value="solid-2">
+
+O Solid 2 usa `@solidjs/vite-plugin` em vez de `vite-plugin-solid`, junto com o runtime `@solidjs/web`:
+
+```bash packageManager="npm"
+npm install solid-js @solidjs/web
+npm install @solidjs/vite-plugin --save-dev
+```
+
+```bash packageManager="pnpm"
+pnpm add solid-js @solidjs/web
+pnpm add @solidjs/vite-plugin --save-dev
+```
+
+```bash packageManager="yarn"
+yarn add solid-js @solidjs/web
+yarn add @solidjs/vite-plugin --save-dev
+```
+
+```bash packageManager="bun"
+bun add solid-js @solidjs/web
+bun add @solidjs/vite-plugin --dev
+```
+
 ```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react-swc";
+import solid from "@solidjs/vite-plugin";
 import { intlayer } from "vite-intlayer";
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [react(), intlayer()],
+  plugins: [solid(), intlayer()],
 });
 ```
+
+</Tab>
+<Tab label="Solid 1" value="solid-1">
+
+```typescript fileName="vite.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import { defineConfig } from "vite";
+import solid from "vite-plugin-solid";
+import { intlayer } from "vite-intlayer";
+
+// https://vitejs.dev/config/
+export default defineConfig({
+  plugins: [solid(), intlayer()],
+});
+```
+
+</Tab>
+</Tabs>
 
 > O plugin Vite `intlayer()` é usado para integrar o Intlayer com o Vite. Ele garante a construção dos arquivos de declaração de conteúdo e os monitora no modo de desenvolvimento. Define variáveis de ambiente do Intlayer dentro da aplicação Vite. Além disso, fornece aliases para otimizar o desempenho.
 
 </Step>
-<Step number={4} title="Declare Seu Conteúdo">
+<Step number={5} title="Declare Seu Conteúdo">
 
 Crie e gerencie suas declarações de conteúdo para armazenar traduções:
 
@@ -275,7 +343,7 @@ export default appContent;
 - [documentação de declaração de conteúdo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/dictionary/content_file.md)
 
 </Step>
-<Step number={5} title="Utilize o Intlayer no Seu Código">
+<Step number={6} title="Utilize o Intlayer no Seu Código">
 
 Aceda aos seus dicionários de conteúdo em toda a sua aplicação:
 
@@ -336,7 +404,7 @@ export default App;
 > ```
 
 </Step>
-<Step number={6} title="Alterar o idioma do seu conteúdo" isOptional={true}>
+<Step number={7} title="Alterar o idioma do seu conteúdo" isOptional={true}>
 
 Para alterar o idioma do seu conteúdo, pode usar a função `setLocale` fornecida pelo hook `useLocale`. Esta função permite definir a locale da aplicação e atualizar o conteúdo em conformidade.
 
@@ -366,7 +434,7 @@ const LocaleSwitcher: Component = () => {
 ```
 
 </Step>
-<Step number={7} title="Adicionar Roteamento localizado à sua aplicação" isOptional={true}>
+<Step number={8} title="Adicionar Roteamento localizado à sua aplicação" isOptional={true}>
 
 O objetivo deste passo é criar rotas únicas para cada idioma. Isto é útil para SEO e URLs amigáveis para SEO.
 Exemplo:
@@ -379,10 +447,54 @@ Exemplo:
 
 Para adicionar roteamento por localeizado à sua aplicação, pode usar `@solidjs/router`.
 
+<Tabs group="solid-version">
+<Tab label="Solid 2" value="solid-2">
+
 Primeiro, instale as dependências necessárias:
 
 ```bash packageManager="npm"
 npm install @solidjs/router
+```
+
+Depois, crie o router com `createRouter` e defina as suas rotas usando `localeMap`:
+
+```tsx fileName="src/index.tsx" codeFormat="typescript"
+import { render } from "@solidjs/web";
+import { Router } from "./App";
+
+const root = document.getElementById("root");
+
+render(() => <Router>{(props) => props.children}</Router>, root!);
+```
+
+```tsx fileName="src/App.tsx" codeFormat="typescript"
+import { createRouter, type RouteSectionProps } from "@solidjs/router";
+import { localeMap } from "intlayer";
+import { IntlayerProvider } from "solid-intlayer";
+import Home from "./pages/Home";
+import About from "./pages/About";
+
+export const Router = createRouter({
+  routes: localeMap(({ locale, urlPrefix }) => ({
+    path: urlPrefix || "/",
+    component: (props: RouteSectionProps) => (
+      <IntlayerProvider locale={locale}>{props.children}</IntlayerProvider>
+    ),
+    children: [
+      { path: "/", component: Home },
+      { path: "/about", component: About },
+    ],
+  })),
+});
+```
+
+</Tab>
+<Tab label="Solid 1" value="solid-1">
+
+Primeiro, instale as dependências necessárias:
+
+```bash packageManager="npm"
+npm install @solidjs/router@1
 ```
 
 Depois, envolva a sua aplicação com o `Router` e defina as suas rotas usando `localeMap`:
@@ -431,8 +543,11 @@ const App: Component = () => (
 export default App;
 ```
 
+</Tab>
+</Tabs>
+
 </Step>
-<Step number={8} title="Alterar a URL quando o idioma mudar" isOptional={true}>
+<Step number={9} title="Alterar a URL quando o idioma mudar" isOptional={true}>
 
 Para alterar a URL quando a locale mudar, pode usar a prop `onLocaleChange` fornecida pelo hook `useLocale`. Pode usar os hooks `useNavigate` e `useLocation` de `@solidjs/router` para atualizar o caminho da URL.
 
@@ -470,9 +585,37 @@ const LocaleSwitcher: Component = () => {
 ```
 
 </Step>
-<Step number={9} title="Alterar os atributos de idioma e direção do HTML" isOptional={true}>
+<Step number={10} title="Alterar os atributos de idioma e direção do HTML" isOptional={true}>
 
 Atualize os atributos `lang` e `dir` da tag `<html>` para corresponder à locale atual para acessibilidade e SEO.
+
+<Tabs group="solid-version">
+<Tab label="Solid 2" value="solid-2">
+
+```tsx fileName="src/App.tsx" codeFormat="typescript"
+import { createEffect, type Component } from "solid-js";
+import { useLocale } from "solid-intlayer";
+import { getHTMLTextDir } from "intlayer";
+
+const AppContent: Component = () => {
+  const { locale } = useLocale();
+
+  createEffect(
+    () => locale(),
+    (currentLocale) => {
+      document.documentElement.lang = currentLocale;
+      document.documentElement.dir = getHTMLTextDir(currentLocale);
+    }
+  );
+
+  return (
+    // ... O conteúdo da sua aplicação
+  );
+};
+```
+
+</Tab>
+<Tab label="Solid 1" value="solid-1">
 
 ```tsx fileName="src/App.tsx" codeFormat="typescript"
 import { createEffect, type Component } from "solid-js";
@@ -493,27 +636,119 @@ const AppContent: Component = () => {
 };
 ```
 
-</Step>
-<Step number={10} title="Criar um Componente de Link Localizado" isOptional={true}>
+</Tab>
+</Tabs>
 
-Crie um componente `Link` personalizado que prefixa automaticamente os URLs internos com o idioma atual.
+</Step>
+<Step number={11} title="Criar um Componente de Link Localizado" isOptional={true}>
+
+Escolha uma das três abordagens: um pequeno componente (a mais leve), `localize()` (mantém os tipos do router) ou a opção `navigation` do plugin (sem alterar imports, para apps existentes).
+
+<Tabs group="localized-link">
+  <Tab label="Componente" value="component">
+
+Um componente que localiza seu destino com `localizeHref`:
 
 ```tsx fileName="src/components/Link.tsx" codeFormat="typescript"
-import { type ParentComponent } from "solid-js";
-import { A, type AnchorProps } from "@solidjs/router";
-import { getLocalizedUrl } from "intlayer";
+import { localizeHref } from "intlayer";
+import type { JSX } from "@solidjs/web"; // Solid 1: solid-js
 import { useLocale } from "solid-intlayer";
 
-export const Link: ParentComponent<AnchorProps> = (props) => {
+export const Link = (props: JSX.AnchorHTMLAttributes<HTMLAnchorElement>) => {
   const { locale } = useLocale();
 
-  const isExternal = () => props.href.startsWith("http");
-  const localizedHref = () =>
-    isExternal() ? props.href : getLocalizedUrl(props.href, locale());
-
-  return <A {...props} href={localizedHref()} />;
+  return <a {...props} href={localizeHref(props.href, locale())} />;
 };
 ```
+
+- Links externos, caminhos relativos (`#faq`, `../`) e arquivos (`/logo.png`) permanecem inalterados.
+
+No código, localize o destino da mesma forma. Com o hook abaixo, `navigate("/about")` leva a `/fr/about`:
+
+```tsx fileName="src/hooks/useLocalizedNavigate.ts" codeFormat="typescript"
+import { type NavigateOptions, useNavigate } from "@solidjs/router";
+import { localizeHref } from "intlayer";
+import { useLocale } from "solid-intlayer";
+
+export const useLocalizedNavigate = () => {
+  const navigate = useNavigate();
+  const { locale } = useLocale();
+
+  return (to: string, options?: Partial<NavigateOptions>) =>
+    navigate(localizeHref(to, locale()), options);
+};
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+Envolva `A` (Solid 1) / `<a>` (Solid 2) com `localize`: as props e os tipos são mantidos, e as URLs internas são localizadas para o idioma atual. Um usuário francófono que clica em `/about` chega a `/fr/about`.
+
+<Tabs group="solid-version">
+<Tab label="Solid 2" value="solid-2">
+
+```tsx fileName="src/components/Link.tsx" codeFormat="typescript"
+import type { JSX } from "@solidjs/web";
+import { localize } from "solid-intlayer/navigation";
+
+const Anchor = (props: JSX.AnchorHTMLAttributes<HTMLAnchorElement>) => (
+  <a {...props} />
+);
+
+export const Link = localize(Anchor);
+```
+
+> O Solid Router 2 não tem componente `<A>`: ele intercepta os cliques em elementos `<a>` comuns e define `aria-current` no link da página atual.
+
+</Tab>
+<Tab label="Solid 1" value="solid-1">
+
+```tsx fileName="src/components/Link.tsx" codeFormat="typescript"
+import { A } from "@solidjs/router";
+import { localize } from "solid-intlayer/navigation";
+
+export const Link = localize(A);
+```
+
+</Tab>
+</Tabs>
+
+- Links externos, caminhos relativos (`#faq`, `../`) e arquivos (`/logo.png`) permanecem inalterados.
+- Passe `locale` para apontar para outro idioma: `<Link href="/about" locale="es">` aponta para `/es/about`.
+
+`localize` também envolve os hooks de navegação. Com o hook abaixo, `navigate("/about")` leva a `/fr/about`:
+
+```tsx fileName="src/hooks/useLocalizedNavigate.ts" codeFormat="typescript"
+import { useNavigate } from "@solidjs/router";
+import { localize } from "solid-intlayer/navigation";
+
+export const useLocalizedNavigate = localize(useNavigate);
+```
+
+  </Tab>
+  <Tab label="Plugin" value="plugin">
+
+A opção `navigation` localiza `A`, `Navigate` (Solid 1), `useNavigate` (`@solidjs/router`) no build, apenas no seu código: os imports não mudam e `navigate("/about")` leva a `/fr/about`.
+
+```ts fileName="vite.config.ts"
+import solid from "@solidjs/vite-plugin";
+import { defineConfig } from "vite";
+import { intlayer } from "vite-intlayer";
+import { solidRouterNavigation } from "vite-intlayer/navigation";
+
+export default defineConfig({
+  plugins: [
+    solid(),
+    // Solid 1: solidRouterNavigation()
+    intlayer({ navigation: solidRouterNavigation({ version: 2 }) }),
+  ],
+});
+```
+
+Com o plugin, os links seguem o idioma atual. Para um link para outro idioma, como em um seletor de idioma, use `localize()` e sua prop `locale` (aba anterior).
+
+  </Tab>
+</Tabs>
 
 Em paralelo, você também pode usar o `intlayerProxy` para adicionar roteamento do lado do servidor à sua aplicação. Este plugin detecta automaticamente a locale atual com base na URL e define o cookie de locale apropriado. Se nenhuma locale for especificada, o plugin determinará a locale mais adequada com base nas preferências de idioma do navegador do usuário. Se nenhuma locale for detectada, ele redirecionará para a locale padrão.
 
@@ -525,7 +760,7 @@ Em paralelo, você também pode usar o `intlayerProxy` para adicionar roteamento
 
 ```typescript {3,7} fileName="vite.config.ts"
 import { defineConfig } from "vite";
-import solid from "vite-plugin-solid";
+import solid from "@solidjs/vite-plugin"; // Solid 1: vite-plugin-solid
 import { intlayer } from "vite-intlayer";
 
 // https://vitejs.dev/config/
@@ -542,7 +777,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={11} title="Extrair o conteúdo dos seus componentes" isOptional={true}>
+<Step number={12} title="Extrair o conteúdo dos seus componentes" isOptional={true}>
 
 Se você tiver uma base de código existente, transformar milhares de arquivos pode ser demorado.
 
@@ -741,6 +976,8 @@ Certifique-se de que a sua configuração TypeScript inclui os tipos autogerados
 {
   "compilerOptions": {
     // ...
+    "jsx": "preserve",
+    "jsxImportSource": "@solidjs/web", // Solid 1: solid-js
   },
   "include": ["src", ".intlayer/**/*.ts"],
 }
@@ -785,6 +1022,13 @@ Para ir mais longe, pode implementar o [editor visual](https://github.com/aymeri
 
 <FAQ>
 
+<Question title="O Intlayer suporta Solid 2?">
+
+Sim. `solid-intlayer` funciona com Solid 1.9 e Solid 2 a partir do mesmo pacote, com a mesma API (`IntlayerProvider`, `useIntlayer`, `useLocale`, etc.). Ele detecta a versão do `solid-js` instalada em tempo de execução e usa as primitivas correspondentes, por exemplo `<Suspense>` no Solid 1 e `<Loading>` no Solid 2 para dicionários dinâmicos. Seu framework decide qual versão do Solid você usa, e o Intlayer acompanha. Uma configuração completa com Solid 2 está disponível no [exemplo Vite + Solid](https://github.com/aymericzip/intlayer/tree/main/examples/vite-solid-app).
+
+- [exemplo Vite + Solid](https://github.com/aymericzip/intlayer/tree/main/examples/vite-solid-app)
+
+</Question>
 <Question title="Quais são as diferentes soluções disponíveis para internacionalizar um aplicativo Vite e Solid?">
 
 O Vite não impõe nenhuma solução de i18n, portanto a escolha vem do ecossistema Solid:
@@ -827,7 +1071,7 @@ Sim. O [plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/
 </Question>
 <Question title="Preciso mover meu conteúdo chave por chave?">
 
-Não. Execute `npx intlayer extract` e o Intlayer lê seus componentes, extrai as strings voltadas para o usuário e escreve um arquivo `.content` ao lado de cada um, para que você revise um diff em vez de copiar strings para um catálogo uma a uma. O passo 11 deste guia detalha esse processo.
+Não. Execute `npx intlayer extract` e o Intlayer lê seus componentes, extrai as strings voltadas para o usuário e escreve um arquivo `.content` ao lado de cada um, para que você revise um diff em vez de copiar strings para um catálogo uma a uma. O passo 12 deste guia detalha esse processo.
 
 Para um fluxo de trabalho totalmente automatizado, o [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/compiler.md) faz o mesmo em tempo de build: ele analisa seu código JSX, TSX, Vue e Svelte a cada alteração, gera os dicionários e os mantém sincronizados via hot module replacement, dispensando completamente a manutenção manual de chaves.
 
@@ -851,7 +1095,7 @@ Cinco ferramentas, todas opcionais:
 </Question>
 <Question title="Como uso conteúdo traduzido em um componente Solid?">
 
-Chame `useIntlayer` em seu componente e acesse os valores diretamente. O conteúdo é suportado por um signal do Solid, de modo que mudar o locale atualiza apenas as partes do DOM que o leem, sem recriar ou re-renderizar o componente inteiro. O passo 5 mostra o uso.
+Chame `useIntlayer` em seu componente e acesse os valores diretamente. O conteúdo é suportado por um signal do Solid, de modo que mudar o locale atualiza apenas as partes do DOM que o leem, sem recriar ou re-renderizar o componente inteiro. O passo 6 mostra o uso.
 
 </Question>
 <Question title="O Intlayer funciona com o servidor de desenvolvimento do Vite e hot reload?">
@@ -861,14 +1105,14 @@ Sim. O plugin Vite `intlayer()` observa seus arquivos `.content.ts` e recompila 
 </Question>
 <Question title="Como configuro o roteamento localizado?">
 
-Os passos 7 e 8 cobrem as rotas localizadas e a reescrita da URL na mudança de locale, e o passo 10 adiciona um componente de link localizado. O `routing.mode` define o formato da URL: `"prefix-no-default"` (o padrão, `/about` e `/pt/about`), `"prefix-all"`, `"no-prefix"` (resolvido por cookie, cabeçalho ou domínio) ou `"search-params"` (`/about?locale=pt`). Consulte a [referência de configuração](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/configuration.md).
+Os passos 8 e 9 cobrem as rotas localizadas e a reescrita da URL na mudança de locale, e o passo 11 adiciona um componente de link localizado. O `routing.mode` define o formato da URL: `"prefix-no-default"` (o padrão, `/about` e `/pt/about`), `"prefix-all"`, `"no-prefix"` (resolvido por cookie, cabeçalho ou domínio) ou `"search-params"` (`/about?locale=pt`). Consulte a [referência de configuração](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/configuration.md).
 
 - [referência de configuração](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/configuration.md)
 
 </Question>
 <Question title="Como suporto idiomas da direita para a esquerda como árabe ou hebraico?">
 
-O passo 9 aborda isso. A função `getHTMLTextDir` retorna `ltr`, `rtl` ou `auto` para um determinado locale, permitindo que você vincule `lang` e `dir` no elemento raiz a partir do locale ativo e deixe as propriedades CSS lógicas cuidarem do restante do layout.
+O passo 10 aborda isso. A função `getHTMLTextDir` retorna `ltr`, `rtl` ou `auto` para um determinado locale, permitindo que você vincule `lang` e `dir` no elemento raiz a partir do locale ativo e deixe as propriedades CSS lógicas cuidarem do restante do layout.
 
 </Question>
 <Question title="Como gerencio metadados de SEO em um app Vite renderizado no cliente?">

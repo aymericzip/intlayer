@@ -39,8 +39,7 @@ author: aymericzip
 
 Bật trình biên dịch thông qua cấu hình Intlayer của bạn:
 
-```ts
-// intlayer.config.ts
+```ts fileName="intlayer.config.ts"
 import { defineConfig } from "intlayer";
 
 export default defineConfig({
@@ -53,8 +52,7 @@ export default defineConfig({
 
 Sau đó sử dụng plugin tiêu chuẩn mà không cần đăng ký thêm:
 
-```ts
-// vite.config.ts
+```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
 
@@ -65,8 +63,7 @@ export default defineConfig({
 
 ### Độc lập (khi cần thiết)
 
-```ts
-// vite.config.ts
+```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import { intlayerCompiler } from "vite-intlayer";
 

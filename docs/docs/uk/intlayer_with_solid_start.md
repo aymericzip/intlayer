@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-06
-updatedAt: 2026-10-08
+updatedAt: 2026-12-12
 priority: 9
 title: "Solid Start i18n - Повний посібник з перекладу вашого застосунку"
 description: "Налаштування Intlayer у SolidStart: серверна маршрутизація за локалями, реактивний перекладений контент, hreflang і багатомовна карта сайту."
@@ -20,6 +20,15 @@ slugs:
   - solid-start
 applicationTemplate: https://github.com/aymericzip/intlayer-solid-start-template
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "Використання `localize` для локалізованих посилань і навігації"
+  - version: 9.11.0
+    date: 2026-12-08
+    changes: "Уточнено, що SolidStart потребує Solid 1.9"
+  - version: 9.8.2
+    date: 2026-11-18
+    changes: "Опис підтримки Solid 1 і Solid 2"
   - version: 9.1.3
     date: 2025-08-06
     changes: "Initial history"
@@ -119,9 +128,9 @@ Intlayer оптимізовано для ідеальної роботи з Soli
 ## Покроковий посібник із налаштування Intlayer у застосунку SolidStart
 
 <Steps>
-<Step number={1} title="Встановіть залежності">
+<Step number={1} title="Швидке налаштування з `intlayer init`">
 
-Встановіть необхідні пакети за допомогою npm:
+Запустіть команду `init` у корені вашого проєкту:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -139,9 +148,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> Прапор `--interactive` є необов'язковим. Використовуйте `intlayer-cli init`, якщо ви є ШІ-агентом.
+Вона визначає ваш фреймворк і пакетний менеджер, а потім:
 
-> Ця команда виявить ваше середовище та встановить необхідні пакети. Наприклад:
+- встановлює пакети Intlayer для вашого стеку
+- створює файл конфігурації `intlayer.config.ts`
+- додає типи Intlayer до `tsconfig.json` і `.intlayer` до `.gitignore`
+- додає плагін `intlayer()` до `vite.config.ts`
+- підключає плагіни Intlayer для лінтера та Prettier, якщо проєкт використовує ESLint, oxlint або Prettier
+
+З прапорцем `--interactive` вона також питає, як локаль відображається у ваших URL і як ви оголошуєте контент, а потім пропонує додаткові інструменти: переклад за допомогою ШІ, workflows GitHub Actions, skills для агентів, MCP-сервер, розширення VS Code і CMS.
+
+> ШІ-агенти та CI-завдання не можуть відповідати на запитання в терміналі: запускайте `npx intlayer init` без `--interactive`.
+
+Команда пропускає те, що вже налаштовано, тож її можна безпечно запускати повторно. Усі опції та підкоманди описано в [довідці до команди `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/init.md).
+
+- [Довідка до команди `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/init.md)
+
+Якщо ви запустили `init`, кроки 2–4 уже виконано: перевірте створені файли й додайте свої локалі до `intlayer.config.ts`, а потім переходьте до кроку 5.
+
+</Step>
+<Step number={2} title="Встановлення пакетів Intlayer">
+
+Встановіть пакети за допомогою вашого пакетного менеджера:
 
 ```bash packageManager="npm"
 npm install intlayer solid-intlayer vite-intlayer
@@ -167,6 +195,8 @@ bun add intlayer solid-intlayer vite-intlayer
 
   Пакет, який інтегрує Intlayer із застосунком Solid. Він надає провайдери контексту та хуки для інтернаціоналізації Solid.
 
+> `solid-intlayer` підтримує Solid 1.9 і Solid 2 в одному package та з одним API. SolidStart досі потребує Solid 1.9, тому цей посібник використовує Solid 1. Коли SolidStart перейде на Solid 2, ваш код Intlayer не зміниться.
+
 - **vite-intlayer**
 
   Включає плагін Vite для інтеграції Intlayer із [бандлером Vite](https://vite.dev/guide/why.html#why-bundle-for-production), а також обробник маршрутизації локалей, який виявляє бажану локаль користувача, керує cookie та обробляє перенаправлення URL.
@@ -174,7 +204,7 @@ bun add intlayer solid-intlayer vite-intlayer
 > `vite-intlayer` тут є задачею серверної сторони, а не лише етапу збірки: він надає обробник запитів, який запускає сервер Nitro в SolidStart. Збереження його в `dependencies` є безпечним рішенням за замовчуванням, ви можете перемістити його в `devDependencies` лише якщо ви деплоїте зібрану директорію `.output`, у яку Nitro вбудовує цей обробник.
 
 </Step>
-<Step number={2} title="Конфігурація вашого проєкту">
+<Step number={3} title="Конфігурація вашого проєкту">
 
 Створіть конфігураційний файл для налаштування мов вашого застосунку:
 
@@ -212,7 +242,7 @@ export default config;
 - [документації з конфігурації](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/configuration.md)
 
 </Step>
-<Step number={3} title="Інтегруйте Intlayer у вашу конфігурацію Vite">
+<Step number={4} title="Інтегруйте Intlayer у вашу конфігурацію Vite">
 
 Додайте плагін Intlayer до вашої конфігурації:
 
@@ -239,7 +269,7 @@ SolidStart працює на [Nitro](https://nitro.build), і `intlayer()` ре�
 - cookie локалі записується назад у відповідь.
 
 </Step>
-<Step number={4} title="Оголосіть свій контент">
+<Step number={5} title="Оголосіть свій контент">
 
 Створюйте та керуйте деклараціями контенту для зберігання перекладів:
 
@@ -314,7 +344,7 @@ export default homeContent;
 - [документації з декларації контенту](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/dictionary/content_file.md)
 
 </Step>
-<Step number={5} title="Додайте локалізовану маршрутизацію">
+<Step number={6} title="Додайте локалізовану маршрутизацію">
 
 Метою цього кроку є надати кожній мові власну URL-адресу, яку індексують пошукові системи.
 
@@ -357,7 +387,7 @@ export default function LocaleLayout(props: RouteSectionProps) {
 > Віддавайте перевагу `[locale]` (обов'язковий) замість `[[locale]]`, якщо ви використовуєте режим маршрутизації `'prefix-all'`, і повністю вилучіть сегмент для `'no-prefix'` або `'search-params'`.
 
 </Step>
-<Step number={6} title="Передайте локаль у свій застосунок">
+<Step number={7} title="Передайте локаль у свій застосунок">
 
 URL-адреса є єдиним джерелом правди для локалі: middleware вже перенаправив запит на локалізований шлях, тому зчитування шляху в кореневому макеті зберігає узгодженість серверного рендерингу та гідратації на боці клієнта і робить так, що кожна навігація на боці клієнта оновлює локаль автоматично.
 
@@ -407,7 +437,7 @@ export default function App() {
 > `IntlayerProvider` реагує на свій проп `locale`, тому передачі виклику аксесора `locale()` усередині JSX достатньо, Solid компілює його в гетер, і все дерево повторно рендериться новою мовою під час зміни URL.
 
 </Step>
-<Step number={7} title="Встановіть атрибути lang та dir елемента HTML на сервері">
+<Step number={8} title="Встановіть атрибути lang та dir елемента HTML на сервері">
 
 Елемент `<html>` рендериться за допомогою `entry-server.tsx`, за межами `Router`. Замість цього зчитайте локаль із URL запиту:
 
@@ -452,7 +482,7 @@ export default createHandler(() => (
 ```
 
 </Step>
-<Step number={8} title="Використовуйте Intlayer у своїх сторінках">
+<Step number={9} title="Використовуйте Intlayer у своїх сторінках">
 
 Отримуйте доступ до своїх словників контенту по всьому застосунку:
 
@@ -535,27 +565,95 @@ export default function Counter() {
 `plural()` вибирає категорію за допомогою `Intl.PluralRules` для активної локалі, тому мови з більше ніж двома формами множини працюють без додаткового коду.
 
 </Step>
-<Step number={9} title="Створіть компонент локалізованого посилання">
+<Step number={10} title="Створіть компонент локалізованого посилання">
 
-Створіть власний компонент `Link`, який автоматично додає префікс поточної мови до внутрішніх URL-адрес:
+Оберіть один із трьох підходів: невеликий компонент (найлегший), `localize()` (зберігає типи роутера) або опція `navigation` плагіна (без зміни імпортів, для наявних застосунків).
+
+<Tabs group="localized-link">
+  <Tab label="Компонент" value="component">
+
+Компонент, який локалізує адресу призначення за допомогою `localizeHref`:
 
 ```tsx fileName="src/components/LocalizedLink.tsx" codeFormat="typescript"
-import { A, type AnchorProps } from "@solidjs/router";
-import { getLocalizedUrl } from "intlayer";
+import { A } from "@solidjs/router";
+import { localizeHref } from "intlayer";
+import type { ComponentProps } from "solid-js";
 import { useLocale } from "solid-intlayer";
-import type { ParentComponent } from "solid-js";
 
-export const LocalizedLink: ParentComponent<AnchorProps> = (props) => {
+export const LocalizedLink = (props: ComponentProps<typeof A>) => {
   const { locale } = useLocale();
 
-  const isExternal = () => /^[a-z][a-z0-9+.-]*:/i.test(props.href);
-
-  const localizedHref = () =>
-    isExternal() ? props.href : getLocalizedUrl(props.href, locale());
-
-  return <A {...props} href={localizedHref()} />;
+  return <A {...props} href={localizeHref(props.href, locale())} />;
 };
 ```
+
+- Зовнішні посилання, відносні шляхи (`#faq`, `../`) і файли (`/logo.png`) залишаються без змін.
+
+У коді локалізуйте адресу призначення так само. З хуком нижче `navigate("/about")` веде на `/fr/about`:
+
+```tsx fileName="src/hooks/useLocalizedNavigate.ts" codeFormat="typescript"
+import { type NavigateOptions, useNavigate } from "@solidjs/router";
+import { localizeHref } from "intlayer";
+import { useLocale } from "solid-intlayer";
+
+export const useLocalizedNavigate = () => {
+  const navigate = useNavigate();
+  const { locale } = useLocale();
+
+  return (to: string, options?: Partial<NavigateOptions>) =>
+    navigate(localizeHref(to, locale()), options);
+};
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+Оберніть `A` (`@solidjs/router`) у `localize`: пропси й типи зберігаються, а внутрішні URL локалізуються для поточної локалі. Франкомовний користувач, який натисне `/about`, потрапить на `/fr/about`.
+
+```tsx fileName="src/components/LocalizedLink.tsx" codeFormat="typescript"
+import { A } from "@solidjs/router";
+import { localize } from "solid-intlayer/navigation";
+
+export const LocalizedLink = localize(A);
+```
+
+- Зовнішні посилання, відносні шляхи (`#faq`, `../`) і файли (`/logo.png`) залишаються без змін.
+- Передайте `locale`, щоб послатися на іншу локаль: `<LocalizedLink href="/about" locale="es">` веде на `/es/about`.
+
+`localize` також обгортає хуки навігації. З хуком нижче `navigate("/about")` веде на `/fr/about`:
+
+```tsx fileName="src/hooks/useLocalizedNavigate.ts" codeFormat="typescript"
+import { useNavigate } from "@solidjs/router";
+import { localize } from "solid-intlayer/navigation";
+
+export const useLocalizedNavigate = localize(useNavigate);
+```
+
+  </Tab>
+  <Tab label="Плагін" value="plugin">
+
+Опція `navigation` локалізує `A`, `Navigate`, `useNavigate` (`@solidjs/router`) під час збірки, лише у вашому коді: імпорти не змінюються, а `<A href="/about">` веде на `/fr/about`.
+
+```ts fileName="vite.config.ts"
+import { solidStart } from "@solidjs/start/config";
+import { nitro } from "nitro/vite";
+import { defineConfig } from "vite";
+import { intlayer } from "vite-intlayer";
+import { solidRouterNavigation } from "vite-intlayer/navigation";
+
+export default defineConfig({
+  plugins: [
+    solidStart(),
+    nitro(),
+    intlayer({ navigation: solidRouterNavigation() }),
+  ],
+});
+```
+
+З плагіном посилання слідують поточній локалі. Для посилання на іншу мову, наприклад у перемикачі мови, використовуйте `localize()` і його проп `locale` (попередня вкладка).
+
+  </Tab>
+</Tabs>
 
 ```tsx fileName="src/components/Nav.tsx" codeFormat="typescript"
 import { useIntlayer } from "solid-intlayer";
@@ -579,7 +677,7 @@ export const Nav: Component = () => {
 Написання `href="/about"` один раз тепер створює `/about`, `/fr/about` або `/es/about` залежно від активної локалі, без ручного додавання префіксів ніде на ваших сторінках.
 
 </Step>
-<Step number={10} title="Створіть компонент перемикача локалей">
+<Step number={11} title="Створіть компонент перемикача локалей">
 
 Рендеріть перемикач як **справжні посилання (anchors)** замість `<select>`: кожна мова поточної сторінки стає посиланням для індексації, яке можна відкрити в новій вкладці, чого не може забезпечити елемент керування лише на JavaScript.
 
@@ -641,7 +739,7 @@ export const LocaleSwitcher: Component = () => {
 
 > У Solid `locale` з `useLocale` є **аксесором сигналу**. Використовуйте `locale()` (з дужками), щоб реактивно зчитувати його поточне значення.
 >
-> `getLocaleName(localeItem)` рендерить кожну мову її власною мовою, `English / Français / Español`. Передайте другий аргумент, щоб перекласти назви мовою, яка відображається в даний момент: `getLocaleName(localeItem, locale())` дає `English / French / Spanish` англійською, `anglais / français / espagnol` французькою.
+> `getLocaleName(localeItem)` рендерить кожну мову її власною мовою, `English / Français / Español`. Передайте другий аргумент, щоб перекласти назви мовою, яка відображається в даний момент: `getLocaleName(localeItem, locale())` дає `English / French / Spanish` англійською, `Anglais / Français / Espagnol` французькою.
 >
 > `<A>` вже встановлює `aria-current="page"` на посиланні, що відповідає поточному URL, тому для цього нічого додавати не потрібно. `replace` зчитується з відрендереного атрибута маршрутизатором: він замінює запис в історії замість додавання нового, тому кнопка "назад" у браузері повертає на сторінку, відвідану до перемикання, а не на ту саму сторінку попередньою мовою.
 >
@@ -652,7 +750,7 @@ export const LocaleSwitcher: Component = () => {
 - [Документація хука useLocale | solid-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/solid-intlayer/useLocale.md)
 
 </Step>
-<Step number={11} title="Сформуйте посилання canonical та hreflang" isOptional={true}>
+<Step number={12} title="Сформуйте посилання canonical та hreflang" isOptional={true}>
 
 Аннотації `hreflang` повідомляють пошуковим системам, що `/about`, `/fr/about` та `/es/about` це одна й та сама сторінка різними мовами. `getMultilingualUrls` отримує їх із канонічного шляху (без локалі), дотримуючись вашого режиму маршрутизації, тому нічого не закомпільовано жорстко:
 
@@ -721,7 +819,7 @@ import { AlternateLinks } from "~/components/AlternateLinks";
 ```
 
 </Step>
-<Step number={12} title="Обробіть незнайдені сторінки (404)" isOptional={true}>
+<Step number={13} title="Обробіть незнайдені сторінки (404)" isOptional={true}>
 
 Маршрут-заглушка (splat route) у корені `src/routes` перехоплює кожен шлях, який не збігся із сегментом локалі, включаючи недійсні префікси локалей, відхилені `matchFilters`. Оскільки локаль усе ще надходить з URL через кореневий макет, сторінка 404 відображається мовою відвідувача:
 
@@ -752,7 +850,7 @@ export default function NotFound() {
 | `/fr/nonexistent` | `404` французькою мовою (`Page introuvable`) |
 
 </Step>
-<Step number={13} title="Згенеруйте багатомовну карту сайту (sitemap)" isOptional={true}>
+<Step number={14} title="Згенеруйте багатомовну карту сайту (sitemap)" isOptional={true}>
 
 Генератор карти сайту Intlayer розгортає кожен шлях у один запис для кожної локалі та з'єднує альтернативи `xhtml:link` між ними, тому маршруту потрібно лише перелічити канонічні шляхи без локалі.
 
@@ -822,7 +920,7 @@ export const GET = () =>
 ```
 
 </Step>
-<Step number={14} title="Отримайте локаль у ваших серверних функціях" isOptional={true}>
+<Step number={15} title="Отримайте локаль у ваших серверних функціях" isOptional={true}>
 
 Ви можете захотіти отримати доступ до поточної локалі зсередини серверної функції або маршруту API.
 
@@ -865,7 +963,7 @@ export default function Page() {
 > Не покладайтеся тут лише на `getLocale`: cookie локалі записується лише тоді, коли відвідувач активно змінює мову, тому перший візит на `/fr/...` буде вирішуватися до локалі за замовчуванням.
 
 </Step>
-<Step number={15} title="Вилучіть контент ваших компонентів" isOptional={true}>
+<Step number={16} title="Вилучіть контент ваших компонентів" isOptional={true}>
 
 Якщо у вас є існуюча кодова база, перетворення тисяч файлів може зайняти багато часу.
 
@@ -932,7 +1030,7 @@ yarn intlayer extract
 bun x intlayer extract
 ```
 
-> Перемістіть згенеровані файли контенту ваших сторінок за межі `src/routes` після цього з причини, поясненої на кроці 5.
+> Перемістіть згенеровані файли контенту ваших сторінок за межі `src/routes` після цього з причини, поясненої на кроці 6.
 
  </Tab>
  <Tab value='Babel compiler'>
@@ -988,7 +1086,7 @@ bun run build # Або bun run dev
 </Tabs>
 
 </Step>
-<Step number={16} title="Налаштуйте TypeScript">
+<Step number={17} title="Налаштуйте TypeScript">
 
 Intlayer використовує розширення модулів (module augmentation), щоб отримати переваги TypeScript та зробити вашу кодову базу міцнішою.
 
@@ -1039,7 +1137,7 @@ node .output/server/index.mjs
 | `GET /fr/nonexistent`                 | `404` французькою мовою                      |
 | `GET /sitemap.xml`                    | `200`, багатомовна карта сайту XML           |
 
-Рядки, які рендерять сторінку, поводяться ідентично під `vite dev`. Три рядки перенаправлення застосовуються лише до зібраного сервера, якщо ви не зареєструєте обробник як middleware самостійно, дивіться крок 3.
+Рядки, які рендерять сторінку, поводяться ідентично під `vite dev`. Три рядки перенаправлення застосовуються лише до зібраного сервера, якщо ви не зареєструєте обробник як middleware самостійно, дивіться крок 4.
 
 > Запускайте сервер розробки на Node (`vite dev`), а не на Bun (`bun --bun vite dev`): SSR у SolidStart наразі не працює під середовищем виконання Bun із помилкою `Expected a Response object, but received 'NodeResponse'`. Це не пов'язано з Intlayer це відтворюється на звичайному шаблоні, і впливає лише на сервер розробки, а не на `vite build`.
 
@@ -1091,6 +1189,13 @@ node .output/server/index.mjs
 
 <FAQ>
 
+<Question title="Чи підтримує Intlayer Solid 2?">
+
+Так. `solid-intlayer` працює з Solid 1.9 і Solid 2 з одного пакета, з тим самим API (`IntlayerProvider`, `useIntlayer`, `useLocale` тощо). Він визначає встановлену версію `solid-js` під час виконання та використовує відповідні примітиви, наприклад `<Suspense>` у Solid 1 і `<Loading>` у Solid 2 для динамічних словників. Версію Solid визначає ваш фреймворк, а Intlayer підлаштовується під неї. Повне налаштування на Solid 2 доступне в [прикладі Vite + Solid](https://github.com/aymericzip/intlayer/tree/main/examples/vite-solid-app).
+
+- [приклад Vite + Solid](https://github.com/aymericzip/intlayer/tree/main/examples/vite-solid-app)
+
+</Question>
 <Question title="Які є різні рішення для інтернаціоналізації додатків Solid Start?">
 
 - **`@solid-primitives/i18n`**: простий словник на основі сигналів із обмеженою підтримкою SSR.
@@ -1154,7 +1259,7 @@ node .output/server/index.mjs
 </Question>
 <Question title="Чи працює Intlayer із серверним рендерингом (SSR) у Solid Start?">
 
-Так. Контент вирішується під час SSR, а крок 16 охоплює налаштування попереднього рендерингу для генерації статичного HTML для кожної локалі.
+Так. Крок 7 передає локаль застосунку на сервері, а крок 8 задає там атрибути `lang` і `dir`, тож перша HTML-відповідь уже містить правильну мову. Саме її читають пошукові роботи та боти, що генерують превʼю для соцмереж.
 
 </Question>
 <Question title="Чи призводить зміна мови до повторного рендерингу всього додатку?">
@@ -1169,7 +1274,7 @@ node .output/server/index.mjs
 </Question>
 <Question title="Як обробляти сторінки 404 у локалізованих маршрутах?">
 
-Крок 14 описує це. `validatePrefix` перевіряє валідність сегмента мови в URL, завдяки чому невідомі шляхи на зразок `/xx/about` повертають статус 404.
+Крок 13 описує це. `validatePrefix` перевіряє валідність сегмента мови в URL, завдяки чому невідомі шляхи на зразок `/xx/about` повертають статус 404.
 
 </Question>
 <Question title="Чи обов'язково додавати локаль до URL?">

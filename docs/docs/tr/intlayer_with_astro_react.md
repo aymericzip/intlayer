@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-09-27
+updatedAt: 2026-12-12
 priority: 9
 title: "Astro + React i18n - Uygulamanızı çevirmek için eksiksiz kılavuz"
 description: "React adaları kullanan Astro'da Intlayer kurulumu: çevrilmiş bileşenler, yerelleştirilmiş rotalar ve hreflang, bileşen başına tipli içerik."
@@ -20,6 +20,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-astro-template
 applicationShowcase: https://intlayer-astro-template.vercel.app
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "Yerelleştirilmiş linkler eklendi: `localizeHref`, `localize` ve `navigation` seçeneği"
   - version: 9.5.5
     date: 2026-09-19
     changes: "Astro sayfasında astro-intlayer'ın useIntlayer / useLocale hook'larının kullanımı"
@@ -122,9 +125,9 @@ Bir i18n çözümünden çok daha fazlası olan Intlayer, **kendi kendine barın
 GitHub'daki [uygulama şablonuna](https://github.com/aymericzip/intlayer-astro-template) göz atın.
 
 <Steps>
-<Step number={1} title="Bağımlılıkları Yükleyin">
+<Step number={1} title="`intlayer init` ile hızlı kurulum">
 
-Tercih ettiğiniz paket yöneticisini kullanarak gerekli paketleri yükleyin:
+Projenizin kök dizininde `init` komutunu çalıştırın:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -142,9 +145,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` bayrağı isteğe bağlıdır. Bir yapay zeka aracısıysanız `intlayer-cli init` kullanın.
+Komut framework'ünüzü ve paket yöneticinizi algılar, ardından:
 
-> Bu komut ortamınızı algılayacak ve gerekli paketleri yükleyecektir. Örneğin:
+- stack'inize uygun Intlayer paketlerini yükler
+- `intlayer.config.ts` yapılandırma dosyasını oluşturur
+- Intlayer tiplerini `tsconfig.json` dosyasına, `.intlayer` klasörünü `.gitignore` dosyasına ekler
+- `intlayer()` entegrasyonunu `astro.config.mjs` dosyasına ekler
+- projeniz ESLint, oxlint veya Prettier kullanıyorsa Intlayer lint ve Prettier plugin'lerini kaydeder
+
+`--interactive` ile ayrıca locale'in URL'lerinizde nasıl görüneceğini ve içeriğinizi nasıl tanımladığınızı sorar, ardından isteğe bağlı araçlar eklemenizi sağlar: AI ile çeviri, GitHub Actions workflow'ları, agent skill'leri, MCP sunucusu, VS Code eklentisi ve CMS.
+
+> AI agent'ları ve CI job'ları prompt'lara yanıt veremez: `npx intlayer init` komutunu `--interactive` olmadan çalıştırın.
+
+Komut zaten kurulu olanı atlar, bu yüzden güvenle yeniden çalıştırabilirsiniz. Tüm seçenekler ve alt komutlar için [`init` komutu referansına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/init.md) bakın.
+
+- [`init` komutu referansı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/init.md)
+
+`init` komutunu çalıştırdıysanız 2-4. adımlar tamamlanmıştır: oluşturulan dosyaları kontrol edin, locale'lerinizi `intlayer.config.ts` dosyasına ekleyin ve 5. adımla devam edin.
+
+</Step>
+<Step number={2} title="Intlayer paketlerini yükleyin">
+
+Paketleri paket yöneticinizle yükleyin:
 
 ```bash packageManager="npm"
 npm install intlayer astro-intlayer react react-dom react-intlayer @astrojs/react
@@ -178,7 +200,7 @@ bun add intlayer astro-intlayer react react-dom react-intlayer @astrojs/react
   React bileşen islands kullanımına olanak tanıyan resmi Astro entegrasyonu.
 
 </Step>
-<Step number={2} title="Projenizi Yapılandırın">
+<Step number={3} title="Projenizi Yapılandırın">
 
 ### Mimari
 
@@ -231,7 +253,7 @@ export default config;
 - [konfigürasyon dokümantasyonuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md)
 
 </Step>
-<Step number={3} title="Intlayer'ı Astro konfigürasyonunuza entegre edin">
+<Step number={4} title="Intlayer'ı Astro konfigürasyonunuza entegre edin">
 
 Astro konfigürasyonunuza `intlayer` eklentisini ve React entegrasyonunu ekleyin.
 
@@ -253,7 +275,7 @@ export default defineConfig({
 > `react()` entegrasyonu, `client:only="react"` aracılığıyla React bileşen islands kullanımına olanak tanır.
 
 </Step>
-<Step number={4} title="İçeriğinizi Deklare Edin">
+<Step number={5} title="İçeriğinizi Deklare Edin">
 
 Çevirileri saklamak için içerik deklarasyonlarınızı oluşturun ve yönetin:
 
@@ -283,7 +305,7 @@ export default appContent;
 - [içerik deklarasyon dokümantasyonuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/content_file.md)
 
 </Step>
-<Step number={5} title="Astro'da İçeriği Kullanma">
+<Step number={6} title="Astro'da İçeriği Kullanma">
 
 `astro-intlayer` tarafından dışa aktarılan hook'ları kullanarak sözlüklerinizi `.astro` dosyalarında kullanın. Bunlar `react-intlayer` ile aynı imzaları paylaşır: `useIntlayer("key")` bir sözlüğün içeriğini ve `useLocale()` herhangi bir argüman geçirmeden geçerli yerel ayarı döndürür.
 
@@ -379,7 +401,7 @@ const { title } = useIntlayer("app");
 > - **`search-param` veya `no-prefix`:** Dil dizinlerine gerek yoktur. Dil, sorgu parametreleri veya çerezler aracılığıyla yönetilir.
 
 </Step>
-<Step number={6} title="Bir React Island Bileşeni Oluşturun">
+<Step number={7} title="Bir React Island Bileşeni Oluşturun">
 
 React uygulamanızı sarmalayan ve sunucu tarafından algılanan dili alan bir island bileşeni oluşturun:
 
@@ -411,8 +433,82 @@ export function ReactIsland({ locale }: { locale: LocalesValues }) {
 
 > `locale` prop'u, Astro sayfasından (sunucu algılaması) `IntlayerProvider`'a aktarılır ve ağaç içindeki tüm React hook'ları için başlangıç dili olarak hizmet eder.
 
+### Uluslararasılaştırılmış Bağlantılar
+
+Bir island içinde `<a href="/about">` Fransız okuyucuları İngilizce sayfaya götürür. Linklerinizi `localizeHref` ile island'ın diline göre yerelleştirin:
+
+```tsx fileName="src/components/react/LocalizedLink.tsx"
+/** @jsxImportSource react */
+import { localizeHref } from "intlayer";
+import type { ComponentProps } from "react";
+import { useLocale } from "react-intlayer";
+
+type LocalizedLinkProps = ComponentProps<"a"> & { href: string };
+
+export const LocalizedLink = ({ href, ...props }: LocalizedLinkProps) => {
+  const { locale } = useLocale();
+
+  return <a {...props} href={localizeHref(href, locale)} />;
+};
+```
+
+Harici linkler, göreli yollar (`#faq`, `../`) ve dosyalar (`/logo.png`) olduğu gibi kalır.
+
+<Tabs group="localized-link">
+  <Tab label="Bileşen" value="component">
+
+Bir island içinde `navigate` (`astro:transitions/client`) hedefini aynı şekilde yerelleştirin. Aşağıdaki fonksiyonla `localizedNavigate("/about")` `/fr/about` adresine gider:
+
+```ts fileName="src/lib/localizedNavigate.ts"
+import { navigate } from "astro:transitions/client";
+import { getLocaleFromPath, localizeHref } from "intlayer";
+
+export const localizedNavigate = (
+  href: string,
+  options?: Parameters<typeof navigate>[1]
+) =>
+  navigate(
+    localizeHref(href, getLocaleFromPath(window.location.href)),
+    options
+  );
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+Bir island veya bir `<script>` içinde `navigate` (`astro:transitions/client`) fonksiyonunu `localize` ile sarın: `localizedNavigate("/about")` `/fr/about` adresine gider.
+
+```ts fileName="src/lib/localizedNavigate.ts"
+import { navigate } from "astro:transitions/client";
+import { localize } from "astro-intlayer/navigation";
+
+export const localizedNavigate = localize(navigate);
+```
+
+- Başka bir dile gitmek için `locale` geçin: `localize(navigate, { locale: "es" })("/about")` `/es/about` adresine gider.
+
+  </Tab>
+  <Tab label="Plugin" value="plugin">
+
+`navigation` seçeneği, build sırasında yalnızca sizin kodunuzda island'larınızdaki `navigate` (`astro:transitions/client`) fonksiyonunu ve `.astro` dosyalarınızın `<a>` öğelerini yerelleştirir: import'lar değişmez ve `navigate("/about")` `/fr/about` adresine gider.
+
+```ts fileName="astro.config.ts"
+import react from "@astrojs/react";
+import { intlayer } from "astro-intlayer";
+import { defineConfig } from "astro/config";
+
+export default defineConfig({
+  integrations: [intlayer({ navigation: true }), react()],
+});
+```
+
+Island'larınızın `<a>` öğeleri `LocalizedLink` kullanmaya devam eder. Bir `.astro` dosyasında başka bir dile giden link o dili `hreflang` ile belirtir: `<a href="/about" hreflang="es">` `/es/about` adresine gider.
+
+  </Tab>
+</Tabs>
+
 </Step>
-<Step number={7} title="Bir Dil Seçici Ekleme">
+<Step number={8} title="Bir Dil Seçici Ekleme">
 
 Kullanılabilir dilleri okuyan ve kullanıcı yeni bir dil seçtiğinde yerelleştirilmiş URL'ye yönlendiren bir React `LocaleSwitcher` bileşeni oluşturun:
 
@@ -459,10 +555,10 @@ export function LocaleSwitcher() {
 > **Kalıcılık Hakkında Not:**
 > `window.location.href` aracılığıyla yönlendirmek için `onLocaleChange` kullanmak, yeni dil URL'sinin ziyaret edilmesini sağlar. Bu da Intlayer ara yazılımının dil çerezini ayarlamasına ve gelecekteki ziyaretlerde kullanıcının tercihini hatırlamasına olanak tanır.
 
-> `LocaleSwitcher`, `IntlayerProvider` içinde oluşturulmalıdır - bunu island bileşeninizde kullanın (Adım 6'da gösterildiği gibi).
+> `LocaleSwitcher`, `IntlayerProvider` içinde oluşturulmalıdır - bunu island bileşeninizde kullanın (Adım 7'da gösterildiği gibi).
 
 </Step>
-<Step number={8} title="Sitemap ve Robots.txt">
+<Step number={9} title="Sitemap ve Robots.txt">
 
 Intlayer, yerelleştirilmiş site haritanızı ve robots.txt dosyalarınızı dinamik olarak oluşturmak için yardımcı programlar sunar.
 
@@ -523,7 +619,7 @@ export const GET: APIRoute = ({ site }) => {
 ```
 
 </Step>
-<Step number={17} title="Bileşenlerinizin içeriğini çıkarın" isOptional={true}>
+<Step number={10} title="Bileşenlerinizin içeriğini çıkarın" isOptional={true}>
 
 Mevcut bir kod tabanınız varsa, binlerce dosyayı dönüştürmek zaman alıcı olabilir.
 
@@ -713,7 +809,7 @@ Evet. [sync JSON eklentisi](https://github.com/aymericzip/intlayer/blob/main/doc
 </Question>
 <Question title="İçeriğimi anahtar anahtar taşımak zorunda mıyım?">
 
-Hayır. `npx intlayer extract` komutunu çalıştırın; Intlayer bileşenlerinizi okur, kullanıcıya dönük dizeleri çıkarır ve her birinin yanına bir `.content` dosyası yazar, böylece dizeleri tek tek kopyalamak yerine bir diff incelersiniz. Bu kılavuzun 15. adımı bunu açıklar.
+Hayır. `npx intlayer extract` komutunu çalıştırın; Intlayer bileşenlerinizi okur, kullanıcıya dönük dizeleri çıkarır ve her birinin yanına bir `.content` dosyası yazar, böylece dizeleri tek tek kopyalamak yerine bir diff incelersiniz. Bu kılavuzun 10. adımı bunu açıklar.
 
 Tam otomatik bir süreç için [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compiler.md) derleme sırasında aynı işlemi yapar: her değişiklikte JSX, TSX, Vue ve Svelte kodunu tarar, sözlükleri üretir ve HMR ile senkronize tutar.
 
@@ -737,7 +833,7 @@ Beş araç, hepsi isteğe bağlı:
 </Question>
 <Question title="React adamın içinde ayrı bir i18n kütüphanesine ihtiyacım var mı?">
 
-Hayır. `react-intlayer` Astro tarafıyla aynı sözlükleri okur, bu nedenle yanına `react-i18next` kurmazsınız. Adım 6, ada bileşeninin yereli tekrar çözmek yerine sayfadan doğrudan aldığını gösterir.
+Hayır. `react-intlayer` Astro tarafıyla aynı sözlükleri okur, bu nedenle yanına `react-i18next` kurmazsınız. Adım 7, ada bileşeninin yereli tekrar çözmek yerine sayfadan doğrudan aldığını gösterir.
 
 </Question>
 <Question title="Ada, sayfanın hangi dilde render edildiğini nasıl anlar?">
@@ -752,14 +848,14 @@ Evet. Astro sayfaları varsayılan olarak derleme zamanında render eder ve Intl
 </Question>
 <Question title="Yerelleştirilmiş yönlendirmeyi ve dil değiştiriciyi nasıl kurarım?">
 
-Bu kılavuzun 6. ve 7. adımları bunu kapsar. `routing.mode`, varsayılan dilin ön ek alıp almayacağını (`"prefix-no-default"`), her dilin alıp almayacağını (`"prefix-all"`) veya dilin yoldan bağımsız olup olmadığını (`"no-prefix"` veya `"search-params"`) belirler. `getLocalizedUrl` geçerli yolu hedef dile dönüştürür, böylece ziyaretçi aynı sayfada kalır. Ayrıntılar için [konfigürasyon referansına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md) bakın.
+Dil değiştiriciyi 8. adım kapsar. `routing.mode`, varsayılan dilin ön ek alıp almayacağını (`"prefix-no-default"`), her dilin alıp almayacağını (`"prefix-all"`) veya dilin yoldan bağımsız olup olmadığını (`"no-prefix"` veya `"search-params"`) belirler. `getLocalizedUrl` geçerli yolu hedef dile dönüştürür, böylece ziyaretçi aynı sayfada kalır. Ayrıntılar için [konfigürasyon referansına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md) bakın.
 
 - [konfigürasyon referansına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md)
 
 </Question>
 <Question title="Yerelleştirilmiş site haritasını ve hreflang etiketlerini nasıl oluştururum?">
 
-8. adım `sitemap.xml` ve `robots.txt` yapılandırmasını kapsar. `getMultilingualUrls`, `x-default` dahil bildirilen her yerel için alternatifleri oluşturur, böylece arama motorları doğru dil sürümünü sunar.
+9. adım `sitemap.xml` ve `robots.txt` yapılandırmasını kapsar. `getMultilingualUrls`, `x-default` dahil bildirilen her yerel için alternatifleri oluşturur, böylece arama motorları doğru dil sürümünü sunar.
 
 </Question>
 <Question title="Siteyi AI ile otomatik olarak nasıl çeviririm?">

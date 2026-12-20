@@ -3,6 +3,7 @@ import {
   type MessageValues,
   navigatePath,
   parseTaggedMessage,
+  shieldTagMarkup,
   resolveMessageNodeToString,
   type TaggedMessageToken,
 } from '@intlayer/core/messageFormat';
@@ -22,7 +23,7 @@ export type RichChunkRenderer = (chunks: ReactNode) => ReactNode;
 export type MarkupChunkRenderer = (chunks: string) => string;
 
 /** Splits rich values into scalar interpolation values and tag renderers. */
-const splitRichValues = (
+export const splitRichValues = (
   values: Record<string, unknown> = {}
 ): { scalarValues: MessageValues; renderers: Record<string, unknown> } => {
   const scalarValues: MessageValues = {};
@@ -36,7 +37,7 @@ const splitRichValues = (
   return { scalarValues, renderers };
 };
 
-const renderRichTokens = (
+export const renderRichTokens = (
   tokens: TaggedMessageToken[],
   renderers: Record<string, unknown>
 ): ReactNode[] =>
@@ -58,7 +59,7 @@ const renderRichTokens = (
     return <Fragment key={tokenIndex}>{children}</Fragment>;
   });
 
-const renderMarkupTokens = (
+export const renderMarkupTokens = (
   tokens: TaggedMessageToken[],
   renderers: Record<string, unknown>
 ): string =>
@@ -225,7 +226,8 @@ const createLookupTranslator = (
      */
     rich: (key: string, values?: Record<string, unknown>): ReactNode => {
       const { scalarValues, renderers } = splitRichValues(values);
-      const message = resolveToString(key, scalarValues);
+      // Shielded: tags come from the message only, values render as text
+      const message = resolveToString(key, shieldTagMarkup(scalarValues));
       if (message === undefined) return missingKeyFallback(key);
       return <>{renderRichTokens(parseTaggedMessage(message), renderers)}</>;
     },
@@ -236,7 +238,8 @@ const createLookupTranslator = (
      */
     markup: (key: string, values?: Record<string, unknown>): string => {
       const { scalarValues, renderers } = splitRichValues(values);
-      const message = resolveToString(key, scalarValues);
+      // Shielded: value markup stays raw text, never mapped to a renderer
+      const message = resolveToString(key, shieldTagMarkup(scalarValues));
       if (message === undefined) return missingKeyFallback(key);
       return renderMarkupTokens(parseTaggedMessage(message), renderers);
     },

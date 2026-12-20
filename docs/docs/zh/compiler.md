@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-11-12
+updatedAt: 2026-12-09
 priority: 8
 title: Intlayer 编译器 | 用于 i18n 的自动内容提取
 description: "使用 Intlayer 编译器自动从组件中提取内容，让 Vite、Next.js 等项目的 i18n 更快完成。"
@@ -21,6 +21,12 @@ slugs:
   - doc
   - compiler
 history:
+  - version: 9.11.0
+    date: 2026-12-09
+    changes: "修正使用 `intlayer init --interactive` 设置编译器的提示"
+  - version: 9.9.7
+    date: 2026-12-02
+    changes: "默认提取 `description`，新增 `extractAttributes`、`extractComponentProps` 和 `cache`，说明切换语言后模块级字符串的行为"
   - version: 9.7.4
     date: 2026-11-12
     changes: "Extract single capitalized words, add intlayer-ignore comment directives"
@@ -34,9 +40,12 @@ history:
     date: 2025-11-27
     changes: "发布编译器"
 author: aymericzip
+youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1230s
 ---
 
 # Intlayer 编译器：用于 i18n 的自动内容提取
+
+<iframe title="关于 i18n 的一切：Web 国际化完整指南" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=1230&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 ## 什么是 Intlayer 编译器？
 
@@ -79,7 +88,7 @@ author: aymericzip
 
 ## 使用方法
 
-> 接入编译器最快捷的方式是交互式设置：运行 `npx intlayer init --interactive` 并选择 **Compiler**。在 Next.js 和 Vite 中，一旦设置了 `compiler.enabled` 并配置了 `compiler.output` 路径，它就会自动激活。
+> 接入编译器最快的方式是 `npx intlayer init --interactive`：当它询问你如何声明内容时，选择使用 `.content` 文件的布局（多语言或按 locale 拆分），它就会为你设置 `compiler.output`。请参阅 [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)。在 Next.js 和 Vite 中，只要设置了 `compiler.enabled` 并配置了 `compiler.output` 路径，编译器就会自动启用。
 
 <Tabs>
  <Tab value='vite'>
@@ -277,6 +286,23 @@ const config: IntlayerConfig = {
      * 字典键前缀
      */
     dictionaryKeyPrefix: "", // 为提取的字典键添加可选前缀
+
+    /**
+     * 除内置的 `title`、`description`、`placeholder`、`alt`、`aria-label` 和 `label` 外，
+     * 在每个元素上额外提取的属性。
+     */
+    extractAttributes: ["subtitle", "tooltip"],
+
+    /**
+     * 同时提取组件中类似文案的字符串 props
+     * （`<SettingsRow hint="Shown in the sidebar" />`）。
+     */
+    extractComponentProps: false,
+
+    /**
+     * 在多次构建之间复用未更改组件的提取结果
+     */
+    cache: true,
   },
 };
 
@@ -343,6 +369,56 @@ export default config;
   - _描述_: 指示在转换后是否应保存组件。
     - 如果为 `true`，编译器将重写磁盘中的组件文件。转换将是永久性的，编译器随后可以被移除。
     - 如果为 `false`，编译器仅在构建输出中将 `useIntlayer()` 函数调用注入代码中，并保持基础代码库不变。转换将仅在内存中进行。
+
+- **extractAttributes**:
+  - _类型_: `string[]`
+  - _默认值_: `undefined`
+  - _描述_: 除内置的 `title`、`description`、`placeholder`、`alt`、`aria-label` 和 `label` 外，在每个元素上额外提取的属性。适用于 React、Vue 和 Svelte 组件。
+  - _示例_: `extractAttributes: ['subtitle', 'tooltip']`
+
+- **extractComponentProps**:
+  - _类型_: `boolean`
+  - _默认值_: `false`
+  - _描述_: 同时提取组件中类似文案的字符串 props，例如 `<SettingsRow hint="Shown in the sidebar" />`。
+  - _注意_: 仅适用于首字母大写的元素（`SettingsRow`、`Menu.Item`）以及包含两个或更多单词的值。标识符和样式类 props 永远不会被提取：`className`、`variant`、`href`、`type`、`size`、`*Id`、`data-*`、`on*`…
+
+- **cache**:
+  - _类型_: `boolean`
+  - _默认值_: `true`
+  - _描述_: 当组件的源码、编译器配置及其内容声明自上次构建以来均未更改时，复用该组件的提取结果，因此第二次构建不会再次提取相同的组件。结果存储在 `.intlayer/cache/compiler` 中。
+  - _注意_: 编辑某个组件或其提取到的内容文件时，只会重新提取该组件。设为 `false` 可在每次构建时提取所有组件。
+
+### 提取的属性
+
+在 JSX、Vue 和 Svelte 模板中，编译器会提取每个元素上以下属性的字符串值：`title`、`description`、`placeholder`、`alt`、`aria-label` 和 `label`。
+
+```tsx
+<SettingsRow title="Theme" description="Choose how the app looks" />
+// → <SettingsRow title={content.theme.value} description={content.chooseHowTheAppLooks.value} />
+```
+
+使用 `compiler.extractAttributes` 添加更多属性，或通过 `compiler.extractComponentProps` 让编译器挑选组件中类似文案的 props。要将某个值排除在字典之外，请用 `intlayer-ignore-next-line` 标记它（见下文）。
+
+### 在模块级别声明的字符串
+
+在组件外部声明的字符串（常量、配置数组）会在模块加载时被读取。编译器改为在每次访问时读取其字典，因此这些字符串会跟随语言切换：
+
+```ts fileName="src/settings/labels.ts"
+export const SETTINGS = [{ id: "theme", label: "Theme" }];
+
+// 编译为：
+const content = () => getIntlayer("labels");
+export const SETTINGS = [
+  {
+    id: "theme",
+    get label() {
+      return content().theme;
+    },
+  },
+];
+```
+
+对象属性会变为 getter，函数会在被调用时读取字典。在模块级别只计算一次的值，例如 `const LABEL = "Theme"` 或数组中的字符串，会保留当时的语言。构建时会在警告中列出这些字符串。将它们移入组件、函数或对象属性中，即可让它们跟随语言切换。
 
 ### 从提取中排除字符串
 

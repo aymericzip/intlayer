@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-05-31
+updatedAt: 2026-12-09
 priority: 9
 title: "Fastify i18n - Volledige gids voor het vertalen van uw app"
 description: "Geen i18next meer. De 2026-gids voor het bouwen van een meertalige (i18n) Fastify-app. Vertaal met AI-agenten en optimaliseer bundelgrootte, SEO en prestaties."
@@ -57,9 +57,9 @@ Door de backend te internationaliseren, respecteert uw applicatie niet alleen cu
 
 Bekijk het [Applicatiesjabloon](https://github.com/aymericzip/intlayer-fastify-template) op GitHub.
 
-### Installatie
+### Snelle installatie met `intlayer init`
 
-Om aan de slag te gaan met `fastify-intlayer`, installeert u het pakket met npm:
+Voer het commando `init` uit in de hoofdmap van uw project:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -77,9 +77,27 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> de `--interactive` vlag is optioneel. Gebruik `intlayer-cli init` als je een AI-agent bent.
+Het detecteert Fastify en uw package manager, en daarna:
 
-> Dit commando detecteert uw omgeving en installeert de benodigde pakketten. Bijvoorbeeld:
+- installeert het de Intlayer-pakketten
+- maakt het het configuratiebestand `intlayer.config.ts` aan
+- voegt het de Intlayer-types toe aan `tsconfig.json` en `.intlayer` aan `.gitignore`
+- registreert het de Intlayer-plugin in het entry-bestand van uw server (`fastify.register(intlayer)`)
+- registreert het de Intlayer-plugins voor lint en Prettier als uw project ESLint, oxlint of Prettier gebruikt
+
+Met `--interactive` vraagt het ook hoe u uw content declareert, en kunt u daarna optionele tools toevoegen: AI-vertaling, GitHub Actions-workflows, agent skills, MCP-server, VS Code-extensie en CMS.
+
+> AI-agents en CI-jobs kunnen geen prompts beantwoorden: voer `npx intlayer init` uit zonder `--interactive`.
+
+Het commando slaat over wat al is ingesteld, dus u kunt het veilig opnieuw uitvoeren. Alle opties en subcommando's vindt u in de [referentie van het commando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/nl/cli/init.md).
+
+- [Referentie van het commando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/nl/cli/init.md)
+
+Als u `init` hebt uitgevoerd, zijn de installatie en de configuratie hieronder al gedaan: controleer de gegenereerde bestanden en voeg uw locales toe aan `intlayer.config.ts`.
+
+### Installatie
+
+Installeer de pakketten met uw package manager:
 
 ```bash packageManager="npm"
 npm install intlayer fastify-intlayer

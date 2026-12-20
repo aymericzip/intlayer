@@ -3,11 +3,11 @@
 use crate::{
     config::FieldRenameMap,
     tests::support::{
-        branch, field_rename_map_for, get_config, leaf, FieldRenameFolder, TestFolder,
+        assert_transform, branch, field_rename_map_for, get_config, leaf, FieldRenameFolder,
+        TestFolder,
     },
 };
 use std::collections::BTreeMap;
-use swc_core::ecma::{parser::Syntax, transforms::testing::test_transform};
 
 /// Rename table of a dictionary named `about`, shaped like one the JavaScript
 /// minify pipeline produces: fields sorted alphabetically, aliases assigned in
@@ -30,9 +30,7 @@ fn about_rename_map() -> BTreeMap<String, FieldRenameMap> {
 /// Runs only the field-rename pass, so expectations stay free of the optimize
 /// transform's injected imports.
 fn test_rename(input: &str, expected: &str) {
-    test_transform(
-        Syntax::default(),
-        None,
+    assert_transform(
         |_| FieldRenameFolder {
             field_rename_map: about_rename_map(),
         },
@@ -308,9 +306,7 @@ fn field_rename_runs_before_the_optimize_transform() {
         ..get_config("static")
     };
 
-    test_transform(
-        Syntax::default(),
-        None,
+    assert_transform(
         |_| TestFolder {
             cfg: cfg.clone(),
             filename: "/app/src/page.tsx".to_string(),
@@ -419,9 +415,7 @@ fn leaves_promise_all_elements_after_a_rest_element_untouched() {
 
 #[test]
 fn renames_through_an_angle_bracket_type_assertion() {
-    test_transform(
-        Syntax::Typescript(Default::default()),
-        None,
+    assert_transform(
         |_| FieldRenameFolder {
             field_rename_map: about_rename_map(),
         },

@@ -95,19 +95,6 @@ export const I18NEXT_TEMPLATES: MessageTemplate[] = [
     defaultVariables: { count: 0 },
     defaultLocale: 'en',
   },
-  {
-    id: 'i18next-icu-plugin-plural',
-    title: 'i18next with ICU Plugin',
-    description:
-      'ICU plural syntax embedded inside i18next when using i18next-icu plugin.',
-    category: 'pluralization',
-    dialect: 'i18next',
-    tags: ['icu-plugin', 'plural'],
-    template:
-      '{count, plural, =0 {No followers yet} one {# follower} other {# followers}}',
-    defaultVariables: { count: 42 },
-    defaultLocale: 'en',
-  },
 
   // ==================== CONTEXT / SELECT ====================
   {

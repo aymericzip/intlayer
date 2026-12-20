@@ -1,6 +1,6 @@
 {
   "name": "@intlayer/next-intl",
-  "version": "9.8.0",
+  "version": "9.13.0-canary.0",
   "private": false,
   "description": "next-intl API adapter for intlayer — useTranslations, useLocale, getTranslations, getLocale, NextIntlClientProvider backed by next-intlayer",
   "keywords": [
@@ -56,6 +56,9 @@
       ],
       "plugin": [
         "./dist/types/plugin/index.d.ts"
+      ],
+      "config": [
+        "./dist/types/config.d.ts"
       ]
     }
   },
@@ -70,6 +73,11 @@
       "types": "./dist/types/server/index.d.ts",
       "require": "./dist/cjs/server/index.cjs",
       "import": "./dist/esm/server/index.mjs"
+    },
+    "./config": {
+      "types": "./dist/types/config.d.ts",
+      "require": "./dist/cjs/config.cjs",
+      "import": "./dist/esm/config.mjs"
     },
     "./routing": {
       "types": "./dist/types/routing.d.ts",
@@ -98,18 +106,18 @@
     "build:ci": "bun --bun tsdown --config tsdown.config.ts",
     "clean": "bun --bun rimraf ./dist .turbo",
     "dev": "bun --bun tsdown --config tsdown.config.ts --watch",
-    "format": "oxfmt --check .",
-    "format:fix": "oxfmt .",
-    "lint": "oxlint .",
-    "lint:fix": "oxlint --fix .",
+    "format": "bun fmt --check",
+    "format:fix": "bun fmt",
+    "lint": "bun lint",
+    "lint:fix": "bun lint --fix",
     "prepublish": "cp -f ../../README.md ./README.md",
     "publish": "bun publish || true",
     "publish:canary": "bun publish --access public --tag canary || true",
-    "publish:ci": "bun ../../scripts/publish-package.mjs",
+    "publish:ci": "bun ../../scripts/publish-package.ts",
     "publish:latest": "bun publish --access public --tag latest || true",
-    "test": "bun --bun vitest run",
-    "test:watch": "bun --bun vitest",
-    "typecheck": "tsc --noEmit --project tsconfig.types.json"
+    "test": "bun exec 'bun check --no-follow-imports src/**/*.test-d.ts*' && bun test --isolate",
+    "test:watch": "bun test --isolate --watch",
+    "typecheck": "bun check --noEmit --project tsconfig.types.json"
   },
   "dependencies": {
     "@intlayer/config": "workspace:*",
@@ -123,21 +131,21 @@
   },
   "devDependencies": {
     "@types/node": "^26",
-    "@types/react": "19.3.0",
+    "@types/react": "19.3.4",
+    "@utils/compat-api-parity": "workspace:*",
     "@utils/ts-config": "workspace:*",
     "@utils/ts-config-types": "workspace:*",
     "@utils/tsdown-config": "workspace:*",
-    "next-intl": "4.14.9",
-    "rimraf": "6.1.4",
-    "tsdown": "0.23.7",
-    "typescript": "7.0.2",
-    "vitest": "5.1.0"
+    "next-intl": "4.17.4",
+    "rimraf": "6.1.5",
+    "tsdown": "0.23.11",
+    "typescript": "7.1.2"
   },
   "peerDependencies": {
     "next": ">=14.0.0",
     "next-intl": ">=3.0.0",
-    "react": ">=16.0.0",
-    "react-dom": ">=16.0.0"
+    "react": ">=18.2.0",
+    "react-dom": ">=18.2.0"
   },
   "engines": {
     "node": ">=14.18"

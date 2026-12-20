@@ -4,7 +4,7 @@ import {
   App_Dashboard_Projects_Path,
 } from '@intlayer/design-system/routes';
 import { createFileRoute, redirect } from '@tanstack/react-router';
-import { getIntlayerAsync } from 'intlayer';
+import { getIntlayer } from 'intlayer';
 import { NotFoundComponent } from '#components/NotFoundComponent';
 import { sessionQueryOptions } from '#utils/auth.tsx';
 
@@ -42,7 +42,7 @@ export const Route = createFileRoute('/{-$locale}/404')({
   loader: async ({ params }) => {
     const { locale } = params;
 
-    return { content: await getIntlayerAsync('404', locale) };
+    return { content: await getIntlayer('404', locale) };
   },
   staleTime: Infinity,
   head: ({ loaderData }) => {

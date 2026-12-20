@@ -1,7 +1,7 @@
 'use client';
 
+import { useEditedContent } from '@intlayer/design-system/editor';
 import { usePersistedStore } from '@intlayer/design-system/hooks';
-import { useEditedContent } from '@intlayer/editor-react';
 import { type FC, useEffect, useRef } from 'react';
 
 /** localStorage key under which in-progress dictionary edits are kept. */

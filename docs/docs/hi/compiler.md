@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-11-12
+updatedAt: 2026-12-09
 priority: 8
 title: Intlayer Compiler | i18n के लिए स्वचालित सामग्री निष्कर्षण
 description: "Intlayer कंपाइलर से अपने कंपोनेंट से कंटेंट अपने आप निकालें, ताकि Vite, Next.js और अन्य में i18n तेज़ी से हो।"
@@ -21,6 +21,12 @@ slugs:
   - doc
   - compiler
 history:
+  - version: 9.11.0
+    date: 2026-12-09
+    changes: "`intlayer init --interactive` से कंपाइलर सेटअप का संकेत ठीक किया गया"
+  - version: 9.9.7
+    date: 2026-12-02
+    changes: "डिफ़ॉल्ट रूप से `description` एक्सट्रैक्ट करें, `extractAttributes`, `extractComponentProps` और `cache` जोड़ें, लोकेल बदलने के बाद मॉड्यूल-स्तर की स्ट्रिंग्स का दस्तावेज़ीकरण करें"
   - version: 9.7.4
     date: 2026-11-12
     changes: "Extract single capitalized words, add intlayer-ignore comment directives"
@@ -34,9 +40,12 @@ history:
     date: 2025-11-27
     changes: "Release Compiler"
 author: aymericzip
+youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1230s
 ---
 
 # Intlayer Compiler: i18n के लिए स्वचालित सामग्री निष्कर्षण
+
+<iframe title="i18n के बारे में सब कुछ: वेब अंतर्राष्ट्रीयकरण की पूरी गाइड" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=1230&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 ## Intlayer Compiler क्या है?
 
@@ -79,7 +88,7 @@ author: aymericzip
 
 ## उपयोग
 
-> कंपाइलर को जोड़ने का सबसे तेज़ तरीका इंटरैक्टिव सेटअप है: `npx intlayer init --interactive` चलाएं और **Compiler** चुनें। Next.js और Vite पर, `compiler.enabled` सेट होने और `compiler.output` पथ कॉन्फ़िगर होने पर यह अपने आप सक्रिय हो जाता है।
+> कंपाइलर जोड़ने का सबसे तेज़ तरीका `npx intlayer init --interactive` है: जब यह पूछे कि आप अपना कंटेंट कैसे डिक्लेयर करते हैं, तो `.content` फ़ाइलों वाला लेआउट (बहुभाषी या हर locale के लिए अलग) चुनें, और यह आपके लिए `compiler.output` सेट कर देगा। [`init` कमांड रेफ़रेंस](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/init.md) देखें। Next.js और Vite पर, `compiler.enabled` सेट होते ही और `compiler.output` पाथ कॉन्फ़िगर होते ही कंपाइलर अपने आप चालू हो जाता है।
 
 <Tabs>
  <Tab value='vite'>
@@ -274,6 +283,23 @@ const config: IntlayerConfig = {
      * शब्दकोश कुंजी उपसर्ग
      */
     dictionaryKeyPrefix: "", // निकाली गई शब्दकोश कुंजियों के लिए वैकल्पिक उपसर्ग जोड़ें
+
+    /**
+     * हर एलिमेंट पर एक्सट्रैक्ट किए जाने वाले एट्रिब्यूट्स, बिल्ट-इन
+     * `title`, `description`, `placeholder`, `alt`, `aria-label` और `label` के अतिरिक्त।
+     */
+    extractAttributes: ["subtitle", "tooltip"],
+
+    /**
+     * घटकों (components) के गद्य जैसे (prose-like) स्ट्रिंग props को भी एक्सट्रैक्ट करें
+     * (`<SettingsRow hint="Shown in the sidebar" />`).
+     */
+    extractComponentProps: false,
+
+    /**
+     * बिल्ड के बीच अपरिवर्तित घटकों से निकाली गई सामग्री का पुनः उपयोग करें।
+     */
+    cache: true,
   },
 };
 
@@ -338,6 +364,56 @@ export default config;
   - _प्रकार_: `boolean`
   - _डिफ़ॉल्ट_: `false`
   - _विवरण_: इंगित करता है कि क्या घटकों को रूपांतरित होने के बाद सहेजा जाना चाहिए।
+
+- **extractAttributes**:
+  - _प्रकार_: `string[]`
+  - _डिफ़ॉल्ट_: `undefined`
+  - _विवरण_: वे एट्रिब्यूट्स जो हर एलिमेंट पर एक्सट्रैक्ट किए जाते हैं, बिल्ट-इन `title`, `description`, `placeholder`, `alt`, `aria-label` और `label` के अतिरिक्त। React, Vue और Svelte घटकों पर लागू होता है।
+  - _उदाहरण_: `extractAttributes: ['subtitle', 'tooltip']`
+
+- **extractComponentProps**:
+  - _प्रकार_: `boolean`
+  - _डिफ़ॉल्ट_: `false`
+  - _विवरण_: घटकों के गद्य जैसे (prose-like) स्ट्रिंग props को भी एक्सट्रैक्ट करता है, जैसे `<SettingsRow hint="Shown in the sidebar" />`।
+  - _नोट_: केवल कैपिटलाइज़्ड एलिमेंट्स (`SettingsRow`, `Menu.Item`) और दो या अधिक शब्दों वाले मानों पर लागू होता है। पहचानकर्ता (identifier) और स्टाइल props कभी एक्सट्रैक्ट नहीं किए जाते: `className`, `variant`, `href`, `type`, `size`, `*Id`, `data-*`, `on*`…
+
+- **cache**:
+  - _प्रकार_: `boolean`
+  - _डिफ़ॉल्ट_: `true`
+  - _विवरण_: यदि पिछले बिल्ड के बाद से किसी घटक का सोर्स कोड, कंपाइलर कॉन्फ़िगरेशन और उसका कंटेंट डिक्लेरेशन नहीं बदला है, तो उससे निकाली गई सामग्री का पुनः उपयोग करता है, ताकि दूसरा बिल्ड उन्हीं घटकों को फिर से न निकाले। परिणाम `.intlayer/cache/compiler` में संग्रहीत होते हैं।
+  - _नोट_: किसी घटक को, या उस कंटेंट फ़ाइल को जिसमें उसकी सामग्री निकाली गई थी, संपादित करने पर केवल उसी घटक की सामग्री फिर से निकाली जाती है। हर बिल्ड पर सभी घटकों की सामग्री निकालने के लिए इसे `false` पर सेट करें।
+
+### एक्सट्रैक्ट किए जाने वाले एट्रिब्यूट्स
+
+JSX, Vue और Svelte टेम्पलेट्स में, कंपाइलर हर एलिमेंट पर इन एट्रिब्यूट्स के स्ट्रिंग मान को एक्सट्रैक्ट करता है: `title`, `description`, `placeholder`, `alt`, `aria-label` और `label`।
+
+```tsx
+<SettingsRow title="Theme" description="Choose how the app looks" />
+// → <SettingsRow title={content.theme.value} description={content.chooseHowTheAppLooks.value} />
+```
+
+`compiler.extractAttributes` से और एट्रिब्यूट्स जोड़ें, या `compiler.extractComponentProps` से कंपाइलर को अपने घटकों के गद्य जैसे props चुनने दें। किसी एक मान को शब्दकोश से बाहर रखने के लिए, उसे `intlayer-ignore-next-line` से चिह्नित करें (नीचे देखें)।
+
+### मॉड्यूल स्तर पर घोषित स्ट्रिंग्स
+
+किसी घटक के बाहर घोषित स्ट्रिंग्स (एक कॉन्स्टेंट, एक कॉन्फ़िग ऐरे) मॉड्यूल लोड होने पर पढ़ी जाती हैं। इसके बजाय कंपाइलर हर एक्सेस पर उनका शब्दकोश पढ़ता है, ताकि वे लोकेल बदलने पर अपडेट हों:
+
+```ts fileName="src/settings/labels.ts"
+export const SETTINGS = [{ id: "theme", label: "Theme" }];
+
+// Compiled to:
+const content = () => getIntlayer("labels");
+export const SETTINGS = [
+  {
+    id: "theme",
+    get label() {
+      return content().theme;
+    },
+  },
+];
+```
+
+ऑब्जेक्ट प्रॉपर्टीज़ गेटर्स (getters) बन जाती हैं, और फ़ंक्शन कॉल किए जाने पर शब्दकोश पढ़ते हैं। मॉड्यूल स्तर पर एक बार गणना किया गया मान, जैसे `const LABEL = "Theme"` या किसी ऐरे के अंदर की स्ट्रिंग, उस समय का लोकेल बनाए रखता है। बिल्ड इन स्ट्रिंग्स को एक चेतावनी में सूचीबद्ध करता है। इन्हें लोकेल के साथ बदलने के लिए, इन्हें किसी घटक, फ़ंक्शन या ऑब्जेक्ट प्रॉपर्टी में ले जाएँ।
 
 ### स्ट्रिंग्स को एक्सट्रैक्शन से बाहर रखना
 

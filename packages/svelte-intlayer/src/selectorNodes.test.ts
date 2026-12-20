@@ -1,5 +1,5 @@
+import { describe, expect, it, vi } from 'bun:test';
 import { cond, enu, insert, select } from '@intlayer/core/transpiler';
-import { describe, expect, it, vi } from 'vitest';
 
 // ---------------------------------------------------------------------------
 // Mocks – must be declared before any import that transitively loads them.
@@ -16,7 +16,7 @@ vi.mock('@intlayer/config/built', () => ({
   internationalization: mockConfig.internationalization,
 }));
 
-// Mock the Svelte wrapper component so vitest doesn't try to parse it.
+// Mock the Svelte wrapper component so Bun doesn't try to parse it.
 vi.mock('./IntlayerNodeWrapper.svelte', () => ({
   default: () => null,
 }));

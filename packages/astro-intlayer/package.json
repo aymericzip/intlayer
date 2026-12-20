@@ -1,6 +1,6 @@
 {
   "name": "astro-intlayer",
-  "version": "9.8.0",
+  "version": "9.13.0-canary.0",
   "private": false,
   "description": "Easily internationalize i18n your Astro applications with type-safe multilingual content management.",
   "keywords": [
@@ -65,6 +65,12 @@
       "middleware": [
         "./dist/types/middleware.d.ts"
       ],
+      "navigation": [
+        "./dist/types/navigation/index.d.ts"
+      ],
+      "navigation/runtime": [
+        "./dist/types/navigation/runtime.d.ts"
+      ],
       "package.json": [
         "./package.json"
       ],
@@ -127,6 +133,24 @@
       "require": "./dist/cjs/middleware.cjs",
       "import": "./dist/esm/middleware.mjs"
     },
+    "./navigation": {
+      "types": "./dist/types/navigation/index.d.ts",
+      "browser": {
+        "require": "./dist/cjs/client/navigation/index.cjs",
+        "import": "./dist/esm/client/navigation/index.mjs"
+      },
+      "require": "./dist/cjs/navigation/index.cjs",
+      "import": "./dist/esm/navigation/index.mjs"
+    },
+    "./navigation/runtime": {
+      "types": "./dist/types/navigation/runtime.d.ts",
+      "browser": {
+        "require": "./dist/cjs/client/navigation/runtime.cjs",
+        "import": "./dist/esm/client/navigation/runtime.mjs"
+      },
+      "require": "./dist/cjs/navigation/runtime.cjs",
+      "import": "./dist/esm/navigation/runtime.mjs"
+    },
     "./format": {
       "types": "./dist/types/format/index.d.ts",
       "browser": {
@@ -153,24 +177,25 @@
     "build:ci": "tsdown --config tsdown.config.ts",
     "clean": "bun --bun rimraf ./dist .turbo",
     "dev": "tsdown --config tsdown.config.ts --watch",
-    "format": "oxfmt --check .",
-    "format:fix": "oxfmt .",
-    "lint": "oxlint .",
-    "lint:fix": "oxlint --fix .",
+    "format": "bun fmt --check",
+    "format:fix": "bun fmt",
+    "lint": "bun lint",
+    "lint:fix": "bun lint --fix",
     "prepublish": "cp -f ../../README.md ./README.md",
     "publish": "bun publish || true",
     "publish:canary": "bun publish --access public --tag canary || true",
-    "publish:ci": "bun ../../scripts/publish-package.mjs",
+    "publish:ci": "bun ../../scripts/publish-package.ts",
     "publish:latest": "bun publish --access public --tag latest || true",
-    "test": "bun --bun vitest run",
-    "test:watch": "bun --bun vitest",
-    "typecheck": "tsc --noEmit --project tsconfig.types.json"
+    "test": "bun test --isolate",
+    "test:watch": "bun test --isolate --watch",
+    "typecheck": "bun check --noEmit --project tsconfig.types.json"
   },
   "dependencies": {
     "@intlayer/config": "workspace:*",
     "@intlayer/core": "workspace:*",
     "@intlayer/engine": "workspace:*",
     "@intlayer/types": "workspace:*",
+    "magic-string": "1.5.1",
     "vanilla-intlayer": "workspace:*",
     "vite-intlayer": "workspace:*"
   },
@@ -181,10 +206,9 @@
     "@utils/ts-config-types": "workspace:*",
     "@utils/tsdown-config": "workspace:*",
     "fast-glob": "3.3.3",
-    "rimraf": "6.1.4",
-    "tsdown": "0.23.7",
-    "typescript": "7.0.2",
-    "vitest": "5.1.0"
+    "rimraf": "6.1.5",
+    "tsdown": "0.23.11",
+    "typescript": "7.1.2"
   },
   "peerDependencies": {
     "astro": ">=4.0.0",

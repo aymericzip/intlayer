@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-10-09
+updatedAt: 2026-12-05
 priority: 8
 title: i18n 번들 크기 및 성능 최적화
 description: 국제화(i18n) 콘텐츠를 최적화하여 애플리케이션 번들 크기를 줄이세요. Intlayer를 통해 사전(dictionary)의 트리 쉐이킹(tree shaking)과 지연 로딩(lazy loading)을 활용하는 방법을 알아봅니다.
@@ -17,6 +17,12 @@ slugs:
   - concept
   - bundle-optimization
 history:
+  - version: 9.11.0
+    date: 2026-12-05
+    changes: "컴포넌트 외부에서 읽는 콘텐츠에도 import 모드가 적용되도록 `getIntlayer`를 await"
+  - version: 9.10.0
+    date: 2026-12-03
+    changes: "동적 모드 섹션에 로딩 최적화 문서 링크 추가"
   - version: 9.2.1
     date: 2026-08-09
     changes: "`purge`와 `minify`가 이제 `@intlayer/swc`를 통해 Next.js에서 동작합니다. `babel.config.js`가 필요 없습니다"
@@ -30,9 +36,12 @@ history:
     date: 2026-04-08
     changes: "빌드 구성에 `minify` 및 `purge` 옵션 추가"
 author: aymericzip
+youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=260s
 ---
 
 # i18n 번들 크기 및 성능 최적화
+
+<iframe title="i18n의 모든 것: 웹 국제화 완벽 가이드" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=260&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 JSON 파일에 의존하는 전통적인 i18n 솔루션에서 가장 일반적인 문제 중 하나는 콘텐츠 크기를 관리하는 것입니다. 개발자가 콘텐츠를 네임스페이스로 수동으로 분리하지 않으면 사용자는 단일 페이지를 보기 위해 모든 페이지와 잠재적으로 모든 언어에 대한 번역을 다운로드해야 하는 경우가 많습니다.
 
@@ -496,6 +505,8 @@ const content = useDictionaryAsync({
 });
 ```
 
+> 프로덕션 빌드에서 Intlayer는 다운로드를 미리 시작하고 완료를 기다린 뒤 페이지를 표시합니다. 따라서 동적 모드에서도 로딩 폴백 없이 렌더링됩니다. [로딩 최적화](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/load_optimization.md)를 참고하세요.
+
 > `importMode: 'dynamic'`을 사용할 때 단일 페이지에서 `useIntlayer`를 사용하는 컴포넌트가 100개인 경우, 브라우저는 100번의 개별 가져오기(fetch)를 시도합니다. 이러한 요청의 "폭포수(waterfall)" 현상을 피하려면 콘텐츠를 아톰(atom) 컴포넌트별로 나누는 대신, 더 적은 수의 `.content` 파일(예: 페이지 섹션당 하나의 사전)로 그룹화하세요. 동일한 키를 사용하는 여러 개의 `.content` 파일을 사용할 수도 있습니다. Intlayer는 이들을 단일 사전으로 병합합니다.
 
 ### 3. Fetch 모드
@@ -526,6 +537,12 @@ const content = useDictionaryAsync({
 - [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_CMS.md)
 
 > fetch 모드에서는 JSON이 원본 필드 이름을 사용하여 원격 API에서 제공되므로 purge(파지) 및 minify(최소화)가 적용되지 않습니다.
+
+### 컴포넌트 외부에서 콘텐츠 읽기
+
+클라이언트 측 함수가 로드하는 콘텐츠를 최적화하려면 `getIntlayer("my-key", locale)`를 async 호출인 `await getIntlayer("my-key", locale)`로 바꾸세요. `dynamic` 및 `fetch` 모드에서는 필요한 콘텐츠만 로드됩니다.
+
+- [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/intlayer/getIntlayer.md#콘텐츠-await하기)
 
 ## 요약: Static vs Dynamic
 

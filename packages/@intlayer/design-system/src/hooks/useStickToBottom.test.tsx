@@ -1,6 +1,6 @@
+import { afterEach, beforeEach, describe, expect, test, vi } from 'bun:test';
 import { render } from '@testing-library/react';
 import type { FC } from 'react';
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { useStickToBottom } from './useStickToBottom';
 
 /** Fires the observed callbacks by hand, the way a layout pass would. */

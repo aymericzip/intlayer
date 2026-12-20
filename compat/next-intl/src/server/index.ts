@@ -1,5 +1,6 @@
 export { getDictionary } from '../getDictionary';
 export { getDictionaryDynamic } from '../getDictionaryDynamic';
+export { getExtracted } from './getExtracted';
 export { getLocale } from './getLocale';
 export { getMessages } from './getMessages';
 export { getRequestConfig } from './getRequestConfig';

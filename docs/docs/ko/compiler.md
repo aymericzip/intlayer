@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-11-12
+updatedAt: 2026-12-09
 priority: 8
 title: Intlayer 컴파일러 | i18n을 위한 자동화된 콘텐츠 추출
 description: "Intlayer 컴파일러로 컴포넌트에서 콘텐츠를 자동 추출해 Vite, Next.js 등에서 더 빠르게 i18n을 적용하세요."
@@ -21,6 +21,12 @@ slugs:
   - doc
   - compiler
 history:
+  - version: 9.11.0
+    date: 2026-12-09
+    changes: "`intlayer init --interactive`를 사용한 컴파일러 설정 안내 수정"
+  - version: 9.9.7
+    date: 2026-12-02
+    changes: "기본적으로 `description` 추출, `extractAttributes`, `extractComponentProps` 및 `cache` 추가, 로케일 전환 후 모듈 스코프 문자열 문서화"
   - version: 9.7.4
     date: 2026-11-12
     changes: "Extract single capitalized words, add intlayer-ignore comment directives"
@@ -34,9 +40,12 @@ history:
     date: 2025-11-27
     changes: "컴파일러 출시"
 author: aymericzip
+youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1230s
 ---
 
 # Intlayer 컴파일러: i18n을 위한 자동화된 콘텐츠 추출
+
+<iframe title="i18n의 모든 것: 웹 국제화 완벽 가이드" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=1230&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 ## Intlayer 컴파일러란?
 
@@ -79,7 +88,7 @@ author: aymericzip
 
 ## 사용법
 
-> 컴파일러를 연결하는 가장 빠른 방법은 대화형 설정입니다. `npx intlayer init --interactive`를 실행하고 **Compiler**를 선택하세요. Next.js와 Vite에서는 `compiler.enabled`가 설정되고 `compiler.output` 경로가 구성되면 자동으로 활성화됩니다.
+> 컴파일러를 가장 빠르게 연결하는 방법은 `npx intlayer init --interactive`입니다. 콘텐츠 선언 방식을 물으면 `.content` 파일 구성(다국어 또는 로케일별)을 선택하세요. 그러면 `compiler.output`이 자동으로 설정됩니다. [`init` 명령 레퍼런스](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/init.md)를 참고하세요. Next.js와 Vite에서는 `compiler.enabled`를 설정하고 `compiler.output` 경로를 지정하면 컴파일러가 자동으로 활성화됩니다.
 
 <Tabs>
  <Tab value='vite'>
@@ -274,6 +283,23 @@ const config: IntlayerConfig = {
      * 사전 키 접두사
      */
     dictionaryKeyPrefix: "", // 추출된 사전 키에 선택적 접두사 추가
+
+    /**
+     * 내장된 `title`, `description`, `placeholder`, `alt`, `aria-label`, `label` 외에
+     * 모든 요소에서 추출할 속성.
+     */
+    extractAttributes: ["subtitle", "tooltip"],
+
+    /**
+     * 컴포넌트의 문장형 문자열 props도 추출합니다
+     * (`<SettingsRow hint="Shown in the sidebar" />`).
+     */
+    extractComponentProps: false,
+
+    /**
+     * 변경되지 않은 컴포넌트의 추출 결과를 빌드 간에 재사용합니다.
+     */
+    cache: true,
   },
 };
 
@@ -338,6 +364,56 @@ export default config;
   - _형식_: `boolean`
   - _기본값_: `false`
   - _설명_: 변환된 후 컴포넌트를 저장할지 여부를 나타냅니다.
+
+- **extractAttributes**:
+  - _형식_: `string[]`
+  - _기본값_: `undefined`
+  - _설명_: 내장된 `title`, `description`, `placeholder`, `alt`, `aria-label`, `label` 외에 모든 요소에서 추출할 속성입니다. React, Vue, Svelte 컴포넌트에 적용됩니다.
+  - _예시_: `extractAttributes: ['subtitle', 'tooltip']`
+
+- **extractComponentProps**:
+  - _형식_: `boolean`
+  - _기본값_: `false`
+  - _설명_: `<SettingsRow hint="Shown in the sidebar" />`처럼 컴포넌트의 문장형 문자열 props도 추출합니다.
+  - _참고_: 대문자로 시작하는 요소(`SettingsRow`, `Menu.Item`)와 두 단어 이상의 값에만 적용됩니다. 식별자 및 스타일 props는 절대 추출되지 않습니다: `className`, `variant`, `href`, `type`, `size`, `*Id`, `data-*`, `on*`…
+
+- **cache**:
+  - _형식_: `boolean`
+  - _기본값_: `true`
+  - _설명_: 마지막 빌드 이후 컴포넌트의 소스, 컴파일러 설정, 콘텐츠 선언이 모두 변경되지 않았다면 해당 컴포넌트의 추출 결과를 재사용하므로, 두 번째 빌드에서 같은 컴포넌트를 다시 추출하지 않습니다. 결과는 `.intlayer/cache/compiler`에 저장됩니다.
+  - _참고_: 컴포넌트나 그 추출 대상 콘텐츠 파일을 수정하면 해당 컴포넌트만 다시 추출됩니다. 빌드할 때마다 모든 컴포넌트를 추출하려면 `false`로 설정하세요.
+
+### 추출되는 속성
+
+JSX, Vue, Svelte 템플릿에서 컴파일러는 모든 요소에서 다음 속성의 문자열 값을 추출합니다: `title`, `description`, `placeholder`, `alt`, `aria-label`, `label`.
+
+```tsx
+<SettingsRow title="Theme" description="Choose how the app looks" />
+// → <SettingsRow title={content.theme.value} description={content.chooseHowTheAppLooks.value} />
+```
+
+`compiler.extractAttributes`로 속성을 더 추가하거나, `compiler.extractComponentProps`로 컴파일러가 컴포넌트의 문장형 props를 선택하도록 할 수 있습니다. 특정 값을 사전에서 제외하려면 `intlayer-ignore-next-line`으로 표시하세요(아래 참조).
+
+### 모듈 수준에서 선언된 문자열
+
+컴포넌트 외부에서 선언된 문자열(상수, 설정 배열)은 모듈이 로드될 때 읽힙니다. 컴파일러는 대신 접근할 때마다 사전을 읽으므로, 이러한 문자열은 로케일 전환을 따릅니다:
+
+```ts fileName="src/settings/labels.ts"
+export const SETTINGS = [{ id: "theme", label: "Theme" }];
+
+// 컴파일 결과:
+const content = () => getIntlayer("labels");
+export const SETTINGS = [
+  {
+    id: "theme",
+    get label() {
+      return content().theme;
+    },
+  },
+];
+```
+
+객체 속성은 getter가 되고, 함수는 호출될 때 사전을 읽습니다. `const LABEL = "Theme"`나 배열 안의 문자열처럼 모듈 수준에서 한 번만 계산되는 값은 그 시점의 로케일을 유지합니다. 빌드는 이러한 문자열을 경고로 나열합니다. 로케일을 따르게 하려면 컴포넌트, 함수 또는 객체 속성으로 옮기세요.
 
 ### 추출에서 문자열 제외하기
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-08
 priority: 8
 title: "Insertion : variables dans le contenu traduit"
 description: "Insérez des valeurs dynamiques dans vos textes traduits avec le nœud insert() d'Intlayer et des {{placeholders}}, typés depuis votre déclaration."
@@ -47,7 +47,7 @@ Pour configurer le contenu d'insertion dans votre projet Intlayer, créez un mod
     import { insert, type Dictionary } from "intlayer";
 
     const myInsertionContent = {
-      key: "my_key",
+      key: "my-key",
       content: {
         myInsertion: insert("Bonjour, je m'appelle {{name}} et j'ai {{age}} ans !"),
       },
@@ -59,7 +59,7 @@ Pour configurer le contenu d'insertion dans votre projet Intlayer, créez un mod
     ```json5 fileName="**/*.content.json" contentDeclarationFormat="json"
     {
       "$schema": "https://intlayer.org/schema.json",
-      "key": "my_key",
+      "key": "my-key",
       "content": {
         "myInsertion": {
           "nodeType": "insertion",
@@ -77,7 +77,7 @@ Pour configurer le contenu d'insertion dans votre projet Intlayer, créez un mod
     import { type Dictionary } from "intlayer";
 
     const myInsertionContent = {
-      key: "my_key",
+      key: "my-key",
       content: {
         myInsertion: "Bonjour, je m'appelle {{name}} et j'ai {{age}} ans !",
       },
@@ -89,7 +89,7 @@ Pour configurer le contenu d'insertion dans votre projet Intlayer, créez un mod
     ```json5 fileName="**/*.content.json" contentDeclarationFormat="json"
     {
       "$schema": "https://intlayer.org/schema.json",
-      "key": "my_key",
+      "key": "my-key",
       "content": {
         "myInsertion": "Bonjour, je m'appelle {{name}} et j'ai {{age}} ans !",
       },
@@ -108,7 +108,7 @@ import type { FC } from "react";
 import { useIntlayer } from "react-intlayer";
 
 const InsertionComponent: FC = () => {
-  const { myInsertion } = useIntlayer("my_key");
+  const { myInsertion } = useIntlayer("my-key");
 
   return (
     <div>

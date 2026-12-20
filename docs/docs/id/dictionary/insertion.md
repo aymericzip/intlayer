@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-08
 priority: 8
 title: "Penyisipan: variabel dalam konten terjemahan"
 description: "Sisipkan nilai dinamis ke teks terjemahan dengan node insert() Intlayer dan {{placeholder}}, bertipe dari deklarasi konten Anda."
@@ -47,7 +47,7 @@ Untuk menyiapkan konten penyisipan dalam proyek Intlayer Anda, buat modul konten
     import { insert, type Dictionary } from "intlayer";
 
     const myInsertionContent = {
-      key: "my_key",
+      key: "my-key",
       content: {
         myInsertion: insert(
           "Halo, nama saya {{name}} dan saya berumur {{age}} tahun!"
@@ -61,7 +61,7 @@ Untuk menyiapkan konten penyisipan dalam proyek Intlayer Anda, buat modul konten
     ```json5 fileName="**/*.content.json" contentDeclarationFormat="json"
     {
       "$schema": "https://intlayer.org/schema.json",
-      "key": "my_key",
+      "key": "my-key",
       "content": {
         "myInsertion": {
           "nodeType": "insertion",
@@ -79,7 +79,7 @@ Untuk menyiapkan konten penyisipan dalam proyek Intlayer Anda, buat modul konten
     import { type Dictionary } from "intlayer";
 
     const myInsertionContent = {
-      key: "my_key",
+      key: "my-key",
       content: {
         myInsertion: "Halo, nama saya {{name}} dan saya berumur {{age}} tahun!",
       },
@@ -91,7 +91,7 @@ Untuk menyiapkan konten penyisipan dalam proyek Intlayer Anda, buat modul konten
     ```json5 fileName="**/*.content.json" contentDeclarationFormat="json"
     {
       "$schema": "https://intlayer.org/schema.json",
-      "key": "my_key",
+      "key": "my-key",
       "content": {
         "myInsertion": "Halo, nama saya {{name}} dan saya berumur {{age}} tahun!",
       },
@@ -110,7 +110,7 @@ import type { FC } from "react";
 import { useIntlayer } from "react-intlayer";
 
 const InsertionComponent: FC = () => {
-  const { myInsertion } = useIntlayer("my_key");
+  const { myInsertion } = useIntlayer("my-key");
 
   return (
     <div>

@@ -1,9 +1,9 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
 import { existsSync } from 'node:fs';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { IntlayerConfig } from '@intlayer/types/config';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanRemovedContentDeclaration } from './cleanRemovedContentDeclaration';
 
 const contentFilePath = 'src/app/app.content.ts';

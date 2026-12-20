@@ -15,10 +15,13 @@ type VerifyEmailFormProps = {
   onSubmitError?: (error: Error) => void;
   onCancel?: () => void;
   userId?: string;
+  /** Address the verification email was sent to, shown so it can be reviewed. */
+  email?: string;
 };
 
 export const VerifyEmailForm: FC<VerifyEmailFormProps> = ({
   userId,
+  email,
   onSubmitSuccess,
   onSubmitError,
   onCancel,
@@ -30,9 +33,10 @@ export const VerifyEmailForm: FC<VerifyEmailFormProps> = ({
     useIntlayer('verify-email-form');
   const [isEmailVerified, setIsEmailVerified] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
-  const { form } = useForm(VerifyEmailSchema, {});
+  const form = useForm(VerifyEmailSchema, {});
 
   const targetedUserId = userId ?? user?.id;
+  const sentToEmail = email ?? user?.email;
 
   const handleVerified = useCallback(async () => {
     setIsEmailVerified(true);
@@ -80,14 +84,23 @@ export const VerifyEmailForm: FC<VerifyEmailFormProps> = ({
 
   return (
     <Form
-      schema={VerifyEmailSchema}
       autoComplete
-      {...form}
+      form={form}
       onSubmitSuccess={onSubmitSuccess}
       onSubmitError={onSubmitError}
     >
       <H3>{verifyEmail.title}</H3>
-      <span className="text-sm text-neutral">{verifyEmail.description}</span>
+      <span className="text-sm text-neutral">
+        {sentToEmail
+          ? verifyEmail.descriptionWithEmail({
+              email: (
+                <strong className="font-semibold text-text" dir="ltr">
+                  {sentToEmail}
+                </strong>
+              ),
+            })
+          : verifyEmail.description}
+      </span>
       <Loader isLoading={!isEmailVerified}>
         <div className="m-auto aspect-square rounded-full bg-success/30 p-5">
           <Check className="text-success" size={50} />

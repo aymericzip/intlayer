@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { buildAlignmentPlan, mergeReviewedSegments } from './pipeline';
 import { buildReviewReport, formatReviewReport } from './reviewReport';
 import { segmentDocument, segmentSections } from './segmentDocument';

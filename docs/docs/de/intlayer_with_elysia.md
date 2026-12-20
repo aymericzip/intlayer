@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-23
-updatedAt: 2026-09-29
+updatedAt: 2026-12-09
 priority: 9
 title: "Elysia i18n - Vollständiger Leitfaden zum Übersetzen deiner App"
 description: "Intlayer in Elysia einrichten: Locale pro Request mit dem Plugin erkennen, API-Antworten übersetzen und Inhalte auf Bun typisiert halten."
@@ -54,9 +54,9 @@ Durch die Internationalisierung des Backend respektiert Ihre Anwendung nicht nur
 
 Siehe [Application Template](https://github.com/aymericzip/intlayer-elysia-template) auf GitHub.
 
-### Installation
+### Schnelleinrichtung mit `intlayer init`
 
-Um `elysia-intlayer` zu verwenden, installieren Sie das Paket mit npm:
+Führen Sie den Befehl `init` im Stammverzeichnis Ihres Projekts aus:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -74,9 +74,27 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> Das `--interactive` Flag ist optional. Verwenden Sie `intlayer-cli init`, wenn Sie ein KI-Agent sind.
+Er erkennt Elysia und Ihren Paketmanager und führt dann Folgendes aus:
 
-> Dieser Befehl erkennt Ihre Umgebung und installiert die erforderlichen Pakete. Zum Beispiel:
+- installiert die Intlayer-Pakete
+- erstellt die Konfigurationsdatei `intlayer.config.ts`
+- fügt die Intlayer-Typen zu `tsconfig.json` und `.intlayer` zu `.gitignore` hinzu
+- registriert das Intlayer-Plugin in der Einstiegsdatei Ihres Servers (`.use(intlayer())`)
+- registriert die Lint- und Prettier-Plugins von Intlayer, wenn Ihr Projekt ESLint, oxlint oder Prettier verwendet
+
+Mit `--interactive` fragt er außerdem, wie Sie Ihre Inhalte deklarieren, und bietet dann optionale Tools an: KI-Übersetzung, GitHub-Actions-Workflows, Agent-Skills, MCP-Server, VS-Code-Erweiterung und CMS.
+
+> KI-Agenten und CI-Jobs können keine Prompts beantworten: Führen Sie `npx intlayer init` ohne `--interactive` aus.
+
+Der Befehl überspringt, was bereits eingerichtet ist, und kann daher gefahrlos erneut ausgeführt werden. Alle Optionen und Unterbefehle finden Sie in der [Referenz des Befehls `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/cli/init.md).
+
+- [Referenz des Befehls `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/cli/init.md)
+
+Wenn Sie `init` ausgeführt haben, sind die Installation und die Einrichtung unten erledigt: Prüfen Sie die generierten Dateien und tragen Sie Ihre Locales in `intlayer.config.ts` ein.
+
+### Installation
+
+Installieren Sie die Pakete mit Ihrem Paketmanager:
 
 ```bash packageManager="npm"
 npm install intlayer elysia-intlayer

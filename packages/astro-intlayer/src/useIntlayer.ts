@@ -1,4 +1,5 @@
 import { resolveDictionaryArgument } from '@intlayer/core/dictionaryManipulator';
+import { getRequestedLocale, readIntlayer } from '@intlayer/core/interpreter';
 import type {
   DeclaredLocales,
   DictionaryKeys,
@@ -9,7 +10,7 @@ import type {
 } from '@intlayer/types/module_augmentation';
 import {
   type DeepTransformContent,
-  getIntlayer,
+  getPlugins,
   type WithOnChange,
 } from 'vanilla-intlayer';
 import { getRequestLocale } from './requestStorage';
@@ -45,18 +46,28 @@ export const useIntlayer = <
   localeOrSelector?: A
 ): WithOnChange<
   DeepTransformContent<DictionaryRegistryResult<T, A>, ExtractSelectorLocale<A>>
-> =>
-  withInertOnChange(
-    getIntlayer<T, A>(
+> => {
+  // Selectors disabled project-wide (build-time flag) ⇒ the argument can only
+  // be a locale, so the merge is dropped by the bundler.
+  const argument = (
+    process.env.INTLAYER_DICTIONARY_SELECTOR !== 'false'
+      ? resolveDictionaryArgument({
+          localeOrSelector,
+          contextLocale: getRequestLocale(),
+          dictionaryKey: key as string,
+        })
+      : (localeOrSelector ?? getRequestLocale())
+  ) as A;
+
+  // The plain read, not `getIntlayer`: Astro awaits any thenable it renders.
+  return withInertOnChange(
+    readIntlayer<T, A>(
       key,
-      // Selectors disabled project-wide (build-time flag) ⇒ the argument can
-      // only be a locale, so the merge is dropped by the bundler.
-      (process.env.INTLAYER_DICTIONARY_SELECTOR !== 'false'
-        ? resolveDictionaryArgument({
-            localeOrSelector,
-            contextLocale: getRequestLocale(),
-            dictionaryKey: key as string,
-          })
-        : (localeOrSelector ?? getRequestLocale())) as A
-    )
+      argument,
+      getPlugins(getRequestedLocale(argument))
+    ) as DeepTransformContent<
+      DictionaryRegistryResult<T, A>,
+      ExtractSelectorLocale<A>
+    >
   );
+};

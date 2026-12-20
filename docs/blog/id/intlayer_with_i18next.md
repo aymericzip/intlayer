@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-24
-updatedAt: 2026-10-08
+updatedAt: 2026-12-10
 priority: 8
 title: "Otomatiskan terjemahan JSON i18next dengan Intlayer"
 description: Otomatiskan terjemahan JSON Anda dengan Intlayer dan i18next untuk meningkatkan internasionalisasi dalam aplikasi JavaScript.
@@ -65,10 +65,6 @@ Panduan ini menunjukkan cara memanfaatkan sistem deklarasi konten Intlayer yang 
 > Untuk memahami asal-usul pustaka-pustaka ini, baca sejarah i18n di JavaScript.
 
 - [Sejarah i18n di JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/history_of_i18n.md)
-
-## Daftar Isi
-
-<TOC/>
 
 ## Panduan Langkah demi Langkah untuk Mengatur Intlayer dengan i18next
 

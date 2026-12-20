@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'bun:test';
 import { getIntlayerCliCommand } from './runIntlayerCli';
 
 const { detectPackageManager, getSelectedEnvironment } = vi.hoisted(() => ({

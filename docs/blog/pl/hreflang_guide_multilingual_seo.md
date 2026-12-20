@@ -208,7 +208,7 @@ const SITE_URL = "https://example.com";
 export const Route = createFileRoute("/{-$locale}/about")({
   head: ({ params }) => {
     // Pobierz bieżącą lokalę z parametrów trasy
-    const { locale = defaultLocale } = params;
+    const { locale } = params;
     const url = `${SITE_URL}/about`;
 
     return {

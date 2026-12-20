@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-11-03
+updatedAt: 2026-12-12
 priority: 9
 title: "בינאום Angular 19 (i18n), מדריך מלא לתרגום האפליקציה שלך"
 description: "הגדרת Intlayer ב-Angular 19 עם ה-Angular CLI: תוכן בעל טיפוסיות (typed) לצד רכיבים, החלפת שפה בזמן ריצה וניתוב מתורגם."
@@ -18,6 +18,12 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-angular-19-template
 applicationShowcase: https://intlayer-angular-19-template.vercel.app
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "הוספת נתיבים וקישורים מותאמים לשפה: `localeMap`, `localizeHref` ו-`localize`"
+  - version: 9.11.0
+    date: 2026-12-08
+    changes: "נעילת גרסת ה-builder של Angular לגרסה הראשית של Angular"
   - version: 8.9.0
     date: 2026-05-04
     changes: "עדכון השימוש ב-API של useIntlayer ב-Solid לגישה ישירה למאפיינים"
@@ -120,9 +126,9 @@ Intlayer מותאם לעבודה מושלמת עם Angular ומציע **הגדר
 ראו את [תבנית האפליקציה](https://github.com/aymericzip/intlayer-angular-19-template) ב-GitHub.
 
 <Steps>
-<Step number={1} title="התקנת תלויות">
+<Step number={1} title="התקנה מהירה עם `intlayer init`">
 
-התקינו את החבילות הנחוצות באמצעות npm:
+הריצו את הפקודה `init` בתיקיית השורש של הפרויקט:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -140,28 +146,46 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> הדגל `--interactive` הוא אופציונלי. השתמשו ב-`intlayer-cli init` אם אתם סוכני AI.
+היא מזהה את ה-framework ואת מנהל החבילות שלכם, ואז:
 
-> פקודה זו תזהה את הסביבה שלכם ותתקין את החבילות הנדרשות. לדוגמה:
+- מתקינה את חבילות Intlayer המתאימות ל-stack שלכם
+- יוצרת את קובץ התצורה `intlayer.config.ts`
+- מוסיפה את הטיפוסים של Intlayer ל-`tsconfig.json` ואת `.intlayer` ל-`.gitignore`
+- רושמת את הפלאגינים של Intlayer ל-lint ול-Prettier אם הפרויקט משתמש ב-ESLint, oxlint או Prettier
+
+עם `--interactive`, היא גם שואלת איך ה-locale מופיע ב-URL שלכם ואיך אתם מצהירים על התוכן, ואז מאפשרת להוסיף כלים אופציונליים: תרגום באמצעות AI, workflows של GitHub Actions, skills לסוכנים, שרת MCP, תוסף VS Code ו-CMS.
+
+> סוכני AI ו-jobs של CI לא יכולים לענות על שאלות בטרמינל: הריצו `npx intlayer init` בלי `--interactive`.
+
+הפקודה מדלגת על מה שכבר מוגדר, כך שאפשר להריץ אותה שוב בבטחה. לכל האפשרויות ופקודות המשנה, ראו את [התיעוד של הפקודה `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md).
+
+- [התיעוד של הפקודה `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md)
+
+אם הרצתם `init`, שלבים 2 ו-3 כבר בוצעו: בדקו את הקבצים שנוצרו והוסיפו את ה-locales שלכם ל-`intlayer.config.ts`, ואז המשיכו לשלב 4.
+
+</Step>
+<Step number={2} title="התקנת חבילות Intlayer">
+
+התקינו את החבילות עם מנהל החבילות שלכם:
 
 ```bash packageManager="npm"
 npm install intlayer angular-intlayer
-npm install @angular-builders/custom-webpack --save-dev
+npm install @angular-builders/custom-webpack@19 --save-dev
 ```
 
 ```bash packageManager="pnpm"
 pnpm add intlayer angular-intlayer
-pnpm add @angular-builders/custom-webpack --save-dev
+pnpm add @angular-builders/custom-webpack@19 --save-dev
 ```
 
 ```bash packageManager="yarn"
 yarn add intlayer angular-intlayer
-yarn add @angular-builders/custom-webpack --save-dev
+yarn add @angular-builders/custom-webpack@19 --save-dev
 ```
 
 ```bash packageManager="bun"
 bun add intlayer angular-intlayer
-bun add @angular-builders/custom-webpack --dev
+bun add @angular-builders/custom-webpack@19 --dev
 ```
 
 - **intlayer**
@@ -175,7 +199,7 @@ bun add @angular-builders/custom-webpack --dev
   נדרש להתאמה אישית של תצורת Webpack של Angular CLI.
 
 </Step>
-<Step number={2} title="הגדרת הפרויקט שלכם">
+<Step number={3} title="הגדרת הפרויקט שלכם">
 
 ### ארכיטקטורה
 
@@ -225,7 +249,7 @@ export default config;
 - [תיעוד התצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md)
 
 </Step>
-<Step number={3} title="שילוב Intlayer בתצורת Angular שלכם">
+<Step number={4} title="שילוב Intlayer בתצורת Angular שלכם">
 
 כדי לשלב את Intlayer עם ה-Angular CLI, יש להשתמש ב-builder מותאם אישית. מדריך זה מניח שאתם משתמשים ב-Webpack (ברירת המחדל בפרויקטי Angular רבים).
 
@@ -269,7 +293,7 @@ export default mergeConfig({});
 > הפונקציה `mergeConfig` מגדירה את Webpack עם Intlayer. היא מזריקה את `IntlayerPlugin` (לטיפול בקובצי הצהרת תוכן) ומגדירה aliases לביצועים מיטביים.
 
 </Step>
-<Step number={4} title="הצהרת התוכן שלכם">
+<Step number={5} title="הצהרת התוכן שלכם">
 
 צרו ונהלו את הצהרות התוכן שלכם כדי לאחסן תרגומים:
 
@@ -322,7 +346,7 @@ export default appContent;
 - [תיעוד הצהרת תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/content_file.md)
 
 </Step>
-<Step number={5} title="שימוש ב-Intlayer בקוד שלכם">
+<Step number={6} title="שימוש ב-Intlayer בקוד שלכם">
 
 כדי להשתמש בתכונות הבינאום של Intlayer בכל רחבי אפליקציית ה-Angular שלכם, עליכם לרשום את ה-provider של Intlayer בתצורת האפליקציה.
 
@@ -371,7 +395,7 @@ export class AppComponent {
 התוכן של Intlayer מוחזר כ-`Signal`, כך שניגשים לערכים על ידי קריאה לסיגנל: `content().title`.
 
 </Step>
-<Step number={6} title="החלפת שפת התוכן שלכם" isOptional={true}>
+<Step number={7} title="החלפת שפת התוכן שלכם" isOptional={true}>
 
 כדי להחליף את שפת התוכן, תוכלו להשתמש בפונקציה `setLocale` המסופקת על ידי הפונקציה `useLocale`. זה מאפשר לכם להגדיר את שפת האפליקציה ולעדכן את התוכן בהתאם.
 
@@ -427,6 +451,132 @@ export class AppComponent {
   content = useIntlayer("app");
 }
 ```
+
+</Step>
+<Step number={8} title="לוקליזציה של נתיבים וקישורים" isOptional={true}>
+
+כדי לתת לכל שפה כתובות URL משלה (`/about`, `/fr/about`) במצב הניתוב המוגדר כברירת מחדל (`prefix-no-default`), הצהירו על הנתיבים שלכם לכל שפה עם `localeMap`. ה-guard קובע את השפה של הנתיב:
+
+```typescript fileName="src/app/app.routes.ts"
+import type { Routes } from "@angular/router";
+import { useLocale } from "angular-intlayer";
+import { localeMap } from "intlayer";
+import { AboutComponent } from "./about.component";
+import { HomeComponent } from "./home.component";
+
+const pageRoutes: Routes = [
+  { path: "", component: HomeComponent },
+  { path: "about", component: AboutComponent },
+];
+
+export const routes: Routes = localeMap(({ locale, urlPrefix }) => ({
+  path: urlPrefix.slice(1),
+  canActivate: [
+    () => {
+      useLocale().setLocale(locale);
+      return true;
+    },
+  ],
+  children: pageRoutes,
+}));
+```
+
+לאחר מכן בורר השפה מוביל לכתובת ה-URL המותאמת של הדף הנוכחי:
+
+```typescript fileName="src/app/locale-switcher.component.ts"
+import { Component, inject } from "@angular/core";
+import { Router } from "@angular/router";
+import { useLocale } from "angular-intlayer";
+import { getLocalizedUrl, type LocalesValues } from "intlayer";
+
+@Component({
+  selector: "app-locale-switcher",
+  standalone: true,
+  template: `
+    <select (change)="switchLocale($any($event.target).value)">
+      @for (localeItem of availableLocales; track localeItem) {
+        <option [value]="localeItem" [selected]="localeItem === locale()">
+          {{ localeItem }}
+        </option>
+      }
+    </select>
+  `,
+})
+export class LocaleSwitcherComponent {
+  private router = inject(Router);
+  private localeContext = useLocale();
+
+  locale = this.localeContext.locale;
+  availableLocales = this.localeContext.availableLocales;
+
+  switchLocale(locale: LocalesValues) {
+    this.router.navigateByUrl(getLocalizedUrl(this.router.url, locale));
+  }
+}
+```
+
+`<a routerLink="/about">` מוביל קוראים צרפתים לדף באנגלית. בצעו לוקליזציה לקישורים שלכם לשפה הנוכחית עם ה-pipe הזה:
+
+```typescript fileName="src/app/localize-href.pipe.ts"
+import { Pipe, type PipeTransform } from "@angular/core";
+import { useLocale } from "angular-intlayer";
+import { localizeHref } from "intlayer";
+
+@Pipe({ name: "localizeHref", standalone: true, pure: false })
+export class LocalizeHrefPipe implements PipeTransform {
+  private locale = useLocale().locale;
+
+  transform(href: string): string {
+    return localizeHref(href, this.locale());
+  }
+}
+```
+
+הוסיפו את `LocalizeHrefPipe` ל-`imports` של הרכיב שלכם, ואז:
+
+```html
+<a [routerLink]="'/about' | localizeHref">About</a>
+```
+
+קישורים חיצוניים, נתיבים יחסיים (`#faq`, `../`) וקבצים (`/logo.png`) נשארים ללא שינוי.
+
+<Tabs group="localized-link">
+  <Tab label="רכיב" value="component">
+
+מהקוד, התאימו את היעד לשפה באותה דרך. עם הפונקציה שלהלן, `navigate("/about")` מוביל אל `/fr/about`:
+
+```typescript fileName="src/app/localized-navigate.ts"
+import { inject } from "@angular/core";
+import { Router } from "@angular/router";
+import { useLocale } from "angular-intlayer";
+import { localizeHref } from "intlayer";
+
+export const injectLocalizedNavigate = () => {
+  const router = inject(Router);
+  const { locale } = useLocale();
+
+  return (url: string) => router.navigateByUrl(localizeHref(url, locale()));
+};
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+עטפו את ה-`Router` ב-`localize`: `router.navigateByUrl("/about")` ו-`router.navigate(["/about"])` מובילים אל `/fr/about`.
+
+```typescript fileName="src/app/localized-router.ts"
+import { inject } from "@angular/core";
+import { Router } from "@angular/router";
+import { localize } from "angular-intlayer/navigation";
+
+export const injectLocalizedRouter = () => localize(inject(Router));
+```
+
+- העבירו `locale` כדי לנווט לשפה אחרת: `localize(inject(Router), { locale: "es" })`.
+
+  </Tab>
+
+</Tabs>
 
 </Step>
 
@@ -564,7 +714,7 @@ Intlayer עושה שימוש ב-module augmentation כדי להפיק תועלת
 </Question>
 <Question title="כיצד אני מחליף שפה בזמן ריצה?">
 
-שלב 6 מכסה זאת. הפונקציה `useLocale` חושפת את השפה הפעילה, השפות המוצהרות ופונקציית עדכון (setter) ששומרת את הבחירה, ו-`getLocalizedUrl` משכתבת את הנתיב הנוכחי כך שהמשתמש נשאר באותו מסלול לאחר ההחלפה.
+שלב 7 מכסה זאת. הפונקציה `useLocale` חושפת את השפה הפעילה, השפות המוצהרות ופונקציית עדכון (setter) ששומרת את הבחירה, ו-`getLocalizedUrl` משכתבת את הנתיב הנוכחי כך שהמשתמש נשאר באותו מסלול לאחר ההחלפה.
 
 </Question>
 <Question title="האם זה עובד עם רינדור בצד השרת של Angular Universal?">

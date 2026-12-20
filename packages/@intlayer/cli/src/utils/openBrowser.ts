@@ -1,19 +1,25 @@
 import { exec } from 'node:child_process';
 import { platform } from 'node:os';
 
-export const openBrowser = (url: string) => {
-  const osPlatform = platform();
-  let command = '';
+/**
+ * Shell command opening `url` in the default browser.
+ *
+ * On Windows `start` reads its first quoted argument as the window title, so
+ * an empty title comes first or the URL would only open a console window.
+ */
+export const getOpenBrowserCommand = (
+  url: string,
+  osPlatform: NodeJS.Platform = platform()
+): string => {
+  if (osPlatform === 'darwin') return `open "${url}"`;
+  if (osPlatform === 'win32') return `start "" "${url}"`;
 
-  if (osPlatform === 'darwin') {
-    command = `open "${url}"`;
-  } else if (osPlatform === 'win32') {
-    command = `start "${url}"`;
-  } else {
-    command = `xdg-open "${url}"`;
-  }
+  return `xdg-open "${url}"`;
+};
 
-  exec(command, (error) => {
+/** Opens `url` in the default browser, logging when it fails. */
+export const openBrowser = (url: string): void => {
+  exec(getOpenBrowserCommand(url), (error) => {
     if (error) {
       console.error(`Failed to open browser: ${error.message}`);
     }

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-06-25
+updatedAt: 2026-12-12
 priority: 5
 title: react-native-intlayer 패키지 문서
 description: Intlayer용 React Native 지원으로, 프로바이더, 훅, 폴리필 및 Metro 구성을 제공합니다.
@@ -15,6 +15,9 @@ slugs:
   - react-native-intlayer
   - exports
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "navigation 서브패스와 configMetroIntlayer의 navigation 옵션 추가"
   - version: 9.0.0
     date: 2026-06-25
     changes: "React Native 앱이 react-native-intlayer만 의존하도록 전체 react-intlayer API(훅, 유틸리티, format/html/markdown 서브패스)를 재내보내기"
@@ -52,15 +55,16 @@ import { IntlayerProvider } from "react-native-intlayer";
 
 이것들은 `react-intlayer`에서 재내보내지므로 `react-native-intlayer`에서 직접 가져올 수 있습니다:
 
-| 내보내기                                                                                                          | 설명                                   |
-| ----------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
-| `useIntlayer`                                                                                                     | 사전 키에 대한 지역화된 콘텐츠에 접근. |
-| `useLocale`                                                                                                       | 현재 로케일을 읽고 변경.               |
-| `useDictionary`, `useDictionaryAsync`, `useDictionaryDynamic`, `useLoadDynamic`                                   | 다양한 방식으로 사전 콘텐츠 로드.      |
-| `useI18n`                                                                                                         | i18next 호환 훅.                       |
-| `t`                                                                                                               | 인라인 번역 헬퍼.                      |
-| `getIntlayer`, `getDictionary`                                                                                    | 명령형 콘텐츠 게터.                    |
-| `localeCookie`, `localeInStorage`, `setLocaleCookie`, `setLocaleInStorage`, `useLocaleCookie`, `useLocaleStorage` | 로케일 지속성 헬퍼.                    |
+| 내보내기                                                                        | 설명                                                                      |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `useIntlayer`                                                                   | 사전 키에 대한 지역화된 콘텐츠에 접근.                                    |
+| `useLocale`                                                                     | 현재 로케일을 읽고 변경.                                                  |
+| `useDictionary`, `useDictionaryAsync`, `useDictionaryDynamic`, `useLoadDynamic` | 다양한 방식으로 사전 콘텐츠 로드.                                         |
+| `useI18n`                                                                       | i18next 호환 훅.                                                          |
+| `useIntl`                                                                       | 현재 로케일에 바인딩된 `Intl` 객체로, 숫자, 날짜, 목록 포맷에 사용합니다. |
+| `t`                                                                             | 인라인 번역 헬퍼.                                                         |
+| `getIntlayer`, `getDictionary`                                                  | 명령형 콘텐츠 게터.                                                       |
+| `localeInStorage`, `setLocaleInStorage`, `useLocaleCookie`, `useLocaleStorage`  | 로케일 지속성 헬퍼.                                                       |
 
 ```tsx
 import { useIntlayer, useLocale, t } from "react-native-intlayer";
@@ -76,7 +80,7 @@ import { useIntlayer, useLocale, t } from "react-native-intlayer";
 import { intlayerPolyfill } from "react-native-intlayer";
 ```
 
-> `IntlayerProvider`를 가져올 때 폴리필이 자동으로 적용됩니다. 프로바이더가 마운트되기 전에 폴리필이 필요한 경우에만 `intlayerPolyfill`을 수동으로 호출하세요.
+> `react-native-intlayer`를 가져올 때 폴리필이 자동으로 적용됩니다.
 
 ### 포맷터
 
@@ -93,6 +97,19 @@ import { MarkdownProvider } from "react-native-intlayer/markdown";
 import { HTMLProvider } from "react-native-intlayer/html";
 ```
 
+### 현지화된 내비게이션
+
+웹에도 배포하는 앱을 위해 Expo Router의 링크와 내비게이션을 현지화합니다(`/about`은 `/fr/about`으로 이동). [Expo Router 링크 현지화하기](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_with_react_native+expo.md)를 참고하세요.
+
+| 내보내기 (`react-native-intlayer/navigation`) | 설명                                                                                                   |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `localize`                                    | 라우터의 컴포넌트, 훅 또는 객체(`Link`, `useRouter`, `router`)를 감싸 목적지가 로케일을 따르게 합니다. |
+| `useLocalizeHref`                             | 목적지 하나를 현재 로케일에 맞게 현지화하는 함수를 반환합니다.                                         |
+
+```tsx
+import { localize } from "react-native-intlayer/navigation";
+```
+
 ### Metro 구성
 
 `react-native-intlayer` 패키지는 Intlayer가 React Native에서 올바르게 작동하도록 Metro 구성 유틸리티를 제공합니다.
@@ -106,3 +123,5 @@ import { HTMLProvider } from "react-native-intlayer/html";
 ```tsx
 import { configMetroIntlayer } from "react-native-intlayer/metro";
 ```
+
+Metro가 번들링할 때 코드의 `expo-router` import를 현지화하려면 두 번째 인자로 `{ navigation: true }`를 전달하세요: `configMetroIntlayer(defaultConfig, { navigation: true })`.

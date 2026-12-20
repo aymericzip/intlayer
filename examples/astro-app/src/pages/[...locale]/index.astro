@@ -1,11 +1,10 @@
 ---
 import Layout from "../../layouts/Layout.astro";
-import { getPrefix, localeMap, getLocalizedUrl } from "intlayer";
-import { useIntlayer, useLocale } from "astro-intlayer";
+import { getPrefix, localeMap } from "intlayer";
+import { useIntlayer } from "astro-intlayer";
 
 export const getStaticPaths = () => localeMap(({locale} )=> ( { params: { locale: getPrefix(locale).localePrefix } }))
 
-const { locale } = useLocale();
 const { title, subtitle, description, exploreFrameworks, metadata } = useIntlayer("home");
 
 const frameworks = [
@@ -37,7 +36,7 @@ const frameworks = [
       {
         frameworks.map((fw) => (
           <a
-            href={getLocalizedUrl(`/${fw.slug}`, locale)}
+            href={`/${fw.slug}`}
             class="card"
             style={`--accent: ${fw.color}`}
           >

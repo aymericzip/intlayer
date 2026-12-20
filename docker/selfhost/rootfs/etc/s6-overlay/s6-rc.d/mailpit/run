@@ -1,0 +1,19 @@
+#!/command/with-contenv bash
+# Mailpit — opt-in mail catcher (MAIL_CATCHER=true). SMTP stays internal
+# (127.0.0.1:1025); the web UI listens on :8025 and lists every captured email.
+# Disabled: idle forever so s6 does not keep restarting it.
+source /etc/s6-overlay/scripts/mail-catcher.sh
+
+if ! mail_catcher_enabled; then
+  exec sleep infinity
+fi
+
+mkdir -p /data/mailpit
+
+# Defaults only: any MP_* variable passed with -e / --env-file wins
+# (e.g. MP_UI_AUTH="user:password" to protect the web UI).
+export MP_DATABASE="${MP_DATABASE:-/data/mailpit/mailpit.db}"
+export MP_UI_BIND_ADDR="${MP_UI_BIND_ADDR:-0.0.0.0:8025}"
+export MP_DISABLE_VERSION_CHECK="${MP_DISABLE_VERSION_CHECK:-true}"
+
+exec mailpit --smtp "${MAIL_CATCHER_SMTP_HOST}:${MAIL_CATCHER_SMTP_PORT}"

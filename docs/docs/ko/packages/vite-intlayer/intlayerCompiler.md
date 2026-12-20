@@ -39,8 +39,7 @@ author: aymericzip
 
 Intlayer 설정을 통해 컴파일러를 활성화합니다:
 
-```ts
-// intlayer.config.ts
+```ts fileName="intlayer.config.ts"
 import { defineConfig } from "intlayer";
 
 export default defineConfig({
@@ -53,8 +52,7 @@ export default defineConfig({
 
 그런 다음 추가 등록 없이 표준 플러그인을 사용합니다:
 
-```ts
-// vite.config.ts
+```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
 
@@ -65,8 +63,7 @@ export default defineConfig({
 
 ### 독립 실행형(Standalone)으로 사용 (필요 시)
 
-```ts
-// vite.config.ts
+```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import { intlayerCompiler } from "vite-intlayer";
 

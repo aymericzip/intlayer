@@ -59,8 +59,8 @@ import {
   matchCustomComponent,
   matchHtmlBlockElement,
   matchSelfClosingElement,
+  startsWithCompleteElement,
   startsWithCustomComponent,
-  startsWithElement,
   startsWithHtmlBlockElement,
   startsWithSelfClosingElement,
 } from './elementScanner';
@@ -722,18 +722,34 @@ const createRules = (
       _render(node, output, state = {}) {
         const props: Record<string, any> = { key: state.key };
 
-        if (node.alert) {
-          props.className = `markdown-alert-${slug(node.alert.toLowerCase())}`;
-          node.children.unshift({
+        if (!node.alert) {
+          return createElement(
+            'blockquote',
+            props,
+            output(node.children, state)
+          );
+        }
+
+        props.className = `markdown-alert-${slug(node.alert.toLowerCase())}`;
+
+        // Build a new array: mutating `node.children` would prepend one more
+        // header on every render of a cached AST.
+        const childrenWithHeader = [
+          {
             attrs: {},
             children: [{ type: RuleType.text, text: node.alert }],
             noInnerParse: true,
             type: RuleType.htmlBlock,
             tag: 'header',
-          } as any);
-        }
+          } as any,
+          ...node.children,
+        ];
 
-        return createElement('blockquote', props, output(node.children, state));
+        return createElement(
+          'blockquote',
+          props,
+          output(childrenWithHeader, state)
+        );
       },
     },
     [RuleType.breakLine]: {
@@ -1534,7 +1550,7 @@ const createDocumentRules = (
 
         if (
           typeof map[mappedKey] === 'string' &&
-          startsWithElement(map[mappedKey])
+          startsWithCompleteElement(map[mappedKey])
         ) {
           map[mappedKey] = parseMarkdown(
             map[mappedKey].trim(),
@@ -1635,11 +1651,9 @@ const parseWithRules = (
     inline,
   });
 
-  if (footnotes.length > 0) {
-    // Parse footnotes content as well
-    for (const def of footnotes) {
-      (def as any).parsedAst = parser(def.footnote, { inline: true });
-    }
+  // Parse footnotes content as well
+  for (const def of footnotes) {
+    (def as any).parsedAst = parser(def.footnote, { inline: true });
   }
 
   return { ast, footnotes, references: refs, inline };

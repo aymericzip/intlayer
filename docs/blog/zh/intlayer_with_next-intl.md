@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-01-02
-updatedAt: 2026-10-08
+updatedAt: 2026-12-10
 priority: 8
 title: "用 Intlayer 自动化 next-intl 的 JSON 翻译"
 description: 使用 Intlayer 和 next-intl 自动化您的 JSON 翻译，提升 Next.js 应用的国际化体验。
@@ -57,10 +57,6 @@ author: aymericzip
 > 想了解这些库的由来，请阅读 JavaScript i18n 的发展史。
 
 - [JavaScript i18n 的发展史](https://github.com/aymericzip/intlayer/blob/main/docs/blog/zh/history_of_i18n.md)
-
-## 目录
-
-<TOC/>
 
 ## 使用 next-intl 设置 Intlayer 的分步指南
 

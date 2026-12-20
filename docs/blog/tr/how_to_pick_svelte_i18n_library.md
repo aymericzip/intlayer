@@ -1,30 +1,45 @@
 ---
 createdAt: 2026-09-16
-updatedAt: 2026-10-08
+updatedAt: 2026-12-10
 priority: 8
-title: "2026'da Doğru Svelte i18n Kütüphanesini Seçme Rehberi"
-description: "Svelte ve SvelteKit i18n için karar rehberi: svelte-i18n, Paraglide, typesafe-i18n, wuchale ve Intlayer'ı karşılaştırmadan önceki sorular."
+title: "Svelte ve SvelteKit i18n: 2027'de En İyi Kütüphane"
+description: "Svelte 5 ve SvelteKit için svelte-i18n, Paraglide, Tolgee, wuchale ve Intlayer karşılaştırması: bundle boyutu, sızıntı, key tipleri ve SSR, benchmark verileriyle."
 keywords:
+  - en iyi svelte i18n kütüphanesi
   - svelte i18n
   - sveltekit i18n
   - svelte uluslararasılaştırma
+  - svelte yerelleştirme
   - svelte-i18n
   - Paraglide
+  - Tolgee
   - typesafe-i18n
   - wuchale
   - Intlayer
-  - i18n kütüphane karşılaştırması
+  - svelte i18n kütüphane karşılaştırması
 slugs:
   - blog
   - how-to-pick-svelte-i18n-library
 author: aymericzip
 ---
 
-# Doğru Svelte i18n kütüphanesi nasıl seçilir
+# SvelteKit ve Vite için en iyi Svelte i18n kütüphanesi: 2027'de nasıl seçilir?
 
-Svelte, i18n için yerleşik hiçbir şey sunmaz. `$t` yok, locale primitive'i yok, mesaj formatı yok. Her seçenek bir third-party tercihtir ve Svelte ekosistemi compile-time i18n'in en ileri gittiği yerdir; bu nedenle adaylar birbirinden React veya Vue'dakinden çok daha fazla ayrışır.
+Svelte, i18n için hiçbir şey sunmaz. `$t` yok, locale primitive'i yok, mesaj formatı yok. Her seçenek bir third-party tercihtir ve compile-time i18n'in en ileri gittiği ekosistem Svelte'tir; bu yüzden adaylar birbirinden React veya Vue'dakinden daha fazla ayrışır.
 
-Bu rehber önce yanıtlanması gereken soruları listeler, ardından bu yanıtları Vite + Svelte ve SvelteKit için `svelte-i18n`, Paraglide, `typesafe-i18n`, `wuchale` ve Intlayer ile eşleştirir.
+Bu rehber Vite + Svelte ve SvelteKit'i kapsar. Rakamlar, 5 Aralık 2026'da çalıştırılan [Svelte benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/svelte.md) sonuçlarından gelir: her kütüphaneyle build edilen aynı 10 sayfalı, 10 locale'li Vite + Svelte uygulaması.
+
+- [Svelte benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/svelte.md)
+
+## Kısa cevap
+
+Bu varsayılanlar çoğu projeyi kapsar.
+
+- **`svelte-i18n` üzerinde bir Vite SPA çalıştırıyorsanız ve sorunsuzsa**: devam edin. En çok dokümante edilen seçenektir ve ICU okur. Ancak her locale kataloğu bütün olarak gönderilir: benchmark'ta bir sayfadaki çevrilmiş metnin %90'ı başka sayfalara aitti.
+- **SvelteKit kullanıyorsanız**: locale'i module-level bir store'da değil, request başına tutan bir kütüphane seçin. Paraglide ve Intlayer bunu halleder. `svelte-i18n` ile bunu kendiniz bağlarsınız (aşağıdaki SvelteKit bölümüne bakın).
+- **Çevirileriniz bir TMS'ten veya bir ajanstan ICU olarak geliyorsa**: `svelte-i18n` ya da in-context düzenleme istiyorsanız Tolgee. İkisi de ICU'yu yerel olarak okur.
+- **En küçük runtime'ı istiyor ve repoda üretilen dosyaları kabul ediyorsanız**: Paraglide. Kütüphanesi 1.8 KB'tır, ama bir mesajın tüm locale'leri sayfayla birlikte gönderilir.
+- **Repoda üretilen dosyalar olmadan tipli key'ler ve sayfa başına en az JavaScript istiyorsanız**: Intlayer. Dinamik modda i18n'siz uygulamaya göre sayfa başına 11.2 KB ekledi; grubun en düşük değeri.
 
 ## İçindekiler
 
@@ -32,150 +47,165 @@ Bu rehber önce yanıtlanması gereken soruları listeler, ardından bu yanıtla
 
 ## Kütüphaneleri karşılaştırmadan önce yanıtlanması gereken altı soru
 
-1. **Vite SPA mı yoksa SvelteKit mi?** Bir SPA'da module-level store kullanmak doğrudur: tek sekme, tek kullanıcı, tek locale. SvelteKit'te ise bu singleton yapı sunucudaki eşzamanlı request'ler arasında paylaşılır ve B request'i, A request'inin dilinde render edilir. Kütüphane ya size request başına özel bir yapı (context, `locals`) sağlar ya da bunu çözmeyi size bırakır.
-2. **Çevirileri kim yazıyor?** Geliştiriciler, bir TMS, ICU string'leri teslim eden bir ajans veya bir AI pipeline'ı. `svelte-i18n` ICU kullanır. Paraglide ve `typesafe-i18n` kendi sözdizimlerini kullanır. Tercihinizi kaynağınıza göre belirleyin.
-3. **Kaç locale ve sayfa var?** İki locale ve beş sayfa her şeyi tek seferde sunabilir. On locale ve kırk route bunu sunamaz; runtime katalogları ile derlenmiş mesajlar arasındaki fark ana maliyet haline gelir.
-4. **Key'lerde type güvenliğine ihtiyacınız var mı?** `$_("cart.totl")`, `svelte-i18n` içinde bir runtime hatasıdır. Compile-time kütüphaneleri ise bunu yapısal olarak bir type hatası haline getirir.
-5. **Svelte 4 store'ları mı yoksa Svelte 5 rune'ları mı?** Rune'lar locale state'inin sözdizimini değiştirir, paylaşım sorununu değil. Ancak bir `.ts` dosyasındaki `$state` düz bir değişkene derlenir, bu yüzden Svelte 5 kullanıyorsanız kütüphanenin runtime'ı rune desteğine sahip (rune-aware) olmalıdır.
-6. **Repo içinde üretilen (generated) dosyalar sizin için uygun mu?** Hem Paraglide hem de `typesafe-i18n`, kaynak dizininize JavaScript veya TypeScript dosyaları üretir. Bazı ekipler için bu sorun teşkil etmezken, diğerleri her paralel branch'te merge conflict yaşar.
+1. **Vite SPA mı, SvelteKit mi?** Bir SPA'da module-level bir store sorun değildir. SvelteKit'te ise sunucudaki request'ler arasında paylaşılır, bu da kısa listeyi değiştirir (bkz. SvelteKit bölümü).
+2. **Çevirileri kim yazıyor?** Geliştiriciler, bir TMS, ICU string'leri teslim eden bir ajans ya da bir AI pipeline'ı. `svelte-i18n` ve Tolgee ICU konuşur. Paraglide ve `typesafe-i18n` kendi sözdizimlerini kullanır. Tedarikçinize uygun olanı seçin.
+3. **Kaç locale ve sayfa var?** İki locale ve beş sayfa her şeyi gönderebilir. On locale ve kırk route gönderemez; runtime katalogları ile derlenmiş mesajlar arasındaki fark ana maliyet haline gelir.
+4. **Key'lerde tiplere ihtiyacınız var mı?** `$_("cart.totl")`, `svelte-i18n`'de bir runtime hatasıdır. Compile-time kütüphaneleri bunu yapısı gereği bir tip hatasına dönüştürür.
+5. **Svelte 4 store'ları mı, Svelte 5 rune'ları mı?** Rune'lar locale state'inin sözdizimini değiştirir, paylaşım sorununu değil. Ama bir `.ts` dosyasındaki `$state` düz bir değişkene derlenir, bu yüzden Svelte 5 kullanıyorsanız kütüphanenin runtime'ı rune-aware olmalıdır.
+6. **Repoda üretilen dosyalarla yaşayabilir misiniz?** Paraglide ve `typesafe-i18n` ikisi de kaynak ağacınıza JavaScript veya TypeScript üretir. Bazı ekipler için sorun değildir, diğerleri her paralel branch'te merge conflict yaşar.
 
-Yanıtları bir yere not edin. Aşağıdaki her şey bunlara atıfta bulunacaktır.
+Cevapları not edin. Aşağıdaki her şey onlara geri döner.
 
 ## Tek bir resimde genel görünüm
 
-Svelte i18n ekosistemi React veya Vue'dan daha geç ortaya çıktı ve doğrudan compile-time dalgalarına geçti.
+Svelte i18n, React veya Vue'dan daha geç geldi ve doğrudan compile-time dalgalarına atladı.
 
 ![JavaScript i18n kütüphanelerinin tarihi](https://github.com/aymericzip/intlayer/blob/main/docs/assets/history_i18n.webp?raw=true)
 
 <AccordionGroup>
 <Accordion header="Runtime sözlükleri (2019 - 2020): svelte-i18n, sveltekit-i18n">
 
-JSON katalogları, `intl-messageformat` aracılığıyla tarayıcıda ayrıştırılan ICU, module-level store'larda tutulan locale (`$locale`, `$_`). En çok benimsenen, iyi belgelenmiş seçenek; SSR entegrasyonu ise tamamen sizin sorumluluğunuzdadır.
+JSON katalogları, tarayıcıda `intl-messageformat` ile parse edilen ICU, module-level store'larda tutulan locale (`$locale`, `$_`). En yaygın kullanılan, iyi dokümante edilmiş; SSR bağlantısı size kalır.
 
 </Accordion>
-<Accordion header="Üretilen type'lar (2020 - 2022): typesafe-i18n">
+<Accordion header="Üretilen tipler (2020 - 2022): typesafe-i18n">
 
-Bir generator kataloglarınızı izler ve typed accessor'lar üretir (`$LL.cart.total()`). Sağlam bir modeldir, dosyalar repo içinde üretilir ve repository son zamanlarda pek güncellenmemiştir.
+Bir generator kataloglarınızı izler ve tipli accessor'lar üretir (`$LL.cart.total()`). Sağlam bir model, repoda üretilen dosyalar ve son zamanlarda pek hareket etmeyen bir repository.
 
 </Accordion>
 <Accordion header="Compiler ve colocated içerik (2022 - 2026): Paraglide, wuchale, Intlayer">
 
-Paraglide, bir route'un asla çağırmadığı mesajların bundler tarafından tree-shake edilebilmesi için her mesajı dışa aktarılan (exported) bir fonksiyona derler. `wuchale`, build sırasında markup'tan string'leri çıkarır. Intlayer içeriği bileşen başına tanımlar; type'ları ve bileşen başına sözlükleri otomatik üretir.
+Paraglide her mesajı export edilen bir fonksiyona derler, böylece bundler bir route'un hiç çağırmadığını tree-shake eder. `wuchale`, build sırasında markup'tan string'leri çıkarır. Intlayer içeriği bileşen başına tanımlar ve tipleri ve bileşen başına sözlükleri üretir.
 
 </Accordion>
 </AccordionGroup>
 
-[JavaScript i18n tarihi](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/history_of_i18n.md) yazısı her dalgayı ayrıntılı olarak ele almaktadır.
+[JavaScript i18n tarihi](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/history_of_i18n.md) her dalgayı ayrıntılı olarak ele alır.
 
 - [JavaScript i18n tarihi](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/history_of_i18n.md)
 
-## En önemli karar: İçeriğin nerede durduğu ve ne zaman yüklendiği
+## En önemli karar: içeriğin nerede durduğu ve ne zaman yüklendiği
 
-İki yapısal tercih, kurulumlar arasındaki bundle farkının çoğunu açıklar:
+Kurulumlar arasındaki bundle farkının çoğunu iki yapısal tercih açıklar:
 
-- **Merkezi veya scoped içerik.** Uygulama için tek bir `locales/en.json` veya bileşen başına bir deklarasyon.
-- **Statik veya dinamik import.** Başlangıçta her şeyi yüklemek veya aktif locale'i (ve ideal olarak aktif route'u) isteğe bağlı getirmek (on demand fetch).
+- **Merkezi veya kapsamlı (scoped) içerik.** Uygulama için tek bir `locales/en.json` ya da bileşen başına bir deklarasyon.
+- **Statik veya dinamik import.** Başlangıçta her şey ya da aktif locale (ve ideal olarak aktif route) ihtiyaç anında getirilir.
 
-Grafik, 1 ila 10 sayfadan oluşan, 1 ila 10 locale'e çevrilmiş ve sayfa başına yaklaşık 30 KB metin içeren teorik bir uygulama için payload tahminini göstermektedir.
+Grafik, 1 ila 10 sayfalık, 1 ila 10 locale'e çevrilmiş ve sayfa başına yaklaşık 30 KB metin içeren teorik bir uygulamanın payload'unu tahmin eder.
 
-![Mimarilere göre teorik içerik sızıntısı](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![Mimariye göre teorik içerik sızıntısı](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
 
-`svelte-i18n` varsayılan olarak sol üstte yer alır: `register("fr", () => import("./fr.json"))` locale başına dinamik yükleme sağlar, ancak bir locale kataloğu tek bir nesnedir ve onu yüklemek her sayfanın içeriğini yükler. Paraglide ilgi çekici bir örnektir: her mesaj kendi export'una sahip olduğu için tree-shaking size sayfa eksenini ek maliyetsiz sunar ve [Svelte benchmark'ı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/svelte.md) bunun Vite + Svelte üzerinde vadedildiği gibi çalıştığını doğrular (React ve Next.js benchmark'larında bu gerçekleşmemişti). Intlayer ise bileşen başına deklarasyonlar ile aynı sonuca ulaşır.
+`svelte-i18n` varsayılan olarak sol üstte yer alır: `register("fr", () => import("./fr.json"))` size locale başına dinamik yükleme sağlar, ama bir locale kataloğu tek bir nesnedir ve onu yüklemek her sayfanın metnini yükler. Paraglide tersini yapar: her mesaj kendi export'udur, böylece tree-shaking sayfa eksenini ortadan kaldırır, ama locale başına yükleme yoktur. Intlayer sayfa eksenini bileşen başına deklarasyonlarla, locale eksenini de dinamik import'larla çözer.
 
-- [Svelte benchmark'ı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/svelte.md)
+3. soruya cevabınız "çok sayfa" ise, bu bölüme herhangi bir API tercihinden daha fazla ağırlık verin. [Bileşen başına ve merkezi i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/per-component_vs_centralized_i18n.md) yazısı aynı ödünleşimin bakım tarafını ele alır.
 
-3. soruya yanıtınız "çok sayıda sayfa" olduysa, bu bölüme herhangi bir API tercihinden daha fazla ağırlık verin. [Bileşen başına ve merkezi i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/per-component_vs_centralized_i18n.md) yazısı aynı tercihin bakım tarafını ele almaktadır.
+- [Bileşen başına ve merkezi i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/per-component_vs_centralized_i18n.md)
 
 ## Adaylar
 
-Kütüphane boyutları [Svelte benchmark'ından](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/svelte.md) alınmıştır: 10 sayfalık, 10 locale'li bir uygulamada bundling, tree-shaking ve minification sonrasında boş bir bileşendeki store ve accessor boyutu. İçerik boyutu ayrıca ölçülür.
-
-- [Svelte benchmark'ından](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/svelte.md)
-
 ![Svelte i18n kütüphane ekosistemi](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
 
-| Kütüphane       | Mesajların konumu                      | Locale state                              | Tip güvenliği              | Mesaj formatı                 | Route başına splitting | Kütüphane boyutu                                    |
-| :-------------- | :------------------------------------- | :---------------------------------------- | :------------------------- | :---------------------------- | :--------------------- | :-------------------------------------------------- |
-| `svelte-i18n`   | Locale başına JSON katalogları         | Module-level Svelte store                 | 2/5 - Manuel union         | ICU                           | Hayır                  | ~16.6 kB                                            |
-| `typesafe-i18n` | Üretilen TS modülleri                  | Store adapter                             | 4/5 - Üretilen             | Özel (Own)                    | Kısmi                  | Küçük                                               |
-| Paraglide       | inlang projesi, fonksiyonlara derlenir | Cookie, URL veya storage'dan çağrı başına | 3.5/5 - Üretilen           | Özel (Own)                    | Evet, tree-shaking ile | Sıfıra yakın (kod tabanında üretilen kod sayesinde) |
-| `wuchale`       | Build sırasında markup'tan çıkarılır   | Store                                     | Yok (key yok)              | Özel (Own)                    | Evet                   | ~30.7 kB                                            |
-| Intlayer        | Bileşenin yanındaki `.content.ts`      | Context ve store, rune uyumlu             | 5/5 - Üretilen, varsayılan | Intlayer (+ ICU, i18next, PO) | Evet, bileşen başına   | ~3.6 kB                                             |
+| Kütüphane         | İçerik modeli                        | Key tipleri                      | Mesaj formatı              | Kütüphane boyutu (gzip) |
+| :---------------- | :----------------------------------- | :------------------------------- | :------------------------- | :---------------------- |
+| `svelte-i18n`     | Locale başına JSON katalogları       | Hayır (elle yazılmış union)      | ICU                        | 16.6 KB                 |
+| `@tolgee/svelte`  | Merkezi, in-context düzenleme        | Hayır                            | ICU                        | 13.0 KB                 |
+| `svelte-intlayer` | Bileşenin yanında `.content.ts`      | Üretilir, varsayılan olarak açık | Intlayer (+ adaptörle ICU) | 3.8 KB                  |
+| Paraglide         | Üretilen mesaj fonksiyonları         | Üretilir                         | Kendine ait                | 1.8 KB                  |
+| `wuchale`         | Build sırasında markup'tan çıkarılır | Gerekmez (key yok)               | Kendine ait                | Ölçülmedi               |
+| `typesafe-i18n`   | Üretilen TS modülleri                | Üretilir                         | Kendine ait                | Benchmark'ta yok        |
 
-> Rakamlar benchmark sırasındaki sürümlerin anlık görüntüsüdür. Yalnızca boyuta göre karar vermeden önce kendi uygulamanızda test edin.
-> Tip güvenliği: 5/5; anahtarların, parametrelerin ve her locale'in, URL biçimlendirici ve yardımcılar (helpers) dahil olmak üzere manuel kurulum olmadan kontrol edildiği anlamına gelir.
+Kütüphane boyutu, bundling ve minification sonrasında boş bir bileşendeki store artı accessor'dır. Tek başına pek bir şey söylemez: Paraglide'ın runtime'ı küçüktür çünkü kod reponuza üretilir. Kullanıcıların indirdiği şey kütüphane artı sayfanın içeriğidir; bunu bir sonraki tablo ölçer.
 
-Paraglide'ın sıfıra yakın kütüphane boyutu mimari bir sonuçtur: runtime doğrudan reponuzun içinde üretilir. Intlayer ise `vite-intlayer` eklentisine ihtiyaç duyar, bu nedenle bir build adımı olmadan çalışamaz.
+### Bir sayfa gerçekte ne gönderiyor?
 
-## Commit etkinliği
+Aynı uygulama, sayfa başına ölçüldü. i18n'siz uygulama 31.5 KB JavaScript (gzip) ağırlığındadır. "Ek JS", her kütüphanenin dört yükleme stratejisi arasında ulaştığı en iyi sonuçtur. Sızıntı sütunları, namespace'siz dinamik yüklemeyi ya da bir kütüphanenin desteklediği tek modu kullanır.
 
-Commit'ler her projeye ne kadar emek harcandığını gösterir. Bir monorepo yayımladığı her paketi sayar, bu yüzden bu sayıyı kalite değil, aktivite sinyali olarak okuyun.
+| Kütüphane        | Sayfa başına ek JS (en iyi strateji) | Diğer sayfa içeriği | Diğer locale içeriği    |
+| :--------------- | :----------------------------------- | :------------------ | :---------------------- |
+| Intlayer         | +11.2 KB                             | 58.7%               | 19.3%                   |
+| `@tolgee/svelte` | +17.5 KB                             | 90.0%               | 0%                      |
+| `svelte-i18n`    | +24.4 KB                             | 90.0%               | 23.1%                   |
+| Paraglide        | +29.4 KB                             | 63.1%               | 50.0% (dinamik mod yok) |
+| `wuchale`        | +46.8 KB                             | 89.8%               | Ölçülmedi               |
 
-<GithubCommits repositories="kaisermann/svelte-i18n,codingcommons/typesafe-i18n,opral/paraglide-js,wuchalejs/wuchale,aymericzip/intlayer" />
+Sürümler: `svelte-i18n` 4.0.1, `@tolgee/svelte` 7.4.0, Paraglide 3.5.0, `wuchale` 0.26.7, `svelte-intlayer` 9.10.0. Tolgee, `svelte-i18n` ve `wuchale` bazı modlarda kısmi sonuçlara sahip. [Ham sonuçlar](https://github.com/intlayer-org/benchmark-i18n/tree/main) her sayfayı ve locale'i içerir.
+
+- [Ham sonuçlar](https://github.com/intlayer-org/benchmark-i18n/tree/main)
+
+Diğer sayfa sütununu bir taban değere göre okuyun: i18n'siz uygulama zaten %61.6'dadır, çünkü bu Vite SPA her sayfanın markup'ını birlikte bundle'lar. Intlayer ve Paraglide bu tabanda kalır, yani diğer sayfalardan neredeyse hiçbir şey eklemezler. Katalog tabanlı kütüphaneler %90'a çıkar. Locale ekseninde %0'da kalan tek kütüphane Tolgee'ydi; Paraglide ise her mesajın tüm locale'lerini gönderir.
+
+Tablolar iş akışı maliyetlerini dışarıda bırakır. Paraglide reponuza kod üretir; bu, her commit öncesinde bir yeniden üretim adımı ve üretilen dosyalarda merge conflict'ler demektir. Intlayer bir bundler plugin'i (`vite-intlayer`) gerektirir, bu yüzden build'siz bir kurulumda çalışamaz.
+
+## SvelteKit i18n: request başına bir locale
+
+Bir Vite SPA'da module-level bir store doğrudur: tek sekme, tek kullanıcı, tek locale. SvelteKit'te ise aynı modül sunucuda her ziyaretçi için çalışır; bu yüzden bir request sırasında ayarlanan locale bir sonraki request tarafından okunur ve B request'i A request'inin dilinde render edilir. Hata yalnızca eşzamanlı trafikte ortaya çıkar, bu yüzden genellikle production'a kadar ulaşır.
+
+Her adayın buna yaklaşımı:
+
+- **`svelte-i18n`**: store module-level'dır. Locale'i `hooks.server.ts` içinde okur, `locals` ve `load` üzerinden geçirir, ardından kendiniz `setContext` ile ayarlarsınız.
+- **Paraglide**: routing'i yöneten bir SvelteKit entegrasyonu sunar ve locale'i paylaşılan bir store yerine her mesaj çağrısında okur.
+- **Intlayer**: isteğe bağlı bir `[[locale=locale]]` route segmenti, `hooks.server.ts` içinde header ve cookie'lerden locale tespiti ve root layout'ta locale'i context'e koyan `setupIntlayer(data.locale)`. [SvelteKit rehberi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_svelte_kit.md) her dosyayı tek tek anlatır.
+
+- [SvelteKit rehberi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_svelte_kit.md)
+
+Kütüphaneyi seçmeden önce iki routing sorusunu netleştirin: varsayılan locale'in bir prefix alıp almayacağı (`/en/about` veya `/about`) ve ilk request'in locale'i nereden okuyacağı (URL, cookie veya `Accept-Language`). İkisi de SEO açısından kütüphanenin kendisinden daha önemlidir.
+
+## Commit aktivitesi
+
+Commit'ler her projeye ne kadar emek harcandığını gösterir. Monorepo'lar yayımladıkları her paketi sayar, bu yüzden sayıyı bir kalite değil, bir aktivite sinyali olarak okuyun.
+
+<GithubCommits repositories="kaisermann/svelte-i18n,tolgee/tolgee-js,codingcommons/typesafe-i18n,opral/paraglide-js,wuchalejs/wuchale,aymericzip/intlayer" />
 
 ## npm indirmeleri
 
-<NpmDownloads packages="svelte-i18n,typesafe-i18n,@inlang/paraglide-js,wuchale,svelte-intlayer" period="last-6-months" />
+<NpmDownloads packages="svelte-i18n,@tolgee/svelte,typesafe-i18n,@inlang/paraglide-js,wuchale,svelte-intlayer" period="last-6-months" />
 
-İndirme sayıları en iyi çözümleri değil, en eski çözümleri ödüllendirir. Yıllar önce yayımlanmış bir kütüphane, onu o zaman seçen her proje, her CI çalışması ve ona bağımlı her paket tarafından hâlâ kurulur. Bu sayı yeni bir tercihten çok ataleti ölçer.
+İndirmeler ataleti ölçer. Yıllar önce yayımlanmış bir kütüphane, o zaman onu seçen her proje ve her CI çalıştırması tarafından hâlâ yüklenir; AI asistanları da eğitimde en çok gördükleri kütüphaneleri önerir ve bu da indirmeleri artırır.
 
-Yapay zekâ asistanları bu etkiyi büyütür. `next-intl`, `i18next` ve `vue-i18n` eğitildikleri kodun her yerinde bulunduğu için, alternatifleri karşılaştırmadan bunları varsayılan olarak önerirler. Her öneri indirme sayısını artırır, bu da bir sonraki öneriyi besler. İndirme sayısına değil, benchmark sonuçlarına göre karşılaştırın.
-
-## Yanıtlarınızı bir kütüphaneyle eşleştirin
+## Cevaplarınızı bir kütüphaneyle eşleştirin
 
 <AccordionGroup>
 <Accordion header="Vite SPA, küçük ekip, az sayıda locale">
 
-`svelte-i18n`. En iyi belgelenmiş seçenektir, `$_` markup içinde doğal okunur ve `register` ile `waitLocale()` kombinasyonu locale başına lazy loading sağlar. Raw key'lerin ekranda anlık görünmesini engellemek için ilk paint'i `isLoading` ile sınırlandırın. Uygulamanın ileride bir sunucuya taşınma ihtimali varsa, module store'a güvenmek yerine ilk günden locale'i Svelte context'ine koyun; şu anda hiçbir maliyeti yoktur ve ileride sadece production ortamında ortaya çıkacak bir hatayı önler.
+`svelte-i18n`. En çok dokümante edilen seçenektir, `$_` markup içinde doğal okunur, `register` ile `waitLocale()` de locale başına lazy loading'i karşılar. İlk paint'i `isLoading`'e bağlayın, yoksa ham key'ler bir anlığına görünür. Uygulamaya ileride bir sunucu eklenebilecekse, module store'a güvenmek yerine locale'i ilk günden Svelte context'ine koyun; şimdi hiçbir maliyeti yoktur ve ileride yalnızca production'da çıkan bir hatayı önler.
 
 </Accordion>
-<Accordion header="Locale routing ve SSR içeren SvelteKit">
+<Accordion header="Çeviriler bir TMS'ten veya ICU teslim eden bir ajanstan geliyorsa">
 
-Bu durumu paylaşım sorunu belirler. `svelte-i18n` SvelteKit üzerinde çalışır, ancak request başına entegrasyonu (`hooks.server.ts`, `locals`, `load`, ardından `setContext`) yazmak sizin sorumluluğunuzdadır ve fark edilmesi zor hatalar yapmak kolaydır. Paraglide, routing'i yöneten ve locale'i çağrı başına okuyarak singleton sorununu ortadan kaldıran bir SvelteKit entegrasyonu sunar. Intlayer ise locale'i `load` verisinden context'e aktarır. [SvelteKit i18n yazısı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_svelte_kit.md), kütüphaneyi seçmeden önce karar vermeniz gereken `[[lang]]` ve `reroute` tercihlerini açıklamaktadır.
-
-- [SvelteKit i18n yazısı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_svelte_kit.md)
+`svelte-i18n`, `intl-messageformat` sayesinde yerel olarak ICU destekler, bu yüzden çoğu tedarikçiye doğrudan bağlanır. Tolgee de ICU okur. Paraglide ve `typesafe-i18n` kendi sözdizimlerini kullanır ve dönüştürme gerektirir. Intlayer ICU'yu, kataloglarınızı olduğu gibi tutan `svelte-i18n` adaptörü üzerinden okur. Kendi `.content.ts` formatı kendi çoğul sözdizimini kullanır, bu yüzden bir ICU pipeline'ı adaptörden geçmelidir.
 
 </Accordion>
-<Accordion header="Çeviriler bir TMS'den veya ICU teslim eden bir ajanstan geliyorsa">
+<Accordion header="Tip güvenliği vazgeçilmezse">
 
-`svelte-i18n`, `intl-messageformat` sayesinde yerel (native) ICU desteğine sahiptir; bu nedenle çoğu sağlayıcıya doğrudan bağlanır. Paraglide ve `typesafe-i18n` kendi sözdizimlerini kullanır ve dönüştürme gerektirir. Intlayer'ın ICU desteği kısmidir, bu nedenle bugün ICU string'leri alıyorsanız bunu engelleyici bir durum (blocker) olarak değerlendirin.
-
-</Accordion>
-<Accordion header="Bundle boyutu en kritik kısıt ise">
-
-Compile-time. Paraglide'ın tree-shaking özelliği Vite + Svelte üzerinde çalışır ve kütüphane maliyeti neredeyse sıfırdır. Intlayer'ın bileşen başına sözlükleri, repo içine dosya üretmeden aynı sonucu sağlar. `svelte-i18n` hem ICU parser'ını hem de tüm kataloğu bundle'a dahil eder ve benchmark'ta herhangi bir içerik eklenmeden önce `svelte-intlayer`ın yaklaşık 4.5 katı büyüklüğe ulaşır.
-
-</Accordion>
-<Accordion header="Type güvenliği vazgeçilmez ise">
-
-Yalnızca elle yazılmış ve JSON'dan hemen sapan bir union typing'e sahip olan yalın `svelte-i18n` kurulumu dışındaki tüm seçenekler. `typesafe-i18n`, Paraglide ve Intlayer içeriğe göre type üretir. Bir codebase'i bağlamadan önce `typesafe-i18n` repository etkinliğini kontrol edin. [Eksik çevirileri tespit etme](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/detecting_missing_translations.md) yazısı, her birinin build zamanında neleri yakaladığını karşılaştırır.
+Tek tiplemenin JSON'dan hemen kopan, elle yazılmış bir union olduğu yalın bir `svelte-i18n` kurulumu dışında her şey. `typesafe-i18n`, Paraglide ve Intlayer tipleri içerikten üretir. Bir codebase'i `typesafe-i18n`'e bağlamadan önce repository aktivitesini kontrol edin. [Eksik çevirileri tespit etme](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/detecting_missing_translations.md) yazısı, her birinin build sırasında neyi yakaladığını karşılaştırır.
 
 - [Eksik çevirileri tespit etme](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/detecting_missing_translations.md)
 
 </Accordion>
-<Accordion header="Repo içinde üretilen dosyalar istenmiyorsa">
+<Accordion header="Repoda üretilen dosyalar istemiyorsanız">
 
-Bu durum Paraglide ve `typesafe-i18n`i eler. `svelte-i18n` ve Intlayer çıktılarını `node_modules` veya bir build dizininde tutar; Intlayer ile `.content.ts` dosyaları elle yazılan kaynak kodlardır, derlenen sözlükler ve type'lar ise `.intlayer/` dizininde yer alır ve gitignore edilir.
+Bu, Paraglide ve `typesafe-i18n`'i eler. `svelte-i18n` ve Intlayer çıktılarını `node_modules`'te veya bir build dizininde tutar; Intlayer ile `.content.ts` dosyaları elle yazılmış kaynak koddur, derlenmiş sözlükler ve tipler `.intlayer/` içinde durur ve ignore edilir.
 
 </Accordion>
-<Accordion header="Çeviriler yapay zeka (AI) tarafından üretilecekse">
+<Accordion header="Çeviriler AI tarafından üretilecekse">
 
-O zaman merkezi JSON formatını haklı çıkaracak bir tüketici kalmaz. Colocated içerik ve eksik locale'leri tamamlayan bir CLI daha kısa bir yoldur. Intlayer'ın `fill` komutu kendi API key'inizle (OpenAI, Anthropic, Mistral, Gemini) çalışır ve yalnızca değişen kısımları yeniden çevirir. Paraglide'ın inlang ekosistemi ise kendi planlarına sahip hosted alternatifler sunar.
+O zaman merkezi JSON'u haklı çıkaracak bir tüketici kalmaz. Colocated içerik artı eksik locale'leri dolduran bir CLI daha kısa yoldur. Intlayer'ın `fill` komutu kendi API key'inizle (OpenAI, Anthropic, Mistral, Gemini) veya yerel bir modelle çalışır ve yalnızca değişeni çevirir. Tolgee hosted AI çevirisi satar; Paraglide'ın README'si de artık aynı iş için General Translation'ı gösteriyor.
 
 </Accordion>
 </AccordionGroup>
 
-## Her kütüphanenin yetersiz kaldığı yönler
+## Her kütüphanenin eksik kaldığı yerler
 
-- **`svelte-i18n`**: Grubun en ağırı, key type desteği yok, route başına splitting yok, context'i kendiniz bağlamadığınız sürece SvelteKit'te request'ler arası veri sızdıran module-level store.
-- **`typesafe-i18n`**: Bir watcher süreci, repo içinde üretilen dosyalar ve son zamanlarda pek güncellenmeyen bir repository.
-- **Paraglide**: Repo'ya commit edilen ve her push öncesinde yeniden üretilen dosyalar, paralel branch'lerde merge conflict'ler ve locale'in bir store yerine her mesaj çağrısında cookie veya storage'dan okunması (bu durum dil değişiminde ekstra işlem maliyeti yaratır).
-- **`wuchale`**: İlginç bir string çıkarma (extraction) fikri, henüz erken aşamada. React benchmark'ında provider re-render'larını zorunlu kılan reaktivite sorunlarıyla karşılaşıldı ve dokümantasyonu yetersiz.
-- **Intlayer**: Zorunlu build eklentisi, daha küçük ekosistem, kısmi ICU desteği ve içeriğin tasarım gereği codebase geneline yayılması (bu nedenle bir çevirmen için tek bir JSON dışa aktarmak ek araç gerektirir).
+- **`svelte-i18n`**: grubun en ağır runtime'ı, key tipleri yok, sayfa başına bölme yok ve context'i kendiniz bağlamadıkça SvelteKit'te request'ler arasında sızan module-level bir store.
+- **Tolgee**: key tipleri yok, sayfa başına bölme yok (%90 diğer sayfa içeriği); öne çıkan özelliği in-context düzenleme.
+- **`typesafe-i18n`**: bir watcher süreci, repoda üretilen dosyalar ve son zamanlarda pek hareket etmeyen bir repository.
+- **Paraglide**: repoya commit edilen ve her push öncesinde yeniden üretilen dosyalar, paralel branch'lerde merge conflict'ler, bir mesajın tüm locale'leri onunla birlikte gönderilir ve locale bir store'dan okunmak yerine her çağrıda çözülür. Kasım 2026'dan beri proje General Translation'a ait.
+- **`wuchale`**: ilginç bir extraction fikri, hâlâ erken aşamada. Svelte benchmark'ında yalnızca kısmi sonuçlar, React benchmark'ında reaktivite sorunları ve zayıf dokümantasyon.
+- **Intlayer**: zorunlu build plugin'i, daha küçük ekosistem, ICU yalnızca adaptör üzerinden ve tasarım gereği codebase'e yayılmış içerik; bu yüzden bir çevirmen için tek bir JSON export etmek tooling gerektirir. Dinamik modda benchmark, bir sayfada yine de diğer locale'lerden %19.3 içerik buldu.
 
-## Her seçeneğin koddaki görünümü
+## Her seçenek kodda nasıl görünüyor?
 
-Başlık ve çoğul içeren bir sepet özeti bileşeni, her adayla aynı şekilde yazılmıştır. İlgi çekici kısım markup değil; içeriğin nerede yaşadığı, locale'in nasıl saklandığı ve type checker'ın ne bildiğidir.
+Aynı bileşen, başlığı ve bir çoğulu olan bir sepet özeti, her adayla yazıldı. İçeriğin nerede durduğunu, locale'in nasıl saklandığını ve type checker'ın ne bildiğini karşılaştırın.
 
 <Tabs defaultTab="svelte-i18n">
   <Tab label="svelte-i18n" value="svelte-i18n">
@@ -205,18 +235,6 @@ Başlık ve çoğul içeren bir sepet özeti bileşeni, her adayla aynı şekild
 ```
 
   </Tab>
-  <Tab value="es" label="İspanyolca">
-
-```json fileName="src/locales/es.json"
-{
-  "cart": {
-    "title": "Tu carrito",
-    "items": "{count, plural, one {# artículo} other {# artículos}}"
-  }
-}
-```
-
-  </Tab>
   </Tabs>
 
 ```svelte fileName="src/lib/CartSummary.svelte"
@@ -232,7 +250,7 @@ Başlık ve çoğul içeren bir sepet özeti bileşeni, her adayla aynı şekild
 </section>
 ```
 
-`intl-messageformat` ile ICU, module-level store'da tutulan locale. `$_` herhangi bir string'i kabul eder; tek type kontrolü elle yazdığınız bir union'dır.
+`intl-messageformat` üzerinden ICU, module-level bir store'da locale. `$_` herhangi bir string kabul eder; tek tipleme elle yazdığınız bir union'dır.
 
   </Tab>
   <Tab label="Paraglide" value="paraglide">
@@ -258,16 +276,6 @@ Başlık ve çoğul içeren bir sepet özeti bileşeni, her adayla aynı şekild
 ```
 
   </Tab>
-  <Tab value="es" label="İspanyolca">
-
-```json fileName="messages/es.json"
-{
-  "cart_title": "Tu carrito",
-  "cart_items": "{count} artículos"
-}
-```
-
-  </Tab>
   </Tabs>
 
 ```svelte fileName="src/lib/CartSummary.svelte"
@@ -283,7 +291,7 @@ Başlık ve çoğul içeren bir sepet özeti bileşeni, her adayla aynı şekild
 </section>
 ```
 
-Her mesaj, asla çağrılmazsa tree-shake edilen, üretilmiş ve typed bir fonksiyondur. `paraglide/` klasörü reponuzun içinde üretilir ve locale bir store yerine her çağrıda okunur.
+Her mesaj üretilmiş, tipli bir fonksiyondur ve hiç çağrılmazsa tree-shake edilir. `paraglide/` klasörü reponuza üretilir ve locale bir store'dan değil, her çağrıda okunur.
 
   </Tab>
   <Tab label="typesafe-i18n" value="typesafe-i18n">
@@ -321,22 +329,6 @@ export default fr;
 ```
 
   </Tab>
-  <Tab value="es" label="İspanyolca">
-
-```ts fileName="src/i18n/es/index.ts"
-import type { Translation } from "../i18n-types";
-
-const es = {
-  cart: {
-    title: "Tu carrito",
-    items: "{count} artículo{{s}}",
-  },
-} satisfies Translation;
-
-export default es;
-```
-
-  </Tab>
   </Tabs>
 
 ```svelte fileName="src/lib/CartSummary.svelte"
@@ -352,7 +344,7 @@ export default es;
 </section>
 ```
 
-Bir watcher süreci tarafından üretilen typed accessor'lar. Model sağlamdır; üretilen dosyalar repo içinde yaşar ve proje son zamanlarda sessizdir.
+Bir watcher süreci tarafından üretilen tipli accessor'lar. Model sağlamdır; üretilen dosyalar repoda durur ve proje son zamanlarda sessiz.
 
   </Tab>
   <Tab label="Intlayer" value="intlayer">
@@ -363,17 +355,11 @@ import { plural, t, type Dictionary } from "intlayer";
 const cartSummaryContent = {
   key: "cart-summary",
   content: {
-    title: t({
-      tr: "Sepetiniz",
-      en: "Your cart",
-      fr: "Votre panier",
-      es: "Tu carrito",
-    }),
+    title: t({ tr: "Sepetiniz", en: "Your cart", fr: "Votre panier" }),
     items: t({
       tr: plural({ one: "{{count}} ürün", other: "{{count}} ürün" }),
       en: plural({ one: "{{count}} item", other: "{{count}} items" }),
       fr: plural({ one: "{{count}} article", other: "{{count}} articles" }),
-      es: plural({ one: "{{count}} artículo", other: "{{count}} artículos" }),
     }),
   },
 } satisfies Dictionary;
@@ -395,84 +381,82 @@ export default cartSummaryContent;
 </section>
 ```
 
-Tüm locale'ler bileşenin yanındaki tek bir dosyada. `useIntlayer` okunabilir bir store döndürür, bu nedenle `$content` zaten bildiğiniz otomatik aboneliktir (auto-subscription) ve locale bir modül singleton'ı yerine context içinde (SSR güvenli) tutulur.
+Tüm locale'ler bileşenin yanındaki tek bir dosyada. `useIntlayer` readable bir store döndürür, yani `$content` zaten bildiğiniz auto-subscription'dır; locale de bir modül singleton'ında değil, context'te (SSR-safe) tutulur.
 
   </Tab>
 </Tabs>
 
-Halihazırda `svelte-i18n` mi kullanıyorsunuz? [`@intlayer/svelte-i18n` uyumluluk adaptörü](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compat/svelte-i18n.md), paketi bundler düzeyinde takma adla (alias) yönlendirir; böylece Intlayer içeriği sunarken `$_`, `$date`, `$number` ve düz anahtarlarınız çalışmaya devam eder.
+Zaten `svelte-i18n` mi kullanıyorsunuz? [`@intlayer/svelte-i18n` compat adaptörü](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compat/svelte-i18n.md) paketi bundler seviyesinde alias'lar; böylece Intlayer içeriği sunarken `$_`, `$date`, `$number` ve düz key'leriniz çalışmaya devam eder.
 
-- [`@intlayer/svelte-i18n` uyumluluk adaptörü](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compat/svelte-i18n.md)
+- [`@intlayer/svelte-i18n` compat adaptörü](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compat/svelte-i18n.md)
 
 ## Karar vermeden önce
 
-Bir özellik tablosu bir kütüphanenin bugün ne yaptığını gösterir. Bu maddeler ise onunla birlikte yaşamanın nasıl olacağını anlatır.
+**Repository aktivitesini kontrol edin.**
 
-**Repository etkinliğini kontrol edin.**
+Commit'ler, issue'lara yanıt süresi ve son minor sürümün bu yıl çıkıp çıkmadığı. Bakımcısı olmayan sağlam bir tasarım, sırada bekleyen bir migration'dır.
 
-Commit'ler, issue yanıtlama süreleri ve son minör sürümün bu yıl çıkıp çıkmadığı. Bakımı yapılmayan sağlam bir tasarım, gelecekteki bir migrasyon anlamına gelir.
+**npm indirmelerine göre seçmeyin.**
 
-**npm indirmelerine göre seçim yapmayın.**
+En çok yüklenen kütüphane ilk çıkandır, 2027'deki bir Svelte codebase'ine en uygun olan değil. İndirmeler uygunluğu değil, geçmişi ölçer.
 
-En çok indirilen kütüphane ilk çıkan kütüphanedir, 2026 yılındaki bir Svelte projesine en uygun olanı değil. İndirme sayıları uygunluğu değil, geçmişi ölçer.
+![JavaScript i18n kütüphaneleri tier list'i](https://github.com/aymericzip/intlayer/blob/main/docs/assets/alphabet_rank_i18n_lib.webp?raw=true)
 
-![JavaScript i18n kütüphaneleri sıralaması](https://github.com/aymericzip/intlayer/blob/main/docs/assets/alphabet_rank_i18n_lib.webp?raw=true)
+**Bakımcıya kimin ödeme yaptığını ve ne sattığını sorun.**
 
-**Geliştiriciyi kimin finanse ettiğini ve ne sattıklarını sorgulayın.**
+Svelte adaylarından ikisi çeviri satan bir şirkete çıkıyor:
 
-`svelte-i18n`, `next-intl` ve `vue-i18n` gibi Crowdin tarafından desteklenmektedir. `i18next`, Locize tarafından desteklenmektedir. Tolgee, Paraglide (inlang) ve Intlayer'ın her biri kendi platformunu işletmektedir. Geliri barındırılan (hosted) çeviri olan bir sağlayıcının, çeviriyi araç zinciriniz içinde ücretsiz hale getirmek için pek bir nedeni yoktur. Intlayer, CLI üzerinden kendi API key'inizle AI çevirisi sunan ve self-host edebileceğiniz bir CMS sağlayan tek seçenektir.
+- Paraglide: 16 Kasım 2026'da General Translation'a katıldı ve README'si artık mesaj dosyalarını çevirmek için GT'yi öneriyor.
+- Tolgee: kütüphane, Tolgee'nin kendi platformunun giriş kapısıdır.
 
-**AI ajanlarına (AI agents) hazır mı?**
+Bakımcıların finansmana ihtiyacı var ve açık kaynağın çoğu sponsorlukla ayakta kalır. Yine de bu, yol haritasını şekillendirir: barındırılan veya işlenen kelime başına fatura kesen bir şirketin, çeviriyi sizin toolchain'iniz içinde ücretsiz kılmak için pek bir nedeni yoktur. Intlayer kelime başına ücret almaz. `intlayer fill` modeli kendi key'inizle çağırır ve [self-hosted CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/self_hosting.md) için koltuk, kelime veya proje sınırı yoktur.
 
-Ajanlar i18n konusunda hala zorlanmaktadır: locale'leri unuturlar, key uydururlar ve mesaj sözdizimlerini karıştırırlar. Kütüphane, ajanın içeriği listeleyebilmesi, doldurabilmesi ve test edebilmesi için [Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/agent_skills.md) veya bir [MCP sunucusu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/mcp_server.md) sunuyor mu? İçerik yüklemesi varsayılan olarak optimize edilmiş mi, yoksa birinin her çeyrekte namespace'leri ve lazy import'ları gözden geçirmesi mi gerekiyor?
+- [self-hosted CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/self_hosting.md)
+
+**AI agent'larına hazır mı?**
+
+Agent'lar i18n'de hâlâ zorlanıyor: locale'leri unutuyor, key uyduruyor ve mesaj sözdizimlerini karıştırıyorlar. Kütüphane, agent'ın içeriği listeleyebilmesi, doldurabilmesi ve test edebilmesi için [Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/agent_skills.md) veya bir [MCP sunucusu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/mcp_server.md) sunuyor mu? İçerik yükleme varsayılan olarak optimize mi, yoksa birinin her çeyrekte namespace'leri ve lazy import'ları gözden geçirmesi mi gerekiyor?
 
 - [Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/agent_skills.md)
 - [MCP sunucusu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/mcp_server.md)
 
-**Kutudan çıktığı haliyle type güvenliği.**
-
-"Ek yapılandırmayla type eklenebilir" değil, "temiz bir kurulumda yanlış bir key `tsc`yi patlatır". Var olmayan bir key girildiğinde ve bir çevirisi eksik olan bir locale durumunda ne olduğunu kontrol edin.
-
 **Kullanılmayan içeriğin tespiti.**
 
-Kataloglar yalnızca büyür. Intlayer'ın build işlemi kullanılmayan alanları temizler (purge) ve bunları loglar (`build.purge`). Paraglide ise çağrılmayan bir mesaj fonksiyonunun tree-shake edilmesi sayesinde mimari olarak buna ulaşır. Diğer tüm seçenekler bu temizliği size bırakır.
+Kataloglar yalnızca büyür. Intlayer'ın build'i kullanılmayan alanları purge eder ve loglar (`build.purge`). Paraglide oraya mimarisiyle ulaşır, çünkü çağrılmayan bir mesaj fonksiyonu tree-shake edilir. Geri kalan her şey temizliği size bırakır.
 
-**Geliştirici deneyimi (Developer experience).**
+**Geliştirici deneyimi.**
 
-İlk çevrilmiş string'e kadar geçen kurulum süresi, hover sırasında çeviriyi gösterip deklarasyona atlayan bir [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/lsp.md) veya [VS Code eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/vs_code_extension.md), doldurma, test etme ve push için bir [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/index.md), bileşenlerinizdeki sabit kodlanmış dizeleri çıkaran ve böylece her dizeyi anahtar anahtar yönetmenizi gerektirmeyen bir [derleyici](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compiler.md) veya çıkarıcı ve yazılımcı olmayanların pull request açmadan içeriği düzenleyebileceği bir yöntem ([görsel editör](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md) veya [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_CMS.md)).
+İlk çevrilmiş string'e kadar geçen süre, editör desteği (hover ve go-to-definition sunan [VS Code eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/vs_code_extension.md)), bileşenlerinizdeki hardcoded string'leri dışarı çıkaran bir [compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compiler.md) ve geliştirici olmayanların pull request açmadan içeriği düzenleyebileceği bir yol ([görsel editör](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md)).
 
-- [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/lsp.md)
 - [VS Code eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/vs_code_extension.md)
-- [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/index.md)
-- [derleyici](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compiler.md)
+- [compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compiler.md)
 - [görsel editör](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md)
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_CMS.md)
 
 ## Sıkça Sorulan Sorular
 
 <FAQ>
 
-<Question title="svelte-i18n 2026'da hala doğru varsayılan seçenek mi?">
+<Question title="svelte-i18n 2027'de hâlâ doğru varsayılan mı?">
 
-Küçük bir kataloğa sahip bir Vite SPA için evet. En iyi belgelenmiş seçenektir ve ICU uyumluluğu birçok ekip için önemlidir. SvelteKit üzerinde veya birkaç düzine sayfayı geçtikten sonra, maliyetleri (type yok, scoping yok, paylaşılan store) birikmeye başlar.
-
-</Question>
-
-<Question title="Paraglide'ın tree-shaking özelliği gerçek mi?">
-
-Vite + Svelte üzerinde evet, benchmark bunu doğrulamaktadır. React ile TanStack Start veya Next.js üzerinde aynı benchmark'ta etkili olmadı. Her iki sonuca da körü körüne güvenmek yerine kendi teknoloji yığınınızda (stack) doğrulayın.
+Küçük bir kataloğu olan bir Vite SPA için evet. En çok dokümante edilen seçenektir ve ICU uyumluluğu birçok ekip için önemlidir. SvelteKit'te veya birkaç düzine sayfayı geçince maliyetleri (tip yok, kapsamlama yok, paylaşılan store) birikmeye başlar.
 
 </Question>
 
-<Question title="Rune'lar hangi kütüphaneyi seçeceğimi etkiler mi?">
+<Question title="SvelteKit SSR için hangi Svelte i18n kütüphanesi güvenli?">
 
-Kendi locale state'inizin sözdizimini değiştirirler, paylaşım sorununu değil. Önemli olan, kütüphanenin runtime'ının Svelte 5 üzerinde rune uyumlu olup olmadığı ve bir modül store'u yerine context kullanıp kullanmadığıdır. Her ikisini de kontrol edin.
+Locale'i request başına tutan bir kütüphane: Paraglide onu her çağrıda çözer, Intlayer Svelte context'inde tutar. Locale'i `locals`, `load` ve `setContext` üzerinden kendiniz geçirdiğinizde `svelte-i18n` de çalışır.
+
+</Question>
+
+<Question title="Paraglide'ın tree-shaking'i gerçek mi?">
+
+Sayfalar için evet: benchmark'ta Paraglide diğer sayfalardan neredeyse hiçbir şey eklemedi. Locale'e göre bölmez, bu yüzden bir mesajın tüm locale'leri sayfayla birlikte gönderilir. İkisini de kendi stack'inizde kontrol edin.
 
 </Question>
 
 <Question title="Kütüphane seçimi SEO'yu etkiler mi?">
 
-Dolaylı olarak. Crawler'lar routing, `hreflang`, `<html lang>` ve metnin sunucu tarafından render edilen HTML içinde bulunup bulunmadığına dikkat eder. [hreflang rehberi](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/hreflang_guide_multilingual_seo.md) yazısına bakın.
+Dolaylı olarak. Crawler'lar routing'e, `hreflang`'e, `<html lang>`'e ve metnin sunucuda render edilen HTML'de olup olmadığına bakar. Bkz. [hreflang rehberi](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/hreflang_guide_multilingual_seo.md).
 
 - [hreflang rehberi](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/hreflang_guide_multilingual_seo.md)
 
@@ -483,13 +467,16 @@ Dolaylı olarak. Crawler'lar routing, `hreflang`, `<html lang>` ve metnin sunucu
 ## Daha fazlası
 
 - [Svelte i18n benchmark: bundle boyutu, sızıntı ve locale değiştirme süreleri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/svelte.md)
-- [Doğrudan yerine geçen `svelte-i18n` uyumluluk adaptörü](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compat/svelte-i18n.md)
+- [Doğrudan yerine geçen `svelte-i18n` compat adaptörü](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compat/svelte-i18n.md)
 - [JavaScript i18n tarihi](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/history_of_i18n.md)
 - [Compiler ve deklaratif i18n karşılaştırması](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/compiler_vs_declarative_i18n.md)
 - [Bileşen başına ve merkezi i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/per-component_vs_centralized_i18n.md)
-- [Build zamanında bundle optimizasyonu nasıl çalışır](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/bundle_optimization.md)
+- [Build sırasında bundle optimizasyonu nasıl çalışır](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/bundle_optimization.md)
 - [Vite + Svelte uygulamasında i18n kurulumu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_vite+svelte.md)
-- [SvelteKit uygulamasında kurulum](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_svelte_kit.md)
+- [SvelteKit uygulaması](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_svelte_kit.md)
+
+Aynı rehber şunlar için de var
+
 - [React](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/how_to_pick_react_i18n_library.md)
 - [Vue](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/how_to_pick_vue_i18n_library.md)
 - [Solid](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/how_to_pick_solid_i18n_library.md)

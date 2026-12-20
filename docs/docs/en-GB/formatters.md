@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-10-02
+updatedAt: 2026-12-12
 priority: 8
 title: "Formatters: Numbers, Dates and Currency by Locale"
 description: "Format numbers, percentages, currency, dates, relative time and units by locale with Intlayer's cached Intl helpers."
@@ -42,9 +42,12 @@ history:
     date: 2025-08-20
     changes: "Add content handling utilities (getContent, getTranslation, getIntlayer, etc.)"
 author: aymericzip
+youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=864s
 ---
 
 # Intlayer Formatters
+
+<iframe title="All About i18n: The Complete Guide to Web Internationalisation" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=864&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 ## Overview
 
@@ -151,16 +154,6 @@ import { getIntlayer } from "intlayer";
 
 const content = getIntlayer("common", "fr");
 const nestedContent = getIntlayer("common", "fr", customPlugins);
-```
-
-### `getIntlayerAsync(dictionaryKey, locale?, plugins?)`
-
-Asynchronously retrieves content from a remote dictionary:
-
-```ts
-import { getIntlayerAsync } from "intlayer";
-
-const content = await getIntlayerAsync("common", "fr");
 ```
 
 ## Formatters

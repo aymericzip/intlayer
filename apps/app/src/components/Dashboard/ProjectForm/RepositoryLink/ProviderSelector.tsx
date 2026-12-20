@@ -1,6 +1,5 @@
-import { Button } from '@intlayer/design-system/button';
+import { Button, buttonVariants } from '@intlayer/design-system/button';
 import { Loader } from '@intlayer/design-system/loader';
-import { cn } from '@intlayer/design-system/utils';
 import { ChevronDown, ChevronUp, GitBranch } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
@@ -46,42 +45,46 @@ export const ProviderSelector: FC<ProviderSelectorProps> = ({
       ? [preferredProvider]
       : DEFAULT_REPOSITORY_PROVIDERS;
 
+  /**
+   * Stacked logo + name tile. A native button styled with `buttonVariants`:
+   * `Button` wraps its children in a single-line truncated span.
+   */
   const renderProviderButton = (provider: RepositoryProvider) => {
     const name = PROVIDER_NAMES[provider];
     const isSelected = selectedProvider === provider;
     const isLoading = isCheckingProvider && isSelected;
 
     return (
-      <Button
+      <button
         key={provider}
-        variant={isSelected ? 'default' : 'outline'}
-        color="text"
+        type="button"
         onClick={() => onSelectProvider(provider)}
         disabled={isCheckingProvider || disabled}
-        className="flex size-24 h-auto flex-col items-center gap-2 px-0 py-0"
-        roundedSize="lg"
-        label={name}
+        aria-pressed={isSelected}
+        aria-busy={isLoading}
+        className={buttonVariants({
+          variant: isSelected ? 'default' : 'fade',
+          color: 'text',
+          size: 'custom',
+          roundedSize: 'xl',
+          className: 'w-28 flex-col gap-2.5 px-3 pt-5 pb-4',
+        })}
       >
-        <Loader className="m-auto mb-2 size-8" isLoading={isLoading}>
+        <Loader className="size-8 flex-none" isLoading={isLoading}>
           <ProviderLogo
             provider={provider}
-            className={cn(
-              'm-auto mb-2 size-8',
-              isSelected
-                ? '[&_path]:fill-text-opposite/60!'
-                : '[&_path]:fill-text/60!'
-            )}
+            className="size-8 [&_path]:fill-current!"
           />
         </Loader>
-        <span className="font-medium">{name}</span>
-      </Button>
+        <span className="text-sm">{name}</span>
+      </button>
     );
   };
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex items-center gap-2 text-sm text-neutral">
-        <GitBranch className="size-5" />
+    <div className="flex flex-col gap-4">
+      <div className="flex items-center justify-center gap-2 text-sm text-neutral">
+        <GitBranch className="size-4" aria-hidden="true" />
         <span>{content.selectProvider}</span>
       </div>
 

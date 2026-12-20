@@ -1,6 +1,6 @@
 {
   "name": "@intlayer/chrome-extension",
-  "version": "9.8.0",
+  "version": "9.13.0-canary.0",
   "private": true,
   "description": "Chrome extension that inspects the i18n implementation of the current website (framework, i18n library, locales, SEO tags) and runs a full Intlayer scan through the backend.",
   "keywords": [
@@ -37,14 +37,14 @@
     "build:ci": "vite build",
     "clean": "bun --bun rimraf ./dist .turbo",
     "dev": "vite build --watch",
-    "format": "oxfmt --check .",
-    "format:fix": "oxfmt .",
-    "lint": "oxlint .",
+    "format": "bun fmt --check",
+    "format:fix": "bun fmt",
+    "lint": "bun lint",
     "lint:firefox": "npx -y web-ext@latest lint --source-dir dist",
-    "lint:fix": "oxlint --fix .",
-    "test": "bun --bun vitest run",
-    "test:watch": "bun --bun vitest",
-    "typecheck": "tsc --noEmit",
+    "lint:fix": "bun lint --fix",
+    "test": "bun test --isolate",
+    "test:watch": "bun test --isolate --watch",
+    "typecheck": "bun check --noEmit",
     "zip": "cd dist && zip -r ../intlayer-chrome-extension.zip . -x '*/.*' '.*'",
     "zip:source": "git -C ../../.. archive --format=zip -o packages/@intlayer/chrome-extension/intlayer-extension-source.zip HEAD"
   },
@@ -54,20 +54,20 @@
     "@intlayer/engine": "workspace:*",
     "fuse.js": "7.5.0",
     "intlayer": "workspace:*",
-    "lucide-react": "1.72.0",
-    "preact": "11.2.0",
+    "lucide-react": "1.94.0",
+    "preact": "11.3.0",
     "preact-intlayer": "workspace:*"
   },
   "devDependencies": {
     "@preact/preset-vite": "2.10.6",
     "@tailwindcss/aspect-ratio": "0.4.2",
     "@tailwindcss/vite": "4.3.5",
-    "@types/chrome": "0.3.7",
-    "rimraf": "6.1.4",
+    "@types/chrome": "0.3.10",
+    "@utils/intlayer-config": "workspace:*",
+    "rimraf": "6.1.5",
     "tailwindcss": "4.3.5",
-    "typescript": "7.0.2",
-    "vite": "8.3.8",
-    "vite-intlayer": "workspace:*",
-    "vitest": "5.1.0"
+    "typescript": "7.1.2",
+    "vite": "8.4.4",
+    "vite-intlayer": "workspace:*"
   }
 }

@@ -1,7 +1,7 @@
+import { beforeEach, describe, expect, it, vi } from 'bun:test';
 import type { UserRoutes } from '@intlayer/backend-contract/user';
 import type { ContractRequest } from '@utils/contract/registerContractRoutes';
 import type { FastifyReply } from 'fastify';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { userServiceMock, sendVerificationEmailMock } = vi.hoisted(() => ({
   userServiceMock: {

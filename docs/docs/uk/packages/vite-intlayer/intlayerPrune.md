@@ -39,8 +39,7 @@ author: aymericzip
 
 Увімкніть pruning через конфіг Intlayer, і основний плагін буде керувати всім:
 
-```ts
-// intlayer.config.ts
+```ts fileName="intlayer.config.ts"
 import { defineConfig } from "intlayer";
 
 export default defineConfig({
@@ -50,8 +49,7 @@ export default defineConfig({
 });
 ```
 
-```ts
-// vite.config.ts
+```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
 
@@ -64,8 +62,7 @@ export default defineConfig({
 
 Якщо ви вручну складаєте стек плагінів, `intlayerPrune` та `intlayerMinify` спільно використовують об'єкт `PruneContext`, який має бути створений один раз і передан обом:
 
-```ts
-// vite.config.ts
+```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import { intlayerPrune, intlayerMinify } from "vite-intlayer";
 import { createPruneContext } from "@intlayer/babel";

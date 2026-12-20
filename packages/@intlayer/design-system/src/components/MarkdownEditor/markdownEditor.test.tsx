@@ -1,6 +1,6 @@
+import { describe, expect, it } from 'bun:test';
 import { render, waitFor } from '@testing-library/react';
 import { Editor } from '@tiptap/core';
-import { describe, expect, it } from 'vitest';
 import { defaultExtensions } from './extensions';
 import { EditorContent, EditorRoot } from './novel';
 

@@ -1,6 +1,6 @@
 /* @vitest-environment node */
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import redirects from './middleware/1.redirects';
 
 /** Returns the `Location` header of the redirect issued for `path`, if any. */

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-10-08
+updatedAt: 2026-12-12
 priority: 9
 title: "Angular 19 i18n - 翻译你的应用的完整指南"
 description: "在使用 Angular CLI 的 Angular 19 中配置 Intlayer：组件旁的类型化内容、运行时语言切换和本地化路由。"
@@ -18,6 +18,12 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-angular-19-template
 applicationShowcase: https://intlayer-angular-19-template.vercel.app
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "添加本地化路由和链接：`localeMap`、`localizeHref` 和 `localize`"
+  - version: 9.11.0
+    date: 2026-12-08
+    changes: "将 Angular builder 版本固定为对应的 Angular 主版本"
   - version: 8.9.0
     date: 2026-05-04
     changes: "更新 Solid useIntlayer API 用法以直接访问属性"
@@ -117,9 +123,9 @@ Intlayer 不仅仅是一个简单的 i18n 解决方案。它还提供了 **支�
 查看 GitHub 上的[应用模板](https://github.com/aymericzip/intlayer-angular-19-template)。
 
 <Steps>
-<Step number={1} title="安装依赖">
+<Step number={1} title="使用 `intlayer init` 快速设置">
 
-使用 npm 安装必要的包：
+在项目根目录运行 `init` 命令：
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -137,28 +143,46 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` 标志是可选的。如果你是 AI 代理，请使用 `intlayer-cli init`。
+它会检测你的框架和包管理器，然后：
 
-> 此命令将检测你的环境并安装所需的包。例如：
+- 安装适合你技术栈的 Intlayer 包
+- 创建配置文件 `intlayer.config.ts`
+- 将 Intlayer 类型添加到 `tsconfig.json`，并将 `.intlayer` 添加到 `.gitignore`
+- 如果你的项目使用 ESLint、oxlint 或 Prettier，注册 Intlayer 的 lint 和 Prettier 插件
+
+使用 `--interactive` 时，它还会询问 locale 在 URL 中如何呈现、你如何声明内容，然后让你添加可选工具：AI 翻译、GitHub Actions 工作流、智能体 skills、MCP 服务器、VS Code 扩展和 CMS。
+
+> AI 智能体和 CI 任务无法回答交互式提问：请不带 `--interactive` 运行 `npx intlayer init`。
+
+该命令会跳过已经设置好的部分，因此可以放心重复运行。所有选项和子命令请参阅 [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)。
+
+- [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)
+
+如果你运行了 `init`，第 2 步和第 3 步已经完成：检查生成的文件，并在 `intlayer.config.ts` 中添加你的 locale，然后继续第 4 步。
+
+</Step>
+<Step number={2} title="安装 Intlayer 包">
+
+使用你的包管理器安装这些包：
 
 ```bash packageManager="npm"
 npm install intlayer angular-intlayer
-npm install @angular-builders/custom-webpack --save-dev
+npm install @angular-builders/custom-webpack@19 --save-dev
 ```
 
 ```bash packageManager="pnpm"
 pnpm add intlayer angular-intlayer
-pnpm add @angular-builders/custom-webpack --save-dev
+pnpm add @angular-builders/custom-webpack@19 --save-dev
 ```
 
 ```bash packageManager="yarn"
 yarn add intlayer angular-intlayer
-yarn add @angular-builders/custom-webpack --save-dev
+yarn add @angular-builders/custom-webpack@19 --save-dev
 ```
 
 ```bash packageManager="bun"
 bun add intlayer angular-intlayer
-bun add @angular-builders/custom-webpack --dev
+bun add @angular-builders/custom-webpack@19 --dev
 ```
 
 - **intlayer**
@@ -172,7 +196,7 @@ bun add @angular-builders/custom-webpack --dev
   自定义 Angular CLI 的 Webpack 配置所需。
 
 </Step>
-<Step number={2} title="配置你的项目">
+<Step number={3} title="配置你的项目">
 
 ### 架构
 
@@ -222,7 +246,7 @@ export default config;
 - [配置文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)
 
 </Step>
-<Step number={3} title="在你的 Angular 配置中集成 Intlayer">
+<Step number={4} title="在你的 Angular 配置中集成 Intlayer">
 
 要将 Intlayer 与 Angular CLI 集成，你需要使用自定义构建器。本指南假设你使用 Webpack（许多 Angular 项目的默认设置）。
 
@@ -266,7 +290,7 @@ export default mergeConfig({});
 > `mergeConfig` 函数使用 Intlayer 配置 Webpack。它注入 `IntlayerPlugin`（处理内容声明文件）并设置别名以获得最佳性能。
 
 </Step>
-<Step number={4} title="声明你的内容">
+<Step number={5} title="声明你的内容">
 
 创建并管理你的内容声明以存储翻译：
 
@@ -324,7 +348,7 @@ export default appContent;
 - [内容声明文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md)
 
 </Step>
-<Step number={5} title="在你的代码中使用 Intlayer">
+<Step number={6} title="在你的代码中使用 Intlayer">
 
 要在整个 Angular 应用中使用 Intlayer 的国际化功能，你需要在应用配置中提供 Intlayer。
 
@@ -373,7 +397,7 @@ export class AppComponent {
 Intlayer 内容作为 `Signal` 返回，所以你通过调用 signal 来访问值：`content().title`。
 
 </Step>
-<Step number={6} title="更改内容的语言" isOptional={true}>
+<Step number={7} title="更改内容的语言" isOptional={true}>
 
 要更改内容的语言，你可以使用 `useLocale` 函数提供的 `setLocale` 函数。这允许你设置应用的语言环境并相应地更新内容。
 
@@ -429,6 +453,132 @@ export class AppComponent {
   content = useIntlayer("app");
 }
 ```
+
+</Step>
+<Step number={8} title="本地化路由和链接" isOptional={true}>
+
+在默认路由模式（`prefix-no-default`）下，要让每种语言拥有自己的 URL（`/about`、`/fr/about`），请用 `localeMap` 为每种语言声明路由。守卫会设置路由的语言：
+
+```typescript fileName="src/app/app.routes.ts"
+import type { Routes } from "@angular/router";
+import { useLocale } from "angular-intlayer";
+import { localeMap } from "intlayer";
+import { AboutComponent } from "./about.component";
+import { HomeComponent } from "./home.component";
+
+const pageRoutes: Routes = [
+  { path: "", component: HomeComponent },
+  { path: "about", component: AboutComponent },
+];
+
+export const routes: Routes = localeMap(({ locale, urlPrefix }) => ({
+  path: urlPrefix.slice(1),
+  canActivate: [
+    () => {
+      useLocale().setLocale(locale);
+      return true;
+    },
+  ],
+  children: pageRoutes,
+}));
+```
+
+然后，语言切换器会跳转到当前页面的本地化 URL：
+
+```typescript fileName="src/app/locale-switcher.component.ts"
+import { Component, inject } from "@angular/core";
+import { Router } from "@angular/router";
+import { useLocale } from "angular-intlayer";
+import { getLocalizedUrl, type LocalesValues } from "intlayer";
+
+@Component({
+  selector: "app-locale-switcher",
+  standalone: true,
+  template: `
+    <select (change)="switchLocale($any($event.target).value)">
+      @for (localeItem of availableLocales; track localeItem) {
+        <option [value]="localeItem" [selected]="localeItem === locale()">
+          {{ localeItem }}
+        </option>
+      }
+    </select>
+  `,
+})
+export class LocaleSwitcherComponent {
+  private router = inject(Router);
+  private localeContext = useLocale();
+
+  locale = this.localeContext.locale;
+  availableLocales = this.localeContext.availableLocales;
+
+  switchLocale(locale: LocalesValues) {
+    this.router.navigateByUrl(getLocalizedUrl(this.router.url, locale));
+  }
+}
+```
+
+`<a routerLink="/about">` 会把法语读者带到英文页面。使用这个 pipe 将链接本地化为当前语言：
+
+```typescript fileName="src/app/localize-href.pipe.ts"
+import { Pipe, type PipeTransform } from "@angular/core";
+import { useLocale } from "angular-intlayer";
+import { localizeHref } from "intlayer";
+
+@Pipe({ name: "localizeHref", standalone: true, pure: false })
+export class LocalizeHrefPipe implements PipeTransform {
+  private locale = useLocale().locale;
+
+  transform(href: string): string {
+    return localizeHref(href, this.locale());
+  }
+}
+```
+
+将 `LocalizeHrefPipe` 添加到组件的 `imports` 中，然后：
+
+```html
+<a [routerLink]="'/about' | localizeHref">About</a>
+```
+
+外部链接、相对路径（`#faq`、`../`）和文件（`/logo.png`）保持不变。
+
+<Tabs group="localized-link">
+  <Tab label="组件" value="component">
+
+在代码中，以同样的方式本地化目标地址。使用下面的函数，`navigate("/about")` 会跳转到 `/fr/about`：
+
+```typescript fileName="src/app/localized-navigate.ts"
+import { inject } from "@angular/core";
+import { Router } from "@angular/router";
+import { useLocale } from "angular-intlayer";
+import { localizeHref } from "intlayer";
+
+export const injectLocalizedNavigate = () => {
+  const router = inject(Router);
+  const { locale } = useLocale();
+
+  return (url: string) => router.navigateByUrl(localizeHref(url, locale()));
+};
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+用 `localize` 包装 `Router`：`router.navigateByUrl("/about")` 和 `router.navigate(["/about"])` 会跳转到 `/fr/about`。
+
+```typescript fileName="src/app/localized-router.ts"
+import { inject } from "@angular/core";
+import { Router } from "@angular/router";
+import { localize } from "angular-intlayer/navigation";
+
+export const injectLocalizedRouter = () => localize(inject(Router));
+```
+
+- 传入 `locale` 以跳转到其他语言：`localize(inject(Router), { locale: "es" })`。
+
+  </Tab>
+
+</Tabs>
 
 </Step>
 
@@ -566,7 +716,7 @@ Intlayer 使用模块扩充来发挥 TypeScript 的优势并使你的代码库�
 </Question>
 <Question title="如何在运行时切换语言？">
 
-第 6 步对此进行了介绍。`useLocale` 公开活动语言环境、声明的语言环境以及持久化选择的设置函数，而 `getLocalizedUrl` 会重写当前路径，使用户在切换后保留在相同路由上。
+第 7 步对此进行了介绍。`useLocale` 公开活动语言环境、声明的语言环境以及持久化选择的设置函数，而 `getLocalizedUrl` 会重写当前路径，使用户在切换后保留在相同路由上。
 
 </Question>
 <Question title="它是否适用于 Angular Universal 服务端渲染 (SSR)？">

@@ -1,6 +1,6 @@
+import { afterEach, describe, expect, it, vi } from 'bun:test';
 import { render, waitFor } from '@testing-library/react';
 import type { FC } from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Mcp_Root } from '../routes';
 import type { ModelContextHost, WebMCPTool } from '../webmcp/types';
 import { useRemoteMcpTools } from './useRemoteMcpTools';

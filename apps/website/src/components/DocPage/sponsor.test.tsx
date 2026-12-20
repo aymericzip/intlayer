@@ -1,6 +1,6 @@
+import { describe, expect, it } from 'bun:test';
 import { MarkdownRenderer } from '@intlayer/design-system/mark-down-render';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
 import { isSponsorActive, Sponsor } from './Sponsor';
 
 const contractWindow = { startDate: '2026-08-24', endDate: '2027-08-24' };

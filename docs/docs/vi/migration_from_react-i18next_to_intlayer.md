@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-09-27
+updatedAt: 2026-12-09
 priority: 7
 title: "Chuyển từ react-i18next sang Intlayer"
 description: "Chuyển ứng dụng React hoặc Next.js từ react-i18next sang Intlayer từng bước, bắt đầu với các adapter tương thích để không làm hỏng gì."
@@ -96,9 +96,9 @@ Hướng dẫn này bao gồm **Chiến lược 1** trước (compat adapter plu
 Các bước sau đây là tối thiểu cần thiết để chạy ứng dụng `react-i18next` hiện tại của bạn trên Intlayer mà không cần thay đổi mã.
 
 <Steps>
-<Step number={1} title="Cài đặt Dependencies">
+<Step number={1} title="Thiết lập nhanh với `intlayer init`">
 
-Cài đặt các gói core của Intlayer và các bộ chuyển đổi tương thích:
+Chạy lệnh `init` tại thư mục gốc của dự án:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -116,9 +116,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> cờ `--interactive` là tùy chọn. Sử dụng `intlayer-cli init` nếu bạn là agent AI.
+Lệnh này phát hiện `react-i18next` và kết nối Intlayer phía sau nó, không thay đổi các component của bạn:
 
-> Lệnh này sẽ phát hiện môi trường của bạn và cài đặt các gói cần thiết. Ví dụ:
+- cài đặt Intlayer, các adapter `@intlayer/react-i18next` và `@intlayer/i18next` và plugin `syncJSON`
+- chuyển `react-i18next` vào `devDependencies`, vì adapter sẽ thay thế nó trong bundle
+- tạo `intlayer.config.ts` với plugin `syncJSON` trỏ tới các tệp thông điệp hiện có của bạn
+- thêm plugin của adapter vào `vite.config.ts` hoặc `next.config.ts`
+- giữ nguyên các route, provider và layout của bạn
+
+Với `--interactive`, bạn cũng có thể thêm các công cụ tùy chọn: dịch bằng AI, workflow GitHub Actions, skills cho agent, máy chủ MCP, tiện ích mở rộng VS Code và CMS.
+
+> AI agent và job CI không thể trả lời các câu hỏi tương tác: hãy chạy `npx intlayer init` mà không có `--interactive`.
+
+Lệnh bỏ qua những gì đã được thiết lập, vì vậy bạn có thể chạy lại một cách an toàn. Xem [tài liệu tham khảo lệnh `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/init.md) để biết mọi tùy chọn và lệnh con.
+
+- [Tài liệu tham khảo lệnh `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/init.md)
+
+Nếu bạn đã chạy `init`, các bước 2 đến 4 đã hoàn tất: hãy kiểm tra các tệp được tạo để hoàn thành việc di chuyển nhanh.
+
+</Step>
+<Step number={2} title="Cài đặt các gói Intlayer">
+
+Cài đặt các gói core của Intlayer và các bộ chuyển đổi tương thích:
 
 ```bash packageManager="npm"
 npm install intlayer react-intlayer @intlayer/react-i18next @intlayer/i18next @intlayer/sync-json-plugin
@@ -139,7 +158,7 @@ bun add intlayer react-intlayer @intlayer/react-i18next @intlayer/i18next @intla
 > Bạn có thể giữ `react-i18next` và `i18next` được cài đặt, các bộ chuyển đổi tương thích sử dụng chúng như `devDependencies` / tùy chọn `peerDependencies` cho các loại TypeScript. Bạn không cần thay đổi bất kỳ peers `package.json` nào.
 
 </Step>
-<Step number={2} title="Cấu hình Intlayer">
+<Step number={3} title="Cấu hình Intlayer">
 
 Lệnh `intlayer init` tạo một `intlayer.config.ts` khởi động. Cập nhật nó để khớp với các locale hiện tại của bạn và chỉ plugin `syncJSON` đến các tệp tin của bạn:
 
@@ -173,7 +192,7 @@ export default config;
 > **`source`** ánh xạ một locale đến đường dẫn tệp JSON của nó. **`location`** cho Intlayer watcher biết thư mục nào cần giám sát những thay đổi. Tùy chọn `format: 'i18next'` đảm bảo rằng các placeholder như `{{name}}` được phân tích cú pháp một cách chính xác.
 
 </Step>
-<Step number={3} title="Thêm Plugin Intlayer vào Bundler của bạn">
+<Step number={4} title="Thêm Plugin Intlayer vào Bundler của bạn">
 
 Bọc cấu hình bundler hiện tại của bạn bằng plugin tương thích. Nó tổng hợp plugin core Intlayer, dây dẫn các nội dung theo dõi, và, rất quan trọng, **tiêm module aliases** để các lệnh `import … from 'react-i18next'` (và `'i18next'`) hiện tại của bạn được chuyển hướng một cách trong suốt đến `@intlayer/react-i18next` / `@intlayer/i18next` tại thời gian xây dựng. Không cần thay đổi tệp tin nguồn.
 
@@ -189,7 +208,7 @@ export default defineConfig({
 });
 ```
 
-> `reactI18nextVitePlugin()` bọc plugin `intlayer()` của `vite-intlayer` và thêm các alias `react-i18next` / `i18next`. Sử dụng plugin `intlayer()` đơn giản từ `vite-intlayer` biên dịch các từ điển nhưng **không** thêm các alias đó, bạn sau đó sẽ phải đổi tên các import thành `@intlayer/*` theo cách thủ công (xem Bước 4).
+> `reactI18nextVitePlugin()` bọc plugin `intlayer()` của `vite-intlayer` và thêm các alias `react-i18next` / `i18next`. Sử dụng plugin `intlayer()` đơn giản từ `vite-intlayer` biên dịch các từ điển nhưng **không** thêm các alias đó, bạn sau đó sẽ phải đổi tên các import thành `@intlayer/*` theo cách thủ công (xem Bước 5).
 
 **Đối với Next.js:**
 
@@ -238,7 +257,7 @@ export default withIntlayer(nextConfig);
 Các bước dưới đây là tùy chọn và có thể được thực hiện từng bước. Chúng mở khóa bộ tính năng Intlayer đầy đủ: trình chỉnh sửa trực quan, CMS, các tệp nội dung được gõ, dịch được hỗ trợ bởi AI, và hơn thế nữa.
 
 <Steps>
-<Step number={4} title="Đổi tên nhập rõ ràng (tùy chọn)" isOptional={true}>
+<Step number={5} title="Đổi tên nhập rõ ràng (tùy chọn)" isOptional={true}>
 
 Các plugin Intlayer đã xử lý aliasing ở mức bundler. Nếu bạn muốn làm cho sự phụ thuộc rõ ràng trong các tệp nguồn của mình, bạn có thể đổi tên các bản import theo cách thủ công:
 
@@ -262,7 +281,7 @@ Các plugin Intlayer đã xử lý aliasing ở mức bundler. Nếu bạn muố
 | `import { useTranslation } from 'next-i18next'`                                | `import { useTranslation } from '@intlayer/next-i18next'`         |
 
 </Step>
-<Step number={5} title="Bật Tự động dịch được hỗ trợ bởi AI" isOptional={true}>
+<Step number={6} title="Bật Tự động dịch được hỗ trợ bởi AI" isOptional={true}>
 
 Sau khi Intlayer được kết nối, hãy sử dụng CLI của nó để điền các bản dịch còn thiếu tự động:
 

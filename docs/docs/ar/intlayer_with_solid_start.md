@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-06
-updatedAt: 2026-10-08
+updatedAt: 2026-12-12
 priority: 9
 title: "تدويل Solid Start - الدليل الكامل لترجمة تطبيقك"
 description: "إعداد Intlayer في SolidStart: توجيه لغات يُعرض على الخادم، ومحتوى مترجم تفاعلي، وhreflang، وخريطة موقع متعددة اللغات."
@@ -20,6 +20,15 @@ slugs:
   - solid-start
 applicationTemplate: https://github.com/aymericzip/intlayer-solid-start-template
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "استخدام `localize` للروابط والتنقل حسب اللغة"
+  - version: 9.11.0
+    date: 2026-12-08
+    changes: "توضيح أن SolidStart يتطلب Solid 1.9"
+  - version: 9.8.2
+    date: 2026-11-18
+    changes: "توثيق دعم Solid 1 و Solid 2"
   - version: 9.1.3
     date: 2025-08-06
     changes: "السجل الأولي"
@@ -119,9 +128,9 @@ author: aymericzip
 ## دليل خطوة بخطوة لإعداد Intlayer في تطبيق SolidStart
 
 <Steps>
-<Step number={1} title="تثبيت التبعيات">
+<Step number={1} title="إعداد سريع باستخدام `intlayer init`">
 
-قم بتثبيت الحزم اللازمة باستخدام npm:
+شغّل الأمر `init` في جذر مشروعك:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -139,9 +148,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> خيار `--interactive` اختياري. استخدم `intlayer-cli init` إذا كنت وكيل ذكاء اصطناعي.
+يكتشف الأمر إطار العمل ومدير الحزم لديك، ثم:
 
-> سيقوم هذا الأمر باكتشاف بيئتك وتثبيت الحزم المطلوبة. على سبيل المثال:
+- يثبّت حزم Intlayer المناسبة للـ stack الخاص بك
+- ينشئ ملف الإعدادات `intlayer.config.ts`
+- يضيف أنواع Intlayer إلى `tsconfig.json` و`.intlayer` إلى `.gitignore`
+- يضيف الإضافة `intlayer()` إلى `vite.config.ts`
+- يسجّل إضافات Intlayer الخاصة بالـ lint وPrettier إذا كان مشروعك يستخدم ESLint أو oxlint أو Prettier
+
+مع `--interactive`، يسألك أيضًا عن طريقة ظهور اللغة في روابطك وطريقة تعريف المحتوى، ثم يتيح لك إضافة أدوات اختيارية: الترجمة بالذكاء الاصطناعي، وworkflows لـ GitHub Actions، وskills للوكلاء، وخادم MCP، وإضافة VS Code، ونظام CMS.
+
+> لا يستطيع وكلاء الذكاء الاصطناعي ومهام CI الإجابة عن الأسئلة التفاعلية: شغّل `npx intlayer init` بدون `--interactive`.
+
+يتخطى الأمر ما تم إعداده مسبقًا، لذا يمكنك تشغيله مجددًا بأمان. راجع [مرجع الأمر `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/init.md) لمعرفة جميع الخيارات والأوامر الفرعية.
+
+- [مرجع الأمر `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/init.md)
+
+إذا شغّلت `init`، فالخطوات من 2 إلى 4 منجزة: راجع الملفات المُنشأة وأضف لغاتك إلى `intlayer.config.ts`، ثم تابع مع الخطوة 5.
+
+</Step>
+<Step number={2} title="تثبيت حزم Intlayer">
+
+ثبّت الحزم باستخدام مدير الحزم لديك:
 
 ```bash packageManager="npm"
 npm install intlayer solid-intlayer vite-intlayer
@@ -167,6 +195,8 @@ bun add intlayer solid-intlayer vite-intlayer
 
   الحزمة التي تدمج Intlayer مع تطبيق Solid. توفر مزودي السياق (context providers) والخطاطيف (hooks) لتدويل Solid.
 
+> يدعم `solid-intlayer` كلاً من Solid 1.9 و Solid 2 بنفس الحزمة ونفس الـ API. لا يزال SolidStart يتطلب Solid 1.9، لذلك يستخدم هذا الدليل Solid 1. عندما ينتقل SolidStart إلى Solid 2، يبقى كود Intlayer الخاص بك كما هو.
+
 - **vite-intlayer**
 
   تتضمن ملحق Vite لدمج Intlayer مع [مجمّع Vite](https://vite.dev/guide/why.html#why-bundle-for-production)، بالإضافة إلى معالج توجيه اللغة الذي يكتشف اللغة المفضلة للمستخدم ويدير ملفات الكوكيز ويتعامل مع إعادة توجيه عناوين URL.
@@ -174,7 +204,7 @@ bun add intlayer solid-intlayer vite-intlayer
 > هنا يُعتبر `vite-intlayer` اهتمامًا من جانب الخادم وليس فقط في وقت البناء: فهو يقدم معالج الطلبات الذي يشغله خادم Nitro الخاص بـ SolidStart. إن إبقائه في `dependencies` هو الخيار الآمن والافتراضي، يمكنك نقله إلى `devDependencies` فقط إذا كنت تقوم بنشر مجلد `.output` المجمّع الذي يقحم فيه Nitro المعالج.
 
 </Step>
-<Step number={2} title="تكوين مشروعك">
+<Step number={3} title="تكوين مشروعك">
 
 أنشئ ملف تكوين لتكوين لغات تطبيقك:
 
@@ -212,7 +242,7 @@ export default config;
 - [توثيق التكوين](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md)
 
 </Step>
-<Step number={3} title="دمج Intlayer في تكوين Vite الخاص بك">
+<Step number={4} title="دمج Intlayer في تكوين Vite الخاص بك">
 
 أضف ملحق Intlayer إلى التكوين الخاص بك:
 
@@ -239,7 +269,7 @@ export default defineConfig({
 - يتم إعادة كتابة ملف تعريف الارتباط الخاص باللغة في الاستجابة.
 
 </Step>
-<Step number={4} title="إعلان المحتوى الخاص بك">
+<Step number={5} title="إعلان المحتوى الخاص بك">
 
 أنشئ وادِر إعلانات المحتوى الخاصة بك لتخزين الترجمات:
 
@@ -314,7 +344,7 @@ export default homeContent;
 - [توثيق إعلان المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/content_file.md)
 
 </Step>
-<Step number={5} title="إضافة التوجيه المترجم">
+<Step number={6} title="إضافة التوجيه المترجم">
 
 الهدف من هذه الخطوة هو إعطاء كل لغة عنوان URL الخاص بها، وهو ما تقوم محركات البحث بفهرسته.
 
@@ -348,16 +378,16 @@ export default function LocaleLayout(props: RouteSectionProps) {
 
 يقوم `@solidjs/router` بتوسيع `:locale?` إلى نمطين، أحدهما بالشريحة والآخر بدونها، ويجربها بالترتيب التنازلي للخصائص. `matchFilters` هو ما يصنع الفرق بين الإعداد الناجح والإعداد المربك:
 
-| URL         | بدون `matchFilters`                             | مع `matchFilters`                    |
-| ----------- | ----------------------------------------------- | ------------------------------------ |
-| `/fr/about` | صفحة حول بالفرنسية                              | صفحة حول بالفرنسية                   |
-| `/about`    | صفحة حول (تغلب الشريحة الثابتة)                 | صفحة حول                             |
+| URL         | بدون `matchFilters`                             | مع `matchFilters`                   |
+| ----------- | ----------------------------------------------- | ----------------------------------- |
+| `/fr/about` | صفحة حول بالفرنسية                              | صفحة حول بالفرنسية                  |
+| `/about`    | صفحة حول (تغلب الشريحة الثابتة)                 | صفحة حول                            |
 | `/unknown`  | **الصفحة الرئيسية**، بهدوء، مع `locale=unknown` | لا يوجد تطابق → ينتقل إلى 404 الشامل |
 
 > يفضل استخدام `[locale]` (مطلوب) بدلاً من `[[locale]]` إذا كنت تستخدم وضع التوجيه `'prefix-all'`، واستغنِ عن الشريحة تمامًا بالنسبة لـ `'no-prefix'` أو `'search-params'`.
 
 </Step>
-<Step number={6} title="توفير اللغة لتطبيقك">
+<Step number={7} title="توفير اللغة لتطبيقك">
 
 عنوان URL هو المصدر الوحيد للحقيقة بالنسبة للغة: لقد قام الوسيط بالفعل بإعادة توجيه الطلب إلى مساره المترجم، لذا فإن قراءة المسار في التخطيط الرئيسي تحافظ على توافق العرض من الخادم والتنشيط في العميل (hydration)، وتجعل كل تنقل من جانب العميل يحدّث اللغة تلقائيًا.
 
@@ -407,7 +437,7 @@ export default function App() {
 > يتفاعل `IntlayerProvider` مع خاصية `locale` الخاصة به، لذا فإن إمرار استدعاء الوصول `locale()` داخل JSX كافٍ، يقوم Solid بتجميعها إلى دالة الحصول (getter)، ويعاد عرض الشجرة بأكملها باللغة الجديدة عند تغيير URL.
 
 </Step>
-<Step number={7} title="تعيين تعبيرات lang و dir لـ HTML على الخادم">
+<Step number={8} title="تعيين تعبيرات lang و dir لـ HTML على الخادم">
 
 يتم عرض العنصر `<html>` بواسطة `entry-server.tsx`، خارج `Router`. اقرأ اللغة من URL الطلب بدلاً من ذلك:
 
@@ -452,7 +482,7 @@ export default createHandler(() => (
 ```
 
 </Step>
-<Step number={8} title="استخدام Intlayer في صفحاتك">
+<Step number={9} title="استخدام Intlayer في صفحاتك">
 
 الوصول إلى قواميس المحتوى الخاصة بك في جميع أنحاء تطبيقك:
 
@@ -535,27 +565,95 @@ export default function Counter() {
 يختار `plural()` الفئة من خلال `Intl.PluralRules` للغة النشطة، لذا فإن اللغات التي تحتوي على أكثر من صيغتي جمع تعمل دون الحاجة إلى أي كود إضافي.
 
 </Step>
-<Step number={9} title="إنشاء مكون رابط مترجم">
+<Step number={10} title="إنشاء مكون رابط مترجم">
 
-أنشئ مكون `Link` مخصصًا يضيف تلقائيًا بادئة اللغة الحالية إلى عناوين URL الداخلية:
+اختر أحد ثلاثة أساليب: مكوّن صغير (الأخف)، أو `localize()` (يحافظ على أنواع الموجّه)، أو الخيار `navigation` في الإضافة (دون تغيير أي import، للتطبيقات القائمة).
+
+<Tabs group="localized-link">
+  <Tab label="مكوّن" value="component">
+
+مكوّن يكيّف وجهته مع اللغة باستخدام `localizeHref`:
 
 ```tsx fileName="src/components/LocalizedLink.tsx" codeFormat="typescript"
-import { A, type AnchorProps } from "@solidjs/router";
-import { getLocalizedUrl } from "intlayer";
+import { A } from "@solidjs/router";
+import { localizeHref } from "intlayer";
+import type { ComponentProps } from "solid-js";
 import { useLocale } from "solid-intlayer";
-import type { ParentComponent } from "solid-js";
 
-export const LocalizedLink: ParentComponent<AnchorProps> = (props) => {
+export const LocalizedLink = (props: ComponentProps<typeof A>) => {
   const { locale } = useLocale();
 
-  const isExternal = () => /^[a-z][a-z0-9+.-]*:/i.test(props.href);
-
-  const localizedHref = () =>
-    isExternal() ? props.href : getLocalizedUrl(props.href, locale());
-
-  return <A {...props} href={localizedHref()} />;
+  return <A {...props} href={localizeHref(props.href, locale())} />;
 };
 ```
+
+- تبقى الروابط الخارجية والمسارات النسبية (`#faq`، `../`) والملفات (`/logo.png`) كما هي.
+
+ومن الكود، كيّف الوجهة بالطريقة نفسها. مع الخطاف أدناه، ينتقل `navigate("/about")` إلى `/fr/about`:
+
+```tsx fileName="src/hooks/useLocalizedNavigate.ts" codeFormat="typescript"
+import { type NavigateOptions, useNavigate } from "@solidjs/router";
+import { localizeHref } from "intlayer";
+import { useLocale } from "solid-intlayer";
+
+export const useLocalizedNavigate = () => {
+  const navigate = useNavigate();
+  const { locale } = useLocale();
+
+  return (to: string, options?: Partial<NavigateOptions>) =>
+    navigate(localizeHref(to, locale()), options);
+};
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+غلّف `A` (`@solidjs/router`) بـ `localize`: تبقى خصائصه (props) وأنواعه كما هي، وتُكيَّف عناوين URL الداخلية مع اللغة الحالية. المستخدم الناطق بالفرنسية الذي ينقر على `/about` يصل إلى `/fr/about`.
+
+```tsx fileName="src/components/LocalizedLink.tsx" codeFormat="typescript"
+import { A } from "@solidjs/router";
+import { localize } from "solid-intlayer/navigation";
+
+export const LocalizedLink = localize(A);
+```
+
+- تبقى الروابط الخارجية والمسارات النسبية (`#faq`، `../`) والملفات (`/logo.png`) كما هي.
+- مرّر `locale` للربط بلغة أخرى: يشير `<LocalizedLink href="/about" locale="es">` إلى `/es/about`.
+
+يغلّف `localize` أيضًا خطافات التنقل (hooks). مع الخطاف أدناه، ينتقل `navigate("/about")` إلى `/fr/about`:
+
+```tsx fileName="src/hooks/useLocalizedNavigate.ts" codeFormat="typescript"
+import { useNavigate } from "@solidjs/router";
+import { localize } from "solid-intlayer/navigation";
+
+export const useLocalizedNavigate = localize(useNavigate);
+```
+
+  </Tab>
+  <Tab label="إضافة" value="plugin">
+
+يوطّن الخيار `navigation` `A`, `Navigate`, `useNavigate` (`@solidjs/router`) أثناء البناء، في الكود الخاص بك فقط: تبقى عبارات import دون تغيير، وينتقل `<A href="/about">` إلى `/fr/about`.
+
+```ts fileName="vite.config.ts"
+import { solidStart } from "@solidjs/start/config";
+import { nitro } from "nitro/vite";
+import { defineConfig } from "vite";
+import { intlayer } from "vite-intlayer";
+import { solidRouterNavigation } from "vite-intlayer/navigation";
+
+export default defineConfig({
+  plugins: [
+    solidStart(),
+    nitro(),
+    intlayer({ navigation: solidRouterNavigation() }),
+  ],
+});
+```
+
+مع الإضافة، تتبع الروابط اللغة الحالية. للرابط المؤدي إلى لغة أخرى، كما في مبدّل اللغة، استخدم `localize()` والخاصية `locale` الخاصة به (التبويب السابق).
+
+  </Tab>
+</Tabs>
 
 ```tsx fileName="src/components/Nav.tsx" codeFormat="typescript"
 import { useIntlayer } from "solid-intlayer";
@@ -579,7 +677,7 @@ export const Nav: Component = () => {
 كتابة `href="/about"` مرة واحدة ينتج الآن `/about` أو `/fr/about` أو `/es/about` اعتمادًا على اللغة النشطة، دون الحاجة لإضافة بادئة يدويًا في أي مكان في صفحاتك.
 
 </Step>
-<Step number={10} title="إنشاء مكون مبدل اللغة">
+<Step number={11} title="إنشاء مكون مبدل اللغة">
 
 عرض المبدل كـ **روابط حقيقية (anchors)** بدلاً من `<select>`: تصبح كل لغة في الصفحة الحالية رابطًا قابلاً للزحف يمكن فتحه في تبويب جديد، وهو ما لا يستطيع التحكم المقتصر على JavaScript تقديمه.
 
@@ -641,7 +739,7 @@ export const LocaleSwitcher: Component = () => {
 
 > في Solid، يعتبر `locale` من `useLocale` هو **وصول إشارة (signal accessor)**. استخدم `locale()` (مع الأقواس) لقراءة قيمته الحالية بشكل تفاعلي.
 >
-> يعرض `getLocaleName(localeItem)` كل لغة بلغتها الخاصة، `English / Français / Español`. مرر وسيطة ثانية لترجمة الأسماء إلى اللغة المعروضة حاليًا بدلاً من ذلك: `getLocaleName(localeItem, locale())` يعطي `English / French / Spanish` بالإنجليزية، و `anglais / français / espagnol` بالفرنسية.
+> يعرض `getLocaleName(localeItem)` كل لغة بلغتها الخاصة، `English / Français / Español`. مرر وسيطة ثانية لترجمة الأسماء إلى اللغة المعروضة حاليًا بدلاً من ذلك: `getLocaleName(localeItem, locale())` يعطي `English / French / Spanish` بالإنجليزية، و `Anglais / Français / Espagnol` بالفرنسية.
 >
 > يقوم `<A>` بالفعل بتعيين `aria-current="page"` على الرابط المطبق على URL الحالي، لذا لا يوجد شيء لإضافته في هذا الشأن. تٌقرأ `replace` من التعبير المعروض بواسطة الموجّه: فهي تستبدل مدخل التارخ بدلاً من إضافته، بحيث يعود زر "الرجوع" في المتصفح إلى الصفحة التي زرتها قبل التبديل بدلاً من الذهاب إلى نفس الصفحة باللغة السابقة.
 >
@@ -652,7 +750,7 @@ export const LocaleSwitcher: Component = () => {
 - [useLocale Hook Documentation | solid-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/solid-intlayer/useLocale.md)
 
 </Step>
-<Step number={11} title="إصدار روابط canonical و hreflang" isOptional={true}>
+<Step number={12} title="إصدار روابط canonical و hreflang" isOptional={true}>
 
 تخبر التوضيحات `hreflang` محركات البحث أن `/about` و `/fr/about` و `/es/about` هي نفس الصفحة بلغات مختلفة. يقوم `getMultilingualUrls` بإنشائها من المسار المعياري (الخالي من اللغة) متبعًا وضع التوجيه الخاص بك، بحيث لا يلزم إدخال أي كود ثابت:
 
@@ -721,7 +819,7 @@ import { AlternateLinks } from "~/components/AlternateLinks";
 ```
 
 </Step>
-<Step number={12} title="إدارة صفحات غير الموجودة (404)" isOptional={true}>
+<Step number={13} title="إدارة صفحات غير الموجودة (404)" isOptional={true}>
 
 يلتقط مسار splat في جذر `src/routes` كل مسار لم تطابقه شريحة اللغة، بما في ذلك بادئات اللغة غير الصالحة التي يرفضها `matchFilters`. نظرًا لأن اللغة ما زالت تأتي من URL عبر التخطيط الرئيسي، يتم عرض صفحة 404 بلغة الزائر:
 
@@ -748,11 +846,11 @@ export default function NotFound() {
 | الطلب             | النتيجة                              |
 | ----------------- | ------------------------------------ |
 | `/xx`             | `404`، `xx` ليست لغة مكونة           |
-| `/nonexistent`    | `404` باللغة الافتراضية              |
+| `/nonexistent`    | `404` باللغة الافتراضية               |
 | `/fr/nonexistent` | `404` بالفرنسية (`Page introuvable`) |
 
 </Step>
-<Step number={13} title="إنشاء خريطة موقع (sitemap) متعددة اللغات" isOptional={true}>
+<Step number={14} title="إنشاء خريطة موقع (sitemap) متعددة اللغات" isOptional={true}>
 
 منشئ sitemap الخاص بـ Intlayer يوسع كل مسار إلى إدخال واحد لكل لغة ويربط بدائل `xhtml:link` بينها، لذلك يتعين على المسار فقط إدراج المسارات المعيارية الخالية من اللغة.
 
@@ -822,7 +920,7 @@ export const GET = () =>
 ```
 
 </Step>
-<Step number={14} title="استرداد اللغة في دوال الخادم الخاص بك" isOptional={true}>
+<Step number={15} title="استرداد اللغة في دوال الخادم الخاص بك" isOptional={true}>
 
 قد ترغب في الوصول إلى اللغة الحالية من داخل دالة خادم أو مسار API.
 
@@ -865,7 +963,7 @@ export default function Page() {
 > لا تعتمد على `getLocale` بمفرده هنا: يتم كتابة ملف تعريف الارتباط الخاص باللغة فقط بمجرد أن يغير الزائر اللغة بنشاط، لذا فإن الزيارة الأولى لـ `/fr/...` ستقوم بالتحليل إلى اللغة الافتراضية.
 
 </Step>
-<Step number={15} title="استخراج محتوى مكوناتك" isOptional={true}>
+<Step number={16} title="استخراج محتوى مكوناتك" isOptional={true}>
 
 إذا كان لديك قاعدة كود حالية، فقد يكون تحويل آلاف الملفات مستهلكًا للوقت.
 
@@ -932,7 +1030,7 @@ yarn intlayer extract
 bun x intlayer extract
 ```
 
-> قم بنقل ملفات المحتوى المنشأة لصفحاتك خارج `src/routes` بعد ذلك، للسبب الموضح في الخطوة 5.
+> قم بنقل ملفات المحتوى المنشأة لصفحاتك خارج `src/routes` بعد ذلك، للسبب الموضح في الخطوة 6.
 
  </Tab>
  <Tab value='مترجم Babel'>
@@ -988,7 +1086,7 @@ bun run build # أو bun run dev
 </Tabs>
 
 </Step>
-<Step number={16} title="تكوين TypeScript">
+<Step number={17} title="تكوين TypeScript">
 
 يستخدم Intlayer زيادة النماذج (module augmentation) للاستفادة من مزايا TypeScript وجعل قاعدة الكود الخاصة بك أكثر قوة.
 
@@ -1027,19 +1125,19 @@ npm run build
 node .output/server/index.mjs
 ```
 
-| الطلب                                              | الاستجابة المتوقعة                     |
-| -------------------------------------------------- | -------------------------------------- |
-| `GET /`                                            | `200`، الإنجليزية                      |
-| `GET /` مع `Accept-Language: fr`                   | `302` → `/fr`                          |
+| الطلب                                             | الاستجابة المتوقعة                      |
+| ------------------------------------------------- | -------------------------------------- |
+| `GET /`                                           | `200`، الإنجليزية                       |
+| `GET /` مع `Accept-Language: fr`                  | `302` → `/fr`                          |
 | `GET /` مع ملف تعريف الارتباط `INTLAYER_LOCALE=es` | `302` → `/es`                          |
-| `GET /fr`                                          | `200`، الفرنسية, `<html lang="fr">`    |
-| `GET /fr/about`                                    | `200`، صفحة حول بالفرنسية              |
-| `GET /en/about`                                    | `302` → `/about` (إعادة توجيه معيارية) |
-| `GET /xx`                                          | `404`                                  |
-| `GET /fr/nonexistent`                              | `404` بالفرنسية                        |
-| `GET /sitemap.xml`                                 | `200`، خريطة موقع XML متعددة اللغات    |
+| `GET /fr`                                         | `200`، الفرنسية, `<html lang="fr">`    |
+| `GET /fr/about`                                   | `200`، صفحة حول بالفرنسية              |
+| `GET /en/about`                                   | `302` → `/about` (إعادة توجيه معيارية) |
+| `GET /xx`                                         | `404`                                  |
+| `GET /fr/nonexistent`                             | `404` بالفرنسية                        |
+| `GET /sitemap.xml`                                | `200`، خريطة موقع XML متعددة اللغات    |
 
-تعمل الصفوف التي تعرض صفحة بشكل مماثل تحت `vite dev`. تنطبق صفوف إعادة التوجيه الثلاثة فقط على خادم مجمّع ما لم تقم بتسجيل المعالج كوسيط بنفسك، انظر الخطوة 3.
+تعمل الصفوف التي تعرض صفحة بشكل مماثل تحت `vite dev`. تنطبق صفوف إعادة التوجيه الثلاثة فقط على خادم مجمّع ما لم تقم بتسجيل المعالج كوسيط بنفسك، انظر الخطوة 4.
 
 > قم بتشغيل خادم التطوير على Node (`vite dev`) بدلاً من Bun (`bun --bun vite dev`): يفشل SSR الخاص بـ SolidStart حاليًا تحت بيئة تشغيل Bun مع الخطأ `Expected a Response object, but received 'NodeResponse'`. هذا غير مرتبط بـ Intlayer، يتم تكراره في القالب العادي، ويؤثر فقط على خادم التطوير، وليس على `vite build`.
 
@@ -1091,6 +1189,13 @@ node .output/server/index.mjs
 
 <FAQ>
 
+<Question title="هل يدعم Intlayer الإصدار Solid 2؟">
+
+نعم. يعمل `solid-intlayer` مع Solid 1.9 و Solid 2 من نفس الحزمة وبنفس الـ API (`IntlayerProvider` و `useIntlayer` و `useLocale` وغيرها). فهو يكتشف إصدار `solid-js` المثبت أثناء التشغيل ويستخدم الأدوات الأساسية المناسبة، مثل `<Suspense>` في Solid 1 و `<Loading>` في Solid 2 للقواميس الديناميكية. إطار العمل الذي تستخدمه هو من يحدد إصدار Solid، و Intlayer يتبعه. يتوفر إعداد كامل لـ Solid 2 في [مثال Vite + Solid](https://github.com/aymericzip/intlayer/tree/main/examples/vite-solid-app).
+
+- [مثال Vite + Solid](https://github.com/aymericzip/intlayer/tree/main/examples/vite-solid-app)
+
+</Question>
 <Question title="ما هي الحلول المختلفة المتاحة لتدويل تطبيقات Solid Start؟">
 
 - **`@solid-primitives/i18n`**: قاموس بسيط قائم على الإشارات مع دعم محدود لـ SSR.
@@ -1154,7 +1259,7 @@ node .output/server/index.mjs
 </Question>
 <Question title="هل يعمل Intlayer مع العرض من جانب الخادم (SSR) في Solid Start؟">
 
-نعم. يتم حل المحتوى أثناء SSR، وتغطي الخطوة 16 تكوين العرض المسبق لإنشاء HTML ثابت لكل لغة.
+نعم. توفّر الخطوة 7 اللغة للتطبيق على الخادم، وتضبط الخطوة 8 السمتين `lang` و`dir` هناك، لذا تحمل أول استجابة HTML اللغة الصحيحة مسبقًا، وهي ما تقرؤه برامج الزحف وروبوتات معاينة الشبكات الاجتماعية.
 
 </Question>
 <Question title="هل يؤدي تبديل اللغة إلى إعادة عرض التطبيق بالكامل؟">
@@ -1169,7 +1274,7 @@ node .output/server/index.mjs
 </Question>
 <Question title="كيف أتعامل مع صفحات 404 على المسارات المترجمة؟">
 
-توضح الخطوة 14 ذلك. يتحقق `validatePrefix` مما إذا كان مقطع اللغة في URL صالحًا، مع إرجاع حالة 404 للمسارات غير المعروفة.
+توضح الخطوة 13 ذلك. يتحقق `validatePrefix` مما إذا كان مقطع اللغة في URL صالحًا، مع إرجاع حالة 404 للمسارات غير المعروفة.
 
 </Question>
 <Question title="هل يجب تضمين اللغة في عنوان URL؟">

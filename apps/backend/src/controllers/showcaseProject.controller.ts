@@ -1,6 +1,7 @@
 import type { RouteBodyInput } from '@intlayer/backend-contract/defineRoute';
 import type { ShowcaseProjectRoutes } from '@intlayer/backend-contract/showcaseProject';
 import { logger } from '@logger';
+import { sendEmail } from '@services/email.service';
 import * as showcaseProjectService from '@services/showcase/showcaseProject.service';
 import { scanShowcaseProject as scanShowcaseProjectViaService } from '@services/showcase/showcaseScan.service';
 import {
@@ -83,6 +84,24 @@ export const submitShowcaseProject = async (
       status: 'pending_scan',
     });
 
+    const projectData = mapShowcaseProjectToAPI(newProject, userId);
+    const submitter = request.session?.user;
+
+    // Notify the Intlayer team without delaying the response
+    void sendEmail({
+      type: 'showcaseProjectSubmitted',
+      to: 'admin@intlayer.org',
+      projectName: validatedData.name,
+      websiteUrl: validatedData.url,
+      githubUrl: validatedData.githubUrl,
+      useCases: validatedData.useCases ?? [],
+      submitterName: submitter?.name ?? submitter?.email ?? userId,
+      submitterEmail: submitter?.email ?? '',
+      projectLink: `${process.env.SHOWCASE_URL}/project/${projectData.id}`,
+    }).catch((error) =>
+      logger.error('Failed to send showcase project submission email', error)
+    );
+
     const responseData = formatResponse<ShowcaseProjectAPI>({
       message: t({
         en: 'Project submitted successfully',
@@ -103,6 +122,7 @@ export const submitShowcaseProject = async (
         id: 'Proyek berhasil dikirim',
         vi: 'Dự án đã được gửi thành công',
         uk: 'Проєкт успішно надіслано',
+        'he-IL': 'הפרויקט נשלח בהצלחה',
       }),
       description: t({
         en: 'Your project has been added to the showcase. Use the Scan button to verify and enrich it.',
@@ -124,8 +144,10 @@ export const submitShowcaseProject = async (
         id: 'Proyek Anda telah ditambahkan ke showcase. Gunakan tombol Pindai untuk memverifikasi dan memperkayanya.',
         vi: 'Dự án của bạn đã được thêm vào showcase. Sử dụng nút Quét để xác minh và làm phong phú nó.',
         uk: 'Ваш проєкт додано до вітрини. Скористайтеся кнопкою Сканувати, щоб перевірити та доповнити його.',
+        'he-IL':
+          'הפרויקט שלכם נוסף לתצוגה. השתמשו בכפתור הסריקה כדי לאמת ולהעשיר אותו.',
       }),
-      data: mapShowcaseProjectToAPI(newProject, userId),
+      data: projectData,
     });
 
     return reply.send(responseData);
@@ -438,6 +460,7 @@ export const updateShowcaseProjectHandler = async (
           id: 'Proyek berhasil diperbarui',
           vi: 'Dự án đã được cập nhật thành công',
           uk: 'Проєкт успішно оновлено',
+          'he-IL': 'הפרויקט עודכן בהצלחה',
         }),
         data: mapShowcaseProjectToAPI(updated, userId),
       })

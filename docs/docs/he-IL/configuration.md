@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-11-03
+updatedAt: 2026-12-12
 priority: 8
 title: "הגדרות Intlayer (intlayer.config.ts)"
 description: למדו כיצד להגדיר את Intlayer עבור האפליקציה שלכם. הבינו את ההגדרות והאפשרויות השונות הזמינות להתאמת Intlayer לצרכים שלכם.
@@ -15,6 +15,15 @@ slugs:
   - concept
   - configuration
 history:
+  - version: 9.11.0
+    date: 2026-12-08
+    changes: "החרגת קובצי test ו-spec כברירת מחדל ב-`excludedPath`"
+  - version: 9.10.0
+    date: 2026-12-04
+    changes: "הוספת השדה `preset` לירושת קובצי הגדרות"
+  - version: 9.9.7
+    date: 2026-12-02
+    changes: "חילוץ `description` כברירת מחדל; הוספת האפשרויות `compiler.extractAttributes`, `compiler.extractComponentProps` ו-`compiler.cache`"
   - version: 9.3.3
     date: 2026-08-22
     changes: "הפעלת analytics כברירת מחדל, פעיל ברגע ש-`@intlayer/analytics` מותקן"
@@ -117,7 +126,7 @@ history:
 author: aymericzip
 ---
 
-# תיעוד הגדרות Intlayer
+# הגדרות
 
 ## סקירה כללית
 
@@ -152,6 +161,11 @@ import { z } from "zod";
  * קובץ הגדרות לדוגמה של Intlayer המציג את כל האפשרויות הזמינות.
  */
 const config: IntlayerConfig = {
+  /**
+   * מבסס את ההגדרות על קובץ הגדרות אחר של Intlayer.
+   * הנתיבים נפתרים ביחס לקובץ שמצהיר עליהם
+   */
+  preset: "../../packages/i18n/intlayer.config.ts",
   /**
    * הגדרות בינאום (Internationalization).
    */
@@ -815,9 +829,9 @@ routing: {
 
 **הגדרה בסיסית (ברירת מחדל)**:
 
-```typescript
+```typescript fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-// intlayer.config.ts
+
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
@@ -835,9 +849,9 @@ export default config;
 
 **הגדרה תואמת GDPR**:
 
-```typescript
+```typescript fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-// intlayer.config.ts
+
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
@@ -867,9 +881,9 @@ export default config;
 
 **מצב פרמטרי חיפוש (Search Parameters Mode)**:
 
-```typescript
+```typescript fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-// intlayer.config.ts
+
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
@@ -887,9 +901,9 @@ export default config;
 
 **מצב ללא קידומת עם אחסון מותאם אישית (No Prefix Mode)**:
 
-```typescript
+```typescript fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-// intlayer.config.ts
+
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
@@ -910,8 +924,7 @@ export default config;
 
 **שכתוב URL מותאם אישית עם נתיבים דינמיים**:
 
-```typescript
-// intlayer.config.ts
+```typescript fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
 import { nextjsRewrite } from "intlayer/routing";
 
@@ -947,14 +960,14 @@ export default config;
 
 הגדרות הקשורות לטיפול בתוכן בתוך האפליקציה, כולל שמות תיקיות, סיומות קבצים ותצורות נגזרות.
 
-| שדה              | תיאור                                                                            | טיפוס      | ברירת מחדל                                                                                                                                                                | דוגמה                                                                                                                                                                                 | הערה                                                                                                                     |
-| ---------------- | -------------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `watch`          | מציין אם Intlayer צריך להאזין לשינויים בקובצי הצהרת תוכן כדי לבנות מחדש מילונים. | `boolean`  | `true`                                                                                                                                                                    |                                                                                                                                                                                       |                                                                                                                          |
-| `fileExtensions` | סיומות קבצים לחיפוש בעת בניית מילונים.                                           | `string[]` | `['.content.ts', '.content.js', '.content.cjs', '.content.mjs', '.content.json', '.content.json5', '.content.jsonc', '.content.tsx', '.content.jsx']`                     | `['.data.ts', '.data.js', '.data.json']`                                                                                                                                              | התאמה אישית יכולה לסייע במניעת התנגשויות.                                                                                |
-| `contentDir`     | נתיב התיקייה שבה שמורים קובצי הגדרת תוכן (`.content.*`).                         | `string[]` | `['.']`                                                                                                                                                                   | `['src', '../../ui-library', require.resolve("@my-package/content"), '@my-package/content']`                                                                                          | משמש להאזנה לקובצי תוכן כדי לבנות מחדש מילונים.                                                                          |
-| `codeDir`        | נתיב התיקייה שבה שמור קוד המקור, ביחס לתיקיית הבסיס.                             | `string[]` | `['.']`                                                                                                                                                                   | `['src', '../../ui-library']`                                                                                                                                                         | • משמש להאזנה לקובצי קוד לצורך טרנספורמציה (ניפוי, אופטימיזציה).<br/>• הפרדה מ-`contentDir` יכולה לשפר את ביצועי הבנייה. |
-| `excludedPath`   | תיקיות שיוחרגו מחיפוש תוכן.                                                      | `string[]` | `['**/node_modules/**', '**/dist/**', '**/build/**', '**/.intlayer/**', '**/.next/**', '**/.nuxt/**', '**/.expo/**', '**/.vercel/**', '**/.turbo/**', '**/.tanstack/**']` |                                                                                                                                                                                       | מיועד ליישום עתידי.                                                                                                      |
-| `formatCommand`  | פקודה לעיצוב קובצי תוכן כאשר Intlayer כותב אותם מקומית.                          | `string`   | `undefined`                                                                                                                                                               | `'npx prettier --write "{{file}}" --log-level silent'` (Prettier), `'npx biome format "{{file}}" --write --log-level none'` (Biome), `'npx eslint --fix "{{file}}" --quiet'` (ESLint) | • `{{file}}` מוחלף בנתיב הקובץ.<br/>• אם לא הוגדר, Intlayer מזהה אוטומטית (מנסה prettier, biome, eslint).                |
+| שדה              | תיאור                                                                            | טיפוס      | ברירת מחדל                                                                                                                                                                                                                                    | דוגמה                                                                                                                                                                                                                                                  | הערה                                                                                                                              |
+| ---------------- | -------------------------------------------------------------------------------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| `watch`          | מציין אם Intlayer צריך להאזין לשינויים בקובצי הצהרת תוכן כדי לבנות מחדש מילונים. | `boolean`  | `true`                                                                                                                                                                                                                                        |                                                                                                                                                                                                                                                        |                                                                                                                                   |
+| `fileExtensions` | סיומות קבצים לחיפוש בעת בניית מילונים.                                           | `string[]` | `['.content.ts', '.content.js', '.content.cjs', '.content.mjs', '.content.json', '.content.json5', '.content.jsonc', '.content.tsx', '.content.jsx']`                                                                                         | `['.data.ts', '.data.js', '.data.json']`                                                                                                                                                                                                               | התאמה אישית יכולה לסייע במניעת התנגשויות.                                                                                         |
+| `contentDir`     | נתיב התיקייה שבה שמורים קובצי הגדרת תוכן (`.content.*`).                         | `string[]` | `['.']`                                                                                                                                                                                                                                       | `['src', '../../ui-library', require.resolve("@my-package/content"), '@my-package/content']`                                                                                                                                                           | משמש להאזנה לקובצי תוכן כדי לבנות מחדש מילונים.                                                                                   |
+| `codeDir`        | נתיב התיקייה שבה שמור קוד המקור, ביחס לתיקיית הבסיס.                             | `string[]` | `['.']`                                                                                                                                                                                                                                       | `['src', '../../ui-library']`                                                                                                                                                                                                                          | • משמש להאזנה לקובצי קוד לצורך טרנספורמציה (ניפוי, אופטימיזציה).<br/>• הפרדה מ-`contentDir` יכולה לשפר את ביצועי הבנייה.          |
+| `excludedPath`   | תבניות glob שמוחרגות מחיפוש תוכן ומסריקת קוד.                                    | `string[]` | `['**/node_modules/**', '**/dist/**', '**/build/**', '**/.intlayer/**', '**/.next/**', '**/.nuxt/**', '**/.expo/**', '**/.vercel/**', '**/.turbo/**', '**/.tanstack/**', '**/.output/**', '**/.svelte-kit/**', '**/*.test.*', '**/*.spec.*']` | `['**/node_modules/**', '**/*.stories.*']`                                                                                                                                                                                                             | • קבצים תואמים אינם נקראים כקובצי הגדרת תוכן.<br/>• תוסף VS Code לא מציע לחלץ מהם תוכן.<br/>• הגדרתו מחליפה את רשימת ברירת המחדל. |
+| `formatCommand`  | פקודה לעיצוב קובצי תוכן כאשר Intlayer כותב אותם מקומית.                          | `string`   | `undefined`                                                                                                                                                                                                                                   | `'npx oxfmt "{{file}}"'` (oxfmt), `'vp fmt "{{file}}"'` (Vite+), `'npx prettier --write "{{file}}" --log-level silent'` (Prettier), `'npx biome format "{{file}}" --write --log-level none'` (Biome), `'npx eslint --fix "{{file}}" --quiet'` (ESLint) | • `{{file}}` מוחלף בנתיב הקובץ.<br/>• אם לא הוגדר, Intlayer מזהה אוטומטית (מנסה prettier, biome, eslint).                         |
 
 ### הגדרות מערכת (System)
 
@@ -1086,13 +1099,16 @@ Intlayer תומך במספר ספקי AI לגמישות וחופש בחירה מ
 
 הגדרות השולטות במהדר של Intlayer, אשר מחלץ מילונים ישירות מתוך הרכיבים שלכם.
 
-| שדה                   | תיאור                                                                                                                                                                                                                                                                                       | טיפוס                                                                                                           | ברירת מחדל  | דוגמה                                                                                                                                                    | הערה                                                                                                                                                                                                                    |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `enabled`             | מציין אם המהדר מופעל לחילוץ מילונים.                                                                                                                                                                                                                                                        | `boolean` &#124; <br/> `'build-only'`                                                                           | `true`      | `'build-only'`                                                                                                                                           | `'build-only'` מדלג על המהדר בזמן פיתוח כדי להאיץ בנייה; רץ רק בפקודות build.                                                                                                                                           |
-| `dictionaryKeyPrefix` | קידומת למפתחות המילון שחולצו.                                                                                                                                                                                                                                                               | `string`                                                                                                        | `''`        | `'my-key-'`                                                                                                                                              | מתווסף למפתח שנוצר (המבוסס על שם הקובץ) כדי למנוע התנגשויות.                                                                                                                                                            |
-| `saveComponents`      | מציין האם לשמור את הרכיבים לאחר הטרנספורמציה שלהם.                                                                                                                                                                                                                                          | `boolean`                                                                                                       | `false`     |                                                                                                                                                          | • אם `true`, המהדר ישכתב את קובץ הרכיב בדיסק. הטרנספורמציה תהיה קבועה, ולאחר מכן ניתן להסיר את המהדר.<br/>• אם `false`, המהדר יזריק את קריאת `useIntlayer()` לקוד בפלט הבנייה בלבד, וישמור על בסיס הקוד המקורי ללא פגע. |
-| `output`              | מגדיר את נתיב קובץ הפלט. מחליף את `outputDir`. תומך במשתני תבנית: `{{fileName}}`, <br/> `{{key}}`, <br/> `{{locale}}`, <br/> `{{extension}}`, <br/> `{{componentFileName}}`, <br/> `{{componentExtension}}`, <br/> `{{format}}`, <br/> `{{componentFormat}}`, <br/> `{{componentDirPath}}`. | `boolean` &#124; <br/> `FilePathPattern` &#124; <br/> `Partial<Record<Locale, boolean &#124; FilePathPattern>>` | `undefined` | `'./{{fileName}}{{extension}}'` <br/> `'/locales/{{locale}}/{{key}}.json'` <br/> `{ en: ({ key }) => './locales/en/${key}.json', fr: '...', es: false }` | • נתיבי `./` מפוענחים ביחס לתיקיית הרכיב.<br/>• נתיבי `/` מפוענחים ביחס לשורש הפרויקט.<br/>• הכללת `{{locale}}` מייצרת מילונים נפרדים לפי שפה.<br/>• תומך בסימון אובייקט לפי שפה; `false` מדלג על אותה שפה.             |
-| `noMetadata`          | אם `true`, המהדר משמיט מטא-דאטה של מילון (מפתח, מעטפת תוכן) מהפלט.                                                                                                                                                                                                                          | `boolean`                                                                                                       | `false`     | `false` → `{"key":"my-key","content":{"key":"value"}}` <br/> `true` → `{"key":"value"}`                                                                  | • שימושי עבור פלטי JSON בפורמט i18next או ICU MessageFormat.<br/>• עובד היטב עם תוסף `loadJSON`.                                                                                                                        |
+| שדה                     | תיאור                                                                                                                                                                                                                                                                                       | טיפוס                                                                                                           | ברירת מחדל  | דוגמה                                                                                                                                                    | הערה                                                                                                                                                                                                                    |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled`               | מציין אם המהדר מופעל לחילוץ מילונים.                                                                                                                                                                                                                                                        | `boolean` &#124; <br/> `'build-only'`                                                                           | `true`      | `'build-only'`                                                                                                                                           | `'build-only'` מדלג על המהדר בזמן פיתוח כדי להאיץ בנייה; רץ רק בפקודות build.                                                                                                                                           |
+| `dictionaryKeyPrefix`   | קידומת למפתחות המילון שחולצו.                                                                                                                                                                                                                                                               | `string`                                                                                                        | `''`        | `'my-key-'`                                                                                                                                              | מתווסף למפתח שנוצר (המבוסס על שם הקובץ) כדי למנוע התנגשויות.                                                                                                                                                            |
+| `saveComponents`        | מציין האם לשמור את הרכיבים לאחר הטרנספורמציה שלהם.                                                                                                                                                                                                                                          | `boolean`                                                                                                       | `false`     |                                                                                                                                                          | • אם `true`, המהדר ישכתב את קובץ הרכיב בדיסק. הטרנספורמציה תהיה קבועה, ולאחר מכן ניתן להסיר את המהדר.<br/>• אם `false`, המהדר יזריק את קריאת `useIntlayer()` לקוד בפלט הבנייה בלבד, וישמור על בסיס הקוד המקורי ללא פגע. |
+| `output`                | מגדיר את נתיב קובץ הפלט. מחליף את `outputDir`. תומך במשתני תבנית: `{{fileName}}`, <br/> `{{key}}`, <br/> `{{locale}}`, <br/> `{{extension}}`, <br/> `{{componentFileName}}`, <br/> `{{componentExtension}}`, <br/> `{{format}}`, <br/> `{{componentFormat}}`, <br/> `{{componentDirPath}}`. | `boolean` &#124; <br/> `FilePathPattern` &#124; <br/> `Partial<Record<Locale, boolean &#124; FilePathPattern>>` | `undefined` | `'./{{fileName}}{{extension}}'` <br/> `'/locales/{{locale}}/{{key}}.json'` <br/> `{ en: ({ key }) => './locales/en/${key}.json', fr: '...', es: false }` | • נתיבי `./` מפוענחים ביחס לתיקיית הרכיב.<br/>• נתיבי `/` מפוענחים ביחס לשורש הפרויקט.<br/>• הכללת `{{locale}}` מייצרת מילונים נפרדים לפי שפה.<br/>• תומך בסימון אובייקט לפי שפה; `false` מדלג על אותה שפה.             |
+| `noMetadata`            | אם `true`, המהדר משמיט מטא-דאטה של מילון (מפתח, מעטפת תוכן) מהפלט.                                                                                                                                                                                                                          | `boolean`                                                                                                       | `false`     | `false` → `{"key":"my-key","content":{"key":"value"}}` <br/> `true` → `{"key":"value"}`                                                                  | • שימושי עבור פלטי JSON בפורמט i18next או ICU MessageFormat.<br/>• עובד היטב עם תוסף `loadJSON`.                                                                                                                        |
+| `extractAttributes`     | מאפיינים שמחולצים מכל רכיב, בנוסף ל-`title`, `description`, `placeholder`, `alt`, `aria-label` ו-`label`.                                                                                                                                                                                   | `string[]`                                                                                                      | `undefined` | `['subtitle', 'tooltip']`                                                                                                                                | • חל על רכיבי React, Vue ו-Svelte.                                                                                                                                                                                      |
+| `extractComponentProps` | מחלץ גם props מחרוזת דמויי טקסט חופשי של רכיבים (`<SettingsRow hint="Shown in the sidebar" />`).                                                                                                                                                                                            | `boolean`                                                                                                       | `false`     | `true`                                                                                                                                                   | • רק ברכיבים ששמם מתחיל באות גדולה, עבור ערכים בני שתי מילים ומעלה.<br/>• props של מזהים ושל עיצוב לעולם אינם מחולצים: `className`, `variant`, `href`, `*Id`, `data-*`, `on*`…                                          |
+| `cache`                 | משתמש מחדש בחילוץ של רכיב כאשר לא קוד המקור שלו, לא תצורת המהדר ולא הצהרת התוכן שלו השתנו מאז הבנייה האחרונה.                                                                                                                                                                               | `boolean`                                                                                                       | `true`      | `false`                                                                                                                                                  | • התוצאות נשמרות ב-`.intlayer/cache/compiler`.<br/>• עריכת רכיב או קובץ התוכן שלו מחלצת מחדש רק את הרכיב הזה.                                                                                                           |
 
 ### סכמות מותאמות אישית (Custom Schemas)
 
@@ -1113,6 +1129,11 @@ Intlayer תומך במספר ספקי AI לגמישות וחופש בחירה מ
 <Question title="היכן צריך להימצא הקובץ intlayer.config.ts?">
 
 בשורש הפרויקט שלכם, לצד `package.json`.‏ Intlayer מקבל גם `intlayer.config.js`,‏ `intlayer.config.mjs`,‏ `intlayer.config.cjs` ו-JSON, כך שהקובץ תואם לכל מערכת מודולים שבה הפרויקט שלכם משתמש.
+
+</Question>
+<Question title="האם כמה אפליקציות ב-monorepo יכולות לחלוק הגדרות אחת?">
+
+כן. שימו את ההגדרות המשותפות (שפות, ספק AI…) בקובץ אחד, ואז הפנו אליו את השדה `preset` של כל אפליקציה: `preset: "../../packages/i18n/intlayer.config.ts"`. כל אפליקציה מצהירה רק על מה ששונה, והערכים שלה גוברים.
 
 </Question>
 <Question title="כמה בינאום (i18n) מוסיף לגודל ה-bundle שלי?">

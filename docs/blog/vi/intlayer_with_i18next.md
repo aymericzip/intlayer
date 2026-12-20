@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-24
-updatedAt: 2025-11-01
+updatedAt: 2026-12-10
 priority: 8
 title: "Tự động hóa bản dịch JSON i18next với Intlayer"
 description: Tự động hóa bản dịch JSON của bạn với Intlayer và i18next để nâng cao quốc tế hóa trong các ứng dụng JavaScript.
@@ -65,10 +65,6 @@ Hướng dẫn này sẽ chỉ cho bạn cách tận dụng hệ thống khai b�
 > Để hiểu các thư viện này đến từ đâu, hãy đọc lịch sử i18n trong JavaScript.
 
 - [Lịch sử i18n trong JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/history_of_i18n.md)
-
-## Mục lục
-
-<TOC/>
 
 ## Hướng dẫn từng bước để thiết lập Intlayer với i18next
 

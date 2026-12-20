@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-10-08
+updatedAt: 2026-12-08
 priority: 8
 title: "Pliki deklaracji treści dla każdego locale"
 description: Dowiedz się, jak deklarować zawartość per locale w Intlayer. Postępuj zgodnie z dokumentacją, aby zrozumieć różne formaty i przypadki użycia.
@@ -138,7 +138,7 @@ Ten format jest przydatny, gdy:
 Możesz również podzielić tłumaczenia na indywidualne pliki dla poszczególnych lokalizacji, określając pole locale:
 
 ```tsx fileName="hello-world.en.content.ts" contentDeclarationFormat=["typescript", "esm", "cjs"]
-import { t, Locales, type Dictionary } from "intlayer";
+import { Locales, type Dictionary } from "intlayer";
 
 const helloWorldContent = {
   key: "hello-world",
@@ -150,7 +150,7 @@ export default helloWorldContent;
 ```
 
 ```tsx fileName="hello-world.es.content.ts" contentDeclarationFormat={["typescript", "esm"]}
-import { t, Locales, type Dictionary } from "intlayer";
+import { Locales, type Dictionary } from "intlayer";
 
 const helloWorldContent = {
   key: "hello-world",
@@ -200,7 +200,7 @@ To rozwiązanie jest szczególnie przydatne, gdy:
 Oto plik deklaracji zawartości wielojęzycznej:
 
 ```tsx fileName="Components/MyComponent/index.content.ts"
-import { t, type Dictionary } from "intlayer";
+import { Locales, type Dictionary } from "intlayer";
 
 const helloWorldContent = {
   key: "hello-world",

@@ -8,6 +8,7 @@ import {
   type GetConfigurationOptions,
   getConfiguration,
 } from '@intlayer/config/node';
+import { normalizePath } from '@intlayer/config/utils';
 import { getUnmergedDictionaries } from '@intlayer/dictionaries-entry/unmerged';
 import { RelativePattern, Uri, window, workspace } from 'vscode';
 import { invalidateConfigurationCaches } from '../utils/cacheInvalidation';
@@ -98,7 +99,8 @@ export const extractCommand = async (resource?: Uri): Promise<void> => {
         const segments = pattern
           .split('/')
           .filter((segment) => !segment.includes('*') && segment.length > 0);
-        const parts = dirPath.split('/');
+        // `resolve` yields `\` separators on Windows
+        const parts = normalizePath(dirPath).split('/');
 
         return segments.some((seg) => parts.includes(seg));
       });

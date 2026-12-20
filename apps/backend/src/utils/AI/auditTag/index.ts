@@ -9,6 +9,7 @@ import {
 } from '@intlayer/ai';
 import type { AuditTagResultData } from '@intlayer/backend-contract/ai';
 import type { TagAPI } from '@intlayer/backend-contract/tag';
+import { fillPromptTemplate } from '@intlayer/config/utils';
 import { logger } from '@logger';
 import type { Dictionary } from '@/types/dictionary.types';
 
@@ -41,13 +42,10 @@ export const auditTag = async ({
   aiConfig,
   applicationContext,
 }: AuditOptions): Promise<TranslateJSONResultData | undefined> => {
-  // Prepare the prompt for AI by replacing placeholders with actual values.
-  const prompt = CHAT_GPT_PROMPT.replace(
-    '{{tag.description}}',
-    tag.description ?? ''
-  )
-    .replace('{{tag.key}}', tag.key)
-    .replace('{{applicationContext}}', applicationContext ?? '');
+  // The tag itself is sent in the user message
+  const prompt = fillPromptTemplate(CHAT_GPT_PROMPT, {
+    applicationContext: applicationContext ?? '',
+  });
 
   // Use the AI SDK to generate the completion
   const { text: newContent, usage } = await generateText({

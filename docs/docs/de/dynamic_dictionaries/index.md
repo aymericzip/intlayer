@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-09-27
+updatedAt: 2026-12-07
 priority: 8
 title: "Dynamische Wörterbücher: Collections und Varianten"
 description: Überblick über die Funktionen für dynamische Wörterbücher von Intlayer, Sammlungen und Varianten, zum Erstellen flexibler, zur Laufzeit gesteuerter i18n-Inhalte.
@@ -15,12 +15,15 @@ slugs:
   - concept
   - dynamic-dictionaries
 history:
-  - version: 9.0.0
-    date: 2026-06-12
-    changes: "Veröffentlichung der Funktion für dynamische Wörterbücher"
+  - version: 9.10.0
+    date: 2026-12-07
+    changes: "Build-Optimierung und Ladeverhalten ergänzt"
   - version: 9.1.0
     date: 2026-06-26
     changes: "Dynamische Datensätze in Varianten zusammengeführt, `variant` akzeptiert jetzt einen String oder ein Objekt"
+  - version: 9.0.0
+    date: 2026-06-12
+    changes: "Veröffentlichung der Funktion für dynamische Wörterbücher"
 author: aymericzip
 ---
 

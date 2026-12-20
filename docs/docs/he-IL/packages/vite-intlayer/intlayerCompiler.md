@@ -40,8 +40,7 @@ author: aymericzip
 
 הפעל את המהדר דרך תצורת ה-Intlayer שלך:
 
-```ts
-// intlayer.config.ts
+```ts fileName="intlayer.config.ts"
 import { defineConfig } from "intlayer";
 
 export default defineConfig({
@@ -54,8 +53,7 @@ export default defineConfig({
 
 לאחר מכן השתמש בתוסף הסטנדרטי ללא רישום נוסף:
 
-```ts
-// vite.config.ts
+```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
 
@@ -66,8 +64,7 @@ export default defineConfig({
 
 ### באופן עצמאי (כאשר נדרש)
 
-```ts
-// vite.config.ts
+```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import { intlayerCompiler } from "vite-intlayer";
 

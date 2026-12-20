@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { buildPageDetection } from './buildPageDetection';
 import type { RawPageSignals } from './types';
 

@@ -1,0 +1,4 @@
+[test]
+pathIgnorePatterns = ["**/dist/**"]
+environment = "jsdom"
+preload = ["./test/setup.ts"]

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-30
-updatedAt: 2026-09-27
+updatedAt: 2026-12-11
 priority: 8
 title: "Docker से Intlayer सेल्फ-होस्ट करें"
 description: "Intlayer को अपने इंफ्रास्ट्रक्चर पर चलाएँ: डेस्कटॉप ऐप, ऑल-इन-वन Docker कंटेनर या Docker Compose स्टैक, बिना क्लाउड अकाउंट के।"
@@ -23,11 +23,11 @@ author: aymericzip
 
 Intlayer आपके अपने बुनियादी ढांचे पर चल सकता है, किसी Intlayer Cloud खाते की आवश्यकता नहीं है। तीन सेटअप उपलब्ध हैं, जो सभी एक ही इंस्टॉलर (`install.sh`, Windows पर `install.ps1`, या `npx intlayer init infra`) द्वारा प्रबंधित होते हैं:
 
-| Setup               | What it is                                                                       | Pick it for                                            |
-| ------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| **डेस्कटॉप ऐप**     | macOS, Linux और Windows के लिए नेटिव डैशबोर्ड                                    | एक स्थानीय क्लाइंट, कुछ भी होस्ट करने की आवश्यकता नहीं |
-| **ऑल-इन-वन Docker** | डैशबोर्ड, API, MongoDB, Redis और MinIO एक **एकल कंटेनर** में                     | परीक्षण और छोटे एकल-मशीन इंस्टॉलेशन                    |
-| **Docker Compose**  | **प्रति सेवा एक कंटेनर**, प्रत्येक डेटास्टोर को प्रबंधित सेवा से बदला जा सकता है | प्रोडक्शन, स्केलिंग, प्रबंधित डेटाबेस                  |
+| Setup               | What it is                                                         | Pick it for                                    |
+| ------------------- | ------------------------------------------------------------------ | ---------------------------------------------- |
+| **डेस्कटॉप ऐप**       | macOS, Linux और Windows के लिए नेटिव डैशबोर्ड                          | एक स्थानीय क्लाइंट, कुछ भी होस्ट करने की आवश्यकता नहीं |
+| **ऑल-इन-वन Docker** | डैशबोर्ड, API, MongoDB, Redis और MinIO एक **एकल कंटेनर** में             | परीक्षण और छोटे एकल-मशीन इंस्टॉलेशन                 |
+| **Docker Compose**  | **प्रति सेवा एक कंटेनर**, प्रत्येक डेटास्टोर को प्रबंधित सेवा से बदला जा सकता है | प्रोडक्शन, स्केलिंग, प्रबंधित डेटाबेस                   |
 
 ## Table of Contents
 
@@ -87,7 +87,7 @@ npx intlayer init infra --mode desktop
 
 - **Node.js**: ऐप डैशबोर्ड सर्वर को एम्बेड करता है और इसे मशीन के `node` बाइनरी के साथ शुरू करता है। यदि ऐप नहीं खुलता है तो इसे [nodejs.org](https://nodejs.org) से इंस्टॉल करें।
 
-> प्रकाशित डेस्कटॉप बिल्ड Intlayer Cloud बैकएंड से संचार करता है। इसे सेल्फ-होस्टेड बैकएंड पर इंगित करने के लिए ऐप को आपके API पर सेट `VITE_BACKEND_URL` के साथ फिर से बनाने की आवश्यकता होती है, [सीमाएँ](#limitations) देखें।
+> प्रकाशित डेस्कटॉप बिल्ड Intlayer Cloud बैकएंड से संचार करता है। इसे सेल्फ-होस्टेड बैकएंड पर इंगित करने के लिए ऐप को आपके API पर सेट `VITE_BACKEND_URL` के साथ फिर से बनाने की आवश्यकता होती है, [सीमाएँ](#सीमाएँ) देखें।
 
 </Tab>
 <Tab label="ऑल-इन-वन Docker" value="docker">
@@ -108,21 +108,22 @@ npx intlayer init infra --mode desktop
       (1-node RS)              minio:9001
 ```
 
-| सेवा        | होस्ट पोर्ट                 | उद्देश्य                                            |
-| ----------- | --------------------------- | --------------------------------------------------- |
-| **app**     | `3000`                      | डैशबोर्ड (CMS UI)                                   |
-| **backend** | `3100`                      | REST API (`/health` एंडपॉइंट)                       |
-| **mongo**   | आंतरिक                      | MongoDB 8, एकल-नोड प्रतिकृति सेट `rs0`              |
-| **redis**   | आंतरिक                      | कार्य कतारें (BullMQ) और कैशिंग                     |
-| **minio**   | `9000` (S3), `9001` (कंसोल) | अवतार और स्क्रीनशॉट के लिए S3-संगत ऑब्जेक्ट स्टोरेज |
+| सेवा         | होस्ट पोर्ट     | उद्देश्य                                                          |
+| ----------- | ------------- | -------------------------------------------------------------- |
+| **app**     | `3000`        | डैशबोर्ड (CMS UI)                                                |
+| **backend** | `3100`        | REST API (`/health` एंडपॉइंट)                                    |
+| **mongo**   | आंतरिक         | MongoDB 8, एकल-नोड प्रतिकृति सेट `rs0`                            |
+| **redis**   | आंतरिक         | कार्य कतारें (BullMQ) और कैशिंग                                     |
+| **minio**   | `9001` (कंसोल) | अवतार और स्क्रीनशॉट के लिए S3-संगत ऑब्जेक्ट स्टोरेज                     |
+| **mailpit** | `8025`        | ट्रायल के लिए mail catcher, केवल `MAIL_CATCHER=true` होने पर सक्रिय |
 
-बूट क्रम s6 निर्भरताओं द्वारा प्रबंधित किया जाता है (`mongod` → प्रतिकृति-सेट आरंभ, `minio` → बकेट निर्माण, फिर `backend`, फिर `app`), और सेवाएं समाप्त होने पर पुनरारंभ होती हैं, इसलिए पहला बूट स्वचालित रूप से ठीक हो जाता है।
+बूट क्रम s6 निर्भरताओं द्वारा प्रबंधित किया जाता है (`mongod` → प्रतिकृति-सेट आरंभ, `minio` → बकेट निर्माण, फिर `backend`, फिर `app`), और सेवाएं समाप्त होने पर पुनरारंभ होती हैं, इसलिए पहला बूट स्वचालित रूप से ठीक हो जाता है। ब्राउज़र कभी सीधे MinIO तक नहीं पहुँचता: अवतार, स्क्रीनशॉट और एसेट API से लोड होते हैं (`BACKEND_URL/s3/…`)।
 
 ### पूर्वापेक्षाएँ
 
 - **Docker** ≥ 24: इंस्टॉलर इसे इंस्टॉल करने की पेशकश करता है (Linux पर [get.docker.com](https://get.docker.com) के माध्यम से, macOS पर Homebrew)। Windows पर, पहले [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/) (WSL 2 बैकएंड) इंस्टॉल करें।
-- होस्ट पर पोर्ट `3000`, `3100`, `9000` और `9001` खाली होने चाहिए। MinIO `9000` ब्राउज़र द्वारा सुलभ रहना चाहिए क्योंकि संपत्तियां सीधे `S3_PUBLIC_URL` से लोड होती हैं।
-- एक मेलर: [Resend](https://resend.com) API कुंजी या एक SMTP रिले।
+- होस्ट पर पोर्ट `3000`, `3100` और `9001` खाली होने चाहिए।
+- एक मेलर: [Resend](https://resend.com) API कुंजी या एक SMTP रिले। ट्रायल के लिए, [बिल्ट-इन mail catcher](#ग्लोबल-मेलर) इसकी जगह ले सकता है।
 
 ### 1. इंस्टॉल करें
 
@@ -158,27 +159,15 @@ npx intlayer init infra --mode docker
 
 इंस्टॉलर निम्नलिखित पूछता है (किसी सुझाव को स्वीकार करने के लिए Enter दबाएँ, हर उत्तर को बाद में फ़ाइल में बदला जा सकता है):
 
-- वह **डोमेन** जिस पर Intlayer सर्व किया जाता है। `localhost` पर बने रहने के लिए इसे खाली छोड़ दें। `example.org` जैसे डोमेन के साथ, यह डैशबोर्ड के लिए `https://cms.example.org`, API के लिए `https://back.example.org` और ऑब्जेक्ट स्टोरेज के लिए `https://s3.example.org/intlayer` सुझाता है, और `DOMAIN`, `APP_URL`, `BACKEND_URL` तथा `S3_PUBLIC_URL` लिखता है। आगे के चरणों के लिए [कस्टम डोमेन](#custom-domain) देखें।
+- वह **डोमेन** जिस पर Intlayer सर्व किया जाता है। `localhost` पर बने रहने के लिए इसे खाली छोड़ दें। `example.org` जैसे डोमेन के साथ, यह डैशबोर्ड के लिए `https://cms.example.org` और API के लिए `https://back.example.org` सुझाता है, और `DOMAIN`, `APP_URL` तथा `BACKEND_URL` लिखता है। आगे के चरणों के लिए [कस्टम डोमेन](#कस्टम-डोमेन) देखें।
 - **मेलर**: Resend (API कुंजी) या एक SMTP रिले (होस्ट, पोर्ट, क्रेडेंशियल), साथ ही प्रेषक का पता। इसे छोड़ा जा सकता है और बाद में हाथ से किया जा सकता है।
 - AI सुविधाओं के लिए एक वैकल्पिक **OpenAI API कुंजी**।
 
-टर्मिनल के बिना (उदाहरण के लिए जब स्क्रिप्ट CI से चलाई जाती है), प्रश्न छोड़ दिए जाते हैं और केवल रहस्य उत्पन्न होते हैं। `intlayer.env` खोलें और Resend **या** SMTP हाथ से भरें (विवरण के लिए [ग्लोबल मेलर](#global-mailer) देखें):
-
-```sh fileName="intlayer.env"
-# Option A: Resend
-RESEND_API_KEY=<your-resend-key>
-
-# Option B: SMTP (takes over from Resend as soon as MAIL_SMTP_HOST is set)
-MAIL_SMTP_HOST=smtp.example.com
-MAIL_SMTP_PORT=587
-MAIL_SMTP_USER=<user>
-MAIL_SMTP_PASSWORD=<password>
-MAIL_FROM=Intlayer <no-reply@example.com>
-```
+टर्मिनल के बिना (उदाहरण के लिए जब स्क्रिप्ट CI से चलाई जाती है), प्रश्न छोड़ दिए जाते हैं और केवल रहस्य उत्पन्न होते हैं। `intlayer.env` खोलें और Resend **या** SMTP हाथ से भरें (विवरण के लिए [ग्लोबल मेलर](#ग्लोबल-मेलर) देखें)।
 
 ### 3. चलाएं
 
-यह इंस्टॉलर द्वारा प्रिंट किया गया रन कमांड है (कस्टम डोमेन के साथ, इससे पहले वह `docker build` चलता है जो `intlayer/cms-all:custom` बनाता है, [कस्टम डोमेन](#custom-domain) देखें):
+यह इंस्टॉलर द्वारा प्रिंट किया गया रन कमांड है (कस्टम डोमेन के साथ, इससे पहले वह `docker build` चलता है जो `intlayer/cms-all:custom` बनाता है, [कस्टम डोमेन](#कस्टम-डोमेन) देखें):
 
 <Tabs group="os">
 <Tab label="macOS / Linux" value="unix">
@@ -186,7 +175,7 @@ MAIL_FROM=Intlayer <no-reply@example.com>
 ```sh
 docker run -d --name intlayer \
   --restart unless-stopped \
-  -p 3000:3000 -p 3100:3100 -p 9000:9000 -p 9001:9001 \
+  -p 3000:3000 -p 3100:3100 -p 9001:9001 \
   -v intlayer-data:/data \
   --env-file ./intlayer.env \
   intlayer/cms-all:latest
@@ -198,7 +187,7 @@ docker run -d --name intlayer \
 ```powershell
 docker run -d --name intlayer `
   --restart unless-stopped `
-  -p 3000:3000 -p 3100:3100 -p 9000:9000 -p 9001:9001 `
+  -p 3000:3000 -p 3100:3100 -p 9001:9001 `
   -v intlayer-data:/data `
   --env-file ./intlayer.env `
   intlayer/cms-all:latest
@@ -212,11 +201,13 @@ CLI इंस्टॉलर चलाता है जो अन्य टै�
 </Tab>
 </Tabs>
 
-**http://localhost:3000** (या अपना डैशबोर्ड URL) खोलें और [प्रथम-रन सेटअप](#first-run-setup) का पालन करें। पहला बूट प्रतिकृति सेट और बकेट को इनिशियलाइज़ करता है, इसलिए इसे एक मिनट का समय दें।
+**http://localhost:3000** (या अपना डैशबोर्ड URL) खोलें और [प्रथम-रन सेटअप](#प्रथम-रन-सेटअप) का पालन करें। पहला बूट प्रतिकृति सेट और बकेट को इनिशियलाइज़ करता है, इसलिए इसे एक मिनट का समय दें।
+
+`MAIL_CATCHER=true` होने पर, [mail catcher](#ग्लोबल-मेलर) तक पहुँचने के लिए `-p 8025:8025` भी जोड़ें।
 
 ### बैकअप और अपग्रेड
 
-सभी स्थिति `intlayer-data` वॉल्यूम (`/data/mongo`, `/data/redis`, `/data/minio`) में रखी जाती है।
+सभी स्थिति `intlayer-data` वॉल्यूम (`/data/mongo`, `/data/redis`, `/data/minio`, `/data/mailpit`) में रखी जाती है।
 
 ```sh
 # Backup (stop the container first so MongoDB's files are consistent)
@@ -244,25 +235,25 @@ docker run --rm -v intlayer-data:/data -v "$(pwd)":/backup busybox tar xzf /back
  (localhost)    └─────────┬─────────┘
           ┌───────────────┼───────────────┐
           ▼               ▼               ▼
-     mongo:27017     redis:6379      minio:9000 ◀── browser (assets)
+     mongo:27017     redis:6379      minio:9000
      (1-node RS)                     minio:9001
 ```
 
-| सेवा         | इमेज                    | भूमिका                                                                               |
-| ------------ | ----------------------- | ------------------------------------------------------------------------------------ |
-| `app`        | `intlayer/cms-frontend` | `:3000` पर डैशबोर्ड; बैकएंड के स्वस्थ होने की प्रतीक्षा करता है                      |
-| `backend`    | `intlayer/cms-backend`  | Chromium के साथ `:3100` पर API; Mongo, Redis और MinIO बकेट की प्रतीक्षा करता है      |
-| `mongo`      | `mongo:8`               | एकल-नोड प्रतिकृति सेट `rs0`, अपने स्वयं के स्वास्थ्य परीक्षण द्वारा प्रारंभ किया गया |
+| सेवा          | इमेज                     | भूमिका                                                                      |
+| ------------ | ----------------------- | -------------------------------------------------------------------------- |
+| `app`        | `intlayer/cms-frontend` | `:3000` पर डैशबोर्ड; बैकएंड के स्वस्थ होने की प्रतीक्षा करता है                       |
+| `backend`    | `intlayer/cms-backend`  | Chromium के साथ `:3100` पर API; Mongo, Redis और MinIO बकेट की प्रतीक्षा करता है |
+| `mongo`      | `mongo:8`               | एकल-नोड प्रतिकृति सेट `rs0`, अपने स्वयं के स्वास्थ्य परीक्षण द्वारा प्रारंभ किया गया     |
 | `redis`      | `redis:8-alpine`        | कतारें और कैशिंग, केवल-जोड़ें (append-only) दृढ़ता                                   |
-| `minio`      | `quay.io/minio/minio`   | `:9000` पर S3 स्टोरेज, `:9001` पर कंसोल                                              |
-| `minio-init` | `quay.io/minio/mc`      | वन-शॉट: बकेट और उसकी अज्ञात डाउनलोड नीति बनाता है                                    |
+| `minio`      | `quay.io/minio/minio`   | `:9000` पर S3 स्टोरेज, `:9001` पर कंसोल                                       |
+| `minio-init` | `quay.io/minio/mc`      | वन-शॉट: निजी बकेट बनाता है                                                   |
 
 डेटा `intlayer_mongo-data`, `intlayer_redis-data` और `intlayer_minio-data` वॉल्यूम में संग्रहीत किया जाता है। सेवा कनेक्शन (`MONGODB_URI`, `REDIS_URL`, `S3_ENDPOINT`, सर्वर-साइड रेंडरिंग के लिए आंतरिक बैकएंड URL) compose फ़ाइल में तय होते हैं और `.env` पर प्राथमिकता लेते हैं, जो केवल रहस्यों और वैकल्पिक एकीकरणों को रखता है।
 
 ### पूर्वापेक्षाएँ
 
 - **Docker** ≥ 24 (Compose प्लगइन के साथ): इंस्टॉलर इसे Linux और macOS पर स्थापित करने की पेशकश करता है। Windows पर, पहले [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/) (WSL 2 बैकएंड) स्थापित करें।
-- होस्ट पर पोर्ट `3000`, `3100`, `9000` और `9001` खाली होने चाहिए।
+- होस्ट पर पोर्ट `3000`, `3100` और `9001` खाली होने चाहिए।
 - एक मेलर: [Resend](https://resend.com) API कुंजी या एक SMTP रिले।
 
 ### 1. इंस्टॉल करें
@@ -315,7 +306,7 @@ npx intlayer init infra --mode compose
 
 ### 2. मेलर कॉन्फ़िगर करें
 
-यदि आपने मेलर वाला प्रश्न छोड़ दिया था, तो ऑल-इन-वन कंटेनर की तरह ही `intlayer/.env` में Resend **या** SMTP भरें ([ग्लोबल मेलर](#global-mailer) देखें)।
+यदि आपने मेलर वाला प्रश्न छोड़ दिया था, तो ऑल-इन-वन कंटेनर की तरह ही `intlayer/.env` में Resend **या** SMTP भरें ([ग्लोबल मेलर](#ग्लोबल-मेलर) देखें)। बिल्ट-इन mail catcher केवल ऑल-इन-वन इमेज में उपलब्ध है।
 
 ### 3. चलाएं
 
@@ -323,9 +314,9 @@ npx intlayer init infra --mode compose
 cd intlayer && docker compose up -d
 ```
 
-कस्टम डोमेन के साथ, इंस्टॉलर `docker-compose.build.yml` भी डाउनलोड करता है और स्टार्ट कमांड `docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build` बन जाता है ([कस्टम डोमेन](#custom-domain) देखें)।
+कस्टम डोमेन के साथ, इंस्टॉलर `docker-compose.build.yml` भी डाउनलोड करता है और स्टार्ट कमांड `docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build` बन जाता है ([कस्टम डोमेन](#कस्टम-डोमेन) देखें)।
 
-**http://localhost:3000** (या अपना डैशबोर्ड URL) खोलें और [प्रथम-रन सेटअप](#first-run-setup) का पालन करें।
+**http://localhost:3000** (या अपना डैशबोर्ड URL) खोलें और [प्रथम-रन सेटअप](#प्रथम-रन-सेटअप) का पालन करें।
 
 ### प्रबंधित डेटास्टोर
 
@@ -338,7 +329,6 @@ services:
       MONGODB_URI: mongodb+srv://user:password@cluster0.xxxxx.mongodb.net/intlayer
       REDIS_URL: rediss://default:password@redis.example.com:6380
       S3_ENDPOINT: https://s3.eu-west-1.amazonaws.com
-      S3_PUBLIC_URL: https://intlayer-assets.s3.eu-west-1.amazonaws.com
 ```
 
 `S3_ACCESS_KEY_ID` / `S3_SECRET_ACCESS_KEY` / `S3_BUCKET_NAME` किसी भी S3-संगत प्रदाता के खिलाफ काम करते हैं।
@@ -356,7 +346,7 @@ cd docker/selfhost
 docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
 ```
 
-क्लोन के बिना, `.env` में `INTLAYER_BUILD_CONTEXT=https://github.com/aymericzip/intlayer.git#main` सेट करके बिल्ड कॉन्टेक्स्ट को सीधे रिपॉजिटरी पर इंगित करें। डैशबोर्ड के `VITE_*` बिल्ड आर्ग्स उसी फ़ाइल के `DOMAIN`, `APP_URL` और `BACKEND_URL` का अनुसरण करते हैं, और इसी तरह एक [कस्टम डोमेन](#custom-domain) लागू किया जाता है।
+क्लोन के बिना, `.env` में `INTLAYER_BUILD_CONTEXT=https://github.com/aymericzip/intlayer.git#main` सेट करके बिल्ड कॉन्टेक्स्ट को सीधे रिपॉजिटरी पर इंगित करें। डैशबोर्ड के `VITE_*` बिल्ड आर्ग्स उसी फ़ाइल के `DOMAIN`, `APP_URL` और `BACKEND_URL` का अनुसरण करते हैं, और इसी तरह एक [कस्टम डोमेन](#कस्टम-डोमेन) लागू किया जाता है।
 
 ### बैकअप और अपग्रेड
 
@@ -395,21 +385,20 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
 | `INTLAYER_DATA_VOLUME`    | `intlayer-data`           | docker     | Named volume mounted at `/data`                            |
 | `INTLAYER_APP_PORT`       | `3000`                    | docker     | Host port for the dashboard                                |
 | `INTLAYER_API_PORT`       | `3100`                    | docker     | Host port for the API                                      |
-| `INTLAYER_S3_PORT`        | `9000`                    | docker     | Host port for the MinIO S3 API                             |
 | `INTLAYER_CONSOLE_PORT`   | `9001`                    | docker     | Host port for the MinIO console                            |
 | `INTLAYER_COMPOSE_DIR`    | `./intlayer`              | compose    | Where `docker-compose.yml` and `.env` are written          |
 | `INTLAYER_SELFHOST_REF`   | `main`                    | both       | Git ref the compose file and env template are fetched from |
 | `INTLAYER_BUILD_CONTEXT`  | `…/intlayer.git#main`     | both       | Build context used when a custom domain requires a rebuild |
 | `INTLAYER_CUSTOM_IMAGE`   | `intlayer/cms-all:custom` | docker     | Tag of the all-in-one image built for a custom domain      |
 
-> पोर्ट चर मैपिंग के केवल **होस्ट** पक्ष को बदलते हैं। प्रकाशित इमेज में `http://localhost:3000`, `http://localhost:3100` और `http://localhost:9000` डैशबोर्ड बंडल में संकलित होते हैं, इसलिए जब तक आप अपनी खुद की इमेज नहीं बनाते, तब तक डिफ़ॉल्ट रखें, [सीमाएँ](#limitations) देखें।
+> पोर्ट चर मैपिंग के केवल **होस्ट** पक्ष को बदलते हैं। प्रकाशित इमेज में `http://localhost:3000` और `http://localhost:3100` डैशबोर्ड बंडल में संकलित होते हैं, इसलिए जब तक आप अपनी खुद की इमेज नहीं बनाते, तब तक डिफ़ॉल्ट रखें, [सीमाएँ](#सीमाएँ) देखें।
 
 ## प्रथम-रन सेटअप
 
 एक नए इंस्टेंस (खाली डेटाबेस) पर डैशबोर्ड खोलने पर स्वचालित रूप से **`/init`** पर पुनर्निर्देशित किया जाएगा:
 
 1. पहला खाता बनाएं। चूंकि उपयोगकर्ता संग्रह खाली है, इसलिए यह खाता स्वचालित रूप से **सुपर एडमिन** में पदोन्नत हो जाता है।
-2. आपके Resend या SMTP रिले के माध्यम से एक सत्यापन ईमेल भेजा जाता है। ईमेल सत्यापन **अनिवार्य** है, यही कारण है कि शुरू करने से पहले एक मेलर कॉन्फ़िगर किया जाना चाहिए।
+2. आपके Resend या SMTP रिले के माध्यम से एक सत्यापन ईमेल भेजा जाता है। ईमेल सत्यापन **अनिवार्य** है, यही कारण है कि शुरू करने से पहले एक मेलर कॉन्फ़िगर किया जाना चाहिए। सत्यापन स्क्रीन वह पता दिखाती है जिस पर ईमेल भेजा गया था। मेलर के बिना, साइन-अप "Email delivery not configured" त्रुटि के साथ रुक जाता है।
 3. ईमेल में दिए गए लिंक पर क्लिक करें और साइन इन करें।
 
 एक बार व्यवस्थापक मौजूद होने के बाद, `/init` सामान्य साइन-इन पृष्ठ पर पुनर्निर्देशित करता है।
@@ -420,31 +409,30 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
 
 ### आवश्यक
 
-| Variable               | Example       | Description                                                                                                                                   |
-| ---------------------- | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `BETTER_AUTH_SECRET`   | _(generated)_ | 32-byte secret for session signing                                                                                                            |
-| `S3_SECRET_ACCESS_KEY` | _(generated)_ | Secret for the bundled MinIO                                                                                                                  |
-| `RESEND_API_KEY`       | _(your key)_  | Transactional email via Resend. Required for first-run setup unless an SMTP relay is configured instead (see [Global mailer](#global-mailer)) |
+| Variable               | Example       | Description                                                                                                                               |
+| ---------------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `BETTER_AUTH_SECRET`   | _(generated)_ | 32-byte secret for session signing                                                                                                        |
+| `S3_SECRET_ACCESS_KEY` | _(generated)_ | Secret for the bundled MinIO                                                                                                              |
+| `RESEND_API_KEY`       | _(your key)_  | Transactional email via Resend. Required for first-run setup unless an SMTP relay is configured instead (see [Global mailer](#ग्लोबल-मेलर)) |
 
 > all-in-one इमेज खाली `S3_SECRET_ACCESS_KEY` भी स्वीकार करती है: यह पहली बार शुरू होने पर एक कुंजी बनाती है और उसे `/data/.s3-secret-access-key` में सहेजती है। Docker Compose के लिए यह अब भी आवश्यक है।
 
 ### परिनियोजन द्वारा तय
 
-ये इमेज (ऑल-इन-वन) या compose फ़ाइल द्वारा सेट किए जाते हैं, और इन्हें केवल गैर-मानक टोपोलॉजी के लिए ओवरराइड करने की आवश्यकता होती है। `DOMAIN`, `APP_URL`, `BACKEND_URL` और `S3_PUBLIC_URL` इसके अपवाद हैं: env फ़ाइल में सेट होने पर, ये दोनों मोड में प्राथमिकता लेते हैं ([कस्टम डोमेन](#custom-domain) देखें)।
+ये इमेज (ऑल-इन-वन) या compose फ़ाइल द्वारा सेट किए जाते हैं, और इन्हें केवल गैर-मानक टोपोलॉजी के लिए ओवरराइड करने की आवश्यकता होती है। `DOMAIN`, `APP_URL` और `BACKEND_URL` इसके अपवाद हैं: env फ़ाइल में सेट होने पर, ये दोनों मोड में प्राथमिकता लेते हैं ([कस्टम डोमेन](#कस्टम-डोमेन) देखें)।
 
-| Variable           | All-in-one                                          | Docker Compose                   | Description                                                                   |
-| ------------------ | --------------------------------------------------- | -------------------------------- | ----------------------------------------------------------------------------- |
-| `PORT`             | `3100`                                              | `3100`                           | Backend listening port                                                        |
-| `APP_URL`          | `http://localhost:3000`                             | `http://localhost:3000`          | Public URL of the dashboard                                                   |
-| `BACKEND_URL`      | `http://localhost:3100`                             | `http://localhost:3100`          | Public URL of the backend API                                                 |
-| `DOMAIN`           | `localhost`                                         | `localhost`                      | Cookie domain                                                                 |
-| `SELF_HOSTED`      | `true`                                              | `true`                           | Disables the cloud-only API endpoints (billing, subscriptions, marketplace)   |
-| `MONGODB_URI`      | `mongodb://127.0.0.1:27017/intlayer?replicaSet=rs0` | `mongodb://mongo:27017/…`        | MongoDB connection string, any `mongodb://` or `mongodb+srv://` cluster works |
-| `REDIS_URL`        | `redis://127.0.0.1:6379`                            | `redis://redis:6379`             | Redis                                                                         |
-| `S3_ENDPOINT`      | `http://127.0.0.1:9000`                             | `http://minio:9000`              | MinIO (server-to-server)                                                      |
-| `S3_PUBLIC_URL`    | `http://localhost:9000/intlayer`                    | `http://localhost:9000/intlayer` | Public URL for browser asset loading                                          |
-| `S3_BUCKET_NAME`   | `intlayer`                                          | `intlayer`                       | Bucket name                                                                   |
-| `S3_ACCESS_KEY_ID` | `intlayer`                                          | `intlayer`                       | MinIO access key                                                              |
+| Variable           | All-in-one                                          | Docker Compose            | Description                                                                   |
+| ------------------ | --------------------------------------------------- | ------------------------- | ----------------------------------------------------------------------------- |
+| `PORT`             | `3100`                                              | `3100`                    | Backend listening port                                                        |
+| `APP_URL`          | `http://localhost:3000`                             | `http://localhost:3000`   | Public URL of the dashboard                                                   |
+| `BACKEND_URL`      | `http://localhost:3100`                             | `http://localhost:3100`   | Public URL of the backend API                                                 |
+| `DOMAIN`           | `localhost`                                         | `localhost`               | Cookie domain                                                                 |
+| `SELF_HOSTED`      | `true`                                              | `true`                    | Disables the cloud-only API endpoints (billing, subscriptions, marketplace)   |
+| `MONGODB_URI`      | `mongodb://127.0.0.1:27017/intlayer?replicaSet=rs0` | `mongodb://mongo:27017/…` | MongoDB connection string, any `mongodb://` or `mongodb+srv://` cluster works |
+| `REDIS_URL`        | `redis://127.0.0.1:6379`                            | `redis://redis:6379`      | Redis                                                                         |
+| `S3_ENDPOINT`      | `http://127.0.0.1:9000`                             | `http://minio:9000`       | MinIO (server-to-server)                                                      |
+| `S3_BUCKET_NAME`   | `intlayer`                                          | `intlayer`                | Bucket name                                                                   |
+| `S3_ACCESS_KEY_ID` | `intlayer`                                          | `intlayer`                | MinIO access key                                                              |
 
 Compose `app` सेवा अतिरिक्त रूप से `INTLAYER_BACKEND_INTERNAL_URL=http://backend:3100` प्राप्त करती है: ब्राउज़र `localhost:3100` पर API तक पहुँचता है, लेकिन सर्वर-साइड रेंडरिंग Compose नेटवर्क के अंदर चलती है और इसलिए इसे सेवा नाम का उपयोग करना चाहिए।
 
@@ -452,13 +440,12 @@ Compose `app` सेवा अतिरिक्त रूप से `INTLAYER_B
 
 बैकएंड अपने सार्वजनिक URL रनटाइम पर पढ़ता है, लेकिन डैशबोर्ड में वे **कंपाइल किए हुए** होते हैं: प्रकाशित `intlayer/cms-frontend` और `intlayer/cms-all` इमेज केवल `http://localhost:3000` पर काम करती हैं। इसलिए अपने डोमेन पर Intlayer सर्व करने के लिए दो चीज़ों की आवश्यकता होती है, और डोमेन वाले प्रश्न का उत्तर देने पर इंस्टॉलर दोनों तैयार करता है:
 
-1. **env फ़ाइल में चार वेरिएबल**, जिन्हें बैकएंड पढ़ता है (कुकीज़, ईमेल लिंक, OAuth कॉलबैक, एसेट URL) और जिन्हें `docker-compose.build.yml` बिल्ड आर्ग्स के रूप में उपयोग करता है:
+1. **env फ़ाइल में तीन वेरिएबल**, जिन्हें बैकएंड पढ़ता है (कुकीज़, ईमेल लिंक, OAuth कॉलबैक, एसेट URL) और जिन्हें `docker-compose.build.yml` बिल्ड आर्ग्स के रूप में उपयोग करता है:
 
    ```sh fileName="intlayer.env"
    DOMAIN=example.org                          # cookie domain, parent of the hosts below
    APP_URL=https://cms.example.org
    BACKEND_URL=https://back.example.org
-   S3_PUBLIC_URL=https://s3.example.org/intlayer
    ```
 
 2. **उन URL के साथ बनाई गई डैशबोर्ड इमेज।** Docker इसे सीधे रिपॉजिटरी से बनाता है, क्लोन की आवश्यकता नहीं:
@@ -477,7 +464,7 @@ Compose `app` सेवा अतिरिक्त रूप से `INTLAYER_B
      https://github.com/aymericzip/intlayer.git#main
    ```
 
-फिर कंटेनर के सामने TLS के साथ एक रिवर्स प्रॉक्सी लगाएँ: `cms.example.org` → पोर्ट `3000`, `back.example.org` → `3100`, `s3.example.org` → `9000`। तीनों होस्ट को `DOMAIN` प्रत्यय साझा करना होगा, क्योंकि सेशन कुकी उसी तक सीमित है।
+फिर कंटेनर के सामने TLS के साथ एक रिवर्स प्रॉक्सी लगाएँ: `cms.example.org` → पोर्ट `3000`, `back.example.org` → `3100`। दोनों होस्ट को `DOMAIN` प्रत्यय साझा करना होगा, क्योंकि सेशन कुकी उसी तक सीमित है।
 
 ### वैकल्पिक (अनुपस्थित होने पर सुविधाएं सुचारू रूप से कार्य करती हैं)
 
@@ -491,10 +478,50 @@ Compose `app` सेवा अतिरिक्त रूप से `INTLAYER_B
 
 ### ग्लोबल मेलर
 
-पासवर्ड रीसेट और मैजिक लिंक जैसे गैर-संगठन ईमेल सहित सभी लेन-देन संबंधी ईमेल दो वैश्विक ट्रांसपोर्ट में से एक से होकर गुजरते हैं:
+हर ट्रांज़ैक्शनल ईमेल, पासवर्ड रीसेट और magic links सहित, एक ही ग्लोबल सेटअप से होकर जाता है:
 
-- **Resend**: `RESEND_API_KEY` का उपयोग करके।
-- **SMTP**: `MAIL_SMTP_*` चरों का उपयोग करके। जैसे ही `MAIL_SMTP_HOST` सेट होता है, SMTP का उपयोग किया जाता है और `RESEND_API_KEY` को अनदेखा कर दिया जाता है।
+<Tabs group="mailer">
+<Tab label="Resend" value="resend">
+
+```sh fileName="intlayer.env"
+RESEND_API_KEY=<your-resend-key>
+MAIL_FROM=Intlayer <no-reply@example.com>
+```
+
+`MAIL_FROM` को आपके Resend खाते में सत्यापित डोमेन का उपयोग करना होगा, अन्यथा Resend ईमेल को अस्वीकार कर देता है।
+
+</Tab>
+<Tab label="SMTP" value="smtp">
+
+```sh fileName="intlayer.env"
+MAIL_SMTP_HOST=smtp.example.com
+MAIL_SMTP_PORT=587
+MAIL_SMTP_USER=<user>
+MAIL_SMTP_PASSWORD=<password>
+MAIL_FROM=Intlayer <no-reply@example.com>
+```
+
+जैसे ही `MAIL_SMTP_HOST` सेट होता है, SMTP का उपयोग होता है और `RESEND_API_KEY` को अनदेखा कर दिया जाता है। पोर्ट `465` के लिए `MAIL_SMTP_SECURE=true` सेट करें।
+
+</Tab>
+<Tab label="Mail catcher (ऑल-इन-वन)" value="mail-catcher">
+
+ऑल-इन-वन इमेज में [Mailpit](https://github.com/axllent/mailpit) शामिल है, जो डिफ़ॉल्ट रूप से बंद रहता है। यह किसी मेल प्रदाता के बिना Intlayer आज़माने या प्रथम-रन सेटअप पूरा करने के लिए है: ईमेल कैप्चर किए जाते हैं, कभी डिलीवर नहीं होते।
+
+```sh fileName="intlayer.env"
+MAIL_CATCHER=true
+# Optional: protect the web UI with basic auth
+MP_UI_AUTH=admin:change-me
+```
+
+`docker run` कमांड में `-p 8025:8025` जोड़ें, फिर हर ईमेल (सत्यापन, magic links, पासवर्ड रीसेट, आमंत्रण) पढ़ने और उसके लिंक पर क्लिक करने के लिए **http://localhost:8025** खोलें।
+
+- जब तक यह चालू है, यह `RESEND_API_KEY` और `MAIL_SMTP_*` को ओवरराइड करता है। संदेश `/data/mailpit` में रखे जाते हैं।
+- जो भी पोर्ट `8025` तक पहुँच सकता है, वह पासवर्ड रीसेट लिंक पढ़ सकता है: इसे सार्वजनिक होस्ट पर उजागर न करें, या `MP_UI_AUTH` सेट करें।
+- अन्य [Mailpit विकल्प](https://mailpit.axllent.org/docs/configuration/runtime-options/) (`MP_*`) उसी env फ़ाइल से पढ़े जाते हैं।
+
+</Tab>
+</Tabs>
 
 `MAIL_PROVIDER` केवल तभी आवश्यक होता है जब दोनों कॉन्फ़िगर होने पर किसी एक ट्रांसपोर्ट को बाध्य करना हो (उदाहरण के लिए SMTP होस्ट मौजूद होने पर Resend रखने के लिए `MAIL_PROVIDER=resend`)।
 
@@ -573,8 +600,8 @@ const { data: dictionaries } = await dictionaryEndpoint(cms).getDictionaries();
 
 ## सीमाएँ
 
-- **कस्टम डोमेन का अर्थ है पुनर्निर्माण।** सभी ब्राउज़र-सामना करने वाले `VITE_*` URL निर्माण के समय डैशबोर्ड में इनलाइन होते हैं, और प्रकाशित इमेज (और डेस्कटॉप ऐप) `localhost` / Intlayer Cloud मानों के साथ आते हैं। डिफ़ॉल्ट रूप से डैशबोर्ड को `http://localhost:3000` पर, API को `:3100` पर और MinIO को `:9000` पर एक्सेस किया जाना चाहिए; होस्ट पोर्ट को रीमैप करने का भी यही प्रभाव होता है। जब आप डोमेन देते हैं तो इंस्टॉलर रिपॉजिटरी से पुनर्निर्माण के लिए सब कुछ तैयार कर देता है ([कस्टम डोमेन](#custom-domain) देखें), लेकिन बिल्ड में स्वयं कई मिनट लगते हैं। डेस्कटॉप ऐप को सेल्फ-होस्टेड बैकएंड पर इंगित करना समर्थित नहीं है।
-- **ईमेल के लिए एक कार्यशील मेलर की आवश्यकता होती है।** प्रथम-रन सेटअप ईमेल सत्यापन लागू करता है, इसलिए या तो `RESEND_API_KEY` या [SMTP रिले](#global-mailer) (`MAIL_SMTP_*`) कॉन्फ़िगर किया जाना चाहिए। पहले एडमिन के साइन इन करने के बाद, प्रत्येक संगठन डैशबोर्ड से अपना स्वयं का SMTP या Resend मेलर भी कॉन्फ़िगर कर सकता है।
+- **कस्टम डोमेन का अर्थ है पुनर्निर्माण।** सभी ब्राउज़र-सामना करने वाले `VITE_*` URL निर्माण के समय डैशबोर्ड में इनलाइन होते हैं, और प्रकाशित इमेज (और डेस्कटॉप ऐप) `localhost` / Intlayer Cloud मानों के साथ आते हैं। डिफ़ॉल्ट रूप से डैशबोर्ड को `http://localhost:3000` पर और API को `:3100` पर एक्सेस किया जाना चाहिए; होस्ट पोर्ट को रीमैप करने का भी यही प्रभाव होता है। जब आप डोमेन देते हैं तो इंस्टॉलर रिपॉजिटरी से पुनर्निर्माण के लिए सब कुछ तैयार कर देता है ([कस्टम डोमेन](#कस्टम-डोमेन) देखें), लेकिन बिल्ड में स्वयं कई मिनट लगते हैं। डेस्कटॉप ऐप को सेल्फ-होस्टेड बैकएंड पर इंगित करना समर्थित नहीं है।
+- **ईमेल के लिए एक कार्यशील मेलर की आवश्यकता होती है।** प्रथम-रन सेटअप ईमेल सत्यापन लागू करता है, इसलिए या तो `RESEND_API_KEY` या [SMTP रिले](#ग्लोबल-मेलर) (`MAIL_SMTP_*`) कॉन्फ़िगर किया जाना चाहिए। पहले एडमिन के साइन इन करने के बाद, प्रत्येक संगठन डैशबोर्ड से अपना स्वयं का SMTP या Resend मेलर भी कॉन्फ़िगर कर सकता है। ट्रायल के लिए, ऑल-इन-वन इमेज इसके बजाय अपने [बिल्ट-इन mail catcher](#ग्लोबल-मेलर) से ईमेल कैप्चर कर सकती है।
 - **डेस्कटॉप ऐप को अपने एम्बेडेड सर्वर को शुरू करने के लिए मशीन पर Node.js की आवश्यकता होती है।**
 - **कोई डॉक्यूमेंटेशन असिस्टेंट नहीं।** intlayer.org का AI डॉक असिस्टेंट (`/api/ai/ask`, `/api/search/doc`) लगभग 130 MB के पूर्व-गणना किए गए डॉक्यूमेंटेशन एम्बेडिंग पर निर्भर करता है जो सेल्फ-होस्ट इमेज में शामिल नहीं होते; इसलिए सेल्फ-होस्टेड मोड में ये दो रूट पंजीकृत नहीं होते। डैशबोर्ड की अपनी AI सुविधाएँ (अनुवाद, ऑडिट, ऑटोकम्प्लीट, चैट) अप्रभावित रहती हैं और उन्हें केवल `OPENAI_API_KEY` की आवश्यकता होती है।
 

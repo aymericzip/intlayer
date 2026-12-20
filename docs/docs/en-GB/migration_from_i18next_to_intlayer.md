@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-09-27
+updatedAt: 2026-12-09
 priority: 7
 title: "Migrate from i18next to Intlayer"
 description: "Migrate a JavaScript or TypeScript app from i18next to Intlayer step by step, starting with the @intlayer/i18next compat adapter so nothing breaks."
@@ -94,9 +94,9 @@ This guide covers **Strategy 1** first (drop-in compat adapter), then walks thro
 The following steps are the minimum required to get your existing `i18next` app running on Intlayer with zero code changes.
 
 <Steps>
-<Step number={1} title="Install Dependencies">
+<Step number={1} title="Quick Setup with `intlayer init`">
 
-Install the Intlayer core packages and the compat adapter:
+Run the `init` command at the root of your project:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -114,9 +114,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> the `--interactive` flag is optional. Use `intlayer-cli init` if you're an AI agent.
+It detects `i18next` and plugs Intlayer in behind it, without changing your components:
 
-> This command will detect your environment and install the required packages. For example:
+- installs Intlayer, the `@intlayer/i18next` adapter and the `syncJSON` plugin
+- moves `i18next` to `devDependencies`, as the adapter takes its place in the bundle
+- creates `intlayer.config.ts` with the `syncJSON` plugin pointing at your existing message files
+- adds `i18nextVitePlugin` to `vite.config.ts`
+- leaves your routes, providers and layouts untouched
+
+With `--interactive`, you can also add optional tools: AI translation, GitHub Actions workflows, agent skills, MCP server, VS Code extension and CMS.
+
+> AI agents and CI jobs cannot answer prompts: run `npx intlayer init` without `--interactive`.
+
+The command skips what is already set up, so it is safe to run again. See the [`init` command reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/cli/init.md) for every option and sub-command.
+
+- [`init` command reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/cli/init.md)
+
+If you ran `init`, steps 2 to 4 are done: review the generated files to finish the quick migration.
+
+</Step>
+<Step number={2} title="Install Intlayer Packages">
+
+Install the Intlayer core packages and the compat adapter:
 
 ```bash packageManager="npm"
 npm install intlayer @intlayer/i18next @intlayer/sync-json-plugin
@@ -137,7 +156,7 @@ bun add intlayer @intlayer/i18next @intlayer/sync-json-plugin
 > You can keep `i18next` installed, the compat adapter uses it as a `devDependency` / `peerDependency` for TypeScript types.
 
 </Step>
-<Step number={2} title="Configure Intlayer">
+<Step number={3} title="Configure Intlayer">
 
 The `intlayer init` command creates a starter `intlayer.config.ts`. Update it to match your existing locales and point the `syncJSON` plugin at your message files:
 
@@ -171,7 +190,7 @@ export default config;
 > **`source`** maps a locale to its JSON file path. **`location`** tells the Intlayer watcher which folder to monitor for changes. The `format: 'i18next'` option ensures that placeholders like `{{name}}` are parsed correctly.
 
 </Step>
-<Step number={3} title="Update Bundler Aliases (Optional)">
+<Step number={4} title="Update Bundler Aliases (Optional)">
 
 If you are using a bundler (Vite, Webpack, esbuild), you can inject a module alias so that `import ... from 'i18next'` automatically resolves to `@intlayer/i18next`. This removes the need to manually change any imports in your codebase.
 
@@ -202,7 +221,7 @@ That's it for the quick migration. Your app now runs on Intlayer while keeping e
 The steps below are optional and can be done incrementally. They unlock the full Intlayer feature set: visual editor, CMS, typed content files, AI-powered translation, and more.
 
 <Steps>
-<Step number={4} title="Explicit import renaming (optional)" isOptional={true}>
+<Step number={5} title="Explicit import renaming (optional)" isOptional={true}>
 
 If you prefer to make the dependency explicit in your source files, or if you aren't using a bundler plugin to alias imports, you can rename imports manually:
 
@@ -215,7 +234,7 @@ If you prefer to make the dependency explicit in your source files, or if you ar
 These are **drop-in replacements**, no changes to call signatures, arguments, or return types are required.
 
 </Step>
-<Step number={5} title="Enable AI-Powered Translation Automation" isOptional={true}>
+<Step number={6} title="Enable AI-Powered Translation Automation" isOptional={true}>
 
 Once Intlayer is wired up, use its CLI to fill missing translations automatically:
 

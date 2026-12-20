@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-06-25
+updatedAt: 2026-12-12
 priority: 5
 title: react-native-intlayer Paketdokumentation
 description: React Native-Unterstützung für Intlayer, die Provider, Hooks, Polyfills und Metro-Konfiguration bereitstellt.
@@ -15,6 +15,9 @@ slugs:
   - react-native-intlayer
   - exports
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "Subpath navigation und Option navigation von configMetroIntlayer hinzugefügt"
   - version: 9.0.0
     date: 2026-06-25
     changes: "Vollständige react-intlayer-API (Hooks, Utilities, format/html/markdown-Unterpfade) erneut exportieren, sodass eine React Native-App nur von react-native-intlayer abhängt"
@@ -52,15 +55,16 @@ import { IntlayerProvider } from "react-native-intlayer";
 
 Diese werden aus `react-intlayer` erneut exportiert, sodass Sie sie direkt aus `react-native-intlayer` importieren können:
 
-| Export                                                                                                            | Beschreibung                                                      |
-| ----------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| `useIntlayer`                                                                                                     | Auf lokalisierten Inhalt für einen Wörterbuchschlüssel zugreifen. |
-| `useLocale`                                                                                                       | Die aktuelle Spracheinstellung lesen und ändern.                  |
-| `useDictionary`, `useDictionaryAsync`, `useDictionaryDynamic`, `useLoadDynamic`                                   | Wörterbuchinhalte auf verschiedene Arten laden.                   |
-| `useI18n`                                                                                                         | i18next-kompatibler Hook.                                         |
-| `t`                                                                                                               | Inline-Übersetzungshelfer.                                        |
-| `getIntlayer`, `getDictionary`                                                                                    | Imperative Inhalts-Getter.                                        |
-| `localeCookie`, `localeInStorage`, `setLocaleCookie`, `setLocaleInStorage`, `useLocaleCookie`, `useLocaleStorage` | Hilfsfunktionen zur Sprachpersistenz.                             |
+| Export                                                                          | Beschreibung                                                                        |
+| ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `useIntlayer`                                                                   | Auf lokalisierten Inhalt für einen Wörterbuchschlüssel zugreifen.                   |
+| `useLocale`                                                                     | Die aktuelle Spracheinstellung lesen und ändern.                                    |
+| `useDictionary`, `useDictionaryAsync`, `useDictionaryDynamic`, `useLoadDynamic` | Wörterbuchinhalte auf verschiedene Arten laden.                                     |
+| `useI18n`                                                                       | i18next-kompatibler Hook.                                                           |
+| `useIntl`                                                                       | An die Locale gebundenes `Intl`-Objekt für Zahlen-, Datums- und Listenformatierung. |
+| `t`                                                                             | Inline-Übersetzungshelfer.                                                          |
+| `getIntlayer`, `getDictionary`                                                  | Imperative Inhalts-Getter.                                                          |
+| `localeInStorage`, `setLocaleInStorage`, `useLocaleCookie`, `useLocaleStorage`  | Hilfsfunktionen zur Sprachpersistenz.                                               |
 
 ```tsx
 import { useIntlayer, useLocale, t } from "react-native-intlayer";
@@ -76,7 +80,7 @@ import { useIntlayer, useLocale, t } from "react-native-intlayer";
 import { intlayerPolyfill } from "react-native-intlayer";
 ```
 
-> Der Polyfill wird automatisch angewendet, wenn Sie `IntlayerProvider` importieren. Rufen Sie `intlayerPolyfill` nur manuell auf, wenn Sie die Polyfills benötigen, bevor der Provider eingehängt wird.
+> Der Polyfill wird automatisch angewendet, wenn Sie `react-native-intlayer` importieren.
 
 ### Formatierer
 
@@ -93,6 +97,19 @@ import { MarkdownProvider } from "react-native-intlayer/markdown";
 import { HTMLProvider } from "react-native-intlayer/html";
 ```
 
+### Lokalisierte Navigation
+
+Lokalisiert Links und Navigation von Expo Router, für Apps, die auch im Web bereitgestellt werden (`/about` führt zu `/fr/about`). Siehe [Expo-Router-Links lokalisieren](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_with_react_native+expo.md).
+
+| Export (`react-native-intlayer/navigation`) | Beschreibung                                                                                                                              |
+| ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `localize`                                  | Umschließt eine Komponente, einen Hook oder ein Objekt des Routers (`Link`, `useRouter`, `router`), damit seine Ziele der Sprache folgen. |
+| `useLocalizeHref`                           | Gibt eine Funktion zurück, die ein Ziel für die aktuelle Sprache lokalisiert.                                                             |
+
+```tsx
+import { localize } from "react-native-intlayer/navigation";
+```
+
 ### Metro-Konfiguration
 
 Das Paket `react-native-intlayer` stellt Metro-Konfigurationshilfsfunktionen bereit, um sicherzustellen, dass Intlayer korrekt mit React Native funktioniert.
@@ -106,3 +123,5 @@ Das Paket `react-native-intlayer` stellt Metro-Konfigurationshilfsfunktionen ber
 ```tsx
 import { configMetroIntlayer } from "react-native-intlayer/metro";
 ```
+
+Übergeben Sie `{ navigation: true }` als zweites Argument, um die `expo-router`-Imports Ihres Codes beim Bündeln durch Metro zu lokalisieren: `configMetroIntlayer(defaultConfig, { navigation: true })`.

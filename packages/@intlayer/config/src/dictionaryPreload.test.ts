@@ -1,13 +1,16 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'bun:test';
 import {
   DYNAMIC_ENTRY_LOADER_MAP_IDENTIFIER,
   PRELOADED_DYNAMIC_KEY,
   QUALIFIER_DYNAMIC_TYPES_KEY,
 } from './defaultValues/dictionary';
 import {
+  addDynamicEntryAwait,
   addDynamicEntryPreload,
+  buildDictionaryPreloadRuntime,
   createDynamicEntryFilter,
   DYNAMIC_ENTRY_PATTERN,
+  type DictionaryChunkDependencies,
   PRELOAD_MODULE_SPECIFIER,
   resolvePreloadModuleId,
 } from './dictionaryPreload';
@@ -137,7 +140,7 @@ describe('addDynamicEntryPreload', () => {
   it('appends a preload that records the resolved locale', () => {
     const result = addDynamicEntryPreload(generatedEntry, preloadModuleId);
 
-    expect(result.code).toContain('__intlayerLoader().then(');
+    expect(result.code).toMatch(/__intlayerLoader\(\)\s*\.then\(/);
     expect(result.code).toContain(PRELOADED_DYNAMIC_KEY);
   });
 
@@ -210,5 +213,226 @@ export default ${DYNAMIC_ENTRY_LOADER_MAP_IDENTIFIER};
     );
 
     expect(result).toEqual({ skipped: 'unrecognized-shape' });
+  });
+});
+
+type PreloadRuntime = {
+  registerDictionaryPreload: (
+    chunkUrl: string,
+    loaderMap: Record<string, unknown>
+  ) => void;
+  awaitDictionaryPreloads: <T>(
+    modulePromise: Promise<T>,
+    dependencies?: DictionaryChunkDependencies
+  ) => Promise<T>;
+};
+
+const baseUrl = 'https://example.com/assets/main.js';
+const targetUrl = new URL('./target.js', baseUrl).href;
+const dependencies: DictionaryChunkDependencies = [
+  baseUrl,
+  ['./target.js'],
+  {},
+  [0],
+];
+
+let moduleIndex = 0;
+/** Imports an isolated copy of the generated runtime, as an ES module. */
+const createRuntime = async (): Promise<PreloadRuntime> => {
+  const asModule = (source: string) =>
+    `data:text/javascript;base64,${Buffer.from(source).toString('base64')}`;
+  const localeModule = asModule(
+    'export const getPreloadLocale = () => globalThis.testPreloadLocale;'
+  );
+  const runtime = buildDictionaryPreloadRuntime(localeModule);
+  vi.stubGlobal('window', {});
+  vi.stubGlobal('document', {});
+  vi.stubGlobal('testPreloadLocale', 'fr');
+  return import(/* @vite-ignore */ asModule(`${runtime}\n// ${++moduleIndex}`));
+};
+
+/** Promise whose settlement the test controls. */
+const createDeferred = <T>() => {
+  let resolve: (value: T) => void = () => undefined;
+  const promise = new Promise<T>((resolvePromise) => {
+    resolve = resolvePromise;
+  });
+  return { promise, resolve };
+};
+
+describe('addDynamicEntryAwait', () => {
+  const runtimeSpecifier =
+    '../../node_modules/react-intlayer/dist/esm/client/dynamicEntry.mjs';
+
+  it('awaits the runtime for the entry key after the generated source', () => {
+    const { code, skipped } = addDynamicEntryAwait(
+      generatedEntry,
+      runtimeSpecifier,
+      'landing'
+    );
+
+    expect(skipped).toBeUndefined();
+    expect(code).toContain(
+      `import { awaitDynamicEntry as __intlayerAwaitDynamicEntry } from ${JSON.stringify(runtimeSpecifier)};`
+    );
+    expect(code).toContain(generatedEntry);
+    expect(
+      code
+        ?.trimEnd()
+        .endsWith(
+          `await __intlayerAwaitDynamicEntry(${DYNAMIC_ENTRY_LOADER_MAP_IDENTIFIER}, "landing");`
+        )
+    ).toBe(true);
+  });
+
+  it('calls the runtime of a qualified entry point without awaiting it', () => {
+    const qualifiedEntry = `const ${DYNAMIC_ENTRY_LOADER_MAP_IDENTIFIER} = { '${QUALIFIER_DYNAMIC_TYPES_KEY}': {} };`;
+
+    const { code, skipped } = addDynamicEntryAwait(
+      qualifiedEntry,
+      runtimeSpecifier,
+      'faq'
+    );
+
+    expect(skipped).toBeUndefined();
+    expect(code).toContain(qualifiedEntry);
+    expect(code).not.toContain('await __intlayerAwaitDynamicEntry');
+    expect(code?.trimEnd()).toMatch(
+      new RegExp(
+        `\\n__intlayerAwaitDynamicEntry\\(${DYNAMIC_ENTRY_LOADER_MAP_IDENTIFIER}, "faq"\\);$`
+      )
+    );
+  });
+
+  it('leaves an unrecognized shape alone', () => {
+    expect(
+      addDynamicEntryAwait('export default {};', runtimeSpecifier, 'landing')
+    ).toEqual({ skipped: 'unrecognized-shape' });
+  });
+});
+
+describe('buildDictionaryPreloadRuntime', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('waits for an existing hover preload and starts the dictionary only once', async () => {
+    const runtime = await createRuntime();
+    const dictionary = createDeferred<string>();
+    const loaders = { fr: vi.fn(() => dictionary.promise) };
+    runtime.registerDictionaryPreload(targetUrl, loaders);
+
+    let ready = false;
+    const load = runtime
+      .awaitDictionaryPreloads(Promise.resolve('page'), dependencies)
+      .then((value) => {
+        ready = true;
+        return value;
+      });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(ready).toBe(false);
+    dictionary.resolve('bonjour');
+    await expect(load).resolves.toBe('page');
+    await runtime.awaitDictionaryPreloads(
+      Promise.resolve('page'),
+      dependencies
+    );
+    expect(loaders).toHaveProperty(PRELOADED_DYNAMIC_KEY, {
+      locale: 'fr',
+      dictionary: 'bonjour',
+    });
+    expect(loaders.fr).toHaveBeenCalledTimes(1);
+  });
+
+  it('ignores unrelated concurrent imports, including an import with no dictionaries', async () => {
+    const runtime = await createRuntime();
+    const module = createDeferred<string>();
+    const target = runtime.awaitDictionaryPreloads(
+      module.promise,
+      dependencies
+    );
+    runtime.registerDictionaryPreload(new URL('hover.js', baseUrl).href, {
+      fr: () => new Promise(() => undefined),
+    });
+    runtime.registerDictionaryPreload(targetUrl, { fr: async () => 'bonjour' });
+    module.resolve('target');
+    await expect(target).resolves.toBe('target');
+    const unrelated = Promise.resolve('unrelated');
+    expect(runtime.awaitDictionaryPreloads(unrelated)).toBe(unrelated);
+  });
+
+  it('warms every loader in a shared chunk and ignores a superseded locale result', async () => {
+    const runtime = await createRuntime();
+    const french = createDeferred<string>();
+    const english = createDeferred<string>();
+    const loaders = { en: () => english.promise, fr: () => french.promise };
+    const second = {
+      en: vi.fn(async () => 'second'),
+      fr: async () => 'deuxième',
+    };
+    runtime.registerDictionaryPreload(targetUrl, loaders);
+    runtime.registerDictionaryPreload(targetUrl, second);
+    vi.stubGlobal('testPreloadLocale', 'en');
+    const ready = runtime.awaitDictionaryPreloads(
+      Promise.resolve({}),
+      dependencies
+    );
+    english.resolve('hello');
+    await ready;
+    french.resolve('bonjour');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(loaders).toHaveProperty(PRELOADED_DYNAMIC_KEY, {
+      locale: 'en',
+      dictionary: 'hello',
+    });
+    expect(second.en).toHaveBeenCalledTimes(1);
+  });
+
+  it('requests the current locale chunks once, through the shared path table', async () => {
+    const runtime = await createRuntime();
+    const appendChild = vi.fn();
+    vi.stubGlobal('document', {
+      createElement: () => ({}),
+      head: { appendChild },
+    });
+    const chunkDependencies: DictionaryChunkDependencies = [
+      baseUrl,
+      ['./en.js', './fr.js'],
+      { en: [0], fr: [1] },
+      [],
+    ];
+
+    for (let call = 0; call < 2; call++) {
+      await runtime.awaitDictionaryPreloads(
+        Promise.resolve({}),
+        chunkDependencies
+      );
+    }
+
+    expect(appendChild).toHaveBeenCalledTimes(1);
+    expect(appendChild).toHaveBeenCalledWith({
+      rel: 'modulepreload',
+      crossOrigin: '',
+      href: new URL('./fr.js', baseUrl).href,
+    });
+  });
+
+  it('lets the reader retry failed dictionary loads and preserves import failures', async () => {
+    const runtime = await createRuntime();
+    const loaders = {
+      fr: vi
+        .fn()
+        .mockRejectedValueOnce(new Error('dictionary'))
+        .mockResolvedValue('bonjour'),
+    };
+    runtime.registerDictionaryPreload(targetUrl, loaders);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await runtime.awaitDictionaryPreloads(Promise.resolve({}), dependencies);
+    expect(loaders).toHaveProperty(PRELOADED_DYNAMIC_KEY, {
+      locale: 'fr',
+      dictionary: 'bonjour',
+    });
+    const error = new Error('module');
+    await expect(
+      runtime.awaitDictionaryPreloads(Promise.reject(error), dependencies)
+    ).rejects.toBe(error);
   });
 });

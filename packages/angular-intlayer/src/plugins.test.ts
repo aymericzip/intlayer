@@ -1,5 +1,5 @@
+import { describe, expect, it, vi } from 'bun:test';
 import { computed } from '@angular/core';
-import { describe, expect, it, vi } from 'vitest';
 
 // ---------------------------------------------------------------------------
 // Mocks

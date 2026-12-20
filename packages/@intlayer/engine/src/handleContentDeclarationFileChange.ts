@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import { getAppLogger } from '@intlayer/config/logger';
+import { normalizePath } from '@intlayer/config/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import { buildDictionary } from './buildIntlayerDictionary/buildIntlayerDictionary';
 import { cleanRemovedContentDeclaration } from './cleanRemovedContentDeclaration';
@@ -48,9 +49,14 @@ export const handleContentDeclarationFilesChange = async (
 
   // Sequential: each cleanup reads and rewrites the shared unmerged dictionaries
   for (const filePath of filePaths) {
-    const relativeFilePath = relative(config.system.baseDir, filePath);
+    const relativeFilePath = normalizePath(
+      relative(config.system.baseDir, filePath)
+    );
     const fileKeys = localeDictionaries
-      .filter((dictionary) => dictionary.filePath === relativeFilePath)
+      .filter(
+        (dictionary) =>
+          normalizePath(dictionary.filePath ?? '') === relativeFilePath
+      )
       .map((dictionary) => dictionary.key);
 
     const cleanResult = await cleanRemovedContentDeclaration(

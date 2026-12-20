@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-18
-updatedAt: 2026-10-08
+updatedAt: 2026-12-12
 priority: 9
 title: "i18n Expo + React Native: panduan terjemahan lengkap"
 description: "Siapkan Intlayer di Expo dan React Native: konten bertipe per komponen, deteksi bahasa perangkat, pengalih bahasa, dan bundling Metro."
@@ -18,12 +18,12 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-react-native-template
 applicationShowcase: https://intlayer-react-native.vercel.app
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "Menambahkan link Expo Router yang dilokalkan untuk aplikasi yang di-deploy ke web"
   - version: 9.0.0
     date: 2026-06-25
     changes: "Impor provider dan hook langsung dari react-native-intlayer; react-intlayer tidak lagi diperlukan sebagai dependensi langsung"
-  - version: 8.9.0
-    date: 2026-05-04
-    changes: "Perbarui penggunaan API useIntlayer Solid ke akses properti langsung"
   - version: 7.5.9
     date: 2025-12-30
     changes: "Tambahkan perintah init"
@@ -111,19 +111,12 @@ Lebih dari sekedar solusi i18n, Intlayer menyediakan **[editor visual](https://g
 - [CMS lengkap](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_CMS.md)
 
 </Accordion>
-<Accordion header="Ukuran bundle">
-
-Daripada memuat file JSON berukuran besar ke halaman Anda, muat saja konten yang diperlukan. Intlayer membantu **mengurangi paket dan ukuran tampilan hingga 50%**.
-
-</Accordion>
 </AccordionGroup>
 
 <Steps>
-<Step number={1} title="Instal Dependensi">
+<Step number={1} title="Penyiapan cepat dengan `intlayer init`">
 
-Lihat [Template Aplikasi](https://github.com/aymericzip/intlayer-react-native-template) di GitHub.
-
-Dari proyek React Native Anda, instal paket berikut:
+Jalankan perintah `init` di root proyek Anda:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -141,9 +134,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> Flag `--interactive` bersifat opsional. Gunakan `intlayer-cli init` jika Anda adalah agen AI.
+Perintah ini mendeteksi framework dan package manager Anda, lalu:
 
-> Perintah ini akan mendeteksi lingkungan Anda dan menginstal paket yang diperlukan. Contohnya:
+- menginstal paket Intlayer yang sesuai dengan stack Anda
+- membuat file konfigurasi `intlayer.config.ts`
+- menambahkan tipe Intlayer ke `tsconfig.json` dan `.intlayer` ke `.gitignore`
+- menambahkan plugin Metro dari Intlayer ke `metro.config.js`, dan membuat file tersebut jika perlu
+- mendaftarkan plugin lint dan Prettier dari Intlayer jika proyek Anda memakai ESLint, oxlint, atau Prettier
+
+Dengan `--interactive`, perintah ini juga menanyakan bagaimana Anda mendeklarasikan konten, lalu memungkinkan Anda menambahkan tool opsional: terjemahan AI, workflow GitHub Actions, skill untuk agent, server MCP, ekstensi VS Code, dan CMS.
+
+> Agent AI dan job CI tidak dapat menjawab prompt: jalankan `npx intlayer init` tanpa `--interactive`.
+
+Perintah ini melewati apa yang sudah disiapkan, jadi aman untuk dijalankan ulang. Lihat [referensi perintah `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/init.md) untuk semua opsi dan sub-perintah.
+
+- [Referensi perintah `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/init.md)
+
+Jika Anda menjalankan `init`, langkah 2 hingga 4 sudah selesai: periksa file yang dihasilkan dan tambahkan locale Anda di `intlayer.config.ts`, lalu lanjutkan ke langkah 5.
+
+</Step>
+<Step number={2} title="Instal paket Intlayer">
+
+Instal paket dengan package manager Anda:
 
 ```bash packageManager="npm"
 npm install intlayer react-native-intlayer
@@ -170,7 +182,7 @@ bun add intlayer react-native-intlayer
   Integrasi React Native yang menyediakan context providers dan React hooks yang akan Anda gunakan untuk mendapatkan dan mengganti locale, polyfill React Native, serta plugin Metro untuk mengintegrasikan Intlayer dengan bundler React Native. Paket ini mengekspor ulang semua hal dari `react-intlayer`, sehingga Anda hanya memerlukan satu paket ini dalam aplikasi React Native.
 
 </Step>
-<Step number={2} title="Buat Konfigurasi Intlayer">
+<Step number={3} title="Buat Konfigurasi Intlayer">
 
 ### Arsitektur
 
@@ -178,16 +190,14 @@ Dalam arsitektur ini, `react-native-intlayer` menyediakan `IntlayerProvider` aka
 
 ```bash
 .
-├── app
-│   ├── (tabs)
-│   │   ├── _layout.tsx
-│   │   ├── explore.tsx
+├── src
+│   ├── app
+│   │   ├── _layout.tsx               # Root layout with IntlayerProvider
 │   │   └── index.tsx
-│   ├── +not-found.tsx
-│   └── _layout.tsx                   # Root layout with IntlayerProvider
-├── components
-│   ├── LocaleSwitcher.content.ts
-│   └── LocaleSwitcher.tsx
+│   └── components
+│       ├── HomeScreen.content.ts
+│       ├── HomeScreen.tsx
+│       └── LocaleSwitcher.tsx
 ├── app.json
 ├── intlayer.config.ts
 ├── metro.config.js
@@ -228,9 +238,9 @@ Dalam konfigurasi ini, Anda dapat:
 - Lihat [dokumentasi konfigurasi Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md) untuk informasi lebih lanjut.
 
 </Step>
-<Step number={3} title="Tambahkan plugin Metro">
+<Step number={4} title="Tambahkan plugin Metro">
 
-Metro adalah bundler untuk React Native. Ini adalah bundler default untuk proyek React Native yang dibuat dengan perintah `react-native init`. Untuk menggunakan Intlayer dengan Metro, Anda perlu menambahkan plugin ke file `metro.config.js` Anda:
+Metro adalah bundler untuk Expo dan React Native. Tambahkan plugin Intlayer ke `metro.config.js` Anda:
 
 ```js fileName="metro.config.js"
 const { getDefaultConfig } = require("expo/metro-config");
@@ -243,41 +253,42 @@ module.exports = (async () => {
 })();
 ```
 
-> Catatan: `configMetroIntlayer` adalah fungsi promise. Gunakan `configMetroIntlayerSync` jika Anda ingin menggunakannya secara sinkron, atau hindari IFFE (Immediately Invoked Function Expression).
-> Catatan: `configMetroIntlayerSync` tidak memungkinkan untuk membangun kamus intlayer saat server mulai
+> `configMetroIntlayer` mengembalikan promise karena membangun kamus saat Metro dimulai. `configMetroIntlayerSync` melewati build tersebut, jadi gunakan hanya jika Anda menjalankan `npx intlayer build` sebelum Metro.
+
+> Metro tidak membangun ulang kamus saat file `.content` berubah. Selama pengembangan, biarkan `npx intlayer watch` berjalan di terminal kedua.
 
 </Step>
-<Step number={4} title="Tambahkan provider Intlayer">
+<Step number={5} title="Tambahkan provider Intlayer">
 
 Untuk menjaga sinkronisasi bahasa pengguna di seluruh aplikasi Anda, Anda perlu membungkus komponen root Anda dengan komponen `IntlayerProvider` dari `react-native-intlayer`.
 
 > Selalu impor dari `react-native-intlayer`. `IntlayerProvider`-nya mencakup polyfill untuk API web yang digunakan oleh Intlayer, dan paket ini mengekspor ulang semua hook serta utilitas dari `react-intlayer`.
 
-Selain itu, Anda perlu menambahkan fungsi `intlayerPolyfill` ke file `index.js` Anda untuk memastikan Intlayer dapat bekerja dengan baik.
+Bahasa perangkat dibaca dengan `expo-localization`:
 
-```tsx fileName="app/_layout.tsx" codeFormat={["typescript", "esm"]}
-import { Stack } from "expo-router";
+```bash
+npx expo install expo-localization
+```
+
+```tsx fileName="src/app/_layout.tsx" codeFormat={["typescript", "esm"]}
 import { getLocales } from "expo-localization";
-import { IntlayerProvider } from "react-native-intlayer";
+import { Stack } from "expo-router";
 import { type FC } from "react";
+import { IntlayerProvider } from "react-native-intlayer";
 
 const getDeviceLocale = () => getLocales()[0]?.languageTag;
 
-const RootLayout: FC = () => {
-  return (
-    <IntlayerProvider defaultLocale={getDeviceLocale()}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-      </Stack>
-    </IntlayerProvider>
-  );
-};
+const RootLayout: FC = () => (
+  <IntlayerProvider defaultLocale={getDeviceLocale()}>
+    <Stack />
+  </IntlayerProvider>
+);
 
 export default RootLayout;
 ```
 
 </Step>
-<Step number={5} title="Deklarasikan Konten Anda">
+<Step number={6} title="Deklarasikan Konten Anda">
 
 Buat file **deklarasi konten** di mana saja dalam proyek Anda (biasanya di dalam `src/`), menggunakan salah satu format ekstensi yang didukung Intlayer:
 
@@ -289,7 +300,6 @@ Buat file **deklarasi konten** di mana saja dalam proyek Anda (biasanya di dalam
 - `.content.js`
 - `.content.jsx`
 - `.content.mjs`
-- `.content.mjx`
 - `.content.cjs`
 - `.content.md`
 - `.content.mdx`
@@ -305,15 +315,9 @@ Buat file **deklarasi konten** di mana saja dalam proyek Anda (biasanya di dalam
 >
 > Tempatkan deklarasi Anda di direktori di luar `app/` (misalnya `content/` atau `src/content/`). Intlayer menemukan file `.content.*` di mana saja dalam proyek dan kamus direferensikan oleh `key` mereka, jadi tidak diperlukan perubahan impor. Pada aplikasi native ini tidak diperlukan (`blockList` Metro sudah menyembunyikannya), tetapi menggunakan direktori selain `app/` membuat kedua platform tetap berfungsi.
 
-Contoh (TypeScript dengan node TSX untuk React Native):
+Contoh:
 
-```tsx fileName="src/app.content.tsx" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
-import { t, type Dictionary } from "intlayer";
-import type { ReactNode } from "react";
-
-/**
- * Kamus konten untuk domain "app" kami
- */
+```typescript fileName="src/components/HomeScreen.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, type Dictionary } from "intlayer";
 
 const homeScreenContent = {
@@ -330,10 +334,10 @@ const homeScreenContent = {
 export default homeScreenContent;
 ```
 
-```json fileName="src/app.content.json" contentDeclarationFormat="json"
+```json fileName="src/components/HomeScreen.content.json" contentDeclarationFormat="json"
 {
   "$schema": "https://intlayer.org/schema.json",
-  "key": "app",
+  "key": "home-screen",
   "content": {
     "title": {
       "nodeType": "translation",
@@ -352,54 +356,45 @@ export default homeScreenContent;
 - [dokumentasi konten Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/content_file.md)
 
 </Step>
-<Step number={6} title="Gunakan Intlayer di Komponen Anda">
+<Step number={7} title="Gunakan Intlayer di Komponen Anda">
 
 Gunakan hook `useIntlayer` di komponen anak untuk mendapatkan konten yang sudah dilokalisasi.
 
 ### Contoh
 
-```tsx fileName="app/(tabs)/index.tsx" codeFormat={["typescript", "esm"]}
-import { Image, StyleSheet, Platform } from "react-native";
-import { useIntlayer } from "react-native-intlayer";
-import { HelloWave } from "@/components/HelloWave";
-import ParallaxScrollView from "@/components/ParallaxScrollView";
-import { ThemedText } from "@/components/ThemedText";
-import { ThemedView } from "@/components/ThemedView";
+```tsx fileName="src/components/HomeScreen.tsx" codeFormat={["typescript", "esm"]}
 import { type FC } from "react";
+import { StyleSheet, Text, View } from "react-native";
+import { useIntlayer } from "react-native-intlayer";
 
-const HomeScreen = (): FC => {
-  const { title, steps } = useIntlayer("home-screen");
+export const HomeScreen: FC = () => {
+  const { title } = useIntlayer("home-screen");
 
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: "#A1CEDC", dark: "#1D3D47" }}
-      headerImage={
-        <Image
-          source={require("@/assets/images/partial-react-logo.png")}
-          style={styles.reactLogo}
-        />
-      }
-    >
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">{title}</ThemedText>
-        <HelloWave />
-      </ThemedView>
-    </ParallaxScrollView>
+    <View style={styles.container}>
+      <Text style={styles.title}>{title}</Text>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: "row",
+  container: {
+    flex: 1,
     alignItems: "center",
-    gap: 8,
+    justifyContent: "center",
+  },
+  title: {
+    fontSize: 28,
+    fontWeight: "bold",
   },
 });
-
-export default HomeScreen;
 ```
 
-> Saat menggunakan `content.someKey` dalam properti berbasis string (misalnya, `title` pada tombol atau `children` pada komponen `Text`), **panggil `content.someKey.value`** untuk mendapatkan string yang sebenarnya.
+```tsx fileName="src/app/index.tsx" codeFormat={["typescript", "esm"]}
+export { HomeScreen as default } from "@/components/HomeScreen";
+```
+
+> `Text` merender konten apa adanya. Props yang hanya menerima string, seperti `placeholder`, `accessibilityLabel`, atau `title` pada `Button`, memerlukan `.value`, misalnya `accessibilityLabel={title.value}`.
 
 > Jika aplikasi Anda sudah ada, Anda dapat menggunakan [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compiler.md) secara kombinasi dengan [perintah extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/extract.md) untuk mengonversi ribuan komponen dalam satu detik.
 
@@ -407,7 +402,7 @@ export default HomeScreen;
 - [perintah extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/extract.md)
 
 </Step>
-<Step number={7} title="Ubah Locale Aplikasi" isOptional={true}>
+<Step number={8} title="Ubah Locale Aplikasi" isOptional={true}>
 
 Untuk mengganti locale dari dalam komponen Anda, Anda dapat menggunakan metode `setLocale` dari hook `useLocale`:
 
@@ -462,6 +457,214 @@ Ini memicu re-render semua komponen yang menggunakan konten Intlayer, yang sekar
 
 - [`useLocale` docs](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/react-intlayer/useLocale.md)
 
+> Di iOS dan Android, `getLocaleName` mengembalikan kode locale (`fr`) hingga Anda menambahkan polyfill dari bagian Debug.
+
+### Mempertahankan locale setelah restart
+
+Di iOS dan Android, locale yang dipilih dengan `setLocale` disimpan di memori dan hilang saat aplikasi di-restart. Untuk mempertahankannya, simpan locale tersebut, misalnya dengan AsyncStorage, lalu berikan kembali ke provider:
+
+```bash
+npx expo install @react-native-async-storage/async-storage
+```
+
+```tsx fileName="src/app/_layout.tsx" codeFormat={["typescript", "esm"]}
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { getLocales } from "expo-localization";
+import { Stack } from "expo-router";
+import { type FC, useEffect, useState } from "react";
+import { IntlayerProvider } from "react-native-intlayer";
+
+const LOCALE_STORAGE_KEY = "locale";
+
+const getDeviceLocale = () => getLocales()[0]?.languageTag;
+
+const RootLayout: FC = () => {
+  const [locale, setLocale] = useState<string>();
+
+  useEffect(() => {
+    AsyncStorage.getItem(LOCALE_STORAGE_KEY).then((storedLocale) => {
+      if (storedLocale) setLocale(storedLocale);
+    });
+  }, []);
+
+  const saveLocale = (newLocale: string) => {
+    setLocale(newLocale);
+    AsyncStorage.setItem(LOCALE_STORAGE_KEY, newLocale);
+  };
+
+  return (
+    <IntlayerProvider
+      locale={locale}
+      defaultLocale={getDeviceLocale()}
+      setLocale={saveLocale}
+    >
+      <Stack />
+    </IntlayerProvider>
+  );
+};
+
+export default RootLayout;
+```
+
+</Step>
+<Step number={9} title="Lokalkan Link Expo Router" isOptional={true}>
+
+Di iOS dan Android, `setLocale` sudah cukup: layar tidak memiliki URL yang terlihat. Jika Anda juga men-deploy aplikasi ke web, route Expo Router menjadi URL. Masukkan locale ke dalamnya agar setiap bahasa memiliki halamannya sendiri, yang bisa dibagikan dan diindeks (`/fr/about`). URL yang sama membuka aplikasi melalui deep link di perangkat mobile.
+
+Expo Router tidak memiliki segmen route opsional, jadi setiap URL membawa locale. Atur mode routing `prefix-all`:
+
+```ts fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import { Locales, type IntlayerConfig } from "intlayer";
+
+const config: IntlayerConfig = {
+  internationalization: {
+    locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
+    defaultLocale: Locales.ENGLISH,
+  },
+  routing: {
+    mode: "prefix-all",
+  },
+};
+
+export default config;
+```
+
+Pindahkan layar Anda ke `src/app/[locale]/`, baca locale dari URL, dan arahkan `/` ke locale pengguna:
+
+```bash
+src/app
+├── _layout.tsx        # IntlayerProvider, locale dibaca dari URL
+├── index.tsx          # Mengarahkan / ke /en, /fr...
+└── [locale]
+    ├── index.tsx
+    └── about.tsx
+```
+
+```tsx fileName="src/app/_layout.tsx" codeFormat={["typescript", "esm"]}
+import { getLocales } from "expo-localization";
+import { Stack, useGlobalSearchParams } from "expo-router";
+import { type FC } from "react";
+import { IntlayerProvider } from "react-native-intlayer";
+
+const getDeviceLocale = () => getLocales()[0]?.languageTag;
+
+const RootLayout: FC = () => {
+  // Locale dari URL (`/fr/about`), undefined di `/`
+  const { locale } = useGlobalSearchParams<{ locale?: string }>();
+
+  return (
+    <IntlayerProvider locale={locale} defaultLocale={getDeviceLocale()}>
+      <Stack />
+    </IntlayerProvider>
+  );
+};
+
+export default RootLayout;
+```
+
+```tsx fileName="src/app/index.tsx" codeFormat={["typescript", "esm"]}
+import { Redirect } from "expo-router";
+import { localizeHref } from "intlayer";
+import { useLocale } from "react-native-intlayer";
+
+const Index = () => {
+  const { locale } = useLocale();
+
+  return <Redirect href={localizeHref("/", locale)} />;
+};
+
+export default Index;
+```
+
+Lalu lokalkan link Anda. Pilih salah satu dari tiga pendekatan: komponen kecil (paling ringan), `localize()` (mempertahankan tipe router) atau opsi `navigation` dari plugin Metro (tanpa mengubah import, untuk aplikasi yang sudah ada).
+
+<Tabs group="localized-link">
+  <Tab label="Komponen" value="component">
+
+Komponen yang melokalkan tujuannya dengan `localizeHref`:
+
+```tsx fileName="src/components/LocalizedLink.tsx" codeFormat={["typescript", "esm"]}
+import { Link, type LinkProps } from "expo-router";
+import { localizeHref } from "intlayer";
+import { type FC } from "react";
+import { useLocale } from "react-native-intlayer";
+
+type LocalizedLinkProps = Omit<LinkProps, "href"> & { href: string };
+
+export const LocalizedLink: FC<LocalizedLinkProps> = ({ href, ...props }) => {
+  const { locale } = useLocale();
+
+  return <Link {...props} href={localizeHref(href, locale)} />;
+};
+```
+
+- Link eksternal, path relatif (`#faq`, `../`) dan file (`/logo.png`) tetap apa adanya.
+
+Dari kode, lokalkan tujuan dengan cara yang sama. Dengan hook di bawah, `router.push("/about")` menuju ke `/fr/about`:
+
+```tsx fileName="src/hooks/useLocalizedRouter.ts" codeFormat={["typescript", "esm"]}
+import { useRouter } from "expo-router";
+import { localizeHref } from "intlayer";
+import { useLocale } from "react-native-intlayer";
+
+export const useLocalizedRouter = () => {
+  const router = useRouter();
+  const { locale } = useLocale();
+
+  return {
+    ...router,
+    push: (href: string) => router.push(localizeHref(href, locale)),
+    replace: (href: string) => router.replace(localizeHref(href, locale)),
+  };
+};
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+Bungkus `Link` (`expo-router`) dengan `localize`: props dan tipenya tetap sama, dan URL internal dilokalkan untuk locale saat ini. Pengguna berbahasa Prancis yang mengetuk `/about` akan sampai di `/fr/about`.
+
+```tsx fileName="src/components/LocalizedLink.tsx" codeFormat={["typescript", "esm"]}
+import { Link } from "expo-router";
+import { localize } from "react-native-intlayer/navigation";
+
+export const LocalizedLink = localize(Link);
+```
+
+- Link eksternal, path relatif (`#faq`, `../`) dan file (`/logo.png`) tetap apa adanya.
+- Berikan `locale` untuk menautkan ke locale lain: `<LocalizedLink href="/about" locale="es">` menautkan ke `/es/about`. Dengan locale di URL, ganti bahasa dengan cara ini, bukan dengan `setLocale`: `<LocalizedLink href={pathname} locale="es">`, dengan `pathname` dari `usePathname()`, tetap di halaman saat ini.
+- Href berbentuk objek mempertahankan route-nya: `{ pathname: "/[locale]/users/[id]", params: { id } }` mendapatkan parameter `locale`. Expo mewajibkan bentuk ini untuk route dinamis saat typed routes diaktifkan.
+
+`localize` juga membungkus router. Dengan hook di bawah, `router.push("/about")` menuju ke `/fr/about`:
+
+```tsx fileName="src/hooks/useLocalizedRouter.ts" codeFormat={["typescript", "esm"]}
+import { useRouter } from "expo-router";
+import { localize } from "react-native-intlayer/navigation";
+
+export const useLocalizedRouter = localize(useRouter);
+```
+
+  </Tab>
+  <Tab label="Plugin" value="plugin">
+
+Opsi `navigation` melokalkan `Link`, `Redirect`, `useRouter` dan `router` (`expo-router`) saat Metro membuat bundle, hanya di kode Anda: import tetap sama dan `<Link href="/about">` menuju ke `/fr/about`.
+
+```js fileName="metro.config.js"
+const { getDefaultConfig } = require("expo/metro-config");
+const { configMetroIntlayer } = require("react-native-intlayer/metro");
+
+module.exports = (async () => {
+  const defaultConfig = getDefaultConfig(__dirname);
+
+  return await configMetroIntlayer(defaultConfig, { navigation: true });
+})();
+```
+
+Dengan plugin, link mengikuti locale saat ini. Untuk link ke locale lain, seperti pada pengalih bahasa, gunakan `localize()` dan prop `locale`-nya (tab sebelumnya).
+
+  </Tab>
+</Tabs>
+
 </Step>
 
 </Steps>
@@ -470,8 +673,7 @@ Ini memicu re-render semua komponen yang menggunakan konten Intlayer, yang sekar
 
 Intlayer menghasilkan definisi tipe dalam folder tersembunyi (secara default `.intlayer`) untuk meningkatkan autocompletion dan menangkap kesalahan terjemahan:
 
-```json5
-// tsconfig.json
+```json5 fileName="tsconfig.json"
 {
   // ... konfigurasi TS Anda yang sudah ada
   "include": [
@@ -496,7 +698,7 @@ Untuk menghindari commit file yang dihasilkan otomatis oleh Intlayer, tambahkan 
 .intlayer
 ```
 
-### Ekstensi VS Code
+## Ekstensi VS Code
 
 Untuk meningkatkan pengalaman pengembangan Anda dengan Intlayer, Anda dapat menginstal **Ekstensi VS Code Intlayer** resmi.
 
@@ -513,6 +715,34 @@ Untuk detail lebih lanjut tentang cara menggunakan ekstensi ini, lihat [dokument
 
 - [dokumentasi Ekstensi VS Code Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/vs_code_extension.md)
 
+## Debug
+
+Daftar periksa:
+
+- Gunakan versi terbaru dari `intlayer` dan `react-native-intlayer`.
+- Hermes, mesin JavaScript React Native, tidak mengimplementasikan `Intl.DisplayNames` dan `Intl.ListFormat`. Tanpa keduanya, `getLocaleName` mengembalikan kode locale (`fr` alih-alih `Français`). Instal polyfill FormatJS:
+
+```bash
+npx expo install @formatjs/intl-getcanonicallocales @formatjs/intl-locale @formatjs/intl-displaynames @formatjs/intl-listformat
+```
+
+Lalu impor polyfill tersebut di bagian atas `src/app/_layout.tsx`, bersama data setiap locale yang Anda deklarasikan:
+
+```ts fileName="src/app/_layout.tsx"
+import "@formatjs/intl-getcanonicallocales/polyfill";
+import "@formatjs/intl-locale/polyfill";
+import "@formatjs/intl-displaynames/polyfill";
+import "@formatjs/intl-displaynames/locale-data/en";
+import "@formatjs/intl-displaynames/locale-data/fr";
+import "@formatjs/intl-displaynames/locale-data/es";
+import "@formatjs/intl-listformat/polyfill";
+import "@formatjs/intl-listformat/locale-data/en";
+import "@formatjs/intl-listformat/locale-data/fr";
+import "@formatjs/intl-listformat/locale-data/es";
+```
+
+- Periksa konfigurasi Metro Anda (alias resolver, plugin aset, jalur `tsconfig`) jika modul gagal di-resolve.
+
 ## Melangkah Lebih Jauh
 
 - [Intlayer Visual Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md)
@@ -521,50 +751,24 @@ Untuk detail lebih lanjut tentang cara menggunakan ekstensi ini, lihat [dokument
 
 Nikmati membangun aplikasi **React Native** Anda dengan i18n yang sepenuhnya didukung melalui **Intlayer**!
 
-### Debug
-
-React Native bisa kurang stabil dibandingkan React Web, jadi perhatikan keselarasan versi dengan ekstra.
-
-Intlayer terutama menargetkan Web Intl API; pada React Native Anda harus menyertakan polyfill yang sesuai.
-
-Daftar periksa:
-
-- Gunakan versi terbaru dari `intlayer` dan `react-native-intlayer`.
-- Aktifkan polyfill Intlayer.
-- Jika Anda menggunakan `getLocaleName` atau utilitas lain berbasis Intl-API, impor polyfill ini lebih awal (misalnya di `index.js` atau `App.tsx`):
-
-```ts
-import "intl";
-import "@formatjs/intl-getcanonicallocales/polyfill";
-import "@formatjs/intl-locale/polyfill";
-import "@formatjs/intl-pluralrules/polyfill";
-import "@formatjs/intl-displaynames/polyfill";
-import "@formatjs/intl-listformat/polyfill";
-import "@formatjs/intl-numberformat/polyfill";
-import "@formatjs/intl-relativetimeformat/polyfill";
-import "@formatjs/intl-datetimeformat/polyfill";
-```
-
-- Periksa konfigurasi Metro Anda (alias resolver, plugin aset, jalur `tsconfig`) jika modul gagal di-resolve.
-
 ## Pertanyaan yang Sering Diajukan
 
 <FAQ>
 
 <Question title="Apa saja solusi berbeda yang tersedia untuk menginternasionalkan aplikasi React Native atau Expo?">
 
-- **`i18n-js`** bersama `expo-localization`: objek sederhana tanpa typing statis.
-- **`react-i18next`**: library umum dengan pemuatan namespace ke memori.
-- **`Intlayer`**: plugin Metro untuk optimasi build time, typing TypeScript lengkap, terjemahan AI, dan performa tinggi pada perangkat mobile.
+- **`i18n-js`** bersama `expo-localization`: pasangan klasik, objek pesan sederhana tanpa typing.
+- **`react-i18next`**: standar ekosistem React, dengan namespace JSON yang dimuat saat runtime.
+- **`Intlayer`**: solusi paling canggih. Konten dideklarasikan di mana saja dalam codebase Anda ([di samping setiap komponen atau terpusat](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/per-component_vs_centralized_i18n.md)) dan dikompilasi oleh plugin Metro saat build, sepenuhnya bertipe, dengan terjemahan AI, editor visual, dan CMS.
 
-Lihat [mengapa Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/interest_of_intlayer.md).
+Di mobile, semua konten ikut masuk ke binary aplikasi. Jika dideklarasikan di samping komponennya, konten ikut hilang bersama fiturnya saat Anda menghapusnya, dan key yang bertipe menangkap key yang salah saat kompilasi. Lihat [mengapa Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/interest_of_intlayer.md).
 
 - [mengapa Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/interest_of_intlayer.md)
 
 </Question>
 <Question title="Berapa banyak i18n menambah ukuran bundle React Native saya?">
 
-Jauh lebih sedikit daripada solusi berbasis namespace, karena halaman tidak pernah mengunduh katalog yang tidak di-render. Kompilator build time mengganti panggilan `useIntlayer` dengan entri kamus persis yang digunakan komponen, dan [kamus dinamis](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dynamic_dictionaries/index.md) membagi sisanya per locale, mengurangi bundle hingga 50%. Lihat [optimasi bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/bundle_optimization.md) dan [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/benchmark/index.md).
+Konten Anda ikut masuk ke binary aplikasi, seperti katalog lainnya: setiap kamus, dalam setiap locale yang dideklarasikan di `intlayer.config.ts`. [Optimasi bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/bundle_optimization.md) yang menghapus key dan locale yang tidak digunakan di web belum berjalan dengan Metro, jadi deklarasikan hanya locale yang Anda rilis.
 
 - [optimasi bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/bundle_optimization.md)
 
@@ -611,17 +815,17 @@ Lima bagian, semuanya opsional:
 </Question>
 <Question title="Apakah Intlayer bekerja dengan Expo dan bundler Metro?">
 
-Ya. Langkah 3 menambahkan plugin Metro; saat disimpan, tipe diperbarui seketika untuk mendukung Fast Refresh.
+Ya. Langkah 4 menambahkan plugin Metro, yang membangun kamus Anda saat Metro dimulai. Metro tidak membangun ulang kamus saat file `.content` berubah, jadi biarkan `npx intlayer watch` berjalan selama pengembangan. Ini berfungsi di Expo Go maupun development build.
 
 </Question>
 <Question title="Bagaimana cara mendeteksi bahasa perangkat?">
 
-Baca melalui `expo-localization` dan teruskan ke provider Intlayer sebagai locale awal, simpan pilihan pengguna di `AsyncStorage`.
+Baca dari `expo-localization` dan teruskan ke `IntlayerProvider` sebagai `defaultLocale`, seperti di langkah 5. Tag seperti `en-US` di-resolve menjadi `en`, dan bahasa yang tidak Anda deklarasikan akan fallback ke locale default Anda. Langkah 8 menunjukkan cara mempertahankan pilihan pengguna setelah restart.
 
 </Question>
 <Question title="Bagaimana cara mengubah bahasa aplikasi saat runtime?">
 
-Langkah 7 membahas hal ini. Hook `useLocale` menyediakan locale aktif, daftar bahasa, dan setter; komponen me-render ulang tanpa restart aplikasi.
+Langkah 8 membahas hal ini. Hook `useLocale` menyediakan locale aktif, daftar bahasa, dan setter; komponen me-render ulang tanpa restart aplikasi.
 
 </Question>
 <Question title="Bagaimana cara mendukung bahasa dari kanan ke kiri seperti Arab atau Ibrani?">

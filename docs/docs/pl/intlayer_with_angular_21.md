@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-09-27
+updatedAt: 2026-12-12
 priority: 9
 title: "Angular 22 i18n - Kompletny przewodnik po tłumaczeniu swojej aplikacji"
 description: "Konfiguracja Intlayer w Angular 22 z Vite: typowana treść obok komponentów, zmiana locale bez osobnego builda na język, oraz SEO."
@@ -17,6 +17,15 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-angular-22-template
 applicationShowcase: https://intlayer-angular-22-template.vercel.app/
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "Dodano zlokalizowane trasy i linki: `localeMap`, `localizeHref` i `localize`"
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "Zastąpienie niestandardowego buildera esbuild builderami angular-intlayer"
+  - version: 9.11.0
+    date: 2026-12-08
+    changes: "Przypięcie wersji buildera Angular do głównej wersji Angulara"
   - version: 8.9.0
     date: 2026-05-04
     changes: "Zaktualizowano użycie interfejsu API Solid useIntlayer do bezpośredniego dostępu do właściwości"
@@ -119,9 +128,9 @@ Więcej niż tylko rozwiązanie i18n, Intlayer zapewnia **samodzielny [edytor wi
 Zobacz [Szablon Aplikacji](https://github.com/aymericzip/intlayer-angular-22-template) na GitHubie.
 
 <Steps>
-<Step number={1} title="Zainstaluj Zależności">
+<Step number={1} title="Szybka konfiguracja z `intlayer init`">
 
-Zainstaluj niezbędne pakiety używając npm:
+Uruchom polecenie `init` w katalogu głównym projektu:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -139,28 +148,43 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> flaga `--interactive` jest opcjonalna. Użyj `intlayer-cli init`, jeśli jesteś agentem AI.
+Wykrywa ono Twój framework i menedżer pakietów, a następnie:
 
-> To polecenie wykryje Twoje środowisko i zainstaluje wymagane pakiety. Na przykład:
+- instaluje pakiety Intlayer dla Twojego stacku
+- tworzy plik konfiguracyjny `intlayer.config.ts`
+- dodaje typy Intlayer do `tsconfig.json` oraz `.intlayer` do `.gitignore`
+- kieruje cele `build`, `serve` i `test` w `angular.json` na buildery Intlayer
+- rejestruje pluginy Intlayer do lintera i Prettiera, jeśli projekt używa ESLint, oxlint lub Prettiera
+
+Z flagą `--interactive` pyta też, jak locale ma wyglądać w URL i jak deklarujesz treści, a potem pozwala dodać opcjonalne narzędzia: tłumaczenie przez AI, workflowy GitHub Actions, skille dla agentów, serwer MCP, rozszerzenie VS Code i CMS.
+
+> Agenci AI i joby CI nie mogą odpowiadać na pytania w terminalu: uruchom `npx intlayer init` bez `--interactive`.
+
+Polecenie pomija to, co już jest skonfigurowane, więc można je bezpiecznie uruchomić ponownie. Wszystkie opcje i podpolecenia znajdziesz w [dokumentacji polecenia `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/init.md).
+
+- [Dokumentacja polecenia `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/init.md)
+
+Jeśli uruchomiono `init`, kroki od 2 do 4 są już wykonane: sprawdź wygenerowane pliki i dodaj swoje locale w `intlayer.config.ts`, a potem przejdź do kroku 5.
+
+</Step>
+<Step number={2} title="Instalacja pakietów Intlayer">
+
+Zainstaluj pakiety za pomocą swojego menedżera pakietów:
 
 ```bash packageManager="npm"
 npm install intlayer angular-intlayer
-npm install @angular-builders/custom-esbuild --save-dev
 ```
 
 ```bash packageManager="pnpm"
 pnpm add intlayer angular-intlayer
-pnpm add @angular-builders/custom-esbuild --save-dev
 ```
 
 ```bash packageManager="yarn"
 yarn add intlayer angular-intlayer
-yarn add @angular-builders/custom-esbuild --save-dev
 ```
 
 ```bash packageManager="bun"
 bun add intlayer angular-intlayer
-bun add @angular-builders/custom-esbuild --dev
 ```
 
 - **intlayer**
@@ -168,17 +192,14 @@ bun add @angular-builders/custom-esbuild --dev
   Główny pakiet dostarczający narzędzia i18n do zarządzania konfiguracją, tłumaczenia, [deklarowania treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dictionary/content_file.md), transpilacji oraz [poleceń CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/index.md).
 
 - **angular-intlayer**
-  Pakiet, który integruje Intlayer z aplikacją Angular. Dostarcza on dostawców kontekstu i hooki do umiędzynarodowienia Angular.
-
-- **@angular-builders/custom-esbuild**
-  Wymagane do dostosowania konfiguracji esbuild w Angular CLI.
+  Pakiet, który integruje Intlayer z aplikacją Angular. Dostarcza on dostawców kontekstu i hooki do umiędzynarodowienia Angular oraz buildery Angular CLI, które kompilują Twoją zawartość.
 
 </Step>
-<Step number={2} title="Konfiguracja twojego projektu">
+<Step number={3} title="Konfiguracja twojego projektu">
 
 ### Architektura
 
-W tej architekturze `angular-intlayer` zapewnia `provideIntlayer()`, zarejestrowane w `src/app/app.config.ts`, dzięki czemu każdy komponent może odczytywać swoją zawartość za pomocą sygnału `useIntlayer`. Angular CLI jest przełączany na niestandardowy builder esbuild, a `esbuild.plugins.ts` rejestruje wtyczkę Intlayer w procesie budowania, aby śledzić i przebudowywać deklaracje zawartości. Deklaracje zawartości są umieszczane obok komponentów w `src/app/`.
+W tej architekturze `angular-intlayer` zapewnia `provideIntlayer()`, zarejestrowane w `src/app/app.config.ts`, dzięki czemu każdy komponent może odczytywać swoją zawartość za pomocą sygnału `useIntlayer`. Cele `build`, `serve` i `test` w `angular.json` używają builderów `angular-intlayer`, które uruchamiają Angular CLI z wtyczką Intlayer, aby budować i śledzić deklaracje zawartości. Deklaracje zawartości są umieszczane obok komponentów w `src/app/`.
 
 ```bash
 .
@@ -190,8 +211,7 @@ W tej architekturze `angular-intlayer` zapewnia `provideIntlayer()`, zarejestrow
 │   │   ├── app.content.ts            # App content declaration
 │   │   └── locale-switcher.component.ts
 │   └── main.ts
-├── angular.json                      # Custom esbuild builder for build and serve
-├── esbuild.plugins.ts                # intlayerEsbuildPlugin() from angular-intlayer/esbuild
+├── angular.json                      # angular-intlayer builders for build, serve and test
 ├── intlayer.config.ts
 ├── package.json
 └── tsconfig.json
@@ -224,11 +244,65 @@ export default config;
 - [dokumentacją konfiguracji](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/configuration.md)
 
 </Step>
-<Step number={3} title="Integracja Intlayer w Konfiguracji Angular">
+<Step number={4} title="Integracja Intlayer w Konfiguracji Angular">
 
-Aby zintegrować Intlayer z Angular CLI, musisz użyć niestandardowego buildera. Niniejszy przewodnik zakłada, że używasz Vite/esbuild (domyślnego w projektach Angular 22).
+<Tabs>
 
-Najpierw zmodyfikuj plik `angular.json`, aby użyć niestandardowego buildera esbuild. Zaktualizuj konfiguracje `build` i `serve`:
+<Tab label="Buildery Intlayer" value="intlayer-builders">
+
+W `angular.json` skieruj cele `build`, `serve` i `test` na buildery Intlayer:
+
+```json5 fileName="angular.json"
+{
+  "projects": {
+    "your-app-name": {
+      "architect": {
+        "build": {
+          "builder": "angular-intlayer:application", // replace "@angular/build:application"
+          // ...
+        },
+        "serve": {
+          "builder": "angular-intlayer:dev-server", // replace "@angular/build:dev-server"
+          // ...
+        },
+        "test": {
+          "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
+        },
+      },
+    },
+  },
+}
+```
+
+Te buildery uruchamiają buildery Angulara z wtyczką Intlayer: deklaracje zawartości są budowane razem z aplikacją, przebudowywane, gdy działa `ng serve`, i dostępne dla `ng test`. Pozostałe opcje `angular.json` i flagi `ng` pozostają bez zmian.
+
+Aby dodać inne wtyczki esbuild, wymień je w opcji `plugins` celu `build`, jako pliki lub pakiety. Każdy z nich domyślnie eksportuje wtyczkę, tablicę wtyczek lub funkcję, która je zwraca:
+
+```json5 fileName="angular.json"
+"build": {
+  "builder": "angular-intlayer:application",
+  "options": {
+    "plugins": ["./esbuild.plugins.ts"],
+    // ...
+  },
+},
+```
+
+> Twój projekt nadal buduje się przez `@angular-devkit/build-angular`? Zainstaluj `@angular/build` jako zależność deweloperską, w tej samej wersji głównej co Angular.
+
+</Tab>
+
+<Tab label="Niestandardowy builder esbuild" value="custom-esbuild">
+
+Używasz już niestandardowego buildera esbuild (`@angular-builders/custom-esbuild`, Nx)? Zachowaj go i dodaj wtyczkę Intlayer do jego wtyczek esbuild:
+
+```typescript fileName="esbuild.plugins.ts"
+import { intlayerEsbuildPlugin } from "angular-intlayer/esbuild";
+
+export default [intlayerEsbuildPlugin()];
+```
+
+Następnie wskaż ten plik w celu `build` w `angular.json`:
 
 ```json5 fileName="angular.json"
 {
@@ -238,25 +312,16 @@ Najpierw zmodyfikuj plik `angular.json`, aby użyć niestandardowego buildera es
         "build": {
           "builder": "@angular-builders/custom-esbuild:application", // replace "@angular/build:application"
           "options": {
-            "define": {
-              "process.env": "{}",
-            },
             "plugins": ["./esbuild.plugins.ts"],
-            "browser": "src/main.ts",
             // ...
           },
         },
         "serve": {
           "builder": "@angular-builders/custom-esbuild:dev-server", // replace "@angular/build:dev-server"
-          "options": {
-            "prebundle": {
-              "exclude": [
-                "intlayer",
-                "angular-intlayer",
-                "@intlayer/config/built",
-                "@intlayer/core"
-              ]
-          },
+          // ...
+        },
+        "test": {
+          "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
         },
       },
     },
@@ -264,30 +329,18 @@ Najpierw zmodyfikuj plik `angular.json`, aby użyć niestandardowego buildera es
 }
 ```
 
-> Pamiętaj, aby zastąpić `your-app-name` rzeczywistą nazwą swojego projektu w pliku `angular.json`.
+Builder `angular-intlayer:unit-test` odczytuje wtyczki celu `build`, a `ng test --watch=false` kończy działanie po zakończeniu testów.
 
-Następnie utwórz plik `esbuild.plugins.ts` w głównym katalogu projektu:
+Opcje `define` i `prebundle.exclude` nie są potrzebne: wtyczka definiuje `process.env` i wyłącza pakiety Intlayer z pre-bundlingu Vite.
 
-```typescript fileName="esbuild.plugins.ts"
-import { intlayerEsbuildPlugin } from "angular-intlayer/esbuild";
+Nx wczytuje pliki wtyczek bez kompilowania TypeScriptu: nazwij plik `esbuild.plugins.mjs` i wskaż go w `angular.json`.
 
-export default [intlayerEsbuildPlugin()];
-```
+</Tab>
 
-> Funkcja `intlayerEsbuildPlugin` konfiguruje esbuild dla narzędzia Intlayer. Wprowadza plugin, aby obsłużyć pliki deklaracji treści oraz ustanawia optymalną konfigurację wydajnościową.
-
-> **Użytkownicy NX**: Buildery Angular w NX ładują pliki wtyczek poprzez natywne rozpoznawanie ESM w Node i nie kompilują plików wtyczek TypeScript w locie. Użyj zamiast tego pliku `.mjs` i odpowiednio zaktualizuj odniesienie `plugins` w `angular.json`:
->
-> ```javascript fileName="esbuild.plugins.mjs"
-> import { intlayerEsbuildPlugin } from "angular-intlayer/esbuild";
->
-> export default [intlayerEsbuildPlugin()];
-> ```
->
-> Następnie w `angular.json` wskaż `"./esbuild.plugins.mjs"` zamiast `"./esbuild.plugins.ts"`.
+</Tabs>
 
 </Step>
-<Step number={4} title="Zadeklaruj swoją Treść">
+<Step number={5} title="Zadeklaruj swoją Treść">
 
 Twórz i zarządzaj swoimi deklaracjami treści, aby przechowywać tłumaczenia:
 
@@ -340,7 +393,7 @@ export default appContent;
 - [dokumentacją deklaracji treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dictionary/content_file.md)
 
 </Step>
-<Step number={5} title="Wykorzystaj Intlayer w Kodzie">
+<Step number={6} title="Wykorzystaj Intlayer w Kodzie">
 
 Aby korzystać z funkcji umiędzynarodowienia w całej aplikacji Angular, musisz dostarczyć Intlayer w konfiguracji swojej aplikacji.
 
@@ -389,7 +442,7 @@ A w twoim szablonie:
 Treść z Intlayer jest zwracana jako `Signal`, więc masz dostęp do jej wartości po wywołaniu sygnału: `content().title`.
 
 </Step>
-<Step number={6} title="Zmień język treści" isOptional={true}>
+<Step number={7} title="Zmień język treści" isOptional={true}>
 
 Aby zmienić język treści, możesz użyć funkcji `setLocale` udostępnianej przez `useLocale`. Dzięki temu możesz ustawić język aplikacji, a treść zostanie odpowiednio zaktualizowana.
 
@@ -445,6 +498,132 @@ export class AppComponent {
   content = useIntlayer("app");
 }
 ```
+
+</Step>
+<Step number={8} title="Lokalizacja tras i linków" isOptional={true}>
+
+Aby każdy język miał własne adresy URL (`/about`, `/fr/about`) w domyślnym trybie routingu (`prefix-no-default`), zadeklaruj trasy dla każdego języka za pomocą `localeMap`. Guard ustawia język trasy:
+
+```typescript fileName="src/app/app.routes.ts"
+import type { Routes } from "@angular/router";
+import { useLocale } from "angular-intlayer";
+import { localeMap } from "intlayer";
+import { AboutComponent } from "./about.component";
+import { HomeComponent } from "./home.component";
+
+const pageRoutes: Routes = [
+  { path: "", component: HomeComponent },
+  { path: "about", component: AboutComponent },
+];
+
+export const routes: Routes = localeMap(({ locale, urlPrefix }) => ({
+  path: urlPrefix.slice(1),
+  canActivate: [
+    () => {
+      useLocale().setLocale(locale);
+      return true;
+    },
+  ],
+  children: pageRoutes,
+}));
+```
+
+Przełącznik języka prowadzi wtedy do zlokalizowanego adresu URL bieżącej strony:
+
+```typescript fileName="src/app/locale-switcher.component.ts"
+import { Component, inject } from "@angular/core";
+import { Router } from "@angular/router";
+import { useLocale } from "angular-intlayer";
+import { getLocalizedUrl, type LocalesValues } from "intlayer";
+
+@Component({
+  selector: "app-locale-switcher",
+  standalone: true,
+  template: `
+    <select (change)="switchLocale($any($event.target).value)">
+      @for (localeItem of availableLocales; track localeItem) {
+        <option [value]="localeItem" [selected]="localeItem === locale()">
+          {{ localeItem }}
+        </option>
+      }
+    </select>
+  `,
+})
+export class LocaleSwitcherComponent {
+  private router = inject(Router);
+  private localeContext = useLocale();
+
+  locale = this.localeContext.locale;
+  availableLocales = this.localeContext.availableLocales;
+
+  switchLocale(locale: LocalesValues) {
+    this.router.navigateByUrl(getLocalizedUrl(this.router.url, locale));
+  }
+}
+```
+
+`<a routerLink="/about">` prowadzi francuskich czytelników na angielską stronę. Zlokalizuj swoje linki dla bieżącego języka za pomocą tego pipe:
+
+```typescript fileName="src/app/localize-href.pipe.ts"
+import { Pipe, type PipeTransform } from "@angular/core";
+import { useLocale } from "angular-intlayer";
+import { localizeHref } from "intlayer";
+
+@Pipe({ name: "localizeHref", standalone: true, pure: false })
+export class LocalizeHrefPipe implements PipeTransform {
+  private locale = useLocale().locale;
+
+  transform(href: string): string {
+    return localizeHref(href, this.locale());
+  }
+}
+```
+
+Dodaj `LocalizeHrefPipe` do `imports` swojego komponentu, a następnie:
+
+```html
+<a [routerLink]="'/about' | localizeHref">About</a>
+```
+
+Linki zewnętrzne, ścieżki względne (`#faq`, `../`) i pliki (`/logo.png`) pozostają bez zmian.
+
+<Tabs group="localized-link">
+  <Tab label="Komponent" value="component">
+
+W kodzie zlokalizuj cel w ten sam sposób. Z poniższą funkcją `navigate("/about")` prowadzi do `/fr/about`:
+
+```typescript fileName="src/app/localized-navigate.ts"
+import { inject } from "@angular/core";
+import { Router } from "@angular/router";
+import { useLocale } from "angular-intlayer";
+import { localizeHref } from "intlayer";
+
+export const injectLocalizedNavigate = () => {
+  const router = inject(Router);
+  const { locale } = useLocale();
+
+  return (url: string) => router.navigateByUrl(localizeHref(url, locale()));
+};
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+Opakuj `Router` w `localize`: `router.navigateByUrl("/about")` i `router.navigate(["/about"])` prowadzą do `/fr/about`.
+
+```typescript fileName="src/app/localized-router.ts"
+import { inject } from "@angular/core";
+import { Router } from "@angular/router";
+import { localize } from "angular-intlayer/navigation";
+
+export const injectLocalizedRouter = () => localize(inject(Router));
+```
+
+- Przekaż `locale`, aby przejść do innego języka: `localize(inject(Router), { locale: "es" })`.
+
+  </Tab>
+
+</Tabs>
 
 </Step>
 
@@ -581,7 +760,7 @@ Nie. To model `@angular/localize`. Z Intlayer jeden build obsługuje wszystkie z
 </Question>
 <Question title="Jak zmienić język w czasie działania aplikacji?">
 
-Opisuje to krok 6. `useLocale` udostępnia aktywne locale, zadeklarowane locale oraz setter, który zapamiętuje wybór, a `getLocalizedUrl` przepisuje bieżącą ścieżkę, dzięki czemu użytkownik pozostaje na tej samej trasie po zmianie języka.
+Opisuje to krok 7. `useLocale` udostępnia aktywne locale, zadeklarowane locale oraz setter, który zapamiętuje wybór, a `getLocalizedUrl` przepisuje bieżącą ścieżkę, dzięki czemu użytkownik pozostaje na tej samej trasie po zmianie języka.
 
 </Question>
 <Question title="Jak automatycznie przetłumaczyć aplikację Angular za pomocą AI?">

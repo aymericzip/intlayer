@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-23
-updatedAt: 2026-09-28
+updatedAt: 2026-12-05
 priority: 5
 title: "getIntlayerAsync 함수 문서 | intlayer"
 description: "getIntlayerAsync로 사전 콘텐츠를 하나의 로케일만 로드해 읽습니다. 다른 언어는 번들에 포함되지 않습니다."
@@ -22,6 +22,9 @@ slugs:
   - intlayer
   - getIntlayerAsync
 history:
+  - version: 9.11.0
+    date: 2026-12-05
+    changes: "더 이상 사용되지 않음: 대신 await getIntlayer 사용"
   - version: 9.5.12
     date: 2026-09-28
     changes: "로케일을 생략하면 요청의 로케일(Next.js headers 및 cookies)을 기다림"
@@ -32,6 +35,8 @@ author: aymericzip
 ---
 
 # Documentation: `intlayer`의 `getIntlayerAsync` 함수
+
+> **v9.11부터 더 이상 사용되지 않습니다.** 이제 [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/intlayer/getIntlayer.md#콘텐츠-await하기)를 `await`할 수 있으며, 같은 방식으로 단일 locale을 로드합니다. `await getIntlayerAsync("app", locale)`를 `await getIntlayer("app", locale)`로 바꾸세요. `getIntlayerAsync`는 계속 동작합니다.
 
 ## Description
 

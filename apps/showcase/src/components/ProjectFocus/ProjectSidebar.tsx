@@ -137,7 +137,7 @@ export const ProjectSidebar: FC<ProjectSidebarProps> = ({
         setDeleteError(body?.error?.message ?? 'Failed to delete project');
         return;
       }
-      navigate(Showcase_Root_Path);
+      navigate({ to: Showcase_Root_Path });
     } catch (e) {
       setDeleteError((e as Error).message ?? 'Failed to delete project');
     } finally {

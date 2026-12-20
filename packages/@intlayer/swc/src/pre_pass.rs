@@ -10,6 +10,8 @@
 //! [`crate::extra_caller`], so a build with no `extraCallers` runs the native
 //! half of this pass alone.
 
+#[allow(unused_imports)] // only the `next-15.2` build resolves to it
+use crate::ast::LossyText as _;
 use crate::{
     ast::{callee_ident_name, imported_specifier_name, read_static_string, split_namespace},
     config::ExtraCallerConfig,
@@ -150,7 +152,7 @@ fn collect_caller_map(program: &Program, extra_callers: &[ExtraCallerConfig]) ->
             continue;
         };
 
-        let package_specifier = import.src.value.as_str().unwrap_or_default();
+        let package_specifier = &*import.src.value.to_string_lossy();
 
         let is_native_package = PACKAGE_LIST.contains(&package_specifier);
 

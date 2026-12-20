@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-01-21
+updatedAt: 2026-12-12
 priority: 5
 title: Dokumentasi Plugin Vite intlayer | vite-intlayer
 description: Pelajari cara menggunakan plugin intlayer untuk paket vite-intlayer
@@ -18,6 +18,9 @@ slugs:
   - vite-intlayer
   - intlayer
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "Menambahkan opsi `navigation`"
   - version: 8.0.0
     date: 2026-01-21
     changes: "Init doc"
@@ -30,8 +33,7 @@ Plugin Vite `intlayer` mengintegrasikan konfigurasi Intlayer ke dalam proses bui
 
 ## Penggunaan
 
-```ts
-// vite.config.ts
+```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
 
@@ -48,10 +50,11 @@ import type { IntlayerPluginOptions } from "vite-intlayer";
 
 `IntlayerPluginOptions` extends `GetConfigurationOptions` (lihat `@intlayer/config`) dengan field tambahan berikut:
 
-| Opsi            | Tipe                            | Default     | Deskripsi                                                                                                                                           |
-| --------------- | ------------------------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `compatCallers` | `CompatCallerConfig[]`          | `[]`        | Pola caller tambahan untuk package compat-adapter (misalnya `@intlayer/react-i18next`). Diteruskan ke field-usage analyser pada saat build.         |
-| `proxy`         | `{ ignore?: (req) => boolean }` | `undefined` | Opsi yang diteruskan ke bundled locale-routing proxy. Gunakan `ignore` untuk mengecualikan path tertentu (misalnya API routes) dari locale routing. |
+| Opsi            | Tipe                            | Default     | Deskripsi                                                                                                                                                                                                                                                                                      |
+| --------------- | ------------------------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `compatCallers` | `CompatCallerConfig[]`          | `[]`        | Pola caller tambahan untuk package compat-adapter (misalnya `@intlayer/react-i18next`). Diteruskan ke field-usage analyser pada saat build.                                                                                                                                                    |
+| `proxy`         | `{ ignore?: (req) => boolean }` | `undefined` | Opsi yang diteruskan ke bundled locale-routing proxy. Gunakan `ignore` untuk mengecualikan path tertentu (misalnya API routes) dari locale routing.                                                                                                                                            |
+| `navigation`    | `NavigationAlias[]`             | `undefined` | Melokalkan link dan fungsi navigasi router Anda tanpa mengubah import. Preset: `tanstackRouterNavigation()`, `reactRouterNavigation()`, `vueRouterNavigation()`, `solidRouterNavigation()`, `svelteKitNavigation()`, `preactIsoNavigation()`, `nextNavigation()` (`vite-intlayer/navigation`). |
 
 Semua opsi lainnya (`override`, `configFile`, …) diteruskan langsung ke `getConfiguration()`.
 
@@ -59,8 +62,7 @@ Semua opsi lainnya (`override`, `configFile`, …) diteruskan langsung ke `getCo
 
 #### Abaikan rute API dari routing lokal
 
-```ts
-// vite.config.ts
+```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
 
@@ -126,8 +128,7 @@ Sejak Intlayer v9 middleware `intlayerProxy` didaftarkan secara otomatis di dala
 
 Proxy dikendalikan oleh `routing.enableProxy` (default `true`) dalam konfigurasi Intlayer Anda. Untuk menonaktifkannya sepenuhnya:
 
-```ts
-// intlayer.config.ts
+```ts fileName="intlayer.config.ts"
 import { defineConfig } from "intlayer";
 
 export default defineConfig({

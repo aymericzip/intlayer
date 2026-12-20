@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-10-08
+updatedAt: 2026-12-08
 priority: 8
 title: "Файли оголошення контенту за локалями"
 description: Дізнайтеся, як оголошувати вміст за локалями в Intlayer. Ознайомтеся з документацією, щоб зрозуміти різні формати та сценарії використання.
@@ -48,7 +48,7 @@ Intlayer підтримує два способи оголошення бага�
 Ви також можете розділити переклади на окремі файли для кожної локалі, вказавши поле locale:
 
 ```tsx fileName="hello-world.en.content.ts" contentDeclarationFormat=["typescript", "esm", "cjs"]
-import { t, Locales, type Dictionary } from "intlayer";
+import { Locales, type Dictionary } from "intlayer";
 
 const helloWorldContent = {
   key: "hello-world",
@@ -60,7 +60,7 @@ export default helloWorldContent;
 ```
 
 ```tsx fileName="hello-world.es.content.ts" contentDeclarationFormat={["typescript", "esm"]}
-import { t, Locales, type Dictionary } from "intlayer";
+import { Locales, type Dictionary } from "intlayer";
 
 const helloWorldContent = {
   key: "hello-world",
@@ -206,7 +206,7 @@ module.exports = helloWorldContent;
 Нижче, файл декларації мультимовного вмісту:
 
 ```tsx fileName="Components/MyComponent/index.content.ts"
-import { t, type Dictionary } from "intlayer";
+import { Locales, type Dictionary } from "intlayer";
 
 const helloWorldContent = {
   key: "hello-world",

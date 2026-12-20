@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-23
-updatedAt: 2026-09-27
+updatedAt: 2026-12-12
 priority: 5
 title: Tài liệu Hàm getDictionaryAsync | intlayer
 description: "Dùng getDictionaryAsync để tải một locale của từ điển và đọc nội dung đã được diễn giải, không kèm ngôn ngữ khác."
@@ -22,6 +22,9 @@ slugs:
   - intlayer
   - getDictionaryAsync
 history:
+  - version: 9.11.0
+    date: 2026-12-12
+    changes: "Dùng `await getIntlayer` thay cho `getIntlayerAsync` đã deprecated"
   - version: 9.4.0
     date: 2026-08-23
     changes: "Tài liệu ban đầu"
@@ -38,9 +41,9 @@ Hàm `getDictionaryAsync` tải một **single locale chunk** của một từ �
 
 - [`getDictionary`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/intlayer/getDictionary.md)
 
-> Trong mã ứng dụng, bạn thường gọi [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/intlayer/getIntlayerAsync.md), không phải hàm này. Các [build plugins](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/bundle_optimization.md) viết lại mọi lệnh gọi `getIntlayerAsync('key', locale)` thành `getDictionaryAsync(loaderMap, 'key', locale)`. `getDictionaryAsync` được export cho các custom loaders và cho các công cụ xây dựng loader maps của riêng chúng.
+> Trong mã ứng dụng, bạn thường gọi [`await getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/intlayer/getIntlayer.md), không phải hàm này. Các [build plugins](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/bundle_optimization.md) viết lại mọi lệnh gọi `await getIntlayer('key', locale)` thành `getDictionaryAsync(loaderMap, 'key', locale)`. `getDictionaryAsync` được export cho các custom loaders và cho các công cụ xây dựng loader maps của riêng chúng.
 
-- [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/intlayer/getIntlayerAsync.md)
+- [`await getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/intlayer/getIntlayer.md)
 - [build plugins](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/bundle_optimization.md)
 
 **Các tính năng chính:**
@@ -135,7 +138,7 @@ Một plain loader map được duyệt dọc theo cùng một chuỗi dự phò
 
 ## Các Hàm Liên Quan
 
-- [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/intlayer/getIntlayerAsync.md)
+- [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/intlayer/getIntlayer.md)
 - [`getDictionary`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/intlayer/getDictionary.md)
 - [Dynamic dictionaries](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dynamic_dictionaries/index.md)
 

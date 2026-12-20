@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-09-19
+updatedAt: 2026-12-12
 priority: 5
 title: Tài liệu Gói astro-intlayer
 description: Tích hợp Astro cho Intlayer, cung cấp cấu hình định tuyến theo ngôn ngữ, middleware, hooks, client store và quản lý từ điển.
@@ -15,6 +15,9 @@ slugs:
   - astro-intlayer
   - exports
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "Thêm subpath `astro-intlayer/navigation`"
   - version: 9.5.5
     date: 2026-09-19
     changes: "Thêm tài liệu cho useIntlayer, useDictionary, useLocale hooks, middleware và formatters"
@@ -188,6 +191,20 @@ import {
 | `parseMarkdown`       | `Function` | Phân tích cú pháp nội dung markdown thô thành AST.         |
 | `useMarkdown`         | `Hook`     | Hook để lấy context nhà cung cấp markdown.                 |
 | `useMarkdownRenderer` | `Hook`     | Hook để lấy hàm render Markdown đã được cấu hình trước.    |
+
+### Điều hướng đã bản địa hóa
+
+Bản địa hóa điều hướng trong islands và script phía client: `navigate("/about")` sẽ đi tới `/fr/about`. Xem [Liên kết quốc tế hóa](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_with_astro.md).
+
+| Export (`astro-intlayer/navigation`) | Mô tả                                                                                                                     |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| `localize`                           | Bọc một hàm hoặc object điều hướng, như `navigate` (`astro:transitions/client`), để đích đến của nó theo locale hiện tại. |
+
+```ts
+import { localize } from "astro-intlayer/navigation";
+```
+
+Để bản địa hóa các phần tử `<a>` trong file `.astro` và `navigate` mà không sửa code, truyền `navigation: true` cho `intlayer()`. Xem [intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/astro-intlayer/intlayer.md).
 
 ### Kiểu dữ liệu (Types)
 

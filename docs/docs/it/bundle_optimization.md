@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-10-09
+updatedAt: 2026-12-05
 priority: 8
 title: Ottimizzazione delle dimensioni e delle prestazioni del bundle i18n
 description: Riduci le dimensioni del bundle della tua applicazione ottimizzando i contenuti di internazionalizzazione (i18n). Scopri come sfruttare il tree shaking e il lazy loading per i dizionari con Intlayer.
@@ -17,6 +17,12 @@ slugs:
   - concept
   - bundle-optimization
 history:
+  - version: 9.11.0
+    date: 2026-12-05
+    changes: "Usare await con `getIntlayer` per applicare la modalità di importazione al contenuto letto al di fuori dei componenti"
+  - version: 9.10.0
+    date: 2026-12-03
+    changes: "Link all'ottimizzazione del caricamento dalla sezione sulla modalità dinamica"
   - version: 9.2.1
     date: 2026-08-09
     changes: "`purge` e `minify` ora funzionano su Next.js tramite `@intlayer/swc`, nessun `babel.config.js` richiesto"
@@ -30,9 +36,12 @@ history:
     date: 2026-04-08
     changes: "Aggiunte le opzioni `minify` e `purge` alla configurazione di build"
 author: aymericzip
+youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=260s
 ---
 
 # Ottimizzazione delle dimensioni e delle prestazioni del bundle i18n
+
+<iframe title="Tutto sull'i18n: la guida completa all'internazionalizzazione web" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=260&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 Una delle sfide più comuni con le tradizionali soluzioni i18n basate su file JSON è la gestione delle dimensioni dei contenuti. Se gli sviluppatori non separano manualmente i contenuti in namespace, gli utenti finiscono spesso per scaricare le traduzioni per ogni pagina e potenzialmente per ogni lingua solo per visualizzare una singola pagina.
 
@@ -494,6 +503,8 @@ const content = useDictionaryAsync({
 });
 ```
 
+> Nei build di produzione, Intlayer avvia questi download in anticipo e ne attende il completamento prima di mostrare la pagina. La modalità dinamica rende così senza fallback di caricamento. Vedi [Ottimizzazione del caricamento](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/load_optimization.md).
+
 > Applicando l'uso in `importMode: 'dynamic'`, non frammentare a vuoto con costanza ma procedi aggregando un insieme in pochi file `.content` dedicati, cosicché ad impiego congiunto si limitino e si aggreghino prelievi limitrofi ad unica natura. Intlayer fondono se aventi pari identità o parametri limitrofi per le chiavi impiegate con regolarità per medesime identità.
 
 ### 3. Modalità Fetch
@@ -524,6 +535,12 @@ const content = useDictionaryAsync({
 - [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_CMS.md)
 
 > Nella struttura fetch le ottimizzazioni relative a minify o purge passano sempre inosservate al fine di favorire la corrispondenza lato server in nome delle relative comunicazioni.
+
+### Leggere contenuto al di fuori dei componenti
+
+Per ottimizzare il contenuto caricato dalle funzioni lato client, trasforma `getIntlayer("my-key", locale)` in una chiamata async, `await getIntlayer("my-key", locale)`. Nelle modalità `dynamic` e `fetch`, viene così caricato solo il contenuto necessario.
+
+- [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/packages/intlayer/getIntlayer.md#attendere-il-contenuto-con-await)
 
 ## Sommario: Statica vs Dinamica
 

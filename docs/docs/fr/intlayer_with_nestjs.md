@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-09-27
+updatedAt: 2026-12-09
 priority: 9
 title: "NestJS i18n - Guide complet pour traduire votre application"
 description: "Configurez Intlayer dans NestJS : détection de la locale par requête, traduction des réponses des contrôleurs et des messages de validation, typé."
@@ -50,16 +50,9 @@ En internationalisant votre backend, votre application respecte non seulement le
 
 ## Pour commencer
 
-### Créer un nouveau projet NestJS
+### Installation rapide avec `intlayer init`
 
-```bash packageManager="npm"
-npm install -g @nestjs/cli
-nest new my-nest-app
-```
-
-### Installation
-
-Pour commencer à utiliser `express-intlayer`, installez le package avec npm :
+Lancez la commande `init` à la racine de votre projet :
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -77,9 +70,27 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> l'indicateur `--interactive` est facultatif. Utilisez `intlayer-cli init` si vous êtes un agent IA.
+Elle détecte NestJS et votre gestionnaire de paquets, puis :
 
-> Cette commande détectera votre environnement et installera les packages requis. Par exemple :
+- installe les packages Intlayer
+- crée le fichier de configuration `intlayer.config.ts`
+- ajoute les types Intlayer à `tsconfig.json` et `.intlayer` au `.gitignore`
+- enregistre le middleware Intlayer dans `src/main.ts` (`app.use(intlayer())`)
+- enregistre les plugins Intlayer pour le lint et Prettier si votre projet utilise ESLint, oxlint ou Prettier
+
+Avec `--interactive`, elle demande aussi comment vous déclarez votre contenu, puis vous propose des outils optionnels : traduction par IA, workflows GitHub Actions, skills pour agents, serveur MCP, extension VS Code et CMS.
+
+> Les agents IA et les jobs de CI ne peuvent pas répondre aux prompts : lancez `npx intlayer init` sans `--interactive`.
+
+La commande ignore ce qui est déjà configuré, vous pouvez donc la relancer sans risque. Consultez la [référence de la commande `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/cli/init.md) pour toutes les options et sous-commandes.
+
+- [Référence de la commande `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/cli/init.md)
+
+Si vous avez lancé `init`, l'installation et la configuration ci-dessous sont déjà faites : vérifiez les fichiers générés et ajoutez vos locales dans `intlayer.config.ts`.
+
+### Installation
+
+Installez les packages avec votre gestionnaire de paquets :
 
 ```bash packageManager="npm"
 npm install intlayer express-intlayer

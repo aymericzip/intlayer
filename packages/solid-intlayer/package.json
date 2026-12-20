@@ -1,6 +1,6 @@
 {
   "name": "solid-intlayer",
-  "version": "9.8.0",
+  "version": "9.13.0-canary.0",
   "private": false,
   "description": "Easily internationalize i18n your Solid applications with type-safe multilingual content management.",
   "keywords": [
@@ -54,8 +54,17 @@
       "format": [
         "./dist/types/format/index.d.ts"
       ],
+      "navigation": [
+        "./dist/types/navigation/index.d.ts"
+      ],
+      "navigation/runtime": [
+        "./dist/types/navigation/runtime.d.ts"
+      ],
       "server": [
-        "./dist/types/server/index.d.ts"
+        "./dist/types/ssr/index.d.ts"
+      ],
+      "ssr": [
+        "./dist/types/ssr/index.d.ts"
       ],
       "package.json": [
         "./package.json"
@@ -65,53 +74,71 @@
   "exports": {
     ".": {
       "types": "./dist/types/index.d.ts",
-      "solid": "./dist/esm/index.mjs",
+      "solid": "./dist/solid/index.js",
       "require": "./dist/cjs/index.cjs",
       "import": "./dist/esm/index.mjs"
     },
     "./html": {
       "types": "./dist/types/html/index.d.ts",
-      "solid": "./dist/esm/html/index.mjs",
+      "solid": "./dist/solid/html/index.js",
       "require": "./dist/cjs/html/index.cjs",
       "import": "./dist/esm/html/index.mjs"
     },
     "./markdown": {
       "types": "./dist/types/markdown/index.d.ts",
-      "solid": "./dist/esm/markdown/index.mjs",
+      "solid": "./dist/solid/markdown/index.js",
       "require": "./dist/cjs/markdown/index.cjs",
       "import": "./dist/esm/markdown/index.mjs"
     },
     "./format": {
       "types": "./dist/types/format/index.d.ts",
-      "solid": "./dist/esm/format/index.mjs",
+      "solid": "./dist/solid/format/index.js",
       "require": "./dist/cjs/format/index.cjs",
       "import": "./dist/esm/format/index.mjs"
     },
+    "./navigation": {
+      "types": "./dist/types/navigation/index.d.ts",
+      "solid": "./dist/solid/navigation/index.js",
+      "require": "./dist/cjs/navigation/index.cjs",
+      "import": "./dist/esm/navigation/index.mjs"
+    },
+    "./navigation/runtime": {
+      "types": "./dist/types/navigation/runtime.d.ts",
+      "solid": "./dist/solid/navigation/runtime.js",
+      "require": "./dist/cjs/navigation/runtime.cjs",
+      "import": "./dist/esm/navigation/runtime.mjs"
+    },
     "./server": {
-      "types": "./dist/types/server/index.d.ts",
-      "solid": "./dist/esm/server/index.mjs",
-      "require": "./dist/cjs/server/index.cjs",
-      "import": "./dist/esm/server/index.mjs"
+      "types": "./dist/types/ssr/index.d.ts",
+      "solid": "./dist/solid/ssr/index.js",
+      "require": "./dist/cjs/ssr/index.cjs",
+      "import": "./dist/esm/ssr/index.mjs"
+    },
+    "./ssr": {
+      "types": "./dist/types/ssr/index.d.ts",
+      "solid": "./dist/solid/ssr/index.js",
+      "require": "./dist/cjs/ssr/index.cjs",
+      "import": "./dist/esm/ssr/index.mjs"
     },
     "./package.json": "./package.json"
   },
   "scripts": {
-    "build": "bun --bun vite build",
-    "build:ci": "bun --bun vite build",
+    "build": "bun --bun vite build && bun --bun vite build --mode solid",
+    "build:ci": "bun --bun vite build && bun --bun vite build --mode solid",
     "clean": "bun --bun rimraf ./dist .turbo",
-    "dev": "bun --bun vite build --watch",
-    "format": "oxfmt --check .",
-    "format:fix": "oxfmt .",
-    "lint": "oxlint .",
-    "lint:fix": "oxlint --fix .",
+    "dev": "bun --bun vite build --watch & bun --bun vite build --mode solid --watch",
+    "format": "bun fmt --check",
+    "format:fix": "bun fmt",
+    "lint": "bun lint",
+    "lint:fix": "bun lint --fix",
     "prepublish": "cp -f ../../README.md ./README.md",
     "publish": "bun publish || true",
     "publish:canary": "bun publish --access public --tag canary || true",
-    "publish:ci": "bun ../../scripts/publish-package.mjs",
+    "publish:ci": "bun ../../scripts/publish-package.ts",
     "publish:latest": "bun publish --access public --tag latest || true",
-    "test": "bun --bun vitest run",
-    "test:watch": "bun --bun vitest",
-    "typecheck": "tsc --noEmit --project tsconfig.types.json"
+    "test": "bun exec 'bun check --no-follow-imports src/**/*.test-d.ts*' && bun test --conditions=browser --isolate",
+    "test:watch": "bun test --conditions=browser --isolate --watch",
+    "typecheck": "bun check --noEmit --project tsconfig.types.json"
   },
   "dependencies": {
     "@intlayer/api": "workspace:*",
@@ -121,25 +148,33 @@
     "@intlayer/types": "workspace:*"
   },
   "devDependencies": {
-    "@solidjs/testing-library": "0.8.10",
-    "@testing-library/jest-dom": "7.0.1",
-    "@testing-library/user-event": "14.6.8",
+    "@solidjs/compiler": "2.0.4",
+    "@solidjs/web": "2.0.5",
+    "@testing-library/jest-dom": "8.0.0",
+    "@testing-library/user-event": "14.6.15",
     "@types/node": "^26",
     "@typescript/typescript6": "^6.0.2",
     "@utils/ts-config": "workspace:*",
     "@utils/ts-config-types": "workspace:*",
     "@utils/tsdown-config": "workspace:*",
-    "jsdom": "30.1.3",
-    "rimraf": "6.1.4",
-    "tsdown": "0.23.7",
-    "typescript": "7.0.2",
-    "vite": "8.3.8",
+    "jsdom": "31.3.0",
+    "rimraf": "6.1.5",
+    "solid-js": "2.0.5",
+    "solid-js-v1": "npm:solid-js@1.9.21",
+    "tsdown": "0.23.11",
+    "typescript": "7.1.2",
+    "vite": "8.4.4",
     "vite-plugin-dts": "5.1.2",
-    "vite-plugin-solid": "2.11.15",
-    "vitest": "5.1.0"
+    "vite-plugin-solid": "2.11.17"
   },
   "peerDependencies": {
+    "@solidjs/web": ">=2.0.0",
     "solid-js": ">=1.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@solidjs/web": {
+      "optional": true
+    }
   },
   "optionalDependencies": {
     "@intlayer/analytics": "workspace:*"

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-23
-updatedAt: 2026-09-28
+updatedAt: 2026-12-05
 priority: 5
 title: Dokumentasi Fungsi getIntlayerAsync | intlayer
 description: "Gunakan getIntlayerAsync untuk memuat dan membaca konten kamus hanya untuk satu locale, tanpa menyertakan bahasa lain."
@@ -22,6 +22,9 @@ slugs:
   - intlayer
   - getIntlayerAsync
 history:
+  - version: 9.11.0
+    date: 2026-12-05
+    changes: "Deprecated: gunakan await getIntlayer sebagai gantinya"
   - version: 9.5.12
     date: 2026-09-28
     changes: "Tanpa locale, menunggu locale request (headers dan cookies Next.js)"
@@ -32,6 +35,8 @@ author: aymericzip
 ---
 
 # Dokumentasi: Fungsi `getIntlayerAsync` di `intlayer`
+
+> **Deprecated sejak v9.11.** [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/getIntlayer.md#melakukan-await-pada-konten) kini dapat di-await dan memuat satu locale dengan cara yang sama. Ganti `await getIntlayerAsync("app", locale)` dengan `await getIntlayer("app", locale)`. `getIntlayerAsync` tetap berfungsi.
 
 ## Deskripsi
 

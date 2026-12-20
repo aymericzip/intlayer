@@ -56,6 +56,8 @@ export const App_NotFound_Path = '/404' as const;
 export const App_Dashboard_Editor_Path = '/editor' as const;
 export const App_Dashboard_Translate_Path = '/translate' as const;
 export const App_Dashboard_Dictionaries_Path = '/dictionary' as const;
+export const App_Dashboard_Collections_Path = '/collection' as const;
+export const App_Dashboard_Variants_Path = '/variants' as const;
 export const App_Dashboard_Projects_Path = '/projects' as const;
 export const App_Dashboard_Tags_Path = '/tags' as const;
 export const App_Dashboard_Organization_Path = '/organization' as const;
@@ -101,6 +103,7 @@ export const App_Admin_Dashboard_Path = '/admin/dashboard' as const;
 export const App_Admin_Management_Path = '/admin/management' as const;
 export const App_Admin_Discussions_Path = '/admin/discussions' as const;
 export const App_Admin_Scans_Path = '/admin/scans' as const;
+export const App_Admin_BlogComments_Path = '/admin/blog-comments' as const;
 export const App_Admin_Affiliate_Path = '/admin/affiliate' as const;
 export const getAppAdminAffiliateRoute = (id: string) =>
   `${App_Admin_Affiliate_Path}/${id}` as const;
@@ -133,6 +136,10 @@ export const App_Dashboard_Translate =
   `${App_Origin}${App_Dashboard_Translate_Path}` as const;
 export const App_Dashboard_Dictionaries =
   `${App_Origin}${App_Dashboard_Dictionaries_Path}` as const;
+export const App_Dashboard_Collections =
+  `${App_Origin}${App_Dashboard_Collections_Path}` as const;
+export const App_Dashboard_Variants =
+  `${App_Origin}${App_Dashboard_Variants_Path}` as const;
 export const App_Dashboard_Projects =
   `${App_Origin}${App_Dashboard_Projects_Path}` as const;
 export const App_Dashboard_Tags =
@@ -181,6 +188,8 @@ export const App_Admin_Management =
 export const App_Admin_Discussions =
   `${App_Origin}${App_Admin_Discussions_Path}` as const;
 export const App_Admin_Scans = `${App_Origin}${App_Admin_Scans_Path}` as const;
+export const App_Admin_BlogComments =
+  `${App_Origin}${App_Admin_BlogComments_Path}` as const;
 export const App_Admin_Affiliate =
   `${App_Origin}${App_Admin_Affiliate_Path}` as const;
 export const App_Admin_PromoCodes =
@@ -213,6 +222,7 @@ export const Website_CMS_Path = '/cms' as const;
 export const Website_TMS_Path = '/tms' as const;
 export const Website_Translate_Path = '/translate' as const;
 export const Website_Markdown_Path = '/markdown' as const;
+export const Website_Analytics_Path = '/analytics' as const;
 export const Website_Demo_Path = '/demo' as const;
 export const Website_Playground_Path = '/playground' as const;
 export const Website_NotFound_Path = '/404' as const;
@@ -324,6 +334,7 @@ export const Website_Blog_What_is_i18n_Path =
   '/blog/what-is-internationalization' as const;
 
 export const Website_FrequentQuestions_Path = '/frequent-questions' as const;
+export const Website_About_Path = '/about' as const;
 export const Website_PrivacyPolicy_Path = '/privacy-notice' as const;
 export const Website_TermsOfService_Path = '/terms-of-service' as const;
 export const Website_Contributors_Path = '/contributors' as const;
@@ -338,6 +349,8 @@ export const Website_Translate =
   `${Website_Origin}${Website_Translate_Path}` as const;
 export const Website_Markdown =
   `${Website_Origin}${Website_Markdown_Path}` as const;
+export const Website_Analytics =
+  `${Website_Origin}${Website_Analytics_Path}` as const;
 export const Website_Demo = `${Website_Origin}${Website_Demo_Path}` as const;
 export const Website_Playground =
   `${Website_Origin}${Website_Playground_Path}` as const;

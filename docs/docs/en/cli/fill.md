@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-02
 priority: 5
 title: "intlayer fill: Translate Dictionaries with AI"
 description: "Fill missing translations, audit existing ones and translate your Intlayer dictionaries with AI from the CLI, locally or in CI."
@@ -45,6 +45,7 @@ This command analyzes your content declaration files for potential issues such a
 - Splits large JSON files into chunks to stay within the AI model's context window limits.
 - Retries translation if the output format is incorrect.
 - Incorporates application and file-specific context for improved translation accuracy.
+- For content extracted by the compiler, sends the source component along with the strings, so each one is translated knowing where it is displayed (button, heading, placeholder…).
 - Preserves existing translations by not overwriting them.
 - Processes files, chunks, and locales in parallel using a queue system to increase speed.
 
@@ -172,6 +173,8 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 - **`--build`**: Build the dictionaries before pushing to ensure the content is up to date. True will force the build, false will skip the build, undefined will allow using the cache of the build.
 
 - **`--skip-metadata`**: Skip filling missing metadata (description, title, tags) for dictionaries.
+
+- **`--no-component-context`**: Do not send the source component of compiler-extracted dictionaries to the AI. By default, the component code (truncated to 30,000 characters) is attached to the translation request as context.
 
 **Log options:**
 

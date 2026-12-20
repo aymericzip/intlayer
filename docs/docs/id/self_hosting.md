@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-30
-updatedAt: 2026-10-08
+updatedAt: 2026-12-11
 priority: 8
 title: "Self-host Intlayer dengan Docker"
 description: "Jalankan Intlayer di infrastruktur Anda sendiri: aplikasi desktop, container Docker all-in-one, atau stack Docker Compose, tanpa akun cloud."
@@ -87,7 +87,7 @@ npx intlayer init infra --mode desktop
 
 - **Node.js**: Aplikasi menyematkan server dasbor dan memulainya dengan biner `node` mesin. Instal dari [nodejs.org](https://nodejs.org) jika aplikasi tidak dapat dibuka.
 
-> Build desktop yang diterbitkan berkomunikasi dengan backend Intlayer Cloud. Mengarahkannya ke backend self-hosted memerlukan pembuatan ulang aplikasi dengan `VITE_BACKEND_URL` yang disetel ke API Anda, lihat [Batasan](#limitations).
+> Build desktop yang diterbitkan berkomunikasi dengan backend Intlayer Cloud. Mengarahkannya ke backend self-hosted memerlukan pembuatan ulang aplikasi dengan `VITE_BACKEND_URL` yang disetel ke API Anda, lihat [Batasan](#batasan).
 
 </Tab>
 <Tab label="Docker All-in-One" value="docker">
@@ -108,21 +108,22 @@ Semuanya berjalan di dalam satu kontainer `intlayer/cms-all`, diawasi oleh [s6-o
       (1-node RS)              minio:9001
 ```
 
-| Layanan     | Port Host                    | Tujuan                                                                       |
-| ----------- | ---------------------------- | ---------------------------------------------------------------------------- |
-| **app**     | `3000`                       | Dasbor (UI CMS)                                                              |
-| **backend** | `3100`                       | REST API (endpoint `/health`)                                                |
-| **mongo**   | internal                     | MongoDB 8, replica-set node tunggal `rs0`                                    |
-| **redis**   | internal                     | Antrean pekerjaan (BullMQ) dan caching                                       |
-| **minio**   | `9000` (S3), `9001` (konsol) | Penyimpanan objek yang kompatibel dengan S3 untuk avatar dan tangkapan layar |
+| Layanan     | Port Host       | Tujuan                                                                       |
+| ----------- | --------------- | ---------------------------------------------------------------------------- |
+| **app**     | `3000`          | Dasbor (UI CMS)                                                              |
+| **backend** | `3100`          | REST API (endpoint `/health`)                                                |
+| **mongo**   | internal        | MongoDB 8, replica-set node tunggal `rs0`                                    |
+| **redis**   | internal        | Antrean pekerjaan (BullMQ) dan caching                                       |
+| **minio**   | `9001` (konsol) | Penyimpanan objek yang kompatibel dengan S3 untuk avatar dan tangkapan layar |
+| **mailpit** | `8025`          | Mail catcher untuk uji coba, aktif hanya dengan `MAIL_CATCHER=true`          |
 
-Urutan booting dikelola oleh dependensi s6 (`mongod` → inisialisasi replica-set, `minio` → pembuatan bucket, kemudian `backend`, lalu `app`), dan layanan akan dimulai ulang jika berhenti, sehingga booting pertama akan pulih dengan sendirinya.
+Urutan booting dikelola oleh dependensi s6 (`mongod` → inisialisasi replica-set, `minio` → pembuatan bucket, kemudian `backend`, lalu `app`), dan layanan akan dimulai ulang jika berhenti, sehingga booting pertama akan pulih dengan sendirinya. Browser tidak pernah mengakses MinIO secara langsung: avatar, screenshot, dan aset dimuat dari API (`BACKEND_URL/s3/…`).
 
 ### Prasyarat
 
 - **Docker** ≥ 24: Penginstal menawarkan untuk menginstalnya (melalui [get.docker.com](https://get.docker.com) di Linux, Homebrew di macOS). Di Windows, instal [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/) (backend WSL 2) terlebih dahulu.
-- Port `3000`, `3100`, `9000`, dan `9001` bebas di host. MinIO `9000` harus tetap dapat dijangkau oleh browser karena aset dimuat langsung dari `S3_PUBLIC_URL`.
-- Pengirim email: Kunci API [Resend](https://resend.com) atau relay SMTP.
+- Port `3000`, `3100`, dan `9001` bebas di host.
+- Pengirim email: Kunci API [Resend](https://resend.com) atau relay SMTP. Untuk uji coba, [mail catcher bawaan](#mailer-global) dapat menggantikannya.
 
 ### 1. Instalasi
 
@@ -158,27 +159,15 @@ npx intlayer init infra --mode docker
 
 Penginstal menanyakan (tekan Enter untuk menerima saran; setiap jawaban dapat diubah di file nanti):
 
-- **Domain** tempat Intlayer disajikan. Biarkan kosong untuk tetap di `localhost`. Dengan domain seperti `example.org`, penginstal menyarankan `https://cms.example.org` untuk dasbor, `https://back.example.org` untuk API, dan `https://s3.example.org/intlayer` untuk penyimpanan objek, lalu menulis `DOMAIN`, `APP_URL`, `BACKEND_URL`, dan `S3_PUBLIC_URL`. Lihat [Domain kustom](#custom-domain) untuk langkah selanjutnya.
+- **Domain** tempat Intlayer disajikan. Biarkan kosong untuk tetap di `localhost`. Dengan domain seperti `example.org`, penginstal menyarankan `https://cms.example.org` untuk dasbor dan `https://back.example.org` untuk API, lalu menulis `DOMAIN`, `APP_URL`, dan `BACKEND_URL`. Lihat [Domain kustom](#domain-kustom) untuk langkah selanjutnya.
 - **Mailer**: Resend (kunci API) atau relay SMTP (host, port, kredensial), serta alamat pengirim. Langkah ini dapat dilewati dan dilakukan secara manual nanti.
 - **Kunci API OpenAI** opsional untuk fitur AI.
 
-Tanpa terminal (misalnya saat skrip dijalankan dari CI), pertanyaan dilewati dan hanya secret yang dibuat. Buka `intlayer.env` dan isi Resend **atau** SMTP secara manual (lihat [Mailer global](#global-mailer) untuk detailnya):
-
-```sh fileName="intlayer.env"
-# Option A: Resend
-RESEND_API_KEY=<your-resend-key>
-
-# Option B: SMTP (takes over from Resend as soon as MAIL_SMTP_HOST is set)
-MAIL_SMTP_HOST=smtp.example.com
-MAIL_SMTP_PORT=587
-MAIL_SMTP_USER=<user>
-MAIL_SMTP_PASSWORD=<password>
-MAIL_FROM=Intlayer <no-reply@example.com>
-```
+Tanpa terminal (misalnya saat skrip dijalankan dari CI), pertanyaan dilewati dan hanya secret yang dibuat. Buka `intlayer.env` dan isi Resend **atau** SMTP secara manual (lihat [Mailer global](#mailer-global) untuk detailnya).
 
 ### 3. Jalankan
 
-Ini adalah perintah eksekusi yang dicetak oleh penginstal (dengan domain kustom, perintah ini didahului oleh `docker build` yang menghasilkan `intlayer/cms-all:custom`, lihat [Domain kustom](#custom-domain)):
+Ini adalah perintah eksekusi yang dicetak oleh penginstal (dengan domain kustom, perintah ini didahului oleh `docker build` yang menghasilkan `intlayer/cms-all:custom`, lihat [Domain kustom](#domain-kustom)):
 
 <Tabs group="os">
 <Tab label="macOS / Linux" value="unix">
@@ -186,7 +175,7 @@ Ini adalah perintah eksekusi yang dicetak oleh penginstal (dengan domain kustom,
 ```sh
 docker run -d --name intlayer \
   --restart unless-stopped \
-  -p 3000:3000 -p 3100:3100 -p 9000:9000 -p 9001:9001 \
+  -p 3000:3000 -p 3100:3100 -p 9001:9001 \
   -v intlayer-data:/data \
   --env-file ./intlayer.env \
   intlayer/cms-all:latest
@@ -198,7 +187,7 @@ docker run -d --name intlayer \
 ```powershell
 docker run -d --name intlayer `
   --restart unless-stopped `
-  -p 3000:3000 -p 3100:3100 -p 9000:9000 -p 9001:9001 `
+  -p 3000:3000 -p 3100:3100 -p 9001:9001 `
   -v intlayer-data:/data `
   --env-file ./intlayer.env `
   intlayer/cms-all:latest
@@ -212,11 +201,13 @@ CLI menjalankan penginstal yang mencetak perintah `docker run …` yang ditunjuk
 </Tab>
 </Tabs>
 
-Buka **http://localhost:3000** (atau URL dasbor Anda) dan ikuti [Pengaturan Pertama Kali](#first-run-setup). Booting pertama menginisialisasi replica-set dan bucket, jadi berikan waktu sekitar satu menit.
+Buka **http://localhost:3000** (atau URL dasbor Anda) dan ikuti [Pengaturan Pertama Kali](#pengaturan-pertama-kali). Booting pertama menginisialisasi replica-set dan bucket, jadi berikan waktu sekitar satu menit.
+
+Dengan `MAIL_CATCHER=true`, tambahkan juga `-p 8025:8025` untuk membuka [mail catcher](#mailer-global).
 
 ### Cadangan dan Peningkatan
 
-Semua status disimpan dalam volume `intlayer-data` (`/data/mongo`, `/data/redis`, `/data/minio`).
+Semua status disimpan dalam volume `intlayer-data` (`/data/mongo`, `/data/redis`, `/data/minio`, `/data/mailpit`).
 
 ```sh
 # Backup (stop the container first so MongoDB's files are consistent)
@@ -244,7 +235,7 @@ Satu kontainer per layanan di jaringan Compose privat. Dasbor dan API menggunaka
  (localhost)    └─────────┬─────────┘
           ┌───────────────┼───────────────┐
           ▼               ▼               ▼
-     mongo:27017     redis:6379      minio:9000 ◀── browser (assets)
+     mongo:27017     redis:6379      minio:9000
      (1-node RS)                     minio:9001
 ```
 
@@ -255,14 +246,14 @@ Satu kontainer per layanan di jaringan Compose privat. Dasbor dan API menggunaka
 | `mongo`      | `mongo:8`               | Replica-set node tunggal `rs0`, diinisialisasi oleh pemeriksaan kesehatannya sendiri |
 | `redis`      | `redis:8-alpine`        | Antrean dan caching, persistensi append-only                                         |
 | `minio`      | `quay.io/minio/minio`   | Penyimpanan S3 pada `:9000`, konsol pada `:9001`                                     |
-| `minio-init` | `quay.io/minio/mc`      | Sekali jalan: membuat bucket dan kebijakan unduhan anonimnya                         |
+| `minio-init` | `quay.io/minio/mc`      | Sekali jalan: membuat bucket privat                                                  |
 
 Data disimpan dalam volume `intlayer_mongo-data`, `intlayer_redis-data`, dan `intlayer_minio-data`. Sambungan layanan (`MONGODB_URI`, `REDIS_URL`, `S3_ENDPOINT`, URL backend internal untuk server-side rendering) telah ditentukan dalam file compose dan lebih diutamakan daripada `.env`, yang hanya menyimpan secret dan integrasi opsional.
 
 ### Prasyarat
 
 - **Docker** ≥ 24 dengan plugin Compose: Penginstal menawarkan untuk menginstalnya di Linux dan macOS. Di Windows, instal [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/) (backend WSL 2) terlebih dahulu.
-- Port `3000`, `3100`, `9000`, dan `9001` bebas di host.
+- Port `3000`, `3100`, dan `9001` bebas di host.
 - Pengirim email: Kunci API [Resend](https://resend.com) atau relay SMTP.
 
 ### 1. Instalasi
@@ -315,7 +306,7 @@ npx intlayer init infra --mode compose
 
 ### 2. Konfigurasi Mailer
 
-Jika Anda melewati pertanyaan mailer, isi Resend **atau** SMTP di `intlayer/.env`, persis seperti kontainer all-in-one (lihat [Mailer global](#global-mailer)).
+Jika Anda melewati pertanyaan mailer, isi Resend **atau** SMTP di `intlayer/.env`, persis seperti kontainer all-in-one (lihat [Mailer global](#mailer-global)). Mail catcher bawaan hanya tersedia di image all-in-one.
 
 ### 3. Jalankan
 
@@ -323,9 +314,9 @@ Jika Anda melewati pertanyaan mailer, isi Resend **atau** SMTP di `intlayer/.env
 cd intlayer && docker compose up -d
 ```
 
-Dengan domain kustom, penginstal juga mengunduh `docker-compose.build.yml` dan perintah mulai menjadi `docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build` (lihat [Domain kustom](#custom-domain)).
+Dengan domain kustom, penginstal juga mengunduh `docker-compose.build.yml` dan perintah mulai menjadi `docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build` (lihat [Domain kustom](#domain-kustom)).
 
-Buka **http://localhost:3000** (atau URL dasbor Anda) dan ikuti [Pengaturan Pertama Kali](#first-run-setup).
+Buka **http://localhost:3000** (atau URL dasbor Anda) dan ikuti [Pengaturan Pertama Kali](#pengaturan-pertama-kali).
 
 ### Penyimpanan Data Terkelola
 
@@ -338,7 +329,6 @@ services:
       MONGODB_URI: mongodb+srv://user:password@cluster0.xxxxx.mongodb.net/intlayer
       REDIS_URL: rediss://default:password@redis.example.com:6380
       S3_ENDPOINT: https://s3.eu-west-1.amazonaws.com
-      S3_PUBLIC_URL: https://intlayer-assets.s3.eu-west-1.amazonaws.com
 ```
 
 `S3_ACCESS_KEY_ID` / `S3_SECRET_ACCESS_KEY` / `S3_BUCKET_NAME` berfungsi langsung terhadap penyedia mana pun yang kompatibel dengan S3.
@@ -356,7 +346,7 @@ cd docker/selfhost
 docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
 ```
 
-Tanpa kloning, arahkan konteks build ke repositori itu sendiri dengan mengatur `INTLAYER_BUILD_CONTEXT=https://github.com/aymericzip/intlayer.git#main` di `.env`. Argumen build `VITE_*` dasbor mengikuti `DOMAIN`, `APP_URL`, dan `BACKEND_URL` dari file yang sama, dan dengan cara inilah [domain kustom](#custom-domain) diterapkan.
+Tanpa kloning, arahkan konteks build ke repositori itu sendiri dengan mengatur `INTLAYER_BUILD_CONTEXT=https://github.com/aymericzip/intlayer.git#main` di `.env`. Argumen build `VITE_*` dasbor mengikuti `DOMAIN`, `APP_URL`, dan `BACKEND_URL` dari file yang sama, dan dengan cara inilah [domain kustom](#domain-kustom) diterapkan.
 
 ### Cadangan dan Peningkatan
 
@@ -395,21 +385,20 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
 | `INTLAYER_DATA_VOLUME`    | `intlayer-data`           | docker        | Volume bernama yang dipasang di `/data`                                |
 | `INTLAYER_APP_PORT`       | `3000`                    | docker        | Port host untuk dasbor                                                 |
 | `INTLAYER_API_PORT`       | `3100`                    | docker        | Port host untuk API                                                    |
-| `INTLAYER_S3_PORT`        | `9000`                    | docker        | Port host untuk API MinIO S3                                           |
 | `INTLAYER_CONSOLE_PORT`   | `9001`                    | docker        | Port host untuk konsol MinIO                                           |
 | `INTLAYER_COMPOSE_DIR`    | `./intlayer`              | compose       | Lokasi penulisan `docker-compose.yml` dan `.env`                       |
 | `INTLAYER_SELFHOST_REF`   | `main`                    | keduanya      | Git ref tempat file compose dan template env diambil                   |
 | `INTLAYER_BUILD_CONTEXT`  | `…/intlayer.git#main`     | keduanya      | Konteks build yang digunakan saat custom domain memerlukan build ulang |
 | `INTLAYER_CUSTOM_IMAGE`   | `intlayer/cms-all:custom` | docker        | Tag image all-in-one yang di-build untuk custom domain                 |
 
-> Variabel port hanya mengubah sisi **host** dari pemetaan. Image yang diterbitkan memiliki `http://localhost:3000`, `http://localhost:3100`, dan `http://localhost:9000` yang dikompilasi ke dalam bundle dasbor, jadi pertahankan default kecuali Anda membuat image sendiri, lihat [Batasan](#limitations).
+> Variabel port hanya mengubah sisi **host** dari pemetaan. Image yang diterbitkan memiliki `http://localhost:3000` dan `http://localhost:3100` yang dikompilasi ke dalam bundle dasbor, jadi pertahankan default kecuali Anda membuat image sendiri, lihat [Batasan](#batasan).
 
 ## Pengaturan Pertama Kali
 
 Membuka dasbor pada instance baru (database kosong) akan otomatis dialihkan ke **`/init`**:
 
 1. Buat akun pertama. Karena koleksi pengguna kosong, akun ini secara otomatis dipromosikan menjadi **Super Admin**.
-2. Email verifikasi dikirim melalui Resend atau relay SMTP Anda. Verifikasi email **wajib** dilakukan, itulah mengapa pengirim email harus dikonfigurasi sebelum memulai.
+2. Email verifikasi dikirim melalui Resend atau relay SMTP Anda. Verifikasi email **wajib** dilakukan, itulah mengapa pengirim email harus dikonfigurasi sebelum memulai. Layar verifikasi menampilkan alamat tujuan email tersebut. Tanpa mailer, pendaftaran berhenti dengan error "Email delivery not configured".
 3. Klik tautan di email dan masuk.
 
 Setelah admin ada, `/init` akan dialihkan ke halaman masuk biasa.
@@ -424,27 +413,26 @@ Kedua mode Docker membaca file yang sama (berupa `intlayer.env` untuk kontainer 
 | ---------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `BETTER_AUTH_SECRET`   | _(dihasilkan)_ | Secret 32-byte untuk penandatanganan sesi                                                                                                              |
 | `S3_SECRET_ACCESS_KEY` | _(dihasilkan)_ | Secret untuk MinIO bawaan                                                                                                                              |
-| `RESEND_API_KEY`       | _(kunci Anda)_ | Email transaksional via Resend. Diperlukan untuk pengaturan pertama kali kecuali jika relay SMTP dikonfigurasi (lihat [Mailer global](#global-mailer)) |
+| `RESEND_API_KEY`       | _(kunci Anda)_ | Email transaksional via Resend. Diperlukan untuk pengaturan pertama kali kecuali jika relay SMTP dikonfigurasi (lihat [Mailer global](#mailer-global)) |
 
 > Image all-in-one juga menerima `S3_SECRET_ACCESS_KEY` yang kosong: image ini membuatnya saat boot pertama dan menyimpannya di `/data/.s3-secret-access-key`. Docker Compose tetap mewajibkannya.
 
 ### Ditetapkan oleh Penerapan
 
-Variabel ini diatur oleh image (all-in-one) atau oleh file compose, dan hanya perlu ditimpa untuk topologi non-standar. `DOMAIN`, `APP_URL`, `BACKEND_URL`, dan `S3_PUBLIC_URL` adalah pengecualian: jika diatur di file env, variabel ini diutamakan di kedua mode (lihat [Domain kustom](#custom-domain)).
+Variabel ini diatur oleh image (all-in-one) atau oleh file compose, dan hanya perlu ditimpa untuk topologi non-standar. `DOMAIN`, `APP_URL`, dan `BACKEND_URL` adalah pengecualian: jika diatur di file env, variabel ini diutamakan di kedua mode (lihat [Domain kustom](#domain-kustom)).
 
-| Variabel           | All-in-one                                          | Docker Compose                   | Deskripsi                                                                     |
-| ------------------ | --------------------------------------------------- | -------------------------------- | ----------------------------------------------------------------------------- |
-| `PORT`             | `3100`                                              | `3100`                           | Port listening backend                                                        |
-| `APP_URL`          | `http://localhost:3000`                             | `http://localhost:3000`          | URL publik dasbor                                                             |
-| `BACKEND_URL`      | `http://localhost:3100`                             | `http://localhost:3100`          | URL publik REST API backend                                                   |
-| `DOMAIN`           | `localhost`                                         | `localhost`                      | Domain cookie                                                                 |
-| `SELF_HOSTED`      | `true`                                              | `true`                           | Menonaktifkan endpoint API khusus cloud (billing, langganan, marketplace)     |
-| `MONGODB_URI`      | `mongodb://127.0.0.1:27017/intlayer?replicaSet=rs0` | `mongodb://mongo:27017/…`        | Connection string MongoDB, klaster `mongodb://` atau `mongodb+srv://` apa pun |
-| `REDIS_URL`        | `redis://127.0.0.1:6379`                            | `redis://redis:6379`             | Redis                                                                         |
-| `S3_ENDPOINT`      | `http://127.0.0.1:9000`                             | `http://minio:9000`              | MinIO (server-ke-server)                                                      |
-| `S3_PUBLIC_URL`    | `http://localhost:9000/intlayer`                    | `http://localhost:9000/intlayer` | URL publik untuk pemuatan aset di browser                                     |
-| `S3_BUCKET_NAME`   | `intlayer`                                          | `intlayer`                       | Nama bucket                                                                   |
-| `S3_ACCESS_KEY_ID` | `intlayer`                                          | `intlayer`                       | Kunci akses MinIO                                                             |
+| Variabel           | All-in-one                                          | Docker Compose            | Deskripsi                                                                     |
+| ------------------ | --------------------------------------------------- | ------------------------- | ----------------------------------------------------------------------------- |
+| `PORT`             | `3100`                                              | `3100`                    | Port listening backend                                                        |
+| `APP_URL`          | `http://localhost:3000`                             | `http://localhost:3000`   | URL publik dasbor                                                             |
+| `BACKEND_URL`      | `http://localhost:3100`                             | `http://localhost:3100`   | URL publik REST API backend                                                   |
+| `DOMAIN`           | `localhost`                                         | `localhost`               | Domain cookie                                                                 |
+| `SELF_HOSTED`      | `true`                                              | `true`                    | Menonaktifkan endpoint API khusus cloud (billing, langganan, marketplace)     |
+| `MONGODB_URI`      | `mongodb://127.0.0.1:27017/intlayer?replicaSet=rs0` | `mongodb://mongo:27017/…` | Connection string MongoDB, klaster `mongodb://` atau `mongodb+srv://` apa pun |
+| `REDIS_URL`        | `redis://127.0.0.1:6379`                            | `redis://redis:6379`      | Redis                                                                         |
+| `S3_ENDPOINT`      | `http://127.0.0.1:9000`                             | `http://minio:9000`       | MinIO (server-ke-server)                                                      |
+| `S3_BUCKET_NAME`   | `intlayer`                                          | `intlayer`                | Nama bucket                                                                   |
+| `S3_ACCESS_KEY_ID` | `intlayer`                                          | `intlayer`                | Kunci akses MinIO                                                             |
 
 Layanan Compose `app` juga menerima `INTLAYER_BACKEND_INTERNAL_URL=http://backend:3100`: browser menjangkau API di `localhost:3100`, tetapi rendering sisi server berjalan di dalam jaringan Compose sehingga harus menggunakan nama layanan.
 
@@ -452,13 +440,12 @@ Layanan Compose `app` juga menerima `INTLAYER_BACKEND_INTERNAL_URL=http://backen
 
 Backend membaca URL publiknya saat runtime, tetapi dasbor memilikinya **terkompilasi di dalamnya**: image `intlayer/cms-frontend` dan `intlayer/cms-all` yang diterbitkan hanya berfungsi di `http://localhost:3000`. Karena itu, menyajikan Intlayer di domain Anda sendiri memerlukan dua hal, yang keduanya disiapkan oleh penginstal saat Anda menjawab pertanyaan domain:
 
-1. **Empat variabel di file env**, dibaca oleh backend (cookie, tautan email, callback OAuth, URL aset) dan digunakan sebagai argumen build oleh `docker-compose.build.yml`:
+1. **Tiga variabel di file env**, dibaca oleh backend (cookie, tautan email, callback OAuth, URL aset) dan digunakan sebagai argumen build oleh `docker-compose.build.yml`:
 
    ```sh fileName="intlayer.env"
    DOMAIN=example.org                          # cookie domain, parent of the hosts below
    APP_URL=https://cms.example.org
    BACKEND_URL=https://back.example.org
-   S3_PUBLIC_URL=https://s3.example.org/intlayer
    ```
 
 2. **Image dasbor yang dibuat dengan URL tersebut.** Docker membuatnya langsung dari repositori, tanpa perlu kloning:
@@ -477,7 +464,7 @@ Backend membaca URL publiknya saat runtime, tetapi dasbor memilikinya **terkompi
      https://github.com/aymericzip/intlayer.git#main
    ```
 
-Kemudian pasang reverse proxy dengan TLS di depan kontainer: `cms.example.org` → port `3000`, `back.example.org` → `3100`, `s3.example.org` → `9000`. Ketiga host harus berbagi sufiks `DOMAIN`, karena cookie sesi dibatasi pada domain tersebut.
+Kemudian pasang reverse proxy dengan TLS di depan kontainer: `cms.example.org` → port `3000`, `back.example.org` → `3100`. Kedua host harus berbagi sufiks `DOMAIN`, karena cookie sesi dibatasi pada domain tersebut.
 
 ### Opsional (fitur akan dinonaktifkan dengan lancar jika tidak disetel)
 
@@ -491,10 +478,50 @@ Kemudian pasang reverse proxy dengan TLS di depan kontainer: `cms.example.org` �
 
 ### Mailer Global
 
-Semua email transaksional, termasuk email di luar organisasi seperti reset kata sandi dan magic link, melewati salah satu dari dua transport global:
+Setiap email transaksional, termasuk reset kata sandi dan magic link, dikirim melalui satu pengaturan global:
 
-- **Resend**: Menggunakan `RESEND_API_KEY`.
-- **SMTP**: Menggunakan variabel `MAIL_SMTP_*`. Menyetel `MAIL_SMTP_HOST` akan langsung memilih transport SMTP dan mengabaikan `RESEND_API_KEY`.
+<Tabs group="mailer">
+<Tab label="Resend" value="resend">
+
+```sh fileName="intlayer.env"
+RESEND_API_KEY=<your-resend-key>
+MAIL_FROM=Intlayer <no-reply@example.com>
+```
+
+`MAIL_FROM` harus memakai domain yang sudah diverifikasi di akun Resend Anda, jika tidak Resend akan menolak email tersebut.
+
+</Tab>
+<Tab label="SMTP" value="smtp">
+
+```sh fileName="intlayer.env"
+MAIL_SMTP_HOST=smtp.example.com
+MAIL_SMTP_PORT=587
+MAIL_SMTP_USER=<user>
+MAIL_SMTP_PASSWORD=<password>
+MAIL_FROM=Intlayer <no-reply@example.com>
+```
+
+Begitu `MAIL_SMTP_HOST` disetel, SMTP digunakan dan `RESEND_API_KEY` diabaikan. Setel `MAIL_SMTP_SECURE=true` untuk port `465`.
+
+</Tab>
+<Tab label="Mail catcher (all-in-one)" value="mail-catcher">
+
+Image all-in-one menyertakan [Mailpit](https://github.com/axllent/mailpit), nonaktif secara default. Gunanya untuk mencoba Intlayer atau menyelesaikan pengaturan pertama kali tanpa penyedia email: email ditangkap, tidak pernah dikirim.
+
+```sh fileName="intlayer.env"
+MAIL_CATCHER=true
+# Optional: protect the web UI with basic auth
+MP_UI_AUTH=admin:change-me
+```
+
+Tambahkan `-p 8025:8025` ke perintah `docker run`, lalu buka **http://localhost:8025** untuk membaca setiap email (verifikasi, magic link, reset kata sandi, undangan) dan mengklik tautannya.
+
+- Selama aktif, ia menggantikan `RESEND_API_KEY` dan `MAIL_SMTP_*`. Pesan disimpan di `/data/mailpit`.
+- Siapa pun yang dapat menjangkau port `8025` dapat membaca tautan reset kata sandi: jangan buka di host publik, atau setel `MP_UI_AUTH`.
+- [Opsi Mailpit](https://mailpit.axllent.org/docs/configuration/runtime-options/) lainnya (`MP_*`) dibaca dari file env yang sama.
+
+</Tab>
+</Tabs>
 
 `MAIL_PROVIDER` hanya diperlukan untuk memaksa salah satu transport jika keduanya dikonfigurasi (misalnya `MAIL_PROVIDER=resend` untuk tetap menggunakan Resend saat host SMTP ada).
 
@@ -573,8 +600,8 @@ const { data: dictionaries } = await dictionaryEndpoint(cms).getDictionaries();
 
 ## Batasan
 
-- **Domain kustom berarti build ulang.** Semua URL `VITE_*` yang ditujukan untuk browser dipanggang ke dalam dasbor pada waktu build, dan image yang diterbitkan (serta aplikasi desktop) memiliki nilai `localhost` / Intlayer Cloud. Secara bawaan, dasbor harus diakses di `http://localhost:3000`, API di `:3100`, dan MinIO di `:9000`; memetakan ulang port host memiliki efek yang sama. Penginstal menyiapkan semuanya untuk build ulang dari repositori saat Anda memberikan domain (lihat [Domain kustom](#custom-domain)), tetapi build itu sendiri memakan waktu beberapa menit. Mengarahkan aplikasi desktop ke backend self-hosted tidak didukung.
-- **Pengiriman email memerlukan mailer yang berfungsi.** Pengaturan pertama kali mewajibkan verifikasi email, jadi `RESEND_API_KEY` atau [relay SMTP](#global-mailer) (`MAIL_SMTP_*`) harus dikonfigurasi. Setelah admin pertama masuk, organisasi juga dapat mengonfigurasi mailer SMTP atau Resend mereka sendiri dari dasbor.
+- **Domain kustom berarti build ulang.** Semua URL `VITE_*` yang ditujukan untuk browser dipanggang ke dalam dasbor pada waktu build, dan image yang diterbitkan (serta aplikasi desktop) memiliki nilai `localhost` / Intlayer Cloud. Secara bawaan, dasbor harus diakses di `http://localhost:3000` dan API di `:3100`; memetakan ulang port host memiliki efek yang sama. Penginstal menyiapkan semuanya untuk build ulang dari repositori saat Anda memberikan domain (lihat [Domain kustom](#domain-kustom)), tetapi build itu sendiri memakan waktu beberapa menit. Mengarahkan aplikasi desktop ke backend self-hosted tidak didukung.
+- **Pengiriman email memerlukan mailer yang berfungsi.** Pengaturan pertama kali mewajibkan verifikasi email, jadi `RESEND_API_KEY` atau [relay SMTP](#mailer-global) (`MAIL_SMTP_*`) harus dikonfigurasi. Setelah admin pertama masuk, organisasi juga dapat mengonfigurasi mailer SMTP atau Resend mereka sendiri dari dasbor. Untuk uji coba, image all-in-one dapat menangkap email dengan [mail catcher bawaan](#mailer-global) sebagai gantinya.
 - **Aplikasi desktop memerlukan Node.js di mesin untuk memulai server yang disematkan.**
 - **Tidak ada asisten dokumentasi.** Asisten dokumentasi AI intlayer.org (`/api/ai/ask`, `/api/search/doc`) bergantung pada sekitar 130 MB embedding dokumentasi yang telah dihitung sebelumnya, yang tidak disertakan dalam image self-host; kedua rute tersebut tidak didaftarkan dalam mode self-hosted. Fitur AI milik dasbor itu sendiri (terjemahan, audit, pelengkapan otomatis, chat) tidak terpengaruh dan hanya memerlukan `OPENAI_API_KEY`.
 

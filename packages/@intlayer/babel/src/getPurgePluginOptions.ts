@@ -9,6 +9,10 @@ import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import type { MinifyPluginOptions } from './babel-plugin-intlayer-minify';
 import type { PurgePluginOptions } from './babel-plugin-intlayer-purge';
+import {
+  getCollectionDictionaryKeys,
+  getDictionaryFieldNames,
+} from './pruneContext';
 
 // ── Shared config helpers ─────────────────────────────────────────────────────
 
@@ -118,6 +122,8 @@ export const getPurgePluginOptions = (
     componentFilesList,
     dictionaryKeyToImportModeMap,
     nestedDictionaryReferences: getNestedDictionaryReferences(dictionaries),
+    dictionaryFieldNames: getDictionaryFieldNames(dictionaries),
+    collectionDictionaryKeys: getCollectionDictionaryKeys(dictionaries),
     logConfig: { log: config.log },
     ...overrides,
   };

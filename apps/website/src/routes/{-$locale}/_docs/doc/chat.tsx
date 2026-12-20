@@ -2,7 +2,7 @@ import { Container } from '@intlayer/design-system/container';
 import { H1 } from '@intlayer/design-system/headers';
 import { Website_Doc_Chat_Path } from '@intlayer/design-system/routes';
 import { createFileRoute } from '@tanstack/react-router';
-import { defaultLocale, getIntlayerAsync } from 'intlayer';
+import { defaultLocale, getIntlayer } from 'intlayer';
 import { useIntlayer } from 'react-intlayer';
 import { ChatBot } from '~/components/ChatBot';
 import { DocPageLayout } from '~/components/DocPage/DocPageLayout';
@@ -18,7 +18,7 @@ export const Route = createFileRoute('/{-$locale}/_docs/doc/chat')({
     const { locale = defaultLocale } = params;
     const [siteStructuredData, metadata, navData] = await Promise.all([
       getSiteStructuredData({ data: locale }),
-      getIntlayerAsync('doc-chat-page-metadata', locale),
+      getIntlayer('doc-chat-page-metadata', locale),
       // DocPageLayout renders the tree synchronously: it must be resolved
       loadNavData({ data: { locale } }),
     ]);

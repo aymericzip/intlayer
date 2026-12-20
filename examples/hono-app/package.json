@@ -1,6 +1,6 @@
 {
   "name": "hono-app",
-  "version": "9.8.0",
+  "version": "9.13.0-canary.0",
   "private": true,
   "scripts": {
     "build": "intlayer build",
@@ -8,13 +8,13 @@
     "start": "node dist/index.js"
   },
   "dependencies": {
-    "@hono/node-server": "2.0.6",
+    "@hono/node-server": "2.1.13",
     "hono": "4.12.27",
     "hono-intlayer": "workspace:*",
     "intlayer": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^26",
-    "typescript": "7.0.2"
+    "typescript": "7.1.2"
   }
 }

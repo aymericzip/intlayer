@@ -1,6 +1,6 @@
 {
   "name": "@intlayer/next-i18next",
-  "version": "9.8.0",
+  "version": "9.13.0-canary.0",
   "private": false,
   "description": "next-i18next API adapter for intlayer — serverSideTranslations, appWithTranslation, useTranslation backed by next-intlayer",
   "keywords": [
@@ -43,6 +43,30 @@
   "types": "dist/types/index.d.ts",
   "typesVersions": {
     "*": {
+      "client": [
+        "./dist/types/client/index.d.ts"
+      ],
+      "icu": [
+        "./dist/types/icu/index.d.ts"
+      ],
+      "mf2": [
+        "./dist/types/mf2/index.d.ts"
+      ],
+      "middleware": [
+        "./dist/types/proxy/index.d.ts"
+      ],
+      "pages": [
+        "./dist/types/pages/index.d.ts"
+      ],
+      "pages/serverSideTranslations": [
+        "./dist/types/pages/serverSideTranslations.d.ts"
+      ],
+      "proxy": [
+        "./dist/types/proxy/index.d.ts"
+      ],
+      "server": [
+        "./dist/types/server/index.d.ts"
+      ],
       "plugin": [
         "./dist/types/plugin/index.d.ts"
       ]
@@ -53,6 +77,46 @@
       "types": "./dist/types/index.d.ts",
       "require": "./dist/cjs/index.cjs",
       "import": "./dist/esm/index.mjs"
+    },
+    "./client": {
+      "types": "./dist/types/client/index.d.ts",
+      "require": "./dist/cjs/client/index.cjs",
+      "import": "./dist/esm/client/index.mjs"
+    },
+    "./icu": {
+      "types": "./dist/types/icu/index.d.ts",
+      "require": "./dist/cjs/icu/index.cjs",
+      "import": "./dist/esm/icu/index.mjs"
+    },
+    "./mf2": {
+      "types": "./dist/types/mf2/index.d.ts",
+      "require": "./dist/cjs/mf2/index.cjs",
+      "import": "./dist/esm/mf2/index.mjs"
+    },
+    "./middleware": {
+      "types": "./dist/types/proxy/index.d.ts",
+      "require": "./dist/cjs/proxy/index.cjs",
+      "import": "./dist/esm/proxy/index.mjs"
+    },
+    "./pages": {
+      "types": "./dist/types/pages/index.d.ts",
+      "require": "./dist/cjs/pages/index.cjs",
+      "import": "./dist/esm/pages/index.mjs"
+    },
+    "./pages/serverSideTranslations": {
+      "types": "./dist/types/pages/serverSideTranslations.d.ts",
+      "require": "./dist/cjs/pages/serverSideTranslations.cjs",
+      "import": "./dist/esm/pages/serverSideTranslations.mjs"
+    },
+    "./proxy": {
+      "types": "./dist/types/proxy/index.d.ts",
+      "require": "./dist/cjs/proxy/index.cjs",
+      "import": "./dist/esm/proxy/index.mjs"
+    },
+    "./server": {
+      "types": "./dist/types/server/index.d.ts",
+      "require": "./dist/cjs/server/index.cjs",
+      "import": "./dist/esm/server/index.mjs"
     },
     "./plugin": {
       "types": "./dist/types/plugin/index.d.ts",
@@ -66,18 +130,18 @@
     "build:ci": "bun --bun tsdown --config tsdown.config.ts",
     "clean": "bun --bun rimraf ./dist .turbo",
     "dev": "bun --bun tsdown --config tsdown.config.ts --watch",
-    "format": "oxfmt --check .",
-    "format:fix": "oxfmt .",
-    "lint": "oxlint .",
-    "lint:fix": "oxlint --fix .",
+    "format": "bun fmt --check",
+    "format:fix": "bun fmt",
+    "lint": "bun lint",
+    "lint:fix": "bun lint --fix",
     "prepublish": "cp -f ../../README.md ./README.md",
     "publish": "bun publish || true",
     "publish:canary": "bun publish --access public --tag canary || true",
-    "publish:ci": "bun ../../scripts/publish-package.mjs",
+    "publish:ci": "bun ../../scripts/publish-package.ts",
     "publish:latest": "bun publish --access public --tag latest || true",
-    "test": "bun --bun vitest run",
-    "test:watch": "bun --bun vitest",
-    "typecheck": "tsc --noEmit --project tsconfig.types.json"
+    "test": "bun exec 'bun check --no-follow-imports src/**/*.test-d.ts*' && bun test --isolate",
+    "test:watch": "bun test --isolate --watch",
+    "typecheck": "bun check --noEmit --project tsconfig.types.json"
   },
   "dependencies": {
     "@intlayer/config": "workspace:*",
@@ -91,24 +155,24 @@
   },
   "devDependencies": {
     "@types/node": "^26",
-    "@types/react": "19.3.0",
+    "@types/react": "19.3.4",
+    "@utils/compat-api-parity": "workspace:*",
     "@utils/ts-config": "workspace:*",
     "@utils/ts-config-types": "workspace:*",
     "@utils/tsdown-config": "workspace:*",
-    "i18next": "26.7.1",
-    "next-i18next": "16.4.6",
-    "react-i18next": "17.1.11",
-    "rimraf": "6.1.4",
-    "tsdown": "0.23.7",
-    "typescript": "7.0.2",
-    "vitest": "5.1.0"
+    "i18next": "27.2.15",
+    "next-i18next": "16.5.3",
+    "react-i18next": "18.0.4",
+    "rimraf": "6.1.5",
+    "tsdown": "0.23.11",
+    "typescript": "7.1.2"
   },
   "peerDependencies": {
     "i18next": ">=20.0.0",
     "next": ">=14.0.0",
     "next-i18next": ">=10.0.0",
-    "react": ">=16.0.0",
-    "react-dom": ">=16.0.0",
+    "react": ">=18.2.0",
+    "react-dom": ">=18.2.0",
     "react-i18next": ">=11.0.0"
   },
   "engines": {

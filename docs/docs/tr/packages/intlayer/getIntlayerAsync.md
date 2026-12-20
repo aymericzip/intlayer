@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-23
-updatedAt: 2026-09-28
+updatedAt: 2026-12-05
 priority: 5
 title: "getIntlayerAsync Fonksiyon Dokümantasyonu | intlayer"
 description: "getIntlayerAsync ile bir sözlüğün içeriğini yalnızca tek bir locale için yükleyip okuyun, diğer diller bundle'a eklenmez."
@@ -22,6 +22,9 @@ slugs:
   - intlayer
   - getIntlayerAsync
 history:
+  - version: 9.11.0
+    date: 2026-12-05
+    changes: "Kullanımdan kaldırıldı: bunun yerine await getIntlayer kullanın"
   - version: 9.5.12
     date: 2026-09-28
     changes: "Locale verilmediğinde isteğin locale'i beklenir (Next.js header'ları ve cookie'leri)"
@@ -32,6 +35,8 @@ author: aymericzip
 ---
 
 # Dokumentasyon: `intlayer` içindeki `getIntlayerAsync` Fonksiyonu
+
+> **v9.11'den beri kullanımdan kaldırıldı.** [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/intlayer/getIntlayer.md#await-ile-icerik-okuma) artık `await` ile beklenebilir ve tek bir locale'i aynı şekilde yükler. `await getIntlayerAsync("app", locale)` yerine `await getIntlayer("app", locale)` yazın. `getIntlayerAsync` çalışmaya devam eder.
 
 ## Açıklama
 

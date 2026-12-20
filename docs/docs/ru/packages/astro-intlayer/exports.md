@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-09-19
+updatedAt: 2026-12-12
 priority: 5
 title: Документация пакета astro-intlayer
 description: Интеграция Astro для Intlayer, обеспечивающая маршрутизацию на основе локалей, промежуточное ПО, хуки, клиентское хранилище и управление словарями.
@@ -15,6 +15,9 @@ slugs:
   - astro-intlayer
   - exports
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "Добавлен subpath `astro-intlayer/navigation`"
   - version: 9.5.5
     date: 2026-09-19
     changes: "Добавлена документация хуков useIntlayer, useDictionary, useLocale, промежуточного ПО и форматтеров"
@@ -188,6 +191,20 @@ import {
 | `parseMarkdown`       | `Function` | Анализирует необработанный markdown в AST.                                |
 | `useMarkdown`         | `Hook`     | Хук для получения контекста провайдера markdown.                          |
 | `useMarkdownRenderer` | `Hook`     | Хук для получения предварительно настроенной функции рендеринга Markdown. |
+
+### Локализованная навигация
+
+Локализует навигацию ваших islands и клиентских скриптов: `navigate("/about")` ведёт на `/fr/about`. См. [Интернационализированные ссылки](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_with_astro.md).
+
+| Экспорт (`astro-intlayer/navigation`) | Описание                                                                                                                                      |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `localize`                            | Оборачивает функцию или объект навигации, например `navigate` (`astro:transitions/client`), чтобы адреса назначения следовали текущей локали. |
+
+```ts
+import { localize } from "astro-intlayer/navigation";
+```
+
+Чтобы локализовать элементы `<a>` ваших файлов `.astro` и `navigate` без изменения кода, передайте `navigation: true` в `intlayer()`. См. [intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/astro-intlayer/intlayer.md).
 
 ### Типы
 

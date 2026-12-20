@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-10-08
+updatedAt: 2026-12-08
 priority: 8
 title: "ファイルコンテンツ：外部ファイルを埋め込む"
 description: "file() 関数で Markdown やテキストなどの外部ファイルを Intlayer の辞書に埋め込み、元ファイルと同期させます。"
@@ -40,7 +40,7 @@ Intlayerプロジェクトにファイルコンテンツを埋め込むには、
 import { file, type Dictionary } from "intlayer";
 
 const myFileContent = {
-  key: "my_key",
+  key: "my-key",
   content: {
     myFile: file("./path/to/file.txt"),
   },
@@ -52,7 +52,7 @@ export default myFileContent;
 ```json5 fileName="**/*.content.json" contentDeclarationFormat="json"
 {
   "$schema": "https://intlayer.org/schema.json",
-  "key": "my_key",
+  "key": "my-key",
   "content": {
     "myFile": {
       "nodeType": "file",
@@ -74,7 +74,7 @@ import type { FC } from "react";
 import { useIntlayer } from "react-intlayer";
 
 const FileComponent: FC = () => {
-  const { myFile } = useIntlayer("my_key");
+  const { myFile } = useIntlayer("my-key");
 
   return (
     <div>
@@ -98,7 +98,7 @@ import type { FC } from "react";
 import { useIntlayer } from "next-intlayer";
 
 const FileComponent: FC = () => {
-  const { myFile } = useIntlayer("my_key");
+  const { myFile } = useIntlayer("my-key");
 
   return (
     <div>
@@ -119,7 +119,7 @@ Vue コンポーネントで埋め込みファイルコンテンツを使用す�
 <script setup lang="ts">
 import { useIntlayer } from "vue-intlayer";
 
-const { myFile } = useIntlayer("my_key");
+const { myFile } = useIntlayer("my-key");
 </script>
 
 <template>
@@ -138,7 +138,7 @@ Svelte コンポーネントで埋め込みファイルコンテンツを使用�
 <script lang="ts">
 import { useIntlayer } from "svelte-intlayer";
 
-const content = useIntlayer("my_key");
+const content = useIntlayer("my-key");
 </script>
 
 <div>
@@ -156,7 +156,7 @@ import type { FC } from "preact";
 import { useIntlayer } from "preact-intlayer";
 
 const FileComponent: FC = () => {
-  const { myFile } = useIntlayer("my_key");
+  const { myFile } = useIntlayer("my-key");
 
   return (
     <div>
@@ -178,7 +178,7 @@ import type { Component } from "solid-js";
 import { useIntlayer } from "solid-intlayer";
 
 const FileComponent: Component = () => {
-  const { myFile } = useIntlayer("my_key");
+  const { myFile } = useIntlayer("my-key");
 
   return (
     <div>
@@ -208,7 +208,7 @@ import { useIntlayer } from "angular-intlayer";
   `,
 })
 export class FileComponent {
-  content = useIntlayer("my_key");
+  content = useIntlayer("my-key");
 }
 ```
 
@@ -222,7 +222,7 @@ import { installIntlayer, useIntlayer } from "vanilla-intlayer";
 
 installIntlayer();
 
-const content = useIntlayer("my_key").onChange((newContent) => {
+const content = useIntlayer("my-key").onChange((newContent) => {
   document.getElementById("file-content")!.textContent = newContent.myFile;
 });
 
@@ -241,7 +241,7 @@ document.getElementById("file-content")!.textContent = content.myFile;
 import { file, t, md, type Dictionary } from "intlayer";
 
 const myMultilingualContent = {
-  key: "my_multilingual_key",
+  key: "my-multilingual-key",
   content: {
     myContent: md(
       t({

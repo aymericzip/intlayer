@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-11-12
+updatedAt: 2026-12-09
 priority: 8
 title: مترجم Intlayer | استخراج المحتوى الآلي للتدويل
 description: "استخرج المحتوى من مكوّناتك تلقائيًا باستخدام مترجم Intlayer البرمجي لتنفيذ i18n أسرع في Vite وNext.js وغيرها."
@@ -21,6 +21,12 @@ slugs:
   - doc
   - compiler
 history:
+  - version: 9.11.0
+    date: 2026-12-09
+    changes: "تصحيح تلميح إعداد المترجم باستخدام `intlayer init --interactive`"
+  - version: 9.9.7
+    date: 2026-12-02
+    changes: "استخراج `description` افتراضيًا، وإضافة `extractAttributes`، `extractComponentProps` و`cache`، وتوثيق النصوص المعرّفة على مستوى الوحدة بعد تغيير اللغة"
   - version: 9.7.4
     date: 2026-11-12
     changes: "Extract single capitalized words, add intlayer-ignore comment directives"
@@ -34,9 +40,12 @@ history:
     date: 2025-11-27
     changes: "إصدار المترجم"
 author: aymericzip
+youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1230s
 ---
 
 # مترجم Intlayer: استخراج المحتوى الآلي للتدويل
+
+<iframe title="كل شيء عن i18n: الدليل الكامل لتدويل الويب" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=1230&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 ## ما هو مترجم Intlayer؟
 
@@ -79,7 +88,7 @@ author: aymericzip
 
 ## الاستخدام
 
-> أسرع طريقة لدمج المترجم (compiler) هي الإعداد التفاعلي: شغّل `npx intlayer init --interactive` واختر **Compiler**. في Next.js و Vite، يتم تفعيله تلقائياً بمجرد تعيين `compiler.enabled` وتكوين مسار `compiler.output`.
+> أسرع طريقة لربط المترجم هي `npx intlayer init --interactive`: عندما يسألك عن طريقة تعريف المحتوى، اختر تنظيمًا بملفات `.content` (متعدد اللغات أو ملف لكل لغة) وسيضبط `compiler.output` نيابةً عنك. راجع [مرجع الأمر `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/init.md). في Next.js وVite، يتفعّل المترجم تلقائيًا بمجرد ضبط `compiler.enabled` وتحديد مسار `compiler.output`.
 
 <Tabs>
  <Tab value='vite'>
@@ -274,6 +283,23 @@ const config: IntlayerConfig = {
      * بادئة مفتاح القاموس
      */
     dictionaryKeyPrefix: "", // إضافة بادئة اختيارية لمفاتيح القواميس المستخرجة
+
+    /**
+     * السمات المستخرجة من كل عنصر، بالإضافة إلى السمات المدمجة
+     * `title` و`description` و`placeholder` و`alt` و`aria-label` و`label`.
+     */
+    extractAttributes: ["subtitle", "tooltip"],
+
+    /**
+     * استخراج خصائص (props) المكونات النصية الشبيهة بالنثر أيضًا
+     * (`<SettingsRow hint="Shown in the sidebar" />`).
+     */
+    extractComponentProps: false,
+
+    /**
+     * إعادة استخدام نتيجة استخراج المكونات غير المعدّلة بين عمليات البناء.
+     */
+    cache: true,
   },
 };
 
@@ -338,6 +364,56 @@ export default config;
   - _النوع_: `boolean`
   - _الافتراضي_: `false`
   - _الوصف_: يشير إلى ما إذا كان يجب حفظ المكونات بعد تحويلها.
+
+- **extractAttributes**:
+  - _النوع_: `string[]`
+  - _الافتراضي_: `undefined`
+  - _الوصف_: السمات المستخرجة من كل عنصر، بالإضافة إلى السمات المدمجة `title` و`description` و`placeholder` و`alt` و`aria-label` و`label`. ينطبق على مكونات React وVue وSvelte.
+  - _مثال_: `extractAttributes: ['subtitle', 'tooltip']`
+
+- **extractComponentProps**:
+  - _النوع_: `boolean`
+  - _الافتراضي_: `false`
+  - _الوصف_: يستخرج أيضًا خصائص (props) المكونات النصية الشبيهة بالنثر، مثل `<SettingsRow hint="Shown in the sidebar" />`.
+  - _ملاحظة_: ينطبق فقط على العناصر التي تبدأ بحرف كبير (`SettingsRow`، `Menu.Item`) وعلى القيم المكوّنة من كلمتين أو أكثر. لا تُستخرج أبدًا خصائص المعرّفات والأنماط: `className`، `variant`، `href`، `type`، `size`، `*Id`، `data-*`، `on*`…
+
+- **cache**:
+  - _النوع_: `boolean`
+  - _الافتراضي_: `true`
+  - _الوصف_: يعيد استخدام نتيجة استخراج المكوّن عندما لا يتغيّر مصدره ولا إعدادات المُصرّف ولا تصريح المحتوى الخاص به منذ آخر عملية بناء، فلا تعيد عملية البناء الثانية استخراج المكونات نفسها. تُخزَّن النتائج في `.intlayer/cache/compiler`.
+  - _ملاحظة_: تعديل مكوّن، أو ملف المحتوى الذي استُخرج إليه، يعيد استخراج ذلك المكوّن فقط. اضبطه على `false` لاستخراج جميع المكونات في كل عملية بناء.
+
+### السمات المستخرجة
+
+في قوالب JSX وVue وSvelte، يستخرج المُصرِّف القيمة النصية لهذه السمات في كل عنصر: `title` و`description` و`placeholder` و`alt` و`aria-label` و`label`.
+
+```tsx
+<SettingsRow title="Theme" description="Choose how the app looks" />
+// → <SettingsRow title={content.theme.value} description={content.chooseHowTheAppLooks.value} />
+```
+
+أضف سمات أخرى باستخدام `compiler.extractAttributes`، أو دع المُصرِّف يختار خصائص مكوناتك الشبيهة بالنثر باستخدام `compiler.extractComponentProps`. لإبقاء قيمة واحدة خارج القاموس، ضع عليها `intlayer-ignore-next-line` (انظر أدناه).
+
+### النصوص المعرّفة على مستوى الوحدة
+
+النصوص المعرّفة خارج المكوّن (ثابت، مصفوفة إعدادات) تُقرأ عند تحميل الوحدة. بدلًا من ذلك، يقرأ المُصرِّف قاموسها عند كل وصول، فتتبع تغيير اللغة:
+
+```ts fileName="src/settings/labels.ts"
+export const SETTINGS = [{ id: "theme", label: "Theme" }];
+
+// بعد التصريف:
+const content = () => getIntlayer("labels");
+export const SETTINGS = [
+  {
+    id: "theme",
+    get label() {
+      return content().theme;
+    },
+  },
+];
+```
+
+تصبح خصائص الكائنات دوال getter، وتقرأ الدوال القاموس عند استدعائها. أما القيمة المحسوبة مرة واحدة على مستوى الوحدة، مثل `const LABEL = "Theme"` أو نص داخل مصفوفة، فتحتفظ بلغة تلك اللحظة. يسرد البناء هذه النصوص في تحذير. انقلها إلى مكوّن أو دالة أو خاصية كائن لتتبع اللغة.
 
 ### استبعاد النصوص من الاستخراج
 

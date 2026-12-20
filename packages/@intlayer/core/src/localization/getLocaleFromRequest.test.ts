@@ -1,6 +1,9 @@
+import { describe, expect, it, vi } from 'bun:test';
 import * as Locales from '@intlayer/types/locales';
-import { describe, expect, it, vi } from 'vitest';
-import { getLocaleFromRequest } from './getLocaleFromRequest';
+import {
+  getExplicitUrlLocale,
+  getLocaleFromRequest,
+} from './getLocaleFromRequest';
 
 const mockConfig = vi.hoisted(() => ({
   internationalization: {
@@ -113,5 +116,31 @@ describe('getLocaleFromRequest', () => {
     expect(
       await getLocaleFromRequest(request('/', { cookie: 'INTLAYER_LOCALE=fr' }))
     ).toBe(Locales.FRENCH);
+  });
+});
+
+describe('getExplicitUrlLocale', () => {
+  it('reads the locale the URL carries, per routing mode', () => {
+    mockConfig.routing.mode = 'prefix-no-default';
+
+    expect(getExplicitUrlLocale('http://localhost/fr/about')).toBe(
+      Locales.FRENCH
+    );
+    expect(getExplicitUrlLocale('/about')).toBe(Locales.ENGLISH);
+
+    mockConfig.routing.mode = 'prefix-all';
+
+    expect(getExplicitUrlLocale('/about')).toBeUndefined();
+
+    mockConfig.routing.mode = 'search-params';
+
+    expect(getExplicitUrlLocale('/about?locale=fr')).toBe(Locales.FRENCH);
+    expect(getExplicitUrlLocale('/about')).toBeUndefined();
+  });
+
+  it('returns undefined in no-prefix mode', () => {
+    mockConfig.routing.mode = 'no-prefix';
+
+    expect(getExplicitUrlLocale('/fr/about')).toBeUndefined();
   });
 });

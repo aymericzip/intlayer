@@ -46,7 +46,8 @@ export type CreateFileAdapterOptions = {
    */
   readEntry?: (
     absoluteFilePath: string,
-    context: SyncPluginContext
+    context: SyncPluginContext,
+    locale: Locale
   ) => Promise<SyncContent | undefined>;
 
   /**
@@ -238,7 +239,8 @@ export const createFileAdapter = (
       return entries;
     },
 
-    read: async (entry, context) => await readEntry(entry.uri, context),
+    read: async (entry, context) =>
+      await readEntry(entry.uri, context, entry.locale),
 
     write: async ({ key, locale }, content, { configuration }) => {
       const builderPath = await parseFilePathPattern(
@@ -253,9 +255,17 @@ export const createFileAdapter = (
 
       await mkdir(dirname(absoluteFilePath), { recursive: true });
 
+      const previous = await readFile(absoluteFilePath, 'utf-8').catch(
+        () => undefined
+      );
+
       await writeFileIfChanged(
         absoluteFilePath,
-        codec.serialize(content, { locale }),
+        codec.serialize(content, {
+          locale,
+          defaultLocale: configuration.internationalization.defaultLocale,
+          previous,
+        }),
         { tempDir: configuration.system?.tempDir }
       );
     },
@@ -283,12 +293,19 @@ export const createFileAdapter = (
  * parser. Returns `undefined` for missing or unreadable files.
  */
 export const createFileReader =
-  (parse: (raw: string) => SyncContent) =>
-  async (absoluteFilePath: string): Promise<SyncContent | undefined> => {
+  (parse: FormatCodec['parse']) =>
+  async (
+    absoluteFilePath: string,
+    context: SyncPluginContext,
+    locale: Locale
+  ): Promise<SyncContent | undefined> => {
     try {
       const raw = await readFile(absoluteFilePath, 'utf-8');
 
-      return parse(raw);
+      return parse(raw, {
+        locale,
+        defaultLocale: context.configuration.internationalization.defaultLocale,
+      });
     } catch {
       return undefined;
     }

@@ -1,7 +1,7 @@
+import { afterAll, describe, expect, it } from 'bun:test';
 import { mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterAll, describe, expect, it } from 'vitest';
 import { loadEnvFile } from './loadEnvFile';
 
 const temporaryDirectory = mkdtempSync(join(tmpdir(), 'intlayer-env-'));

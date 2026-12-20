@@ -26,6 +26,11 @@ const setupApp = async () => {
   document.body.appendChild(switcherContainer);
   setupLocaleSwitcher(switcherContainer);
 
+  // Set up once: the demo subscribes to its dictionaries, so running it on
+  // every render would pile up subscriptions. Each render re-attaches it.
+  const qualifiedContentDemoContainer = document.createElement('div');
+  setupQualifiedContentDemo(qualifiedContentDemoContainer);
+
   const now = new Date();
   const in3Days = new Date(now.getTime() + 3 * 864e5);
 
@@ -310,15 +315,17 @@ const setupApp = async () => {
         render();
       });
 
-    setupQualifiedContentDemo(
-      document.querySelector<HTMLDivElement>('#qualified-content-demo')!
-    );
+    document
+      .querySelector<HTMLDivElement>('#qualified-content-demo')!
+      .replaceWith(qualifiedContentDemoContainer);
   };
 
   render();
 
+  // Dynamic dictionaries land independently: each one re-renders.
   bm.onChange((newBm) => {
     bm = newBm as typeof bm;
+    render();
   });
   content.onChange((newContent) => {
     content = newContent as typeof content;

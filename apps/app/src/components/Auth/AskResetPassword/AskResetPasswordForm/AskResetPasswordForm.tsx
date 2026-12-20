@@ -3,6 +3,7 @@ import {
   FormButton,
   FormInput,
   useForm,
+  useFormState,
 } from '@intlayer/design-system/form';
 import {
   type FC,
@@ -40,11 +41,11 @@ export const AskResetPasswordForm: FC<AskResetPasswordFormProps> = ({
     resendInText,
     backToLoginButton,
   } = useIntlayer('ask-reset-password');
-  const { form } = useForm(AskResetPasswordSchema, {
+  const form = useForm(AskResetPasswordSchema, {
     mode: 'onChange',
     defaultValues: { email },
   });
-  const { isSubmitting, isSubmitted, isValid } = form.formState;
+  const { isSubmitted, isValid } = useFormState(form);
 
   // Derive isFrozen from form state instead of using setState in effect
   const isFrozen = !isValid || isSubmitted;
@@ -80,11 +81,10 @@ export const AskResetPasswordForm: FC<AskResetPasswordFormProps> = ({
 
   return (
     <Form
-      schema={AskResetPasswordSchema}
       onSubmitSuccess={onSubmitSuccess}
       onSubmitError={onSubmitError}
       className="gap-y-0"
-      {...form}
+      form={form}
     >
       <div className="flex flex-col gap-y-6">
         <FormInput
@@ -103,7 +103,6 @@ export const AskResetPasswordForm: FC<AskResetPasswordFormProps> = ({
         className="mt-4 w-full"
         type="submit"
         color="text"
-        isLoading={isSubmitting}
         disabled={!isValid || isFrozen}
         variant={isSubmitted ? 'outline' : 'default'}
         label={sendRecoveryEmailButton.ariaLabel.value}

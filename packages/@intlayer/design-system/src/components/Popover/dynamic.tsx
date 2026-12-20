@@ -14,9 +14,6 @@ import {
   usePopoverIds,
 } from './static';
 
-/** Gap kept between the trigger and the panel, mirroring the `1rem` offset of the static styles. */
-const TRIGGER_GAP = 16;
-
 /** Space kept between the panel and the edges of the viewport. */
 const VIEWPORT_PADDING = 16;
 
@@ -109,8 +106,13 @@ const Detail: FC<DetailProps> = ({
 
         // Determine optimal Y alignment
         let newYAlign = yAlign;
-        const spaceBelow = viewportHeight - triggerRect.bottom - TRIGGER_GAP;
-        const spaceAbove = triggerRect.top - TRIGGER_GAP;
+        const panelStyle = getComputedStyle(popoverElement);
+        const spaceBelow =
+          viewportHeight -
+          triggerRect.bottom -
+          parseFloat(panelStyle.marginTop);
+        const spaceAbove =
+          triggerRect.top - parseFloat(panelStyle.marginBottom);
 
         if (yAlign === 'below' && spaceBelow < popoverRect.height) {
           // Not enough space below, try above

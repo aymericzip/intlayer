@@ -10,7 +10,7 @@ import { buildBreadcrumbsJsonLd } from '@intlayer/design-system/structured-data'
 import { createFileRoute } from '@tanstack/react-router';
 import {
   defaultLocale,
-  getIntlayerAsync,
+  getIntlayer,
   getLocalizedUrl,
   localeMap,
 } from 'intlayer';
@@ -25,7 +25,7 @@ export const Route = createFileRoute('/{-$locale}/_dashboard/ide')({
   loader: async ({ params }) => {
     const { locale } = params;
 
-    return { content: await getIntlayerAsync('ide-dashboard-page', locale) };
+    return { content: await getIntlayer('ide-dashboard-page', locale) };
   },
   staleTime: Infinity,
   head: ({ params, loaderData }) => {

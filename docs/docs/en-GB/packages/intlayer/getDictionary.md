@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-23
-updatedAt: 2026-09-27
+updatedAt: 2026-12-08
 priority: 5
 title: getDictionary Function Documentation | intlayer
 description: "Use getDictionary to interpret a dictionary object you pass yourself and get its content for a locale, applying every content plugin."
@@ -85,7 +85,7 @@ import { getDictionary, t } from "intlayer";
 
 const content = getDictionary(
   {
-    key: "my_key",
+    key: "my-key",
     content: {
       greeting: t({
         en: "Hello",

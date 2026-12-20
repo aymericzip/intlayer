@@ -8,12 +8,13 @@ import {
   FormEditableFieldInput,
   FormEditableFieldTextArea,
   useForm,
+  useFormState,
+  useWatch,
 } from '@intlayer/design-system/form';
 import { PopoverStatic } from '@intlayer/design-system/popover';
 import { App_Dashboard_Tags_Path } from '@intlayer/design-system/routes';
 import { ArrowLeft, Save, WandSparkles, XCircle } from 'lucide-react';
 import { type FC, useState } from 'react';
-import { useWatch } from 'react-hook-form';
 import { useIntlayer } from 'react-intlayer';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';
 import { DeleteTagModal } from './DeleteTagModal';
@@ -33,9 +34,10 @@ export const TagEditionForm: FC<TagEditionFormProps> = ({
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const { mutate: auditTag, isPending: isAuditing } = useAuditTag();
   const { mutate: updateTag, isPending: isUpdating } = useUpdateTag();
-  const { form, isSubmitting } = useForm(TagSchema, {
+  const form = useForm(TagSchema, {
     defaultValues: tag,
   });
+  const { isSubmitting } = useFormState(form);
   const {
     keyInput,
     nameInput,
@@ -74,7 +76,7 @@ export const TagEditionForm: FC<TagEditionFormProps> = ({
     );
   };
 
-  const formValues = useWatch({ control: form.control });
+  const formValues = useWatch({ form });
   const isEdited = Boolean(
     tag &&
     (formValues.key !== tag.key ||
@@ -91,10 +93,9 @@ export const TagEditionForm: FC<TagEditionFormProps> = ({
         onClose={() => setIsDeleteModalOpen(false)}
       />
       <Form
-        schema={TagSchema}
         onSubmitSuccess={onSubmitSuccess}
         className="flex w-full flex-col gap-8"
-        {...form}
+        form={form}
       >
         <div className="flex items-center gap-2 px-10">
           {showReturnButton && (
@@ -152,7 +153,7 @@ export const TagEditionForm: FC<TagEditionFormProps> = ({
                 type="submit"
                 color="text"
                 label={editButton.ariaLabel.value}
-                disabled={isSubmitting || isUpdating}
+                disabled={isUpdating}
                 isLoading={isUpdating}
                 Icon={Save}
               >

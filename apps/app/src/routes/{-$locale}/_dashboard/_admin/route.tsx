@@ -3,7 +3,7 @@ import {
   App_Home_Path,
 } from '@intlayer/design-system/routes';
 import { createFileRoute, Outlet, useLocation } from '@tanstack/react-router';
-import { getIntlayerAsync } from 'intlayer';
+import { getIntlayer } from 'intlayer';
 import { useEffect } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { AdminTabBar } from '#components/AdminTabBar';
@@ -11,10 +11,15 @@ import { AuthenticationBarrier } from '#components/Auth/AuthenticationBarrier/Au
 import { DashboardContentLayout } from '#components/Dashboard/DashboardContentLayout';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';
 import { validateAuth } from '#utils/auth.tsx';
+import { redirectIfSelfHosted } from '#utils/selfHosted';
 
 export const Route = createFileRoute('/{-$locale}/_dashboard/_admin')({
   beforeLoad: async ({ context, location, params }) => {
     const { locale } = params;
+
+    // The global admin panel is cloud-only
+    redirectIfSelfHosted(locale);
+
     await validateAuth({
       queryClient: context.queryClient,
       pathname: location.pathname,
@@ -27,7 +32,7 @@ export const Route = createFileRoute('/{-$locale}/_dashboard/_admin')({
   loader: async ({ params }) => {
     const { locale } = params;
 
-    return { content: await getIntlayerAsync('admin-metadata', locale) };
+    return { content: await getIntlayer('admin-metadata', locale) };
   },
   staleTime: Infinity,
   head: ({ loaderData }) => {

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-06-25
+updatedAt: 2026-12-12
 priority: 5
 title: react-native-intlayer パッケージのドキュメント
 description: Intlayer のための React Native サポート。プロバイダー、フック、ポリフィル、Metro 設定を提供します。
@@ -15,6 +15,9 @@ slugs:
   - react-native-intlayer
   - exports
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "navigation サブパスと configMetroIntlayer の navigation オプションを追加"
   - version: 9.0.0
     date: 2026-06-25
     changes: "react-intlayer の完全な API（フック、ユーティリティ、format/html/markdown サブパス）を再エクスポートし、React Native アプリが react-native-intlayer のみに依存できるようにした"
@@ -52,15 +55,16 @@ import { IntlayerProvider } from "react-native-intlayer";
 
 これらは `react-intlayer` から再エクスポートされているため、`react-native-intlayer` から直接インポートできます：
 
-| エクスポート                                                                                                      | 説明                                               |
-| ----------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| `useIntlayer`                                                                                                     | 辞書キーのローカライズされたコンテンツにアクセス。 |
-| `useLocale`                                                                                                       | 現在のロケールを読み取り、変更する。               |
-| `useDictionary`, `useDictionaryAsync`, `useDictionaryDynamic`, `useLoadDynamic`                                   | さまざまな方法で辞書コンテンツを読み込む。         |
-| `useI18n`                                                                                                         | i18next 互換フック。                               |
-| `t`                                                                                                               | インライン翻訳ヘルパー。                           |
-| `getIntlayer`, `getDictionary`                                                                                    | 命令型コンテンツゲッター。                         |
-| `localeCookie`, `localeInStorage`, `setLocaleCookie`, `setLocaleInStorage`, `useLocaleCookie`, `useLocaleStorage` | ロケール永続化ヘルパー。                           |
+| エクスポート                                                                    | 説明                                                                         |
+| ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `useIntlayer`                                                                   | 辞書キーのローカライズされたコンテンツにアクセス。                           |
+| `useLocale`                                                                     | 現在のロケールを読み取り、変更する。                                         |
+| `useDictionary`, `useDictionaryAsync`, `useDictionaryDynamic`, `useLoadDynamic` | さまざまな方法で辞書コンテンツを読み込む。                                   |
+| `useI18n`                                                                       | i18next 互換フック。                                                         |
+| `useIntl`                                                                       | ロケールに紐づいた `Intl` オブジェクト。数値、日付、リストのフォーマット用。 |
+| `t`                                                                             | インライン翻訳ヘルパー。                                                     |
+| `getIntlayer`, `getDictionary`                                                  | 命令型コンテンツゲッター。                                                   |
+| `localeInStorage`, `setLocaleInStorage`, `useLocaleCookie`, `useLocaleStorage`  | ロケール永続化ヘルパー。                                                     |
 
 ```tsx
 import { useIntlayer, useLocale, t } from "react-native-intlayer";
@@ -76,7 +80,7 @@ import { useIntlayer, useLocale, t } from "react-native-intlayer";
 import { intlayerPolyfill } from "react-native-intlayer";
 ```
 
-> ポリフィルは `IntlayerProvider` をインポートすると自動的に適用されます。プロバイダーがマウントされる前にポリフィルが必要な場合のみ、`intlayerPolyfill` を手動で呼び出してください。
+> ポリフィルは `react-native-intlayer` をインポートすると自動的に適用されます。
 
 ### フォーマッター
 
@@ -93,6 +97,19 @@ import { MarkdownProvider } from "react-native-intlayer/markdown";
 import { HTMLProvider } from "react-native-intlayer/html";
 ```
 
+### ローカライズされたナビゲーション
+
+Web にもデプロイするアプリ向けに、Expo Router のリンクとナビゲーションをローカライズします（`/about` は `/fr/about` に移動）。[Expo Router のリンクをローカライズする](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_with_react_native+expo.md) を参照してください。
+
+| エクスポート (`react-native-intlayer/navigation`) | 説明                                                                                                                        |
+| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `localize`                                        | ルーターのコンポーネント、フック、オブジェクト（`Link`、`useRouter`、`router`）をラップし、リンク先をロケールに従わせます。 |
+| `useLocalizeHref`                                 | リンク先を現在のロケールに合わせてローカライズする関数を返します。                                                          |
+
+```tsx
+import { localize } from "react-native-intlayer/navigation";
+```
+
 ### Metro の設定
 
 `react-native-intlayer` パッケージは、Intlayer が React Native 上で正しく動作するようにするための Metro 設定ユーティリティを提供します。
@@ -106,3 +123,5 @@ import { HTMLProvider } from "react-native-intlayer/html";
 ```tsx
 import { configMetroIntlayer } from "react-native-intlayer/metro";
 ```
+
+Metro がバンドルするときにコード内の `expo-router` の import をローカライズするには、第 2 引数に `{ navigation: true }` を渡します：`configMetroIntlayer(defaultConfig, { navigation: true })`。

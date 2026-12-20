@@ -6,6 +6,7 @@
  */
 export const ATTRIBUTES_TO_EXTRACT = [
   'title',
+  'description',
   'placeholder',
   'alt',
   'aria-label',

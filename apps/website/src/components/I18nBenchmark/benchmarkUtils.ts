@@ -1,13 +1,16 @@
 import type { MetricDefinition } from './benchmarkMetrics';
 import {
   type BenchmarkCategory,
+  type BenchmarkHistoryIndex,
   type BenchmarkSummary,
   type CategoryBenchmark,
   type ChartItem,
+  type FrameworkKey,
   getLibColor,
   isIntlayerLib,
   type LibInfo,
   type LibraryBenchmark,
+  type LibraryTimeline,
 } from './constants';
 
 /** Library id of the baseline app, kept whatever the package filter. */
@@ -146,4 +149,114 @@ export const buildChartData = ({
       ];
     })
     .sort((itemA, itemB) => itemA.value - itemB.value);
+};
+
+// ─── Version history ─────────────────────────────────────────────────────────
+
+const parseVersion = (version: string) => {
+  const [release, prerelease] = version.split(/-(.*)/s);
+
+  return {
+    numbers: release.split('.').map((part) => Number.parseInt(part, 10) || 0),
+    prerelease: prerelease ?? null,
+  };
+};
+
+/** Semver order: `9.9.2` < `9.9.10`, and `9.9.7-canary.1` < `9.9.7`. */
+export const compareVersions = (versionA: string, versionB: string): number => {
+  const parsedA = parseVersion(versionA);
+  const parsedB = parseVersion(versionB);
+  const length = Math.max(parsedA.numbers.length, parsedB.numbers.length);
+
+  for (let index = 0; index < length; index++) {
+    const difference =
+      (parsedA.numbers[index] ?? 0) - (parsedB.numbers[index] ?? 0);
+    if (difference !== 0) return difference;
+  }
+
+  if (parsedA.prerelease === parsedB.prerelease) return 0;
+  if (parsedA.prerelease === null) return 1;
+  if (parsedB.prerelease === null) return -1;
+
+  return parsedA.prerelease.localeCompare(parsedB.prerelease, undefined, {
+    numeric: true,
+  });
+};
+
+/**
+ * Libraries with a release timeline on a framework, sorted by popularity.
+ * `version` is the newest measured release.
+ */
+export const buildVersionedLibraries = (
+  index: BenchmarkHistoryIndex | undefined,
+  framework: FrameworkKey,
+  baseAppLabel: string,
+  packages?: readonly string[]
+): LibInfo[] =>
+  Object.entries(index?.libs ?? {})
+    .filter(([libId]) => !packages?.length || packages.includes(libId))
+    .flatMap(([libId, entry]): LibInfo[] => {
+      if (!entry.timelines?.[framework]) return [];
+
+      const [latest] = entry.versions
+        .filter((versionEntry) => versionEntry.frameworks[framework]?.length)
+        .sort((entryA, entryB) =>
+          compareVersions(entryB.version, entryA.version)
+        );
+
+      return [
+        {
+          id: libId,
+          name: getDisplayName(libId, baseAppLabel),
+          version: latest?.version ?? null,
+        },
+      ];
+    })
+    .sort(
+      (libraryA, libraryB) =>
+        getPopularityScore(libraryB.id) - getPopularityScore(libraryA.id)
+    );
+
+/** Chart rows of a timeline, one per active release, oldest first. */
+export const buildVersionChartData = ({
+  metric,
+  timeline,
+  activeVersions,
+  category,
+  isDarkMode,
+}: {
+  metric: MetricDefinition;
+  timeline: LibraryTimeline | undefined;
+  activeVersions: Record<string, boolean>;
+  category: BenchmarkCategory;
+  isDarkMode: boolean;
+}): ChartItem[] => {
+  if (!timeline) return [];
+
+  const color = getLibColor(timeline.library, isDarkMode);
+
+  return timeline.versions
+    .filter((release) => activeVersions[release.version] ?? true)
+    .sort((releaseA, releaseB) =>
+      compareVersions(releaseA.version, releaseB.version)
+    )
+    .flatMap((release): ChartItem[] => {
+      const categoryData = resolveCategoryData(release, category);
+      if (!categoryData) return [];
+
+      const metricData = metric.extract(categoryData, release);
+      if (!metricData) return [];
+
+      return [
+        {
+          label: `v${release.version}`,
+          libId: timeline.library,
+          value: metric.transform(metricData.avg),
+          min: metric.transform(metricData.min),
+          max: metric.transform(metricData.max),
+          color,
+          version: release.version,
+        },
+      ];
+    });
 };

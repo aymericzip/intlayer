@@ -5,6 +5,10 @@ import {
   getConfigEnvVars,
 } from '@intlayer/config/envVars';
 import { colorize, getAppLogger } from '@intlayer/config/logger';
+import {
+  getNavigationAliasesDir,
+  type NavigationAlias,
+} from '@intlayer/config/navigationAliases';
 import { getConfiguration } from '@intlayer/config/node';
 import {
   getHasDictionarySelector,
@@ -15,6 +19,7 @@ import { prepareIntlayer } from '@intlayer/engine/build';
 import { startContentWatcher } from '@intlayer/engine/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Compiler } from 'webpack';
+import { getNavigationRule } from './navigation';
 
 /**
  * Minimal structural view of a webpack `DefinePlugin` instance, limited to the
@@ -58,17 +63,43 @@ const getHasHostProcessEnvDefine = (compiler: Compiler): boolean =>
       isDefinePlugin(plugin) && 'process.env' in (plugin.definitions ?? {})
   );
 
+/** Options of the Intlayer webpack plugin. */
+export type IntlayerPluginOptions = {
+  /**
+   * Localizes your router's links and navigation functions without changing
+   * imports: `<Link to="/about">` goes to `/fr/about`. Presets:
+   * `reactRouterNavigation()`, `tanstackRouterNavigation()`…
+   * (`@intlayer/config/navigationAliases`).
+   */
+  navigation?: readonly NavigationAlias[];
+};
+
 // Watch mode or on time build
 export class IntlayerPlugin {
   private isWatching = false; // Flag to ensure we only start the watcher after the first build
   private configuration;
+  private navigation: readonly NavigationAlias[];
 
-  constructor(configuration?: IntlayerConfig) {
+  constructor(
+    configuration?: IntlayerConfig,
+    { navigation = [] }: IntlayerPluginOptions = {}
+  ) {
     this.configuration = configuration ?? getConfiguration();
+    this.navigation = navigation;
   }
 
   async apply(compiler: Compiler): Promise<void> {
     const { webpack } = compiler;
+
+    // Before any `await`: rules are read when the compilation starts
+    const navigationRule = getNavigationRule(
+      this.navigation,
+      getNavigationAliasesDir(this.configuration.system.mainDir)
+    );
+
+    if (navigationRule) {
+      compiler.options.module.rules.push(navigationRule);
+    }
 
     const isBuild = compiler.options.mode !== 'development';
 

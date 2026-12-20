@@ -1,5 +1,5 @@
+import { describe, expectTypeOf, it } from 'bun:test';
 import type { LocalizedUrl } from '@intlayer/types/module_augmentation';
-import { describe, expectTypeOf, it } from 'vitest';
 
 /**
  * `LocalizedUrl` mirrors what `getLocalizedUrl` builds at runtime. The routing

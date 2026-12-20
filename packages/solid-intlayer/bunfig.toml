@@ -1,0 +1,7 @@
+[test]
+preload = ["./test/setup.ts"]
+pathIgnorePatterns = ["**/dist/**"]
+environment = "jsdom"
+clearMocks = true
+mockReset = true
+restoreMocks = true

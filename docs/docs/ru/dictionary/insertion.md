@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-08
 priority: 8
 title: "Вставка: переменные в переведённом контенте"
 description: "Вставляйте динамические значения в переведённые строки с узлом insert() в Intlayer и {{плейсхолдерами}}, типизированными из объявления контента."
@@ -47,7 +47,7 @@ author: aymericzip
     import { insert, type Dictionary } from "intlayer";
 
     const myInsertionContent = {
-      key: "my_key",
+      key: "my-key",
       content: {
         myInsertion: insert("Привет, меня зовут {{name}} и мне {{age}} лет!"),
       },
@@ -59,7 +59,7 @@ author: aymericzip
     ```json5 fileName="**/*.content.json" contentDeclarationFormat="json"
     {
       "$schema": "https://intlayer.org/schema.json",
-      "key": "my_key",
+      "key": "my-key",
       "content": {
         "myInsertion": {
           "nodeType": "insertion",
@@ -77,7 +77,7 @@ author: aymericzip
     import { type Dictionary } from "intlayer";
 
     const myInsertionContent = {
-      key: "my_key",
+      key: "my-key",
       content: {
         myInsertion: "Привет, меня зовут {{name}} и мне {{age}} лет!",
       },
@@ -89,7 +89,7 @@ author: aymericzip
     ```json5 fileName="**/*.content.json" contentDeclarationFormat="json"
     {
       "$schema": "https://intlayer.org/schema.json",
-      "key": "my_key",
+      "key": "my-key",
       "content": {
         "myInsertion": "Привет, меня зовут {{name}} и мне {{age}} лет!",
       },
@@ -108,7 +108,7 @@ import type { FC } from "react";
 import { useIntlayer } from "react-intlayer";
 
 const InsertionComponent: FC = () => {
-  const { myInsertion } = useIntlayer("my_key");
+  const { myInsertion } = useIntlayer("my-key");
 
   return (
     <div>

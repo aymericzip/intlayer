@@ -1,4 +1,5 @@
 export * from './checkIsURLAbsolute';
+export * from './defineLazyProperty';
 export * from './getCookie';
 export * from './intl';
 export * from './intlayerNodePrototype';

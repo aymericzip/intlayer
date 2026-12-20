@@ -24,6 +24,7 @@ import type {
   InsertionContent,
   MarkdownContent,
 } from '@intlayer/core/transpiler';
+import { defineLazyProperty } from '@intlayer/core/utils';
 import type { KeyPath } from '@intlayer/types/keyPath';
 import type {
   DeclaredLocales,
@@ -41,6 +42,7 @@ import {
   type VNodeChild,
 } from 'vue';
 import { reportExposure } from './analytics/exposureSink';
+import { EditedContentSource } from './editor/EditedContentSource';
 import { renderHTML } from './html/HTMLRenderer';
 import type { HTMLComponents } from './html/types';
 import { useMarkdown } from './markdown/installIntlayerMarkdown';
@@ -293,8 +295,8 @@ export const insertionPlugin: Plugins =
                 ...subProps,
                 children: node,
                 plugins: (props.plugins ?? ([] as Plugins[])).filter(
-                    (plugin) => plugin.id !== 'intlayer-node-plugin'
-                  ),
+                  (plugin) => plugin.id !== 'intlayer-node-plugin'
+                ),
               });
 
               return (values: {
@@ -352,8 +354,6 @@ export const markdownStringPlugin: Plugins =
             ...rest
           } = props;
 
-          const metadata = getMarkdownMetadata(node) ?? {};
-
           const metadataPlugins: Plugins = {
             id: 'markdown-metadata-plugin',
             canHandle: (metadataNode) =>
@@ -361,57 +361,83 @@ export const markdownStringPlugin: Plugins =
               typeof metadataNode === 'number' ||
               typeof metadataNode === 'boolean' ||
               !metadataNode,
+            // Renders its own value, not the markdown it comes from
             transform: (metadataNode, props) =>
               renderIntlayerNode({
                 ...props,
                 value: metadataNode,
-                children: node,
+                children: metadataNode,
               }),
           };
 
-          // Transform metadata while keeping the same structure
-          const metadataNodes = deepTransformNode(metadata, {
-            plugins: [metadataPlugins],
-            dictionaryKey: rest.dictionaryKey,
-            keyPath: [],
-          });
+          // The front matter is parsed on the first read of `.metadata`:
+          // most markdown is only rendered
+          let metadataNodes: unknown;
+          const getMetadataNodes = () =>
+            (metadataNodes ??= deepTransformNode(
+              getMarkdownMetadata(node) ?? {},
+              {
+                plugins: [metadataPlugins],
+                dictionaryKey: rest.dictionaryKey,
+                keyPath: [],
+              }
+            ));
 
           const render = (components?: any) =>
-            renderIntlayerNode({
-              ...props,
-              value: node,
-              children: () => {
-                const { renderMarkdown, components: contextComponents } =
-                  useMarkdown();
+            defineLazyProperty(
+              renderIntlayerNode({
+                ...props,
+                value: node,
+                children: () => {
+                  const { renderMarkdown, components: contextComponents } =
+                    useMarkdown();
 
-                const content = renderMarkdown(node, undefined, {
-                  ...(contextComponents ?? {}),
-                  ...(components ?? {}),
-                });
+                  const renderContent = (source: string) =>
+                    renderMarkdown(source, undefined, {
+                      ...(contextComponents ?? {}),
+                      ...(components ?? {}),
+                    }) as VNodeChild;
 
-                if (
-                  process.env.INTLAYER_EDITOR_ENABLED !== 'false' &&
-                  editor.enabled
-                ) {
-                  return h(
-                    LazyContentSelector,
-                    {
-                      dictionaryKey: rest.dictionaryKey,
-                      keyPath: rest.keyPath,
-                    },
-                    {
-                      default: () => content as VNodeChild,
-                    }
-                  );
-                }
+                  if (
+                    process.env.INTLAYER_EDITOR_ENABLED !== 'false' &&
+                    editor.enabled
+                  ) {
+                    return h(
+                      LazyContentSelector,
+                      {
+                        dictionaryKey: rest.dictionaryKey,
+                        keyPath: rest.keyPath,
+                      },
+                      {
+                        // Live preview of the source edited in the visual editor
+                        default: () =>
+                          h(
+                            EditedContentSource,
+                            {
+                              dictionaryKey: rest.dictionaryKey,
+                              keyPath: rest.keyPath,
+                            },
+                            {
+                              default: ({
+                                editedSource,
+                              }: {
+                                editedSource?: string;
+                              }) => renderContent(editedSource ?? node),
+                            }
+                          ),
+                      }
+                    );
+                  }
 
-                return content as VNodeChild;
-              },
-              additionalProps: {
-                metadata: metadataNodes,
-                use: (components?: any) => render(components),
-              },
-            });
+                  return renderContent(node);
+                },
+                additionalProps: {
+                  use: (components?: any) => render(components),
+                },
+              }),
+              'metadata',
+              getMetadataNodes
+            );
 
           return render();
         },
@@ -499,7 +525,27 @@ export const htmlPlugin: Plugins =
                           ...userComponents,
                         },
                         {
-                          default: () => element,
+                          // Live preview of the source edited in the visual editor
+                          default: () =>
+                            h(
+                              EditedContentSource,
+                              {
+                                dictionaryKey: props.dictionaryKey,
+                                keyPath: props.keyPath,
+                              },
+                              {
+                                default: ({
+                                  editedSource,
+                                }: {
+                                  editedSource?: string;
+                                }) =>
+                                  editedSource === undefined
+                                    ? element
+                                    : renderHTML(editedSource, {
+                                        components: userComponents,
+                                      }),
+                              }
+                            ),
                         }
                       )
                   : element,

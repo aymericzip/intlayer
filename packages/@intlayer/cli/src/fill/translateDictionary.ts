@@ -35,7 +35,10 @@ import {
   extractTranslatableContent,
   reinsertTranslatedContent,
 } from './extractTranslatableContent';
+import { getCompilerOutputFill } from './getCompilerOutputFill';
+import { getComponentContext } from './getComponentContext';
 import type { TranslationTask } from './listTranslationsTasks';
+import { replaceSecrets } from './secrets';
 
 type TranslateDictionaryResult = TranslationTask & {
   dictionaryOutput: Dictionary | null;
@@ -45,6 +48,8 @@ type TranslateDictionaryOptions = {
   mode: 'complete' | 'review';
   aiOptions?: AIOptions;
   fillMetadata?: boolean;
+  /** Send the source component of compiler-extracted dictionaries as context. */
+  includeComponentContext?: boolean;
   onHandle?: ReturnType<
     typeof import('@intlayer/engine/utils').getGlobalLimiter
   >;
@@ -101,9 +106,17 @@ export const translateDictionary = async (
   const appLogger = getAppLogger(configuration);
   const intlayerAPI = await getAuthenticatedAPI(configuration);
 
-  const { mode, aiOptions, fillMetadata, aiClient, aiConfig } = {
+  const {
+    mode,
+    aiOptions,
+    fillMetadata,
+    includeComponentContext,
+    aiClient,
+    aiConfig,
+  } = {
     mode: 'complete',
     fillMetadata: true,
+    includeComponentContext: true,
     ...options,
   } as const;
 
@@ -174,6 +187,35 @@ export const translateDictionary = async (
           : await runAudit();
 
         metadata = metadataResult.data?.fileContent;
+      }
+
+      // Secrets in the content are masked by extractTranslatableContent and
+      // restored after translation: warn once so they get moved out
+      const { secretCount: contentSecretCount } = replaceSecrets(
+        JSON.stringify(baseUnmergedDictionary.content),
+        (secret) => secret
+      );
+
+      if (contentSecretCount > 0) {
+        appLogger(
+          `${task.dictionaryPreset} ${colorizeNumber(contentSecretCount)} secret(s) found in the content were kept out of the translation request. Dictionary content ships to the client bundle: move them out.`,
+          { level: 'warn' }
+        );
+      }
+
+      // Read once per dictionary, shared by every locale and chunk
+      const componentContext = includeComponentContext
+        ? await getComponentContext(baseUnmergedDictionary, configuration)
+        : undefined;
+
+      if (componentContext) {
+        appLogger(
+          `${task.dictionaryPreset} Using component ${colorizePath(componentContext.filePath)} as translation context`,
+          {
+            level: 'info',
+            isVerbose: true,
+          }
+        );
       }
 
       const translatedContentResults = await Promise.all(
@@ -337,6 +379,7 @@ export const translateDictionary = async (
                       outputLocale: targetLocale,
                       mode,
                       aiConfig,
+                      componentContext,
                     });
                   } else {
                     translationResult = await intlayerAPI.ai
@@ -351,6 +394,7 @@ export const translateDictionary = async (
                         outputLocale: targetLocale,
                         mode,
                         aiOptions,
+                        componentContext,
                       })
                       .then((result) => result.data);
                   }
@@ -483,11 +527,14 @@ export const translateDictionary = async (
       const effectiveFillForCheck =
         baseUnmergedDictionary.fill ?? configuration.dictionary?.fill;
 
+      // Compiler-emitted per-locale files are filled through `compiler.output`
+      // (see fill.ts), not into a `.filled.` sibling.
       if (
         baseUnmergedDictionary.locale &&
         (effectiveFillForCheck === true ||
           effectiveFillForCheck === undefined) &&
-        baseUnmergedDictionary.location === 'local'
+        baseUnmergedDictionary.location === 'local' &&
+        !(await getCompilerOutputFill(baseUnmergedDictionary, configuration))
       ) {
         const dictionaryFilePath = baseUnmergedDictionary
           .filePath!.split('.')

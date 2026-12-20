@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-09-27
+updatedAt: 2026-12-09
 priority: 7
 title: "Migrasi dari next-intl ke Intlayer"
 description: "Migrasikan aplikasi Next.js dari next-intl ke Intlayer langkah demi langkah, dimulai dengan adaptor @intlayer/next-intl agar tidak ada yang rusak."
@@ -93,9 +93,9 @@ Seiring waktu, Anda dapat secara opsional memigrasikan file individual ke format
 Langkah-langkah berikut adalah minimum yang diperlukan untuk menjalankan aplikasi `next-intl` yang sudah ada di Intlayer tanpa perubahan kode sama sekali.
 
 <Steps>
-<Step number={1} title="Install Dependencies">
+<Step number={1} title="Penyiapan cepat dengan `intlayer init`">
 
-Instal paket inti Intlayer dan adapter kompatibilitas `@intlayer/next-intl`:
+Jalankan perintah `init` di root proyek Anda:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -113,9 +113,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> flag `--interactive` bersifat opsional. Gunakan `intlayer-cli init` jika Anda adalah agen AI.
+Perintah ini mendeteksi `next-intl` dan menghubungkan Intlayer di belakangnya, tanpa mengubah komponen Anda:
 
-> Perintah ini akan mendeteksi lingkungan Anda dan menginstal paket yang diperlukan. Contohnya:
+- menginstal Intlayer, adapter `@intlayer/next-intl`, dan plugin `syncJSON`
+- memindahkan `next-intl` ke `devDependencies`, karena adapter menggantikan posisinya di bundle
+- membuat `intlayer.config.ts` dengan plugin `syncJSON` yang mengarah ke file pesan Anda yang sudah ada
+- membungkus `next.config.ts` dengan plugin adapter
+- tidak mengubah route, provider, dan layout Anda
+
+Dengan `--interactive`, Anda juga dapat menambahkan tool opsional: terjemahan AI, workflow GitHub Actions, skill untuk agent, server MCP, ekstensi VS Code, dan CMS.
+
+> Agent AI dan job CI tidak dapat menjawab prompt: jalankan `npx intlayer init` tanpa `--interactive`.
+
+Perintah ini melewati apa yang sudah disiapkan, jadi aman untuk dijalankan ulang. Lihat [referensi perintah `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/init.md) untuk semua opsi dan sub-perintah.
+
+- [Referensi perintah `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/init.md)
+
+Jika Anda menjalankan `init`, langkah 2 hingga 4 sudah selesai: periksa file yang dihasilkan untuk menyelesaikan migrasi cepat.
+
+</Step>
+<Step number={2} title="Instal paket Intlayer">
+
+Instal paket inti Intlayer dan adapter kompatibilitas `@intlayer/next-intl`:
 
 ```bash packageManager="npm"
 npm install intlayer next-intlayer @intlayer/next-intl @intlayer/sync-json-plugin
@@ -136,7 +155,7 @@ bun add intlayer next-intlayer @intlayer/next-intl @intlayer/sync-json-plugin
 > Pertahankan `next-intl` yang terinstal, masih diperlukan untuk **URL routing** (`createNavigation`, `createMiddleware`, `Link`, `redirect`, `usePathname`, `useRouter`). Adapter kompatibilitas **tidak** menggantikan lapisan routing.
 
 </Step>
-<Step number={2} title="Konfigurasi Intlayer">
+<Step number={3} title="Konfigurasi Intlayer">
 
 Perintah `intlayer init` membuat starter `intlayer.config.ts`. Perbarui untuk mencocokkan locale yang ada dan arahkan plugin `syncJSON` ke file pesan Anda:
 
@@ -174,7 +193,7 @@ export default config;
 - [dokumentasi konfigurasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md)
 
 </Step>
-<Step number={3} title="Tambahkan Plugin Intlayer ke Next.js">
+<Step number={4} title="Tambahkan Plugin Intlayer ke Next.js">
 
 Bungkus konfigurasi Next.js yang ada dengan `createNextIntlPlugin` dari `@intlayer/next-intl/plugin`. Wrapper ini mengomposisi `withIntlayer` **dan** mendaftarkan alias `next-intl` → `@intlayer/next-intl` untuk Anda:
 
@@ -191,7 +210,7 @@ export default withIntlayer(nextConfig);
 
 > `createNextIntlPlugin()` membungkus `withIntlayer`, secara otomatis mendeteksi **Webpack** atau **Turbopack**, mengatur pengawasan konten, kompilasi kamus, dan, secara kritis, **menyuntikkan alias modul** sehingga panggilan `import … from 'next-intl'` yang sudah ada dialihkan secara transparan ke `@intlayer/next-intl` pada waktu build. Entri routing `next-intl/routing` dibiarkan menunjuk ke paket aslinya. Tidak ada perubahan file sumber yang diperlukan.
 >
-> Lebih suka `withIntlayer` biasa dari `next-intlayer/server`? Ini akan mengkompilasi kamus Anda, tetapi **tidak** menambahkan alias `next-intl`, Anda kemudian harus mengganti nama impor ke `@intlayer/next-intl` secara manual (lihat Langkah 4).
+> Lebih suka `withIntlayer` biasa dari `next-intlayer/server`? Ini akan mengkompilasi kamus Anda, tetapi **tidak** menambahkan alias `next-intl`, Anda kemudian harus mengganti nama impor ke `@intlayer/next-intl` secara manual (lihat Langkah 5).
 
 > **Anda tidak lagi memerlukan `getRequestConfig` atau `loadMessages`.** Dengan `next-intl`, Anda harus menulis file `src/i18n.ts` yang memuat bundle pesan JSON pada setiap permintaan melalui `getRequestConfig`. Intlayer mengkompilasi semua kamus pada **waktu build**, jadi tidak ada langkah loading runtime. Anda dapat menghapus file itu sepenuhnya (atau pertahankan hanya bagian routing jika Anda masih menggunakan `createNavigation`).
 
@@ -219,7 +238,7 @@ Itu saja untuk migrasi cepat. Aplikasi Anda sekarang berjalan di Intlayer sambil
 Langkah-langkah di bawah ini bersifat opsional dan dapat dilakukan secara bertahap. Mereka membuka akses ke seluruh fitur Intlayer: visual editor, CMS, typed content files, AI-powered translation, dan banyak lagi.
 
 <Steps>
-<Step number={4} title="Explicit import renaming (optional)" isOptional={true}>
+<Step number={5} title="Explicit import renaming (optional)" isOptional={true}>
 
 Wrapper `createNextIntlPlugin()` sudah menangani aliasing `next-intl` → `@intlayer/next-intl` di level bundler. Jika Anda lebih suka membuat dependensi eksplisit di file sumber Anda (dan menggunakan plugin `withIntlayer` biasa), Anda dapat mengganti nama imports secara manual:
 
@@ -245,7 +264,7 @@ Wrapper `createNextIntlPlugin()` sudah menangani aliasing `next-intl` → `@intl
 > Alternatifnya, Anda dapat menggunakan `defineRouting` dari `@intlayer/next-intl/routing` yang secara otomatis menggabungkan konfigurasi locale dari `intlayer.config.ts` Anda.
 
 </Step>
-<Step number={5} title="Enable AI-Powered Translation Automation" isOptional={true}>
+<Step number={6} title="Enable AI-Powered Translation Automation" isOptional={true}>
 
 Setelah Intlayer terhubung, Anda dapat menggunakan CLI-nya untuk mengisi terjemahan yang hilang secara otomatis menggunakan LLM pilihan Anda:
 

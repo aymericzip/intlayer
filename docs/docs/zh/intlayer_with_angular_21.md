@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-10-08
+updatedAt: 2026-12-12
 priority: 9
 title: "Angular 22 i18n - 翻译你的应用的完整指南"
 description: "在使用 Vite 的 Angular 22 中配置 Intlayer：组件旁的类型化内容，无需为每种语言单独构建即可切换语言，以及 SEO。"
@@ -17,6 +17,15 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-angular-22-template
 applicationShowcase: https://intlayer-angular-22-template.vercel.app/
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "添加本地化路由和链接：`localeMap`、`localizeHref` 和 `localize`"
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "将自定义 esbuild 构建器替换为 angular-intlayer 构建器"
+  - version: 9.11.0
+    date: 2026-12-08
+    changes: "将 Angular builder 版本固定为对应的 Angular 主版本"
   - version: 8.9.0
     date: 2026-05-04
     changes: "更新Solid useIntlayer API的用法以直接访问属性"
@@ -119,9 +128,9 @@ Intlayer 不仅仅是一个简单的 i18n 解决方案。它还提供了 **支�
 在GitHub上查看 [应用程序模板](https://github.com/aymericzip/intlayer-angular-22-template)。
 
 <Steps>
-<Step number={1} title="安装依赖项">
+<Step number={1} title="使用 `intlayer init` 快速设置">
 
-使用npm安装必要的包：
+在项目根目录运行 `init` 命令：
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -139,28 +148,43 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` 标志是可选的。如果您是 AI 代理，请使用 `intlayer-cli init`。
+它会检测你的框架和包管理器，然后：
 
-> 该命令将检测您的环境并安装所需的软件包。例如：
+- 安装适合你技术栈的 Intlayer 包
+- 创建配置文件 `intlayer.config.ts`
+- 将 Intlayer 类型添加到 `tsconfig.json`，并将 `.intlayer` 添加到 `.gitignore`
+- 将 `angular.json` 中的 `build`、`serve` 和 `test` 目标指向 Intlayer 构建器
+- 如果你的项目使用 ESLint、oxlint 或 Prettier，注册 Intlayer 的 lint 和 Prettier 插件
+
+使用 `--interactive` 时，它还会询问 locale 在 URL 中如何呈现、你如何声明内容，然后让你添加可选工具：AI 翻译、GitHub Actions 工作流、智能体 skills、MCP 服务器、VS Code 扩展和 CMS。
+
+> AI 智能体和 CI 任务无法回答交互式提问：请不带 `--interactive` 运行 `npx intlayer init`。
+
+该命令会跳过已经设置好的部分，因此可以放心重复运行。所有选项和子命令请参阅 [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)。
+
+- [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)
+
+如果你运行了 `init`，第 2 步到第 4 步已经完成：检查生成的文件，并在 `intlayer.config.ts` 中添加你的 locale，然后继续第 5 步。
+
+</Step>
+<Step number={2} title="安装 Intlayer 包">
+
+使用你的包管理器安装这些包：
 
 ```bash packageManager="npm"
 npm install intlayer angular-intlayer
-npm install @angular-builders/custom-esbuild --save-dev
 ```
 
 ```bash packageManager="pnpm"
 pnpm add intlayer angular-intlayer
-pnpm add @angular-builders/custom-esbuild --save-dev
 ```
 
 ```bash packageManager="yarn"
 yarn add intlayer angular-intlayer
-yarn add @angular-builders/custom-esbuild --save-dev
 ```
 
 ```bash packageManager="bun"
 bun add intlayer angular-intlayer
-bun add @angular-builders/custom-esbuild --dev
 ```
 
 - **intlayer**
@@ -168,17 +192,14 @@ bun add @angular-builders/custom-esbuild --dev
   核心包，提供了配置管理、翻译、[内容声明](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md)、转译和[CLI命令](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/index.md)等国际化工具。
 
 - **angular-intlayer**
-  将Intlayer与Angular应用程序集成的包。它为Angular的国际化提供了上下文 Provider（Providers）和Hooks。
-
-- **@angular-builders/custom-esbuild**
-  需要它来自定义Angular CLI的esbuild配置。
+  将Intlayer与Angular应用程序集成的包。它为Angular的国际化提供了上下文 Provider（Providers）和Hooks，以及用于编译你的内容的 Angular CLI 构建器。
 
 </Step>
-<Step number={2} title="配置您的项目">
+<Step number={3} title="配置您的项目">
 
 ### 架构
 
-在此架构中，`angular-intlayer` 提供 `provideIntlayer()`，并在 `src/app/app.config.ts` 中注册，以便每个组件都能通过 `useIntlayer` signal 读取其内容。Angular CLI 切换为自定义 esbuild 构建器，`esbuild.plugins.ts` 将 Intlayer 插件注册到构建中，以监视并重新构建你的内容声明。内容声明文件与组件一起放置在 `src/app/` 中。
+在此架构中，`angular-intlayer` 提供 `provideIntlayer()`，并在 `src/app/app.config.ts` 中注册，以便每个组件都能通过 `useIntlayer` signal 读取其内容。`angular.json` 中的 `build`、`serve` 和 `test` 目标使用 `angular-intlayer` 构建器，它们在运行 Angular CLI 时加载 Intlayer 插件，以构建并监视你的内容声明。内容声明文件与组件一起放置在 `src/app/` 中。
 
 ```bash
 .
@@ -190,8 +211,7 @@ bun add @angular-builders/custom-esbuild --dev
 │   │   ├── app.content.ts            # App content declaration
 │   │   └── locale-switcher.component.ts
 │   └── main.ts
-├── angular.json                      # Custom esbuild builder for build and serve
-├── esbuild.plugins.ts                # intlayerEsbuildPlugin() from angular-intlayer/esbuild
+├── angular.json                      # angular-intlayer builders for build, serve and test
 ├── intlayer.config.ts
 ├── package.json
 └── tsconfig.json
@@ -224,11 +244,65 @@ export default config;
 - [配置文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)
 
 </Step>
-<Step number={3} title="在Angular配置中集成Intlayer">
+<Step number={4} title="在Angular配置中集成Intlayer">
 
-要将Intlayer与Angular CLI集成，您需要使用自定义构建器。本指南假设您使用的是 Vite/esbuild（Angular 21项目的默认设置）。
+<Tabs>
 
-首先，修改您的 `angular.json`，使用自定义的esbuild构建器。更新 `build` 和 `serve` 配置：
+<Tab label="Intlayer 构建器" value="intlayer-builders">
+
+在 `angular.json` 中，将 `build`、`serve` 和 `test` 目标指向 Intlayer 构建器：
+
+```json5 fileName="angular.json"
+{
+  "projects": {
+    "your-app-name": {
+      "architect": {
+        "build": {
+          "builder": "angular-intlayer:application", // replace "@angular/build:application"
+          // ...
+        },
+        "serve": {
+          "builder": "angular-intlayer:dev-server", // replace "@angular/build:dev-server"
+          // ...
+        },
+        "test": {
+          "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
+        },
+      },
+    },
+  },
+}
+```
+
+这些构建器在 Angular 自带构建器的基础上加载 Intlayer 插件：你的内容声明会随应用一起构建，在 `ng serve` 运行期间重新构建，并可在 `ng test` 中使用。`angular.json` 的其他选项和 `ng` 命令参数保持不变。
+
+要添加其他 esbuild 插件，请在 `build` 目标的 `plugins` 选项中以文件或包的形式列出它们。每一项默认导出一个插件、一个插件数组，或一个返回它们的函数：
+
+```json5 fileName="angular.json"
+"build": {
+  "builder": "angular-intlayer:application",
+  "options": {
+    "plugins": ["./esbuild.plugins.ts"],
+    // ...
+  },
+},
+```
+
+> 你的项目仍在使用 `@angular-devkit/build-angular` 构建？请将 `@angular/build` 安装为开发依赖，主版本与 Angular 保持一致。
+
+</Tab>
+
+<Tab label="自定义 esbuild 构建器" value="custom-esbuild">
+
+已经在使用自定义 esbuild 构建器（`@angular-builders/custom-esbuild`、Nx）？保留它，并将 Intlayer 插件添加到它的 esbuild 插件中：
+
+```typescript fileName="esbuild.plugins.ts"
+import { intlayerEsbuildPlugin } from "angular-intlayer/esbuild";
+
+export default [intlayerEsbuildPlugin()];
+```
+
+然后在 `angular.json` 的 `build` 目标中列出该文件：
 
 ```json5 fileName="angular.json"
 {
@@ -238,25 +312,16 @@ export default config;
         "build": {
           "builder": "@angular-builders/custom-esbuild:application", // replace "@angular/build:application"
           "options": {
-            "define": {
-              "process.env": "{}",
-            },
             "plugins": ["./esbuild.plugins.ts"],
-            "browser": "src/main.ts",
             // ...
           },
         },
         "serve": {
           "builder": "@angular-builders/custom-esbuild:dev-server", // replace "@angular/build:dev-server"
-          "options": {
-            "prebundle": {
-              "exclude": [
-                "intlayer",
-                "angular-intlayer",
-                "@intlayer/config/built",
-                "@intlayer/core"
-              ]
-          },
+          // ...
+        },
+        "test": {
+          "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
         },
       },
     },
@@ -264,30 +329,18 @@ export default config;
 }
 ```
 
-> 请确保将 `angular.json` 中的 `your-app-name` 替换为您项目的实际名称。
+`angular-intlayer:unit-test` 构建器会读取 `build` 目标的插件，`ng test --watch=false` 在测试结束后退出。
 
-接下来，在项目的根目录中创建一个 `esbuild.plugins.ts` 文件：
+无需 `define` 或 `prebundle.exclude` 选项：插件会定义 `process.env`，并将 Intlayer 包排除在 Vite 的 pre-bundling 之外。
 
-```typescript fileName="esbuild.plugins.ts"
-import { intlayerEsbuildPlugin } from "angular-intlayer/esbuild";
+Nx 加载插件文件时不会编译 TypeScript：将文件命名为 `esbuild.plugins.mjs`，并在 `angular.json` 中引用该文件。
 
-export default [intlayerEsbuildPlugin()];
-```
+</Tab>
 
-> `intlayerEsbuildPlugin` 函数负责使用Intlayer配置esbuild。它注入插件来处理内容声明文件，并针对最佳性能进行了设置。
-
-> **NX 用户**：NX 的 Angular 构建器通过 Node 的原生 ESM 解析加载插件文件，并且不会实时编译 TypeScript 插件文件。请改用 `.mjs` 文件，并相应地更新 `angular.json` 中的 `plugins` 引用：
->
-> ```javascript fileName="esbuild.plugins.mjs"
-> import { intlayerEsbuildPlugin } from "angular-intlayer/esbuild";
->
-> export default [intlayerEsbuildPlugin()];
-> ```
->
-> 然后在 `angular.json` 中指向 `"./esbuild.plugins.mjs"`，而不是 `"./esbuild.plugins.ts"`。
+</Tabs>
 
 </Step>
-<Step number={4} title="声明您的内容">
+<Step number={5} title="声明您的内容">
 
 创建并管理您的内容声明文件以存储翻译：
 
@@ -340,7 +393,7 @@ export default appContent;
 - [内容声明文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md)
 
 </Step>
-<Step number={5} title="在代码中使用Intlayer">
+<Step number={6} title="在代码中使用Intlayer">
 
 要在整个Angular应用程序中利用Intlayer的国际化功能，您需要在应用程序配置中提供Intlayer。
 
@@ -389,7 +442,7 @@ export class AppComponent {
 Intlayer 内容将作为 `Signal` 返回，因此您可以通过调用信号来访问值：`content().title`。
 
 </Step>
-<Step number={6} title="更改内容的语言">
+<Step number={7} title="更改内容的语言">
 
 要更改内容的语言，您可以使用 `useLocale` 函数提供的 `setLocale` 函数。这允许您设置应用程序的区域设置，并相应更新内容。
 
@@ -445,6 +498,132 @@ export class AppComponent {
   content = useIntlayer("app");
 }
 ```
+
+</Step>
+<Step number={8} title="本地化路由和链接" isOptional={true}>
+
+在默认路由模式（`prefix-no-default`）下，要让每种语言拥有自己的 URL（`/about`、`/fr/about`），请用 `localeMap` 为每种语言声明路由。守卫会设置路由的语言：
+
+```typescript fileName="src/app/app.routes.ts"
+import type { Routes } from "@angular/router";
+import { useLocale } from "angular-intlayer";
+import { localeMap } from "intlayer";
+import { AboutComponent } from "./about.component";
+import { HomeComponent } from "./home.component";
+
+const pageRoutes: Routes = [
+  { path: "", component: HomeComponent },
+  { path: "about", component: AboutComponent },
+];
+
+export const routes: Routes = localeMap(({ locale, urlPrefix }) => ({
+  path: urlPrefix.slice(1),
+  canActivate: [
+    () => {
+      useLocale().setLocale(locale);
+      return true;
+    },
+  ],
+  children: pageRoutes,
+}));
+```
+
+然后，语言切换器会跳转到当前页面的本地化 URL：
+
+```typescript fileName="src/app/locale-switcher.component.ts"
+import { Component, inject } from "@angular/core";
+import { Router } from "@angular/router";
+import { useLocale } from "angular-intlayer";
+import { getLocalizedUrl, type LocalesValues } from "intlayer";
+
+@Component({
+  selector: "app-locale-switcher",
+  standalone: true,
+  template: `
+    <select (change)="switchLocale($any($event.target).value)">
+      @for (localeItem of availableLocales; track localeItem) {
+        <option [value]="localeItem" [selected]="localeItem === locale()">
+          {{ localeItem }}
+        </option>
+      }
+    </select>
+  `,
+})
+export class LocaleSwitcherComponent {
+  private router = inject(Router);
+  private localeContext = useLocale();
+
+  locale = this.localeContext.locale;
+  availableLocales = this.localeContext.availableLocales;
+
+  switchLocale(locale: LocalesValues) {
+    this.router.navigateByUrl(getLocalizedUrl(this.router.url, locale));
+  }
+}
+```
+
+`<a routerLink="/about">` 会把法语读者带到英文页面。使用这个 pipe 将链接本地化为当前语言：
+
+```typescript fileName="src/app/localize-href.pipe.ts"
+import { Pipe, type PipeTransform } from "@angular/core";
+import { useLocale } from "angular-intlayer";
+import { localizeHref } from "intlayer";
+
+@Pipe({ name: "localizeHref", standalone: true, pure: false })
+export class LocalizeHrefPipe implements PipeTransform {
+  private locale = useLocale().locale;
+
+  transform(href: string): string {
+    return localizeHref(href, this.locale());
+  }
+}
+```
+
+将 `LocalizeHrefPipe` 添加到组件的 `imports` 中，然后：
+
+```html
+<a [routerLink]="'/about' | localizeHref">About</a>
+```
+
+外部链接、相对路径（`#faq`、`../`）和文件（`/logo.png`）保持不变。
+
+<Tabs group="localized-link">
+  <Tab label="组件" value="component">
+
+在代码中，以同样的方式本地化目标地址。使用下面的函数，`navigate("/about")` 会跳转到 `/fr/about`：
+
+```typescript fileName="src/app/localized-navigate.ts"
+import { inject } from "@angular/core";
+import { Router } from "@angular/router";
+import { useLocale } from "angular-intlayer";
+import { localizeHref } from "intlayer";
+
+export const injectLocalizedNavigate = () => {
+  const router = inject(Router);
+  const { locale } = useLocale();
+
+  return (url: string) => router.navigateByUrl(localizeHref(url, locale()));
+};
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+用 `localize` 包装 `Router`：`router.navigateByUrl("/about")` 和 `router.navigate(["/about"])` 会跳转到 `/fr/about`。
+
+```typescript fileName="src/app/localized-router.ts"
+import { inject } from "@angular/core";
+import { Router } from "@angular/router";
+import { localize } from "angular-intlayer/navigation";
+
+export const injectLocalizedRouter = () => localize(inject(Router));
+```
+
+- 传入 `locale` 以跳转到其他语言：`localize(inject(Router), { locale: "es" })`。
+
+  </Tab>
+
+</Tabs>
 
 </Step>
 
@@ -581,7 +760,7 @@ Intlayer使用模块扩充（Module Augmentation）来获得TypeScript的好处�
 </Question>
 <Question title="如何在运行时切换语言？">
 
-第 6 步对此进行了介绍。`useLocale` 公开活动语言环境、声明的语言环境以及持久化选择的设置函数，而 `getLocalizedUrl` 会重写当前路径，使用户在切换后保留在相同路由上。
+第 7 步对此进行了介绍。`useLocale` 公开活动语言环境、声明的语言环境以及持久化选择的设置函数，而 `getLocalizedUrl` 会重写当前路径，使用户在切换后保留在相同路由上。
 
 </Question>
 <Question title="如何使用 AI 自动翻译 Angular 应用？">

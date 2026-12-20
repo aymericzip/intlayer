@@ -38,12 +38,16 @@ export class TranslateDirective {
     this.ensureRendering();
   }
 
+  set ngxTranslate(key: string) {
+    this.translate = key;
+  }
+
   set translateParams(params: InterpolationParameters) {
     if (!equals(this.paramsSignal(), params)) this.paramsSignal.set(params);
   }
 
   /** Content-key form: the element's own text is the key. */
-  ngAfterViewInit(): void {
+  ngAfterViewChecked(): void {
     if (this.keySignal()) return;
 
     const contentKey = this.element.nativeElement.textContent?.trim();
@@ -85,9 +89,10 @@ export class TranslateDirective {
     } as FactoryDeclaration) as never;
   static ɵdir: i0.ɵɵDirectiveDeclaration<
     TranslateDirective,
-    '[translate],[ngx-translate]',
+    '[translate],[ngx-translate],[ngxTranslate]',
     never,
     {
+      ngxTranslate: { alias: 'ngxTranslate'; required: false };
       translate: { alias: 'translate'; required: false };
       translateParams: { alias: 'translateParams'; required: false };
     },
@@ -101,9 +106,10 @@ export class TranslateDirective {
     version: '17.0.0',
     type: TranslateDirective,
     isStandalone: true,
-    selector: '[translate],[ngx-translate]',
+    selector: '[translate],[ngx-translate],[ngxTranslate]',
     inputs: {
       translate: 'translate',
+      ngxTranslate: 'ngxTranslate',
       translateParams: 'translateParams',
     },
     ngImport: i0,

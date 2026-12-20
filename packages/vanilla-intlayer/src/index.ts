@@ -12,5 +12,6 @@ declare module '@intlayer/core/interpreter' {
 export * from './client';
 export * from './editor/useEditor';
 export * from './getDictionary';
+export * from './getDictionaryAsync';
 export * from './getIntlayer';
 export * from './plugins';

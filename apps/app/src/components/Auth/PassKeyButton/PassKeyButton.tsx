@@ -32,7 +32,7 @@ export const PasskeyButton: FC<PassKeyButtonProps> = ({ callbackUrl }) => {
   };
 
   return (
-    <div className="flex flex-col gap-1">
+    <LastUsedIndicator method="passkey">
       <Button
         variant="outline"
         color="text"
@@ -44,7 +44,6 @@ export const PasskeyButton: FC<PassKeyButtonProps> = ({ callbackUrl }) => {
       >
         {text}
       </Button>
-      <LastUsedIndicator method="passkey" />
-    </div>
+    </LastUsedIndicator>
   );
 };

@@ -63,7 +63,7 @@ export const Default: Story = {
       theme: z.enum(['light', 'dark', 'system']),
     });
 
-    const { form } = useForm(Schema, {
+    const form = useForm(Schema, {
       mode: 'onChange',
       defaultValues: {
         name: '',
@@ -78,8 +78,7 @@ export const Default: Story = {
     return (
       <div className="max-w-xl">
         <Form
-          schema={Schema}
-          {...form}
+          form={form}
           onSubmitSuccess={onSubmitSuccess}
           onSubmitError={onSubmitError}
           autoComplete={autoComplete}

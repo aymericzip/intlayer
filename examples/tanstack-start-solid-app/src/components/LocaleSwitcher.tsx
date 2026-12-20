@@ -1,8 +1,15 @@
 import { useLocation } from '@tanstack/solid-router';
-import { getLocaleName, getPathWithoutLocale, getPrefix } from 'intlayer';
+import { getLocaleName, getPathWithoutLocale } from 'intlayer';
 import { useIntlayer, useLocale } from 'solid-intlayer';
 import { For } from 'solid-js';
-import { Link, type To } from './LocalizedLink';
+import { Link } from './LocalizedLink';
+
+/**
+ * Whether a click opens the link elsewhere (new tab/window, download)
+ * instead of navigating the current tab.
+ */
+const isModifiedClick = (event: MouseEvent): boolean =>
+  event.metaKey || event.altKey || event.ctrlKey || event.shiftKey;
 
 export const LocaleSwitcher = () => {
   const content = useIntlayer('locale-switcher');
@@ -24,9 +31,14 @@ export const LocaleSwitcher = () => {
                   language: getLocaleName(localeEl),
                 }).value
               }
-              onClick={() => setLocale(localeEl)}
-              params={{ locale: getPrefix(localeEl).localePrefix }}
-              to={pathWithoutLocale() as To}
+              onClick={(event) => {
+                // Modified clicks open a new tab: keep this tab's locale
+                if (isModifiedClick(event)) return;
+
+                setLocale(localeEl);
+              }}
+              locale={localeEl}
+              to={pathWithoutLocale()}
               class="brand-pill"
               activeProps={{
                 class: 'brand-pill opacity-50 pointer-events-none',

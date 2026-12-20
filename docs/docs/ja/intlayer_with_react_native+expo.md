@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-18
-updatedAt: 2026-10-08
+updatedAt: 2026-12-12
 priority: 9
 title: "Expo + React Native の i18n：翻訳の完全ガイド"
 description: "Expo と React Native に Intlayer を導入：コンポーネント単位の型付きコンテンツ、端末ロケールの検出、言語切り替え、Metro によるバンドル。"
@@ -18,15 +18,18 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-react-native-template
 applicationShowcase: https://intlayer-react-native.vercel.app
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "Web にデプロイするアプリ向けに、ローカライズされた Expo Router のリンクを追加"
   - version: 9.0.0
     date: 2026-06-25
     changes: "プロバイダーとフックを react-native-intlayer から直接インポートするよう変更。react-intlayer は直接の依存関係として不要になった"
-  - version: 8.9.0
-    date: 2026-05-04
-    changes: "Solid の useIntlayer API の使用法を直接プロパティアクセスに更新"
   - version: 7.5.9
     date: 2025-12-30
     changes: "initコマンドを追加"
+  - version: 6.1.6
+    date: 2025-10-02
+    changes: "デバッグセクションを追加"
   - version: 5.5.10
     date: 2025-06-29
     changes: "履歴初期化"
@@ -108,19 +111,12 @@ Intlayer は単なる i18n ソリューションではなく、**自己ホスト
 - [完全な CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_CMS.md)
 
 </Accordion>
-<Accordion header="バンドルサイズ">
-
-巨大な JSON ファイルをページ全体に読み込む代わりに、必要なコンテンツのみをロードします。Intlayer は、**バンドルとビューのサイズを最大 50% 削減**するのに役立ちます。
-
-</Accordion>
 </AccordionGroup>
 
 <Steps>
-<Step number={1} title="依存関係をインストールする">
+<Step number={1} title="`intlayer init` によるクイックセットアップ">
 
-GitHub の [アプリケーションテンプレート](https://github.com/aymericzip/intlayer-react-native-template) を参照してください。
-
-React Native プロジェクトから、次のパッケージをインストールします：
+プロジェクトのルートで `init` コマンドを実行します：
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -138,9 +134,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` フラグはオプションです。AI エージェントの場合は `intlayer-cli init` を使用してください。
+フレームワークとパッケージマネージャーを検出したうえで、次の処理を行います：
 
-> このコマンドは環境を検出し、必要なパッケージをインストールします。例えば：
+- スタックに合った Intlayer パッケージをインストールする
+- 設定ファイル `intlayer.config.ts` を作成する
+- Intlayer の型を `tsconfig.json` に、`.intlayer` を `.gitignore` に追加する
+- `metro.config.js` に Intlayer の Metro プラグインを追加する（ファイルがなければ作成する）
+- プロジェクトで ESLint、oxlint、Prettier を使っている場合、Intlayer の lint プラグインと Prettier プラグインを登録する
+
+`--interactive` を付けると、コンテンツをどう宣言するかも質問され、その後でオプションのツールを追加できます：AI 翻訳、GitHub Actions ワークフロー、エージェント用 skills、MCP サーバー、VS Code 拡張機能、CMS。
+
+> AI エージェントや CI ジョブはプロンプトに回答できません。`--interactive` を付けずに `npx intlayer init` を実行してください。
+
+設定済みの項目はスキップされるため、何度実行しても安全です。すべてのオプションとサブコマンドは [`init` コマンドのリファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/init.md) を参照してください。
+
+- [`init` コマンドのリファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/init.md)
+
+`init` を実行した場合、ステップ 2 から 4 は完了しています。生成されたファイルを確認し、`intlayer.config.ts` にロケールを追加してから、ステップ 5 に進んでください。
+
+</Step>
+<Step number={2} title="Intlayer パッケージのインストール">
+
+パッケージマネージャーでパッケージをインストールします：
 
 ```bash packageManager="npm"
 npm install intlayer react-native-intlayer
@@ -167,7 +182,7 @@ bun add intlayer react-native-intlayer
   ロケールの取得や切り替えに使用するコンテキストプロバイダーと React フック、React Native ポリフィル、および Intlayer を React Native バンドラーと統合するための Metro プラグインを提供する React Native 統合。`react-intlayer` からすべてを再エクスポートするため、React Native アプリではこの単一パッケージのみが必要です。
 
 </Step>
-<Step number={2} title="Intlayer設定ファイルの作成">
+<Step number={3} title="Intlayer設定ファイルの作成">
 
 ### アーキテクチャ
 
@@ -175,16 +190,14 @@ bun add intlayer react-native-intlayer
 
 ```bash
 .
-├── app
-│   ├── (tabs)
-│   │   ├── _layout.tsx
-│   │   ├── explore.tsx
+├── src
+│   ├── app
+│   │   ├── _layout.tsx               # Root layout with IntlayerProvider
 │   │   └── index.tsx
-│   ├── +not-found.tsx
-│   └── _layout.tsx                   # Root layout with IntlayerProvider
-├── components
-│   ├── LocaleSwitcher.content.ts
-│   └── LocaleSwitcher.tsx
+│   └── components
+│       ├── HomeScreen.content.ts
+│       ├── HomeScreen.tsx
+│       └── LocaleSwitcher.tsx
 ├── app.json
 ├── intlayer.config.ts
 ├── metro.config.js
@@ -225,9 +238,9 @@ export default config;
 - 詳細は [Intlayer の設定ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md) を参照してください。
 
 </Step>
-<Step number={3} title="Metro プラグインを追加する">
+<Step number={4} title="Metro プラグインを追加する">
 
-Metro は React Native 用のバンドラーです。`react-native init` コマンドで作成された React Native プロジェクトのデフォルトバンドラーです。Intlayer を Metro で使用するには、`metro.config.js` ファイルにプラグインを追加する必要があります。
+Metro は Expo と React Native のバンドラーです。`metro.config.js` に Intlayer プラグインを追加します:
 
 ```js fileName="metro.config.js"
 const { getDefaultConfig } = require("expo/metro-config");
@@ -240,41 +253,42 @@ module.exports = (async () => {
 })();
 ```
 
-> 注：`configMetroIntlayer` は Promise 関数です。同期的に使用したい場合は `configMetroIntlayerSync` を使用するか、IFFE（即時実行関数式）を避けてください。
-> 注：`configMetroIntlayerSync` はサーバー起動時に intlayer 辞書をビルドすることができません
+> `configMetroIntlayer` は Metro の起動時に辞書をビルドするため、Promise を返します。`configMetroIntlayerSync` はこのビルドを省略するので、Metro の前に `npx intlayer build` を実行する場合にのみ使用してください。
+
+> Metro は `.content` ファイルが変更されても辞書を再ビルドしません。開発中は、2 つ目のターミナルで `npx intlayer watch` を実行したままにしてください。
 
 </Step>
-<Step number={4} title="Intlayer プロバイダーを追加する">
+<Step number={5} title="Intlayer プロバイダーを追加する">
 
 アプリケーション全体でユーザーの言語を同期させるには、ルートコンポーネントを `react-native-intlayer` の `IntlayerProvider` コンポーネントでラップする必要があります。
 
 > 常に `react-native-intlayer` からインポートしてください。その `IntlayerProvider` には Intlayer が使用する Web API のポリフィルが含まれており、このパッケージは `react-intlayer` からすべてのフックとユーティリティを再エクスポートします。
 
-また、Intlayer が正しく動作するように、`index.js` ファイルに `intlayerPolyfill` 関数を追加する必要があります。
+デバイスの言語は `expo-localization` で読み取ります:
 
-```tsx fileName="app/_layout.tsx" codeFormat={["typescript", "esm"]}
-import { Stack } from "expo-router";
+```bash
+npx expo install expo-localization
+```
+
+```tsx fileName="src/app/_layout.tsx" codeFormat={["typescript", "esm"]}
 import { getLocales } from "expo-localization";
-import { IntlayerProvider } from "react-native-intlayer";
+import { Stack } from "expo-router";
 import { type FC } from "react";
+import { IntlayerProvider } from "react-native-intlayer";
 
 const getDeviceLocale = () => getLocales()[0]?.languageTag;
 
-const RootLayout: FC = () => {
-  return (
-    <IntlayerProvider defaultLocale={getDeviceLocale()}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-      </Stack>
-    </IntlayerProvider>
-  );
-};
+const RootLayout: FC = () => (
+  <IntlayerProvider defaultLocale={getDeviceLocale()}>
+    <Stack />
+  </IntlayerProvider>
+);
 
 export default RootLayout;
 ```
 
 </Step>
-<Step number={5} title="コンテンツを宣言する">
+<Step number={6} title="コンテンツを宣言する">
 
 プロジェクト内の任意の場所（一般的には `src/` 内）に**コンテンツ宣言**ファイルを作成します。Intlayer がサポートする任意の拡張子形式を使用できます：
 
@@ -286,7 +300,6 @@ export default RootLayout;
 - `.content.js`
 - `.content.jsx`
 - `.content.mjs`
-- `.content.mjx`
 - `.content.cjs`
 - `.content.md`
 - `.content.mdx`
@@ -302,15 +315,9 @@ export default RootLayout;
 >
 > 宣言は `app/` 以外のディレクトリ（例: `content/` や `src/content/`）に配置してください。Intlayer はプロジェクト内のどこにあっても `.content.*` ファイルを検出し、辞書はその `key` によって参照されるため、インポートの変更は不要です。ネイティブではこれは必須ではありませんが（Metro の `blockList` がすでにそれらを隠しているため）、`app/` 以外のディレクトリを使用することで両方のプラットフォームが機能し続けます。
 
-例（React Native 用の TSX ノードを含む TypeScript）：
+例:
 
-```tsx fileName="src/app.content.tsx" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
-import { t, type Dictionary } from "intlayer";
-import type { ReactNode } from "react";
-
-/**
- * "app" ドメインのコンテンツ辞書
- */
+```typescript fileName="src/components/HomeScreen.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, type Dictionary } from "intlayer";
 
 const homeScreenContent = {
@@ -327,10 +334,10 @@ const homeScreenContent = {
 export default homeScreenContent;
 ```
 
-```json fileName="src/app.content.json" contentDeclarationFormat="json"
+```json fileName="src/components/HomeScreen.content.json" contentDeclarationFormat="json"
 {
   "$schema": "https://intlayer.org/schema.json",
-  "key": "app",
+  "key": "home-screen",
   "content": {
     "title": {
       "nodeType": "translation",
@@ -349,54 +356,45 @@ export default homeScreenContent;
 - [Intlayer のコンテンツドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/content_file.md)
 
 </Step>
-<Step number={6} title="コンポーネントで Intlayer を使用する">
+<Step number={7} title="コンポーネントで Intlayer を使用する">
 
 子コンポーネントで `useIntlayer` フックを使用して、ローカライズされたコンテンツを取得します。
 
 ### 例
 
-```tsx fileName="app/(tabs)/index.tsx" codeFormat={["typescript", "esm"]}
-import { Image, StyleSheet, Platform } from "react-native";
-import { useIntlayer } from "react-native-intlayer";
-import { HelloWave } from "@/components/HelloWave";
-import ParallaxScrollView from "@/components/ParallaxScrollView";
-import { ThemedText } from "@/components/ThemedText";
-import { ThemedView } from "@/components/ThemedView";
+```tsx fileName="src/components/HomeScreen.tsx" codeFormat={["typescript", "esm"]}
 import { type FC } from "react";
+import { StyleSheet, Text, View } from "react-native";
+import { useIntlayer } from "react-native-intlayer";
 
-const HomeScreen = (): FC => {
-  const { title, steps } = useIntlayer("home-screen");
+export const HomeScreen: FC = () => {
+  const { title } = useIntlayer("home-screen");
 
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: "#A1CEDC", dark: "#1D3D47" }}
-      headerImage={
-        <Image
-          source={require("@/assets/images/partial-react-logo.png")}
-          style={styles.reactLogo}
-        />
-      }
-    >
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">{title}</ThemedText>
-        <HelloWave />
-      </ThemedView>
-    </ParallaxScrollView>
+    <View style={styles.container}>
+      <Text style={styles.title}>{title}</Text>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: "row",
+  container: {
+    flex: 1,
     alignItems: "center",
-    gap: 8,
+    justifyContent: "center",
+  },
+  title: {
+    fontSize: 28,
+    fontWeight: "bold",
   },
 });
-
-export default HomeScreen;
 ```
 
-> `content.someKey` を文字列ベースのプロパティ（例：ボタンの `title` や `Text` コンポーネントの `children`）で使用する場合は、実際の文字列を取得するために **`content.someKey.value` を呼び出してください**。
+```tsx fileName="src/app/index.tsx" codeFormat={["typescript", "esm"]}
+export { HomeScreen as default } from "@/components/HomeScreen";
+```
+
+> `Text` はコンテンツをそのまま表示します。`placeholder`、`accessibilityLabel`、`Button` の `title` など、文字列のみを受け付ける props には `.value` が必要です（例: `accessibilityLabel={title.value}`）。
 
 > アプリケーションが既に存在する場合は、[Intlayer コンパイラ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/compiler.md) と [抽出コマンド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/extract.md) を組み合わせて、1 秒で何千ものコンポーネントを変換できます。
 
@@ -404,7 +402,7 @@ export default HomeScreen;
 - [抽出コマンド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/extract.md)
 
 </Step>
-<Step number={7} title="アプリのロケールを変更する" isOptional={true}>
+<Step number={8} title="アプリのロケールを変更する" isOptional={true}>
 
 コンポーネント内からロケールを切り替えるには、`useLocale` フックの `setLocale` メソッドを使用できます。
 
@@ -459,6 +457,214 @@ const styles = StyleSheet.create({
 
 - [`useLocale` のドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/react-intlayer/useLocale.md)
 
+> iOS と Android では、デバッグセクションの polyfill を追加するまで、`getLocaleName` はロケールコード（`fr`）を返します。
+
+### 再起動後もロケールを保持する
+
+iOS と Android では、`setLocale` で選択したロケールはメモリ上に保持され、アプリの再起動で失われます。保持するには、AsyncStorage などに保存し、provider に渡し直します:
+
+```bash
+npx expo install @react-native-async-storage/async-storage
+```
+
+```tsx fileName="src/app/_layout.tsx" codeFormat={["typescript", "esm"]}
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { getLocales } from "expo-localization";
+import { Stack } from "expo-router";
+import { type FC, useEffect, useState } from "react";
+import { IntlayerProvider } from "react-native-intlayer";
+
+const LOCALE_STORAGE_KEY = "locale";
+
+const getDeviceLocale = () => getLocales()[0]?.languageTag;
+
+const RootLayout: FC = () => {
+  const [locale, setLocale] = useState<string>();
+
+  useEffect(() => {
+    AsyncStorage.getItem(LOCALE_STORAGE_KEY).then((storedLocale) => {
+      if (storedLocale) setLocale(storedLocale);
+    });
+  }, []);
+
+  const saveLocale = (newLocale: string) => {
+    setLocale(newLocale);
+    AsyncStorage.setItem(LOCALE_STORAGE_KEY, newLocale);
+  };
+
+  return (
+    <IntlayerProvider
+      locale={locale}
+      defaultLocale={getDeviceLocale()}
+      setLocale={saveLocale}
+    >
+      <Stack />
+    </IntlayerProvider>
+  );
+};
+
+export default RootLayout;
+```
+
+</Step>
+<Step number={9} title="Expo Router のリンクをローカライズする" isOptional={true}>
+
+iOS と Android では `setLocale` で十分です。画面には見える URL がないためです。アプリを Web にもデプロイする場合、Expo Router のルートは URL になります。URL にロケールを含めると、言語ごとに共有・インデックス可能な専用ページができます（`/fr/about`）。同じ URL は、モバイルではディープリンクとしてアプリを開きます。
+
+Expo Router には省略可能なルートセグメントがないため、すべての URL にロケールが含まれます。ルーティングモードを `prefix-all` に設定します：
+
+```ts fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
+import { Locales, type IntlayerConfig } from "intlayer";
+
+const config: IntlayerConfig = {
+  internationalization: {
+    locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
+    defaultLocale: Locales.ENGLISH,
+  },
+  routing: {
+    mode: "prefix-all",
+  },
+};
+
+export default config;
+```
+
+画面を `src/app/[locale]/` に移動し、URL からロケールを読み取り、`/` をユーザーのロケールにリダイレクトします：
+
+```bash
+src/app
+├── _layout.tsx        # IntlayerProvider、ロケールは URL から読み取る
+├── index.tsx          # / を /en、/fr... にリダイレクト
+└── [locale]
+    ├── index.tsx
+    └── about.tsx
+```
+
+```tsx fileName="src/app/_layout.tsx" codeFormat={["typescript", "esm"]}
+import { getLocales } from "expo-localization";
+import { Stack, useGlobalSearchParams } from "expo-router";
+import { type FC } from "react";
+import { IntlayerProvider } from "react-native-intlayer";
+
+const getDeviceLocale = () => getLocales()[0]?.languageTag;
+
+const RootLayout: FC = () => {
+  // URL のロケール（`/fr/about`）、`/` では undefined
+  const { locale } = useGlobalSearchParams<{ locale?: string }>();
+
+  return (
+    <IntlayerProvider locale={locale} defaultLocale={getDeviceLocale()}>
+      <Stack />
+    </IntlayerProvider>
+  );
+};
+
+export default RootLayout;
+```
+
+```tsx fileName="src/app/index.tsx" codeFormat={["typescript", "esm"]}
+import { Redirect } from "expo-router";
+import { localizeHref } from "intlayer";
+import { useLocale } from "react-native-intlayer";
+
+const Index = () => {
+  const { locale } = useLocale();
+
+  return <Redirect href={localizeHref("/", locale)} />;
+};
+
+export default Index;
+```
+
+次にリンクをローカライズします。3 つの方法から 1 つを選びます。小さなコンポーネント（最も軽量）、`localize()`（ルーターの型を保持）、Metro プラグインの `navigation` オプション（import の変更不要、既存アプリ向け）です。
+
+<Tabs group="localized-link">
+  <Tab label="コンポーネント" value="component">
+
+`localizeHref` でリンク先をローカライズするコンポーネントです：
+
+```tsx fileName="src/components/LocalizedLink.tsx" codeFormat={["typescript", "esm"]}
+import { Link, type LinkProps } from "expo-router";
+import { localizeHref } from "intlayer";
+import { type FC } from "react";
+import { useLocale } from "react-native-intlayer";
+
+type LocalizedLinkProps = Omit<LinkProps, "href"> & { href: string };
+
+export const LocalizedLink: FC<LocalizedLinkProps> = ({ href, ...props }) => {
+  const { locale } = useLocale();
+
+  return <Link {...props} href={localizeHref(href, locale)} />;
+};
+```
+
+- 外部リンク、相対パス（`#faq`、`../`）、ファイル（`/logo.png`）はそのまま残ります。
+
+コードから遷移する場合も同じようにローカライズします。以下のフックを使うと、`router.push("/about")` で `/fr/about` に移動します：
+
+```tsx fileName="src/hooks/useLocalizedRouter.ts" codeFormat={["typescript", "esm"]}
+import { useRouter } from "expo-router";
+import { localizeHref } from "intlayer";
+import { useLocale } from "react-native-intlayer";
+
+export const useLocalizedRouter = () => {
+  const router = useRouter();
+  const { locale } = useLocale();
+
+  return {
+    ...router,
+    push: (href: string) => router.push(localizeHref(href, locale)),
+    replace: (href: string) => router.replace(localizeHref(href, locale)),
+  };
+};
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+`Link` (`expo-router`) を `localize` でラップします。props と型はそのまま保たれ、内部 URL は現在のロケールに合わせてローカライズされます。フランス語のユーザーが `/about` をタップすると `/fr/about` に移動します。
+
+```tsx fileName="src/components/LocalizedLink.tsx" codeFormat={["typescript", "esm"]}
+import { Link } from "expo-router";
+import { localize } from "react-native-intlayer/navigation";
+
+export const LocalizedLink = localize(Link);
+```
+
+- 外部リンク、相対パス（`#faq`、`../`）、ファイル（`/logo.png`）はそのまま残ります。
+- 別のロケールにリンクするには `locale` を渡します。`<LocalizedLink href="/about" locale="es">` は `/es/about` にリンクします。ロケールが URL にある場合は、`setLocale` ではなくこの方法で言語を切り替えます。`usePathname()` から得た `pathname` を使う `<LocalizedLink href={pathname} locale="es">` は現在のページにとどまります。
+- オブジェクト形式の href はルートを保持します。`{ pathname: "/[locale]/users/[id]", params: { id } }` には `locale` パラメーターが設定されます。typed routes を有効にすると、Expo は動的ルートにこの形式を求めます。
+
+`localize` はルーターもラップします。以下のフックを使うと、`router.push("/about")` で `/fr/about` に移動します：
+
+```tsx fileName="src/hooks/useLocalizedRouter.ts" codeFormat={["typescript", "esm"]}
+import { useRouter } from "expo-router";
+import { localize } from "react-native-intlayer/navigation";
+
+export const useLocalizedRouter = localize(useRouter);
+```
+
+  </Tab>
+  <Tab label="プラグイン" value="plugin">
+
+`navigation` オプションは、Metro がバンドルするときに、あなたのコードの中だけで `Link`、`Redirect`、`useRouter`、`router` (`expo-router`) をローカライズします。import はそのままで、`<Link href="/about">` で `/fr/about` に移動します。
+
+```js fileName="metro.config.js"
+const { getDefaultConfig } = require("expo/metro-config");
+const { configMetroIntlayer } = require("react-native-intlayer/metro");
+
+module.exports = (async () => {
+  const defaultConfig = getDefaultConfig(__dirname);
+
+  return await configMetroIntlayer(defaultConfig, { navigation: true });
+})();
+```
+
+プラグインでは、リンクは現在の言語に従います。言語切り替えのように別の言語へのリンクには、`localize()` とその `locale` prop を使ってください（前のタブ）。
+
+  </Tab>
+</Tabs>
+
 </Step>
 
 </Steps>
@@ -467,8 +673,7 @@ const styles = StyleSheet.create({
 
 Intlayer は、補完機能を向上させ、翻訳エラーを検出するために、隠しフォルダ（デフォルトは `.intlayer`）に型定義を生成します：
 
-```json5
-// tsconfig.json
+```json5 fileName="tsconfig.json"
 {
   // ... 既存の TS 設定
   "include": [
@@ -493,7 +698,7 @@ Intlayer によって自動生成されたファイルをコミットしない�
 .intlayer
 ```
 
-### VS Code 拡張機能
+## VS Code 拡張機能
 
 Intlayer の開発体験を向上させるために、公式の **Intlayer VS Code 拡張機能**をインストールできます。
 
@@ -510,6 +715,34 @@ Intlayer の開発体験を向上させるために、公式の **Intlayer VS Co
 
 - [Intlayer VS Code 拡張機能のドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/vs_code_extension.md)
 
+## デバッグ
+
+チェックリスト:
+
+- `intlayer` および `react-native-intlayer` の最新バージョンを使用してください。
+- React Native の JavaScript エンジンである Hermes は、`Intl.DisplayNames` と `Intl.ListFormat` を実装していません。これらがないと、`getLocaleName` はロケールコードを返します（`Français` ではなく `fr`）。FormatJS の polyfill をインストールしてください:
+
+```bash
+npx expo install @formatjs/intl-getcanonicallocales @formatjs/intl-locale @formatjs/intl-displaynames @formatjs/intl-listformat
+```
+
+次に、宣言した各ロケールのデータと一緒に、`src/app/_layout.tsx` の先頭でインポートします:
+
+```ts fileName="src/app/_layout.tsx"
+import "@formatjs/intl-getcanonicallocales/polyfill";
+import "@formatjs/intl-locale/polyfill";
+import "@formatjs/intl-displaynames/polyfill";
+import "@formatjs/intl-displaynames/locale-data/en";
+import "@formatjs/intl-displaynames/locale-data/fr";
+import "@formatjs/intl-displaynames/locale-data/es";
+import "@formatjs/intl-listformat/polyfill";
+import "@formatjs/intl-listformat/locale-data/en";
+import "@formatjs/intl-listformat/locale-data/fr";
+import "@formatjs/intl-listformat/locale-data/es";
+```
+
+- モジュールの解決に失敗した場合は、Metro 設定（resolver aliases、asset plugins、`tsconfig` paths）を確認してください。
+
 ## さらに進む
 
 - [Intlayer ビジュアルエディター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)
@@ -517,32 +750,6 @@ Intlayer の開発体験を向上させるために、公式の **Intlayer VS Co
 - [Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/index.md)
 
 **Intlayer** を通じて、完全な i18n 機能を備えた **React Native** アプリの開発をお楽しみください！
-
-### デバッグ
-
-React Native は React Web よりも安定性が低いため、バージョンの整合性に特に注意を払ってください。
-
-Intlayer は主に Web Intl API を対象としており、React Native では適切な polyfill を含める必要があります。
-
-チェックリスト:
-
-- `intlayer` および `react-native-intlayer` の最新バージョンを使用してください。
-- Intlayer polyfill を有効にしてください。
-- `getLocaleName` または他の Intl-API ベースのユーティリティを使用する場合は、これらの polyfill を早期にインポートしてください（たとえば `index.js` または `App.tsx` で）:
-
-```ts
-import "intl";
-import "@formatjs/intl-getcanonicallocales/polyfill";
-import "@formatjs/intl-locale/polyfill";
-import "@formatjs/intl-pluralrules/polyfill";
-import "@formatjs/intl-displaynames/polyfill";
-import "@formatjs/intl-listformat/polyfill";
-import "@formatjs/intl-numberformat/polyfill";
-import "@formatjs/intl-relativetimeformat/polyfill";
-import "@formatjs/intl-datetimeformat/polyfill";
-```
-
-- モジュールの解決に失敗した場合は、Metro 設定（resolver aliases、asset plugins、`tsconfig` paths）を確認してください。
 
 ## よくある質問
 
@@ -554,14 +761,14 @@ import "@formatjs/intl-datetimeformat/polyfill";
 - **`react-i18next`**: React エコシステムの標準で、実行時に読み込まれる JSON ネームスペースを使用します。
 - **`Intlayer`**: 最も高度なソリューションです。コードベースの任意の場所（[各コンポーネントの隣またはセントラライズ](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/per-component_vs_centralized_i18n.md)）でコンテンツを宣言し、ビルド時に Metro プラグインでコンパイルされ、完全な型安全性を備え、AI 翻訳、ビジュアルエディタ、CMS を備えています。
 
-モバイルではウェブよりもサイズの議論がより重要です。すべてがアプリにバンドルされ、ページごとに取得されないためです。コンポーネントごとにコンテンツをコンパイルすることで、未使用の言語と未使用のキーをバンドルから除外します。[Intlayer を選ぶ理由](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/interest_of_intlayer.md)を参照してください。
+モバイルでは、すべてのコンテンツがアプリのバイナリに含まれます。コンポーネントの隣で宣言したコンテンツは、機能を削除するとその機能と一緒に消え、型付きのキーは誤ったキーをコンパイル時に検出します。[Intlayer を選ぶ理由](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/interest_of_intlayer.md)を参照してください。
 
 - [Intlayer を選ぶ理由](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/interest_of_intlayer.md)
 
 </Question>
 <Question title="i18n はアプリのバンドルサイズにどの程度追加されますか？">
 
-実行時カタログよりもはるかに少なくなります。これはウェブよりもモバイルの方が重要です。すべてがアプリにバンドルされ、ページごとに取得されないためです。Metro プラグインは `useIntlayer` の呼び出しをコンポーネントが使用する正確なエントリに解決するため、未使用のキーと未使用の言語はバイナリに到達しません。通常の代替案と比較すると、Intlayer はバンドルサイズを最大 50% 削減します。[バンドル最適化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/bundle_optimization.md)を参照してください。
+コンテンツは、他のカタログと同様にアプリのバイナリに含まれます。`intlayer.config.ts` で宣言したすべてのロケールの、すべての辞書です。Web で未使用のキーとロケールを取り除く[バンドル最適化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/bundle_optimization.md)はまだ Metro では動作しないため、出荷するロケールだけを宣言してください。
 
 - [バンドル最適化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/bundle_optimization.md)
 
@@ -608,17 +815,17 @@ import "@formatjs/intl-datetimeformat/polyfill";
 </Question>
 <Question title="Intlayer は Expo と Metro バンドラーで動作しますか？">
 
-はい。ステップ 3 は Metro プラグインを追加し、`.content.ts` ファイルをコンパイルし、保存時に型を再生成するため、Fast Refresh は他のソース変更と同様にコンテンツ編集を取得します。Expo Go と開発ビルドの両方で動作します。
+はい。ステップ 4 で追加する Metro プラグインは、Metro の起動時に辞書をビルドします。`.content` ファイルが変更されても Metro は辞書を再ビルドしないため、開発中は `npx intlayer watch` を実行したままにしてください。Expo Go と開発ビルドの両方で動作します。
 
 </Question>
 <Question title="デバイスの言語を検出するにはどうすればよいですか？">
 
-`expo-localization` から読み取り、初期ロケールとして Intlayer プロバイダーに渡し、ユーザーの明示的な選択を保持します。Intlayer は宣言されたロケールの中にデバイス言語がない場合、デフォルトロケールにフォールバックするため、アプリは空の文字列をレンダリングしません。
+ステップ 5 のように、`expo-localization` から読み取り、`defaultLocale` として `IntlayerProvider` に渡します。`en-US` のようなタグは `en` に解決され、宣言していない言語はデフォルトロケールにフォールバックします。再起動後もユーザーの選択を保持する方法はステップ 8 を参照してください。
 
 </Question>
 <Question title="実行時にアプリの言語を変更するにはどうすればよいですか？">
 
-ステップ 7 でカバーされています。`useLocale` はアクティブなロケール、宣言されたロケール、セッターを公開し、コンテンツを読み取るコンポーネントは即座に再レンダリングされるため、言語はアプリを再起動せずに変更されます。
+ステップ 8 でカバーされています。`useLocale` はアクティブなロケール、宣言されたロケール、セッターを公開し、コンテンツを読み取るコンポーネントは即座に再レンダリングされるため、言語はアプリを再起動せずに変更されます。
 
 </Question>
 <Question title="アラビア語やヘブライ語などの右から左への言語をサポートするにはどうすればよいですか？">

@@ -32,10 +32,38 @@ or
 git clone git@github.com:{username}/intlayer.git
 ```
 
+The full repo is about 1 GB (mostly because of the history of the doc translations, the doc images and the AI embeddings). You probably don't need them, you can clone a lighter version (~50 MB) instead:
+
+```sh
+git clone --filter=blob:none --no-checkout https://github.com/aymericzip/intlayer.git
+cd intlayer
+git sparse-checkout set --no-cone '/*' \
+  '!/docs/assets/' \
+  '!/apps/backend/src/utils/AI/askDocQuestion/embeddings/' \
+  '!/docs/docs/*/' '/docs/docs/en/' \
+  '!/docs/blog/*/' '/docs/blog/en/' \
+  '!/docs/frequent_questions/*/' '/docs/frequent_questions/en/' \
+  '!/docs/legal/*/' '/docs/legal/en/'
+git checkout main
+```
+
+You still get the whole commit history, so PRs and rebases work as usual. To stay up to date with the main repo:
+
+```sh
+git remote add upstream https://github.com/aymericzip/intlayer.git
+git config remote.upstream.promisor true
+git config remote.upstream.partialclonefilter blob:none
+
+git fetch upstream
+git rebase upstream/main
+```
+
+Need a folder back? Run `git sparse-checkout add '/path/to/include'`, or `git sparse-checkout disable` to get everything.
+
 #### Installing packages manager
 
 ```sh
-npm install -g bun@1.3.10
+npm install -g bun@1.5.0
 ```
 
 or visit [https://bun.com/docs/installation](https://bun.com/docs/installation) for installation instructions.
@@ -64,6 +92,22 @@ The `--filter '!./examples/**'` argument in bun install is used to exclude all p
 ##### Packages List
 
 To understand the interest of all packages, you can read the [documentation named "How Intlayer Works"](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/how_works_intlayer.md).
+
+### Checking changes
+
+Run these commands at the repository root with Bun 1.5.
+
+```sh
+bun lint
+bun fmt --check
+bun run typecheck
+bun run test
+```
+
+Use `bun lint --fix` and `bun fmt` with file paths to apply fixes.
+For one project, run `bun check -p scripts` or pass the path to its TypeScript config.
+Run `bun run test` inside a workspace to include its type assertions and isolated
+Bun tests. Use `bun test ./path/to/file.test.ts` there for a single test file.
 
 ### Building packages
 
@@ -133,7 +177,7 @@ bun run dev # or bun run dev:turbo, etc.
 
 ## Includes a new package
 
-> If you're working on a new package, ensure this package is listed in the `packageBuildOrder` array in `scripts/package-build-order.mjs`.
+> If you're working on a new package, ensure this package is listed in the `packageBuildOrder` array in `scripts/package-build-order.ts`.
 
 ## Codebase conventions
 
@@ -199,13 +243,15 @@ Note: the versioning and the publication are automatically managed by the CI/CD.
 
 ### Includes a new package
 
-If you're working on a new package, ensure this package is listed in the `packageBuildOrder` array in `scripts/package-build-order.mjs`.
+If you're working on a new package, ensure this package is listed in the `packageBuildOrder` array in `scripts/package-build-order.ts`.
 
 ## Adding and translating documentation
 
 Intlayer uses an automated translation system powered by AI to translate documentation across multiple languages. The system supports 14 languages and can translate markdown files while preserving structure, code blocks, and metadata.
 
 ### Prerequisites
+
+If you cloned the light version, run `git sparse-checkout disable` first to get the translations back.
 
 Before translating documentation, you need to set up the required environment:
 

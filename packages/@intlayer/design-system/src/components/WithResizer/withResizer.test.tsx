@@ -1,5 +1,5 @@
+import { afterEach, describe, expect, it } from 'bun:test';
 import { fireEvent, render } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
 import { WithResizer } from './index';
 
 const getHandle = (container: HTMLElement): HTMLElement => {

@@ -9,11 +9,12 @@ import {
   FormMultiSelect,
   FormSelect,
   useForm,
+  useWatch,
 } from '@components/Form';
 import { MultiSelect, Select } from '@components/Select';
+import { parseItemId } from '@intlayer/core/dictionaryManipulator';
 import { AnimatePresence, m } from 'framer-motion';
 import type { FC } from 'react';
-import { useWatch } from 'react-hook-form';
 import { useIntlayer } from 'react-intlayer';
 import {
   type DictionaryFormData,
@@ -26,14 +27,11 @@ type DictionaryCreationFormProps = {
   onDictionaryCreated?: () => void;
 };
 
-/**
- * Inner component rendered inside Form's FormProvider context so useWatch works.
- */
+/** Rendered inside `<Form>` so `useWatch` reads its context. */
 const DictionaryCreationFormFields: FC<{
-  isSubmitting: boolean;
   isPending: boolean;
   projectsData: ReturnType<typeof useGetProjects>['data'];
-}> = ({ isSubmitting, isPending, projectsData }) => {
+}> = ({ isPending, projectsData }) => {
   const {
     keyInput,
     createDictionaryButton,
@@ -107,11 +105,9 @@ const DictionaryCreationFormFields: FC<{
           >
             <FormInput
               name="item"
-              type="number"
               label={itemInput.label.value}
               placeholder={itemInput.placeholder.value}
               description={itemInput.description.value}
-              min={1}
             />
           </m.div>
         )}
@@ -139,7 +135,7 @@ const DictionaryCreationFormFields: FC<{
         className="ms-auto mt-12"
         type="submit"
         color="text"
-        isLoading={isSubmitting || isPending}
+        isLoading={isPending}
         label={createDictionaryButton.ariaLabel.value}
         isFullWidth
       >
@@ -157,7 +153,7 @@ export const DictionaryCreationForm: FC<DictionaryCreationFormProps> = ({
   const { mutate: addDictionary, isPending } = useAddDictionary();
   const { data: projectsData } = useGetProjects();
   const DictionarySchema = useDictionarySchema(String(project?.id));
-  const { form, isSubmitting } = useForm(DictionarySchema, {
+  const form = useForm(DictionarySchema, {
     defaultValues: {
       projectIds: [project?.id],
       qualifierType: 'none',
@@ -166,8 +162,9 @@ export const DictionaryCreationForm: FC<DictionaryCreationFormProps> = ({
 
   const onSubmitSuccess = (data: DictionaryFormData) => {
     const qualifiers: Record<string, unknown> = {};
-    if (data.qualifierType === 'item' && data.item !== undefined) {
-      qualifiers.item = data.item;
+    const itemId = data.item?.trim();
+    if (data.qualifierType === 'item' && itemId) {
+      qualifiers.item = parseItemId(itemId);
     } else if (data.qualifierType === 'variant' && data.variant) {
       qualifiers.variant = data.variant;
     }
@@ -190,13 +187,11 @@ export const DictionaryCreationForm: FC<DictionaryCreationFormProps> = ({
 
   return (
     <Form
-      schema={DictionarySchema}
       onSubmitSuccess={onSubmitSuccess}
       className="m-auto w-full max-w-100"
-      {...form}
+      form={form}
     >
       <DictionaryCreationFormFields
-        isSubmitting={isSubmitting}
         isPending={isPending}
         projectsData={projectsData}
       />

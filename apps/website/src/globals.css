@@ -164,8 +164,55 @@
   animation-name: hero-enter;
 }
 
+/*
+ * Transform-only variant, for the hero element that can be the Largest
+ * Contentful Paint (the description, on mobile). Chrome skips an element at
+ * `opacity: 0`, and when the compositor fades it in, dates the LCP at the next
+ * main-thread paint — after hydration, seconds later on a slow device. Staying
+ * visible from the first paint keeps the rise without delaying the LCP.
+ */
+@keyframes hero-enter-rise {
+  from {
+    transform: translateY(30px);
+  }
+  to {
+    transform: none;
+  }
+}
+
+.hero-enter-rise {
+  animation: hero-enter-rise 0.6s ease-out both;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .hero-enter {
+  .hero-enter,
+  .hero-enter-rise {
+    animation: none;
+  }
+}
+
+/*
+ * Product landing hero entrance: an 8px rise on the shared easing curve, in CSS
+ * for the same first-paint reason as `.hero-enter`. No fade: both columns hold
+ * a possible LCP (the headline, or the product screenshot), which must stay
+ * visible from the first paint (see `.hero-enter-rise`).
+ */
+@keyframes product-hero-enter {
+  from {
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.product-hero-enter {
+  animation: product-hero-enter 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-hero-enter {
     animation: none;
   }
 }

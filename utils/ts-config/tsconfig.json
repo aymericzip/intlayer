@@ -15,7 +15,7 @@
     "declarationMap": false,
     "declaration": false,
     "jsx": "react-jsx",
-    "types": ["node"],
+    "types": ["bun", "node"],
     "allowImportingTsExtensions": true,
     "noEmit": true,
     "forceConsistentCasingInFileNames": true,

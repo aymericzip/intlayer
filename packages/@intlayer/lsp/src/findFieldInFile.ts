@@ -32,6 +32,7 @@ export const offsetToRange = (
  *   2. Nested destructure:      const { parent: { child } } = useIntlayer("key")
  *   3. Indirect member access:  const { parent } = useIntlayer("key"); parent.child
  *   4. Full chain access:       const content = useIntlayer("key"); content.parent.child
+ *   5. Runtime key below it:    content.parent[childKey]
  *
  * …and every compat form resolved by `collectMessageUsages`: translation
  * calls (`t('parent.child')`), self calls (`formatMessage({ id })`), JSX
@@ -58,6 +59,19 @@ export const findFieldRangesInFile = (
 
   for (const usage of collectMessageUsages(text)) {
     if (usage.dictionaryKey !== dictionaryKey) continue;
+
+    // Runtime key below the field's parent (`errors[error.code]`): the field
+    // may be read there.
+    if (
+      usage.dynamicAccess &&
+      usage.fieldPath.length < path.length &&
+      usage.fieldPath.every((segment, index) => segment === path[index])
+    ) {
+      ranges.push(
+        offsetToRange(text, usage.dynamicAccess.start, usage.dynamicAccess.end)
+      );
+      continue;
+    }
 
     // Bare variable references don't spell the field name — one hit per
     // declaration site, not per flow of the variable.

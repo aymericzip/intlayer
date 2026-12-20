@@ -1,6 +1,6 @@
 {
   "name": "remix-intlayer",
-  "version": "9.8.0",
+  "version": "9.13.0-canary.0",
   "private": false,
   "description": "Manage internationalization i18n in a simple way for Remix 3 applications.",
   "keywords": [
@@ -49,8 +49,17 @@
       "html": [
         "./dist/types/html/index.d.ts"
       ],
+      "jsx-dev-runtime": [
+        "./dist/types/jsx-dev-runtime.d.ts"
+      ],
+      "jsx-runtime": [
+        "./dist/types/jsx-runtime.d.ts"
+      ],
       "markdown": [
         "./dist/types/markdown/index.d.ts"
+      ],
+      "navigation": [
+        "./dist/types/navigation/index.d.ts"
       ],
       "package.json": [
         "./package.json"
@@ -73,10 +82,25 @@
       "require": "./dist/cjs/html/index.cjs",
       "import": "./dist/esm/html/index.mjs"
     },
+    "./jsx-dev-runtime": {
+      "types": "./dist/types/jsx-dev-runtime.d.ts",
+      "require": "./dist/cjs/jsx-dev-runtime.cjs",
+      "import": "./dist/esm/jsx-dev-runtime.mjs"
+    },
+    "./jsx-runtime": {
+      "types": "./dist/types/jsx-runtime.d.ts",
+      "require": "./dist/cjs/jsx-runtime.cjs",
+      "import": "./dist/esm/jsx-runtime.mjs"
+    },
     "./markdown": {
       "types": "./dist/types/markdown/index.d.ts",
       "require": "./dist/cjs/markdown/index.cjs",
       "import": "./dist/esm/markdown/index.mjs"
+    },
+    "./navigation": {
+      "types": "./dist/types/navigation/index.d.ts",
+      "require": "./dist/cjs/navigation/index.cjs",
+      "import": "./dist/esm/navigation/index.mjs"
     },
     "./package.json": "./package.json"
   },
@@ -85,18 +109,18 @@
     "build:ci": "bun --bun tsdown --config tsdown.config.ts",
     "clean": "bun --bun rimraf ./dist .turbo",
     "dev": "bun --bun tsdown --config tsdown.config.ts --watch",
-    "format": "oxfmt --check .",
-    "format:fix": "oxfmt .",
-    "lint": "oxlint .",
-    "lint:fix": "oxlint --fix .",
+    "format": "bun fmt --check",
+    "format:fix": "bun fmt",
+    "lint": "bun lint",
+    "lint:fix": "bun lint --fix",
     "prepublish": "cp -f ../../README.md ./README.md",
     "publish": "bun publish || true",
     "publish:canary": "bun publish --access public --tag canary || true",
-    "publish:ci": "bun ../../scripts/publish-package.mjs",
+    "publish:ci": "bun ../../scripts/publish-package.ts",
     "publish:latest": "bun publish --access public --tag latest || true",
-    "test": "bun --bun vitest run",
-    "test:watch": "bun --bun vitest",
-    "typecheck": "tsc --noEmit --project tsconfig.types.json"
+    "test": "bun test --isolate",
+    "test:watch": "bun test --isolate --watch",
+    "typecheck": "bun check --noEmit --project tsconfig.types.json"
   },
   "dependencies": {
     "@intlayer/config": "workspace:*",
@@ -111,11 +135,10 @@
     "@utils/ts-config": "workspace:*",
     "@utils/ts-config-types": "workspace:*",
     "@utils/tsdown-config": "workspace:*",
-    "remix": "3.1.0",
-    "rimraf": "6.1.4",
-    "tsdown": "0.23.7",
-    "typescript": "7.0.2",
-    "vitest": "5.1.0"
+    "remix": "3.5.0",
+    "rimraf": "6.1.5",
+    "tsdown": "0.23.11",
+    "typescript": "7.1.2"
   },
   "peerDependencies": {
     "remix": ">=3.0.0"

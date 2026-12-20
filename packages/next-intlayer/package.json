@@ -1,6 +1,6 @@
 {
   "name": "next-intlayer",
-  "version": "9.8.0",
+  "version": "9.13.0-canary.0",
   "private": false,
   "description": "Simplify internationalization i18n in Next.js with context providers, hooks, locale detection, and multilingual content integration.",
   "keywords": [
@@ -49,6 +49,12 @@
       "format": [
         "./dist/types/client/format/index.d.ts"
       ],
+      "navigation": [
+        "./dist/types/navigation/index.d.ts"
+      ],
+      "navigation/runtime": [
+        "./dist/types/navigation/runtime/index.d.ts"
+      ],
       "proxy": [
         "./dist/types/proxy/index.d.ts"
       ],
@@ -63,6 +69,12 @@
       ],
       "extractor-loader": [
         "./dist/types/extractorLoader.d.ts"
+      ],
+      "dynamic-entry-loader": [
+        "./dist/types/dynamicEntryLoader.d.ts"
+      ],
+      "navigation-loader": [
+        "./dist/types/navigationLoader.d.ts"
       ],
       "package.json": [
         "./package.json"
@@ -84,6 +96,26 @@
       "types": "./dist/types/client/format/index.d.ts",
       "require": "./dist/cjs/client/format/index.cjs",
       "import": "./dist/esm/client/format/index.mjs"
+    },
+    "./navigation": {
+      "react-server": {
+        "types": "./dist/types/navigation/server.d.ts",
+        "require": "./dist/cjs/navigation/server.cjs",
+        "import": "./dist/esm/navigation/server.mjs"
+      },
+      "types": "./dist/types/navigation/index.d.ts",
+      "require": "./dist/cjs/navigation/index.cjs",
+      "import": "./dist/esm/navigation/index.mjs"
+    },
+    "./navigation/runtime": {
+      "react-server": {
+        "types": "./dist/types/navigation/runtime/server.d.ts",
+        "require": "./dist/cjs/navigation/runtime/server.cjs",
+        "import": "./dist/esm/navigation/runtime/server.mjs"
+      },
+      "types": "./dist/types/navigation/runtime/index.d.ts",
+      "require": "./dist/cjs/navigation/runtime/index.cjs",
+      "import": "./dist/esm/navigation/runtime/index.mjs"
     },
     "./proxy": {
       "types": "./dist/types/proxy/index.d.ts",
@@ -121,10 +153,15 @@
       "require": "./dist/cjs/extractorLoader.cjs",
       "import": "./dist/esm/extractorLoader.mjs"
     },
-    "./plugin": {
-      "types": "./dist/types/plugin/index.d.ts",
-      "require": "./dist/cjs/plugin/index.cjs",
-      "import": "./dist/esm/plugin/index.mjs"
+    "./dynamic-entry-loader": {
+      "types": "./dist/types/dynamicEntryLoader.d.ts",
+      "require": "./dist/cjs/dynamicEntryLoader.cjs",
+      "import": "./dist/esm/dynamicEntryLoader.mjs"
+    },
+    "./navigation-loader": {
+      "types": "./dist/types/navigationLoader.d.ts",
+      "require": "./dist/cjs/navigationLoader.cjs",
+      "import": "./dist/esm/navigationLoader.mjs"
     },
     "./package.json": "./package.json"
   },
@@ -133,18 +170,18 @@
     "build:ci": "bun --bun tsdown --config tsdown.config.ts",
     "clean": "bun --bun rimraf ./dist .turbo",
     "dev": "bun --bun tsdown --config tsdown.config.ts --watch",
-    "format": "oxfmt --check .",
-    "format:fix": "oxfmt .",
-    "lint": "oxlint .",
-    "lint:fix": "oxlint --fix .",
+    "format": "bun fmt --check",
+    "format:fix": "bun fmt",
+    "lint": "bun lint",
+    "lint:fix": "bun lint --fix",
     "prepublish": "cp -f ../../README.md ./README.md",
     "publish": "bun publish || true",
     "publish:canary": "bun publish --access public --tag canary || true",
-    "publish:ci": "bun ../../scripts/publish-package.mjs",
+    "publish:ci": "bun ../../scripts/publish-package.ts",
     "publish:latest": "bun publish --access public --tag latest || true",
-    "test": "bun --bun vitest run",
-    "test:watch": "bun --bun vitest",
-    "typecheck": "tsc --noEmit --project tsconfig.types.json"
+    "test": "bun test --isolate",
+    "test:watch": "bun test --isolate --watch",
+    "typecheck": "bun check --noEmit --project tsconfig.types.json"
   },
   "dependencies": {
     "@intlayer/config": "workspace:*",
@@ -163,15 +200,14 @@
     "@utils/ts-config": "workspace:*",
     "@utils/ts-config-types": "workspace:*",
     "@utils/tsdown-config": "workspace:*",
-    "rimraf": "6.1.4",
-    "tsdown": "0.23.7",
-    "typescript": "7.0.2",
-    "vitest": "5.1.0"
+    "rimraf": "6.1.5",
+    "tsdown": "0.23.11",
+    "typescript": "7.1.2"
   },
   "peerDependencies": {
     "next": ">=14.0.0",
-    "react": ">=16.0.0",
-    "react-dom": ">=16.0.0",
+    "react": ">=18.2.0",
+    "react-dom": ">=18.2.0",
     "webpack": ">=5.0.0"
   },
   "peerDependenciesMeta": {

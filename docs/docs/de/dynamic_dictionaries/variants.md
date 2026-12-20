@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-08-04
+updatedAt: 2026-12-07
 priority: 8
 title: "Varianten: A/B-Tests und alternative Inhalte"
 description: "Deklarieren Sie benannte Inhaltsalternativen mit Intlayer-Varianten für A/B-Tests, saisonale Banner, Feature Flags oder nutzerspezifische Texte."
@@ -18,18 +18,21 @@ slugs:
   - concept
   - variants
 history:
-  - version: 9.0.0
-    date: 2026-06-12
-    changes: "Veröffentlichung der Varianten-Funktion"
-  - version: 9.1.0
-    date: 2026-06-26
-    changes: "`variant` akzeptiert jetzt einen String oder ein Objekt, die früheren `meta` / dynamischen Datensätze werden als Objekt-Varianten deklariert"
-  - version: 9.1.1
-    date: 2026-07-31
-    changes: "Eine Variante deklariert nur die Schlüssel, die sie überschreibt; nicht deklarierte Varianten fallen auf den Standardeintrag zurück"
+  - version: 9.10.0
+    date: 2026-12-07
+    changes: "Geteilte Chunks und serverseitiges Laden von Varianten dokumentiert"
   - version: 9.1.2
     date: 2026-08-04
     changes: "Provider akzeptieren eine ambiente `variant`-Prop; Selektoren akzeptieren eine geordnete Präferenzkette"
+  - version: 9.1.1
+    date: 2026-07-31
+    changes: "Eine Variante deklariert nur die Schlüssel, die sie überschreibt; nicht deklarierte Varianten fallen auf den Standardeintrag zurück"
+  - version: 9.1.0
+    date: 2026-06-26
+    changes: "`variant` akzeptiert jetzt einen String oder ein Objekt, die früheren `meta` / dynamischen Datensätze werden als Objekt-Varianten deklariert"
+  - version: 9.0.0
+    date: 2026-06-12
+    changes: "Veröffentlichung der Varianten-Funktion"
 author: aymericzip
 ---
 
@@ -711,9 +714,9 @@ const dictionary = {
 export default dictionary;
 ```
 
-Siehe [Bundle-Optimierung](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/bundle_optimization.md) für Details zu den Modi `static`, `dynamic` und `fetch`.
+Im Modus `dynamic` wird jede Variante pro Locale als eigener Chunk ausgeliefert, und Varianten mit gleichem Inhalt (etwa `variant: ["school1", "school2"]`) teilen sich einen. Eine Variante, die der Key nicht deklariert, lädt seinen `default`-Chunk. Auf einer serverseitig gerenderten Seite kommen die von der Seite gelesenen Varianten mit ihr an, siehe [Ladeoptimierung](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/load_optimization.md).
 
-- [Bundle-Optimierung](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/bundle_optimization.md)
+Siehe [Bundle-Optimierung](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/bundle_optimization.md) für Details zu den Modi `static`, `dynamic` und `fetch`.
 
 ## Typische Anwendungsfälle
 

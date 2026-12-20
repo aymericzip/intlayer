@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { LocalizedLink } from './localized-link';
 
 export default function Header() {
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(true);
 
   return (
     <>
@@ -12,7 +12,9 @@ export default function Header() {
           className="rounded-lg p-2 transition-colors hover:bg-gray-700"
           onClick={() => setIsOpen(true)}
           type="button"
-        ></button>
+        >
+          Menu
+        </button>
         <h1 className="ms-4 text-xl font-semibold">
           <LocalizedLink to="/">
             <img

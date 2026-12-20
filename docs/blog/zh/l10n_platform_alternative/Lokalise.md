@@ -1,13 +1,15 @@
 ---
 createdAt: 2025-12-18
-updatedAt: 2026-09-27
+updatedAt: 2026-12-10
 priority: 8
-title: "Lokalise 的开源本地化替代方案"
-description: "Lokalise 与开源翻译管理系统 Intlayer 的对比：工作流程、开发者集成、AI 翻译与价格。"
+title: "面向 JavaScript 应用的开源 Lokalise 替代方案"
+description: "Lokalise 现在按处理词数计费，AI 翻译也算在内。Intlayer 是面向 JS 应用的开源替代方案：可自托管，使用你自己的 AI 密钥，内容带类型。"
 keywords:
-  - L10n
+  - lokalise 替代
+  - lokalise 竞品
+  - lokalise 价格
+  - 开源 lokalise 替代
   - TMS
-  - Lokalise
 slugs:
   - blog
   - l10n-platform-alternative
@@ -17,66 +19,123 @@ history:
     date: 2025-12-18
     changes: 初始版本
 author: aymericzip
+youtubeVideo: https://www.youtube.com/watch?v=UDDTnirwi_4
 ---
 
-# 用于替代 Lokalise 的开源 L10n 替代方案（TMS）
+# 面向 JavaScript 应用的开源 Lokalise 替代方案
+
+Lokalise 是靠"开发者不反感使用的翻译管理系统（TMS）"出名的：简洁的编辑器、可靠的 API、Figma 插件、移动应用的 over-the-air 更新。对于用同一套 key 发布 Web、iOS 和 Android 的产品团队，它现在依然做得很好。
+
+Lokalise 现在按 processed words 计费，AI 翻译也计入其中。如果大部分翻译由 AI 生成，那么你是在按计划的单词费率，为一项在模型提供商那里便宜得多的工作付费。
 
 ## 目录
 
 <TOC/>
 
-## 翻译管理系统 (TMS)
+## 简短回答
 
-翻译管理系统 (TMS) 是一种软件平台，旨在自动化并简化翻译与本地化 (L10n) 流程。传统上，TMS 作为一个中心枢纽，用于上传和组织内容，并将其分配给人工译者。它负责管理工作流，存储翻译记忆（以避免重复翻译相同的句子），并处理将翻译后的文件交付回开发人员或内容管理员的过程。
+以下情况请继续使用 Lokalise：
 
-本质上，TMS 历来是技术代码（字符串所在处）与理解文化的人工译者之间的桥梁。
+- 你发布原生 iOS 和 Android 应用，并依赖字符串的 over-the-air 更新；
+- 设计师在开发者写代码之前就在 Figma 里打磨文案；
+- 你想要一个托管平台，不需要自己运维任何基础设施。
 
-## Lokalise
+以下情况可以考虑 Intlayer：
 
-Lokalise 是现代 TMS 领域的重要参与者。其成立于 2017 年，通过高度关注开发者体验 (DX) 和设计集成颠覆了市场。与老牌竞争对手不同，Lokalise 优先打造流畅的 UI、强大的 API，以及与 Figma 和 GitHub 等工具的集成，以减少文件往返移动的摩擦。
+- 你的产品是基于 React、Next.js、Vue、Nuxt、Svelte、Angular 或其他 JavaScript 框架构建的 Web 应用；
+- 大部分翻译由 AI 完成，你实际上是在为 processed words 配额付费；
+- 你希望内容在代码库中带类型，或者需要自托管。
 
-它的成功建立在作为“开发者友好型” TMS 之上，能够自动化字符串的提取与插入，从而节省工程师的时间。它有效地解决了快速发展的技术团队希望摆脱手动处理电子表格邮件的需求，实现了**持续本地化**。
+## Lokalise 现在如何计费
 
-## Intlayer
+Lokalise 的计划基于 processed words，而不是 key 数或席位数。根据其帮助中心，只要某个操作在基础语言或目标语言中创建或更新了内容，无论是手动、导入、AI 还是机器翻译，词数都会被计入。删除后重新导入的 key 会再计一次。
 
-Intlayer 主要作为 i18n 解决方案而闻名，但它也集成了一个无头 CMS。与主要作为外部字符串同步工具的 Lokalise 不同，Intlayer 更贴近您的代码。它控制整个技术栈, 从打包层到远程内容交付, 从而带来更顺畅、更高效的内容流。
+2026 年 12 月 10 日 Lokalise 价格页面列出的计划：
 
-## 为什么 AI 的出现改变了范式？
+| 计划       | 价格            |
+| :--------- | :-------------- |
+| Explorer   | 每月 149 美元   |
+| Growth     | 每月 379 美元   |
+| Advanced   | 每月 1,049 美元 |
+| Enterprise | 需咨询          |
 
-Lokalise 将本地化的 “DevOps” 方面做到了极致, 即自动化的字符串移动。然而，大型语言模型 (LLM) 的出现从根本上改变了本地化的范式。现在的瓶颈不再是**移动**字符串，而是**生成**内容。
+对于以 AI 为主的团队，每次修改源文本并重新触发 AI，都会重新计算词数，而 AI 翻译的价格由计划决定，而不是模型的实际成本。
 
-随着 LLM 的出现，翻译成本急剧下降，速度呈指数级提升。本地化团队的角色正从“管理译者”转向“管理上下文和审核”。
+## 用 Intlayer 完成同样的流程
 
-尽管 Lokalise 已经增加了 AI 功能，但它本质上仍是一个为管理人工工作流而设计，并按席位或翻译键数量计费的平台。在 AI 优先的世界里，价值在于您如何编排 AI 模型以生成具有上下文感知的内容，而不仅仅是多容易地将任务分派给代理机构。
+<iframe title="为你的 Web 应用提供可视化编辑器 + CMS：Intlayer 详解" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/UDDTnirwi_4?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
-目前，最有效的工作流是先利用 AI 进行页面翻译和全球布局。然后，在第二阶段，当产品已经开始产生收入时，再聘请专业文案人员对特定的高流量内容进行优化，以提升转化率。
+Intlayer 把这个流程留在你的仓库和 CI 中：
 
-## 为什么 Intlayer 是 Lokalise 的理想替代方案？
+- 每个组件都有一个包含所有语言环境的 `.content.ts` 或 JSON 文件。类型是生成的，所以 `tsc` 能发现缺失的 key，构建能发现缺失的语言环境。
+- `npx intlayer fill` 只把新增或修改的字段发送给你的提供商（OpenAI、Anthropic、Mistral、Gemini），或通过 Ollama、LM Studio 发送给本地模型。一个 journal 文件记录已经翻译过的内容，所以未改动的文本绝不会被发送两次。
+- 非开发人员在可视化编辑器中编辑文本，它运行在你的应用之上，并把修改写回内容文件。需要无需部署就能变更的内容由 CMS 处理。
+- 你可以使用 Intlayer 云，也可以用 Docker 自托管 CMS 和编辑器。自托管版本采用 Apache-2.0，没有席位、词数或项目数量的限制。
+- `intlayer scan` 审计已部署的页面：`hreflang`、canonical 链接、`<html lang>`，以及其他语言环境的内容是否泄漏到 JavaScript bundle 中。TMS 不会检查这些。
 
-Intlayer 是诞生于 AI 时代的解决方案。其架构基于这样一个原则：纯粹的翻译已成为一种商品，而**上下文**才是核心。
+- [fill 命令](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/fill.md)
+- [可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)
+- [自托管指南](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/self_hosting.md)
+- [scan 命令](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/scan.md)
 
-Lokalise 常因其陡峭的定价阶梯而受到诟病，这对于正在扩张的初创公司来说可能极其昂贵。Intlayer 则采用了不同的策略：
+## 对比
 
-1.  **成本效率：** 您不会被锁定在按“翻译键数量”或“席位”计费的模型中，这种模型往往会惩罚公司的增长。使用 Intlayer，您可以根据自己的推理需求付费（自带 API 密钥，BYO Key），这意味着您的成本直接随实际使用量增长，而不是支付给平台的利润率。
-2.  **工作流集成：** 虽然 Lokalise 需要同步文件（即使是自动化的），但 Intlayer 允许您在组件文件（React、Next.js 等）中直接通过**声明式内容**进行定义。这能将上下文保留在 UI 旁，减少错误。
-3.  **可视化管理：** Intlayer 提供了一个可视化编辑器，可以直接与运行中的应用交互，确保在完整的视觉上下文中进行编辑, 而这在传统的 TMS 文件列表中往往是缺失的。
+|                  | Lokalise                         | Intlayer                      |
+| :--------------- | :------------------------------- | :---------------------------- |
+| 许可证           | 专有                             | Apache-2.0，包括 CMS 和编辑器 |
+| 托管             | Lokalise 云                      | 免费自托管，或 Intlayer 云    |
+| 计费             | Processed words，按计划          | 自托管免费，只付模型费用      |
+| AI 翻译          | 内置，计为 processed words       | 你自己的密钥或本地模型        |
+| 单一事实来源     | 与仓库同步的 Lokalise 项目       | 仓库，可选 CMS                |
+| 类型安全         | 取决于你的 i18n 库               | 由内容生成                    |
+| 设计工具         | Figma 插件                       | 无                            |
+| 移动端           | iOS 和 Android SDK，over-the-air | 仅 React Native 和 Expo       |
+| 平台             | 全部                             | 仅 JavaScript 框架            |
+| i18n 与 SEO 审计 | 无                               | `intlayer scan`、Chrome 扩展  |
 
-## 并排比较
+## Intlayer 的不足
 
-| 功能         | Lokalise（现代 TMS）                           | Intlayer（AI 原生）                   |
-| :----------- | :--------------------------------------------- | :------------------------------------ |
-| **核心理念** | 自动化与设计阶段的本地化（L10n）。             | 管理内容逻辑与 AI 生成。              |
-| **定价模式** | 按席位 / 月活（MAU）/ 键位数量计费（成本高）。 | 按自有推理付费（自带密钥，BYO Key）。 |
-| **集成方式** | 基于 API 的同步 / Figma 插件。                 | 深度代码集成（声明式）。              |
-| **更新**     | 同步延迟 / 需要创建 PR。                       | 与代码库或运行中应用即时同步。        |
-| **文件格式** | 格式无关（移动、Web、文档）。                  | 现代 Web（JSON, JS, TS）。            |
-| **测试**     | 审核工作流。                                   | CI / CLI / A/B 测试。                 |
-| **托管**     | SaaS（闭源）。                                 | 开源 & 可自托管（Docker）。           |
+- 它只覆盖 JavaScript 框架：不支持原生 iOS 或 Android，也不支持 PHP、Ruby、Python、Java 或 .NET。
+- 没有与设计工具的集成，所以在 Figma 里写的文案需要手动搬运。
+- 没有翻译记忆，也没有术语表管理。术语和语气写在 `applicationContext` 提示词中。
+- 自托管需要投入运维时间。如果你不想运维任何东西，请使用云版本，或继续使用托管式 TMS。
 
-Intlayer 提供了一个完整的一体化 i18n 解决方案，允许对内容进行深度集成。您的远程内容可以直接与代码库或在线应用同步。相比之下，Lokalise 通常依赖于创建拉取请求 (PR) 来更新代码仓库中的内容，这导致了“内容状态”和“应用状态”之间的分离。
+## 常见问题
 
-此外，Intlayer 还可以作为功能开关 (Feature Flag) 或 A/B 测试工具使用，使您能够动态地测试不同的内容变体。Lokalise 专注于文本的准确性，而 Intlayer 则通过动态数据服务专注于优化**用户体验**。
+<FAQ>
 
-Lokalise 非常适合移动应用（iOS/Android）和以设计为导向的工作流。然而，对于使用 Next.js 或 React 等框架的现代 Web 应用，Intlayer 对 `.js`、`.ts` 和 JSON 字典的原生处理提供了更优的开发者体验 (DX)，并为内容提供完整的 TypeScript 支持, 确保您再也不会部署缺失翻译键的代码。
+<Question title="对于由开发者主导的团队，开源 i18n 库和 TMS 哪个更合适？">
 
-最后，对于那些优先考虑数据主权与控制权的用户，Intlayer 是开源的且支持自托管。Docker 文件已直接包含在代码库中，赋予您对本地化基础设施的完全所有权, 这与 Lokalise 的封闭式 SaaS 模型形成了鲜明对比。
+如果文案由开发者编写和审核，在 CLI 中集成 AI 翻译的库通常更有优势：单一事实来源、无需同步、每个 key 都有类型。当大部分内容由非开发人员翻译，或者产品跨越了库不支持的平台时，TMS 才有它的价值。
+
+</Question>
+
+<Question title="Lokalise 的主要竞品有哪些？">
+
+托管式 TMS：Crowdin、Phrase、Transifex、Smartling。开源方案：基于 GPL 的 Weblate，以及开放核心模式的 Tolgee。对于用 AI 翻译的 JavaScript 应用，Intlayer 用一个库、一个 CLI 和一个可自托管的 CMS 取代了 TMS。
+
+</Question>
+
+<Question title="没有运维人员的初创公司适合用哪个翻译平台？">
+
+托管式的。用 Intlayer 的话，就是云版本，或者只用 CLI：`fill` 和 `test` 在你现有的 CI 中运行，无需服务器。自托管是免费的，但备份和升级就要由你负责。
+
+</Question>
+
+<Question title="能否在不重写组件的情况下迁出 Lokalise？">
+
+可以。从 Lokalise 下载你的文件，然后使用你所用库的兼容适配器（`react-i18next`、`next-intl`、`vue-i18n`、`react-intl`、Lingui）或 JSON 同步插件。组件保持现有的 API。
+
+- [兼容适配器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compat/index.md)
+- [JSON 同步插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-json.md)
+
+</Question>
+
+</FAQ>
+
+## 延伸阅读
+
+- [Crowdin 替代方案](https://github.com/aymericzip/intlayer/blob/main/docs/blog/zh/l10n_platform_alternative/crowdin.md)
+- [Phrase 替代方案](https://github.com/aymericzip/intlayer/blob/main/docs/blog/zh/l10n_platform_alternative/phrase.md)
+- [在 CI/CD 中自动化翻译](https://github.com/aymericzip/intlayer/blob/main/docs/blog/zh/i18n_in_ci_cd_pipelines.md)
+- [检测缺失的翻译](https://github.com/aymericzip/intlayer/blob/main/docs/blog/zh/detecting_missing_translations.md)

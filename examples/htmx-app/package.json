@@ -1,6 +1,6 @@
 {
   "name": "htmx-app",
-  "version": "9.8.0",
+  "version": "9.13.0-canary.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -12,15 +12,15 @@
   },
   "dependencies": {
     "cookie-parser": "1.4.7",
-    "express": "5.2.1",
+    "express": "5.3.0",
     "express-intlayer": "workspace:*",
     "intlayer": "workspace:*"
   },
   "devDependencies": {
-    "@types/cookie-parser": "1.4.9",
+    "@types/cookie-parser": "1.4.10",
     "@types/express": "5.0.6",
     "@types/node": "^26",
     "@utils/ts-config": "workspace:*",
-    "typescript": "7.0.2"
+    "typescript": "7.1.2"
   }
 }

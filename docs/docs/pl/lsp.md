@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-09-27
+updatedAt: 2026-11-30
 priority: 6
 title: "Serwer językowy Intlayer (LSP) dla Twojego IDE"
 description: Dowiedz się, jak serwer języka Intlayer wnosi przejście do definicji, wyszukiwanie referencji, podglądy po najechaniu kursorem, autouzupełnianie kluczy i diagnostykę do Twojego IDE oraz agenta AI.
@@ -19,6 +19,9 @@ slugs:
   - doc
   - lsp
 history:
+  - version: 9.9.4
+    date: 2026-11-30
+    changes: "Poprawka konfiguracji Zed, podgląd wartości i obsługa Vue, Svelte i Astro"
   - version: 9.1.3
     date: 2026-08-10
     changes: "Dodano wyszukiwanie referencji, podgląd po najechaniu, autouzupełnianie i diagnostykę"
@@ -41,11 +44,15 @@ author: aymericzip
 | **Podgląd (hover)**             | najedź kursorem     | Podgląd pól słownika lub przetłumaczonej wartości pola bez opuszczania pliku                                     |
 | **Autouzupełnianie**            | `"` `'` `` ` `` `.` | Podpowiadanie zadeklarowanych kluczy słowników wewnątrz gettera oraz pól treści po `.` lub przy destrukturyzacji |
 | **Diagnostyka**                 | automatycznie       | Ostrzeżenie, gdy klucz nie jest zadeklarowany w żadnym pliku treści                                              |
+| **Podgląd wartości**            | automatycznie       | Pokaż wartość każdego pola w domyślnej locale na końcu linii                                                     |
+| **Nieużywana treść**            | automatycznie       | Wyszarzać słowniki i pola, których nie czyta żaden komponent                                                     |
 
-Warto znać dwa dodatkowe zachowania:
+Warto znać jeszcze kilka zachowań:
 
 - **Scalone słowniki**: klucz podzielony na kilka plików treści zwraca jeden wynik na plik, dzięki czemu możesz przejść do każdej deklaracji.
 - **Obsługa monorepo**: serwer rozwiązuje _najbliższy_ każdemu plikowi `intlayer.config.*`, dzięki czemu wiele projektów w jednym obszarze roboczym ma własne słowniki.
+- **W obu kierunkach**: w pliku treści Go-to-Definition wyświetla komponenty, które używają klucza lub pola.
+- **Vue, Svelte i Astro**: single-file components są analizowane przez ich bloki script.
 
 ### Obsługiwane wywołania
 
@@ -133,29 +140,43 @@ Jeśli przejście do definicji nadal nic nie robi, Twoja wersja Claude Code moż
   </Tab>
   <Tab label="Zed" value="zed">
 
-Zed ma natywne wsparcie LSP. Dodaj serwer do ustawień użytkownika:
+Zed uruchamia tylko serwery języka zarejestrowane przez sam Zed lub przez rozszerzenie, dlatego `@intlayer/lsp` wymaga rozszerzenia **Intlayer**. Sam wpis `lsp.intlayer-lsp.binary` w ustawieniach (np. `npx --yes @intlayer/lsp`) niczego nie uruchamia.
+
+Zainstaluj **Intlayer** ze strony rozszerzeń Zed. Dopóki nie zostanie tam opublikowane, zainstaluj [`apps/zed-extension`](https://github.com/aymericzip/intlayer/tree/main/apps/zed-extension) poleceniem `zed: install dev extension`. Instalacja dev kompiluje rozszerzenie, więc wymaga Rusta zainstalowanego przez [rustup](https://rustup.rs) z targetem `wasm32-wasip2` (`rustup target add wasm32-wasip2`).
+
+Rozszerzenie instaluje `@intlayer/lsp` z npm, aktualizuje go i uruchamia za pomocą własnego pliku binarnego Node.js w Zed, obok innych serwerów języka Zed: żadne ustawienia nie są potrzebne. Aby widzieć wartości pól w kodzie, włącz inlay hints:
+
+```json fileName="~/.config/zed/settings.json"
+{
+  "inlay_hints": {
+    "enabled": true,
+    "show_type_hints": false,
+    "show_parameter_hints": false
+  }
+}
+```
+
+`show_type_hints` i `show_parameter_hints` dotyczą wszystkich serwerów języka. Ustawienie ich na `false` ukrywa podpowiedzi typów i parametrów TypeScriptu i zostawia wartości Intlayer.
+
+Rozszerzenie rejestruje też [serwer MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/mcp_server.md) Intlayer, dzięki czemu agent Zed może czytać dokumentację Intlayer i uruchamiać CLI. Włącz go w ustawieniach Agent Panel.
+
+Aby uruchomić inny build serwera, np. lokalny checkout, ustaw `lsp.intlayer-lsp.binary`. Rozszerzenie uruchamia wtedy to polecenie zamiast pakietu npm; domyślna wartość `arguments` to `["--stdio"]`:
 
 ```json fileName="~/.config/zed/settings.json"
 {
   "lsp": {
     "intlayer-lsp": {
       "binary": {
-        "path": "npx",
-        "arguments": ["--yes", "@intlayer/lsp"]
+        "path": "/usr/local/bin/node",
+        "arguments": [
+          "/path/to/intlayer/packages/@intlayer/lsp/dist/esm/index.mjs",
+          "--stdio"
+        ]
       }
     }
-  },
-  "languages": {
-    "TypeScript": { "language_servers": ["intlayer-lsp", "..."] },
-    "TSX": { "language_servers": ["intlayer-lsp", "..."] },
-    "JavaScript": { "language_servers": ["intlayer-lsp", "..."] },
-    "Vue.js": { "language_servers": ["intlayer-lsp", "..."] },
-    "Svelte": { "language_servers": ["intlayer-lsp", "..."] }
   }
 }
 ```
-
-Symbol zastępczy `"..."` zachowuje domyślne serwery języka Zed obok serwera Intlayer.
 
   </Tab>
   <Tab label="Neovim" value="neovim">
@@ -278,5 +299,6 @@ Przy żądaniu serwer parsuje dokument (przez [oxc](https://oxc.rs/)) i bada poz
 | Każdy klucz zgłaszany jako niezadeklarowany | Konfiguracja nierozwiązana            | Sprawdź, czy `intlayer.config.ts` (lub `.js`) istnieje w katalogu głównym projektu |
 | W monorepo użyto niewłaściwego projektu     | Brak konfiguracji w pakiecie          | Dodaj `intlayer.config.*` do każdego pakietu deklarującego własną treść            |
 | Serwer zawiesza się przy starcie            | Zbyt stara wersja Node.js             | Wymaga Node.js ≥ 14.18                                                             |
+| Brak podglądu wartości w Zed                | Inlay hints są domyślnie wyłączone    | Ustaw `inlay_hints.enabled` na `true`                                              |
 
 W VS Code serwer zapisuje logi w **Widok → Dane wyjściowe → „Intlayer LSP”**, przydatne, by potwierdzić, która konfiguracja została rozwiązana i ile słowników znaleziono.

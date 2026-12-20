@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-19
-updatedAt: 2026-09-19
+updatedAt: 2026-12-12
 priority: 5
 title: Dokumentasi Paket remix-intlayer
 description: Dokumentasi ekspor paket remix-intlayer, yang menyediakan internasionalisasi (i18n) untuk aplikasi Remix 3.
@@ -17,6 +17,9 @@ slugs:
   - remix-intlayer
   - exports
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "Menambahkan subpath `remix-intlayer/navigation` dan `remix-intlayer/jsx-runtime`"
   - version: 9.5.5
     date: 2026-09-19
     changes: "Inisialisasi dokumentasi ekspor remix-intlayer"
@@ -152,6 +155,20 @@ import {
 | `parseMarkdown`       | `Function` | Mengurai konten markdown mentah ke dalam AST.                             |
 | `useMarkdown`         | `Hook`     | Hook untuk mendapatkan konteks penyedia markdown.                         |
 | `useMarkdownRenderer` | `Hook`     | Hook untuk mendapatkan fungsi perender Markdown yang telah dikonfigurasi. |
+
+### Navigasi yang dilokalkan
+
+Melokalkan link dan redirect untuk locale request: `/about` menuju ke `/fr/about`. Lihat [Tautan Internasionalisasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_with_remix_3.md).
+
+| Ekspor (`remix-intlayer/navigation`) | Deskripsi                                                                                                   |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| `localize`                           | Membungkus fungsi, seperti `redirect` (`remix/response/redirect`), agar tujuannya mengikuti locale request. |
+
+```tsx
+import { localize } from "remix-intlayer/navigation";
+```
+
+Atur `"jsxImportSource": "remix-intlayer"` di `tsconfig.json` (`remix-intlayer/jsx-runtime`) untuk melokalkan `href` elemen `<a>` saat dirender.
 
 ### Tipe
 

@@ -5,25 +5,7 @@ import type { LocalesValues } from '@intlayer/types/module_augmentation';
 import type { I18nContext } from '@lingui/react';
 import { useMemo } from 'react';
 import { getDictionary, useLocale } from 'react-intlayer';
-import { I18nClass } from './I18nClass';
-
-/**
- * Builds the `useLingui()` result around an `I18nClass` bound to interpreted
- * dictionary content. Shared by the static and dynamic optimized variants.
- *
- * @internal
- */
-export const createBoundLinguiContext = (
-  locale: string,
-  dictionaries: Record<string, unknown>
-): I18nContext => {
-  const instance = new I18nClass({ locale }).bindDictionaries(dictionaries);
-
-  return {
-    i18n: instance as unknown as I18nContext['i18n'],
-    _: instance._.bind(instance) as I18nContext['_'],
-  } as I18nContext;
-};
+import { createBoundLinguiContext } from './createBoundLinguiContext';
 
 /**
  * Dictionary-accepting variant of `useLingui`.

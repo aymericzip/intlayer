@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-09-27
+updatedAt: 2026-12-09
 priority: 9
 title: "AdonisJS i18n - Guida completa per tradurre la tua applicazione"
 description: "Configura Intlayer in AdonisJS: rileva la locale per richiesta con un middleware, traduci risposte API e viste, mantieni i contenuti tipizzati."
@@ -56,9 +56,9 @@ Internazionalizzando il backend, la tua applicazione non solo rispetta le differ
 
 See [Application Template](https://github.com/aymericzip/intlayer-adonis-template) on GitHub.
 
-### Installazione
+### Configurazione rapida con `intlayer init`
 
-Per iniziare a usare `adonis-intlayer`, installa il pacchetto usando npm:
+Esegui il comando `init` nella root del tuo progetto:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -76,9 +76,26 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> il flag `--interactive` è opzionale. Usa `intlayer-cli init` se sei un agente IA.
+Rileva AdonisJS e il tuo package manager, poi:
 
-> Questo comando rileverà il tuo ambiente e installerà i pacchetti richiesti. Ad esempio:
+- installa i pacchetti Intlayer
+- crea il file di configurazione `intlayer.config.ts`
+- aggiunge i tipi di Intlayer a `tsconfig.json` e `.intlayer` a `.gitignore`
+- registra i plugin Intlayer per lint e Prettier se il tuo progetto usa ESLint, oxlint o Prettier
+
+Con `--interactive`, chiede anche come dichiari i tuoi contenuti, poi ti permette di aggiungere strumenti opzionali: traduzione con IA, workflow GitHub Actions, skill per agenti, server MCP, estensione VS Code e CMS.
+
+> Gli agenti IA e i job di CI non possono rispondere ai prompt: esegui `npx intlayer init` senza `--interactive`.
+
+Il comando salta ciò che è già configurato, quindi puoi rieseguirlo senza rischi. Consulta il [riferimento del comando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/cli/init.md) per tutte le opzioni e i sottocomandi.
+
+- [Riferimento del comando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/cli/init.md)
+
+Se hai eseguito `init`, l'installazione e la configurazione qui sotto sono già fatte: controlla i file generati e aggiungi le tue locale in `intlayer.config.ts`.
+
+### Installazione
+
+Installa i pacchetti con il tuo package manager:
 
 ```bash packageManager="npm"
 npm install intlayer adonis-intlayer

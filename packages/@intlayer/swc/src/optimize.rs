@@ -3,18 +3,26 @@
 //! import specifier at the matching `*Dictionary` helper.
 //!
 //! Only the native `useIntlayer` / `getIntlayer` / `getIntlayerAsync` rewrite
-//! lives here. Compat adapters plug in through [`ExtraCallerContext`], held as
+//! lives here. A `getIntlayer` call consumed as a promise (`await`, `.then`,
+//! `Promise.all([…])`) is rewritten like `getIntlayerAsync`, through the
+//! package's `getDictionaryAsync`. Compat adapters plug in through [`ExtraCallerContext`], held as
 //! an `Option`: with no `extraCallers` configured it is `None`, every branch
 //! guarded by it is skipped, and the native rewrite runs exactly as if the
 //! adapters did not exist.
 
+#[allow(unused_imports)] // only the `next-15.2` build resolves to it
+use crate::ast::LossyText as _;
 use crate::{
     ast::{
-        callee_ident_name, imported_specifier_name, make_ident, make_ident_arg, read_static_string,
+        callee_ident_name, imported_specifier_name, make_ident, make_ident_arg,
+        read_member_prop_name, read_static_string, unwrap_expr_mut,
     },
     dictionary_imports::{ImportKind, InjectedImports},
     extra_caller::ExtraCallerContext,
-    packages::{GET_INTLAYER_ASYNC, PACKAGE_LIST, PACKAGE_LIST_DYNAMIC},
+    packages::{
+        GET_INTLAYER, GET_INTLAYER_ASYNC, PACKAGE_LIST, PACKAGE_LIST_DYNAMIC,
+        PROMISE_COMBINATOR_NAMES,
+    },
     pre_pass::CallerMap,
 };
 use std::collections::{BTreeMap, HashSet};
@@ -113,33 +121,30 @@ impl<'a> TransformVisitor<'a> {
         let uses_dynamic_helpers =
             caller_package.is_some_and(|package| self.package_uses_dynamic_helpers(package));
 
-        let import_kind = if caller_name == GET_INTLAYER_ASYNC {
-            // Loading a single locale is the whole point of the async getter,
-            // so it reads a per-locale loader whatever the file's import mode
-            // is — the fetch loader when the dictionary is remote, the dynamic
-            // one otherwise.
-            match dictionary_override {
-                Some(ImportKind::Fetch) => ImportKind::Fetch,
-                _ => ImportKind::Dynamic,
-            }
+        let is_get_intlayer_async = caller_name == GET_INTLAYER_ASYNC;
+
+        let import_kind = if is_get_intlayer_async {
+            // Follows the dictionary's import mode: static dictionaries have no
+            // per-locale chunks, so the bundled one is passed instead.
+            dictionary_override.unwrap_or(self.import_mode)
         } else if caller_name != "useIntlayer" {
             ImportKind::Static
         } else if uses_dynamic_helpers {
             dictionary_override.unwrap_or(self.import_mode)
         } else {
-            // A per-dictionary override still wins when the caller's package
-            // stayed on the static helper.
-            dictionary_override
-                .filter(|kind| kind.is_dynamic_helper())
-                .unwrap_or(ImportKind::Static)
+            // A dynamic override already makes a dynamic package use the
+            // dynamic helpers, so only a package without `useDictionaryDynamic`
+            // gets here: its `useDictionary` cannot read a loader map.
+            ImportKind::Static
         };
 
         let ident = self
             .injected_imports
             .ident_for(&dictionary_key, import_kind);
 
-        if import_kind.is_dynamic_helper() {
-            // Dynamic helper: first argument is the loader, second the key.
+        if import_kind.is_dynamic_helper() || is_get_intlayer_async {
+            // Dynamic helper, and `getDictionaryAsync` in every mode: first
+            // argument is the loader (or the bundled dictionary), second the key.
             call.args.insert(0, make_ident_arg(ident));
         } else {
             // Static helper (useDictionary / getDictionary): replace the key
@@ -148,6 +153,110 @@ impl<'a> TransformVisitor<'a> {
                 return;
             };
             first_arg.expr = Box::new(Expr::Ident(ident));
+        }
+    }
+
+    /// Rewrites a native `getIntlayer` call consumed as a promise into a call to
+    /// its package's `getDictionaryAsync`, reading the dictionary's per-locale
+    /// loader (or the bundled dictionary in static mode), like
+    /// `getIntlayerAsync`.
+    ///
+    /// The callee is renamed before the children are visited, so the regular
+    /// call rewrite no longer recognises it. The `getIntlayer` import keeps
+    /// serving the synchronous calls.
+    fn rewrite_promise_consumed_call(&mut self, call: &mut CallExpr) {
+        let Some(callee_name) = callee_ident_name(&call.callee) else {
+            return;
+        };
+
+        let caller_map = self.caller_map;
+        let Some(meta) = caller_map.get(callee_name) else {
+            return;
+        };
+
+        if meta.extra_index.is_some() || meta.original_name != GET_INTLAYER {
+            return;
+        }
+
+        let Some(package) = meta.package.as_deref() else {
+            return;
+        };
+
+        let Some(dictionary_key) = call
+            .args
+            .first()
+            .and_then(|arg| read_static_string(&arg.expr))
+        else {
+            return;
+        };
+
+        // Follows the dictionary's import mode: static dictionaries have no
+        // per-locale chunks, so the bundled one is passed instead.
+        let import_kind = self
+            .dictionary_override(&dictionary_key)
+            .unwrap_or(self.import_mode);
+
+        let loader = self
+            .injected_imports
+            .ident_for(&dictionary_key, import_kind);
+        let helper = self.injected_imports.async_read_helper_for(package);
+
+        call.callee = Callee::Expr(Box::new(Expr::Ident(helper)));
+        call.args.insert(0, make_ident_arg(loader));
+    }
+
+    /// Finds the calls `expr` consumes as a promise and rewrites them:
+    ///
+    /// - `await getIntlayer('key')`
+    /// - `getIntlayer('key').then(…)`
+    /// - `Promise.all([getIntlayer('a'), …])`, and `allSettled` / `any` /
+    ///   `race`
+    ///
+    /// Parentheses and TypeScript casts around the call are looked through.
+    fn rewrite_promise_consumed_calls(&mut self, expr: &mut Expr) {
+        match expr {
+            Expr::Await(await_expr) => {
+                if let Expr::Call(call) = unwrap_expr_mut(&mut await_expr.arg) {
+                    self.rewrite_promise_consumed_call(call);
+                }
+            }
+            Expr::Call(call) => {
+                if is_promise_combinator_callee(&call.callee) {
+                    let Some(first_argument) = call.args.first_mut() else {
+                        return;
+                    };
+                    if first_argument.spread.is_some() {
+                        return;
+                    }
+                    let Expr::Array(array) = unwrap_expr_mut(&mut first_argument.expr) else {
+                        return;
+                    };
+
+                    for element in array.elems.iter_mut().flatten() {
+                        if element.spread.is_some() {
+                            continue;
+                        }
+                        if let Expr::Call(element_call) = unwrap_expr_mut(&mut element.expr) {
+                            self.rewrite_promise_consumed_call(element_call);
+                        }
+                    }
+                    return;
+                }
+
+                let Callee::Expr(callee) = &mut call.callee else {
+                    return;
+                };
+                let Expr::Member(member) = &mut **callee else {
+                    return;
+                };
+                if read_member_prop_name(&member.prop).as_deref() != Some("then") {
+                    return;
+                }
+                if let Expr::Call(then_target) = unwrap_expr_mut(&mut member.obj) {
+                    self.rewrite_promise_consumed_call(then_target);
+                }
+            }
+            _ => {}
         }
     }
 
@@ -172,8 +281,28 @@ impl<'a> TransformVisitor<'a> {
     }
 }
 
+/// Returns `true` for a `Promise.all` / `allSettled` / `any` / `race` callee.
+fn is_promise_combinator_callee(callee: &Callee) -> bool {
+    let Callee::Expr(callee_expr) = callee else {
+        return false;
+    };
+    let Expr::Member(member) = &**callee_expr else {
+        return false;
+    };
+    let Expr::Ident(object) = &*member.obj else {
+        return false;
+    };
+
+    object.sym.as_ref() == "Promise"
+        && matches!(&member.prop, MemberProp::Ident(property) if PROMISE_COMBINATOR_NAMES.contains(&property.sym.as_ref()))
+}
+
 impl VisitMut for TransformVisitor<'_> {
     fn visit_mut_expr(&mut self, expr: &mut Expr) {
+        // Before the children: once its callee is renamed, a promise-consumed
+        // call is skipped by the synchronous rewrite below.
+        self.rewrite_promise_consumed_calls(expr);
+
         expr.visit_mut_children_with(self);
 
         let Expr::Call(call) = expr else {
@@ -206,7 +335,7 @@ impl VisitMut for TransformVisitor<'_> {
     fn visit_mut_import_decl(&mut self, import: &mut ImportDecl) {
         import.visit_mut_children_with(self);
 
-        let package_specifier = import.src.value.as_str().unwrap_or_default().to_string();
+        let package_specifier = import.src.value.to_string_lossy().into_owned();
 
         let is_native_package = PACKAGE_LIST.contains(&package_specifier.as_str());
         let is_extra_package = self

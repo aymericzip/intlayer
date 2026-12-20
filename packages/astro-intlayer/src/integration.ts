@@ -1,5 +1,6 @@
 import { resolve } from 'node:path';
 import { getAppLogger } from '@intlayer/config/logger';
+import { astroNavigation } from '@intlayer/config/navigationAliases';
 import { getConfiguration } from '@intlayer/config/node';
 import { getAlias } from '@intlayer/config/utils';
 import {
@@ -13,7 +14,9 @@ import {
   INTLAYER_NO_EXTERNAL_PATTERN,
   intlayer as viteIntlayerPlugin,
 } from 'vite-intlayer';
+import { intlayerAnchorNavigation } from './anchorNavigationPlugin';
 import { emitRewrittenPages } from './emitRewrittenPages';
+import type { IntlayerIntegrationOptions } from './index';
 
 /**
  * Keeps the intlayer packages out of Node's native module loader in *every*
@@ -60,19 +63,21 @@ type BuildDoneOptions = Parameters<
  * 5. Injects the client-side locale redirect, which does the same for
  *    prerendered pages: served as static files, nothing else can read the
  *    stored locale there.
+ * 6. With `navigation`, localizes the `<a>` links of `.astro` files and the
+ *    navigation functions of the aliased routers.
  *
  * The dev-time content watcher is not started here: the bundled
  * `vite-intlayer` plugin already starts one from `configureServer`, and
  * `watch()` subscribes anew on every call, so doing both would rebuild each
  * content edit twice.
  */
-export const configSetup = async ({
-  command,
-  updateConfig,
-  addMiddleware,
-  injectScript,
-}: ConfigSetupOptions): Promise<void> => {
+export const configSetup = async (
+  { command, updateConfig, addMiddleware, injectScript }: ConfigSetupOptions,
+  { navigation }: IntlayerIntegrationOptions = {}
+): Promise<void> => {
   const configuration = getConfiguration();
+  const navigationAliases =
+    navigation === true ? astroNavigation() : navigation || [];
 
   // Prepare once per process start to ensure generated entries exist
   await prepareIntlayer(configuration);
@@ -107,8 +112,9 @@ export const configSetup = async ({
   updateConfig({
     vite: {
       plugins: [
-        viteIntlayerPlugin(),
+        viteIntlayerPlugin({ navigation: navigationAliases }),
         intlayerNoExternalEnvironments(),
+        ...(navigation ? [intlayerAnchorNavigation(configuration)] : []),
       ] as PluginOption[],
       resolve: {
         alias: {

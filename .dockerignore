@@ -55,7 +55,6 @@ examples/
 # Linting and formatting configs (already copied via package manifests)
 .prettierrc.*
 .prettierignore
-.lintstagedrc
 eslint.config.*
 commitlint.config.*
 .oxlintrc.json
@@ -64,7 +63,8 @@ commitlint.config.*
 # TypeScript and build configs at root (packages have their own)
 tsconfig.json
 
-vitest.config.ts
+**/bunfig.toml
+**/*.test-d.*
 **/*.test.*
 **/*.spec.*
 **/*.README.md*

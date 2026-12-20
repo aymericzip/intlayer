@@ -298,5 +298,18 @@ export const startsWithSelfClosingElement = (source: string) =>
   matchSelfClosingElement(source) !== null;
 export const startsWithCustomComponent = (source: string) =>
   matchCustomComponent(source) !== null;
-export const startsWithElement = (source: string) =>
-  startsWithHtmlBlockElement(source) || startsWithSelfClosingElement(source);
+/**
+ * Whether `source` opens with an element complete on its own: closed by its end
+ * tag, or self-closed with `/>`. A bare opening tag followed by text, such as
+ * `<Trans> still works?`, is not — the self-closing scanner accepts it because
+ * the `/` is optional there, which suits a markdown block but not a value.
+ */
+export const startsWithCompleteElement = (source: string): boolean => {
+  if (startsWithHtmlBlockElement(source)) return true;
+
+  const selfClosingMatch = matchSelfClosingElement(source);
+
+  return (
+    selfClosingMatch !== null && selfClosingMatch[0].trimEnd().endsWith('/>')
+  );
+};

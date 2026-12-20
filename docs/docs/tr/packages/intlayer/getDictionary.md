@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-23
-updatedAt: 2026-09-27
+updatedAt: 2026-12-08
 priority: 5
 title: "getDictionary Fonksiyon Dokümantasyonu | intlayer"
 description: "getDictionary ile kendi verdiğiniz bir sözlük nesnesini yorumlayın ve tüm içerik eklentilerini uygulayarak bir locale için içeriğini alın."
@@ -85,7 +85,7 @@ import { getDictionary, t } from "intlayer";
 
 const content = getDictionary(
   {
-    key: "my_key",
+    key: "my-key",
     content: {
       greeting: t({
         tr: "Merhaba",

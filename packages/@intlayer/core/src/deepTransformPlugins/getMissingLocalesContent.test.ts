@@ -1,7 +1,7 @@
+import { describe, expect, it } from 'bun:test';
 import type { ContentNode } from '@intlayer/types/dictionary';
 import * as Locales from '@intlayer/types/locales';
 import * as NodeTypes from '@intlayer/types/nodeType';
-import { describe, expect, it } from 'vitest';
 import { getMissingLocalesContent } from './getMissingLocalesContent';
 
 describe('getMissingLocalesContent', () => {

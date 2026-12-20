@@ -46,25 +46,21 @@ Install the necessary packages using npm:
 
 ```bash packageManager="npm"
 npm install intlayer angular-intlayer
-npm install @angular-builders/custom-esbuild --save-dev
 npx intlayer init
 ```
 
 ```bash packageManager="pnpm"
 pnpm add intlayer angular-intlayer
-pnpm add @angular-builders/custom-esbuild --save-dev
 pnpm intlayer init
 ```
 
 ```bash packageManager="yarn"
 yarn add intlayer angular-intlayer
-yarn add @angular-builders/custom-esbuild --save-dev
 yarn intlayer init
 ```
 
 ```bash packageManager="bun"
 bun add intlayer angular-intlayer
-bun add @angular-builders/custom-esbuild --dev
 bun x intlayer init
 ```
 
@@ -73,17 +69,14 @@ bun x intlayer init
   The core package that provides internationalization tools for configuration management, translation, [content declaration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/content_file.md), transpilation, and [CLI commands](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/index.md).
 
 - **angular-intlayer**
-  The package that integrates Intlayer with Angular application. It provides context providers and hooks for Angular internationalization.
-
-- **@angular-builders/custom-esbuild**
-  Required to customize the esbuild configuration of Angular CLI.
+  The package that integrates Intlayer with Angular application. It provides context providers and hooks for Angular internationalization, and the Angular CLI builders that compile your content.
 
 ### Step 2: Configuration of your project
 
 Create a config file to configure the languages of your application:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import { Locales, type IntlayerConfig } from 'intlayer';
+import { Locales, type IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   internationalization: {
@@ -104,33 +97,23 @@ export default config;
 
 ### Step 3: Integrate Intlayer in Your Angular Configuration
 
-To integrate Intlayer with the Angular CLI, you need to use a custom builder. This guide assumes you are using Vite/esbuild (default for Angular 22 projects).
-
-First, modify your `angular.json` to use the custom esbuild builder. Update the `build` and `serve` configurations:
+In `angular.json`, point the `build`, `serve` and `test` targets to the Intlayer builders (`intlayer init` does it for you):
 
 ```json5 fileName="angular.json"
 {
   projects: {
-    'your-app-name': {
+    "your-app-name": {
       architect: {
         build: {
-          builder: '@angular-builders/custom-esbuild:application', // replace "@angular/build:application"
-          options: {
-            define: {
-              'process.env': '{}',
-            },
-            plugins: ['./esbuild.plugins.ts'],
-            browser: 'src/main.ts',
-            // ...
-          },
+          builder: "angular-intlayer:application", // replace "@angular/build:application"
+          // ...
         },
         serve: {
-          builder: '@angular-builders/custom-esbuild:dev-server', // replace "@angular/build:dev-server"
-          options: {
-            prebundle: {
-              exclude: ['@intlayer/config/built'],
-            },
-          },
+          builder: "angular-intlayer:dev-server", // replace "@angular/build:dev-server"
+          // ...
+        },
+        test: {
+          builder: "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
         },
       },
     },
@@ -138,58 +121,48 @@ First, modify your `angular.json` to use the custom esbuild builder. Update the 
 }
 ```
 
-> Make sure to replace `your-app-name` with the actual name of your project in `angular.json`.
-
-Next, create a `esbuild.plugins.ts` file at the root of your project:
-
-```typescript fileName="esbuild.plugins.ts"
-import { intlayerEsbuildPlugin } from 'angular-intlayer/esbuild';
-
-export default [intlayerEsbuildPlugin()];
-```
-
-> The `intlayerEsbuildPlugin` function configures esbuild with Intlayer. It injects the plugin to handle content declaration files and sets up configurations for optimal performance.
+These builders run the Angular ones with the Intlayer plugin: your content declarations are built with the app, rebuilt while `ng serve` runs, and available to `ng test`. Other esbuild plugins go in the `plugins` option of the `build` target.
 
 ### Step 4: Declare Your Content
 
 Create and manage your content declarations to store translations:
 
 ```tsx fileName="src/app/app.content.ts" contentDeclarationFormat=["typescript", "esm", "cjs"]
-import { t, type Dictionary } from 'intlayer';
+import { t, type Dictionary } from "intlayer";
 
 const appContent = {
-  key: 'app',
+  key: "app",
   content: {
     title: t({
-      en: 'Hello',
-      fr: 'Bonjour',
-      es: 'Hola',
+      en: "Hello",
+      fr: "Bonjour",
+      es: "Hola",
     }),
     congratulations: t({
-      en: 'Congratulations! Your app is running. 🎉',
+      en: "Congratulations! Your app is running. 🎉",
       fr: "Félicitations! Votre application est en cours d'exécution. 🎉",
-      es: '¡Felicidades! Tu aplicación está en ejecución. 🎉',
+      es: "¡Felicidades! Tu aplicación está en ejecución. 🎉",
     }),
     exploreDocs: t({
-      en: 'Explore the Docs',
-      fr: 'Explorer les Docs',
-      es: 'Explorar los Docs',
+      en: "Explore the Docs",
+      fr: "Explorer les Docs",
+      es: "Explorar los Docs",
     }),
     learnWithTutorials: t({
-      en: 'Learn with Tutorials',
-      fr: 'Apprendre avec les Tutoriels',
-      es: 'Aprender con los Tutorios',
+      en: "Learn with Tutorials",
+      fr: "Apprendre avec les Tutoriels",
+      es: "Aprender con los Tutorios",
     }),
-    cliDocs: 'CLI Docs',
+    cliDocs: "CLI Docs",
     angularLanguageService: t({
-      en: 'Angular Language Service',
-      fr: 'Service de Langage Angular',
-      es: 'Servicio de Lenguaje Angular',
+      en: "Angular Language Service",
+      fr: "Service de Langage Angular",
+      es: "Servicio de Lenguaje Angular",
     }),
-    angularDevTools: 'Angular DevTools',
-    github: 'Github',
-    twitter: 'Twitter',
-    youtube: 'Youtube',
+    angularDevTools: "Angular DevTools",
+    github: "Github",
+    twitter: "Twitter",
+    youtube: "Youtube",
   },
 } satisfies Dictionary;
 
@@ -205,10 +178,10 @@ export default appContent;
 To utilize Intlayer's internationalization features throughout your Angular application, you need to provide Intlayer in your application configuration.
 
 ```typescript fileName="src/app/app.config.ts"
-import { ApplicationConfig } from '@angular/core';
-import { provideRouter } from '@angular/router';
-import { provideIntlayer } from 'angular-intlayer';
-import { routes } from './app.routes';
+import { ApplicationConfig } from "@angular/core";
+import { provideRouter } from "@angular/router";
+import { provideIntlayer } from "angular-intlayer";
+import { routes } from "./app.routes";
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -221,19 +194,19 @@ export const appConfig: ApplicationConfig = {
 Then, you can use the `useIntlayer` function within any component.
 
 ```typescript fileName="src/app/app.component.ts"
-import { Component } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
-import { useIntlayer } from 'angular-intlayer';
+import { Component } from "@angular/core";
+import { RouterOutlet } from "@angular/router";
+import { useIntlayer } from "angular-intlayer";
 
 @Component({
-  selector: 'app-root',
+  selector: "app-root",
   standalone: true,
   imports: [RouterOutlet],
-  templateUrl: './app.component.html',
-  styleUrl: './app.component.css',
+  templateUrl: "./app.component.html",
+  styleUrl: "./app.component.css",
 })
 export class AppComponent {
-  content = useIntlayer('app');
+  content = useIntlayer("app");
 }
 ```
 
@@ -255,17 +228,20 @@ To change the language of your content, you can use the `setLocale` function pro
 Create a component to switch between languages:
 
 ```typescript fileName="src/app/locale-switcher.component.ts"
-import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { useLocale } from 'angular-intlayer';
+import { Component } from "@angular/core";
+import { CommonModule } from "@angular/common";
+import { useLocale } from "angular-intlayer";
 
 @Component({
-  selector: 'app-locale-switcher',
+  selector: "app-locale-switcher",
   standalone: true,
   imports: [CommonModule],
   template: `
     <div class="locale-switcher">
-      <select [value]="locale()" (change)="setLocale($any($event.target).value)">
+      <select
+        [value]="locale()"
+        (change)="setLocale($any($event.target).value)"
+      >
         @for (loc of availableLocales; track loc) {
           <option [value]="loc">{{ loc }}</option>
         }
@@ -285,20 +261,20 @@ export class LocaleSwitcherComponent {
 Then, use this component in your `app.component.ts`:
 
 ```typescript fileName="src/app/app.component.ts"
-import { Component } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
-import { useIntlayer } from 'angular-intlayer';
-import { LocaleSwitcherComponent } from './locale-switcher.component';
+import { Component } from "@angular/core";
+import { RouterOutlet } from "@angular/router";
+import { useIntlayer } from "angular-intlayer";
+import { LocaleSwitcherComponent } from "./locale-switcher.component";
 
 @Component({
-  selector: 'app-root',
+  selector: "app-root",
   standalone: true,
   imports: [RouterOutlet, LocaleSwitcherComponent],
-  templateUrl: './app.component.html',
-  styleUrl: './app.component.css',
+  templateUrl: "./app.component.html",
+  styleUrl: "./app.component.css",
 })
 export class AppComponent {
-  content = useIntlayer('app');
+  content = useIntlayer("app");
 }
 ```
 
@@ -317,7 +293,7 @@ Ensure your TypeScript configuration includes the autogenerated types.
   // ... Your existing TypeScript configurations
   include: [
     // ... Your existing TypeScript configurations
-    '.intlayer/**/*.ts', // Include the auto-generated types
+    ".intlayer/**/*.ts", // Include the auto-generated types
   ],
 }
 ```

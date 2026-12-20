@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-02
 priority: 5
 title: "intlayer fill: terjemahkan kamus dengan AI"
 description: "Lengkapi terjemahan yang hilang, audit yang sudah ada, dan terjemahkan kamus Intlayer dengan AI dari CLI, secara lokal atau di CI."
@@ -45,6 +45,7 @@ Perintah ini menganalisis file deklarasi konten Anda untuk potensi masalah seper
 - Membagi file JSON besar menjadi chunk untuk tetap berada dalam batas jendela konteks model AI.
 - Mencoba ulang terjemahan jika format output salah.
 - Menggabungkan konteks spesifik aplikasi dan file untuk meningkatkan akurasi terjemahan.
+- Untuk konten yang diekstrak oleh compiler, mengirim komponen sumber bersama string-nya, sehingga setiap string diterjemahkan dengan mengetahui di mana ia ditampilkan (tombol, judul, placeholder…).
 - Mempertahankan terjemahan yang ada dengan tidak menimpanya.
 - Memproses file, chunk, dan locale secara paralel menggunakan sistem antrian untuk meningkatkan kecepatan.
 
@@ -172,6 +173,8 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 - **`--build`**: Bangun kamus sebelum melakukan push untuk memastikan konten terbaru. True akan memaksa build, false akan melewati build, undefined akan mengizinkan penggunaan cache dari build.
 
 - **`--skip-metadata`**: Lewati pengisian metadata yang hilang (deskripsi, judul, tag) untuk kamus.
+
+- **`--no-component-context`**: Jangan kirim komponen sumber dari kamus yang diekstrak compiler ke AI. Secara default, kode komponen (dipotong hingga 30.000 karakter) dilampirkan ke permintaan terjemahan sebagai konteks.
 
 **Opsi log:**
 

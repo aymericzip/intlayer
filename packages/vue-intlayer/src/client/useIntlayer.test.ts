@@ -1,9 +1,9 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'bun:test';
 import { createApp } from 'vue';
 import { useIntlayer } from './useIntlayer';
 
-vi.mock('../getIntlayer', () => ({
-  getIntlayer: vi.fn(() => ({
+vi.mock('../readIntlayer', () => ({
+  readIntlayer: vi.fn(() => ({
     title: 'Hello World',
     // Simulates a plain callable content node (enumeration/condition/
     // gender/insertion accessors compile down to plain functions, not

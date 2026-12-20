@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-23
-updatedAt: 2026-09-27
+updatedAt: 2026-12-08
 priority: 5
 title: Tài liệu hàm getDictionary | intlayer
 description: "Dùng getDictionary để diễn giải một đối tượng từ điển do bạn truyền vào và lấy nội dung cho một locale, áp dụng mọi plugin nội dung."
@@ -85,7 +85,7 @@ import { getDictionary, t } from "intlayer";
 
 const content = getDictionary(
   {
-    key: "my_key",
+    key: "my-key",
     content: {
       greeting: t({
         vi: "Xin chào",

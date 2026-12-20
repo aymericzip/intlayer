@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-08-04
+updatedAt: 2026-12-07
 priority: 8
 title: "वेरिएंट: A/B टेस्ट और वैकल्पिक कंटेंट"
 description: "Intlayer वेरिएंट से नामित वैकल्पिक कंटेंट घोषित करें, A/B टेस्ट, मौसमी बैनर, फ़ीचर फ़्लैग या उपयोगकर्ता-विशिष्ट टेक्स्ट के लिए।"
@@ -18,18 +18,21 @@ slugs:
   - concept
   - variants
 history:
-  - version: 9.0.0
-    date: 2026-06-12
-    changes: "वैरिएंट सुविधा का रिलीज़"
-  - version: 9.1.0
-    date: 2026-06-26
-    changes: "`variant` अब एक स्ट्रिंग या ऑब्जेक्ट स्वीकार करता है, पूर्व `meta` / गतिशील रिकॉर्ड को ऑब्जेक्ट वेरिएंट के रूप में घोषित किया जाता है"
-  - version: 9.1.1
-    date: 2026-07-31
-    changes: "वेरिएंट केवल उन्हीं कुंजियों को घोषित करता है जिन्हें वह ओवरराइड करता है; अघोषित वेरिएंट डिफ़ॉल्ट प्रविष्टि पर वापस आ जाते हैं"
+  - version: 9.10.0
+    date: 2026-12-07
+    changes: "वैरिएंट के साझा chunk और सर्वर-रेंडर लोडिंग का विवरण जोड़ा"
   - version: 9.1.2
     date: 2026-08-04
     changes: "प्रोवाइडर एक परिवेशी `variant` प्रॉप स्वीकार करते हैं; सेलेक्टर एक क्रमित वरीयता शृंखला स्वीकार करते हैं"
+  - version: 9.1.1
+    date: 2026-07-31
+    changes: "वेरिएंट केवल उन्हीं कुंजियों को घोषित करता है जिन्हें वह ओवरराइड करता है; अघोषित वेरिएंट डिफ़ॉल्ट प्रविष्टि पर वापस आ जाते हैं"
+  - version: 9.1.0
+    date: 2026-06-26
+    changes: "`variant` अब एक स्ट्रिंग या ऑब्जेक्ट स्वीकार करता है, पूर्व `meta` / गतिशील रिकॉर्ड को ऑब्जेक्ट वेरिएंट के रूप में घोषित किया जाता है"
+  - version: 9.0.0
+    date: 2026-06-12
+    changes: "वैरिएंट सुविधा का रिलीज़"
 author: aymericzip
 ---
 
@@ -654,11 +657,11 @@ useIntlayer("hero-banner", { variant: "summer" });
 
 `variant` प्रॉप तीन रूप स्वीकार करता है:
 
-| रूप                                                       | अर्थ                             |
-| --------------------------------------------------------- | -------------------------------- |
+| रूप                                                        | अर्थ                         |
+| --------------------------------------------------------- | --------------------------- |
 | `variant="school1"`                                       | हर कुंजी के लिए एक नामित वैरिएंट |
-| `variant={["school1", "default"]}`                        | एक क्रमित वरीयता शृंखला          |
-| `variant={{ "hero-banner": "school1", default: "base" }}` | प्रति डिक्शनरी कुंजी एक वैरिएंट  |
+| `variant={["school1", "default"]}`                        | एक क्रमित वरीयता शृंखला        |
+| `variant={{ "hero-banner": "school1", default: "base" }}` | प्रति डिक्शनरी कुंजी एक वैरिएंट   |
 
 #### वरीयता शृंखला
 
@@ -711,9 +714,9 @@ const dictionary = {
 export default dictionary;
 ```
 
-`static`, `dynamic` और `fetch` मोड के विवरण के लिए [बंडल ऑप्टिमाइज़ेशन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/bundle_optimization.md) देखें।
+`dynamic` मोड में हर वैरिएंट हर locale के लिए अपने chunk में भेजा जाता है, और एक जैसे कंटेंट वाले वैरिएंट (जैसे `variant: ["school1", "school2"]`) एक chunk साझा करते हैं। जिस वैरिएंट को key घोषित नहीं करती, वह उसका `default` chunk लोड करता है। सर्वर पर रेंडर हुए पेज पर, पेज द्वारा पढ़े गए वैरिएंट उसके साथ ही आते हैं, देखें [लोड ऑप्टिमाइज़ेशन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/load_optimization.md)।
 
-- [बंडल ऑप्टिमाइज़ेशन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/bundle_optimization.md)
+`static`, `dynamic` और `fetch` मोड के विवरण के लिए [बंडल ऑप्टिमाइज़ेशन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/bundle_optimization.md) देखें।
 
 ## विशिष्ट उपयोग-मामले
 

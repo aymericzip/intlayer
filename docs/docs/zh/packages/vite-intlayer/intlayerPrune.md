@@ -39,8 +39,7 @@ author: aymericzip
 
 通过您的 Intlayer 配置启用剪枝，主插件会处理一切：
 
-```ts
-// intlayer.config.ts
+```ts fileName="intlayer.config.ts"
 import { defineConfig } from "intlayer";
 
 export default defineConfig({
@@ -50,8 +49,7 @@ export default defineConfig({
 });
 ```
 
-```ts
-// vite.config.ts
+```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
 
@@ -64,8 +62,7 @@ export default defineConfig({
 
 如果您是手动组合插件堆栈，`intlayerPrune` 和 `intlayerMinify` 共享一个 `PruneContext` 对象，该对象必须创建一次并传递给两者：
 
-```ts
-// vite.config.ts
+```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import { intlayerPrune, intlayerMinify } from "vite-intlayer";
 import { createPruneContext } from "@intlayer/babel";

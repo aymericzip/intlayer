@@ -8,8 +8,8 @@ import {
   installModule,
 } from '@nuxt/kit';
 import type { NuxtModule } from '@nuxt/schema';
+import type { NuxtI18nOptions } from '@nuxtjs/i18n';
 import nuxtIntlayerModule from 'nuxt-intlayer';
-import type { NuxtI18nOptions } from './types';
 
 /** Specifier of the client runtime, as auto-imports and the registry see it. */
 const RUNTIME_MODULE = '@intlayer/nuxtjs-i18n/runtime';
@@ -55,39 +55,42 @@ const AUTO_IMPORTS = [
  * });
  * ```
  */
-export const nuxtjsI18nModule: NuxtModule<NuxtI18nOptions> =
-  defineNuxtModule<NuxtI18nOptions>({
-    meta: {
-      name: '@intlayer/nuxtjs-i18n',
-      configKey: 'i18n',
-    },
-    setup: async (_options, nuxt) => {
-      const resolver = createResolver(import.meta.url);
+export const nuxtjsI18nModule: NuxtModule<
+  NuxtI18nOptions,
+  NuxtI18nOptions,
+  false
+> = defineNuxtModule<NuxtI18nOptions>({
+  meta: {
+    name: '@intlayer/nuxtjs-i18n',
+    configKey: 'i18n',
+  },
+  setup: async (_options, nuxt) => {
+    const resolver = createResolver(import.meta.url);
 
-      await installModule(nuxtIntlayerModule, {
-        compatCallers: NUXTJS_I18N_CALLERS,
-      });
+    await installModule(nuxtIntlayerModule, {
+      compatCallers: NUXTJS_I18N_CALLERS,
+    });
 
-      nuxt.options.alias['#i18n'] = RUNTIME_MODULE;
+    nuxt.options.alias['#i18n'] = RUNTIME_MODULE;
 
-      addImports(AUTO_IMPORTS.map((name) => ({ name, from: RUNTIME_MODULE })));
+    addImports(AUTO_IMPORTS.map((name) => ({ name, from: RUNTIME_MODULE })));
 
-      addComponent({
-        name: 'NuxtLinkLocale',
-        export: 'NuxtLinkLocale',
-        filePath: RUNTIME_MODULE,
-      });
+    addComponent({
+      name: 'NuxtLinkLocale',
+      export: 'NuxtLinkLocale',
+      filePath: RUNTIME_MODULE,
+    });
 
-      // Appended: it must run after nuxt-intlayer's plugin, which installs
-      // the intlayer client (`addPlugin` prepends by default).
-      addPlugin(
-        {
-          src: resolver.resolve('./runtime/nuxtPlugin'),
-          mode: 'all',
-        },
-        { append: true }
-      );
-    },
-  });
+    // Appended: it must run after nuxt-intlayer's plugin, which installs
+    // the intlayer client (`addPlugin` prepends by default).
+    addPlugin(
+      {
+        src: resolver.resolve('./runtime/nuxtPlugin'),
+        mode: 'all',
+      },
+      { append: true }
+    );
+  },
+});
 
 export default nuxtjsI18nModule;

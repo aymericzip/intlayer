@@ -1,5 +1,5 @@
+import { describe, expect, it } from 'bun:test';
 import { Locales } from 'intlayer';
-import { describe, expect, it } from 'vitest';
 import { resolveRedirectTarget } from './useNavigateToRedirectUrl';
 
 const ORIGIN = 'https://app.intlayer.org';

@@ -36,6 +36,7 @@ export const CodeBlockShiki = (async ({
 
   return (
     <div
+      // oxlint-disable-next-line react/no-danger -- Shiki escapes code before highlighting it
       dangerouslySetInnerHTML={{ __html: out }}
       {...props}
       style={{ backgroundColor: 'transparent' }}

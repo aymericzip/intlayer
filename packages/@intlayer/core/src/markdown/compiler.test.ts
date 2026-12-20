@@ -1,4 +1,5 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
+import { parseMarkdown, renderMarkdownAst } from './compiler';
 import { compile, type MarkdownContext, type MarkdownRuntime } from './index';
 
 // Simple mock runtime that returns objects for elements
@@ -282,6 +283,27 @@ describe('Markdown Core Compiler', () => {
     expect(html).not.toContain('<Tab label="b"></Tab>');
   });
 
+  it('should keep the relative indentation of a fenced block nested in <Tabs> and <Tab>', () => {
+    const markdown = [
+      '<Tabs>',
+      '  <Tab label="React">',
+      '    Override nodes locally:',
+      '',
+      '    ```tsx',
+      '    {content.use({',
+      '      h1: Heading,',
+      '    })}',
+      '    ```',
+      '',
+      '  </Tab>',
+      '</Tabs>',
+    ].join('\n');
+    const html = (compile(markdown, ctx) as any).toString();
+
+    expect(html).toContain('lang-tsx');
+    expect(html).toContain('{content.use({\n  h1: Heading,\n})}');
+  });
+
   it('should read an element indented by four spaces as an indented code block', () => {
     const html = (compile('    <div>code</div>\n', ctx) as any).toString();
 
@@ -314,5 +336,52 @@ describe('Markdown Core Compiler', () => {
     compile(markdown, ctx);
 
     expect(performance.now() - start).toBeLessThan(500);
+  });
+});
+
+describe('Markdown alert blockquote', () => {
+  it('should render the alert header once when a parsed AST is rendered repeatedly', () => {
+    const parsedMarkdown = parseMarkdown(
+      '> [!WARNING]\n> Keep secrets server side.',
+      ctx
+    );
+
+    renderMarkdownAst(parsedMarkdown, ctx);
+    renderMarkdownAst(parsedMarkdown, ctx);
+    const output = String(renderMarkdownAst(parsedMarkdown, ctx));
+
+    expect(output.match(/<header[ >]/g)).toHaveLength(1);
+    expect(output).toContain('className="markdown-alert-warning"');
+  });
+});
+
+describe('Markdown attribute values', () => {
+  const getTitleAttribute = (markdown: string) =>
+    (parseMarkdown(markdown, ctx).ast[0] as { attrs: { title: unknown } }).attrs
+      .title;
+
+  it('should keep a value opening with a bare tag as text', () => {
+    expect(
+      getTitleAttribute(
+        '<Question title="<Trans> コンポーネントは引き続き動作しますか？">\nAnswer\n</Question>'
+      )
+    ).toBe('<Trans> コンポーネントは引き続き動作しますか？');
+  });
+
+  it('should parse a value opening with a complete element as markup', () => {
+    expect(
+      Array.isArray(
+        getTitleAttribute(
+          '<Question title="<b>Bold</b> question">\nAnswer\n</Question>'
+        )
+      )
+    ).toBe(true);
+    expect(
+      Array.isArray(
+        getTitleAttribute(
+          '<Question title="<Icon /> question">\nAnswer\n</Question>'
+        )
+      )
+    ).toBe(true);
   });
 });

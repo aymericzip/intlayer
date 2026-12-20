@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { intlayerVueExtract } from './vue-intlayer-extract';
 
 // ── Shared test utilities ────────────────────────────────────────────────────
@@ -453,7 +453,7 @@ describe('intlayerVueExtract – onExtract callback', () => {
 
 // ─── Full SFC transformation snapshots ───────────────────────────────────────
 // These tests document the exact before → after output.
-// Run `vitest --update-snapshots` to refresh.
+// Run `bun test --update-snapshots` to refresh.
 
 describe('transformation snapshot – Vue SFC', () => {
   it('transforms a component with template text, attributes and script strings', async () => {
@@ -586,5 +586,35 @@ const title = 'Welcome home';
     expect(result?.code).toContain("'John Doe'");
     expect(result?.code).not.toContain('content.johnDoe');
     expect(result?.code).toContain('welcomeHome');
+  });
+});
+
+describe('intlayerVueExtract – attribute predicate', () => {
+  it('passes components under their PascalCase name', () => {
+    const seenElements: Array<string | undefined> = [];
+
+    const result = intlayerVueExtract(
+      `
+<template>
+  <settings-row hint="Applies to every window" />
+  <div hint="Not a component prop" />
+</template>
+`,
+      '/src/HelloWorld.vue',
+      {
+        packageName: 'vue-intlayer',
+        dictionaryKey: 'hello-world',
+        shouldExtract,
+        generateKey,
+        isTranslatableAttribute: (elementName, attributeName) => {
+          seenElements.push(elementName);
+          return attributeName === 'hint' && elementName === 'SettingsRow';
+        },
+      }
+    );
+
+    expect(seenElements).toEqual(['SettingsRow', 'div']);
+    expect(result?.code).toContain(':hint="content.appliesToEveryWindow"');
+    expect(result?.code).toContain('<div hint="Not a component prop" />');
   });
 });

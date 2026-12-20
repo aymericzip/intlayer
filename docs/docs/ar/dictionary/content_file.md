@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-09-27
+updatedAt: 2026-11-25
 priority: 8
 title: "ملفات تعريف المحتوى (.content.ts)"
 description: "عرّف محتواك متعدد اللغات في ملفات .content بجانب مكوّناتك: الصيغ المدعومة، وامتدادات الملفات، وكيف يعثر عليها Intlayer."
@@ -13,6 +13,9 @@ slugs:
   - concept
   - content
 history:
+  - version: 9.9.0
+    date: 2026-11-25
+    changes: "إضافة رابط إلى دليل التحقق بالمخططات"
   - version: 9.1.0
     date: 2026-07-30
     changes: "تم تقديم محتوى يعتمد على الاختيار"
@@ -414,7 +417,7 @@ export default {
 
 #### `schema` (SchemaKeys)
 
-مخطط محتوى القاموس. إذا تم تعيينه، سيتم التحقق من صحة المحتوى مقابل هذا المخطط. يتيح لك ذلك فرض بنية محددة لمحتوى قاموسك باستخدام مخططات التحقق المخصصة المحددة في تكوين Intlayer الخاص بك.
+اسم مخطط معرّف في الحقل `schemas` ضمن إعدادات Intlayer. عند تعيينه، يتم التحقق من المحتوى مقابل هذا المخطط لكل لغة أثناء البناء، وتُضاف إليه الأنواع منه في محررك. راجع [التحقق من القواميس باستخدام المخططات](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/schema.md).
 
 **مثال:**
 
@@ -830,8 +833,7 @@ fileContent: file("./path/to/content.txt");
 
 ملف المحتوى يصدر كائنًا افتراضيًا يفي بنوع `Dictionary`:
 
-```typescript
-// example.content.ts
+```typescript fileName="example.content.ts"
 import { t, cond, nest, md, insert, file } from "intlayer";
 
 export default {
@@ -953,8 +955,7 @@ content:
 
 للقواميس حسب اللغة، حدد خاصية `locale`:
 
-```typescript
-// welcome-page.en.content.ts
+```typescript fileName="welcome-page.en.content.ts"
 export default {
   key: "welcome-page",
   locale: "en",
@@ -967,8 +968,7 @@ export default {
 } satisfies Dictionary;
 ```
 
-```typescript
-// welcome-page.fr.content.ts
+```typescript fileName="welcome-page.fr.content.ts"
 export default {
   key: "welcome-page",
   locale: "fr",

@@ -9,7 +9,7 @@ import type {
   IInterpreterPluginState,
   NodeProps,
 } from './getContent';
-import { getIntlayer } from './getIntlayer';
+import { readIntlayer } from './getIntlayer';
 
 export type GetNestingResult<
   K extends DictionaryKeys,
@@ -38,7 +38,7 @@ export const getNesting = <const K extends DictionaryKeys, const P>(
   path?: P extends ValidDotPathsFor<K> ? P : never,
   props?: NodeProps
 ): GetNestingResult<K, P> => {
-  const dictionary = getIntlayer(dictionaryKey, props?.locale, props?.plugins);
+  const dictionary = readIntlayer(dictionaryKey, props?.locale, props?.plugins);
 
   if (typeof path === 'string') {
     const pathArray = (path as string).split('.');

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-24
-updatedAt: 2026-10-08
+updatedAt: 2026-12-12
 priority: 9
 title: "Astro + Vue i18n - あなたのアプリを翻訳する完全ガイド"
 description: "Vue アイランドを使う Astro に Intlayer を導入：翻訳済みコンポーネント、ローカライズされたルートと hreflang、コンポーネント単位の型付きコンテンツ。"
@@ -20,6 +20,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-astro-template
 applicationShowcase: https://intlayer-astro-template.vercel.app
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "ローカライズされたリンクを追加：`localizeHref`、`localize`、`navigation` オプション"
   - version: 9.5.5
     date: 2026-09-19
     changes: "Astro ページでの astro-intlayer の useIntlayer / useLocale フックの使用"
@@ -119,9 +122,9 @@ Intlayer は単なる i18n ソリューションではなく、**セルフホス
 GitHub で [アプリケーションテンプレート](https://github.com/aymericzip/intlayer-astro-template)を表示。
 
 <Steps>
-<Step number={1} title="依存関係のインストール">
+<Step number={1} title="`intlayer init` によるクイックセットアップ">
 
-お好みのパッケージマネージャーを使用して、必要なパッケージをインストールします：
+プロジェクトのルートで `init` コマンドを実行します：
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -139,9 +142,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` フラグはオプションです。AI エージェントの場合は `intlayer-cli init` を使用してください。
+フレームワークとパッケージマネージャーを検出したうえで、次の処理を行います：
 
-> このコマンドは環境を検出し、必要なパッケージをインストールします。例えば：
+- スタックに合った Intlayer パッケージをインストールする
+- 設定ファイル `intlayer.config.ts` を作成する
+- Intlayer の型を `tsconfig.json` に、`.intlayer` を `.gitignore` に追加する
+- `astro.config.mjs` に `intlayer()` インテグレーションを追加する
+- プロジェクトで ESLint、oxlint、Prettier を使っている場合、Intlayer の lint プラグインと Prettier プラグインを登録する
+
+`--interactive` を付けると、ロケールを URL にどう含めるか、コンテンツをどう宣言するかも質問され、その後でオプションのツールを追加できます：AI 翻訳、GitHub Actions ワークフロー、エージェント用 skills、MCP サーバー、VS Code 拡張機能、CMS。
+
+> AI エージェントや CI ジョブはプロンプトに回答できません。`--interactive` を付けずに `npx intlayer init` を実行してください。
+
+設定済みの項目はスキップされるため、何度実行しても安全です。すべてのオプションとサブコマンドは [`init` コマンドのリファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/init.md) を参照してください。
+
+- [`init` コマンドのリファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/init.md)
+
+`init` を実行した場合、ステップ 2 から 4 は完了しています。生成されたファイルを確認し、`intlayer.config.ts` にロケールを追加してから、ステップ 5 に進んでください。
+
+</Step>
+<Step number={2} title="Intlayer パッケージのインストール">
+
+パッケージマネージャーでパッケージをインストールします：
 
 ```bash packageManager="npm"
 npm install intlayer astro-intlayer vue vue-intlayer @astrojs/vue
@@ -175,7 +197,7 @@ bun add intlayer astro-intlayer vue vue-intlayer @astrojs/vue
   Vueコンポーネントアイランドの使用を可能にする公式のAstro統合。
 
 </Step>
-<Step number={2} title="プロジェクトの設定">
+<Step number={3} title="プロジェクトの設定">
 
 ### アーキテクチャ
 
@@ -226,7 +248,7 @@ export default config;
 - [設定ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)
 
 </Step>
-<Step number={3} title="Astro設定へのIntlayerの統合">
+<Step number={4} title="Astro設定へのIntlayerの統合">
 
 Astroの設定にintlayerプラグインとVue統合を追加します。
 
@@ -248,7 +270,7 @@ export default defineConfig({
 > `vue()` 統合により、`client:only="vue"` を通じてVueコンポーネントアイランドを使用できるようになります。
 
 </Step>
-<Step number={4} title="コンテンツの宣言">
+<Step number={5} title="コンテンツの宣言">
 
 翻訳を保存するためのコンテンツ宣言を作成・管理します：
 
@@ -277,7 +299,7 @@ export default appContent;
 - [コンテンツ宣言のドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/content_file.md)
 
 </Step>
-<Step number={5} title="Astroでのコンテンツの使用">
+<Step number={6} title="Astroでのコンテンツの使用">
 
 `astro-intlayer` がエクスポートするフックを使用して、`.astro` ファイルで辞書を利用します。これらは `react-intlayer` と同じシグネチャを共有しており、`useIntlayer("key")` は辞書の内容を返し、`useLocale()` は現在のロケールを引数なしで返します。
 
@@ -365,7 +387,7 @@ const { title } = useIntlayer("app");
 > - **`search-param` または `no-prefix`:** ロケールフォルダは不要です。ロケールは検索パラメータまたはクッキーを通じて処理されます。
 
 </Step>
-<Step number={6} title="Vueアイランドコンポーネントの作成">
+<Step number={7} title="Vueアイランドコンポーネントの作成">
 
 Vueアプリケーションをラップし、サーバーによって検出されたロケールを受け取るアイランドコンポーネントを作成します。コンポーザブルを使用する前に、VueインスタンスにIntlayerプラグインを登録するために `installIntlayer` を呼び出す必要があります。
 
@@ -424,17 +446,90 @@ const { title } = useIntlayer("app");
 
 > `locale` プロップはAstroページ（サーバー検出）から渡され、`installIntlayer` を初期化するために使用されます。これにより、コンポーネントツリー内のすべてのコンポーザブルのロケールがデフォルト設定されます。
 
-</Step>
-<Step number={7} title="言語切り替え機能の追加">
+### 国際化されたリンク
 
-言語切り替え機能はVueアイランドのテンプレート（ステップ6参照）に直接組み込まれています。`vue-intlayer` の `useLocale` を使用し、ユーザーが新しい言語を選択したときにローカライズされたURLに移動します：
+アイランド内の `<a href="/about">` は、フランス語の読者を英語のページへ案内してしまいます。`localizeHref` でリンクをアイランドのロケールにローカライズします。
+
+```vue fileName="src/components/vue/LocalizedLink.vue"
+<script setup lang="ts">
+import { localizeHref } from "intlayer";
+import { useLocale } from "vue-intlayer";
+
+const props = defineProps<{ href: string }>();
+const { locale } = useLocale();
+</script>
+
+<template>
+  <a :href="localizeHref(props.href, locale)"><slot /></a>
+</template>
+```
+
+外部リンク、相対パス（`#faq`、`../`）、ファイル（`/logo.png`）はそのまま残ります。
+
+<Tabs group="localized-link">
+  <Tab label="コンポーネント" value="component">
+
+アイランド内でも同じ方法で `navigate`（`astro:transitions/client`）の遷移先をローカライズします。以下の関数では、`localizedNavigate("/about")` で `/fr/about` に移動します。
+
+```ts fileName="src/lib/localizedNavigate.ts"
+import { navigate } from "astro:transitions/client";
+import { getLocaleFromPath, localizeHref } from "intlayer";
+
+export const localizedNavigate = (
+  href: string,
+  options?: Parameters<typeof navigate>[1]
+) =>
+  navigate(
+    localizeHref(href, getLocaleFromPath(window.location.href)),
+    options
+  );
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+アイランドまたは `<script>` 内で、`navigate`（`astro:transitions/client`）を `localize` でラップします。`localizedNavigate("/about")` で `/fr/about` に移動します。
+
+```ts fileName="src/lib/localizedNavigate.ts"
+import { navigate } from "astro:transitions/client";
+import { localize } from "astro-intlayer/navigation";
+
+export const localizedNavigate = localize(navigate);
+```
+
+- 別のロケールへ移動するには `locale` を渡します。`localize(navigate, { locale: "es" })("/about")` は `/es/about` に移動します。
+
+  </Tab>
+  <Tab label="プラグイン" value="plugin">
+
+`navigation` オプションは、ビルド時にあなたのコードの中だけで、アイランド内の `navigate`（`astro:transitions/client`）と `.astro` ファイルの `<a>` 要素をローカライズします。インポートはそのままで、`navigate("/about")` は `/fr/about` に移動します。
+
+```ts fileName="astro.config.ts"
+import vue from "@astrojs/vue";
+import { intlayer } from "astro-intlayer";
+import { defineConfig } from "astro/config";
+
+export default defineConfig({
+  integrations: [intlayer({ navigation: true }), vue()],
+});
+```
+
+アイランドの `<a>` 要素は引き続き `LocalizedLink` を使います。`.astro` ファイルでは、別の言語へのリンクは `hreflang` でその言語を指定します。`<a href="/about" hreflang="es">` は `/es/about` に移動します。
+
+  </Tab>
+</Tabs>
+
+</Step>
+<Step number={8} title="言語切り替え機能の追加">
+
+言語切り替え機能はVueアイランドのテンプレート（ステップ7参照）に直接組み込まれています。`vue-intlayer` の `useLocale` を使用し、ユーザーが新しい言語を選択したときにローカライズされたURLに移動します：
 
 ```vue fileName="src/components/vue/VueIsland.vue"
 <script setup lang="ts">
 import { useLocale } from "vue-intlayer";
 import { getLocalizedUrl, getLocaleName, type LocalesValues } from "intlayer";
 
-// 前述のステップ6と同じprops/app設定を再利用...
+// 前述のステップ7と同じprops/app設定を再利用...
 
 const {
   locale: currentLocale,
@@ -474,7 +569,7 @@ const {
 > `window.location.href` を介したリダイレクトのために `onLocaleChange` を使用することで、新しい言語のURLが確実に訪問され、Intlayerミドルウェアが言語クッキーを設定して、将来の訪問時にユーザーの好みが記憶されるようになります。
 
 </Step>
-<Step number={8} title="サイトマップとRobots.txt">
+<Step number={9} title="サイトマップとRobots.txt">
 
 Intlayerは、動的にローカライズされたサイトマップとrobots.txtファイルを生成するためのユーティリティを提供します。
 
@@ -535,7 +630,7 @@ export const GET: APIRoute = ({ site }) => {
 ```
 
 </Step>
-<Step number={15} title="Extract the content of your components" isOptional={true}>
+<Step number={10} title="Extract the content of your components" isOptional={true}>
 
 既存のコードベースがある場合、何千ものファイルを手動で変換するのは時間がかかる作業になります。
 
@@ -729,7 +824,7 @@ Astro の組み込み `i18n` オプションはロケールプレフィックス
 </Question>
 <Question title="コンテンツをキーごとに移動する必要がありますか？">
 
-いいえ、必要ありません。`npx intlayer extract` を実行すると、Intlayer はコンポーネントを読み込み、ユーザー向けの文字列を抽出し、それぞれの隣に `.content` ファイルを書き込みます。これにより、文字列をカタログに一つずつコピーする代わりに、差分を確認できます。このガイドのステップ15でその手順を説明しています。
+いいえ、必要ありません。`npx intlayer extract` を実行すると、Intlayer はコンポーネントを読み込み、ユーザー向けの文字列を抽出し、それぞれの隣に `.content` ファイルを書き込みます。これにより、文字列をカタログに一つずつコピーする代わりに、差分を確認できます。このガイドのステップ10でその手順を説明しています。
 
 完全に自動化されたパイプラインの場合、[Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/compiler.md)がビルド時に同じことを行います。変更があるたびに JSX、TSX、Vue、Svelte のソースをスキャンし、辞書を生成し、ホットモジュールリプレイスメントを通じてそれらを同期させます。これにより、手動でキーを管理する必要が全くなくなります。
 
@@ -753,7 +848,7 @@ Astro の組み込み `i18n` オプションはロケールプレフィックス
 </Question>
 <Question title="Vue island 内に別の i18n ライブラリが必要ですか？">
 
-いいえ、必要ありません。`vue-intlayer` は Astro 側と同じ辞書を読み込むため、`vue-i18n` を一緒にインストールする必要はありません。ステップ6では、island コンポーネントがアクティブなロケールを再度解決するのではなく、ページから受け取る様子を示しています。
+いいえ、必要ありません。`vue-intlayer` は Astro 側と同じ辞書を読み込むため、`vue-i18n` を一緒にインストールする必要はありません。ステップ7では、island コンポーネントがアクティブなロケールを再度解決するのではなく、ページから受け取る様子を示しています。
 
 </Question>
 <Question title="island はページがどのロケールでレンダリングされているかをどのように知るのですか？">
@@ -768,14 +863,14 @@ Astro の部分についてははい、ビルド時にレンダリングされ�
 </Question>
 <Question title="ローカライズされたルーティングとロケールスイッチャーはどのように設定しますか？">
 
-ステップ7でスイッチャーについて説明しています。`routing.mode` は URL スキームを決定します: `"prefix-no-default"` (デフォルト、`/about` と `/fr/about`)、`"prefix-all"`、`"no-prefix"`、または `"search-params"`。また、`routing.domains` はロケールを独自のドメインにマッピングします。`getLocalizedUrl` は現在のパスを書き換え、言語を切り替えても読者が同じページに留まるようにします。[設定リファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)をご覧ください。
+ステップ8でスイッチャーについて説明しています。`routing.mode` は URL スキームを決定します: `"prefix-no-default"` (デフォルト、`/about` と `/fr/about`)、`"prefix-all"`、`"no-prefix"`、または `"search-params"`。また、`routing.domains` はロケールを独自のドメインにマッピングします。`getLocalizedUrl` は現在のパスを書き換え、言語を切り替えても読者が同じページに留まるようにします。[設定リファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)をご覧ください。
 
 - [設定リファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)
 
 </Question>
 <Question title="ローカライズされたサイトマップと hreflang タグはどのように生成しますか？">
 
-ステップ8で `sitemap.xml` と `robots.txt` について説明しています。`getMultilingualUrls` は、宣言されたすべてのロケール（検索エンジンが適切な言語バージョンを提供するために使用する `x-default` を含む）の代替 URL を構築します。
+ステップ9で `sitemap.xml` と `robots.txt` について説明しています。`getMultilingualUrls` は、宣言されたすべてのロケール（検索エンジンが適切な言語バージョンを提供するために使用する `x-default` を含む）の代替 URL を構築します。
 
 </Question>
 <Question title="AI を使ってサイトを自動的に翻訳するにはどうすればよいですか？">

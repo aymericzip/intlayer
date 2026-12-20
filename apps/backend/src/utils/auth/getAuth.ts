@@ -6,16 +6,12 @@ import { sendEmail } from '@services/email.service';
 import { resolveSessionEnvironment } from '@services/environment.service';
 import { getOrganizationById } from '@services/organization.service';
 import { getProjectById } from '@services/project.service';
+import { bootstrapFirstSelfHostedUser } from '@services/selfHostedSetup.service';
 import {
   clearZombieSessionContext,
   restoreSessionContext,
 } from '@services/session.service';
-import {
-  countUsers,
-  getUserById,
-  updateUserById,
-} from '@services/user.service';
-import { isSelfHosted } from '@utils/isSelfHosted';
+import { getUserById } from '@services/user.service';
 import { mapOrganizationToAPI } from '@utils/mapper/organization';
 import { mapProjectToAPI } from '@utils/mapper/project';
 import { mapSessionToAPI } from '@utils/mapper/session';
@@ -48,6 +44,8 @@ import type {
 } from '@/types/session.types';
 import type { UserAPI } from '@/types/user.types';
 import { getForgeOAuthProviders } from './forgeOAuthProviders';
+import { assertMailerConfiguredForAuthPath } from './mailerGuard';
+import { assertOAuthProviderConfiguredForAuthPath } from './oAuthProviderGuard';
 
 export type Auth = ReturnType<typeof betterAuth>;
 
@@ -66,6 +64,13 @@ export const getAuthSingleton = (): Auth => {
     throw new Error('Auth not initialized. Call initializeAuth first.');
   }
   return _authSingleton;
+};
+
+/** True for the shared read-only demo account. */
+const isDemoUserEmail = (email: string | null | undefined): boolean => {
+  const demoUserEmail = process.env.DEMO_USER_EMAIL;
+
+  return Boolean(demoUserEmail) && email === demoUserEmail;
 };
 
 export const formatSession = (session: SessionContext): Session => {
@@ -88,6 +93,7 @@ export const formatSession = (session: SessionContext): Session => {
     roles,
     allowedEnvironmentIds: session.allowedEnvironmentIds ?? null,
     allowedLocales: session.allowedLocales ?? null,
+    isDemo: isDemoUserEmail(session.user?.email) ? true : undefined,
     ...(session.session?.id && {
       id: new Types.ObjectId(session.session.id),
     }),
@@ -120,21 +126,8 @@ export const getAuth = (dbClient: MongoClient): Auth => {
         create: {
           // Runs once, immediately after the INSERT
           after: async (user) => {
-            // Self-hosted first-run bootstrap: the very first user created on
-            // an empty instance is promoted to super admin, so a fresh
-            // self-hosted deployment always has an administrator to manage it.
-            // better-auth writes through the raw MongoDB adapter (bypassing the
-            // Mongoose `role` default), so the role is set explicitly here via
-            // the Mongoose service. `countUsers` is 1 right after this insert.
-            if (isSelfHosted()) {
-              const userCount = await countUsers({});
-              if (userCount === 1) {
-                await updateUserById(user.id, { role: 'admin' });
-                logger.info('First user promoted to super admin', {
-                  email: user.email,
-                });
-              }
-            }
+            // Self-hosted first run: super admin + workspace for the first user
+            await bootstrapFirstSelfHostedUser(user);
 
             if (!user?.emailVerified) return;
 
@@ -154,6 +147,10 @@ export const getAuth = (dbClient: MongoClient): Auth => {
     },
 
     hooks: {
+      before: createAuthMiddleware(async (ctx) => {
+        assertMailerConfiguredForAuthPath(ctx.path);
+        assertOAuthProviderConfiguredForAuthPath(ctx.path, ctx.body);
+      }),
       after: createAuthMiddleware(async (ctx) => {
         const { path, context } = ctx;
 

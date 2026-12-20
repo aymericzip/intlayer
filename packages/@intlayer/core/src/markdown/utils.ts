@@ -199,13 +199,12 @@ export const normalizeWhitespace = (source: string): string => {
 
 /**
  * Safely remove a uniform leading indentation from lines, but do NOT touch
- * the content inside fenced code blocks (``` or ~~~).
+ * the content inside fenced code blocks (``` or ~~~) beyond that amount.
  *
- * Inside a fenced block the structural indentation is irrelevant: what matters
- * is the indentation of the opening fence itself, which is the only amount
- * CommonMark strips from the code lines. A block nested in an indented HTML
- * element but written with its fence at column 0 therefore keeps its code
- * verbatim, instead of losing the first level of indentation.
+ * Code lines lose exactly what their opening fence line lost, so the fence and
+ * its code stay aligned through every nesting level (`<Tabs>` > `<Tab>`): each
+ * level strips its own structural indentation once. A fence written at column 0
+ * inside an indented element keeps its code verbatim.
  */
 export const trimLeadingWhitespaceOutsideFences = (
   text: string,
@@ -215,8 +214,8 @@ export const trimLeadingWhitespaceOutsideFences = (
 
   const lines = text.split('\n');
 
-  /** Indentation and marker of the fence currently open, if any. */
-  let openFence: { indentation: string; marker: string } | null = null;
+  /** Marker of the fence currently open and the prefix removed from it. */
+  let openFence: { marker: string; strippedPrefix: string } | null = null;
 
   const removePrefix = (line: string, prefix: string): string =>
     prefix && line.startsWith(prefix) ? line.slice(prefix.length) : line;
@@ -228,17 +227,21 @@ export const trimLeadingWhitespaceOutsideFences = (
       const fenceMatch = line.match(FENCE_DELIMITER_R);
 
       if (!openFence) {
-        if (fenceMatch)
-          openFence = { indentation: fenceMatch[1]!, marker: fenceMatch[2]! };
+        if (fenceMatch) {
+          openFence = {
+            marker: fenceMatch[2]!,
+            strippedPrefix: line.startsWith(whitespace) ? whitespace : '',
+          };
+        }
         return removePrefix(line, whitespace);
       }
 
       const isClosingFence = fenceMatch?.[2]?.startsWith(openFence.marker);
-      const { indentation } = openFence;
+      const { strippedPrefix } = openFence;
 
       if (isClosingFence) openFence = null;
 
-      return removePrefix(line, indentation);
+      return removePrefix(line, strippedPrefix);
     })
     .join('\n');
 
@@ -707,7 +710,7 @@ export const parseBlock = (
   const isCurrentlyInline = state.inline || false;
   state.inline = false;
   const normalizedChildren = trimEnd(children);
-  const needsTerminator = /\n\n$/.test(normalizedChildren) === false;
+  const needsTerminator = normalizedChildren.endsWith('\n\n') === false;
   const blockInput = needsTerminator
     ? normalizedChildren.endsWith('\n')
       ? `${normalizedChildren}\n`

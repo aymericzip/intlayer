@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-02
 priority: 5
 title: "intlayer fill: tłumaczenie słowników z AI"
 description: "Uzupełniaj brakujące tłumaczenia, sprawdzaj istniejące i tłumacz słowniki Intlayer za pomocą AI z CLI, lokalnie lub w CI."
@@ -45,6 +45,7 @@ To polecenie analizuje Twoje pliki deklaracji treści pod kątem potencjalnych p
 - Dzieli duże pliki JSON na fragmenty, aby pozostać w granicach kontekstu modelu AI.
 - Ponawia tłumaczenie, jeśli format wyjściowy jest nieprawidłowy.
 - Zawiera kontekst specyficzny dla aplikacji i pliku, aby poprawić dokładność tłumaczenia.
+- W przypadku treści wyodrębnionych przez kompilator wysyła komponent źródłowy razem ze stringami, aby każdy z nich był tłumaczony ze świadomością, gdzie jest wyświetlany (przycisk, nagłówek, placeholder…).
 - Zachowuje istniejące tłumaczenia, nie zastępując ich.
 - Przetwarza pliki, fragmenty i lokalizacje równolegle przy użyciu systemu kolejki, aby zwiększyć szybkość.
 
@@ -172,6 +173,8 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 - **`--build`**: Buduj słowniki przed wysłaniem, aby zapewnić aktualność zawartości. Wartość true wymusi budowanie, false pominie budowanie, undefined pozwoli na użycie pamięci podręcznej budowania.
 
 - **`--skip-metadata`**: Pomiń uzupełnianie brakujących metadanych (opis, tytuł, tagi) dla słowników.
+
+- **`--no-component-context`**: Nie wysyłaj do AI komponentu źródłowego słowników wyodrębnionych przez kompilator. Domyślnie kod komponentu (obcięty do 30 000 znaków) jest dołączany do żądania tłumaczenia jako kontekst.
 
 **Opcje logowania:**
 

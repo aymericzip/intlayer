@@ -1,5 +1,5 @@
+import { describe, expect, it } from 'bun:test';
 import type { DocMetadata } from '@intlayer/docs';
-import { describe, expect, it } from 'vitest';
 import { createDocSearchIndex, searchDocIndex } from './docSearchIndex';
 
 const createDoc = (

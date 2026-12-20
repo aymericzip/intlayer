@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-23
-updatedAt: 2026-09-27
+updatedAt: 2026-12-12
 priority: 5
 title: توثيق دالة getDictionaryAsync | intlayer
 description: "استخدم getDictionaryAsync لتحميل لغة واحدة من قاموس وقراءة محتواه المفسَّر، دون اللغات الأخرى."
@@ -22,6 +22,9 @@ slugs:
   - intlayer
   - getDictionaryAsync
 history:
+  - version: 9.11.0
+    date: 2026-12-12
+    changes: "استخدام `await getIntlayer` بدلًا من `getIntlayerAsync` المُهمَل"
   - version: 9.4.0
     date: 2026-08-23
     changes: "Initial documentation"
@@ -38,9 +41,9 @@ author: aymericzip
 
 - [`getDictionary`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/getDictionary.md)
 
-> في كود التطبيق، عادة تستدعي [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/getIntlayerAsync.md)، وليس هذه الدالة. تُعيد [مكونات البناء](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/bundle_optimization.md) كتابة كل استدعاء `getIntlayerAsync('key', locale)` إلى `getDictionaryAsync(loaderMap, 'key', locale)`. يتم تصدير `getDictionaryAsync` للمحملات المخصصة وللأدوات التي تبني خرائط محملاتها الخاصة.
+> في كود التطبيق، عادة تستدعي [`await getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/getIntlayer.md)، وليس هذه الدالة. تُعيد [مكونات البناء](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/bundle_optimization.md) كتابة كل استدعاء `await getIntlayer('key', locale)` إلى `getDictionaryAsync(loaderMap, 'key', locale)`. يتم تصدير `getDictionaryAsync` للمحملات المخصصة وللأدوات التي تبني خرائط محملاتها الخاصة.
 
-- [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/getIntlayerAsync.md)
+- [`await getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/getIntlayer.md)
 - [مكونات البناء](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/bundle_optimization.md)
 
 **الميزات الرئيسية:**
@@ -135,7 +138,7 @@ const promoBanner = await getDictionaryAsync(bannerLoaderMap, "banner", {
 
 ## الدوال ذات الصلة
 
-- [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/getIntlayerAsync.md)
+- [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/getIntlayer.md)
 - [`getDictionary`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/getDictionary.md)
 - [القواميس الديناميكية](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dynamic_dictionaries/index.md)
 

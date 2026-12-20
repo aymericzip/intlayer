@@ -1,6 +1,6 @@
 // @vitest-environment node
+import { describe, expect, it } from 'bun:test';
 import type { Dictionary, LocalDictionaryId } from '@intlayer/types/dictionary';
-import { describe, expect, it } from 'vitest';
 import {
   getModifiedDictionaries,
   isDictionaryEdited,

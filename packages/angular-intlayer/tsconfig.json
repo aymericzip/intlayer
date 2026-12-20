@@ -4,7 +4,7 @@
   "compilerOptions": {
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,
-    "types": ["node"]
+    "types": ["bun", "node"]
   },
   "include": ["src/**/*"],
   "angularCompilerOptions": {

@@ -12,7 +12,7 @@ import {
   Section,
   Tailwind,
   Text,
-} from '@react-email/components';
+} from 'react-email';
 
 export type MissionRequestedClientEmailProps = {
   clientUsername: string;
@@ -197,3 +197,4 @@ export const MissionRequestedClientEmailPL = MissionRequestedClientEmailEN;
 export const MissionRequestedClientEmailID = MissionRequestedClientEmailEN;
 export const MissionRequestedClientEmailVI = MissionRequestedClientEmailEN;
 export const MissionRequestedClientEmailUK = MissionRequestedClientEmailEN;
+export const MissionRequestedClientEmailHE_IL = MissionRequestedClientEmailEN;

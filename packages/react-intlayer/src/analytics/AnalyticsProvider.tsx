@@ -8,5 +8,6 @@ import { useAnalytics } from './useAnalytics';
 export const AnalyticsProvider: FC<PropsWithChildren> = ({ children }) => {
   useAnalytics();
 
-  return children;
+  // Rendered without children: React < 18 rejects an `undefined` return
+  return children ?? null;
 };

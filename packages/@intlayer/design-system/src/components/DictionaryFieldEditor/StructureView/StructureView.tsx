@@ -4,6 +4,11 @@ import { Button } from '@components/Button';
 import { Container } from '@components/Container';
 import { EditableFieldInput } from '@components/EditableField';
 import {
+  useConfiguration,
+  useEditedContentActions,
+  useFocusUnmergedDictionary,
+} from '@editor/index';
+import {
   useDragReorder,
   VERTICAL_DROP_ZONE_CLASS_NAME,
 } from '@hooks/useDragReorder';
@@ -14,11 +19,6 @@ import {
   getNodeType,
 } from '@intlayer/core/dictionaryManipulator';
 import { isSameKeyPath } from '@intlayer/core/utils';
-import {
-  useConfiguration,
-  useEditedContentActions,
-  useFocusUnmergedDictionary,
-} from '@intlayer/editor-react';
 import type { LocalDictionaryId, TypedNode } from '@intlayer/types/dictionary';
 import type { KeyPath } from '@intlayer/types/keyPath';
 import * as NodeTypes from '@intlayer/types/nodeType';

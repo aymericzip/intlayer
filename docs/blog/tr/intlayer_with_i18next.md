@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-24
-updatedAt: 2025-11-01
+updatedAt: 2026-12-10
 priority: 8
 title: "Intlayer ile i18next JSON çevirilerini otomatikleştirin"
 description: JavaScript uygulamalarında gelişmiş uluslararasılaştırma için Intlayer ve i18next ile JSON çevirilerinizi otomatikleştirin.
@@ -65,10 +65,6 @@ Bu rehber, Intlayer'ın üstün içerik beyan sistemi avantajlarından yararlan�
 > Bu kütüphanelerin nereden geldiğini anlamak için JavaScript i18n tarihini okuyun.
 
 - [JavaScript i18n tarihi](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/history_of_i18n.md)
-
-## İçindekiler
-
-<TOC/>
 
 ## Intlayer'ı i18next ile Kurmak için Adım Adım Rehber
 

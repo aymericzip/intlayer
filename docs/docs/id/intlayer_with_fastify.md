@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-05-31
+updatedAt: 2026-12-09
 priority: 9
 title: "Fastify i18n - Panduan lengkap menerjemahkan aplikasi Anda"
 description: "Siapkan Intlayer di Fastify: deteksi locale per request dengan plugin, terjemahkan respons API dan pesan error, bertipe dari ujung ke ujung."
@@ -57,9 +57,9 @@ Dengan menginternasionalisasi backend, aplikasi Anda tidak hanya menghormati per
 
 Lihat [Templat Aplikasi](https://github.com/aymericzip/intlayer-fastify-template) di GitHub.
 
-### Instalasi
+### Penyiapan cepat dengan `intlayer init`
 
-Untuk mulai menggunakan `fastify-intlayer`, instal paket menggunakan npm:
+Jalankan perintah `init` di root proyek Anda:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -77,9 +77,27 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> flag `--interactive` bersifat opsional. Gunakan `intlayer-cli init` jika Anda adalah agen AI.
+Perintah ini mendeteksi Fastify dan package manager Anda, lalu:
 
-> Perintah ini akan mendeteksi lingkungan Anda dan menginstal paket yang diperlukan. Misalnya:
+- menginstal paket Intlayer
+- membuat file konfigurasi `intlayer.config.ts`
+- menambahkan tipe Intlayer ke `tsconfig.json` dan `.intlayer` ke `.gitignore`
+- mendaftarkan plugin Intlayer di file entry server Anda (`fastify.register(intlayer)`)
+- mendaftarkan plugin lint dan Prettier dari Intlayer jika proyek Anda memakai ESLint, oxlint, atau Prettier
+
+Dengan `--interactive`, perintah ini juga menanyakan bagaimana Anda mendeklarasikan konten, lalu memungkinkan Anda menambahkan tool opsional: terjemahan AI, workflow GitHub Actions, skill untuk agent, server MCP, ekstensi VS Code, dan CMS.
+
+> Agent AI dan job CI tidak dapat menjawab prompt: jalankan `npx intlayer init` tanpa `--interactive`.
+
+Perintah ini melewati apa yang sudah disiapkan, jadi aman untuk dijalankan ulang. Lihat [referensi perintah `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/init.md) untuk semua opsi dan sub-perintah.
+
+- [Referensi perintah `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/init.md)
+
+Jika Anda menjalankan `init`, instalasi dan penyiapan di bawah sudah selesai: periksa file yang dihasilkan dan tambahkan locale Anda di `intlayer.config.ts`.
+
+### Instalasi
+
+Instal paket dengan package manager Anda:
 
 ```bash packageManager="npm"
 npm install intlayer fastify-intlayer

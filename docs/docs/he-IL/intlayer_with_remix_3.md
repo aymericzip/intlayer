@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-09
-updatedAt: 2026-11-03
+updatedAt: 2026-12-12
 priority: 9
 title: "בינאום (i18n) ב-Remix 3 - מדריך מלא לתרגום האפליקציה שלך"
 description: "הגדרת Intlayer ב-Remix 3: זיהוי שפה ב-router middleware, טיפול בנתיבים ותצוגות מתורגמות, וכתובות URL מותאמות לשפה."
@@ -20,6 +20,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-remix-3-template
 applicationShowcase: https://intlayer-remix-3-template.vercel.app
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "הוספת קישורים מותאמים לשפה: `localizeHref`, `localize(redirect)` וה-JSX runtime של `remix-intlayer`"
   - version: 9.5.5
     date: 2026-09-19
     changes: "שימוש ב-middleware וב-hooks של remix-intlayer"
@@ -380,6 +383,7 @@ export const HomePage = () => () => {
                 <li key={localeItem} class="p-1">
                   <a
                     href={getLocalizedUrl(pathWithoutLocale, localeItem)}
+                    hreflang={localeItem}
                     class={isActive ? "active" : undefined}
                     aria-current={isActive ? "page" : undefined}
                   >
@@ -459,7 +463,82 @@ export default {
 ```
 
 </Step>
-<Step number={9} title="בדיקה ומילוי אוטומטי של תרגומים">
+<Step number={9} title="קישורים בינלאומיים (Internationalized Links)" isOptional={true}>
+
+ה-middleware מפנה מבקרים צרפתים מ-`/about` אל `/fr/about`. קשר ישירות ל-URL המותאם לשפה: אתה חוסך את ההפניה, ומנועי החיפוש מקבלים את ה-URL הנכון. הרכיב הזה מבצע לוקליזציה ל-`href` שלו לשפת הבקשה:
+
+```tsx fileName="src/views/localized-link.tsx" codeFormat={["typescript", "esm"]}
+import { localizeHref } from "intlayer";
+import { useLocale } from "remix-intlayer";
+import type { Handle, Props } from "remix/component";
+
+export const LocalizedLink =
+  (handle: Handle<Props<"a"> & { href: string }>) => () => {
+    const { locale } = useLocale();
+
+    return (
+      <a {...handle.props} href={localizeHref(handle.props.href, locale)} />
+    );
+  };
+```
+
+קישורים חיצוניים, נתיבים יחסיים (`#faq`, `../`) וקבצים (`/logo.png`) נשארים ללא שינוי.
+
+<Tabs group="localized-link">
+  <Tab label="רכיב" value="component">
+
+ב-route handler, בצע לוקליזציה להפניה באותה דרך. עם הפונקציה הבאה, `localizedRedirect("/about")` מפנה אל `/fr/about`:
+
+```ts fileName="src/localized-redirect.ts" codeFormat={["typescript", "esm"]}
+import { localizeHref } from "intlayer";
+import { useLocale } from "remix-intlayer";
+import { redirect } from "remix/response/redirect";
+
+export const localizedRedirect = (
+  location: string,
+  init?: ResponseInit | number
+) => {
+  const { locale } = useLocale();
+
+  return redirect(localizeHref(location, locale), init);
+};
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+ב-route handler, עטוף את `redirect` (`remix/response/redirect`) ב-`localize`: `localizedRedirect("/about")` מפנה אל `/fr/about`.
+
+```ts fileName="src/localized-redirect.ts" codeFormat={["typescript", "esm"]}
+import { localize } from "remix-intlayer/navigation";
+import { redirect } from "remix/response/redirect";
+
+export const localizedRedirect = localize(redirect);
+```
+
+- העבר `locale` כדי להפנות לשפה אחרת: `localize(redirect, { locale: "es" })("/about")` מפנה אל `/es/about`.
+
+  </Tab>
+  <Tab label="פלאגין" value="plugin">
+
+השתמש ב-`remix-intlayer` כמקור ה-import של JSX במקום `remix/component`: אלמנטי ה-`<a>` של ה-views שלך עוברים לוקליזציה ברינדור, בלי `LocalizedLink`, ו-`<a href="/about">` מוביל אל `/fr/about`.
+
+```json fileName="tsconfig.json"
+{
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "jsxImportSource": "remix-intlayer"
+  }
+}
+```
+
+עם הפלאגין, הקישורים עוקבים אחר שפת הבקשה. קישור לשפה אחרת, כמו בבורר שפה, מציין אותה עם `hreflang`: `<a href="/about" hreflang="es">` מוביל אל `/es/about`. להפניות, השתמש ב-`localize(redirect)` (הלשונית הקודמת).
+
+  </Tab>
+</Tabs>
+
+</Step>
+<Step number={10} title="בדיקה ומילוי אוטומטי של תרגומים">
 
 Intlayer מספקת CLI לביקורת תרגומים חסרים ולמילוי שלהם באופן אוטומטי באמצעות AI:
 

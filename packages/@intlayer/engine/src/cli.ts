@@ -1,15 +1,24 @@
 export * from './detectFormatCommand';
 export * from './getContentDeclarationFileTemplate';
+export * from './init/aiSetup';
 export {
   type CmsCredentials,
   enableEditorInConfig,
+  setAiInConfig,
   setupCmsCredentials,
   writeCmsCredentialsToEnv,
+  writeEnvVariables,
 } from './init/cms';
 export * from './init/index';
 export * from './init/upgradeIntlayerPackages';
 export type { RoutingMode } from './init/utils';
 export * from './init/utils/contentLayout';
+export {
+  fetchLatestPackageVersion,
+  getIntlayerDependencies,
+  type IntlayerDependency,
+  toRange,
+} from './init/utils/intlayerDependencies';
 export { NEXT_INTLAYER_BABEL_CONFIG_CONTENT } from './init/utils/nextCompilerBabel';
 export {
   COMPAT_I18N_LIBRARIES,

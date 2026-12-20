@@ -1,7 +1,7 @@
 {
   "name": "intlayer-vs-code-extension",
   "displayName": "Intlayer (i18n)",
-  "version": "9.8.0",
+  "version": "9.13.0-canary.0",
   "private": false,
   "description": "Intlayer official VSCode extension. Go to definition, hover and unused-key detection for useIntlayer keys and compat libraries (i18next, react-i18next, next-i18next, next-intl, react-intl, vue-i18n, Lingui). It also provides commands, as to create dictionary files.",
   "categories": [
@@ -67,22 +67,24 @@
     "create-file-icon-light.svg",
     "create-file-icon-dark.svg",
     "extract-icon-light.svg",
-    "extract-icon-dark.svg"
+    "extract-icon-dark.svg",
+    "related-content-icon-light.svg",
+    "related-content-icon-dark.svg"
   ],
   "main": "./dist/extension.js",
   "scripts": {
     "build": "tsdown",
-    "check": "oxlint . && oxfmt --check .",
-    "check:fix": "oxlint --fix . && oxfmt .",
+    "check:style": "bun lint && bun fmt --check",
+    "check:fix": "bun lint --fix && bun fmt",
     "compile": "tsdown",
-    "format": "oxfmt --check .",
-    "format:fix": "oxfmt .",
-    "lint": "oxlint .",
-    "lint:fix": "oxlint --fix .",
+    "format": "bun fmt --check",
+    "format:fix": "bun fmt",
+    "lint": "bun lint",
+    "lint:fix": "bun lint --fix",
     "package": "vsce package --no-dependencies",
-    "pretest": "bun run compile && bun run lint",
+    "pretest": "bun run compile && bun lint",
     "test": "vscode-test",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "bun check --noEmit",
     "vscode:login": "vsce login intlayer",
     "vscode:package": "vsce package --no-dependencies",
     "vscode:prepublish": "bun run compile",
@@ -92,7 +94,7 @@
   "dependencies": {
     "esbuild": "0.28.2",
     "fast-glob": "3.3.3",
-    "oxc-parser": "0.158.0",
+    "oxc-parser": "0.163.0",
     "picocolors": "1.1.1"
   },
   "devDependencies": {
@@ -107,33 +109,50 @@
     "@intlayer/svelte-compiler": "workspace:*",
     "@intlayer/types": "workspace:*",
     "@intlayer/vue-compiler": "workspace:*",
+    "@types/bun": "1.5.0",
     "@types/mocha": "10.0.10",
     "@types/node": ">=26",
     "@types/vscode": "1.96.0",
-    "@typescript-eslint/eslint-plugin": "8.72.2",
-    "@typescript-eslint/parser": "8.72.2",
-    "@vscode/test-cli": "0.0.15",
-    "@vscode/test-electron": "3.1.0",
-    "@vscode/vsce": "4.1.0",
+    "@typescript-eslint/eslint-plugin": "8.76.0",
+    "@typescript-eslint/parser": "8.76.0",
+    "@vscode/test-cli": "0.0.16",
+    "@vscode/test-electron": "4.0.0",
+    "@vscode/vsce": "4.1.1",
     "dotenv": "18.0.10",
     "fuse.js": "7.5.0",
-    "ovsx": "1.4.0",
-    "svelte": "5.57.3",
-    "tsdown": "0.23.7",
-    "typescript": "7.0.2",
-    "vscode-languageclient": "11.0.0"
+    "ovsx": "1.5.0",
+    "svelte": "5.62.0",
+    "tsdown": "0.23.11",
+    "typescript": "7.1.2",
+    "vscode-languageclient": "12.0.0"
   },
   "optionalDependencies": {
-    "@oxc-parser/binding-darwin-arm64": "0.158.0",
-    "@oxc-parser/binding-darwin-x64": "0.158.0",
-    "@oxc-parser/binding-linux-arm64-gnu": "0.158.0",
-    "@oxc-parser/binding-linux-x64-gnu": "0.158.0",
-    "@oxc-parser/binding-linux-x64-musl": "0.158.0",
-    "@oxc-parser/binding-win32-arm64-msvc": "0.158.0",
-    "@oxc-parser/binding-win32-x64-msvc": "0.158.0"
+    "@oxc-parser/binding-darwin-arm64": "0.163.0",
+    "@oxc-parser/binding-darwin-x64": "0.163.0",
+    "@oxc-parser/binding-linux-arm64-gnu": "0.163.0",
+    "@oxc-parser/binding-linux-x64-gnu": "0.163.0",
+    "@oxc-parser/binding-linux-x64-musl": "0.163.0",
+    "@oxc-parser/binding-win32-arm64-msvc": "0.163.0",
+    "@oxc-parser/binding-win32-x64-msvc": "0.163.0"
   },
   "contributes": {
+    "keybindings": [
+      {
+        "command": "intlayer.renameDictionaryKey",
+        "key": "ctrl+r",
+        "when": "editorTextFocus && !editorReadonly && intlayer.onDictionaryKey"
+      },
+      {
+        "command": "intlayer.renameDictionaryKey",
+        "key": "f2",
+        "when": "editorTextFocus && !editorReadonly && intlayer.onDictionaryKey"
+      }
+    ],
     "commands": [
+      {
+        "command": "intlayer.renameDictionaryKey",
+        "title": "Intlayer: Rename Dictionary Key"
+      },
       {
         "command": "extension.buildActiveDictionary",
         "title": "Intlayer: Build Current Dictionary",
@@ -170,6 +189,14 @@
         "icon": {
           "light": "extract-icon-light.svg",
           "dark": "extract-icon-dark.svg"
+        }
+      },
+      {
+        "command": "intlayer.openRelatedContent",
+        "title": "Intlayer: Open Related Content File",
+        "icon": {
+          "light": "related-content-icon-light.svg",
+          "dark": "related-content-icon-dark.svg"
         }
       },
       {
@@ -335,6 +362,19 @@
       }
     ],
     "menus": {
+      "commandPalette": [
+        {
+          "command": "intlayer.renameDictionaryKey",
+          "when": "intlayer.onDictionaryKey"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "intlayer.renameDictionaryKey",
+          "when": "intlayer.onDictionaryKey && !editorReadonly",
+          "group": "1_modification@1"
+        }
+      ],
       "editor/title": [
         {
           "when": "resourcePath in intlayer.editorPanelResources",
@@ -360,6 +400,11 @@
           "when": "(editorLangId == javascript || editorLangId == javascriptreact || editorLangId == typescript || editorLangId == typescriptreact || editorLangId == vue || editorLangId == svelte || editorLangId == astro || editorLangId == html) && (resourceFilename =~ /\\.(js|jsx|mjs|cjs|ts|tsx|svelte|vue|astro|html)$/) && !(resourceFilename =~ /.*\\.content\\..*$/)",
           "command": "intlayer.extract",
           "group": "navigation@900"
+        },
+        {
+          "when": "resourcePath in intlayer.relatedContentResources",
+          "command": "intlayer.openRelatedContent",
+          "group": "navigation@899"
         }
       ],
       "view/title": [
@@ -481,6 +526,11 @@
           "type": "boolean",
           "default": true,
           "markdownDescription": "Show `Extract · Ignore` at the end of the lines of `.tsx` / `.jsx` components holding hardcoded text: move the text to the component's content declaration file, or exclude it with an `intlayer-ignore-next-line` comment."
+        },
+        "intlayer.upgradeHints.enabled": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Show `upgrade → ^x.y.z` at the end of the Intlayer dependencies of `package.json` files that are older than their latest npm version. Clicking it rewrites the version range."
         }
       }
     }

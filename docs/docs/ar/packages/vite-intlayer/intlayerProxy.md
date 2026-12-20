@@ -40,8 +40,7 @@ author: aymericzip
 
 قم بتمرير خيارات الـ `proxy` إلى الإضافة الرئيسية بدلاً من تسجيل `intlayerProxy` بشكل منفصل:
 
-```ts
-// vite.config.ts
+```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
 
@@ -58,8 +57,7 @@ export default defineConfig({
 
 ### منفصل (عند الحاجة)
 
-```ts
-// vite.config.ts
+```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
 
@@ -108,8 +106,7 @@ app.use(handler);
 
 ### الـ SSR للإنتاج (TanStack Start / Nitro عبر h3)
 
-```ts
-// server/middleware/intlayerProxy.ts
+```ts fileName="server/middleware/intlayerProxy.ts"
 import { fromNodeMiddleware } from "h3";
 import { createIntlayerProxyHandler } from "vite-intlayer";
 
@@ -126,11 +123,11 @@ export default fromNodeMiddleware(
 
 ### أوضاع التوجيه
 
-| الوضع           | عنوان URL المرئي في المتصفح | السلوك                                                                                                                            |
-| --------------- | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `prefix`        | `/ar/about`                 | الافتراضي. بادئة اللغة في عنوان URL. اللغة الافتراضية تعيد التوجيه لعنوان بدون بادئة إلا إذا تم تفعيل `prefix-all`.               |
-| `prefix-all`    | `/en/about` و `/ar/about`   | جميع اللغات، بما في ذلك اللغة الافتراضية، تحتوي دائمًا على بادئة.                                                                 |
-| `no-prefix`     | `/about`                    | لا توجد لغة في عنوان URL. يتم تخزين اللغة في ملفات تعريف الارتباط فقط؛ وتحدث عمليات إعادة كتابة العناوين داخليًا.                 |
+| الوضع           | عنوان URL المرئي في المتصفح | السلوك                                                                                                                        |
+| --------------- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `prefix`        | `/ar/about`                 | الافتراضي. بادئة اللغة في عنوان URL. اللغة الافتراضية تعيد التوجيه لعنوان بدون بادئة إلا إذا تم تفعيل `prefix-all`.              |
+| `prefix-all`    | `/en/about` و `/ar/about`   | جميع اللغات، بما في ذلك اللغة الافتراضية، تحتوي دائمًا على بادئة.                                                               |
+| `no-prefix`     | `/about`                    | لا توجد لغة في عنوان URL. يتم تخزين اللغة في ملفات تعريف الارتباط فقط؛ وتحدث عمليات إعادة كتابة العناوين داخليًا.                |
 | `search-params` | `/about?locale=ar`          | يتم تمرير اللغة كمعامل استعلام (query parameter). يقوم بإعادة التوجيه لإضافة/تحديث المعامل `locale` عندما يكون مفقودًا أو قديمًا. |
 
 ### أولوية الاكتشاف

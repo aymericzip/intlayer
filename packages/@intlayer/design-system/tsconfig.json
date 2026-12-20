@@ -28,6 +28,7 @@
       "@utils/*": ["./src/utils/*"],
       "@libs/*": ["./src/libs/*"],
       "@hooks/*": ["./src/hooks/*"],
+      "@editor/*": ["./src/editor/*"],
       "@api/*": ["./src/api/*"],
       "@providers/*": ["./src/providers/*"],
       "@/*": ["./src/*"]

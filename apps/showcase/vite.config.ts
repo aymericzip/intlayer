@@ -45,8 +45,7 @@ const PRERENDER_PREVIEW_PORT = 4200;
 
 /**
  * Vite's command for the current run, captured so `closeBundle` can tell a real
- * production build from a dev server or a Vitest run — both of which also close
- * bundles, against directories that hold no shippable output.
+ * production build from a dev server that closes bundles without shipping them.
  */
 let viteCommand: 'build' | 'serve' | undefined;
 
@@ -287,8 +286,6 @@ export default defineConfig(({ mode }) => {
 
           '/Geist-VariableFont_wght.woff2': { headers: immutableAssetHeaders },
           '/logo.svg': { headers: immutableAssetHeaders },
-          '/cover.png': { headers: immutableAssetHeaders },
-          '/github-social-preview.png': { headers: immutableAssetHeaders },
           '/api/og': {
             headers: {
               ...headers,

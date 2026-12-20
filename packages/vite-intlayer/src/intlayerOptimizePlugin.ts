@@ -1,14 +1,16 @@
-import { readdir, readFile } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import {
   analyzeFieldUsageInFile,
-  buildNestedRenameMapFromContent,
   buildUsageCheckRegex,
   type CallerDescriptor,
-  getNestedRenameEntryAtPath,
+  getCollectionDictionaryKeys,
+  getDictionaryFieldNames,
   INTLAYER_USAGE_REGEX,
   optimizeSourceFile,
   type PruneContext,
+  preserveCollectionListReads,
+  preserveFallbackNamespaceFields,
   preserveNestedDictionaryFields,
   SOURCE_FILE_REGEX,
 } from '@intlayer/babel';
@@ -33,9 +35,27 @@ import {
   runOnce,
 } from '@intlayer/engine/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
-import type { Dictionary } from '@intlayer/types/dictionary';
+import type { Dictionary, ImportMode } from '@intlayer/types/dictionary';
 import type { PluginOption } from 'vite';
-import { intlayerVueAsyncPlugin } from './intlayerVueAsyncPlugin';
+import {
+  collectQuotedLiterals,
+  isCompilerExtractingInMemory,
+  readCompilerDeclarations,
+  registerCompilerDictionaryOwners,
+  resolveFieldRenameMap,
+} from './intlayerCompiledUsagePlugin';
+import {
+  getAwaitedVueDictionaryKeys,
+  intlayerVueAsyncPlugin,
+} from './intlayerVueAsyncPlugin';
+
+/** Build data the optimize plugins derive from the merged dictionaries. */
+type DictionaryBuildData = {
+  dictionaries: Dictionary[];
+  importModeByDictionaryKey: Record<string, ImportMode>;
+  nestedDictionaryReferences: ReturnType<typeof getNestedDictionaryReferences>;
+  nestingDictionaryKeys: string[];
+};
 
 // Plugin
 
@@ -74,6 +94,9 @@ export const intlayerOptimize = async (
 
     const importMode =
       intlayerConfig.build.importMode ?? intlayerConfig.dictionary?.importMode;
+    // Mirrors the condition under which `intlayerVueAsyncPlugin` awaits calls
+    const isVueAwaitInjected =
+      importMode === 'dynamic' || importMode === 'fetch';
 
     const {
       dictionariesDir,
@@ -102,28 +125,43 @@ export const intlayerOptimize = async (
       dictionariesEntryPath,
     ];
 
-    const dictionaries = getDictionaries(intlayerConfig);
+    let dictionaryBuildData: DictionaryBuildData | undefined;
 
-    const dictionaryKeyToImportModeMap: Record<
-      string,
-      'static' | 'dynamic' | 'fetch'
-    > = {};
-    (Object.values(dictionaries) as Dictionary[]).forEach((dictionary) => {
-      dictionaryKeyToImportModeMap[dictionary.key] =
-        dictionary.importMode ?? importMode ?? IMPORT_MODE;
-    });
+    /**
+     * Built on first use: `prepareIntlayer` writes the dictionaries in the
+     * `config` hook, after this plugin is created. Read earlier, a dictionary
+     * new to this build would be missing, and its `importMode` with it.
+     */
+    const getDictionaryBuildData = (): DictionaryBuildData => {
+      if (dictionaryBuildData) return dictionaryBuildData;
 
-    // Dictionaries pulled in by `nest()`: resolved at runtime by `getNesting`
-    // through the dictionary registry, never by a `useIntlayer` call site.
-    const nestedDictionaryReferences = getNestedDictionaryReferences(
-      Object.values(dictionaries)
-    );
+      const dictionaries = Object.values(
+        getDictionaries(intlayerConfig)
+      ) as Dictionary[];
 
-    // Dictionaries holding `nest()` references: their static import is
-    // re-pointed at the companion module carrying the nest targets.
-    const nestingDictionaryKeys = [
-      ...getNestedDictionaryGraph(Object.values(dictionaries)).keys(),
-    ];
+      const importModeByDictionaryKey: Record<string, ImportMode> = {};
+
+      for (const dictionary of dictionaries) {
+        importModeByDictionaryKey[dictionary.key] =
+          dictionary.importMode ?? importMode ?? IMPORT_MODE;
+      }
+
+      dictionaryBuildData = {
+        dictionaries,
+        importModeByDictionaryKey,
+        // Dictionaries pulled in by `nest()`: resolved at runtime by
+        // `getNesting` through the dictionary registry, never by a
+        // `useIntlayer` call site.
+        nestedDictionaryReferences: getNestedDictionaryReferences(dictionaries),
+        // Dictionaries holding `nest()` references: their static import is
+        // re-pointed at the companion module carrying the nest targets.
+        nestingDictionaryKeys: [
+          ...getNestedDictionaryGraph(dictionaries).keys(),
+        ],
+      };
+
+      return dictionaryBuildData;
+    };
 
     const isBuildOptimizeEnabled = (
       _config: unknown,
@@ -168,6 +206,12 @@ export const intlayerOptimize = async (
           );
           const usageCheckRegex = buildUsageCheckRegex(extraCallerNames);
 
+          const isTrackingCompilerDictionaries =
+            isCompilerExtractingInMemory(intlayerConfig);
+
+          /** Quoted literals of each source calling a reader, by path. */
+          const quotedLiteralsBySource = new Map<string, Set<string>>();
+
           // Phase 1: Babel-based field-usage analysis for all component files
           await Promise.all(
             componentFilesList.map(async (sourceFilePath) => {
@@ -182,9 +226,26 @@ export const intlayerOptimize = async (
 
               if (!usageCheckRegex.test(sourceCode)) return;
 
+              if (isTrackingCompilerDictionaries) {
+                quotedLiteralsBySource.set(
+                  sourceFilePath,
+                  collectQuotedLiterals(sourceCode)
+                );
+              }
+
               // For Vue/Svelte SFCs, the usage analyzer expects the raw script
               // content. `analyzeFieldUsageInFile` handles block extraction
               // internally via `extractScriptBlocks`.
+              if (isVueAwaitInjected && sourceFilePath.endsWith('.vue')) {
+                for (const dictionaryKey of getAwaitedVueDictionaryKeys(
+                  sourceCode
+                )) {
+                  pruneContext.dictionariesSkippingFieldRename.add(
+                    dictionaryKey
+                  );
+                }
+              }
+
               try {
                 await analyzeFieldUsageInFile(
                   sourceFilePath,
@@ -413,12 +474,41 @@ export const intlayerOptimize = async (
             }
           }
 
+          // Phase 2.4: Dictionaries the compiler extracts in memory are read
+          // from compiled code during `transform`; register their owners so
+          // their JSON waits for that analysis.
+          if (isTrackingCompilerDictionaries) {
+            registerCompilerDictionaryOwners(
+              pruneContext,
+              readCompilerDeclarations(intlayerConfig),
+              quotedLiteralsBySource,
+              baseDir
+            );
+          }
+
           // Phase 2.5: Keep `nest()` targets resolvable — must run before the
           // rename maps of Phase 4 are built.
           preserveNestedDictionaryFields(
             pruneContext,
-            nestedDictionaryReferences
+            getDictionaryBuildData().nestedDictionaryReferences
           );
+
+          // A collection read as a list (`items.map(…)`) keeps every field:
+          // the item fields are read in callbacks the analysis does not follow.
+          preserveCollectionListReads(
+            pruneContext,
+            getCollectionDictionaryKeys(getDictionaryBuildData().dictionaries)
+          );
+
+          // A compat key its namespace lacks may be served by a fallback
+          // namespace (i18next `fallbackNS`): keep that field wherever it is
+          // declared — also before the rename maps, which must skip it.
+          if (compatCallers?.length) {
+            preserveFallbackNamespaceFields(
+              pruneContext,
+              getDictionaryFieldNames(getDictionaryBuildData().dictionaries)
+            );
+          }
 
           // Phase 3: Warn about untracked bindings (plain variable assignments)
           for (const [
@@ -448,134 +538,32 @@ export const intlayerOptimize = async (
           // user-defined field structure, then builds a NestedRenameMap that
           // assigns short alphabetic aliases at every level.
           if (isFieldRenameEnabled) {
-            for (const [
-              dictionaryKey,
-              fieldUsage,
-            ] of pruneContext.dictionaryKeyToFieldUsageMap) {
-              if (fieldUsage === 'all') continue;
+            const { ownersByDictionaryKey } =
+              pruneContext.compilerDictionaryUsage;
 
-              // Fetch-mode dictionaries are served from a remote API using
-              // original field names – renaming would break the client/server
-              // contract.
-              if (dictionaryKeyToImportModeMap[dictionaryKey] === 'fetch')
-                continue;
+            for (const dictionaryKey of pruneContext.dictionaryKeyToFieldUsageMap.keys()) {
+              // Decided once its owner's compiled code has been analysed.
+              if (ownersByDictionaryKey.has(dictionaryKey)) continue;
 
-              // SFC indirect access: skip field rename for these dictionaries
-              // to avoid a JSON ↔ source mismatch at runtime.
-              if (
-                pruneContext.dictionariesSkippingFieldRename.has(dictionaryKey)
-              )
-                continue;
-
-              // Read dictionary content (static JSON first, then dynamic per-locale)
-              let dictionaryContent: unknown = null;
-
-              const staticJsonPath = join(
+              const resolution = await resolveFieldRenameMap(dictionaryKey, {
+                pruneContext,
                 dictionariesDir,
-                `${dictionaryKey}.json`
+                dynamicDictionariesDir,
+                importModeByDictionaryKey:
+                  getDictionaryBuildData().importModeByDictionaryKey,
+                logger,
+              });
+
+              if (!resolution) continue;
+
+              if (resolution.isPartiallyMinified) {
+                partiallyMinifiedDictionariesCount += 1;
+              }
+
+              pruneContext.dictionaryKeyToFieldRenameMap.set(
+                dictionaryKey,
+                resolution.renameMap
               );
-              try {
-                const raw = await readFile(staticJsonPath, 'utf-8');
-                const parsed = JSON.parse(raw) as Record<string, unknown>;
-                dictionaryContent = parsed.content;
-              } catch {
-                try {
-                  const dynamicDir = join(
-                    dynamicDictionariesDir,
-                    dictionaryKey
-                  );
-                  const localeFiles = await readdir(dynamicDir);
-                  const firstJsonFile = localeFiles.find((f) =>
-                    f.endsWith('.json')
-                  );
-                  if (firstJsonFile) {
-                    const raw = await readFile(
-                      join(dynamicDir, firstJsonFile),
-                      'utf-8'
-                    );
-                    const parsed = JSON.parse(raw) as Record<string, unknown>;
-                    dictionaryContent = parsed.content;
-                  }
-                } catch {
-                  // Dictionary file not readable – skip rename for this key
-                }
-              }
-
-              if (!dictionaryContent) continue;
-
-              // Build the rename map from ALL user-defined fields in the
-              // dictionary — not just the ones statically consumed by source
-              // files.  Using the full set ensures that:
-              //   1. Every field in the compiled JSON is renamed (even if
-              //      pruned-out fields still appear when purge is disabled).
-              //   2. The short-name assignment is stable: the alphabetical
-              //      order of all fields determines each short name, so adding
-              //      or removing a consumer never changes names for others.
-              //   3. There is no source ↔ JSON mismatch: both sides use the
-              //      identical map regardless of which subset is consumed.
-              const nestedRenameMap =
-                buildNestedRenameMapFromContent(dictionaryContent);
-
-              // Skip renaming below opaque values that have nested
-              // user-defined structure – renaming those sub-keys would
-              // silently break child components that consume the value as-is.
-              const opaqueFieldMap =
-                pruneContext.dictionaryKeysWithOpaqueFields.get(dictionaryKey);
-
-              if (opaqueFieldMap) {
-                const dangerousOccurrences = [
-                  ...opaqueFieldMap.values(),
-                ].filter(
-                  (occurrence) =>
-                    (getNestedRenameEntryAtPath(
-                      nestedRenameMap,
-                      occurrence.fieldPath
-                    )?.children.size ?? 0) > 0
-                );
-                if (dangerousOccurrences.length > 0) {
-                  partiallyMinifiedDictionariesCount += 1;
-
-                  logger(
-                    [
-                      `Dictionary`,
-                      colorizeKey(dictionaryKey),
-                      `partially minified.`,
-                      ...dangerousOccurrences.flatMap((occurrence) => [
-                        `\n    Opaque field:`,
-                        colorize(
-                          `'${occurrence.fieldPath.join('.')}'`,
-                          ANSIColors.BLUE
-                        ),
-                        `(nested keys preserved for stability).`,
-                        ...occurrence.locations.map(
-                          (loc) => `\n      at ${formatPath(loc)}`
-                        ),
-                      ]),
-                    ],
-                    { level: 'warn', isVerbose: true }
-                  );
-
-                  // Disable renaming for the children of opaque values to
-                  // prevent breaking components that receive the value as a
-                  // prop.
-                  for (const occurrence of dangerousOccurrences) {
-                    const entry = getNestedRenameEntryAtPath(
-                      nestedRenameMap,
-                      occurrence.fieldPath
-                    );
-                    if (entry) {
-                      entry.children = new Map();
-                    }
-                  }
-                }
-              }
-
-              if (nestedRenameMap.size > 0) {
-                pruneContext.dictionaryKeyToFieldRenameMap.set(
-                  dictionaryKey,
-                  nestedRenameMap
-                );
-              }
             }
 
             if (partiallyMinifiedDictionariesCount > 0) {
@@ -701,8 +689,10 @@ export const intlayerOptimize = async (
               replaceDictionaryEntry:
                 isBuildOptimizeEnabled(null, { command: 'build' }) &&
                 !keepsDictionaryRegistry,
-              nestingDictionaryKeys,
-              dictionaryModeMap: dictionaryKeyToImportModeMap,
+              nestingDictionaryKeys:
+                getDictionaryBuildData().nestingDictionaryKeys,
+              dictionaryModeMap:
+                getDictionaryBuildData().importModeByDictionaryKey,
               isServer: options?.ssr === true,
               compatCallers,
             },

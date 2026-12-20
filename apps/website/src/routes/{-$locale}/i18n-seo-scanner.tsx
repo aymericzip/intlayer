@@ -5,7 +5,7 @@ import {
 } from '@intlayer/design-system/routes';
 import { buildSoftwareFeaturePageJsonLd } from '@intlayer/design-system/structured-data';
 import { createFileRoute } from '@tanstack/react-router';
-import { defaultLocale, getIntlayerAsync } from 'intlayer';
+import { defaultLocale, getIntlayer } from 'intlayer';
 import { useIntlayer } from 'react-intlayer';
 import { BackgroundLayout } from '~/components/BackgroundLayout';
 import { Link } from '~/components/Link/Link';
@@ -28,10 +28,10 @@ export const Route = createFileRoute('/{-$locale}/i18n-seo-scanner')({
       softwareStructuredData,
       scannerContent,
     ] = await Promise.all([
-      getIntlayerAsync('i18n-SEO-scanner', locale),
+      getIntlayer('i18n-SEO-scanner', locale),
       getSiteStructuredData({ data: locale }),
       getSoftwareStructuredData({ data: locale }),
-      getIntlayerAsync('scanner-software-structured-data', locale),
+      getIntlayer('scanner-software-structured-data', locale),
     ]);
 
     return {

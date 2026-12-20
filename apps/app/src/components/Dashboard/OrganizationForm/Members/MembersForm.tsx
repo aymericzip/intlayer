@@ -31,15 +31,14 @@ export const MembersForm: FC = () => {
   const { organization } = session ?? {};
   const MembersFormSchema = useOrganizationMembersSchema();
   const NewMembersFormSchema = useOrganizationNewMembersSchema();
-  const { form, isSubmitting } = useForm(MembersFormSchema, {
+  const form = useForm(MembersFormSchema, {
     defaultValues: {
       membersIds: organization?.membersIds ?? [],
       adminsIds: organization?.adminsIds ?? [],
     },
   });
 
-  const { form: newUserForm, isSubmitting: IsSubmittingNewUser } =
-    useForm(NewMembersFormSchema);
+  const newUserForm = useForm(NewMembersFormSchema);
   const {
     title,
     description,
@@ -122,11 +121,10 @@ export const MembersForm: FC = () => {
       <div className="flex flex-col gap-3">
         {isOrganizationAdmin && (
           <Form
-            schema={NewMembersFormSchema}
             onSubmitSuccess={onSubmitSuccessAddMember}
             className="flex flex-row items-end gap-3 align-bottom"
             autoComplete={false}
-            {...newUserForm}
+            form={newUserForm}
           >
             <FormInput
               name="userEmail"
@@ -139,7 +137,6 @@ export const MembersForm: FC = () => {
               type="submit"
               color="text"
               size="icon-lg"
-              isLoading={IsSubmittingNewUser}
               label={newMemberSubmitButton.label.value}
               Icon={Plus}
             />
@@ -148,9 +145,8 @@ export const MembersForm: FC = () => {
 
         <Form
           className="w-full"
-          schema={MembersFormSchema}
           onSubmitSuccess={updateOrganizationMembers}
-          {...form}
+          form={form}
         >
           <div className="flex flex-col gap-2 px-3">
             <FormLabel>{title}</FormLabel>
@@ -221,8 +217,7 @@ export const MembersForm: FC = () => {
               className="w-full"
               type="submit"
               color="text"
-              disabled={isLoadingUsers || isSubmitting}
-              isLoading={isSubmitting}
+              disabled={isLoadingUsers}
               label={addMembersButton.label.value}
               onClick={() => null}
             >

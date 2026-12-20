@@ -22,5 +22,5 @@ A Vite + Svelte 5 app written with the **svelte-i18n** API (`$_`, `$json`,
 bun run dev      # vite dev server
 bun run build    # production build (optimize, minify, purge)
 bun run preview  # serve the build
-bun run check    # svelte-check + tsc
+bun run check:svelte    # svelte-check + bun check
 ```

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-28
-updatedAt: 2026-10-08
+updatedAt: 2026-12-12
 priority: 4
 title: "可以在没有全局 provider 的情况下使用 Intlayer 吗？"
 description: "在不挂载 provider 的情况下读取 Intlayer 内容，语言环境如何在服务器和浏览器中解析，以及与 provider 的性能差异。"
@@ -8,7 +8,6 @@ keywords:
   - provider
   - IntlayerProvider
   - getIntlayer
-  - getIntlayerAsync
   - useIntlayer
   - 语言环境
   - 性能
@@ -50,15 +49,15 @@ const { title } = getIntlayer("app"); // 未传入语言环境
 
 ### Next.js Server Components
 
-在 Next.js 中，请求的语言环境只能通过 `headers()` 和 `cookies()` 异步读取。请使用 [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/intlayer/getIntlayerAsync.md)，它会像 `next-intlayer/server` 的 `getLocale()` 一样等待该语言环境：
+在 Next.js 中，请求的语言环境只能通过 `headers()` 和 `cookies()` 异步读取。请使用 [`await getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/intlayer/getIntlayer.md)，它会像 `next-intlayer/server` 的 `getLocale()` 一样等待该语言环境：
 
-- [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/intlayer/getIntlayerAsync.md)
+- [`await getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/intlayer/getIntlayer.md)
 
 ```tsx
-import { getIntlayerAsync } from "intlayer";
+import { getIntlayer } from "intlayer";
 
 export const generateMetadata = async () => {
-  const { title } = await getIntlayerAsync("app"); // 请求的语言环境
+  const { title } = await getIntlayer("app"); // 请求的语言环境
 
   return { title };
 };

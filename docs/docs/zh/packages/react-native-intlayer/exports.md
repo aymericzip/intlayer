@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-10-08
+updatedAt: 2026-12-12
 priority: 5
 title: react-native-intlayer 包文档
 description: 为 Intlayer 提供的 React Native 支持，包含 provider、hook、polyfill 和 Metro 配置。
@@ -15,6 +15,9 @@ slugs:
   - react-native-intlayer
   - exports
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "添加 navigation 子路径和 configMetroIntlayer 的 navigation 选项"
   - version: 9.0.0
     date: 2026-06-25
     changes: "重新导出完整的 react-intlayer API（hook、工具、format/html/markdown 子路径），使 React Native 应用只需依赖 react-native-intlayer"
@@ -52,15 +55,16 @@ import { IntlayerProvider } from "react-native-intlayer";
 
 这些内容从 `react-intlayer` 重新导出，因此您可以直接从 `react-native-intlayer` 导入：
 
-| 导出                                                                                                              | 说明                     |
-| ----------------------------------------------------------------------------------------------------------------- | ------------------------ |
-| `useIntlayer`                                                                                                     | 访问字典键的本地化内容。 |
-| `useLocale`                                                                                                       | 读取和更改当前语言环境。 |
-| `useDictionary`, `useDictionaryAsync`, `useDictionaryDynamic`, `useLoadDynamic`                                   | 以多种方式加载字典内容。 |
-| `useI18n`                                                                                                         | 兼容 i18next 的 hook。   |
-| `t`                                                                                                               | 内联翻译助手。           |
-| `getIntlayer`, `getDictionary`                                                                                    | 命令式内容获取器。       |
-| `localeCookie`, `localeInStorage`, `setLocaleCookie`, `setLocaleInStorage`, `useLocaleCookie`, `useLocaleStorage` | 语言环境持久化助手。     |
+| 导出                                                                            | 说明                                                         |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| `useIntlayer`                                                                   | 访问字典键的本地化内容。                                     |
+| `useLocale`                                                                     | 读取和更改当前语言环境。                                     |
+| `useDictionary`, `useDictionaryAsync`, `useDictionaryDynamic`, `useLoadDynamic` | 以多种方式加载字典内容。                                     |
+| `useI18n`                                                                       | 兼容 i18next 的 hook。                                       |
+| `useIntl`                                                                       | 绑定当前语言环境的 `Intl` 对象，用于格式化数字、日期和列表。 |
+| `t`                                                                             | 内联翻译助手。                                               |
+| `getIntlayer`, `getDictionary`                                                  | 命令式内容获取器。                                           |
+| `localeInStorage`, `setLocaleInStorage`, `useLocaleCookie`, `useLocaleStorage`  | 语言环境持久化助手。                                         |
 
 ```tsx
 import { useIntlayer, useLocale, t } from "react-native-intlayer";
@@ -76,7 +80,7 @@ import { useIntlayer, useLocale, t } from "react-native-intlayer";
 import { intlayerPolyfill } from "react-native-intlayer";
 ```
 
-> 当您导入 `IntlayerProvider` 时，polyfill 会自动应用。仅当您需要在 provider 挂载之前使用 polyfill 时，才需要手动调用 `intlayerPolyfill`。
+> 当您导入 `react-native-intlayer` 时，polyfill 会自动应用。
 
 ### 格式化工具
 
@@ -93,6 +97,19 @@ import { MarkdownProvider } from "react-native-intlayer/markdown";
 import { HTMLProvider } from "react-native-intlayer/html";
 ```
 
+### 本地化导航
+
+为同时部署到 Web 的应用本地化 Expo Router 的链接和导航（`/about` 会跳转到 `/fr/about`）。参见 [本地化 Expo Router 链接](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_with_react_native+expo.md)。
+
+| 导出 (`react-native-intlayer/navigation`) | 说明                                                                                   |
+| ----------------------------------------- | -------------------------------------------------------------------------------------- |
+| `localize`                                | 包裹路由器的组件、hook 或对象（`Link`、`useRouter`、`router`），使其目标地址跟随语言。 |
+| `useLocalizeHref`                         | 返回一个按当前语言本地化单个目标地址的函数。                                           |
+
+```tsx
+import { localize } from "react-native-intlayer/navigation";
+```
+
 ### Metro 配置
 
 `react-native-intlayer` 包提供 Metro 配置工具，以确保 Intlayer 在 React Native 中正常工作。
@@ -106,3 +123,5 @@ import { HTMLProvider } from "react-native-intlayer/html";
 ```tsx
 import { configMetroIntlayer } from "react-native-intlayer/metro";
 ```
+
+传入 `{ navigation: true }` 作为第二个参数，即可在 Metro 打包时本地化你代码中的 `expo-router` import：`configMetroIntlayer(defaultConfig, { navigation: true })`。

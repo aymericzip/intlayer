@@ -14,10 +14,10 @@
  *  and must therefore be 100 % deterministic.
  * ------------------------------------------------------------------------- */
 
-import { spawn } from 'node:child_process';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { localeMap } from '@intlayer/core/localization';
+import { $ } from 'bun';
 import * as fg from 'fast-glob';
 import { locales } from '../intlayer.config';
 
@@ -71,53 +71,14 @@ const categories: CategoryConfig[] = [
 /*                      HELPERS – ENTRY FILES GENERATION                      */
 /* -------------------------------------------------------------------------- */
 
-/**
- * Format content using the oxfmt CLI. Falls back to the original content if
- * oxfmt is unavailable or formatting fails for any reason.
- */
-const formatWithOxfmt = async (
+/** Keep the generated entry usable even when formatting fails. */
+const formatEntry = async (
   content: string,
-  filePathForConfig: string
+  filePath: string
 ): Promise<string> => {
   try {
-    const child = spawn('oxfmt', [`--stdin-filepath=${filePathForConfig}`], {
-      stdio: ['pipe', 'pipe', 'pipe'],
-    });
-
-    let stdout = '';
-    let stderr = '';
-
-    if (child.stdout) {
-      child.stdout.setEncoding('utf8');
-      child.stdout.on('data', (chunk) => {
-        stdout += chunk as string;
-      });
-    }
-
-    if (child.stderr) {
-      child.stderr.setEncoding('utf8');
-      child.stderr.on('data', (chunk) => {
-        stderr += chunk as string;
-      });
-    }
-
-    const completion = new Promise<string>((resolve, reject) => {
-      child.on('error', reject);
-      child.on('close', (code) => {
-        if (code === 0) {
-          resolve(stdout);
-        } else {
-          reject(new Error(stderr || `oxfmt exited with code ${code}`));
-        }
-      });
-    });
-
-    if (child.stdin) {
-      child.stdin.write(content);
-      child.stdin.end();
-    }
-
-    return await completion;
+    const source = new Blob([content]);
+    return await $`bun fmt --stdin-filepath=${filePath} < ${source}`.text();
   } catch {
     return content;
   }
@@ -262,8 +223,7 @@ const generate = async () => {
     const entryContent = buildEntryContent(cfg, englishFiles);
     await mkdir(dirname(cfg.entryFilePath), { recursive: true });
 
-    /* ----------------------------- format with oxfmt ----------------------------- */
-    const formattedEntryContent = await formatWithOxfmt(
+    const formattedEntryContent = await formatEntry(
       entryContent,
       cfg.entryFilePath
     );

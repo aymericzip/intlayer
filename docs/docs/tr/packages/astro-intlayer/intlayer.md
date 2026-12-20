@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-09-19
+updatedAt: 2026-12-12
 priority: 5
 title: intlayer Entegrasyon Dokümantasyonu | astro-intlayer
 description: astro.config.mjs dosyasında intlayer Astro entegrasyonunu nasıl yapılandıracağınızı ve kullanacağınızı öğrenin.
@@ -18,6 +18,9 @@ slugs:
   - astro-intlayer
   - intlayer
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "`navigation` seçeneği eklendi"
   - version: 9.5.5
     date: 2026-09-19
     changes: "Entegrasyon dokümantasyonu ara yazılım ve hook ayrıntılarıyla güncellendi"
@@ -49,6 +52,12 @@ Astro CLI'nin codemod'u (`astro add astro-intlayer`) da desteklenen varsayılan 
 ```ts
 import intlayer from "astro-intlayer";
 ```
+
+## Seçenekler
+
+| Seçenek      | Tür                            | Varsayılan | Açıklama                                                                                                                                                                                                                                                                                                                                                         |
+| ------------ | ------------------------------ | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `navigation` | `boolean`, `NavigationAlias[]` | `false`    | `.astro` dosyalarınızın `<a>` öğelerini ve `navigate` (`astro:transitions/client`) fonksiyonunu yerelleştirir: Fransızca bir sayfada `<a href="/about">` `/fr/about` adresine gider. Başka bir dile giden link o dili `hreflang` ile belirtir. Yerelleştirilecek router'ları seçmek için `true` yerine `vite-intlayer/navigation` navigasyon alias'larını geçin. |
 
 ## Açıklama
 

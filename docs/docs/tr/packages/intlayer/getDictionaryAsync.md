@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-23
-updatedAt: 2026-09-27
+updatedAt: 2026-12-12
 priority: 5
 title: "getDictionaryAsync Fonksiyon Dokümantasyonu | intlayer"
 description: "getDictionaryAsync ile bir sözlüğün yalnızca tek bir locale'ini yükleyip yorumlanmış içeriğini okuyun, diğer diller olmadan."
@@ -22,6 +22,9 @@ slugs:
   - intlayer
   - getDictionaryAsync
 history:
+  - version: 9.11.0
+    date: 2026-12-12
+    changes: "Kullanımdan kaldırılan `getIntlayerAsync` yerine `await getIntlayer` kullan"
   - version: 9.4.0
     date: 2026-08-23
     changes: "Initial documentation"
@@ -38,9 +41,9 @@ author: aymericzip
 
 - [`getDictionary`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/intlayer/getDictionary.md)
 
-> Uygulama kodunda normalde bu işlevi değil, [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/intlayer/getIntlayerAsync.md) işlevini çağırırsınız. [Build eklentileri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/bundle_optimization.md), her `getIntlayerAsync('key', locale)` çağrısını `getDictionaryAsync(loaderMap, 'key', locale)` çağrısına dönüştürür. `getDictionaryAsync` özel loaderlar ve kendi loader haritalarını oluşturan tooling için dışa aktarılır.
+> Uygulama kodunda normalde bu işlevi değil, [`await getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/intlayer/getIntlayer.md) işlevini çağırırsınız. [Build eklentileri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/bundle_optimization.md), her `await getIntlayer('key', locale)` çağrısını `getDictionaryAsync(loaderMap, 'key', locale)` çağrısına dönüştürür. `getDictionaryAsync` özel loaderlar ve kendi loader haritalarını oluşturan tooling için dışa aktarılır.
 
-- [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/intlayer/getIntlayerAsync.md)
+- [`await getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/intlayer/getIntlayer.md)
 - [Build eklentileri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/bundle_optimization.md)
 
 **Temel Özellikler:**
@@ -135,7 +138,7 @@ Düz bir loader haritası, senkron mod ile aynı fallback zinciri boyunca yürü
 
 ## İlgili Fonksiyonlar
 
-- [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/intlayer/getIntlayerAsync.md)
+- [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/intlayer/getIntlayer.md)
 - [`getDictionary`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/intlayer/getDictionary.md)
 - [Dinamik sözlükler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dynamic_dictionaries/index.md)
 

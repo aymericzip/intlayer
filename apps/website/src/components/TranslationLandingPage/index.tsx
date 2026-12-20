@@ -49,8 +49,8 @@ const LanguageSection = lazy(() =>
 
 export const AiTranslationLandingCore: FC = () => {
   return (
-    <div>
-      {/* Hero Section with ambient effects */}
+    <div className="flex flex-col">
+      {/* Hero Section */}
       <HeroSection />
 
       {/* Providers Carousel */}

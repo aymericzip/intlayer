@@ -101,6 +101,27 @@ const readLocale = (
 };
 
 export const blogEntry = {
+  './blog/en/best_i18n_library_for_ai_agents.md': {
+    en: readLocale('best_i18n_library_for_ai_agents.md', 'en'),
+    es: readLocale('best_i18n_library_for_ai_agents.md', 'es'),
+    ru: readLocale('best_i18n_library_for_ai_agents.md', 'ru'),
+    ja: readLocale('best_i18n_library_for_ai_agents.md', 'ja'),
+    fr: readLocale('best_i18n_library_for_ai_agents.md', 'fr'),
+    ko: readLocale('best_i18n_library_for_ai_agents.md', 'ko'),
+    zh: readLocale('best_i18n_library_for_ai_agents.md', 'zh'),
+    de: readLocale('best_i18n_library_for_ai_agents.md', 'de'),
+    ar: readLocale('best_i18n_library_for_ai_agents.md', 'ar'),
+    it: readLocale('best_i18n_library_for_ai_agents.md', 'it'),
+    'en-GB': readLocale('best_i18n_library_for_ai_agents.md', 'en-GB'),
+    pt: readLocale('best_i18n_library_for_ai_agents.md', 'pt'),
+    hi: readLocale('best_i18n_library_for_ai_agents.md', 'hi'),
+    tr: readLocale('best_i18n_library_for_ai_agents.md', 'tr'),
+    pl: readLocale('best_i18n_library_for_ai_agents.md', 'pl'),
+    id: readLocale('best_i18n_library_for_ai_agents.md', 'id'),
+    vi: readLocale('best_i18n_library_for_ai_agents.md', 'vi'),
+    uk: readLocale('best_i18n_library_for_ai_agents.md', 'uk'),
+    'he-IL': readLocale('best_i18n_library_for_ai_agents.md', 'he-IL'),
+  } as unknown as Record<LocalesValues, Promise<string>>,
   './blog/en/compiler_vs_declarative_i18n.md': {
     en: readLocale('compiler_vs_declarative_i18n.md', 'en'),
     es: readLocale('compiler_vs_declarative_i18n.md', 'es'),
@@ -310,6 +331,27 @@ export const blogEntry = {
     vi: readLocale('i18n_in_ci_cd_pipelines.md', 'vi'),
     uk: readLocale('i18n_in_ci_cd_pipelines.md', 'uk'),
     'he-IL': readLocale('i18n_in_ci_cd_pipelines.md', 'he-IL'),
+  } as unknown as Record<LocalesValues, Promise<string>>,
+  './blog/en/i18n_security.md': {
+    en: readLocale('i18n_security.md', 'en'),
+    es: readLocale('i18n_security.md', 'es'),
+    ru: readLocale('i18n_security.md', 'ru'),
+    ja: readLocale('i18n_security.md', 'ja'),
+    fr: readLocale('i18n_security.md', 'fr'),
+    ko: readLocale('i18n_security.md', 'ko'),
+    zh: readLocale('i18n_security.md', 'zh'),
+    de: readLocale('i18n_security.md', 'de'),
+    ar: readLocale('i18n_security.md', 'ar'),
+    it: readLocale('i18n_security.md', 'it'),
+    'en-GB': readLocale('i18n_security.md', 'en-GB'),
+    pt: readLocale('i18n_security.md', 'pt'),
+    hi: readLocale('i18n_security.md', 'hi'),
+    tr: readLocale('i18n_security.md', 'tr'),
+    pl: readLocale('i18n_security.md', 'pl'),
+    id: readLocale('i18n_security.md', 'id'),
+    vi: readLocale('i18n_security.md', 'vi'),
+    uk: readLocale('i18n_security.md', 'uk'),
+    'he-IL': readLocale('i18n_security.md', 'he-IL'),
   } as unknown as Record<LocalesValues, Promise<string>>,
   './blog/en/i18n_testing_strategies.md': {
     en: readLocale('i18n_testing_strategies.md', 'en'),
@@ -878,6 +920,27 @@ export const blogEntry = {
     uk: readLocale('lingui_vs_intlayer.md', 'uk'),
     'he-IL': readLocale('lingui_vs_intlayer.md', 'he-IL'),
   } as unknown as Record<LocalesValues, Promise<string>>,
+  './blog/en/migrate_from_paraglide_to_intlayer.md': {
+    en: readLocale('migrate_from_paraglide_to_intlayer.md', 'en'),
+    es: readLocale('migrate_from_paraglide_to_intlayer.md', 'es'),
+    ru: readLocale('migrate_from_paraglide_to_intlayer.md', 'ru'),
+    ja: readLocale('migrate_from_paraglide_to_intlayer.md', 'ja'),
+    fr: readLocale('migrate_from_paraglide_to_intlayer.md', 'fr'),
+    ko: readLocale('migrate_from_paraglide_to_intlayer.md', 'ko'),
+    zh: readLocale('migrate_from_paraglide_to_intlayer.md', 'zh'),
+    de: readLocale('migrate_from_paraglide_to_intlayer.md', 'de'),
+    ar: readLocale('migrate_from_paraglide_to_intlayer.md', 'ar'),
+    it: readLocale('migrate_from_paraglide_to_intlayer.md', 'it'),
+    'en-GB': readLocale('migrate_from_paraglide_to_intlayer.md', 'en-GB'),
+    pt: readLocale('migrate_from_paraglide_to_intlayer.md', 'pt'),
+    hi: readLocale('migrate_from_paraglide_to_intlayer.md', 'hi'),
+    tr: readLocale('migrate_from_paraglide_to_intlayer.md', 'tr'),
+    pl: readLocale('migrate_from_paraglide_to_intlayer.md', 'pl'),
+    id: readLocale('migrate_from_paraglide_to_intlayer.md', 'id'),
+    vi: readLocale('migrate_from_paraglide_to_intlayer.md', 'vi'),
+    uk: readLocale('migrate_from_paraglide_to_intlayer.md', 'uk'),
+    'he-IL': readLocale('migrate_from_paraglide_to_intlayer.md', 'he-IL'),
+  } as unknown as Record<LocalesValues, Promise<string>>,
   './blog/en/next-i18next_vs_next-intl_vs_intlayer.md': {
     en: readLocale('next-i18next_vs_next-intl_vs_intlayer.md', 'en'),
     es: readLocale('next-i18next_vs_next-intl_vs_intlayer.md', 'es'),
@@ -962,6 +1025,84 @@ export const blogEntry = {
     uk: readLocale('nextjs-multilingual-seo-comparison.md', 'uk'),
     'he-IL': readLocale('nextjs-multilingual-seo-comparison.md', 'he-IL'),
   } as unknown as Record<LocalesValues, Promise<string>>,
+  './blog/en/ngx-translate_vs_angular-i18n_vs_transloco_vs_intlayer.md': {
+    en: readLocale(
+      'ngx-translate_vs_angular-i18n_vs_transloco_vs_intlayer.md',
+      'en'
+    ),
+    es: readLocale(
+      'ngx-translate_vs_angular-i18n_vs_transloco_vs_intlayer.md',
+      'es'
+    ),
+    ru: readLocale(
+      'ngx-translate_vs_angular-i18n_vs_transloco_vs_intlayer.md',
+      'ru'
+    ),
+    ja: readLocale(
+      'ngx-translate_vs_angular-i18n_vs_transloco_vs_intlayer.md',
+      'ja'
+    ),
+    fr: readLocale(
+      'ngx-translate_vs_angular-i18n_vs_transloco_vs_intlayer.md',
+      'fr'
+    ),
+    ko: readLocale(
+      'ngx-translate_vs_angular-i18n_vs_transloco_vs_intlayer.md',
+      'ko'
+    ),
+    zh: readLocale(
+      'ngx-translate_vs_angular-i18n_vs_transloco_vs_intlayer.md',
+      'zh'
+    ),
+    de: readLocale(
+      'ngx-translate_vs_angular-i18n_vs_transloco_vs_intlayer.md',
+      'de'
+    ),
+    ar: readLocale(
+      'ngx-translate_vs_angular-i18n_vs_transloco_vs_intlayer.md',
+      'ar'
+    ),
+    it: readLocale(
+      'ngx-translate_vs_angular-i18n_vs_transloco_vs_intlayer.md',
+      'it'
+    ),
+    'en-GB': readLocale(
+      'ngx-translate_vs_angular-i18n_vs_transloco_vs_intlayer.md',
+      'en-GB'
+    ),
+    pt: readLocale(
+      'ngx-translate_vs_angular-i18n_vs_transloco_vs_intlayer.md',
+      'pt'
+    ),
+    hi: readLocale(
+      'ngx-translate_vs_angular-i18n_vs_transloco_vs_intlayer.md',
+      'hi'
+    ),
+    tr: readLocale(
+      'ngx-translate_vs_angular-i18n_vs_transloco_vs_intlayer.md',
+      'tr'
+    ),
+    pl: readLocale(
+      'ngx-translate_vs_angular-i18n_vs_transloco_vs_intlayer.md',
+      'pl'
+    ),
+    id: readLocale(
+      'ngx-translate_vs_angular-i18n_vs_transloco_vs_intlayer.md',
+      'id'
+    ),
+    vi: readLocale(
+      'ngx-translate_vs_angular-i18n_vs_transloco_vs_intlayer.md',
+      'vi'
+    ),
+    uk: readLocale(
+      'ngx-translate_vs_angular-i18n_vs_transloco_vs_intlayer.md',
+      'uk'
+    ),
+    'he-IL': readLocale(
+      'ngx-translate_vs_angular-i18n_vs_transloco_vs_intlayer.md',
+      'he-IL'
+    ),
+  } as unknown as Record<LocalesValues, Promise<string>>,
   './blog/en/per-component_vs_centralized_i18n.md': {
     en: readLocale('per-component_vs_centralized_i18n.md', 'en'),
     es: readLocale('per-component_vs_centralized_i18n.md', 'es'),
@@ -1025,6 +1166,48 @@ export const blogEntry = {
     uk: readLocale('react-i18next_vs_react-intl_vs_intlayer.md', 'uk'),
     'he-IL': readLocale('react-i18next_vs_react-intl_vs_intlayer.md', 'he-IL'),
   } as unknown as Record<LocalesValues, Promise<string>>,
+  './blog/en/software_localization_tools.md': {
+    en: readLocale('software_localization_tools.md', 'en'),
+    es: readLocale('software_localization_tools.md', 'es'),
+    ru: readLocale('software_localization_tools.md', 'ru'),
+    ja: readLocale('software_localization_tools.md', 'ja'),
+    fr: readLocale('software_localization_tools.md', 'fr'),
+    ko: readLocale('software_localization_tools.md', 'ko'),
+    zh: readLocale('software_localization_tools.md', 'zh'),
+    de: readLocale('software_localization_tools.md', 'de'),
+    ar: readLocale('software_localization_tools.md', 'ar'),
+    it: readLocale('software_localization_tools.md', 'it'),
+    'en-GB': readLocale('software_localization_tools.md', 'en-GB'),
+    pt: readLocale('software_localization_tools.md', 'pt'),
+    hi: readLocale('software_localization_tools.md', 'hi'),
+    tr: readLocale('software_localization_tools.md', 'tr'),
+    pl: readLocale('software_localization_tools.md', 'pl'),
+    id: readLocale('software_localization_tools.md', 'id'),
+    vi: readLocale('software_localization_tools.md', 'vi'),
+    uk: readLocale('software_localization_tools.md', 'uk'),
+    'he-IL': readLocale('software_localization_tools.md', 'he-IL'),
+  } as unknown as Record<LocalesValues, Promise<string>>,
+  './blog/en/t3code_i18n_reverse_engineered.md': {
+    en: readLocale('t3code_i18n_reverse_engineered.md', 'en'),
+    es: readLocale('t3code_i18n_reverse_engineered.md', 'es'),
+    ru: readLocale('t3code_i18n_reverse_engineered.md', 'ru'),
+    ja: readLocale('t3code_i18n_reverse_engineered.md', 'ja'),
+    fr: readLocale('t3code_i18n_reverse_engineered.md', 'fr'),
+    ko: readLocale('t3code_i18n_reverse_engineered.md', 'ko'),
+    zh: readLocale('t3code_i18n_reverse_engineered.md', 'zh'),
+    de: readLocale('t3code_i18n_reverse_engineered.md', 'de'),
+    ar: readLocale('t3code_i18n_reverse_engineered.md', 'ar'),
+    it: readLocale('t3code_i18n_reverse_engineered.md', 'it'),
+    'en-GB': readLocale('t3code_i18n_reverse_engineered.md', 'en-GB'),
+    pt: readLocale('t3code_i18n_reverse_engineered.md', 'pt'),
+    hi: readLocale('t3code_i18n_reverse_engineered.md', 'hi'),
+    tr: readLocale('t3code_i18n_reverse_engineered.md', 'tr'),
+    pl: readLocale('t3code_i18n_reverse_engineered.md', 'pl'),
+    id: readLocale('t3code_i18n_reverse_engineered.md', 'id'),
+    vi: readLocale('t3code_i18n_reverse_engineered.md', 'vi'),
+    uk: readLocale('t3code_i18n_reverse_engineered.md', 'uk'),
+    'he-IL': readLocale('t3code_i18n_reverse_engineered.md', 'he-IL'),
+  } as unknown as Record<LocalesValues, Promise<string>>,
   './blog/en/transform_existing_nextjs_app_using_compiler.md': {
     en: readLocale('transform_existing_nextjs_app_using_compiler.md', 'en'),
     es: readLocale('transform_existing_nextjs_app_using_compiler.md', 'es'),
@@ -1078,6 +1261,27 @@ export const blogEntry = {
       'transform_existing_vite_react_app_using_compiler.md',
       'he-IL'
     ),
+  } as unknown as Record<LocalesValues, Promise<string>>,
+  './blog/en/translation_management_system.md': {
+    en: readLocale('translation_management_system.md', 'en'),
+    es: readLocale('translation_management_system.md', 'es'),
+    ru: readLocale('translation_management_system.md', 'ru'),
+    ja: readLocale('translation_management_system.md', 'ja'),
+    fr: readLocale('translation_management_system.md', 'fr'),
+    ko: readLocale('translation_management_system.md', 'ko'),
+    zh: readLocale('translation_management_system.md', 'zh'),
+    de: readLocale('translation_management_system.md', 'de'),
+    ar: readLocale('translation_management_system.md', 'ar'),
+    it: readLocale('translation_management_system.md', 'it'),
+    'en-GB': readLocale('translation_management_system.md', 'en-GB'),
+    pt: readLocale('translation_management_system.md', 'pt'),
+    hi: readLocale('translation_management_system.md', 'hi'),
+    tr: readLocale('translation_management_system.md', 'tr'),
+    pl: readLocale('translation_management_system.md', 'pl'),
+    id: readLocale('translation_management_system.md', 'id'),
+    vi: readLocale('translation_management_system.md', 'vi'),
+    uk: readLocale('translation_management_system.md', 'uk'),
+    'he-IL': readLocale('translation_management_system.md', 'he-IL'),
   } as unknown as Record<LocalesValues, Promise<string>>,
   './blog/en/vue-i18n_vs_intlayer-vue-i18n.md': {
     en: readLocale('vue-i18n_vs_intlayer-vue-i18n.md', 'en'),

@@ -8,6 +8,7 @@ import {
   getConfigEnvVars,
 } from '@intlayer/config/envVars';
 import { colorize, getAppLogger } from '@intlayer/config/logger';
+import type { NavigationAlias } from '@intlayer/config/navigationAliases';
 import {
   type GetConfigurationOptions,
   getConfiguration,
@@ -19,13 +20,18 @@ import {
 } from '@intlayer/config/utils';
 import { resolveProxyMode } from '@intlayer/core/localization';
 import { getDictionaries } from '@intlayer/dictionaries-entry';
+import { checkLocaleRoutes } from '@intlayer/engine/localeRoutes';
 import { logConfigDetails } from '@intlayer/engine/logConfigDetails';
 import { startContentWatcher } from '@intlayer/engine/utils';
 import type { PluginOption } from 'vite';
+import { intlayerAwaitPreloads } from './intlayerAwaitPreloadsPlugin';
 import { intlayerChunk } from './intlayerChunkPlugin';
+import { intlayerCompiledUsage } from './intlayerCompiledUsagePlugin';
 import { intlayerCompiler } from './IntlayerCompilerPlugin';
 import { intlayerDictionaryHmr } from './intlayerDictionaryHmrPlugin';
+import { intlayerHtmlPreload } from './intlayerHtmlPreloadPlugin';
 import { intlayerMinify } from './intlayerMinifyPlugin';
+import { intlayerNavigation } from './intlayerNavigationPlugin';
 import { intlayerOptimize } from './intlayerOptimizePlugin';
 import { intlayerPreload } from './intlayerPreloadPlugin';
 import {
@@ -33,6 +39,7 @@ import {
   intlayerProxy,
 } from './intlayerProxyPlugin';
 import { intlayerPrune } from './intlayerPrunePlugin';
+import { intlayerSsrChunkPreload } from './intlayerSsrChunkPreloadPlugin';
 
 /**
  * Packages that must go through Vite's transform pipeline instead of being
@@ -80,6 +87,21 @@ export type IntlayerPluginOptions = GetConfigurationOptions & {
    * ```
    */
   proxy?: Pick<IntlayerProxyPluginOptions, 'ignore'>;
+
+  /**
+   * Localizes the links and navigation functions of your router, imported as
+   * usual (`import { Link } from '@tanstack/react-router'`): the application
+   * gets them localized at build time. Dependencies keep the native ones.
+   *
+   * @example
+   * ```ts
+   * import { intlayer } from 'vite-intlayer';
+   * import { tanstackRouterNavigation } from 'vite-intlayer/navigation';
+   *
+   * intlayer({ navigation: tanstackRouterNavigation({ prefix: '{-$locale}' }) })
+   * ```
+   */
+  navigation?: readonly NavigationAlias[];
 };
 
 /**
@@ -108,7 +130,8 @@ export type IntlayerPluginOptions = GetConfigurationOptions & {
 export const intlayerPlugin = (
   configOptions?: IntlayerPluginOptions
 ): PluginOption => {
-  const { compatCallers, proxy, ...getConfigOptions } = configOptions ?? {};
+  const { compatCallers, proxy, navigation, ...getConfigOptions } =
+    configOptions ?? {};
   const intlayerConfig = getConfiguration(getConfigOptions);
   logConfigDetails(getConfigOptions);
   const appLogger = getAppLogger(intlayerConfig);
@@ -159,6 +182,11 @@ export const intlayerPlugin = (
               : 1000 * 60 * 60, // 1 hour for dev (default cache timeout)
             env: isBuildCommand ? 'prod' : 'dev',
           });
+        }
+
+        // Warns about routes not fitting `routing.mode`
+        if (isDevCommand || isBuildCommand) {
+          checkLocaleRoutes(intlayerConfig, { navigation });
         }
 
         let define: Record<string, string> = {
@@ -269,6 +297,11 @@ export const intlayerPlugin = (
     },
   ];
 
+  // Navigation aliases: localized links and navigation, native imports kept
+  if (navigation && navigation.length > 0) {
+    plugins.push(intlayerNavigation(navigation));
+  }
+
   // Shared mutable state: the optimize plugin writes field-usage data during
   // buildStart; the prune and minify plugins read it during transform.
   const pruneContext = createPruneContext();
@@ -290,10 +323,24 @@ export const intlayerPlugin = (
   // emits, so each code-split boundary loads its content in one request.
   plugins.push(intlayerChunk(intlayerConfig));
 
-  // Preload: makes each dynamic entry point await its locale's dictionary while
-  // it evaluates, so the content travels with the chunk that needs it instead
-  // of being fetched — and suspended on — once that chunk renders.
-  plugins.push(intlayerPreload(intlayerConfig));
+  // Preload: makes each dynamic entry point start its locale's dictionary load
+  // while it evaluates, so the content travels with the chunk that needs it
+  // instead of being requested once that chunk renders.
+  const preloadedDictionaryKeys = new Set<string>();
+  plugins.push(intlayerPreload(intlayerConfig, preloadedDictionaryKeys));
+
+  // Await preloads: makes the application's `import()`s resolve once the
+  // dictionaries their target started loading are in place, so a lazily loaded
+  // route renders its text at once instead of suspending on it.
+  plugins.push(intlayerAwaitPreloads(intlayerConfig, preloadedDictionaryKeys));
+
+  // HTML preload: starts the startup dictionary chunks from index.html, in
+  // parallel with the entry JS, instead of once that JS has evaluated.
+  plugins.push(intlayerHtmlPreload(intlayerConfig, preloadedDictionaryKeys));
+
+  // SSR chunk preload: lets the server render announce the browser chunks of
+  // the dynamic dictionaries a page reads, so hydration does not wait on them.
+  plugins.push(intlayerSsrChunkPreload(intlayerConfig));
 
   // Dictionary HMR: a content edit hot-updates only the modules reading the
   // changed dictionary, instead of every module importing an Intlayer package.
@@ -306,6 +353,12 @@ export const intlayerPlugin = (
   // well is safe — the compiler deduplicates itself.
   if (intlayerConfig.compiler?.enabled && intlayerConfig.compiler?.output) {
     plugins.push(intlayerCompiler({ configOptions: getConfigOptions }));
+
+    // Reads the calls the compiler injected in memory, so its dictionaries
+    // can be purged and minified. Must follow the compiler.
+    plugins.push(
+      intlayerCompiledUsage(intlayerConfig, pruneContext, compatCallers)
+    );
   }
 
   // Proxy: locale-routing middleware (detection / redirect / rewrite) for dev,

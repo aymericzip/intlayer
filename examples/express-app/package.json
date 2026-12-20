@@ -22,15 +22,15 @@
     "build:ci": "bun --bun tsdown --config tsdown.config.ts",
     "dev": "bun --watch  --hot ./src/index.ts",
     "email": "email dev --dir ./src/emails",
-    "format": "oxfmt --check .",
-    "format:fix": "oxfmt .",
-    "lint": "oxlint .",
-    "lint:fix": "oxlint --fix .",
+    "format": "bun fmt --check",
+    "format:fix": "bun fmt",
+    "lint": "bun lint",
+    "lint:fix": "bun lint --fix",
     "start": "bun dist/index.mjs",
     "test": ""
   },
   "dependencies": {
-    "express": "5.2.1",
+    "express": "5.3.0",
     "express-intlayer": "workspace:*",
     "intlayer": "workspace:*"
   },
@@ -40,7 +40,7 @@
     "@utils/ts-config": "workspace:*",
     "@utils/ts-config-types": "workspace:*",
     "@utils/tsdown-config": "workspace:*",
-    "tsdown": "0.23.7",
-    "typescript": "7.0.2"
+    "tsdown": "0.23.11",
+    "typescript": "7.1.2"
   }
 }

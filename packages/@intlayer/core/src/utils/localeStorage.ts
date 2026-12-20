@@ -71,9 +71,14 @@ export type LocaleStorageClientOptions = {
   getLocaleStorage?: (name: string) => string | undefined | null;
 };
 
-// cookieStore is part of the experimental Cookie Store API
-declare const cookieStore: any;
-
+/**
+ * Default browser storage accessors.
+ *
+ * Cookies are written through `document.cookie` rather than the Cookie Store
+ * API: `cookieStore.set()` resolves asynchronously, so a navigation started
+ * right after a locale switch (a `<Link>` click, `router.replace`) would still
+ * send the previous locale cookie, and a proxy would redirect it back.
+ */
 export const localeStorageOptions: LocaleStorageClientOptions = {
   getCookie: (name: string) =>
     document.cookie
@@ -83,15 +88,6 @@ export const localeStorageOptions: LocaleStorageClientOptions = {
   getLocaleStorage: (name: string) => localStorage.getItem(name),
   getSessionStorage: (name: string) => sessionStorage.getItem(name),
   isCookieEnabled: true,
-  setCookieStore: (name, value, attributes) =>
-    cookieStore.set({
-      name,
-      value,
-      path: attributes.path,
-      domain: attributes.domain,
-      expires: attributes.expires,
-      sameSite: attributes.sameSite,
-    }),
   setCookieString: (_name, cookie) => {
     // oxlint-disable-next-line unicorn/no-document-cookie -- set cookie fallback
     document.cookie = cookie;
@@ -194,17 +190,17 @@ export const setLocaleInStorageClient = (
             ...attributes,
             expires: resolveExpiresToTimestamp(attributes.expires),
           });
+          continue;
         }
       } catch {
-        try {
-          if (options?.setCookieString) {
-            options.setCookieString(
-              name,
-              buildCookieString(name, locale, attributes)
-            );
-          }
-        } catch {}
+        // Falls back to the cookie string below
       }
+      try {
+        options?.setCookieString?.(
+          name,
+          buildCookieString(name, locale, attributes)
+        );
+      } catch {}
     }
   }
 
@@ -487,17 +483,17 @@ export const setLocaleInStorage = (
             ...attributes,
             expires: resolveExpiresToTimestamp(attributes.expires),
           });
+          continue;
         }
       } catch {
-        try {
-          if (options?.setCookieString) {
-            options.setCookieString(
-              name,
-              buildCookieString(name, locale, attributes)
-            );
-          }
-        } catch {}
+        // Falls back to the cookie string below
       }
+      try {
+        options?.setCookieString?.(
+          name,
+          buildCookieString(name, locale, attributes)
+        );
+      } catch {}
     }
   }
 

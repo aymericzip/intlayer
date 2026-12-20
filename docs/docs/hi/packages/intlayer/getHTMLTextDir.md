@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2025-06-29
+updatedAt: 2026-12-08
 priority: 5
 title: getHTMLTextDir फ़ंक्शन दस्तावेज़ीकरण | intlayer
 description: "getHTMLTextDir से किसी लोकेल की टेक्स्ट दिशा (ltr, rtl या auto) पाएँ और अपने HTML का dir एट्रिब्यूट सेट करें।"
@@ -51,7 +51,7 @@ author: aymericzip
 ### टेक्स्ट दिशा निर्धारित करना
 
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
-import { getHTMLTextDir } from "intlayer";
+import { getHTMLTextDir, Locales } from "intlayer";
 
 getHTMLTextDir(Locales.ENGLISH); // आउटपुट: "ltr"
 getHTMLTextDir(Locales.FRENCH); // आउटपुट: "ltr"

@@ -67,12 +67,23 @@ export type MessageUsage = {
   /** Module specifier the caller was imported from, when resolvable. */
   moduleSource?: string;
   /**
+   * `true` when `dictionaryKey` is the first segment of the message id (root
+   * scope, `path-first-segment` callers) rather than a declared namespace.
+   */
+  isNamespaceFromMessageId?: boolean;
+  /**
    * `true` for `member` usages that are a bare reference to a bound variable
    * (`{greet}` in JSX after `const { greet } = useIntlayer(…)`) — the field
    * name itself is not spelled at the usage site. Excluded from
    * find-references results but kept for decorations and hover.
    */
   isBareReference?: boolean;
+  /**
+   * Span of the computed access that reads below `fieldPath` with a key known
+   * only at runtime (`errors[error.code]`): any field under `fieldPath` may be
+   * read there.
+   */
+  dynamicAccess?: { start: number; end: number };
 };
 
 // ---------------------------------------------------------------------------
@@ -98,6 +109,16 @@ type ContentBinding = BindingScope & {
   basePath: string[];
   descriptor: CallerDescriptor;
   moduleSource?: string;
+};
+
+/**
+ * Class field holding dictionary content: `content = useIntlayer('app')`.
+ * Read as `this.content` in the class body, and as a bare `content` in the
+ * class decorators (Angular component templates).
+ */
+type ClassFieldBinding = ContentBinding & {
+  /** Spans of the class decorators, where the field is read bare. */
+  decoratorSpans: { start: number; end: number }[];
 };
 
 /**
@@ -239,6 +260,12 @@ const getSelfCallMessageId = (callNode: OxcNode): string | null => {
   );
 };
 
+/** A message id split into the dictionary it reads and the field path. */
+type ResolvedMessageId = Pick<
+  MessageUsage,
+  'dictionaryKey' | 'fieldPath' | 'isNamespaceFromMessageId'
+>;
+
 /**
  * Split a message id into dictionary key + field path according to the
  * descriptor semantics.
@@ -247,7 +274,7 @@ const resolveMessageId = (
   descriptor: CallerDescriptor,
   fixedDictionaryKey: string | null,
   messageId: string
-): { dictionaryKey: string; fieldPath: string[] } | null => {
+): ResolvedMessageId | null => {
   if (fixedDictionaryKey !== null) {
     return {
       dictionaryKey: fixedDictionaryKey,
@@ -272,10 +299,18 @@ const resolveMessageId = (
 
     return rootDictionaryKey
       ? { dictionaryKey: rootDictionaryKey, fieldPath: [messageId] }
-      : { dictionaryKey: segments[0], fieldPath: [] };
+      : {
+          dictionaryKey: segments[0],
+          fieldPath: [],
+          isNamespaceFromMessageId: true,
+        };
   }
 
-  return { dictionaryKey: segments[0], fieldPath: segments.slice(1) };
+  return {
+    dictionaryKey: segments[0],
+    fieldPath: segments.slice(1),
+    isNamespaceFromMessageId: true,
+  };
 };
 
 /**
@@ -285,10 +320,12 @@ const resolveMessageId = (
  */
 const splitMessageIdAtFirstSegment = (
   messageId: string
-): { dictionaryKey: string; fieldPath: string[] } | null => {
+): ResolvedMessageId | null => {
   const [dictionaryKey, ...fieldPath] = messageId.split('.');
 
-  return dictionaryKey ? { dictionaryKey, fieldPath } : null;
+  return dictionaryKey
+    ? { dictionaryKey, fieldPath, isNamespaceFromMessageId: true }
+    : null;
 };
 
 /**
@@ -369,13 +406,69 @@ const collectImportedLocalNames = (program: OxcNode): Map<string, string> => {
   return localNameToSource;
 };
 
+/** An aliased named import: `import { useTranslation as useT } from 'x'`. */
+type ImportAlias = { importedName: string; source: string };
+
+/** Map each aliased named import's local name to its imported name. */
+const collectImportAliases = (program: OxcNode): Map<string, ImportAlias> => {
+  const importAliases = new Map<string, ImportAlias>();
+
+  for (const statement of (program['body'] as OxcNode[]) ?? []) {
+    if (statement['type'] !== 'ImportDeclaration') continue;
+
+    const source = (statement['source'] as OxcNode | undefined)?.['value'];
+
+    if (typeof source !== 'string') continue;
+
+    for (const specifier of (statement['specifiers'] as OxcNode[]) ?? []) {
+      if (specifier['type'] !== 'ImportSpecifier') continue;
+
+      const importedNode = specifier['imported'] as OxcNode | undefined;
+      const importedName = importedNode?.['name'] ?? importedNode?.['value'];
+      const localName = (specifier['local'] as OxcNode | undefined)?.['name'];
+
+      if (
+        typeof importedName === 'string' &&
+        typeof localName === 'string' &&
+        importedName !== localName
+      ) {
+        importAliases.set(localName, { importedName, source });
+      }
+    }
+  }
+
+  return importAliases;
+};
+
+/**
+ * Whether the local identifier `localName` names `descriptor`'s caller:
+ * directly, or as an aliased import of it from one of its modules
+ * (`import { useTranslation as useT } from 'react-i18next'`).
+ */
+const isCallerLocalName = (
+  importAliases: Map<string, ImportAlias>,
+  descriptor: CallerDescriptor,
+  localName: string
+): boolean => {
+  const importAlias = importAliases.get(localName);
+
+  if (!importAlias) return descriptor.callerName === localName;
+
+  return (
+    importAlias.importedName === descriptor.callerName &&
+    descriptor.importSources.includes(importAlias.source)
+  );
+};
+
 type AnalyzerState = {
   usages: MessageUsage[];
   /** Bindings are keyed by variable name, then by declaration (see BindingScope). */
   translatorBindings: Map<string, TranslatorBinding[]>;
   contentBindings: Map<string, ContentBinding[]>;
+  classFieldBindings: Map<string, ClassFieldBinding[]>;
   activeDescriptors: CallerDescriptor[];
   importedLocalNames: Map<string, string>;
+  importAliases: Map<string, ImportAlias>;
   parentMap: Map<OxcNode, OxcNode>;
   program: OxcNode;
 };
@@ -483,7 +576,11 @@ const matchDescriptorForCallee = (
 
   for (const calleeName of calleeNames) {
     for (const descriptor of state.activeDescriptors) {
-      if (descriptor.callerName !== calleeName) continue;
+      const isNameMatch = callee.isMethod
+        ? descriptor.callerName === calleeName
+        : isCallerLocalName(state.importAliases, descriptor, calleeName);
+
+      if (!isNameMatch) continue;
 
       if (callee.isMethod && !descriptor.matchAsMethod) continue;
 
@@ -517,7 +614,12 @@ const getModuleSource = (
   state: AnalyzerState,
   descriptor: CallerDescriptor
 ): string | undefined =>
-  state.importedLocalNames.get(descriptor.callerName) ?? undefined;
+  state.importedLocalNames.get(descriptor.callerName) ??
+  [...state.importAliases.values()].find(
+    (importAlias) =>
+      importAlias.importedName === descriptor.callerName &&
+      descriptor.importSources.includes(importAlias.source)
+  )?.source;
 
 /**
  * Recursively register a content destructure pattern: each property key is a
@@ -591,6 +693,84 @@ const collectContentDestructure = (
   }
 };
 
+const CLASS_NODE_TYPES = new Set(['ClassDeclaration', 'ClassExpression']);
+
+/**
+ * Register a content class field: `content = useIntlayer('app')`. The field
+ * is visible across the whole class, decorators included.
+ */
+const collectClassFieldBinding = (
+  state: AnalyzerState,
+  propertyNode: OxcNode
+): void => {
+  const keyNode = propertyNode['key'] as OxcNode | undefined;
+  const initializer = unwrapAwait(propertyNode['value'] as OxcNode | undefined);
+
+  if (
+    propertyNode['computed'] === true ||
+    keyNode?.['type'] !== 'Identifier' ||
+    initializer?.['type'] !== 'CallExpression'
+  ) {
+    return;
+  }
+
+  const descriptor = matchDescriptorForCallee(
+    state,
+    initializer['callee'] as OxcNode | undefined,
+    (candidate) => candidate.translationFunction === 'content'
+  );
+
+  if (!descriptor) return;
+
+  const rawNamespace = readValueSources(
+    initializer,
+    descriptor.namespaceSources
+  );
+
+  if (!rawNamespace) return;
+
+  // PropertyDefinition → ClassBody → ClassDeclaration | ClassExpression
+  const classNode = state.parentMap.get(
+    state.parentMap.get(propertyNode) ?? propertyNode
+  );
+
+  if (!classNode || !CLASS_NODE_TYPES.has(classNode['type'] as string)) return;
+
+  const { dictionaryKey, prefixPath } = splitNestedNamespace(
+    descriptor,
+    rawNamespace
+  );
+  const keyPrefixValue = readValueSources(
+    initializer,
+    descriptor.keyPrefixSources
+  );
+  const decoratorSpans = (
+    (classNode['decorators'] as OxcNode[] | undefined) ?? []
+  ).map((decorator) => ({
+    start: nodeStart(decorator),
+    end: nodeEnd(decorator),
+  }));
+  const scopeStart = Math.min(
+    nodeStart(classNode),
+    ...decoratorSpans.map((span) => span.start)
+  );
+
+  addBinding(state.classFieldBindings, keyNode['name'] as string, {
+    dictionaryKey,
+    basePath: [
+      ...prefixPath,
+      ...(keyPrefixValue ? keyPrefixValue.split('.') : []),
+    ],
+    descriptor,
+    moduleSource: getModuleSource(state, descriptor),
+    decoratorSpans,
+    scopeStart,
+    scopeEnd: nodeEnd(classNode),
+    // Fields are visible before their declaration (methods, decorators).
+    declarationEnd: scopeStart,
+  });
+};
+
 /**
  * Register bindings created by `const … = caller(…)` declarations, and record
  * dictionary-level (`namespace`) usages for every matched caller call.
@@ -628,6 +808,11 @@ const collectBindings = (state: AnalyzerState, program: OxcNode): void => {
           });
         }
       }
+      return;
+    }
+
+    if (node['type'] === 'PropertyDefinition') {
+      collectClassFieldBinding(state, node);
       return;
     }
 
@@ -990,7 +1175,9 @@ const collectCallUsages = (state: AnalyzerState, program: OxcNode): void => {
 
           // Root-scope translator (`useTranslations()`): the first id
           // segment is the dictionary key.
-          if (dictionaryKey === null) {
+          const isNamespaceFromMessageId = dictionaryKey === null;
+
+          if (isNamespaceFromMessageId) {
             const split = splitMessageIdAtFirstSegment(
               [...binding.keyPrefix, messagePath].join('.')
             );
@@ -1002,6 +1189,9 @@ const collectCallUsages = (state: AnalyzerState, program: OxcNode): void => {
             state.usages.push({
               dictionaryKey,
               fieldPath,
+              ...(isNamespaceFromMessageId && {
+                isNamespaceFromMessageId: true,
+              }),
               start: nodeStart(node),
               end: nodeEnd(node),
               kind: 'call',
@@ -1173,7 +1363,9 @@ const collectJsxUsages = (state: AnalyzerState, program: OxcNode): void => {
     for (const descriptor of state.activeDescriptors) {
       if (!descriptor.jsxIdAttribute) continue;
 
-      if (descriptor.callerName !== elementName) continue;
+      if (!isCallerLocalName(state.importAliases, descriptor, elementName)) {
+        continue;
+      }
 
       const messageId = getJsxAttributeString(node, descriptor.jsxIdAttribute);
 
@@ -1190,7 +1382,7 @@ const collectJsxUsages = (state: AnalyzerState, program: OxcNode): void => {
         (fixedNamespace?.from === 'fixed' ? fixedNamespace.value : null) ??
         fallbackNamespace;
 
-      let resolved: { dictionaryKey: string; fieldPath: string[] } | null;
+      let resolved: ResolvedMessageId | null;
 
       if (dictionaryKey) {
         resolved = {
@@ -1289,30 +1481,188 @@ const isPropertyNamePosition = (
 };
 
 /**
+ * Record the member chain read from a content binding, climbing from
+ * `rootNode` (`content`, or `this.content` for class fields):
+ * `content.section.title`, `content().title`, `content['title']`.
+ */
+const pushMemberChainUsage = (
+  state: AnalyzerState,
+  binding: ContentBinding,
+  rootNode: OxcNode,
+  anchorNode: OxcNode
+): void => {
+  const { parentMap } = state;
+  const fieldPath = [...binding.basePath];
+  const fieldSpans: { start: number; end: number }[] = fieldPath.map(() => ({
+    start: nodeStart(anchorNode),
+    end: nodeEnd(anchorNode),
+  }));
+
+  let currentNode: OxcNode = rootNode;
+  let dynamicAccess: MessageUsage['dynamicAccess'];
+
+  while (true) {
+    const parent = parentMap.get(currentNode);
+
+    if (!parent) break;
+
+    const parentType = parent['type'] as string;
+    const isMemberAccess =
+      (parentType === 'MemberExpression' &&
+        parent['object'] === currentNode &&
+        parent['computed'] !== true) ||
+      (parentType === 'JSXMemberExpression' &&
+        parent['object'] === currentNode);
+
+    if (isMemberAccess) {
+      const propertyNode = parent['property'] as OxcNode;
+      const propertyName = propertyNode['name'] as string;
+
+      if (!ACCESSOR_PROPERTY_NAMES.has(propertyName)) {
+        fieldPath.push(propertyName);
+        fieldSpans.push({
+          start: nodeStart(propertyNode),
+          end: nodeEnd(propertyNode),
+        });
+      }
+      currentNode = parent;
+      continue;
+    }
+
+    // Computed string access: content['title']
+    if (
+      parentType === 'MemberExpression' &&
+      parent['object'] === currentNode &&
+      parent['computed'] === true
+    ) {
+      const propertyValue = getStaticStringValue(
+        parent['property'] as OxcNode | undefined
+      );
+
+      // Runtime key: content.errors[error.code] may read any field below.
+      if (propertyValue === null) {
+        dynamicAccess = { start: nodeStart(parent), end: nodeEnd(parent) };
+        break;
+      }
+
+      fieldPath.push(propertyValue);
+      fieldSpans.push({
+        start: nodeStart(parent['property'] as OxcNode),
+        end: nodeEnd(parent['property'] as OxcNode),
+      });
+      currentNode = parent;
+      continue;
+    }
+
+    // Call of an accessor / chain terminator: content.title.use(), or a
+    // signal read: content().title
+    if (parentType === 'CallExpression' && parent['callee'] === currentNode) {
+      currentNode = parent;
+      continue;
+    }
+
+    break;
+  }
+
+  state.usages.push({
+    dictionaryKey: binding.dictionaryKey,
+    fieldPath,
+    fieldSpans,
+    start: nodeStart(anchorNode),
+    end: nodeEnd(currentNode),
+    kind: 'member',
+    callerName: binding.descriptor.callerName,
+    library: binding.descriptor.library,
+    moduleSource: binding.moduleSource,
+    // No explicit property segment: the usage only names the variable.
+    isBareReference: fieldPath.length === binding.basePath.length,
+    ...(dynamicAccess && { dynamicAccess }),
+  });
+};
+
+/**
+ * The class field a bare identifier reads at `offset`: only inside the class
+ * decorators, where Angular template expressions name fields without `this`.
+ */
+const resolveDecoratorFieldBinding = (
+  state: AnalyzerState,
+  variableName: string,
+  offset: number
+): ClassFieldBinding | undefined => {
+  const candidates = state.classFieldBindings
+    .get(variableName)
+    ?.filter((binding) =>
+      binding.decoratorSpans.some(
+        (span) => offset >= span.start && offset < span.end
+      )
+    );
+
+  if (!candidates?.length) return undefined;
+
+  return resolveBinding(
+    new Map([[variableName, candidates]]),
+    variableName,
+    offset
+  );
+};
+
+/**
+ * Whether a JSX identifier names a lowercase (intrinsic) element such as
+ * `<footer>` / `</footer>` — an HTML tag, never a reference to a variable.
+ */
+const isIntrinsicJsxTagName = (
+  node: OxcNode,
+  parentType: string | undefined
+): boolean =>
+  node['type'] === 'JSXIdentifier' &&
+  (parentType === 'JSXOpeningElement' || parentType === 'JSXClosingElement') &&
+  /^[a-z]/.test(node['name'] as string);
+
+/**
  * Record member-access / bare-reference usages of content bindings:
  * `content.section.title`, `{title}` (destructured field reference),
- * Svelte's `$content.title`, Vue's `content.value.title`.
+ * Svelte's `$content.title`, Vue's `content.value.title`, and class fields:
+ * `this.content().title`.
  */
 const collectMemberUsages = (
   state: AnalyzerState,
   program: OxcNode,
   parentMap: Map<OxcNode, OxcNode>
 ): void => {
-  if (state.contentBindings.size === 0) return;
+  if (state.contentBindings.size === 0 && state.classFieldBindings.size === 0) {
+    return;
+  }
 
   walkAst(program, (node) => {
     const nodeType = node['type'] as string;
+
+    // Class field read: this.content
+    if (
+      nodeType === 'MemberExpression' &&
+      node['computed'] !== true &&
+      (node['object'] as OxcNode | undefined)?.['type'] === 'ThisExpression'
+    ) {
+      const propertyNode = node['property'] as OxcNode;
+      const binding = resolveBinding(
+        state.classFieldBindings,
+        propertyNode['name'] as string,
+        nodeStart(node)
+      );
+
+      if (!binding) return;
+
+      pushMemberChainUsage(state, binding, node, propertyNode);
+      return true;
+    }
 
     if (nodeType !== 'Identifier' && nodeType !== 'JSXIdentifier') return;
 
     const rawName = node['name'] as string;
     // Svelte store sugar: `$content` reads the `content` store.
     const variableName = rawName.startsWith('$') ? rawName.slice(1) : rawName;
-    const binding = resolveBinding(
-      state.contentBindings,
-      variableName,
-      nodeStart(node)
-    );
+    const binding =
+      resolveBinding(state.contentBindings, variableName, nodeStart(node)) ??
+      resolveDecoratorFieldBinding(state, rawName, nodeStart(node));
 
     if (!binding) return;
 
@@ -1322,90 +1672,13 @@ const collectMemberUsages = (
 
     if (parentType?.startsWith('TS') || parentType === 'JSXAttribute') return;
 
+    if (isIntrinsicJsxTagName(node, parentType)) return;
+
     if (isDeclarationPosition(node, parentMap)) return;
 
     if (isPropertyNamePosition(node, parentMap)) return;
 
-    // Climb the member chain upward, collecting property segments.
-    const fieldPath = [...binding.basePath];
-    const fieldSpans: { start: number; end: number }[] = fieldPath.map(() => ({
-      start: nodeStart(node),
-      end: nodeEnd(node),
-    }));
-
-    let currentNode: OxcNode = node;
-
-    while (true) {
-      const parent = parentMap.get(currentNode);
-
-      if (!parent) break;
-
-      const parentType = parent['type'] as string;
-      const isMemberAccess =
-        (parentType === 'MemberExpression' &&
-          parent['object'] === currentNode &&
-          parent['computed'] !== true) ||
-        (parentType === 'JSXMemberExpression' &&
-          parent['object'] === currentNode);
-
-      if (isMemberAccess) {
-        const propertyNode = parent['property'] as OxcNode;
-        const propertyName = propertyNode['name'] as string;
-
-        if (!ACCESSOR_PROPERTY_NAMES.has(propertyName)) {
-          fieldPath.push(propertyName);
-          fieldSpans.push({
-            start: nodeStart(propertyNode),
-            end: nodeEnd(propertyNode),
-          });
-        }
-        currentNode = parent;
-        continue;
-      }
-
-      // Computed string access: content['title']
-      if (
-        parentType === 'MemberExpression' &&
-        parent['object'] === currentNode &&
-        parent['computed'] === true
-      ) {
-        const propertyValue = getStaticStringValue(
-          parent['property'] as OxcNode | undefined
-        );
-
-        if (propertyValue === null) break;
-
-        fieldPath.push(propertyValue);
-        fieldSpans.push({
-          start: nodeStart(parent['property'] as OxcNode),
-          end: nodeEnd(parent['property'] as OxcNode),
-        });
-        currentNode = parent;
-        continue;
-      }
-
-      // Call of an accessor / chain terminator: content.title.use()
-      if (parentType === 'CallExpression' && parent['callee'] === currentNode) {
-        currentNode = parent;
-        continue;
-      }
-
-      break;
-    }
-
-    state.usages.push({
-      dictionaryKey: binding.dictionaryKey,
-      fieldPath,
-      fieldSpans,
-      start: nodeStart(node),
-      end: nodeEnd(currentNode),
-      kind: 'member',
-      callerName: binding.descriptor.callerName,
-      library: binding.descriptor.library,
-      moduleSource: binding.moduleSource,
-      // No explicit property segment: the usage only names the variable.
-      isBareReference: fieldPath.length === binding.basePath.length,
-    });
+    pushMemberChainUsage(state, binding, node, node);
     return true;
   });
 };
@@ -1437,10 +1710,12 @@ export const collectMessageUsages = (text: string): MessageUsage[] => {
     usages: [],
     translatorBindings: new Map(),
     contentBindings: new Map(),
+    classFieldBindings: new Map(),
     activeDescriptors: ANALYZED_CALLERS.filter((descriptor) =>
       isCallerActive(descriptor, fileImportSources)
     ),
     importedLocalNames: collectImportedLocalNames(program),
+    importAliases: collectImportAliases(program),
     parentMap,
     program,
   };
@@ -1560,6 +1835,7 @@ export const collectNamespaceReferences = (
       descriptor.translationFunction !== 'self' &&
       isCallerActive(descriptor, fileImportSources)
   );
+  const importAliases = collectImportAliases(program);
   const references: NamespaceReference[] = [];
 
   walkAst(program, (node) => {
@@ -1571,7 +1847,11 @@ export const collectNamespaceReferences = (
     if (!callee) return;
 
     for (const descriptor of activeDescriptors) {
-      if (descriptor.callerName !== callee.name) continue;
+      const isNameMatch = callee.isMethod
+        ? descriptor.callerName === callee.name
+        : isCallerLocalName(importAliases, descriptor, callee.name);
+
+      if (!isNameMatch) continue;
 
       if (callee.isMethod && !descriptor.matchAsMethod) continue;
 
@@ -1647,10 +1927,12 @@ export const collectCallerBindings = (
     usages: [],
     translatorBindings: new Map(),
     contentBindings: new Map(),
+    classFieldBindings: new Map(),
     activeDescriptors: ANALYZED_CALLERS.filter((descriptor) =>
       isCallerActive(descriptor, fileImportSources)
     ),
     importedLocalNames: collectImportedLocalNames(program),
+    importAliases: collectImportAliases(program),
     parentMap: buildParentMap(program),
     program,
   };
@@ -1658,16 +1940,18 @@ export const collectCallerBindings = (
   collectBindings(state, program);
 
   return [
-    ...[...state.contentBindings.entries()].flatMap(
-      ([variableName, bindings]) =>
-        bindings.map((binding): CallerVariableBinding => ({
-          variableName,
-          dictionaryKey: binding.dictionaryKey,
-          basePath: binding.basePath,
-          bindingKind: 'content',
-          callerName: binding.descriptor.callerName,
-          library: binding.descriptor.library,
-        }))
+    ...[
+      ...state.contentBindings.entries(),
+      ...state.classFieldBindings.entries(),
+    ].flatMap(([variableName, bindings]) =>
+      bindings.map((binding): CallerVariableBinding => ({
+        variableName,
+        dictionaryKey: binding.dictionaryKey,
+        basePath: binding.basePath,
+        bindingKind: 'content',
+        callerName: binding.descriptor.callerName,
+        library: binding.descriptor.library,
+      }))
     ),
     ...[...state.translatorBindings.entries()].flatMap(
       ([variableName, bindings]) =>

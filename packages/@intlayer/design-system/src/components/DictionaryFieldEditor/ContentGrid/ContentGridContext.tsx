@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslateJSONDeclaration } from '@api/index';
-import { useConfiguration, useEditedContent } from '@intlayer/editor-react';
+import { useConfiguration, useEditedContent } from '@editor/index';
 import type {
   ContentNode,
   Dictionary,

@@ -67,7 +67,7 @@ export const loadNavData = createServerFn()
   .validator((data: { locale: string }) => data)
   .middleware([staticFunctionMiddleware])
   .handler(async ({ data: { locale } }) => {
-    const docData = getIntlayer('doc-data', locale) as Section;
+    const docData = (await getIntlayer('doc-data', locale)) as Section;
 
     return toNavSection(docData);
   });

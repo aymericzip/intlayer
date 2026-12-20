@@ -1,5 +1,6 @@
 import type { Dictionary } from '@intlayer/types/dictionary';
 import * as recast from 'recast';
+import { restoreHTMLEntities } from './restoreHTMLEntities';
 
 const b = recast.types.builders;
 const n = recast.types.namedTypes;
@@ -47,6 +48,27 @@ const getMatchingProperty = (node: any, key: string) => {
       if (n.Literal.check(prop.key) && prop.key.value === key) return true;
     }
     return false;
+  });
+};
+
+/**
+ * Removes the properties of an object literal that `record` no longer holds:
+ * the editor writes the whole `metadata`, so a deleted field leaves the file.
+ */
+const removeMissingProperties = (
+  node: any,
+  record: Record<string, unknown>
+): void => {
+  if (!n.ObjectExpression.check(node)) return;
+
+  node.properties = node.properties.filter((prop: any) => {
+    if (!n.Property.check(prop) && !n.ObjectProperty.check(prop)) return true;
+
+    const propName = n.Identifier.check(prop.key)
+      ? prop.key.name
+      : String((prop.key as { value?: unknown }).value);
+
+    return Object.hasOwn(record, propName);
   });
 };
 
@@ -205,11 +227,20 @@ export const transformJSONFile = (
     }
   }
 
+  const content = restoreHTMLEntities(dictionary.content, ast);
+
   // Update the AST in place
   updateObjectLiteral(
     objectLiteral,
-    noMetadata ? (dictionary.content as Record<string, any>) : dictionary
+    noMetadata ? (content as Record<string, any>) : { ...dictionary, content }
   );
+
+  if (!noMetadata && dictionary.metadata !== undefined) {
+    removeMissingProperties(
+      getMatchingProperty(objectLiteral, 'metadata')?.value,
+      dictionary.metadata
+    );
+  }
 
   // Print the full AST to utilize the global token stream for inline comments
   const printedCode = recast.print(ast, {

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { findKeyAtOffset } from './findKeyAtOffset';
 import {
   collectMessageUsages,
@@ -129,6 +129,70 @@ describe('base intlayer usages', () => {
     ]);
   });
 
+  it('ignores lowercase JSX tag names matching a destructured field', () => {
+    const text = [
+      `const App = () => {`,
+      `  const { footer } = useIntlayer('app');`,
+      `  return <footer className="x">{footer}</footer>;`,
+      `};`,
+    ].join('\n');
+
+    const usages = collectMessageUsages(text).filter(
+      (usage) => usage.kind === 'member'
+    );
+
+    expect(usages).toHaveLength(1);
+    expect(usages[0].start).toBe(text.indexOf('{footer}') + 1);
+  });
+
+  it('marks a runtime key on a destructured field as a dynamic access', () => {
+    const text = [
+      `const { errors } = useIntlayer('popup-app');`,
+      `const message = errors[error.code];`,
+    ].join('\n');
+
+    const usage = collectMessageUsages(text).find(
+      (messageUsage) => messageUsage.kind === 'member'
+    );
+
+    expect(usage).toMatchObject({
+      dictionaryKey: 'popup-app',
+      fieldPath: ['errors'],
+      dynamicAccess: {
+        start: text.indexOf('errors[error.code]'),
+        end: text.indexOf('errors[error.code]') + 'errors[error.code]'.length,
+      },
+    });
+  });
+
+  it('marks a runtime key on the content root as a dynamic access', () => {
+    const text = [
+      `const content = useIntlayer('home');`,
+      `const label = content[fieldName].value;`,
+    ].join('\n');
+
+    const usage = collectMessageUsages(text).find(
+      (messageUsage) => messageUsage.kind === 'member'
+    );
+
+    expect(usage?.fieldPath).toEqual([]);
+    expect(usage?.dynamicAccess).toBeDefined();
+  });
+
+  it('keeps static computed keys out of dynamic accesses', () => {
+    const text = [
+      `const content = useIntlayer('home');`,
+      `const label = content.errors['notFound'];`,
+    ].join('\n');
+
+    const usage = collectMessageUsages(text).find(
+      (messageUsage) => messageUsage.kind === 'member'
+    );
+
+    expect(usage?.fieldPath).toEqual(['errors', 'notFound']);
+    expect(usage?.dynamicAccess).toBeUndefined();
+  });
+
   it('resolves Svelte store references ($content)', () => {
     const text = [
       `const content = useIntlayer('home');`,
@@ -141,6 +205,67 @@ describe('base intlayer usages', () => {
       dictionaryKey: 'home',
       fieldPath: ['title'],
     });
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Class fields (Angular components)
+// ---------------------------------------------------------------------------
+
+describe('class field usages', () => {
+  const fieldPathsOf = (text: string, dictionaryKey: string): string[] =>
+    collectMessageUsages(text)
+      .filter(
+        (usage) =>
+          usage.kind === 'member' && usage.dictionaryKey === dictionaryKey
+      )
+      .map((usage) => usage.fieldPath.join('.'));
+
+  it('resolves `this.field` signal reads in the class body', () => {
+    const text = [
+      `import { useIntlayer } from 'angular-intlayer';`,
+      `export class App {`,
+      `  getTitle() { return this.content().section.title; }`,
+      `  content = useIntlayer('app');`,
+      `}`,
+    ].join('\n');
+
+    expect(fieldPathsOf(text, 'app')).toEqual(['section.title']);
+  });
+
+  it('resolves bare field reads inside the class decorators', () => {
+    const text = [
+      `import { useIntlayer } from 'angular-intlayer';`,
+      `@Component({ template: [content().title, content().cars(1)] })`,
+      `export class App {`,
+      `  content = useIntlayer('app');`,
+      `}`,
+    ].join('\n');
+
+    expect(fieldPathsOf(text, 'app')).toEqual(['title', 'cars']);
+  });
+
+  it('ignores bare identifiers outside the decorators', () => {
+    const text = [
+      `import { useIntlayer } from 'angular-intlayer';`,
+      `export class App {`,
+      `  content = useIntlayer('app');`,
+      `  read() { return content().title; }`,
+      `}`,
+    ].join('\n');
+
+    expect(fieldPathsOf(text, 'app')).toEqual([]);
+  });
+
+  it('scopes fields of the same name to their own class', () => {
+    const text = [
+      `import { useIntlayer } from 'angular-intlayer';`,
+      `class First { content = useIntlayer('first'); a() { this.content().a; } }`,
+      `class Second { content = useIntlayer('second'); b() { this.content().b; } }`,
+    ].join('\n');
+
+    expect(fieldPathsOf(text, 'first')).toEqual(['a']);
+    expect(fieldPathsOf(text, 'second')).toEqual(['b']);
   });
 });
 
@@ -697,5 +822,95 @@ describe('editor-only usages', () => {
     ].join('\n');
 
     expect(summarize(text)).toContainEqual(['contact', 'form.name']);
+  });
+});
+
+describe('aliased caller imports', () => {
+  it('resolves an aliased next-i18next useTranslation', () => {
+    const text = [
+      `import { useTranslation as useNext } from 'next-i18next';`,
+      `const { t } = useNext('app');`,
+      `t('actions.save');`,
+    ].join('\n');
+
+    expect(collectMessageUsages(text)).toMatchObject([
+      { dictionaryKey: 'app', kind: 'namespace', callerName: 'useTranslation' },
+      {
+        dictionaryKey: 'app',
+        fieldPath: ['actions', 'save'],
+        kind: 'call',
+        library: 'react-i18next',
+        moduleSource: 'next-i18next',
+      },
+    ]);
+  });
+
+  it('resolves an aliased useIntlayer and an aliased <Trans>', () => {
+    const text = [
+      `import { useIntlayer as useContent } from 'react-intlayer';`,
+      `import { Trans as T } from 'react-i18next';`,
+      `const content = useContent('home');`,
+      `content.title;`,
+      `const element = <T ns="home" i18nKey="subtitle" />;`,
+    ].join('\n');
+
+    expect(
+      collectMessageUsages(text).filter((usage) => usage.kind !== 'namespace')
+    ).toMatchObject([
+      { dictionaryKey: 'home', fieldPath: ['title'], kind: 'member' },
+      { dictionaryKey: 'home', fieldPath: ['subtitle'], kind: 'jsx' },
+    ]);
+  });
+
+  it('ignores an alias imported from an unrelated module', () => {
+    const text = [
+      `import { useTranslation as useT } from 'some-other-library';`,
+      `const { t } = useT('app');`,
+    ].join('\n');
+
+    expect(collectMessageUsages(text)).toEqual([]);
+  });
+
+  it('reports an aliased namespace argument', () => {
+    const text = [
+      `import { useTranslation as useNext } from 'next-i18next';`,
+      `useNext('app');`,
+    ].join('\n');
+
+    expect(collectNamespaceReferences(text)).toMatchObject([
+      { dictionaryKey: 'app', callerName: 'useTranslation' },
+    ]);
+  });
+});
+
+describe('namespace taken from the message id', () => {
+  it('flags root-scope translator calls', () => {
+    const text = [
+      `import { useTranslation } from 'react-i18next';`,
+      `const { t } = useTranslation();`,
+      `t('actions.save');`,
+    ].join('\n');
+
+    expect(collectMessageUsages(text)).toMatchObject([
+      {
+        dictionaryKey: 'actions',
+        fieldPath: ['save'],
+        isNamespaceFromMessageId: true,
+      },
+    ]);
+  });
+
+  it('leaves declared namespaces unflagged', () => {
+    const text = [
+      `import { useTranslation } from 'react-i18next';`,
+      `const { t } = useTranslation('app');`,
+      `t('actions.save');`,
+    ].join('\n');
+
+    const callUsage = collectMessageUsages(text).find(
+      (usage) => usage.kind === 'call'
+    );
+
+    expect(callUsage?.isNamespaceFromMessageId).toBeUndefined();
   });
 });

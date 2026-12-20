@@ -7,7 +7,9 @@ import {
   type BuildResult,
   build,
   buildSync,
+  type Loader,
   type Metafile,
+  type StdinOptions,
 } from 'esbuild';
 import { computeKeyId } from '../utils/cacheMemory';
 import { getPackageJsonPath } from '../utils/getPackageJsonPath';
@@ -56,7 +58,47 @@ const getTsConfigPath = (filePath: string): string | undefined => {
   return resolvedPath;
 };
 
-const getTransformationOptions = (filePath: string): BuildOptions => ({
+/** Describes in-memory code as if esbuild had read it from `filePath`. */
+const getEntry = (
+  contents: string,
+  filePath: string,
+  loader: Loader = getLoader(extname(filePath))
+): StdinOptions => ({
+  contents,
+  loader,
+  resolveDir: dirname(filePath), // Resolve imports relative to the file's location
+  sourcefile: filePath, // Better error messages
+});
+
+/**
+ * Options compiling only the JSX of an entry, or `undefined` when it has none.
+ *
+ * esbuild ignores the tsconfig of in-memory code, and an explicit `tsconfig`
+ * applies to every bundled file. Compiling the entry on its own keeps its JSX
+ * runtime, while each import still follows the tsconfig of its own project.
+ *
+ * `entryPoints` is not an alternative: in a `"type": "module"` project, esbuild
+ * would then give default imports of CommonJS packages Node's interop.
+ */
+const getJSXTransformationOptions = (
+  code: string,
+  filePath: string
+): BuildOptions | undefined => {
+  const entry = getEntry(code, filePath);
+  const tsconfig = getTsConfigPath(filePath);
+
+  if (!tsconfig || (entry.loader !== 'tsx' && entry.loader !== 'jsx')) {
+    return undefined;
+  }
+
+  return { stdin: entry, tsconfig, charset: 'utf8', write: false };
+};
+
+const getTransformationOptions = (
+  entry: StdinOptions,
+  filePath: string
+): BuildOptions => ({
+  stdin: entry,
   loader: {
     '.js': 'js',
     '.jsx': 'jsx',
@@ -71,18 +113,23 @@ const getTransformationOptions = (filePath: string): BuildOptions => ({
   format: 'cjs',
   target: 'node20',
   platform: 'node',
+  // The output is evaluated in memory, never written: keeping non-ASCII text
+  // as is instead of `\uXXXX` escapes makes translated content ~40% smaller
+  charset: 'utf8',
   write: false,
   packages: 'external',
   bundle: true,
   // The metafile lists every bundled input, which the transpile cache uses to
   // invalidate when an imported file changes (the entry itself is keyed by hash).
   metafile: true,
-  tsconfig: getTsConfigPath(filePath),
   define: {
     'import.meta.url': JSON.stringify(pathToFileURL(filePath).href),
     'import.meta.env': 'process.env',
   },
 });
+
+const getOutputText = ({ outputFiles }: BuildResult): string =>
+  outputFiles?.[0]?.text ?? '';
 
 /** Fingerprint of a bundled input file, used to detect changes without re-reading it. */
 type TranspileCacheInput = {
@@ -203,9 +250,6 @@ export const transpileTSToCJSSync = (
   filePath: string,
   options?: TranspileOptions
 ): string | undefined => {
-  const extension = extname(filePath);
-  const loader = getLoader(extension);
-
   const { esbuildInstance, ...buildOptions } = options ?? {};
 
   const codeHash = computeKeyId([code]);
@@ -244,14 +288,13 @@ export const transpileTSToCJSSync = (
 
   let moduleResult: BuildResult;
   try {
+    const jsxOptions = getJSXTransformationOptions(code, filePath);
+    const entry = jsxOptions
+      ? getEntry(getOutputText(esbuildBuildSync(jsxOptions)), filePath, 'js')
+      : getEntry(code, filePath);
+
     moduleResult = esbuildBuildSync({
-      stdin: {
-        contents: code,
-        loader,
-        resolveDir: dirname(filePath), // Add resolveDir to resolve imports relative to the file's location
-        sourcefile: filePath, // Add sourcefile for better error messages
-      },
-      ...getTransformationOptions(filePath),
+      ...getTransformationOptions(entry, filePath),
       ...buildOptions,
     });
   } finally {
@@ -292,9 +335,6 @@ export const transpileTSToCJS = async (
   filePath: string,
   options?: TranspileOptions
 ): Promise<string | undefined> => {
-  const extension = extname(filePath);
-  const loader = getLoader(extension);
-
   const { esbuildInstance, ...buildOptions } = options ?? {};
 
   const codeHash = computeKeyId([code]);
@@ -307,14 +347,13 @@ export const transpileTSToCJS = async (
   // single service round-trip (context()+rebuild()+dispose() costs three).
   const esbuildBuild = esbuildInstance?.build ?? build;
 
+  const jsxOptions = getJSXTransformationOptions(code, filePath);
+  const entry = jsxOptions
+    ? getEntry(getOutputText(await esbuildBuild(jsxOptions)), filePath, 'js')
+    : getEntry(code, filePath);
+
   const moduleResult = await esbuildBuild({
-    stdin: {
-      contents: code,
-      loader,
-      resolveDir: dirname(filePath),
-      sourcefile: filePath,
-    },
-    ...getTransformationOptions(filePath),
+    ...getTransformationOptions(entry, filePath),
     ...buildOptions,
   });
 

@@ -1,30 +1,45 @@
 ---
 createdAt: 2026-09-16
-updatedAt: 2026-10-08
+updatedAt: 2026-12-10
 priority: 8
-title: "How to pick the right Svelte i18n library in 2026"
-description: "A decision guide for Svelte and SvelteKit i18n: the questions to answer before comparing svelte-i18n, Paraglide, typesafe-i18n, wuchale and Intlayer."
+title: "Svelte and SvelteKit i18n: Best Library in 2027"
+description: "svelte-i18n, Paraglide, Tolgee, wuchale and Intlayer compared for Svelte 5 and SvelteKit: bundle size, leakage, key types and SSR, with benchmark data."
 keywords:
+  - best svelte i18n library
   - svelte i18n
   - sveltekit i18n
   - svelte internationalization
+  - svelte localization
   - svelte-i18n
   - Paraglide
+  - Tolgee
   - typesafe-i18n
   - wuchale
   - Intlayer
-  - i18n library comparison
+  - svelte i18n library comparison
 slugs:
   - blog
   - how-to-pick-svelte-i18n-library
 author: aymericzip
 ---
 
-# How to pick the right Svelte i18n library
+# Best Svelte i18n library for SvelteKit and Vite: how to choose in 2027
 
 Svelte ships nothing for i18n. No `$t`, no locale primitive, no message format. Every option is a third-party choice, and the Svelte ecosystem is where compile-time i18n has gone furthest, so the candidates differ more from each other than in React or Vue.
 
-This guide lists the questions to answer first, then maps the answers to `svelte-i18n`, Paraglide, `typesafe-i18n`, `wuchale` and Intlayer, for Vite + Svelte and for SvelteKit.
+This guide covers Vite + Svelte and SvelteKit. The numbers come from the [Svelte benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/svelte.md) run on December 5, 2026: the same 10-page, 10-locale Vite + Svelte app built with each library.
+
+- [Svelte benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/svelte.md)
+
+## Short answer
+
+These defaults cover most projects.
+
+- **You run a Vite SPA on `svelte-i18n` and it works**: keep it. It is the most documented option and reads ICU. Each locale catalog ships whole, though: in the benchmark, 90% of the translated text on a page belonged to other pages.
+- **You are on SvelteKit**: pick a library that keeps the locale per request, not in a module-level store. Paraglide and Intlayer handle it. With `svelte-i18n` you wire it yourself (see the SvelteKit section below).
+- **Your translations arrive as ICU from a TMS or an agency**: `svelte-i18n`, or Tolgee if you want in-context editing. Both read ICU natively.
+- **You want the smallest runtime and accept generated files in the repo**: Paraglide. Its library is 1.8 KB, but every locale of a message ships with the page.
+- **You want typed keys and the least JavaScript per page, without generated files in the repo**: Intlayer. In dynamic mode it added 11.2 KB per page over the app without i18n, the lowest of the set.
 
 ## Table of Contents
 
@@ -32,8 +47,8 @@ This guide lists the questions to answer first, then maps the answers to `svelte
 
 ## Six questions to answer before comparing libraries
 
-1. **Vite SPA or SvelteKit?** In an SPA a module-level store is correct: one tab, one user, one locale. On SvelteKit that same singleton is shared across concurrent requests on the server, and request B renders in request A's language. The library either gives you a per-request shape (context, `locals`) or leaves it to you.
-2. **Who writes the translations?** Developers, a TMS, an agency delivering ICU strings, or an AI pipeline. `svelte-i18n` speaks ICU. Paraglide and `typesafe-i18n` use their own syntax. Match the vendor.
+1. **Vite SPA or SvelteKit?** In an SPA a module-level store is fine. On SvelteKit it is shared across server requests, which changes the shortlist (see the SvelteKit section).
+2. **Who writes the translations?** Developers, a TMS, an agency delivering ICU strings, or an AI pipeline. `svelte-i18n` and Tolgee speak ICU. Paraglide and `typesafe-i18n` use their own syntax. Match the vendor.
 3. **How many locales and pages?** Two locales and five pages can ship everything. Ten locales and forty routes cannot, and the difference between runtime catalogs and compiled messages becomes the main cost.
 4. **Do you need types on keys?** `$_("cart.totl")` is a runtime failure in `svelte-i18n`. Compile-time libraries make it a type error by construction.
 5. **Svelte 4 stores or Svelte 5 runes?** Runes change the syntax of the locale state, not the sharing problem. But `$state` in a `.ts` file compiles to a plain variable, so the library's runtime has to be rune-aware if you are on Svelte 5.
@@ -80,9 +95,7 @@ The graph estimates the payload for a theoretical app of 1 to 10 pages, translat
 
 ![Theoretical content leakage by architecture](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
 
-`svelte-i18n` sits in the top-left by default: `register("fr", () => import("./fr.json"))` gives you dynamic loading per locale, but a locale catalog is one object and loading it loads every page's copy. Paraglide is the interesting case: because every message is its own export, tree-shaking gives you the page axis for free, and the [Svelte benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/svelte.md) confirms it works as advertised on Vite + Svelte (it did not in the React and Next.js benchmarks). Intlayer gets to the same corner through per-component declarations.
-
-- [Svelte benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/svelte.md)
+`svelte-i18n` sits in the top-left by default: `register("fr", () => import("./fr.json"))` gives you dynamic loading per locale, but a locale catalog is one object and loading it loads every page's copy. Paraglide takes the opposite path: every message is its own export, so tree-shaking removes the page axis, but there is no per-locale loading. Intlayer handles the page axis through per-component declarations and the locale axis through dynamic imports.
 
 If your answer to question 3 was "many pages", weigh this section more than any API preference. The [per-component vs centralized i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/per-component_vs_centralized_i18n.md) post covers the maintenance side of the same trade-off.
 
@@ -90,38 +103,64 @@ If your answer to question 3 was "many pages", weigh this section more than any 
 
 ## The candidates
 
-Library sizes are from the [Svelte benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/svelte.md): store plus accessor in an empty component, after bundling, tree-shaking and minification, on a 10-page, 10-locale app. Content is measured separately.
-
-- [Svelte benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/benchmark/svelte.md)
-
 ![Svelte i18n library ecosystem](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
 
-| Library         | Messages live in                      | Locale state                              | Type safety              | Message format                | Per-route splitting   | Library size                                      |
-| :-------------- | :------------------------------------ | :---------------------------------------- | :----------------------- | :---------------------------- | :-------------------- | :------------------------------------------------ |
-| `svelte-i18n`   | JSON catalogs per locale              | Module-level Svelte store                 | 2/5 - Manual union       | ICU                           | No                    | ~16.6 kB                                          |
-| `typesafe-i18n` | Generated TS modules                  | Store adapter                             | 4/5 - Generated          | Own                           | Partial               | Small                                             |
-| Paraglide       | inlang project, compiled to functions | Read per call from cookie, URL or storage | 3.5/5 - Generated        | Own                           | Yes, via tree-shaking | Near zero (due to generated code in the codebase) |
-| `wuchale`       | Extracted from markup at build        | Store                                     | N/A (no keys)            | Own                           | Yes                   | ~30.7 kB                                          |
-| Intlayer        | `.content.ts` next to the component   | Context plus store, rune-aware            | 5/5 - Generated, default | Intlayer (+ ICU, i18next, PO) | Yes, per component    | ~3.6 kB                                           |
+| Library           | Content model                       | Key types                | Message format               | Library size (gzip) |
+| :---------------- | :---------------------------------- | :----------------------- | :--------------------------- | :------------------ |
+| `svelte-i18n`     | JSON catalogs per locale            | No (hand-written union)  | ICU                          | 16.6 KB             |
+| `@tolgee/svelte`  | Central, in-context editing         | No                       | ICU                          | 13.0 KB             |
+| `svelte-intlayer` | `.content.ts` next to the component | Generated, on by default | Intlayer (+ ICU via adapter) | 3.8 KB              |
+| Paraglide         | Generated message functions         | Generated                | Own                          | 1.8 KB              |
+| `wuchale`         | Extracted from markup at build      | None needed (no keys)    | Own                          | Not measured        |
+| `typesafe-i18n`   | Generated TS modules                | Generated                | Own                          | Not benchmarked     |
 
-> Numbers are a snapshot at the benchmark's versions. Run it on your own app before deciding on size alone.
-> Type safety: 5/5 means keys, parameters and every locale are checked without manual setup, including url formater and helpers.
+Library size is the store plus the accessor in an empty component, after bundling and minification. It says little on its own: Paraglide's runtime is small because the code is generated into your repo. What users download is the library plus the content of the page, which the next table measures.
 
-Paraglide's near-zero library size is by construction: the runtime is generated into your repository. Intlayer needs `vite-intlayer`, so it cannot run without a build step.
+### What a page actually ships
+
+Same app, measured per page. The app without i18n weighs 31.5 KB of JavaScript (gzip). "Extra JS" is the best result each library reached across four loading strategies. The leakage columns use dynamic loading without namespaces, or the only mode a library supports.
+
+| Library          | Extra JS per page (best strategy) | Other-page content | Other-locale content    |
+| :--------------- | :-------------------------------- | :----------------- | :---------------------- |
+| Intlayer         | +11.2 KB                          | 58.7%              | 19.3%                   |
+| `@tolgee/svelte` | +17.5 KB                          | 90.0%              | 0%                      |
+| `svelte-i18n`    | +24.4 KB                          | 90.0%              | 23.1%                   |
+| Paraglide        | +29.4 KB                          | 63.1%              | 50.0% (no dynamic mode) |
+| `wuchale`        | +46.8 KB                          | 89.8%              | Not measured            |
+
+Versions: `svelte-i18n` 4.0.1, `@tolgee/svelte` 7.4.0, Paraglide 3.5.0, `wuchale` 0.26.7, `svelte-intlayer` 9.10.0. Tolgee, `svelte-i18n` and `wuchale` have partial results in some modes. The [raw results](https://github.com/intlayer-org/benchmark-i18n/tree/main) include every page and locale.
+
+- [raw results](https://github.com/intlayer-org/benchmark-i18n/tree/main)
+
+Read the other-page column against a floor: the app without i18n already scores 61.6%, because this Vite SPA bundles every page's markup together. Intlayer and Paraglide stay at that floor, so they add next to nothing from other pages. Catalog-based libraries go to 90%. On the locale axis, Tolgee was the only one at 0%, and Paraglide ships every locale of each message.
+
+The tables leave out workflow costs. Paraglide generates code into your repo, which means a regeneration step before every commit and merge conflicts on generated files. Intlayer requires a bundler plugin (`vite-intlayer`), so it cannot run in a no-build setup.
+
+## SvelteKit i18n: one locale per request
+
+In a Vite SPA, a module-level store is correct: one tab, one user, one locale. On SvelteKit the same module runs on the server for every visitor, so a locale set during one request is read by the next one, and request B renders in request A's language. The bug only shows under concurrent traffic, which is why it tends to reach production.
+
+What each candidate does about it:
+
+- **`svelte-i18n`**: the store is module-level. You read the locale in `hooks.server.ts`, pass it through `locals` and `load`, then `setContext` it yourself.
+- **Paraglide**: ships a SvelteKit integration that handles routing, and reads the locale on every message call instead of from a shared store.
+- **Intlayer**: an optional `[[locale=locale]]` route segment, locale detection from headers and cookies in `hooks.server.ts`, and `setupIntlayer(data.locale)` in the root layout, which puts the locale in context. The [SvelteKit guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_with_svelte_kit.md) walks through each file.
+
+- [SvelteKit guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_with_svelte_kit.md)
+
+Settle two routing questions before you pick the library: whether the default locale gets a prefix (`/en/about` or `/about`), and where the first request reads the locale from (URL, cookie or `Accept-Language`). Both matter more for SEO than the library itself.
 
 ## Commit activity
 
 Commits show how much work goes into each project. Monorepos count every package they ship, so read the number as a signal of activity, not of quality.
 
-<GithubCommits repositories="kaisermann/svelte-i18n,codingcommons/typesafe-i18n,opral/paraglide-js,wuchalejs/wuchale,aymericzip/intlayer" />
+<GithubCommits repositories="kaisermann/svelte-i18n,tolgee/tolgee-js,codingcommons/typesafe-i18n,opral/paraglide-js,wuchalejs/wuchale,aymericzip/intlayer" />
 
 ## npm downloads
 
-<NpmDownloads packages="svelte-i18n,typesafe-i18n,@inlang/paraglide-js,wuchale,svelte-intlayer" period="last-6-months" />
+<NpmDownloads packages="svelte-i18n,@tolgee/svelte,typesafe-i18n,@inlang/paraglide-js,wuchale,svelte-intlayer" period="last-6-months" />
 
-Downloads reward the oldest solutions, not the best ones. A library released years ago is still installed by every project that picked it back then, by every CI run and by every package that depends on it. The count measures inertia more than a fresh choice.
-
-AI assistants amplify the effect. `next-intl`, `i18next` and `vue-i18n` are everywhere in the code they were trained on, so they suggest them by default, without comparing the alternatives. Each suggestion adds downloads, which feeds the next suggestion. Compare on the benchmark rather than on the download count.
+Downloads measure inertia. A library released years ago is still installed by every project that picked it back then and by every CI run, and AI assistants suggest the libraries they saw most in training, which adds more downloads.
 
 ## Match your answers to a library
 
@@ -131,21 +170,9 @@ AI assistants amplify the effect. `next-intl`, `i18next` and `vue-i18n` are ever
 `svelte-i18n`. It is the most documented option, `$_` reads naturally in markup, and `register` plus `waitLocale()` covers lazy loading per locale. Gate the first paint on `isLoading` or you will flash raw keys. If the app might grow a server later, put the locale in Svelte context from day one instead of relying on the module store; it costs nothing now and saves a production-only bug later.
 
 </Accordion>
-<Accordion header="SvelteKit with locale routing and SSR">
-
-The sharing problem decides this one. `svelte-i18n` works on SvelteKit but the per-request wiring (`hooks.server.ts`, `locals`, `load`, then `setContext`) is yours to write and easy to get subtly wrong. Paraglide ships a SvelteKit integration that handles routing and reads the locale per call, which sidesteps the singleton. Intlayer sets the locale from `load` data into context. The [SvelteKit i18n post](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_with_svelte_kit.md) explains the `[[lang]]` versus `reroute` choice, which you should make before picking the library.
-
-- [SvelteKit i18n post](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_with_svelte_kit.md)
-
-</Accordion>
 <Accordion header="Translations come from a TMS or an agency delivering ICU">
 
-`svelte-i18n` is ICU-native through `intl-messageformat`, so it plugs into most vendors directly. Paraglide and `typesafe-i18n` use their own syntax and need conversion. Intlayer's ICU support is partial, so if you receive ICU strings today, treat that as a blocker.
-
-</Accordion>
-<Accordion header="Bundle size is the top constraint">
-
-Compile-time. Paraglide's tree-shaking works on Vite + Svelte and the library cost is near zero. Intlayer's per-component dictionaries give the same result without generated files in the repo. `svelte-i18n` ships the ICU parser plus the whole catalog and lands around 4.5× `svelte-intlayer` in the benchmark before any content.
+`svelte-i18n` is ICU-native through `intl-messageformat`, so it plugs into most vendors directly. Tolgee reads ICU too. Paraglide and `typesafe-i18n` use their own syntax and need conversion. Intlayer reads ICU through its `svelte-i18n` adapter, which keeps your catalogs as they are. Its own `.content.ts` format uses its own plural syntax, so an ICU pipeline should go through the adapter.
 
 </Accordion>
 <Accordion header="Type safety is non-negotiable">
@@ -162,22 +189,23 @@ That removes Paraglide and `typesafe-i18n`. `svelte-i18n` and Intlayer keep thei
 </Accordion>
 <Accordion header="Translations will be produced by AI">
 
-Then the centralized JSON has no consumer left to justify it. Colocated content plus a CLI that fills the missing locales is the shorter path. Intlayer's `fill` command runs against your own API key (OpenAI, Anthropic, Mistral, Gemini) and only re-translates what changed. Paraglide's inlang ecosystem offers hosted equivalents with their own plans.
+Then the centralized JSON has no consumer left to justify it. Colocated content plus a CLI that fills the missing locales is the shorter path. Intlayer's `fill` command runs with your own API key (OpenAI, Anthropic, Mistral, Gemini) or a local model, and only translates what changed. Tolgee sells hosted AI translation, and Paraglide's README now points to General Translation for the same job.
 
 </Accordion>
 </AccordionGroup>
 
 ## Where each library falls short
 
-- **`svelte-i18n`**: heaviest of the set, no key types, no per-route splitting, module-level store that leaks across requests on SvelteKit unless you wire context yourself.
+- **`svelte-i18n`**: heaviest runtime of the set, no key types, no per-page splitting, and a module-level store that leaks across requests on SvelteKit unless you wire context yourself.
+- **Tolgee**: no key types, no per-page splitting (90% other-page content), in-context editing is the selling point.
 - **`typesafe-i18n`**: a watcher process, generated files in the repo, and a repository that has not moved much recently.
-- **Paraglide**: generated files committed to the repo and regenerated before every push, merge conflicts on parallel branches, and the locale is read from cookie or storage on each message call rather than from a store, which costs work on locale change.
-- **`wuchale`**: interesting extraction idea, still early. The React benchmark hit reactivity issues that required forcing provider re-renders, and the documentation is thin.
-- **Intlayer**: mandatory build plugin, smaller ecosystem, partial ICU support, and content spread across the codebase by design, so exporting one JSON for a translator needs tooling.
+- **Paraglide**: generated files committed to the repo and regenerated before every push, merge conflicts on parallel branches, every locale of a message ships with it, and the locale is resolved on every call rather than read from a store. Since November 2026 the project belongs to General Translation.
+- **`wuchale`**: interesting extraction idea, still early. Only partial results in the Svelte benchmark, reactivity issues in the React one, and thin documentation.
+- **Intlayer**: mandatory build plugin, smaller ecosystem, ICU only through the adapter, and content spread across the codebase by design, so exporting one JSON for a translator needs tooling. In dynamic mode the benchmark still found 19.3% content from other locales on a page.
 
 ## What each option looks like in code
 
-The same component, a cart summary with a title and a plural, written with each candidate. The interesting part is not the markup, it is where the content lives, how the locale is stored, and what the type checker knows.
+The same component, a cart summary with a title and a plural, written with each candidate. Compare where the content lives, how the locale is stored, and what the type checker knows.
 
 <Tabs defaultTab="svelte-i18n">
   <Tab label="svelte-i18n" value="svelte-i18n">
@@ -202,18 +230,6 @@ The same component, a cart summary with a title and a plural, written with each 
   "cart": {
     "title": "Votre panier",
     "items": "{count, plural, one {# article} other {# articles}}"
-  }
-}
-```
-
-  </Tab>
-  <Tab value="es" label="Spanish">
-
-```json fileName="src/locales/es.json"
-{
-  "cart": {
-    "title": "Tu carrito",
-    "items": "{count, plural, one {# artículo} other {# artículos}}"
   }
 }
 ```
@@ -256,16 +272,6 @@ ICU through `intl-messageformat`, locale in a module-level store. `$_` accepts a
 {
   "cart_title": "Votre panier",
   "cart_items": "{count} articles"
-}
-```
-
-  </Tab>
-  <Tab value="es" label="Spanish">
-
-```json fileName="messages/es.json"
-{
-  "cart_title": "Tu carrito",
-  "cart_items": "{count} artículos"
 }
 ```
 
@@ -323,22 +329,6 @@ export default fr;
 ```
 
   </Tab>
-  <Tab value="es" label="Spanish">
-
-```ts fileName="src/i18n/es/index.ts"
-import type { Translation } from "../i18n-types";
-
-const es = {
-  cart: {
-    title: "Tu carrito",
-    items: "{count} artículo{{s}}",
-  },
-} satisfies Translation;
-
-export default es;
-```
-
-  </Tab>
   </Tabs>
 
 ```svelte fileName="src/lib/CartSummary.svelte"
@@ -365,11 +355,10 @@ import { plural, t, type Dictionary } from "intlayer";
 const cartSummaryContent = {
   key: "cart-summary",
   content: {
-    title: t({ en: "Your cart", fr: "Votre panier", es: "Tu carrito" }),
+    title: t({ en: "Your cart", fr: "Votre panier" }),
     items: t({
       en: plural({ one: "{{count}} item", other: "{{count}} items" }),
       fr: plural({ one: "{{count}} article", other: "{{count}} articles" }),
-      es: plural({ one: "{{count}} artículo", other: "{{count}} artículos" }),
     }),
   },
 } satisfies Dictionary;
@@ -402,21 +391,26 @@ Already on `svelte-i18n`? The [`@intlayer/svelte-i18n` compat adapter](https://g
 
 ## Before you commit
 
-A feature table tells you what a library does today. These points tell you what living with it will be like.
-
 **Check repository activity.**
 
 Commits, issue response time, and whether the last minor release was this year. A sound design with no maintainer is a migration in waiting.
 
 **Do not pick by npm downloads.**
 
-The most installed library is the one that shipped first, not the one that fits a 2026 Svelte codebase. Downloads measure history, not fit.
+The most installed library is the one that shipped first, not the one that fits a 2027 Svelte codebase. Downloads measure history, not fit.
 
 ![Tier list of JavaScript i18n libraries](https://github.com/aymericzip/intlayer/blob/main/docs/assets/alphabet_rank_i18n_lib.webp?raw=true)
 
 **Ask who pays the maintainer, and what they sell.**
 
-`svelte-i18n` is backed by Crowdin, like `next-intl` and `vue-i18n`. `i18next` is backed by Locize. Tolgee, Paraglide (inlang) and Intlayer each run their own platform. A vendor whose revenue is hosted translation has little reason to make translation free inside your toolchain. Intlayer is the only one of the set that ships AI translation through the CLI with your own API key, and a CMS you can self-host.
+Two of the Svelte candidates lead to a company that sells translation:
+
+- Paraglide: joined General Translation on November 16, 2026, and its README now recommends GT to translate message files.
+- Tolgee: the library is the entry point to Tolgee's own platform.
+
+Maintainers need funding, and sponsorship is how most open source survives. It still shapes the roadmap: a company that bills per hosted word or per processed word has little reason to make translation free inside your toolchain. Intlayer does not charge per word. `intlayer fill` calls the model with your own key, and the [self-hosted CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/self_hosting.md) has no seat, word or project limit.
+
+- [self-hosted CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/self_hosting.md)
 
 **Is it AI-agent ready?**
 
@@ -425,44 +419,37 @@ Agents still struggle with i18n: they forget locales, invent keys, and mix messa
 - [Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/agent_skills.md)
 - [MCP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/mcp_server.md)
 
-**Type safety out of the box.**
-
-Not "can be typed with extra wiring" but "a wrong key fails `tsc` on a fresh install". Check what happens with a key that does not exist, and with a locale that is missing one translation.
-
 **Detection of unused content.**
 
 Catalogs only grow. Intlayer's build purges unused fields and logs them (`build.purge`). Paraglide gets there by architecture, since an uncalled message function is tree-shaken. Everything else leaves the sweep to you.
 
 **Developer experience.**
 
-Setup time to first translated string, an [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/lsp.md) or [VS Code extension](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/vs_code_extension.md) that shows the translation on hover and jumps to the declaration, a [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/index.md) for fill, test and push, a [compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compiler.md) or extractor that pulls hard-coded strings out of your components so you do not manage every string key by key, and a way for non-developers to edit content ([visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_visual_editor.md) or [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_CMS.md)) without a pull request.
+Time to the first translated string, editor support ([VS Code extension](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/vs_code_extension.md) with hover and go-to-definition), a [compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compiler.md) that pulls hard-coded strings out of your components, and a way for non-developers to edit content ([visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_visual_editor.md)) without a pull request.
 
-- [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/lsp.md)
 - [VS Code extension](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/vs_code_extension.md)
-- [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/index.md)
 - [compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compiler.md)
 - [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_visual_editor.md)
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_CMS.md)
 
 ## Frequently Asked Questions
 
 <FAQ>
 
-<Question title="Is svelte-i18n still the right default in 2026?">
+<Question title="Is svelte-i18n still the right default in 2027?">
 
 For a Vite SPA with a small catalog, yes. It is the most documented option and ICU compatibility matters to many teams. On SvelteKit or past a few dozen pages, its costs (no types, no scoping, shared store) start to add up.
 
 </Question>
 
-<Question title="Is Paraglide's tree-shaking real?">
+<Question title="Which Svelte i18n library is safe for SvelteKit SSR?">
 
-On Vite + Svelte, yes, the benchmark confirms it. On React with TanStack Start or Next.js it did not take effect in the same benchmark. Verify in your own stack rather than trusting either result.
+One that keeps the locale per request: Paraglide resolves it on every call, Intlayer holds it in Svelte context. `svelte-i18n` works too, once you pass the locale through `locals`, `load` and `setContext` yourself.
 
 </Question>
 
-<Question title="Do runes change which library I should pick?">
+<Question title="Is Paraglide's tree-shaking real?">
 
-They change the syntax of your own locale state, not the sharing problem. What matters is whether the library's runtime is rune-aware on Svelte 5 and whether it uses context rather than a module store. Check both.
+For pages, yes: in the benchmark Paraglide added next to nothing from other pages. It does not split by locale, so every locale of a message ships with the page. Check both in your own stack.
 
 </Question>
 

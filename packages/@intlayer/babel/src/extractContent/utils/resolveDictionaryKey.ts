@@ -18,18 +18,31 @@ export const getComponentFilePath = (
 /**
  * Whether the dictionaries already declared under a key were extracted from
  * this component. Dictionaries without `componentFilePath` (hand-written,
- * remote, or translations added afterwards) do not claim the key.
+ * remote, or translations added afterwards) do not claim the key. When the
+ * owners disagree, the default-locale (or multilingual) declarations decide:
+ * a translation file left behind under an old key must not take the key from
+ * the component that extracted it.
  */
 const isOwnedByComponent = (
   dictionaries: Dictionary[],
-  componentFilePath: string
+  componentFilePath: string,
+  defaultLocale: string | undefined
 ): boolean => {
-  const owners = dictionaries
-    .map((dictionary) => dictionary.componentFilePath)
-    .filter((owner): owner is string => Boolean(owner));
+  const ownedDictionaries = dictionaries.filter((dictionary) =>
+    Boolean(dictionary.componentFilePath)
+  );
+  const sourceDictionaries = ownedDictionaries.filter(
+    (dictionary) =>
+      dictionary.locale === undefined || dictionary.locale === defaultLocale
+  );
+  const deciders =
+    sourceDictionaries.length > 0 ? sourceDictionaries : ownedDictionaries;
 
   return (
-    owners.length > 0 && owners.every((owner) => owner === componentFilePath)
+    deciders.length > 0 &&
+    deciders.every(
+      (dictionary) => dictionary.componentFilePath === componentFilePath
+    )
   );
 };
 
@@ -40,15 +53,18 @@ const isOwnedByComponent = (
 const findKeyOwnedByComponent = (
   dictionariesByKey: Record<string, unknown>,
   componentFilePath: string,
-  usedKeys: Set<string>
+  defaultLocale: string | undefined,
+  usedKeys: Set<string>,
+  isCandidateKey: (key: string) => boolean
 ): string | undefined =>
   Object.keys(dictionariesByKey).find((key) => {
     const dictionaries = dictionariesByKey[key] as Dictionary[] | undefined;
 
     return (
       !usedKeys.has(key) &&
+      isCandidateKey(key) &&
       Array.isArray(dictionaries) &&
-      isOwnedByComponent(dictionaries, componentFilePath)
+      isOwnedByComponent(dictionaries, componentFilePath, defaultLocale)
     );
   });
 
@@ -56,21 +72,33 @@ const findKeyOwnedByComponent = (
  * Resolves a unique dictionary key, checking for existing dictionaries and files.
  * A key already used by a dictionary extracted from the same component is
  * reused, so the key stays stable when the component is not rewritten.
+ *
+ * @param isCandidateKey - Which keys the component already owns may be
+ *   reused. A component owns up to two dictionaries (its own and its
+ *   module-scope one), so each resolution only reclaims its own kind.
  */
 export const resolveDictionaryKey = (
   initialKey: string,
   filePath: string,
   configuration: IntlayerConfig,
   unmergedDictionaries?: Record<string, unknown>,
-  usedKeys: Set<string> = new Set()
+  usedKeys: Set<string> = new Set(),
+  isCandidateKey: (key: string) => boolean = () => true
 ): string => {
   const dicts =
     unmergedDictionaries ?? getUnmergedDictionaries(configuration) ?? {};
 
   const { fileExtensions } = configuration.content;
   const componentFilePath = getComponentFilePath(filePath, configuration);
+  const defaultLocale = configuration.internationalization?.defaultLocale;
 
-  const ownedKey = findKeyOwnedByComponent(dicts, componentFilePath, usedKeys);
+  const ownedKey = findKeyOwnedByComponent(
+    dicts,
+    componentFilePath,
+    defaultLocale,
+    usedKeys,
+    isCandidateKey
+  );
 
   if (ownedKey) return ownedKey;
 
@@ -95,7 +123,7 @@ export const resolveDictionaryKey = (
     if (
       !isKeyUsed &&
       hasDictionaries &&
-      isOwnedByComponent(dictionaries, componentFilePath)
+      isOwnedByComponent(dictionaries, componentFilePath, defaultLocale)
     ) {
       return keyToTest;
     }

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-08-22
+updatedAt: 2026-12-12
 priority: 8
 title: "Konfigurasi Intlayer (intlayer.config.ts)"
 description: Pelajari cara mengonfigurasi Intlayer untuk aplikasi Anda. Pahami berbagai pengaturan dan opsi yang tersedia untuk menyesuaikan Intlayer sesuai kebutuhan Anda.
@@ -15,6 +15,15 @@ slugs:
   - concept
   - configuration
 history:
+  - version: 9.11.0
+    date: 2026-12-08
+    changes: "Kecualikan file test dan spec secara default di `excludedPath`"
+  - version: 9.10.0
+    date: 2026-12-04
+    changes: "Menambahkan field `preset` untuk mewarisi file konfigurasi"
+  - version: 9.9.7
+    date: 2026-12-02
+    changes: "Mengekstrak `description` secara default; menambahkan opsi `compiler.extractAttributes`, `compiler.extractComponentProps` dan `compiler.cache`"
   - version: 9.3.3
     date: 2026-08-22
     changes: "Mengaktifkan analitik secara default saat `@intlayer/analytics` terpasang"
@@ -117,7 +126,7 @@ history:
 author: aymericzip
 ---
 
-# Dokumentasi Konfigurasi Intlayer
+# Konfigurasi
 
 ## Gambaran Umum
 
@@ -152,6 +161,11 @@ import { z } from "zod";
  * Contoh file konfigurasi Intlayer yang menunjukkan semua opsi yang tersedia.
  */
 const config: IntlayerConfig = {
+  /**
+   * Membuat konfigurasi berdasarkan file konfigurasi Intlayer lain.
+   * Path di-resolve dari file yang mendeklarasikannya
+   */
+  preset: "../../packages/i18n/intlayer.config.ts",
   /**
    * Konfigurasi untuk pengaturan internasionalisasi.
    */
@@ -813,9 +827,9 @@ Berikut adalah beberapa contoh konfigurasi umum untuk struktur routing v7 yang b
 
 **Konfigurasi Dasar (Standar)**:
 
-```typescript
+```typescript fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-// intlayer.config.ts
+
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
@@ -833,9 +847,9 @@ export default config;
 
 **Konfigurasi Patuh GDPR**:
 
-```typescript
+```typescript fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-// intlayer.config.ts
+
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
@@ -865,9 +879,9 @@ export default config;
 
 **Mode Parameter Pencarian (Search Parameter)**:
 
-```typescript
+```typescript fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-// intlayer.config.ts
+
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
@@ -885,9 +899,9 @@ export default config;
 
 **Mode Tanpa Prefiks dengan Penyimpanan Kustom**:
 
-```typescript
+```typescript fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-// intlayer.config.ts
+
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
@@ -908,8 +922,7 @@ export default config;
 
 **Penulisan Ulang URL Kustom dengan Rute Dinamis**:
 
-```typescript
-// intlayer.config.ts
+```typescript fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
 import { nextjsRewrite } from "intlayer/routing";
 
@@ -945,14 +958,14 @@ export default config;
 
 Pengaturan yang terkait dengan penanganan konten dalam aplikasi, termasuk nama direktori, ekstensi file, dan konfigurasi turunan.
 
-| Bidang           | Deskripsi                                                                                                      | Tipe       | Default                                                                                                                                                                   | Contoh                                                                                                                                                                                | Catatan                                                                                                                                                 |
-| ---------------- | -------------------------------------------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `watch`          | Menunjukkan apakah Intlayer harus memantau perubahan pada file deklarasi konten untuk membangun kembali kamus. | `boolean`  | `true`                                                                                                                                                                    |                                                                                                                                                                                       |                                                                                                                                                         |
-| `fileExtensions` | Ekstensi file yang akan dipindai selama kompilasi kamus.                                                       | `string[]` | `['.content.ts', '.content.js', '.content.cjs', '.content.mjs', '.content.json', '.content.json5', '.content.jsonc', '.content.tsx', '.content.jsx']`                     | `['.data.ts', '.data.js', '.data.json']`                                                                                                                                              | Dapat membantu menghindari konflik saat melakukan kustomisasi.                                                                                          |
-| `contentDir`     | Path direktori tempat file definisi konten berada (`.content.*`).                                              | `string[]` | `['.']`                                                                                                                                                                   | `['src', '../../ui-library', require.resolve("@my-package/content"), '@my-package/content']`                                                                                          | Digunakan untuk melacak file konten dan menghasilkan kembali kamus.                                                                                     |
-| `codeDir`        | Path direktori tempat kode sumber berada, relatif terhadap direktori dasar.                                    | `string[]` | `['.']`                                                                                                                                                                   | `['src', '../../ui-library']`                                                                                                                                                         | • Digunakan untuk melacak transformasi file kode (pruning bagian yang tidak perlu, optimasi).<br/>• Pemisahan dari `contentDir` meningkatkan performa.  |
-| `excludedPath`   | Direktori yang akan dikecualikan dari pemindaian konten.                                                       | `string[]` | `['**/node_modules/**', '**/dist/**', '**/build/**', '**/.intlayer/**', '**/.next/**', '**/.nuxt/**', '**/.expo/**', '**/.vercel/**', '**/.turbo/**', '**/.tanstack/**']` |                                                                                                                                                                                       | Saat ini tidak digunakan; direncanakan untuk masa mendatang.                                                                                            |
-| `formatCommand`  | Perintah untuk memformat file konten saat Intlayer menulisnya secara lokal.                                    | `string`   | `undefined`                                                                                                                                                               | `'npx prettier --write "{{file}}" --log-level silent'` (Prettier), `'npx biome format "{{file}}" --write --log-level none'` (Biome), `'npx eslint --fix "{{file}}" --quiet'` (ESLint) | • `{{file}}` diganti dengan path file.<br/>• Jika tidak ditentukan, Intlayer akan mencoba mendeteksi secara otomatis (menguji prettier, biome, eslint). |
+| Bidang           | Deskripsi                                                                                                      | Tipe       | Default                                                                                                                                                                                                                                       | Contoh                                                                                                                                                                                                                                                 | Catatan                                                                                                                                                                                        |
+| ---------------- | -------------------------------------------------------------------------------------------------------------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `watch`          | Menunjukkan apakah Intlayer harus memantau perubahan pada file deklarasi konten untuk membangun kembali kamus. | `boolean`  | `true`                                                                                                                                                                                                                                        |                                                                                                                                                                                                                                                        |                                                                                                                                                                                                |
+| `fileExtensions` | Ekstensi file yang akan dipindai selama kompilasi kamus.                                                       | `string[]` | `['.content.ts', '.content.js', '.content.cjs', '.content.mjs', '.content.json', '.content.json5', '.content.jsonc', '.content.tsx', '.content.jsx']`                                                                                         | `['.data.ts', '.data.js', '.data.json']`                                                                                                                                                                                                               | Dapat membantu menghindari konflik saat melakukan kustomisasi.                                                                                                                                 |
+| `contentDir`     | Path direktori tempat file definisi konten berada (`.content.*`).                                              | `string[]` | `['.']`                                                                                                                                                                                                                                       | `['src', '../../ui-library', require.resolve("@my-package/content"), '@my-package/content']`                                                                                                                                                           | Digunakan untuk melacak file konten dan menghasilkan kembali kamus.                                                                                                                            |
+| `codeDir`        | Path direktori tempat kode sumber berada, relatif terhadap direktori dasar.                                    | `string[]` | `['.']`                                                                                                                                                                                                                                       | `['src', '../../ui-library']`                                                                                                                                                                                                                          | • Digunakan untuk melacak transformasi file kode (pruning bagian yang tidak perlu, optimasi).<br/>• Pemisahan dari `contentDir` meningkatkan performa.                                         |
+| `excludedPath`   | Pola glob yang dikecualikan dari pencarian konten dan pemindaian kode.                                         | `string[]` | `['**/node_modules/**', '**/dist/**', '**/build/**', '**/.intlayer/**', '**/.next/**', '**/.nuxt/**', '**/.expo/**', '**/.vercel/**', '**/.turbo/**', '**/.tanstack/**', '**/.output/**', '**/.svelte-kit/**', '**/*.test.*', '**/*.spec.*']` | `['**/node_modules/**', '**/*.stories.*']`                                                                                                                                                                                                             | • File yang cocok tidak dibaca sebagai file definisi konten.<br/>• Ekstensi VS Code tidak menyarankan ekstraksi konten dari file tersebut.<br/>• Mengaturnya akan menggantikan daftar default. |
+| `formatCommand`  | Perintah untuk memformat file konten saat Intlayer menulisnya secara lokal.                                    | `string`   | `undefined`                                                                                                                                                                                                                                   | `'npx oxfmt "{{file}}"'` (oxfmt), `'vp fmt "{{file}}"'` (Vite+), `'npx prettier --write "{{file}}" --log-level silent'` (Prettier), `'npx biome format "{{file}}" --write --log-level none'` (Biome), `'npx eslint --fix "{{file}}" --quiet'` (ESLint) | • `{{file}}` diganti dengan path file.<br/>• Jika tidak ditentukan, Intlayer akan mencoba mendeteksi secara otomatis (menguji prettier, biome, eslint).                                        |
 
 ### Konfigurasi Sistem
 
@@ -1084,14 +1097,17 @@ Pengaturan build berlaku untuk plugin `@intlayer/babel` dan `@intlayer/swc`.
 
 Mengontrol pengaturan kompiler Intlayer yang mengumpulkan kamus langsung dari komponen Anda.
 
-| Bidang                | Deskripsi                                                                                                                                                                                                                                                                                                          | Tipe                                                                                                            | Default     | Contoh                                                                                                                                                   | Catatan                                                                                                                                                                                                          |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `enabled`             | Menunjukkan apakah kompiler harus aktif untuk mengumpulkan kamus.                                                                                                                                                                                                                                                  | `boolean` &#124; <br/> `'build-only'`                                                                           | `true`      | `'build-only'`                                                                                                                                           | `'build-only'` melewati kompiler selama pengembangan untuk waktu mulai yang lebih cepat; hanya dijalankan selama perintah build.                                                                                 |
-| `dictionaryKeyPrefix` | Prefiks untuk kunci kamus yang dikumpulkan.                                                                                                                                                                                                                                                                        | `string`                                                                                                        | `''`        | `'my-prefix-'`                                                                                                                                           | Ditambahkan sebelum kunci yang dihasilkan (berdasarkan nama file) untuk menghindari konflik.                                                                                                                     |
-| `saveComponents`      | Menunjukkan apakah komponen harus disimpan setelah diubah.                                                                                                                                                                                                                                                         | `boolean`                                                                                                       | `false`     |                                                                                                                                                          | • Jika `true`, file asli akan ditimpa dengan versi yang telah diubah.<br/>• Memungkinkan kompiler dijalankan sekali, lalu dihapus.                                                                               |
-| `output`              | Mendefinisikan path file output. Menggantikan `outputDir`. Mendukung variabel template: `{{fileName}}`, <br/> `{{key}}`, <br/> `{{locale}}`, <br/> `{{extension}}`, <br/> `{{componentFileName}}`, <br/> `{{componentExtension}}`, <br/> `{{format}}`, <br/> `{{componentFormat}}`, <br/> `{{componentDirPath}}` . | `boolean` &#124; <br/> `FilePathPattern` &#124; <br/> `Partial<Record<Locale, boolean &#124; FilePathPattern>>` | `undefined` | `'./{{fileName}}{{extension}}'` <br/> `'/locales/{{locale}}/{{key}}.json'` <br/> `{ en: ({ key }) => './locales/en/${key}.json', fr: '...', es: false }` | • Path `./` dihitung relatif terhadap direktori komponen.<br/>• Path `/` dihitung relatif terhadap root proyek.<br/>• `{{locale}}` memungkinkan pembuatan per-locale.<br/>• Mendukung definisi objek per-locale. |
-| `noMetadata`          | Jika `true`, kompiler menghapus metadata kamus (key, content wrapper) dari output.                                                                                                                                                                                                                                 | `boolean`                                                                                                       | `false`     | `false` → `{"key":"my-key","content":{"key":"value"}}` <br/> `true` → `{"key":"value"}`                                                                  | • Berguna untuk output i18next per-locale atau ICU MessageFormat JSON.<br/>• Berfungsi baik dengan plugin `loadJSON`.                                                                                            |
-| `dictionaryKeyPrefix` | Prefix kunci kamus                                                                                                                                                                                                                                                                                                 | `string`                                                                                                        | `''`        |                                                                                                                                                          | Menambahkan prefix opsional ke kunci kamus yang diekstrak                                                                                                                                                        |
+| Bidang                  | Deskripsi                                                                                                                                                                                                                                                                                                          | Tipe                                                                                                            | Default     | Contoh                                                                                                                                                   | Catatan                                                                                                                                                                                                          |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled`               | Menunjukkan apakah kompiler harus aktif untuk mengumpulkan kamus.                                                                                                                                                                                                                                                  | `boolean` &#124; <br/> `'build-only'`                                                                           | `true`      | `'build-only'`                                                                                                                                           | `'build-only'` melewati kompiler selama pengembangan untuk waktu mulai yang lebih cepat; hanya dijalankan selama perintah build.                                                                                 |
+| `dictionaryKeyPrefix`   | Prefiks untuk kunci kamus yang dikumpulkan.                                                                                                                                                                                                                                                                        | `string`                                                                                                        | `''`        | `'my-prefix-'`                                                                                                                                           | Ditambahkan sebelum kunci yang dihasilkan (berdasarkan nama file) untuk menghindari konflik.                                                                                                                     |
+| `saveComponents`        | Menunjukkan apakah komponen harus disimpan setelah diubah.                                                                                                                                                                                                                                                         | `boolean`                                                                                                       | `false`     |                                                                                                                                                          | • Jika `true`, file asli akan ditimpa dengan versi yang telah diubah.<br/>• Memungkinkan kompiler dijalankan sekali, lalu dihapus.                                                                               |
+| `output`                | Mendefinisikan path file output. Menggantikan `outputDir`. Mendukung variabel template: `{{fileName}}`, <br/> `{{key}}`, <br/> `{{locale}}`, <br/> `{{extension}}`, <br/> `{{componentFileName}}`, <br/> `{{componentExtension}}`, <br/> `{{format}}`, <br/> `{{componentFormat}}`, <br/> `{{componentDirPath}}` . | `boolean` &#124; <br/> `FilePathPattern` &#124; <br/> `Partial<Record<Locale, boolean &#124; FilePathPattern>>` | `undefined` | `'./{{fileName}}{{extension}}'` <br/> `'/locales/{{locale}}/{{key}}.json'` <br/> `{ en: ({ key }) => './locales/en/${key}.json', fr: '...', es: false }` | • Path `./` dihitung relatif terhadap direktori komponen.<br/>• Path `/` dihitung relatif terhadap root proyek.<br/>• `{{locale}}` memungkinkan pembuatan per-locale.<br/>• Mendukung definisi objek per-locale. |
+| `noMetadata`            | Jika `true`, kompiler menghapus metadata kamus (key, content wrapper) dari output.                                                                                                                                                                                                                                 | `boolean`                                                                                                       | `false`     | `false` → `{"key":"my-key","content":{"key":"value"}}` <br/> `true` → `{"key":"value"}`                                                                  | • Berguna untuk output i18next per-locale atau ICU MessageFormat JSON.<br/>• Berfungsi baik dengan plugin `loadJSON`.                                                                                            |
+| `extractAttributes`     | Atribut yang diekstrak pada setiap elemen, selain `title`, `description`, `placeholder`, `alt`, `aria-label`, dan `label`.                                                                                                                                                                                         | `string[]`                                                                                                      | `undefined` | `['subtitle', 'tooltip']`                                                                                                                                | • Berlaku untuk komponen React, Vue, dan Svelte.                                                                                                                                                                 |
+| `extractComponentProps` | Juga mengekstrak props string komponen yang berupa teks (`<SettingsRow hint="Shown in the sidebar" />`).                                                                                                                                                                                                           | `boolean`                                                                                                       | `false`     | `true`                                                                                                                                                   | • Hanya pada elemen berhuruf kapital, untuk nilai dua kata atau lebih.<br/>• Props identifier dan gaya tidak pernah diekstrak: `className`, `variant`, `href`, `*Id`, `data-*`, `on*`…                           |
+| `cache`                 | Menggunakan ulang hasil ekstraksi sebuah komponen jika kode sumbernya, konfigurasi compiler, maupun deklarasi kontennya tidak berubah sejak build terakhir.                                                                                                                                                        | `boolean`                                                                                                       | `true`      | `false`                                                                                                                                                  | • Hasilnya disimpan di `.intlayer/cache/compiler`.<br/>• Mengedit sebuah komponen atau file kontennya hanya mengekstrak ulang komponen tersebut.                                                                 |
+| `dictionaryKeyPrefix`   | Prefix kunci kamus                                                                                                                                                                                                                                                                                                 | `string`                                                                                                        | `''`        |                                                                                                                                                          | Menambahkan prefix opsional ke kunci kamus yang diekstrak                                                                                                                                                        |
 
 ### Skema Kustom (Custom Schemas)
 
@@ -1112,6 +1128,11 @@ Mengontrol pengaturan kompiler Intlayer yang mengumpulkan kamus langsung dari ko
 <Question title="Di mana file intlayer.config.ts harus berada?">
 
 Di root project Anda, di sebelah `package.json`. Intlayer memindai direktori kerja dan direktori induk untuk mencari `intlayer.config.ts`, `intlayer.config.js`, `intlayer.config.mjs`, atau `intlayer.config.cjs`. Anda juga dapat menentukan path khusus melalui flag `--config` pada perintah CLI.
+
+</Question>
+<Question title="Bisakah beberapa aplikasi dalam monorepo berbagi satu konfigurasi?">
+
+Bisa. Letakkan pengaturan bersama (locale, penyedia AI…) dalam satu file, lalu arahkan field `preset` setiap aplikasi ke file tersebut: `preset: "../../packages/i18n/intlayer.config.ts"`. Setiap aplikasi hanya mendeklarasikan yang berbeda, dan nilainya diprioritaskan.
 
 </Question>
 <Question title="Berapa banyak i18n menambah ukuran bundle saya?">

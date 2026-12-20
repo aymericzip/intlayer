@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-23
-updatedAt: 2026-09-29
+updatedAt: 2026-12-09
 priority: 9
 title: "Elysia i18n - دليل شامل لترجمة تطبيقك"
 description: "إعداد Intlayer في Elysia: اكتشاف اللغة لكل طلب عبر الإضافة، وترجمة استجابات API، ومحتوى مُنمَّط على Bun."
@@ -54,9 +54,9 @@ author: aymericzip
 
 شاهد [قالب التطبيق](https://github.com/aymericzip/intlayer-elysia-template) على GitHub.
 
-### التثبيت
+### إعداد سريع باستخدام `intlayer init`
 
-لبدء استخدام `elysia-intlayer`، قم بتثبيت الحزمة باستخدام npm:
+شغّل الأمر `init` في جذر مشروعك:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -74,9 +74,27 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> علم `--interactive` اختياري. استخدم `intlayer-cli init` إذا كنت وكيل ذكاء اصطناعي.
+يكتشف الأمر Elysia ومدير الحزم لديك، ثم:
 
-> سيكتشف هذا الأمر بيئتك وسيثبت الحزم المطلوبة. على سبيل المثال:
+- يثبّت حزم Intlayer
+- ينشئ ملف الإعدادات `intlayer.config.ts`
+- يضيف أنواع Intlayer إلى `tsconfig.json` و`.intlayer` إلى `.gitignore`
+- يسجّل إضافة Intlayer في ملف الدخول للخادم (`.use(intlayer())`)
+- يسجّل إضافات Intlayer الخاصة بالـ lint وPrettier إذا كان مشروعك يستخدم ESLint أو oxlint أو Prettier
+
+مع `--interactive`، يسألك أيضًا عن طريقة تعريف المحتوى، ثم يتيح لك إضافة أدوات اختيارية: الترجمة بالذكاء الاصطناعي، وworkflows لـ GitHub Actions، وskills للوكلاء، وخادم MCP، وإضافة VS Code، ونظام CMS.
+
+> لا يستطيع وكلاء الذكاء الاصطناعي ومهام CI الإجابة عن الأسئلة التفاعلية: شغّل `npx intlayer init` بدون `--interactive`.
+
+يتخطى الأمر ما تم إعداده مسبقًا، لذا يمكنك تشغيله مجددًا بأمان. راجع [مرجع الأمر `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/init.md) لمعرفة جميع الخيارات والأوامر الفرعية.
+
+- [مرجع الأمر `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/init.md)
+
+إذا شغّلت `init`، فالتثبيت والإعداد أدناه منجزان: راجع الملفات المُنشأة وأضف لغاتك إلى `intlayer.config.ts`.
+
+### التثبيت
+
+ثبّت الحزم باستخدام مدير الحزم لديك:
 
 ```bash packageManager="npm"
 npm install intlayer elysia-intlayer
@@ -197,11 +215,11 @@ console.log(
 | الخاصية           | الوصف                                                                             |
 | ----------------- | --------------------------------------------------------------------------------- |
 | `locale`          | الـ locale المستخدم لهذا الطلب، مع أولوية `locale_storage` على `locale_detected`. |
-| `locale_storage`  | الـ locale الذي طلبه العميل صراحةً عبر كوكي أو هيدر.                              |
+| `locale_storage`  | الـ locale الذي طلبه العميل صراحةً عبر كوكي أو هيدر.                               |
 | `locale_detected` | الـ locale المتفاوض عليه من رؤوس الطلب.                                           |
-| `defaultLocale`   | الـ locale المُعد كخيار احتياطي في `intlayer.config.ts`.                          |
+| `defaultLocale`   | الـ locale المُعد كخيار احتياطي في `intlayer.config.ts`.                           |
 | `t`               | دالة ترجمة.                                                                       |
-| `getIntlayer`     | دالة لاسترجاع القواميس عبر المفتاح.                                               |
+| `getIntlayer`     | دالة لاسترجاع القواميس عبر المفتاح.                                                |
 | `getDictionary`   | دالة لمعالجة كائنات القواميس.                                                     |
 
 تُصدَّر نفس الدوال المساعدة أيضاً بشكل مستقل. فهي تحلّ الطلب الحالي عبر `AsyncLocalStorage`، لذا يمكنك استدعاؤها دون تفكيك السياق:

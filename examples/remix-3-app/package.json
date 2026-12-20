@@ -1,6 +1,6 @@
 {
   "name": "remix-3-app",
-  "version": "9.8.0",
+  "version": "9.13.0-canary.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -12,12 +12,12 @@
   },
   "dependencies": {
     "intlayer": "workspace:*",
-    "remix": "^3.0.0-rc.2",
+    "remix": "^3.3.0",
     "remix-intlayer": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^26",
     "@utils/ts-config": "workspace:*",
-    "typescript": "7.0.2"
+    "typescript": "7.1.2"
   }
 }

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-08-22
+updatedAt: 2026-12-12
 priority: 8
 title: "إعدادات Intlayer (intlayer.config.ts)"
 description: تعرف على كيفية إعداد Intlayer لتطبيقك. افهم الإعدادات والخيارات المختلفة المتاحة لتخصيص Intlayer وفقًا لاحتياجاتك.
@@ -15,6 +15,15 @@ slugs:
   - concept
   - configuration
 history:
+  - version: 9.11.0
+    date: 2026-12-08
+    changes: "استبعاد ملفات test و spec افتراضياً في `excludedPath`"
+  - version: 9.10.0
+    date: 2026-12-04
+    changes: "إضافة الحقل `preset` لوراثة ملفات الإعدادات"
+  - version: 9.9.7
+    date: 2026-12-02
+    changes: "استخراج `description` افتراضيًا؛ إضافة الخيارات `compiler.extractAttributes`، `compiler.extractComponentProps` و`compiler.cache`"
   - version: 9.3.3
     date: 2026-08-22
     changes: "تفعيل التحليلات افتراضيًا عند تثبيت `@intlayer/analytics`"
@@ -117,7 +126,7 @@ history:
 author: aymericzip
 ---
 
-# توثيق إعدادات Intlayer
+# الإعدادات
 
 ## نظرة عامة
 
@@ -152,6 +161,11 @@ import { z } from "zod";
  * مثال لملف إعدادات Intlayer مع جميع الخيارات المتاحة.
  */
 const config: IntlayerConfig = {
+  /**
+   * يبني الإعدادات على ملف إعدادات Intlayer آخر.
+   * تُحَلّ المسارات انطلاقًا من الملف الذي يصرّح بها
+   */
+  preset: "../../packages/i18n/intlayer.config.ts",
   /**
    * إعدادات التدويل (Internationalization).
    */
@@ -803,9 +817,9 @@ routing: {
 
 **الإعدادات الأساسية (الافتراضية)**:
 
-```typescript
+```typescript fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-// intlayer.config.ts
+
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
@@ -823,9 +837,9 @@ export default config;
 
 **الإعدادات مع الامتثال لـ GDPR**:
 
-```typescript
+```typescript fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-// intlayer.config.ts
+
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
@@ -855,9 +869,9 @@ export default config;
 
 **وضع معاملات البحث (Search Params)**:
 
-```typescript
+```typescript fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-// intlayer.config.ts
+
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
@@ -875,9 +889,9 @@ export default config;
 
 **وضع بدون بادئة مع تخزين مخصص**:
 
-```typescript
+```typescript fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-// intlayer.config.ts
+
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
@@ -898,8 +912,7 @@ export default config;
 
 **إعادة كتابة روابط URL مخصصة مع مسارات ديناميكية**:
 
-```typescript
-// intlayer.config.ts
+```typescript fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
 import { nextjsRewrite } from "intlayer/routing";
 
@@ -935,14 +948,14 @@ export default config;
 
 الإعدادات المتعلقة بكيفية إدارة المحتوى في التطبيق، بما في ذلك أسماء المجلدات، وامتدادات الملفات، والإعدادات المشتقة.
 
-| الحقل            | الوصف                                                                                                  | النوع      | الافتراضي                                                                                                                                                                  | مثال                                                                                                                                                                                  | ملاحظة                                                                                                                                 |
-| ---------------- | ------------------------------------------------------------------------------------------------------ | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `watch`          | يشير إلى ما إذا كان ينبغي لـ Intlayer مراقبة التغييرات في ملفات الإعلان عن المحتوى لإعادة توليد القواميس. | `boolean`  | `true`                                                                                                                                                                    |                                                                                                                                                                                       |                                                                                                                                       |
-| `fileExtensions` | امتدادات الملفات للفحص أثناء تجميع القواميس.                                                           | `string[]` | `['.content.ts', '.content.js', '.content.cjs', '.content.mjs', '.content.json', '.content.json5', '.content.jsonc', '.content.tsx', '.content.jsx']`                     | `['.data.ts', '.data.js', '.data.json']`                                                                                                                                              | يساعد التخصيص في تجنب التعارضات.                                                                                                      |
-| `contentDir`     | المسار إلى المجلد حيث يتم الاحتفاظ بملفات تعريف المحتوى (`.content.*`).                                 | `string[]` | `['.']`                                                                                                                                                                   | `['src', '../../ui-library', require.resolve("@my-package/content"), '@my-package/content']`                                                                                          | يُستخدم لمراقبة ملفات المحتوى وإعادة توليد القواميس.                                                                                   |
-| `codeDir`        | المسار إلى المجلد حيث يتم الاحتفاظ بالكود، بالنسبة لمجلد المشروع الأساسي.                                | `string[]` | `['.']`                                                                                                                                                                   | `['src', '../../ui-library']`                                                                                                                                                         | • يُستخدم لمراقبة ملفات الكود للتحويل (إزالة الأجزاء غير الضرورية، التحسين). <br/> • يمكن أن يؤدي فصله عن `contentDir` إلى تحسين الأداء. |
-| `excludedPath`   | المجلدات المستبعدة من فحص المحتوى.                                                                     | `string[]` | `['**/node_modules/**', '**/dist/**', '**/build/**', '**/.intlayer/**', '**/.next/**', '**/.nuxt/**', '**/.expo/**', '**/.vercel/**', '**/.turbo/**', '**/.tanstack/**']` |                                                                                                                                                                                       | غير مستخدم حالياً؛ مخطط له في المستقبل.                                                                                                |
-| `formatCommand`  | أمر لتنسيق ملفات المحتوى عند كتابتها محلياً بواسطة Intlayer.                                            | `string`   | `undefined`                                                                                                                                                               | `'npx prettier --write "{{file}}" --log-level silent'` (Prettier), `'npx biome format "{{file}}" --write --log-level none'` (Biome), `'npx eslint --fix "{{file}}" --quiet'` (ESLint) | • سيتم استبدال `{{file}}` بمسار الملف. <br/> • إذا لم يتم تعريفه، فسيقوم Intlayer بالتحديد تلقائياً (يختبر prettier و biome و eslint). |
+| الحقل            | الوصف                                                                                                  | النوع      | الافتراضي                                                                                                                                                                                                                                      | مثال                                                                                                                                                                                                                                                   | ملاحظة                                                                                                                                   |
+| ---------------- | ------------------------------------------------------------------------------------------------------ | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `watch`          | يشير إلى ما إذا كان ينبغي لـ Intlayer مراقبة التغييرات في ملفات الإعلان عن المحتوى لإعادة توليد القواميس. | `boolean`  | `true`                                                                                                                                                                                                                                        |                                                                                                                                                                                                                                                        |                                                                                                                                         |
+| `fileExtensions` | امتدادات الملفات للفحص أثناء تجميع القواميس.                                                           | `string[]` | `['.content.ts', '.content.js', '.content.cjs', '.content.mjs', '.content.json', '.content.json5', '.content.jsonc', '.content.tsx', '.content.jsx']`                                                                                         | `['.data.ts', '.data.js', '.data.json']`                                                                                                                                                                                                               | يساعد التخصيص في تجنب التعارضات.                                                                                                        |
+| `contentDir`     | المسار إلى المجلد حيث يتم الاحتفاظ بملفات تعريف المحتوى (`.content.*`).                                 | `string[]` | `['.']`                                                                                                                                                                                                                                       | `['src', '../../ui-library', require.resolve("@my-package/content"), '@my-package/content']`                                                                                                                                                           | يُستخدم لمراقبة ملفات المحتوى وإعادة توليد القواميس.                                                                                     |
+| `codeDir`        | المسار إلى المجلد حيث يتم الاحتفاظ بالكود، بالنسبة لمجلد المشروع الأساسي.                                | `string[]` | `['.']`                                                                                                                                                                                                                                       | `['src', '../../ui-library']`                                                                                                                                                                                                                          | • يُستخدم لمراقبة ملفات الكود للتحويل (إزالة الأجزاء غير الضرورية، التحسين). <br/> • يمكن أن يؤدي فصله عن `contentDir` إلى تحسين الأداء.   |
+| `excludedPath`   | أنماط glob المستبعدة من البحث عن المحتوى وفحص الكود.                                                   | `string[]` | `['**/node_modules/**', '**/dist/**', '**/build/**', '**/.intlayer/**', '**/.next/**', '**/.nuxt/**', '**/.expo/**', '**/.vercel/**', '**/.turbo/**', '**/.tanstack/**', '**/.output/**', '**/.svelte-kit/**', '**/*.test.*', '**/*.spec.*']` | `['**/node_modules/**', '**/*.stories.*']`                                                                                                                                                                                                             | • لا تُقرأ الملفات المطابقة كملفات تعريف محتوى.<br/>• لا يقترح امتداد VS Code استخراج المحتوى منها.<br/>• تعيينه يستبدل القائمة الافتراضية. |
+| `formatCommand`  | أمر لتنسيق ملفات المحتوى عند كتابتها محلياً بواسطة Intlayer.                                            | `string`   | `undefined`                                                                                                                                                                                                                                   | `'npx oxfmt "{{file}}"'` (oxfmt), `'vp fmt "{{file}}"'` (Vite+), `'npx prettier --write "{{file}}" --log-level silent'` (Prettier), `'npx biome format "{{file}}" --write --log-level none'` (Biome), `'npx eslint --fix "{{file}}" --quiet'` (ESLint) | • سيتم استبدال `{{file}}` بمسار الملف. <br/> • إذا لم يتم تعريفه، فسيقوم Intlayer بالتحديد تلقائياً (يختبر prettier و biome و eslint).   |
 
 ### إعدادات النظام
 
@@ -1074,14 +1087,17 @@ dictionary: {
 
 الإعدادات التي تتحكم في مترجم Intlayer، الذي يستخرج القواميس مباشرة من مكوناتك.
 
-| الحقل                 | الوصف                                                                                                                                                                                                                                                                                          | النوع                                                                                                           | الافتراضي    | مثال                                                                                                                                                     | ملاحظة                                                                                                                                                                  |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `enabled`             | يشير إلى ما إذا كان ينبغي تفعيل المترجم لاستخراج القواميس.                                                                                                                                                                                                                                      | `boolean` &#124; <br/> `'build-only'`                                                                           | `true`      | `'build-only'`                                                                                                                                           | `'build-only'` يتخطى المترجم أثناء التطوير لبناء أسرع؛ يتم تنفيذه فقط عند أوامر البناء.                                                                                |
-| `dictionaryKeyPrefix` | بادئة لمفاتيح القواميس المستخرجة.                                                                                                                                                                                                                                                              | `string`                                                                                                        | `''`        | `'my-prefix-'`                                                                                                                                           | تتم إضافتها إلى المفتاح المولد (بناءً على اسم الملف) لتجنب التعارضات.                                                                                                   |
-| `saveComponents`      | ما إذا كان ينبغي حفظ المكونات بعد تحويلها.                                                                                                                                                                                                                                                     | `boolean`                                                                                                       | `false`     |                                                                                                                                                          | • إذا كان `true` ، فسيتم استبدال الملفات الأصلية بنسخها المحولة. <br/> • يمكن إزالة المترجم بعد تشغيله مرة واحدة.                                                       |
-| `output`              | يحدد المسار لملفات الإخراج. يستبدل `outputDir`. يدعم قوالب المتغيرات: `{{fileName}}`, <br/> `{{key}}`, <br/> `{{locale}}`, <br/> `{{extension}}`, <br/> `{{componentFileName}}`, <br/> `{{componentExtension}}`, <br/> `{{format}}`, <br/> `{{componentFormat}}`, <br/> `{{componentDirPath}}`. | `boolean` &#124; <br/> `FilePathPattern` &#124; <br/> `Partial<Record<Locale, boolean &#124; FilePathPattern>>` | `undefined` | `'./{{fileName}}{{extension}}'` <br/> `'/locales/{{locale}}/{{key}}.json'` <br/> `{ en: ({ key }) => './locales/en/${key}.json', fr: '...', es: false }` | • يتم حل مسارات `./` بالنسبة لمجلد المكون. <br/> • مسارات `/` بالنسبة للمشروع الأساسي. <br/> • `{{locale}}` يتضمن التوليد حسب اللغة. <br/> • يدعم تمثيل الكائن لكل لغة. |
-| `noMetadata`          | إذا كان `true` ، فسيقوم المترجم بحذف بيانات ميتا القاموس (المفتاح، غلاف المحتوى) من المخرجات.                                                                                                                                                                                                   | `boolean`                                                                                                       | `false`     | `false` → `{"key":"my-key","content":{"key":"value"}}` <br/> `true` → `{"key":"value"}`                                                                  | • مفيد لمخرجات بصيغة i18next أو ICU MessageFormat JSON. <br/> • يعمل جيداً مع إضافة `loadJSON`.                                                                         |
-| `dictionaryKeyPrefix` | بادئة لمفتاح القاموس                                                                                                                                                                                                                                                                           | `string`                                                                                                        | `''`        |                                                                                                                                                          | إضافة بادئة اختيارية لمفاتيح القواميس المستخرجة                                                                                                                        |
+| الحقل                   | الوصف                                                                                                                                                                                                                                                                                          | النوع                                                                                                           | الافتراضي    | مثال                                                                                                                                                     | ملاحظة                                                                                                                                                                       |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled`               | يشير إلى ما إذا كان ينبغي تفعيل المترجم لاستخراج القواميس.                                                                                                                                                                                                                                      | `boolean` &#124; <br/> `'build-only'`                                                                           | `true`      | `'build-only'`                                                                                                                                           | `'build-only'` يتخطى المترجم أثناء التطوير لبناء أسرع؛ يتم تنفيذه فقط عند أوامر البناء.                                                                                     |
+| `dictionaryKeyPrefix`   | بادئة لمفاتيح القواميس المستخرجة.                                                                                                                                                                                                                                                              | `string`                                                                                                        | `''`        | `'my-prefix-'`                                                                                                                                           | تتم إضافتها إلى المفتاح المولد (بناءً على اسم الملف) لتجنب التعارضات.                                                                                                        |
+| `saveComponents`        | ما إذا كان ينبغي حفظ المكونات بعد تحويلها.                                                                                                                                                                                                                                                     | `boolean`                                                                                                       | `false`     |                                                                                                                                                          | • إذا كان `true` ، فسيتم استبدال الملفات الأصلية بنسخها المحولة. <br/> • يمكن إزالة المترجم بعد تشغيله مرة واحدة.                                                            |
+| `output`                | يحدد المسار لملفات الإخراج. يستبدل `outputDir`. يدعم قوالب المتغيرات: `{{fileName}}`, <br/> `{{key}}`, <br/> `{{locale}}`, <br/> `{{extension}}`, <br/> `{{componentFileName}}`, <br/> `{{componentExtension}}`, <br/> `{{format}}`, <br/> `{{componentFormat}}`, <br/> `{{componentDirPath}}`. | `boolean` &#124; <br/> `FilePathPattern` &#124; <br/> `Partial<Record<Locale, boolean &#124; FilePathPattern>>` | `undefined` | `'./{{fileName}}{{extension}}'` <br/> `'/locales/{{locale}}/{{key}}.json'` <br/> `{ en: ({ key }) => './locales/en/${key}.json', fr: '...', es: false }` | • يتم حل مسارات `./` بالنسبة لمجلد المكون. <br/> • مسارات `/` بالنسبة للمشروع الأساسي. <br/> • `{{locale}}` يتضمن التوليد حسب اللغة. <br/> • يدعم تمثيل الكائن لكل لغة.      |
+| `noMetadata`            | إذا كان `true` ، فسيقوم المترجم بحذف بيانات ميتا القاموس (المفتاح، غلاف المحتوى) من المخرجات.                                                                                                                                                                                                   | `boolean`                                                                                                       | `false`     | `false` → `{"key":"my-key","content":{"key":"value"}}` <br/> `true` → `{"key":"value"}`                                                                  | • مفيد لمخرجات بصيغة i18next أو ICU MessageFormat JSON. <br/> • يعمل جيداً مع إضافة `loadJSON`.                                                                              |
+| `extractAttributes`     | السمات المستخرجة من كل عنصر، بالإضافة إلى `title` و`description` و`placeholder` و`alt` و`aria-label` و`label`.                                                                                                                                                                                  | `string[]`                                                                                                      | `undefined` | `['subtitle', 'tooltip']`                                                                                                                                | • ينطبق على مكونات React وVue وSvelte.                                                                                                                                      |
+| `extractComponentProps` | يستخرج أيضًا خصائص (props) المكونات النصية الشبيهة بالنثر (`<SettingsRow hint="Shown in the sidebar" />`).                                                                                                                                                                                      | `boolean`                                                                                                       | `false`     | `true`                                                                                                                                                   | • فقط على العناصر التي تبدأ بحرف كبير، للقيم المكوّنة من كلمتين أو أكثر.<br/>• لا تُستخرج أبدًا خصائص المعرّفات والأنماط: `className`، `variant`، `href`، `*Id`، `data-*`، `on*`… |
+| `cache`                 | يعيد استخدام نتيجة استخراج المكوّن عندما لا يتغيّر مصدره ولا إعدادات المُصرّف ولا تصريح المحتوى الخاص به منذ آخر عملية بناء.                                                                                                                                                                          | `boolean`                                                                                                       | `true`      | `false`                                                                                                                                                  | • تُخزَّن النتائج في `.intlayer/cache/compiler`.<br/>• تعديل مكوّن أو ملف المحتوى الخاص به يعيد استخراج ذلك المكوّن فقط.                                                         |
+| `dictionaryKeyPrefix`   | بادئة لمفتاح القاموس                                                                                                                                                                                                                                                                           | `string`                                                                                                        | `''`        |                                                                                                                                                          | إضافة بادئة اختيارية لمفاتيح القواميس المستخرجة                                                                                                                             |
 
 ### مخططات مخصصة (Custom Schemas)
 
@@ -1102,6 +1118,11 @@ dictionary: {
 <Question title="أين يجب وضع ملف intlayer.config.ts؟">
 
 في جذر مشروعك، بجانب `package.json`. يفحص Intlayer دليل العمل والأدلة الأصلية بحثًا عن `intlayer.config.ts` أو `intlayer.config.js` أو `intlayer.config.mjs` أو `intlayer.config.cjs`. يمكنك أيضًا تحديد مسار مخصص عبر خيار `--config` في أوامر CLI.
+
+</Question>
+<Question title="هل يمكن لعدة تطبيقات في monorepo أن تتشارك إعدادات واحدة؟">
+
+نعم. ضع الإعدادات المشتركة (اللغات، مزوّد الذكاء الاصطناعي…) في ملف واحد، ثم وجّه الحقل `preset` في كل تطبيق إليه: `preset: "../../packages/i18n/intlayer.config.ts"`. يصرّح كل تطبيق بما يختلف فقط، وتكون لقيمه الأولوية.
 
 </Question>
 <Question title="كم يضيف i18n إلى حجم حزمة (bundle) تطبيقي؟">

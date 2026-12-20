@@ -1,0 +1,13 @@
+id = "intlayer"
+name = "Intlayer"
+description = "Intlayer dictionaries in Zed: go-to-definition, references, hover, completion, diagnostics and value hints, plus the Intlayer MCP server for the agent."
+version = "0.1.0"
+schema_version = 1
+authors = ["zoasr"]
+repository = "https://github.com/aymericzip/intlayer"
+
+[language_servers.intlayer-lsp]
+name = "Intlayer LS"
+languages = ["TypeScript", "TSX", "JavaScript", "JSX", "Vue.js", "Astro", "Svelte"]
+
+[context_servers.intlayer]

@@ -259,6 +259,20 @@ export type RewriteObject = {
 };
 
 /**
+ * Route segment holding the locale in route patterns. `Suggested` lists the
+ * segments of a router, suggested by editors; any other one is accepted.
+ */
+export type LocaleRouteSegment<Suggested extends string = never> =
+  | Suggested
+  | (string & {});
+
+/**
+ * Locale segments of TanStack Router: optional `{-$locale}`
+ * (`prefix-no-default`), required `$locale` or `{$locale}` (`prefix-all`).
+ */
+export type TanStackLocaleRouteSegment = '{-$locale}' | '$locale' | '{$locale}';
+
+/**
  * Configuration for routing behaviors
  */
 export type RoutingConfig = {
@@ -776,6 +790,8 @@ export type BuildConfig = {
    * Note:
    * - Only applies to dictionaries using `importMode: 'dynamic'`.
    * - Only applies to the client build, and only when bundling (not in dev).
+   * - Collections and variants are not grouped: each entry (and a
+   *   collection's metadata index) keeps its own chunk, loaded on demand.
    * - Disable it to let the bundler chunk dictionaries on its own.
    */
   chunkGrouping: boolean;
@@ -793,6 +809,11 @@ export type BuildConfig = {
    * suspending, so navigating no longer flashes a loading state. Only the
    * resolved locale is requested, so a page still downloads exactly the
    * language it renders.
+   *
+   * In Vite production builds, statically resolved lazy imports start loading
+   * their dictionary chunks alongside the code and wait for their own loader
+   * maps to be ready. During development, each dictionary starts loading when
+   * its entry module evaluates.
    *
    * Note:
    * - Only applies to dictionaries using `importMode: 'dynamic'`.
@@ -874,6 +895,8 @@ export type CompilerConfig = {
   /**
    * Indicates if the compiler should be enabled.
    * If 'build-only', the compiler will be skipped during development mode to speed up start times.
+   *
+   * Default: false
    */
   enabled: boolean | 'build-only';
 
@@ -1005,12 +1028,54 @@ export type CompilerConfig = {
    * Default: false
    */
   saveComponents: boolean;
+
+  /**
+   * Attributes extracted on every element, on top of the built-in
+   * `title`, `description`, `placeholder`, `alt`, `aria-label` and `label`.
+   *
+   * Example: `['subtitle', 'tooltip']`
+   */
+  extractAttributes?: string[];
+
+  /**
+   * Also extract the prose-like string props of components
+   * (`<SettingsRow description="Shown in the sidebar" />`): two words or
+   * more, on a capitalized element, outside identifier and style props
+   * (`className`, `variant`, `href`, `*Id`, `data-*`, `on*`…).
+   *
+   * Default: false
+   */
+  extractComponentProps?: boolean;
+
+  /**
+   * Reuse the extraction of a component when neither its source, the
+   * compiler configuration nor its content declaration changed since the last
+   * build. Results are stored in `.intlayer/cache/compiler`.
+   *
+   * Default: true
+   */
+  cache?: boolean;
 };
 
 /**
  * Custom configuration that can be provided to override default settings
  */
 export type CustomIntlayerConfig = {
+  /**
+   * Configuration file(s) this one inherits from, merged under it.
+   *
+   * - A path, resolved from this file's directory, or a package specifier
+   *   resolved from there through the package's `exports`.
+   * - With several presets, later ones override earlier ones.
+   * - Objects are deep merged; arrays are replaced, not concatenated.
+   * - Paths inside a preset (e.g. `content.contentDir`) are resolved from the
+   *   inheriting project's `baseDir`.
+   *
+   * Example: `preset: '../../shared/intlayer.config.ts'` or
+   * `preset: '@acme/shared/intlayer-config'`
+   */
+  preset?: string | string[];
+
   /**
    * Custom internationalization configuration
    */
@@ -1385,11 +1450,12 @@ export type ContentConfig = {
   codeDir: string[];
 
   /**
-   * Directories to be excluded from content processing
+   * Glob patterns excluded from content processing
    *
-   * Default: ['node_modules', '.intlayer']
+   * Default: ['**\/node_modules/**', '**\/dist/**', '**\/.intlayer/**', '**\/*.test.*', '**\/*.spec.*', ...]
    *
-   * A list of directories to exclude from content processing.
+   * Applied to content declaration lookup and to the code files the VS Code
+   * extension suggests extracting content from.
    */
   excludedPath: string[];
 
@@ -1406,6 +1472,14 @@ export type ContentConfig = {
    * Example:
    *
    * ```bash
+   * npx oxfmt {{file}}
+   * ```
+   *
+   * ```bash
+   * vp fmt {{file}}
+   * ```
+   *
+   * ```bash
    * npx prettier --write {{file}}
    * ```
    *
@@ -1414,7 +1488,7 @@ export type ContentConfig = {
    * ```
    *
    * ```bash
-   * bun format {{file}}
+   * bun fmt {{file}}
    * ```
    *
    * ```bash
@@ -1422,6 +1496,11 @@ export type ContentConfig = {
    * ```
    *
    * Intlayer will replace the {{file}} with the path of the file to format.
+   *
+   * If not set, Intlayer runs the first formatter declared in the project
+   * `package.json` (or the workspace root one) and installed locally: oxfmt,
+   * Prettier, Biome, Vite+ (`vp fmt`), then ESLint. Formatting is skipped
+   * when none is installed.
    *
    * Default: undefined
    */

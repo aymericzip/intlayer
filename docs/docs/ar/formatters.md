@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-10-02
+updatedAt: 2026-12-12
 priority: 8
 title: "المنسّقات: الأرقام والتواريخ والعملات حسب اللغة"
 description: "نسّق الأرقام والنسب والعملات والتواريخ والوقت النسبي والوحدات حسب اللغة باستخدام أدوات Intl المساعدة المخزّنة مؤقتًا في Intlayer."
@@ -42,9 +42,12 @@ history:
     date: 2025-08-20
     changes: "إضافة أدوات التعامل مع المحتوى (getContent، getTranslation، getIntlayer، إلخ)"
 author: aymericzip
+youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=864s
 ---
 
 # أدوات تنسيق Intlayer
+
+<iframe title="كل شيء عن i18n: الدليل الكامل لتدويل الويب" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=864&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 ## نظرة عامة
 
@@ -151,16 +154,6 @@ import { getIntlayer } from "intlayer";
 
 const content = getIntlayer("common", "fr");
 const nestedContent = getIntlayer("common", "fr", customPlugins);
-```
-
-### `getIntlayerAsync(dictionaryKey, locale?, plugins?)`
-
-يسترجع المحتوى بشكل غير متزامن من قاموس بعيد:
-
-```ts
-import { getIntlayerAsync } from "intlayer";
-
-const content = await getIntlayerAsync("common", "fr");
 ```
 
 ## أدوات التنسيق

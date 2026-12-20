@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-28
-updatedAt: 2026-10-02
+updatedAt: 2026-12-12
 priority: 4
 title: "Чи можна використовувати Intlayer без глобального провайдера?"
 description: "Читання контенту Intlayer без провайдера, як визначається локаль на сервері та в браузері, і різниця в продуктивності порівняно з провайдером."
@@ -8,7 +8,6 @@ keywords:
   - провайдер
   - IntlayerProvider
   - getIntlayer
-  - getIntlayerAsync
   - useIntlayer
   - локаль
   - продуктивність
@@ -50,15 +49,15 @@ const { title } = getIntlayer("app"); // Локаль не передано
 
 ### Server Components у Next.js
 
-У Next.js локаль запиту можна прочитати лише асинхронно, через `headers()` і `cookies()`. Використовуйте [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/intlayer/getIntlayerAsync.md), яка чекає на неї так само, як `getLocale()` з `next-intlayer/server`:
+У Next.js локаль запиту можна прочитати лише асинхронно, через `headers()` і `cookies()`. Використовуйте [`await getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/intlayer/getIntlayer.md), яка чекає на неї так само, як `getLocale()` з `next-intlayer/server`:
 
-- [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/intlayer/getIntlayerAsync.md)
+- [`await getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/intlayer/getIntlayer.md)
 
 ```tsx
-import { getIntlayerAsync } from "intlayer";
+import { getIntlayer } from "intlayer";
 
 export const generateMetadata = async () => {
-  const { title } = await getIntlayerAsync("app"); // Локаль запиту
+  const { title } = await getIntlayer("app"); // Локаль запиту
 
   return { title };
 };

@@ -46,6 +46,8 @@ export {
   FormattedDateParts,
   FormattedDateTimeRange,
   FormattedDisplayName,
+  FormattedDuration,
+  FormattedDurationParts,
   FormattedList,
   FormattedListParts,
   FormattedNumber,

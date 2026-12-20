@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-09
-updatedAt: 2026-09-27
+updatedAt: 2026-12-12
 priority: 9
 title: "Remix 3 i18n - अपने ऐप का अनुवाद करने के लिए संपूर्ण गाइड"
 description: "Remix 3 में Intlayer सेट करें: राउटर मिडलवेयर में लोकेल पहचान, अनुवादित रूट हैंडलर और व्यू, और स्थानीयकृत URL।"
@@ -20,6 +20,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-remix-3-template
 applicationShowcase: https://intlayer-remix-3-template.vercel.app
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "स्थानीयकृत लिंक जोड़े गए: `localizeHref`, `localize(redirect)` और `remix-intlayer` JSX runtime"
   - version: 9.5.5
     date: 2026-09-19
     changes: "remix-intlayer मिडलवेयर और हुक्स का उपयोग"
@@ -381,6 +384,7 @@ export const HomePage = () => () => {
                 <li key={localeItem} class="p-1">
                   <a
                     href={getLocalizedUrl(pathWithoutLocale, localeItem)}
+                    hreflang={localeItem}
                     class={isActive ? "active" : undefined}
                     aria-current={isActive ? "page" : undefined}
                   >
@@ -470,7 +474,82 @@ export default {
 ```
 
 </Step>
-<Step number={9} title="अनुवाद का ऑडिट करें और स्वतः भरें">
+<Step number={9} title="अंतरराष्ट्रीयकृत लिंक" isOptional={true}>
+
+middleware फ़्रेंच visitors को `/about` से `/fr/about` पर redirect करता है। सीधे localized URL से लिंक करें: redirect बचता है और search engines को सही URL मिलता है। यह component अपने `href` को request के लोकेल के लिए localize करता है:
+
+```tsx fileName="src/views/localized-link.tsx" codeFormat={["typescript", "esm"]}
+import { localizeHref } from "intlayer";
+import { useLocale } from "remix-intlayer";
+import type { Handle, Props } from "remix/component";
+
+export const LocalizedLink =
+  (handle: Handle<Props<"a"> & { href: string }>) => () => {
+    const { locale } = useLocale();
+
+    return (
+      <a {...handle.props} href={localizeHref(handle.props.href, locale)} />
+    );
+  };
+```
+
+बाहरी लिंक, relative paths (`#faq`, `../`) और फ़ाइलें (`/logo.png`) जैसी हैं वैसी ही रहती हैं।
+
+<Tabs group="localized-link">
+  <Tab label="Component" value="component">
+
+किसी route handler में redirect को इसी तरह localize करें। नीचे दिए function के साथ `localizedRedirect("/about")` `/fr/about` पर redirect करता है:
+
+```ts fileName="src/localized-redirect.ts" codeFormat={["typescript", "esm"]}
+import { localizeHref } from "intlayer";
+import { useLocale } from "remix-intlayer";
+import { redirect } from "remix/response/redirect";
+
+export const localizedRedirect = (
+  location: string,
+  init?: ResponseInit | number
+) => {
+  const { locale } = useLocale();
+
+  return redirect(localizeHref(location, locale), init);
+};
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+किसी route handler में `redirect` (`remix/response/redirect`) को `localize` से wrap करें: `localizedRedirect("/about")` `/fr/about` पर redirect करता है।
+
+```ts fileName="src/localized-redirect.ts" codeFormat={["typescript", "esm"]}
+import { localize } from "remix-intlayer/navigation";
+import { redirect } from "remix/response/redirect";
+
+export const localizedRedirect = localize(redirect);
+```
+
+- किसी दूसरे लोकेल पर redirect करने के लिए `locale` पास करें: `localize(redirect, { locale: "es" })("/about")` `/es/about` पर redirect करता है।
+
+  </Tab>
+  <Tab label="Plugin" value="plugin">
+
+JSX import source के रूप में `remix/component` की जगह `remix-intlayer` इस्तेमाल करें: आपके views के `<a>` elements render के समय localize होते हैं, `LocalizedLink` के बिना, और `<a href="/about">` `/fr/about` पर ले जाता है।
+
+```json fileName="tsconfig.json"
+{
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "jsxImportSource": "remix-intlayer"
+  }
+}
+```
+
+plugin के साथ लिंक request के लोकेल का पालन करते हैं। किसी दूसरी भाषा का लिंक, जैसे language switcher में, उस भाषा को `hreflang` से बताता है: `<a href="/about" hreflang="es">` `/es/about` पर ले जाता है। redirects के लिए `localize(redirect)` इस्तेमाल करें (पिछला tab)।
+
+  </Tab>
+</Tabs>
+
+</Step>
+<Step number={10} title="अनुवाद का ऑडिट करें और स्वतः भरें">
 
 Intlayer अनुपलब्ध अनुवादों का ऑडिट करने और AI का उपयोग करके उन्हें स्वचालित रूप से भरने के लिए एक CLI प्रदान करता है:
 

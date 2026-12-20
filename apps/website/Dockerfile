@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1.28.0
 
 
-FROM oven/bun:1.4.4-alpine AS builder
+FROM oven/bun:1.5.0-alpine AS builder
 
 ARG INTLAYER_CLIENT_ID
 ARG VITE_DOMAIN
@@ -37,9 +37,10 @@ COPY \
     --exclude=apps/backend \
     --exclude=apps/marketplace \
     --exclude=apps/showcase \
-    --exclude=apps/vscode-extension \
+    --exclude=apps/vscode-extension \    
+    --exclude=apps/zed-extension \
     --exclude=compat \
-    --exclude=docs/assets \
+    --exclude=docs/assets/*.gif \
     --exclude=examples \
     --exclude=packages/@intlayer/chrome-extension \
     --exclude=packages/@intlayer/lsp \
@@ -90,7 +91,7 @@ RUN --mount=type=secret,id=INTLAYER_CLIENT_SECRET,env=INTLAYER_CLIENT_SECRET \
 # ---------------------------------------------------------
 # Runner Stage
 # ---------------------------------------------------------
-FROM oven/bun:1.4.4-alpine AS runner
+FROM oven/bun:1.5.0-alpine AS runner
 
 WORKDIR /app
 
@@ -105,7 +106,7 @@ RUN addgroup -S appgroup && adduser -S appuser -G appgroup
 # filesystem at runtime via existsSync/readFile, so the package must be present
 # alongside the server bundle for those paths to resolve correctly.
 COPY --from=builder --chown=appuser:appgroup /workspace/apps/website/.output ./.output
-COPY --from=builder --chown=appuser:appgroup /workspace/docs ./.output/server/node_modules/@intlayer/docs
+COPY --from=builder --exclude=assets --chown=appuser:appgroup /workspace/docs ./.output/server/node_modules/@intlayer/docs
 
 USER appuser
 

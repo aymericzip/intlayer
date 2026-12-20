@@ -1,6 +1,6 @@
+import { describe, expect, it } from 'bun:test';
 import type { ContentNode } from '@intlayer/types/dictionary';
 import * as NodeType from '@intlayer/types/nodeType';
-import { describe, expect, it } from 'vitest';
 import { getReplacedValuesContent } from './getReplacedValuesContent';
 
 describe('getReplacedValuesContent', () => {

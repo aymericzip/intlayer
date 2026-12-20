@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { INTLAYER_TEMPLATES } from '../MessageFormatterPage/templates/intlayerTemplates';
 import { parseIntlayerHelperCode } from './converterUtils';
 import { parseIntlayerHelperExpression } from './intlayerHelperParser';

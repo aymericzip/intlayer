@@ -1,6 +1,6 @@
 import { Container } from '@intlayer/design-system/container';
 import { createFileRoute } from '@tanstack/react-router';
-import { getIntlayerAsync } from 'intlayer';
+import { getIntlayer } from 'intlayer';
 import { useIntlayer } from 'react-intlayer';
 import { TotpForm } from '#components/Auth/TotpForm';
 
@@ -11,7 +11,7 @@ export const Route = createFileRoute(
   loader: async ({ params }) => {
     const { locale } = params;
 
-    return { content: await getIntlayerAsync('2fa-page', locale) };
+    return { content: await getIntlayer('2fa-page', locale) };
   },
   staleTime: Infinity,
   head: ({ loaderData }) => {

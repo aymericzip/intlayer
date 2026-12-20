@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-10-08
+updatedAt: 2026-11-25
 priority: 8
 title: "Файлы объявления контента (.content.ts)"
 description: "Объявляйте многоязычный контент в файлах .content рядом с компонентами: поддерживаемые форматы, расширения файлов и как Intlayer их находит."
@@ -13,6 +13,9 @@ slugs:
   - concept
   - content
 history:
+  - version: 9.9.0
+    date: 2026-11-25
+    changes: "Ссылка на руководство по валидации схемами"
   - version: 9.1.0
     date: 2026-07-30
     changes: "Представлен контент на основе выбора (Select)"
@@ -414,7 +417,7 @@ Intlayer поддерживает различные типы содержимо
 
 #### `schema` (SchemaKeys)
 
-Схема содержимого словаря. Если установлена, содержимое будет проверено на соответствие этой схеме. Это позволяет вам навязать определённую структуру для содержимого вашего словаря, используя пользовательские схемы валидации, определённые в вашей конфигурации Intlayer.
+Имя схемы, объявленной в поле `schemas` вашей конфигурации Intlayer. Если задано, контент проверяется по этой схеме для каждой локали при сборке и типизируется по ней в редакторе. См. [Валидация словарей с помощью схем](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/schema.md).
 
 **Пример:**
 
@@ -830,8 +833,7 @@ fileContent: file("./path/to/content.txt");
 
 Файл контента экспортирует объект по умолчанию, который соответствует типу `Dictionary`:
 
-```typescript
-// example.content.ts
+```typescript fileName="example.content.ts"
 import { t, cond, nest, md, insert, file } from "intlayer";
 
 export default {
@@ -956,8 +958,7 @@ content:
 
 Для словарей, специфичных для локали, укажите свойство `locale`:
 
-```typescript
-// welcome-page.en.content.ts
+```typescript fileName="welcome-page.en.content.ts"
 export default {
   key: "welcome-page",
   locale: "en",
@@ -970,8 +971,7 @@ export default {
 } satisfies Dictionary;
 ```
 
-```typescript
-// welcome-page.fr.content.ts
+```typescript fileName="welcome-page.fr.content.ts"
 export default {
   key: "welcome-page",
   locale: "fr",

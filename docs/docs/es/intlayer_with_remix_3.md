@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-09
-updatedAt: 2026-09-27
+updatedAt: 2026-12-12
 priority: 9
 title: "Remix 3 i18n - Guía completa para traducir tu aplicación"
 description: "Configura Intlayer en Remix 3: detección de la locale en el middleware del router, handlers y vistas traducidos, y URL localizadas."
@@ -20,6 +20,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-remix-3-template
 applicationShowcase: https://intlayer-remix-3-template.vercel.app
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "Añadir enlaces localizados: `localizeHref`, `localize(redirect)` y el runtime JSX de `remix-intlayer`"
   - version: 9.5.5
     date: 2026-09-19
     changes: "Usar el middleware y los hooks de remix-intlayer"
@@ -378,6 +381,7 @@ export const HomePage = () => () => {
                 <li key={localeItem} class="p-1">
                   <a
                     href={getLocalizedUrl(pathWithoutLocale, localeItem)}
+                    hreflang={localeItem}
                     class={isActive ? "active" : undefined}
                     aria-current={isActive ? "page" : undefined}
                   >
@@ -467,7 +471,82 @@ export default {
 ```
 
 </Step>
-<Step number={9} title="Auditar y autocompletar traducciones">
+<Step number={9} title="Enlaces internacionalizados" isOptional={true}>
+
+El middleware redirige `/about` a `/fr/about` para los visitantes franceses. Enlaza directamente a la URL localizada: te ahorras la redirección y los motores de búsqueda ven la URL correcta. Este componente localiza su `href` para la locale de la petición:
+
+```tsx fileName="src/views/localized-link.tsx" codeFormat={["typescript", "esm"]}
+import { localizeHref } from "intlayer";
+import { useLocale } from "remix-intlayer";
+import type { Handle, Props } from "remix/component";
+
+export const LocalizedLink =
+  (handle: Handle<Props<"a"> & { href: string }>) => () => {
+    const { locale } = useLocale();
+
+    return (
+      <a {...handle.props} href={localizeHref(handle.props.href, locale)} />
+    );
+  };
+```
+
+Los enlaces externos, las rutas relativas (`#faq`, `../`) y los archivos (`/logo.png`) se mantienen tal cual.
+
+<Tabs group="localized-link">
+  <Tab label="Componente" value="component">
+
+En un handler de ruta, localiza la redirección de la misma forma. Con la función siguiente, `localizedRedirect("/about")` redirige a `/fr/about`:
+
+```ts fileName="src/localized-redirect.ts" codeFormat={["typescript", "esm"]}
+import { localizeHref } from "intlayer";
+import { useLocale } from "remix-intlayer";
+import { redirect } from "remix/response/redirect";
+
+export const localizedRedirect = (
+  location: string,
+  init?: ResponseInit | number
+) => {
+  const { locale } = useLocale();
+
+  return redirect(localizeHref(location, locale), init);
+};
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+En un handler de ruta, envuelve `redirect` (`remix/response/redirect`) con `localize`: `localizedRedirect("/about")` redirige a `/fr/about`.
+
+```ts fileName="src/localized-redirect.ts" codeFormat={["typescript", "esm"]}
+import { localize } from "remix-intlayer/navigation";
+import { redirect } from "remix/response/redirect";
+
+export const localizedRedirect = localize(redirect);
+```
+
+- Pasa `locale` para redirigir a otro idioma: `localize(redirect, { locale: "es" })("/about")` redirige a `/es/about`.
+
+  </Tab>
+  <Tab label="Plugin" value="plugin">
+
+Usa `remix-intlayer` como fuente de import JSX en lugar de `remix/component`: los elementos `<a>` de tus vistas se localizan al renderizar, sin `LocalizedLink`, y `<a href="/about">` lleva a `/fr/about`.
+
+```json fileName="tsconfig.json"
+{
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "jsxImportSource": "remix-intlayer"
+  }
+}
+```
+
+Con el plugin, los enlaces siguen el idioma de la petición. Un enlace a otro idioma, como en un selector de idioma, lo indica con `hreflang`: `<a href="/about" hreflang="es">` lleva a `/es/about`. Para las redirecciones, usa `localize(redirect)` (pestaña anterior).
+
+  </Tab>
+</Tabs>
+
+</Step>
+<Step number={10} title="Auditar y autocompletar traducciones">
 
 Intlayer proporciona una CLI para auditar traducciones faltantes y completarlas automáticamente mediante IA:
 

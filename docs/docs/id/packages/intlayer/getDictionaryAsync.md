@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-23
-updatedAt: 2026-09-27
+updatedAt: 2026-12-12
 priority: 5
 title: Dokumentasi Fungsi getDictionaryAsync | intlayer
 description: "Gunakan getDictionaryAsync untuk memuat satu locale dari sebuah kamus dan membaca konten yang sudah diinterpretasi, tanpa bahasa lain."
@@ -22,6 +22,9 @@ slugs:
   - intlayer
   - getDictionaryAsync
 history:
+  - version: 9.11.0
+    date: 2026-12-12
+    changes: "Gunakan `await getIntlayer` sebagai pengganti `getIntlayerAsync` yang deprecated"
   - version: 9.4.0
     date: 2026-08-23
     changes: "Initial documentation"
@@ -38,9 +41,9 @@ Ini adalah padanan dari [`getDictionary`](https://github.com/aymericzip/intlayer
 
 - [`getDictionary`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/getDictionary.md)
 
-> Dalam kode aplikasi Anda biasanya memanggil [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/getIntlayerAsync.md), bukan fungsi ini. [Build plugins](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/bundle_optimization.md) menulis ulang setiap panggilan `getIntlayerAsync('key', locale)` menjadi `getDictionaryAsync(loaderMap, 'key', locale)`. `getDictionaryAsync` diekspor untuk custom loaders dan untuk tooling yang membangun loader maps-nya sendiri.
+> Dalam kode aplikasi Anda biasanya memanggil [`await getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/getIntlayer.md), bukan fungsi ini. [Build plugins](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/bundle_optimization.md) menulis ulang setiap panggilan `await getIntlayer('key', locale)` menjadi `getDictionaryAsync(loaderMap, 'key', locale)`. `getDictionaryAsync` diekspor untuk custom loaders dan untuk tooling yang membangun loader maps-nya sendiri.
 
-- [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/getIntlayerAsync.md)
+- [`await getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/getIntlayer.md)
 - [Build plugins](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/bundle_optimization.md)
 
 **Fitur Utama:**
@@ -135,7 +138,7 @@ Peta loader biasa berjalan sepanjang rantai fallback yang sama seperti mode sink
 
 ## Fungsi Terkait
 
-- [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/getIntlayerAsync.md)
+- [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/getIntlayer.md)
 - [`getDictionary`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/getDictionary.md)
 - [Dynamic dictionaries](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dynamic_dictionaries/index.md)
 

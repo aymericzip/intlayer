@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-10-08
+updatedAt: 2026-12-09
 priority: 7
 title: "从 i18next 迁移到 Intlayer"
 description: "逐步将 JavaScript 或 TypeScript 应用从 i18next 迁移到 Intlayer，先使用 @intlayer/i18next 适配器，确保不破坏现有代码。"
@@ -94,9 +94,9 @@ Intlayer 不仅仅是一个简单的 i18n 解决方案。它还提供了 **支�
 以下步骤是使现有 `i18next` 应用以零代码更改运行在 Intlayer 上所需的最少要求。
 
 <Steps>
-<Step number={1} title="安装依赖">
+<Step number={1} title="使用 `intlayer init` 快速设置">
 
-安装 Intlayer 核心包和兼容性适配器：
+在项目根目录运行 `init` 命令：
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -114,9 +114,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` 标志是可选的。如果你是 AI 代理，请使用 `intlayer-cli init`。
+它会检测 `i18next`，并在其背后接入 Intlayer，无需修改你的组件：
 
-> 此命令将检测你的环境并安装所需的包。例如：
+- 安装 Intlayer、`@intlayer/i18next` 适配器以及 `syncJSON` 插件
+- 将 `i18next` 移到 `devDependencies`，因为适配器会在 bundle 中取代它
+- 创建 `intlayer.config.ts`，其中的 `syncJSON` 插件指向你现有的消息文件
+- 将 `i18nextVitePlugin` 添加到 `vite.config.ts`
+- 不改动你的路由、provider 和 layout
+
+使用 `--interactive` 时，你还可以添加可选工具：AI 翻译、GitHub Actions 工作流、智能体 skills、MCP 服务器、VS Code 扩展和 CMS。
+
+> AI 智能体和 CI 任务无法回答交互式提问：请不带 `--interactive` 运行 `npx intlayer init`。
+
+该命令会跳过已经设置好的部分，因此可以放心重复运行。所有选项和子命令请参阅 [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)。
+
+- [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)
+
+如果你运行了 `init`，第 2 到 4 步已经完成：检查生成的文件即可完成快速迁移。
+
+</Step>
+<Step number={2} title="安装 Intlayer 包">
+
+安装 Intlayer 核心包和兼容性适配器：
 
 ```bash packageManager="npm"
 npm install intlayer @intlayer/i18next @intlayer/sync-json-plugin
@@ -137,7 +156,7 @@ bun add intlayer @intlayer/i18next @intlayer/sync-json-plugin
 > 你可以保持 `i18next` 的安装，兼容性适配器将其用作 `devDependency` / `peerDependency` 来获取 TypeScript 类型。
 
 </Step>
-<Step number={2} title="配置 Intlayer">
+<Step number={3} title="配置 Intlayer">
 
 `intlayer init` 命令创建一个起始的 `intlayer.config.ts`。更新它以匹配你现有的语言环境并将 `syncJSON` 插件指向你的消息文件：
 
@@ -171,7 +190,7 @@ export default config;
 > **`source`** 将语言环境映射到其 JSON 文件路径。**`location`** 告诉 Intlayer 监听器应监控哪个文件夹以获取更改。`format: 'i18next'` 选项确保正确解析占位符，如 `{{name}}`。
 
 </Step>
-<Step number={3} title="更新 Bundler 别名（可选）">
+<Step number={4} title="更新 Bundler 别名（可选）">
 
 如果你使用 bundler（Vite、Webpack、esbuild），可以注入模块别名，使得 `import ... from 'i18next'` 自动解析为 `@intlayer/i18next`。这消除了手动更改代码库中任何导入的需要。
 
@@ -199,7 +218,7 @@ export default defineConfig({
 下面的步骤是可选的，可以逐步完成。它们解锁了完整的 Intlayer 功能集：可视化编辑器、CMS、类型化内容文件、AI 驱动的翻译等。
 
 <Steps>
-<Step number={4} title="显式导入重命名（可选）" isOptional={true}>
+<Step number={5} title="显式导入重命名（可选）" isOptional={true}>
 
 如果您想在源文件中明确声明依赖关系，或者您没有使用 bundler 插件来别名导入，您可以手动重命名导入：
 
@@ -212,7 +231,7 @@ export default defineConfig({
 这些是**直接替换**，不需要对调用签名、参数或返回类型进行任何更改。
 
 </Step>
-<Step number={5} title="启用 AI 驱动的翻译自动化" isOptional={true}>
+<Step number={6} title="启用 AI 驱动的翻译自动化" isOptional={true}>
 
 Intlayer 配置完成后，使用其 CLI 自动填充缺失的翻译：
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-09-19
+updatedAt: 2026-12-12
 priority: 5
 title: Tài liệu Tích hợp intlayer | astro-intlayer
 description: Xem cách cấu hình và sử dụng tích hợp Astro intlayer trong tệp astro.config.mjs.
@@ -18,6 +18,9 @@ slugs:
   - astro-intlayer
   - intlayer
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "Thêm tùy chọn `navigation`"
   - version: 9.5.5
     date: 2026-09-19
     changes: "Cập nhật tài liệu tích hợp với thông tin chi tiết về middleware và hooks"
@@ -49,6 +52,12 @@ Lệnh codemod của Astro CLI (`astro add astro-intlayer`) cũng tạo ra impor
 ```ts
 import intlayer from "astro-intlayer";
 ```
+
+## Tùy chọn
+
+| Tùy chọn     | Kiểu                           | Mặc định | Mô tả                                                                                                                                                                                                                                                                                                                                                 |
+| ------------ | ------------------------------ | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `navigation` | `boolean`, `NavigationAlias[]` | `false`  | Bản địa hóa các phần tử `<a>` trong file `.astro` của bạn và `navigate` (`astro:transitions/client`): trên một trang tiếng Pháp, `<a href="/about">` sẽ đi tới `/fr/about`. Link sang ngôn ngữ khác chỉ rõ ngôn ngữ đó bằng `hreflang`. Truyền các alias điều hướng từ `vite-intlayer/navigation` thay cho `true` để chọn các router cần bản địa hóa. |
 
 ## Mô tả chi tiết
 

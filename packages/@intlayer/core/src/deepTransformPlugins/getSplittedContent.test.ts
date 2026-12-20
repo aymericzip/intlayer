@@ -1,6 +1,6 @@
+import { describe, expect, it } from 'bun:test';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import * as NodeType from '@intlayer/types/nodeType';
-import { describe, expect, it } from 'vitest';
 import { t } from '../transpiler';
 import {
   getSplittedContent,

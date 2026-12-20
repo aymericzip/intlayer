@@ -3,6 +3,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { AIConfig, AIOptions } from '@intlayer/ai';
 import { generateText } from '@intlayer/ai';
+import { fillPromptTemplate } from '@intlayer/config/utils';
 import { getLocaleName } from '@intlayer/core/localization';
 import type { Locale } from '@intlayer/types/allLocales';
 import type { KeyPath } from '@intlayer/types/keyPath';
@@ -76,22 +77,11 @@ export const auditDictionaryField = async ({
   AuditDictionaryFieldResultData | undefined
 > => {
   // Prepare the prompt for AI by replacing placeholders with actual values.
-  const prompt = CHAT_GPT_PROMPT.replace(
-    '{{otherLocales}}',
-    `{${locales.map(formatLocaleWithName).join(', ')}}`
-  )
-    .replace('{{keyPath}}', JSON.stringify(keyPath))
-    .replace('{{applicationContext}}', applicationContext ?? '')
-    .replace('{{tagsInstructions}}', formatTagInstructions(tags));
-
-  console.log({
-    prompt,
-    fileContent,
-    applicationContext,
-    locales,
-    keyPath,
-    tags,
-    aiConfig,
+  const prompt = fillPromptTemplate(CHAT_GPT_PROMPT, {
+    otherLocales: `{${locales.map(formatLocaleWithName).join(', ')}}`,
+    keyPath: JSON.stringify(keyPath),
+    applicationContext: applicationContext ?? '',
+    tagsInstructions: formatTagInstructions(tags),
   });
 
   if (!aiConfig) {

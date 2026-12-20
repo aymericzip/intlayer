@@ -1,4 +1,5 @@
 import { DEFAULT_LOCALE } from '@intlayer/config/defaultValues';
+import { fillPromptTemplate } from '@intlayer/config/utils';
 import { getLocaleName } from '@intlayer/core/localization';
 import type { Locale } from '@intlayer/types/allLocales';
 import { decode, encode } from '@toon-format/toon';
@@ -7,6 +8,13 @@ import { readAsset } from 'utils:asset';
 import { z } from 'zod/mini';
 import { type AIConfig, type AIOptions, AIProvider } from '../aiSdk';
 import { extractJson } from '../utils/extractJSON';
+import {
+  type ComponentContext,
+  formatComponentContext,
+  formatComponentSource,
+} from './formatComponentContext';
+
+export type { ComponentContext } from './formatComponentContext';
 
 type Tag = {
   key: string;
@@ -23,6 +31,8 @@ export type TranslateJSONOptions<T = JSON> = {
   aiConfig: AIConfig;
   mode: 'complete' | 'review';
   applicationContext?: string;
+  /** Component the content was extracted from, used as translation context. */
+  componentContext?: ComponentContext;
 };
 
 export type TranslateJSONResultData<T = JSON> = {
@@ -131,6 +141,7 @@ export const translateJSON = async <T>({
   tags,
   mode,
   applicationContext,
+  componentContext,
 }: TranslateJSONOptions<T>): Promise<
   TranslateJSONResultData<T> | undefined
 > => {
@@ -141,9 +152,7 @@ export const translateJSON = async <T>({
   const formattedOutputLocale = formatLocaleWithName(outputLocale);
 
   const isToon = dataSerialization === 'toon';
-  const promptFile = readAsset(
-    isToon ? './PROMPT_TOON.md' : './PROMPT_JSON.md'
-  );
+  const dataFormat = isToon ? 'TOON' : 'JSON';
   const entryContentStr = isToon
     ? encode(entryFileContent)
     : JSON.stringify(entryFileContent);
@@ -153,15 +162,24 @@ export const translateJSON = async <T>({
 
   const schema = jsonToZod(entryFileContent);
 
-  // Prepare the prompt for AI by replacing placeholders with actual values.
-  const prompt = promptFile
-    .replace('{{entryLocale}}', formattedEntryLocale)
-    .replace('{{outputLocale}}', formattedOutputLocale)
-    .replace('{{presetOutputContent}}', presetContentStr)
-    .replace('{{dictionaryDescription}}', dictionaryDescription ?? '')
-    .replace('{{applicationContext}}', applicationContext ?? '')
-    .replace('{{tagsInstructions}}', formatTagInstructions(tags ?? []))
-    .replace('{{modeInstructions}}', getModeInstructions(mode));
+  const prompt = fillPromptTemplate(readAsset('./PROMPT.md'), {
+    dataFormat,
+    dataFormatLowercase: dataFormat.toLowerCase(),
+    entryLocale: formattedEntryLocale,
+    outputLocale: formattedOutputLocale,
+    presetOutputContent: presetContentStr,
+    dictionaryDescription: dictionaryDescription ?? '',
+    applicationContext: applicationContext ?? '',
+    tagsInstructions: formatTagInstructions(tags ?? []),
+    modeInstructions: getModeInstructions(mode),
+    componentContext: formatComponentContext(componentContext),
+  });
+
+  // Untrusted code goes in the user message, never in the system prompt
+  const componentSource = formatComponentSource(componentContext);
+  const componentSourceLines = componentSource
+    ? ['## Component Source (context only):', componentSource, '']
+    : [];
 
   if (isToon) {
     const { text, usage } = await generateText({
@@ -176,6 +194,7 @@ export const translateJSON = async <T>({
             `- **From:** ${formattedEntryLocale}`,
             `- **To:** ${formattedOutputLocale}`,
             ``,
+            ...componentSourceLines,
             `## Entry Content:`,
             entryContentStr,
           ].join('\n'),
@@ -225,6 +244,7 @@ export const translateJSON = async <T>({
           `- DO NOT wrap the response in Markdown code blocks (e.g., no \`\`\`json).`,
           `- DO NOT include any conversational text before or after the JSON object.`,
           ``,
+          ...componentSourceLines,
           `## Entry Content:`,
           entryContentStr,
         ].join('\n'),

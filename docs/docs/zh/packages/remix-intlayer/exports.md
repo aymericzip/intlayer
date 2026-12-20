@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-19
-updatedAt: 2026-10-08
+updatedAt: 2026-12-12
 priority: 5
 title: remix-intlayer 包文档
 description: remix-intlayer 包的导出项文档，为 Remix 3 应用程序提供国际化 (i18n) 支持。
@@ -17,6 +17,9 @@ slugs:
   - remix-intlayer
   - exports
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "新增 `remix-intlayer/navigation` 和 `remix-intlayer/jsx-runtime` 子路径"
   - version: 9.5.5
     date: 2026-09-19
     changes: "remix-intlayer 导出的初始文档"
@@ -152,6 +155,20 @@ import {
 | `parseMarkdown`       | `Function` | 将原始 Markdown 内容解析为 AST。         |
 | `useMarkdown`         | `Hook`     | 获取 Markdown 提供者上下文的Hook。       |
 | `useMarkdownRenderer` | `Hook`     | 获取预配置的 Markdown 渲染器函数的Hook。 |
+
+### 本地化导航
+
+根据请求的语言本地化链接和重定向：`/about` 会跳转到 `/fr/about`。参见 [国际化链接](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_with_remix_3.md)。
+
+| 导出 (`remix-intlayer/navigation`) | 说明                                                                                      |
+| ---------------------------------- | ----------------------------------------------------------------------------------------- |
+| `localize`                         | 包装函数（例如 `redirect`，来自 `remix/response/redirect`），使其目标地址跟随请求的语言。 |
+
+```tsx
+import { localize } from "remix-intlayer/navigation";
+```
+
+在 `tsconfig.json` 中设置 `"jsxImportSource": "remix-intlayer"`（`remix-intlayer/jsx-runtime`），即可在渲染时本地化 `<a>` 元素的 `href`。
 
 ### 类型
 

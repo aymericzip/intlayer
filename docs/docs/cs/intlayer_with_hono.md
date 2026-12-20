@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-05-31
+updatedAt: 2026-12-09
 priority: 9
 title: "Hono i18n - Kompletní průvodce překladem vaší aplikace"
 description: "Žádný i18next. Průvodce 2026 pro vytváření vícejazyčné (i18n) aplikace Hono. Překládejte pomocí agentů AI a optimalizujte velikost bundlu, SEO a výkon."
@@ -59,9 +59,9 @@ Backendovou internacionalizací vaše aplikace nejen respektuje kulturní rozdí
 
 Viz [Šablona aplikace](https://github.com/aymericzip/intlayer-hono-template) na GitHubu.
 
-### Instalace
+### Rychlé nastavení pomocí `intlayer init`
 
-Chcete-li začít používat `hono-intlayer`, nainstalujte balíček pomocí npm:
+Spusťte příkaz `init` v kořenovém adresáři projektu:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -79,9 +79,27 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> příznak `--interactive` je volitelný. Pokud jste AI agent, použijte `intlayer-cli init`.
+Rozpozná Hono a váš správce balíčků a poté:
 
-> Tento příkaz detekuje vaše prostředí a nainstaluje potřebné balíčky. Například:
+- nainstaluje balíčky Intlayer
+- vytvoří konfigurační soubor `intlayer.config.ts`
+- přidá typy Intlayer do `tsconfig.json` a `.intlayer` do `.gitignore`
+- zaregistruje middleware Intlayeru ve vstupním souboru vašeho serveru (`app.use("*", intlayer())`)
+- zaregistruje pluginy Intlayer pro lint a Prettier, pokud projekt používá ESLint, oxlint nebo Prettier
+
+S přepínačem `--interactive` se také zeptá, jak deklarujete obsah, a pak nabídne volitelné nástroje: překlad pomocí AI, workflowy GitHub Actions, skills pro agenty, MCP server, rozšíření VS Code a CMS.
+
+> AI agenti a CI joby nemohou odpovídat na dotazy v terminálu: spusťte `npx intlayer init` bez `--interactive`.
+
+Příkaz přeskočí vše, co už je nastavené, takže ho lze bezpečně spustit znovu. Všechny volby a podpříkazy najdete v [referenci příkazu `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/cs/cli/init.md).
+
+- [Reference příkazu `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/cs/cli/init.md)
+
+Pokud jste spustili `init`, instalace a nastavení níže jsou hotové: zkontrolujte vygenerované soubory a přidejte své locale do `intlayer.config.ts`.
+
+### Instalace
+
+Nainstalujte balíčky pomocí svého správce balíčků:
 
 ```bash packageManager="npm"
 npm install intlayer hono-intlayer

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'bun:test';
 import { renderIntlayerNode } from './renderIntlayerNode';
 
 // ---------------------------------------------------------------------------
@@ -76,6 +76,27 @@ describe('renderIntlayerNode', () => {
       additionalProps: { 'data-custom': 'bar' },
     });
     expect((node as any)['data-custom']).toBe('bar');
+  });
+
+  it('makes its renderer the node', () => {
+    const renderer = () => 'rendered';
+
+    const node = renderIntlayerNode({ children: renderer, value: 'Hello' });
+
+    expect(node).toBe(renderer);
+  });
+
+  it('wraps a frozen renderer instead of changing it', () => {
+    const renderer = Object.freeze(() => 'rendered');
+
+    const node = renderIntlayerNode({ children: renderer, value: 'Hello' });
+
+    expect(node).not.toBe(renderer);
+    expect((node as unknown as () => unknown)()).toBe('rendered');
+    expect(node.value).toBe('Hello');
+    expect(`${node}`).toBe('Hello');
+    expect('value' in renderer).toBe(false);
+    expect(Object.getPrototypeOf(renderer)).toBe(Function.prototype);
   });
 });
 

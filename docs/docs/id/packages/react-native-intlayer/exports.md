@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-06-25
+updatedAt: 2026-12-12
 priority: 5
 title: Dokumentasi paket react-native-intlayer
 description: Dukungan React Native untuk Intlayer, menyediakan provider, hook, polyfill, dan konfigurasi Metro.
@@ -15,6 +15,9 @@ slugs:
   - react-native-intlayer
   - exports
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "Menambahkan subpath navigation dan opsi navigation dari configMetroIntlayer"
   - version: 9.0.0
     date: 2026-06-25
     changes: "Mengekspor ulang API react-intlayer secara lengkap (hook, utilitas, subpath format/html/markdown) sehingga aplikasi React Native hanya bergantung pada react-native-intlayer"
@@ -52,15 +55,16 @@ import { IntlayerProvider } from "react-native-intlayer";
 
 Berikut ini diekspor ulang dari `react-intlayer`, sehingga Anda dapat mengimpornya langsung dari `react-native-intlayer`:
 
-| Ekspor                                                                                                            | Deskripsi                                             |
-| ----------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
-| `useIntlayer`                                                                                                     | Mengakses konten yang dilokalisasi untuk kunci kamus. |
-| `useLocale`                                                                                                       | Membaca dan mengubah locale saat ini.                 |
-| `useDictionary`, `useDictionaryAsync`, `useDictionaryDynamic`, `useLoadDynamic`                                   | Memuat konten kamus dengan berbagai cara.             |
-| `useI18n`                                                                                                         | Hook yang kompatibel dengan i18next.                  |
-| `t`                                                                                                               | Helper terjemahan inline.                             |
-| `getIntlayer`, `getDictionary`                                                                                    | Getter konten secara imperatif.                       |
-| `localeCookie`, `localeInStorage`, `setLocaleCookie`, `setLocaleInStorage`, `useLocaleCookie`, `useLocaleStorage` | Helper persistensi locale.                            |
+| Ekspor                                                                          | Deskripsi                                                                        |
+| ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `useIntlayer`                                                                   | Mengakses konten yang dilokalisasi untuk kunci kamus.                            |
+| `useLocale`                                                                     | Membaca dan mengubah locale saat ini.                                            |
+| `useDictionary`, `useDictionaryAsync`, `useDictionaryDynamic`, `useLoadDynamic` | Memuat konten kamus dengan berbagai cara.                                        |
+| `useI18n`                                                                       | Hook yang kompatibel dengan i18next.                                             |
+| `useIntl`                                                                       | Objek `Intl` yang terikat ke locale, untuk memformat angka, tanggal, dan daftar. |
+| `t`                                                                             | Helper terjemahan inline.                                                        |
+| `getIntlayer`, `getDictionary`                                                  | Getter konten secara imperatif.                                                  |
+| `localeInStorage`, `setLocaleInStorage`, `useLocaleCookie`, `useLocaleStorage`  | Helper persistensi locale.                                                       |
 
 ```tsx
 import { useIntlayer, useLocale, t } from "react-native-intlayer";
@@ -76,7 +80,7 @@ import { useIntlayer, useLocale, t } from "react-native-intlayer";
 import { intlayerPolyfill } from "react-native-intlayer";
 ```
 
-> Polyfill diterapkan secara otomatis saat Anda mengimpor `IntlayerProvider`. Panggil `intlayerPolyfill` secara manual hanya jika Anda memerlukan polyfill sebelum provider dipasang.
+> Polyfill diterapkan secara otomatis saat Anda mengimpor `react-native-intlayer`.
 
 ### Formatter
 
@@ -93,6 +97,19 @@ import { MarkdownProvider } from "react-native-intlayer/markdown";
 import { HTMLProvider } from "react-native-intlayer/html";
 ```
 
+### Navigasi yang dilokalkan
+
+Melokalkan link dan navigasi Expo Router, untuk aplikasi yang juga di-deploy ke web (`/about` menuju ke `/fr/about`). Lihat [Lokalkan Link Expo Router](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_with_react_native+expo.md).
+
+| Ekspor (`react-native-intlayer/navigation`) | Deskripsi                                                                                                     |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `localize`                                  | Membungkus komponen, hook, atau objek router (`Link`, `useRouter`, `router`) agar tujuannya mengikuti locale. |
+| `useLocalizeHref`                           | Mengembalikan fungsi yang melokalkan satu tujuan untuk locale saat ini.                                       |
+
+```tsx
+import { localize } from "react-native-intlayer/navigation";
+```
+
 ### Konfigurasi Metro
 
 Paket `react-native-intlayer` menyediakan utilitas konfigurasi Metro untuk memastikan bahwa Intlayer bekerja dengan benar di React Native.
@@ -106,3 +123,5 @@ Paket `react-native-intlayer` menyediakan utilitas konfigurasi Metro untuk memas
 ```tsx
 import { configMetroIntlayer } from "react-native-intlayer/metro";
 ```
+
+Berikan `{ navigation: true }` sebagai argumen kedua untuk melokalkan import `expo-router` di kode Anda saat Metro membuat bundle: `configMetroIntlayer(defaultConfig, { navigation: true })`.

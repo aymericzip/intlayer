@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-24
-updatedAt: 2026-10-08
+updatedAt: 2026-12-12
 priority: 9
 title: "تدويل Astro + Lit - الدليل الكامل لترجمة تطبيقك"
 description: "إعداد Intlayer في Astro مع جزر Lit: مكوّنات ويب مترجمة، ومسارات مترجمة وhreflang، ومحتوى مُنمَّط لكل مكوّن."
@@ -21,6 +21,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-astro-template
 applicationShowcase: https://intlayer-astro-template.vercel.app
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "إضافة الروابط المترجمة: `localizeHref` و`localize` والخيار `navigation`"
   - version: 9.5.5
     date: 2026-09-19
     changes: "استخدام خطافات useIntlayer / useLocale لـ astro-intlayer في صفحة Astro"
@@ -120,9 +123,9 @@ author: aymericzip
 تحقق من [نموذج التطبيق](https://github.com/aymericzip/intlayer-astro-template) على GitHub.
 
 <Steps>
-<Step number={1} title="تثبيت التبعيات">
+<Step number={1} title="إعداد سريع باستخدام `intlayer init`">
 
-قم بتثبيت الحزم اللازمة باستخدام مدير الحزم المفضل لديك:
+شغّل الأمر `init` في جذر مشروعك:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -140,9 +143,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> علامة `--interactive` اختيارية. استخدم `intlayer-cli init` إذا كنت وكيل ذكاء اصطناعي.
+يكتشف الأمر إطار العمل ومدير الحزم لديك، ثم:
 
-> سيقوم هذا الأمر باكتشاف بيئتك وتثبيت الحزم المطلوبة. على سبيل المثال:
+- يثبّت حزم Intlayer المناسبة للـ stack الخاص بك
+- ينشئ ملف الإعدادات `intlayer.config.ts`
+- يضيف أنواع Intlayer إلى `tsconfig.json` و`.intlayer` إلى `.gitignore`
+- يضيف التكامل `intlayer()` إلى `astro.config.mjs`
+- يسجّل إضافات Intlayer الخاصة بالـ lint وPrettier إذا كان مشروعك يستخدم ESLint أو oxlint أو Prettier
+
+مع `--interactive`، يسألك أيضًا عن طريقة ظهور اللغة في روابطك وطريقة تعريف المحتوى، ثم يتيح لك إضافة أدوات اختيارية: الترجمة بالذكاء الاصطناعي، وworkflows لـ GitHub Actions، وskills للوكلاء، وخادم MCP، وإضافة VS Code، ونظام CMS.
+
+> لا يستطيع وكلاء الذكاء الاصطناعي ومهام CI الإجابة عن الأسئلة التفاعلية: شغّل `npx intlayer init` بدون `--interactive`.
+
+يتخطى الأمر ما تم إعداده مسبقًا، لذا يمكنك تشغيله مجددًا بأمان. راجع [مرجع الأمر `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/init.md) لمعرفة جميع الخيارات والأوامر الفرعية.
+
+- [مرجع الأمر `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/init.md)
+
+إذا شغّلت `init`، فالخطوات من 2 إلى 4 منجزة: راجع الملفات المُنشأة وأضف لغاتك إلى `intlayer.config.ts`، ثم تابع مع الخطوة 5.
+
+</Step>
+<Step number={2} title="تثبيت حزم Intlayer">
+
+ثبّت الحزم باستخدام مدير الحزم لديك:
 
 ```bash packageManager="npm"
 npm install intlayer astro-intlayer lit lit-intlayer @astrojs/lit
@@ -176,7 +198,7 @@ bun add intlayer astro-intlayer lit lit-intlayer @astrojs/lit
   إضافة Astro الرسمية التي تتيح استخدام عناصر Lit المخصصة (custom elements) داخل صفحات Astro.
 
 </Step>
-<Step number={2} title="تهيئة مشروعك">
+<Step number={3} title="تهيئة مشروعك">
 
 ### البنية
 
@@ -228,7 +250,7 @@ export default config;
 - [توثيق التهيئة](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md)
 
 </Step>
-<Step number={3} title="دمج Intlayer في تكوين Astro الخاص بك">
+<Step number={4} title="دمج Intlayer في تكوين Astro الخاص بك">
 
 أضف إضافة `intlayer` وتكامل Lit إلى تكوين Astro الخاص بك.
 
@@ -250,7 +272,7 @@ export default defineConfig({
 > يتيح تكامل `lit()` استخدام العناصر المخصصة (custom elements) لـ Lit داخل صفحات Astro.
 
 </Step>
-<Step number={4} title="تعريف المحتوى الخاص بك">
+<Step number={5} title="تعريف المحتوى الخاص بك">
 
 أنشئ وأدِر تعريفات المحتوى لتخزين الترجمات:
 
@@ -285,7 +307,7 @@ export default litDemoContent;
 - [توثيق تعريف المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/content_file.md)
 
 </Step>
-<Step number={5} title="استخدام المحتوى في Astro">
+<Step number={6} title="استخدام المحتوى في Astro">
 
 استخدم قواميسك في ملفات `.astro` باستخدام الخطافات المصدرة بواسطة `astro-intlayer`. تشترك هذه الخطافات في نفس تواقيع روابط إطار العمل: يُرجع `useIntlayer("key")` محتوى القاموس ويُرجع `useLocale()` اللغة الحالية، دون الحاجة إلى تمرير أي وسيطات.
 
@@ -383,7 +405,7 @@ const { greeting } = useIntlayer("lit-demo");
 > - **`search-param` أو `no-prefix`:** لا يلزم وجود أدلة لغة. يتم التعامل مع اللغة عبر معلمات الاستعلام أو ملفات تعريف الارتباط.
 
 </Step>
-<Step number={6} title="إنشاء عنصر Lit مخصص">
+<Step number={7} title="إنشاء عنصر Lit مخصص">
 
 أنشئ عنصر Lit مخصصًا. استدعِ `installIntlayer` في `connectedCallback` باستخدام خاصية `locale` المحملة من الخادم لتهيئة singleton الترجمة في جانب العميل.
 
@@ -462,13 +484,84 @@ customElements.define("lit-demo", LitDemo);
 
 > يتم تسجيل `useIntlayer` كـ `ReactiveController`. ويطلب تلقائيًا إعادة رندر العنصر عند تغيير اللغة، لذلك لا توجد حاجة لمنطق اشتراك (subscription logic) إضافي.
 
-</Step>
-<Step number={7} title="إضافة مبدل اللغة">
+### الروابط الدولية
 
-تتوفر وظيفة تغيير اللغة مباشرة داخل طريقة `render()` للعنصر المخصص لـ Lit (انظر الخطوة 6 أعلاه). وهي تستخدم `useLocale` من `lit-intlayer` وتنتقل إلى الرابط المترجم عندما يختار المستخدم لغة جديدة:
+داخل العنصر، يقود `<a href="/about">` القرّاء الفرنسيين إلى الصفحة الإنجليزية. في `render()`، وطّن روابطك باستخدام `localizeHref` ولغة المتحكم `useLocale`:
 
 ```typescript fileName="src/components/lit/LitDemo.ts"
-// داخل فئة LitElement ، بعد تهيئة useLocale في الخطوة 6:
+import { localizeHref } from "intlayer";
+
+// ...
+
+override render() {
+  const { locale } = this._localeCtrl;
+
+  return html`<a href=${localizeHref("/about", locale)}>About</a>`;
+}
+```
+
+تبقى الروابط الخارجية والمسارات النسبية (`#faq`، `../`) والملفات (`/logo.png`) كما هي.
+
+<Tabs group="localized-link">
+  <Tab label="مكوّن" value="component">
+
+داخل الجزيرة، وطّن وجهة `navigate` (`astro:transitions/client`) بالطريقة نفسها. مع الدالة أدناه، ينتقل `localizedNavigate("/about")` إلى `/fr/about`:
+
+```ts fileName="src/lib/localizedNavigate.ts"
+import { navigate } from "astro:transitions/client";
+import { getLocaleFromPath, localizeHref } from "intlayer";
+
+export const localizedNavigate = (
+  href: string,
+  options?: Parameters<typeof navigate>[1]
+) =>
+  navigate(
+    localizeHref(href, getLocaleFromPath(window.location.href)),
+    options
+  );
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+غلّف `navigate` (`astro:transitions/client`) بـ `localize`، في جزيرة أو في `<script>`: ينتقل `localizedNavigate("/about")` إلى `/fr/about`.
+
+```ts fileName="src/lib/localizedNavigate.ts"
+import { navigate } from "astro:transitions/client";
+import { localize } from "astro-intlayer/navigation";
+
+export const localizedNavigate = localize(navigate);
+```
+
+- مرّر `locale` للانتقال إلى لغة أخرى: ينتقل `localize(navigate, { locale: "es" })("/about")` إلى `/es/about`.
+
+  </Tab>
+  <Tab label="إضافة" value="plugin">
+
+يوطّن الخيار `navigation` الدالة `navigate` (`astro:transitions/client`) في جزرك وعناصر `<a>` في ملفات `.astro` الخاصة بك أثناء البناء، في الكود الخاص بك فقط: تبقى عمليات الاستيراد كما هي وينتقل `navigate("/about")` إلى `/fr/about`.
+
+```ts fileName="astro.config.ts"
+import lit from "@astrojs/lit";
+import { intlayer } from "astro-intlayer";
+import { defineConfig } from "astro/config";
+
+export default defineConfig({
+  integrations: [intlayer({ navigation: true }), lit()],
+});
+```
+
+تحتفظ روابط عناصرك بـ `localizeHref`. في ملف `.astro`، الرابط المؤدي إلى لغة أخرى يحدّدها عبر `hreflang`: ينتقل `<a href="/about" hreflang="es">` إلى `/es/about`.
+
+  </Tab>
+</Tabs>
+
+</Step>
+<Step number={8} title="إضافة مبدل اللغة">
+
+تتوفر وظيفة تغيير اللغة مباشرة داخل طريقة `render()` للعنصر المخصص لـ Lit (انظر الخطوة 7 أعلاه). وهي تستخدم `useLocale` من `lit-intlayer` وتنتقل إلى الرابط المترجم عندما يختار المستخدم لغة جديدة:
+
+```typescript fileName="src/components/lit/LitDemo.ts"
+// داخل فئة LitElement ، بعد تهيئة useLocale في الخطوة 7:
 
 private _localeCtrl = useLocale(this, {
   onLocaleChange: (newLocale: LocalesValues) => {
@@ -510,7 +603,7 @@ override render() {
 > يضمن استخدام `onLocaleChange` لإعادة التوجيه عبر `window.location.href` زيارة الرابط الجديد للغة، مما يسمح لوسيط Intlayer بتعيين كوكيز اللغة وتذكر تفضيلات المستخدم في الزيارات المستقبلية.
 
 </Step>
-<Step number={8} title="خريطة الموقع وRobots.txt">
+<Step number={9} title="خريطة الموقع وRobots.txt">
 
 توفر Intlayer أدوات لإنشاء خريطة موقع مترجمة وملفات robots.txt ديناميكيًا.
 
@@ -571,7 +664,7 @@ export const GET: APIRoute = ({ site }) => {
 ```
 
 </Step>
-<Step number={15} title="استخراج محتوى مكوناتك" isOptional={true}>
+<Step number={10} title="استخراج محتوى مكوناتك" isOptional={true}>
 
 إذا كان لديك كود برمجي موجود بالفعل، فقد يستغرق تحويل آلاف الملفات وقتاً طويلاً.
 
@@ -769,7 +862,7 @@ bun run build # Or bun run dev
 </Question>
 <Question title="هل يجب أن أنقل المحتوى الخاص بي مفتاحًا تلو الآخر؟">
 
-لا. قم بتشغيل `npx intlayer extract` وسيقرأ Intlayer ملفاتك، ويسحب السلاسل النصية الموجهة للمستخدم، ويكتب ملف `.content` بجانب كل منها، حتى تراجع diff بدلاً من نسخ السلاسل إلى كتالوج يدويًا. تشرح الخطوة 15 من هذا الدليل ذلك بالتفصيل.
+لا. قم بتشغيل `npx intlayer extract` وسيقرأ Intlayer ملفاتك، ويسحب السلاسل النصية الموجهة للمستخدم، ويكتب ملف `.content` بجانب كل منها، حتى تراجع diff بدلاً من نسخ السلاسل إلى كتالوج يدويًا. تشرح الخطوة 10 من هذا الدليل ذلك بالتفصيل.
 
 لأتمتة كاملة، يقوم [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compiler.md) بالشيء نفسه في وقت البناء: يمسح الكود عند كل تغيير، وينشئ القواميس ويزامنها مع HMR.
 
@@ -793,7 +886,7 @@ bun run build # Or bun run dev
 </Question>
 <Question title="هل أحتاج إلى مكتبة i18n منفصلة داخل جزر Lit الخاصة بي؟">
 
-لا. تقرأ الحزمة `lit-intlayer` نفس القواميس مثل Astro، لذلك لا تقوم بتثبيت `@lit/localize` بجانبها. توضح الخطوة 6 كيف تستقبل مكونات الجزيرة اللغة مباشرة من الصفحة.
+لا. تقرأ الحزمة `lit-intlayer` نفس القواميس مثل Astro، لذلك لا تقوم بتثبيت `@lit/localize` بجانبها. توضح الخطوة 7 كيف تستقبل مكونات الجزيرة اللغة مباشرة من الصفحة.
 
 </Question>
 <Question title="كيف تعرف الجزيرة اللغة التي تعرضها الصفحة؟">
@@ -808,14 +901,14 @@ bun run build # Or bun run dev
 </Question>
 <Question title="كيف أقوم بإعداد التوجيه المترجم ومبدل اللغة؟">
 
-تغطي الخطوتان 6 و 7 من هذا الدليل ذلك. يتحكم `routing.mode` فيما إذا كانت اللغة الافتراضية تحصل على بادئة (`"prefix-no-default"`)، أو تحصل جميع اللغات عليها (`"prefix-all"`)، أو تكون اللغة مستقلة عن المسار (`"no-prefix"`). يترجم `getLocalizedUrl` المسار الحالي إلى اللغة المستهدفة مع إبقاء الزائر في نفس الصفحة. راجع [توثيق التهيئة](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md).
+تغطي الخطوة 8 مبدّل اللغة. يتحكم `routing.mode` فيما إذا كانت اللغة الافتراضية تحصل على بادئة (`"prefix-no-default"`)، أو تحصل جميع اللغات عليها (`"prefix-all"`)، أو تكون اللغة مستقلة عن المسار (`"no-prefix"`). يترجم `getLocalizedUrl` المسار الحالي إلى اللغة المستهدفة مع إبقاء الزائر في نفس الصفحة. راجع [توثيق التهيئة](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md).
 
 - [توثيق التهيئة](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md)
 
 </Question>
 <Question title="كيف أنشئ خريطة موقع مترجمة ووسوم hreflang؟">
 
-تغطي الخطوة 8 إعداد `sitemap.xml` و `robots.txt`. تُنشئ الدالة `getMultilingualUrls` بدائل لكل لغة معلنة، بما في ذلك `x-default`، لتتمكن محركات البحث من الفهرسة بشكل صحيح.
+تغطي الخطوة 9 إعداد `sitemap.xml` و `robots.txt`. تُنشئ الدالة `getMultilingualUrls` بدائل لكل لغة معلنة، بما في ذلك `x-default`، لتتمكن محركات البحث من الفهرسة بشكل صحيح.
 
 </Question>
 <Question title="كيف أترجم موقع الويب تلقائياً باستخدام الذكاء الاصطناعي؟">

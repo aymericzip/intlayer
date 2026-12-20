@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-06
-updatedAt: 2026-09-27
+updatedAt: 2026-12-12
 priority: 9
 title: "Solid Start i18n - Hướng dẫn đầy đủ để dịch ứng dụng của bạn"
 description: "Thiết lập Intlayer trong SolidStart: định tuyến locale render phía server, nội dung dịch có tính phản ứng, hreflang và sitemap đa ngôn ngữ."
@@ -20,6 +20,15 @@ slugs:
   - solid-start
 applicationTemplate: https://github.com/aymericzip/intlayer-solid-start-template
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "Dùng `localize` cho link và điều hướng đã bản địa hóa"
+  - version: 9.11.0
+    date: 2026-12-08
+    changes: "Làm rõ rằng SolidStart yêu cầu Solid 1.9"
+  - version: 9.8.2
+    date: 2026-11-18
+    changes: "Bổ sung tài liệu hỗ trợ Solid 1 và Solid 2"
   - version: 9.1.3
     date: 2025-08-06
     changes: "Initial history"
@@ -119,9 +128,9 @@ Không chỉ là một giải pháp i18n, Intlayer cung cấp một **[trình ch
 ## Hướng dẫn từng bước để thiết lập Intlayer trong ứng dụng SolidStart
 
 <Steps>
-<Step number={1} title="Cài đặt các gói phụ thuộc">
+<Step number={1} title="Thiết lập nhanh với `intlayer init`">
 
-Cài đặt các gói cần thiết bằng npm:
+Chạy lệnh `init` tại thư mục gốc của dự án:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -139,9 +148,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> cờ `--interactive` là tùy chọn. Sử dụng `intlayer-cli init` nếu bạn là một AI agent.
+Lệnh này phát hiện framework và trình quản lý gói của bạn, sau đó:
 
-> Lệnh này sẽ phát hiện môi trường của bạn và cài đặt các gói bắt buộc. Ví dụ:
+- cài đặt các gói Intlayer phù hợp với stack của bạn
+- tạo tệp cấu hình `intlayer.config.ts`
+- thêm các kiểu của Intlayer vào `tsconfig.json` và `.intlayer` vào `.gitignore`
+- thêm plugin `intlayer()` vào `vite.config.ts`
+- đăng ký các plugin lint và Prettier của Intlayer nếu dự án của bạn dùng ESLint, oxlint hoặc Prettier
+
+Với `--interactive`, lệnh còn hỏi locale xuất hiện thế nào trong URL và bạn khai báo nội dung ra sao, sau đó cho phép bạn thêm các công cụ tùy chọn: dịch bằng AI, workflow GitHub Actions, skills cho agent, máy chủ MCP, tiện ích mở rộng VS Code và CMS.
+
+> AI agent và job CI không thể trả lời các câu hỏi tương tác: hãy chạy `npx intlayer init` mà không có `--interactive`.
+
+Lệnh bỏ qua những gì đã được thiết lập, vì vậy bạn có thể chạy lại một cách an toàn. Xem [tài liệu tham khảo lệnh `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/init.md) để biết mọi tùy chọn và lệnh con.
+
+- [Tài liệu tham khảo lệnh `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/init.md)
+
+Nếu bạn đã chạy `init`, các bước 2 đến 4 đã hoàn tất: hãy kiểm tra các tệp được tạo và thêm các locale của bạn vào `intlayer.config.ts`, sau đó tiếp tục với bước 5.
+
+</Step>
+<Step number={2} title="Cài đặt các gói Intlayer">
+
+Cài đặt các gói bằng trình quản lý gói của bạn:
 
 ```bash packageManager="npm"
 npm install intlayer solid-intlayer vite-intlayer
@@ -167,6 +195,8 @@ bun add intlayer solid-intlayer vite-intlayer
 
   Gói tích hợp Intlayer với ứng dụng Solid. Nó cung cấp các context provider và hook cho quốc tế hóa trong Solid.
 
+> `solid-intlayer` hỗ trợ cả Solid 1.9 và Solid 2 với cùng một package và cùng một API. SolidStart vẫn yêu cầu Solid 1.9, nên hướng dẫn này dùng Solid 1. Khi SolidStart chuyển sang Solid 2, code Intlayer của bạn vẫn giữ nguyên.
+
 - **vite-intlayer**
 
   Bao gồm plugin Vite để tích hợp Intlayer với [Vite bundler](https://vite.dev/guide/why.html#why-bundle-for-production), cũng như trình xử lý định tuyến locale để phát hiện locale ưu tiên của người dùng, quản lý cookie và xử lý chuyển hướng URL.
@@ -174,7 +204,7 @@ bun add intlayer solid-intlayer vite-intlayer
 > `vite-intlayer` ở đây là một mối bận tâm phía server, không chỉ ở thời điểm build: nó cung cấp trình xử lý yêu cầu mà server Nitro của SolidStart chạy. Giữ nó trong `dependencies` là lựa chọn mặc định an toàn, bạn chỉ nên chuyển nó sang `devDependencies` nếu bạn triển khai thư mục `.output` đã được build, nơi Nitro tích hợp trực tiếp trình xử lý đó vào.
 
 </Step>
-<Step number={2} title="Cấu hình dự án của bạn">
+<Step number={3} title="Cấu hình dự án của bạn">
 
 Tạo tệp cấu hình để định cấu hình ngôn ngữ cho ứng dụng của bạn:
 
@@ -212,7 +242,7 @@ Với `prefix-no-default`, locale mặc định được phục vụ từ các U
 - [tài liệu cấu hình](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md)
 
 </Step>
-<Step number={3} title="Tích hợp Intlayer vào Cấu hình Vite của bạn">
+<Step number={4} title="Tích hợp Intlayer vào Cấu hình Vite của bạn">
 
 Thêm plugin Intlayer vào cấu hình của bạn:
 
@@ -239,7 +269,7 @@ SolidStart chạy trên [Nitro](https://nitro.build), và `intlayer()` đăng k�
 - cookie locale được ghi lại vào response.
 
 </Step>
-<Step number={4} title="Khai báo Nội dung của bạn">
+<Step number={5} title="Khai báo Nội dung của bạn">
 
 Tạo và quản lý các khai báo nội dung của bạn để lưu trữ bản dịch:
 
@@ -314,7 +344,7 @@ export default homeContent;
 - [tài liệu khai báo nội dung](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/content_file.md)
 
 </Step>
-<Step number={5} title="Thêm định tuyến được địa phương hóa">
+<Step number={6} title="Thêm định tuyến được địa phương hóa">
 
 Mục tiêu của bước này là cung cấp cho mỗi ngôn ngữ URL riêng, giúp các công cụ tìm kiếm lập chỉ mục.
 
@@ -357,7 +387,7 @@ export default function LocaleLayout(props: RouteSectionProps) {
 > Ưu tiên `[locale]` (bắt buộc) hơn `[[locale]]` nếu bạn sử dụng chế độ định tuyến `'prefix-all'`, và loại bỏ hoàn toàn segment cho `'no-prefix'` hoặc `'search-params'`.
 
 </Step>
-<Step number={6} title="Cung cấp locale cho ứng dụng của bạn">
+<Step number={7} title="Cung cấp locale cho ứng dụng của bạn">
 
 URL là nguồn sự thật duy nhất cho locale: middleware đã chuyển hướng yêu cầu đến đường dẫn được địa phương hóa, vì vậy việc đọc đường dẫn trong root layout giữ cho việc render trên server và hydration trên client đồng bộ, đồng thời làm cho mọi điều hướng phía client tự động cập nhật locale.
 
@@ -407,7 +437,7 @@ export default function App() {
 > `IntlayerProvider` phản ứng với prop `locale` của nó, vì vậy việc truyền cuộc gọi accessor `locale()` bên trong JSX là đủ, Solid biên dịch nó thành một getter, và toàn bộ cây component sẽ render lại theo ngôn ngữ mới khi URL thay đổi.
 
 </Step>
-<Step number={7} title="Thiết lập thuộc tính lang và dir cho HTML trên server">
+<Step number={8} title="Thiết lập thuộc tính lang và dir cho HTML trên server">
 
 Thẻ `<html>` được render bởi `entry-server.tsx`, nằm ngoài `Router`. Thay vào đó, hãy đọc locale từ URL của yêu cầu:
 
@@ -452,7 +482,7 @@ Bây giờ, các trình thu thập thông tin (crawlers) nhận được đúng 
 ```
 
 </Step>
-<Step number={8} title="Sử dụng Intlayer trong các Trang của bạn">
+<Step number={9} title="Sử dụng Intlayer trong các Trang của bạn">
 
 Truy cập các từ điển nội dung trong toàn bộ ứng dụng của bạn:
 
@@ -535,27 +565,95 @@ export default function Counter() {
 `plural()` lựa chọn danh mục thông qua `Intl.PluralRules` cho locale đang hoạt động, do đó các ngôn ngữ có nhiều hơn hai dạng số nhiều vẫn hoạt động mà không cần thêm code.
 
 </Step>
-<Step number={9} title="Tạo Thành phần Link được Địa phương hóa">
+<Step number={10} title="Tạo Thành phần Link được Địa phương hóa">
 
-Tạo một thành phần `Link` tùy chỉnh tự động thêm tiền tố ngôn ngữ hiện tại vào các URL nội bộ:
+Chọn một trong ba cách: một component nhỏ (nhẹ nhất), `localize()` (giữ nguyên kiểu của router) hoặc tùy chọn `navigation` của plugin (không cần đổi import, phù hợp với ứng dụng có sẵn).
+
+<Tabs group="localized-link">
+  <Tab label="Component" value="component">
+
+Một component bản địa hóa đích đến bằng `localizeHref`:
 
 ```tsx fileName="src/components/LocalizedLink.tsx" codeFormat="typescript"
-import { A, type AnchorProps } from "@solidjs/router";
-import { getLocalizedUrl } from "intlayer";
+import { A } from "@solidjs/router";
+import { localizeHref } from "intlayer";
+import type { ComponentProps } from "solid-js";
 import { useLocale } from "solid-intlayer";
-import type { ParentComponent } from "solid-js";
 
-export const LocalizedLink: ParentComponent<AnchorProps> = (props) => {
+export const LocalizedLink = (props: ComponentProps<typeof A>) => {
   const { locale } = useLocale();
 
-  const isExternal = () => /^[a-z][a-z0-9+.-]*:/i.test(props.href);
-
-  const localizedHref = () =>
-    isExternal() ? props.href : getLocalizedUrl(props.href, locale());
-
-  return <A {...props} href={localizedHref()} />;
+  return <A {...props} href={localizeHref(props.href, locale())} />;
 };
 ```
+
+- Link bên ngoài, đường dẫn tương đối (`#faq`, `../`) và file (`/logo.png`) được giữ nguyên.
+
+Trong code, bản địa hóa đích đến theo cùng cách. Với hook bên dưới, `navigate("/about")` sẽ đi tới `/fr/about`:
+
+```tsx fileName="src/hooks/useLocalizedNavigate.ts" codeFormat="typescript"
+import { type NavigateOptions, useNavigate } from "@solidjs/router";
+import { localizeHref } from "intlayer";
+import { useLocale } from "solid-intlayer";
+
+export const useLocalizedNavigate = () => {
+  const navigate = useNavigate();
+  const { locale } = useLocale();
+
+  return (to: string, options?: Partial<NavigateOptions>) =>
+    navigate(localizeHref(to, locale()), options);
+};
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+Bọc `A` (`@solidjs/router`) bằng `localize`: props và kiểu dữ liệu được giữ nguyên, còn các URL nội bộ được bản địa hóa theo locale hiện tại. Người dùng nói tiếng Pháp nhấp vào `/about` sẽ đến `/fr/about`.
+
+```tsx fileName="src/components/LocalizedLink.tsx" codeFormat="typescript"
+import { A } from "@solidjs/router";
+import { localize } from "solid-intlayer/navigation";
+
+export const LocalizedLink = localize(A);
+```
+
+- Link bên ngoài, đường dẫn tương đối (`#faq`, `../`) và file (`/logo.png`) được giữ nguyên.
+- Truyền `locale` để liên kết tới locale khác: `<LocalizedLink href="/about" locale="es">` trỏ tới `/es/about`.
+
+`localize` cũng bọc các hook điều hướng. Với hook bên dưới, `navigate("/about")` sẽ đi tới `/fr/about`:
+
+```tsx fileName="src/hooks/useLocalizedNavigate.ts" codeFormat="typescript"
+import { useNavigate } from "@solidjs/router";
+import { localize } from "solid-intlayer/navigation";
+
+export const useLocalizedNavigate = localize(useNavigate);
+```
+
+  </Tab>
+  <Tab label="Plugin" value="plugin">
+
+Tùy chọn `navigation` bản địa hóa `A`, `Navigate`, `useNavigate` (`@solidjs/router`) lúc build, chỉ trong code của bạn: import giữ nguyên và `<A href="/about">` sẽ đi tới `/fr/about`.
+
+```ts fileName="vite.config.ts"
+import { solidStart } from "@solidjs/start/config";
+import { nitro } from "nitro/vite";
+import { defineConfig } from "vite";
+import { intlayer } from "vite-intlayer";
+import { solidRouterNavigation } from "vite-intlayer/navigation";
+
+export default defineConfig({
+  plugins: [
+    solidStart(),
+    nitro(),
+    intlayer({ navigation: solidRouterNavigation() }),
+  ],
+});
+```
+
+Với plugin, link sẽ theo ngôn ngữ hiện tại. Với link sang ngôn ngữ khác, như trong bộ chuyển ngôn ngữ, hãy dùng `localize()` và prop `locale` của nó (tab trước).
+
+  </Tab>
+</Tabs>
 
 ```tsx fileName="src/components/Nav.tsx" codeFormat="typescript"
 import { useIntlayer } from "solid-intlayer";
@@ -579,7 +677,7 @@ export const Nav: Component = () => {
 Việc viết `href="/about"` một lần giờ đây sẽ tạo ra `/about`, `/fr/about` hoặc `/es/about` tùy thuộc vào locale đang hoạt động, không cần thêm tiền tố thủ công ở bất kỳ đâu trên các trang của bạn.
 
 </Step>
-<Step number={10} title="Tạo Thành phần Chuyển đổi Locale">
+<Step number={11} title="Tạo Thành phần Chuyển đổi Locale">
 
 Render bộ chuyển đổi dưới dạng **thẻ anchor thực sự** thay vì `<select>`: mỗi ngôn ngữ của trang hiện tại trở thành một liên kết có thể thu thập thông tin và có thể mở trong thẻ mới, điều mà trình điều khiển chỉ bằng JavaScript không thể cung cấp.
 
@@ -641,7 +739,7 @@ export const LocaleSwitcher: Component = () => {
 
 > Trong Solid, `locale` từ `useLocale` là một **signal accessor**. Sử dụng `locale()` (có dấu ngoặc đơn) để đọc giá trị hiện tại của nó một cách phản ứng.
 >
-> `getLocaleName(localeItem)` render mỗi ngôn ngữ bằng chính ngôn ngữ đó, `English / Français / Español`. Truyền tham số thứ hai để dịch tên ngôn ngữ sang ngôn ngữ đang hiển thị: `getLocaleName(localeItem, locale())` trả về `English / French / Spanish` bằng tiếng Anh, `anglais / français / espagnol` bằng tiếng Pháp.
+> `getLocaleName(localeItem)` render mỗi ngôn ngữ bằng chính ngôn ngữ đó, `English / Français / Español`. Truyền tham số thứ hai để dịch tên ngôn ngữ sang ngôn ngữ đang hiển thị: `getLocaleName(localeItem, locale())` trả về `English / French / Spanish` bằng tiếng Anh, `Anglais / Français / Espagnol` bằng tiếng Pháp.
 >
 > `<A>` đã tự động thiết lập `aria-current="page"` trên liên kết khớp với URL hiện tại, nên không cần thêm gì cho việc đó. `replace` được đọc từ thuộc tính được render bởi router: nó thay thế mục lịch sử thay vì đẩy thêm một mục mới, để nút "quay lại" của trình duyệt trở về trang đã truy cập trước khi chuyển đổi thay vì trở về cùng trang đó ở ngôn ngữ trước.
 >
@@ -652,7 +750,7 @@ export const LocaleSwitcher: Component = () => {
 - [useLocale Hook Documentation | solid-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/solid-intlayer/useLocale.md)
 
 </Step>
-<Step number={11} title="Phát ra các liên kết canonical và hreflang" isOptional={true}>
+<Step number={12} title="Phát ra các liên kết canonical và hreflang" isOptional={true}>
 
 Các chú thích `hreflang` báo cho các công cụ tìm kiếm biết rằng `/about`, `/fr/about` và `/es/about` là cùng một trang ở các ngôn ngữ khác nhau. `getMultilingualUrls` suy ra chúng từ đường dẫn chuẩn (không có locale), tuân theo chế độ định tuyến của bạn, nên không có gì bị hard-code:
 
@@ -721,7 +819,7 @@ import { AlternateLinks } from "~/components/AlternateLinks";
 ```
 
 </Step>
-<Step number={12} title="Quản lý trang không tìm thấy (404)" isOptional={true}>
+<Step number={13} title="Quản lý trang không tìm thấy (404)" isOptional={true}>
 
 Một splat route ở thư mục gốc của `src/routes` sẽ bắt mọi đường dẫn mà segment locale không khớp, bao gồm các tiền tố locale không hợp lệ bị từ chối bởi `matchFilters`. Vì locale vẫn đến từ URL thông qua root layout, trang 404 sẽ hiển thị bằng ngôn ngữ của người truy cập:
 
@@ -752,7 +850,7 @@ export default function NotFound() {
 | `/fr/nonexistent` | `404` bằng tiếng Pháp (`Page introuvable`)   |
 
 </Step>
-<Step number={13} title="Tạo sitemap đa ngôn ngữ" isOptional={true}>
+<Step number={14} title="Tạo sitemap đa ngôn ngữ" isOptional={true}>
 
 Trình tạo sitemap của Intlayer mở rộng mỗi đường dẫn thành một mục nhập cho mỗi locale và kết nối các liên kết luân phiên `xhtml:link` giữa chúng, do đó route chỉ cần liệt kê các đường dẫn chuẩn không có locale.
 
@@ -822,7 +920,7 @@ export const GET = () =>
 ```
 
 </Step>
-<Step number={14} title="Lấy locale trong các hàm server của bạn" isOptional={true}>
+<Step number={15} title="Lấy locale trong các hàm server của bạn" isOptional={true}>
 
 Bạn có thể muốn truy cập locale hiện tại từ bên trong một hàm server hoặc một API route.
 
@@ -865,7 +963,7 @@ export default function Page() {
 > Đừng chỉ dựa vào `getLocale` ở đây: cookie locale chỉ được ghi sau khi người truy cập chủ động chuyển đổi ngôn ngữ, vì vậy lần truy cập đầu tiên vào `/fr/...` sẽ giải quyết về locale mặc định.
 
 </Step>
-<Step number={15} title="Trích xuất nội dung của các thành phần" isOptional={true}>
+<Step number={16} title="Trích xuất nội dung của các thành phần" isOptional={true}>
 
 Nếu bạn có một codebase hiện có, việc chuyển đổi hàng nghìn tệp có thể tốn thời gian.
 
@@ -932,7 +1030,7 @@ yarn intlayer extract
 bun x intlayer extract
 ```
 
-> Di chuyển các tệp nội dung đã tạo của các trang ra khỏi `src/routes` sau đó, vì lý do đã giải thích ở bước 5.
+> Di chuyển các tệp nội dung đã tạo của các trang ra khỏi `src/routes` sau đó, vì lý do đã giải thích ở bước 6.
 
  </Tab>
  <Tab value='Babel compiler'>
@@ -988,7 +1086,7 @@ bun run build # Hoặc bun run dev
 </Tabs>
 
 </Step>
-<Step number={16} title="Cấu hình TypeScript">
+<Step number={17} title="Cấu hình TypeScript">
 
 Intlayer sử dụng module augmentation để tận dụng lợi ích của TypeScript và giúp codebase của bạn mạnh mẽ hơn.
 
@@ -1039,7 +1137,7 @@ node .output/server/index.mjs
 | `GET /fr/nonexistent`                   | `404` bằng tiếng Pháp                 |
 | `GET /sitemap.xml`                      | `200`, sitemap XML đa ngôn ngữ        |
 
-Các hàng render một trang hoạt động tương tự dưới `vite dev`. Ba hàng chuyển hướng chỉ áp dụng cho server đã build trừ khi bạn tự đăng ký trình xử lý dưới dạng một middleware, xem bước 3.
+Các hàng render một trang hoạt động tương tự dưới `vite dev`. Ba hàng chuyển hướng chỉ áp dụng cho server đã build trừ khi bạn tự đăng ký trình xử lý dưới dạng một middleware, xem bước 4.
 
 > Chạy dev server trên Node (`vite dev`) thay vì trên Bun (`bun --bun vite dev`): SSR của SolidStart hiện tại thất bại dưới Bun runtime với `Expected a Response object, but received 'NodeResponse'`. Điều này không liên quan đến Intlayer, nó lặp lại trên template thông thường, và chỉ ảnh hưởng đến dev server, không ảnh hưởng đến `vite build`.
 
@@ -1091,6 +1189,13 @@ Tiện ích mở rộng này cung cấp:
 
 <FAQ>
 
+<Question title="Intlayer có hỗ trợ Solid 2 không?">
+
+Có. `solid-intlayer` hoạt động với Solid 1.9 và Solid 2 từ cùng một package, với cùng một API (`IntlayerProvider`, `useIntlayer`, `useLocale`, v.v.). Nó phát hiện phiên bản `solid-js` đã cài đặt khi runtime và dùng các primitive tương ứng, ví dụ `<Suspense>` trên Solid 1 và `<Loading>` trên Solid 2 cho dictionary động. Framework của bạn quyết định phiên bản Solid bạn dùng, và Intlayer làm theo. Một thiết lập Solid 2 đầy đủ có trong [ví dụ Vite + Solid](https://github.com/aymericzip/intlayer/tree/main/examples/vite-solid-app).
+
+- [ví dụ Vite + Solid](https://github.com/aymericzip/intlayer/tree/main/examples/vite-solid-app)
+
+</Question>
 <Question title="Những giải pháp khác nhau nào có sẵn để quốc tế hóa ứng dụng Solid Start?">
 
 - **`@solid-primitives/i18n`**: từ điển đơn giản dựa trên signal với hỗ trợ SSR hạn chế.
@@ -1154,7 +1259,7 @@ Năm công cụ, tất cả đều là tùy chọn:
 </Question>
 <Question title="Intlayer có hoạt động với server side rendering (SSR) trong Solid Start không?">
 
-Có. Nội dung được phân giải trong quá trình SSR, và bước 16 bao gồm cấu hình prerender để tạo HTML tĩnh cho từng locale.
+Có. Bước 7 cung cấp locale cho ứng dụng ở phía máy chủ và bước 8 đặt các thuộc tính `lang` và `dir` tại đó, nên phản hồi HTML đầu tiên đã mang đúng ngôn ngữ. Đây chính là phản hồi mà các crawler và bot xem trước của mạng xã hội đọc.
 
 </Question>
 <Question title="Việc chuyển đổi ngôn ngữ có làm re-render toàn bộ ứng dụng không?">
@@ -1169,7 +1274,7 @@ Trong sitemap sử dụng `generateSitemap` hoặc `getMultilingualUrls`, tạo 
 </Question>
 <Question title="Làm cách nào để xử lý các trang 404 trên các tuyến đường được bản địa hóa?">
 
-Bước 14 giải thích điều này. `validatePrefix` kiểm tra xem phân đoạn ngôn ngữ trong URL có hợp lệ hay không, trả về trạng thái 404 cho các tuyến không xác định.
+Bước 13 giải thích điều này. `validatePrefix` kiểm tra xem phân đoạn ngôn ngữ trong URL có hợp lệ hay không, trả về trạng thái 404 cho các tuyến không xác định.
 
 </Question>
 <Question title="Tôi có bắt buộc phải đưa locale vào URL không?">

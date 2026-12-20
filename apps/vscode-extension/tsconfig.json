@@ -4,6 +4,7 @@
     "target": "ES2022",
     "outDir": "dist",
     "lib": ["ES2022"],
+    "types": ["bun", "mocha", "node", "vscode"],
     "sourceMap": true,
     "rootDir": "src",
     "skipLibCheck": true,

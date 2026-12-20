@@ -1,0 +1,19 @@
+{
+  "builders": {
+    "application": {
+      "implementation": "./dist/cjs/builders/application.cjs",
+      "schema": "./dist/builders/application/schema.json",
+      "description": "Build an Angular application with Intlayer."
+    },
+    "dev-server": {
+      "implementation": "./dist/cjs/builders/devServer.cjs",
+      "schema": "./dist/builders/dev-server/schema.json",
+      "description": "Serve an Angular application with Intlayer."
+    },
+    "unit-test": {
+      "implementation": "./dist/cjs/builders/unitTest.cjs",
+      "schema": "./dist/builders/unit-test/schema.json",
+      "description": "Run the unit tests of an Angular application with Intlayer."
+    }
+  }
+}

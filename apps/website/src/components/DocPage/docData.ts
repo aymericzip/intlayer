@@ -100,7 +100,7 @@ export const getPreviousNextDocMetadata = (
   docKey: DocKey,
   locale: LocalesValues
 ) => {
-  const docData = getIntlayer('doc-data', locale) as Section;
+  const docData = getIntlayer('doc-data', locale) as unknown as Section;
   const { docs, paths, title } = getDocSection(docData);
 
   const docIndex = docs.findIndex((doc) => doc.docKey === docKey);

@@ -36,7 +36,7 @@ export const TOCProgressBar: FC = () => {
   return (
     <div
       ref={containerRef}
-      className="no-scrollbar sticky top-16 mt-24 flex max-h-[50lvh] w-9 flex-col items-center gap-0.5 self-start overflow-y-auto py-1"
+      className="no-scrollbar sticky top-16 mt-16 flex max-h-[50lvh] w-9 flex-col items-center gap-0.5 self-start overflow-y-auto py-1"
       style={{ maxHeight: '308px' }}
     >
       {flatHeadings.map((heading) => {

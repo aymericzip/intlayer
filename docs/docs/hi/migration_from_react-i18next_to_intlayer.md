@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-09-27
+updatedAt: 2026-12-09
 priority: 7
 title: "react-i18next से Intlayer पर माइग्रेट करें"
 description: "React या Next.js ऐप को चरण-दर-चरण react-i18next से Intlayer पर ले जाएँ, कम्पैट एडैप्टर से शुरुआत करें ताकि कुछ न टूटे।"
@@ -96,9 +96,9 @@ Intlayer भी i18n पारिस्थितिकी तंत्र मे
 निम्नलिखित चरण अपने मौजूदा `react-i18next` ऐप को बिना कोड परिवर्तन के Intlayer पर चलाने के लिए आवश्यक न्यूनतम हैं।
 
 <Steps>
-<Step number={1} title="डिपेंडेंसी स्थापित करें">
+<Step number={1} title="`intlayer init` के साथ क्विक सेटअप">
 
-Intlayer मुख्य पैकेज और compat एडॉप्टर स्थापित करें:
+अपने प्रोजेक्ट के रूट में `init` कमांड चलाएँ:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -116,9 +116,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` फ्लैग वैकल्पिक है। अगर आप एक AI एजेंट हैं तो `intlayer-cli init` का उपयोग करें।
+यह `react-i18next` को पहचानता है और आपके कंपोनेंट्स बदले बिना Intlayer को उसके पीछे जोड़ देता है:
 
-> यह कमांड आपके वातावरण का पता लगाएगा और आवश्यक पैकेज स्थापित करेगा। उदाहरण के लिए:
+- Intlayer, `@intlayer/react-i18next` और `@intlayer/i18next` adapter और `syncJSON` प्लगइन इंस्टॉल करता है
+- `react-i18next` को `devDependencies` में ले जाता है, क्योंकि bundle में उसकी जगह adapter ले लेता है
+- `intlayer.config.ts` बनाता है, जिसमें `syncJSON` प्लगइन आपकी मौजूदा मैसेज फ़ाइलों की ओर इशारा करता है
+- `vite.config.ts` या `next.config.ts` में adapter प्लगइन जोड़ता है
+- आपके routes, providers और layouts को नहीं छूता
+
+`--interactive` के साथ, आप वैकल्पिक टूल भी जोड़ सकते हैं: AI अनुवाद, GitHub Actions workflows, एजेंट skills, MCP सर्वर, VS Code एक्सटेंशन और CMS।
+
+> AI एजेंट और CI jobs प्रॉम्प्ट का जवाब नहीं दे सकते: `npx intlayer init` को `--interactive` के बिना चलाएँ।
+
+जो पहले से सेट है उसे यह कमांड छोड़ देता है, इसलिए इसे दोबारा चलाना सुरक्षित है। सभी विकल्पों और सब-कमांड के लिए [`init` कमांड रेफ़रेंस](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/init.md) देखें।
+
+- [`init` कमांड रेफ़रेंस](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/init.md)
+
+अगर आपने `init` चलाया है, तो चरण 2 से 4 तक पूरे हो चुके हैं: क्विक माइग्रेशन पूरा करने के लिए बनी हुई फ़ाइलें जाँचें।
+
+</Step>
+<Step number={2} title="Intlayer पैकेज इंस्टॉल करें">
+
+Intlayer मुख्य पैकेज और compat एडॉप्टर स्थापित करें:
 
 ```bash packageManager="npm"
 npm install intlayer react-intlayer @intlayer/react-i18next @intlayer/i18next @intlayer/sync-json-plugin
@@ -139,7 +158,7 @@ bun add intlayer react-intlayer @intlayer/react-i18next @intlayer/i18next @intla
 > आप `react-i18next` और `i18next` को स्थापित रख सकते हैं, compat एडॉप्टर उन्हें TypeScript प्रकारों के लिए `devDependencies` / optional `peerDependencies` के रूप में उपयोग करते हैं। आपको कोई `package.json` peers बदलने की आवश्यकता नहीं है।
 
 </Step>
-<Step number={2} title="Intlayer को कॉन्फ़िगर करें">
+<Step number={3} title="Intlayer को कॉन्फ़िगर करें">
 
 `intlayer init` कमांड एक स्टार्टर `intlayer.config.ts` बनाता है। अपने मौजूदा locales से मेल खाने के लिए इसे अपडेट करें और `syncJSON` प्लग-इन को अपनी संदेश फाइलों पर इंगित करें:
 
@@ -173,7 +192,7 @@ export default config;
 > **`source`** एक locale को इसकी JSON फाइल पथ पर मैप करता है। **`location`** Intlayer को बताता है कि परिवर्तनों की निगरानी के लिए कौन सा फोल्डर देखना चाहिए। `format: 'i18next'` विकल्प सुनिश्चित करता है कि `{{name}}` जैसे placeholders को सही ढंग से पार्स किया जाता है।
 
 </Step>
-<Step number={3} title="अपने Bundler में Intlayer Plugin जोड़ें">
+<Step number={4} title="अपने Bundler में Intlayer Plugin जोड़ें">
 
 अपने मौजूदा bundler config को compat प्लग-इन से लपेटें। यह core Intlayer प्लग-इन को compose करता है, content watching को wire करता है, और, महत्वपूर्ण रूप से, **module एलिएस को injects करता है** ताकि आपके मौजूदा `import … from 'react-i18next'` (और `'i18next'`) कॉल को build समय पर transparently `@intlayer/react-i18next` / `@intlayer/i18next` पर रीडायरेक्ट किया जा सके। कोई स्रोत फाइल परिवर्तन आवश्यक नहीं है।
 
@@ -189,7 +208,7 @@ export default defineConfig({
 });
 ```
 
-> `reactI18nextVitePlugin()` `vite-intlayer` के `intlayer()` प्लग-इन को लपेटता है और `react-i18next` / `i18next` एलिएस को जोड़ता है। `vite-intlayer` से सादे `intlayer()` प्लग-इन का उपयोग करने से dictionaries को संकलित किया जाता है लेकिन **नहीं** वह एलिएस जोड़ता है, आप तब imports को `@intlayer/*` पर manually नाम दें (चरण 4 देखें)।
+> `reactI18nextVitePlugin()` `vite-intlayer` के `intlayer()` प्लग-इन को लपेटता है और `react-i18next` / `i18next` एलिएस को जोड़ता है। `vite-intlayer` से सादे `intlayer()` प्लग-इन का उपयोग करने से dictionaries को संकलित किया जाता है लेकिन **नहीं** वह एलिएस जोड़ता है, आप तब imports को `@intlayer/*` पर manually नाम दें (चरण 5 देखें)।
 
 **Next.js के लिए:**
 
@@ -238,11 +257,11 @@ export default withIntlayer(nextConfig);
 नीचे दिए गए चरण वैकल्पिक हैं और वृद्धिशील रूप से किए जा सकते हैं। वे पूर्ण Intlayer फीचर सेट को अनलॉक करते हैं: visual editor, CMS, typed content फाइलें, AI-powered अनुवाद, और बहुत कुछ।
 
 <Steps>
-<Step number={4} title="स्पष्ट import नाम देना (वैकल्पिक)" isOptional={true}>
+<Step number={5} title="स्पष्ट import नाम देना (वैकल्पिक)" isOptional={true}>
 
 Intlayer प्लग-इन पहले से ही bundler स्तर पर aliasing को हैंडल करते हैं। अगर आप अपनी स्रोत फाइलों में निर्भरता को स्पष्ट बनाना पसंद करते हैं, तो आप imports को manually नाम दे सकते हैं:
 
-| पहले                                               | बाद में                                                      |
+| पहले                                                | बाद में                                                        |
 | -------------------------------------------------- | ------------------------------------------------------------ |
 | `import { useTranslation } from 'react-i18next'`   | `import { useTranslation } from '@intlayer/react-i18next'`   |
 | `import { Trans } from 'react-i18next'`            | `import { Trans } from '@intlayer/react-i18next'`            |
@@ -255,14 +274,14 @@ Intlayer प्लग-इन पहले से ही bundler स्तर प
 
 Next.js (`next-i18next`) के लिए:
 
-| पहले                                                                           | बाद में                                                           |
+| पहले                                                                            | बाद में                                                             |
 | ------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
 | `import { serverSideTranslations } from 'next-i18next/serverSideTranslations'` | `import { serverSideTranslations } from '@intlayer/next-i18next'` |
 | `import { appWithTranslation } from 'next-i18next'`                            | `import { appWithTranslation } from '@intlayer/next-i18next'`     |
 | `import { useTranslation } from 'next-i18next'`                                | `import { useTranslation } from '@intlayer/next-i18next'`         |
 
 </Step>
-<Step number={5} title="AI-Powered अनुवाद ऑटोमेशन को सक्षम करें" isOptional={true}>
+<Step number={6} title="AI-Powered अनुवाद ऑटोमेशन को सक्षम करें" isOptional={true}>
 
 एक बार Intlayer वायर्ड होने के बाद, अनुपलब्ध अनुवादों को स्वचालित रूप से भरने के लिए इसके CLI का उपयोग करें:
 
@@ -329,10 +348,10 @@ export default config;
 
 एक बार compat एडॉप्टर मौजूद होने के बाद, निम्नलिखित `react-i18next` / `i18next` boilerplate को हटाया जा सकता है:
 
-| फाइल / पैटर्न                            | यह अब आवश्यक क्यों नहीं है                                                                                                                                               |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `i18next.init()` कॉल                     | Intlayer का provider हर चीज को स्वचालित रूप से आरंभ करता है; कोई runtime loading चरण नहीं है।                                                                            |
-| `I18nextProvider` / `initReactI18next`   | Intlayer प्लग-इन हूड के तहत injection और bootstrapping को हैंडल करता है।                                                                                                 |
+| फाइल / पैटर्न                              | यह अब आवश्यक क्यों नहीं है                                                                                                                                 |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `i18next.init()` कॉल                     | Intlayer का provider हर चीज को स्वचालित रूप से आरंभ करता है; कोई runtime loading चरण नहीं है।                                                                |
+| `I18nextProvider` / `initReactI18next`   | Intlayer प्लग-इन हूड के तहत injection और bootstrapping को हैंडल करता है।                                                                                    |
 | JSON language bundles (`locales/*.json`) | JSON bundles केवल तभी आवश्यक हैं जब आप अभी भी `syncJSON` प्लग-इन का उपयोग करते हैं। एक बार `.content.ts` फाइलों में माइग्रेट करने के बाद आप JSON फोल्डर को हटा सकते हैं। |
 
 जब आप आगे बढ़ने के लिए तैयार हों, Intlayer **स्वचालित रूप से आपके कोडबेस में कहीं भी सभी `.content.ts` और `.content.json` फाइलों को खोजता है** (डिफ़ॉल्ट रूप से, `./src` के अंदर कहीं भी)। आप एक `my-component.content.ts` फाइल को अपने `MyComponent.tsx` के बगल में रख सकते हैं और Intlayer इसे बिल्ड समय पर किसी अतिरिक्त कॉन्फ़िगरेशन के बिना उठाएगा, कोई imports, कोई पंजीकरण, कोई केंद्रीकृत index फाइल आवश्यक नहीं है। यह अनुवाद को पेजों और घटकों के साथ सह-स्थित करना पूरी तरह से घर्षण रहित बनाता है।

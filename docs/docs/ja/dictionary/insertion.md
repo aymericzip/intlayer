@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-08
 priority: 8
 title: "挿入：翻訳コンテンツ内の変数"
 description: "Intlayer の insert() ノードと {{プレースホルダー}} で翻訳済みの文字列に動的な値を挿入。コンテンツ宣言から型付けされます。"
@@ -47,7 +47,7 @@ Intlayerプロジェクトで挿入コンテンツを設定するには、挿入
     import { insert, type Dictionary } from "intlayer";
 
     const myInsertionContent = {
-      key: "my_key",
+      key: "my-key",
       content: {
         myInsertion: insert(
           "こんにちは、私の名前は{{name}}で、年齢は{{age}}歳です！"
@@ -61,7 +61,7 @@ Intlayerプロジェクトで挿入コンテンツを設定するには、挿入
     ```json5 fileName="**/*.content.json" contentDeclarationFormat="json"
     {
       "$schema": "https://intlayer.org/schema.json",
-      "key": "my_key",
+      "key": "my-key",
       "content": {
         "myInsertion": {
           "nodeType": "insertion",
@@ -79,7 +79,7 @@ Intlayerプロジェクトで挿入コンテンツを設定するには、挿入
     import { type Dictionary } from "intlayer";
 
     const myInsertionContent = {
-      key: "my_key",
+      key: "my-key",
       content: {
         myInsertion: "こんにちは、私の名前は{{name}}で、年齢は{{age}}歳です！",
       },
@@ -91,7 +91,7 @@ Intlayerプロジェクトで挿入コンテンツを設定するには、挿入
     ```json5 fileName="**/*.content.json" contentDeclarationFormat="json"
     {
       "$schema": "https://intlayer.org/schema.json",
-      "key": "my_key",
+      "key": "my-key",
       "content": {
         "myInsertion": "こんにちは、私の名前は{{name}}で、年齢は{{age}}歳です！",
       },
@@ -110,7 +110,7 @@ import type { FC } from "react";
 import { useIntlayer } from "react-intlayer";
 
 const InsertionComponent: FC = () => {
-  const { myInsertion } = useIntlayer("my_key");
+  const { myInsertion } = useIntlayer("my-key");
 
   return (
     <div>

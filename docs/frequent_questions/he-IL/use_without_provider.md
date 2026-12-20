@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-28
-updatedAt: 2026-11-03
+updatedAt: 2026-12-12
 priority: 4
 title: האם אוכל להשתמש ב-Intlayer ללא provider גלובלי?
 description: "קריאת תוכן Intlayer ללא התקנת provider, כיצד ה-locale נקבע בשרת ובדפדפן, והבדלי הביצועים בהשוואה לשימוש ב-provider."
@@ -9,7 +9,6 @@ keywords:
   - פרוויידר
   - IntlayerProvider
   - getIntlayer
-  - getIntlayerAsync
   - useIntlayer
   - locale
   - ביצועים
@@ -52,15 +51,15 @@ const { title } = getIntlayer("app"); // לא הועבר locale
 
 ### רכיבי שרת ב-Next.js (Server Components)
 
-ב-Next.js, ניתן לקרוא את ה-locale של הבקשה רק באופן אסינכרוני, דרך `headers()` ו-`cookies()`. השתמש ב-[`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getIntlayerAsync.md), הממתין לו באותו אופן שבו `getLocale()` מתוך `next-intlayer/server` פועל:
+ב-Next.js, ניתן לקרוא את ה-locale של הבקשה רק באופן אסינכרוני, דרך `headers()` ו-`cookies()`. השתמש ב-[`await getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getIntlayer.md), הממתין לו באותו אופן שבו `getLocale()` מתוך `next-intlayer/server` פועל:
 
-- [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getIntlayerAsync.md)
+- [`await getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getIntlayer.md)
 
 ```tsx
-import { getIntlayerAsync } from "intlayer";
+import { getIntlayer } from "intlayer";
 
 export const generateMetadata = async () => {
-  const { title } = await getIntlayerAsync("app"); // ה-locale של הבקשה
+  const { title } = await getIntlayer("app"); // ה-locale של הבקשה
 
   return { title };
 };

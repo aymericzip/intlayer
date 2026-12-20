@@ -58,8 +58,7 @@ export default config;
 
 ### עבור Next.js
 
-```tsx
-// src/IntlayerProvider.tsx
+```tsx fileName="src/IntlayerProvider.tsx"
 import {
   IntlayerClientProvider,
   type IntlayerClientProviderProps,

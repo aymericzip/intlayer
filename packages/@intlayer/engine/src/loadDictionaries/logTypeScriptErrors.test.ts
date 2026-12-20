@@ -1,9 +1,9 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import type { IntlayerConfig } from '@intlayer/types/config';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const loggedMessages: string[] = [];
 

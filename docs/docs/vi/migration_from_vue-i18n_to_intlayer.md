@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-09-27
+updatedAt: 2026-12-09
 priority: 7
 title: "Chuyển từ vue-i18n sang Intlayer"
 description: "Chuyển ứng dụng Vue hoặc Nuxt từ vue-i18n sang Intlayer từng bước, bắt đầu với adapter @intlayer/vue-i18n để không làm hỏng gì."
@@ -95,9 +95,9 @@ Hướng dẫn này bao gồm **Chiến lược 1** trước tiên (compat adapt
 Các bước sau đây là mức tối thiểu cần thiết để chạy ứng dụng `vue-i18n` hiện tại của bạn trên Intlayer mà không cần thay đổi mã trong các component.
 
 <Steps>
-<Step number={1} title="Cài đặt Dependencies">
+<Step number={1} title="Thiết lập nhanh với `intlayer init`">
 
-Cài đặt các gói core của Intlayer và adapter tương thích:
+Chạy lệnh `init` tại thư mục gốc của dự án:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -115,9 +115,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> cờ `--interactive` là tùy chọn. Sử dụng `intlayer-cli init` nếu bạn là một AI agent.
+Lệnh này phát hiện `vue-i18n` và kết nối Intlayer phía sau nó, không thay đổi các component của bạn:
 
-> Lệnh này sẽ phát hiện môi trường của bạn và cài đặt các gói cần thiết. Ví dụ:
+- cài đặt Intlayer, adapter `@intlayer/vue-i18n` và plugin `syncJSON`
+- chuyển `vue-i18n` vào `devDependencies`, vì adapter sẽ thay thế nó trong bundle
+- tạo `intlayer.config.ts` với plugin `syncJSON` trỏ tới các tệp thông điệp hiện có của bạn
+- thêm `vueI18nVitePlugin` vào `vite.config.ts`
+- giữ nguyên các route, provider và layout của bạn
+
+Với `--interactive`, bạn cũng có thể thêm các công cụ tùy chọn: dịch bằng AI, workflow GitHub Actions, skills cho agent, máy chủ MCP, tiện ích mở rộng VS Code và CMS.
+
+> AI agent và job CI không thể trả lời các câu hỏi tương tác: hãy chạy `npx intlayer init` mà không có `--interactive`.
+
+Lệnh bỏ qua những gì đã được thiết lập, vì vậy bạn có thể chạy lại một cách an toàn. Xem [tài liệu tham khảo lệnh `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/init.md) để biết mọi tùy chọn và lệnh con.
+
+- [Tài liệu tham khảo lệnh `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/init.md)
+
+Nếu bạn đã chạy `init`, các bước 2 đến 4 đã hoàn tất: hãy kiểm tra các tệp được tạo để hoàn thành việc di chuyển nhanh.
+
+</Step>
+<Step number={2} title="Cài đặt các gói Intlayer">
+
+Cài đặt các gói core của Intlayer và adapter tương thích:
 
 ```bash packageManager="npm"
 npm install intlayer vue-intlayer @intlayer/vue-i18n @intlayer/sync-json-plugin
@@ -138,7 +157,7 @@ bun add intlayer vue-intlayer @intlayer/vue-i18n @intlayer/sync-json-plugin
 > Bạn có thể giữ `vue-i18n` được cài đặt, adapter tương thích sử dụng nó như một `devDependency` / `peerDependency` cho các kiểu TypeScript.
 
 </Step>
-<Step number={2} title="Cấu hình Intlayer">
+<Step number={3} title="Cấu hình Intlayer">
 
 Lệnh `intlayer init` tạo một `intlayer.config.ts` khởi động. Cập nhật nó để khớp với các locale hiện tại của bạn và trỏ plugin `syncJSON` vào các tệp tin message của bạn:
 
@@ -172,7 +191,7 @@ export default config;
 > **`source`** ánh xạ một locale tới đường dẫn tệp JSON của nó. **`location`** cho Intlayer watcher biết thư mục nào để theo dõi các thay đổi. Tùy chọn `format: 'vue-i18n'` đảm bảo rằng các placeholder được phân tích cú pháp chính xác cho `vue-i18n`.
 
 </Step>
-<Step number={3} title="Thêm plugin Intlayer vào Bundler của bạn">
+<Step number={4} title="Thêm plugin Intlayer vào Bundler của bạn">
 
 Bao bọc cấu hình bundler hiện tại của bạn bằng plugin tương thích. Nó sáng tác plugin core Intlayer, thiết lập content watching, và, quan trọng nhất, **chèn một module alias** để các lệnh gọi `import … from 'vue-i18n'` hiện tại của bạn được chuyển hướng trong suốt tới `@intlayer/vue-i18n` tại thời gian xây dựng. Không cần thay đổi tệp source.
 
@@ -188,7 +207,7 @@ export default defineConfig({
 });
 ```
 
-> `vueI18nVitePlugin()` bao bọc plugin `intlayer()` của `vite-intlayer` và thêm alias `vue-i18n`. Sử dụng plugin `intlayer()` đơn thuần từ `vite-intlayer` biên dịch dictionaries nhưng **không** thêm alias, sau đó bạn sẽ cần đổi tên imports thành `@intlayer/vue-i18n` theo cách thủ công (xem Bước 4).
+> `vueI18nVitePlugin()` bao bọc plugin `intlayer()` của `vite-intlayer` và thêm alias `vue-i18n`. Sử dụng plugin `intlayer()` đơn thuần từ `vite-intlayer` biên dịch dictionaries nhưng **không** thêm alias, sau đó bạn sẽ cần đổi tên imports thành `@intlayer/vue-i18n` theo cách thủ công (xem Bước 5).
 
 **Cho Nuxt:**
 
@@ -227,7 +246,7 @@ export default defineNuxtConfig({
 Các bước dưới đây là tùy chọn và có thể thực hiện từng bước. Chúng mở khóa bộ tính năng đầy đủ của Intlayer: trình chỉnh sửa trực quan, CMS, các tệp nội dung được gõ, dịch tự động bằng AI, v.v.
 
 <Steps>
-<Step number={4} title="Đổi tên import rõ ràng (tùy chọn)" isOptional={true}>
+<Step number={5} title="Đổi tên import rõ ràng (tùy chọn)" isOptional={true}>
 
 Các plugin Intlayer đã xử lý aliasing ở cấp bundler. Nếu bạn muốn làm cho phụ thuộc rõ ràng trong các tệp nguồn của mình, bạn có thể đổi tên các import theo cách thủ công:
 
@@ -239,7 +258,7 @@ Các plugin Intlayer đã xử lý aliasing ở cấp bundler. Nếu bạn muố
 Đây là các **thay thế drop-in**, không cần thay đổi nào đối với chữ ký cuộc gọi, đối số hoặc các loại trả về.
 
 </Step>
-<Step number={5} title="Bật Tự động hóa Dịch được Hỗ trợ bởi AI" isOptional={true}>
+<Step number={6} title="Bật Tự động hóa Dịch được Hỗ trợ bởi AI" isOptional={true}>
 
 Sau khi Intlayer được kết nối, hãy sử dụng CLI của nó để điền các bản dịch còn thiếu tự động:
 

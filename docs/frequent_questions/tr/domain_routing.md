@@ -55,8 +55,7 @@ Tüm domainler aynı uygulama paketine yönleniyorsa, host'u çalışma zamanın
 
 ### Next.js için
 
-```tsx
-// src/IntlayerProvider.tsx
+```tsx fileName="src/IntlayerProvider.tsx"
 import {
   IntlayerClientProvider,
   type IntlayerClientProviderProps,

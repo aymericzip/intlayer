@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-18
-updatedAt: 2026-09-27
+updatedAt: 2026-12-12
 priority: 9
 title: "Nuxt i18n - Полное руководство по переводу вашего приложения"
 description: "Настройка Intlayer в Nuxt: типизированный контент по компонентам, маршрутизация и определение локали, локализованные SEO-метатеги и многоязычная карта сайта."
@@ -19,6 +19,9 @@ applicationTemplate: https://github.com/aymericzip/intlayer-nuxt-4-template
 applicationShowcase: https://intlayer-nuxt-4-template.vercel.app
 youtubeVideo: https://www.youtube.com/watch?v=nhUcUAVQ6eQ
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "Использование `localize` для локализованных ссылок и навигации"
   - version: 8.9.0
     date: 2026-05-04
     changes: "Обновление использования API useIntlayer в Solid для прямого доступа к свойствам"
@@ -123,9 +126,9 @@ Intlayer это больше, чем просто решение i18n. Он пр
 Смотрите [Шаблон приложения](https://github.com/aymericzip/intlayer-nuxt-4-template) на GitHub.
 
 <Steps>
-<Step number={1} title="Установка зависимостей">
+<Step number={1} title="Быстрая настройка с `intlayer init`">
 
-Установите необходимые пакеты с помощью npm:
+Запустите команду `init` в корне вашего проекта:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -143,9 +146,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> флаг `--interactive` не является обязательным. Используйте `intlayer-cli init`, если вы являетесь ИИ-агентом.
+Она определяет ваш фреймворк и пакетный менеджер, а затем:
 
-> Эта команда определит вашу среду и установит необходимые пакеты. Например:
+- устанавливает пакеты Intlayer для вашего стека
+- создаёт файл конфигурации `intlayer.config.ts`
+- добавляет типы Intlayer в `tsconfig.json` и `.intlayer` в `.gitignore`
+- добавляет модуль `nuxt-intlayer` в `nuxt.config.ts`
+- подключает плагины Intlayer для линтера и Prettier, если в проекте используются ESLint, oxlint или Prettier
+
+С флагом `--interactive` она также спрашивает, как локаль отображается в ваших URL и как вы объявляете контент, а затем предлагает дополнительные инструменты: перевод с помощью ИИ, workflows GitHub Actions, skills для агентов, MCP-сервер, расширение VS Code и CMS.
+
+> ИИ-агенты и CI-задачи не могут отвечать на вопросы в терминале: запускайте `npx intlayer init` без `--interactive`.
+
+Команда пропускает то, что уже настроено, поэтому её можно безопасно запускать повторно. Все опции и подкоманды описаны в [справке по команде `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/init.md).
+
+- [Справка по команде `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/init.md)
+
+Если вы запустили `init`, шаги 2–4 уже выполнены: проверьте созданные файлы и добавьте свои локали в `intlayer.config.ts`, затем переходите к шагу 5.
+
+</Step>
+<Step number={2} title="Установка пакетов Intlayer">
+
+Установите пакеты с помощью вашего пакетного менеджера:
 
 ```bash packageManager="npm"
 npm install intlayer vue-intlayer
@@ -178,7 +200,7 @@ bun add --dev nuxt-intlayer
   Модуль Nuxt, который интегрирует Intlayer с приложениями Nuxt. Он обеспечивает автоматическую настройку, middleware для определения локали, управление cookie и перенаправление URL.
 
 </Step>
-<Step number={2} title="Конфигурация вашего проекта">
+<Step number={3} title="Конфигурация вашего проекта">
 
 ### Архитектура
 
@@ -188,8 +210,8 @@ bun add --dev nuxt-intlayer
 .
 ├── app.vue                           # Root component
 ├── components
-│   ├── Links.vue
-│   └── LocaleSwitcher.vue
+│   ├── LocaleSwitcher.vue
+│   └── LocalizedLink.ts
 ├── composables
 │   └── useI18nHTMLAttributes.ts
 ├── content
@@ -233,7 +255,7 @@ export default config;
 - [документации по конфигурации](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/configuration.md)
 
 </Step>
-<Step number={3} title="Интеграция Intlayer в вашу конфигурацию Nuxt">
+<Step number={4} title="Интеграция Intlayer в вашу конфигурацию Nuxt">
 
 Добавьте модуль intlayer в вашу конфигурацию Nuxt:
 
@@ -249,7 +271,7 @@ export default defineNuxtConfig({
 > Модуль `nuxt-intlayer` автоматически обрабатывает интеграцию Intlayer с Nuxt. Он настраивает построение деклараций контента, отслеживает файлы в режиме разработки, предоставляет middleware для определения локали и управляет локализованной маршрутизацией.
 
 </Step>
-<Step number={4} title="Объявите ваш контент">
+<Step number={5} title="Объявите ваш контент">
 
 Создайте и управляйте вашими декларациями контента для хранения переводов:
 
@@ -287,7 +309,7 @@ export default content;
 - [документации по декларации контента](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/content_file.md)
 
 </Step>
-<Step number={5} title="Использование Intlayer в вашем коде">
+<Step number={6} title="Использование Intlayer в вашем коде">
 
 Получайте доступ к вашим словарям контента по всему приложению Nuxt, используя композицию `useIntlayer`:
 
@@ -357,7 +379,7 @@ Intlayer предлагает различные API для доступа к в
   - Или используйте `const { myContent } = useIntlayer("myContent");` и `{{ myContent}}` / `<myContent/>` для деструктуризации контента.
 
 </Step>
-<Step number={6} title="Изменение языка вашего контента" isOptional={true}>
+<Step number={7} title="Изменение языка вашего контента" isOptional={true}>
 
 Чтобы изменить язык вашего контента, вы можете использовать функцию `setLocale`, предоставляемую композаблом `useLocale`. Эта функция позволяет установить локаль приложения и обновить контент соответственно.
 
@@ -402,7 +424,7 @@ const { locale, availableLocales, setLocale } = useLocale();
 ```
 
 </Step>
-<Step number={7} title="Добавьте локализованный роутинг в ваше приложение" isOptional={true}>
+<Step number={8} title="Добавьте локализованный роутинг в ваше приложение" isOptional={true}>
 
 Nuxt автоматически обрабатывает локализованный роутинг при использовании модуля `nuxt-intlayer`. Это создает маршруты для каждого языка автоматически на основе структуры вашего каталога страниц.
 
@@ -477,50 +499,77 @@ useHead({
 - Перенаправляет пользователей на соответствующий локализованный URL
 
 </Step>
-<Step number={8} title="Создание локализованного компонента ссылок" isOptional={true}>
+<Step number={9} title="Создание локализованного компонента ссылок" isOptional={true}>
 
-Чтобы навигация вашего приложения учитывала текущую локаль, вы можете создать пользовательский компонент `Links`. Этот компонент автоматически добавляет префикс текущего языка к внутренним URL, что важно для **SEO и обнаруживаемости страниц**.
+<Tabs group="localized-link">
+  <Tab label="Компонент" value="component">
 
-```vue fileName="components/Links.vue"
-<script setup lang="ts">
-import { getLocalizedUrl } from "intlayer";
+Компонент, который локализует адрес назначения с помощью `localizeHref`:
+
+```ts fileName="components/LocalizedLink.ts"
+import { NuxtLink } from "#components";
+import { localizeHref } from "intlayer";
 import { useLocale } from "vue-intlayer";
 
-interface Props {
-  href: string;
-  locale?: string;
-}
+export default defineComponent({
+  props: { to: { type: String, required: true } },
+  setup: (props, { slots }) => {
+    const { locale } = useLocale();
 
-const props = defineProps<Props>();
-
-const { locale: currentLocale } = useLocale();
-
-// Вычисляем итоговый путь
-const finalPath = computed(() => {
-  // 1. Проверяем, является ли ссылка внешней
-  const isExternal = /^https?:\/\//.test(props.href || "");
-
-  // 2. Если внешняя, возвращаем как есть (NuxtLink обрабатывает генерацию тега <a>)
-  if (isExternal) return props.href;
-
-  // 3. Если ссылка внутренняя, локализуем URL
-  const targetLocale = props.locale || currentLocale.value;
-  return getLocalizedUrl(props.href, targetLocale);
+    return () =>
+      h(NuxtLink, { to: localizeHref(props.to, locale.value) }, slots);
+  },
 });
-</script>
-
-<template>
-  <NuxtLink :to="finalPath" v-bind="$attrs">
-    <slot />
-  </NuxtLink>
-</template>
 ```
+
+- Внешние ссылки, относительные пути (`#faq`, `../`) и файлы (`/logo.png`) остаются без изменений.
+
+В коде локализуйте адрес назначения так же. С хуком ниже `navigate("/about")` ведёт на `/fr/about`:
+
+```ts fileName="composables/useLocalizedNavigate.ts"
+import { localizeHref } from "intlayer";
+import { useLocale } from "vue-intlayer";
+
+export const useLocalizedNavigate = () => {
+  const { locale } = useLocale();
+
+  return (to: string) => navigateTo(localizeHref(to, locale.value));
+};
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+Оберните `NuxtLink` в `localize`: пропсы и типы сохраняются, а внутренние URL локализуются для текущей локали. Франкоязычный пользователь, кликнувший по `/about`, попадёт на `/fr/about`.
+
+```ts fileName="components/LocalizedLink.ts"
+import { NuxtLink } from "#components";
+import { localize } from "vue-intlayer/navigation";
+
+export default localize(NuxtLink);
+```
+
+- Внешние ссылки, относительные пути (`#faq`, `../`) и файлы (`/logo.png`) остаются без изменений.
+- Передайте `locale`, чтобы сослаться на другую локаль: `<LocalizedLink to="/about" locale="es">` ведёт на `/es/about`.
+
+Для навигации из кода оберните `navigateTo` из Nuxt в `localize`: `localizedNavigateTo("/about")` ведёт на `/fr/about`.
+
+```ts fileName="utils/localizedNavigateTo.ts"
+import { navigateTo } from "#imports";
+import { localize } from "vue-intlayer/navigation";
+
+export const localizedNavigateTo = localize(navigateTo);
+```
+
+  </Tab>
+
+</Tabs>
 
 Затем используйте этот компонент по всему вашему приложению:
 
 ```vue fileName="layouts/default.vue"
 <script setup lang="ts">
-import Links from "~/components/Links.vue";
+import LocalizedLink from "~/components/LocalizedLink";
 import LocaleSwitcher from "~/components/LocaleSwitcher.vue";
 </script>
 
@@ -533,8 +582,8 @@ import LocaleSwitcher from "~/components/LocaleSwitcher.vue";
       <slot />
     </main>
 
-    <Links href="/">Главная</Links>
-    <Links href="/about">О нас</Links>
+    <LocalizedLink to="/">Главная</LocalizedLink>
+    <LocalizedLink to="/about">О нас</LocalizedLink>
   </div>
 </template>
 ```
@@ -546,7 +595,7 @@ import LocaleSwitcher from "~/components/LocaleSwitcher.vue";
 > - История браузера корректно работает с URL, содержащими префикс локали
 
 </Step>
-<Step number={9} title="Работа с метаданными и SEO" isOptional={true}>
+<Step number={10} title="Работа с метаданными и SEO" isOptional={true}>
 
 Nuxt предоставляет отличные возможности для SEO через композицию `useHead` (автоматически импортируется). Вы можете использовать Intlayer для обработки локализованных метаданных, используя аксессоры `.raw` или `.value` для получения примитивного строкового значения:
 
@@ -651,7 +700,7 @@ Layouts в Nuxt позволяют определить общую структ�
 
 ```vue fileName="layouts/default.vue"
 <script setup lang="ts">
-import Links from "~/components/Links.vue";
+import LocalizedLink from "~/components/LocalizedLink";
 import LocaleSwitcher from "~/components/LocaleSwitcher.vue";
 </script>
 
@@ -664,13 +713,13 @@ import LocaleSwitcher from "~/components/LocaleSwitcher.vue";
       <slot />
     </main>
 
-    <Links href="/">Главная</Links>
-    <Links href="/about">О нас</Links>
+    <LocalizedLink to="/">Главная</LocalizedLink>
+    <LocalizedLink to="/about">О нас</LocalizedLink>
   </div>
 </template>
 ```
 
-Компонент `Links` (показан ниже) гарантирует, что внутренние навигационные ссылки автоматически локализуются.
+Компонент `LocalizedLink` (показан ниже) гарантирует, что внутренние навигационные ссылки автоматически локализуются.
 
 </Step>
 
@@ -796,12 +845,12 @@ import LocaleSwitcher from "~/components/LocaleSwitcher.vue";
 </Question>
 <Question title="Как обрабатывать SEO-метаданные и теги hreflang в Nuxt?">
 
-Шаг 9 этого руководства охватывает это. Локализованные метаданные `useHead` берутся из ваших словарей, а `getMultilingualUrls` строит альтернативы `hreflang` для каждой объявленной локали, включая `x-default`, что также питает локализованную карту сайта.
+Шаг 10 этого руководства охватывает это. Локализованные метаданные `useHead` берутся из ваших словарей, а `getMultilingualUrls` строит альтернативы `hreflang` для каждой объявленной локали, включая `x-default`, что также питает локализованную карту сайта.
 
 </Question>
 <Question title="Как создать переключатель локали, который сохраняет текущую страницу?">
 
-Используйте `useLocale` для активной и доступных локалей и локализованный компонент ссылки из шага 8, чтобы навигация оставалась на текущем языке. `getLocalizedUrl` переписывает текущий путь на целевую локаль, поэтому переключение языка оставляет читателя на том же маршруте.
+Используйте `useLocale` для активной и доступных локалей и локализованный компонент ссылки из шага 9, чтобы навигация оставалась на текущем языке. `getLocalizedUrl` переписывает текущий путь на целевую локаль, поэтому переключение языка оставляет читателя на том же маршруте.
 
 </Question>
 <Question title="Как автоматически перевести приложение Nuxt с помощью ИИ?">

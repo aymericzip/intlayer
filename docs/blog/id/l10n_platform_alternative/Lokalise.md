@@ -1,13 +1,15 @@
 ---
 createdAt: 2025-12-18
-updatedAt: 2026-09-27
+updatedAt: 2026-12-10
 priority: 8
-title: "Alternatif open source untuk Lokalise dalam lokalisasi"
-description: "Lokalise dibandingkan dengan Intlayer, sistem manajemen terjemahan open source: alur kerja, integrasi developer, terjemahan AI, dan harga."
+title: "Alternatif Lokalise Open Source untuk Aplikasi JavaScript"
+description: "Lokalise kini menagih berdasarkan kata yang diproses, termasuk AI. Intlayer adalah alternatif open source untuk aplikasi JS: self-hosted, key AI Anda sendiri, konten bertipe."
 keywords:
-  - L10n
+  - alternatif lokalise
+  - pesaing lokalise
+  - harga lokalise
+  - alternatif lokalise open source
   - TMS
-  - Lokalise
 slugs:
   - blog
   - l10n-platform-alternative
@@ -15,68 +17,125 @@ slugs:
 history:
   - version: 7.5.0
     date: 2025-12-18
-    changes: Initial version
+    changes: Versi awal
 author: aymericzip
+youtubeVideo: https://www.youtube.com/watch?v=UDDTnirwi_4
 ---
 
-# Alternatif L10n Sumber Terbuka untuk Lokalise (TMS)
+# Alternatif Lokalise open source untuk aplikasi JavaScript
+
+Lokalise dikenal sebagai sistem manajemen terjemahan (TMS) yang tidak keberatan dipakai developer: editor yang rapi, API yang solid, plugin Figma, dan pembaruan over-the-air untuk aplikasi mobile. Untuk tim produk yang merilis web, iOS, dan Android dari satu set key, Lokalise masih melakukannya dengan baik.
+
+Lokalise kini menagih berdasarkan processed words, dan terjemahan AI ikut dihitung. Jika AI menghasilkan sebagian besar terjemahan Anda, Anda membayar tarif per kata dari paket Anda untuk pekerjaan yang jauh lebih murah di penyedia model.
 
 ## Daftar isi
 
 <TOC/>
 
-## Sistem Manajemen Terjemahan
+## Jawaban singkat
 
-Sistem Manajemen Terjemahan (Translation Management System, TMS) adalah platform perangkat lunak yang dirancang untuk mengotomatisasi dan merampingkan proses terjemahan dan lokalisasi (L10n). Secara tradisional, sebuah TMS berfungsi sebagai hub terpusat di mana konten diunggah, diorganisir, dan ditugaskan kepada penerjemah manusia. Ia mengelola alur kerja, menyimpan translation memories (untuk menghindari menerjemahkan ulang kalimat yang sama dua kali), dan menangani pengiriman berkas terjemahan kembali kepada pengembang atau manajer konten.
+Tetap gunakan Lokalise jika:
 
-Pada hakikatnya, TMS secara historis menjadi jembatan antara kode teknis (tempat string berada) dan ahli bahasa manusia (yang memahami budaya).
+- Anda merilis aplikasi iOS dan Android native dan mengandalkan pembaruan string over-the-air;
+- desainer menggarap teks di Figma sebelum developer menulis kode;
+- Anda ingin platform yang di-host tanpa infrastruktur yang perlu dikelola.
 
-## Lokalise
+Pertimbangkan Intlayer jika:
 
-Lokalise adalah pemain penting dalam lanskap TMS modern. Didirikan pada 2017, layanan ini hadir untuk mengganggu pasar dengan fokus besar pada developer experience (DX) dan integrasi desain. Tidak seperti pesaing lama, Lokalise mengutamakan UI yang mulus, API yang kuat, dan integrasi dengan alat seperti Figma dan GitHub untuk mengurangi gesekan saat memindahkan berkas bolak-balik.
+- produk Anda adalah aplikasi web yang dibangun dengan React, Next.js, Vue, Nuxt, Svelte, Angular, atau framework JavaScript lain;
+- AI mengerjakan sebagian besar terjemahan dan yang Anda bayar sebenarnya adalah kuota processed words;
+- Anda ingin konten bertipe di dalam codebase, atau perlu self-host.
 
-Kesuksesannya dibangun dari menjadi TMS yang "ramah pengembang", mengotomatisasi ekstraksi dan penyisipan string untuk membebaskan waktu engineering. Ia secara efektif menyelesaikan masalah _continuous localization_ bagi tim teknologi yang bergerak cepat yang ingin menyingkirkan email spreadsheet manual.
+## Cara Lokalise menagih sekarang
 
-## Intlayer
+Paket Lokalise didasarkan pada processed words, bukan key atau kursi. Menurut pusat bantuannya, sebuah kata dihitung ketika suatu operasi membuat atau memperbarui konten di bahasa dasar atau bahasa target, baik secara manual, lewat impor, oleh AI, maupun oleh terjemahan mesin. Key yang dihapus lalu diimpor lagi dihitung lagi.
 
-Intlayer dikenal terutama sebagai solusi i18n, tetapi juga mengintegrasikan headless CMS. Berbeda dengan Lokalise, yang berperan sebagian besar sebagai alat sinkronisasi eksternal untuk string Anda, Intlayer berada lebih dekat ke kode Anda. Ia mengontrol seluruh stack, dari bundling layer hingga penyampaian konten jarak jauh, menghasilkan alur konten yang lebih mulus dan efisien.
+Paket yang tercantum di halaman harga Lokalise pada 10 Desember 2026:
 
-## Mengapa paradigma berubah sejak hadirnya AI?
+| Paket      | Harga             |
+| :--------- | :---------------- |
+| Explorer   | $149/bulan        |
+| Growth     | $379/bulan        |
+| Advanced   | $1.049/bulan      |
+| Enterprise | sesuai permintaan |
 
-Lokalise menyempurnakan sisi "DevOps" dari lokalisasi, memindahkan string secara otomatis. Namun, hadirnya Large Language Models (LLMs) telah secara fundamental menggeser paradigma lokalisasi. Bottleneck-nya tidak lagi _memindahkan_ string; melainkan _menghasilkannya_.
+Bagi tim yang menerjemahkan dengan AI terlebih dahulu, setiap perubahan teks sumber yang memicu putaran AI baru akan menghitung kata lagi, dan harga terjemahan AI mengikuti paket, bukan biaya model yang sebenarnya.
 
-Dengan LLM, biaya terjemahan telah merosot, dan kecepatannya meningkat secara eksponensial. Peran tim lokalisasi bergeser dari "mengelola penerjemah" menjadi "mengelola konteks dan peninjauan."
+## Siklus yang sama dengan Intlayer
 
-Walaupun Lokalise telah menambahkan fitur AI, pada dasarnya tetap merupakan platform yang dirancang untuk mengelola alur kerja manusia dan mengenakan biaya per seat atau per jumlah key. Dalam dunia yang mengutamakan AI, nilai terletak pada seberapa baik Anda dapat mengorkestrasi model AI Anda untuk menghasilkan konten yang peka konteks, bukan sekadar seberapa mudah Anda dapat menugaskan tugas ke agensi manusia.
+<iframe title="Editor Visual + CMS untuk Aplikasi Web Anda: Penjelasan Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/UDDTnirwi_4?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
-Saat ini, alur kerja yang paling efisien adalah menerjemahkan dan memposisikan halaman Anda secara global dengan AI terlebih dahulu. Kemudian, pada fase kedua, Anda menggunakan copywriter manusia untuk mengoptimalkan konten tertentu yang memiliki lalu lintas tinggi guna meningkatkan konversi setelah produk mulai menghasilkan pendapatan.
+Intlayer menjaga siklusnya tetap di dalam repo dan CI Anda:
 
-## Mengapa Intlayer merupakan alternatif yang baik untuk Lokalise?
+- Setiap komponen punya file `.content.ts` atau JSON berisi semua locale. Tipe dihasilkan otomatis, jadi `tsc` menangkap key yang hilang dan build menangkap locale yang hilang.
+- `npx intlayer fill` hanya mengirim field baru atau yang berubah ke penyedia Anda (OpenAI, Anthropic, Mistral, Gemini) atau ke model lokal lewat Ollama atau LM Studio. File journal mencatat apa yang sudah diterjemahkan, sehingga teks yang tidak berubah tidak pernah dikirim dua kali.
+- Non-developer mengedit teks di editor visual, yang berjalan di atas aplikasi Anda dan menulis perubahan kembali ke file konten. CMS menangani konten yang harus berubah tanpa deploy.
+- Anda bisa memakai cloud Intlayer, atau self-host CMS dan editor dengan Docker. Versi self-hosted berlisensi Apache-2.0, tanpa batas kursi, kata, atau proyek.
+- `intlayer scan` mengaudit halaman yang sudah di-deploy: `hreflang`, link canonical, `<html lang>`, dan konten locale lain yang bocor ke bundle JavaScript. TMS tidak memeriksa hal ini.
 
-Intlayer adalah solusi yang lahir di era AI. Ia dirancang dengan prinsip bahwa terjemahan mentah adalah komoditas, tetapi _konteks_ adalah raja.
+- [perintah fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/fill.md)
+- [editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md)
+- [panduan self-hosting](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/self_hosting.md)
+- [perintah scan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/scan.md)
 
-Lokalise sering dikritik karena tingkatan harga yang curam, yang bisa menjadi sangat mahal saat sebuah startup berkembang. Intlayer mengadopsi pendekatan yang berbeda:
+## Perbandingan
 
-1.  **Efisiensi Biaya:** Anda tidak terikat pada model harga "per key" atau "per seat" yang menghukum pertumbuhan. Dengan Intlayer, Anda membayar untuk inference Anda sendiri (BYO Key), artinya biaya Anda meningkat sejalan dengan penggunaan aktual Anda, bukan margin platform.
-2.  **Integrasi Alur Kerja:** Sementara Lokalise mengharuskan sinkronisasi berkas (bahkan jika otomatis), Intlayer memungkinkan definisi Declarative Content langsung di file komponen Anda (React, Next.js, dll.). Ini menjaga konteks tepat di samping UI, mengurangi kesalahan.
-3.  **Manajemen Visual:** Intlayer menyediakan editor visual yang berinteraksi langsung dengan aplikasi yang sedang berjalan, memastikan bahwa suntingan dilakukan dalam konteks visual penuh, sesuatu yang sering terputus pada daftar berkas TMS tradisional.
+|                    | Lokalise                                  | Intlayer                                 |
+| :----------------- | :---------------------------------------- | :--------------------------------------- |
+| Lisensi            | Proprietary                               | Apache-2.0, termasuk CMS dan editor      |
+| Hosting            | Cloud Lokalise                            | Self-host gratis, atau cloud Intlayer    |
+| Penagihan          | Processed words, per paket                | Gratis jika self-host, hanya biaya model |
+| Terjemahan AI      | Bawaan, dihitung sebagai processed words  | Key Anda sendiri atau model lokal        |
+| Sumber kebenaran   | Proyek Lokalise, disinkronkan dengan repo | Repo, opsional CMS                       |
+| Keamanan tipe      | Bergantung pada library i18n Anda         | Dihasilkan dari konten                   |
+| Tool desain        | Plugin Figma                              | Tidak ada                                |
+| Mobile             | SDK iOS dan Android, over-the-air         | Hanya React Native dan Expo              |
+| Platform           | Semua                                     | Hanya framework JavaScript               |
+| Audit i18n dan SEO | Tidak                                     | `intlayer scan`, ekstensi Chrome         |
 
-## Perbandingan berdampingan
+## Kekurangan Intlayer
 
-| Fitur             | Lokalise (Modern TMS)                         | Intlayer (AI-Native)                                    |
-| :---------------- | :-------------------------------------------- | :------------------------------------------------------ |
-| **Filosofi Inti** | Otomasi & L10n pada tahap desain.             | Mengelola logika konten & generasi AI.                  |
-| **Model Harga**   | Per seat / MAU / jumlah key (Biaya tinggi).   | Bayar untuk inference Anda sendiri (BYO Key).           |
-| **Integrasi**     | Sinkronisasi berbasis API / plugin Figma.     | Integrasi kode mendalam (Deklaratif).                   |
-| **Pembaruan**     | Delay sinkronisasi / pembuatan PR diperlukan. | Sinkronisasi instan dengan codebase atau aplikasi live. |
-| **Format Berkas** | Agnostik (Mobile, Web, Dokumen).              | Web Modern (JSON, JS, TS).                              |
-| **Pengujian**     | Alur kerja review.                            | CI / CLI / Pengujian A/B.                               |
-| **Hosting**       | SaaS (Sumber Tertutup).                       | Open Source & Dapat di-host sendiri (Docker).           |
+- Hanya mencakup framework JavaScript: tidak ada iOS atau Android native, tidak ada PHP, Ruby, Python, Java, atau .NET.
+- Tidak ada integrasi dengan tool desain, jadi teks yang ditulis di Figma harus dipindahkan secara manual.
+- Tidak ada translation memory atau pengelola glosarium. Terminologi dan gaya bahasa ditulis di prompt `applicationContext`.
+- Self-hosting butuh waktu untuk dijalankan. Jika Anda tidak ingin mengoperasikan apa pun, pakai versi cloud atau tetap di TMS yang di-host.
 
-Intlayer menawarkan solusi i18n lengkap dan serba‑ada yang memungkinkan integrasi mendalam terhadap konten Anda. Konten remote Anda dapat disinkronkan langsung dengan codebase atau aplikasi live Anda. Sebagai perbandingan, Lokalise umumnya mengandalkan pembuatan Pull Requests untuk memperbarui konten di repo Anda, yang mempertahankan pemisahan antara "content state" dan "application state."
+## Pertanyaan yang sering diajukan
 
-Selain itu, Intlayer dapat digunakan sebagai Feature Flag atau alat A/B testing, memungkinkan Anda menguji berbagai variasi konten secara dinamis. Sementara Lokalise berfokus pada memastikan kata‑kata tepat, Intlayer berfokus pada memastikan _user experience_ tepat melalui penyajian data dinamis.
+<FAQ>
 
-Lokalise sangat bagus untuk aplikasi mobile (iOS/Android) dan alur kerja yang dipimpin desain. Namun, untuk aplikasi web modern yang menggunakan framework seperti Next.js atau React, penanganan native Intlayer terhadap `.js`, `.ts`, dan kamus JSON menawarkan pengalaman pengembang (DX) yang lebih baik dengan dukungan penuh TypeScript untuk konten, memastikan Anda tidak pernah mengirimkan kunci terjemahan yang hilang lagi.
+<Question title="Untuk tim yang dipimpin developer, lebih baik library i18n open source atau TMS?">
 
-Terakhir, bagi yang memprioritaskan kedaulatan data dan kontrol, Intlayer bersifat open-source dan dapat di-host sendiri. File Docker tersedia langsung di repository, memberi Anda kepemilikan penuh atas infrastruktur lokalisasi Anda, suatu kontras tajam dengan model SaaS tertutup Lokalise.
+Untuk tim di mana developer menulis dan mereview teks, library dengan terjemahan AI di CLI biasanya lebih unggul: satu sumber kebenaran, tanpa sinkronisasi, dan tipe di setiap key. TMS layak dipakai ketika non-developer menerjemahkan sebagian besar konten, atau ketika produk mencakup platform yang tidak didukung library tersebut.
+
+</Question>
+
+<Question title="Siapa saja pesaing utama Lokalise?">
+
+TMS yang di-host: Crowdin, Phrase, Transifex, Smartling. Open source: Weblate di bawah GPL, dan Tolgee yang bersifat open core. Untuk aplikasi JavaScript yang menerjemahkan dengan AI, Intlayer menggantikan TMS dengan sebuah library, sebuah CLI, dan CMS yang bisa di-self-host.
+
+</Question>
+
+<Question title="Platform terjemahan apa yang cocok untuk startup tanpa tim ops?">
+
+Yang di-host. Dengan Intlayer, artinya versi cloud, atau CLI saja: `fill` dan `test` berjalan di CI Anda yang sudah ada tanpa server. Self-hosting gratis, tetapi backup dan upgrade menjadi tanggung jawab Anda.
+
+</Question>
+
+<Question title="Bisakah saya pindah dari Lokalise tanpa menulis ulang komponen?">
+
+Bisa. Unduh file Anda dari Lokalise, lalu gunakan adaptor kompatibilitas untuk library Anda (`react-i18next`, `next-intl`, `vue-i18n`, `react-intl`, Lingui) atau plugin sinkronisasi JSON. Komponen Anda tetap memakai API yang sekarang.
+
+- [adaptor kompatibilitas](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compat/index.md)
+- [plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/plugins/sync-json.md)
+
+</Question>
+
+</FAQ>
+
+## Bacaan lanjutan
+
+- [Alternatif Crowdin](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/l10n_platform_alternative/crowdin.md)
+- [Alternatif Phrase](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/l10n_platform_alternative/phrase.md)
+- [Mengotomatisasi terjemahan di CI/CD](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/i18n_in_ci_cd_pipelines.md)
+- [Mendeteksi terjemahan yang hilang](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/detecting_missing_translations.md)

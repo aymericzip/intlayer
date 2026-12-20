@@ -1,16 +1,8 @@
-import { useLocale } from 'react-intlayer';
-import { type NavigateOptions, type To, useNavigate } from 'react-router';
-import { locacalizeTo } from '~/components/localized-link';
+import { localize } from 'react-intlayer/navigation';
+import { useNavigate } from 'react-router';
 
-export const useLocalizedNavigate = () => {
-  const navigate = useNavigate();
-  const { locale } = useLocale();
-
-  const localizedNavigate = (to: To, options?: NavigateOptions) => {
-    const localedTo = locacalizeTo(to, locale);
-
-    navigate(localedTo, options);
-  };
-
-  return localizedNavigate;
-};
+/**
+ * React Router's `useNavigate` for the current locale:
+ * `navigate('/about')` goes to `/fr/about` in French.
+ */
+export const useLocalizedNavigate = localize(useNavigate);

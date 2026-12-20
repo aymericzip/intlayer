@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-09-27
+updatedAt: 2026-12-09
 priority: 7
 title: "Migrasi dari @nuxtjs/i18n ke Intlayer"
 description: "Migrasikan aplikasi Nuxt dari @nuxtjs/i18n ke Intlayer langkah demi langkah, dimulai dengan adaptor @intlayer/vue-i18n agar tidak ada yang rusak."
@@ -96,9 +96,9 @@ Panduan ini mencakup **Strategi 1** terlebih dahulu (drop-in compat adapter), ke
 Langkah-langkah berikut adalah persyaratan minimum untuk menjalankan aplikasi Nuxt Anda yang sudah ada di Intlayer tanpa perubahan kode di komponen Anda.
 
 <Steps>
-<Step number={1} title="Install Dependencies">
+<Step number={1} title="Penyiapan cepat dengan `intlayer init`">
 
-Install paket inti Intlayer dan adapter kompatibilitas:
+Jalankan perintah `init` di root proyek Anda:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -116,9 +116,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> flag `--interactive` bersifat opsional. Gunakan `intlayer-cli init` jika Anda adalah agen AI.
+Perintah ini mendeteksi `@nuxtjs/i18n` dan menghubungkan Intlayer di belakangnya, tanpa mengubah komponen Anda:
 
-> Perintah ini akan mendeteksi lingkungan Anda dan menginstal paket yang diperlukan. Contohnya:
+- menginstal Intlayer, adapter `@intlayer/nuxtjs-i18n`, dan plugin `syncJSON`
+- memindahkan `@nuxtjs/i18n` ke `devDependencies`, karena adapter menggantikan posisinya di bundle
+- membuat `intlayer.config.ts` dengan plugin `syncJSON` yang mengarah ke file pesan Anda yang sudah ada
+- menambahkan modul `@intlayer/nuxtjs-i18n` ke `nuxt.config.ts`
+- tidak mengubah route, provider, dan layout Anda
+
+Dengan `--interactive`, Anda juga dapat menambahkan tool opsional: terjemahan AI, workflow GitHub Actions, skill untuk agent, server MCP, ekstensi VS Code, dan CMS.
+
+> Agent AI dan job CI tidak dapat menjawab prompt: jalankan `npx intlayer init` tanpa `--interactive`.
+
+Perintah ini melewati apa yang sudah disiapkan, jadi aman untuk dijalankan ulang. Lihat [referensi perintah `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/init.md) untuk semua opsi dan sub-perintah.
+
+- [Referensi perintah `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/init.md)
+
+Jika Anda menjalankan `init`, langkah 2 hingga 4 sudah selesai: periksa file yang dihasilkan untuk menyelesaikan migrasi cepat.
+
+</Step>
+<Step number={2} title="Instal paket Intlayer">
+
+Install paket inti Intlayer dan adapter kompatibilitas:
 
 ```bash packageManager="npm"
 npm install intlayer vue-intlayer nuxt-intlayer @intlayer/vue-i18n @intlayer/sync-json-plugin
@@ -139,7 +158,7 @@ bun add intlayer vue-intlayer nuxt-intlayer @intlayer/vue-i18n @intlayer/sync-js
 > Anda dapat dengan aman menyimpan `@nuxtjs/i18n` terinstal selama migrasi, meskipun Anda akan menghapusnya dari konfigurasi Nuxt Anda segera.
 
 </Step>
-<Step number={2} title="Configure Intlayer">
+<Step number={3} title="Configure Intlayer">
 
 Perintah `intlayer init` membuat `intlayer.config.ts` pemula. Perbarui untuk mencocokkan locale yang ada dan arahkan plugin `syncJSON` ke file pesan Anda:
 
@@ -173,7 +192,7 @@ export default config;
 > **`source`** memetakan locale ke jalur file JSON-nya. **`location`** memberi tahu pengawas Intlayer folder mana yang harus dipantau untuk perubahan. Opsi `format: 'vue-i18n'` memastikan bahwa placeholder diuraikan dengan benar untuk `vue-i18n`.
 
 </Step>
-<Step number={3} title="Update Nuxt Configuration">
+<Step number={4} title="Update Nuxt Configuration">
 
 Ganti modul `@nuxtjs/i18n` dengan `nuxt-intlayer` di `nuxt.config.ts` Anda. Plugin Intlayer secara otomatis menyuntikkan alias modul, yang berarti panggilan `import { useI18n } from 'vue-i18n'` yang sudah ada dialihkan secara transparan ke `@intlayer/vue-i18n`.
 
@@ -197,7 +216,7 @@ Itulah semua untuk migrasi cepat. Aplikasi Nuxt Anda sekarang berjalan di Intlay
 Langkah-langkah di bawah ini bersifat opsional dan dapat dilakukan secara bertahap. Langkah-langkah ini membuka akses ke set fitur Intlayer lengkap: visual editor, CMS, typed content files, AI-powered translation, dan banyak lagi.
 
 <Steps>
-<Step number={4} title="Explicit import renaming (optional)" isOptional={true}>
+<Step number={5} title="Explicit import renaming (optional)" isOptional={true}>
 
 Plugin Intlayer sudah menangani aliasing di tingkat bundler. Jika Anda lebih suka membuat dependensi eksplisit di file sumber Anda, Anda dapat mengganti nama impor secara manual:
 
@@ -208,7 +227,7 @@ Plugin Intlayer sudah menangani aliasing di tingkat bundler. Jika Anda lebih suk
 Ini adalah **drop-in replacements**, tidak ada perubahan pada tanda tangan panggilan, argumen, atau jenis pengembalian yang diperlukan.
 
 </Step>
-<Step number={5} title="Enable AI-Powered Translation Automation" isOptional={true}>
+<Step number={6} title="Enable AI-Powered Translation Automation" isOptional={true}>
 
 Setelah Intlayer terhubung, gunakan CLI-nya untuk mengisi terjemahan yang hilang secara otomatis:
 

@@ -1,6 +1,6 @@
 // @vitest-environment node
+import { beforeEach, describe, expect, it, vi } from 'bun:test';
 import type { IntlayerConfig } from '@intlayer/types/config';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
   readCliSessionToken: vi.fn(),

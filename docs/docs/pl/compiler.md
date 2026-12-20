@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-11-12
+updatedAt: 2026-12-09
 priority: 8
 title: Intlayer Compiler | Zautomatyzowane wydobywanie treści dla i18n
 description: "Automatycznie wyodrębniaj treść z komponentów za pomocą kompilatora Intlayer, aby szybciej wdrażać i18n w Vite, Next.js i innych."
@@ -21,6 +21,12 @@ slugs:
   - doc
   - compiler
 history:
+  - version: 9.11.0
+    date: 2026-12-09
+    changes: "Poprawka wskazówki dotyczącej konfiguracji kompilatora przez `intlayer init --interactive`"
+  - version: 9.9.7
+    date: 2026-12-02
+    changes: "Extract `description` by default, add `extractAttributes`, `extractComponentProps` and `cache`, document module-scope strings after a locale switch"
   - version: 9.7.4
     date: 2026-11-12
     changes: "Extract single capitalized words, add intlayer-ignore comment directives"
@@ -34,9 +40,12 @@ history:
     date: 2025-11-27
     changes: "Wydanie kompilatora"
 author: aymericzip
+youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1230s
 ---
 
 # Intlayer Compiler: Zautomatyzowane wydobywanie treści dla i18n
+
+<iframe title="Wszystko o i18n: kompletny przewodnik po internacjonalizacji stron" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=1230&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 ## Czym jest Intlayer Compiler?
 
@@ -79,7 +88,7 @@ Jako alternatywę, aby zautomatyzować proces i18n przy zachowaniu pełnej kontr
 
 ## Użycie
 
-> Najszybszym sposobem na skonfigurowanie kompilatora jest interaktywna konfiguracja: uruchom `npx intlayer init --interactive` i wybierz **Compiler**. W Next.js i Vite aktywuje się automatycznie po ustawieniu `compiler.enabled` i skonfigurowaniu ścieżki `compiler.output`.
+> Najszybciej podłączysz kompilator przez `npx intlayer init --interactive`: gdy polecenie zapyta, jak deklarujesz treści, wybierz układ z plikami `.content` (wielojęzyczny lub per locale), a ustawi `compiler.output` za Ciebie. Zobacz [dokumentację polecenia `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/init.md). W Next.js i Vite kompilator włącza się automatycznie, gdy ustawione jest `compiler.enabled` i skonfigurowana ścieżka `compiler.output`.
 
 <Tabs>
  <Tab value='vite'>
@@ -274,6 +283,23 @@ const config: IntlayerConfig = {
      * Prefiks klucza słownika
      */
     dictionaryKeyPrefix: "", // Dodaj opcjonalny prefiks dla wyekstrahowanych kluczy słownika
+
+    /**
+     * Atrybuty wyodrębniane z każdego elementu, oprócz wbudowanych
+     * `title`, `description`, `placeholder`, `alt`, `aria-label` i `label`.
+     */
+    extractAttributes: ["subtitle", "tooltip"],
+
+    /**
+     * Wyodrębnia także tekstowe propsy komponentów przypominające prozę
+     * (`<SettingsRow hint="Shown in the sidebar" />`).
+     */
+    extractComponentProps: false,
+
+    /**
+     * Ponownie używaj wyodrębnienia niezmienionych komponentów między buildami.
+     */
+    cache: true,
   },
 };
 ````
@@ -336,6 +362,56 @@ Następujące właściwości można skonfigurować w bloku `compiler` pliku `int
   - _Typ_: `boolean`
   - _Domyślny_: `false`
   - _Opis_: Wskazuje, czy komponenty powinny być zapisywane po transformacji.
+
+- **extractAttributes**:
+  - _Typ_: `string[]`
+  - _Domyślny_: `undefined`
+  - _Opis_: Atrybuty wyodrębniane z każdego elementu, oprócz wbudowanych `title`, `description`, `placeholder`, `alt`, `aria-label` i `label`. Dotyczy komponentów React, Vue i Svelte.
+  - _Przykład_: `extractAttributes: ['subtitle', 'tooltip']`
+
+- **extractComponentProps**:
+  - _Typ_: `boolean`
+  - _Domyślny_: `false`
+  - _Opis_: Wyodrębnia także tekstowe propsy komponentów przypominające prozę, takie jak `<SettingsRow hint="Shown in the sidebar" />`.
+  - _Uwaga_: Dotyczy tylko elementów zaczynających się wielką literą (`SettingsRow`, `Menu.Item`) oraz wartości składających się z co najmniej dwóch słów. Propsy identyfikatorów i stylów nigdy nie są wyodrębniane: `className`, `variant`, `href`, `type`, `size`, `*Id`, `data-*`, `on*`…
+
+- **cache**:
+  - _Typ_: `boolean`
+  - _Domyślny_: `true`
+  - _Opis_: Ponownie używa wyodrębnienia komponentu, gdy od ostatniego buildu nie zmienił się ani jego kod źródłowy, ani konfiguracja kompilatora, ani jego deklaracja treści, dzięki czemu kolejny build nie wyodrębnia ponownie tych samych komponentów. Wyniki są zapisywane w `.intlayer/cache/compiler`.
+  - _Uwaga_: Edycja komponentu lub pliku treści, do którego został wyodrębniony, powoduje ponowne wyodrębnienie tylko tego komponentu. Ustaw `false`, aby wyodrębniać wszystkie komponenty przy każdym buildzie.
+
+### Wyodrębniane atrybuty
+
+W szablonach JSX, Vue i Svelte kompilator wyodrębnia wartość tekstową tych atrybutów z każdego elementu: `title`, `description`, `placeholder`, `alt`, `aria-label` i `label`.
+
+```tsx
+<SettingsRow title="Theme" description="Choose how the app looks" />
+// → <SettingsRow title={content.theme.value} description={content.chooseHowTheAppLooks.value} />
+```
+
+Dodaj kolejne atrybuty za pomocą `compiler.extractAttributes` lub pozwól kompilatorowi wybrać propsy Twoich komponentów przypominające prozę za pomocą `compiler.extractComponentProps`. Aby wykluczyć pojedynczą wartość ze słownika, oznacz ją dyrektywą `intlayer-ignore-next-line` (patrz niżej).
+
+### Teksty zadeklarowane na poziomie modułu
+
+Teksty zadeklarowane poza komponentem (stała, tablica konfiguracyjna) są odczytywane podczas ładowania modułu. Kompilator zamiast tego odczytuje ich słownik przy każdym dostępie, dzięki czemu podążają za zmianą języka:
+
+```ts fileName="src/settings/labels.ts"
+export const SETTINGS = [{ id: "theme", label: "Theme" }];
+
+// Skompilowane do:
+const content = () => getIntlayer("labels");
+export const SETTINGS = [
+  {
+    id: "theme",
+    get label() {
+      return content().theme;
+    },
+  },
+];
+```
+
+Właściwości obiektów stają się getterami, a funkcje odczytują słownik w momencie wywołania. Wartość obliczona jednorazowo na poziomie modułu, taka jak `const LABEL = "Theme"` lub tekst wewnątrz tablicy, zachowuje język z tamtej chwili. Build wypisuje te teksty w ostrzeżeniu. Przenieś je do komponentu, funkcji lub właściwości obiektu, aby podążały za zmianą języka.
 
 ### Wykluczanie tekstów z ekstrakcji
 

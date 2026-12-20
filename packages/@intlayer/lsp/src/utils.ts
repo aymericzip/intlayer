@@ -30,6 +30,41 @@ export {
   resolveComponentFilePath,
   toComponentFilePath,
 } from './compilerTextUsage';
+export {
+  collectNestedNodeDictionaryKeys,
+  formatContentPreview,
+  getValueFromPath,
+  isReactElementLike,
+  type NestedDictionaryResolver,
+  pickPreviewContent,
+  resolveIntlayerNode,
+  stripAccessorSuffix,
+} from './contentPreview';
+export {
+  collectNestedDictionaryKeys,
+  collectSourceDictionaryKeys,
+  type DictionaryKeyOccurrence,
+  findDictionaryKeyDeclaration,
+  findDictionaryKeyOccurrenceAtOffset,
+} from './dictionaryKeyOccurrences';
+export {
+  ANGULAR_INLINE_TEMPLATE_PATTERN,
+  extractScriptContent,
+  findTemplateBlock,
+} from './extractScript';
+export {
+  ALL_FIELDS_USED,
+  analyzeCompilerTextFieldUsages,
+  analyzeFileFieldUsages,
+  collectContentFieldSpans,
+  type ContentFieldSpan,
+  type FileFieldUsage,
+  findDynamicAccessParent,
+  findUnreadContentFields,
+  type TextSpan,
+  UNTRACKED_FIELDS,
+  type UnreadFieldReason,
+} from './fieldUsage';
 export { findFieldDeclaration, type OffsetSpan } from './findFieldDeclaration';
 export {
   escapeRegularExpression,
@@ -53,6 +88,7 @@ export {
   getPropertyKeyName,
   getStaticStringValue,
   getStringArgAt,
+  isParsableExpression,
   isStringLiteralNode,
   nodeContainsOffset,
   nodeEnd,
@@ -64,14 +100,22 @@ export {
 export {
   DICTIONARIES_NOT_BUILT_NOTIFICATION,
   type DictionariesNotBuiltParams,
+  type IntlayerClientFeatures,
+  type IntlayerInitializationOptions,
 } from './protocol';
 export {
+  type DictionaryKeyLister,
   type DictionaryLoader,
   type DictionaryTarget,
   findContentPath,
+  getFallbackNamespacePath,
+  getFallbackNamespaceUsages,
   getUsageTargetCandidates,
+  isFallbackNamespaceLibrary,
+  mayReadFallbackNamespaces,
   type ResolvedDictionaryTarget,
   resolveDictionaryTarget,
+  resolveDictionaryTargets,
   type UsageTarget,
 } from './resolveDictionaryTarget';
 export {

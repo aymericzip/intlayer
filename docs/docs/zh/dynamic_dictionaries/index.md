@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-10-08
+updatedAt: 2026-12-07
 priority: 8
 title: "动态字典：集合与变体"
 description: Intlayer 动态字典功能（集合与变体）的概览，用于构建灵活的、由运行时驱动的 i18n 内容。
@@ -15,12 +15,15 @@ slugs:
   - concept
   - dynamic-dictionaries
 history:
-  - version: 9.0.0
-    date: 2026-06-12
-    changes: "动态字典功能发布"
+  - version: 9.10.0
+    date: 2026-12-07
+    changes: "新增 build 优化与加载行为说明"
   - version: 9.1.0
     date: 2026-06-26
     changes: "将动态记录合并到变体中，`variant` 现在接受字符串或对象"
+  - version: 9.0.0
+    date: 2026-06-12
+    changes: "动态字典功能发布"
 author: aymericzip
 ---
 

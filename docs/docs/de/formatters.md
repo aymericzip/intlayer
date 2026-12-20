@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-10-02
+updatedAt: 2026-12-12
 priority: 8
 title: "Formatter: Zahlen, Datum und Währung nach Locale"
 description: "Formatieren Sie Zahlen, Prozente, Währungen, Datumsangaben, relative Zeit und Einheiten nach Locale mit den gecachten Intl-Helfern von Intlayer."
@@ -48,9 +48,12 @@ history:
     date: 2025-08-20
     changes: "Hinzufügen von Dienstprogrammen zur Inhaltsverwaltung (getContent, getTranslation, getIntlayer, etc.)"
 author: aymericzip
+youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=864s
 ---
 
 # Intlayer Formatierer
+
+<iframe title="Alles über i18n: Der komplette Leitfaden zur Web-Internationalisierung" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=864&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 ## Table of Contents
 
@@ -117,7 +120,6 @@ import {
   getContent,
   getTranslation,
   getIntlayer,
-  getIntlayerAsync,
 } from "intlayer";
 ```
 
@@ -504,8 +506,8 @@ Ermittelt den lokalisierten Namen eines Sprachraums in einem anderen Sprachraum:
 import { getLocaleName } from "intlayer";
 
 getLocaleName("fr", "en"); // "French"
-getLocaleName("en", "fr"); // "anglais"
-getLocaleName("de", "es"); // "alemán"
+getLocaleName("en", "fr"); // "Anglais"
+getLocaleName("de", "es"); // "Alemán"
 ```
 
 ### `getLocaleLang(locale?)`
@@ -601,16 +603,6 @@ const content = getTranslation(
   "fr",
   true
 ); // "Bonjour"
-```
-
-### `getIntlayerAsync(dictionaryKey, locale?, plugins?)`
-
-Ruft asynchron Inhalte aus einem entfernten Wörterbuch ab:
-
-```ts
-import { getIntlayerAsync } from "intlayer";
-
-const content = await getIntlayerAsync("common", "fr");
 ```
 
 ## Hinweise

@@ -2,7 +2,7 @@ import {
   parseDictionarySelector,
   resolveDictionaryArgument,
 } from '@intlayer/core/dictionaryManipulator';
-import { getIntlayer } from '@intlayer/core/interpreter';
+import { readIntlayer } from '@intlayer/core/interpreter';
 import type {
   DeclaredLocales,
   DictionaryKeys,
@@ -59,7 +59,7 @@ export const useIntlayer = <
       ? parseDictionarySelector(argument).locale
       : (argument as LocalesValues | undefined);
 
-  return getIntlayer<T, A>(
+  return readIntlayer<T, A>(
     key,
     argument as A,
     getPlugins(locale)

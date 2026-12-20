@@ -22,7 +22,7 @@ export const OrganizationEditionForm: FC = () => {
 
   const OrganizationSchema = useOrganizationSchema();
   const { mutate: updateOrganization, isPending } = useUpdateOrganization();
-  const { form, isSubmitting } = useForm(OrganizationSchema);
+  const form = useForm(OrganizationSchema);
   const { title, nameInput, editButton } = useIntlayer('organization-form');
 
   const onSubmitSuccess = (data: OrganizationFormData) => {
@@ -41,12 +41,7 @@ export const OrganizationEditionForm: FC = () => {
         <Building2 className="size-5" />
         <H3 className="mb-0">{title}</H3>
       </div>
-      <Form
-        schema={OrganizationSchema}
-        onSubmitSuccess={onSubmitSuccess}
-        className="size-full"
-        {...form}
-      >
+      <Form onSubmitSuccess={onSubmitSuccess} className="size-full" form={form}>
         <FormInput
           name="name"
           id="organization-edit-name"
@@ -61,10 +56,8 @@ export const OrganizationEditionForm: FC = () => {
           className="mt-4 w-full"
           type="submit"
           color="text"
-          disabled={
-            !isOrganizationAdmin || isSubmitting || isPending || !organization
-          }
-          isLoading={isSubmitting || isPending}
+          disabled={!isOrganizationAdmin || isPending || !organization}
+          isLoading={isPending}
           label={editButton.ariaLabel.value}
         >
           {editButton.text}

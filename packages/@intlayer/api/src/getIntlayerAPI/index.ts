@@ -7,6 +7,7 @@ import { getAnalyticsAPI } from './analytics';
 import { getAssetAPI } from './asset';
 import { getAuditAPI } from './audit';
 import { getBitbucketAPI } from './bitbucket';
+import { getBlogCommentAPI } from './blogComment';
 import { getCodebergAPI } from './codeberg';
 import { getDictionaryAPI } from './dictionary';
 import { getEditorAPI } from './editor';
@@ -39,6 +40,7 @@ interface IntlayerAPIReturn {
   ai: ReturnType<typeof getAiAPI>;
   analytics: ReturnType<typeof getAnalyticsAPI>;
   audit: ReturnType<typeof getAuditAPI>;
+  blogComment: ReturnType<typeof getBlogCommentAPI>;
   tag: ReturnType<typeof getTagAPI>;
   search: ReturnType<typeof getSearchAPI>;
   editor: ReturnType<typeof getEditorAPI>;
@@ -74,6 +76,7 @@ export const getIntlayerAPI = (
     ai: getAiAPI(authAPIOptions, resolvedConfig),
     analytics: getAnalyticsAPI(authAPIOptions, resolvedConfig),
     audit: getAuditAPI(authAPIOptions, resolvedConfig),
+    blogComment: getBlogCommentAPI(authAPIOptions, resolvedConfig),
     tag: getTagAPI(authAPIOptions, resolvedConfig),
     search: getSearchAPI(authAPIOptions, resolvedConfig),
     editor: getEditorAPI(authAPIOptions, resolvedConfig),

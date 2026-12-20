@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-01-02
-updatedAt: 2025-10-29
+updatedAt: 2026-12-10
 priority: 8
 title: "Intlayer ile next-intl JSON çevirilerini otomatikleştirin"
 description: Next.js uygulamalarında gelişmiş uluslararasılaştırma için Intlayer ve next-intl ile JSON çevirilerinizi otomatikleştirin.
@@ -58,10 +58,6 @@ Bu rehber, Intlayer'ın üstün içerik beyan sistemi avantajlarından yararlan�
 > Bu kütüphanelerin nereden geldiğini anlamak için JavaScript i18n tarihini okuyun.
 
 - [JavaScript i18n tarihi](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/history_of_i18n.md)
-
-## İçindekiler
-
-<TOC/>
 
 ## Intlayer'ı next-intl ile Kurmak için Adım Adım Rehber
 

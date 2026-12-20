@@ -1,7 +1,7 @@
+import { describe, expect, it } from 'bun:test';
 import type { Locale } from '@intlayer/types/allLocales';
 import type { ContentNode } from '@intlayer/types/dictionary';
 import { TRANSLATION } from '@intlayer/types/nodeType';
-import { describe, expect, it } from 'vitest';
 import type { ProjectAPI } from '@/types/project.types';
 import {
   computeProjectInsights,

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-12
 priority: 8
 title: "Intlayer の設定（intlayer.config.ts）"
 description: アプリケーションにIntlayerを設定する方法について説明します。ニーズに合わせてIntlayerをカスタマイズするためのさまざまな設定とオプションを理解してください。
@@ -15,6 +15,15 @@ slugs:
   - concept
   - configuration
 history:
+  - version: 9.11.0
+    date: 2026-12-08
+    changes: "`excludedPath` で test ファイルと spec ファイルをデフォルトで除外"
+  - version: 9.10.0
+    date: 2026-12-04
+    changes: "設定ファイルを継承する `preset` フィールドを追加"
+  - version: 9.9.7
+    date: 2026-12-02
+    changes: "デフォルトで `description` を抽出。`compiler.extractAttributes`、`compiler.extractComponentProps` と `compiler.cache` オプションを追加"
   - version: 9.3.3
     date: 2026-08-22
     changes: "`@intlayer/analytics` がインストールされている場合、アナリティクスをデフォルトで有効化"
@@ -117,7 +126,7 @@ history:
 author: aymericzip
 ---
 
-# Intlayer 設定ドキュメント
+# 設定
 
 ## 概要
 
@@ -152,6 +161,11 @@ import { z } from "zod";
  * 利用可能なすべてのオプションを示す Intlayer 設定ファイルの例。
  */
 const config: IntlayerConfig = {
+  /**
+   * 別の Intlayer 設定ファイルをベースに設定を作成します。
+   * パスは、それを宣言したファイルから解決されます
+   */
+  preset: "../../packages/i18n/intlayer.config.ts",
   /**
    * 国際化設定。
    */
@@ -808,9 +822,9 @@ localStorage または sessionStorage を使用する場合。
 
 **基本設定 (デフォルト)**:
 
-```typescript
+```typescript fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-// intlayer.config.ts
+
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
@@ -828,9 +842,9 @@ export default config;
 
 **GDPR 準拠設定**:
 
-```typescript
+```typescript fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-// intlayer.config.ts
+
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
@@ -860,9 +874,9 @@ export default config;
 
 **検索パラメータモード**:
 
-```typescript
+```typescript fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-// intlayer.config.ts
+
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
@@ -880,9 +894,9 @@ export default config;
 
 **カスタム保存を使用したプレフィックスなしモード**:
 
-```typescript
+```typescript fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-// intlayer.config.ts
+
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
@@ -903,8 +917,7 @@ export default config;
 
 **動的パスを使用したカスタム URL リライト**:
 
-```typescript
-// intlayer.config.ts
+```typescript fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
 import { nextjsRewrite } from "intlayer/routing";
 
@@ -940,14 +953,14 @@ export default config;
 
 ディレクトリ名、ファイル拡張子、派生設定など、アプリケーション内でのコンテンツ管理方法に関連する設定。
 
-| フィールド       | 説明                                                                                  | 型         | デフォルト                                                                                                                                                                | 例                                                                                                                                                                                    | 備考                                                                                                                                                                 |
-| ---------------- | ------------------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `watch`          | Intlayer がコンテンツ宣言ファイルの変更を監視して辞書を再生成するかどうか。           | `boolean`  | `true`                                                                                                                                                                    |                                                                                                                                                                                       |                                                                                                                                                                      |
-| `fileExtensions` | 辞書をコンパイルする際にスキャンするファイル拡張子。                                  | `string[]` | `['.content.ts', '.content.js', '.content.cjs', '.content.mjs', '.content.json', '.content.json5', '.content.jsonc', '.content.tsx', '.content.jsx']`                     | `['.data.ts', '.data.js', '.data.json']`                                                                                                                                              | カスタマイズすることで競合を回避できる場合があります。                                                                                                               |
-| `contentDir`     | コンテンツ定義ファイル (`.content.*`) が保存されているディレクトリパス。              | `string[]` | `['.']`                                                                                                                                                                   | `['src', '../../ui-library', require.resolve("@my-package/content"), '@my-package/content']`                                                                                          | コンテンツファイルの監視と辞書の再生成に使用されます。                                                                                                               |
-| `codeDir`        | コードが保存されているベースディレクトリからの相対ディレクトリパス。                  | `string[]` | `['.']`                                                                                                                                                                   | `['src', '../../ui-library']`                                                                                                                                                         | • コード変換 (プルーニング、最適化) のためにコードファイルを監視するために使用されます。<br/>• `contentDir` と分離することでパフォーマンスが向上する場合があります。 |
-| `excludedPath`   | コンテンツスキャンから除外するディレクトリ。                                          | `string[]` | `['**/node_modules/**', '**/dist/**', '**/build/**', '**/.intlayer/**', '**/.next/**', '**/.nuxt/**', '**/.expo/**', '**/.vercel/**', '**/.turbo/**', '**/.tanstack/**']` |                                                                                                                                                                                       | 未使用。将来の実装のために計画されています。                                                                                                                         |
-| `formatCommand`  | Intlayer がローカルにファイルを書き込む際のコンテンツファイルのフォーマッタコマンド。 | `string`   | `undefined`                                                                                                                                                               | `'npx prettier --write "{{file}}" --log-level silent'` (Prettier), `'npx biome format "{{file}}" --write --log-level none'` (Biome), `'npx eslint --fix "{{file}}" --quiet'` (ESLint) | • `{{file}}` はファイルパスに置き換えられます。<br/>• 未定義の場合、Intlayer は自動的に検出を試みます (prettier、biome、eslint をテスト)。                           |
+| フィールド       | 説明                                                                                  | 型         | デフォルト                                                                                                                                                                                                                                    | 例                                                                                                                                                                                                                                                     | 備考                                                                                                                                                                                                   |
+| ---------------- | ------------------------------------------------------------------------------------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `watch`          | Intlayer がコンテンツ宣言ファイルの変更を監視して辞書を再生成するかどうか。           | `boolean`  | `true`                                                                                                                                                                                                                                        |                                                                                                                                                                                                                                                        |                                                                                                                                                                                                        |
+| `fileExtensions` | 辞書をコンパイルする際にスキャンするファイル拡張子。                                  | `string[]` | `['.content.ts', '.content.js', '.content.cjs', '.content.mjs', '.content.json', '.content.json5', '.content.jsonc', '.content.tsx', '.content.jsx']`                                                                                         | `['.data.ts', '.data.js', '.data.json']`                                                                                                                                                                                                               | カスタマイズすることで競合を回避できる場合があります。                                                                                                                                                 |
+| `contentDir`     | コンテンツ定義ファイル (`.content.*`) が保存されているディレクトリパス。              | `string[]` | `['.']`                                                                                                                                                                                                                                       | `['src', '../../ui-library', require.resolve("@my-package/content"), '@my-package/content']`                                                                                                                                                           | コンテンツファイルの監視と辞書の再生成に使用されます。                                                                                                                                                 |
+| `codeDir`        | コードが保存されているベースディレクトリからの相対ディレクトリパス。                  | `string[]` | `['.']`                                                                                                                                                                                                                                       | `['src', '../../ui-library']`                                                                                                                                                                                                                          | • コード変換 (プルーニング、最適化) のためにコードファイルを監視するために使用されます。<br/>• `contentDir` と分離することでパフォーマンスが向上する場合があります。                                   |
+| `excludedPath`   | コンテンツ検索とコードスキャンから除外する glob パターン。                            | `string[]` | `['**/node_modules/**', '**/dist/**', '**/build/**', '**/.intlayer/**', '**/.next/**', '**/.nuxt/**', '**/.expo/**', '**/.vercel/**', '**/.turbo/**', '**/.tanstack/**', '**/.output/**', '**/.svelte-kit/**', '**/*.test.*', '**/*.spec.*']` | `['**/node_modules/**', '**/*.stories.*']`                                                                                                                                                                                                             | • 一致したファイルはコンテンツ定義ファイルとして読み込まれません。<br/>• VS Code 拡張機能はそれらのファイルからのコンテンツ抽出を提案しません。<br/>• 設定するとデフォルトのリストが置き換えられます。 |
+| `formatCommand`  | Intlayer がローカルにファイルを書き込む際のコンテンツファイルのフォーマッタコマンド。 | `string`   | `undefined`                                                                                                                                                                                                                                   | `'npx oxfmt "{{file}}"'` (oxfmt), `'vp fmt "{{file}}"'` (Vite+), `'npx prettier --write "{{file}}" --log-level silent'` (Prettier), `'npx biome format "{{file}}" --write --log-level none'` (Biome), `'npx eslint --fix "{{file}}" --quiet'` (ESLint) | • `{{file}}` はファイルパスに置き換えられます。<br/>• 未定義の場合、Intlayer は自動的に検出を試みます (prettier、biome、eslint をテスト)。                                                             |
 
 ### システム設定
 
@@ -1079,14 +1092,17 @@ Intlayer がアプリケーションの国際化をどのように最適化お�
 
 コンポーネントから直接辞書を抽出する Intlayer コンパイラを制御する設定。
 
-| フィールド            | 説明                                                                                                                                                                                                                                                                                                               | 型                                                                                                              | デフォルト  | 例                                                                                                                                                       | 備考                                                                                                                                                                                    |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `enabled`             | 辞書の抽出のためにコンパイラを有効にするかどうかを指定します。                                                                                                                                                                                                                                                     | `boolean` &#124; <br/> `'build-only'`                                                                           | `true`      | `'build-only'`                                                                                                                                           | `'build-only'` は起動時間を短縮するため、開発中はコンパイラをスキップします。ビルドコマンドでのみ実行されます。                                                                         |
-| `dictionaryKeyPrefix` | 抽出された辞書キーのプレフィックス。                                                                                                                                                                                                                                                                               | `string`                                                                                                        | `''`        | `'my-prefix-'`                                                                                                                                           | 競合を避けるために、(ファイル名に基づいた) 生成されたキーに追加されます。                                                                                                               |
-| `saveComponents`      | 変換後のコンポーネントを保存するかどうか。                                                                                                                                                                                                                                                                         | `boolean`                                                                                                       | `false`     |                                                                                                                                                          | • `true` の場合、元のファイルを変換後のバージョンで上書きします。<br/>• 実行後、コンパイラを削除することが可能になります。                                                              |
-| `output`              | 出力ファイルのパスを定義します。`outputDir` を上書きします。変数テンプレートをサポート: `{{fileName}}`, <br/> `{{key}}`, <br/> `{{locale}}`, <br/> `{{extension}}`, <br/> `{{componentFileName}}`, <br/> `{{componentExtension}}`, <br/> `{{format}}`, <br/> `{{componentFormat}}`, <br/> `{{componentDirPath}}`。 | `boolean` &#124; <br/> `FilePathPattern` &#124; <br/> `Partial<Record<Locale, boolean &#124; FilePathPattern>>` | `undefined` | `'./{{fileName}}{{extension}}'` <br/> `'/locales/{{locale}}/{{key}}.json'` <br/> `{ en: ({ key }) => './locales/en/${key}.json', fr: '...', es: false }` | • `./` はコンポーネントディレクトリ基準。<br/>• `/` はルート基準。<br/>• `{{locale}}` を含めるとロケールごとの生成がトリガーされます。<br/>• ロケールごとのオブジェクト記法をサポート。 |
-| `noMetadata`          | `true` の場合、出力から辞書のメタデータ (キー、コンテンツラッパー) を除外します。                                                                                                                                                                                                                                  | `boolean`                                                                                                       | `false`     | `false` → `{"key":"my-key","content":{"key":"value"}}` <br/> `true` → `{"key":"value"}`                                                                  | • i18next や ICU MessageFormat JSON 出力に有用。<br/>• `loadJSON` プラグインと組み合わせて使用。                                                                                        |
-| `dictionaryKeyPrefix` | 辞書のキープレフィックス                                                                                                                                                                                                                                                                                           | `string`                                                                                                        | `''`        |                                                                                                                                                          | 抽出された辞書キーにオプションのプレフィックスを追加します。                                                                                                                            |
+| フィールド              | 説明                                                                                                                                                                                                                                                                                                               | 型                                                                                                              | デフォルト  | 例                                                                                                                                                       | 備考                                                                                                                                                                                    |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled`               | 辞書の抽出のためにコンパイラを有効にするかどうかを指定します。                                                                                                                                                                                                                                                     | `boolean` &#124; <br/> `'build-only'`                                                                           | `true`      | `'build-only'`                                                                                                                                           | `'build-only'` は起動時間を短縮するため、開発中はコンパイラをスキップします。ビルドコマンドでのみ実行されます。                                                                         |
+| `dictionaryKeyPrefix`   | 抽出された辞書キーのプレフィックス。                                                                                                                                                                                                                                                                               | `string`                                                                                                        | `''`        | `'my-prefix-'`                                                                                                                                           | 競合を避けるために、(ファイル名に基づいた) 生成されたキーに追加されます。                                                                                                               |
+| `saveComponents`        | 変換後のコンポーネントを保存するかどうか。                                                                                                                                                                                                                                                                         | `boolean`                                                                                                       | `false`     |                                                                                                                                                          | • `true` の場合、元のファイルを変換後のバージョンで上書きします。<br/>• 実行後、コンパイラを削除することが可能になります。                                                              |
+| `output`                | 出力ファイルのパスを定義します。`outputDir` を上書きします。変数テンプレートをサポート: `{{fileName}}`, <br/> `{{key}}`, <br/> `{{locale}}`, <br/> `{{extension}}`, <br/> `{{componentFileName}}`, <br/> `{{componentExtension}}`, <br/> `{{format}}`, <br/> `{{componentFormat}}`, <br/> `{{componentDirPath}}`。 | `boolean` &#124; <br/> `FilePathPattern` &#124; <br/> `Partial<Record<Locale, boolean &#124; FilePathPattern>>` | `undefined` | `'./{{fileName}}{{extension}}'` <br/> `'/locales/{{locale}}/{{key}}.json'` <br/> `{ en: ({ key }) => './locales/en/${key}.json', fr: '...', es: false }` | • `./` はコンポーネントディレクトリ基準。<br/>• `/` はルート基準。<br/>• `{{locale}}` を含めるとロケールごとの生成がトリガーされます。<br/>• ロケールごとのオブジェクト記法をサポート。 |
+| `noMetadata`            | `true` の場合、出力から辞書のメタデータ (キー、コンテンツラッパー) を除外します。                                                                                                                                                                                                                                  | `boolean`                                                                                                       | `false`     | `false` → `{"key":"my-key","content":{"key":"value"}}` <br/> `true` → `{"key":"value"}`                                                                  | • i18next や ICU MessageFormat JSON 出力に有用。<br/>• `loadJSON` プラグインと組み合わせて使用。                                                                                        |
+| `extractAttributes`     | 組み込みの `title`、`description`、`placeholder`、`alt`、`aria-label`、`label` に加えて、すべての要素で抽出する属性。                                                                                                                                                                                              | `string[]`                                                                                                      | `undefined` | `['subtitle', 'tooltip']`                                                                                                                                | • React、Vue、Svelte のコンポーネントに適用されます。                                                                                                                                   |
+| `extractComponentProps` | コンポーネントの文章のような文字列 props も抽出します (`<SettingsRow hint="Shown in the sidebar" />`)。                                                                                                                                                                                                            | `boolean`                                                                                                       | `false`     | `true`                                                                                                                                                   | • 大文字で始まる要素で、2 語以上の値にのみ適用されます。<br/>• 識別子やスタイルの props は抽出されません: `className`、`variant`、`href`、`*Id`、`data-*`、`on*`…                       |
+| `cache`                 | 前回のビルド以降、コンポーネントのソース、コンパイラーの設定、コンテンツ宣言のいずれも変更されていない場合、その抽出結果を再利用します。                                                                                                                                                                           | `boolean`                                                                                                       | `true`      | `false`                                                                                                                                                  | • 結果は `.intlayer/cache/compiler` に保存されます。<br/>• コンポーネントまたはそのコンテンツファイルを編集すると、そのコンポーネントだけが再抽出されます。                             |
+| `dictionaryKeyPrefix`   | 辞書のキープレフィックス                                                                                                                                                                                                                                                                                           | `string`                                                                                                        | `''`        |                                                                                                                                                          | 抽出された辞書キーにオプションのプレフィックスを追加します。                                                                                                                            |
 
 ### カスタムスキーマ (Custom Schemas)
 
@@ -1107,6 +1123,11 @@ Intlayer がアプリケーションの国際化をどのように最適化お�
 <Question title="intlayer.config.ts ファイルはどこに置くべきですか？">
 
 プロジェクトのルート、`package.json` の隣です。Intlayer は `intlayer.config.js`、`intlayer.config.mjs`、`intlayer.config.cjs`、および JSON も受け入れるため、ファイルはプロジェクトが使用するモジュールシステムに一致します。
+
+</Question>
+<Question title="モノレポ内の複数のアプリで 1 つの設定を共有できますか？">
+
+はい。共通の設定（ロケール、AI プロバイダーなど）を 1 つのファイルにまとめ、各アプリの `preset` フィールドでそのファイルを指定します: `preset: "../../packages/i18n/intlayer.config.ts"`。各アプリは異なる部分だけを宣言し、その値が優先されます。
 
 </Question>
 <Question title="i18n は bundle サイズにどのくらい影響しますか？">

@@ -1,6 +1,7 @@
+import { describe, expect, it } from 'bun:test';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary } from '@intlayer/types/dictionary';
-import { describe, expect, it } from 'vitest';
+import { isModuleScopeDictionaryKey } from './moduleScopeKey';
 import {
   getComponentFilePath,
   resolveDictionaryKey,
@@ -143,5 +144,87 @@ describe('resolveDictionaryKey', () => {
         unmergedDictionaries
       )
     ).toBe('async');
+  });
+
+  it('reclaims only the owned keys of the requested kind', () => {
+    const componentFilePath = 'src/settings/panel.tsx';
+    // Module-scope dictionary first: a plain owned-key lookup would pick it
+    const unmergedDictionaries = {
+      'renamed-panel-module': [
+        createDictionary('renamed-panel-module', componentFilePath),
+      ],
+      'renamed-panel': [createDictionary('renamed-panel', componentFilePath)],
+    };
+    const filePath = `${BASE_DIR}/${componentFilePath}`;
+
+    expect(
+      resolveDictionaryKey(
+        'panel',
+        filePath,
+        configuration,
+        unmergedDictionaries,
+        new Set(),
+        (key) => !isModuleScopeDictionaryKey(key)
+      )
+    ).toBe('renamed-panel');
+
+    expect(
+      resolveDictionaryKey(
+        'panel-module',
+        filePath,
+        configuration,
+        unmergedDictionaries,
+        new Set(['renamed-panel']),
+        isModuleScopeDictionaryKey
+      )
+    ).toBe('renamed-panel-module');
+  });
+
+  describe('two components deriving the same key', () => {
+    const localizedConfiguration = {
+      ...configuration,
+      internationalization: { locales: ['en', 'fr'], defaultLocale: 'en' },
+    } as unknown as IntlayerConfig;
+
+    const createLocaleDictionary = (
+      key: string,
+      locale: string,
+      componentFilePath: string
+    ): Dictionary => ({
+      ...createDictionary(key, componentFilePath),
+      locale: locale as Dictionary['locale'],
+    });
+
+    // `fr` of src/Sidebar.tsx left under the old key by an earlier rename
+    const unmergedDictionaries = {
+      sidebar: [
+        createLocaleDictionary('sidebar', 'en', 'src/ui/sidebar.tsx'),
+        createLocaleDictionary('sidebar', 'fr', 'src/ui/sidebar.tsx'),
+        createLocaleDictionary('sidebar', 'fr', 'src/Sidebar.tsx'),
+      ],
+      sidebar1: [createLocaleDictionary('sidebar1', 'en', 'src/Sidebar.tsx')],
+    };
+
+    it('keeps the key of the component owning its default locale', () => {
+      expect(
+        resolveDictionaryKey(
+          'sidebar',
+          `${BASE_DIR}/src/ui/sidebar.tsx`,
+          localizedConfiguration,
+          unmergedDictionaries
+        )
+      ).toBe('sidebar');
+    });
+
+    it('keeps the incremented key of the other component', () => {
+      expect(
+        resolveDictionaryKey(
+          'sidebar',
+          `${BASE_DIR}/src/Sidebar.tsx`,
+          localizedConfiguration,
+          unmergedDictionaries
+        )
+      ).toBe('sidebar1');
+    });
   });
 });

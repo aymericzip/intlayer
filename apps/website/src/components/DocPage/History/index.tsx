@@ -1,3 +1,4 @@
+import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { Popover, type PopoverXAlign } from '@intlayer/design-system/popover';
 import { cn } from '@intlayer/design-system/utils';
@@ -16,12 +17,12 @@ import { Link } from '~/components/Link/Link';
  * disagree on the day and fail hydration. Pinning the zone keeps both sides on
  * the calendar day the document actually carries.
  */
-const CALENDAR_DAY_TIME_ZONE = 'UTC';
+export const CALENDAR_DAY_TIME_ZONE = 'UTC';
 
 type HistoryProps = {
   pageUrl: string;
   updatedAt: string;
-  baseUpdatedAt: string;
+  baseUpdatedAt?: string;
   history?: {
     version: string;
     date: string;
@@ -53,15 +54,20 @@ export const History: FC<HistoryProps> = ({
 
   return (
     <Popover identifier="outdated-translation">
-      <div className={cn('flex p-2', isOutdated && 'text-warning')}>
-        <Clock className="size-4" />
-      </div>
+      <Button
+        label={versionHistory.title.value}
+        Icon={Clock}
+        variant="hoverable"
+        size="icon-md"
+        color={isOutdated ? 'custom' : 'text'}
+        className={cn('p-2', isOutdated && 'text-warning')}
+      />
       <Popover.Detail
         identifier="outdated-translation"
         className="flex min-w-64 flex-1 flex-col gap-2 p-3 text-sm text-muted-foreground"
         xAlign={xAlign}
       >
-        {isOutdated && (
+        {isOutdated && baseUpdatedAt && (
           <>
             <p>
               {message.before}{' '}

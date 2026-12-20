@@ -11,7 +11,7 @@ import {
 } from '@intlayer/design-system/structured-data';
 import { createServerFn } from '@tanstack/react-start';
 import { staticFunctionMiddleware } from '@tanstack/start-static-server-functions';
-import { getIntlayerAsync, type LocalesValues, locales } from 'intlayer';
+import { getIntlayer, type LocalesValues, locales } from 'intlayer';
 import packageJson from '../../package_mock.json' with { type: 'json' };
 
 const LOGO_URL = `${Website_Home}/assets/logo.png`;
@@ -59,8 +59,8 @@ export const getSiteStructuredData = createServerFn({ method: 'GET' })
   .middleware([staticFunctionMiddleware])
   .handler(async ({ data: locale }): Promise<SiteStructuredData> => {
     const [websiteContent, organizationContent] = await Promise.all([
-      getIntlayerAsync('website-structured-data', locale),
-      getIntlayerAsync('organization-structured-data', locale),
+      getIntlayer('website-structured-data', locale),
+      getIntlayer('organization-structured-data', locale),
     ]);
 
     return {
@@ -126,7 +126,7 @@ export const getSoftwareStructuredData = createServerFn({ method: 'GET' })
   .validator((locale: string) => locale)
   .middleware([staticFunctionMiddleware])
   .handler(async ({ data: locale }): Promise<SoftwareStructuredData> => {
-    const softwareContent = await getIntlayerAsync(
+    const softwareContent = await getIntlayer(
       'software-application-structured-data',
       locale as LocalesValues
     );
@@ -161,6 +161,7 @@ export const getSoftwareStructuredData = createServerFn({ method: 'GET' })
 export const getCreativeWorkStructuredData = createServerFn({ method: 'GET' })
   .validator((locale: string) => locale)
   .middleware([staticFunctionMiddleware])
-  .handler(async ({ data: locale }) =>
-    getIntlayerAsync('creative-work-structured-data', locale)
+  .handler(
+    async ({ data: locale }) =>
+      await getIntlayer('creative-work-structured-data', locale)
   );

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-09-27
+updatedAt: 2026-11-30
 priority: 6
 title: "Servidor de lenguaje de Intlayer (LSP) para tu IDE"
 description: Descubra cómo el servidor de lenguaje de Intlayer aporta Go-to-Definition, búsqueda de referencias, vistas previas al pasar el cursor, autocompletado de claves y diagnósticos a su IDE y a su agente de IA.
@@ -19,6 +19,9 @@ slugs:
   - doc
   - lsp
 history:
+  - version: 9.9.4
+    date: 2026-11-30
+    changes: "Corrección de la configuración de Zed, vista previa de valores y soporte de Vue, Svelte y Astro"
   - version: 9.1.3
     date: 2026-08-10
     changes: "Se añaden búsqueda de referencias, hover, autocompletado y diagnósticos"
@@ -41,11 +44,15 @@ El **servidor de lenguaje de Intlayer** es una implementación del [Language Ser
 | **Hover**                        | pasar el cursor     | Previsualizar los campos de un diccionario, o el valor traducido de un campo, sin salir del archivo                      |
 | **Autocompletado**               | `"` `'` `` ` `` `.` | Sugerir las claves de diccionario declaradas dentro de un getter, y los campos de contenido tras `.` o al desestructurar |
 | **Diagnósticos**                 | automático          | Avisar cuando una clave no está declarada en ningún archivo de contenido                                                 |
+| **Vista previa de valores**      | automático          | Mostrar el valor de cada campo en la locale por defecto al final de la línea                                             |
+| **Contenido sin usar**           | automático          | Atenuar los diccionarios y campos que ningún componente lee                                                              |
 
-Merece la pena conocer dos comportamientos adicionales:
+Conviene conocer algunos comportamientos adicionales:
 
 - **Diccionarios fusionados**: una clave repartida entre varios archivos de contenido devuelve un resultado por archivo, de modo que puede navegar a cada declaración.
 - **Compatible con monorepos**: el servidor resuelve el `intlayer.config.*` _más cercano_ a cada archivo, de modo que varios proyectos en un mismo espacio de trabajo tienen cada uno sus propios diccionarios.
+- **En ambos sentidos**: en un archivo de contenido, Go-to-Definition lista los componentes que usan la clave o el campo.
+- **Vue, Svelte y Astro**: los single-file components se analizan a través de sus bloques script.
 
 ### Llamadas compatibles
 
@@ -133,29 +140,43 @@ Si Go-to-Definition sigue sin hacer nada, puede que su versión de Claude Code l
   </Tab>
   <Tab label="Zed" value="zed">
 
-Zed tiene soporte LSP nativo. Añada el servidor a sus ajustes de usuario:
+Zed solo inicia los servidores de lenguaje que registra el propio Zed o una extensión, por lo que `@intlayer/lsp` necesita la extensión **Intlayer**. Una entrada `lsp.intlayer-lsp.binary` solo en los ajustes (como `npx --yes @intlayer/lsp`) no inicia nada por sí sola.
+
+Instale **Intlayer** desde la página de extensiones de Zed. Hasta que se publique allí, instale [`apps/zed-extension`](https://github.com/aymericzip/intlayer/tree/main/apps/zed-extension) con `zed: install dev extension`. Una instalación de desarrollo compila la extensión, por lo que necesita Rust instalado mediante [rustup](https://rustup.rs) con el target `wasm32-wasip2` (`rustup target add wasm32-wasip2`).
+
+La extensión instala `@intlayer/lsp` desde npm, lo mantiene actualizado y lo inicia con el binario de Node.js propio de Zed, junto a los demás servidores de lenguaje de Zed: no hace falta ninguna configuración. Para ver los valores de los campos en el código, active los inlay hints:
+
+```json fileName="~/.config/zed/settings.json"
+{
+  "inlay_hints": {
+    "enabled": true,
+    "show_type_hints": false,
+    "show_parameter_hints": false
+  }
+}
+```
+
+`show_type_hints` y `show_parameter_hints` se aplican a todos los servidores de lenguaje. Ponerlos en `false` oculta los hints de tipos y parámetros de TypeScript y mantiene los valores de Intlayer.
+
+La extensión también registra el [servidor MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/mcp_server.md) de Intlayer, para que el agente de Zed pueda leer la documentación de Intlayer y ejecutar la CLI. Actívelo en los ajustes del Agent Panel.
+
+Para ejecutar otra build del servidor, como un checkout local, defina `lsp.intlayer-lsp.binary`. La extensión inicia entonces ese comando en lugar del paquete npm; `arguments` toma por defecto el valor `["--stdio"]`:
 
 ```json fileName="~/.config/zed/settings.json"
 {
   "lsp": {
     "intlayer-lsp": {
       "binary": {
-        "path": "npx",
-        "arguments": ["--yes", "@intlayer/lsp"]
+        "path": "/usr/local/bin/node",
+        "arguments": [
+          "/path/to/intlayer/packages/@intlayer/lsp/dist/esm/index.mjs",
+          "--stdio"
+        ]
       }
     }
-  },
-  "languages": {
-    "TypeScript": { "language_servers": ["intlayer-lsp", "..."] },
-    "TSX": { "language_servers": ["intlayer-lsp", "..."] },
-    "JavaScript": { "language_servers": ["intlayer-lsp", "..."] },
-    "Vue.js": { "language_servers": ["intlayer-lsp", "..."] },
-    "Svelte": { "language_servers": ["intlayer-lsp", "..."] }
   }
 }
 ```
-
-El marcador `"..."` mantiene los servidores de lenguaje por defecto de Zed junto al de Intlayer.
 
   </Tab>
   <Tab label="Neovim" value="neovim">
@@ -270,13 +291,14 @@ En cada petición, el servidor analiza el documento (mediante [oxc](https://oxc.
 
 ## Solución de problemas
 
-| Síntoma                                      | Causa probable                       | Solución                                                                         |
-| -------------------------------------------- | ------------------------------------ | -------------------------------------------------------------------------------- |
-| No ocurre absolutamente nada                 | El servidor no está en ejecución     | Compruebe que `@intlayer/lsp` está instalado y que su editor lo lanza            |
-| Funciona en el editor, no en Claude Code     | Plugin instalado a mitad de sesión   | Reinicie Claude Code, los servidores de lenguaje se cargan al arrancar           |
-| No se encuentran definiciones para una clave | Diccionarios sin compilar            | Ejecute `npx intlayer build`, o inicie su servidor de desarrollo                 |
-| Todas las claves marcadas como no declaradas | Configuración no resuelta            | Verifique que existe un `intlayer.config.ts` (o `.js`) en la raíz de su proyecto |
-| Se usa el proyecto equivocado en un monorepo | Falta configuración por paquete      | Añada un `intlayer.config.*` a cada paquete que declare su propio contenido      |
-| El servidor falla al arrancar                | Versión de Node.js demasiado antigua | Requiere Node.js ≥ 14.18                                                         |
+| Síntoma                                      | Causa probable                                 | Solución                                                                         |
+| -------------------------------------------- | ---------------------------------------------- | -------------------------------------------------------------------------------- |
+| No ocurre absolutamente nada                 | El servidor no está en ejecución               | Compruebe que `@intlayer/lsp` está instalado y que su editor lo lanza            |
+| Funciona en el editor, no en Claude Code     | Plugin instalado a mitad de sesión             | Reinicie Claude Code, los servidores de lenguaje se cargan al arrancar           |
+| No se encuentran definiciones para una clave | Diccionarios sin compilar                      | Ejecute `npx intlayer build`, o inicie su servidor de desarrollo                 |
+| Todas las claves marcadas como no declaradas | Configuración no resuelta                      | Verifique que existe un `intlayer.config.ts` (o `.js`) en la raíz de su proyecto |
+| Se usa el proyecto equivocado en un monorepo | Falta configuración por paquete                | Añada un `intlayer.config.*` a cada paquete que declare su propio contenido      |
+| El servidor falla al arrancar                | Versión de Node.js demasiado antigua           | Requiere Node.js ≥ 14.18                                                         |
+| No hay vista previa de valores en Zed        | Los inlay hints están desactivados por defecto | Defina `inlay_hints.enabled` como `true`                                         |
 
 En VS Code, el servidor registra en **Ver → Salida → «Intlayer LSP»**, útil para confirmar qué configuración se resolvió y cuántos diccionarios se encontraron.

@@ -1,8 +1,5 @@
 import type { OrganizationAPI } from '@intlayer/backend-contract/organization';
-import {
-  useAddOrganization,
-  useSelectOrganization,
-} from '@intlayer/design-system/api';
+import { useAddOrganization } from '@intlayer/design-system/api';
 import {
   Form,
   FormButton,
@@ -27,29 +24,22 @@ export const OrganizationCreationForm: FC<OrganizationCreationFormProps> = ({
   const organizationSchema = useOrganizationSchema();
   const { mutate: addOrganization, isPending: isAddingOrganization } =
     useAddOrganization();
-  const { mutate: selectOrganization } = useSelectOrganization();
-  const { form, isSubmitting } = useForm(organizationSchema);
+  const form = useForm(organizationSchema);
   const { nameInput, createOrganizationButton } =
     useIntlayer('organization-form');
 
   const onSubmitSuccess = (data: OrganizationFormData) =>
     addOrganization(data, {
-      onSuccess: (result: any) => {
+      onSuccess: (result) => {
         if (!result.data) return;
 
-        const organizationId = String(result.data?.id);
-
-        selectOrganization(organizationId);
+        // The backend already made it the active organization.
         onOrganizationCreated?.(result.data);
       },
     });
 
   return (
-    <Form
-      schema={organizationSchema}
-      onSubmitSuccess={onSubmitSuccess}
-      {...form}
-    >
+    <Form onSubmitSuccess={onSubmitSuccess} form={form}>
       <FormInput
         name="name"
         id="organization-name-input"
@@ -62,7 +52,7 @@ export const OrganizationCreationForm: FC<OrganizationCreationFormProps> = ({
         className="mt-4 w-full"
         type="submit"
         color="text"
-        isLoading={isSubmitting || isAddingOrganization}
+        isLoading={isAddingOrganization}
         label={createOrganizationButton.ariaLabel.value}
         Icon={Plus}
       >

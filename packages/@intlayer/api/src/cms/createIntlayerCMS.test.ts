@@ -1,5 +1,5 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
 import type { IntlayerConfig } from '@intlayer/types/config';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { dictionaryEndpoint } from '../getIntlayerAPI/dictionary';
 import { clearAccessTokenCache, createAuthManager } from './createAuthManager';
 import { createIntlayerCMS } from './createIntlayerCMS';

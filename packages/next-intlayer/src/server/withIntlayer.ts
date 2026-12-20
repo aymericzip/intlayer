@@ -1,10 +1,17 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { join, relative, resolve } from 'node:path';
 import {
   type CallerDescriptor,
+  requiresDictionaryRegistry,
   toSwcExtraCallers,
 } from '@intlayer/config/callers';
 import * as ANSIColors from '@intlayer/config/colors';
 import { COMPILER_ENABLED, IMPORT_MODE } from '@intlayer/config/defaultValues';
+import {
+  createDynamicEntryFilter,
+  resolvePackageEsmEntry,
+} from '@intlayer/config/dictionaryPreload';
 import {
   formatDictionarySelectorEnvVar,
   formatNodeTypeToEnvVar,
@@ -12,6 +19,12 @@ import {
   getConfigEnvVars,
 } from '@intlayer/config/envVars';
 import { colorize, getAppLogger } from '@intlayer/config/logger';
+import {
+  ensureNavigationAliasModule,
+  getNavigationAliasesDir,
+  type NavigationAlias,
+  nextNavigation,
+} from '@intlayer/config/navigationAliases';
 import {
   type GetConfigurationOptions,
   getConfiguration,
@@ -25,9 +38,14 @@ import {
   normalizePath,
 } from '@intlayer/config/utils';
 import { getNestedDictionaryGraph } from '@intlayer/core/dictionaryManipulator';
+import {
+  formatProxyEnabledMessage,
+  resolveProxyMode,
+} from '@intlayer/core/localization';
 import { getDictionaries } from '@intlayer/dictionaries-entry';
 import { prepareIntlayer } from '@intlayer/engine/build';
 import { logConfigDetails } from '@intlayer/engine/cli';
+import { checkLocaleRoutes } from '@intlayer/engine/localeRoutes';
 import {
   buildComponentFilesList,
   runOnce,
@@ -47,7 +65,8 @@ import {
 } from './prepareSwcOptimization';
 import {
   getIsSwcPluginSupported,
-  MINIMUM_SWC_PLUGIN_NEXT_VERSION,
+  getSwcPluginPackageSpecifier,
+  SUPPORTED_SWC_PLUGIN_NEXT_VERSIONS,
 } from './swcPluginCompatibility';
 
 export {
@@ -80,18 +99,24 @@ const getNextVersionFlags = (intlayerConfig: IntlayerConfig) => {
     isTurbopackStable: compareVersions(nextVersion, '≥', '15.3.0'),
     /**
      * Whether this Next.js release can load the `@intlayer/swc` Wasm plugin.
-     * See {@link MINIMUM_SWC_PLUGIN_NEXT_VERSION}.
+     * See {@link getIsSwcPluginSupported}.
      */
     isSwcPluginSupported: getIsSwcPluginSupported(nextVersion),
   };
 };
 
-// Check if SWC plugin is available
-const getIsSwcPluginAvailable = (intlayerConfig: IntlayerConfig) => {
+// Check if the SWC plugin binary matching this Next.js version is available
+const getIsSwcPluginAvailable = (
+  intlayerConfig: IntlayerConfig,
+  nextVersion: string
+) => {
   try {
     const requireFunction =
       intlayerConfig.build?.require ?? getProjectRequire();
-    requireFunction.resolve('@intlayer/swc');
+    // On an unsupported version, still report whether the package is installed
+    requireFunction.resolve(
+      getSwcPluginPackageSpecifier(nextVersion) ?? '@intlayer/swc'
+    );
     return true;
   } catch (_e) {
     return false;
@@ -209,6 +234,99 @@ const getExtractorLoader = (
   }
 };
 
+/** Extensions of the application files whose router imports are localized. */
+const NAVIGATION_LOADER_EXTENSIONS = ['tsx', 'jsx', 'ts', 'js'] as const;
+
+/**
+ * Before Next.js 16, Turbopack rules cannot leave `node_modules` out: `*.js`
+ * would hand every dependency file to a Node loader worker.
+ */
+const NAVIGATION_LOADER_SAFE_EXTENSIONS = ['tsx', 'jsx', 'ts'] as const;
+
+/** What the navigation loader needs, for both bundlers. */
+type NavigationLoader = {
+  loaderPath: string;
+  options: { aliases: NavigationAlias[]; outputDir: string };
+};
+
+/**
+ * Describes the loader localizing the application's router imports (see
+ * `navigationLoader`), or `null` without navigation aliases.
+ */
+const getNavigationLoader = (
+  intlayerConfig: IntlayerConfig,
+  isTurbopackEnabled: boolean,
+  navigation: WithIntlayerOptions['navigation']
+): NavigationLoader | null => {
+  const aliases = navigation === true ? nextNavigation() : navigation || [];
+
+  if (aliases.length === 0) return null;
+
+  try {
+    const loaderPath = resolvePluginPath(
+      'next-intlayer/navigation-loader',
+      intlayerConfig,
+      isTurbopackEnabled
+    );
+    const outputDir = getNavigationAliasesDir(intlayerConfig.system.mainDir);
+
+    // Written before the build: Turbopack caches its file system reads, a
+    // module the loader writes during the build would not resolve
+    for (const alias of aliases) {
+      ensureNavigationAliasModule(outputDir, alias);
+    }
+
+    return {
+      loaderPath,
+      options: { aliases: [...aliases], outputDir },
+    };
+  } catch {
+    return null;
+  }
+};
+
+/** What the dynamic entry loader needs, for both bundlers. */
+type DynamicEntryLoader = {
+  loaderPath: string;
+  /** Absolute path of the `react-intlayer/dynamic-entry` ESM build. */
+  runtimePath: string;
+  /** Matches the generated `<key>.mjs` entry points, not their JSON chunks. */
+  entryFilter: RegExp;
+};
+
+/**
+ * Describes the loader making the generated dynamic entry points wait for
+ * their locale chunk in the browser bundle (see `dynamicEntryLoader`), or
+ * `null` when the installed packages predate it.
+ *
+ * The runtime is resolved from this package, which depends on
+ * `react-intlayer`: the application may not, and must share its chunk cache.
+ */
+const getDynamicEntryLoader = (
+  intlayerConfig: IntlayerConfig,
+  isTurbopackEnabled: boolean
+): DynamicEntryLoader | null => {
+  try {
+    return {
+      loaderPath: resolvePluginPath(
+        'next-intlayer/dynamic-entry-loader',
+        intlayerConfig,
+        isTurbopackEnabled
+      ),
+      runtimePath: resolvePackageEsmEntry(
+        createRequire(import.meta.url),
+        'react-intlayer',
+        './dynamic-entry'
+      ),
+      entryFilter: createDynamicEntryFilter(
+        intlayerConfig.system.dynamicDictionariesDir
+      ),
+    };
+  } catch {
+    return null;
+  }
+};
+
 /**
  * Reports the compiler state once per command: enabled when `@intlayer/babel`
  * can run the extraction, or a recommendation to install it otherwise.
@@ -252,6 +370,62 @@ const logCompilerStatus = (
     },
     {
       cacheTimeoutMs: 1000 * 30, // 30 seconds
+    }
+  );
+};
+
+/** Entry files Next.js loads as the request proxy (`middleware` before 16). */
+const PROXY_FILE_NAMES = ['proxy', 'middleware'];
+
+const PROXY_FILE_EXTENSIONS = ['ts', 'tsx', 'mts', 'js', 'jsx', 'mjs'];
+
+/**
+ * Whether the application registers the Intlayer proxy: a `proxy` or
+ * `middleware` file, at the project root or in `src/`, importing next-intlayer.
+ */
+const getIsIntlayerProxyRegistered = (baseDir: string): boolean =>
+  [baseDir, join(baseDir, 'src')].some((directory) =>
+    PROXY_FILE_NAMES.some((fileName) =>
+      PROXY_FILE_EXTENSIONS.some((extension) => {
+        const proxyFilePath = join(directory, `${fileName}.${extension}`);
+
+        return (
+          existsSync(proxyFilePath) &&
+          readFileSync(proxyFilePath, 'utf-8').includes('next-intlayer')
+        );
+      })
+    )
+  );
+
+/**
+ * Announces the locale-routing proxy when `next start` boots.
+ *
+ * The middleware module announces itself on `next dev` only: in production it
+ * is re-evaluated on every edge cold start. The production server reads the
+ * Next config once, so the line is emitted here instead.
+ */
+const logProxyStatus = (intlayerConfig: IntlayerConfig): void => {
+  if (resolveProxyMode(intlayerConfig.routing.enableProxy) === 'disabled') {
+    return;
+  }
+
+  if (!getIsIntlayerProxyRegistered(intlayerConfig.system.baseDir)) return;
+
+  runOnce(
+    join(
+      intlayerConfig.system.baseDir,
+      '.intlayer',
+      'cache',
+      'intlayer-proxy-enabled.lock'
+    ),
+    () => {
+      // Production never suppresses the stored locale
+      getAppLogger(intlayerConfig)(formatProxyEnabledMessage(false), {
+        level: 'info',
+      });
+    },
+    {
+      cacheTimeoutMs: 1000 * 5, // dedupes the config evaluations of one boot
     }
   );
 };
@@ -301,7 +475,10 @@ const getPruneConfig = ({
 
   if (!isGteNext13) return {};
 
-  const isSwcPluginAvailable = getIsSwcPluginAvailable(intlayerConfig);
+  const isSwcPluginAvailable = getIsSwcPluginAvailable(
+    intlayerConfig,
+    nextVersion
+  );
 
   runOnce(
     join(baseDir, '.intlayer', 'cache', 'intlayer-prune-plugin-enabled.lock'),
@@ -312,15 +489,11 @@ const getPruneConfig = ({
             `Build optimization ${colorize('disabled', ANSIColors.GREY_DARK)}:`,
             colorize('@intlayer/swc', ANSIColors.GREY_LIGHT),
             colorize(
-              `cannot run on Next.js ${nextVersion} — its bundled SWC predates the`,
+              `cannot run on Next.js ${nextVersion} — no build of the plugin loads`,
               ANSIColors.GREY
             ),
-            colorize(
-              'stable Wasm plugin ABI. Upgrade to Next.js',
-              ANSIColors.GREY
-            ),
-            colorize(MINIMUM_SWC_PLUGIN_NEXT_VERSION, ANSIColors.BLUE),
-            colorize('or later to enable it.', ANSIColors.GREY),
+            colorize('in its bundled SWC. Supported: Next.js', ANSIColors.GREY),
+            colorize(SUPPORTED_SWC_PLUGIN_NEXT_VERSIONS, ANSIColors.BLUE),
           ],
           { level: 'warn' }
         );
@@ -375,7 +548,9 @@ const getPruneConfig = ({
   // build but a failed one: SWC aborts with `failed to invoke plugin`. Standing
   // down leaves the app running off the runtime dictionary registry, which the
   // transform would otherwise have emptied.
-  if (!isSwcPluginAvailable || !isSwcPluginSupported) {
+  const swcPluginSpecifier = getSwcPluginPackageSpecifier(nextVersion);
+
+  if (!isSwcPluginAvailable || !swcPluginSpecifier) {
     return {};
   }
 
@@ -420,7 +595,7 @@ const getPruneConfig = ({
       swcPlugins: [
         [
           resolvePluginPath(
-            '@intlayer/swc',
+            swcPluginSpecifier,
             intlayerConfig,
             isTurbopackEnabled
           ),
@@ -435,7 +610,12 @@ const getPruneConfig = ({
             fetchDictionariesEntryPath,
             importMode,
             filesList,
-            replaceDictionaryEntry: true,
+            // Compat call sites the plugin cannot bind (`<Trans>`, `ns:` keys,
+            // fallback namespaces, `i18n.t`) read the runtime registry, so it
+            // is only emptied when no such caller was injected.
+            replaceDictionaryEntry: !requiresDictionaryRegistry(
+              compatCallers ?? []
+            ),
             nestingDictionaryKeys,
             dictionaryModeMap,
             // Compat adapters reach the Wasm plugin as descriptors serialised
@@ -453,7 +633,30 @@ const getPruneConfig = ({
   };
 };
 
-const getCommandsEvent = () => {
+/** Next.js command the config is evaluated for. */
+export type NextCommand = 'dev' | 'build' | 'start';
+
+type CommandsEvent = {
+  isDevCommand: boolean;
+  isBuildCommand: boolean;
+  isStartCommand: boolean;
+};
+
+/**
+ * Detects the running Next.js command.
+ *
+ * An explicit `command` wins: a custom server (`node server.js`) has neither
+ * `next dev` in its argv nor a matching npm script, so detection would fail.
+ */
+export const getCommandsEvent = (command?: NextCommand): CommandsEvent => {
+  if (command) {
+    return {
+      isDevCommand: command === 'dev',
+      isBuildCommand: command === 'build',
+      isStartCommand: command === 'start',
+    };
+  }
+
   const lifecycleEvent = process.env['npm_lifecycle_event'];
   const lifecycleScript = process.env['npm_lifecycle_script'] ?? '';
 
@@ -481,8 +684,14 @@ const getCommandsEvent = () => {
 
 type WebpackParams = Parameters<NextJsWebpackConfig>;
 
-type WithIntlayerOptions = GetConfigurationOptions & {
+export type WithIntlayerOptions = GetConfigurationOptions & {
   enableTurbopack?: boolean;
+  /**
+   * Next.js command the config is built for. Detected from the CLI arguments
+   * and npm script by default; set it when running a custom server, e.g.
+   * `command: dev ? 'dev' : 'start'`.
+   */
+  command?: NextCommand;
   /**
    * Compat-adapter caller descriptors injected by a compat package's bundler
    * plugin (e.g. `@intlayer/next-intl/plugin`). They drive both the SWC
@@ -500,6 +709,19 @@ type WithIntlayerOptions = GetConfigurationOptions & {
    * no dictionary rewrite, so it leaves this unset and no rename is applied.
    */
   fieldRenameMap?: FieldRenameMapByDictionaryKey;
+
+  /**
+   * Localizes `Link` (`next/link`) and `useRouter` (`next/navigation`,
+   * `next/router`), imported as usual: the application gets them localized
+   * at build time. Dependencies keep the native ones. Takes the modules to
+   * localize instead, for other navigation libraries.
+   *
+   * @example
+   * ```ts
+   * export default withIntlayer(nextConfig, { navigation: true });
+   * ```
+   */
+  navigation?: boolean | readonly NavigationAlias[];
 };
 
 /**
@@ -527,7 +749,9 @@ const resolveConfigOptions = (
   // Respect an explicit override from the caller (idempotent on re-entry).
   if (configOptions?.env) return configOptions;
 
-  const { isDevCommand, isBuildCommand, isStartCommand } = getCommandsEvent();
+  const { isDevCommand, isBuildCommand, isStartCommand } = getCommandsEvent(
+    configOptions?.command
+  );
 
   const env = isDevCommand
     ? 'development'
@@ -566,7 +790,23 @@ export const withIntlayerSync = <T extends Partial<NextConfig>>(
 
   const intlayerConfig = getConfiguration(resolvedConfigOptions);
 
-  logConfigDetails(resolvedConfigOptions);
+  const { isBuildCommand, isDevCommand, isStartCommand } = getCommandsEvent(
+    configOptions?.command
+  );
+
+  // `next start` serves the existing build: the configuration details and
+  // compiler state were reported when it was built
+  if (isStartCommand) {
+    logProxyStatus(intlayerConfig);
+  } else {
+    logConfigDetails(resolvedConfigOptions);
+    logCompilerStatus(intlayerConfig, isDevCommand);
+
+    // The Pages Router built-in `i18n` routes locales without a segment
+    if (!nextConfig.i18n) {
+      checkLocaleRoutes(intlayerConfig);
+    }
+  }
 
   const appLogger = getAppLogger(intlayerConfig);
 
@@ -594,15 +834,11 @@ export const withIntlayerSync = <T extends Partial<NextConfig>>(
     );
   }
 
-  const { isBuildCommand, isDevCommand } = getCommandsEvent();
-
   const extractorLoader = getExtractorLoader(
     intlayerConfig,
     isTurbopackEnabled ?? false,
     isDevCommand
   );
-
-  logCompilerStatus(intlayerConfig, isDevCommand);
 
   // Watches on both bundlers: Turbopack cannot run a webpack plugin, and on
   // webpack this replaces `IntlayerPlugin`, whose watcher took no ownership
@@ -612,6 +848,69 @@ export const withIntlayerSync = <T extends Partial<NextConfig>>(
       label: 'next-intlayer',
       getShouldSkip: getIsNextHelperProcess,
     });
+  }
+
+  // Turbopack before Next.js 16 cannot restrict the loader to the browser
+  const dynamicEntryLoader =
+    isTurbopackEnabled && !isGteNext16
+      ? null
+      : getDynamicEntryLoader(intlayerConfig, isTurbopackEnabled ?? false);
+
+  const navigationLoader = getNavigationLoader(
+    intlayerConfig,
+    isTurbopackEnabled ?? false,
+    configOptions?.navigation
+  );
+
+  // One rule per extension: the extraction and navigation loaders share them
+  const sourceRules: Record<
+    string,
+    {
+      loaders: { loader: string; options: Record<string, unknown> }[];
+      condition?: typeof TURBOPACK_PROJECT_FILES_CONDITION;
+    }
+  > = {};
+
+  const addSourceLoader = (
+    extensions: readonly string[],
+    loader: { loader: string; options: Record<string, unknown> }
+  ) => {
+    for (const extension of extensions) {
+      const rule = (sourceRules[`*.${extension}`] ??= {
+        loaders: [],
+        ...(isGteNext16
+          ? { condition: TURBOPACK_PROJECT_FILES_CONDITION }
+          : {}),
+      });
+
+      rule.loaders.push(loader);
+    }
+  };
+
+  // Loaders run last to first: listed first, the navigation loader runs after
+  // the extraction, which writes the source it reads back to the file
+  if (navigationLoader) {
+    addSourceLoader(
+      isGteNext16
+        ? NAVIGATION_LOADER_EXTENSIONS
+        : NAVIGATION_LOADER_SAFE_EXTENSIONS,
+      {
+        loader: navigationLoader.loaderPath,
+        options: navigationLoader.options,
+      }
+    );
+  }
+
+  if (extractorLoader) {
+    addSourceLoader(
+      isGteNext16
+        ? EXTRACTOR_LOADER_EXTENSIONS
+        : TURBOPACK_ALWAYS_SAFE_EXTENSIONS,
+      {
+        loader: extractorLoader.loaderPath,
+        options: { mode: extractorLoader.mode },
+      }
+    );
   }
 
   // Only provide turbo-specific config if user explicitly sets it
@@ -627,33 +926,34 @@ export const withIntlayerSync = <T extends Partial<NextConfig>>(
         loaders: ['node-loader'],
       },
 
-      // Turbopack serialises loader options to JSON, so the loader reads the
-      // Intlayer configuration itself and only the command mode is passed here.
+      // Turbopack serialises loader options to JSON, so the loaders read the
+      // Intlayer configuration themselves and only plain values are passed.
       //
       // No `as`: it renames the module, and naming the extension the rule
       // already matches turns `Component.tsx` into `Component.tsx.tsx`, which
       // then fails to resolve. Left out, Turbopack keeps handling the loader
       // output as the TSX/JSX it still is.
-      ...(extractorLoader
-        ? Object.fromEntries(
-            (isGteNext16
-              ? EXTRACTOR_LOADER_EXTENSIONS
-              : TURBOPACK_ALWAYS_SAFE_EXTENSIONS
-            ).map((extension) => [
-              `*.${extension}`,
-              {
-                loaders: [
-                  {
-                    loader: extractorLoader.loaderPath,
-                    options: { mode: extractorLoader.mode },
-                  },
+      ...sourceRules,
+
+      // Browser bundle only: earlier releases cannot condition a rule on it,
+      // and the server bundles must keep the entry points synchronous.
+      ...(dynamicEntryLoader
+        ? {
+            '*.mjs': {
+              loaders: [
+                {
+                  loader: dynamicEntryLoader.loaderPath,
+                  options: { runtimePath: dynamicEntryLoader.runtimePath },
+                },
+              ],
+              condition: {
+                all: [
+                  'browser' as const,
+                  { path: dynamicEntryLoader.entryFilter },
                 ],
-                ...(isGteNext16
-                  ? { condition: TURBOPACK_PROJECT_FILES_CONDITION }
-                  : {}),
               },
-            ])
-          )
+            },
+          }
         : {}),
     },
   };
@@ -717,6 +1017,12 @@ export const withIntlayerSync = <T extends Partial<NextConfig>>(
       // Tree shacking based on config
       ...getConfigEnvVars(intlayerConfig),
     };
+  }
+
+  // The browser reads the dynamic chunks the server streams through the async
+  // entry points only: without them, streaming the chunks is wasted bytes
+  if (dynamicEntryLoader) {
+    env = { ...env, INTLAYER_DYNAMIC_TRANSFER: 'true' };
   }
 
   const getNewConfig = (): Partial<NextConfig> => {
@@ -807,6 +1113,26 @@ export const withIntlayerSync = <T extends Partial<NextConfig>>(
             loader: 'node-loader',
           });
 
+          // Points the application's router imports to their localized
+          // modules, before `next-swc-loader` compiles them. Loaders run last
+          // to first: pushed first, it runs after the extraction, which
+          // writes the source it reads back to the file.
+          if (navigationLoader) {
+            config.module.rules.push({
+              test: new RegExp(
+                `\\.(${NAVIGATION_LOADER_EXTENSIONS.join('|')})$`
+              ),
+              exclude: [/node_modules/, navigationLoader.options.outputDir],
+              enforce: 'pre',
+              use: [
+                {
+                  loader: navigationLoader.loaderPath,
+                  options: navigationLoader.options,
+                },
+              ],
+            });
+          }
+
           // `enforce: 'pre'` puts the extraction ahead of `next-swc-loader`,
           // so the loader reads the original JSX rather than its compiled
           // output. Declaring it here (instead of in a `babel.config.js`)
@@ -823,6 +1149,21 @@ export const withIntlayerSync = <T extends Partial<NextConfig>>(
                 {
                   loader: extractorLoader.loaderPath,
                   options: { mode: extractorLoader.mode },
+                },
+              ],
+            });
+          }
+
+          // Browser bundle only: the server bundles must keep the entry
+          // points synchronous.
+          if (dynamicEntryLoader && !options.isServer) {
+            config.module.rules.push({
+              test: dynamicEntryLoader.entryFilter,
+              include: intlayerConfig.system.dynamicDictionariesDir,
+              use: [
+                {
+                  loader: dynamicEntryLoader.loaderPath,
+                  options: { runtimePath: dynamicEntryLoader.runtimePath },
                 },
               ],
             });
@@ -887,7 +1228,9 @@ export const withIntlayer = async <T extends NextConfig | Partial<NextConfig>>(
   nextConfig: T | Promise<T> = {} as T,
   configOptions?: WithIntlayerOptions
 ): Promise<NextConfig & T> => {
-  const { isBuildCommand, isDevCommand, isStartCommand } = getCommandsEvent();
+  const { isBuildCommand, isDevCommand, isStartCommand } = getCommandsEvent(
+    configOptions?.command
+  );
 
   process.env.INTLAYER_IS_DEV_COMMAND = isDevCommand ? 'true' : 'false';
 
@@ -919,14 +1262,16 @@ export const withIntlayer = async <T extends NextConfig | Partial<NextConfig>>(
   // `isSwcPluginUsable` gates the dictionary rewrite on the plugin actually
   // running: it is the only half that fixes up the source, so minifying without
   // it would leave the code reading field names the dictionaries no longer have.
-  const { isSwcPluginSupported } = getNextVersionFlags(intlayerConfig);
+  const { isSwcPluginSupported, nextVersion } =
+    getNextVersionFlags(intlayerConfig);
 
   const fieldRenameMap = isBuildCommand
     ? await prepareSwcOptimization(intlayerConfig, {
         configOptions: resolvedConfigOptions,
         compatCallers: configOptions?.compatCallers,
         isSwcPluginUsable:
-          isSwcPluginSupported && getIsSwcPluginAvailable(intlayerConfig),
+          isSwcPluginSupported &&
+          getIsSwcPluginAvailable(intlayerConfig, nextVersion),
       })
     : {};
 

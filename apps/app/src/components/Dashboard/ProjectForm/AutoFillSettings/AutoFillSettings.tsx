@@ -32,7 +32,7 @@ export const AutoFillSettings: FC = () => {
     autoFill: project?.autoFill ?? false,
   };
 
-  const { form } = useForm(autoFillSchema, { defaultValues });
+  const form = useForm(autoFillSchema, { defaultValues });
 
   useEffect(() => {
     form.reset({ autoFill: project?.autoFill ?? false });
@@ -44,10 +44,9 @@ export const AutoFillSettings: FC = () => {
 
   return (
     <Form
-      schema={autoFillSchema}
       onSubmitSuccess={handleSave}
       className="flex w-full flex-col gap-8"
-      {...form}
+      form={form}
     >
       <div className="mb-2 flex items-center gap-2">
         <Sparkles className="size-5" />

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-11-03
+updatedAt: 2026-12-12
 priority: 9
 title: "Vite + Svelte i18n - מדריך מלא לתרגום האפליקציה שלך"
 description: "הגדרת Intlayer באפליקציית Vite ו-Svelte: תוכן מתורגם באמצעות stores, בורר שפות, נתיבים מותאמים לשפה ומילונים מוקלדים."
@@ -18,6 +18,12 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-vite-svelte-template
 applicationShowcase: https://intlayer-vite-svelte-template.vercel.app
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "שימוש ב-`localize` עבור קישורים וניווט מותאמים לשפה"
+  - version: 9.11.0
+    date: 2026-12-08
+    changes: "עדכון הדוגמאות לתחביר Svelte 5 ותיקון קטעי קוד שבורים"
   - version: 8.9.0
     date: 2026-05-04
     changes: "עדכון השימוש ב-API של useIntlayer ב-Solid לגישה ישירה למאפיינים"
@@ -120,9 +126,9 @@ Intlayer מותאם לפעול בצורה מושלמת עם Svelte על ידי �
 ראו את [תבנית האפליקציה](https://github.com/aymericzip/intlayer-vite-svelte-template) ב-GitHub.
 
 <Steps>
-<Step number={1} title="התקנת תלויות">
+<Step number={1} title="התקנה מהירה עם `intlayer init`">
 
-התקן את החבילות הדרושות באמצעות npm:
+הריצו את הפקודה `init` בתיקיית השורש של הפרויקט:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -140,9 +146,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> הדגל `--interactive` הוא אופציונלי. השתמש ב-`intlayer-cli init` אם אתה סוכן AI.
+היא מזהה את ה-framework ואת מנהל החבילות שלכם, ואז:
 
-> פקודה זו תזהה את הסביבה שלך ותתקין את החבילות הנדרשות. לדוגמה:
+- מתקינה את חבילות Intlayer המתאימות ל-stack שלכם
+- יוצרת את קובץ התצורה `intlayer.config.ts`
+- מוסיפה את הטיפוסים של Intlayer ל-`tsconfig.json` ואת `.intlayer` ל-`.gitignore`
+- מוסיפה את הפלאגין `intlayer()` ל-`vite.config.ts`
+- רושמת את הפלאגינים של Intlayer ל-lint ול-Prettier אם הפרויקט משתמש ב-ESLint, oxlint או Prettier
+
+עם `--interactive`, היא גם שואלת איך ה-locale מופיע ב-URL שלכם ואיך אתם מצהירים על התוכן, ואז מאפשרת להוסיף כלים אופציונליים: תרגום באמצעות AI, workflows של GitHub Actions, skills לסוכנים, שרת MCP, תוסף VS Code ו-CMS.
+
+> סוכני AI ו-jobs של CI לא יכולים לענות על שאלות בטרמינל: הריצו `npx intlayer init` בלי `--interactive`.
+
+הפקודה מדלגת על מה שכבר מוגדר, כך שאפשר להריץ אותה שוב בבטחה. לכל האפשרויות ופקודות המשנה, ראו את [התיעוד של הפקודה `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md).
+
+- [התיעוד של הפקודה `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md)
+
+אם הרצתם `init`, שלבים 2 עד 4 כבר בוצעו: בדקו את הקבצים שנוצרו והוסיפו את ה-locales שלכם ל-`intlayer.config.ts`, ואז המשיכו לשלב 5.
+
+</Step>
+<Step number={2} title="התקנת חבילות Intlayer">
+
+התקינו את החבילות עם מנהל החבילות שלכם:
 
 ```bash packageManager="npm"
 npm install intlayer svelte-intlayer
@@ -175,7 +200,7 @@ bun add vite-intlayer --save-dev
   כולל את תוסף ה-Vite לשילוב Intlayer עם [הבאנדלר Vite](https://vite.dev/guide/why.html#why-bundle-for-production), וכן תוכנת ביניים (middleware) לזיהוי השפה המועדפת של המשתמש, ניהול עוגיות וטיפול בהפניות URL.
 
 </Step>
-<Step number={2} title="הגדרת הפרויקט שלך">
+<Step number={3} title="הגדרת הפרויקט שלך">
 
 ### ארכיטקטורה
 
@@ -227,7 +252,7 @@ export default config;
 - [תיעוד התצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md)
 
 </Step>
-<Step number={3} title="שילוב Intlayer בתצורת ה-Vite שלך">
+<Step number={4} title="שילוב Intlayer בתצורת ה-Vite שלך">
 
 הוסף את התוסף של intlayer לתצורה שלך.
 
@@ -245,7 +270,7 @@ export default defineConfig({
 > תוסף ה-Vite `intlayer()` משמש לשילוב Intlayer ב-Vite. הוא מבטיח את בניית קובצי הצהרת התוכן ומנטר אותם במצב פיתוח. הוא מגדיר משתני סביבה של Intlayer בתוך אפליקציית Vite. בנוסף, הוא מספק כינויים (aliases) לשיפור הביצועים.
 
 </Step>
-<Step number={4} title="הצהרה על התוכן שלך">
+<Step number={5} title="הצהרה על התוכן שלך">
 
 צור ונהל את הצהרות התוכן שלך כדי לאחסן תרגומים:
 
@@ -292,22 +317,21 @@ export default appContent;
 - [תיעוד הצהרת התוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/content_file.md)
 
 </Step>
-<Step number={5} title="שימוש ב-Intlayer בקוד שלך">
+<Step number={6} title="שימוש ב-Intlayer בקוד שלך">
 
 ```svelte fileName="src/App.svelte"
 <script>
   import { useIntlayer } from "svelte-intlayer";
 
   const content = useIntlayer("app");
+
+  const Title = $derived($content.title);
 </script>
-
-<div>
-
 
 <!-- רינדור תוכן כתוכן פשוט  -->
 <h1>{$content.title}</h1>
 <!-- לרינדור התוכן כניתן לעריכה באמצעות העורך -->
-<h1>{@const Title = $content.title}<Title /></h1>
+<h1><Title /></h1>
 <!-- לרינדור התוכן כמחרוזת -->
 <div aria-label={$content.title.value}></div>
 <div aria-label={$content.title.toString()}></div>
@@ -320,7 +344,7 @@ export default appContent;
 - [פקודת extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/extract.md)
 
 </Step>
-<Step number={6} title="שינוי שפת התוכן שלך" isOptional={true}>
+<Step number={7} title="שינוי שפת התוכן שלך" isOptional={true}>
 
 ```svelte fileName="src/App.svelte"
 <script lang="ts">
@@ -339,7 +363,7 @@ const changeLocale = (event: Event) => {
 </script>
 
 <div>
-  <select value={$locale} on:change={changeLocale}>
+  <select value={$locale} onchange={changeLocale}>
     {#each availableLocales ?? [] as loc}
       <option value={loc}>
         {getLocaleName(loc)}
@@ -350,47 +374,51 @@ const changeLocale = (event: Event) => {
 ```
 
 </Step>
-<Step number={7} title="רינדור Markdown ו-HTML" isOptional={true}>
+<Step number={8} title="רינדור Markdown ו-HTML" isOptional={true}>
 
 Intlayer תומך ברינדור תוכן Markdown ו-HTML ב-Svelte.
 
-כברירת מחדל, Intlayer מתייחס ל-Markdown ול-HTML כרכיבים אינטראקטיביים או כמחרוזות. כדי לרנדר אותם ב-Svelte, תוכל להשתמש ב-`{@const Component = ...}<Component />` עבור רכיבים או ב-`{@html ...}` עבור מחרוזות פשוטות.
+כברירת מחדל, Intlayer מתייחס ל-Markdown ול-HTML כרכיבים אינטראקטיביים או כמחרוזות. כדי לרנדר אותם ב-Svelte, הקצה את הצומת למשתנה `$derived` ורנדר אותו כ-`<Component />`, או השתמש ב-`{@html ...}` עבור מחרוזות פשוטות.
 
 ```svelte fileName="src/App.svelte"
 <script>
   import { useIntlayer } from "svelte-intlayer";
 
   const content = useIntlayer("app");
+
+  const MyMarkdownContent = $derived($content.myMarkdownContent);
+  const MyStyledMarkdownContent = $derived(
+    $content.myMarkdownContent.use({
+      h1: (props) => {
+        const h1 = document.createElement("h1");
+        h1.style.color = "red";
+        h1.textContent = props.children;
+        return h1;
+      },
+      MyCustomComponent: () => {
+        const div = document.createElement("div");
+        div.textContent = "Custom Logic";
+        return div;
+      },
+    })
+  );
 </script>
 
 <!-- רינדור Markdown כרכיב -->
-{@const MyMarkdownContent = $content.myMarkdownContent}<MyMarkdownContent />
+<MyMarkdownContent />
 
 <!-- רינדור תוכן HTML -->
 {@html $content.myHtmlContent.toString()}
 
 <!-- רינדור עם עקיפת רכיבים מותאמים אישית -->
-{@const MyMarkdownContent = $content.myMarkdownContent.use({
-    h1: (props) => {
-      const h1 = document.createElement('h1');
-      h1.style.color = 'red';
-      h1.textContent = props.children;
-      return h1;
-    },
-    MyCustomComponent: () => {
-       const div = document.createElement('div');
-       div.textContent = 'Custom Logic';
-       return div;
-    }
-  })}
-<MyMarkdownContent />
+<MyStyledMarkdownContent />
 ```
 
 > [!TIP]
 > תוכל גם לגשת לנתוני ה-front-matter של ה-markdown באמצעות המאפיין `$content.markdownContent.metadata.xxx`.
 
 </Step>
-<Step number={8} title="הגדרת עורך / CMS של Intlayer" isOptional={true}>
+<Step number={9} title="הגדרת עורך / CMS של Intlayer" isOptional={true}>
 
 כדי להגדיר את עורך Intlayer, עליך לעקוב אחר [תיעוד עורך Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md).
 
@@ -401,7 +429,7 @@ Intlayer תומך ברינדור תוכן Markdown ו-HTML ב-Svelte.
 - [תיעוד ה-CMS של Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md)
 
 </Step>
-<Step number={7} title="הוספת ניתוב מותאם לשפות (localized routing) לאפליקציה שלך" isOptional={true}>
+<Step number={10} title="הוספת ניתוב מותאם לשפות (localized routing) לאפליקציה שלך" isOptional={true}>
 
 כדי לטפל בניתוב מותאם לשפות באפליקציית ה-Svelte שלך, תוכל להשתמש ב-`svelte-spa-router` יחד עם `localeFlatMap` של Intlayer כדי לייצר נתיבים עבור כל שפה.
 
@@ -475,9 +503,9 @@ import { useIntlayer } from "svelte-intlayer";
 import Counter from './lib/Counter.svelte';
 import LocaleSwitcher from './lib/LocaleSwitcher.svelte';
 
-export let locale: Locale;
+let { locale }: { locale: Locale } = $props();
 
-$: content = useIntlayer('app', locale);
+const content = $derived(useIntlayer('app', locale));
 </script>
 
 <main>
@@ -518,7 +546,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={8} title="שינוי כתובת ה-URL כאשר השפה משתנה" isOptional={true}>
+<Step number={11} title="שינוי כתובת ה-URL כאשר השפה משתנה" isOptional={true}>
 
 כדי לאפשר למשתמשים להחליף שפות ולעדכן את כתובת ה-URL בהתאם, תוכל ליצור רכיב `LocaleSwitcher`. רכיב זה ישתמש ב-`getLocalizedUrl` מ-`intlayer` וב-`push` מ-`svelte-spa-router`.
 
@@ -528,7 +556,7 @@ import { getLocaleName, getLocalizedUrl } from "intlayer";
 import { useLocale } from "svelte-intlayer";
 import { push } from "svelte-spa-router";
 
-export let currentLocale: string | undefined = undefined;
+let { currentLocale }: { currentLocale?: string } = $props();
 
 // קבלת פרטי השפה
 const { locale, availableLocales } = useLocale();
@@ -555,29 +583,65 @@ const changeLocale = (event: Event) => {
 ```
 
 </Step>
-<Step number={9} title="קישורים בינלאומיים (Internationalized Links)" isOptional={true}>
+<Step number={12} title="קישורים בינלאומיים (Internationalized Links)" isOptional={true}>
 
 עבור קידום אתרים (SEO), מומלץ להוסיף קידומת של השפה לנתיבים שלך (למשל, `/about`, `/fr/about`).
 
 ```svelte fileName="src/lib/components/Link.svelte"
 <script lang="ts">
-  import { getLocalizedUrl } from "intlayer";
+  import type { Snippet } from "svelte";
+  import { localizeHref } from "intlayer";
   import { useLocale } from "svelte-intlayer";
 
-  export let href = "";
+  let { href = "", children }: { href?: string; children?: Snippet } = $props();
   const { locale } = useLocale();
 
   // עזר להוספת קידומת לכתובת ה-URL
-  $: localizedHref = getLocalizedUrl(href, $locale);
+  const localizedHref = $derived(localizeHref(href, $locale));
 </script>
 
 <a href={localizedHref}>
-  <slot />
+  {@render children?.()}
 </a>
 ```
 
+קישורים חיצוניים, נתיבים יחסיים (`#faq`, `../`) וקבצים (`/logo.png`) נשארים ללא שינוי.
+
+<Tabs group="localized-link">
+  <Tab label="רכיב" value="component">
+
+מהקוד, התאימו את היעד לשפה באותה דרך. עם ה-hook שלהלן, `localizedPush("/about")` מוביל אל `/fr/about`:
+
+```typescript fileName="src/lib/useLocalizedPush.ts"
+import { localizeHref } from "intlayer";
+import { push } from "svelte-spa-router";
+import { get } from "svelte/store";
+import { useLocale } from "svelte-intlayer";
+
+export const useLocalizedPush = () => {
+  const { locale } = useLocale();
+
+  return (location: string) => push(localizeHref(location, get(locale)));
+};
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+כדי לנווט מהקוד, עטפו את `push` של `svelte-spa-router` ב-`localize`: `localizedPush("/about")` מוביל אל `/fr/about`.
+
+```typescript fileName="src/lib/navigation.ts"
+import { push } from "svelte-spa-router";
+import { localize } from "svelte-intlayer/navigation";
+
+export const localizedPush = localize(push);
+```
+
+  </Tab>
+</Tabs>
+
 </Step>
-<Step number={10} title="חילוץ התוכן של הרכיבים שלך" isOptional={true}>
+<Step number={13} title="חילוץ התוכן של הרכיבים שלך" isOptional={true}>
 
 אם יש לך בסיס קוד קיים, המרת אלפי קבצים עלולה לגזול זמן רב.
 
@@ -853,7 +917,7 @@ console.log("SEO files generated successfully.");
 </Question>
 <Question title="האם עליי להעביר את התוכן שלי מפתח אחר מפתח?">
 
-לא. הפעל את `npx intlayer extract` ו-Intlayer יקרא את הרכיבים שלך, ישלוף את המחרוזות המוצגות למשתמש ויכתוב קובץ `.content` לצד כל אחד מהם, כך שתוכל לסקור diff במקום להעתיק מחרוזות לקטלוג אחת אחת. שלב 10 במדריך זה מפרט זאת.
+לא. הפעל את `npx intlayer extract` ו-Intlayer יקרא את הרכיבים שלך, ישלוף את המחרוזות המוצגות למשתמש ויכתוב קובץ `.content` לצד כל אחד מהם, כך שתוכל לסקור diff במקום להעתיק מחרוזות לקטלוג אחת אחת. שלב 13 במדריך זה מפרט זאת.
 
 עבור צינור אוטומטי לחלוטין, [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compiler.md) מבצע את אותו הדבר בזמן הבנייה: הוא סורק את קוד המקור שלך ב-JSX, TSX, Vue ו-Svelte בכל שינוי, מייצר את המילונים ושומר אותם מסונכרנים באמצעות החלפת מודולים חמה (HMR), כך שאין מפתחות לתחזק ידנית כלל.
 
@@ -877,7 +941,7 @@ console.log("SEO files generated successfully.");
 </Question>
 <Question title="כיצד אני משתמש בתוכן מתורגם ברכיב Svelte?">
 
-קרא ל-`useIntlayer` ברכיב שלך וקרא את התוכן המוחזר. הערך הוא ריאקטיבי, כך ששינוי השפה מרנדר מחדש את הרכיבים המשתמשים בו ללא טעינה מחדש של הדף. שלב 5 מציג את הרכיב, ושלב 7 עוסק ברינדור תוכן Markdown ו-HTML.
+קרא ל-`useIntlayer` ברכיב שלך וקרא את התוכן המוחזר. הערך הוא ריאקטיבי, כך ששינוי השפה מרנדר מחדש את הרכיבים המשתמשים בו ללא טעינה מחדש של הדף. שלב 6 מציג את הרכיב, ושלב 8 עוסק ברינדור תוכן Markdown ו-HTML.
 
 </Question>
 <Question title="האם Intlayer עובד עם שרת הפיתוח של Vite וטעינה חמה (hot reload)?">
@@ -887,14 +951,14 @@ console.log("SEO files generated successfully.");
 </Question>
 <Question title="כיצד אני מגדיר ניתוב מותאם לשפות?">
 
-שלבים 7 ו-8 מכסים את הנתיבים המותאמים לשפה ואת שכתוב ה-URL כאשר השפה משתנה, ושלב 9 מכסה קישורים בינלאומיים. `routing.mode` קובע את מבנה ה-URL: `"prefix-no-default"` (ברירת המחדל, `/about` ו-`/fr/about`), `"prefix-all"`, `"no-prefix"` (נקבע מתוך עוגייה, כותרת או דומיין) או `"search-params"` (`/about?locale=fr`). עיין ב[מדריך התצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md).
+שלבים 10 ו-11 מכסים את הנתיבים המותאמים לשפה ואת שכתוב ה-URL כאשר השפה משתנה, ושלב 12 מכסה קישורים בינלאומיים. `routing.mode` קובע את מבנה ה-URL: `"prefix-no-default"` (ברירת המחדל, `/about` ו-`/fr/about`), `"prefix-all"`, `"no-prefix"` (נקבע מתוך עוגייה, כותרת או דומיין) או `"search-params"` (`/about?locale=fr`). עיין ב[מדריך התצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md).
 
 - [מדריך תצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md)
 
 </Question>
 <Question title="כיצד אני תומך בשפות הנכתבות מימין לשמאל כמו ערבית או עברית?">
 
-שלב 9 מכסה זאת. `getHTMLTextDir` מחזיר `ltr`, `rtl` או `auto` עבור שפה, כך שתוכל לקשור את `lang` ו-`dir` באלמנט השורש מתוך השפה הפעילה ולתת למאפיינים הלוגיים של ה-CSS שלך לטפל בשאר.
+השתמשו ב-`getHTMLTextDir`: הוא מחזיר `ltr`, `rtl` או `auto` עבור שפה, כך שתוכל לקשור את `lang` ו-`dir` באלמנט השורש מתוך השפה הפעילה ולתת למאפיינים הלוגיים של ה-CSS שלך לטפל בשאר.
 
 </Question>
 <Question title="כיצד אני מטפל במטא-נתונים של SEO באפליקציית Vite המרונדרת בצד הלקוח?">

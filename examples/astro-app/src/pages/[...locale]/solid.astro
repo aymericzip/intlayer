@@ -1,7 +1,7 @@
 ---
 import Layout from "../../layouts/Layout.astro";
 import { SolidIsland } from "../../components/solid/SolidIsland";
-import { getPrefix, localeMap, getLocalizedUrl } from "intlayer";
+import { getPrefix, localeMap } from "intlayer";
 import { useIntlayer, useLocale } from "astro-intlayer";
 
 export const getStaticPaths = () => localeMap(({locale} )=> ( { params: { locale: getPrefix(locale).localePrefix } }))
@@ -16,7 +16,7 @@ const { backHome, metadata } = useIntlayer("framework-page");
   keywords={["Solid", ...metadata.keywords]}
 >
   <div class="page-header">
-    <a href={getLocalizedUrl("/", locale)} class="back-link">{backHome}</a>
+    <a href="/" class="back-link">{backHome}</a>
     <div class="page-title">
       <img src="/frameworks/Solid.svg" alt="Solid" width="40" height="40" />
       <h1>Solid + Intlayer</h1>

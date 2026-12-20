@@ -185,7 +185,8 @@ export const SmartTable: FC<SmartTableProps> = ({
       if (row) {
         row.scrollIntoView({ behavior: 'smooth', block: 'center' });
 
-        row.classList.add('bg-card');
+        // Not `bg-card`: the modal is itself card-colored, so it would be invisible
+        row.classList.add('bg-neutral/20');
         row.style.transition = 'background-color 0.3s ease-in-out';
       }
     }

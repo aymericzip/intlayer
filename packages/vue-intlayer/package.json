@@ -1,6 +1,6 @@
 {
   "name": "vue-intlayer",
-  "version": "9.8.0",
+  "version": "9.13.0-canary.0",
   "private": false,
   "description": "Easily internationalize i18n your Vue applications with type-safe multilingual content management.",
   "keywords": [
@@ -53,8 +53,17 @@
       "format": [
         "./dist/types/format/index.d.ts"
       ],
+      "navigation": [
+        "./dist/types/navigation/index.d.ts"
+      ],
+      "navigation/runtime": [
+        "./dist/types/navigation/runtime.d.ts"
+      ],
       "html": [
         "./dist/types/html/index.d.ts"
+      ],
+      "ssr": [
+        "./dist/types/ssr/index.d.ts"
       ],
       "package.json": [
         "./package.json"
@@ -77,10 +86,25 @@
       "require": "./dist/cjs/format/index.cjs",
       "import": "./dist/esm/format/index.mjs"
     },
+    "./navigation": {
+      "types": "./dist/types/navigation/index.d.ts",
+      "require": "./dist/cjs/navigation/index.cjs",
+      "import": "./dist/esm/navigation/index.mjs"
+    },
+    "./navigation/runtime": {
+      "types": "./dist/types/navigation/runtime.d.ts",
+      "require": "./dist/cjs/navigation/runtime.cjs",
+      "import": "./dist/esm/navigation/runtime.mjs"
+    },
     "./html": {
       "types": "./dist/types/html/index.d.ts",
       "require": "./dist/cjs/html/index.cjs",
       "import": "./dist/esm/html/index.mjs"
+    },
+    "./ssr": {
+      "types": "./dist/types/ssr/index.d.ts",
+      "require": "./dist/cjs/ssr/index.cjs",
+      "import": "./dist/esm/ssr/index.mjs"
     },
     "./package.json": "./package.json"
   },
@@ -89,17 +113,17 @@
     "build:ci": "bun --bun vite build",
     "clean": "bun --bun rimraf ./dist .turbo",
     "dev": "bun --bun vite build --watch",
-    "format": "oxfmt --check .",
-    "format:fix": "oxfmt .",
-    "lint": "oxlint .",
-    "lint:fix": "oxlint --fix .",
+    "format": "bun fmt --check",
+    "format:fix": "bun fmt",
+    "lint": "bun lint",
+    "lint:fix": "bun lint --fix",
     "prepublish": "cp -f ../../README.md ./README.md",
     "publish": "bun publish || true",
     "publish:canary": "bun publish --access public --tag canary || true",
-    "publish:ci": "bun ../../scripts/publish-package.mjs",
+    "publish:ci": "bun ../../scripts/publish-package.ts",
     "publish:latest": "bun publish --access public --tag latest || true",
-    "test": "bun --bun vitest run",
-    "test:watch": "bun --bun vitest",
+    "test": "bun test --isolate",
+    "test:watch": "bun test --isolate --watch",
     "typecheck": "vue-tsc --noEmit --project tsconfig.types.json"
   },
   "dependencies": {
@@ -109,23 +133,24 @@
     "@intlayer/dictionaries-entry": "workspace:*",
     "@intlayer/editor": "workspace:*",
     "@intlayer/types": "workspace:*",
-    "@vue/devtools-api": "^6.6.4"
+    "@vue/devtools-api": "^8.2.1",
+    "@vue/devtools-kit": "^8.2.1"
   },
   "devDependencies": {
     "@types/node": "^26",
     "@utils/ts-config": "workspace:*",
     "@utils/ts-config-types": "workspace:*",
     "@utils/tsdown-config": "workspace:*",
-    "@vitejs/plugin-vue": "6.0.8",
+    "@vitejs/plugin-vue": "6.1.2",
     "ajv": "8.20.0",
     "fast-glob": "3.3.3",
-    "rimraf": "6.1.4",
-    "tsdown": "0.23.7",
+    "rimraf": "6.1.5",
+    "tsdown": "0.23.11",
     "typescript": "6.0.3",
-    "vite": "8.3.8",
+    "vite": "8.4.4",
     "vite-plugin-dts": "5.1.2",
-    "vitest": "5.1.0",
-    "vue-tsc": "3.3.9"
+    "vue-router": "5.7.6",
+    "vue-tsc": "3.4.3"
   },
   "peerDependencies": {
     "intlayer": "workspace:*",

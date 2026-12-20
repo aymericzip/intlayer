@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-24
-updatedAt: 2026-09-27
+updatedAt: 2026-12-12
 priority: 9
 title: "Astro + Svelte i18n - Complete guide to translate your app"
 description: "Set up Intlayer in Astro with Svelte islands: translated components, localised routes and hreflang, with typed per-component content."
@@ -20,6 +20,12 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-astro-template
 applicationShowcase: https://intlayer-astro-template.vercel.app
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "Add localised links: `localizeHref`, `localize` and the `navigation` option"
+  - version: 9.11.0
+    date: 2026-12-08
+    changes: "Update the examples to Svelte 5 syntax and fix broken snippets"
   - version: 9.5.5
     date: 2026-09-19
     changes: "Use the useIntlayer / useLocale hooks of astro-intlayer in the Astro page"
@@ -119,9 +125,9 @@ More than just an i18n solution, Intlayer provides an **self-hosted [visual edit
 Check out the [application template](https://github.com/aymericzip/intlayer-astro-template) on GitHub.
 
 <Steps>
-<Step number={1} title="Install Dependencies">
+<Step number={1} title="Quick Setup with `intlayer init`">
 
-Install the necessary packages using your preferred package manager:
+Run the `init` command at the root of your project:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -139,9 +145,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> the `--interactive` flag is optional. Use `intlayer-cli init` if you're an AI agent.
+It detects your framework and package manager, then:
 
-> This command will detect your environment and install the required packages. For example:
+- installs the Intlayer packages for your stack
+- creates the `intlayer.config.ts` configuration file
+- adds the Intlayer types to `tsconfig.json` and `.intlayer` to `.gitignore`
+- adds the `intlayer()` integration to `astro.config.mjs`
+- registers the Intlayer lint and Prettier plugins if your project uses ESLint, oxlint or Prettier
+
+With `--interactive`, it also asks how the locale appears in your URLs and how you declare your content, then lets you add optional tools: AI translation, GitHub Actions workflows, agent skills, MCP server, VS Code extension and CMS.
+
+> AI agents and CI jobs cannot answer prompts: run `npx intlayer init` without `--interactive`.
+
+The command skips what is already set up, so it is safe to run again. See the [`init` command reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/cli/init.md) for every option and sub-command.
+
+- [`init` command reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/cli/init.md)
+
+If you ran `init`, steps 2 to 4 are done: review the generated files and add your locales to `intlayer.config.ts`, then continue with step 5.
+
+</Step>
+<Step number={2} title="Install Intlayer Packages">
+
+Install the packages with your package manager:
 
 ```bash packageManager="npm"
 npm install intlayer astro-intlayer svelte svelte-intlayer @astrojs/svelte
@@ -175,7 +200,7 @@ bun add intlayer astro-intlayer svelte svelte-intlayer @astrojs/svelte
   Official Astro integration that allows the use of Svelte component islands.
 
 </Step>
-<Step number={2} title="Configure Your Project">
+<Step number={3} title="Configure Your Project">
 
 ### Architecture
 
@@ -227,7 +252,7 @@ export default config;
 - [configuration documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/configuration.md)
 
 </Step>
-<Step number={3} title="Integrate Intlayer into Your Astro Configuration">
+<Step number={4} title="Integrate Intlayer into Your Astro Configuration">
 
 Add the `intlayer` plugin and Svelte integration to your Astro configuration.
 
@@ -249,7 +274,7 @@ export default defineConfig({
 > The `svelte()` integration allows for using Svelte component islands via `client:only="svelte"`.
 
 </Step>
-<Step number={4} title="Declare Your Content">
+<Step number={5} title="Declare Your Content">
 
 Create and manage your content declarations to store translations:
 
@@ -278,7 +303,7 @@ export default appContent;
 - [content declaration documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/dictionary/content_file.md)
 
 </Step>
-<Step number={5} title="Using Content in Astro">
+<Step number={6} title="Using Content in Astro">
 
 Consume your dictionaries in `.astro` files with the hooks exported by `astro-intlayer`. They share the signatures of `react-intlayer`: `useIntlayer("key")` returns the content of a dictionary and `useLocale()` the current locale, with no argument to pass around.
 
@@ -374,18 +399,19 @@ const { title } = useIntlayer("app");
 > - **`search-param` or `no-prefix`:** no language directories are needed. The language is handled via query parameters or cookies.
 
 </Step>
-<Step number={6} title="Create a Svelte Island Component">
+<Step number={7} title="Create a Svelte Island Component">
 
 Create an island component that wraps your Svelte application. You must call `setupIntlayer` with the server-detected locale before accessing the stores.
 
 ```svelte fileName="src/components/svelte/SvelteIsland.svelte"
 <script lang="ts">
+  import { untrack } from "svelte";
   import { useIntlayer, useLocale, setupIntlayer } from "svelte-intlayer";
   import { getLocalizedUrl, getLocaleName, type LocalesValues } from "intlayer";
 
-  export let locale: LocalesValues;
+  let { locale }: { locale: LocalesValues } = $props();
 
-  setupIntlayer(locale);
+  setupIntlayer(untrack(() => locale));
 
   const content = useIntlayer("app");
   const { locale: currentLocale, availableLocales, setLocale } = useLocale({
@@ -405,7 +431,7 @@ Create an island component that wraps your Svelte application. You must call `se
         <button
           class="locale-btn {localeItem === $currentLocale ? 'active' : ''}"
           disabled={localeItem === $currentLocale}
-          on:click={() => setLocale(localeItem)}
+          onclick={() => setLocale(localeItem)}
         >
           <span class="ls-own-name">{getLocaleName(localeItem)}</span>
           <span class="ls-current-name">{getLocaleName(localeItem, $currentLocale)}</span>
@@ -419,17 +445,93 @@ Create an island component that wraps your Svelte application. You must call `se
 
 > The `locale` prop is passed from the Astro page (server detection) and used to initialise `setupIntlayer`, setting the initial language for all stores in the component.
 
-</Step>
-<Step number={7} title="Add a Language Switcher">
+### Internationalised Links
 
-The language switching functionality is integrated directly within the Svelte island (see step 6 above). It uses the `useLocale` store from `svelte-intlayer` and navigates to the localised URL when a user selects a new language:
+`<a href="/about">` in an island leads French readers to the English page. Localise your links for the island locale with `localizeHref`:
+
+```svelte fileName="src/components/svelte/LocalizedLink.svelte"
+<script lang="ts">
+  import { localizeHref } from "intlayer";
+  import type { HTMLAnchorAttributes } from "svelte/elements";
+  import { useLocale } from "svelte-intlayer";
+
+  let {
+    href,
+    children,
+    ...attributes
+  }: HTMLAnchorAttributes & { href: string } = $props();
+  const { locale } = useLocale();
+</script>
+
+<a {...attributes} href={localizeHref(href, $locale)}>{@render children?.()}</a>
+```
+
+External links, relative paths (`#faq`, `../`) and files (`/logo.png`) are kept as is.
+
+<Tabs group="localized-link">
+  <Tab label="Component" value="component">
+
+In an island, localise the destination of `navigate` (`astro:transitions/client`) the same way. With the function below, `localizedNavigate("/about")` goes to `/fr/about`:
+
+```ts fileName="src/lib/localizedNavigate.ts"
+import { navigate } from "astro:transitions/client";
+import { getLocaleFromPath, localizeHref } from "intlayer";
+
+export const localizedNavigate = (
+  href: string,
+  options?: Parameters<typeof navigate>[1]
+) =>
+  navigate(
+    localizeHref(href, getLocaleFromPath(window.location.href)),
+    options
+  );
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+Wrap `navigate` (`astro:transitions/client`) with `localize`, in an island or a `<script>`: `localizedNavigate("/about")` goes to `/fr/about`.
+
+```ts fileName="src/lib/localizedNavigate.ts"
+import { navigate } from "astro:transitions/client";
+import { localize } from "astro-intlayer/navigation";
+
+export const localizedNavigate = localize(navigate);
+```
+
+- Pass `locale` to navigate to another locale: `localize(navigate, { locale: "es" })("/about")` goes to `/es/about`.
+
+  </Tab>
+  <Tab label="Plugin" value="plugin">
+
+The `navigation` option localises `navigate` (`astro:transitions/client`) in your islands and the `<a>` elements of your `.astro` files at build time, in your code only: imports stay unchanged and `navigate("/about")` goes to `/fr/about`.
+
+```ts fileName="astro.config.ts"
+import svelte from "@astrojs/svelte";
+import { intlayer } from "astro-intlayer";
+import { defineConfig } from "astro/config";
+
+export default defineConfig({
+  integrations: [intlayer({ navigation: true }), svelte()],
+});
+```
+
+The `<a>` elements of your islands keep `LocalizedLink`. In a `.astro` file, a link to another locale names it with `hreflang`: `<a href="/about" hreflang="es">` goes to `/es/about`.
+
+  </Tab>
+</Tabs>
+
+</Step>
+<Step number={8} title="Add a Language Switcher">
+
+The language switching functionality is integrated directly within the Svelte island (see step 7 above). It uses the `useLocale` store from `svelte-intlayer` and navigates to the localised URL when a user selects a new language:
 
 ```svelte fileName="src/components/svelte/SvelteIsland.svelte"
 <script lang="ts">
   import { useLocale } from "svelte-intlayer";
   import { getLocalizedUrl, getLocaleName, type LocalesValues } from "intlayer";
 
-  // Reuse the same locale/setupIntlayer logic from step 6...
+  // Reuse the same locale/setupIntlayer logic from step 7...
 
   const {
     locale: currentLocale,
@@ -450,7 +552,7 @@ The language switching functionality is integrated directly within the Svelte is
       <button
         class="locale-btn {localeItem === $currentLocale ? 'active' : ''}"
         disabled={localeItem === $currentLocale}
-        on:click={() => setLocale(localeItem)}
+        onclick={() => setLocale(localeItem)}
       >
         <span class="ls-own-name">{getLocaleName(localeItem)}</span>
         <span class="ls-current-name">{getLocaleName(localeItem, $currentLocale)}</span>
@@ -465,7 +567,7 @@ The language switching functionality is integrated directly within the Svelte is
 > Using `onLocaleChange` to redirect via `window.location.href` ensures the new linguistic URL is visited, allowing the Intlayer middleware to set the language cookie and remember the user's preference in future visits.
 
 </Step>
-<Step number={8} title="Sitemap and Robots.txt">
+<Step number={9} title="Sitemap and Robots.txt">
 
 Intlayer offers utilities to dynamically create your localised sitemap and robots.txt files.
 
@@ -526,7 +628,7 @@ export const GET: APIRoute = ({ site }) => {
 ```
 
 </Step>
-<Step number={15} title="Extract the content of your components" isOptional={true}>
+<Step number={10} title="Extract the content of your components" isOptional={true}>
 
 If you have an existing codebase, transforming thousands of files can be time-consuming.
 
@@ -720,7 +822,7 @@ Yes. The [sync JSON plugin](https://github.com/aymericzip/intlayer/blob/main/doc
 </Question>
 <Question title="Do I have to move my content key by key?">
 
-No. Run `npx intlayer extract` and Intlayer reads your components, pulls the user facing strings out and writes a `.content` file next to each one, so you review a diff instead of copying strings into a catalogue one at a time. Step 15 of this guide walks through it.
+No. Run `npx intlayer extract` and Intlayer reads your components, pulls the user facing strings out and writes a `.content` file next to each one, so you review a diff instead of copying strings into a catalogue one at a time. Step 10 of this guide walks through it.
 
 For a fully automated pipeline, the [Intlayer Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/compiler.md) does the same at build time: it scans your JSX, TSX, Vue and Svelte source on every change, generates the dictionaries and keeps them in sync through hot module replacement, so there are no keys to maintain by hand at all.
 
@@ -744,7 +846,7 @@ Five pieces, all optional:
 </Question>
 <Question title="Do I need a separate i18n library inside my Svelte island?">
 
-No. `svelte-intlayer` reads the same dictionaries as the Astro side, so you do not install `svelte-i18n` alongside it. Step 6 shows the island component receiving the active locale from the page instead of resolving it again.
+No. `svelte-intlayer` reads the same dictionaries as the Astro side, so you do not install `svelte-i18n` alongside it. Step 7 shows the island component receiving the active locale from the page instead of resolving it again.
 
 </Question>
 <Question title="How does the island know which locale the page is rendering?">
@@ -759,14 +861,14 @@ Yes for the Astro parts, which are rendered at build time, so localized pages ar
 </Question>
 <Question title="How do I set up localized routing and a locale switcher?">
 
-Step 7 covers the switcher. `routing.mode` decides the URL scheme: `"prefix-no-default"` (the default, `/about` and `/fr/about`), `"prefix-all"`, `"no-prefix"` or `"search-params"`, and `routing.domains` maps a locale to its own domain. `getLocalizedUrl` rewrites the current path so switching language keeps the reader on the same page. See the [configuration reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/configuration.md).
+Step 8 covers the switcher. `routing.mode` decides the URL scheme: `"prefix-no-default"` (the default, `/about` and `/fr/about`), `"prefix-all"`, `"no-prefix"` or `"search-params"`, and `routing.domains` maps a locale to its own domain. `getLocalizedUrl` rewrites the current path so switching language keeps the reader on the same page. See the [configuration reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/configuration.md).
 
 - [configuration reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/configuration.md)
 
 </Question>
 <Question title="How do I generate a localized sitemap and hreflang tags?">
 
-Step 8 covers `sitemap.xml` and `robots.txt`. `getMultilingualUrls` builds the alternates for every declared locale, including `x-default`, which is what search engines use to serve the right language version.
+Step 9 covers `sitemap.xml` and `robots.txt`. `getMultilingualUrls` builds the alternates for every declared locale, including `x-default`, which is what search engines use to serve the right language version.
 
 </Question>
 <Question title="How do I translate the site automatically with AI?">

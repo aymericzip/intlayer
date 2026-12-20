@@ -2,9 +2,14 @@
 //! transforms care about.
 
 use base62::encode as base62_encode;
-use std::hash::{BuildHasher, BuildHasherDefault, Hasher};
+use std::{
+    borrow::Cow,
+    hash::{BuildHasher, BuildHasherDefault, Hasher},
+};
+#[cfg(not(swc_ast_without_ctxt))]
+use swc_core::common::SyntaxContext;
 use swc_core::{
-    common::{SyntaxContext, DUMMY_SP},
+    common::DUMMY_SP,
     ecma::{ast::*, atoms::Atom},
 };
 use twox_hash::XxHash64;
@@ -31,6 +36,23 @@ pub fn unsupported_ast_node(node_kind: &str) -> ! {
          Upgrade @intlayer/swc, or set `build.optimize: false` in your Intlayer \
          configuration to build without the transform."
     )
+}
+
+/// Gives string literal values the same reading API on every supported
+/// `swc_core`.
+///
+/// Recent schemas type them as `Wtf8Atom`, which has its own `to_string_lossy`
+/// and never reaches this trait. The `next-15.2` build types them as `Atom`,
+/// which dereferences to `str` and picks up this implementation.
+pub trait LossyText {
+    /// The text of the value, borrowed whenever it is already valid UTF-8.
+    fn to_string_lossy(&self) -> Cow<'_, str>;
+}
+
+impl LossyText for str {
+    fn to_string_lossy(&self) -> Cow<'_, str> {
+        Cow::Borrowed(self)
+    }
 }
 
 /// Splits a namespace string at the first `.` to separate the dictionary key
@@ -125,6 +147,17 @@ pub fn unwrap_expr(expr: &Expr) -> &Expr {
     }
 }
 
+/// Mutable twin of [`unwrap_expr`].
+pub fn unwrap_expr_mut(expr: &mut Expr) -> &mut Expr {
+    match expr {
+        Expr::Paren(paren) => unwrap_expr_mut(&mut paren.expr),
+        Expr::TsAs(ts_as) => unwrap_expr_mut(&mut ts_as.expr),
+        Expr::TsNonNull(ts_non_null) => unwrap_expr_mut(&mut ts_non_null.expr),
+        Expr::TsSatisfies(ts_satisfies) => unwrap_expr_mut(&mut ts_satisfies.expr),
+        other => other,
+    }
+}
+
 /// Builds a string literal node with no span or raw representation.
 pub fn make_str(value: &str) -> Str {
     Str {
@@ -136,7 +169,12 @@ pub fn make_str(value: &str) -> Str {
 
 /// Builds a spanless identifier in the empty syntax context.
 pub fn make_ident(name: &str) -> Ident {
-    Ident::new(Atom::from(name), DUMMY_SP, SyntaxContext::empty())
+    Ident::new(
+        Atom::from(name),
+        DUMMY_SP,
+        #[cfg(not(swc_ast_without_ctxt))]
+        SyntaxContext::empty(),
+    )
 }
 
 /// Builds a plain (non-spread) string-literal call argument.

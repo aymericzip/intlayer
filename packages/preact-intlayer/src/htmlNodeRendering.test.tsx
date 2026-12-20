@@ -1,7 +1,7 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
 import { html, insert, plural, t } from '@intlayer/core/transpiler';
 import { h, render } from 'preact';
 import { Suspense } from 'preact/compat';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mockConfig = vi.hoisted(() => ({
   editor: { enabled: false },

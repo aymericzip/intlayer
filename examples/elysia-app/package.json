@@ -1,6 +1,6 @@
 {
   "name": "elysia-app",
-  "version": "9.8.0",
+  "version": "9.13.0-canary.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -10,14 +10,14 @@
     "test": "bun test"
   },
   "dependencies": {
-    "elysia": "1.4.29",
+    "elysia": "1.4.34",
     "elysia-intlayer": "workspace:*",
     "intlayer": "workspace:*"
   },
   "devDependencies": {
-    "@types/bun": "1.4.4",
+    "@types/bun": "1.5.0",
     "@types/node": "^26",
     "@utils/ts-config": "workspace:*",
-    "typescript": "7.0.2"
+    "typescript": "7.1.2"
   }
 }

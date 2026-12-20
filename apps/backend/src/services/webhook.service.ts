@@ -2,6 +2,7 @@ import { createHmac } from 'node:crypto';
 import { logger } from '@logger';
 import { Octokit } from '@octokit/rest';
 import { dispatchCodebergWorkflow } from '@services/codeberg.service';
+import { fetchPublicHttpUrl } from '@utils/isPublicUrl';
 import type { Project } from '@/types/project.types';
 
 export type TriggerResult = {
@@ -186,10 +187,11 @@ const triggerGitlab = async (repo: any, token: string) => {
   formData.append('ref', branch);
   formData.append('variables[INTLAYER_UPDATE]', 'true');
 
-  const res = await fetch(url, { method: 'POST', body: formData });
+  const res = await fetchPublicHttpUrl(url, { method: 'POST', body: formData });
   if (!res.ok) {
-    const errorText = await res.text();
-    throw new Error(`GitLab error: ${res.status} - ${errorText}`);
+    // The body stays in the logs: the instance URL is user-chosen
+    logger.error(`GitLab pipeline trigger failed: ${await res.text()}`);
+    throw new Error(`GitLab error: ${res.status}`);
   }
 
   logger.info(
@@ -249,7 +251,7 @@ const triggerGenericWebhook = async (hook: any) => {
     headers['X-Intlayer-Signature'] = signature;
   }
 
-  const res = await fetch(hook.url, {
+  const res = await fetchPublicHttpUrl(hook.url, {
     method: 'POST',
     headers,
     body: JSON.stringify({
@@ -259,10 +261,10 @@ const triggerGenericWebhook = async (hook: any) => {
   });
 
   if (!res.ok) {
-    const errorText = await res.text();
-    throw new Error(
-      `Webhook ${hook.name} failed: ${res.status} - ${errorText}`
-    );
+    // The body stays in the logs: returning it would let the caller read
+    // whatever the webhook URL serves
+    logger.error(`Webhook ${hook.name} failed: ${await res.text()}`);
+    throw new Error(`Webhook ${hook.name} failed: ${res.status}`);
   }
 
   logger.info(`Successfully triggered webhook: ${hook.name}`);

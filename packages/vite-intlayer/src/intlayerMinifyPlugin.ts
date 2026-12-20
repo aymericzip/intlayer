@@ -2,9 +2,11 @@ import { join } from 'node:path';
 import type { NestedRenameMap, PruneContext } from '@intlayer/babel';
 import * as ANSIColors from '@intlayer/config/colors';
 import { colorize, getAppLogger } from '@intlayer/config/logger';
+import { normalizePath } from '@intlayer/config/utils';
 import { formatPath, runOnce } from '@intlayer/engine/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
-import type { PluginOption } from 'vite';
+import type { Plugin, PluginOption } from 'vite';
+import { settleCompilerDictionaryUsage } from './intlayerCompiledUsagePlugin';
 
 // Field-rename helper
 
@@ -93,6 +95,10 @@ const applyFieldRenameToDict = (
   };
 };
 
+/** Whether a value is a plain (non-array) object record. */
+const isPlainRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
 /**
  * Discriminates a compiled qualified dictionary group (collections, variants)
  * from a plain dictionary. Mirrors `isQualifiedDictionaryGroup` from
@@ -180,8 +186,12 @@ export const intlayerMinify = (
   // top-level metadata strip are keyPath-neutral and stay active.
   const isFieldRenameEnabled = !intlayerConfig.editor.enabled;
 
-  const { dictionariesDir, dynamicDictionariesDir, baseDir } =
-    intlayerConfig.system;
+  const { baseDir } = intlayerConfig.system;
+  // Vite module ids use forward slashes, the configured dirs native separators
+  const dictionariesDir = normalizePath(intlayerConfig.system.dictionariesDir);
+  const dynamicDictionariesDir = normalizePath(
+    intlayerConfig.system.dynamicDictionariesDir
+  );
 
   // Fetch-mode dictionaries are served from a remote API at runtime using their
   // original field names.  Minifying them (renaming fields) would create a
@@ -228,7 +238,7 @@ export const intlayerMinify = (
     return true;
   };
 
-  const minifyPlugin: PluginOption = {
+  const minifyPlugin: Plugin = {
     name: 'vite-intlayer-dictionary-minify',
     // 'pre' so we receive raw JSON before Vite's built-in JSON → ESM
     // conversion.  Declaration order in the plugin array ensures this runs
@@ -236,8 +246,9 @@ export const intlayerMinify = (
     enforce: 'pre',
     apply: isMinifyEnabled,
 
-    transform: (rawJsonCode, moduleId) => {
-      const absoluteFilePath = moduleId.split('?', 1)[0];
+    // A function, not an arrow: settling a compiler dictionary uses `this.load`.
+    async transform(rawJsonCode, moduleId) {
+      const absoluteFilePath = normalizePath(moduleId.split('?', 1)[0] ?? '');
 
       if (!absoluteFilePath || !isDictionaryJsonFile(absoluteFilePath))
         return null;
@@ -264,6 +275,11 @@ export const intlayerMinify = (
       const dictionaryKey =
         typeof parsedDict.key === 'string' ? parsedDict.key : undefined;
 
+      // Compiler dictionaries: the rename map exists once every owner is read
+      if (pruneContext && dictionaryKey) {
+        await settleCompilerDictionaryUsage(this, pruneContext, dictionaryKey);
+      }
+
       // Skip edge-case dictionaries
       if (
         pruneContext &&
@@ -288,11 +304,23 @@ export const intlayerMinify = (
           minifiedContent[entryId] = minifyGroupEntryNode(node, fieldRenameMap);
         }
 
+        // Entry metadata is read through the same (renamed) call sites as the
+        // content, so it is renamed with the same map.
+        const groupMetadata = isPlainRecord(parsedDict.metadata)
+          ? Object.fromEntries(
+              Object.entries(parsedDict.metadata).map(([entryId, node]) => [
+                entryId,
+                minifyGroupEntryNode(node, fieldRenameMap),
+              ])
+            )
+          : undefined;
+
         return {
           code: JSON.stringify({
             key: parsedDict.key,
             qualifierTypes: parsedDict.qualifierTypes,
             content: minifiedContent,
+            ...(groupMetadata && { metadata: groupMetadata }),
           }),
           map: null,
         };
@@ -306,10 +334,19 @@ export const intlayerMinify = (
       // Strip top-level metadata – ship only key + content. The variant
       // identity of a qualified chunk is encoded in its composite id (the chunk
       // path), so no extra per-chunk side-data is needed for selector matching.
+      const metadata =
+        parsedDict.metadata === undefined
+          ? undefined
+          : fieldRenameMap && fieldRenameMap.size > 0
+            ? renameContentRecursively(parsedDict.metadata, fieldRenameMap)
+            : parsedDict.metadata;
+
       return {
         code: JSON.stringify({
           key: parsedDict.key,
           content: parsedDict.content,
+          // Kept for `{ metadataOnly: true }` reads.
+          ...(metadata !== undefined && { metadata }),
         }),
         map: null,
       };

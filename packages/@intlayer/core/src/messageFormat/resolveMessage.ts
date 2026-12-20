@@ -1,10 +1,16 @@
 import type { LocalesValues } from '@intlayer/types/module_augmentation';
 import * as NodeTypes from '@intlayer/types/nodeType';
 import { getCachedIntl } from '../formatters';
-import { getEnumeration } from '../interpreter/getEnumeration';
+import {
+  findMatchingCondition,
+  getEnumeration,
+} from '../interpreter/getEnumeration';
 import { getPlural } from '../interpreter/getPlural';
 import { getSelect } from '../interpreter/getSelect';
-import type { PluralContentState } from '../transpiler/plural/plural';
+import {
+  DEFAULT_PLURAL_VARIABLE,
+  type PluralContentState,
+} from '../transpiler/plural/plural';
 import { i18nextToIntlayerFormatter } from './i18next';
 import { icuToIntlayerFormatter } from './ICU';
 import { vueI18nToIntlayerFormatter } from './vue-i18n';
@@ -55,13 +61,57 @@ const resolveValuePath = (values: MessageValues, path: string): unknown => {
   return current;
 };
 
-/** Formats an ICU-style formatted argument (`{value, number, percent}`). */
+/** Context handed to a {@link MessageArgumentFormatter}. */
+export type MessageArgumentFormatterContext = {
+  /** Active locale. */
+  locale: LocalesValues;
+  /** Third segment of the argument (`EUR` in `{price, currency, EUR}`). */
+  style?: string;
+};
+
+/**
+ * Formats an argument whose type is not built in, e.g. `currency` in
+ * `{price, currency, EUR}`.
+ */
+export type MessageArgumentFormatter = (
+  value: unknown,
+  context: MessageArgumentFormatterContext
+) => unknown;
+
+/** Custom argument formatters, keyed by argument type. */
+export type MessageArgumentFormatters = Record<
+  string,
+  MessageArgumentFormatter
+>;
+
+/** Argument types handled natively; custom formatters cannot override them. */
+const BUILT_IN_ARGUMENT_TYPES = ['number', 'date', 'time'];
+
+/**
+ * Formats an ICU-style formatted argument (`{value, number, percent}`).
+ * Types that are not built in go to the matching custom formatter, if any.
+ */
 const formatArgument = (
   value: unknown,
   type: string,
   style: string | undefined,
-  locale: LocalesValues
+  locale: LocalesValues,
+  formatters?: MessageArgumentFormatters
 ): string => {
+  const customFormatter =
+    !BUILT_IN_ARGUMENT_TYPES.includes(type) &&
+    formatters &&
+    Object.hasOwn(formatters, type)
+      ? formatters[type]
+      : undefined;
+
+  if (customFormatter) {
+    const formatted = customFormatter(value, { locale, style });
+    return formatted === null || formatted === undefined
+      ? ''
+      : String(formatted);
+  }
+
   try {
     if (type === 'number') {
       const numberValue = Number(value);
@@ -105,6 +155,13 @@ const formatArgument = (
 };
 
 /**
+ * Placeholders read in plain strings: `'default'` reads `{{name}}`, `{name}`
+ * and `{value, number}`; `'double-brace'` reads only `{{…}}`, like i18next,
+ * which prints single braces (and ICU blocks) as text.
+ */
+export type MessageInterpolation = 'default' | 'double-brace';
+
+/**
  * Interpolates a message template with values.
  *
  * Handles, in order:
@@ -112,35 +169,46 @@ const formatArgument = (
  *    optionally formatted the i18next way (`{{price, number}}`)
  * 2. ICU formatted arguments `{value, number}` / `{ts, date, long}`
  * 3. Bare single-brace arguments `{name}` (ICU / vue-i18n simple args)
+ *
+ * With `'double-brace'` interpolation, only step 1 runs.
  */
 export const interpolateMessage = (
   template: string,
   values: MessageValues = {},
-  locale: LocalesValues = 'en' as LocalesValues
-): string =>
-  template
-    .replace(
-      /\{\{\s*([^{},]+?)\s*(?:,\s*(\w+)\s*(?:,\s*([^{}]+?)\s*)?)?\}\}/g,
-      (match, path: string, type: string | undefined, style?: string) => {
-        const value = resolveValuePath(values, path);
-        if (value === undefined) return match;
-        return type
-          ? formatArgument(value, type, style, locale)
-          : String(value);
-      }
-    )
+  locale: LocalesValues = 'en' as LocalesValues,
+  formatters?: MessageArgumentFormatters,
+  interpolation: MessageInterpolation = 'default'
+): string => {
+  const interpolated = template.replace(
+    /\{\{\s*([^{},]+?)\s*(?:,\s*(\w+)\s*(?:,\s*([^{}]+?)\s*)?)?\}\}/g,
+    (match, path: string, type: string | undefined, style?: string) => {
+      // i18next's unescaped `{{- name}}` is read as `-name`
+      const value =
+        resolveValuePath(values, path) ??
+        resolveValuePath(values, path.replace(/^-\s+/, '-'));
+      if (value === undefined) return match;
+      return type
+        ? formatArgument(value, type, style, locale, formatters)
+        : String(value);
+    }
+  );
+
+  if (interpolation === 'double-brace') return interpolated;
+
+  return interpolated
     .replace(
       /\{\s*([\w.]+)\s*,\s*(\w+)\s*(?:,\s*([^}]+?)\s*)?\}/g,
       (match, path: string, type: string, style: string | undefined) => {
         const value = resolveValuePath(values, path);
         if (value === undefined) return match;
-        return formatArgument(value, type, style, locale);
+        return formatArgument(value, type, style, locale, formatters);
       }
     )
     .replace(/\{\s*([\w.]+)\s*\}/g, (match, path: string) => {
       const value = resolveValuePath(values, path);
       return value === undefined ? match : String(value);
     });
+};
 
 /** Reads the selector value of an enumeration/plural node from the values. */
 const getSelectorValue = (
@@ -159,12 +227,14 @@ const getSelectorValue = (
 export const resolveMessageNode = (
   node: unknown,
   values: MessageValues = {},
-  locale: LocalesValues = 'en' as LocalesValues
+  locale: LocalesValues = 'en' as LocalesValues,
+  formatters?: MessageArgumentFormatters,
+  interpolation: MessageInterpolation = 'default'
 ): unknown => {
   if (node === null || node === undefined) return node;
 
   if (typeof node === 'string') {
-    return interpolateMessage(node, values, locale);
+    return interpolateMessage(node, values, locale, formatters, interpolation);
   }
 
   if (typeof node === 'number' || typeof node === 'boolean') {
@@ -178,7 +248,9 @@ export const resolveMessageNode = (
       return resolveMessageNode(
         (node as (arg: MessageValues) => unknown)(values),
         values,
-        locale
+        locale,
+        formatters,
+        interpolation
       );
     } catch {
       return undefined;
@@ -187,32 +259,59 @@ export const resolveMessageNode = (
 
   if (Array.isArray(node)) {
     return node
-      .map((item) => String(resolveMessageNode(item, values, locale) ?? ''))
+      .map((item) =>
+        String(
+          resolveMessageNode(item, values, locale, formatters, interpolation) ??
+            ''
+        )
+      )
       .join('');
   }
 
   const typedNode = node as Record<string, unknown> & { nodeType?: string };
 
   if (typedNode.nodeType === NodeTypes.INSERTION) {
-    return resolveMessageNode(typedNode[NodeTypes.INSERTION], values, locale);
+    return resolveMessageNode(
+      typedNode[NodeTypes.INSERTION],
+      values,
+      locale,
+      formatters,
+      interpolation
+    );
   }
 
   if (typedNode.nodeType === NodeTypes.HTML) {
     // Tags are kept intact — rich rendering is handled by the caller
-    return resolveMessageNode(typedNode[NodeTypes.HTML], values, locale);
+    return resolveMessageNode(
+      typedNode[NodeTypes.HTML],
+      values,
+      locale,
+      formatters,
+      interpolation
+    );
   }
 
   if (typedNode.nodeType === NodeTypes.PLURAL) {
     const pluralState = typedNode[
       NodeTypes.PLURAL
     ] as PluralContentState<unknown>;
-    const count = Number(getSelectorValue(values, 'count') ?? 1);
+    const variableName =
+      typeof typedNode.variable === 'string'
+        ? typedNode.variable
+        : DEFAULT_PLURAL_VARIABLE;
+    const count = Number(getSelectorValue(values, variableName) ?? 1);
     const selected = getPlural(
       pluralState as PluralContentState<string>,
       count,
       locale
     );
-    return resolveMessageNode(selected, values, locale);
+    return resolveMessageNode(
+      selected,
+      values,
+      locale,
+      formatters,
+      interpolation
+    );
   }
 
   if (typedNode.nodeType === NodeTypes.ENUMERATION) {
@@ -253,13 +352,26 @@ export const resolveMessageNode = (
       typeof selector === 'number' ||
       !Number.isNaN(Number(selector))
     ) {
-      selected = getEnumeration(options, Number(selector));
+      // Exact / range keys first, then a CLDR category kept by the ICU
+      // converter (`=1 {…} one {…}`), then the fallback
+      const count = Number(selector);
+      const matchedKey = findMatchingCondition(options, count);
+      selected = matchedKey
+        ? options[matchedKey]
+        : (options[getCachedIntl('PluralRules', locale).select(count)] ??
+          getEnumeration(options, count));
     } else {
       // String selector — ICU `select` converted to an enumeration
       selected = options[String(selector)] ?? options.fallback ?? options.other;
     }
 
-    return resolveMessageNode(selected, values, locale);
+    return resolveMessageNode(
+      selected,
+      values,
+      locale,
+      formatters,
+      interpolation
+    );
   }
 
   if (typedNode.nodeType === NodeTypes.SELECT) {
@@ -273,7 +385,13 @@ export const resolveMessageNode = (
     const selector = getSelectorValue(values, variableName);
     const selected = getSelect(selectState, String(selector ?? ''));
 
-    return resolveMessageNode(selected, values, locale);
+    return resolveMessageNode(
+      selected,
+      values,
+      locale,
+      formatters,
+      interpolation
+    );
   }
 
   if (typedNode.nodeType === NodeTypes.GENDER) {
@@ -281,7 +399,13 @@ export const resolveMessageNode = (
     const genderValue = String(values.gender ?? '');
     const selected =
       genderState[genderValue] ?? genderState.fallback ?? genderState.other;
-    return resolveMessageNode(selected, values, locale);
+    return resolveMessageNode(
+      selected,
+      values,
+      locale,
+      formatters,
+      interpolation
+    );
   }
 
   return node;
@@ -294,14 +418,23 @@ export const resolveMessageNode = (
  * the bundle through a built dictionary: the build already converted every
  * dialect construct into intlayer nodes, and the interpreter turned those into
  * callables, so no message parser is involved. Plain strings still get
- * `{{name}}` / `{name}` / `{value, number}` interpolation.
+ * `{{name}}` / `{name}` / `{value, number}` interpolation (only `{{…}}` with
+ * `'double-brace'` interpolation).
  */
 export const resolveMessageNodeToString = (
   node: unknown,
   values: MessageValues = {},
-  locale: LocalesValues = 'en' as LocalesValues
+  locale: LocalesValues = 'en' as LocalesValues,
+  formatters?: MessageArgumentFormatters,
+  interpolation: MessageInterpolation = 'default'
 ): string => {
-  const resolved = resolveMessageNode(node, values, locale);
+  const resolved = resolveMessageNode(
+    node,
+    values,
+    locale,
+    formatters,
+    interpolation
+  );
 
   return typeof resolved === 'string' ? resolved : String(resolved ?? '');
 };
@@ -316,7 +449,8 @@ export type MessageFormatter = (message: string) => unknown;
 export type MessageResolver = (
   message: unknown,
   values?: MessageValues,
-  locale?: LocalesValues
+  locale?: LocalesValues,
+  formatters?: MessageArgumentFormatters
 ) => string;
 
 /**
@@ -333,18 +467,33 @@ export type MessageResolver = (
  * ```
  */
 export const createMessageResolver =
-  (formatter: MessageFormatter): MessageResolver =>
-  (message, values = {}, locale = 'en' as LocalesValues) =>
+  (
+    formatter: MessageFormatter,
+    interpolation: MessageInterpolation = 'default'
+  ): MessageResolver =>
+  (message, values = {}, locale = 'en' as LocalesValues, formatters) =>
     resolveMessageNodeToString(
       typeof message === 'string' ? formatter(message) : message,
       values,
-      locale
+      locale,
+      formatters,
+      interpolation
     );
 
 const DIALECT_FORMATTERS: Record<MessageFormatDialect, MessageFormatter> = {
   icu: icuToIntlayerFormatter,
   i18next: i18nextToIntlayerFormatter,
   'vue-i18n': vueI18nToIntlayerFormatter,
+};
+
+/** i18next reads only `{{…}}`; the other dialects use single braces too. */
+const DIALECT_INTERPOLATION: Record<
+  MessageFormatDialect,
+  MessageInterpolation
+> = {
+  icu: 'default',
+  i18next: 'double-brace',
+  'vue-i18n': 'default',
 };
 
 /**
@@ -374,7 +523,10 @@ export const resolveMessage = (
   locale: LocalesValues = 'en' as LocalesValues,
   dialect: MessageFormatDialect = 'icu'
 ): string =>
-  createMessageResolver(DIALECT_FORMATTERS[dialect])(message, values, locale);
+  createMessageResolver(
+    DIALECT_FORMATTERS[dialect],
+    DIALECT_INTERPOLATION[dialect]
+  )(message, values, locale);
 
 /** A parsed token of a tagged message: plain text or a tag with children. */
 export type TaggedMessageToken =
@@ -382,38 +534,152 @@ export type TaggedMessageToken =
   | { tag: string; children: TaggedMessageToken[] };
 
 /**
+ * Stand-ins for `<` and `>` (Unicode private-use characters) inside
+ * interpolated values. See {@link shieldTagMarkup}.
+ */
+const SHIELDED_LESS_THAN = '\uE000';
+const SHIELDED_GREATER_THAN = '\uE001';
+const SHIELDED_MARKUP_PATTERN = /[\uE000\uE001]/g;
+
+/**
+ * Hides `<` and `>` in a value (every string, deeply for plain objects and
+ * arrays) so that, once interpolated, it cannot form a tag for
+ * {@link parseTaggedMessage}, which restores them in its text tokens.
+ *
+ * Interpolate shielded values whenever the message is parsed for tags after
+ * interpolation: a value then renders as text, as with the upstream libraries
+ * that parse tags first. React elements and class instances are kept as is.
+ */
+export const shieldTagMarkup = <T>(value: T): T => {
+  if (typeof value === 'string') {
+    return value
+      .replaceAll('<', SHIELDED_LESS_THAN)
+      .replaceAll('>', SHIELDED_GREATER_THAN) as T;
+  }
+
+  if (Array.isArray(value)) return value.map(shieldTagMarkup) as T;
+
+  if (
+    value !== null &&
+    typeof value === 'object' &&
+    !('$$typeof' in value) &&
+    Object.getPrototypeOf(value) === Object.prototype
+  ) {
+    return Object.fromEntries(
+      Object.entries(value).map(([name, entry]) => [
+        name,
+        shieldTagMarkup(entry),
+      ])
+    ) as T;
+  }
+
+  return value;
+};
+
+/** Restores the `<` / `>` hidden by {@link shieldTagMarkup}. */
+export const restoreTagMarkup = (text: string): string =>
+  text.replace(SHIELDED_MARKUP_PATTERN, (character) =>
+    character === SHIELDED_LESS_THAN ? '<' : '>'
+  );
+
+/** Opening (`<b>`, `<a href="…">`), closing (`</b>`) or self-closing (`<br/>`) tag. */
+const TAG_PATTERN = /<(\/?)([\w-]+)[^<>]*?(\/?)>/g;
+
+/** A tag opened but not yet closed while tokenizing. */
+type OpenTag = {
+  tag: string;
+  /** The opening tag as written, restored as text if it is never closed. */
+  source: string;
+  children: TaggedMessageToken[];
+};
+
+/** Appends text to a token list, merging it into a trailing text token. */
+const appendText = (tokens: TaggedMessageToken[], rawText: string): void => {
+  if (!rawText) return;
+  const text = restoreTagMarkup(rawText);
+
+  const lastIndex = tokens.length - 1;
+  const lastToken = tokens[lastIndex];
+
+  if (typeof lastToken === 'string') tokens[lastIndex] = lastToken + text;
+  else tokens.push(text);
+};
+
+/**
  * Tokenizes a message containing XML-like tags (`'Visit <link>the docs</link>'`,
  * `'hello <1>{{name}}</1>'`, `'line<br/>break'`) into a token tree.
+ *
+ * Tags nest, including tags of the same name (`'<1>a <1>b</1></1>'`, the
+ * react-i18next numbered-tag shape). A tag that is never closed, or a closing
+ * tag without an opening one, stays as text. Values interpolated through
+ * {@link shieldTagMarkup} come back as plain text.
  *
  * Used by rich-text renderers (`t.rich`, `<Trans components>`,
  * `<i18n-t>` slots) to map tags to framework elements.
  */
 export const parseTaggedMessage = (message: string): TaggedMessageToken[] => {
-  const tokens: TaggedMessageToken[] = [];
-  const tagRegex = /<([\w-]+)\s*\/>|<([\w-]+)[^>]*>([\s\S]*?)<\/\2>/g;
+  const rootTokens: TaggedMessageToken[] = [];
+  const openTags: OpenTag[] = [];
+
+  const getCurrentTokens = (): TaggedMessageToken[] =>
+    openTags[openTags.length - 1]?.children ?? rootTokens;
+
+  /** Pops the innermost open tag; unclosed, it is written back as text. */
+  const popOpenTag = (isClosed: boolean): void => {
+    const openTag = openTags.pop() as OpenTag;
+    const parentTokens = getCurrentTokens();
+
+    if (isClosed) {
+      parentTokens.push({ tag: openTag.tag, children: openTag.children });
+      return;
+    }
+
+    appendText(parentTokens, openTag.source);
+    for (const child of openTag.children) {
+      if (typeof child === 'string') appendText(parentTokens, child);
+      else parentTokens.push(child);
+    }
+  };
+
   let lastIndex = 0;
-  let match = tagRegex.exec(message);
 
-  while (match !== null) {
-    if (match.index > lastIndex) {
-      tokens.push(message.slice(lastIndex, match.index));
+  for (const match of message.matchAll(TAG_PATTERN)) {
+    const [source, closingSlash, tag, selfClosingSlash] = match as unknown as [
+      string,
+      string,
+      string,
+      string,
+    ];
+
+    appendText(getCurrentTokens(), message.slice(lastIndex, match.index));
+    lastIndex = match.index + source.length;
+
+    if (!closingSlash && selfClosingSlash) {
+      getCurrentTokens().push({ tag, children: [] });
+      continue;
     }
 
-    const [, selfClosingTag, tag, inner] = match;
-
-    if (selfClosingTag) {
-      tokens.push({ tag: selfClosingTag, children: [] });
-    } else if (tag) {
-      tokens.push({ tag, children: parseTaggedMessage(inner ?? '') });
+    if (!closingSlash) {
+      openTags.push({ tag, source, children: [] });
+      continue;
     }
 
-    lastIndex = match.index + match[0].length;
-    match = tagRegex.exec(message);
+    let openTagIndex = openTags.length - 1;
+    while (openTagIndex >= 0 && openTags[openTagIndex]?.tag !== tag) {
+      openTagIndex -= 1;
+    }
+
+    if (openTagIndex === -1) {
+      appendText(getCurrentTokens(), source);
+      continue;
+    }
+
+    while (openTags.length - 1 > openTagIndex) popOpenTag(false);
+    popOpenTag(true);
   }
 
-  if (lastIndex < message.length) {
-    tokens.push(message.slice(lastIndex));
-  }
+  appendText(getCurrentTokens(), message.slice(lastIndex));
+  while (openTags.length > 0) popOpenTag(false);
 
-  return tokens;
+  return rootTokens;
 };

@@ -1,9 +1,9 @@
 // @vitest-environment node
 
+import { describe, expect, it, vi } from 'bun:test';
 import { readFile } from 'node:fs/promises';
 import type { AstroIntegration } from 'astro';
 import type { Plugin } from 'vite';
-import { describe, expect, it, vi } from 'vitest';
 import intlayerDefault, { intlayer } from './index';
 
 vi.mock('@intlayer/engine/build', () => ({
@@ -23,7 +23,10 @@ vi.mock('vite-intlayer', async () => {
 
   return {
     INTLAYER_NO_EXTERNAL_PATTERN,
-    intlayer: () => ({ name: 'vite-intlayer-plugin' }),
+    intlayer: (options?: unknown) => ({
+      name: 'vite-intlayer-plugin',
+      options,
+    }),
   };
 });
 
@@ -32,12 +35,13 @@ vi.mock('vite-intlayer', async () => {
  * pushed through `updateConfig`.
  */
 const runConfigSetup = async (
-  command: 'dev' | 'build' | 'preview' | 'sync' = 'build'
+  command: 'dev' | 'build' | 'preview' | 'sync' = 'build',
+  options?: Parameters<typeof intlayer>[0]
 ) => {
   const updateConfig = vi.fn();
   const addMiddleware = vi.fn();
   const injectScript = vi.fn();
-  const hook = intlayer().hooks['astro:config:setup'];
+  const hook = intlayer(options).hooks['astro:config:setup'];
 
   await hook?.({
     command,
@@ -77,9 +81,9 @@ describe('astro-intlayer middleware registration', () => {
     );
     const staticImports = source.match(/^import .* from '(.*)';$/gm) ?? [];
 
-    expect(staticImports).toEqual([
-      "import type { AstroIntegration } from 'astro';",
-    ]);
+    expect(
+      staticImports.filter((statement) => !statement.startsWith('import type '))
+    ).toEqual([]);
   });
 
   // The `astro-intlayer/server` hooks read `Astro.locals.intlayer`, which
@@ -161,5 +165,51 @@ describe('astro-intlayer no-external declaration', () => {
     expect(environmentConfig).toEqual({
       resolve: { noExternal: viteConfig.ssr.noExternal },
     });
+  });
+});
+
+describe('astro-intlayer navigation option', () => {
+  const getPluginNames = (plugins: { name: string }[]) =>
+    plugins.map((plugin) => plugin.name);
+
+  it('localizes nothing by default', async () => {
+    const { vite: viteConfig } = await runConfigSetup();
+
+    expect(getPluginNames(viteConfig.plugins)).not.toContain(
+      'astro-intlayer-anchor-navigation'
+    );
+    expect(viteConfig.plugins[0].options).toEqual({ navigation: [] });
+  });
+
+  it('localizes the <a> links and the Astro client router with true', async () => {
+    const { vite: viteConfig } = await runConfigSetup('build', {
+      navigation: true,
+    });
+
+    expect(getPluginNames(viteConfig.plugins)).toContain(
+      'astro-intlayer-anchor-navigation'
+    );
+    expect(viteConfig.plugins[0].options.navigation).toEqual([
+      expect.objectContaining({
+        module: 'astro:transitions/client',
+        runtimeModule: 'astro-intlayer/navigation/runtime',
+      }),
+    ]);
+  });
+
+  it('takes the aliases given instead of the Astro preset', async () => {
+    const alias = {
+      module: 'my-router',
+      exports: { navigate: 'function' },
+      runtimeModule: 'astro-intlayer/navigation/runtime',
+    } as const;
+    const { vite: viteConfig } = await runConfigSetup('build', {
+      navigation: [alias],
+    });
+
+    expect(viteConfig.plugins[0].options.navigation).toEqual([alias]);
+    expect(getPluginNames(viteConfig.plugins)).toContain(
+      'astro-intlayer-anchor-navigation'
+    );
   });
 });

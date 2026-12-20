@@ -1,5 +1,6 @@
 'use client';
 
+import { useConfiguration } from '@editor/index';
 import {
   type FetcherOptions,
   getIntlayerAPI,
@@ -10,6 +11,7 @@ import { getAnalyticsAPI } from '@intlayer/api/analytics';
 import { getAssetAPI } from '@intlayer/api/asset';
 import { getAuditAPI } from '@intlayer/api/audit';
 import { getBitbucketAPI } from '@intlayer/api/bitbucket';
+import { getBlogCommentAPI } from '@intlayer/api/blogComment';
 import { getCodebergAPI } from '@intlayer/api/codeberg';
 import { getDictionaryAPI } from '@intlayer/api/dictionary';
 import { getEditorAPI } from '@intlayer/api/editor';
@@ -29,7 +31,6 @@ import { getTagAPI } from '@intlayer/api/tag';
 import { getTranslateAPI } from '@intlayer/api/translate';
 import { getUserAPI } from '@intlayer/api/user';
 import { HEADER_NAME } from '@intlayer/config/defaultValues';
-import { useConfiguration } from '@intlayer/editor-react';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import { useLocale } from 'react-intlayer';
 import { type AuthAPI, getAuthAPI } from '../libs/auth';
@@ -147,6 +148,13 @@ export const useAuditAPI = (
 ): ReturnType<typeof getAuditAPI> => {
   const { options, resolvedConfig } = useIntlayerOAuthOptions(props);
   return getAuditAPI(options, resolvedConfig);
+};
+
+export const useBlogCommentAPI = (
+  props?: UseIntlayerAuthProps
+): ReturnType<typeof getBlogCommentAPI> => {
+  const { options, resolvedConfig } = useIntlayerOAuthOptions(props);
+  return getBlogCommentAPI(options, resolvedConfig);
 };
 
 export const useAnalyticsAPI = (

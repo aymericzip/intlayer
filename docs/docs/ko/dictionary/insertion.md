@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-08
 priority: 8
 title: "삽입: 번역 콘텐츠의 변수"
 description: "Intlayer의 insert() 노드와 {{플레이스홀더}}로 번역된 문자열에 동적 값을 삽입합니다. 콘텐츠 선언에서 타입이 지정됩니다."
@@ -47,7 +47,7 @@ Intlayer 프로젝트에서 삽입 콘텐츠를 설정하려면, 삽입 정의�
     import { insert, type Dictionary } from "intlayer";
 
     const myInsertionContent = {
-      key: "my_key",
+      key: "my-key",
       content: {
         myInsertion: insert(
           "안녕하세요, 제 이름은 {{name}}이고 저는 {{age}}살입니다!"
@@ -61,7 +61,7 @@ Intlayer 프로젝트에서 삽입 콘텐츠를 설정하려면, 삽입 정의�
     ```json5 fileName="**/*.content.json" contentDeclarationFormat="json"
     {
       "$schema": "https://intlayer.org/schema.json",
-      "key": "my_key",
+      "key": "my-key",
       "content": {
         "myInsertion": {
           "nodeType": "insertion",
@@ -79,7 +79,7 @@ Intlayer 프로젝트에서 삽입 콘텐츠를 설정하려면, 삽입 정의�
     import { type Dictionary } from "intlayer";
 
     const myInsertionContent = {
-      key: "my_key",
+      key: "my-key",
       content: {
         myInsertion: "안녕하세요, 제 이름은 {{name}}이고 저는 {{age}}살입니다!",
       },
@@ -91,7 +91,7 @@ Intlayer 프로젝트에서 삽입 콘텐츠를 설정하려면, 삽입 정의�
     ```json5 fileName="**/*.content.json" contentDeclarationFormat="json"
     {
       "$schema": "https://intlayer.org/schema.json",
-      "key": "my_key",
+      "key": "my-key",
       "content": {
         "myInsertion": "안녕하세요, 제 이름은 {{name}}이고 저는 {{age}}살입니다!",
       },
@@ -110,7 +110,7 @@ import type { FC } from "react";
 import { useIntlayer } from "react-intlayer";
 
 const InsertionComponent: FC = () => {
-  const { myInsertion } = useIntlayer("my_key");
+  const { myInsertion } = useIntlayer("my-key");
 
   return (
     <div>

@@ -4,7 +4,7 @@ import { usePushDictionaries, useWriteDictionary } from '@api/index';
 import {
   useDictionariesRecordActions,
   useEditedContentActions,
-} from '@intlayer/editor-react';
+} from '@editor/index';
 import type { Dictionary } from '@intlayer/types/dictionary';
 
 /** Where a dictionary is saved: the CMS, or its local `.content` file. */

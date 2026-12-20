@@ -1,5 +1,5 @@
+import { describe, expect, it } from 'bun:test';
 import type { Locale } from '@intlayer/types/allLocales';
-import { describe, expect, it } from 'vitest';
 import {
   formatReviewSynthesis,
   type ReviewFileResult,

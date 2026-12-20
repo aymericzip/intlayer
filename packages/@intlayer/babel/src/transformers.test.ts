@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'bun:test';
 import { buildNestedRenameMapFromContent } from './babel-plugin-intlayer-field-rename';
 import type { OptimizePluginOptions } from './babel-plugin-intlayer-optimize';
 import {
@@ -87,6 +87,27 @@ describe('analyzeFieldUsageInFile', () => {
     expect(
       pruneContext.dictionaryKeyToFieldUsageMap.get('locale-metadata')
     ).toEqual(new Set(['title', 'keywords']));
+  });
+
+  it('parses a .ts file holding a generic arrow function', async () => {
+    const pruneContext = createPruneContext();
+
+    await analyzeFieldUsageInFile(
+      '/app/src/browser/browserViewportActions.ts',
+      `
+        import { getIntlayer } from 'intlayer';
+
+        const identity = <Value,>(value: Value): Value => value;
+        const pick = <Value>(value: Value) => value;
+
+        export const label = () => identity(getIntlayer('viewport').reset);
+      `,
+      pruneContext
+    );
+
+    expect(pruneContext.dictionaryKeyToFieldUsageMap.get('viewport')).toEqual(
+      new Set(['reset'])
+    );
   });
 });
 

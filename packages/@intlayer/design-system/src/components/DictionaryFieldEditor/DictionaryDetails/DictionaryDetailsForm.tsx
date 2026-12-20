@@ -22,26 +22,28 @@ import {
   FormMultiSelect,
   FormSelect,
   useForm,
+  useFormState,
+  useWatch,
 } from '@components/Form';
 import { Checkbox, Input } from '@components/Input';
 import { Loader } from '@components/Loader';
 import { PopoverStatic } from '@components/Popover';
 import { MultiSelect, Select } from '@components/Select';
-import {
-  useDictionariesRecord,
-  useEditedContent,
-} from '@intlayer/editor-react';
+import { useDictionariesRecord, useEditedContent } from '@editor/index';
+import { parseItemId } from '@intlayer/core/dictionaryManipulator';
 import type { Dictionary, LocalDictionaryId } from '@intlayer/types/dictionary';
 import { AnimatePresence, m } from 'framer-motion';
 import { WandSparkles } from 'lucide-react';
 import { type FC, useEffect, useMemo, useState } from 'react';
-import { useWatch } from 'react-hook-form';
 import { useIntlayer } from 'react-intlayer';
 import {
   formatDictionaryVariant,
   parseDictionaryVariant,
 } from '../dictionaryVariant';
-import { isSameDictionary } from '../SiblingSwitcher/siblingSelection';
+import {
+  compareOptionalItemIds,
+  isSameDictionary,
+} from '../SiblingSwitcher/siblingSelection';
 import { LinkedDictionariesTable } from './LinkedDictionariesTable';
 import { type LinkedTag, LinkedTagsTable } from './LinkedTagsTable';
 import { StructuredVariantFieldsEditor } from './StructuredVariantFieldsEditor';
@@ -110,12 +112,13 @@ export const DictionaryDetailsForm: FC<DictionaryDetailsProps> = ({
   const DictionaryDetailsSchema = useDictionaryDetailsSchema(
     String(project?.id)
   );
-  const { form, isSubmitting } = useForm(DictionaryDetailsSchema, {
+  const form = useForm(DictionaryDetailsSchema, {
     defaultValues: {
       ...dictionary,
       location: toFormLocation(dictionary.location),
     },
   });
+  const { isSubmitting } = useFormState(form);
   const { editedContent, setEditedDictionary } = useEditedContent();
   const {
     titleInput,
@@ -163,7 +166,7 @@ export const DictionaryDetailsForm: FC<DictionaryDetailsProps> = ({
           formatDictionaryVariant(firstDictionary.variant).localeCompare(
             formatDictionaryVariant(secondDictionary.variant)
           ) ||
-          (firstDictionary.item ?? -1) - (secondDictionary.item ?? -1) ||
+          compareOptionalItemIds(firstDictionary.item, secondDictionary.item) ||
           String(firstDictionary.locale ?? '').localeCompare(
             String(secondDictionary.locale ?? '')
           )
@@ -238,7 +241,7 @@ export const DictionaryDetailsForm: FC<DictionaryDetailsProps> = ({
     () =>
       siblings
         .filter((d) => d.item !== undefined)
-        .sort((a, b) => (a.item ?? 0) - (b.item ?? 0)),
+        .sort((a, b) => compareOptionalItemIds(a.item, b.item)),
     [siblings]
   );
 
@@ -249,8 +252,8 @@ export const DictionaryDetailsForm: FC<DictionaryDetailsProps> = ({
 
   const allItemDicts = useMemo<Dictionary[]>(() => {
     if (dictionary.item !== undefined) {
-      const combined = [dictionary, ...itemSiblings].sort(
-        (a, b) => (a.item ?? 0) - (b.item ?? 0)
+      const combined = [dictionary, ...itemSiblings].sort((a, b) =>
+        compareOptionalItemIds(a.item, b.item)
       );
       return combined;
     }
@@ -264,7 +267,7 @@ export const DictionaryDetailsForm: FC<DictionaryDetailsProps> = ({
       location: toFormLocation(dictionary.location),
     });
     setSelectedTypes(deriveQualifierTypes(dictionary));
-    setItemValue(dictionary.item ?? 1);
+    setItemValue(String(dictionary.item ?? 1));
     setVariantValue(formatDictionaryVariant(dictionary.variant));
     setVariantJsonError(false);
     setShowSiblingPicker(false);
@@ -310,7 +313,7 @@ export const DictionaryDetailsForm: FC<DictionaryDetailsProps> = ({
   };
 
   const watchedLocation = useWatch({
-    control: form.control,
+    form,
     name: 'location',
   });
   const isLocalChecked =
@@ -319,7 +322,10 @@ export const DictionaryDetailsForm: FC<DictionaryDetailsProps> = ({
   const [selectedTypes, setSelectedTypes] = useState<QualifierType[]>(() =>
     deriveQualifierTypes(dictionary)
   );
-  const [itemValue, setItemValue] = useState<number>(dictionary.item ?? 1);
+  /** Raw text of the item id field (a position or a string id). */
+  const [itemValue, setItemValue] = useState<string>(
+    String(dictionary.item ?? 1)
+  );
   const [variantValue, setVariantValue] = useState<string>(
     formatDictionaryVariant(dictionary.variant)
   );
@@ -352,11 +358,14 @@ export const DictionaryDetailsForm: FC<DictionaryDetailsProps> = ({
 
     for (const qualifier of added) {
       if (qualifier === 'collection') {
+        // Next position after the numeric items (string ids have no order
+        // to continue)
+        const numericItems = allItemDicts
+          .map((d) => d.item)
+          .filter((item): item is number => typeof item === 'number');
         const nextItem =
-          allItemDicts.length > 0
-            ? Math.max(...allItemDicts.map((d) => d.item ?? 0)) + 1
-            : 1;
-        setItemValue(nextItem);
+          numericItems.length > 0 ? Math.max(...numericItems) + 1 : 1;
+        setItemValue(String(nextItem));
         base = { ...base, item: nextItem };
       } else if (qualifier === 'variant') {
         const newVariant = variantValue || 'default';
@@ -377,11 +386,7 @@ export const DictionaryDetailsForm: FC<DictionaryDetailsProps> = ({
   };
 
   return (
-    <Form
-      className="relative flex w-full flex-col gap-8"
-      {...form}
-      schema={DictionaryDetailsSchema}
-    >
+    <Form className="relative flex w-full flex-col gap-8" form={form}>
       <div className="grid grid-cols-2 gap-8 max-md:grid-cols-1">
         <FormEditableFieldInput
           name="key"
@@ -391,7 +396,7 @@ export const DictionaryDetailsForm: FC<DictionaryDetailsProps> = ({
           disabled={isSubmitting}
           isRequired
           onSave={(value) => {
-            form.setValue('key', value, { shouldDirty: true });
+            form.setValue('key', value);
             setEditedDictionary({
               ...dictionary,
               ...(updatedDictionary ?? {}),
@@ -406,7 +411,7 @@ export const DictionaryDetailsForm: FC<DictionaryDetailsProps> = ({
           description={titleInput.description}
           disabled={isSubmitting}
           onSave={(value) => {
-            form.setValue('title', value, { shouldDirty: true });
+            form.setValue('title', value);
             setEditedDictionary({
               ...dictionary,
               ...(updatedDictionary ?? {}),
@@ -422,7 +427,7 @@ export const DictionaryDetailsForm: FC<DictionaryDetailsProps> = ({
         description={descriptionInput.description}
         disabled={isSubmitting}
         onSave={(value) => {
-          form.setValue('description', value, { shouldDirty: true });
+          form.setValue('description', value);
           setEditedDictionary({
             ...dictionary,
             ...(updatedDictionary ?? {}),
@@ -432,7 +437,6 @@ export const DictionaryDetailsForm: FC<DictionaryDetailsProps> = ({
       />
       <div className="grid grid-cols-2 gap-8 px-1 max-md:grid-cols-1">
         <FormField
-          control={form.control}
           name="location"
           render={({ field }) => {
             const value = field.value;
@@ -577,7 +581,7 @@ export const DictionaryDetailsForm: FC<DictionaryDetailsProps> = ({
           label={importModeSelect.label.value}
           description={importModeSelect.description.value}
           onValueChange={(value) => {
-            form.setValue('importMode', value as any, { shouldDirty: true });
+            form.setValue('importMode', value as any);
             setEditedDictionary({
               ...dictionary,
               ...(updatedDictionary ?? {}),
@@ -608,7 +612,7 @@ export const DictionaryDetailsForm: FC<DictionaryDetailsProps> = ({
           description={projectInput.description}
           onValueChange={(value) => {
             const valueArray = [value].flat();
-            form.setValue('projectIds', valueArray, { shouldDirty: true });
+            form.setValue('projectIds', valueArray);
             setEditedDictionary({
               ...dictionary,
               ...(updatedDictionary ?? {}),
@@ -646,7 +650,7 @@ export const DictionaryDetailsForm: FC<DictionaryDetailsProps> = ({
           description={tagsSelect.description}
           onValueChange={(value) => {
             const valueArray = [value].flat();
-            form.setValue('tags', valueArray, { shouldDirty: true });
+            form.setValue('tags', valueArray);
             setEditedDictionary({
               ...dictionary,
               ...(updatedDictionary ?? {}),
@@ -734,20 +738,20 @@ export const DictionaryDetailsForm: FC<DictionaryDetailsProps> = ({
                 </label>
                 <Input
                   id="qualifier-item-value"
-                  type="number"
-                  min={1}
                   value={itemValue}
                   placeholder={typeSwitch.itemValuePlaceholder.value}
                   onChange={(e) => {
-                    const value = parseInt(e.target.value, 10);
-                    if (!Number.isNaN(value) && value >= 1) {
-                      setItemValue(value);
-                      setEditedDictionary({
-                        ...dictionary,
-                        ...(updatedDictionary ?? {}),
-                        item: value,
-                      });
-                    }
+                    const rawItem = e.target.value;
+                    setItemValue(rawItem);
+
+                    const trimmedItem = rawItem.trim();
+                    if (trimmedItem === '') return;
+
+                    setEditedDictionary({
+                      ...dictionary,
+                      ...(updatedDictionary ?? {}),
+                      item: parseItemId(trimmedItem),
+                    });
                   }}
                 />
               </div>

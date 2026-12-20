@@ -39,8 +39,7 @@ author: aymericzip
 
 قم بتمكين المترجم (compiler) من خلال إعدادات Intlayer الخاصة بك:
 
-```ts
-// intlayer.config.ts
+```ts fileName="intlayer.config.ts"
 import { defineConfig } from "intlayer";
 
 export default defineConfig({
@@ -53,8 +52,7 @@ export default defineConfig({
 
 ثم استخدم الإضافة القياسية بدون تسجيل إضافي:
 
-```ts
-// vite.config.ts
+```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
 
@@ -65,8 +63,7 @@ export default defineConfig({
 
 ### منفصل (عند الحاجة)
 
-```ts
-// vite.config.ts
+```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import { intlayerCompiler } from "vite-intlayer";
 
@@ -81,9 +78,9 @@ export default defineConfig({
 import type { IntlayerCompilerOptions } from "vite-intlayer";
 ```
 
-| الخيار           | النوع                     | الوصف                                                                           |
-| ---------------- | ------------------------- | ------------------------------------------------------------------------------- |
-| `configOptions`  | `GetConfigurationOptions` | تجاوزات إعدادات Intlayer التي يتم تمريرها إلى `getConfiguration()`.             |
+| الخيار           | النوع                     | الوصف                                                                          |
+| ---------------- | ------------------------- | ------------------------------------------------------------------------------ |
+| `configOptions`  | `GetConfigurationOptions` | تجاوزات إعدادات Intlayer التي يتم تمريرها إلى `getConfiguration()`.            |
 | `compilerConfig` | `Partial<CompilerConfig>` | تجاوزات لقسم الإعدادات الخاص بالمترجم (مثل `enabled` و `output` و `filesList`). |
 
 ### مثال

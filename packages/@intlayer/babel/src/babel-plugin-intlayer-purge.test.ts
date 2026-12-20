@@ -1,12 +1,14 @@
+import { beforeEach, describe, expect, it } from 'bun:test';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { REACT_I18NEXT_CALLERS } from '@intlayer/config/callers';
 import type { LogConfig } from '@intlayer/types/config';
-import { beforeEach, describe, expect, it } from 'vitest';
 import {
   type PurgePluginOptions,
   runIntlayerPurgePipeline,
 } from './babel-plugin-intlayer-purge';
+import { getDictionaryFieldNames } from './pruneContext';
 
 // ── Fixtures ──────────────────────────────────────────────────────────────────
 
@@ -271,5 +273,207 @@ describe('runIntlayerPurgePipeline', () => {
     // A second run would derive the aliases from the already-renamed JSON.
     expect(secondContext).toBe(firstContext);
     expect(lines).toEqual([]);
+  });
+});
+
+describe('runIntlayerPurgePipeline with a fallback namespace', () => {
+  it('keeps, unrenamed, a field a compat key reads through a fallback namespace', () => {
+    const fixture = createProjectFixture();
+    const dictionaries = [
+      { key: 'app', content: { title: translationNode('Dashboard') } },
+      {
+        key: 'common',
+        content: {
+          actions: { save: translationNode('Save') },
+          cancel: translationNode('Cancel'),
+          unusedField: translationNode('Unused'),
+        },
+      },
+    ];
+
+    for (const dictionary of dictionaries) {
+      writeFileSync(
+        join(fixture.dictionariesDir, `${dictionary.key}.json`),
+        JSON.stringify(dictionary),
+        'utf-8'
+      );
+    }
+
+    writeFileSync(
+      fixture.componentFilePath,
+      `
+        import { useTranslation } from 'react-i18next';
+
+        export const Component = () => {
+          const { t } = useTranslation('app');
+          const { t: tCommon } = useTranslation('common');
+          return [t('title'), t('actions.save'), tCommon('cancel')];
+        };
+      `,
+      'utf-8'
+    );
+
+    runIntlayerPurgePipeline(
+      buildOptions(fixture, {
+        compatCallers: REACT_I18NEXT_CALLERS,
+        dictionaryFieldNames: getDictionaryFieldNames(dictionaries),
+        dictionaryKeyToImportModeMap: { app: 'static', common: 'static' },
+      })
+    );
+
+    const commonDictionary = JSON.parse(
+      readFileSync(join(fixture.dictionariesDir, 'common.json'), 'utf-8')
+    ) as { content: Record<string, unknown> };
+
+    expect(Object.keys(commonDictionary.content).sort()).toEqual([
+      'actions',
+      'cancel',
+    ]);
+  });
+});
+
+describe('runIntlayerPurgePipeline with dynamic dictionaries', () => {
+  /** Writes a JSON file, creating its directory. */
+  const writeJson = (filePath: string, value: unknown): void => {
+    mkdirSync(join(filePath, '..'), { recursive: true });
+    writeFileSync(filePath, JSON.stringify(value), 'utf-8');
+  };
+
+  /** Reads a per-locale chunk back from the dynamic `json/` directory. */
+  const readChunk = (
+    fixture: ReturnType<typeof createProjectFixture>,
+    ...segments: string[]
+  ): Record<string, unknown> =>
+    JSON.parse(
+      readFileSync(
+        join(fixture.dynamicDictionariesDir, 'json', ...segments),
+        'utf-8'
+      )
+    ) as Record<string, unknown>;
+
+  it('purges and renames the per-locale chunks of plain dictionaries and variants', () => {
+    const fixture = createProjectFixture();
+
+    writeJson(join(fixture.dictionariesDir, 'hero.json'), {
+      key: 'hero',
+      qualifierTypes: ['variant'],
+      content: {
+        default: {
+          nodeType: 'translation',
+          translation: {
+            en: { cta: 'Start', headline: 'Default', unused: 'x' },
+          },
+        },
+        promo: {
+          nodeType: 'translation',
+          translation: { en: { cta: 'Start', headline: 'Promo', unused: 'x' } },
+        },
+      },
+    });
+    writeJson(
+      join(fixture.dynamicDictionariesDir, 'json', 'about', 'en.json'),
+      {
+        key: 'about',
+        content: { title: 'Title', unusedField: 'Unused' },
+        filePath: 'src/about.content.ts',
+        locale: 'en',
+      }
+    );
+    writeJson(
+      join(fixture.dynamicDictionariesDir, 'json', 'hero', 'promo', 'en.json'),
+      {
+        key: 'hero',
+        content: { cta: 'Start', headline: 'Promo', unused: 'x' },
+        variant: 'promo',
+        locale: 'en',
+      }
+    );
+
+    writeFileSync(
+      fixture.componentFilePath,
+      `
+        import { useIntlayer } from 'react-intlayer';
+
+        export const Component = () => {
+          const { title } = useIntlayer('about');
+          const hero = useIntlayer('hero', { variant: 'promo' });
+          return [title, hero.headline, hero.cta];
+        };
+      `,
+      'utf-8'
+    );
+
+    runIntlayerPurgePipeline(
+      buildOptions(fixture, {
+        dictionaryKeyToImportModeMap: { about: 'dynamic', hero: 'dynamic' },
+      })
+    );
+
+    expect(readChunk(fixture, 'about', 'en.json')).toEqual({
+      key: 'about',
+      content: { a: 'Title' },
+      locale: 'en',
+    });
+
+    // Entry fields of the group, sorted: cta → a, headline → b, unused → c
+    expect(readChunk(fixture, 'hero', 'promo', 'en.json')).toEqual({
+      key: 'hero',
+      content: { a: 'Start', b: 'Promo' },
+      locale: 'en',
+    });
+  });
+  it('keeps every item field of a collection read as a list', () => {
+    const fixture = createProjectFixture();
+    const faqItem = (question: string) => ({
+      nodeType: 'translation',
+      translation: { en: { answer: 'Answer', question, unused: 'x' } },
+    });
+
+    writeJson(join(fixture.dictionariesDir, 'faq.json'), {
+      key: 'faq',
+      qualifierTypes: ['item'],
+      content: { '1': faqItem('Q1'), '2': faqItem('Q2') },
+    });
+    writeJson(
+      join(fixture.dynamicDictionariesDir, 'json', 'faq', '1', 'en.json'),
+      {
+        key: 'faq',
+        content: { answer: 'Answer', question: 'Q1', unused: 'x' },
+        item: 1,
+        locale: 'en',
+      }
+    );
+
+    writeFileSync(
+      fixture.componentFilePath,
+      `
+        import { useIntlayer } from 'react-intlayer';
+
+        export const List = () => {
+          const items = useIntlayer('faq');
+          return <ul>{items.map((item) => <li>{item.question}</li>)}</ul>;
+        };
+
+        export const Detail = () => {
+          const item = useIntlayer('faq', { item: 2 });
+          return item.answer;
+        };
+      `,
+      'utf-8'
+    );
+
+    const pruneContext = runIntlayerPurgePipeline(
+      buildOptions(fixture, {
+        dictionaryKeyToImportModeMap: { faq: 'dynamic' },
+        collectionDictionaryKeys: new Set(['faq']),
+      })
+    );
+
+    expect(pruneContext.dictionaryKeyToFieldUsageMap.get('faq')).toBe('all');
+    expect(readChunk(fixture, 'faq', '1', 'en.json').content).toEqual({
+      answer: 'Answer',
+      question: 'Q1',
+      unused: 'x',
+    });
   });
 });

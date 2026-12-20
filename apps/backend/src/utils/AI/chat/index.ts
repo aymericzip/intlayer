@@ -9,6 +9,7 @@ import {
   stepCountIs,
   streamText,
 } from '@intlayer/ai';
+import { getAIModelIdentity } from '@utils/aiCredits';
 import { loadMCPToolsInProcess } from './mcpInProcessTools';
 
 export type ChatOptions = {
@@ -74,7 +75,7 @@ export const chat = async (
     throw new Error('Failed to initialize AI configuration');
   }
 
-  const [mcpTools] = await Promise.all([getMCPTools()]);
+  const mcpTools = await getMCPTools();
 
   const allTools: Record<string, any> = {
     ...mcpTools,
@@ -112,6 +113,6 @@ export const chat = async (
           totalTokens: usage.totalTokens ?? 0,
         }
       : undefined,
-    aiModel: aiConfig.model as string | undefined,
+    aiModel: getAIModelIdentity(aiConfig).model,
   };
 };

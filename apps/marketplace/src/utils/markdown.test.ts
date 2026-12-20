@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'bun:test';
 
 // -----------------------------------------------------------------------------
 // Mock `intlayer` so that the utility can be executed in isolation.

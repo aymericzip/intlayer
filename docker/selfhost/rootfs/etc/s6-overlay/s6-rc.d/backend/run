@@ -2,6 +2,19 @@
 # Fastify API on :3100. Depends on mongo (replica set up), redis and minio bucket.
 # If a dependency is briefly unavailable the process exits and s6 restarts it.
 source /etc/s6-overlay/scripts/s3-credentials.sh
+source /etc/s6-overlay/scripts/mail-catcher.sh
+
+# MAIL_CATCHER=true routes every email to the bundled Mailpit, overriding any
+# Resend / SMTP configuration so nothing reaches a real inbox.
+if mail_catcher_enabled; then
+  export MAIL_PROVIDER=smtp
+  export MAIL_SMTP_HOST="${MAIL_CATCHER_SMTP_HOST}"
+  export MAIL_SMTP_PORT="${MAIL_CATCHER_SMTP_PORT}"
+  export MAIL_SMTP_SECURE=false
+  unset MAIL_SMTP_USER MAIL_SMTP_PASSWORD
+  echo "MAIL_CATCHER=true: emails are captured by Mailpit (web UI on :8025), not delivered" >&2
+fi
+
 export PORT=3100
 cd /workspace/apps/backend
 exec bun dist/esm/index.mjs

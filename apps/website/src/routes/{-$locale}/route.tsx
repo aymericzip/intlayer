@@ -4,12 +4,7 @@ import {
   Outlet,
   redirect,
 } from '@tanstack/react-router';
-import {
-  defaultLocale,
-  getIntlayerAsync,
-  getLocalizedUrl,
-  locales,
-} from 'intlayer';
+import { defaultLocale, getIntlayer, getLocalizedUrl, locales } from 'intlayer';
 import { getOgImageUrl, getOgLocale, toAbsoluteUrl } from '~/utils/seo';
 
 function getRedirectUrl(_pathname: string): string | null {
@@ -42,7 +37,7 @@ export const Route = createFileRoute('/{-$locale}')({
   },
   loader: async ({ params }) => {
     return {
-      content: await getIntlayerAsync('locale-metadata', params.locale),
+      content: await getIntlayer('locale-metadata', params.locale),
     };
   },
   staleTime: Infinity,

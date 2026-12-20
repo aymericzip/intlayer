@@ -1,6 +1,6 @@
 {
   "name": "@intlayer/engine",
-  "version": "9.8.0",
+  "version": "9.13.0-canary.0",
   "private": false,
   "description": "Scans and builds Intlayer declaration files into dictionaries based on Intlayer configuration.",
   "keywords": [
@@ -73,6 +73,9 @@
       "docReview": [
         "./dist/types/docReview/index.d.ts"
       ],
+      "localeRoutes": [
+        "./dist/types/localeRoutes/index.d.ts"
+      ],
       "contentDeclaration": [
         "./dist/types/writeContentDeclaration/renderContentDeclaration.d.ts"
       ],
@@ -132,6 +135,11 @@
       "require": "./dist/cjs/docReview/index.cjs",
       "import": "./dist/esm/docReview/index.mjs"
     },
+    "./localeRoutes": {
+      "types": "./dist/types/localeRoutes/index.d.ts",
+      "require": "./dist/cjs/localeRoutes/index.cjs",
+      "import": "./dist/esm/localeRoutes/index.mjs"
+    },
     "./contentDeclaration": {
       "types": "./dist/types/writeContentDeclaration/renderContentDeclaration.d.ts",
       "require": "./dist/cjs/writeContentDeclaration/renderContentDeclaration.cjs",
@@ -144,18 +152,18 @@
     "build:ci": "bun --bun tsdown --config tsdown.config.ts",
     "clean": "bun --bun rimraf ./dist .turbo",
     "dev": "bun --bun tsdown --config tsdown.config.ts --watch",
-    "format": "oxfmt --check .",
-    "format:fix": "oxfmt .",
-    "lint": "oxlint .",
-    "lint:fix": "oxlint --fix .",
+    "format": "bun fmt --check",
+    "format:fix": "bun fmt",
+    "lint": "bun lint",
+    "lint:fix": "bun lint --fix",
     "prepublish": "cp -f ../../../README.md ./README.md",
     "publish": "bun publish || true",
     "publish:canary": "bun publish --access public --tag canary || true",
-    "publish:ci": "bun ../../../scripts/publish-package.mjs",
+    "publish:ci": "bun ../../../scripts/publish-package.ts",
     "publish:latest": "bun publish --access public --tag latest || true",
-    "test": "bun --bun vitest run",
-    "test:watch": "bun --bun vitest",
-    "typecheck": "tsc --noEmit --project tsconfig.types.json"
+    "test": "bun test --isolate",
+    "test:watch": "bun test --isolate --watch",
+    "typecheck": "bun check --noEmit --project tsconfig.types.json"
   },
   "dependencies": {
     "@intlayer/api": "workspace:*",
@@ -166,19 +174,17 @@
     "@parcel/watcher": "2.6.0",
     "defu": "6.1.7",
     "fast-glob": "3.3.3",
-    "recast": "0.24.0",
-    "simple-git": "4.0.2",
-    "zod-to-ts": "2.1.0"
+    "recast": "0.24.4",
+    "simple-git": "4.3.0"
   },
   "devDependencies": {
     "@types/node": "^26",
     "@utils/ts-config": "workspace:*",
     "@utils/ts-config-types": "workspace:*",
     "@utils/tsdown-config": "workspace:*",
-    "rimraf": "6.1.4",
-    "tsdown": "0.23.7",
-    "typescript": "7.0.2",
-    "vitest": "5.1.0",
+    "rimraf": "6.1.5",
+    "tsdown": "0.23.11",
+    "typescript": "7.1.2",
     "zod": "4.6.7"
   },
   "peerDependencies": {

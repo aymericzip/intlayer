@@ -1,16 +1,18 @@
 ---
 createdAt: 2025-11-01
-updatedAt: 2026-09-27
+updatedAt: 2026-12-10
 priority: 9
-title: "next-intl로 Next.js 16 i18n 구현하기: App Router 설정 가이드"
-description: "Next.js 16 App Router 앱에 next-intl을 단계별로 설정하기: 로케일 라우팅, 페이지별 메시지 로딩, 서버 및 클라이언트 컴포넌트, SEO 메타데이터."
+title: "Next.js 16에서 next-intl 사용하기: App Router 설정 가이드"
+description: "Next.js 16에 next-intl을 단계별로 설정하기: getRequestConfig, proxy.ts 로케일 라우팅, NextIntlClientProvider, useTranslations vs getTranslations, SEO."
 keywords:
   - next-intl
-  - Internationalization
-  - Blog
-  - Next.js
-  - JavaScript
-  - React
+  - next-intl Next.js 16
+  - next-intl proxy.ts
+  - NextIntlClientProvider
+  - useTranslations
+  - getTranslations
+  - Next.js i18n
+  - Next.js 다국어
 slugs:
   - blog
   - nextjs-internationalization-using-next-intl
@@ -18,126 +20,31 @@ applicationTemplate: https://github.com/aymericzip/next-intl-template
 history:
   - version: 7.0.0
     date: 2025-11-01
-    changes: 초기 버전
+    changes: Initial version
 author: aymericzip
 ---
 
-# 2025년에 next-intl을 사용하여 Next.js 애플리케이션을 국제화하는 방법
+# Next.js 16(App Router)에서 next-intl 설정하는 방법
+
+`next-intl`은 Next.js App Router를 위해 만들어진 i18n 라이브러리입니다. 로케일 라우팅, ICU 메시지, 그리고 서버 컴포넌트와 클라이언트 컴포넌트 양쪽의 번역을 처리합니다.
+
+이 가이드는 [next-intl 템플릿](https://github.com/aymericzip/next-intl-template)(Next.js 16, next-intl 4)의 코드로 Next.js 16 앱에 next-intl을 설정합니다. 아직 라이브러리를 고르는 중이라면 먼저 [next-i18next vs next-intl vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ko/next-i18next_vs_next-intl_vs_intlayer.md)를 읽어 보세요.
+
+- [next-i18next vs next-intl vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ko/next-i18next_vs_next-intl_vs_intlayer.md)
 
 ## 목차
 
 <TOC/>
 
-## next-intl이란?
+## 빠른 시작
 
-**next-intl**은 Next.js App Router를 위해 특별히 설계된 인기 있는 국제화(i18n) 라이브러리입니다. 뛰어난 TypeScript 지원과 내장 최적화를 제공하여 다국어 Next.js 애플리케이션을 원활하게 구축할 수 있습니다.
+1. npm에서 `next-intl` 패키지를 설치합니다.
+2. 로케일, 요청 설정(`getRequestConfig`), 라우팅 헬퍼를 담은 `src/i18n.ts`를 만듭니다.
+3. `next.config.ts`에서 `createNextIntlPlugin("./src/i18n.ts")`로 이 파일을 등록합니다.
+4. `src/proxy.ts`에서 next-intl 미들웨어를 export합니다. Next.js 16에서는 `middleware.ts`가 `proxy.ts`로 바뀌었습니다.
+5. 라우트를 `app/[locale]` 아래로 옮기고, 레이아웃에서 `setRequestLocale`을 호출한 뒤, 클라이언트 컴포넌트를 `NextIntlClientProvider`로 감쌉니다.
 
-> 원하신다면 [next-i18next 가이드](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ko/i18n_using_next-i18next.md)를 참고하거나, 직접 [Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_with_nextjs_16.md)를 사용할 수도 있습니다.
-
-- [next-i18next 가이드](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ko/i18n_using_next-i18next.md)
-- [Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_with_nextjs_16.md)
-
-> 비교 내용은 [next-i18next vs next-intl vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ko/next-i18next_vs_next-intl_vs_intlayer.md)에서 확인하세요.
-
-- [next-i18next vs next-intl vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ko/next-i18next_vs_next-intl_vs_intlayer.md)
-
-> 이러한 라이브러리가 어디에서 왔는지 이해하려면 JavaScript i18n의 역사를 읽어보세요.
-
-- [JavaScript i18n의 역사](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ko/history_of_i18n.md)
-
-## Next.js에서 next-intl에 대한 벤치마크 결과
-
-번역을 구현하기 전에 `next-intl`의 성능 특성을 이해하는 것이 중요합니다. [i18n 벤치마크](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/benchmark/nextjs.md)는 10개 페이지, 10개 로케일로 구성된 동일한 Next.js 애플리케이션을 여러 설정과 라이브러리로 평가하여 실제 번들 크기, 문자열 누출, 하이드레이션 오버헤드를 측정합니다.
-
-- [i18n 벤치마크](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/benchmark/nextjs.md)
-
-<I18nBenchmark framework="nextjs" packages="next-intl,@intlayer/next-intl,next-intlayer" vertical/>
-
-<ClickToOpenIframe
-  src="https://intlayer.org/markdown?url=https%3A%2F%2Fraw.githubusercontent.com%2Fintlayer-org%2Fbenchmark-i18n%2Fmain%2Freport%2Fscripts%2Fsummarize-nextjs.md"
-  width="100%"
-  height="600px"
-  style="border:none;"
-/>
-
-Next.js에서 `next-intl`의 주요 수치 (gzip):
-
-| 설정                                | 라이브러리 크기 | 페이지 JS 평균 | 다른 로케일 누출 | 다른 페이지 누출 |
-| :---------------------------------- | --------------: | -------------: | ---------------: | ---------------: |
-| 기본 (i18n 없음)                    |               - |       141.0 KB |             0.0% |             0.0% |
-| `next-intl`                         |         14.7 KB |       153.6 KB |             4.2% |            89.8% |
-| `@intlayer/next-intl` (compat)      |          8.0 KB |       148.7 KB |             0.0% |             0.0% |
-| `next-intlayer` (네이티브 Intlayer) |          5.5 KB |       141.3 KB |             0.0% |             0.0% |
-
-핵심 정리:
-
-- **전역 메시지 카탈로그를 피하세요:** 모든 메시지를 루트 레이아웃에서 로드하는 표준 설정에서는 브라우저로 전송되는 번역 콘텐츠의 약 89.8%가 다른 페이지에 속합니다. 라우트마다 `pick(messages, ['namespace'])`를 사용하면 이 누출이 사라지지만 수동 유지보수가 필요합니다.
-- **런타임 무게:** `next-intl` 런타임은 각 페이지에 약 14.7 KB (gzip)를 추가합니다. 기존 `next-intl` 앱의 경우 [`@intlayer/next-intl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/compat/next-intl.md) compat 어댑터가 동일한 훅(`useTranslations`, `useFormatter` 등)을 유지하면서 런타임 크기를 약 8.0 KB, 누출 0%로 줄입니다. 네이티브 [`next-intlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/next-intlayer/exports.md)는 크기를 5.5 KB까지 더 줄입니다.
-
-> 전체 데이터 보기: [Next.js 벤치마크 보고서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/benchmark/nextjs.md), 그리고 [벤치마크 저장소](https://github.com/intlayer-org/benchmark-i18n).
-
-- [Next.js 벤치마크 보고서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/benchmark/nextjs.md)
-
-## Next.js에서의 기능 비교
-
-Next.js App Router 프로젝트에 보통 필요한 기능을 기준으로 `next-intl`을 `next-i18next` 및 Intlayer와 비교합니다:
-
-| 기능                             | `next-intlayer` (Intlayer)                       | `next-intl`                                             | `next-i18next`                           |
-| -------------------------------- | ------------------------------------------------ | ------------------------------------------------------- | ---------------------------------------- |
-| **컴포넌트 가까이 있는 번역**    | ✅ 각 컴포넌트와 함께 배치된 콘텐츠              | ❌ 중앙 집중식 JSON                                     | ❌ 중앙 집중식 JSON                      |
-| **TypeScript 통합**              | ✅ 자동 생성되는 엄격한 타입                     | ✅ 좋음, `AppConfig` 확장을 통해                        | ⚠️ 기본                                  |
-| **누락된 번역 감지**             | ✅ TypeScript 오류 및 빌드 시 경고               | ⚠️ 런타임 폴백                                          | ⚠️ 런타임 폴백                           |
-| **리치 콘텐츠 (JSX, Markdown)**  | ✅ 직접 지원                                     | ⚠️ `t.rich`를 통한 태그, Markdown 없음                  | ⚠️ `<Trans>`를 통한 태그                 |
-| **AI 번역**                      | ✅ 자체 제공자와 API 키 사용, 앱 컨텍스트 포함   | ❌ 없음                                                 | ❌ 없음                                  |
-| **비주얼 에디터 / CMS**          | ✅ 로컬 비주얼 에디터 + 선택적 CMS               | ❌ 외부 플랫폼을 통해                                   | ❌ 외부 플랫폼을 통해                    |
-| **현지화된 라우팅**              | ✅ 내장 (Next.js 및 Vite)                        | ✅ 내장 `[locale]` 세그먼트                             | ✅ 내장                                  |
-| **복수형 처리**                  | ✅ 열거 기반                                     | ✅ ICU                                                  | ✅ 접미사 기반 (`_one`, `_other`)        |
-| **포맷팅 (날짜, 숫자, 통화)**    | ✅ `Intl` 기반 포매터                            | ✅ `useFormatter`                                       | ✅ `Intl` 기반                           |
-| **콘텐츠 형식**                  | ✅ `.ts`, `.tsx`, `.js`, `.json`, `.md`, `.yaml` | ✅ `.json`, `.js`, `.ts`                                | ⚠️ `.json`                               |
-| **ICU MessageFormat**            | ✅ `format: "icu"`를 통해                        | ✅ 네이티브                                             | ⚠️ `i18next-icu`를 통해                  |
-| **SEO 헬퍼 (hreflang, sitemap)** | ✅ 메타데이터, sitemap, robots.txt 헬퍼          | ✅ 좋음                                                 | ✅ 좋음                                  |
-| **Server Components**            | ✅ 모든 Server Component에서 직접 접근           | ⚠️ 컴포넌트마다 `t` 또는 `await getTranslations()` 전달 | ⚠️ 컴포넌트 트리 아래로 `t` 전달         |
-| **컴포넌트 단위 tree-shaking**   | ✅ 빌드 시점 (Babel / SWC)                       | ⚠️ 수동, 라우트마다 `pick()` 사용                       | ⚠️ 수동, 라우트마다 네임스페이스 사용    |
-| **지연 로딩**                    | ✅ 로케일별 및 딕셔너리별                        | ✅ 로케일별, 네임스페이스는 수동 관리                   | ✅ 로케일별, 네임스페이스는 수동 관리    |
-| **런타임 크기 (gzip, 벤치마크)** | 4.9 KB                                           | 14.7 KB                                                 | 19.7 KB                                  |
-| **CI에서 누락된 번역**           | ✅ `npx intlayer test`                           | ⚠️ 내장되지 않음                                        | ⚠️ 내장되지 않음, 런타임에 `saveMissing` |
-| **생태계 / 커뮤니티**            | ⚠️ 작지만 빠르게 성장 중                         | ✅ 큼                                                   | ✅ 매우 큼                               |
-
-> 런타임 크기는 [Next.js 벤치마크](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/benchmark/nextjs.md)에서 가져왔습니다. 자세한 내용은 [next-i18next vs next-intl vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ko/next-i18next_vs_next-intl_vs_intlayer.md)를 참고하세요.
-
-- [Next.js 벤치마크](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/benchmark/nextjs.md)
-- [next-i18next vs next-intl vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ko/next-i18next_vs_next-intl_vs_intlayer.md)
-
-## 따라야 할 모범 사례
-
-구현에 들어가기 전에, 다음과 같은 모범 사례를 따라야 합니다:
-
-- **HTML `lang` 및 `dir` 속성 설정**
-  레이아웃에서 `getLocaleDirection(locale)`를 사용하여 `dir`을 계산하고, 올바른 접근성과 SEO를 위해 `<html lang={locale} dir={dir}>`를 설정하세요.
-- **네임스페이스별 메시지 분리**
-  로케일과 네임스페이스별로 JSON 파일을 구성하여 (예: `common.json`, `about.json`) 필요한 것만 로드하도록 하세요.
-- **클라이언트 페이로드 최소화**
-  페이지에서 `NextIntlClientProvider`에 필요한 네임스페이스만 전송하세요 (예: `pick(messages, ['common', 'about'])`).
-- **정적 페이지 선호**
-  성능과 SEO 향상을 위해 가능한 한 정적 페이지를 사용하세요.
-- **서버 컴포넌트에서의 i18n**  
-  서버 컴포넌트는 페이지나 `client`로 표시되지 않은 모든 컴포넌트처럼 정적이며 빌드 시 미리 렌더링할 수 있습니다. 따라서 번역 함수를 props로 전달해야 합니다.
-- **TypeScript 타입 설정**  
-  애플리케이션 전반에 걸쳐 타입 안전성을 보장하기 위해 로케일에 대한 타입을 설정하세요.
-- **리디렉션을 위한 프록시**  
-  로케일 감지와 라우팅을 처리하고 사용자를 적절한 로케일 접두사가 붙은 URL로 리디렉션하기 위해 프록시를 사용하세요.
-- **메타데이터, 사이트맵, robots.txt의 국제화**  
-  Next.js에서 제공하는 `generateMetadata` 함수를 사용하여 메타데이터, 사이트맵, robots.txt를 국제화하여 모든 로케일에서 검색 엔진이 더 잘 인식하도록 하세요.
-- **링크 현지화**  
-  `Link` 컴포넌트를 사용하여 링크를 현지화하고 사용자를 적절한 로케일 접두사가 붙은 URL로 리디렉션하세요. 이는 모든 로케일에서 페이지의 검색 가능성을 보장하는 데 중요합니다.
-- **테스트 및 번역 자동화**
-  테스트와 번역 자동화는 다국어 애플리케이션을 유지 관리하는 데 소요되는 시간을 줄이는 데 도움이 됩니다.
-
-> 국제화 및 SEO에 대해 알아야 할 모든 내용을 정리한 문서를 참고하세요: [next-intl과 함께하는 국제화(i18n)](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ko/internationalization_and_SEO.md).
-
-- [next-intl과 함께하는 국제화(i18n)](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ko/internationalization_and_SEO.md)
-
-## Next.js 애플리케이션에서 next-intl 설정 단계별 가이드
+## 단계별 설정
 
 <iframe
   src="https://ide.intlayer.org/aymericzip/next-intl-template?file=src/i18n.ts"
@@ -147,13 +54,12 @@ Next.js App Router 프로젝트에 보통 필요한 기능을 기준으로 `next
   loading="lazy"
 />
 
-> GitHub에서 [애플리케이션 템플릿](https://github.com/aymericzip/next-intl-template)을 참조하세요.
-
-다음은 우리가 생성할 프로젝트 구조입니다:
+프로젝트 구조:
 
 ```bash
 .
 ├── global.ts
+├── next.config.ts
 ├── locales
 │   ├── en
 │   │  ├── common.json
@@ -164,13 +70,13 @@ Next.js App Router 프로젝트에 보통 필요한 기능을 기준으로 `next
 │   └── es
 │      ├── common.json
 │      └── about.json
-└── src # Src는 선택 사항입니다
+└── src
+    ├── i18n.ts
     ├── proxy.ts
     ├── app
-    │   ├── i18n.ts
     │   └── [locale]
     │       ├── layout.tsx
-    │       ├── (home) # / (홈 리소스로 모든 페이지를 오염시키지 않기 위한 라우트 그룹)
+    │       ├── (home) # / (라우트 그룹, 홈 리소스가 다른 페이지에 섞이지 않게 함)
     │       │   ├── layout.tsx
     │       │   └── page.tsx
     │       └── about # /about
@@ -182,9 +88,7 @@ Next.js App Router 프로젝트에 보통 필요한 기능을 기준으로 `next
 ```
 
 <Steps>
-<Step number={1} title="의존성 설치">
-
-npm을 사용하여 필요한 패키지를 설치하세요:
+<Step number={1} title="next-intl 설치">
 
 ```bash packageManager="npm"
 npm install next-intl
@@ -198,21 +102,16 @@ pnpm add next-intl
 yarn add next-intl
 ```
 
-- **next-intl**: Next.js App Router용 핵심 국제화 라이브러리로, 번역 관리를 위한 훅, 서버 함수, 클라이언트 프로바이더를 제공합니다.
-
 </Step>
-<Step number={2} title="프로젝트 구성">
+<Step number={2} title="getRequestConfig로 요청 설정 만들기">
 
-지원하는 로케일을 정의하고 next-intl의 요청 구성을 설정하는 구성 파일을 만드세요. 이 파일은 i18n 설정의 단일 진실 소스로 작동하며 애플리케이션 전반에 걸쳐 타입 안전성을 보장합니다.
-
-로케일 구성을 중앙 집중화하면 불일치를 방지하고 향후 로케일을 추가하거나 제거하기가 더 쉬워집니다. `getRequestConfig` 함수는 모든 요청 시 실행되며 각 페이지에 필요한 번역만 로드하여 코드 분할을 가능하게 하고 번들 크기를 줄입니다.
+`src/i18n.ts`에는 로케일, 메시지 로더, 라우팅 헬퍼가 들어갑니다. 이 파일의 default export가 요청 설정입니다. next-intl은 요청마다 이 함수를 호출해 로케일과, 서버 컴포넌트가 읽을 수 있는 메시지를 가져옵니다.
 
 ```tsx fileName="src/i18n.ts"
 import { notFound } from "next/navigation";
 import createMiddleware from "next-intl/middleware";
 import { createNavigation } from "next-intl/navigation";
 
-// 타입 안전성을 갖춘 지원 로케일 정의
 export const locales = ["en", "fr", "es"] as const;
 export type Locale = (typeof locales)[number];
 export const defaultLocale: Locale = "en";
@@ -221,27 +120,23 @@ export function isRTL(locale: Locale | (string & {})) {
   return /^(ar|fa|he|iw|ur|ps|sd|ug|yi|ckb|ku)(-|$)/i.test(locale);
 }
 
-// 코드 분할을 가능하게 하기 위해 로케일별로 메시지를 동적으로 로드합니다
-// Promise.all은 더 나은 성능을 위해 네임스페이스를 병렬로 로드합니다
+// 로케일별 JSON 파일이 각각 별도의 청크가 됩니다
 async function loadMessages(locale: Locale) {
-  // 레이아웃/페이지에서 필요한 네임스페이스만 로드합니다
   const [common, home, about] = await Promise.all([
     import(`../locales/${locale}/common.json`).then((m) => m.default),
     import(`../locales/${locale}/home.json`).then((m) => m.default),
     import(`../locales/${locale}/about.json`).then((m) => m.default),
-    // ... 향후 JSON 파일은 여기에 추가해야 합니다
   ]);
 
   return { common, home, about } as const;
 }
 
-// 지역화된 URL을 생성하는 헬퍼 함수 (예: /about vs /fr/about)
+// 현지화된 URL 생성: 기본 로케일은 /about, 그 외에는 /fr/about
 export function localizedPath(locale: string, path: string) {
   return locale === defaultLocale ? path : `/${locale}${path}`;
 }
 
-// getRequestConfig는 모든 요청 시 실행되며 서버 컴포넌트에 메시지를 제공합니다
-// next-intl이 Next.js의 서버 사이드 렌더링에 연결되는 부분입니다
+// 요청 설정: 모든 요청마다 실행됩니다
 export default async function getRequestConfig({
   requestLocale,
 }: {
@@ -269,118 +164,94 @@ export function getCookie(locale: Locale) {
 const routingOptions = {
   locales,
   defaultLocale,
-  localePrefix: "as-needed", // /en/... 경로를 /...로 변경
-  // 선택 사항: 지역화된 경로명
+  localePrefix: "as-needed", // /en/about 대신 /about
+  // 선택 사항: 현지화된 경로명
   // pathnames: {
   //   '/': '/',
   //   '/about': {en: '/about', fr: '/a-propos', es: '/acerca-de'},
-  //   '/blog/[slug]': '/blog/[slug]'
   // }
-  //  localeDetection: true, // 쿠키로 인한 "/" -> "/en" 리디렉션 방지
 } as const;
 
+// 로케일을 인식하는 Link, redirect, usePathname, useRouter
 export const { Link, redirect, usePathname, useRouter, getPathname } =
   createNavigation(routingOptions);
 
 export const proxy = createMiddleware(routingOptions);
 ```
 
+> 최신 next-intl 릴리스에서는 `requestLocale`과 `setRequestLocale`이 Next.js의 `next/root-params`로 대체되어 deprecated로 표시됩니다. 둘 다 여전히 동작하며, 템플릿도 이를 사용합니다.
+
 </Step>
-<Step number={3} title="동적 로케일 라우트 정의">
+<Step number={3} title="next.config.ts에 플러그인 등록">
 
-앱 폴더에 `[locale]` 디렉토리를 생성하여 로케일 기반 동적 라우팅을 설정하세요. 이를 통해 Next.js는 각 로케일이 URL 세그먼트가 되는 로케일 기반 라우팅을 처리할 수 있습니다 (예: `/en/about`, `/fr/about`).
+플러그인은 요청 설정이 어디에 있는지 next-intl에 알려 줍니다. 경로를 지정하지 않으면 `i18n/request.ts` 또는 `src/i18n/request.ts`를 찾습니다.
 
-동적 라우트를 사용하면 Next.js가 빌드 시 모든 로케일에 대해 정적 페이지를 생성할 수 있어 성능과 SEO가 향상됩니다. 레이아웃 컴포넌트는 로케일에 따라 HTML의 `lang` 및 `dir` 속성을 설정하는데, 이는 접근성과 검색 엔진 이해에 매우 중요합니다.
+```ts fileName="next.config.ts"
+import type { NextConfig } from "next";
+import createNextIntlPlugin from "next-intl/plugin";
+
+const withNextIntl = createNextIntlPlugin("./src/i18n.ts");
+
+const nextConfig: NextConfig = {};
+
+export default withNextIntl(nextConfig);
+```
+
+</Step>
+<Step number={4} title="proxy.ts로 로케일 라우팅 (createMiddleware)">
+
+Next.js 16에서는 `middleware.ts`가 deprecated되고 `proxy.ts`가 그 자리를 대신합니다. 이 파일은 `proxy`라는 이름의 함수나 default 함수를 export해야 합니다. `src/i18n.ts`에서 export한 `proxy`는 `createMiddleware`로 만든 것입니다. 이 함수는 URL 접두사, `NEXT_LOCALE` 쿠키, `Accept-Language` 헤더, 기본 로케일 순서로 로케일을 정하고, 요청을 해당 로케일로 라우팅합니다. Next.js 15에서는 같은 코드를 `middleware.ts`에 넣으세요.
+
+```ts fileName="src/proxy.ts"
+import { proxy } from "@/i18n";
+
+export default proxy;
+
+export const config = {
+  // API 라우트, Next.js 내부 경로, 확장자가 있는 파일은 건너뜁니다
+  matcher: ["/((?!api|_next|.*\\..*).*)"],
+};
+```
+
+</Step>
+<Step number={5} title="[locale] 레이아웃 추가">
+
+모든 라우트가 `app/[locale]` 아래에 있으므로 로케일마다 고유한 URL 세그먼트(`/about`, `/fr/about`)를 갖습니다. 레이아웃은 `<html>`에 `lang`과 `dir`을 설정하고, 모든 로케일을 사전 렌더링합니다.
 
 ```tsx fileName="src/app/[locale]/layout.tsx"
 import type { ReactNode } from "react";
-import { locales } from "@/i18n";
-import { getLocaleDirection, setRequestLocale } from "next-intl/server";
+import { setRequestLocale } from "next-intl/server";
+import { isRTL, locales } from "@/i18n";
 
-// 빌드 시 모든 로케일에 대해 정적 페이지를 미리 생성 (SSG)
-// 이는 성능과 SEO를 향상시킵니다
+// 빌드 시 모든 로케일을 사전 렌더링합니다
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
 }
 
-export default function LocaleLayout({
+export default async function LocaleLayout({
   children,
   params,
 }: {
   children: ReactNode;
   params: Promise<{ locale: string }>;
 }) {
-  // Next.js App Router에서 params는 Promise입니다 (await 가능)
-  // 이를 통해 동적 라우트 세그먼트를 비동기적으로 해결할 수 있습니다
   const { locale } = await params;
 
-  // 중요: setRequestLocale은 next-intl에 이 요청에 사용할 로케일을 알려줍니다
-  // 이것이 없으면 getTranslations()가 서버 컴포넌트에서 사용할 로케일을 알 수 없습니다
+  // 정적 렌더링 중 getTranslations()가 사용할 로케일을 알려 줍니다
   setRequestLocale(locale);
 
-  // 올바른 HTML 렌더링을 위해 텍스트 방향(LTR/RTL)을 가져옵니다
-  const dir = getLocaleDirection(locale);
-
   return (
-    <html lang={locale} dir={dir}>
+    <html lang={locale} dir={isRTL(locale) ? "rtl" : "ltr"}>
       <body>{children}</body>
     </html>
-  );
-}
-}
-```
-
-```tsx fileName="src/app/[locale]/about/page.tsx"
-import { getTranslations, getMessages, getFormatter } from "next-intl/server";
-import { NextIntlClientProvider } from "next-intl";
-import pick from "lodash/pick";
-import ServerComponent from "@/components/ServerComponent";
-import ClientComponent from "@/components/ClientComponent";
-
-export default async function AboutPage({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}) {
-  const { locale } = await params;
-
-  // 메시지는 서버 측에서 로드됩니다. 클라이언트에는 필요한 것만 전달하세요.
-  // 이렇게 하면 브라우저로 전송되는 자바스크립트 번들이 최소화됩니다.
-  const messages = await getMessages();
-  const clientMessages = pick(messages, ["common", "about"]);
-
-  // 엄격히 서버 측에서만 사용하는 번역/포맷팅
-  // 이들은 서버에서 실행되며 컴포넌트에 props로 전달될 수 있습니다
-  const tAbout = await getTranslations("about");
-  const tCounter = await getTranslations("about.counter");
-  const format = await getFormatter();
-
-  const initialFormattedCount = format.number(0);
-
-  return (
-    // NextIntlClientProvider는 클라이언트 컴포넌트에서 번역을 사용할 수 있게 합니다
-    // 클라이언트 컴포넌트가 실제로 사용하는 네임스페이스만 전달하세요
-    <NextIntlClientProvider locale={locale} messages={clientMessages}>
-      <main>
-        <h1>{tAbout("title")}</h1>
-        <ClientComponent />
-        <ServerComponent
-          formattedCount={initialFormattedCount}
-          label={tCounter("label")}
-          increment={tCounter("increment")}
-        />
-      </main>
-    </NextIntlClientProvider>
   );
 }
 ```
 
 </Step>
-<Step number={4} title="번역 파일 생성하기">
+<Step number={6} title="번역 파일 만들기">
 
-각 로케일과 네임스페이스별로 JSON 파일을 생성하세요. 이 구조는 번역을 논리적으로 구성하고 각 페이지에 필요한 번역만 로드할 수 있게 해줍니다.
-
-네임스페이스별로 번역을 구성하는 것(e.g., `common.json`, `about.json`)은 코드 분할을 가능하게 하며 번들 크기를 줄여줍니다. 이렇게 하면 각 페이지에 필요한 번역만 로드하여 성능을 향상시킬 수 있습니다.
+로케일과 네임스페이스마다 JSON 파일을 하나씩 두면, 각 페이지가 사용하는 것만 로드할 수 있습니다.
 
 <Tabs group="locale">
  <Tab value='en' label='영어'>
@@ -437,76 +308,79 @@ export default async function AboutPage({
 </Tabs>
 
 </Step>
-<Step number={5} title="페이지에서 번역 활용하기">
+<Step number={7} title="NextIntlClientProvider로 필요한 메시지만 보내기">
 
-서버에서 번역을 로드하고 이를 서버 및 클라이언트 컴포넌트 모두에 전달하는 페이지 컴포넌트를 만드세요. 이렇게 하면 렌더링 전에 번역이 로드되어 콘텐츠 깜박임을 방지할 수 있습니다.
+클라이언트 컴포넌트는 `NextIntlClientProvider`에서 메시지를 읽습니다. 프로바이더를 서버 컴포넌트에서 렌더링하면서 `messages`를 생략하면 요청 설정에서 메시지를 가져오는데, 이 경우 모든 네임스페이스가 브라우저로 전송됩니다. 대신 `pick`으로 일부만 전달하세요. 서버 컴포넌트에는 프로바이더가 필요 없습니다.
 
-서버 측에서 번역을 로드하면 SEO가 향상되고 FOUC(번역되지 않은 콘텐츠 깜박임)를 방지할 수 있습니다. `pick`을 사용하여 필요한 네임스페이스만 클라이언트 프로바이더에 전달함으로써 브라우저에 전송되는 자바스크립트 번들 크기를 최소화합니다.
-
-```tsx fileName="src/app/[locale]/about/page.tsx"
-import { getTranslations, getMessages, getFormatter } from "next-intl/server";
-import { NextIntlClientProvider } from "next-intl";
+```tsx fileName="src/app/[locale]/about/layout.tsx"
 import pick from "lodash/pick";
-import ServerComponent from "@/components/ServerComponent";
-import ClientComponent from "@/components/ClientComponent";
+import type { ReactNode } from "react";
+import { NextIntlClientProvider } from "next-intl";
+import { getMessages } from "next-intl/server";
 
-export default async function AboutPage({
+export default async function AboutLayout({
+  children,
   params,
 }: {
+  children: ReactNode;
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
-
-  // 메시지는 서버 측에서 로드됩니다. 클라이언트에는 필요한 것만 전달하세요.
-  // 이렇게 하면 브라우저로 전송되는 JavaScript 번들이 최소화됩니다.
   const messages = await getMessages();
+
+  // 이 라우트의 클라이언트 컴포넌트가 사용하는 네임스페이스만
   const clientMessages = pick(messages, ["common", "about"]);
 
-  // 엄격히 서버 측 번역/포맷팅
-  // 이들은 서버에서 실행되며 컴포넌트에 props로 전달될 수 있습니다
-  const tAbout = await getTranslations("about");
-  const tCounter = await getTranslations("about.counter");
-  const format = await getFormatter();
-
-  const initialFormattedCount = format.number(0);
-
   return (
-    // NextIntlClientProvider는 클라이언트 컴포넌트에서 번역을 사용할 수 있게 합니다.
-    // 클라이언트 컴포넌트가 실제로 사용하는 네임스페이스만 전달하세요.
     <NextIntlClientProvider locale={locale} messages={clientMessages}>
-      <main>
-        <h1>{tAbout("title")}</h1>
-        <ClientComponent />
-        <ServerComponent
-          formattedCount={initialFormattedCount}
-          label={tCounter("label")}
-          increment={tCounter("increment")}
-        />
-      </main>
+      {children}
     </NextIntlClientProvider>
   );
 }
 ```
 
 </Step>
-<Step number={6} title="클라이언트 컴포넌트에서 번역 사용하기">
+<Step number={8} title="useTranslations vs getTranslations">
 
-클라이언트 컴포넌트는 `useTranslations` 및 `useFormatter` 훅을 사용하여 번역 및 포맷팅 기능에 접근할 수 있습니다. 이 훅들은 `NextIntlClientProvider` 컨텍스트에서 값을 읽어옵니다.
+두 API는 같은 `t` 함수를 반환합니다. 컴포넌트에 맞는 쪽을 쓰세요:
 
-클라이언트 컴포넌트는 번역에 접근하기 위해 React 훅이 필요합니다. `useTranslations`와 `useFormatter` 훅은 next-intl과 원활하게 통합되며, 로케일이 변경될 때 반응형 업데이트를 제공합니다.
+- `getTranslations`(`next-intl/server`)는 비동기 함수입니다. 페이지나 레이아웃 같은 async 서버 컴포넌트, `generateMetadata`, 서버 액션에서 사용합니다.
+- `useTranslations`(`next-intl`)는 훅입니다. `NextIntlClientProvider` 안의 클라이언트 컴포넌트와, async가 아닌 서버 컴포넌트에서 사용합니다.
 
-> 페이지의 클라이언트 메시지에 필요한 네임스페이스를 추가하는 것을 잊지 마세요 (클라이언트 컴포넌트가 실제로 필요로 하는 네임스페이스만 포함하세요).
+`getFormatter`와 `useFormatter`도 같은 방식으로 나뉩니다.
+
+```tsx fileName="src/app/[locale]/about/page.tsx"
+import { getFormatter, getTranslations } from "next-intl/server";
+import ClientComponent from "@/components/ClientComponent";
+import ServerComponent from "@/components/ServerComponent";
+
+export default async function AboutPage() {
+  const tAbout = await getTranslations("about");
+  const tCounter = await getTranslations("about.counter");
+  const format = await getFormatter();
+
+  return (
+    <main>
+      <h1>{tAbout("title")}</h1>
+      <ClientComponent />
+      <ServerComponent
+        formattedCount={format.number(0)}
+        label={tCounter("label")}
+        increment={tCounter("increment")}
+      />
+    </main>
+  );
+}
+```
 
 ```tsx fileName="src/components/ClientComponent.tsx"
 "use client";
 
-import React, { useState } from "react";
-import { useTranslations, useFormatter } from "next-intl";
+import { useState } from "react";
+import { useFormatter, useTranslations } from "next-intl";
 
 const ClientComponent = () => {
-  // 중첩된 객체에 직접 범위를 지정
-  // useTranslations/useFormatter는 NextIntlClientProvider 컨텍스트에서 읽는 훅입니다.
-  // 이 훅들은 컴포넌트가 NextIntlClientProvider로 감싸져 있을 때만 작동합니다.
+  // NextIntlClientProvider에서 읽으며, 중첩된 키로 범위를 지정합니다
   const t = useTranslations("about.counter");
   const format = useFormatter();
   const [count, setCount] = useState(0);
@@ -514,54 +388,44 @@ const ClientComponent = () => {
   return (
     <div>
       <p>{format.number(count)}</p>
-      <button
-        aria-label={t("label")}
-        onClick={() => setCount((count) => count + 1)}
-      >
+      <button aria-label={t("label")} onClick={() => setCount((c) => c + 1)}>
         {t("increment")}
       </button>
     </div>
   );
 };
+
+export default ClientComponent;
 ```
 
-</Step>
-<Step number={7} title="서버 컴포넌트에서 번역 사용하기">
-
-서버 컴포넌트는 React 훅을 사용할 수 없으므로, 부모 컴포넌트로부터 props를 통해 번역과 포매터를 전달받습니다. 이 방법은 서버 컴포넌트를 동기적으로 유지하며 클라이언트 컴포넌트 내부에 중첩될 수 있게 합니다.
-
-클라이언트 경계 내에 중첩될 수 있는 서버 컴포넌트는 동기적이어야 합니다. 번역된 문자열과 포맷된 값을 props로 전달함으로써 비동기 작업을 피하고 올바른 렌더링을 보장합니다. 부모 페이지 컴포넌트에서 번역과 포맷을 미리 계산하세요.
-
 ```tsx fileName="src/components/ServerComponent.tsx"
-// 클라이언트 컴포넌트 내에 중첩된 서버 컴포넌트는 동기적이어야 합니다
-// React는 서버/클라이언트 경계 간에 비동기 함수를 직렬화할 수 없습니다
-// 해결책: 부모에서 번역/포맷을 미리 계산하고 props로 전달
+// 번역된 문자열을 받으므로 next-intl import가 필요 없습니다
 type ServerComponentProps = {
-  formattedCount: string; // 포맷된 카운트 문자열
-  label: string; // 버튼 라벨
-  increment: string; // 증가 텍스트
+  formattedCount: string;
+  label: string;
+  increment: string;
 };
 
 const ServerComponent = ({
   formattedCount,
   label,
   increment,
-}: ServerComponentProps) => {
-  return (
-    <div>
-      <p>{formattedCount}</p>
-      <button aria-label={label}>{increment}</button>
-    </div>
-  );
-};
+}: ServerComponentProps) => (
+  <div>
+    <p>{formattedCount}</p>
+    <button aria-label={label}>{increment}</button>
+  </div>
+);
+
+export default ServerComponent;
 ```
 
-> 페이지나 레이아웃에서 `next-intl/server`의 `getTranslations`와 `getFormatter`를 사용하여 번역과 포맷팅을 미리 계산한 후, 이를 props로 서버 컴포넌트에 전달하세요.
+템플릿은 `ServerComponent`에 문자열을 props로 전달합니다. 이 컴포넌트는 async가 아니므로 직접 `useTranslations("about.counter")`를 호출할 수도 있습니다.
 
 </Step>
-<Step number={8} title="콘텐츠의 언어 변경하기" isOptional={true}>
+<Step number={9} title="로케일 전환기와 현지화된 링크 추가" isOptional={true}>
 
-next-intl을 사용하여 콘텐츠의 언어를 변경하려면, 동일한 경로명을 가리키면서 로케일을 전환하는 로케일 인식 링크를 렌더링하세요. 프로바이더가 URL을 자동으로 재작성하므로 현재 경로만 지정하면 됩니다.
+전환기는 다른 로케일의 같은 경로로 링크하고, 선택한 로케일을 `NEXT_LOCALE` 쿠키에 저장합니다.
 
 ```tsx fileName="src/components/LocaleSwitcher.tsx"
 "use client";
@@ -580,17 +444,11 @@ const getLocaleLabel = (locale: Locale): string => {
   }
 };
 
-const localeFlags: Record<Locale, string> = {
-  en: "🇬🇧",
-  fr: "🇫🇷",
-  es: "🇪🇸",
-};
-
 export default function LocaleSwitcher() {
   const activeLocale = useLocale();
   const pathname = usePathname();
 
-  // 경로에서 로케일 접두사를 제거하여 기본 경로를 가져옵니다
+  // 로케일 접두사를 제거해 기본 경로를 구합니다
   const getBasePath = (path: string) => {
     for (const locale of locales) {
       if (path.startsWith(`/${locale}`)) {
@@ -604,88 +462,73 @@ export default function LocaleSwitcher() {
 
   return (
     <nav aria-label="언어 선택기">
-      <div>
-        {(locales as readonly Locale[]).map((locale) => {
-          const isActive = locale === activeLocale;
-          // 기본 로케일인지 여부에 따라 href를 생성합니다
-          const href =
-            locale === defaultLocale ? basePath : `/${locale}${basePath}`;
-          return (
-            <Link
-              key={locale}
-              href={href}
-              aria-current={isActive ? "page" : undefined}
-              onClick={() => {
-                document.cookie = getCookie(locale);
-              }}
-            >
-              <span>{localeFlags[locale]}</span>
-              <span>{getLocaleLabel(locale)}</span>
-              <span>{locale.toUpperCase()}</span>
-            </Link>
-          );
-        })}
-      </div>
+      {(locales as readonly Locale[]).map((locale) => {
+        const href =
+          locale === defaultLocale ? basePath : `/${locale}${basePath}`;
+        return (
+          <Link
+            key={locale}
+            href={href}
+            aria-current={locale === activeLocale ? "page" : undefined}
+            onClick={() => {
+              document.cookie = getCookie(locale);
+            }}
+          >
+            {getLocaleLabel(locale)}
+          </Link>
+        );
+      })}
     </nav>
   );
 }
 ```
 
-</Step>
-<Step number={9} title="현지화된 Link 컴포넌트 사용하기" isOptional={true}>
+페이지 안의 링크에는 `src/i18n.ts`에서 `createNavigation`이 반환한 `Link`를 쓰세요. 현재 로케일 접두사를 자동으로 붙여 줍니다:
 
-`next-intl`은 활성 로케일을 자동으로 적용하는 현지화된 링크 컴포넌트를 포함하는 서브패키지 `next-intl/navigation`을 제공합니다. 우리는 이미 `@/i18n` 파일에서 이를 추출해 두었으므로 다음과 같이 사용할 수 있습니다:
-
-```tsx fileName="src/components/MyComponent.tsx"
+```tsx fileName="src/components/AboutLink.tsx"
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n";
 
-return <Link href="/about">t("about.title")</Link>;
+export const AboutLink = () => {
+  const t = useTranslations("about");
+
+  return <Link href="/about">{t("title")}</Link>;
+};
 ```
 
 </Step>
-<Step number={10} title="서버 액션 내에서 활성 로케일 접근하기" isOptional={true}>
+<Step number={10} title="서버 액션에서 로케일 읽기" isOptional={true}>
 
-서버 액션은 `next-intl/server`를 사용하여 현재 로케일을 읽을 수 있습니다. 이는 현지화된 이메일을 보내거나 제출된 데이터와 함께 언어 선호도를 저장하는 데 유용합니다.
+`next-intl/server`의 `getLocale`은 서버 액션과 Route Handler에서 동작합니다. 예를 들어 이메일 템플릿을 고를 때 쓸 수 있습니다.
 
-```ts fileName="src/app/actions/get-current-locale.ts"
+```ts fileName="src/app/actions/contact.ts"
 "use server";
 
 import { getLocale } from "next-intl/server";
 
-export async function getCurrentLocale() {
-  return getLocale();
-}
-
 export async function handleContactForm(formData: FormData) {
-  const locale = await getCurrentLocale();
+  const locale = await getLocale();
 
-  // 템플릿, 분석 레이블 등을 선택하기 위해 locale을 사용합니다.
-  console.log(`locale ${locale}에서 받은 연락처 양식`);
+  console.log(`Contact form received in locale ${locale}`);
 }
 ```
 
-> `getLocale`는 `next-intl` 프록시가 설정한 locale을 읽기 때문에 서버 어디서나 작동합니다: Route Handlers, Server Actions, 그리고 edge functions.
-
 </Step>
-<Step number={11} title="메타데이터 국제화하기" isOptional={true}>
+<Step number={11} title="메타데이터, 사이트맵, robots.txt 현지화" isOptional={true}>
 
-콘텐츠 번역도 중요하지만, 국제화의 주요 목표는 웹사이트를 전 세계에 더 잘 보이게 만드는 것입니다. I18n은 적절한 SEO를 통해 웹사이트 가시성을 향상시키는 놀라운 수단입니다.
-
-적절하게 국제화된 메타데이터는 검색 엔진이 페이지에서 어떤 언어가 사용 가능한지 이해하는 데 도움을 줍니다. 여기에는 hreflang 메타 태그 설정, 제목과 설명 번역, 각 로케일에 대해 정규화된 URL이 올바르게 설정되었는지 확인하는 작업이 포함됩니다.
+검색 엔진에는 번역된 제목과 설명, 그리고 페이지의 모든 로케일 버전을 가리키는 `hreflang` 대체 링크가 필요합니다.
 
 ```tsx fileName="src/app/[locale]/about/layout.tsx"
 import type { Metadata } from "next";
-import { locales, defaultLocale, localizedPath } from "@/i18n";
 import { getTranslations } from "next-intl/server";
+import { locales, localizedPath } from "@/i18n";
 
-// generateMetadata는 각 로케일마다 실행되어 SEO 친화적인 메타데이터를 생성합니다
-// 이것은 검색 엔진이 대체 언어 버전을 이해하는 데 도움을 줍니다.
 export async function generateMetadata({
   params,
 }: {
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
-  const { locale } = params;
+  const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "about" });
 
   const url = "/about";
@@ -703,15 +546,10 @@ export async function generateMetadata({
   };
 }
 
-// ... 페이지 나머지 코드
+// ... 7단계의 AboutLayout
 ```
 
-</Step>
-<Step number={12} title="사이트맵 국제화하기" isOptional={true}>
-
-모든 로케일 버전의 페이지를 포함하는 사이트맵을 생성하세요. 이는 검색 엔진이 모든 언어 버전의 콘텐츠를 발견하고 색인화하는 데 도움이 됩니다.
-
-적절하게 국제화된 사이트맵은 검색 엔진이 모든 언어 버전의 페이지를 찾고 색인화할 수 있도록 보장합니다. 이는 국제 검색 결과에서 가시성을 향상시킵니다.
+사이트맵은 각 페이지를 한 번씩 나열하고, 로케일 버전을 대체 링크로 넣습니다:
 
 ```tsx fileName="src/app/sitemap.ts"
 import type { MetadataRoute } from "next";
@@ -722,106 +560,55 @@ const origin = "https://example.com";
 const formatterLocalizedPath = (locale: string, path: string) =>
   locale === defaultLocale ? `${origin}${path}` : `${origin}/${locale}${path}`;
 
-/**
- * 모든 로케일과 해당 로컬라이즈된 경로의 맵을 가져옵니다.
- *
- * 예시 출력:
- * {
- *   "en": "https://example.com",
- *   "fr": "https://example.com/fr",
- *   "es": "https://example.com/es",
- *   "x-default": "https://example.com"
- * }
- */
+// { en: "https://example.com/about", fr: "https://example.com/fr/about", ..., "x-default": ... }
 const getLocalizedMap = (path: string) =>
   Object.fromEntries([
     ...locales.map((locale) => [locale, formatterLocalizedPath(locale, path)]),
     ["x-default", formatterLocalizedPath(defaultLocale, path)],
   ]);
 
-// 더 나은 SEO를 위해 모든 로케일 변형을 포함하는 사이트맵 생성
-// alternates 필드는 검색 엔진에 언어 버전을 알립니다
 export default function sitemap(): MetadataRoute.Sitemap {
-  return [
-    {
-      url: formatterLocalizedPath(defaultLocale, "/"),
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 1.0,
-      alternates: { languages: getLocalizedMap("/") },
-    },
-    {
-      url: formatterLocalizedPath(defaultLocale, "/about"),
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.7,
-      alternates: { languages: getLocalizedMap("/about") },
-    },
-  ];
+  return ["/", "/about"].map((path) => ({
+    url: formatterLocalizedPath(defaultLocale, path),
+    lastModified: new Date(),
+    alternates: { languages: getLocalizedMap(path) },
+  }));
 }
 ```
 
-</Step>
-<Step number={13} title="robots.txt 국제화하기" isOptional={true}>
-
-보호된 경로의 모든 로케일 버전을 적절히 처리하는 robots.txt 파일을 만드세요. 이를 통해 검색 엔진이 어떤 언어로든 관리자(admin)나 대시보드 페이지를 인덱싱하지 않도록 할 수 있습니다.
-
-모든 로케일에 대해 robots.txt를 올바르게 구성하면, 각 로케일별로 경로가 다를 때 민감한 페이지가 검색 엔진에 인덱싱되는 것을 방지할 수 있습니다.
+`robots.txt`는 기본 로케일뿐 아니라 모든 로케일에서 비공개 라우트를 차단해야 합니다:
 
 ```tsx fileName="src/app/robots.ts"
 import type { MetadataRoute } from "next";
-import { locales, defaultLocale } from "@/i18n";
+import { defaultLocale, locales } from "@/i18n";
 
 const origin = "https://example.com";
-// 모든 로케일에 대한 경로 생성 (예: /admin, /fr/admin, /es/admin)
+
+// /admin, /fr/admin, /es/admin
 const withAllLocales = (path: string) => [
   path,
   ...locales
     .filter((locale) => locale !== defaultLocale)
-    .map((locale) => "/" + locale + path),
+    .map((locale) => `/${locale}${path}`),
 ];
 
 export default function robots(): MetadataRoute.Robots {
-  const disallow = [
-    ...withAllLocales("/dashboard"),
-    ...withAllLocales("/admin"),
-  ];
-
   return {
-    rules: { userAgent: "*", allow: ["/"], disallow },
+    rules: {
+      userAgent: "*",
+      allow: ["/"],
+      disallow: [...withAllLocales("/dashboard"), ...withAllLocales("/admin")],
+    },
     host: origin,
-    sitemap: origin + "/sitemap.xml",
+    sitemap: `${origin}/sitemap.xml`,
   };
 }
 ```
 
 </Step>
-<Step number={14} title="로케일 라우팅을 위한 프록시 설정" isOptional={true}>
+<Step number={12} title="키에 타입 지정하기" isOptional={true}>
 
-사용자의 선호 로케일을 자동으로 감지하고 적절한 로케일 접두사가 붙은 URL로 리디렉션하는 프록시를 만드세요. next-intl은 이를 자동으로 처리하는 편리한 프록시 함수를 제공합니다.
-
-프록시는 사용자가 사이트를 방문할 때 자동으로 선호하는 언어로 리디렉션되도록 보장합니다. 또한 사용자의 선호도를 저장하여 향후 방문 시 사용자 경험을 향상시킵니다.
-
-```ts fileName="src/proxy.ts"
-import { proxy } from "@/i18n";
-
-// 미들웨어는 라우트 이전에 실행되어 로케일 감지 및 라우팅을 처리합니다.
-// localeDetection: true는 Accept-Language 헤더를 사용하여 로케일을 자동 감지합니다.
-export default proxy;
-
-export const config = {
-  // API, Next 내부, 정적 자산은 건너뜁니다.
-  // 정규식: api, _next로 시작하거나 점(.)이 포함된 경로(파일)를 제외한 모든 경로와 매칭됩니다.
-  matcher: ["/((?!api|_next|.*\\..*).*)"],
-};
-```
-
-</Step>
-<Step number={15} title="로케일에 대한 TypeScript 타입 설정" isOptional={true}>
-
-TypeScript 설정은 키에 대한 자동완성과 타입 안전성을 제공하는 데 도움이 됩니다.
-
-프로젝트 루트에 global.ts 파일을 생성하고 다음 코드를 추가할 수 있습니다:
+next-intl의 `AppConfig`를 확장하면 키 자동 완성과 타입 오류를 얻을 수 있습니다:
 
 ```ts fileName="global.ts"
 import type { locales } from "@/i18n";
@@ -830,7 +617,6 @@ type Messages = {
   common: typeof import("./locales/en/common.json");
   home: typeof import("./locales/en/home.json");
   about: typeof import("./locales/en/about.json");
-  // ... 향후 JSON 파일도 여기에 추가해야 합니다
 };
 
 declare module "next-intl" {
@@ -841,44 +627,77 @@ declare module "next-intl" {
 }
 ```
 
-이 코드는 모듈 확장(Module Augmentation)을 사용하여 locales와 messages를 next-intl의 AppConfig 타입에 추가합니다.
+새 JSON 파일을 추가할 때마다 `loadMessages`와 이 타입 모두에 추가해야 합니다.
 
 </Step>
-<Step number={16} title="Intlayer를 사용하여 번역 자동화하기" isOptional={true}>
-
-Intlayer는 애플리케이션의 현지화 과정을 지원하기 위해 설계된 **무료**이자 **오픈 소스** 라이브러리입니다. next-intl이 번역 로딩과 관리를 담당하는 반면, Intlayer는 번역 워크플로우를 자동화하는 데 도움을 줍니다.
-
-번역을 수동으로 관리하는 것은 시간 소모가 크고 오류가 발생하기 쉽습니다. Intlayer는 번역 테스트, 생성 및 관리를 자동화하여 시간을 절약하고 애플리케이션 전반에 걸쳐 일관성을 보장합니다.
-
-Intlayer는 다음을 가능하게 합니다:
-
-- **코드베이스 내 원하는 위치에 콘텐츠 선언하기**  
-  Intlayer는 `.content.{ts|js|json}` 파일을 사용하여 코드베이스 내 원하는 위치에 콘텐츠를 선언할 수 있게 합니다. 이를 통해 콘텐츠를 더 잘 조직할 수 있으며, 코드베이스의 가독성과 유지보수성을 향상시킵니다.
-
-- **누락된 번역 테스트하기**  
-  Intlayer는 CI/CD 파이프라인이나 단위 테스트에 통합할 수 있는 테스트 기능을 제공합니다. [번역 테스트](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/testing.md)에 대해 자세히 알아보세요.
-
-- **번역 자동화**
-  Intlayer는 번역을 자동화할 수 있는 CLI와 VSCode 확장 기능을 제공합니다. 이는 CI/CD 파이프라인에 통합할 수 있습니다. [번역 자동화](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/index.md)에 대해 자세히 알아보세요.
-  사용자는 **자신의 API 키와 원하는 AI 제공자를 사용할 수 있습니다**. 또한 상황에 맞는 번역을 제공하므로, [내용 채우기](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/autoFill.md)를 참고하세요.
-
-- **외부 콘텐츠 연결**
-  Intlayer는 외부 콘텐츠 관리 시스템(CMS)에 콘텐츠를 연결할 수 있도록 합니다. 이를 최적화된 방식으로 가져와 JSON 리소스에 삽입할 수 있습니다. [외부 콘텐츠 가져오기](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/function_fetching.md)에서 자세히 알아보세요.
-
-- **비주얼 에디터**  
-  Intlayer는 비주얼 에디터를 사용하여 콘텐츠를 편집할 수 있는 무료 비주얼 에디터를 제공합니다. [번역 비주얼 편집](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_visual_editor.md)에서 자세히 알아보세요.
-
-그리고 더 많은 기능들이 있습니다. Intlayer가 제공하는 모든 기능을 확인하려면 [Intlayer의 관심사 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/interest_of_intlayer.md)를 참조하세요.
-
-- [Intlayer의 관심사 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/interest_of_intlayer.md)
-
-자세한 성능 벤치마크와 비교는 다음을 참고하세요:
-
-- [Next.js 벤치마크 보고서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/benchmark/nextjs.md)
-- [i18n 벤치마크 모음](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/benchmark/index.md)
-- [next-intl vs @intlayer/next-intl](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ko/next-intl_vs_intlayer-next-intl.md)
-- [@intlayer/next-intl Compat 어댑터](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/compat/next-intl.md)
-
-</Step>
-
 </Steps>
+
+## 벤치마크로 본 next-intl
+
+[Next.js 벤치마크](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/benchmark/nextjs.md)는 10개 페이지, 10개 로케일로 된 같은 앱을 각 설정(`next-intl` 4.14.2)으로 빌드하고, 브라우저로 전송되는 양을 측정합니다.
+
+- [Next.js 벤치마크](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/benchmark/nextjs.md)
+
+<I18nBenchmark framework="nextjs" packages="next-intl,@intlayer/next-intl,next-intlayer" vertical/>
+
+주요 수치(gzip):
+
+| 설정                                | 라이브러리 크기 | 페이지 JS 평균 | 다른 로케일 누출 | 다른 페이지 누출 |
+| :---------------------------------- | --------------: | -------------: | ---------------: | ---------------: |
+| 기본 (i18n 없음)                    |               - |       141.0 KB |             0.0% |             0.0% |
+| `next-intl`                         |         14.7 KB |       153.6 KB |             4.2% |            89.8% |
+| `@intlayer/next-intl` (compat)      |          8.0 KB |       148.7 KB |             0.0% |             0.0% |
+| `next-intlayer` (네이티브 Intlayer) |          5.5 KB |       141.3 KB |             0.0% |             0.0% |
+
+- 모든 메시지를 공유 레이아웃에서 로드하면, 브라우저로 전송되는 번역 콘텐츠의 약 89.8%가 다른 페이지의 것입니다. 라우트별 `pick`(7단계)으로 이를 없앨 수 있지만, 네임스페이스 목록을 직접 관리해야 합니다.
+- `next-intl` 런타임은 페이지마다 약 14.7 KB를 추가합니다.
+
+> 이미 next-intl을 쓰고 있다면, [`@intlayer/next-intl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/compat/next-intl.md) compat 어댑터가 `useTranslations`, `getTranslations`, `useFormatter`, `next-intl/navigation`을 그대로 유지하면서 그 아래의 런타임을 교체합니다. `npx intlayer init`과 `next.config.ts` 플러그인 하나만 있으면 됩니다. 벤치마크에서는 8.0 KB, 누출 0%였습니다.
+
+- [`@intlayer/next-intl` compat 어댑터](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/compat/next-intl.md)
+
+## 자주 묻는 질문
+
+<FAQ>
+
+<Question title="next-intl은 Next.js 16과 proxy.ts에서 동작하나요?">
+
+네. Next.js 16에서는 `middleware.ts`가 deprecated되고 `proxy.ts`가 그 자리를 대신합니다. `createMiddleware`로 만든 미들웨어를 `src/proxy.ts`에서 default export나 `proxy`라는 이름의 함수로 export하고, `matcher`는 그대로 두면 됩니다.
+
+</Question>
+
+<Question title="NextIntlClientProvider가 꼭 필요한가요?">
+
+`useTranslations`나 `useFormatter` 같은 next-intl 훅을 호출하는 클라이언트 컴포넌트에만 필요합니다. 서버 컴포넌트는 요청 설정을 직접 읽습니다. 서버 컴포넌트에서 `messages` prop 없이 렌더링하면 프로바이더가 요청의 모든 메시지를 넘기므로, 사용하는 네임스페이스만 `pick`으로 골라 전달하세요.
+
+</Question>
+
+<Question title="useTranslations와 getTranslations 중 무엇을 써야 하나요?">
+
+async 서버 컴포넌트, `generateMetadata`, 서버 액션에서는 `getTranslations`를 씁니다. 클라이언트 컴포넌트와 async가 아닌 서버 컴포넌트에서는 `useTranslations`를 씁니다.
+
+</Question>
+
+<Question title="페이지에 필요한 메시지만 로드하려면 어떻게 하나요?">
+
+JSON을 네임스페이스로 나눈 뒤, 라우트가 사용하는 네임스페이스만 `pick`으로 `NextIntlClientProvider`에 전달하세요. 이렇게 하지 않으면, 벤치마크 결과 브라우저로 전송되는 콘텐츠의 약 89.8%가 다른 페이지의 것이었습니다.
+
+</Question>
+
+<Question title="next-intl과 next-i18next 중 무엇을 고를까요?">
+
+둘 다 App Router에서 동작합니다. next-intl은 ICU 메시지를, next-i18next는 i18next의 형식과 플러그인을 사용합니다. 번들 크기, 타입, 서버 컴포넌트 지원은 [next-i18next vs next-intl vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ko/next-i18next_vs_next-intl_vs_intlayer.md) 비교 글에서 다룹니다.
+
+</Question>
+
+</FAQ>
+
+## 더 알아보기
+
+- [next-i18next vs next-intl vs Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ko/next-i18next_vs_next-intl_vs_intlayer.md)
+- [next-intl vs @intlayer/next-intl](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ko/next-intl_vs_intlayer-next-intl.md)
+- [Next.js에서 next-i18next 설정하기](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ko/i18n_using_next-i18next.md)
+- [Next.js 16에서 Intlayer 사용하기](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_with_nextjs_16.md)
+- [국제화와 SEO](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ko/internationalization_and_SEO.md)
+- [i18n 벤치마크 모음](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/benchmark/index.md)
+- [JavaScript i18n의 역사](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ko/history_of_i18n.md)

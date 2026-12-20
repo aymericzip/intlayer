@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { parseLinkPreview } from './linkPreview';
 
 const PAGE_URL = 'https://marketplace.visualstudio.com/items?itemName=intlayer';

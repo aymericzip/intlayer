@@ -1,5 +1,5 @@
+import { describe, expect, it } from 'bun:test';
 import { getMaskContent } from '@intlayer/core/plugins';
-import { describe, expect, it } from 'vitest';
 import { applyMask } from './applyMask';
 
 describe('applyMask', () => {

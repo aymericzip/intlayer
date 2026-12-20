@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-23
-updatedAt: 2026-10-08
+updatedAt: 2026-12-12
 priority: 5
 title: getDictionaryAsync 関数ドキュメント | intlayer
 description: "getDictionaryAsync で辞書の 1 つのロケールだけを読み込み、他の言語なしで解釈済みのコンテンツを取得します。"
@@ -22,6 +22,9 @@ slugs:
   - intlayer
   - getDictionaryAsync
 history:
+  - version: 9.11.0
+    date: 2026-12-12
+    changes: "非推奨の `getIntlayerAsync` の代わりに `await getIntlayer` を使用"
   - version: 9.4.0
     date: 2026-08-23
     changes: "初期ドキュメント"
@@ -38,9 +41,9 @@ author: aymericzip
 
 - [`getDictionary`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/intlayer/getDictionary.md)
 
-> アプリケーションコードでは通常、この関数ではなく [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/intlayer/getIntlayerAsync.md) を呼び出します。[ビルドプラグイン](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/bundle_optimization.md) は、すべての `getIntlayerAsync('key', locale)` 呼び出しを `getDictionaryAsync(loaderMap, 'key', locale)` の呼び出しに書き換えます。`getDictionaryAsync` はカスタムローダーと独自のローダーマップを構築するツールのためにエクスポートされています。
+> アプリケーションコードでは通常、この関数ではなく [`await getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/intlayer/getIntlayer.md) を呼び出します。[ビルドプラグイン](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/bundle_optimization.md) は、すべての `await getIntlayer('key', locale)` 呼び出しを `getDictionaryAsync(loaderMap, 'key', locale)` の呼び出しに書き換えます。`getDictionaryAsync` はカスタムローダーと独自のローダーマップを構築するツールのためにエクスポートされています。
 
-- [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/intlayer/getIntlayerAsync.md)
+- [`await getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/intlayer/getIntlayer.md)
 - [ビルドプラグイン](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/bundle_optimization.md)
 
 **主な機能:**
@@ -135,7 +138,7 @@ const promoBanner = await getDictionaryAsync(bannerLoaderMap, "banner", {
 
 ## 関連する関数
 
-- [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/intlayer/getIntlayerAsync.md)
+- [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/intlayer/getIntlayer.md)
 - [`getDictionary`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/intlayer/getDictionary.md)
 - [Dynamic dictionaries](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dynamic_dictionaries/index.md)
 

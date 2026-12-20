@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-11-03
+updatedAt: 2026-12-09
 priority: 7
 title: "הגירה מ-next-intl ל-Intlayer"
 description: "הגרו אפליקציית Next.js מ-next-intl ל-Intlayer שלב אחר שלב, החל ממתאם התאימות @intlayer/next-intl כך ששום דבר לא יישבר."
@@ -93,9 +93,9 @@ Intlayer היא גם הפתרון עם **הפיתוח הפעיל ביותר** ב
 השלבים הבאים הם המינימום הנדרש כדי להפעיל את אפליקציית ה-`next-intl` הקיימת שלכם על Intlayer ללא שינויי קוד.
 
 <Steps>
-<Step number={1} title="התקנת תלויות">
+<Step number={1} title="התקנה מהירה עם `intlayer init`">
 
-התקינו את חבילות הליבה של Intlayer ואת מתאם התאימות `@intlayer/next-intl`:
+הריצו את הפקודה `init` בתיקיית השורש של הפרויקט:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -113,9 +113,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> הדגל `--interactive` הוא אופציונלי. השתמשו ב-`intlayer-cli init` אם אתם סוכני AI.
+היא מזהה את `next-intl` ומחברת את Intlayer מאחוריה, בלי לשנות את הקומפוננטות שלכם:
 
-> פקודה זו תזהה את הסביבה שלכם ותתקין את החבילות הנדרשות. לדוגמה:
+- מתקינה את Intlayer, את המתאם `@intlayer/next-intl` ואת הפלאגין `syncJSON`
+- מעבירה את `next-intl` ל-`devDependencies`, כי המתאם תופס את מקומה ב-bundle
+- יוצרת את `intlayer.config.ts` עם הפלאגין `syncJSON` שמצביע על קובצי ההודעות הקיימים שלכם
+- עוטפת את `next.config.ts` בפלאגין המתאם
+- לא נוגעת ב-routes, ב-providers וב-layouts שלכם
+
+עם `--interactive`, אפשר גם להוסיף כלים אופציונליים: תרגום באמצעות AI, workflows של GitHub Actions, skills לסוכנים, שרת MCP, תוסף VS Code ו-CMS.
+
+> סוכני AI ו-jobs של CI לא יכולים לענות על שאלות בטרמינל: הריצו `npx intlayer init` בלי `--interactive`.
+
+הפקודה מדלגת על מה שכבר מוגדר, כך שאפשר להריץ אותה שוב בבטחה. לכל האפשרויות ופקודות המשנה, ראו את [התיעוד של הפקודה `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md).
+
+- [התיעוד של הפקודה `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md)
+
+אם הרצתם `init`, שלבים 2 עד 4 כבר בוצעו: בדקו את הקבצים שנוצרו כדי להשלים את המיגרציה המהירה.
+
+</Step>
+<Step number={2} title="התקנת חבילות Intlayer">
+
+התקינו את חבילות הליבה של Intlayer ואת מתאם התאימות `@intlayer/next-intl`:
 
 ```bash packageManager="npm"
 npm install intlayer next-intlayer @intlayer/next-intl @intlayer/sync-json-plugin
@@ -136,7 +155,7 @@ bun add intlayer next-intlayer @intlayer/next-intl @intlayer/sync-json-plugin
 > השאירו את `next-intl` מותקנת. היא עדיין נדרשת עבור **ניתוב כתובות URL** (`createNavigation`, `createMiddleware`, `Link`, `redirect`, `usePathname`, `useRouter`). מתאם התאימות **אינו** מחליף את שכבת הניתוב.
 
 </Step>
-<Step number={2} title="הגדרת Intlayer">
+<Step number={3} title="הגדרת Intlayer">
 
 הפקודה `intlayer init` יוצרת קובץ `intlayer.config.ts` התחלתי. עדכנו אותו כך שיתאים לשפות הקיימות שלכם והפנו את התוסף `syncJSON` לקובצי ההודעות שלכם:
 
@@ -174,7 +193,7 @@ export default config;
 - [תיעוד תצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md)
 
 </Step>
-<Step number={3} title="הוספת תוסף Intlayer ל-Next.js">
+<Step number={4} title="הוספת תוסף Intlayer ל-Next.js">
 
 עטפו את תצורת ה-Next.js הקיימת שלכם ב-`createNextIntlPlugin` מתוך `@intlayer/next-intl/plugin`. עוטף זה משלב את `withIntlayer` **ורושם** את הכינויים `next-intl` → `@intlayer/next-intl` עבורכם:
 
@@ -191,7 +210,7 @@ export default withIntlayer(nextConfig);
 
 > `createNextIntlPlugin()` עוטף את `withIntlayer`, מזהה אוטומטית את **Webpack** או **Turbopack**, מחבר מעקב אחר תוכן, הידור מילונים, ובאופן קריטי, **מזריק כינויי מודולים** כך שקריאות ה-`import … from 'next-intl'` הקיימות שלכם מנותבות מחדש באופן שקוף ל-`@intlayer/next-intl` בזמן ה-build. נקודת הכניסה לניתוב `next-intl/routing` נשארת מופנית לחבילה האמיתית. אין צורך בשינויים בקובצי מקור.
 >
-> מעדיפים את `withIntlayer` הפשוט מ-`next-intlayer/server`? הוא יהדר את המילונים שלכם, אך **אינו** מוסיף את הכינויים של `next-intl`. במקרה כזה תצטרכו לשנות את שמות הייבואים ל-`@intlayer/next-intl` ידנית (ראו שלב 4).
+> מעדיפים את `withIntlayer` הפשוט מ-`next-intlayer/server`? הוא יהדר את המילונים שלכם, אך **אינו** מוסיף את הכינויים של `next-intl`. במקרה כזה תצטרכו לשנות את שמות הייבואים ל-`@intlayer/next-intl` ידנית (ראו שלב 5).
 
 > **אינכם צריכים עוד את `getRequestConfig` או `loadMessages`.** עם `next-intl`, נאלצתם לכתוב קובץ `src/i18n.ts` שטען חבילות הודעות JSON בכל בקשה באמצעות `getRequestConfig`. Intlayer מהדרת את כל המילונים ב**זמן ה-build**, כך שאין שלב טעינה בזמן ריצה. תוכלו למחוק קובץ זה לחלוטין (או לשמור רק את חלקי הניתוב אם אתם עדיין משתמשים ב-`createNavigation`).
 
@@ -219,7 +238,7 @@ export default withIntlayer(nextConfig);
 השלבים הבאים הם אופציונליים וניתן לבצע אותם בהדרגה. הם פותחים את מלוא סט התכונות של Intlayer: עורך ויזואלי, CMS, קובצי תוכן עם טיפוסים, תרגום מבוסס AI ועוד.
 
 <Steps>
-<Step number={4} title="שינוי שמות ייבוא מפורש (אופציונלי)" isOptional={true}>
+<Step number={5} title="שינוי שמות ייבוא מפורש (אופציונלי)" isOptional={true}>
 
 העוטף `createNextIntlPlugin()` כבר מטפל בכינוי `next-intl` → `@intlayer/next-intl` ברמת ה-bundler. אם אתם מעדיפים להפוך את התלות למפורשת בקובצי המקור שלכם (ולהשתמש בתוסף `withIntlayer` הפשוט במקום זאת), תוכלו לשנות שמות ייבוא ידנית:
 
@@ -245,7 +264,7 @@ export default withIntlayer(nextConfig);
 > לחלופין, תוכלו להשתמש ב-`defineRouting` מתוך `@intlayer/next-intl/routing` אשר ממזג הגדרות שפה מ-`intlayer.config.ts` שלכם באופן אוטומטי.
 
 </Step>
-<Step number={5} title="הפעלת אוטומציית תרגום מבוססת AI" isOptional={true}>
+<Step number={6} title="הפעלת אוטומציית תרגום מבוססת AI" isOptional={true}>
 
 לאחר ש-Intlayer מחוברת, תוכלו להשתמש ב-CLI שלה כדי להשלים תרגומים חסרים באופן אוטומטי באמצעות ה-LLM לבחירתכם:
 

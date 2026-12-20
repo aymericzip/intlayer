@@ -8,6 +8,7 @@ import { colorizeNumber, getAppLogger } from '@intlayer/config/logger';
 import { normalizePath } from '@intlayer/config/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Plugin } from 'vite';
+import { DICTIONARY_PRELOAD_RUNTIME_ID } from './dictionaryChunks';
 
 /**
  * Absolute id of the locale resolver the injected preamble imports.
@@ -48,8 +49,14 @@ const preloadModuleId = normalizePath(
  * requests a boundary makes, this decides when they start.
  *
  * @param intlayerConfig - Resolved Intlayer configuration.
+ * @param injectedKeys - Optional registry receiving every key that got the
+ *   preamble. Never cleared, so it survives watch rebuilds that skip cached
+ *   transforms; `intlayerHtmlPreload` reads it.
  */
-export const intlayerPreload = (intlayerConfig: IntlayerConfig): Plugin => {
+export const intlayerPreload = (
+  intlayerConfig: IntlayerConfig,
+  injectedKeys?: Set<string>
+): Plugin => {
   const dynamicDictionariesDir = normalizePath(
     intlayerConfig.system.dynamicDictionariesDir
   );
@@ -59,10 +66,20 @@ export const intlayerPreload = (intlayerConfig: IntlayerConfig): Plugin => {
   /** Entry points that received the preamble, for the build summary. */
   const preloadedKeys = new Set<string>();
 
+  let registerChunkPreloads = false;
+
   return {
     name: 'vite-intlayer-preload-plugin',
 
     apply: () => intlayerConfig.build.dictionariesPreload,
+
+    configResolved: (config) => {
+      registerChunkPreloads =
+        config.command === 'build' &&
+        config.plugins.some(
+          (plugin) => plugin.name === 'vite-intlayer-await-preloads-plugin'
+        );
+    },
 
     // Runs before the optimize plugin's `post`-enforced transform, which only
     // rewrites component sources and dictionary list entries — never these
@@ -87,7 +104,11 @@ export const intlayerPreload = (intlayerConfig: IntlayerConfig): Plugin => {
       const key = DYNAMIC_ENTRY_PATTERN.exec(posixId)?.groups?.key;
       if (!key) return null;
 
-      const result = addDynamicEntryPreload(code, preloadModuleId);
+      const result = addDynamicEntryPreload(
+        code,
+        preloadModuleId,
+        registerChunkPreloads ? DICTIONARY_PRELOAD_RUNTIME_ID : undefined
+      );
 
       if (result.skipped) {
         if (result.skipped === 'unrecognized-shape') {
@@ -100,6 +121,7 @@ export const intlayerPreload = (intlayerConfig: IntlayerConfig): Plugin => {
       }
 
       preloadedKeys.add(key);
+      injectedKeys?.add(key);
 
       return { code: result.code, map: null };
     },

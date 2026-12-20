@@ -7,6 +7,7 @@ import {
   AIProvider,
   generateText,
 } from '@intlayer/ai';
+import { fillPromptTemplate } from '@intlayer/config/utils';
 import { logger } from '@logger';
 
 export type AutocompleteOptions = {
@@ -49,13 +50,13 @@ export const autocomplete = async ({
   contextAfter,
 }: AutocompleteOptions): Promise<AutocompleteFileResultData | undefined> => {
   // Prepare the prompt for AI by replacing placeholders with actual values.
-  const prompt = CHAT_GPT_PROMPT.replace(
-    '{{applicationContext}}',
-    applicationContext ?? ''
-  )
-    .replace('{{contextBefore}}', contextBefore ?? '')
-    .replace('{{currentLine}}', currentLine ?? '')
-    .replace('{{contextAfter}}', contextAfter ?? '');
+  // Single pass: the user's text may contain `$&` or `{{…}}`
+  const prompt = fillPromptTemplate(CHAT_GPT_PROMPT, {
+    applicationContext: applicationContext ?? '',
+    contextBefore: contextBefore ?? '',
+    currentLine: currentLine ?? '',
+    contextAfter: contextAfter ?? '',
+  });
 
   // Use the AI SDK to generate the completion
   const { text: newContent, usage } = await generateText({

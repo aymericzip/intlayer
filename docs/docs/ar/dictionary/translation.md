@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-10-08
+updatedAt: 2026-12-08
 priority: 8
 title: "محتوى الترجمة: الدالة t()"
 description: "عرّف الترجمات لكل لغة باستخدام الدالة t() في Intlayer، مع فحص أنواع ينبّه إلى اللغات الناقصة أثناء البناء."
@@ -40,7 +40,7 @@ interface Content {
 }
 
 export default {
-  key: "multi_lang",
+  key: "multi-lang",
   content: {
     welcomeMessage: t({
       en: "Welcome to our application",
@@ -54,7 +54,7 @@ export default {
 ```json fileName="**/*.content.json" contentDeclarationFormat="json"
 {
   "$schema": "https://intlayer.org/schema.json",
-  "key": "multi_lang",
+  "key": "multi-lang",
   "content": {
     "welcomeMessage": {
       "nodeType": "translation",
@@ -105,7 +105,7 @@ import type { FC } from "react";
 import { useIntlayer } from "react-intlayer";
 
 const MyComponent: FC = () => {
-  const content = useIntlayer("multi_lang");
+  const content = useIntlayer("multi-lang");
 
   return (
     <div>
@@ -131,7 +131,7 @@ import type { FC } from "react";
 import { useIntlayer } from "next-intlayer";
 
 const MyComponent: FC = () => {
-  const content = useIntlayer("multi_lang");
+  const content = useIntlayer("multi-lang");
 
   return (
     <div>
@@ -152,7 +152,7 @@ export default MyComponent;
 <script setup lang="ts">
 import { useIntlayer } from "vue-intlayer";
 
-const content = useIntlayer("multi_lang");
+const content = useIntlayer("multi-lang");
 </script>
 
 <template>
@@ -171,7 +171,7 @@ const content = useIntlayer("multi_lang");
 <script lang="ts">
 import { useIntlayer } from "svelte-intlayer";
 
-const content = useIntlayer("multi_lang");
+const content = useIntlayer("multi-lang");
 </script>
 
 <div>
@@ -189,7 +189,7 @@ import type { FC } from "preact";
 import { useIntlayer } from "preact-intlayer";
 
 const MyComponent: FC = () => {
-  const content = useIntlayer("multi_lang");
+  const content = useIntlayer("multi-lang");
 
   return (
     <div>
@@ -211,7 +211,7 @@ import type { Component } from "solid-js";
 import { useIntlayer } from "solid-intlayer";
 
 const MyComponent: Component = () => {
-  const content = useIntlayer("multi_lang");
+  const content = useIntlayer("multi-lang");
 
   return (
     <div>
@@ -241,7 +241,7 @@ import { useIntlayer } from "angular-intlayer";
   `,
 })
 export class MyComponent {
-  content = useIntlayer("multi_lang");
+  content = useIntlayer("multi-lang");
 }
 ```
 
@@ -255,7 +255,7 @@ import { installIntlayer, useIntlayer } from "vanilla-intlayer";
 
 installIntlayer();
 
-const content = useIntlayer("multi_lang").onChange((newContent) => {
+const content = useIntlayer("multi-lang").onChange((newContent) => {
   document.getElementById("welcome-message")!.textContent = String(
     newContent.welcomeMessage
   );

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-11-03
+updatedAt: 2026-12-12
 priority: 5
 title: תיעוד תוסף Vite intlayer | vite-intlayer
 description: מדריך מקיף לתוסף Vite intlayer() – הכנת מילונים, כינויים, מעקב פיתוח, פרוקסי לניתוב שפות ומהדר.
@@ -20,6 +20,9 @@ slugs:
   - vite-intlayer
   - intlayer
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "נוספה האפשרות `navigation`"
   - version: 9.0.0
     date: 2026-06-25
     changes: "פרוקסי ומהדר מאוגדים בתוך intlayer(); נוספה אפשרות proxy, compatCallers, routing.enableProxy"
@@ -35,8 +38,7 @@ author: aymericzip
 
 ## שימוש
 
-```ts
-// vite.config.ts
+```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
 
@@ -53,10 +55,11 @@ import type { IntlayerPluginOptions } from "vite-intlayer";
 
 `IntlayerPluginOptions` מרחיב את `GetConfigurationOptions` (ראה `@intlayer/config`) עם השדות הנוספים הבאים:
 
-| אפשרות          | טיפוס                           | ברירת מחדל  | תיאור                                                                                                                  |
-| --------------- | ------------------------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `compatCallers` | `CompatCallerConfig[]`          | `[]`        | תבניות קריאה נוספות עבור חבילות מתאמי תאימות (כגון `@intlayer/react-i18next`). מועברות למנתח השימוש בשדות בזמן הבנייה. |
-| `proxy`         | `{ ignore?: (req) => boolean }` | `undefined` | אפשרויות המועברות לפרוקסי ניתוב השפות המאוגד. השתמש ב-`ignore` כדי להחריג נתיבים מסוימים (כגון נתיבי API) מניתוב שפות. |
+| אפשרות          | טיפוס                           | ברירת מחדל  | תיאור                                                                                                                                                                                                                                                                                       |
+| --------------- | ------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `compatCallers` | `CompatCallerConfig[]`          | `[]`        | תבניות קריאה נוספות עבור חבילות מתאמי תאימות (כגון `@intlayer/react-i18next`). מועברות למנתח השימוש בשדות בזמן הבנייה.                                                                                                                                                                      |
+| `proxy`         | `{ ignore?: (req) => boolean }` | `undefined` | אפשרויות המועברות לפרוקסי ניתוב השפות המאוגד. השתמש ב-`ignore` כדי להחריג נתיבים מסוימים (כגון נתיבי API) מניתוב שפות.                                                                                                                                                                      |
+| `navigation`    | `NavigationAlias[]`             | `undefined` | מתאים לשפה את הקישורים ופונקציות הניווט של הנתב בלי לשנות imports. Presets: `tanstackRouterNavigation()`, `reactRouterNavigation()`, `vueRouterNavigation()`, `solidRouterNavigation()`, `svelteKitNavigation()`, `preactIsoNavigation()`, `nextNavigation()` (`vite-intlayer/navigation`). |
 
 כל שאר האפשרויות (`override`, `configFile`, …) מועברות ישירות ל-`getConfiguration()`.
 
@@ -64,8 +67,7 @@ import type { IntlayerPluginOptions } from "vite-intlayer";
 
 #### החרגת נתיבי API מניתוב שפות
 
-```ts
-// vite.config.ts
+```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
 
@@ -131,8 +133,7 @@ export default defineConfig({
 
 הפרוקסי נשלט באמצעות `routing.enableProxy` (ברירת מחדל `true`) בתצורת ה-Intlayer שלך. כדי להשבית אותו לחלוטין:
 
-```ts
-// intlayer.config.ts
+```ts fileName="intlayer.config.ts"
 import { defineConfig } from "intlayer";
 
 export default defineConfig({

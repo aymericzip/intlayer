@@ -8,7 +8,11 @@ import {
   findDictionaries,
 } from '@services/dictionary.service';
 import * as projectService from '@services/project.service';
-import { refreshProjectScreenshotIfChanged } from '@services/project/projectScreenshot.service';
+import {
+  refreshProjectScreenshotIfChanged,
+  regenerateProjectScreenshot as regenerateProjectScreenshotService,
+} from '@services/project/projectScreenshot.service';
+import { setActiveSessionContext } from '@services/session.service';
 import * as userService from '@services/user.service';
 import * as webhooksService from '@services/webhook.service';
 import { type AppError, ErrorHandler } from '@utils/errors';
@@ -196,7 +200,7 @@ export const addProject = async (
   request: FastifyRequest<{ Body: AddProjectBody }>,
   reply: FastifyReply
 ): Promise<void> => {
-  const { organization, user, roles } = request.session || {};
+  const { organization, user, roles, session } = request.session || {};
   const projectData = request.body;
 
   if (!user) {
@@ -249,18 +253,36 @@ export const addProject = async (
     }
   }
 
+  // Client fields first: ownership and organization are server-controlled
   const project: ProjectData = {
+    ...projectData,
     membersIds: [user.id],
     adminsIds: [user.id],
     creatorId: user.id,
     organizationId: organization.id,
-    ...projectData,
   };
 
   try {
     const newProject = await projectService.createProject(project);
 
     const formattedProject = mapProjectToAPI(newProject);
+
+    // A freshly created project becomes the active one (on its default
+    // environment), saving the client a follow-up select round trip.
+    if (session?.id) {
+      const defaultEnvironment =
+        formattedProject.environments?.find(
+          (environment) => environment.isDefault
+        ) ?? formattedProject.environments?.[0];
+
+      await setActiveSessionContext({
+        sessionId: session.id,
+        userId: user.id,
+        organizationId: String(organization.id),
+        projectId: formattedProject.id,
+        environmentId: defaultEnvironment?.id ?? null,
+      });
+    }
 
     const responseData = formatResponse<ProjectAPI>({
       message: t({
@@ -282,6 +304,7 @@ export const addProject = async (
         id: 'Proyek berhasil dibuat',
         vi: 'Dự án đã được tạo thành công',
         uk: 'Проєкт успішно створено',
+        'he-IL': 'הפרויקט נוצר בהצלחה',
       }),
       description: t({
         en: 'Your project has been created successfully',
@@ -302,6 +325,7 @@ export const addProject = async (
         id: 'Proyek Anda telah berhasil dibuat',
         vi: 'Dự án của bạn đã được tạo thành công',
         uk: 'Ваш проєкт успішно створено',
+        'he-IL': 'הפרויקט שלכם נוצר בהצלחה',
       }),
       data: formattedProject,
     });
@@ -311,6 +335,23 @@ export const addProject = async (
     // Create mock data once it's done
     try {
       await createDemoDictionaries([formattedProject.id], user.id);
+    } catch {
+      // Skip if fail
+    }
+
+    // Project imported with its configuration: take the application
+    // screenshot after replying, so creation is not held by it.
+    try {
+      const imageUrl = await refreshProjectScreenshotIfChanged({
+        newApplicationUrl: newProject.configuration?.editor?.applicationURL,
+        projectId: formattedProject.id,
+      });
+
+      if (imageUrl) {
+        await projectService.updateProjectById(formattedProject.id, {
+          imageUrl,
+        });
+      }
     } catch {
       // Skip if fail
     }
@@ -447,6 +488,7 @@ export const updateProject = async (
         id: 'Proyek berhasil diperbarui',
         vi: 'Dự án đã được cập nhật thành công',
         uk: 'Проєкт успішно оновлено',
+        'he-IL': 'הפרויקט עודכן בהצלחה',
       }),
       description: t({
         en: 'Your project has been updated successfully',
@@ -467,6 +509,7 @@ export const updateProject = async (
         id: 'Proyek Anda telah berhasil diperbarui',
         vi: 'Dự án của bạn đã được cập nhật thành công',
         uk: 'Ваш проєкт успішно оновлено',
+        'he-IL': 'הפרויקט שלכם עודכן בהצלחה',
       }),
       data: formattedProject,
     });
@@ -610,6 +653,7 @@ export const updateProjectMembers = async (
         id: 'Anggota proyek berhasil diperbarui',
         vi: 'Thành viên dự án đã được cập nhật thành công',
         uk: 'Члени проєкту успішно оновлені',
+        'he-IL': 'חברי הפרויקט עודכנו בהצלחה',
       }),
       description: t({
         en: 'Your project members have been updated successfully',
@@ -630,6 +674,7 @@ export const updateProjectMembers = async (
         id: 'Anggota proyek Anda telah berhasil diperbarui',
         vi: 'Thành viên dự án của bạn đã được cập nhật thành công',
         uk: 'Члени вашого проєкту успішно оновлені',
+        'he-IL': 'חברי הפרויקט שלכם עודכנו בהצלחה',
       }),
       data: formattedProject,
     });
@@ -762,6 +807,7 @@ export const pushProjectConfiguration = async (
         id: 'Konfigurasi proyek berhasil diperbarui',
         vi: 'Cấu hình dự án đã được cập nhật thành công',
         uk: 'Конфігурацію проєкту успішно оновлено',
+        'he-IL': 'הגדרות הפרויקט עודכנו בהצלחה',
       }),
       description: t({
         en: 'Your project configuration has been updated successfully',
@@ -782,8 +828,134 @@ export const pushProjectConfiguration = async (
         id: 'Konfigurasi proyek Anda telah berhasil diperbarui',
         vi: 'Cấu hình dự án của bạn đã được cập nhật thành công',
         uk: 'Конфігурацію вашого проєкту успішно оновлено',
+        'he-IL': 'הגדרות הפרויקט שלכם עודכנו בהצלחה',
       }),
       data: mapProjectToAPI(projectObject) as ProjectConfiguration,
+    });
+
+    return reply.send(responseData);
+  } catch (error) {
+    return ErrorHandler.handleAppErrorResponse(reply, error as AppError);
+  }
+};
+
+export type RegenerateProjectScreenshotResult = ResponseData<ProjectAPI>;
+
+/**
+ * Captures the application URL of the selected project again, e.g. when the
+ * stored image is missing or outdated.
+ */
+export const regenerateProjectScreenshot = async (
+  request: FastifyRequest,
+  reply: FastifyReply
+): Promise<void> => {
+  const { project, organization, roles } = request.session || {};
+
+  if (!project) {
+    return ErrorHandler.handleGenericErrorResponse(
+      reply,
+      'PROJECT_NOT_DEFINED'
+    );
+  }
+
+  if (!organization) {
+    return ErrorHandler.handleGenericErrorResponse(
+      reply,
+      'ORGANIZATION_NOT_DEFINED'
+    );
+  }
+
+  if (String(project.organizationId) !== String(organization.id)) {
+    return ErrorHandler.handleGenericErrorResponse(
+      reply,
+      'PROJECT_NOT_IN_ORGANIZATION'
+    );
+  }
+
+  if (
+    !hasPermission(
+      roles || [],
+      'project:write'
+    )({
+      ...request.session,
+      targetProjectIds: [String(project.id)],
+    })
+  ) {
+    return ErrorHandler.handleGenericErrorResponse(reply, 'PERMISSION_DENIED');
+  }
+
+  try {
+    const projectObject = await projectService.getProjectById(project.id);
+    const applicationUrl = projectObject.configuration?.editor?.applicationURL;
+
+    if (!applicationUrl) {
+      return ErrorHandler.handleGenericErrorResponse(
+        reply,
+        'PROJECT_APPLICATION_URL_NOT_DEFINED'
+      );
+    }
+
+    const imageUrl = await regenerateProjectScreenshotService(
+      applicationUrl,
+      String(project.id)
+    );
+
+    if (!imageUrl) {
+      return ErrorHandler.handleGenericErrorResponse(
+        reply,
+        'PROJECT_SCREENSHOT_FAILED'
+      );
+    }
+
+    const updatedProject = await projectService.updateProjectById(project.id, {
+      imageUrl,
+    });
+
+    const responseData = formatResponse<ProjectAPI>({
+      message: t({
+        en: 'Screenshot regenerated',
+        'en-GB': 'Screenshot regenerated',
+        fr: "Capture d'écran régénérée",
+        es: 'Captura de pantalla regenerada',
+        ru: 'Скриншот обновлён',
+        ja: 'スクリーンショットを再生成しました',
+        ko: '스크린샷이 다시 생성되었습니다',
+        zh: '截图已重新生成',
+        de: 'Screenshot neu erstellt',
+        ar: 'تمت إعادة إنشاء لقطة الشاشة',
+        it: 'Screenshot rigenerato',
+        pt: 'Captura de tela regenerada',
+        hi: 'स्क्रीनशॉट फिर से बनाया गया',
+        tr: 'Ekran görüntüsü yeniden oluşturuldu',
+        pl: 'Zrzut ekranu wygenerowany ponownie',
+        id: 'Tangkapan layar dibuat ulang',
+        vi: 'Đã tạo lại ảnh chụp màn hình',
+        uk: 'Знімок екрана створено повторно',
+        'he-IL': 'צילום המסך נוצר מחדש',
+      }),
+      description: t({
+        en: 'The project image has been captured again from your application URL',
+        'en-GB':
+          'The project image has been captured again from your application URL',
+        fr: "L'image du projet a été recapturée depuis l'URL de votre application",
+        es: 'La imagen del proyecto se ha capturado de nuevo desde la URL de su aplicación',
+        ru: 'Изображение проекта снова снято с URL вашего приложения',
+        ja: 'アプリケーションURLからプロジェクト画像を再取得しました',
+        ko: '애플리케이션 URL에서 프로젝트 이미지를 다시 캡처했습니다',
+        zh: '已从您的应用程序 URL 重新截取项目图片',
+        de: 'Das Projektbild wurde erneut von Ihrer Anwendungs-URL erfasst',
+        ar: 'تم التقاط صورة المشروع مجددًا من عنوان URL لتطبيقك',
+        it: "L'immagine del progetto è stata acquisita di nuovo dall'URL della tua applicazione",
+        pt: 'A imagem do projeto foi capturada novamente a partir da URL da sua aplicação',
+        hi: 'प्रोजेक्ट की छवि आपके एप्लिकेशन URL से फिर से कैप्चर की गई है',
+        tr: 'Proje görseli uygulama URL’nizden yeniden yakalandı',
+        pl: 'Obraz projektu został ponownie przechwycony z adresu URL aplikacji',
+        id: 'Gambar proyek telah ditangkap ulang dari URL aplikasi Anda',
+        vi: 'Hình ảnh dự án đã được chụp lại từ URL ứng dụng của bạn',
+        uk: 'Зображення проєкту знову знято з URL вашого застосунку',
+        'he-IL': 'תמונת הפרויקט צולמה מחדש מכתובת ה-URL של האפליקציה שלכם',
+      }),
+      data: mapProjectToAPI(updatedProject),
     });
 
     return reply.send(responseData);
@@ -881,6 +1053,7 @@ export const triggerBuild = async (
         id: 'Pemicu build dimulai',
         vi: 'Đã bắt đầu trình kích hoạt bản dựng',
         uk: 'Запуск тригерів збірки ініційовано',
+        'he-IL': 'טריגרי הבנייה הופעלו',
       }),
       description: t({
         en: 'CI pipelines and webhooks have been triggered',
@@ -901,6 +1074,7 @@ export const triggerBuild = async (
         id: 'Pipa CI dan webhook telah dipicu',
         vi: 'Đường ống CI và webhook đã được kích hoạt',
         uk: 'Конвеєри CI та вебхуки були запущені',
+        'he-IL': 'צינורות ה-CI וה-webhooks הופעלו',
       }),
       data: { results },
     });
@@ -994,6 +1168,7 @@ export const triggerWebhook = async (
         id: 'Webhook dipicu',
         vi: 'Webhook đã được kích hoạt',
         uk: 'Вебхук запущено',
+        'he-IL': 'ה-webhook הופעל',
       }),
       description: t({
         en: `Webhook "${result.target}" has been triggered`,
@@ -1014,6 +1189,7 @@ export const triggerWebhook = async (
         id: `Webhook "${result.target}" telah dipicu`,
         vi: `Webhook "${result.target}" đã được kích hoạt`,
         uk: `Вебхук "${result.target}" запущено`,
+        'he-IL': `ה-webhook "${result.target}" הופעל`,
       }),
       data: result,
     });
@@ -1124,6 +1300,7 @@ export const deleteProject = async (
         id: 'Proyek berhasil dihapus',
         vi: 'Dự án đã được xóa thành công',
         uk: 'Проєкт успішно видалено',
+        'he-IL': 'הפרויקט נמחק בהצלחה',
       }),
       description: t({
         en: 'Your project has been deleted successfully',
@@ -1144,6 +1321,7 @@ export const deleteProject = async (
         id: 'Proyek Anda telah berhasil dihapus',
         vi: 'Dự án của bạn đã được xóa thành công',
         uk: 'Ваш проєкт успішно видалено',
+        'he-IL': 'הפרויקט שלכם נמחק בהצלחה',
       }),
       data: mapProjectToAPI(deletedProject),
     });
@@ -1233,6 +1411,7 @@ export const deleteProjectByIdAdmin = async (
         id: 'Proyek dihapus',
         vi: 'Dự án đã bị xóa',
         uk: 'Проєкт видалено',
+        'he-IL': 'הפרויקט נמחק',
       }),
       data: formattedProject,
     });
@@ -1331,6 +1510,7 @@ export const selectProject = async (
         id: 'Proyek berhasil dipilih',
         vi: 'Dự án đã được chọn thành công',
         uk: 'Проєкт успішно вибрано',
+        'he-IL': 'הפרויקט נבחר בהצלחה',
       }),
       description: t({
         en: 'Your project has been selected successfully',
@@ -1351,6 +1531,7 @@ export const selectProject = async (
         id: 'Proyek Anda telah berhasil dipilih',
         vi: 'Dự án của bạn đã được chọn thành công',
         uk: 'Ваш проєкт успішно вибрано',
+        'he-IL': 'הפרויקט שלכם נבחר בהצלחה',
       }),
       data: mapProjectToAPI(project),
     });
@@ -1411,6 +1592,7 @@ export const unselectProject = async (
         id: 'Proyek berhasil batal dipilih',
         vi: 'Dự án đã được bỏ chọn thành công',
         uk: 'Вибір проєкту успішно скасовано',
+        'he-IL': 'בחירת הפרויקט בוטלה בהצלחה',
       }),
       description: t({
         en: 'Your project has been unselected successfully',
@@ -1431,6 +1613,7 @@ export const unselectProject = async (
         id: 'Proyek Anda telah berhasil batal dipilih',
         vi: 'Dự án của bạn đã được bỏ chọn thành công',
         uk: 'Вибір вашого проєкту успішно скасовано',
+        'he-IL': 'בחירת הפרויקט שלכם בוטלה בהצלחה',
       }),
       data: null,
     });
@@ -1557,6 +1740,7 @@ export const pushCIConfiguration = async (
         id: 'Konfigurasi CI berhasil diinstal',
         vi: 'Cài đặt cấu hình CI thành công',
         uk: 'Конфігурацію CI успішно встановлено',
+        'he-IL': 'הגדרות ה-CI הותקנו בהצלחה',
       }),
       description: t({
         en: 'The CI workflow file has been added to your repository',
@@ -1577,6 +1761,7 @@ export const pushCIConfiguration = async (
         id: 'File alur kerja CI telah ditambahkan ke repositori Anda',
         vi: 'Tệp quy trình làm việc CI đã được thêm vào kho lưu trữ của bạn',
         uk: 'Файл робочого процесу CI додано до вашого репозиторію',
+        'he-IL': 'קובץ ה-workflow של ה-CI נוסף למאגר שלכם',
       }),
       data: { success: true },
     });

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-10-08
+updatedAt: 2026-12-09
 priority: 7
 title: "vue-i18n から Intlayer への移行"
 description: "Vue や Nuxt のアプリを vue-i18n から Intlayer へ段階的に移行。まず @intlayer/vue-i18n アダプターで何も壊さずに始めます。"
@@ -95,9 +95,9 @@ author: aymericzip
 以下の手順は、コンポーネントのコードを変更せずに既存の`vue-i18n`アプリをIntlayer上で実行するために必要な最小限のステップです。
 
 <Steps>
-<Step number={1} title="依存関係のインストール">
+<Step number={1} title="`intlayer init` によるクイックセットアップ">
 
-Intlayerのコアパッケージと互換性アダプターをインストールします：
+プロジェクトのルートで `init` コマンドを実行します：
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -115,9 +115,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` フラグはオプションです。AI エージェントの場合は `intlayer-cli init` を使用してください。
+`vue-i18n` を検出し、コンポーネントを変更せずにその背後へ Intlayer を接続します：
 
-> このコマンドは環境を検出し、必要なパッケージをインストールします。例えば：
+- Intlayer、`@intlayer/vue-i18n` アダプタ、`syncJSON` プラグインをインストールする
+- `vue-i18n` を `devDependencies` に移動する（バンドル内ではアダプタがその代わりになるため）
+- 既存のメッセージファイルを参照する `syncJSON` プラグイン付きで `intlayer.config.ts` を作成する
+- `vite.config.ts` に `vueI18nVitePlugin` を追加する
+- ルート、プロバイダー、レイアウトには手を加えない
+
+`--interactive` を付けると、オプションのツールも追加できます：AI 翻訳、GitHub Actions ワークフロー、エージェント用 skills、MCP サーバー、VS Code 拡張機能、CMS。
+
+> AI エージェントや CI ジョブはプロンプトに回答できません。`--interactive` を付けずに `npx intlayer init` を実行してください。
+
+設定済みの項目はスキップされるため、何度実行しても安全です。すべてのオプションとサブコマンドは [`init` コマンドのリファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/init.md) を参照してください。
+
+- [`init` コマンドのリファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/init.md)
+
+`init` を実行した場合、ステップ 2 から 4 は完了しています。生成されたファイルを確認すれば、クイック移行は完了です。
+
+</Step>
+<Step number={2} title="Intlayer パッケージのインストール">
+
+Intlayerのコアパッケージと互換性アダプターをインストールします：
 
 ```bash packageManager="npm"
 npm install intlayer vue-intlayer @intlayer/vue-i18n @intlayer/sync-json-plugin
@@ -138,7 +157,7 @@ bun add intlayer vue-intlayer @intlayer/vue-i18n @intlayer/sync-json-plugin
 > `vue-i18n`はインストールしたままにしておいて構いません、互換性アダプターはそれをTypeScriptの型の`devDependency` / `peerDependency`として使用します。
 
 </Step>
-<Step number={2} title="Intlayerの設定">
+<Step number={3} title="Intlayerの設定">
 
 `intlayer init`コマンドにより、初期の`intlayer.config.ts`ファイルが作成されます。既存のロケールに合わせて設定を更新し、`syncJSON`プラグインがメッセージファイルを指すようにします：
 
@@ -172,7 +191,7 @@ export default config;
 > **`source`**はロケールをそのJSONファイルのパスにマッピングします。**`location`**はIntlayerウォッチャーに監視するフォルダを指示します。`format: 'vue-i18n'`オプションは、`vue-i18n`のプレースホルダーが正しく解析されることを保証します。
 
 </Step>
-<Step number={3} title="バンドラへのIntlayerプラグインの追加">
+<Step number={4} title="バンドラへのIntlayerプラグインの追加">
 
 既存のバンドラ設定を互換性プラグインでラップします。これはコアのIntlayerプラグインを合成し、コンテンツの監視をフックアップし、最も重要なこととして**モジュールエイリアスを注入**するため、既存の`import … from 'vue-i18n'`への呼び出しがビルド時に透過的に`@intlayer/vue-i18n`にリダイレクトされます。ソースファイルの変更は不要です。
 
@@ -188,7 +207,7 @@ export default defineConfig({
 });
 ```
 
-> `vueI18nVitePlugin()`は`vite-intlayer`の`intlayer()`プラグインをラップし、`vue-i18n`のエイリアスを追加します。通常の`vite-intlayer`の`intlayer()`プラグインを使用すると、辞書はコンパイルされますがエイリアスは追加され**ません**、その場合、インポートを手動で`@intlayer/vue-i18n`に変更する必要があります（ステップ4を参照）。
+> `vueI18nVitePlugin()`は`vite-intlayer`の`intlayer()`プラグインをラップし、`vue-i18n`のエイリアスを追加します。通常の`vite-intlayer`の`intlayer()`プラグインを使用すると、辞書はコンパイルされますがエイリアスは追加され**ません**、その場合、インポートを手動で`@intlayer/vue-i18n`に変更する必要があります（ステップ5を参照）。
 
 **Nuxtの場合：**
 
@@ -227,7 +246,7 @@ export default defineNuxtConfig({
 以下のステップはオプションであり、段階的に行うことができます。これにより、ビジュアルエディタ、CMS、型付けされたコンテンツファイル、AIを利用した翻訳自動化など、Intlayerの全機能が解放されます。
 
 <Steps>
-<Step number={4} title="インポートの明示的な変更（オプション）" isOptional={true}>
+<Step number={5} title="インポートの明示的な変更（オプション）" isOptional={true}>
 
 Intlayerプラグインは既にバンドラレベルでのエイリアス化を処理しています。ソースファイル内で依存関係を明示的にしたい場合は、手動でインポート名を変更できます：
 
@@ -239,7 +258,7 @@ Intlayerプラグインは既にバンドラレベルでのエイリアス化を
 これらは**ドロップインの置き換え**であり、呼び出しシグネチャ、引数、または戻り値の型を変更する必要はありません。
 
 </Step>
-<Step number={5} title="AIを利用した翻訳自動化の有効化" isOptional={true}>
+<Step number={6} title="AIを利用した翻訳自動化の有効化" isOptional={true}>
 
 Intlayerが設定されたら、CLIを使用して不足している翻訳を自動入力することができます：
 

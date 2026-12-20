@@ -14,7 +14,7 @@ import type { FC, HTMLAttributes, PropsWithChildren } from 'react';
 export const Accordion: FC<AccordionProps> = ({ children, ...props }) => (
   <AccordionBase
     {...props}
-    headerClassName="text-lg!"
+    headerClassName="text-base! md:text-lg!"
     contentClassName="divide-y divide-neutral"
   >
     <div className="mb-8 flex flex-col gap-6 px-4 pt-6 text-sm text-text/80">

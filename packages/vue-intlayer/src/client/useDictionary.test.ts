@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'bun:test';
 import { createApp, toDisplayString, toRaw } from 'vue';
 import { useDictionary } from './useDictionary';
 
@@ -70,6 +70,13 @@ describe('useDictionary', () => {
     expect(content.__v_raw).toBeUndefined();
     expect(content.__v_isReactive).toBeUndefined();
     expect(toRaw(content)).toBe(content);
+  });
+
+  it('lists only the items of an array field, never its length', () => {
+    const content = getContent();
+
+    // `v-for` over the proxy iterates `Object.keys`
+    expect(Object.keys(content.items)).toEqual(['0', '1']);
   });
 
   it('stays awaitable (no thenable trap)', async () => {

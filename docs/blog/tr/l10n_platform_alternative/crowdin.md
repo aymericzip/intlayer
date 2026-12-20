@@ -1,13 +1,16 @@
 ---
 createdAt: 2025-12-18
-updatedAt: 2026-09-27
+updatedAt: 2026-12-10
 priority: 8
-title: "Yerelleştirme için açık kaynaklı Crowdin alternatifi"
-description: "Crowdin ile açık kaynaklı çeviri yönetim sistemi Intlayer karşılaştırması: iş akışı, geliştirici entegrasyonu, yapay zeka çevirisi ve fiyatlar."
+title: "JavaScript Uygulamaları İçin Açık Kaynak Crowdin Alternatifi"
+description: "Crowdin'e daha ucuz bir alternatif mi arıyorsunuz? Intlayer açık kaynaklıdır, ücretsiz self-host edilir ve kendi AI anahtarlarınızla çeviri yapar."
 keywords:
-  - L10n
+  - crowdin alternatifi
+  - crowdin alternatifleri
+  - açık kaynak crowdin alternatifi
+  - crowdin fiyatları
+  - crowdin vs lokalise
   - TMS
-  - Crowdin
 slugs:
   - blog
   - l10n-platform-alternative
@@ -17,66 +20,175 @@ history:
     date: 2025-12-18
     changes: İlk sürüm
 author: aymericzip
+youtubeVideo: https://www.youtube.com/watch?v=UDDTnirwi_4
 ---
 
-# Crowdin (TMS) için Açık Kaynaklı Bir L10N Alternatifi
+# JavaScript uygulamaları için açık kaynak bir Crowdin alternatifi
+
+Crowdin olgun bir çeviri yönetim sistemidir (TMS). Neredeyse her dosya formatını okur, büyük bir çevirmen topluluğu vardır ve herkese açık açık kaynak projeler için ücretsizdir. Bir mobil uygulamayı, bir PHP backend'i ve bir yardım merkezini tek yerden yerelleştiriyorsanız, yerine başka bir şey koymak zordur.
+
+Bu sayfa daha dar bir durumu ele alıyor: çevirilerin çoğunu artık bir AI modelinin ürettiği ve geliştiricilerin bunları gözden geçirdiği bir JavaScript veya TypeScript uygulaması. Bu durumda barındırılan bir TMS, bir senkronizasyon adımı, kelime başına bir fatura ve kodun yanında içeriğinizin ikinci bir kopyasını ekler.
 
 ## İçindekiler
 
 <TOC/>
 
-## Çeviri Yönetim Sistemi
+## Kısa cevap
 
-Çeviri Yönetim Sistemi (TMS), çeviri ve yerelleştirme (L10n) sürecini otomatikleştirmek ve kolaylaştırmak için tasarlanmış bir yazılım platformudur. Geleneksel olarak bir TMS, içeriğin yüklendiği, düzenlendiği ve insan çevirmenlere atandığı merkezi bir hub olarak hizmet verir. İş akışlarını yönetir, çeviri belleklerini saklar (aynı cümleyi tekrar çevirmemek için) ve çevrilmiş dosyaların geliştiricilere veya içerik yöneticilerine teslim edilmesini sağlar.
+Şu durumlarda Crowdin'de kalın:
 
-Özünde, TMS tarihsel olarak teknik kod (strings'in bulunduğu yer) ile kültürü anlayan insan çevirmenler arasında bir köprü olmuştur.
+- JavaScript dışı içerik de çeviriyorsanız: Android XML, iOS strings, PHP, Office belgeleri;
+- gönüllü veya ajans çevirmenleri her gün Crowdin editöründe çalışıyorsa;
+- projeniz herkese açık ve açık kaynaksa, Free plan onu karşılıyorsa.
 
-## Crowdin
+Şu durumlarda Intlayer'a bakın:
 
-Crowdin bu alanda deneyimli bir oyuncudur. 2009'da kurulan Crowdin, yerelleştirmenin en büyük zorluğunun bağlantı (connectivity) olduğu bir dönemde ortaya çıktı. Misyonu açıktı: metin yazarlarını, çevirmenleri ve proje sahiplerini birbirleriyle etkili bir şekilde ilişkilendirmek.
+- uygulamanız React, Next.js, Vue, Nuxt, Svelte, Angular, Solid veya başka bir JavaScript framework'ü üzerinde çalışıyorsa;
+- çevirinin çoğunu AI yapıyorsa ve kelime başına ücret alan bir platform yerine doğrudan model sağlayıcısına ödemeyi tercih ediyorsanız;
+- self-host etmeniz gerekiyorsa veya içeriğin tipli olmasını ve codebase içinde gözden geçirilmesini istiyorsanız.
 
-On yılı aşkın bir süredir Crowdin, yerelleştirme yönetiminde sektör standardı olmuştur. Ekiplerin `.po`, `.xml` veya `.yaml` dosyalarını yüklemelerine ve çevirmenlerin bunlar üzerinde bulut tabanlı bir arayüzde çalışmasına izin vererek parçalanma sorununu çözdü. Sağlam iş akışı otomasyonuna dayanan itibarıyla, şirketlerin bir dilden ona kadar ölçeklenmesini; elektronik tablolarla boğuşmadan mümkün kıldı.
+## Crowdin'in maliyeti
 
-## Intlayer
+Crowdin hosted words üzerinden faturalandırır: kaynak dosyalarınızdaki kelimeler, hedef dil sayısıyla çarpılır. 10 hedef dilli bir projedeki 500 kelimelik bir dosya 5.000 hosted words tüketir.
 
-Intlayer öncelikle bir i18n çözümü olarak bilinir, ancak aynı zamanda bir CMS ile entegre olur. Mevcut i18n kurulumunuzun etrafında bir wrapper olarak görev yapmakla sınırlı olan Crowdin'in aksine, Intlayer tüm yığını kontrol eder, paketleme katmanından uzak içerik teslimine kadar, bu da daha pürüzsüz ve daha verimli bir içerik akışı sağlar.
+10 Aralık 2026 tarihinde Crowdin fiyat sayfasında listelenen planlar:
 
-## AI'dan beri paradigmalar neden değişti?
+| Plan     | Fiyat (yıllık faturalandırma) | Hosted words                                  |
+| :------- | :---------------------------- | :-------------------------------------------- |
+| Free     | 0 $                           | 40.000, bir özel proje, herkese açık projeler |
+| Pro      | aylık 75 $'dan başlayan       | 80.000                                        |
+| Team     | aylık 450 $'dan başlayan      | 500.000                                       |
+| Business | talep üzerine                 | özel                                          |
 
-Crowdin insan odaklı iş akışını optimize ederken, Large Language Models (LLMs)'ın gelişi yerelleştirmenin paradigmalarını kökten değiştirdi. Metin yazarının rolü artık çeviriyi sıfırdan oluşturmak değil, AI tarafından üretilen içeriği gözden geçirmek.
+10 dilde 8.000 kaynak kelimesi olan bir uygulama Pro planı zaten doldurur ve her yeni locale tüm kaynağı yeniden ekler.
 
-Neden? Çünkü AI 1000 kat daha ucuz ve sonsuz derecede daha hızlıdır.
+## Crowdin ve i18n kütüphaneleri
 
-Ancak bir sınırlama var. Metin yazarlığı yalnızca çeviri yapmak değildir; mesajı farklı kültürlere ve bağlamlara uyarlamaktır. Büyükannenize bir iPhone'u, bir Çinli iş yöneticisine sattığımız şekilde satmıyoruz. Ton, deyim ve kültürel göstergeler farklı olmalıdır.
+Crowdin, JavaScript i18n ekosisteminin önemli bir kısmını finanse ediyor:
 
-Günümüzde en verimli iş akışı, önce AI kullanarak sayfalarınızı küresel olarak çevirmek ve konumlandırmaktır. Ardından, ikinci aşamada, ürün zaten gelir elde etmeye başladıktan sonra dönüşümü artırmak için yüksek trafikli belirli içerikleri optimize etmek üzere insan metin yazarlarını kullanırsınız.
+- `next-intl`, 4.15 sürümüne kadar README dosyasında Crowdin'i partner olarak gösterdi;
+- Lingui'nin README dosyasında bir Crowdin partner logosu var ve projenin en aktif ikinci committer'ı Crowdin'de engineering lead;
+- Crowdin, GitHub'da `vue-i18n` maintainer'ına sponsor oluyor.
 
-Her ne kadar Crowdin'in geliri, ağırlıklı olarak iyi kanıtlanmış legacy çözümleri tarafından yönlendirilen, iyi performans göstermeye devam etse de, geleneksel yerelleştirme sektörünün 5 ila 10 yıllık bir zaman diliminde ciddi şekilde etkileneceğine inanıyorum. Bir yönetim aracı için kelime başına veya kullanıcı başına ödeme modeli modası geçmiş hale geliyor.
+Crowdin bu projeleri satın almadı, hepsi MIT lisansıyla kalıyor. Bu finansman projeleri ayakta tutuyor, aynı zamanda roadmap'lerini de etkiliyor. Crowdin, platformunda saklanan ve işlenen kelimelerden para kazanıyor. Uygulamanızı ücretsiz, kendi repo'nuzda ve kendi modelinizle çeviren bir kütüphane onun ana ürünüyle rekabet ederdi.
 
-## Neden Intlayer Crowdin'e iyi bir alternatif?
+Intlayer kelime başına hiçbir şey satmıyor. `fill` komutu modeli kendi anahtarınızla çağırır ve self-host edilen CMS, bulut sürümüyle aynı koddur, sınırsızdır.
 
-Intlayer, AI çağında doğmuş bir çözümdür. 2026'da ham çevirinin artık kendi başına içsel bir değeri olmadığı prensibiyle tasarlandı. Ham çeviri bir emtiadır.
+## Intlayer'ın farkı
 
-Bu nedenle Intlayer kendisini sadece bir TMS olarak konumlandırmaz; aksine görsel bir editör ve uluslararasılaştırma mantığını derinlemesine entegre eden bir **Content Management** çözümü olarak konumlandırılır.
+<iframe title="Web Uygulamanız İçin Görsel Düzenleyici + CMS: Intlayer Açıklaması" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/UDDTnirwi_4?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
-Intlayer ile çevirilerinizi inference maliyeti karşılığında üretirsiniz. Bir platformun fiyatlandırma modeline bağlı değilsiniz; sağlayıcıyı (OpenAI, Anthropic, Mistral, vb.) seçersiniz, modeli seçersiniz ve çeviriyi CI (Continuous Integration), CLI veya entegre CMS aracılığıyla doğrudan gerçekleştirirsiniz. Değer, çevirmenlere erişimden bağlam yönetimine kayar.
+Intlayer bir i18n kütüphanesi olarak başladı ve etrafında bir CMS gelişti. Bir TMS'in yerini tutan parçalar:
 
-## Yan yana Karşılaştırma
+- Her bileşen içeriğini yanındaki bir `.content.ts` veya JSON dosyasında tanımlar. Tipler bu içerikten üretilir, bu yüzden eksik bir locale build'i kırar ve senkronize tutulacak uzak bir proje yoktur.
+- `npx intlayer fill`, yeni veya değişen alanları kendi OpenAI, Anthropic, Mistral veya Gemini anahtarınızla ya da Ollama veya LM Studio üzerinden yerel bir modelle çevirir. Sağlayıcıya doğrudan ödersiniz.
+- CMS ve görsel düzenleyici Docker imajları olarak gelir: tek bir all-in-one container veya bir Compose stack. Hepsi Apache-2.0 lisanslıdır; koltuk, kelime veya proje sınırı yoktur.
+- Görsel düzenleyicide çalışan uygulamanızdaki bir metne tıklayıp düzenlersiniz. Değişiklik doğru içerik dosyasına geri yazılır ve olağan review sürecinizden geçer.
+- CI'da `intlayer test` eksik çevirileri listeler, `intlayer scan` ise yayındaki bir sayfayı denetler: `hreflang`, canonical bağlantılar, `<html lang>` ve JavaScript'te diğer locale'lerden ne kadar içerik taşındığı.
+- Uyumluluk adaptörleri `next-intl`, `vue-i18n`, Lingui, `react-i18next` ve `react-intl` API'lerini korur, JSON veya PO dosyalarınız da yerinde kalır.
 
-| Özellik                  | Crowdin (Legacy TMS)                                                 | Intlayer (AI-Native)                                                           |
-| :----------------------- | :------------------------------------------------------------------- | :----------------------------------------------------------------------------- |
-| **Temel Felsefe**        | İnsanları strings'e bağlar.                                          | İçerik mantığını ve AI üretimini yönetir.                                      |
-| **Fiyatlandırma Modeli** | Kullanıcı başına / barındırılan katman.                              | Kendi inference maliyetinizi ödersiniz (Kendi Anahtarınızı Getirin - BYO Key). |
-| **Entegrasyon**          | Dosya tabanlı değişim (Yükle/İndir).                                 | Derin kod entegrasyonu (Deklaratif).                                           |
-| **Güncellemeler**        | Metni dağıtmak için genellikle CI/CD yeniden derlemeleri gerektirir. | Kod tabanı veya canlı uygulama ile anında senkronizasyon.                      |
-| **Dosya Formatları**     | Çeşitli (.po, .xml, .yaml, vb.).                                     | Modern Web (JSON, JS, TS).                                                     |
-| **Test**                 | Sınırlı.                                                             | CI / CLI.                                                                      |
-| **Barındırma**           | SaaS (çoğunlukla).                                                   | Açık Kaynak ve kendinden barındırılabilir (Docker).                            |
+- [self-hosting kılavuzu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/self_hosting.md)
+- [görsel düzenleyici](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md)
+- [scan komutu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/scan.md)
+- [uyumluluk adaptörleri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compat/index.md)
 
-Intlayer, içeriğinizle derin entegrasyon sağlayan eksiksiz, hepsi bir arada bir i18n çözümü sunar. Uzaktaki içerikleriniz doğrudan kod tabanınızla veya canlı uygulamanızla senkronize edilebilir. Karşılaştırma olarak, Crowdin genellikle içeriği güncellemek için CI/CD hattınızda uygulamanızın yeniden derlenmesini gerektirir; bu da çeviri ekibi ile dağıtım süreci arasında sürtüşme yaratır.
+## Yan yana
 
-Ayrıca, Intlayer bir Feature Flag veya A/B testi aracı olarak kullanılabilir; farklı içerik varyasyonlarını dinamik olarak test etmenizi sağlar, bu, Crowdin gibi standart TMS araçlarının yerel olarak desteklemediği bir özelliktir.
+|                      | Crowdin                                         | Intlayer                                |
+| :------------------- | :---------------------------------------------- | :-------------------------------------- |
+| Lisans               | Tescilli platform, açık kaynak CLI ve SDK'lar   | Apache-2.0, CMS ve editör dahil         |
+| Barındırma           | Crowdin bulutu                                  | Ücretsiz self-host veya Intlayer bulutu |
+| Faturalandırma       | Hosted words, plana göre                        | Self-host'ta ücretsiz, model faturanız  |
+| AI çevirisi          | Yerleşik, Crowdin planlarıyla                   | Kendi anahtarınız veya yerel model      |
+| Doğruluk kaynağı     | Repo ile senkronize Crowdin projesi             | Repo, isteğe bağlı olarak CMS           |
+| Tip güvenliği        | i18n kütüphanenize bağlı                        | İçerikten üretilir                      |
+| Bağlam içi düzenleme | Evet                                            | Evet, içerik dosyalarına geri yazar     |
+| Dosya formatları     | Onlarca: JSON, XLIFF, PO, Android, iOS, Office… | JSON, PO, `.content.ts`, Markdown       |
+| Platformlar          | Hepsi                                           | Yalnızca JavaScript framework'leri      |
+| İnsan çevirmenler    | Tedarikçi pazaryeri ve topluluk                 | Kendi gözden geçirenleriniz             |
+| i18n ve SEO denetimi | Hayır                                           | `intlayer scan`, Chrome eklentisi       |
 
-Crowdin, `.po`, `.xml` ve `.yaml` gibi eski tipler de dahil olmak üzere çok çeşitli dosya formatlarını destekler; bu, yerleşik iş akışlarına veya daha eski sistemlere sahip projeler için faydalı olabilir. Buna karşılık Intlayer ağırlıklı olarak `.json`, `.js` ve `.ts` gibi modern web odaklı formatlarla çalışır. Bu, Intlayer'ın tüm eski dosya formatlarıyla uyumlu olmayabileceği anlamına gelir; bu, eski platformlardan geçiş yapan ekipler için dikkate alınması gereken bir husustur.
+## Intlayer'ın eksik kaldığı yerler
 
-Son olarak, veri egemenliğini ve kontrolü önceliklendirenler için Intlayer açık kaynaklıdır ve kendi sunucunuzda barındırılabilir. Docker dosyaları depoda doğrudan mevcuttur; bu da yerelleştirme altyapınız üzerinde tam sahiplik sağlar.
+- Yalnızca JavaScript framework'lerini kapsar. PHP, Ruby, Python, Java, .NET, native iOS veya native Android desteği yoktur. React Native ve Expo desteklenir.
+- Çeviri belleği, sözlük yöneticisi veya tedarikçi pazaryeri yoktur. Terminoloji ve ton, AI yapılandırmasındaki `applicationContext` prompt'una yazılır.
+- Self-host etmenin lisans maliyeti yoktur, ancak yedekler, güncellemeler, mail sunucusu ve model faturası size aittir.
+- Ekosistem daha küçüktür. Crowdin'in tasarım araçları, yardım merkezleri ve çeviri ajanslarıyla yıllara dayanan entegrasyonları vardır.
+
+## Crowdin'den geçiş
+
+<Steps>
+<Step number={1} title="Çevirilerinizi son bir kez indirin">
+
+Repo'nuzda her locale'in en güncel sürümü olsun diye `crowdin download` çalıştırın.
+
+</Step>
+<Step number={2} title="Mevcut kütüphanenizi koruyun">
+
+Kütüphanenizin uyumluluk adaptörünü veya JSON ya da PO senkronizasyon eklentisini kurun. Bileşenler ve mesaj dosyaları olduğu gibi kalır.
+
+- [sync JSON eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/plugins/sync-json.md)
+- [sync PO eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/plugins/sync-po.md)
+
+</Step>
+<Step number={3} title="Önce kendi makinenizde, sonra CI'da çevirin">
+
+`intlayer.config.ts` içine bir AI sağlayıcısı ekleyin, `npx intlayer fill` çalıştırın ve diff'i gözden geçirin. Ardından aynı komutu her pull request'te CI'da çalıştırın.
+
+- [CI/CD kılavuzu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/CI_CD.md)
+
+</Step>
+<Step number={4} title="Gerekirse geliştirici olmayanlara bir editör verin">
+
+Geliştiricilerin sorumlu olduğu içerik için görsel düzenleyiciyi başlatın veya pazarlama ekibinin içeriği için CMS'i self-host edin.
+
+</Step>
+</Steps>
+
+<iframe title="Intlayer kullanarak next-intl JSON çevirilerinizi nasıl otomatikleştirirsiniz" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
+
+## Sıkça sorulan sorular
+
+<FAQ>
+
+<Question title="Crowdin açık kaynak mı?">
+
+Hayır. Platform tescillidir. CLI'ı ve birkaç SDK'sı GitHub'da açık kaynaktır, herkese açık açık kaynak projeler de platformu ücretsiz kullanabilir.
+
+</Question>
+
+<Question title="Crowdin'in ücretsiz bir alternatifi var mı?">
+
+JavaScript uygulamaları için self-host edilen Intlayer ücretsizdir ve kullanım sınırı yoktur; yalnızca AI sağlayıcınıza ödersiniz. Her tür dosya formatı için Weblate, GPL lisanslı tamamen açık kaynak bir TMS'tir ve Crowdin'in çalışma şekline daha yakındır. Tolgee ise open core'dur: kodun çoğu Apache-2.0'dır, kurumsal özellikler bir lisans anahtarı gerektirir.
+
+</Question>
+
+<Question title="İnsan çevirmen yerine AI kullanan daha ucuz bir Crowdin alternatifi var mı?">
+
+Evet. Intlayer'da AI çağrısı doğrudan makinenizden veya CI'dan sağlayıcınıza gider. Böylece bir çeviri, modelin token'lar için aldığı ücret kadar tutar, kelime başına ek ücret yoktur.
+
+</Question>
+
+<Question title="Crowdin mi, Lokalise mi?">
+
+İkisi de kelime üzerinden faturalandıran barındırılan TMS'lerdir, ama sayaçları farklıdır. Crowdin hosted words sayar, yani saklanan kelimeler çarpı hedef diller. Lokalise processed words sayar, yani AI veya makine çevirisiyle olanlar dahil oluşturulan ya da güncellenen her kelime. Sabit içerik Lokalise modelinin, sık güncellemeler Crowdin modelinin işine gelir. [Lokalise alternatifine](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/l10n_platform_alternative/Lokalise.md) bakın.
+
+- [Lokalise alternatifi](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/l10n_platform_alternative/Lokalise.md)
+
+</Question>
+
+<Question title="next-intl, Lingui veya vue-i18n'i koruyabilir miyim?">
+
+Evet. Uyumluluk adaptörleri API'lerini korur. Önce CLI, editör ve CMS'i benimseyip bileşenleri isterseniz daha sonra taşıyabilirsiniz.
+
+</Question>
+
+</FAQ>
+
+## Daha fazlası
+
+- [Phrase alternatifi](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/l10n_platform_alternative/phrase.md)
+- [Lokalise alternatifi](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/l10n_platform_alternative/Lokalise.md)
+- [CI/CD'de çevirileri otomatikleştirme](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/i18n_in_ci_cd_pipelines.md)
+- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_CMS.md)
+- [React için en iyi i18n kütüphanesi](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/how_to_pick_react_i18n_library.md)

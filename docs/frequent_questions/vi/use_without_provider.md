@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-28
-updatedAt: 2026-10-02
+updatedAt: 2026-12-12
 priority: 4
 title: "Tôi có thể dùng Intlayer mà không cần provider toàn cục không?"
 description: "Đọc nội dung Intlayer mà không mount provider, cách locale được resolve trên server và trong trình duyệt, và khác biệt hiệu năng so với provider."
@@ -8,7 +8,6 @@ keywords:
   - provider
   - IntlayerProvider
   - getIntlayer
-  - getIntlayerAsync
   - useIntlayer
   - locale
   - hiệu năng
@@ -50,15 +49,15 @@ Các [formatter](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/f
 
 ### Server Components của Next.js
 
-Trên Next.js, locale của request chỉ đọc được bất đồng bộ, qua `headers()` và `cookies()`. Hãy dùng [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/intlayer/getIntlayerAsync.md), hàm này chờ locale giống cách `getLocale()` từ `next-intlayer/server` làm:
+Trên Next.js, locale của request chỉ đọc được bất đồng bộ, qua `headers()` và `cookies()`. Hãy dùng [`await getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/intlayer/getIntlayer.md), hàm này chờ locale giống cách `getLocale()` từ `next-intlayer/server` làm:
 
-- [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/intlayer/getIntlayerAsync.md)
+- [`await getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/intlayer/getIntlayer.md)
 
 ```tsx
-import { getIntlayerAsync } from "intlayer";
+import { getIntlayer } from "intlayer";
 
 export const generateMetadata = async () => {
-  const { title } = await getIntlayerAsync("app"); // Locale của request
+  const { title } = await getIntlayer("app"); // Locale của request
 
   return { title };
 };

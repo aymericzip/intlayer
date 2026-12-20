@@ -12,6 +12,34 @@ export type ExistingIntlayerInfo = {
   existingDestructuredKeys: string[];
   /** The ObjectPattern AST node, present only when `isDestructured` is true */
   objectPatternNode?: t.ObjectPattern;
+  /** True for an accessor read as `content().key`: `const content = () => getIntlayer(...)` */
+  isAccessor?: boolean;
+};
+
+/**
+ * Key read by `const content = () => getIntlayer('key')`, the accessor the
+ * compiler gives module-scope dictionaries, or `undefined` for any other function.
+ */
+const getAccessorKey = (
+  functionPath: NodePath<t.Function>
+): { key: string; variableName: string } | undefined => {
+  const { node, parent } = functionPath;
+
+  if (
+    !t.isArrowFunctionExpression(node) ||
+    node.params.length > 0 ||
+    !t.isCallExpression(node.body) ||
+    !t.isIdentifier(node.body.callee, { name: 'getIntlayer' }) ||
+    !t.isVariableDeclarator(parent) ||
+    !t.isIdentifier(parent.id)
+  )
+    return undefined;
+
+  const [keyArgument] = node.body.arguments;
+
+  return t.isStringLiteral(keyArgument)
+    ? { key: keyArgument.value, variableName: parent.id.name }
+    : undefined;
 };
 
 /**
@@ -68,6 +96,20 @@ export const getExistingIntlayerInfo = (
       }
     },
     Function(childPath) {
+      const accessor = getAccessorKey(childPath);
+
+      if (accessor) {
+        result = {
+          ...accessor,
+          hook: 'getIntlayer',
+          isDestructured: false,
+          existingDestructuredKeys: [],
+          isAccessor: true,
+        };
+        childPath.stop();
+        return;
+      }
+
       childPath.skip(); // Don't look inside nested functions
     },
   });

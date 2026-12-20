@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-11-03
+updatedAt: 2026-12-05
 priority: 8
 title: "אופטימיזציית גודל ה-Bundle וביצועי i18n"
 description: "הפחיתו את גודל ה-bundle של האפליקציה על ידי אופטימיזציה של תוכן בינאום (i18n). למדו כיצד למנף tree shaking וטעינה עצלה (lazy loading) עבור מילונים עם Intlayer."
@@ -17,6 +17,12 @@ slugs:
   - concept
   - bundle-optimization
 history:
+  - version: 9.11.0
+    date: 2026-12-05
+    changes: "שימוש ב-await עם `getIntlayer` כדי שמצב הייבוא יחול גם על תוכן שנקרא מחוץ לקומפוננטות"
+  - version: 9.10.0
+    date: 2026-12-03
+    changes: "הוספת קישור למסמך אופטימיזציית הטעינה בסעיף המצב הדינמי"
   - version: 9.2.1
     date: 2026-08-09
     changes: "`purge` ו-`minify` פועלים כעת ב-Next.js דרך `@intlayer/swc`, ללא צורך ב-`babel.config.js`"
@@ -30,9 +36,12 @@ history:
     date: 2026-04-08
     changes: "הוספת אפשרויות `minify` ו-`purge` להגדרות הבנייה"
 author: aymericzip
+youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=260s
 ---
 
 # אופטימיזציית גודל ה-Bundle וביצועי i18n
+
+<iframe title="הכול על i18n: המדריך המלא לבינאום ווב" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=260&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 אחד האתגרים הנפוצים ביותר בפתרונות i18n מסורתיים הנשענים על קובצי JSON הוא ניהול גודל התוכן. אם מפתחים אינם מפרידים ידנית את התוכן ל-namespaces, משתמשים מוצאים את עצמם לעיתים קרובות מורידים תרגומים של כל דף ובפוטנציאל של כל שפה רק כדי לצפות בדף בודד.
 
@@ -496,6 +505,8 @@ const content = useDictionaryAsync({
 });
 ```
 
+> ב-builds של production, Intlayer מתחיל את ההורדות מוקדם וממתין לסיומן לפני הצגת הדף. כך המצב הדינמי מרונדר ללא fallback של טעינה. ראו [אופטימיזציית טעינה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/load_optimization.md).
+
 > בעת שימוש ב-`importMode: 'dynamic'`, אם יש לכם 100 רכיבים המשתמשים ב-`useIntlayer` בדף בודד, הדפדפן ינסה לבצע 100 שליפות נפרדות. כדי להימנע מ"מפל" (waterfall) בקשות זה, קבצו תוכן לפחות קובצי `.content` (למשל מילון אחד לכל סקשן בדף) במקום מילון לכל רכיב אטומי. ניתן גם להשתמש במספר קובצי `.content` המשתמשים באותו המפתח. Intlayer ימזג אותם למילון בודד.
 
 ### 3. מצב Fetch
@@ -526,6 +537,12 @@ const content = useDictionaryAsync({
 - [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md)
 
 > במצב fetch, ניקוי (purge) ומזעור (minify) אינם מוחלים כיוון שה-JSON מוגש מ-API מרוחק באמצעות שמות השדות המקוריים.
+
+### קריאת תוכן מחוץ לקומפוננטות
+
+כדי לבצע אופטימיזציה לתוכן שנטען על ידי פונקציות בצד הלקוח, הפוך את `getIntlayer("my-key", locale)` לקריאת async, `await getIntlayer("my-key", locale)`. במצבי `dynamic` ו-`fetch`, נטען אז רק התוכן הנדרש.
+
+- [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getIntlayer.md#המתנה-לתוכן-עם-await)
 
 ## סיכום: סטטי מול דינמי
 

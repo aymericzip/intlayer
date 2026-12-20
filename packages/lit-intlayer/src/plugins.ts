@@ -29,7 +29,10 @@ import type {
   InsertionContent,
   MarkdownContent,
 } from '@intlayer/core/transpiler';
-import { getIntlayerNodePrototype } from '@intlayer/core/utils';
+import {
+  defineLazyProperty,
+  getIntlayerNodePrototype,
+} from '@intlayer/core/utils';
 import type { KeyPath } from '@intlayer/types/keyPath';
 import type {
   DeclaredLocales,
@@ -58,10 +61,10 @@ const compileMarkdown = (markdown = '', options: CompileOptions = {}): string =>
 /**
  * Creates a Lit-renderable node for raw HTML/compiled markdown.
  *
- * The returned object is a copy of an `unsafeHTML` DirectiveResult or TemplateResult
- * so that Lit's template engine renders it as HTML, while string
- * coercion (`.toString()`, `String(node)`) still returns the raw source string
- * for editor tooling and serialization.
+ * The returned object is an `unsafeHTML` DirectiveResult, or a copy of a
+ * TemplateResult, so that Lit's template engine renders it as HTML, while
+ * string coercion (`.toString()`, `String(node)`) still returns the raw source
+ * string for editor tooling and serialization.
  */
 const createLitHTMLNode = (
   content: string | TemplateResult | any[],
@@ -75,9 +78,12 @@ const createLitHTMLNode = (
         ? content
         : content;
 
+  // The directive result built here becomes the node itself. A caller's
+  // template or array, or a frozen result, is copied instead
+  const isOwnResult = typeof content === 'string' && !Object.isFrozen(result);
   const isArrayResult = Array.isArray(result);
   const node = Object.assign(
-    isArrayResult ? [...result] : { ...result },
+    isOwnResult ? result : isArrayResult ? [...result] : { ...result },
     additionalProps,
     {
       value: rawStr,
@@ -255,8 +261,6 @@ export const markdownStringPlugin: Plugins =
           const { plugins: _plugins, ...rest } = props;
           const { keyPath, dictionaryKey } = rest;
 
-          const metadata = getMarkdownMetadata(node) ?? {};
-
           const metadataPlugins: Plugins = {
             id: 'markdown-metadata-plugin',
             canHandle: (metadataNode) =>
@@ -272,11 +276,14 @@ export const markdownStringPlugin: Plugins =
               }),
           };
 
-          const metadataNodes = deepTransformNode(metadata, {
-            plugins: [metadataPlugins],
-            dictionaryKey: rest.dictionaryKey,
-            keyPath: [],
-          });
+          // The front matter is parsed on the first read of `.metadata`:
+          // most markdown is only rendered
+          const getMetadataNodes = () =>
+            deepTransformNode(getMarkdownMetadata(node) ?? {}, {
+              plugins: [metadataPlugins],
+              dictionaryKey: rest.dictionaryKey,
+              keyPath: [],
+            });
 
           const compiled = compileMarkdown(node);
 
@@ -299,16 +306,18 @@ export const markdownStringPlugin: Plugins =
             editor.enabled
           ) {
             const wrappedHTML = `<intlayer-content-selector-wrapper key-path="${escapeHtmlAttr(JSON.stringify(keyPath ?? []))}" dictionary-key="${escapeHtmlAttr(String(dictionaryKey ?? ''))}">${compiled}</intlayer-content-selector-wrapper>`;
-            return createLitHTMLNode(wrappedHTML, node, {
-              metadata: metadataNodes,
-              use,
-            });
+            return defineLazyProperty(
+              createLitHTMLNode(wrappedHTML, node, { use }),
+              'metadata',
+              getMetadataNodes
+            );
           }
 
-          return createLitHTMLNode(compiled, node, {
-            metadata: metadataNodes,
-            use,
-          });
+          return defineLazyProperty(
+            createLitHTMLNode(compiled, node, { use }),
+            'metadata',
+            getMetadataNodes
+          );
         },
       };
 
@@ -402,7 +411,9 @@ export const htmlPlugin: Plugins =
               },
             });
 
-            const rendered = getHTML(htmlStr, wrappedComponents as any);
+            const rendered = getHTML(htmlStr, wrappedComponents, {
+              decodeEntities: false,
+            });
 
             if (
               process.env.INTLAYER_EDITOR_ENABLED !== 'false' &&

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { fixChunkStartEndChars } from './fixChunkStartEndChars';
 
 // Helper to visualise new line at the beginning/end of a string when debugging

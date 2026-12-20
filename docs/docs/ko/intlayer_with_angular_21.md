@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-10-08
+updatedAt: 2026-12-12
 priority: 9
 title: "Angular 22 i18n - 앱을 번역하는 완전 가이드"
 description: "Vite를 사용하는 Angular 22에 Intlayer 설정: 컴포넌트 옆의 타입 콘텐츠, 언어별 빌드 없는 로케일 전환, SEO."
@@ -17,6 +17,15 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-angular-22-template
 applicationShowcase: https://intlayer-angular-22-template.vercel.app/
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "현지화된 라우트와 링크 추가: `localeMap`, `localizeHref`, `localize`"
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "커스텀 esbuild 빌더를 angular-intlayer 빌더로 교체"
+  - version: 9.11.0
+    date: 2026-12-08
+    changes: "Angular builder 버전을 Angular 메이저 버전에 고정"
   - version: 8.9.0
     date: 2026-05-04
     changes: "Solid useIntlayer API 사용을 직접 속성 액세스로 업데이트"
@@ -119,9 +128,9 @@ Intlayer는 단순한 i18n 솔루션 그 이상으로 관리에 도움이 되는
 GitHub에서 [애플리케이션 템플릿](https://github.com/aymericzip/intlayer-angular-22-template)을 확인하세요.
 
 <Steps>
-<Step number={1} title="의존성 패키지 설치">
+<Step number={1} title="`intlayer init`으로 빠르게 설정하기">
 
-npm을 사용하여 필요한 패키지를 설치합니다:
+프로젝트 루트에서 `init` 명령을 실행합니다:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -139,28 +148,43 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` 플래그는 선택 사항입니다. AI 에이전트인 경우 `intlayer-cli init`를 사용하세요.
+프레임워크와 패키지 매니저를 감지한 뒤 다음 작업을 수행합니다:
 
-> 이 명령은 환경을 감지하고 필요한 패키지를 설치합니다. 예를 들어:
+- 스택에 맞는 Intlayer 패키지를 설치합니다
+- `intlayer.config.ts` 설정 파일을 생성합니다
+- Intlayer 타입을 `tsconfig.json`에, `.intlayer`를 `.gitignore`에 추가합니다
+- `angular.json`의 `build`, `serve`, `test` 타깃이 Intlayer 빌더를 사용하도록 설정합니다
+- 프로젝트에서 ESLint, oxlint 또는 Prettier를 사용한다면 Intlayer lint 및 Prettier 플러그인을 등록합니다
+
+`--interactive`를 사용하면 로케일이 URL에 어떻게 표시될지와 콘텐츠를 어떻게 선언할지도 묻고, 이어서 선택 도구를 추가할 수 있습니다: AI 번역, GitHub Actions 워크플로, 에이전트 skills, MCP 서버, VS Code 확장 프로그램, CMS.
+
+> AI 에이전트와 CI 작업은 프롬프트에 응답할 수 없습니다. `--interactive` 없이 `npx intlayer init`을 실행하세요.
+
+이미 설정된 항목은 건너뛰므로 다시 실행해도 안전합니다. 모든 옵션과 하위 명령은 [`init` 명령 레퍼런스](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/init.md)를 참고하세요.
+
+- [`init` 명령 레퍼런스](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/init.md)
+
+`init`을 실행했다면 2단계부터 4단계까지는 이미 완료되었습니다. 생성된 파일을 검토하고 `intlayer.config.ts`에 로케일을 추가한 뒤 5단계로 진행하세요.
+
+</Step>
+<Step number={2} title="Intlayer 패키지 설치">
+
+패키지 매니저로 패키지를 설치합니다:
 
 ```bash packageManager="npm"
 npm install intlayer angular-intlayer
-npm install @angular-builders/custom-esbuild --save-dev
 ```
 
 ```bash packageManager="pnpm"
 pnpm add intlayer angular-intlayer
-pnpm add @angular-builders/custom-esbuild --save-dev
 ```
 
 ```bash packageManager="yarn"
 yarn add intlayer angular-intlayer
-yarn add @angular-builders/custom-esbuild --save-dev
 ```
 
 ```bash packageManager="bun"
 bun add intlayer angular-intlayer
-bun add @angular-builders/custom-esbuild --dev
 ```
 
 - **intlayer**
@@ -168,17 +192,14 @@ bun add @angular-builders/custom-esbuild --dev
   구성 관리, 번역, [콘텐츠 선언](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/content_file.md), 트랜스파일링 및 [CLI 명령](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/index.md)을 위한 국제화 도구를 제공하는 코어 패키지입니다.
 
 - **angular-intlayer**
-  Intlayer를 Angular 애플리케이션과 통합하는 패키지입니다. Angular 국제화를 위한 컨텍스트 공급자와 훅을 제공합니다.
-
-- **@angular-builders/custom-esbuild**
-  Angular CLI의 esbuild 구성을 사용자 정의하는 데 필요합니다.
+  Intlayer를 Angular 애플리케이션과 통합하는 패키지입니다. Angular 국제화를 위한 컨텍스트 공급자와 훅, 그리고 콘텐츠를 빌드하는 Angular CLI 빌더를 제공합니다.
 
 </Step>
-<Step number={2} title="프로젝트 구성">
+<Step number={3} title="프로젝트 구성">
 
 ### 아키텍처
 
-이 아키텍처에서 `angular-intlayer`는 `provideIntlayer()`를 제공하며, `src/app/app.config.ts`에 등록되어 모든 컴포넌트가 `useIntlayer` 시그널을 통해 콘텐츠를 읽을 수 있습니다. Angular CLI는 커스텀 esbuild 빌더로 전환되며, `esbuild.plugins.ts`는 Intlayer 플러그인을 빌드에 등록하여 콘텐츠 선언을 감시하고 다시 빌드합니다. 콘텐츠 선언은 `src/app/`의 컴포넌트와 함께 배치됩니다.
+이 아키텍처에서 `angular-intlayer`는 `provideIntlayer()`를 제공하며, `src/app/app.config.ts`에 등록되어 모든 컴포넌트가 `useIntlayer` 시그널을 통해 콘텐츠를 읽을 수 있습니다. `angular.json`의 `build`, `serve`, `test` 타깃은 `angular-intlayer` 빌더를 사용하며, 이 빌더는 Intlayer 플러그인과 함께 Angular CLI를 실행하여 콘텐츠 선언을 빌드하고 감시합니다. 콘텐츠 선언은 `src/app/`의 컴포넌트와 함께 배치됩니다.
 
 ```bash
 .
@@ -190,8 +211,7 @@ bun add @angular-builders/custom-esbuild --dev
 │   │   ├── app.content.ts            # App content declaration
 │   │   └── locale-switcher.component.ts
 │   └── main.ts
-├── angular.json                      # Custom esbuild builder for build and serve
-├── esbuild.plugins.ts                # intlayerEsbuildPlugin() from angular-intlayer/esbuild
+├── angular.json                      # angular-intlayer builders for build, serve and test
 ├── intlayer.config.ts
 ├── package.json
 └── tsconfig.json
@@ -224,11 +244,65 @@ export default config;
 - [구성 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md)
 
 </Step>
-<Step number={3} title="Angular 구성에 Intlayer 통합">
+<Step number={4} title="Angular 구성에 Intlayer 통합">
 
-Intlayer를 Angular CLI와 통합하려면 사용자 지정 빌더를 사용해야 합니다. 이 가이드에서는 Vite/esbuild(Angular 22 프로젝트의 기본값)를 사용한다고 가정합니다.
+<Tabs>
 
-먼저 사용자 지정 esbuild 빌더를 사용하도록 `angular.json`을 수정합니다. `build` 및 `serve` 구성을 업데이트합니다:
+<Tab label="Intlayer 빌더" value="intlayer-builders">
+
+`angular.json`에서 `build`, `serve`, `test` 타깃이 Intlayer 빌더를 사용하도록 변경하세요:
+
+```json5 fileName="angular.json"
+{
+  "projects": {
+    "your-app-name": {
+      "architect": {
+        "build": {
+          "builder": "angular-intlayer:application", // replace "@angular/build:application"
+          // ...
+        },
+        "serve": {
+          "builder": "angular-intlayer:dev-server", // replace "@angular/build:dev-server"
+          // ...
+        },
+        "test": {
+          "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
+        },
+      },
+    },
+  },
+}
+```
+
+이 빌더들은 Intlayer 플러그인과 함께 Angular 빌더를 실행합니다. 콘텐츠 선언은 앱과 함께 빌드되고, `ng serve`가 실행되는 동안 다시 빌드되며, `ng test`에서도 사용할 수 있습니다. `angular.json`의 다른 옵션과 `ng` 플래그는 그대로 사용할 수 있습니다.
+
+다른 esbuild 플러그인을 추가하려면 `build` 타깃의 `plugins` 옵션에 파일 또는 패키지로 나열하세요. 각 항목은 플러그인, 플러그인 배열 또는 이를 반환하는 함수를 default export합니다:
+
+```json5 fileName="angular.json"
+"build": {
+  "builder": "angular-intlayer:application",
+  "options": {
+    "plugins": ["./esbuild.plugins.ts"],
+    // ...
+  },
+},
+```
+
+> 프로젝트가 아직 `@angular-devkit/build-angular`로 빌드되나요? Angular와 같은 메이저 버전의 `@angular/build`를 개발 의존성으로 설치하세요.
+
+</Tab>
+
+<Tab label="커스텀 esbuild 빌더" value="custom-esbuild">
+
+이미 커스텀 esbuild 빌더(`@angular-builders/custom-esbuild`, Nx)를 사용하고 있나요? 기존 빌더를 유지하고 해당 esbuild 플러그인 목록에 Intlayer 플러그인을 추가하세요:
+
+```typescript fileName="esbuild.plugins.ts"
+import { intlayerEsbuildPlugin } from "angular-intlayer/esbuild";
+
+export default [intlayerEsbuildPlugin()];
+```
+
+그런 다음 `angular.json`의 `build` 타깃에 이 파일을 지정하세요:
 
 ```json5 fileName="angular.json"
 {
@@ -238,25 +312,16 @@ Intlayer를 Angular CLI와 통합하려면 사용자 지정 빌더를 사용해�
         "build": {
           "builder": "@angular-builders/custom-esbuild:application", // replace "@angular/build:application"
           "options": {
-            "define": {
-              "process.env": "{}",
-            },
             "plugins": ["./esbuild.plugins.ts"],
-            "browser": "src/main.ts",
             // ...
           },
         },
         "serve": {
           "builder": "@angular-builders/custom-esbuild:dev-server", // replace "@angular/build:dev-server"
-          "options": {
-            "prebundle": {
-              "exclude": [
-                "intlayer",
-                "angular-intlayer",
-                "@intlayer/config/built",
-                "@intlayer/core"
-              ]
-          },
+          // ...
+        },
+        "test": {
+          "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
         },
       },
     },
@@ -264,30 +329,18 @@ Intlayer를 Angular CLI와 통합하려면 사용자 지정 빌더를 사용해�
 }
 ```
 
-> `angular.json`에서 `your-app-name`을 프로젝트의 실제 이름으로 바꾸는 것을 잊지 마세요.
+`angular-intlayer:unit-test` 빌더는 `build` 타깃의 플러그인을 읽으며, `ng test --watch=false`는 테스트가 끝나면 종료됩니다.
 
-다음으로 프로젝트 루트에 `esbuild.plugins.ts` 파일을 만듭니다:
+`define`이나 `prebundle.exclude` 옵션은 필요하지 않습니다. 플러그인이 `process.env`를 정의하고 Intlayer 패키지를 Vite의 pre-bundling에서 제외합니다.
 
-```typescript fileName="esbuild.plugins.ts"
-import { intlayerEsbuildPlugin } from "angular-intlayer/esbuild";
+Nx는 TypeScript를 컴파일하지 않고 플러그인 파일을 로드합니다. 파일 이름을 `esbuild.plugins.mjs`로 지정하고 `angular.json`에서 해당 파일을 참조하세요.
 
-export default [intlayerEsbuildPlugin()];
-```
+</Tab>
 
-> `intlayerEsbuildPlugin` 함수는 esbuild를 Intlayer로 구성합니다. 콘텐츠 선언 파일을 처리하는 플러그인을 주입하고 최적의 성능을 위한 구성을 설정합니다.
-
-> **NX 사용자**: NX의 Angular 빌더는 Node의 네이티브 ESM 해상도를 통해 플러그인 파일을 로드하며 TypeScript 플러그인 파일을 즉석에서 컴파일하지 않습니다. 대신 `.mjs` 파일을 사용하고 이에 따라 `angular.json`에서 `plugins` 참조를 업데이트하십시오:
->
-> ```javascript fileName="esbuild.plugins.mjs"
-> import { intlayerEsbuildPlugin } from "angular-intlayer/esbuild";
->
-> export default [intlayerEsbuildPlugin()];
-> ```
->
-> 그런 다음 `angular.json`에서 `"./esbuild.plugins.ts"` 대신 `"./esbuild.plugins.mjs"`를 가리킵니다.
+</Tabs>
 
 </Step>
-<Step number={4} title="콘텐츠 선언">
+<Step number={5} title="콘텐츠 선언">
 
 번역을 저장하기 위해 콘텐츠 선언을 만들고 관리합니다:
 
@@ -340,7 +393,7 @@ export default appContent;
 - [콘텐츠 선언 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/content_file.md)
 
 </Step>
-<Step number={5} title="코드에서 Intlayer 활용">
+<Step number={6} title="코드에서 Intlayer 활용">
 
 전체 Angular 애플리케이션에서 Intlayer의 국제화 기능을 활용하려면 애플리케이션 구성에 Intlayer를 제공해야 합니다.
 
@@ -389,7 +442,7 @@ export class AppComponent {
 Intlayer 콘텐츠는 `Signal`로 반환되므로 신호를 호출하여 값에 액세스합니다: `content().title`.
 
 </Step>
-<Step number={6} title="콘텐츠 언어 변경" isOptional={true}>
+<Step number={7} title="콘텐츠 언어 변경" isOptional={true}>
 
 콘텐츠 언어를 변경하려면 `useLocale` 함수에서 제공하는 `setLocale` 함수를 사용할 수 있습니다. 이를 통해 애플리케이션의 로캘을 설정하고 이에 따라 콘텐츠를 업데이트할 수 있습니다.
 
@@ -445,6 +498,132 @@ export class AppComponent {
   content = useIntlayer("app");
 }
 ```
+
+</Step>
+<Step number={8} title="라우트와 링크 현지화하기" isOptional={true}>
+
+기본 라우팅 모드(`prefix-no-default`)에서 각 언어에 고유한 URL(`/about`, `/fr/about`)을 주려면 `localeMap`으로 언어마다 라우트를 선언하세요. 가드가 라우트의 언어를 설정합니다.
+
+```typescript fileName="src/app/app.routes.ts"
+import type { Routes } from "@angular/router";
+import { useLocale } from "angular-intlayer";
+import { localeMap } from "intlayer";
+import { AboutComponent } from "./about.component";
+import { HomeComponent } from "./home.component";
+
+const pageRoutes: Routes = [
+  { path: "", component: HomeComponent },
+  { path: "about", component: AboutComponent },
+];
+
+export const routes: Routes = localeMap(({ locale, urlPrefix }) => ({
+  path: urlPrefix.slice(1),
+  canActivate: [
+    () => {
+      useLocale().setLocale(locale);
+      return true;
+    },
+  ],
+  children: pageRoutes,
+}));
+```
+
+그러면 언어 전환기는 현재 페이지의 현지화된 URL로 이동합니다.
+
+```typescript fileName="src/app/locale-switcher.component.ts"
+import { Component, inject } from "@angular/core";
+import { Router } from "@angular/router";
+import { useLocale } from "angular-intlayer";
+import { getLocalizedUrl, type LocalesValues } from "intlayer";
+
+@Component({
+  selector: "app-locale-switcher",
+  standalone: true,
+  template: `
+    <select (change)="switchLocale($any($event.target).value)">
+      @for (localeItem of availableLocales; track localeItem) {
+        <option [value]="localeItem" [selected]="localeItem === locale()">
+          {{ localeItem }}
+        </option>
+      }
+    </select>
+  `,
+})
+export class LocaleSwitcherComponent {
+  private router = inject(Router);
+  private localeContext = useLocale();
+
+  locale = this.localeContext.locale;
+  availableLocales = this.localeContext.availableLocales;
+
+  switchLocale(locale: LocalesValues) {
+    this.router.navigateByUrl(getLocalizedUrl(this.router.url, locale));
+  }
+}
+```
+
+`<a routerLink="/about">`는 프랑스어 독자를 영어 페이지로 보냅니다. 이 파이프로 링크를 현재 언어에 맞게 현지화하세요.
+
+```typescript fileName="src/app/localize-href.pipe.ts"
+import { Pipe, type PipeTransform } from "@angular/core";
+import { useLocale } from "angular-intlayer";
+import { localizeHref } from "intlayer";
+
+@Pipe({ name: "localizeHref", standalone: true, pure: false })
+export class LocalizeHrefPipe implements PipeTransform {
+  private locale = useLocale().locale;
+
+  transform(href: string): string {
+    return localizeHref(href, this.locale());
+  }
+}
+```
+
+컴포넌트의 `imports`에 `LocalizeHrefPipe`를 추가한 다음:
+
+```html
+<a [routerLink]="'/about' | localizeHref">About</a>
+```
+
+외부 링크, 상대 경로(`#faq`, `../`), 파일(`/logo.png`)은 그대로 유지됩니다.
+
+<Tabs group="localized-link">
+  <Tab label="컴포넌트" value="component">
+
+코드에서도 같은 방식으로 목적지를 현지화합니다. 아래 함수를 사용하면 `navigate("/about")`로 `/fr/about`에 이동합니다:
+
+```typescript fileName="src/app/localized-navigate.ts"
+import { inject } from "@angular/core";
+import { Router } from "@angular/router";
+import { useLocale } from "angular-intlayer";
+import { localizeHref } from "intlayer";
+
+export const injectLocalizedNavigate = () => {
+  const router = inject(Router);
+  const { locale } = useLocale();
+
+  return (url: string) => router.navigateByUrl(localizeHref(url, locale()));
+};
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+`Router`를 `localize`로 감싸세요. `router.navigateByUrl("/about")`와 `router.navigate(["/about"])`는 `/fr/about`로 이동합니다.
+
+```typescript fileName="src/app/localized-router.ts"
+import { inject } from "@angular/core";
+import { Router } from "@angular/router";
+import { localize } from "angular-intlayer/navigation";
+
+export const injectLocalizedRouter = () => localize(inject(Router));
+```
+
+- 다른 언어로 이동하려면 `locale`을 전달하세요: `localize(inject(Router), { locale: "es" })`.
+
+  </Tab>
+
+</Tabs>
 
 </Step>
 
@@ -581,7 +760,7 @@ Intlayer를 통한 개발 경험을 개선하기 위해 공식 **Intlayer VS Cod
 </Question>
 <Question title="런타임에 언어를 어떻게 전환하나요?">
 
-6단계에서 다룹니다. `useLocale`은 활성 로케일, 선언된 로케일 및 선택 사항을 유지하는 설정 함수(setter)를 노출하며, `getLocalizedUrl`은 사용자가 전환 후에도 동일한 라우트에 머무를 수 있도록 현재 경로를 다시 작성합니다.
+7단계에서 다룹니다. `useLocale`은 활성 로케일, 선언된 로케일 및 선택 사항을 유지하는 설정 함수(setter)를 노출하며, `getLocalizedUrl`은 사용자가 전환 후에도 동일한 라우트에 머무를 수 있도록 현재 경로를 다시 작성합니다.
 
 </Question>
 <Question title="AI를 사용하여 Angular 앱을 자동으로 번역하려면 어떻게 하나요?">

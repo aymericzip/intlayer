@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-11-03
+updatedAt: 2026-12-08
 priority: 8
 title: "שליפת תוכן באמצעות פונקציות: טעינת תוכן מפונקציות"
 description: "הגדר תוכן Intlayer מפונקציות סינכרוניות או אסינכרוניות, למשל כדי לשלוף תרגומים מ-API בזמן בנייה."
@@ -38,7 +38,7 @@ Intlayer מאפשר לך להגדיר פונקציות תוכן במודולי �
 import type { Dictionary } from "intlayer";
 
 const functionContent = {
-  key: "function_content",
+  key: "function-content",
   content: {
     text: () => "This is the content rendered by a function",
   },
@@ -50,7 +50,7 @@ export default functionContent;
 ```json fileName="**/*.content.json" contentDeclarationFormat="json"
 {
   "$schema": "https://intlayer.org/schema.json",
-  "key": "function_content",
+  "key": "function-content",
   "content": {
     "text": "This is the content rendered by a function"
   }
@@ -77,7 +77,7 @@ const fakeFetch = async (): Promise<string> => {
 };
 
 const asyncFunctionContent = {
-  key: "async_function",
+  key: "async-function-content",
   content: { text: fakeFetch },
 } satisfies Dictionary;
 
@@ -98,7 +98,7 @@ export default asyncFunctionContent;
 import type { Dictionary } from "intlayer";
 
 const remoteContent = {
-  key: "remote_content",
+  key: "remote-content",
   content: {
     externalContent: fetch("https://example.com").then((res) => res.json()),
   },
@@ -122,8 +122,8 @@ import type { FC } from "react";
 import { useIntlayer } from "react-intlayer";
 
 const MyComponent: FC = () => {
-  const functionContent = useIntlayer("function_content");
-  const asyncFunctionContent = useIntlayer("async_function_content");
+  const functionContent = useIntlayer("function-content");
+  const asyncFunctionContent = useIntlayer("async-function-content");
 
   return (
     <div>

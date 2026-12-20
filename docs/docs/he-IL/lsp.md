@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-11-03
+updatedAt: 2026-11-30
 priority: 6
 title: "שרת השפה של Intlayer (LSP) עבור סביבת הפיתוח שלך"
 description: למד כיצד שרת השפה של Intlayer מביא מעבר להגדרה (Go-to-Definition), חיפוש הפניות, תצוגות מקדימות בריחוף, השלמה אוטומטית של מפתחות ואבחון לסביבת הפיתוח (IDE) ולסוכן ה-AI שלך.
@@ -23,6 +23,9 @@ slugs:
   - doc
   - lsp
 history:
+  - version: 9.9.4
+    date: 2026-11-30
+    changes: "תיקון הגדרת Zed, הוספת תצוגה מקדימה של ערכים ותמיכה ב-Vue, Svelte ו-Astro"
   - version: 9.1.3
     date: 2026-08-10
     changes: "הוספת חיפוש הפניות (Find References), ריחוף (hover), השלמה אוטומטית ואבחון"
@@ -45,11 +48,15 @@ author: aymericzip
 | **ריחוף (Hover)**                          | ריחוף הסמן          | תצוגה מקדימה של שדות המילון או הערך המתורגם של שדה מסוים, מבלי לעזוב את הקובץ                      |
 | **השלמה אוטומטית (Autocompletion)**        | `"` `'` `` ` `` `.` | הצעת מפתחות מילון מוצהרים בתוך פונקציית getter, ושדות תוכן לאחר `.` או בפירוק מבנה (destructuring) |
 | **אבחון (Diagnostics)**                    | אוטומטי             | התרעה כאשר מפתח אינו מוצהר באף קובץ תוכן                                                           |
+| **תצוגה מקדימה של ערכים**                  | אוטומטי             | הצגת הערך של כל שדה ב-locale ברירת המחדל בסוף השורה                                                |
+| **תוכן שאינו בשימוש**                      | אוטומטי             | עמעום מילונים ושדות שאף רכיב לא קורא                                                               |
 
-כדאי להכיר שתי התנהגויות נוספות:
+יש עוד כמה התנהגויות שכדאי להכיר:
 
 - **מילונים ממוזגים**: מפתח המפוצל על פני מספר קובצי תוכן מחזיר תוצאה אחת לכל קובץ, כך שתוכל לנווט לכל הצהרה.
 - **מודעות למונוריפו**: השרת מאתר את קובץ ה-`intlayer.config.*` ה*קרוב ביותר* לכל קובץ, כך שמספר פרויקטים בסביבת עבודה אחת מקבלים כל אחד את המילונים שלו.
+- **בשני הכיוונים**: בקובץ תוכן, Go-to-Definition מציג את הרכיבים שמשתמשים במפתח או בשדה.
+- **Vue, Svelte ו-Astro**: רכיבי single-file מנותחים דרך בלוקי ה-script שלהם.
 
 ### קריאות נתמכות
 
@@ -137,29 +144,43 @@ claude plugin install intlayer-lsp@intlayer
   </Tab>
   <Tab label="Zed" value="zed">
 
-ל-Zed יש תמיכה מובנית ב-LSP. הוסף את השרת להגדרות המשתמש שלך:
+Zed מפעיל רק שרתי שפה ש-Zed עצמו או הרחבה רושמים, ולכן `@intlayer/lsp` דורש את ההרחבה **Intlayer**. רשומת `lsp.intlayer-lsp.binary` בהגדרות בלבד (כמו `npx --yes @intlayer/lsp`) לא מפעילה דבר בעצמה.
+
+התקן את **Intlayer** מדף ההרחבות של Zed. עד שתפורסם שם, התקן את [`apps/zed-extension`](https://github.com/aymericzip/intlayer/tree/main/apps/zed-extension) באמצעות `zed: install dev extension`. התקנת dev מהדרת את ההרחבה, ולכן נדרש Rust שהותקן דרך [rustup](https://rustup.rs) עם ה-target `wasm32-wasip2` (`rustup target add wasm32-wasip2`).
+
+ההרחבה מתקינה את `@intlayer/lsp` מ-npm, שומרת אותו מעודכן ומפעילה אותו עם קובץ ה-Node.js הבינארי של Zed, לצד שאר שרתי השפה של Zed: אין צורך בשום הגדרה. כדי לראות את ערכי השדות בתוך הקוד, הפעל את ה-inlay hints:
+
+```json fileName="~/.config/zed/settings.json"
+{
+  "inlay_hints": {
+    "enabled": true,
+    "show_type_hints": false,
+    "show_parameter_hints": false
+  }
+}
+```
+
+`show_type_hints` ו-`show_parameter_hints` חלים על כל שרתי השפה. הגדרתם ל-`false` מסתירה את רמזי הטיפוסים והפרמטרים של TypeScript ומשאירה את ערכי Intlayer.
+
+ההרחבה רושמת גם את [שרת ה-MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/mcp_server.md) של Intlayer, כך שה-agent של Zed יכול לקרוא את התיעוד של Intlayer ולהריץ את ה-CLI. הפעל אותו בהגדרות ה-Agent Panel.
+
+כדי להריץ build אחר של השרת, כמו checkout מקומי, הגדר את `lsp.intlayer-lsp.binary`. ההרחבה תפעיל אז את הפקודה הזו במקום חבילת ה-npm; ערך ברירת המחדל של `arguments` הוא `["--stdio"]`:
 
 ```json fileName="~/.config/zed/settings.json"
 {
   "lsp": {
     "intlayer-lsp": {
       "binary": {
-        "path": "npx",
-        "arguments": ["--yes", "@intlayer/lsp"]
+        "path": "/usr/local/bin/node",
+        "arguments": [
+          "/path/to/intlayer/packages/@intlayer/lsp/dist/esm/index.mjs",
+          "--stdio"
+        ]
       }
     }
-  },
-  "languages": {
-    "TypeScript": { "language_servers": ["intlayer-lsp", "..."] },
-    "TSX": { "language_servers": ["intlayer-lsp", "..."] },
-    "JavaScript": { "language_servers": ["intlayer-lsp", "..."] },
-    "Vue.js": { "language_servers": ["intlayer-lsp", "..."] },
-    "Svelte": { "language_servers": ["intlayer-lsp", "..."] }
   }
 }
 ```
-
-ממלא המקום `"..."` שומר על שרתי השפה המוגדרים כברירת מחדל ב-Zed לצד זה של Intlayer.
 
   </Tab>
   <Tab label="Neovim" value="neovim">
@@ -274,13 +295,14 @@ language-servers = ["intlayer-lsp", "typescript-language-server"]
 
 ## פתרון בעיות
 
-| תופעה                           | סיבה סבירה                | פתרון                                                            |
-| ------------------------------- | ------------------------- | ---------------------------------------------------------------- |
-| דבר אינו קורה כלל               | השרת אינו פועל            | ודא ש-`@intlayer/lsp` מותקן ושהעורך שלך מפעיל אותו               |
-| עובד בעורך, אך לא ב-Claude Code | התוסף הותקן באמצע הפעילות | הפעל מחדש את Claude Code, שרתי שפה נטענים בעת ההפעלה             |
-| לא נמצאו הגדרות עבור מפתח       | המילונים לא נבנו          | הרץ `npx intlayer build`, או הפעל את שרת הפיתוח שלך              |
-| כל מפתח מדווח כלא מוצהר         | התצורה לא פוענחה          | ודא שקובץ `intlayer.config.ts` (או `.js`) קיים בשורש הפרויקט שלך |
-| פרויקט שגוי נבחר במונוריפו      | חסרה תצורה ייעודית לחבילה | הוסף `intlayer.config.*` לכל חבילה המצהירה על תוכן משלה          |
-| השרת קורס בהפעלה                | גרסת ה-Node.js ישנה מדי   | נדרש Node.js בגרסה ≥ 14.18                                       |
+| תופעה                           | סיבה סבירה                     | פתרון                                                            |
+| ------------------------------- | ------------------------------ | ---------------------------------------------------------------- |
+| דבר אינו קורה כלל               | השרת אינו פועל                 | ודא ש-`@intlayer/lsp` מותקן ושהעורך שלך מפעיל אותו               |
+| עובד בעורך, אך לא ב-Claude Code | התוסף הותקן באמצע הפעילות      | הפעל מחדש את Claude Code, שרתי שפה נטענים בעת ההפעלה             |
+| לא נמצאו הגדרות עבור מפתח       | המילונים לא נבנו               | הרץ `npx intlayer build`, או הפעל את שרת הפיתוח שלך              |
+| כל מפתח מדווח כלא מוצהר         | התצורה לא פוענחה               | ודא שקובץ `intlayer.config.ts` (או `.js`) קיים בשורש הפרויקט שלך |
+| פרויקט שגוי נבחר במונוריפו      | חסרה תצורה ייעודית לחבילה      | הוסף `intlayer.config.*` לכל חבילה המצהירה על תוכן משלה          |
+| השרת קורס בהפעלה                | גרסת ה-Node.js ישנה מדי        | נדרש Node.js בגרסה ≥ 14.18                                       |
+| אין תצוגה מקדימה של ערכים ב-Zed | Inlay hints כבויים כברירת מחדל | הגדר את `inlay_hints.enabled` ל-`true`                           |
 
 ב-VS Code, השרת רושם ליומן ב-**View → Output → "Intlayer LSP"**, דבר שימושי לאימות התצורה שפוענחה וכמות המילונים שנמצאו.

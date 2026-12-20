@@ -27,6 +27,7 @@ import { prepareIntlayer } from '@intlayer/engine/build';
 import { logConfigDetails } from '@intlayer/engine/cli';
 import { startContentWatcher } from '@intlayer/engine/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
+import { bridgeTypesToAngularWatcher } from './angularWatcherTypesBridge';
 import { isInHiddenDirectory } from './hiddenDirectory';
 import { resolvePackageExport } from './resolvePackageExport';
 
@@ -133,10 +134,41 @@ export interface EsbuildPluginBuild {
   ): void;
 }
 
+/**
+ * Marks a plugin that sets up Intlayer, so the `angular-intlayer` builders do
+ * not register a second one. Taken from the global symbol registry, so two
+ * copies of this package agree on it.
+ */
+export const INTLAYER_PLUGIN_MARKER: unique symbol = Symbol.for(
+  'angular-intlayer.plugin'
+);
+
+/** Value of {@link INTLAYER_PLUGIN_MARKER}: what the builders set on the plugin. */
+export type IntlayerPluginMarker = {
+  /**
+   * Sets the watch mode used when the plugin's `watch` option is unset: the
+   * builders pass theirs, so `ng test --watch=false` can exit.
+   */
+  setDefaultWatch: (watch: boolean) => void;
+};
+
 export interface EsbuildPlugin {
   name: string;
   setup(build: EsbuildPluginBuild): void | Promise<void>;
+  /**
+   * Set on plugins that set up Intlayer: see {@link INTLAYER_PLUGIN_MARKER}.
+   * A plugin wrapping the Intlayer one passes its marker on.
+   */
+  [INTLAYER_PLUGIN_MARKER]?: IntlayerPluginMarker;
 }
+
+/** Whether an esbuild plugin sets up Intlayer itself. */
+export const isIntlayerEsbuildPlugin = <Plugin extends object>(
+  plugin: Plugin
+): plugin is Plugin &
+  Required<Pick<EsbuildPlugin, typeof INTLAYER_PLUGIN_MARKER>> =>
+  typeof (plugin as EsbuildPlugin)[INTLAYER_PLUGIN_MARKER]?.setDefaultWatch ===
+  'function';
 
 export type IntlayerEsbuildPluginOptions = {
   configOptions?: GetConfigurationOptions;
@@ -153,10 +185,11 @@ export type IntlayerEsbuildPluginOptions = {
 /**
  * The dev server's file watcher skips dot-directories, so type declarations
  * generated there are never re-read: a key added to a dictionary stays unknown
- * to template type-checking until `ng serve` restarts. Nothing in the plugin
- * can reach that cache, so the fix is to generate the types elsewhere.
+ * to template type-checking until `ng serve` restarts. The plugin reports the
+ * rewritten declarations to the Angular watcher itself; when no Angular
+ * watcher is loaded to bridge, it warns to generate the types elsewhere.
  */
-const warnAboutHiddenTypesDirectory = (
+const handleHiddenTypesDirectory = (
   configuration: IntlayerConfig,
   appLogger: ReturnType<typeof getAppLogger>
 ) => {
@@ -167,6 +200,10 @@ const warnAboutHiddenTypesDirectory = (
   ].filter((directory) => isInHiddenDirectory(baseDir, directory));
 
   if (hiddenDirectories.length === 0) return;
+
+  if (bridgeTypesToAngularWatcher(hiddenDirectories, moduleAugmentationDir)) {
+    return;
+  }
 
   appLogger(
     [
@@ -188,7 +225,7 @@ const warnAboutHiddenTypesDirectory = (
  * 3. Running `prepareIntlayer` (dictionary generation) before the first build.
  * 4. Starting the chokidar file-watcher in dev / serve mode.
  *
- * Compatible with:
+ * The `angular-intlayer` builders register it for you. Use it directly with:
  * - `@angular-builders/custom-esbuild` (`application` or `browser-esbuild` builder)
  * - NX `@nx/angular:browser-esbuild`
  * - Any raw esbuild setup that accepts the standard `Plugin` interface
@@ -217,9 +254,18 @@ export const intlayerEsbuildPlugin = (
   // Once any esbuild context (browser or server) detects a production build,
   // suppress the watcher for all contexts so `ng build` can exit cleanly.
   let isBuildMode = false;
+  // The dev server rebuild loop is bridged once, whatever the context count.
+  let hasHandledHiddenTypesDirectory = false;
+  // Watch mode of the builder running the plugin, when it tells it.
+  let defaultWatch: boolean | undefined;
 
   return {
     name: 'intlayer',
+    [INTLAYER_PLUGIN_MARKER]: {
+      setDefaultWatch: (watch) => {
+        defaultWatch = watch;
+      },
+    },
 
     async setup(build) {
       if (!config) {
@@ -432,20 +478,21 @@ export const intlayerEsbuildPlugin = (
               resolveDir: config!.system.baseDir,
             })
           ).external;
-
-          if (externalizesPackages) {
-            warnAboutHiddenTypesDirectory(config!, appLogger);
-          }
         }
 
         // Determine whether the watcher should run:
         // 1. Explicit option from the caller takes precedence
-        // 2. If any esbuild context detected a production build, skip
-        // 3. esbuild's own watch mode is a positive signal
-        const shouldWatch = options?.watch ?? !isBuildMode;
+        // 2. Then the watch mode of the builder running the plugin
+        // 3. If any esbuild context detected a production build, skip
+        const shouldWatch = options?.watch ?? defaultWatch ?? !isBuildMode;
 
         if (shouldWatch) {
           startContentWatcher(config!, { label: 'angular-intlayer' });
+
+          if (!hasHandledHiddenTypesDirectory) {
+            hasHandledHiddenTypesDirectory = true;
+            handleHiddenTypesDirectory(config!, appLogger);
+          }
         }
       });
     },

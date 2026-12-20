@@ -4,23 +4,23 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "tsc && vite build",
+    "build": "bun check && vite build",
     "dev": "bun --bun vite",
     "preview": "bun --bun vite preview",
     "start:editor": "bun intlayer-editor start --with 'vite dev'"
   },
   "dependencies": {
     "intlayer": "workspace:*",
-    "vue": "3.5.44",
+    "vue": "3.5.48",
     "vue-intlayer": "workspace:*",
-    "vue-router": "5.4.0"
+    "vue-router": "5.7.6"
   },
   "devDependencies": {
     "@types/node": "^26",
-    "@vitejs/plugin-vue": "6.0.9",
+    "@vitejs/plugin-vue": "6.1.2",
     "@vue/tsconfig": "0.9.1",
     "intlayer-editor": "workspace:*",
-    "vite": "8.3.8",
+    "vite": "8.4.4",
     "vite-intlayer": "workspace:*",
     "vue-demi": "0.14.10"
   }

@@ -4,7 +4,8 @@ import type { IntlayerConfig } from '@intlayer/types/config';
 import type {
   API as NativeTypeScriptAPI,
   Diagnostic as NativeTypeScriptDiagnostic,
-} from 'typescript/unstable/async';
+  Snapshot,
+} from 'typescript/async';
 
 /** Diagnostic of the classic (TS <= 6) compiler API. */
 interface ClassicTypeScriptDiagnostic {
@@ -165,20 +166,31 @@ const flattenNativeDiagnosticMessage = (
     ),
   ].join('\n');
 
+/** TypeScript 7.0 exposed the snapshot operation as updateSnapshot. */
+type OpenSnapshot = (options: { openFiles: string[] }) => Promise<Snapshot>;
+
+type NativeCompiler = new (options: {
+  cwd: string;
+}) => Pick<NativeTypeScriptAPI, 'close'> &
+  ({ createSnapshot: OpenSnapshot } | { updateSnapshot: OpenSnapshot });
+
 /**
  * Checks files with the native API (`typescript` >= 7, Go port), whose root
  * export only exposes the version. It spawns the bundled `tsgo` binary, which
  * resolves the closest tsconfig of each file.
  */
 const collectNativeTypeScriptErrors = async (
-  NativeAPI: typeof NativeTypeScriptAPI,
+  NativeAPI: NativeCompiler,
   filePaths: string[],
   baseDir: string
 ): Promise<TypeScriptError[]> => {
   const api = new NativeAPI({ cwd: baseDir });
 
   try {
-    const snapshot = await api.updateSnapshot({ openFiles: filePaths });
+    const options = { openFiles: filePaths };
+    const snapshot = await ('createSnapshot' in api
+      ? api.createSnapshot(options)
+      : api.updateSnapshot(options));
 
     try {
       const results = await Promise.all(
@@ -253,22 +265,27 @@ const collectTypeScriptErrors = async (
     );
   }
 
-  let nativeModule: { API: typeof NativeTypeScriptAPI };
+  // TypeScript 7.1 moved both native entry points out of unstable/.
+  for (const entryPoint of [
+    'typescript/async',
+    'typescript/sync',
+    'typescript/unstable/async',
+    'typescript/unstable/sync',
+  ]) {
+    const nativeModule: { API: NativeCompiler } | undefined = await import(
+      entryPoint
+    ).catch(() => undefined);
 
-  try {
-    nativeModule = await import('typescript/unstable/async');
-  } catch {
-    try {
-      nativeModule = (await import('typescript/unstable/sync')) as unknown as {
-        API: typeof NativeTypeScriptAPI;
-      };
-    } catch {
-      // Neither the classic nor the native API is available
-      return undefined;
+    if (nativeModule) {
+      return collectNativeTypeScriptErrors(
+        nativeModule.API,
+        filePaths,
+        baseDir
+      );
     }
   }
 
-  return collectNativeTypeScriptErrors(nativeModule.API, filePaths, baseDir);
+  return undefined;
 };
 
 /**

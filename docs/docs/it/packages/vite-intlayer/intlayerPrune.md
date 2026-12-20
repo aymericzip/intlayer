@@ -39,8 +39,7 @@ Il plugin Vite `intlayerPrune` viene utilizzato per eseguire tree-shaking ed eli
 
 Abilita il pruning tramite la configurazione di Intlayer e il plugin principale gestisce tutto:
 
-```ts
-// intlayer.config.ts
+```ts fileName="intlayer.config.ts"
 import { defineConfig } from "intlayer";
 
 export default defineConfig({
@@ -50,8 +49,7 @@ export default defineConfig({
 });
 ```
 
-```ts
-// vite.config.ts
+```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
 
@@ -64,8 +62,7 @@ export default defineConfig({
 
 Se stai componendo lo stack di plugin manualmente, `intlayerPrune` e `intlayerMinify` condividono un oggetto `PruneContext` che deve essere creato una sola volta e passato a entrambi:
 
-```ts
-// vite.config.ts
+```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import { intlayerPrune, intlayerMinify } from "vite-intlayer";
 import { createPruneContext } from "@intlayer/babel";

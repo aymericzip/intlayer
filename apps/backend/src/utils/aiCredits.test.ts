@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import {
   getAIModelIdentity,
   AI_CREDIT_USAGE_DEFAULT_DAYS,

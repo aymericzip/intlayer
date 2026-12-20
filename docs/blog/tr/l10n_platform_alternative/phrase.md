@@ -1,13 +1,16 @@
 ---
 createdAt: 2025-12-18
-updatedAt: 2026-09-27
+updatedAt: 2026-12-10
 priority: 8
-title: "Yerelleştirme için açık kaynaklı Phrase alternatifi"
-description: "Phrase ile açık kaynaklı çeviri yönetim sistemi Intlayer karşılaştırması: iş akışı, geliştirici entegrasyonu, yapay zeka çevirisi ve fiyatlar."
+title: "JS Uygulamaları İçin Açık Kaynak Phrase Strings Alternatifi"
+description: "JavaScript uygulamaları için Phrase Strings ve Intlayer karşılaştırması: fiyat modeli, geliştirici iş akışı, kendi anahtarlarınızla AI çevirisi, self-hosting ve sınırlar."
 keywords:
-  - L10n
+  - phrase alternatifi
+  - phrase strings alternatifi
+  - memsource alternatifi
+  - phrase tms
+  - açık kaynak tms
   - TMS
-  - Phrase
 slugs:
   - blog
   - l10n-platform-alternative
@@ -17,64 +20,129 @@ history:
     date: 2025-12-18
     changes: İlk sürüm
 author: aymericzip
+youtubeVideo: https://www.youtube.com/watch?v=MpGMxniDHNg
 ---
 
-# Phrase için Açık Kaynaklı bir L10N Alternatifi (TMS)
+# JavaScript uygulamaları için açık kaynak bir Phrase Strings alternatifi
+
+Phrase, tek bir marka altında iki üründür. Belgeler için bir çeviri yönetim sistemi (TMS) olan Memsource, Ocak 2021'de yazılım string'leri için key tabanlı bir araç olan Phrase'i satın aldı. Markalar Eylül 2022'de birleşti: Memsource, Phrase TMS oldu; asıl ürün ise Phrase Strings oldu.
+
+Bu geçmiş Phrase'in kimin için yapıldığını açıklıyor: çeviriyi ayrı bir departman gibi yöneten, ajanslar, çeviri bellekleri, kalite puanlaması ve belgeler, uygulamalar ve pazarlama içeriği boyunca uzanan iş akışlarıyla çalışan yerelleştirme ekipleri. Pek çok ekip buna hiç benzemez: birkaç geliştirici bir JavaScript uygulaması yayınlar ve çoğunu AI ile çevirir.
 
 ## İçindekiler
 
 <TOC/>
 
-## Çeviri Yönetim Sistemi
+## Kısa cevap
 
-Çeviri Yönetim Sistemi (TMS), çeviri ve lokalizasyon (L10n) sürecini otomatikleştirmek ve kolaylaştırmak için tasarlanmış bir yazılım platformudur. Geleneksel olarak, bir TMS içeriklerin yüklendiği, düzenlendiği ve insan çevirmenlere atandığı merkezi bir platform olarak hizmet verir. Çalışma akışlarını yönetir, çeviri hafızalarını depolar (aynı cümlenin tekrar çevrilmesini önlemek için) ve çevrilmiş dosyaların geliştiricilere veya içerik yöneticilerine geri teslim edilmesini sağlar.
+Şu durumlarda Phrase'de kalın:
 
-Özünde, TMS tarihsel olarak teknik kod (string'lerin bulunduğu yer) ile kültürü anlayan insan dil uzmanları arasında bir köprü olmuştur.
+- bir yerelleştirme ekibi ajansları ve serbest çevirmenleri çeviri belleği ve kalite puanlamasıyla yönetiyorsa;
+- uygulamanızın yanında belgeler, InDesign dosyaları veya altyazılar da çeviriyorsanız;
+- satın alma birimi SSO, denetim kayıtları ve destek sözleşmesi olan kurumsal bir tedarikçi istiyorsa.
 
-## Phrase (eski adıyla PhraseApp)
+Şu durumlarda Intlayer'a bakın:
 
-Phrase, kurumsal lokalizasyon alanında önemli bir oyuncudur. Eskiden PhraseApp olarak bilinen Phrase, özellikle Memsource ile birleşmesinin ardından önemli ölçüde büyümüştür. Kendini, güçlü API yetenekleri ve geniş format desteği sunan, yazılım lokalizasyonu için tasarlanmış kapsamlı bir Localization Suite olarak konumlandırır.
+- çevirilerden geliştiriciler sorumluysa ve donatılacak bir yerelleştirme departmanı yoksa;
+- uygulamanız React, Next.js, Vue, Nuxt, Svelte, Angular veya başka bir JavaScript framework'ü üzerinde çalışıyorsa;
+- AI çevirisinin model sağlayıcınız tarafından faturalandırılmasını ve her şeyi self-host edebilmeyi istiyorsanız.
 
-Phrase, ölçek için inşa edilmiştir. Çok sayıda farklı ekip arasında karmaşık iş akışlarını, geniş çeviri hafızalarını ve sıkı kalite güvence süreçlerini yönetmesi gereken büyük kuruluşların tercih ettiği çözümdür. Gücü, hem yazılım string'leri hem de belge çevirisi için hepsi bir arada bir ekosistem sunarak "heavy duty" lokalizasyon görevlerini yönetebilme yeteneğindedir.
+## Phrase nasıl para kazanıyor
 
-## Intlayer
+Phrase planlarını üç kolda satıyor: işletmeler, geliştiriciler ve tasarımcılar, serbest çalışanlar ve LSP'ler. Fiyat sayfası platform üzerinden profesyonel çeviri de satıyor, kelime başına 0,06 ABD dolarından başlayarak (10 Aralık 2026'da kontrol edildi).
 
-Intlayer esas olarak bir i18n çözümü olarak bilinse de aynı zamanda bir headless CMS ile entegre çalışır. Büyük, harici bir kurumsal paket olarak işlev gören Phrase'in aksine, Intlayer çevik ve koda entegre bir katman olarak hareket eder. Paketleme katmanından uzak içerik teslimine kadar tüm stack'i kontrol ederek modern web uygulamaları için daha akıcı ve verimli bir içerik akışı sağlar.
+Bu meşru bir iş ve platform bunun etrafında kurulu: AI taslakları, insan incelemesi gereken segmentleri işaretleyen kalite puanları ve bir tık uzakta tedarikçiler. Uygulamanız yalnızca özelliği yazan geliştiricinin gözden geçirdiği AI çevirisine ihtiyaç duyuyorsa, kullanmadığınız bir pipeline için ödeme yaparsınız.
 
-## AI'den beri paradigmalar neden değişti?
+## Geliştirici iş akışı karşılaştırması
 
-Phrase, önceki on yılın sorunlarını çözmek üzere tasarlandı: büyük insan çevirmen ekiplerini yönetmek ve parçalanmış kurumsal departmanlar arasında iş akışlarını standartlaştırmak. İş akışı yönetişiminde üstündür.
+Phrase Strings'te kod key'leri, platform ise metni tutar. Tipik bir döngü:
 
-Ancak Büyük Dil Modelleri (LLM'ler) ortaya çıktığından beri lokalizasyon paradigmaları kökten değişti. Zorluk artık "50 çevirmeni nasıl yönetiriz?" değil; "Yapay zekâ tarafından üretilen içeriği nasıl verimli şekilde doğrularız?" oldu.
+1. Geliştirici bir JSON veya YAML dosyasına key ekler ve bunları Phrase CLI ya da GitHub senkronizasyonu ile push'lar.
+2. Çevirmenler veya AI, Phrase'te diğer locale'leri doldurur.
+3. Geliştirici release'ten önce çevirileri geri pull'lar.
 
-Phrase, AI özelliklerini entegre etmiş olsa da, bu özellikler genellikle insan merkezli iş akışları ve seat-based licensing için tasarlanmış miras bir mimarinin üzerine katmanlanmış durumda. Modern çağda "TMS'ye push etmek" ve "TMS'den pull etmek" gibi sürtüşmeler demode oluyor. Geliştiriciler içeriğin kod kadar akıcı olmasını bekliyor.
+Intlayer'da döngü repo içinde kalır:
 
-Günümüzde en verimli iş akışı, öncelikle AI kullanarak sayfalarınızı çevirip küresel olarak konumlandırmaktır. Ardından, ikinci aşamada, ürün gelir elde etmeye başladıktan sonra dönüşümü artırmak için belirli yüksek trafikli içerikleri insan copywriter'lar (metin yazarları) ile optimize edersiniz.
+1. Geliştirici bileşeni ve onun `.content.ts` dosyasını yazar ya da string'leri bileşenden `npx intlayer extract`'ın çıkarmasına izin verir.
+2. `npx intlayer fill`, eksik locale'leri kendi AI anahtarınızla çevirir.
+3. Hâlâ eksik bir locale varsa `npx intlayer test` CI'ı başarısız kılar.
 
-## Intlayer, Phrase'e neden iyi bir alternatif?
+<iframe title="Intlayer kullanarak next-intl JSON çevirilerinizi nasıl otomatikleştirirsiniz" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
-Intlayer, Yapay Zeka çağında doğmuş, özellikle modern JavaScript/TypeScript ekosistemi için tasarlanmış bir çözümdür. Ağır kurumsal Phrase modeline çeviklik ve şeffaflık ile meydan okur.
+Senkronizasyon adımı olmaması, repo ile platform arasında çakışma olmaması ve kimsenin çalıştırmadığı bir pull yüzünden takılan release olmaması demektir. Geliştirici olmayanlar yine de bir arayüze sahip olur: görsel düzenleyici çalışan uygulamayı düzenler ve içerik dosyalarına geri yazar, CMS ise deploy olmadan değişen içeriği düzenler.
 
-1.  **Fiyat Şeffaflığı:** Phrase, Kurumsal fiyatlandırmasıyla tanınır; bu, büyüyen şirketler için şeffaf olmayabilir ve maliyetli olabilir. Intlayer, kendi API anahtarlarınızı (OpenAI, Anthropic, vb.) getirmenize izin verir; böylece platform aboneliği üzerinden alınan bir ek ücret yerine zekâ için piyasa fiyatlarını ödemenizi sağlar.
-2.  **Geliştirici Deneyimi (DX):** Phrase dosyaları senkronize etmek için büyük ölçüde CLI araçlarına ve API çağrılarına dayanır. Intlayer derleyiciye (bundler) ve çalışma zamanına doğrudan entegre olur. Bu, tanımlarınızın sıkı tipli (TypeScript) olduğu ve eksik anahtarların üretimde değil derleme zamanında yakalandığı anlamına gelir.
-3.  **Piyasaya Hız:** Intlayer TMS'nin "kara kutu"sunu ortadan kaldırır. Dosyaları gönderip geri gelmelerini beklemezsiniz. CI hattınızda veya yerel ortamınızda AI ile çevirileri anında üreterek geliştirme döngüsünü sıkı tutarsınız.
+- [extract komutu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/extract.md)
+- [fill komutu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/fill.md)
+- [test komutu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/test.md)
+- [görsel düzenleyici](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md)
 
-## Yan yana karşılaştırma
+## Yan yana
 
-| Özellik                  | Phrase (Kurumsal TMS)                      | Intlayer (AI-Native)                                      |
-| :----------------------- | :----------------------------------------- | :-------------------------------------------------------- |
-| **Temel Felsefe**        | Kurumsal Yönetişim & İş Akışı.             | İçerik mantığını & AI üretimini yönetir.                  |
-| **Fiyatlandırma Modeli** | Özel Kurumsal / Seat bazlı (Yüksek).       | Kendi inference'ınız için ödeme (BYO Key).                |
-| **Entegrasyon**          | Ağır API / CLI kullanımı.                  | Derin kod entegrasyonu (Deklaratif).                      |
-| **Güncellemeler**        | Senkronizasyon gerekli / Pipeline'a bağlı. | Kod tabanı veya canlı uygulama ile anında senkronizasyon. |
-| **Dosya Formatları**     | Son derece geniş (Legacy & Dökümanlar).    | Modern Web (JSON, JS, TS).                                |
-| **Testler**              | QA Kontrolleri / LQA adımları.             | CI / CLI / A/B Testleri.                                  |
-| **Hosting**              | SaaS (Tamamen Kurumsal).                   | Açık Kaynak & Self-Host edilebilir (Docker).              |
+|                      | Phrase Strings                                    | Intlayer                                        |
+| :------------------- | :------------------------------------------------ | :---------------------------------------------- |
+| Kimin için           | Yerelleştirme ekipleri, ajanslar, büyük şirketler | JavaScript uygulaması yayınlayan geliştiriciler |
+| Lisans               | Tescilli                                          | Apache-2.0, CMS ve editör dahil                 |
+| Barındırma           | Phrase bulutu                                     | Ücretsiz self-host veya Intlayer bulutu         |
+| AI çevirisi          | Yerleşik, Phrase planlarıyla                      | Kendi anahtarınız veya yerel model              |
+| İnsan çevirisi       | Platformda satılır, kelime başına 0,06 $'dan      | Kendi gözden geçirenleriniz                     |
+| Çeviri belleği, QA   | Evet                                              | Hayır                                           |
+| Doğruluk kaynağı     | Repo ile senkronize Phrase projesi                | Repo, isteğe bağlı olarak CMS                   |
+| Tip güvenliği        | i18n kütüphanenize bağlı                          | İçerikten üretilir                              |
+| AI ajanları          | MCP sunucusu                                      | MCP sunucusu, Agent Skills, LSP                 |
+| Belgeler             | Evet, Phrase TMS üzerinden                        | Yalnızca Markdown (`intlayer doc translate`)    |
+| Platformlar          | Hepsi                                             | Yalnızca JavaScript framework'leri              |
+| i18n ve SEO denetimi | Hayır                                             | `intlayer scan`, Chrome eklentisi               |
 
-Intlayer, içeriğinizle derin entegrasyona izin veren eksiksiz, hepsi bir arada bir i18n çözümü sunar. Uzaktaki içerikleriniz doğrudan codebase'inizle veya canlı uygulamanızla senkronize edilebilir. Karşılaştırıldığında, Phrase güçlü fakat karmaşık bir dış bağımlılıktır ve genellikle etkili çalışabilmesi için adanmış yerelleştirme yöneticileri gerektirir.
+## Intlayer'ın eksik kaldığı yerler
 
-Ayrıca Intlayer, Feature Flag veya A/B testing aracı olarak kullanılabilir; böylece farklı içerik varyasyonlarını dinamik olarak test etmenizi sağlar. Phrase dilsel tutarlılığı sağlamaya yönelik tasarlanmıştır; oysa Intlayer dinamik veriler aracılığıyla dönüşüm ve kullanıcı deneyimini optimize etmenize yardımcı olur.
+- Bir yerelleştirme ekibinin dayandığı araçların hiçbiri yoktur: çeviri belleği, sözlük yöneticisi, kalite puanlaması veya tedarikçi yönetimi yok. Terminoloji ve ton `applicationContext` prompt'una yazılır.
+- Tek belge formatı Markdown'dır. Word, InDesign ve altyazılar desteklenmez.
+- Yalnızca JavaScript framework'lerini kapsar: PHP, Ruby, Python, Java, .NET, native iOS veya native Android yok. React Native ve Expo desteklenir.
+- Self-host ederseniz yedekler, güncellemeler ve model faturası size aittir.
 
-Phrase, PDF'leri, altyazıları ve yazılımları eşzamanlı olarak çevirmek gibi karmaşık, çok formatlı kurumsal ihtiyaçlar için tartışılmaz bir seçenek olsa da, web uygulamaları geliştiren ve tam sahiplik, type safety ve kurumsal gereksinimlerin getirdiği ek yük olmadan modern, AI destekli bir iş akışı isteyen ürün ekipleri için Intlayer daha üstün bir tercihtir.
+## "Ücretsiz" neleri kapsıyor
 
-Son olarak, veri egemenliğini ve kontrolü önceliklendirenler için Intlayer açık kaynaklıdır ve kendi sunucunuzda barındırılabilir. Docker dosyaları doğrudan depo içinde mevcuttur; bu, yerelleştirme altyapınızın tam sahipliğini sağlar. Phrase'in kapalı SaaS ekosistemiyle mümkün olmayan bir şeydir.
+Intlayer baştan sona Apache-2.0'dır: kütüphane, CLI, görsel düzenleyici, CMS backend'i ve dashboard. Self-host modunda backend faturalandırmayı tamamen kapatır: koltuk, proje veya depolama sınırı yoktur ve AI kendi sağlayıcı yapılandırmanızla çalışır. Barındırılan Intlayer bulutunda sunucu yönetmek istemeyen ekipler için ücretli planlar vardır.
+
+Yine de iki şey için ödeme yaparsınız: çalıştığı makine ve modelinizin tükettiği token'lar.
+
+- [self-hosting kılavuzu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/self_hosting.md)
+
+## Sıkça sorulan sorular
+
+<FAQ>
+
+<Question title="Phrase ile Memsource aynı şey mi?">
+
+Memsource, Ocak 2021'de Phrase'i satın aldı ve iki marka Eylül 2022'de birleşti. Memsource TMS, Phrase TMS oldu; asıl Phrase ürünü ise Phrase Strings oldu.
+
+</Question>
+
+<Question title="Phrase'in açık kaynak bir alternatifi var mı?">
+
+JavaScript uygulamaları için Intlayer, Phrase Strings'in yerini tutar ve Apache-2.0 altında self-host edilebilir. Belge çevirisi ve klasik TMS iş akışları için Weblate, GPL altında tamamen açık kaynaktır. Tolgee open core'dur: kodun çoğu Apache-2.0'dır, kurumsal özellikler bir lisans anahtarı gerektirir.
+
+</Question>
+
+<Question title="Intlayer mevcut bir stack'e entegre olabilir mi?">
+
+Evet, stack JavaScript ise. Uyumluluk adaptörleri `next-intl`, `vue-i18n`, `react-i18next`, `react-intl` ve Lingui API'lerini korur, senkronizasyon eklentileri de JSON veya PO dosyalarınızı olduğu gibi bırakır.
+
+- [uyumluluk adaptörleri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compat/index.md)
+
+</Question>
+
+<Question title="Phrase ve Intlayer'ı birlikte kullanabilir miyim?">
+
+Evet. Intlayer içeriğini Phrase Strings'in içe aktardığı JSON veya PO dosyalarına yazabilir. Pazarlama belgeleri için Phrase'i tutup uygulamayı geliştiricilerin Intlayer ile yönetmesine bırakabilirsiniz.
+
+</Question>
+
+</FAQ>
+
+## Daha fazlası
+
+- [Crowdin alternatifi](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/l10n_platform_alternative/crowdin.md)
+- [Lokalise alternatifi](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/l10n_platform_alternative/Lokalise.md)
+- [CI/CD'de çevirileri otomatikleştirme](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/i18n_in_ci_cd_pipelines.md)
+- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_CMS.md)

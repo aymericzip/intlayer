@@ -37,17 +37,20 @@ export type {
   InterpolatableTranslation,
   InterpolatableTranslationObject,
   InterpolateFunction,
+  InterpolationContext,
   InterpolationParameters,
   LangChangeEvent,
   Language,
   MissingTranslationHandlerParams,
   RootTranslateServiceConfig,
   StrictTranslation,
+  TranslateRetryConfig,
   TranslateProvider,
   TranslateProviders,
   TranslateServiceConfig,
   Translation,
   TranslationChangeEvent,
+  TranslationLookupResult,
   TranslationObject,
 } from './types';
 export {
@@ -63,3 +66,8 @@ export {
   isString,
   mergeDeep,
 } from './util';
+
+export {
+  TranslateSlotDirective,
+  TranslateSlotsComponent,
+} from './translateSlots';

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-09-27
+updatedAt: 2026-12-07
 priority: 8
 title: "動的辞書：コレクションとバリアント"
 description: Intlayer の動的辞書機能（コレクションとバリアント）の概要。柔軟でランタイム駆動の i18n コンテンツを構築するために。
@@ -15,12 +15,15 @@ slugs:
   - concept
   - dynamic-dictionaries
 history:
-  - version: 9.0.0
-    date: 2026-06-12
-    changes: "動的辞書機能のリリース"
+  - version: 9.10.0
+    date: 2026-12-07
+    changes: "ビルド最適化と読み込み時の動作を追加"
   - version: 9.1.0
     date: 2026-06-26
     changes: "動的レコードをバリアントに統合、`variant` が文字列またはオブジェクトを受け取るようになりました"
+  - version: 9.0.0
+    date: 2026-06-12
+    changes: "動的辞書機能のリリース"
 author: aymericzip
 ---
 

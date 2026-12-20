@@ -7,9 +7,11 @@ import {
   colorizeNumber,
   getAppLogger,
 } from '@intlayer/config/logger';
+import { normalizePath } from '@intlayer/config/utils';
 import { formatPath, runOnce } from '@intlayer/engine/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
-import type { PluginOption } from 'vite';
+import type { Plugin, PluginOption } from 'vite';
+import { settleCompilerDictionaryUsage } from './intlayerCompiledUsagePlugin';
 
 // Dictionary JSON types
 
@@ -49,6 +51,51 @@ const isTranslationNode = (value: unknown): value is TranslationNode =>
 
 const isPlainRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
+
+/** Whether a compiled JSON is a qualified group (content keyed by entry id). */
+const isQualifiedGroupJson = (dictionary: CompiledDictionaryJson): boolean =>
+  Array.isArray(dictionary.qualifierTypes) && isPlainRecord(dictionary.content);
+
+/**
+ * Prunes every entry of a qualified group with `pruneEntry`, keeping the
+ * composite ids (and the group's `qualifierTypes` / `metadata`) intact.
+ */
+const pruneQualifiedGroupContent = (
+  dictionary: CompiledDictionaryJson,
+  usedFieldNames: Set<string>,
+  pruneEntry: (
+    entry: CompiledDictionaryJson,
+    usedFieldNames: Set<string>
+  ) => PruneResult
+): PruneResult => {
+  const prunedEntries: Record<string, unknown> = {};
+
+  for (const [entryId, entryContent] of Object.entries(
+    dictionary.content as Record<string, unknown>
+  )) {
+    const { prunedDictionary, wasRecognised } = pruneEntry(
+      {
+        key: dictionary.key,
+        content: entryContent as CompiledDictionaryJson['content'],
+      },
+      usedFieldNames
+    );
+
+    if (!wasRecognised) {
+      return { prunedDictionary: dictionary, wasRecognised: false };
+    }
+
+    prunedEntries[entryId] = prunedDictionary.content;
+  }
+
+  return {
+    prunedDictionary: {
+      ...dictionary,
+      content: prunedEntries as CompiledDictionaryJson['content'],
+    },
+    wasRecognised: true,
+  };
+};
 
 // Pruning logic
 
@@ -215,12 +262,15 @@ export const intlayerPrune = (
 
   const { optimize, purge } = intlayerConfig.build;
 
-  const {
-    dictionariesDir,
-    dynamicDictionariesDir,
-    fetchDictionariesDir,
-    baseDir,
-  } = intlayerConfig.system;
+  const { baseDir } = intlayerConfig.system;
+  // Vite module ids use forward slashes, the configured dirs native separators
+  const dictionariesDir = normalizePath(intlayerConfig.system.dictionariesDir);
+  const dynamicDictionariesDir = normalizePath(
+    intlayerConfig.system.dynamicDictionariesDir
+  );
+  const fetchDictionariesDir = normalizePath(
+    intlayerConfig.system.fetchDictionariesDir
+  );
 
   /**
    * Tracks dictionary keys whose "pruned fields" log has already been emitted
@@ -261,14 +311,15 @@ export const intlayerPrune = (
     return true;
   };
 
-  const prunePlugin: PluginOption = {
+  const prunePlugin: Plugin = {
     name: 'vite-intlayer-dictionary-prune',
     // 'pre' so we receive raw JSON before Vite's built-in JSON → ESM conversion
     enforce: 'pre',
     apply: isPruneEnabled,
 
-    transform: (rawJsonCode, moduleId) => {
-      const absoluteFilePath = moduleId.split('?', 1)[0];
+    // A function, not an arrow: settling a compiler dictionary uses `this.load`.
+    async transform(rawJsonCode, moduleId) {
+      const absoluteFilePath = normalizePath(moduleId.split('?', 1)[0] ?? '');
 
       if (!absoluteFilePath || !isDictionaryJsonFile(absoluteFilePath))
         return null;
@@ -295,6 +346,9 @@ export const intlayerPrune = (
         );
         return null;
       }
+
+      // Compiler dictionaries: wait until every owner's compiled code is read
+      await settleCompilerDictionaryUsage(this, pruneContext, dictionaryKey);
 
       // Skip keys already marked as edge cases─
       if (pruneContext.dictionariesWithEdgeCases.has(dictionaryKey)) {
@@ -335,9 +389,21 @@ export const intlayerPrune = (
       // Prune
       const isDynamicOrFetch = isDynamicOrFetchDictionaryFile(absoluteFilePath);
 
-      const { prunedDictionary, wasRecognised } = isDynamicOrFetch
-        ? pruneDynamicDictionaryContent(parsedDictionary, fieldUsage)
-        : pruneStaticDictionaryContent(parsedDictionary, fieldUsage);
+      const pruneDictionaryContent = isDynamicOrFetch
+        ? pruneDynamicDictionaryContent
+        : pruneStaticDictionaryContent;
+
+      // A qualified group (collection / variant, or a metadata index) keys its
+      // content by composite id: each entry is pruned on its own.
+      const { prunedDictionary, wasRecognised } = isQualifiedGroupJson(
+        parsedDictionary
+      )
+        ? pruneQualifiedGroupContent(
+            parsedDictionary,
+            fieldUsage,
+            pruneStaticDictionaryContent
+          )
+        : pruneDictionaryContent(parsedDictionary, fieldUsage);
 
       if (!wasRecognised) {
         pruneContext.dictionariesWithEdgeCases.add(dictionaryKey);
@@ -355,7 +421,11 @@ export const intlayerPrune = (
       }
 
       // Log pruned fields
-      const originalContent = parsedDictionary.content;
+      // A qualified group's entries share one shape: read the field names of the
+      // first entry rather than its composite ids.
+      const originalContent = isQualifiedGroupJson(parsedDictionary)
+        ? Object.values(parsedDictionary.content as Record<string, unknown>)[0]
+        : parsedDictionary.content;
       let originalFieldNames: string[];
 
       if (isTranslationNode(originalContent)) {

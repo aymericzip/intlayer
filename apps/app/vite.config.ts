@@ -20,7 +20,9 @@ import {
   App_Auth_SignUp_Path,
   App_Auth_TwoFactor_Path,
   App_Dashboard_Assets_Path,
+  App_Dashboard_Collections_Path,
   App_Dashboard_Dictionaries_Path,
+  App_Dashboard_Variants_Path,
   App_Dashboard_Editor_Path,
   App_Dashboard_IDE_Path,
   App_Dashboard_Organization_Path,
@@ -50,7 +52,9 @@ export const pathList = [
   App_Dashboard_Editor_Path,
   App_Dashboard_Translate_Path,
   App_Dashboard_IDE_Path,
+  App_Dashboard_Collections_Path,
   App_Dashboard_Dictionaries_Path,
+  App_Dashboard_Variants_Path,
   App_Dashboard_Projects_Path,
   App_Dashboard_Tags_Path,
   App_Dashboard_Organization_Path,
@@ -94,7 +98,9 @@ const sessionGatedPathList = [
   App_Dashboard_Editor_Path,
   App_Dashboard_Translate_Path,
   App_Dashboard_IDE_Path,
+  App_Dashboard_Collections_Path,
   App_Dashboard_Dictionaries_Path,
+  App_Dashboard_Variants_Path,
   App_Dashboard_Projects_Path,
   App_Dashboard_Tags_Path,
   App_Dashboard_Organization_Path,
@@ -179,8 +185,7 @@ const PRERENDER_PREVIEW_PORT = 4000;
 
 /**
  * Vite's command for the current run, captured so `closeBundle` can tell a real
- * production build from a dev server or a Vitest run — both of which also close
- * bundles, against directories that hold no shippable output.
+ * production build from a dev server that closes bundles without shipping them.
  */
 let viteCommand: 'build' | 'serve' | undefined;
 
@@ -415,8 +420,6 @@ export default defineConfig(({ mode }) => {
 
           '/Geist-VariableFont_wght.woff2': { headers: immutableAssetHeaders },
           '/logo.svg': { headers: immutableAssetHeaders },
-          '/cover.png': { headers: immutableAssetHeaders },
-          '/github-social-preview.png': { headers: immutableAssetHeaders },
           '/api/og': {
             headers: {
               ...headers,

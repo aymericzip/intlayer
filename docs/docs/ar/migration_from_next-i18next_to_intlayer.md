@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-10-08
+updatedAt: 2026-12-09
 priority: 7
 title: "الانتقال من next-i18next إلى Intlayer"
 description: "انقل تطبيق Next.js من next-i18next إلى Intlayer خطوة بخطوة، بدءًا بمحوّل @intlayer/next-i18next حتى لا يتعطل شيء."
@@ -97,9 +97,9 @@ Intlayer هو أيضًا الحل الذي يتمتع بـ **أنشط تطور**
 الخطوات التالية هي الحد الأدنى المطلوب للحصول على تطبيق Next.js Pages Router الموجود يعمل على Intlayer دون تغييرات الكود في الصفحات والمكونات.
 
 <Steps>
-<Step number={1} title="تثبيت التبعيات">
+<Step number={1} title="إعداد سريع باستخدام `intlayer init`">
 
-قم بتثبيت حزم Intlayer الأساسية ومحولات التوافق:
+شغّل الأمر `init` في جذر مشروعك:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -117,9 +117,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> العلم `--interactive` اختياري. استخدم `intlayer-cli init` إذا كنت وكيلاً من AI.
+يكتشف الأمر `next-i18next` ويربط Intlayer خلفها، دون تغيير مكوناتك:
 
-> سيكتشف هذا الأمر بيئتك ويثبت الحزم المطلوبة. على سبيل المثال:
+- يثبّت Intlayer والمحولات `@intlayer/next-i18next` و`@intlayer/react-i18next` و`@intlayer/i18next` وإضافة `syncJSON`
+- ينقل `next-i18next` إلى `devDependencies`، لأن المحول يأخذ مكانها في الـ bundle
+- ينشئ `intlayer.config.ts` مع إضافة `syncJSON` التي تشير إلى ملفات الرسائل الموجودة لديك
+- يغلّف `next.config.ts` بإضافة المحول
+- لا يغيّر مساراتك ولا الـ providers ولا الـ layouts
+
+مع `--interactive`، يمكنك أيضًا إضافة أدوات اختيارية: الترجمة بالذكاء الاصطناعي، وworkflows لـ GitHub Actions، وskills للوكلاء، وخادم MCP، وإضافة VS Code، ونظام CMS.
+
+> لا يستطيع وكلاء الذكاء الاصطناعي ومهام CI الإجابة عن الأسئلة التفاعلية: شغّل `npx intlayer init` بدون `--interactive`.
+
+يتخطى الأمر ما تم إعداده مسبقًا، لذا يمكنك تشغيله مجددًا بأمان. راجع [مرجع الأمر `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/init.md) لمعرفة جميع الخيارات والأوامر الفرعية.
+
+- [مرجع الأمر `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/init.md)
+
+إذا شغّلت `init`، فالخطوات من 2 إلى 4 منجزة: راجع الملفات المُنشأة لإنهاء الترحيل السريع.
+
+</Step>
+<Step number={2} title="تثبيت حزم Intlayer">
+
+قم بتثبيت حزم Intlayer الأساسية ومحولات التوافق:
 
 ```bash packageManager="npm"
 npm install intlayer next-intlayer react-intlayer @intlayer/next-i18next @intlayer/react-i18next @intlayer/i18next @intlayer/sync-json-plugin
@@ -140,7 +159,7 @@ bun add intlayer next-intlayer react-intlayer @intlayer/next-i18next @intlayer/r
 > يمكنك بأمان الاحتفاظ بـ `next-i18next` و `react-i18next` و `i18next` المثبتة أثناء الترحيل، على الرغم من أنك ستزيلها بمجرد إنشاء بديل.
 
 </Step>
-<Step number={2} title="تكوين Intlayer">
+<Step number={3} title="تكوين Intlayer">
 
 ينشئ أمر `intlayer init` ملف `intlayer.config.ts` البداية. قم بتحديثه ليطابق المناطق الموجودة لديك وأشر مكون `syncJSON` إلى ملفات رسائل `next-i18next` (عادة داخل `public/locales`):
 
@@ -174,7 +193,7 @@ export default config;
 > **`source`** يعيّن منطقة واسم مساحة (key) إلى مسار ملفها JSON. **`location`** يخبر المراقب Intlayer أي مجلد يجب مراقبته للتغييرات. يضمن الخيار `format: 'i18next'` أن العناصر النائبة يتم تحليلها بشكل صحيح لـ `next-i18next`.
 
 </Step>
-<Step number={3} title="تحديث إعداد Next.js">
+<Step number={4} title="تحديث إعداد Next.js">
 
 لف إعداد `next.config.ts` (أو `.js`) الموجود مع `createNextI18nPlugin` من `@intlayer/next-i18next/plugin`. يقوم هذا الغلاف بدمج `withIntlayer` **و** حقن بدائل `next-i18next` / `react-i18next` / `i18next` → `@intlayer/*`، بحيث تتم إعادة توجيه استدعاءات `import { useTranslation } from 'next-i18next'` الموجودة بشفافية في وقت البناء. لا توجد حاجة لتغييرات ملفات المصدر.
 
@@ -196,7 +215,7 @@ export default withIntlayer(nextConfig);
 
 > **لا تحتاج أكثر إلى `next-i18next.config.js`.** يجمّع Intlayer جميع القواامس في **وقت البناء**، معالجة كشف locale والتوجيه وتحميل القاموس بسلاسة.
 >
-> تفضل `withIntlayer` البسيط من `next-intlayer/server`؟ يجمّع قواامسك لكن **لا** يضيف بدائل `next-i18next` / `react-i18next` / `i18next` - ستضطر بعد ذلك إلى إعادة تسمية الاستيرادات إلى `@intlayer/*` يدويًا (انظر الخطوة 4).
+> تفضل `withIntlayer` البسيط من `next-intlayer/server`؟ يجمّع قواامسك لكن **لا** يضيف بدائل `next-i18next` / `react-i18next` / `i18next` - ستضطر بعد ذلك إلى إعادة تسمية الاستيرادات إلى `@intlayer/*` يدويًا (انظر الخطوة 5).
 
 </Step>
 
@@ -222,7 +241,7 @@ export default withIntlayer(nextConfig);
 الخطوات أدناه اختيارية ويمكن القيام بها بشكل تدريجي. تفتح مجموعة ميزات Intlayer الكاملة: محرر بصري، CMS، ملفات محتوى مكتوبة، ترجمة مدعومة بـ AI، والمزيد.
 
 <Steps>
-<Step number={4} title="إعادة تسمية الاستيراد الصريح (اختياري)" isOptional={true}>
+<Step number={5} title="إعادة تسمية الاستيراد الصريح (اختياري)" isOptional={true}>
 
 يتعامل مكون Intlayer بالفعل مع البدائل على مستوى bundler. إذا كنت تفضل جعل التبعية صريحة في ملفات المصدر، يمكنك إعادة تسمية الاستيرادات يدويًا:
 
@@ -236,7 +255,7 @@ export default withIntlayer(nextConfig);
 هذه **بدائل drop-in** - لا تغييرات على توقيعات الاستدعاء أو الحجج أو أنواع الإرجاع مطلوب.
 
 </Step>
-<Step number={5} title="تفعيل أتمتة الترجمة المدعومة بـ AI" isOptional={true}>
+<Step number={6} title="تفعيل أتمتة الترجمة المدعومة بـ AI" isOptional={true}>
 
 بمجرد توصيل Intlayer، استخدم CLI الخاص به لملء الترجمات المفقودة تلقائياً:
 
@@ -303,9 +322,9 @@ export default config;
 
 بمجرد وضع محول التوافق، يمكن إزالة الكود النموذجي التالي من `next-i18next`:
 
-| الملف / النمط                            | لماذا لا يكون مطلوباً بعد الآن                                                                                     |
+| الملف / النمط                            | لماذا لا يكون مطلوباً بعد الآن                                                                                        |
 | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `next-i18next.config.js`                 | يتعامل Intlayer مع التوجيه وتحميل القاموس والمناطق الافتراضية داخلياً بناءً على `intlayer.config.ts`.              |
+| `next-i18next.config.js`                 | يتعامل Intlayer مع التوجيه وتحميل القاموس والمناطق الافتراضية داخلياً بناءً على `intlayer.config.ts`.                 |
 | `next-i18next` من `package.json`         | تم استبدالها بالكامل بـ `@intlayer/next-i18next` والبدائل.                                                         |
 | حزم اللغة JSON (`public/locales/*.json`) | حزم JSON مطلوبة فقط إذا كنت تستخدم بعد مكون `syncJSON`. بمجرد الترحيل إلى ملفات `.content.ts` يمكنك حذف مجلد JSON. |
 

@@ -1,9 +1,9 @@
 'use client';
 
+import { useConfiguration } from '@editor/index';
 import { getOAuthAPI } from '@intlayer/api';
 import type { OAuth2Token } from '@intlayer/backend-contract/oAuth2';
 import { editor } from '@intlayer/config/built';
-import { useConfiguration } from '@intlayer/editor-react';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import { useQuery } from '@tanstack/react-query';
 import { defu } from 'defu';

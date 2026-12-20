@@ -1,6 +1,6 @@
 {
   "name": "eslint-plugin-intlayer",
-  "version": "9.8.0",
+  "version": "9.13.0-canary.0",
   "private": false,
   "description": "ESLint (and oxlint) plugin for Intlayer. Catches untranslated strings and the dynamic call shapes the Intlayer compiler cannot optimize.",
   "keywords": [
@@ -64,17 +64,17 @@
     "build:ci": "bun --bun tsdown --config tsdown.config.ts",
     "clean": "bun --bun rimraf ./dist .turbo",
     "dev": "bun --bun tsdown --config tsdown.config.ts --watch",
-    "format": "oxfmt --check .",
-    "format:fix": "oxfmt .",
-    "lint": "oxlint .",
-    "lint:fix": "oxlint --fix .",
+    "format": "bun fmt --check",
+    "format:fix": "bun fmt",
+    "lint": "bun lint",
+    "lint:fix": "bun lint --fix",
     "publish": "bun publish || true",
     "publish:canary": "bun publish --access public --tag canary || true",
-    "publish:ci": "bun ../../scripts/publish-package.mjs",
+    "publish:ci": "bun ../../scripts/publish-package.ts",
     "publish:latest": "bun publish --access public --tag latest || true",
-    "test": "bun --bun vitest run",
-    "test:watch": "bun --bun vitest",
-    "typecheck": "tsc --noEmit --project tsconfig.types.json"
+    "test": "bun test --isolate",
+    "test:watch": "bun test --isolate --watch",
+    "typecheck": "bun check --noEmit --project tsconfig.types.json"
   },
   "dependencies": {
     "@intlayer/config": "workspace:*",
@@ -82,22 +82,21 @@
     "fast-glob": "3.3.3"
   },
   "devDependencies": {
-    "@angular-eslint/template-parser": "22.6.0",
-    "@types/estree": "1.0.10",
+    "@angular-eslint/template-parser": "22.8.0",
+    "@types/estree": "1.0.11",
     "@types/node": "^26",
     "@utils/ts-config": "workspace:*",
     "@utils/ts-config-types": "workspace:*",
     "@utils/tsdown-config": "workspace:*",
     "astro-eslint-parser": "3.2.0",
-    "eslint": "10.14.0",
-    "rimraf": "6.1.4",
-    "svelte": "5.57.3",
-    "svelte-eslint-parser": "1.10.0",
-    "tsdown": "0.23.7",
+    "eslint": "10.17.0",
+    "rimraf": "6.1.5",
+    "svelte": "5.62.0",
+    "svelte-eslint-parser": "1.13.0",
+    "tsdown": "0.23.11",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.72.1",
-    "vitest": "5.1.0",
-    "vue-eslint-parser": "10.4.1"
+    "typescript-eslint": "8.76.0",
+    "vue-eslint-parser": "10.5.1"
   },
   "peerDependencies": {
     "eslint": ">=9.0.0"

@@ -5,7 +5,8 @@
 #   --target backend     API only (Fastify + Bun + Chromium)         -> intlayer/cms-backend
 #   --target app         dashboard only (TanStack Start + Bun)       -> intlayer/cms-frontend
 #   --target all-in-one  app + backend + MongoDB + Redis + MinIO,    -> intlayer/cms-all
-#                        supervised by s6-overlay (default target)
+#                        opt-in Mailpit, supervised by s6-overlay
+#                        (default target)
 #
 # `backend` and `app` are the building blocks of docker/selfhost/docker-compose.yml,
 # where every process (and datastore) runs in its own container and can be scaled
@@ -22,7 +23,7 @@
 # ---------------------------------------------------------------------------
 # backend-builder — mirrors apps/backend/Dockerfile build logic
 # ---------------------------------------------------------------------------
-FROM oven/bun:1.4.4-alpine AS backend-builder
+FROM oven/bun:1.5.0-alpine AS backend-builder
 
 RUN apk add --no-cache build-base zlib-dev autoconf automake
 
@@ -34,6 +35,7 @@ COPY \
     --exclude=apps/marketplace \
     --exclude=apps/showcase \
     --exclude=apps/vscode-extension \
+    --exclude=apps/zed-extension \
     --exclude=apps/website \
     --exclude=compat \
     --exclude=docs/assets \
@@ -45,7 +47,6 @@ COPY \
     --exclude=packages/@intlayer/chrome-extension \
     --exclude=packages/@intlayer/design-system \
     --exclude=packages/@intlayer/editor \
-    --exclude=packages/@intlayer/editor-react \
     --exclude=packages/@intlayer/lsp \
     --exclude=packages/@intlayer/swc \
     --exclude=packages/@intlayer/webpack \
@@ -84,20 +85,35 @@ RUN bun x turbo run build:ci --filter=./apps/backend
 #  - the doc assistant is a cloud-only feature (SELF_HOSTED skips its routes
 #    and indexing), so its ~130 MB of embeddings are dropped as well
 #  - source maps, the turbo cache and the type declarations are build-only
-#  - devDependencies are not needed to run; reinstall with --production
+#  - devDependencies are not needed to run: the stages below reinstall the
+#    production ones
 RUN rm -rf apps/backend/src .turbo apps/backend/dist/esm/utils/AI/askDocQuestion/embeddings \
     && find . -type d -path "*/dist/assets" -not -path "*/node_modules/*" -prune -exec rm -rf {} + \
     && find . -type d -path "*/dist/types" -not -path "*/node_modules/*" -prune -exec rm -rf {} + \
     && find . -path "*/src/*" -type f \( -name "*.ts" -o -name "*.tsx" -o -name "*.map" \) -not -path "*/node_modules/*" -delete \
-    && find . -path "*/dist/*" -name "*.map" -not -path "*/node_modules/*" -delete
-RUN rm -rf node_modules \
-    && bun install --production --ignore-scripts --filter=./apps/backend \
+    && find . -path "*/dist/*" -name "*.map" -not -path "*/node_modules/*" -delete \
+    && rm -rf node_modules
+
+# ---------------------------------------------------------------------------
+# backend-dependencies-musl / backend-dependencies-glibc — production
+# node_modules, one set per runtime libc
+# ---------------------------------------------------------------------------
+# Native optional dependencies ship one package per libc (sharp:
+# @img/sharp-linuxmusl-* vs @img/sharp-linux-*) and bun installs only the
+# builder's own. The Alpine `backend` image takes the musl set; the Debian
+# `all-in-one` image needs the glibc one, or sharp fails to load at boot.
+FROM backend-builder AS backend-dependencies-musl
+RUN bun install --production --ignore-scripts --filter=./apps/backend \
+    && rm -rf ~/.bun/install/cache
+
+FROM backend-builder AS backend-dependencies-glibc
+RUN bun install --production --ignore-scripts --libc=glibc --filter=./apps/backend \
     && rm -rf ~/.bun/install/cache
 
 # ---------------------------------------------------------------------------
 # app-builder — mirrors apps/app/Dockerfile build logic
 # ---------------------------------------------------------------------------
-FROM oven/bun:1.4.4-alpine AS app-builder
+FROM oven/bun:1.5.0-alpine AS app-builder
 
 RUN apk add --no-cache build-base zlib-dev autoconf automake
 
@@ -125,6 +141,7 @@ COPY \
     --exclude=apps/marketplace \
     --exclude=apps/showcase \
     --exclude=apps/vscode-extension \
+    --exclude=apps/zed-extension \
     --exclude=apps/website \
     --exclude=compat \
     --exclude=docs/assets \
@@ -157,7 +174,7 @@ COPY \
     . .
 
 
-RUN bun install 
+RUN bun install
 
 RUN bun x turbo run build:ci --filter=./apps/app
 
@@ -171,7 +188,7 @@ RUN bun run build && bun scripts/generate-sw.ts
 # ---------------------------------------------------------------------------
 # backend — standalone API image (target for docker-compose / orchestrators)
 # ---------------------------------------------------------------------------
-FROM oven/bun:1.4.4-alpine AS backend
+FROM oven/bun:1.5.0-alpine AS backend
 
 # System deps for headless Chromium (Puppeteer screenshots)
 RUN apk add --no-cache \
@@ -198,7 +215,7 @@ RUN addgroup -S app && adduser -S app -G app \
     && mkdir -p /workspace/apps/backend/tmp /home/app/.cache/puppeteer \
     && chown -R app:app /workspace /home/app/.cache
 
-COPY --from=backend-builder --chown=app:app /workspace /workspace
+COPY --from=backend-dependencies-musl --chown=app:app /workspace /workspace
 
 WORKDIR /workspace/apps/backend
 
@@ -214,7 +231,7 @@ CMD ["bun", "dist/esm/index.mjs"]
 # ---------------------------------------------------------------------------
 # app — standalone dashboard image (target for docker-compose / orchestrators)
 # ---------------------------------------------------------------------------
-FROM oven/bun:1.4.4-alpine AS app
+FROM oven/bun:1.5.0-alpine AS app
 
 ENV NODE_ENV=production \
     PORT=3000 \
@@ -246,6 +263,10 @@ ENV DEBIAN_FRONTEND=noninteractive
 ARG S6_OVERLAY_VERSION=3.2.1.0
 ARG MINIO_RELEASE=RELEASE.2025-04-22T22-12-26Z
 ARG MC_RELEASE=RELEASE.2025-04-16T18-13-26Z
+# Bumping MAILPIT_VERSION requires updating both archive checksums below.
+ARG MAILPIT_VERSION=v1.34.0
+ARG MAILPIT_SHA256_AMD64=af236b42f171b1c74f0ac5ff444f44d36f2f2ecc0134f5a2f1d4e307e56a0d2c
+ARG MAILPIT_SHA256_ARM64=179f3fe9642edb3a123edc613003e45641869c5b2728c2076c7bef1c3e09dd01
 
 # Base OS deps + headless Chromium (for Puppeteer) + MongoDB + Redis. mongosh is
 # left out (~280 MB): the replica set is initiated with the backend's driver.
@@ -289,6 +310,18 @@ RUN set -eux; \
     curl -fsSL "https://github.com/minio/mc/releases/download/${MC_RELEASE}/mc.linux-${MINIO_ARCH}.${MC_RELEASE}" -o /usr/local/bin/mc; \
     chmod +x /usr/local/bin/minio /usr/local/bin/mc
 
+# Mailpit — opt-in mail catcher (MAIL_CATCHER=true), arch-aware, checksum-pinned
+RUN set -eux; \
+    case "$(dpkg --print-architecture)" in \
+      amd64) MAILPIT_ARCH=amd64; MAILPIT_SHA256="${MAILPIT_SHA256_AMD64}" ;; \
+      arm64) MAILPIT_ARCH=arm64; MAILPIT_SHA256="${MAILPIT_SHA256_ARM64}" ;; \
+      *) echo "unsupported arch"; exit 1 ;; \
+    esac; \
+    curl -fsSL "https://github.com/axllent/mailpit/releases/download/${MAILPIT_VERSION}/mailpit-linux-${MAILPIT_ARCH}.tar.gz" -o /tmp/mailpit.tar.gz; \
+    echo "${MAILPIT_SHA256}  /tmp/mailpit.tar.gz" | sha256sum -c -; \
+    tar -C /usr/local/bin --no-same-owner -xzf /tmp/mailpit.tar.gz mailpit; \
+    rm -f /tmp/mailpit.tar.gz
+
 # s6-overlay (multi-process supervisor), arch-aware
 RUN set -eux; \
     case "$(dpkg --print-architecture)" in \
@@ -312,7 +345,8 @@ ENV PUPPETEER_CACHE_DIR=/root/.cache/puppeteer
 # single-node replica set; point it at an external cluster to leave that unused.
 # The S3 credentials are not baked in: scripts/s3-credentials.sh defaults
 # S3_ACCESS_KEY_ID and generates S3_SECRET_ACCESS_KEY into /data on first boot
-# unless one is passed with -e / --env-file.
+# unless one is passed with -e / --env-file. S3_PUBLIC_URL is only the prefix of
+# the stored file URLs: responses rename it to BACKEND_URL/s3/...
 ENV NODE_ENV=production \
     VITE_SELF_HOSTED=true \
     SELF_HOSTED=true \
@@ -327,7 +361,7 @@ ENV NODE_ENV=production \
     TMPDIR=/workspace/apps/backend/tmp
 
 # Built artifacts
-COPY --from=backend-builder /workspace /workspace
+COPY --from=backend-dependencies-glibc /workspace /workspace
 COPY --from=app-builder /workspace/apps/app/.output /app/.output
 
 # s6 service definitions (run scripts, oneshots, init scripts)
@@ -335,11 +369,12 @@ COPY docker/selfhost/rootfs /
 
 # Data dirs, tmp dirs, mark scripts executable, and wire s6 service graph.
 RUN set -eux; \
-    mkdir -p /data/mongo /data/redis /data/minio /workspace/apps/backend/tmp /root/.cache/puppeteer; \
+    mkdir -p /data/mongo /data/redis /data/minio /data/mailpit /workspace/apps/backend/tmp /root/.cache/puppeteer; \
     chmod +x \
       /etc/s6-overlay/s6-rc.d/mongod/run \
       /etc/s6-overlay/s6-rc.d/redis/run \
       /etc/s6-overlay/s6-rc.d/minio/run \
+      /etc/s6-overlay/s6-rc.d/mailpit/run \
       /etc/s6-overlay/s6-rc.d/backend/run \
       /etc/s6-overlay/s6-rc.d/app/run \
       /etc/s6-overlay/scripts/init-mongo.sh \
@@ -349,11 +384,13 @@ RUN set -eux; \
     touch    /etc/s6-overlay/s6-rc.d/init-mongo/dependencies.d/mongod; \
     mkdir -p /etc/s6-overlay/s6-rc.d/init-minio/dependencies.d; \
     touch    /etc/s6-overlay/s6-rc.d/init-minio/dependencies.d/minio; \
-    # backend depends on a ready replica set, redis and the minio bucket
+    # backend depends on a ready replica set, redis, the minio bucket and
+    # mailpit (idle unless MAIL_CATCHER=true)
     mkdir -p /etc/s6-overlay/s6-rc.d/backend/dependencies.d; \
     touch    /etc/s6-overlay/s6-rc.d/backend/dependencies.d/init-mongo \
              /etc/s6-overlay/s6-rc.d/backend/dependencies.d/redis \
-             /etc/s6-overlay/s6-rc.d/backend/dependencies.d/init-minio; \
+             /etc/s6-overlay/s6-rc.d/backend/dependencies.d/init-minio \
+             /etc/s6-overlay/s6-rc.d/backend/dependencies.d/mailpit; \
     # app starts after backend
     mkdir -p /etc/s6-overlay/s6-rc.d/app/dependencies.d; \
     touch    /etc/s6-overlay/s6-rc.d/app/dependencies.d/backend; \
@@ -362,6 +399,7 @@ RUN set -eux; \
     touch    /etc/s6-overlay/s6-rc.d/user/contents.d/mongod \
              /etc/s6-overlay/s6-rc.d/user/contents.d/redis \
              /etc/s6-overlay/s6-rc.d/user/contents.d/minio \
+             /etc/s6-overlay/s6-rc.d/user/contents.d/mailpit \
              /etc/s6-overlay/s6-rc.d/user/contents.d/init-mongo \
              /etc/s6-overlay/s6-rc.d/user/contents.d/init-minio \
              /etc/s6-overlay/s6-rc.d/user/contents.d/backend \
@@ -370,8 +408,10 @@ RUN set -eux; \
 # Persist datastores across container recreation
 VOLUME ["/data"]
 
-# app (3000), api (3100), minio S3 (9000), minio console (9001)
-EXPOSE 3000 3100 9000 9001
+# app (3000), api (3100), minio console (9001), mailpit web UI (8025, only
+# with MAIL_CATCHER=true). The S3 API (9000) stays internal: the backend
+# serves the uploaded files.
+EXPOSE 3000 3100 9001 8025
 
 # Wait longer than a normal service: first boot initiates the replica set,
 # creates the bucket, then boots two bun servers.

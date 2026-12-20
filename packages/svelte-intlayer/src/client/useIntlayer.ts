@@ -8,8 +8,8 @@ import type {
   LocalesValues,
 } from '@intlayer/types/module_augmentation';
 import { derived, type Readable } from 'svelte/store';
-import { getIntlayer } from '../getIntlayer';
 import type { DeepTransformContent } from '../plugins';
+import { readIntlayer } from '../readIntlayer';
 import { getIntlayerContext } from './intlayerContext';
 import { intlayerStore } from './intlayerStore';
 
@@ -55,7 +55,7 @@ export const useIntlayer = <
 
     if (process.env.INTLAYER_DICTIONARY_SELECTOR !== 'false') {
       // Layers the provider's locale and variant under the call-site argument.
-      return getIntlayer(
+      return readIntlayer(
         key,
         resolveDictionaryArgument({
           localeOrSelector,
@@ -66,6 +66,6 @@ export const useIntlayer = <
       );
     }
 
-    return getIntlayer(key, (localeOrSelector ?? contextLocale) as A);
+    return readIntlayer(key, (localeOrSelector ?? contextLocale) as A);
   });
 };

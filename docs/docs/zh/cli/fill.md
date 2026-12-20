@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-10-08
+updatedAt: 2026-12-02
 priority: 5
 title: "intlayer fill：用 AI 翻译字典"
 description: "通过 CLI 在本地或 CI 中补全缺失的翻译、审查已有翻译，并用 AI 翻译 Intlayer 字典。"
@@ -45,6 +45,7 @@ bun x intlayer fill
 - 将大型 JSON 文件分割成块，以保持在 AI 模型的上下文窗口限制内。
 - 如果输出格式不正确，则重试翻译。
 - 结合应用程序和特定文件的上下文，以提高翻译准确性。
+- 对于编译器提取的内容，会将源组件与字符串一起发送，使每个字符串在翻译时都能了解其显示位置（按钮、标题、placeholder 等）。
 - 通过不覆盖现有翻译来保留它们。
 - 使用队列系统并行处理文件、块和语言环境，以提高速度。
 
@@ -171,6 +172,8 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 - **`--build`**：在推送之前构建字典以确保内容是最新的。设置为 true 将强制构建，false 将跳过构建，undefined 将允许使用构建缓存。
 
 - **`--skip-metadata`**：跳过为字典填写缺失的元数据（描述、标题、标签）。
+
+- **`--no-component-context`**：不将编译器提取的字典的源组件发送给 AI。默认情况下，组件代码（截断为 30,000 个字符）会作为上下文附加到翻译请求中。
 
 **日志选项：**
 

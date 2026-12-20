@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-23
-updatedAt: 2026-09-20
+updatedAt: 2026-12-09
 priority: 9
 title: "Vite + Lit i18n - Volledige gids voor het vertalen van uw app"
 description: "Geen i18next meer. De 2026-gids voor het bouwen van een meertalige (i18n) Vite + Lit-app. Vertaal met AI-agenten en optimaliseer bundelgrootte, SEO en prestaties."
@@ -73,9 +73,9 @@ Met Intlayer kun je:
 ## Stap-voor-stap handleiding om Intlayer in te stellen in een Vite- en Lit-applicatie
 
 <Steps>
-<Step number={1} title="Afhankelijkheden installeren">
+<Step number={1} title="Snelle installatie met `intlayer init`">
 
-Installeer de benodigde pakketten met npm:
+Voer het commando `init` uit in de hoofdmap van uw project:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -93,9 +93,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> de `--interactive` vlag is optioneel. Gebruik `intlayer-cli init` als je een AI-agent bent.
+Het detecteert uw framework en package manager, en daarna:
 
-> Dit commando detecteert uw omgeving en installeert de benodigde pakketten. Bijvoorbeeld:
+- installeert het de Intlayer-pakketten voor uw stack
+- maakt het het configuratiebestand `intlayer.config.ts` aan
+- voegt het de Intlayer-types toe aan `tsconfig.json` en `.intlayer` aan `.gitignore`
+- voegt het de plugin `intlayer()` toe aan `vite.config.ts`
+- registreert het de Intlayer-plugins voor lint en Prettier als uw project ESLint, oxlint of Prettier gebruikt
+
+Met `--interactive` vraagt het ook hoe de locale in uw URL's verschijnt en hoe u uw content declareert, en kunt u daarna optionele tools toevoegen: AI-vertaling, GitHub Actions-workflows, agent skills, MCP-server, VS Code-extensie en CMS.
+
+> AI-agents en CI-jobs kunnen geen prompts beantwoorden: voer `npx intlayer init` uit zonder `--interactive`.
+
+Het commando slaat over wat al is ingesteld, dus u kunt het veilig opnieuw uitvoeren. Alle opties en subcommando's vindt u in de [referentie van het commando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/nl/cli/init.md).
+
+- [Referentie van het commando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/nl/cli/init.md)
+
+Als u `init` hebt uitgevoerd, zijn stap 2 tot en met 4 al gedaan: controleer de gegenereerde bestanden, voeg uw locales toe aan `intlayer.config.ts` en ga verder met stap 5.
+
+</Step>
+<Step number={2} title="Intlayer-pakketten installeren">
+
+Installeer de pakketten met uw package manager:
 
 ```bash packageManager="npm"
 npm install intlayer lit-intlayer
@@ -128,7 +147,7 @@ bun add vite-intlayer --dev
   Bevat de Vite-plugin voor het integreren van Intlayer met de [Vite-bundler](https://vite.dev/guide/why.html#why-bundle-for-production), evenals middleware voor het detecteren van de voorkeurstaal van de gebruiker, het beheren van cookies en het afhandelen van URL-omleidingen.
 
 </Step>
-<Step number={2} title="Configuratie van je project">
+<Step number={3} title="Configuratie van je project">
 
 Maak een configuratiebestand om de talen van je applicatie te configureren:
 
@@ -155,7 +174,7 @@ export default config;
 - [configuratiedocumentatie](https://github.com/aymericzip/intlayer/blob/main/docs/docs/nl/configuration.md)
 
 </Step>
-<Step number={3} title="Intlayer integreren in je Vite-configuratie">
+<Step number={4} title="Intlayer integreren in je Vite-configuratie">
 
 Voeg de intlayer-plugin toe aan je configuratie.
 
@@ -178,7 +197,7 @@ export default defineConfig({
 > De `intlayer()` Vite-plugin wordt gebruikt om Intlayer met Vite te integreren. Het zorgt voor het bouwen van inhoudsdeclaratiebestanden en bewaakt deze in de ontwikkelmodus. Het definieert Intlayer-omgevingsvariabelen binnen de Vite-applicatie. Bovendien biedt het aliassen om de prestaties te optimaliseren.
 
 </Step>
-<Step number={4} title="Bootstrap Intlayer in je toegangspunt">
+<Step number={5} title="Bootstrap Intlayer in je toegangspunt">
 
 Roep `installIntlayer()` aan **vóórdat** er aangepaste elementen worden geregistreerd, zodat de globale locale singleton gereed is wanneer het eerste element verbinding maakt.
 
@@ -204,7 +223,7 @@ import "./my-element.js";
 ```
 
 </Step>
-<Step number={5} title="Declareer je inhoud">
+<Step number={6} title="Declareer je inhoud">
 
 Maak en beheer je inhoudsdeclaraties om vertalingen op te slaan:
 
@@ -293,7 +312,7 @@ export default appContent;
 - [inhoudsdeclaratiedocumentatie](https://github.com/aymericzip/intlayer/blob/main/docs/docs/nl/dictionary/content_file.md)
 
 </Step>
-<Step number={6} title="Gebruik Intlayer in je LitElement">
+<Step number={7} title="Gebruik Intlayer in je LitElement">
 
 Gebruik `useIntlayer` binnen een `LitElement`. Het retourneert een `ReactiveController`-proxy die automatisch herrenders activeert wanneer de actieve taal verandert - er is geen extra configuratie vereist.
 
@@ -339,7 +358,7 @@ export class MyElement extends LitElement {
 > ```
 
 </Step>
-<Step number={7} title="De taal van je inhoud wijzigen" isOptional={true}>
+<Step number={8} title="De taal van je inhoud wijzigen" isOptional={true}>
 
 Gebruik de `setLocale`-methode van de `useLocale`-controller om de taal van je inhoud te wijzigen.
 
@@ -375,7 +394,7 @@ export class LocaleSwitcher extends LitElement {
 ```
 
 </Step>
-<Step number={8} title="Markdown- en HTML-inhoud renderen" isOptional={true}>
+<Step number={9} title="Markdown- en HTML-inhoud renderen" isOptional={true}>
 
 Intlayer ondersteunt `md()` en `html()` inhoudsdeclaraties. In Lit wordt de gecompileerde output geïnjecteerd als ruwe HTML via de `unsafeHTML`-richtlijn.
 
@@ -426,7 +445,7 @@ export class MyElement extends LitElement {
 > `String(content.editNote)` roept `toString()` aan op de `IntlayerNode`, wat de ruwe Markdown-string retourneert. Geef deze door aan `compileMarkdown` om een HTML-string te krijgen, en render deze vervolgens met de `unsafeHTML`-richtlijn van Lit.
 
 </Step>
-<Step number={9} title="Gelokaliseerde routing toevoegen aan je applicatie" isOptional={true}>
+<Step number={10} title="Gelokaliseerde routing toevoegen aan je applicatie" isOptional={true}>
 
 Om unieke routes voor elke taal te maken (nuttig voor SEO), kun je een client-side router gebruiken samen met Intlayer's `localeMap` / `localeFlatMap` helpers, en de `intlayerProxy` Vite-plugin voor taaldetectie aan de serverzijde.
 
@@ -444,7 +463,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={10} title="De URL wijzigen wanneer de taal verandert" isOptional={true}>
+<Step number={11} title="De URL wijzigen wanneer de taal verandert" isOptional={true}>
 
 Gebruik `useRewriteURL` samen met de taalschakelaar om de browser-URL bij te werken wanneer de taal verandert:
 
@@ -483,7 +502,7 @@ export class LocaleSwitcher extends LitElement {
 ```
 
 </Step>
-<Step number={11} title="De HTML taal- en richtingsattributen omschakelen" isOptional={true}>
+<Step number={12} title="De HTML taal- en richtingsattributen omschakelen" isOptional={true}>
 
 Werk de `lang`- en `dir`-attributen van de `<html>`-tag bij zodat deze overeenkomen met de huidige taal voor toegankelijkheid en SEO.
 
@@ -509,7 +528,7 @@ export class MyElement extends LitElement {
 ```
 
 </Step>
-<Step number={12} title="De inhoud van je componenten extraheren" isOptional={true}>
+<Step number={13} title="De inhoud van je componenten extraheren" isOptional={true}>
 
 Als je een bestaande codebase hebt, kan het transformeren van duizenden bestanden tijdrovend zijn.
 

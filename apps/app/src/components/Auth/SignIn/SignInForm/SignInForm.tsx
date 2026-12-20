@@ -49,7 +49,7 @@ export const SignInForm: FC<SignInFormProps> = ({
 }) => {
   const SignInSchema = useSignInSchema();
 
-  const { form, isSubmitting } = useForm(SignInSchema, {
+  const form = useForm(SignInSchema, {
     defaultValues: {
       email: defaultEmail,
     },
@@ -69,23 +69,17 @@ export const SignInForm: FC<SignInFormProps> = ({
   } = useIntlayer('sign-in');
 
   // Watch email field changes
-  useEffect(() => {
-    const subscription = form.watch((values) => {
-      setEmail(values.email);
-    });
-    return () => subscription.unsubscribe();
-  }, [form]);
+  useEffect(() => form.watch((values) => setEmail(values.email)), [form]);
 
   return (
     <>
       <Form
-        schema={SignInSchema}
         onSubmitSuccess={onSubmitSuccess}
         onSubmitError={onSubmitError}
         autoComplete
         method="post"
         className="gap-y-0"
-        {...form}
+        form={form}
       >
         <div className="flex flex-col gap-y-6">
           <FormInput
@@ -125,17 +119,18 @@ export const SignInForm: FC<SignInFormProps> = ({
           inputLabel={rememberMeCheckbox.description}
         />
 
-        <div className="mt-4 flex flex-col gap-1">
-          <FormButton
-            className="w-full"
-            type="submit"
-            color="text"
-            isLoading={isSubmitting || isLoading}
-            label={loginButton.ariaLabel.value}
-          >
-            {loginButton.text}
-          </FormButton>
-          <LastUsedIndicator method="email" />
+        <div className="mt-4">
+          <LastUsedIndicator method="email">
+            <FormButton
+              className="w-full"
+              type="submit"
+              color="text"
+              isLoading={isLoading}
+              label={loginButton.ariaLabel.value}
+            >
+              {loginButton.text}
+            </FormButton>
+          </LastUsedIndicator>
         </div>
 
         <span className="m-auto mt-3 flex w-full items-center justify-center text-xs text-neutral">

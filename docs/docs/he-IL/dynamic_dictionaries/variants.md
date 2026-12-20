@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-11-03
+updatedAt: 2026-12-07
 priority: 8
 title: "Variants: מבחני A/B ותוכן חלופי"
 description: "הצהר על חלופות תוכן בעלות שם באמצעות וריאציות (variants) של Intlayer עבור מבחני A/B, באנרים עונתיים, feature flags או ניסוח מותאם אישית למשתמש."
@@ -19,21 +19,24 @@ slugs:
   - concept
   - variants
 history:
+  - version: 9.10.0
+    date: 2026-12-07
+    changes: "תיעוד שיתוף chunks וטעינה ברינדור שרת של וריאציות"
   - version: 9.4.0
     date: 2026-08-22
     changes: "עדכון לארכיטקטורת Next.js >= 9.4.0"
-  - version: 9.0.0
-    date: 2026-06-12
-    changes: "שחרור תכונת הווריאציות (variants)"
-  - version: 9.1.0
-    date: 2026-06-26
-    changes: "כעת `variant` מקבל מחרוזת או אובייקט, מה שהיה בעבר `meta` / רשומות דינמיות מוצהר כעת כ-object variants"
-  - version: 9.1.1
-    date: 2026-07-31
-    changes: "וריאציה מצהירה רק על המפתחות שהיא דורסת; וריאציות שלא הוצהרו נופלות לערך ברירת המחדל"
   - version: 9.1.2
     date: 2026-08-04
     changes: "ספקים (Providers) מקבלים prop בשם `variant` סביבתי; בוררים מקבלים שרשרת העדפות סדורה"
+  - version: 9.1.1
+    date: 2026-07-31
+    changes: "וריאציה מצהירה רק על המפתחות שהיא דורסת; וריאציות שלא הוצהרו נופלות לערך ברירת המחדל"
+  - version: 9.1.0
+    date: 2026-06-26
+    changes: "כעת `variant` מקבל מחרוזת או אובייקט, מה שהיה בעבר `meta` / רשומות דינמיות מוצהר כעת כ-object variants"
+  - version: 9.0.0
+    date: 2026-06-12
+    changes: "שחרור תכונת הווריאציות (variants)"
 author: aymericzip
 ---
 
@@ -738,9 +741,9 @@ const dictionary = {
 export default dictionary;
 ```
 
-עיין ב[אופטימיזציית bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md) לפרטים על מצבי `static`, `dynamic` ו-`fetch`.
+במצב `dynamic`, כל וריאציה נשלחת כ-chunk משלה לכל locale, ווריאציות עם תוכן זהה (כמו `variant: ["school1", "school2"]`) חולקות chunk אחד. וריאציה שהמפתח לא מצהיר עליה טוענת את ה-chunk של `default`. בדף שעבר רינדור בשרת, הווריאציות שהדף קרא מגיעות יחד איתו, ראו [אופטימיזציית טעינה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/load_optimization.md).
 
-- [אופטימיזציית bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md)
+עיין ב[אופטימיזציית bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md) לפרטים על מצבי `static`, `dynamic` ו-`fetch`.
 
 ## תרחישי שימוש נפוצים
 

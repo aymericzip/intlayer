@@ -122,6 +122,7 @@ export {
   units,
 } from '@intlayer/core/formatters';
 export {
+  type AwaitableContent,
   getCondition,
   getDictionary,
   getDictionaryAsync,
@@ -131,6 +132,9 @@ export {
    */
   getEnumeration as getEnumerationContent,
   getIntlayer,
+  /**
+   * @deprecated `getIntlayer` is awaitable: use `await getIntlayer(key, locale)`.
+   */
   getIntlayerAsync,
   getNesting,
   getTranslation,
@@ -141,7 +145,16 @@ export {
 } from '@intlayer/core/interpreter';
 export type {
   GenerateSitemapOptions,
+  Href,
+  HrefObject,
+  Localize,
+  LocalizeContext,
+  LocalizedHref,
+  LocalizeMapper,
+  LocalizeOptions,
   SitemapUrlEntry,
+  StripRoutePrefix,
+  WithOptionalRoutePrefix,
 } from '@intlayer/core/localization';
 export {
   comparePaths,
@@ -167,6 +180,8 @@ export {
   localeMap,
   localeRecord,
   localeResolver,
+  localize,
+  localizeHref,
   normalizePath,
   validatePrefix,
 } from '@intlayer/core/localization';

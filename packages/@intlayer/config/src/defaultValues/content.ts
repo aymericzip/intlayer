@@ -27,6 +27,8 @@ export const EXCLUDED_PATHS = [
   '**/.tanstack/**',
   '**/.output/**',
   '**/.svelte-kit/**',
+  '**/*.test.*',
+  '**/*.spec.*',
 ];
 
 export const CONTENT_DIR = ['.'];

@@ -1,5 +1,5 @@
+import { describe, expect, it, vi } from 'bun:test';
 import { renderHook } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('@intlayer/config/built', () => {
   const config = {

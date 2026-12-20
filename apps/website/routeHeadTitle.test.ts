@@ -1,6 +1,6 @@
 /* @vitest-environment node */
+import { describe, expect, it } from 'bun:test';
 import { globSync, readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
 
 /**
  * The only keys TanStack Router reads from a route `head()` result. Anything

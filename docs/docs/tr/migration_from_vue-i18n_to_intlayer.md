@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-09-27
+updatedAt: 2026-12-09
 priority: 7
 title: "vue-i18n'den Intlayer'a geçiş"
 description: "Bir Vue veya Nuxt uygulamasını adım adım vue-i18n'den Intlayer'a taşıyın; hiçbir şeyi bozmamak için @intlayer/vue-i18n adaptörüyle başlayın."
@@ -96,9 +96,9 @@ Bu kılavuz, öncelikle **Strateji 1'i** (doğrudan eklenebilir uyumluluk adapt�
 Aşağıdaki adımlar, mevcut `vue-i18n` uygulamanızı hiçbir bileşen kodunu değiştirmeden Intlayer üzerinde çalıştırmak için gereken minimum işlemlerdir.
 
 <Steps>
-<Step number={1} title="Bağımlılıkları Kurun">
+<Step number={1} title="`intlayer init` ile hızlı kurulum">
 
-Temel Intlayer paketlerini ve uyumluluk adaptörünü kurun:
+Projenizin kök dizininde `init` komutunu çalıştırın:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -116,9 +116,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` bayrağı isteğe bağlıdır. Bir yapay zeka aracısıysanız `intlayer-cli init` kullanın.
+Komut `vue-i18n` kütüphanesini algılar ve bileşenlerinizi değiştirmeden Intlayer'ı arkasına bağlar:
 
-> Bu komut ortamınızı algılayacak ve gerekli paketleri yükleyecektir. Örneğin:
+- Intlayer'ı, `@intlayer/vue-i18n` adaptörünü ve `syncJSON` plugin'ini yükler
+- `vue-i18n` kütüphanesini `devDependencies` içine taşır, çünkü bundle'da onun yerini adaptör alır
+- mevcut mesaj dosyalarınızı gösteren `syncJSON` plugin'i ile `intlayer.config.ts` dosyasını oluşturur
+- `vueI18nVitePlugin` öğesini `vite.config.ts` dosyasına ekler
+- route'larınıza, provider'larınıza ve layout'larınıza dokunmaz
+
+`--interactive` ile isteğe bağlı araçlar da ekleyebilirsiniz: AI ile çeviri, GitHub Actions workflow'ları, agent skill'leri, MCP sunucusu, VS Code eklentisi ve CMS.
+
+> AI agent'ları ve CI job'ları prompt'lara yanıt veremez: `npx intlayer init` komutunu `--interactive` olmadan çalıştırın.
+
+Komut zaten kurulu olanı atlar, bu yüzden güvenle yeniden çalıştırabilirsiniz. Tüm seçenekler ve alt komutlar için [`init` komutu referansına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/init.md) bakın.
+
+- [`init` komutu referansı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/init.md)
+
+`init` komutunu çalıştırdıysanız 2-4. adımlar tamamlanmıştır: hızlı geçişi bitirmek için oluşturulan dosyaları kontrol edin.
+
+</Step>
+<Step number={2} title="Intlayer paketlerini yükleyin">
+
+Temel Intlayer paketlerini ve uyumluluk adaptörünü kurun:
 
 ```bash packageManager="npm"
 npm install intlayer vue-intlayer @intlayer/vue-i18n @intlayer/sync-json-plugin
@@ -139,7 +158,7 @@ bun add intlayer vue-intlayer @intlayer/vue-i18n @intlayer/sync-json-plugin
 > `vue-i18n`'i güvenle yüklü bırakabilirsiniz; uyumluluk adaptörü onu TypeScript türleri için `devDependency` / `peerDependency` olarak kullanır.
 
 </Step>
-<Step number={2} title="Intlayer'ı Yapılandırın">
+<Step number={3} title="Intlayer'ı Yapılandırın">
 
 `intlayer init` komutu başlangıç olarak bir `intlayer.config.ts` dosyası oluşturur. Bunu mevcut yerel ayarlarınıza (locales) uyacak şekilde güncelleyin ve mesaj dosyalarınızı `syncJSON` eklentisine işaret edin:
 
@@ -173,7 +192,7 @@ export default config;
 > **`source`**, bir dili JSON dosya yolunuza eşler. **`location`**, Intlayer izleyicisine (watcher) değişiklikler için hangi klasörü izlemesi gerektiğini söyler. `format: 'vue-i18n'` seçeneği, `vue-i18n` yer tutucularının (placeholder) doğru bir şekilde çözümlenmesini garanti eder.
 
 </Step>
-<Step number={3} title="Intlayer Eklentilerini Paketleyiciye (Bundler) Ekleyin">
+<Step number={4} title="Intlayer Eklentilerini Paketleyiciye (Bundler) Ekleyin">
 
 Mevcut bundler yapılandırmanızı uyumluluk eklentisiyle sarmalayın. Bu işlem, temel Intlayer eklentisini dâhil eder, içerik izlemeyi etkinleştirir ve en önemlisi **modül takma adları (alias) enjekte eder**. Böylece `import … from 'vue-i18n'` çağrıları derleme aşamasında şeffaf bir şekilde `@intlayer/vue-i18n` adresine yönlendirilir. Kaynak kodunda hiçbir değişiklik yapmanıza gerek yoktur.
 
@@ -189,7 +208,7 @@ export default defineConfig({
 });
 ```
 
-> `vueI18nVitePlugin()`, `vite-intlayer` altındaki normal `intlayer()` eklentisini sarmalar ve `vue-i18n` takma adlarını (alias) otomatik olarak ekler. Düzenli `intlayer()` `vite-intlayer` eklentisini kullanmak sözlükleri derler ancak alias **eklemez**; bu durumda içe aktarmaları manuel olarak `@intlayer/vue-i18n` olarak yeniden adlandırmanız gerekir (Adım 4'e bakın).
+> `vueI18nVitePlugin()`, `vite-intlayer` altındaki normal `intlayer()` eklentisini sarmalar ve `vue-i18n` takma adlarını (alias) otomatik olarak ekler. Düzenli `intlayer()` `vite-intlayer` eklentisini kullanmak sözlükleri derler ancak alias **eklemez**; bu durumda içe aktarmaları manuel olarak `@intlayer/vue-i18n` olarak yeniden adlandırmanız gerekir (Adım 5'e bakın).
 
 **Nuxt İçin:**
 
@@ -228,7 +247,7 @@ Hızlı geçiş bu kadar. Uygulamanız artık `vue-i18n` içe aktarmalarınız v
 Aşağıdaki adımlar isteğe bağlıdır ve kademeli olarak yapılabilir. Bunlar, görsel editör, CMS, türetilmiş (typed) içerik dosyaları, AI çeviri otomasyonu gibi Intlayer özelliklerinin tam kapsamlı kullanımını sağlar.
 
 <Steps>
-<Step number={4} title="İçe Aktarmaları Açıkça Yeniden Adlandırın (İsteğe Bağlı)" isOptional={true}>
+<Step number={5} title="İçe Aktarmaları Açıkça Yeniden Adlandırın (İsteğe Bağlı)" isOptional={true}>
 
 Intlayer eklentisi takma adlama (aliasing) işlemlerini bundler düzeyinde çoktan halleder. Bağımlılığı kaynak dosyalarınızda açık tutmayı tercih ederseniz, içe aktarma yollarını manuel olarak yeniden adlandırabilirsiniz:
 
@@ -240,7 +259,7 @@ Intlayer eklentisi takma adlama (aliasing) işlemlerini bundler düzeyinde çokt
 Bunlar **doğrudan değişimlerdir**; fonksiyon çağırma şeklinizde, argümanlarda veya dönüş türlerinde hiçbir değişiklik gerekmez.
 
 </Step>
-<Step number={5} title="AI Çeviri Otomasyonunu Etkinleştirin" isOptional={true}>
+<Step number={6} title="AI Çeviri Otomasyonunu Etkinleştirin" isOptional={true}>
 
 Intlayer yapılandırıldığında, eksik çevirileri otomatik olarak doldurmak için CLI'yı kullanabilirsiniz:
 

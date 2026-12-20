@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { intlayerSvelteExtract } from './svelte-intlayer-extract';
 
 // ── Shared test utilities ────────────────────────────────────────────────────
@@ -409,7 +409,7 @@ describe('intlayerSvelteExtract – onExtract callback', () => {
 
 // ─── Full component transformation snapshots ─────────────────────────────────
 // These tests document the exact before → after output.
-// Run `vitest --update-snapshots` to refresh.
+// Run `bun test --update-snapshots` to refresh.
 
 describe('transformation snapshot – Svelte', () => {
   it('transforms a component with template text, attributes and script strings', () => {
@@ -547,5 +547,33 @@ describe('intlayerSvelteExtract – ignore directives', () => {
     expect(result?.code).toContain("'John Doe'");
     expect(result?.code).not.toContain('johnDoe');
     expect(result?.code).toContain('welcomeHome');
+  });
+});
+
+describe('intlayerSvelteExtract – attribute predicate', () => {
+  it('passes the element name of each attribute', () => {
+    const seenElements: Array<string | undefined> = [];
+
+    const result = intlayerSvelteExtract(
+      `
+<SettingsRow hint="Applies to every window" />
+<div hint="Not a component prop"></div>
+`,
+      '/src/App.svelte',
+      {
+        packageName: 'svelte-intlayer',
+        dictionaryKey: 'app',
+        shouldExtract,
+        generateKey,
+        isTranslatableAttribute: (elementName, attributeName) => {
+          seenElements.push(elementName);
+          return attributeName === 'hint' && elementName === 'SettingsRow';
+        },
+      }
+    );
+
+    expect(seenElements).toEqual(['SettingsRow', 'div']);
+    expect(result?.code).toContain('hint={$content.appliesToEveryWindow}');
+    expect(result?.code).toContain('<div hint="Not a component prop"></div>');
   });
 });

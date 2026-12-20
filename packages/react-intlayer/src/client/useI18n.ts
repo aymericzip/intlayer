@@ -1,6 +1,6 @@
 'use client';
 
-import { getIntlayer } from '@intlayer/core/interpreter';
+import { readIntlayer } from '@intlayer/core/interpreter';
 import type { ValidDotPathsFor } from '@intlayer/core/transpiler';
 import type { GetSubPath } from '@intlayer/types/dictionary';
 import type {
@@ -46,7 +46,7 @@ export const useI18n = <
   // @ts-ignore Type instantiation is excessively deep and possibly infinite
   const dictionaryContent: DeepTransformContent<DictionaryRegistryContent<T>> =
     useMemo(
-      () => getIntlayer<T, L>(namespace, localeTarget as L),
+      () => readIntlayer<T, L>(namespace, localeTarget as L),
       [namespace, localeTarget]
     );
 

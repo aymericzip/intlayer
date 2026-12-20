@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-10-08
+updatedAt: 2026-12-08
 priority: 5
 title: getHTMLTextDir 函数文档 | intlayer
 description: "使用 getHTMLTextDir 获取语言的文字方向（ltr、rtl 或 auto），并设置 HTML 的 dir 属性。"
@@ -51,7 +51,7 @@ author: aymericzip
 ### 确定文本方向
 
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
-import { getHTMLTextDir } from "intlayer";
+import { getHTMLTextDir, Locales } from "intlayer";
 
 getHTMLTextDir(Locales.ENGLISH); // 输出: "ltr"
 getHTMLTextDir(Locales.FRENCH); // 输出: "ltr"

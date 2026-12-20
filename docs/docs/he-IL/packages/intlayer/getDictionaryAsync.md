@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-23
-updatedAt: 2026-11-03
+updatedAt: 2026-12-12
 priority: 5
 title: "תיעוד הפונקציה getDictionaryAsync | intlayer"
 description: "השתמש ב-getDictionaryAsync כדי לטעון שפה בודדת של מילון ולקרוא את התוכן המפוענח שלה, ללא שאר השפות."
@@ -22,6 +22,9 @@ slugs:
   - intlayer
   - getDictionaryAsync
 history:
+  - version: 9.11.0
+    date: 2026-12-12
+    changes: "שימוש ב-`await getIntlayer` במקום `getIntlayerAsync` שהוצא משימוש"
   - version: 9.4.0
     date: 2026-08-23
     changes: "תיעוד ראשוני"
@@ -38,9 +41,9 @@ author: aymericzip
 
 - [`getDictionary`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getDictionary.md)
 
-> בקוד האפליקציה בדרך כלל קוראים ל-[`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getIntlayerAsync.md), ולא לפונקציה זו. [תוספי הבנייה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md) משכתבים כל קריאת `getIntlayerAsync('key', locale)` לקריאת `getDictionaryAsync(loaderMap, 'key', locale)`. `getDictionaryAsync` מיוצאת עבור טוענים מותאמים אישית ועבור כלי פיתוח שבונים מפות טוענים משלהם.
+> בקוד האפליקציה בדרך כלל קוראים ל-[`await getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getIntlayer.md), ולא לפונקציה זו. [תוספי הבנייה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md) משכתבים כל קריאת `await getIntlayer('key', locale)` לקריאת `getDictionaryAsync(loaderMap, 'key', locale)`. `getDictionaryAsync` מיוצאת עבור טוענים מותאמים אישית ועבור כלי פיתוח שבונים מפות טוענים משלהם.
 
-- [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getIntlayerAsync.md)
+- [`await getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getIntlayer.md)
 - [תוספי הבנייה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md)
 
 **תכונות עיקריות:**
@@ -135,7 +138,7 @@ const promoBanner = await getDictionaryAsync(bannerLoaderMap, "banner", {
 
 ## פונקציות קשורות
 
-- [`getIntlayerAsync`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getIntlayerAsync.md)
+- [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getIntlayer.md)
 - [`getDictionary`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getDictionary.md)
 - [מילונים דינמיים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dynamic_dictionaries/index.md)
 

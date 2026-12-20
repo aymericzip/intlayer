@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'bun:test';
 import { retryManager } from './retryManager';
 
 vi.mock('./logger', () => ({ logger: vi.fn() }));

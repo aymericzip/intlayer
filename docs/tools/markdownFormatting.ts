@@ -12,6 +12,7 @@ export const EXCLUDED_GLOB_PATTEN: string[] = [
   '**/tools/**',
   '**/readme.md',
   '**/CLAUDE.md',
+  '**/AGENTS.md',
   '**/___*.md',
 ];
 

@@ -7,7 +7,7 @@ import {
 import { createFileRoute, redirect } from '@tanstack/react-router';
 import {
   defaultLocale,
-  getIntlayerAsync,
+  getIntlayer,
   getLocalizedUrl,
   localeMap,
 } from 'intlayer';
@@ -36,7 +36,7 @@ export const Route = createFileRoute('/{-$locale}/init')({
   loader: async ({ params }) => {
     const { locale } = params;
 
-    return { content: await getIntlayerAsync('setup-page', locale) };
+    return { content: await getIntlayer('setup-page', locale) };
   },
   staleTime: Infinity,
   head: ({ params, loaderData }) => {

@@ -207,7 +207,7 @@ const SITE_URL = "https://example.com";
 
 export const Route = createFileRoute("/{-$locale}/about")({
   head: ({ params }) => {
-    const { locale = defaultLocale } = params;
+    const { locale } = params;
     const url = `${SITE_URL}/about`;
 
     return {

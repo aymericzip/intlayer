@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-06
-updatedAt: 2026-09-27
+updatedAt: 2026-12-12
 priority: 9
 title: "Solid Start i18n - Uygulamanızı çevirmek için eksiksiz kılavuz"
 description: "SolidStart'ta Intlayer kurulumu: sunucuda render edilen locale yönlendirme, reaktif çevrilmiş içerik, hreflang ve çok dilli sitemap."
@@ -20,6 +20,15 @@ slugs:
   - solid-start
 applicationTemplate: https://github.com/aymericzip/intlayer-solid-start-template
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "Yerelleştirilmiş linkler ve navigasyon için `localize` kullanımı"
+  - version: 9.11.0
+    date: 2026-12-08
+    changes: "SolidStart'ın Solid 1.9 gerektirdiği netleştirildi"
+  - version: 9.8.2
+    date: 2026-11-18
+    changes: "Solid 1 ve Solid 2 desteğini belgele"
   - version: 9.1.3
     date: 2025-08-06
     changes: "İlk geçmiş"
@@ -119,9 +128,9 @@ Bir i18n çözümünden daha fazlası olan Intlayer, çevirmenler, reklam yazarl
 ## SolidStart Uygulamasında Intlayer Kurulumu İçin Adım Adım Kılavuz
 
 <Steps>
-<Step number={1} title="Bağımlılıkları Yükleyin">
+<Step number={1} title="`intlayer init` ile hızlı kurulum">
 
-npm kullanarak gerekli paketleri yükleyin:
+Projenizin kök dizininde `init` komutunu çalıştırın:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -139,9 +148,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` bayrağı isteğe bağlıdır. Yapay zeka ajanıysanız `intlayer-cli init` kullanın.
+Komut framework'ünüzü ve paket yöneticinizi algılar, ardından:
 
-> Bu komut ortamınızı algılayacak ve gerekli paketleri yükleyecektir. Örneğin:
+- stack'inize uygun Intlayer paketlerini yükler
+- `intlayer.config.ts` yapılandırma dosyasını oluşturur
+- Intlayer tiplerini `tsconfig.json` dosyasına, `.intlayer` klasörünü `.gitignore` dosyasına ekler
+- `intlayer()` plugin'ini `vite.config.ts` dosyasına ekler
+- projeniz ESLint, oxlint veya Prettier kullanıyorsa Intlayer lint ve Prettier plugin'lerini kaydeder
+
+`--interactive` ile ayrıca locale'in URL'lerinizde nasıl görüneceğini ve içeriğinizi nasıl tanımladığınızı sorar, ardından isteğe bağlı araçlar eklemenizi sağlar: AI ile çeviri, GitHub Actions workflow'ları, agent skill'leri, MCP sunucusu, VS Code eklentisi ve CMS.
+
+> AI agent'ları ve CI job'ları prompt'lara yanıt veremez: `npx intlayer init` komutunu `--interactive` olmadan çalıştırın.
+
+Komut zaten kurulu olanı atlar, bu yüzden güvenle yeniden çalıştırabilirsiniz. Tüm seçenekler ve alt komutlar için [`init` komutu referansına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/init.md) bakın.
+
+- [`init` komutu referansı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/init.md)
+
+`init` komutunu çalıştırdıysanız 2-4. adımlar tamamlanmıştır: oluşturulan dosyaları kontrol edin, locale'lerinizi `intlayer.config.ts` dosyasına ekleyin ve 5. adımla devam edin.
+
+</Step>
+<Step number={2} title="Intlayer paketlerini yükleyin">
+
+Paketleri paket yöneticinizle yükleyin:
 
 ```bash packageManager="npm"
 npm install intlayer solid-intlayer vite-intlayer
@@ -167,6 +195,8 @@ bun add intlayer solid-intlayer vite-intlayer
 
   Intlayer'ı Solid uygulamasıyla entegre eden paket. Solid uluslararasılaştırması için bağlam sağlayıcıları (context providers) ve hook'lar sunar.
 
+> `solid-intlayer`, aynı package ve aynı API ile hem Solid 1.9'u hem de Solid 2'yi destekler. SolidStart hâlâ Solid 1.9 gerektirdiği için bu kılavuz Solid 1 kullanır. SolidStart Solid 2'ye geçtiğinde Intlayer kodunuz aynı kalır.
+
 - **vite-intlayer**
 
   Intlayer'ı [Vite paketleyicisi](https://vite.dev/guide/why.html#why-bundle-for-production) ile entegre etmek için Vite eklentisini ve kullanıcının tercih ettiği yerel ayarı algılayan, çerezleri yöneten ve URL yönlendirmesini işleyen yerel ayar yönlendirme işleyicisini içerir.
@@ -174,7 +204,7 @@ bun add intlayer solid-intlayer vite-intlayer
 > Buradaki `vite-intlayer` yalnızca bir derleme zamanı konusu değil, aynı zamanda sunucu tarafı bir konudur: SolidStart'ın Nitro sunucusunun çalıştırdığı istek işleyicisini sağlar. Bunu `dependencies` içinde tutmak güvenli varsayılandır, yalnızca Nitro'nun işleyiciyi satır içine aldığı oluşturulmuş `.output` dizinini dağıtırsanız bunu `devDependencies` kısmına taşıyabilirsiniz.
 
 </Step>
-<Step number={2} title="Projenizin Yapılandırılması">
+<Step number={3} title="Projenizin Yapılandırılması">
 
 Uygulamanızın dillerini yapılandırmak için bir yapılandırma dosyası oluşturun:
 
@@ -212,7 +242,7 @@ export default config;
 - [yapılandırma dokümantasyonuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md)
 
 </Step>
-<Step number={3} title="Vite Yapılandırmanıza Intlayer'ı Entegre Edin">
+<Step number={4} title="Vite Yapılandırmanıza Intlayer'ı Entegre Edin">
 
 Intlayer eklentisini yapılandırmanıza ekleyin:
 
@@ -239,7 +269,7 @@ SolidStart [Nitro](https://nitro.build) üzerinde çalışır ve `intlayer()`, y
 - yerel ayar çerezi yanıta geri yazılır.
 
 </Step>
-<Step number={4} title="İçeriğinizi Bildirin">
+<Step number={5} title="İçeriğinizi Bildirin">
 
 Çevirileri depolamak için içerik bildirimlerinizi oluşturun ve yönetin:
 
@@ -314,7 +344,7 @@ export default homeContent;
 - [içerik bildirimi dokümantasyonuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/content_file.md)
 
 </Step>
-<Step number={5} title="Yerelleştirilmiş yönlendirme ekleyin">
+<Step number={6} title="Yerelleştirilmiş yönlendirme ekleyin">
 
 Bu adımın amacı, her dile kendi URL'sini vermektir; arama motorlarının dizine eklediği şey de budur.
 
@@ -357,7 +387,7 @@ export default function LocaleLayout(props: RouteSectionProps) {
 > `'prefix-all'` yönlendirme modunu kullanıyorsanız `[[locale]]` yerine `[locale]` (gerekli) kullanmayı tercih edin ve `'no-prefix'` veya `'search-params'` için segmenti tamamen kaldırın.
 
 </Step>
-<Step number={6} title="Yerel ayarı uygulamanıza sağlayın">
+<Step number={7} title="Yerel ayarı uygulamanıza sağlayın">
 
 URL, yerel ayar için tek doğruluk kaynağıdır: ara yazılım (middleware) isteği yerelleştirilmiş yoluna zaten yönlendirmiştir, bu nedenle kök düzende (root layout) yolu okumak sunucu oluşturma ile istemci hidrasyonunu (hydration) uyumlu tutar ve her istemci tarafı gezinmenin yerel ayarı ücretsiz olarak güncellemesini sağlar.
 
@@ -407,7 +437,7 @@ export default function App() {
 > `IntlayerProvider`, `locale` prop'una yanıt verir, bu nedenle JSX içinde erişimci çağrısı `locale()` geçirmek yeterlidir, Solid bunu bir getter'a derler ve URL değiştiğinde tüm ağaç yeni dilde yeniden işlenir.
 
 </Step>
-<Step number={7} title="Sunucuda HTML lang ve dir özniteliklerini ayarlayın">
+<Step number={8} title="Sunucuda HTML lang ve dir özniteliklerini ayarlayın">
 
 `<html>` öğesi, `Router` dışında `entry-server.tsx` tarafından işlenir. Bunun yerine yerel ayarı istek URL'sinden okuyun:
 
@@ -452,7 +482,7 @@ Arama motoru tarayıcıları (crawlers) artık ilk baytta doğru dili alır:
 ```
 
 </Step>
-<Step number={8} title="Sayfalarınızda Intlayer Kullanın">
+<Step number={9} title="Sayfalarınızda Intlayer Kullanın">
 
 Uygulamanız genelinde içerik sözlüklerinize erişin:
 
@@ -535,27 +565,95 @@ export default function Counter() {
 `plural()`, etkin yerel ayar için `Intl.PluralRules` aracılığıyla kategoriyi seçer, bu nedenle ikiden fazla çoğul biçimine sahip diller herhangi bir ekstra kod olmadan çalışır.
 
 </Step>
-<Step number={9} title="Yerelleştirilmiş Bir Bağlantı (Link) Bileşeni Oluşturun">
+<Step number={10} title="Yerelleştirilmiş Bir Bağlantı (Link) Bileşeni Oluşturun">
 
-İç URL'lere otomatik olarak geçerli dili ön ek olarak ekleyen özel bir `Link` bileşeni oluşturun:
+Üç yaklaşımdan birini seçin: küçük bir bileşen (en hafifi), `localize()` (router'ın tiplerini korur) veya plugin'in `navigation` seçeneği (import değişikliği gerektirmez, mevcut uygulamalar için).
+
+<Tabs group="localized-link">
+  <Tab label="Bileşen" value="component">
+
+Hedefini `localizeHref` ile yerelleştiren bir bileşen:
 
 ```tsx fileName="src/components/LocalizedLink.tsx" codeFormat="typescript"
-import { A, type AnchorProps } from "@solidjs/router";
-import { getLocalizedUrl } from "intlayer";
+import { A } from "@solidjs/router";
+import { localizeHref } from "intlayer";
+import type { ComponentProps } from "solid-js";
 import { useLocale } from "solid-intlayer";
-import type { ParentComponent } from "solid-js";
 
-export const LocalizedLink: ParentComponent<AnchorProps> = (props) => {
+export const LocalizedLink = (props: ComponentProps<typeof A>) => {
   const { locale } = useLocale();
 
-  const isExternal = () => /^[a-z][a-z0-9+.-]*:/i.test(props.href);
-
-  const localizedHref = () =>
-    isExternal() ? props.href : getLocalizedUrl(props.href, locale());
-
-  return <A {...props} href={localizedHref()} />;
+  return <A {...props} href={localizeHref(props.href, locale())} />;
 };
 ```
+
+- Harici linkler, göreli yollar (`#faq`, `../`) ve dosyalar (`/logo.png`) olduğu gibi kalır.
+
+Kodda hedefi aynı şekilde yerelleştirin. Aşağıdaki hook ile `navigate("/about")` `/fr/about` adresine gider:
+
+```tsx fileName="src/hooks/useLocalizedNavigate.ts" codeFormat="typescript"
+import { type NavigateOptions, useNavigate } from "@solidjs/router";
+import { localizeHref } from "intlayer";
+import { useLocale } from "solid-intlayer";
+
+export const useLocalizedNavigate = () => {
+  const navigate = useNavigate();
+  const { locale } = useLocale();
+
+  return (to: string, options?: Partial<NavigateOptions>) =>
+    navigate(localizeHref(to, locale()), options);
+};
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+`A` (`@solidjs/router`) bileşenini `localize` ile sarın: props ve tipler korunur, dahili URL'ler ise mevcut dile göre yerelleştirilir. `/about` bağlantısına tıklayan Fransızca konuşan bir kullanıcı `/fr/about` sayfasına gider.
+
+```tsx fileName="src/components/LocalizedLink.tsx" codeFormat="typescript"
+import { A } from "@solidjs/router";
+import { localize } from "solid-intlayer/navigation";
+
+export const LocalizedLink = localize(A);
+```
+
+- Harici linkler, göreli yollar (`#faq`, `../`) ve dosyalar (`/logo.png`) olduğu gibi kalır.
+- Başka bir dile link vermek için `locale` geçin: `<LocalizedLink href="/about" locale="es">` `/es/about` adresine gider.
+
+`localize` navigasyon hook'larını da sarar. Aşağıdaki hook ile `navigate("/about")` `/fr/about` adresine gider:
+
+```tsx fileName="src/hooks/useLocalizedNavigate.ts" codeFormat="typescript"
+import { useNavigate } from "@solidjs/router";
+import { localize } from "solid-intlayer/navigation";
+
+export const useLocalizedNavigate = localize(useNavigate);
+```
+
+  </Tab>
+  <Tab label="Plugin" value="plugin">
+
+`navigation` seçeneği, build sırasında yalnızca sizin kodunuzda `A`, `Navigate`, `useNavigate` (`@solidjs/router`) öğelerini yerelleştirir: import'lar değişmez ve `<A href="/about">` `/fr/about` adresine gider.
+
+```ts fileName="vite.config.ts"
+import { solidStart } from "@solidjs/start/config";
+import { nitro } from "nitro/vite";
+import { defineConfig } from "vite";
+import { intlayer } from "vite-intlayer";
+import { solidRouterNavigation } from "vite-intlayer/navigation";
+
+export default defineConfig({
+  plugins: [
+    solidStart(),
+    nitro(),
+    intlayer({ navigation: solidRouterNavigation() }),
+  ],
+});
+```
+
+Plugin ile linkler mevcut dili izler. Başka bir dile giden link için, örneğin bir dil değiştiricide, `localize()` ve onun `locale` prop'unu kullanın (önceki sekme).
+
+  </Tab>
+</Tabs>
 
 ```tsx fileName="src/components/Nav.tsx" codeFormat="typescript"
 import { useIntlayer } from "solid-intlayer";
@@ -579,7 +677,7 @@ export const Nav: Component = () => {
 Bir kez `href="/about"` yazmak artık etkin yerel ayara bağlı olarak `/about`, `/fr/about` veya `/es/about` üretir, sayfalarınızın hiçbir yerinde manuel ön ek eklemeye gerek kalmaz.
 
 </Step>
-<Step number={10} title="Bir Yerel Ayar Değiştirici (Locale Switcher) Bileşeni Oluşturun">
+<Step number={11} title="Bir Yerel Ayar Değiştirici (Locale Switcher) Bileşeni Oluşturun">
 
 Değiştiriciyi bir `<select>` yerine **gerçek bağlantılar (anchors)** olarak işleyin: geçerli sayfanın her dili, yeni bir sekmede açılabilen taranabilir bir bağlantı haline gelir ki bu yalnızca JavaScript ile çalışan bir denetimin sunamayacağı bir şeydir.
 
@@ -641,7 +739,7 @@ export const LocaleSwitcher: Component = () => {
 
 > Solid'de `useLocale` içindeki `locale` bir **signal erişimcisidir**. Mevcut değerini reaktif olarak okumak için `locale()` (parantezler ile) kullanın.
 >
-> `getLocaleName(localeItem)` her dili kendi dilinde işler, `English / Français / Español`. İsimleri şu anda görüntülenen dile çevirmek için ikinci bir bağımsız değişken geçirin: `getLocaleName(localeItem, locale())`, İngilizce'de `English / French / Spanish`, Fransızca'da `anglais / français / espagnol` verir.
+> `getLocaleName(localeItem)` her dili kendi dilinde işler, `English / Français / Español`. İsimleri şu anda görüntülenen dile çevirmek için ikinci bir bağımsız değişken geçirin: `getLocaleName(localeItem, locale())`, İngilizce'de `English / French / Spanish`, Fransızca'da `Anglais / Français / Espagnol` verir.
 >
 > `<A>` zaten geçerli URL ile eşleşen bağlantıda `aria-current="page"` ayarlar, bu nedenle bunun için eklenecek bir şey yoktur. `replace`, işlenen öznitelikten yönlendirici tarafından geri okunur: bir geçmiş girdisi eklemek yerine onu değiştirir, böylece tarayıcının "geri" düğmesi önceki dildeki aynı sayfaya değil, geçişten önce ziyaret edilen sayfaya geri döner.
 >
@@ -652,7 +750,7 @@ export const LocaleSwitcher: Component = () => {
 - [useLocale Hook Documentation | solid-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/solid-intlayer/useLocale.md)
 
 </Step>
-<Step number={11} title="Kurallı (canonical) ve hreflang bağlantılarını yayınlayın" isOptional={true}>
+<Step number={12} title="Kurallı (canonical) ve hreflang bağlantılarını yayınlayın" isOptional={true}>
 
 `hreflang` açıklamaları arama motorlarına `/about`, `/fr/about` ve `/es/about` sayfalarının farklı dillerdeki aynı sayfa olduğunu bildirir. `getMultilingualUrls`, yönlendirme modunuzu izleyerek bunları kurallı (yerel ayarsız) yoldan türetir, böylece hiçbir şey sabit kodlanmaz:
 
@@ -721,7 +819,7 @@ import { AlternateLinks } from "~/components/AlternateLinks";
 ```
 
 </Step>
-<Step number={12} title="Bulunamayan sayfaları yönetin" isOptional={true}>
+<Step number={13} title="Bulunamayan sayfaları yönetin" isOptional={true}>
 
 `src/routes` kökündeki bir splat rotası, yerel ayar segmentinin eşleşmediği her yolu yakalar, `matchFilters` tarafından reddedilen geçersiz yerel ayar ön ekleri dahil. Yerel ayar hala kök düzen aracılığıyla URL'den geldiği için 404 sayfası ziyaretçinin dilinde görüntülenir:
 
@@ -752,7 +850,7 @@ export default function NotFound() {
 | `/fr/nonexistent` | Fransızca `404` (`Page introuvable`)             |
 
 </Step>
-<Step number={13} title="Çok dilli bir sitemap (site haritası) oluşturun" isOptional={true}>
+<Step number={14} title="Çok dilli bir sitemap (site haritası) oluşturun" isOptional={true}>
 
 Intlayer'ın sitemap oluşturucusu, her yolu yerel ayar başına bir girişe genişletir ve aralarındaki `xhtml:link` alternatiflerini bağlar, böylece rotanın yalnızca kurallı, yerel ayarsız yolları listelemesi gerekir.
 
@@ -822,7 +920,7 @@ export const GET = () =>
 ```
 
 </Step>
-<Step number={14} title="Sunucu fonksiyonlarınızda yerel ayarı alın" isOptional={true}>
+<Step number={15} title="Sunucu fonksiyonlarınızda yerel ayarı alın" isOptional={true}>
 
 Mevcut yerel ayara bir sunucu fonksiyonu veya bir API rotası içinden erişmek isteyebilirsiniz.
 
@@ -865,7 +963,7 @@ export default function Page() {
 > Burada yalnızca `getLocale` fonksiyonuna güvenmeyin: yerel ayar çerezi yalnızca bir ziyaretçi etkin bir şekilde dil değiştirdiğinde yazılır, bu nedenle `/fr/...` adresine yapılan ilk ziyaret varsayılan yerel ayara çözümlenir.
 
 </Step>
-<Step number={15} title="Bileşenlerinizin içeriğini ayıklayın (extract)" isOptional={true}>
+<Step number={16} title="Bileşenlerinizin içeriğini ayıklayın (extract)" isOptional={true}>
 
 Mevcut bir kod tabanınız varsa binlerce dosyayı dönüştürmek zaman alabilir.
 
@@ -932,7 +1030,7 @@ yarn intlayer extract
 bun x intlayer extract
 ```
 
-> 5. adımda açıklanan nedenden dolayı, sayfalarınızın oluşturulan içerik dosyalarını daha sonra `src/routes` dışına taşıyın.
+> 6. adımda açıklanan nedenden dolayı, sayfalarınızın oluşturulan içerik dosyalarını daha sonra `src/routes` dışına taşıyın.
 
  </Tab>
  <Tab value='Babel derleyicisi'>
@@ -988,7 +1086,7 @@ bun run build # Veya bun run dev
 </Tabs>
 
 </Step>
-<Step number={16} title="TypeScript'i Yapılandırın">
+<Step number={17} title="TypeScript'i Yapılandırın">
 
 Intlayer, TypeScript'in avantajlarından yararlanmak ve kod tabanınızı daha güçlü hale getirmek için modül artırma (module augmentation) kullanır.
 
@@ -1039,7 +1137,7 @@ node .output/server/index.mjs
 | `GET /fr/nonexistent`                     | `404` Fransızca                        |
 | `GET /sitemap.xml`                        | `200`, çok dilli XML site haritası     |
 
-Bir sayfayı işleyen satırlar `vite dev` altında aynı şekilde davranır. Üç yönlendirme satırı, işleyiciyi kendiniz bir ara yazılım (middleware) olarak kaydetmediğiniz sürece yalnızca oluşturulmuş bir sunucu için geçerlidir, 3. adıma bakın.
+Bir sayfayı işleyen satırlar `vite dev` altında aynı şekilde davranır. Üç yönlendirme satırı, işleyiciyi kendiniz bir ara yazılım (middleware) olarak kaydetmediğiniz sürece yalnızca oluşturulmuş bir sunucu için geçerlidir, 4. adıma bakın.
 
 > Geliştirme sunucusunu Bun (`bun --bun vite dev`) yerine Node (`vite dev`) üzerinde çalıştırın: SolidStart'ın SSR'ı şu anda Bun çalışma zamanında `Expected a Response object, but received 'NodeResponse'` hatasıyla başarısız oluyor. Bu Intlayer ile ilgili değildir, düz şablonda da tekrarlanır, ve yalnızca geliştirme sunucusunu etkiler, `vite build` komutunu etkilemez.
 
@@ -1091,6 +1189,13 @@ Daha ileri gitmek için [görsel editör](https://github.com/aymericzip/intlayer
 
 <FAQ>
 
+<Question title="Intlayer Solid 2'yi destekliyor mu?">
+
+Evet. `solid-intlayer`, aynı paketten ve aynı API ile (`IntlayerProvider`, `useIntlayer`, `useLocale` vb.) Solid 1.9 ve Solid 2 ile çalışır. Kurulu `solid-js` sürümünü çalışma zamanında algılar ve uygun primitive'leri kullanır, örneğin dinamik sözlükler için Solid 1'de `<Suspense>`, Solid 2'de `<Loading>`. Hangi Solid sürümünü kullanacağınıza framework'ünüz karar verir, Intlayer da ona uyar. Eksiksiz bir Solid 2 kurulumu [Vite + Solid örneğinde](https://github.com/aymericzip/intlayer/tree/main/examples/vite-solid-app) bulunur.
+
+- [Vite + Solid örneği](https://github.com/aymericzip/intlayer/tree/main/examples/vite-solid-app)
+
+</Question>
 <Question title="Solid Start uygulamasını uluslararasılaştırmak için hangi farklı çözümler mevcuttur?">
 
 - **`@solid-primitives/i18n`**: sinyallere dayalı düz bir sözlük, SSR desteği sınırlı.
@@ -1154,7 +1259,7 @@ Beş araç, hepsi isteğe bağlı:
 </Question>
 <Question title="Intlayer Solid Start sunucu tarafı render (SSR) ile çalışır mı?">
 
-Evet. İçerik SSR sırasında çözümlenir ve adım 16 yerel başına statik HTML üreten ön render yapılandırmasını kapsar.
+Evet. 7. adım locale'i sunucu tarafında uygulamaya sağlar, 8. adım da `lang` ve `dir` niteliklerini orada ayarlar; böylece ilk HTML yanıtı doğru dili zaten içerir. Arama motoru botları ve sosyal medya önizleme botları da tam olarak bu yanıtı okur.
 
 </Question>
 <Question title="Yereli değiştirmek tüm uygulamamı yeniden render eder mi?">
@@ -1169,7 +1274,7 @@ Yerel site haritasında `generateSitemap` veya `getMultilingualUrls` kullanarak 
 </Question>
 <Question title="Yerelleştirilmiş rotalarda 404 sayfalarını nasıl yönetirim?">
 
-Adım 14 bunu kapsar. `validatePrefix`, URL'nin yerel segmentinin geçerli olup olmadığını kontrol eder, böylece `/xx/about` gibi hatalı rotalar 404 döner.
+Adım 13 bunu kapsar. `validatePrefix`, URL'nin yerel segmentinin geçerli olup olmadığını kontrol eder, böylece `/xx/about` gibi hatalı rotalar 404 döner.
 
 </Question>
 <Question title="URL'ye yerel koymak zorunda mıyım?">

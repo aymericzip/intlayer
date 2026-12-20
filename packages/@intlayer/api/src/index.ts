@@ -6,6 +6,7 @@ export * from './getIntlayerAPI/ai';
 export * from './getIntlayerAPI/analytics';
 export * from './getIntlayerAPI/asset';
 export * from './getIntlayerAPI/audit';
+export * from './getIntlayerAPI/blogComment';
 export * from './getIntlayerAPI/bitbucket';
 export * from './getIntlayerAPI/codeberg';
 export * from './getIntlayerAPI/dictionary';

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-11-03
+updatedAt: 2026-12-08
 priority: 8
 title: "קובצי הצהרת תוכן לפי שפה (Per-Locale Content Declaration Files)"
 description: "גלו כיצד להצהיר על תוכן לפי שפה ב-Intlayer. עקבו אחר התיעוד כדי להבין את הפורמטים השונים ותרחישי השימוש."
@@ -49,7 +49,7 @@ Intlayer תומך בשתי דרכים להצהרת תוכן רב-לשוני:
 ניתן לפצל תרגומים לקובצי שפה נפרדים על ידי ציון השדה `locale`:
 
 ```tsx fileName="hello-world.en.content.ts" contentDeclarationFormat=["typescript", "esm", "cjs"]
-import { t, Locales, type Dictionary } from "intlayer";
+import { Locales, type Dictionary } from "intlayer";
 
 const helloWorldContent = {
   key: "hello-world",
@@ -61,7 +61,7 @@ export default helloWorldContent;
 ```
 
 ```tsx fileName="hello-world.es.content.ts" contentDeclarationFormat={["typescript", "esm"]}
-import { t, Locales, type Dictionary } from "intlayer";
+import { Locales, type Dictionary } from "intlayer";
 
 const helloWorldContent = {
   key: "hello-world",
@@ -207,7 +207,7 @@ module.exports = helloWorldContent;
 להלן קובץ הצהרת תוכן רב-לשוני:
 
 ```tsx fileName="Components/MyComponent/index.content.ts"
-import { t, type Dictionary } from "intlayer";
+import { Locales, type Dictionary } from "intlayer";
 
 const helloWorldContent = {
   key: "hello-world",

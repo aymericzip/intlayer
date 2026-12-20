@@ -8,6 +8,7 @@ import { createRule } from '../utils/createRule';
 import {
   type DictionaryUsage,
   getDuplicateDeclarations,
+  getFallbackFieldPaths,
   getProjectConfiguration,
   getProjectUsageIndex,
   type ProjectUsageIndex,
@@ -76,6 +77,35 @@ const hasReportedAncestor = (
   }
 
   return false;
+};
+
+/**
+ * The recorded usage of a declaration, extended with the fields i18next may
+ * read through `fallbackNS`: `t('actions.save')` under a namespace lacking
+ * `actions` reads it from whichever fallback dictionary declares it.
+ *
+ * @param declaration - The linted dictionary declaration.
+ * @param index - The project usage index.
+ */
+const getUsageWithFallbackReads = (
+  declaration: ContentDeclaration,
+  index: ProjectUsageIndex
+): DictionaryUsage | undefined => {
+  const recordedUsage = index.byDictionaryKey.get(declaration.dictionaryKey);
+  const fallbackFieldPaths = getFallbackFieldPaths(
+    declaration.fields.map((field) => field.path),
+    index.unresolvedFieldPaths
+  );
+
+  if (fallbackFieldPaths.size === 0) return recordedUsage;
+
+  return {
+    usedFieldPaths: new Set([
+      ...(recordedUsage?.usedFieldPaths ?? []),
+      ...fallbackFieldPaths,
+    ]),
+    tracksEveryField: recordedUsage?.tracksEveryField ?? false,
+  };
 };
 
 /**
@@ -225,7 +255,7 @@ export const noUnusedContent = createRule<
         stripModuleExtension(context.filename)
       );
 
-      const usage = index.byDictionaryKey.get(declaration.dictionaryKey);
+      const usage = getUsageWithFallbackReads(declaration, index);
 
       if (!usage) {
         if (reportUnusedDictionaries && !isImportedDirectly) {

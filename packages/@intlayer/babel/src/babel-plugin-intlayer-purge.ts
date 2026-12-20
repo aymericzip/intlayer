@@ -4,6 +4,7 @@ import type { PluginObject, PluginPass } from '@babel/core';
 import { transformSync } from '@babel/core';
 import type * as BabelTypes from '@babel/types';
 import * as ANSIColors from '@intlayer/config/colors';
+import { DYNAMIC_DICTIONARIES_JSON_SUBDIR } from '@intlayer/config/defaultValues';
 import {
   colorize,
   colorizeKey,
@@ -14,20 +15,24 @@ import type { NestedFieldReferences } from '@intlayer/core/dictionaryManipulator
 import { formatPath } from '@intlayer/engine/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import {
-  buildNestedRenameMapFromContent,
+  buildNestedRenameMapFromDictionary,
   getNestedRenameEntryAtPath,
 } from './babel-plugin-intlayer-field-rename';
 import {
   type CompatCallerConfig,
   createPruneContext,
+  type DictionaryFieldNames,
   makeUsageAnalyzerBabelPlugin,
   type NestedRenameMap,
   type PruneContext,
+  preserveCollectionListReads,
+  preserveFallbackNamespaceFields,
   preserveNestedDictionaryFields,
+  readTopLevelFieldNames,
 } from './babel-plugin-intlayer-usage-analyzer';
 import { extractScriptBlocks } from './extractScriptBlocks';
 import {
-  BABEL_PARSER_OPTIONS,
+  getBabelParserOptions,
   getUsageCheckRegex,
   SOURCE_FILE_REGEX,
 } from './transformers';
@@ -103,6 +108,21 @@ export type PurgePluginOptions = {
    * names, so they must survive purging and must never be renamed.
    */
   nestedDictionaryReferences?: Map<string, NestedFieldReferences>;
+
+  /**
+   * Top-level field names of every dictionary. With compat callers, a field
+   * a `t()` key reads but its namespace lacks may be served by a fallback
+   * namespace (i18next `fallbackNS`), so it is kept in every dictionary
+   * declaring it.
+   */
+  dictionaryFieldNames?: DictionaryFieldNames;
+
+  /**
+   * Keys of the collections (dictionaries declaring `item`). A collection
+   * read as a list (`items.map(…)`) is never purged, since its item fields are
+   * read in callbacks the analysis does not follow.
+   */
+  collectionDictionaryKeys?: ReadonlySet<string>;
 
   /**
    * Per-dictionary import-mode overrides, keyed by dictionary `key`.
@@ -190,6 +210,48 @@ const isPlainRecord = (value: unknown): value is Record<string, unknown> =>
 type PruneResult = {
   prunedDictionary: CompiledDictionaryJson;
   wasRecognised: boolean;
+};
+
+/** Whether a compiled JSON is a qualified group (content keyed by entry id). */
+const isQualifiedGroupJson = (dictionary: Record<string, unknown>): boolean =>
+  Array.isArray(dictionary.qualifierTypes) && isPlainRecord(dictionary.content);
+
+/**
+ * Prunes every entry of a qualified group with `pruneEntry`, keeping the
+ * composite ids (and the group's `qualifierTypes` / `metadata`) intact.
+ */
+const pruneQualifiedGroupContent = (
+  dictionary: CompiledDictionaryJson,
+  usedFieldNames: Set<string>,
+  pruneEntry: (
+    entry: CompiledDictionaryJson,
+    usedFieldNames: Set<string>
+  ) => PruneResult
+): PruneResult => {
+  const prunedEntries: Record<string, unknown> = {};
+
+  for (const [entryId, entryContent] of Object.entries(
+    dictionary.content as Record<string, unknown>
+  )) {
+    const { prunedDictionary, wasRecognised } = pruneEntry(
+      {
+        key: dictionary.key,
+        content: entryContent as CompiledDictionaryJson['content'],
+      },
+      usedFieldNames
+    );
+
+    if (!wasRecognised) {
+      return { prunedDictionary: dictionary, wasRecognised: false };
+    }
+
+    prunedEntries[entryId] = prunedDictionary.content;
+  }
+
+  return {
+    prunedDictionary: { ...dictionary, content: prunedEntries },
+    wasRecognised: true,
+  };
 };
 
 /** Returns a copy of `record` keeping only the keys listed in `usedFieldNames`. */
@@ -334,15 +396,42 @@ const renameContentRecursively = (
  * only the keys inside `content` while leaving top-level metadata untouched.
  */
 const applyFieldRenameToDict = (
-  dict: Record<string, unknown>,
+  dictionary: Record<string, unknown>,
   renameMap: NestedRenameMap
 ): Record<string, unknown> => {
-  const content = dict.content;
+  const content = dictionary.content;
   if (!content || typeof content !== 'object' || Array.isArray(content))
-    return dict;
+    return dictionary;
+
+  // A qualified group keys its content (and metadata) by composite id: rename
+  // inside each entry, never the ids themselves.
+  if (isQualifiedGroupJson(dictionary)) {
+    const renameEntries = (entries: unknown): unknown =>
+      isPlainRecord(entries)
+        ? Object.fromEntries(
+            Object.entries(entries).map(([entryId, entryNode]) => [
+              entryId,
+              renameContentRecursively(entryNode, renameMap),
+            ])
+          )
+        : entries;
+
+    return {
+      ...dictionary,
+      content: renameEntries(content),
+      ...(dictionary.metadata !== undefined && {
+        metadata: renameEntries(dictionary.metadata),
+      }),
+    };
+  }
+
+  // Metadata is read through the same (renamed) call sites as the content.
   return {
-    ...dict,
+    ...dictionary,
     content: renameContentRecursively(content, renameMap),
+    ...(dictionary.metadata !== undefined && {
+      metadata: renameContentRecursively(dictionary.metadata, renameMap),
+    }),
   };
 };
 
@@ -362,7 +451,7 @@ const analyzeCodeBlockSync = (
     transformSync(code, {
       filename: sourceFilePath,
       plugins: [makeUsageAnalyzerBabelPlugin(pruneContext, { compatCallers })],
-      parserOpts: BABEL_PARSER_OPTIONS,
+      parserOpts: getBabelParserOptions(sourceFilePath),
       babelrc: false,
       configFile: false,
       ast: false,
@@ -431,21 +520,23 @@ const buildRenameMapsSynchronously = (
     if (pruneContext.dictionariesSkippingFieldRename.has(dictionaryKey))
       continue;
 
-    let dictionaryContent: unknown = null;
+    let compiledDictionary: unknown = null;
 
     const staticJsonPath = join(dictionariesDir, `${dictionaryKey}.json`);
     if (existsSync(staticJsonPath)) {
       try {
-        const raw = readFileSync(staticJsonPath, 'utf-8');
-        const parsed = JSON.parse(raw) as Record<string, unknown>;
-        dictionaryContent = parsed.content;
+        compiledDictionary = JSON.parse(readFileSync(staticJsonPath, 'utf-8'));
       } catch {
         // Fall through to dynamic dict.
       }
     }
 
-    if (!dictionaryContent) {
-      const dynamicDirPath = join(dynamicDictionariesDir, dictionaryKey);
+    if (!compiledDictionary) {
+      const dynamicDirPath = join(
+        dynamicDictionariesDir,
+        DYNAMIC_DICTIONARIES_JSON_SUBDIR,
+        dictionaryKey
+      );
       if (existsSync(dynamicDirPath)) {
         try {
           const localeFiles = readdirSync(dynamicDirPath);
@@ -453,12 +544,9 @@ const buildRenameMapsSynchronously = (
             file.endsWith('.json')
           );
           if (firstJsonFile) {
-            const raw = readFileSync(
-              join(dynamicDirPath, firstJsonFile),
-              'utf-8'
+            compiledDictionary = JSON.parse(
+              readFileSync(join(dynamicDirPath, firstJsonFile), 'utf-8')
             );
-            const parsed = JSON.parse(raw) as Record<string, unknown>;
-            dictionaryContent = parsed.content;
           }
         } catch {
           // Dictionary not readable – skip rename for this key.
@@ -466,9 +554,10 @@ const buildRenameMapsSynchronously = (
       }
     }
 
-    if (!dictionaryContent) continue;
+    const nestedRenameMap =
+      buildNestedRenameMapFromDictionary(compiledDictionary);
 
-    const nestedRenameMap = buildNestedRenameMapFromContent(dictionaryContent);
+    if (!nestedRenameMap) continue;
 
     // Preserve children of opaque values to avoid breaking child components.
     const opaqueFieldMap =
@@ -531,25 +620,6 @@ const buildRenameMapsSynchronously = (
 };
 
 // ── Dictionary file writing ───────────────────────────────────────────────────
-
-/**
- * Names of the top-level content fields of a compiled dictionary, whatever
- * shape its `content` uses.  Used to report which fields the purge removed.
- */
-const readContentFieldNames = (
-  content: CompiledDictionaryJson['content']
-): string[] => {
-  // Shape A – fields live inside each locale object.
-  if (isTranslationNode(content)) {
-    const firstLocaleValue = Object.values(content.translation)[0];
-    return isPlainRecord(firstLocaleValue) ? Object.keys(firstLocaleValue) : [];
-  }
-
-  // Shape B / dynamic – flat content record.
-  if (isPlainRecord(content)) return Object.keys(content);
-
-  return [];
-};
 
 /**
  * Running totals of the purge, reported once the whole pipeline is done.
@@ -622,11 +692,20 @@ const processDictionaryFile = (
         dictionaryKind === 'static'
           ? pruneStaticDictionaryContent
           : pruneDynamicDictionaryContent;
-      const originalFieldNames = readContentFieldNames(parsedDict.content);
-      const { prunedDictionary, wasRecognised } = pruneDictionaryContent(
-        parsedDict,
-        fieldUsage
-      );
+      const isQualifiedGroup = isQualifiedGroupJson(parsedDict);
+      const originalFieldNames =
+        readTopLevelFieldNames(
+          isQualifiedGroup
+            ? Object.values(parsedDict.content)[0]
+            : parsedDict.content
+        ) ?? [];
+      const { prunedDictionary, wasRecognised } = isQualifiedGroup
+        ? pruneQualifiedGroupContent(
+            parsedDict,
+            fieldUsage,
+            pruneStaticDictionaryContent
+          )
+        : pruneDictionaryContent(parsedDict, fieldUsage);
       if (!wasRecognised) {
         pruneContext.dictionariesWithEdgeCases.add(dictionaryKey);
         logger(
@@ -704,14 +783,20 @@ const processDictionaryFile = (
 
   if (!modified) return;
 
+  // Minified output ships only what the runtime reads: the group dimensions of
+  // a qualified dictionary and the metadata (`{ metadataOnly: true }`) stay.
   const outputDict = shouldMinify
-    ? dictionaryKind === 'static'
-      ? { key: parsedDict.key, content: parsedDict.content }
-      : {
-          key: parsedDict.key,
-          content: parsedDict.content,
-          locale: parsedDict.locale,
-        }
+    ? {
+        key: parsedDict.key,
+        ...(parsedDict.qualifierTypes !== undefined && {
+          qualifierTypes: parsedDict.qualifierTypes,
+        }),
+        content: parsedDict.content,
+        ...(parsedDict.metadata !== undefined && {
+          metadata: parsedDict.metadata,
+        }),
+        ...(dictionaryKind === 'dynamic' && { locale: parsedDict.locale }),
+      }
     : parsedDict;
 
   try {
@@ -750,25 +835,35 @@ const processAllDictionaryFiles = (
     }
   }
 
-  if (existsSync(dynamicDictionariesDir)) {
-    for (const keyDir of readdirSync(dynamicDictionariesDir)) {
-      const keyDirPath = join(dynamicDictionariesDir, keyDir);
-      try {
-        for (const localeFile of readdirSync(keyDirPath)) {
-          if (!localeFile.endsWith('.json')) continue;
-          processDictionaryFile(
-            join(keyDirPath, localeFile),
-            'dynamic',
-            pruneContext,
-            shouldPurge,
-            shouldMinify,
-            logger,
-            stats
-          );
-        }
-      } catch {
-        // Unreadable key directory – skip.
-      }
+  // Per-locale chunks: `json/<key>/<locale>.json`, and for a collection or a
+  // variant `json/<key>/<…entry segments>/<locale>.json`.
+  const dynamicJsonDir = join(
+    dynamicDictionariesDir,
+    DYNAMIC_DICTIONARIES_JSON_SUBDIR
+  );
+
+  if (existsSync(dynamicJsonDir)) {
+    let relativeFilePaths: string[] = [];
+    try {
+      relativeFilePaths = readdirSync(dynamicJsonDir, {
+        recursive: true,
+        encoding: 'utf8',
+      });
+    } catch {
+      // Unreadable directory – skip.
+    }
+
+    for (const relativeFilePath of relativeFilePaths) {
+      if (!relativeFilePath.endsWith('.json')) continue;
+      processDictionaryFile(
+        join(dynamicJsonDir, relativeFilePath),
+        'dynamic',
+        pruneContext,
+        shouldPurge,
+        shouldMinify,
+        logger,
+        stats
+      );
     }
   }
 
@@ -871,6 +966,8 @@ export const runIntlayerPurgePipeline = (
     componentFilesList,
     dictionaryKeyToImportModeMap,
     nestedDictionaryReferences,
+    dictionaryFieldNames,
+    collectionDictionaryKeys,
     compatCallers,
     logConfig,
   } = options;
@@ -909,6 +1006,17 @@ export const runIntlayerPurgePipeline = (
   // maps are built so nest targets are excluded from field renaming.
   if (nestedDictionaryReferences) {
     preserveNestedDictionaryFields(pruneContext, nestedDictionaryReferences);
+  }
+
+  // Phase 1.55: Keep fields compat keys may reach through a fallback
+  // namespace — also before the rename maps, which must skip them.
+  if (compatCallers?.length && dictionaryFieldNames) {
+    preserveFallbackNamespaceFields(pruneContext, dictionaryFieldNames);
+  }
+
+  // Phase 1.57: Keep every field of a collection read as a list.
+  if (collectionDictionaryKeys) {
+    preserveCollectionListReads(pruneContext, collectionDictionaryKeys);
   }
 
   // Phase 1.6: Warn about the dictionaries the analysis could not follow.

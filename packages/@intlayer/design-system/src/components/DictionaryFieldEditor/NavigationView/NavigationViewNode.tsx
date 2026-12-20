@@ -2,6 +2,11 @@ import { Accordion, type AccordionProps } from '@components/Accordion';
 import { Button } from '@components/Button';
 import { useLocaleSwitcherContent } from '@components/LocaleSwitcherContentDropDown';
 import {
+  useEditedContentActions,
+  useEditorLocale,
+  useFocusUnmergedDictionary,
+} from '@editor/index';
+import {
   type ReorderProps,
   useDragReorder,
   VERTICAL_DROP_ZONE_CLASS_NAME,
@@ -13,11 +18,6 @@ import {
   getNodeType,
 } from '@intlayer/core/dictionaryManipulator';
 import { isSameKeyPath } from '@intlayer/core/utils';
-import {
-  useEditedContentActions,
-  useEditorLocale,
-  useFocusUnmergedDictionary,
-} from '@intlayer/editor-react';
 import type { LocalDictionaryId } from '@intlayer/types/dictionary';
 import type { KeyPath } from '@intlayer/types/keyPath';
 import * as NodeTypes from '@intlayer/types/nodeType';
@@ -28,6 +28,7 @@ import { type FC, type ReactNode, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { getIsEditableSection } from '../getIsEditableSection';
 import { useFieldReorder } from '../useFieldReorder';
+import { getArrayItemLabel } from './getArrayItemLabel';
 
 export const traceKeys: string[] = ['filePath', 'id', 'nodeType'];
 
@@ -218,6 +219,8 @@ export const NavigationViewNode: FC<NodeWrapperProps> = ({
             ];
 
             const isEditableSubSection = getIsEditableSection(subSection);
+            const itemLabel =
+              getArrayItemLabel(subSection, currentLocale) ?? `Item ${index}`;
 
             if (isEditableSubSection) {
               return (
@@ -234,7 +237,7 @@ export const NavigationViewNode: FC<NodeWrapperProps> = ({
                     IconRight={ChevronRight}
                     isActive={getIsSelected(childKeyPath)}
                   >
-                    Item {index}
+                    {itemLabel}
                   </Button>
                 </ReorderableItem>
               );
@@ -247,7 +250,7 @@ export const NavigationViewNode: FC<NodeWrapperProps> = ({
               >
                 <GatedAccordion
                   label={`${goToField.label.value} ${index}`}
-                  header={`Item ${index}`}
+                  header={itemLabel}
                   isActive={getIsSelected(childKeyPath)}
                   onClick={() => setFocusedContentKeyPath(childKeyPath)}
                 >

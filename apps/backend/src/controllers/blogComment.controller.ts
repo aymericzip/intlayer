@@ -1,45 +1,68 @@
+import type {
+  BlogCommentAdminItem,
+  BlogCommentAPI,
+  BlogCommentLike,
+  BlogCommentPublicAPI,
+  BlogCommentRoutes,
+} from '@intlayer/backend-contract/blogComment';
+import { logger } from '@logger';
 import * as blogCommentService from '@services/blogComment.service';
+import { sendEmail } from '@services/email.service';
+import type { ContractRequest } from '@utils/contract/registerContractRoutes';
 import { type AppError, ErrorHandler } from '@utils/errors';
 import {
-  formatPaginatedResponse,
-  formatResponse,
-  type PaginatedResponse,
-  type ResponseData,
-} from '@utils/responseData';
+  mapBlogCommentToAPI,
+  mapBlogCommentToPublicAPI,
+} from '@utils/mapper/blogComment';
+import { formatPaginatedResponse, formatResponse } from '@utils/responseData';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { t } from 'fastify-intlayer';
-import type {
-  BlogCommentAPI,
-  BlogCommentPublicAPI,
-  BlogCommentStatus,
-} from '@/types/blogComment.types';
 
-export type SubmitBlogCommentBody = {
-  blogSlug: string;
-  authorName: string;
-  authorEmail: string;
-  content: string;
-};
+/** Recipient of the internal moderation notifications. */
+const ADMIN_NOTIFICATION_EMAIL = 'admin@intlayer.org';
 
-export type UpdateBlogCommentStatusBody = {
-  status: BlogCommentStatus;
-};
-
-export type SubmitBlogCommentResult = ResponseData<BlogCommentPublicAPI>;
-export type GetBlogCommentsResult = ResponseData<BlogCommentPublicAPI[]>;
-export type GetAdminBlogCommentsResult = PaginatedResponse<BlogCommentAPI>;
-export type UpdateBlogCommentStatusResult = ResponseData<BlogCommentAPI>;
+/** True when the request comes from an Intlayer super admin. */
+const isSuperAdmin = (request: FastifyRequest): boolean =>
+  Boolean(request.session?.roles?.includes('admin'));
 
 /**
- * Public — submits a comment for a blog post (stored as "pending").
+ * Emails the Intlayer team about a new comment waiting for moderation.
+ * Fire-and-forget: a mailer failure never fails the submission.
+ */
+const notifyAdminOfNewComment = (
+  comment: BlogCommentAPI,
+  parentAuthorName?: string
+): void => {
+  const moderationURL = new URL('/admin/blog-comments', process.env.APP_URL);
+  moderationURL.searchParams.set('status', 'pending');
+  moderationURL.searchParams.set('blogSlug', comment.blogSlug);
+
+  void sendEmail({
+    type: 'blogCommentSubmitted',
+    to: ADMIN_NOTIFICATION_EMAIL,
+    blogSlug: comment.blogSlug,
+    authorName: comment.authorName,
+    authorEmail: comment.authorEmail,
+    content: comment.content,
+    parentAuthorName,
+    postLink: `${process.env.WEBSITE_URL}/blog/${comment.blogSlug}`,
+    moderationLink: moderationURL.toString(),
+  }).catch((error) =>
+    logger.error('Failed to send blog comment notification email', error)
+  );
+};
+
+/**
+ * Public — submits a comment or a reply (stored as "pending") and emails
+ * the Intlayer team.
  */
 export const submitBlogComment = async (
-  request: FastifyRequest<{ Body: SubmitBlogCommentBody }>,
+  request: ContractRequest<BlogCommentRoutes['submitBlogComment']>,
   reply: FastifyReply
 ): Promise<void> => {
-  const { blogSlug, authorName, authorEmail, content } = request.body;
+  const { blogSlug, parentId, authorName, authorEmail, content } = request.body;
 
-  if (!blogSlug || !authorName || !authorEmail || !content) {
+  if (!blogSlug.trim() || !authorName.trim() || !content.trim()) {
     return ErrorHandler.handleGenericErrorResponse(
       reply,
       'BLOG_COMMENT_INVALID_DATA'
@@ -47,20 +70,28 @@ export const submitBlogComment = async (
   }
 
   try {
-    const comment = await blogCommentService.createBlogComment({
-      blogSlug,
-      authorName,
-      authorEmail,
-      content,
-    });
+    const parent = parentId
+      ? await blogCommentService.getBlogCommentById(parentId)
+      : undefined;
 
-    const { authorEmail: _email, ...publicComment } = (
-      comment as unknown as { toJSON(): BlogCommentAPI }
-    ).toJSON();
+    const comment = mapBlogCommentToAPI(
+      await blogCommentService.createBlogComment({
+        blogSlug,
+        parentId,
+        authorName,
+        authorEmail,
+        content,
+      })
+    );
+
+    notifyAdminOfNewComment(comment, parent?.authorName);
+
+    const { authorEmail: _authorEmail, ...publicComment } = comment;
 
     const responseData = formatResponse<BlogCommentPublicAPI>({
       message: t({
         en: 'Comment submitted for review',
+        'en-GB': 'Comment submitted for review',
         fr: 'Commentaire soumis pour modération',
         es: 'Comentario enviado para revisión',
         de: 'Kommentar zur Überprüfung eingereicht',
@@ -77,6 +108,7 @@ export const submitBlogComment = async (
         id: 'Komentar dikirim untuk ditinjau',
         vi: 'Bình luận đã được gửi để xem xét',
         uk: 'Коментар надіслано на перевірку',
+        'he-IL': 'התגובה נשלחה לבדיקה',
       }),
       data: publicComment,
     });
@@ -91,7 +123,7 @@ export const submitBlogComment = async (
  * Public — returns approved comments for a blog slug.
  */
 export const getApprovedBlogComments = async (
-  request: FastifyRequest<{ Params: { blogSlug: string } }>,
+  request: ContractRequest<BlogCommentRoutes['getApprovedBlogComments']>,
   reply: FastifyReply
 ): Promise<void> => {
   const { blogSlug } = request.params;
@@ -100,12 +132,14 @@ export const getApprovedBlogComments = async (
     const comments =
       await blogCommentService.getApprovedCommentsBySlug(blogSlug);
 
-    const publicComments: BlogCommentPublicAPI[] = comments.map((comment) => {
-      const { authorEmail: _email, ...rest } = (
-        comment as unknown as { toJSON(): BlogCommentAPI }
-      ).toJSON();
-      return rest;
-    });
+    const { visitorId } = request.query;
+    const visitorHash = visitorId
+      ? blogCommentService.hashVisitorId(visitorId)
+      : undefined;
+
+    const publicComments = comments.map((comment) =>
+      mapBlogCommentToPublicAPI(comment, visitorHash)
+    );
 
     const responseData = formatResponse<BlogCommentPublicAPI[]>({
       data: publicComments,
@@ -121,38 +155,63 @@ export const getApprovedBlogComments = async (
  * Admin — returns paginated comments with optional status/slug filters.
  */
 export const getAdminBlogComments = async (
-  request: FastifyRequest<{
-    Querystring: {
-      blogSlug?: string;
-      status?: BlogCommentStatus;
-      page?: string;
-      pageSize?: string;
-    };
-  }>,
+  request: ContractRequest<BlogCommentRoutes['getAdminBlogComments']>,
   reply: FastifyReply
 ): Promise<void> => {
-  const { roles } = request.session || {};
-
-  if (!roles?.includes('admin')) {
+  if (!isSuperAdmin(request)) {
     return ErrorHandler.handleGenericErrorResponse(reply, 'PERMISSION_DENIED');
   }
 
-  const { blogSlug, status, page, pageSize } = request.query;
+  const { blogSlug, status } = request.query;
+  const page = Math.max(1, Number(request.query.page) || 1);
+  const pageSize = Math.min(
+    100,
+    Math.max(1, Number(request.query.pageSize) || 20)
+  );
 
   try {
     const result = await blogCommentService.findBlogComments({
       blogSlug,
       status,
-      page: page ? Number(page) : 1,
-      pageSize: pageSize ? Number(pageSize) : 20,
+      page,
+      pageSize,
     });
 
-    const responseData = formatPaginatedResponse<BlogCommentAPI>({
-      data: result.data.map((c) =>
-        (c as unknown as { toJSON(): BlogCommentAPI }).toJSON()
+    const parentIds = [
+      ...new Set(
+        result.data.flatMap((comment) =>
+          comment.parentId ? [String(comment.parentId)] : []
+        )
       ),
-      page: page ? Number(page) : 1,
-      pageSize: pageSize ? Number(pageSize) : 20,
+    ];
+    const parentsById = new Map(
+      (await blogCommentService.getBlogCommentsByIds(parentIds)).map(
+        (parent) => [String(parent._id), parent]
+      )
+    );
+
+    const items: BlogCommentAdminItem[] = result.data.map((comment) => {
+      const parent = comment.parentId
+        ? parentsById.get(String(comment.parentId))
+        : undefined;
+
+      return {
+        ...mapBlogCommentToAPI(comment),
+        parent: parent
+          ? {
+              id: String(parent._id),
+              authorName: parent.authorName,
+              content: parent.content,
+              status: parent.status,
+            }
+          : null,
+      };
+    });
+
+    const responseData = formatPaginatedResponse<BlogCommentAdminItem>({
+      data: items,
+      page,
+      pageSize,
       totalPages: result.totalPages,
       totalItems: result.totalItems,
     });
@@ -164,18 +223,14 @@ export const getAdminBlogComments = async (
 };
 
 /**
- * Admin — updates the moderation status of a comment (approve / reject).
+ * Admin — validates (`approved`) or hides (`rejected`) a comment. Hiding a
+ * comment also hides its replies on the blog.
  */
 export const updateBlogCommentStatus = async (
-  request: FastifyRequest<{
-    Params: { commentId: string };
-    Body: UpdateBlogCommentStatusBody;
-  }>,
+  request: ContractRequest<BlogCommentRoutes['updateBlogCommentStatus']>,
   reply: FastifyReply
 ): Promise<void> => {
-  const { roles } = request.session || {};
-
-  if (!roles?.includes('admin')) {
+  if (!isSuperAdmin(request)) {
     return ErrorHandler.handleGenericErrorResponse(reply, 'PERMISSION_DENIED');
   }
 
@@ -197,7 +252,8 @@ export const updateBlogCommentStatus = async (
 
     const responseData = formatResponse<BlogCommentAPI>({
       message: t({
-        en: `Comment ${status}`,
+        en: `Comment ${status === 'approved' ? 'validated' : status === 'rejected' ? 'hidden' : 'pending'}`,
+        'en-GB': `Comment ${status === 'approved' ? 'validated' : status === 'rejected' ? 'hidden' : 'pending'}`,
         fr: `Commentaire ${status === 'approved' ? 'approuvé' : status === 'rejected' ? 'rejeté' : 'en attente'}`,
         es: `Comentario ${status === 'approved' ? 'aprobado' : status === 'rejected' ? 'rechazado' : 'pendiente'}`,
         de: `Kommentar ${status === 'approved' ? 'genehmigt' : status === 'rejected' ? 'abgelehnt' : 'ausstehend'}`,
@@ -214,8 +270,9 @@ export const updateBlogCommentStatus = async (
         id: `Komentar ${status === 'approved' ? 'disetujui' : status === 'rejected' ? 'ditolak' : 'tertunda'}`,
         vi: `Bình luận ${status === 'approved' ? 'đã được phê duyệt' : status === 'rejected' ? 'đã bị từ chối' : 'đang chờ xử lý'}`,
         uk: `Коментар ${status === 'approved' ? 'схвалено' : status === 'rejected' ? 'відхилено' : 'очікує'}`,
+        'he-IL': `סטטוס התגובה: ${status}`,
       }),
-      data: (comment as unknown as { toJSON(): BlogCommentAPI }).toJSON(),
+      data: mapBlogCommentToAPI(comment),
     });
 
     return reply.send(responseData);
@@ -225,15 +282,108 @@ export const updateBlogCommentStatus = async (
 };
 
 /**
- * Admin — permanently deletes a comment.
+ * Public — likes an approved comment for the visitor, or removes the like.
  */
-export const deleteBlogComment = async (
-  request: FastifyRequest<{ Params: { commentId: string } }>,
+export const toggleBlogCommentLike = async (
+  request: ContractRequest<BlogCommentRoutes['toggleBlogCommentLike']>,
   reply: FastifyReply
 ): Promise<void> => {
-  const { roles } = request.session || {};
+  const { commentId } = request.params;
+  const { visitorId } = request.body;
 
-  if (!roles?.includes('admin')) {
+  try {
+    const likeState = await blogCommentService.toggleBlogCommentLike(
+      commentId,
+      blogCommentService.hashVisitorId(visitorId)
+    );
+
+    return reply.send(formatResponse<BlogCommentLike>({ data: likeState }));
+  } catch (error) {
+    return ErrorHandler.handleAppErrorResponse(reply, error as AppError);
+  }
+};
+
+/**
+ * Admin — replies to a comment as the Intlayer team. The reply is published
+ * right away, under the admin's display name.
+ */
+export const replyToBlogComment = async (
+  request: ContractRequest<BlogCommentRoutes['replyToBlogComment']>,
+  reply: FastifyReply
+): Promise<void> => {
+  const user = request.session?.user;
+
+  if (!isSuperAdmin(request) || !user) {
+    return ErrorHandler.handleGenericErrorResponse(reply, 'PERMISSION_DENIED');
+  }
+
+  const { commentId } = request.params;
+  const content = request.body.content.trim();
+
+  if (!content) {
+    return ErrorHandler.handleGenericErrorResponse(
+      reply,
+      'BLOG_COMMENT_INVALID_DATA'
+    );
+  }
+
+  try {
+    const parent = await blogCommentService.getBlogCommentById(commentId);
+
+    // Replying to a pending comment validates it: the admin has read it.
+    if (parent.status === 'pending') {
+      await blogCommentService.updateBlogCommentStatus(commentId, 'approved');
+    }
+
+    const comment = await blogCommentService.createBlogComment({
+      blogSlug: parent.blogSlug,
+      parentId: commentId,
+      authorName: user.name || 'Intlayer',
+      authorEmail: user.email,
+      content,
+      status: 'approved',
+      isAdminReply: true,
+    });
+
+    const responseData = formatResponse<BlogCommentAPI>({
+      message: t({
+        en: 'Reply published',
+        'en-GB': 'Reply published',
+        fr: 'Réponse publiée',
+        es: 'Respuesta publicada',
+        de: 'Antwort veröffentlicht',
+        ja: '返信を公開しました',
+        ko: '답글이 게시되었습니다',
+        zh: '回复已发布',
+        ru: 'Ответ опубликован',
+        pt: 'Resposta publicada',
+        it: 'Risposta pubblicata',
+        ar: 'تم نشر الرد',
+        hi: 'जवाब प्रकाशित किया गया',
+        tr: 'Yanıt yayınlandı',
+        pl: 'Odpowiedź opublikowana',
+        id: 'Balasan dipublikasikan',
+        vi: 'Đã đăng câu trả lời',
+        uk: 'Відповідь опубліковано',
+        'he-IL': 'התשובה פורסמה',
+      }),
+      data: mapBlogCommentToAPI(comment),
+    });
+
+    return reply.status(201).send(responseData);
+  } catch (error) {
+    return ErrorHandler.handleAppErrorResponse(reply, error as AppError);
+  }
+};
+
+/**
+ * Admin — permanently deletes a comment and its replies.
+ */
+export const deleteBlogComment = async (
+  request: ContractRequest<BlogCommentRoutes['deleteBlogComment']>,
+  reply: FastifyReply
+): Promise<void> => {
+  if (!isSuperAdmin(request)) {
     return ErrorHandler.handleGenericErrorResponse(reply, 'PERMISSION_DENIED');
   }
 
@@ -245,6 +395,7 @@ export const deleteBlogComment = async (
     const responseData = formatResponse<null>({
       message: t({
         en: 'Comment deleted',
+        'en-GB': 'Comment deleted',
         fr: 'Commentaire supprimé',
         es: 'Comentario eliminado',
         de: 'Kommentar gelöscht',
@@ -261,6 +412,7 @@ export const deleteBlogComment = async (
         id: 'Komentar dihapus',
         vi: 'Bình luận đã bị xóa',
         uk: 'Коментар видалено',
+        'he-IL': 'התגובה נמחקה',
       }),
       data: null,
     });

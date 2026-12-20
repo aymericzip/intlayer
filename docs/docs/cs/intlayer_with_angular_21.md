@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-05-31
+updatedAt: 2026-12-11
 priority: 9
 title: "Angular 22 i18n - Kompletní průvodce překladem vaší aplikace"
 description: "Žádný i18next. Průvodce 2026 pro vytváření vícejazyčné (i18n) aplikace Angular 22. Překládejte pomocí agentů AI a optimalizujte velikost bundlu, SEO a výkon."
@@ -17,6 +17,12 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-angular-22-template
 applicationShowcase: https://intlayer-angular-22-template.vercel.app/
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "Vlastní esbuild builder nahrazen buildery angular-intlayer"
+  - version: 9.11.0
+    date: 2026-12-08
+    changes: "Připnutí verze Angular builderu k hlavní verzi Angularu"
   - version: 8.9.0
     date: 2026-05-04
     changes: "Aktualizováno použití Solid useIntlayer API pro přímý přístup k vlastnostem"
@@ -79,9 +85,9 @@ S Intlayer můžete:
 Podívejte se na [šablonu aplikace](https://github.com/aymericzip/intlayer-angular-22-template) na GitHubu.
 
 <Steps>
-<Step number={1} title="Instalace závislostí">
+<Step number={1} title="Rychlé nastavení pomocí `intlayer init`">
 
-Nainstalujte potřebné balíčky pomocí npm:
+Spusťte příkaz `init` v kořenovém adresáři projektu:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -99,28 +105,43 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> příznak `--interactive` je volitelný. Pokud jste AI agent, použijte `intlayer-cli init`.
+Rozpozná váš framework a správce balíčků a poté:
 
-> Tento příkaz detekuje vaše prostředí a nainstaluje potřebné balíčky. Například:
+- nainstaluje balíčky Intlayer pro váš stack
+- vytvoří konfigurační soubor `intlayer.config.ts`
+- přidá typy Intlayer do `tsconfig.json` a `.intlayer` do `.gitignore`
+- nasměruje cíle `build`, `serve` a `test` v `angular.json` na buildery Intlayer
+- zaregistruje pluginy Intlayer pro lint a Prettier, pokud projekt používá ESLint, oxlint nebo Prettier
+
+S přepínačem `--interactive` se také zeptá, jak se má locale zobrazovat v URL a jak deklarujete obsah, a pak nabídne volitelné nástroje: překlad pomocí AI, workflowy GitHub Actions, skills pro agenty, MCP server, rozšíření VS Code a CMS.
+
+> AI agenti a CI joby nemohou odpovídat na dotazy v terminálu: spusťte `npx intlayer init` bez `--interactive`.
+
+Příkaz přeskočí vše, co už je nastavené, takže ho lze bezpečně spustit znovu. Všechny volby a podpříkazy najdete v [referenci příkazu `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/cs/cli/init.md).
+
+- [Reference příkazu `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/cs/cli/init.md)
+
+Pokud jste spustili `init`, kroky 2 až 4 jsou hotové: zkontrolujte vygenerované soubory, přidejte své locale do `intlayer.config.ts` a pokračujte krokem 5.
+
+</Step>
+<Step number={2} title="Instalace balíčků Intlayer">
+
+Nainstalujte balíčky pomocí svého správce balíčků:
 
 ```bash packageManager="npm"
 npm install intlayer angular-intlayer
-npm install @angular-builders/custom-esbuild --save-dev
 ```
 
 ```bash packageManager="pnpm"
 pnpm add intlayer angular-intlayer
-pnpm add @angular-builders/custom-esbuild --save-dev
 ```
 
 ```bash packageManager="yarn"
 yarn add intlayer angular-intlayer
-yarn add @angular-builders/custom-esbuild --save-dev
 ```
 
 ```bash packageManager="bun"
 bun add intlayer angular-intlayer
-bun add @angular-builders/custom-esbuild --dev
 ```
 
 - **intlayer**
@@ -128,13 +149,10 @@ bun add @angular-builders/custom-esbuild --dev
   Základní balíček poskytující nástroje i18n pro správu konfigurace, překlady, [deklaraci obsahu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/cs/dictionary/content_file.md), transpilaci a [příkazy CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/cs/cli/index.md).
 
 - **angular-intlayer**
-  Balíček, který integruje Intlayer s aplikací Angular. Poskytuje poskytovatele kontextu a hooky pro internacionalizaci Angularu.
-
-- **@angular-builders/custom-esbuild**
-  Požadováno k přizpůsobení konfigurace esbuild v Angular CLI.
+  Balíček, který integruje Intlayer s aplikací Angular. Poskytuje poskytovatele kontextu a hooky pro internacionalizaci Angularu a buildery Angular CLI, které sestavují váš obsah.
 
 </Step>
-<Step number={2} title="Konfigurace vašeho projektu">
+<Step number={3} title="Konfigurace vašeho projektu">
 
 Vytvořte konfigurační soubor k nastavení jazyků vaší aplikace:
 
@@ -161,11 +179,65 @@ export default config;
 - [dokumentaci ke konfiguraci](https://github.com/aymericzip/intlayer/blob/main/docs/docs/cs/configuration.md)
 
 </Step>
-<Step number={3} title="Integrace Intlayer do vaší konfigurace Angular">
+<Step number={4} title="Integrace Intlayer do vaší konfigurace Angular">
 
-K integraci Intlayer s Angular CLI je nutné použít vlastní builder. Tento průvodce předpokládá, že používáte Vite/esbuild (výchozí pro projekty Angular 22).
+<Tabs>
 
-Nejprve upravte svůj `angular.json` tak, aby používal vlastní esbuild builder. Aktualizujte konfigurace pro `build` a `serve`:
+<Tab label="Buildery Intlayer" value="intlayer-builders">
+
+V `angular.json` nasměrujte cíle `build`, `serve` a `test` na buildery Intlayer:
+
+```json5 fileName="angular.json"
+{
+  "projects": {
+    "your-app-name": {
+      "architect": {
+        "build": {
+          "builder": "angular-intlayer:application", // replace "@angular/build:application"
+          // ...
+        },
+        "serve": {
+          "builder": "angular-intlayer:dev-server", // replace "@angular/build:dev-server"
+          // ...
+        },
+        "test": {
+          "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
+        },
+      },
+    },
+  },
+}
+```
+
+Tyto buildery spouštějí buildery Angularu s pluginem Intlayer: deklarace obsahu se sestaví spolu s aplikací, znovu se sestavují, zatímco běží `ng serve`, a jsou k dispozici pro `ng test`. Ostatní volby `angular.json` a přepínače `ng` zůstávají stejné.
+
+Další esbuild pluginy uveďte ve volbě `plugins` cíle `build`, jako soubory nebo balíčky. Každý z nich jako výchozí export poskytuje plugin, pole pluginů nebo funkci, která je vrací:
+
+```json5 fileName="angular.json"
+"build": {
+  "builder": "angular-intlayer:application",
+  "options": {
+    "plugins": ["./esbuild.plugins.ts"],
+    // ...
+  },
+},
+```
+
+> Váš projekt se stále sestavuje pomocí `@angular-devkit/build-angular`? Nainstalujte `@angular/build` jako vývojovou závislost ve stejné hlavní verzi jako Angular.
+
+</Tab>
+
+<Tab label="Vlastní esbuild builder" value="custom-esbuild">
+
+Už používáte vlastní esbuild builder (`@angular-builders/custom-esbuild`, Nx)? Ponechte ho a přidejte plugin Intlayer do jeho esbuild pluginů:
+
+```typescript fileName="esbuild.plugins.ts"
+import { intlayerEsbuildPlugin } from "angular-intlayer/esbuild";
+
+export default [intlayerEsbuildPlugin()];
+```
+
+Poté tento soubor uveďte v cíli `build` v `angular.json`:
 
 ```json5 fileName="angular.json"
 {
@@ -175,25 +247,16 @@ Nejprve upravte svůj `angular.json` tak, aby používal vlastní esbuild builde
         "build": {
           "builder": "@angular-builders/custom-esbuild:application", // replace "@angular/build:application"
           "options": {
-            "define": {
-              "process.env": "{}",
-            },
             "plugins": ["./esbuild.plugins.ts"],
-            "browser": "src/main.ts",
             // ...
           },
         },
         "serve": {
           "builder": "@angular-builders/custom-esbuild:dev-server", // replace "@angular/build:dev-server"
-          "options": {
-            "prebundle": {
-              "exclude": [
-                "intlayer",
-                "angular-intlayer",
-                "@intlayer/config/built",
-                "@intlayer/core"
-              ]
-          },
+          // ...
+        },
+        "test": {
+          "builder": "angular-intlayer:unit-test", // replace "@angular/build:unit-test"
         },
       },
     },
@@ -201,30 +264,18 @@ Nejprve upravte svůj `angular.json` tak, aby používal vlastní esbuild builde
 }
 ```
 
-> Nezapomeňte nahradit `your-app-name` skutečným názvem vašeho projektu v `angular.json`.
+Builder `angular-intlayer:unit-test` načte pluginy cíle `build` a `ng test --watch=false` po dokončení testů skončí.
 
-Dále vytvořte soubor `esbuild.plugins.ts` v kořenovém adresáři vašeho projektu:
+Volby `define` a `prebundle.exclude` nejsou potřeba: plugin definuje `process.env` a drží balíčky Intlayer mimo pre-bundling Vite.
 
-```typescript fileName="esbuild.plugins.ts"
-import { intlayerEsbuildPlugin } from "angular-intlayer/esbuild";
+Nx načítá soubory pluginů bez kompilace TypeScriptu: pojmenujte soubor `esbuild.plugins.mjs` a odkažte na něj v `angular.json`.
 
-export default [intlayerEsbuildPlugin()];
-```
+</Tab>
 
-> Funkce `intlayerEsbuildPlugin` nastavuje esbuild s Intlayer. Injikuje plugin k obsluze souborů deklarací obsahu a nastavuje konfigurace pro optimální výkon.
-
-> **Uživatelé NX**: Angular buildery od NX načítají soubory pluginů přes nativní ESM rozlišení Node a nekompilují TypeScript soubory pluginů za běhu. Použijte místo toho soubor `.mjs` a odpovídajícím způsobem aktualizujte referenci `plugins` v `angular.json`:
->
-> ```javascript fileName="esbuild.plugins.mjs"
-> import { intlayerEsbuildPlugin } from "angular-intlayer/esbuild";
->
-> export default [intlayerEsbuildPlugin()];
-> ```
->
-> Poté v `angular.json` nasměrujte na `"./esbuild.plugins.mjs"` místo `"./esbuild.plugins.ts"`.
+</Tabs>
 
 </Step>
-<Step number={4} title="Deklarace vašeho obsahu">
+<Step number={5} title="Deklarace vašeho obsahu">
 
 Vytvářejte a spravujte své deklarace obsahu pro uložení překladů:
 
@@ -277,7 +328,7 @@ export default appContent;
 - [dokumentaci k deklaraci obsahu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/cs/dictionary/content_file.md)
 
 </Step>
-<Step number={5} title="Využití Intlayer ve vašem kódu">
+<Step number={6} title="Využití Intlayer ve vašem kódu">
 
 K využití funkcí internacionalizace Intlayer v celé vaší aplikaci Angular je třeba poskytnout Intlayer v konfiguraci aplikace.
 
@@ -326,7 +377,7 @@ A ve vaší šabloně:
 Obsah Intlayer je vrácen jako `Signal`, takže přístup k hodnotám získáte voláním signálu: `content().title`.
 
 </Step>
-<Step number={6} title="Změna jazyka vašeho obsahu" isOptional={true}>
+<Step number={7} title="Změna jazyka vašeho obsahu" isOptional={true}>
 
 K přepínání jazyka obsahu můžete použít funkci `setLocale`, kterou poskytuje `useLocale`. Umožňuje vám nastavit lokalizaci aplikace a odpovídajícím způsobem aktualizovat obsah.
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-08-04
+updatedAt: 2026-12-07
 priority: 8
 title: "Варианты: A/B-тесты и альтернативный контент"
 description: "Объявляйте именованные альтернативы контента с вариантами Intlayer для A/B-тестов, сезонных баннеров, feature flags или текстов под пользователя."
@@ -18,18 +18,21 @@ slugs:
   - concept
   - variants
 history:
-  - version: 9.0.0
-    date: 2026-06-12
-    changes: "Выпуск функции вариантов"
-  - version: 9.1.0
-    date: 2026-06-26
-    changes: "`variant` теперь принимает строку или объект, прежние `meta` / динамические записи объявляются как вариант объектов"
-  - version: 9.1.1
-    date: 2026-07-31
-    changes: "Вариант объявляет только ключи, которые он переопределяет; необъявленные варианты возвращаются к записи по умолчанию"
+  - version: 9.10.0
+    date: 2026-12-07
+    changes: "Описаны общие чанки и загрузка вариантов при серверном рендеринге"
   - version: 9.1.2
     date: 2026-08-04
     changes: "Провайдеры принимают внешний проп `variant`; селекторы принимают упорядоченную цепочку предпочтений"
+  - version: 9.1.1
+    date: 2026-07-31
+    changes: "Вариант объявляет только ключи, которые он переопределяет; необъявленные варианты возвращаются к записи по умолчанию"
+  - version: 9.1.0
+    date: 2026-06-26
+    changes: "`variant` теперь принимает строку или объект, прежние `meta` / динамические записи объявляются как вариант объектов"
+  - version: 9.0.0
+    date: 2026-06-12
+    changes: "Выпуск функции вариантов"
 author: aymericzip
 ---
 
@@ -711,9 +714,9 @@ const dictionary = {
 export default dictionary;
 ```
 
-См. [оптимизацию бандла](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/bundle_optimization.md) для подробностей о режимах `static`, `dynamic` и `fetch`.
+В режиме `dynamic` каждый вариант поставляется отдельным чанком для каждой локали, а варианты с одинаковым содержимым (например, `variant: ["school1", "school2"]`) используют один общий. Вариант, который ключ не объявляет, загружает чанк `default` этого ключа. На странице, отрендеренной на сервере, прочитанные ею варианты приходят вместе с ней, см. [оптимизацию загрузки](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/load_optimization.md).
 
-- [оптимизацию бандла](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/bundle_optimization.md)
+См. [оптимизацию бандла](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/bundle_optimization.md) для подробностей о режимах `static`, `dynamic` и `fetch`.
 
 ## Типичные сценарии использования
 

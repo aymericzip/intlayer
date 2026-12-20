@@ -46,8 +46,9 @@ export type OpaqueFieldOccurrence = {
  * Shared mutable state created once by the vite plugin and passed by reference
  * to the usage-analyzer (writer) and the prune/minify plugins (readers).
  *
- * All mutations happen during the usage-analysis `buildStart` phase; readers
- * only access this state during the subsequent `transform` phase.
+ * Hand-written call sites are analysed in `buildStart`; dictionaries the
+ * compiler extracts in memory are analysed during `transform`, and their JSON
+ * waits for that analysis (see {@link CompilerDictionaryUsage}).
  */
 export type PruneContext = {
   /**
@@ -128,6 +129,183 @@ export type PruneContext = {
     string,
     { variableName: string; dictionaryKey: string }[]
   >;
+
+  /**
+   * Dictionaries read through a plain call (`getIntlayer`) inside a component
+   * or hook. React Compiler memoizes such a call into a cache slot, so a rename
+   * pass running after it can lose the binding.
+   */
+  dictionariesReadByPlainCallsInComponents: Set<string>;
+
+  /**
+   * Dictionaries extracted in memory by the compiler, analysed from compiled
+   * code during `transform` rather than from disk in `buildStart`.
+   */
+  compilerDictionaryUsage: CompilerDictionaryUsage;
+};
+
+/**
+ * Usage of dictionaries the Intlayer compiler extracts in memory.
+ *
+ * With `compiler.saveComponents: false` the `useIntlayer` call the compiler
+ * injects never reaches the disk, so the `buildStart` scan cannot see it. Its
+ * owner (the dictionary's `componentFilePath`) is analysed instead from the
+ * compiled code during `transform`, and a dictionary JSON waits for every owner
+ * before it is pruned or renamed.
+ */
+export type CompilerDictionaryUsage = {
+  /** Dictionary key → absolute, POSIX-normalized paths of its owner sources. */
+  ownersByDictionaryKey: Map<string, Set<string>>;
+
+  /** Owner source → dictionary keys it owns (reverse of the map above). */
+  ownedKeysBySource: Map<string, Set<string>>;
+
+  /** Owner sources whose compiled code has been analysed. */
+  analyzedOwners: Set<string>;
+
+  /**
+   * Keys whose prune / rename decision is final: a JSON of theirs has been
+   * transformed, so a late analysis must not add a rename map any more.
+   */
+  sealedDictionaryKeys: Set<string>;
+
+  /** Why a compiler dictionary keeps its field names, for the build summary. */
+  renameVetoReasons: Map<string, CompilerRenameVetoReason>;
+};
+
+/** Why a compiler dictionary was not renamed. */
+export type CompilerRenameVetoReason =
+  /** Declared by several components: each would need the decision first. */
+  | 'multiple-owners'
+  /** Another source names the key; its accesses are decided at `buildStart`. */
+  | 'named-elsewhere'
+  /** Owned by a Vue / Svelte / Astro file, which is not analysed whole. */
+  | 'sfc-owner'
+  /** A JSON of the key was transformed before its owner was analysed. */
+  | 'owner-not-analyzed'
+  /** A call site reads the dictionary in a way the analyser cannot follow. */
+  | 'untracked-usage'
+  /**
+   * Read through `getIntlayer` inside a component or hook: React Compiler
+   * memoizes the call into a cache slot, hiding it from the rename pass.
+   */
+  | 'plain-call-in-component'
+  /** Fetch mode, SFC indirection or unreadable content. */
+  | 'not-renamable';
+
+/** Creates an empty {@link CompilerDictionaryUsage}. */
+export const createCompilerDictionaryUsage = (): CompilerDictionaryUsage => ({
+  ownersByDictionaryKey: new Map(),
+  ownedKeysBySource: new Map(),
+  analyzedOwners: new Set(),
+  sealedDictionaryKeys: new Set(),
+  renameVetoReasons: new Map(),
+});
+
+/**
+ * Whether every compiler owner of a dictionary has been analysed. Keys the
+ * compiler does not own are always settled.
+ */
+export const areCompilerOwnersAnalyzed = (
+  pruneContext: PruneContext,
+  dictionaryKey: string
+): boolean => {
+  const { ownersByDictionaryKey, analyzedOwners } =
+    pruneContext.compilerDictionaryUsage;
+  const owners = ownersByDictionaryKey.get(dictionaryKey);
+
+  if (!owners) return true;
+
+  for (const owner of owners) {
+    if (!analyzedOwners.has(owner)) return false;
+  }
+
+  return true;
+};
+
+/**
+ * Freezes the prune / rename decision of a dictionary. A key whose owners were
+ * not all analysed falls back to keeping every field under its original name.
+ */
+export const sealDictionaryUsage = (
+  pruneContext: PruneContext,
+  dictionaryKey: string
+): void => {
+  const { sealedDictionaryKeys } = pruneContext.compilerDictionaryUsage;
+
+  if (sealedDictionaryKeys.has(dictionaryKey)) return;
+
+  if (!areCompilerOwnersAnalyzed(pruneContext, dictionaryKey)) {
+    pruneContext.compilerDictionaryUsage.renameVetoReasons.set(
+      dictionaryKey,
+      'owner-not-analyzed'
+    );
+    recordFieldUsage(pruneContext, dictionaryKey, 'all');
+    pruneContext.dictionariesSkippingFieldRename.add(dictionaryKey);
+    pruneContext.dictionaryKeyToFieldRenameMap.delete(dictionaryKey);
+  }
+
+  sealedDictionaryKeys.add(dictionaryKey);
+};
+
+/**
+ * Copies what an analysis recorded into a scratch context for the given keys
+ * into the shared context. Other keys are left out, so an analysis of compiled
+ * code cannot alter decisions already taken for hand-written dictionaries.
+ */
+export const mergeDictionaryAnalysis = (
+  target: PruneContext,
+  source: PruneContext,
+  dictionaryKeys: ReadonlySet<string>
+): void => {
+  for (const dictionaryKey of dictionaryKeys) {
+    const fieldUsage = source.dictionaryKeyToFieldUsageMap.get(dictionaryKey);
+    if (fieldUsage) recordFieldUsage(target, dictionaryKey, fieldUsage);
+
+    if (source.dictionariesWithEdgeCases.has(dictionaryKey)) {
+      target.dictionariesWithEdgeCases.add(dictionaryKey);
+    }
+
+    if (source.dictionariesSkippingFieldRename.has(dictionaryKey)) {
+      target.dictionariesSkippingFieldRename.add(dictionaryKey);
+    }
+
+    const untrackedPaths =
+      source.dictionaryKeysWithUntrackedBindings.get(dictionaryKey);
+    if (untrackedPaths) {
+      const existingPaths =
+        target.dictionaryKeysWithUntrackedBindings.get(dictionaryKey) ?? [];
+      target.dictionaryKeysWithUntrackedBindings.set(dictionaryKey, [
+        ...new Set([...existingPaths, ...untrackedPaths]),
+      ]);
+    }
+
+    const opaqueFields =
+      source.dictionaryKeysWithOpaqueFields.get(dictionaryKey);
+    if (opaqueFields) {
+      const targetOpaqueFields =
+        target.dictionaryKeysWithOpaqueFields.get(dictionaryKey) ??
+        new Map<string, OpaqueFieldOccurrence>();
+
+      for (const [joinedFieldPath, occurrence] of opaqueFields) {
+        const existingOccurrence = targetOpaqueFields.get(joinedFieldPath);
+        targetOpaqueFields.set(joinedFieldPath, {
+          fieldPath: [...occurrence.fieldPath],
+          locations: [
+            ...new Set([
+              ...(existingOccurrence?.locations ?? []),
+              ...occurrence.locations,
+            ]),
+          ],
+        });
+      }
+
+      target.dictionaryKeysWithOpaqueFields.set(
+        dictionaryKey,
+        targetOpaqueFields
+      );
+    }
+  }
 };
 
 export const createPruneContext = (): PruneContext => ({
@@ -142,6 +320,8 @@ export const createPruneContext = (): PruneContext => ({
   >(),
   dictionariesSkippingFieldRename: new Set(),
   pendingFrameworkAnalysis: new Map(),
+  dictionariesReadByPlainCallsInComponents: new Set(),
+  compilerDictionaryUsage: createCompilerDictionaryUsage(),
 });
 
 /**
@@ -207,6 +387,195 @@ export const preserveNestedDictionaryFields = (
     for (const nestedField of nestedFields) {
       currentFieldUsage.add(nestedField);
     }
+  }
+};
+
+/** Top-level field names per dictionary key, `null` for an unrecognised shape. */
+export type DictionaryFieldNames = Map<string, ReadonlySet<string> | null>;
+
+/** Separator of i18next's namespace-qualified keys (`common:actions.save`). */
+const NAMESPACE_SEPARATOR = ':';
+
+const isPlainRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+/**
+ * Names of the top-level fields of a dictionary `content`, whatever shape it
+ * uses: a root translation node (fields inside each locale object) or a plain
+ * field record. Returns `null` when the shape is not recognised.
+ */
+export const readTopLevelFieldNames = (content: unknown): string[] | null => {
+  if (!isPlainRecord(content)) return null;
+
+  if (content.nodeType === 'translation') {
+    if (!isPlainRecord(content.translation)) return null;
+
+    const firstLocaleValue = Object.values(content.translation)[0];
+    return isPlainRecord(firstLocaleValue)
+      ? Object.keys(firstLocaleValue)
+      : null;
+  }
+
+  return Object.keys(content);
+};
+
+/**
+ * Reads the top-level field names of every dictionary. A qualified group
+ * (collection / variant, `content` keyed by entry id) contributes the fields
+ * of all its entries.
+ *
+ * @param dictionaries - Merged dictionaries, e.g. from `getDictionaries()`.
+ */
+export const getDictionaryFieldNames = (
+  dictionaries: readonly { key: string; content?: unknown }[]
+): DictionaryFieldNames => {
+  const dictionaryFieldNames: DictionaryFieldNames = new Map();
+
+  for (const dictionary of dictionaries) {
+    const isQualifiedGroup =
+      Array.isArray(
+        (dictionary as { qualifierTypes?: unknown }).qualifierTypes
+      ) && isPlainRecord(dictionary.content);
+
+    const contents = isQualifiedGroup
+      ? Object.values(dictionary.content as Record<string, unknown>)
+      : [dictionary.content];
+
+    const fieldNames = new Set<string>();
+    let isRecognised = true;
+
+    for (const content of contents) {
+      const contentFieldNames = readTopLevelFieldNames(content);
+      if (!contentFieldNames) {
+        isRecognised = false;
+        break;
+      }
+      for (const fieldName of contentFieldNames) fieldNames.add(fieldName);
+    }
+
+    dictionaryFieldNames.set(dictionary.key, isRecognised ? fieldNames : null);
+  }
+
+  return dictionaryFieldNames;
+};
+
+/**
+ * Keys of the collections (dictionaries declaring `item`), whose read without
+ * `item` returns an array of entries.
+ *
+ * @param dictionaries - Merged dictionaries, e.g. from `getDictionaries()`.
+ */
+export const getCollectionDictionaryKeys = (
+  dictionaries: readonly { key: string }[]
+): Set<string> =>
+  new Set(
+    dictionaries
+      .filter((dictionary) => {
+        const { qualifierTypes } = dictionary as { qualifierTypes?: unknown };
+
+        return Array.isArray(qualifierTypes) && qualifierTypes.includes('item');
+      })
+      .map((dictionary) => dictionary.key)
+  );
+
+/** Names an array exposes (`map`, `length`…): never the field of an item. */
+const ARRAY_MEMBER_NAMES: ReadonlySet<string> = new Set(
+  Object.getOwnPropertyNames(Array.prototype)
+);
+
+/** Matches an index access (`items[0]`). */
+const ARRAY_INDEX_PATTERN = /^\d+$/;
+
+/**
+ * Stops purging the collections read as a list. A read without `item`
+ * returns an array, so the analysis records its members (`items.map`) rather
+ * than the item fields its callbacks read, and a purge would drop those.
+ *
+ * @param pruneContext - Shared analysis state to update in place.
+ * @param collectionDictionaryKeys - From {@link getCollectionDictionaryKeys}.
+ */
+export const preserveCollectionListReads = (
+  pruneContext: PruneContext,
+  collectionDictionaryKeys: ReadonlySet<string>
+): void => {
+  for (const dictionaryKey of collectionDictionaryKeys) {
+    const fieldUsage =
+      pruneContext.dictionaryKeyToFieldUsageMap.get(dictionaryKey);
+    if (!fieldUsage || fieldUsage === 'all') continue;
+
+    const isReadAsList = [...fieldUsage].some(
+      (fieldName) =>
+        ARRAY_MEMBER_NAMES.has(fieldName) || ARRAY_INDEX_PATTERN.test(fieldName)
+    );
+
+    if (isReadAsList) {
+      pruneContext.dictionaryKeyToFieldUsageMap.set(dictionaryKey, 'all');
+    }
+  }
+};
+
+/**
+ * Keeps the fields a compat translation key may reach through another
+ * namespace than the one it was called with.
+ *
+ * i18next resolves a key missing from its namespace in the runtime
+ * `fallbackNS` (and an `ns:`-prefixed key in that namespace), which the build
+ * cannot read. A recorded field absent from the dictionary it was recorded
+ * against is therefore an orphan: it is added to the usage of every
+ * dictionary declaring it, so purge keeps it wherever the runtime may look.
+ * Those dictionaries also skip field renaming, since the runtime reads them
+ * through string paths.
+ *
+ * @param pruneContext - Shared analysis state to update in place.
+ * @param dictionaryFieldNames - Top-level field names of every dictionary,
+ *   from {@link getDictionaryFieldNames}.
+ */
+export const preserveFallbackNamespaceFields = (
+  pruneContext: PruneContext,
+  dictionaryFieldNames: DictionaryFieldNames
+): void => {
+  const orphanFieldNames = new Set<string>();
+
+  for (const [
+    dictionaryKey,
+    fieldUsage,
+  ] of pruneContext.dictionaryKeyToFieldUsageMap) {
+    if (fieldUsage === 'all') continue;
+
+    const ownFieldNames = dictionaryFieldNames.get(dictionaryKey);
+
+    // Unrecognised shape: the analysis cannot tell what the dictionary holds.
+    if (ownFieldNames === null) continue;
+
+    for (const fieldName of fieldUsage) {
+      if (ownFieldNames?.has(fieldName)) continue;
+
+      // `common:actions` reads `actions` from another namespace
+      orphanFieldNames.add(
+        fieldName.slice(fieldName.indexOf(NAMESPACE_SEPARATOR) + 1)
+      );
+    }
+  }
+
+  if (orphanFieldNames.size === 0) return;
+
+  for (const [dictionaryKey, fieldNames] of dictionaryFieldNames) {
+    if (!fieldNames) continue;
+
+    const servedOrphanFieldNames = [...orphanFieldNames].filter((fieldName) =>
+      fieldNames.has(fieldName)
+    );
+    if (servedOrphanFieldNames.length === 0) continue;
+
+    pruneContext.dictionariesSkippingFieldRename.add(dictionaryKey);
+
+    const fieldUsage =
+      pruneContext.dictionaryKeyToFieldUsageMap.get(dictionaryKey);
+
+    // No usage entry: never pruned. `'all'`: nothing to add.
+    if (!(fieldUsage instanceof Set)) continue;
+
+    for (const fieldName of servedOrphanFieldNames) fieldUsage.add(fieldName);
   }
 };
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-09-19
+updatedAt: 2026-12-12
 priority: 5
 title: astro-intlayer Paketi Dokümantasyonu
 description: Yerel ayar tabanlı yönlendirme, ara yazılım, hook'lar, istemci deposu ve sözlük yönetimi kurulumunu sağlayan Intlayer Astro entegrasyonu.
@@ -15,6 +15,9 @@ slugs:
   - astro-intlayer
   - exports
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "`astro-intlayer/navigation` subpath'i eklendi"
   - version: 9.5.5
     date: 2026-09-19
     changes: "useIntlayer, useDictionary, useLocale hook'ları, ara yazılım ve formatlayıcılar dokümantasyonu eklendi"
@@ -188,6 +191,20 @@ import {
 | `parseMarkdown`       | `Function` | Ham Markdown içeriğini bir AST'ye ayrıştırır.                       |
 | `useMarkdown`         | `Hook`     | Markdown sağlayıcı bağlamını alma hook'u.                           |
 | `useMarkdownRenderer` | `Hook`     | Önceden yapılandırılmış bir Markdown oluşturucu işlevi alma hook'u. |
+
+### Yerelleştirilmiş navigasyon
+
+Island'larınızın ve client script'lerinizin navigasyonunu yerelleştirir: `navigate("/about")` `/fr/about` adresine gider. Bkz. [Uluslararasılaştırılmış Bağlantılar](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_astro.md).
+
+| Dışa Aktarım (`astro-intlayer/navigation`) | Açıklama                                                                                                                                |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `localize`                                 | `navigate` (`astro:transitions/client`) gibi bir navigasyon fonksiyonunu veya nesnesini, hedefleri mevcut dili izleyecek şekilde sarar. |
+
+```ts
+import { localize } from "astro-intlayer/navigation";
+```
+
+`.astro` dosyalarınızdaki `<a>` öğelerini ve `navigate`'i kodunuzu değiştirmeden yerelleştirmek için `intlayer()`'a `navigation: true` verin. Bkz. [intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/astro-intlayer/intlayer.md).
 
 ### Tipler
 

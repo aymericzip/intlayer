@@ -1,15 +1,13 @@
+import { describe, expect, it } from 'bun:test';
 import { transformSync } from '@babel/core';
-import {
-  NEXT_INTL_CALLERS as REAL_NEXT_INTL_CALLERS,
-  REACT_I18NEXT_CALLERS as REAL_REACT_I18NEXT_CALLERS,
-  REACT_INTL_CALLERS as REAL_REACT_INTL_CALLERS,
-} from '@intlayer/config/callers';
-import { describe, expect, it } from 'vitest';
+import { REACT_INTL_CALLERS as REAL_REACT_INTL_CALLERS } from '@intlayer/config/callers';
 import {
   type CallerDescriptor,
   createPruneContext,
   makeUsageAnalyzerBabelPlugin,
+  getDictionaryFieldNames,
   type PruneContext,
+  preserveFallbackNamespaceFields,
   preserveNestedDictionaryFields,
 } from './babel-plugin-intlayer-usage-analyzer';
 import { BABEL_PARSER_OPTIONS } from './transformers';
@@ -298,6 +296,44 @@ describe('makeUsageAnalyzerBabelPlugin', () => {
       const usage = ctx.dictionaryKeyToFieldUsageMap.get('homepage');
       expect(usage).toBeInstanceOf(Set);
       expect(usage as Set<string>).toContain('title');
+    });
+  });
+
+  describe('awaited getIntlayer support', () => {
+    it('records fields destructured from the awaited result', () => {
+      const ctx = analyze(`
+        import { getIntlayer } from 'intlayer';
+        export const load = async (locale) => {
+          const { title } = await getIntlayer('homepage', locale);
+          return title;
+        };
+      `);
+
+      const usage = ctx.dictionaryKeyToFieldUsageMap.get('homepage');
+      expect(usage).toBeInstanceOf(Set);
+      expect(usage as Set<string>).toEqual(new Set(['title']));
+    });
+
+    it('keeps every field when the content is read through .then', () => {
+      const ctx = analyze(`
+        import { getIntlayer } from 'intlayer';
+        export const load = (locale) =>
+          getIntlayer('homepage', locale).then((content) => content.title);
+      `);
+
+      expect(ctx.dictionaryKeyToFieldUsageMap.get('homepage')).toBe('all');
+    });
+
+    it('keeps every field when a bound content is read through .then', () => {
+      const ctx = analyze(`
+        import { getIntlayer } from 'intlayer';
+        export const load = (locale) => {
+          const content = getIntlayer('homepage', locale);
+          return content.then(({ title }) => title);
+        };
+      `);
+
+      expect(ctx.dictionaryKeyToFieldUsageMap.get('homepage')).toBe('all');
     });
   });
 
@@ -663,6 +699,48 @@ describe('makeUsageAnalyzerBabelPlugin', () => {
     });
   });
 
+  describe('lit chainable .observe(host) binding', () => {
+    it('keeps every field when the bound content lands on a class field', () => {
+      const ctx = analyze(
+        `
+        import { LitElement, html } from 'lit';
+        import { useIntlayer } from 'lit-intlayer';
+        class MyElement extends LitElement {
+          content = useIntlayer('homepage').observe(this);
+          render() {
+            const { content } = this;
+            return html\`<h1>\${content.title}</h1>\`;
+          }
+        }
+        `,
+        '/app/src/my-element.ts'
+      );
+
+      const usage = ctx.dictionaryKeyToFieldUsageMap.get('homepage');
+      expect(usage).not.toEqual(new Set(['observe']));
+      expect(ctx.dictionaryKeysWithUntrackedBindings.has('homepage')).toBe(
+        true
+      );
+    });
+
+    it('follows the content returned by .observe() into a local binding', () => {
+      const ctx = analyze(
+        `
+        import { useIntlayer } from 'lit-intlayer';
+        const render = (host) => {
+          const content = useIntlayer('homepage').observe(host);
+          return content.title;
+        };
+        `,
+        '/app/src/render.ts'
+      );
+
+      expect(ctx.dictionaryKeyToFieldUsageMap.get('homepage')).toEqual(
+        new Set(['title'])
+      );
+    });
+  });
+
   describe('SFC deferral', () => {
     it('registers Vue files in pendingFrameworkAnalysis for plain variable bindings', () => {
       const ctx = analyze(
@@ -732,6 +810,19 @@ describe('makeUsageAnalyzerBabelPlugin', () => {
       expect(usage as Set<string>).toContain('title');
       expect(usage as Set<string>).toContain('description');
       expect((usage as Set<string>).size).toBe(2);
+    });
+
+    it('records fields read through a module-scope accessor', () => {
+      const ctx = analyze(`
+        import { getIntlayer } from 'intlayer';
+        const content = () => getIntlayer('homepage');
+        const LABELS = { get title() { return content().title; } };
+        const SUFFIX = content().description + ' ';
+      `);
+
+      expect(ctx.dictionaryKeyToFieldUsageMap.get('homepage')).toEqual(
+        new Set(['title', 'description'])
+      );
     });
 
     it('records fields accessed via content()?.field (optional chaining)', () => {
@@ -1896,5 +1987,135 @@ describe('path-first-segment namespaces from template literals', () => {
     );
 
     expect([...pruneContext.dictionaryKeyToFieldUsageMap.keys()]).toEqual([]);
+  });
+});
+
+describe('getDictionaryFieldNames', () => {
+  it('reads plain records, root translation nodes and qualified groups', () => {
+    const dictionaryFieldNames = getDictionaryFieldNames([
+      { key: 'plain', content: { title: 'a', body: 'b' } },
+      {
+        key: 'perLocale',
+        content: {
+          nodeType: 'translation',
+          translation: { en: { heading: 'a' }, fr: { heading: 'b' } },
+        },
+      },
+      {
+        key: 'group',
+        qualifierTypes: ['collection'],
+        content: { first: { name: 'a' }, second: { price: 1 } },
+      } as { key: string; content: unknown },
+      { key: 'opaque', content: 'just a string' },
+    ]);
+
+    expect([...(dictionaryFieldNames.get('plain') ?? [])]).toEqual([
+      'title',
+      'body',
+    ]);
+    expect([...(dictionaryFieldNames.get('perLocale') ?? [])]).toEqual([
+      'heading',
+    ]);
+    expect([...(dictionaryFieldNames.get('group') ?? [])]).toEqual([
+      'name',
+      'price',
+    ]);
+    expect(dictionaryFieldNames.get('opaque')).toBeNull();
+  });
+});
+
+describe('preserveFallbackNamespaceFields', () => {
+  const dictionaryFieldNames = getDictionaryFieldNames([
+    { key: 'app', content: { title: 'a' } },
+    { key: 'common', content: { actions: {}, cancel: 'b', unused: 'c' } },
+    { key: 'index', content: { login: {}, other: 'd' } },
+  ]);
+
+  it('keeps a field read through a fallback namespace in the dictionary declaring it', () => {
+    const pruneContext = analyze(
+      `
+        import { useTranslation } from 'react-i18next';
+
+        export const Component = () => {
+          const { t } = useTranslation('app');
+          const { t: tCommon } = useTranslation('common');
+          return [t('title'), t('actions.save'), tCommon('cancel')];
+        };
+      `,
+      '/app/src/Component.tsx',
+      REACT_I18NEXT_CALLERS
+    );
+
+    preserveFallbackNamespaceFields(pruneContext, dictionaryFieldNames);
+
+    expect(pruneContext.dictionaryKeyToFieldUsageMap.get('common')).toEqual(
+      new Set(['cancel', 'actions'])
+    );
+    expect(pruneContext.dictionaryKeyToFieldUsageMap.get('app')).toEqual(
+      new Set(['title', 'actions'])
+    );
+    expect(pruneContext.dictionariesSkippingFieldRename.has('common')).toBe(
+      true
+    );
+  });
+
+  it('keeps the field of an `ns:`-prefixed key in its namespace', () => {
+    const pruneContext = createPruneContext();
+    pruneContext.dictionaryKeyToFieldUsageMap.set(
+      'app',
+      new Set(['title', 'common:actions'])
+    );
+    pruneContext.dictionaryKeyToFieldUsageMap.set(
+      'common',
+      new Set(['cancel'])
+    );
+
+    preserveFallbackNamespaceFields(pruneContext, dictionaryFieldNames);
+
+    expect(pruneContext.dictionaryKeyToFieldUsageMap.get('common')).toEqual(
+      new Set(['cancel', 'actions'])
+    );
+  });
+
+  it('treats every field of a missing namespace as an orphan', () => {
+    const pruneContext = createPruneContext();
+    pruneContext.dictionaryKeyToFieldUsageMap.set(
+      'translation',
+      new Set(['login'])
+    );
+    pruneContext.dictionaryKeyToFieldUsageMap.set('index', new Set(['other']));
+
+    preserveFallbackNamespaceFields(pruneContext, dictionaryFieldNames);
+
+    expect(pruneContext.dictionaryKeyToFieldUsageMap.get('index')).toEqual(
+      new Set(['other', 'login'])
+    );
+  });
+
+  it('leaves unrecorded and whole-dictionary usages untouched', () => {
+    const pruneContext = createPruneContext();
+    pruneContext.dictionaryKeyToFieldUsageMap.set('app', new Set(['cancel']));
+    pruneContext.dictionaryKeyToFieldUsageMap.set('index', 'all');
+
+    preserveFallbackNamespaceFields(pruneContext, dictionaryFieldNames);
+
+    expect(pruneContext.dictionaryKeyToFieldUsageMap.has('common')).toBe(false);
+    expect(pruneContext.dictionaryKeyToFieldUsageMap.get('index')).toBe('all');
+  });
+
+  it('changes nothing when every recorded field exists in its dictionary', () => {
+    const pruneContext = createPruneContext();
+    pruneContext.dictionaryKeyToFieldUsageMap.set('app', new Set(['title']));
+    pruneContext.dictionaryKeyToFieldUsageMap.set(
+      'common',
+      new Set(['cancel'])
+    );
+
+    preserveFallbackNamespaceFields(pruneContext, dictionaryFieldNames);
+
+    expect(pruneContext.dictionaryKeyToFieldUsageMap.get('common')).toEqual(
+      new Set(['cancel'])
+    );
+    expect(pruneContext.dictionariesSkippingFieldRename.size).toBe(0);
   });
 });

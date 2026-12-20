@@ -1,7 +1,6 @@
 import { existsSync } from 'node:fs';
 import { mkdir } from 'node:fs/promises';
 import { basename } from 'node:path';
-import { normalizePath } from '@intlayer/config/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import fg from 'fast-glob';
 
@@ -20,7 +19,7 @@ export const getBuiltDictionariesPath = async (
   }
 
   const dictionariesPath: string[] = await fg(
-    `${normalizePath(dictionariesDir)}/**/*.json`
+    `${fg.convertPathToPattern(dictionariesDir)}/**/*.json`
   );
 
   return dictionariesPath.filter((path) => {

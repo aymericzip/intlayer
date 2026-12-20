@@ -16,6 +16,84 @@ import { getRewriteRules } from './rewriteMatch';
 import { resolveLocalizedPath } from './rewriteUtils';
 
 /**
+ * Paths held by {@link localizedPathCache} before it is cleared. Clearing beats
+ * evicting entry by entry on bundle size, and refilling is cheap.
+ */
+const MAX_CACHED_LOCALIZED_PATHS = 1000;
+
+/**
+ * Localized paths of calls relying on the project configuration alone, keyed by
+ * locale and path. That configuration never changes at runtime, while a single
+ * page localizes hundreds of links — navigation, alternates, locale switchers —
+ * each costing a URL parse and rewrite-rule matches.
+ */
+const localizedPathCache = new Map<string, string>();
+
+/** Uncached implementation of {@link getLocalizedPath}. */
+const computeLocalizedPath = (
+  canonicalPath: string,
+  locale: LocalesValues,
+  options: RoutingOptions
+): string => {
+  const { defaultLocale, mode, locales, rewrite, domains } =
+    resolveRoutingConfig(options);
+
+  const pathWithoutLocale = getPathWithoutLocale(canonicalPath, locales);
+  const rewriteRules = getRewriteRules(rewrite, 'url');
+
+  // Parsed against a dummy origin to split the path from its query and hash.
+  // An absolute input parses on its own, and only its path is kept.
+  const parsedPath = new URL(pathWithoutLocale, 'http://e.com');
+
+  const translatedPathname = resolveLocalizedPath(
+    getCanonicalPath(parsedPath.pathname, undefined, rewriteRules),
+    locale as Locale,
+    rewriteRules
+  ).path;
+
+  if (
+    !(
+      process.env.INTLAYER_ROUTING_MODE &&
+      process.env.INTLAYER_ROUTING_MODE !== 'no-prefix'
+    ) &&
+    mode === 'no-prefix'
+  ) {
+    return `${translatedPathname}${parsedPath.search}${parsedPath.hash}`;
+  }
+
+  if (
+    !(
+      process.env.INTLAYER_ROUTING_MODE &&
+      process.env.INTLAYER_ROUTING_MODE !== 'search-params'
+    ) &&
+    mode === 'search-params'
+  ) {
+    const searchParams = new URLSearchParams(parsedPath.search);
+
+    searchParams.set('locale', locale.toString());
+
+    const queryParams = searchParams.toString();
+
+    return `${translatedPathname}${queryParams ? `?${queryParams}` : ''}${parsedPath.hash}`;
+  }
+
+  const { prefix } = getPrefix(locale, {
+    defaultLocale,
+    mode,
+    locales,
+    domains,
+  });
+
+  let localizedPath = `/${prefix}${translatedPathname}`.replace(/\/+/g, '/');
+
+  if (localizedPath.length > 1 && localizedPath.endsWith('/')) {
+    localizedPath = localizedPath.slice(0, -1);
+  }
+
+  return `${localizedPath}${parsedPath.search}${parsedPath.hash}`;
+};
+
+/**
  * Localizes an application path for a locale: resolves the `routing.rewrite`
  * rules, then applies the locale representation of the routing mode — a path
  * prefix, a `locale` search parameter, or nothing at all.
@@ -66,69 +144,33 @@ export const getLocalizedPath = <
   locale: CurrentLocale = internationalization?.defaultLocale as CurrentLocale,
   options: RoutingOptions = {}
 ): LocalizedPathname<CanonicalPath, CurrentLocale> => {
-  const { defaultLocale, mode, locales, rewrite, domains } =
-    resolveRoutingConfig(options);
-
-  const pathWithoutLocale = getPathWithoutLocale(canonicalPath, locales);
-  const rewriteRules = getRewriteRules(rewrite, 'url');
-
-  // Parsed against a dummy origin to split the path from its query and hash.
-  // An absolute input parses on its own, and only its path is kept.
-  const parsedPath = new URL(pathWithoutLocale, 'http://e.com');
-
-  const translatedPathname = resolveLocalizedPath(
-    getCanonicalPath(parsedPath.pathname, undefined, rewriteRules),
-    locale as Locale,
-    rewriteRules
-  ).path;
-
-  if (
-    !(
-      process.env.INTLAYER_ROUTING_MODE &&
-      process.env.INTLAYER_ROUTING_MODE !== 'no-prefix'
-    ) &&
-    mode === 'no-prefix'
-  ) {
-    return `${translatedPathname}${parsedPath.search}${parsedPath.hash}` as LocalizedPathname<
-      CanonicalPath,
-      CurrentLocale
-    >;
+  // A routing override bypasses the cache. `currentDomain` is not one: only
+  // `getLocalizedUrl` reads it, and it forwards its options here.
+  for (const key in options) {
+    if (
+      key !== 'currentDomain' &&
+      options[key as keyof RoutingOptions] !== undefined
+    ) {
+      return computeLocalizedPath(
+        canonicalPath,
+        locale,
+        options
+      ) as LocalizedPathname<CanonicalPath, CurrentLocale>;
+    }
   }
 
-  if (
-    !(
-      process.env.INTLAYER_ROUTING_MODE &&
-      process.env.INTLAYER_ROUTING_MODE !== 'search-params'
-    ) &&
-    mode === 'search-params'
-  ) {
-    const searchParams = new URLSearchParams(parsedPath.search);
+  // A locale never contains a space, so the first one ends it.
+  const cacheKey = `${locale} ${canonicalPath}`;
+  let localizedPath = localizedPathCache.get(cacheKey);
 
-    searchParams.set('locale', locale.toString());
+  if (localizedPath === undefined) {
+    if (localizedPathCache.size >= MAX_CACHED_LOCALIZED_PATHS) {
+      localizedPathCache.clear();
+    }
 
-    const queryParams = searchParams.toString();
-
-    return `${translatedPathname}${queryParams ? `?${queryParams}` : ''}${parsedPath.hash}` as LocalizedPathname<
-      CanonicalPath,
-      CurrentLocale
-    >;
+    localizedPath = computeLocalizedPath(canonicalPath, locale, options);
+    localizedPathCache.set(cacheKey, localizedPath);
   }
 
-  const { prefix } = getPrefix(locale, {
-    defaultLocale,
-    mode,
-    locales,
-    domains,
-  });
-
-  let localizedPath = `/${prefix}${translatedPathname}`.replace(/\/+/g, '/');
-
-  if (localizedPath.length > 1 && localizedPath.endsWith('/')) {
-    localizedPath = localizedPath.slice(0, -1);
-  }
-
-  return `${localizedPath}${parsedPath.search}${parsedPath.hash}` as LocalizedPathname<
-    CanonicalPath,
-    CurrentLocale
-  >;
+  return localizedPath as LocalizedPathname<CanonicalPath, CurrentLocale>;
 };

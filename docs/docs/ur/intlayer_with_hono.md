@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-05-31
+updatedAt: 2026-12-09
 priority: 9
 title: "Hono i18n - اپنی ایپ کو ترجمہ کرنے کا مکمل گائیڈ"
 description: "اب i18next کی ضرورت نہیں۔ 2026 میں Hono ایپ کو کثیر لسانی (i18n) بنانے کا گائیڈ۔ AI ایجنٹس سے ترجمہ کریں اور بنڈل سائز، SEO اور پرفارمنس بہتر بنائیں۔"
@@ -59,9 +59,9 @@ author: aymericzip
 
 GitHub پر [Application Template](https://github.com/aymericzip/intlayer-hono-template) دیکھیں۔
 
-### تنصیب (Installation)
+### `intlayer init` کے ساتھ فوری سیٹ اپ
 
-`hono-intlayer` کا استعمال شروع کرنے کے لیے، npm کا استعمال کرتے ہوئے پیکیج انسٹال کریں:
+اپنے پروجیکٹ کے روٹ میں `init` کمانڈ چلائیں:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -79,9 +79,27 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` فلیگ اختیاری ہے۔ اگر آپ AI ایجنٹ ہیں تو `intlayer-cli init` استعمال کریں۔
+یہ Hono اور آپ کے پیکیج مینیجر کو پہچانتی ہے، پھر:
 
-> یہ کمانڈ آپ کے ماحول کا پتہ لگائے گی اور مطلوبہ پیکیجز انسٹال کرے گی۔ مثال کے طور پر:
+- Intlayer پیکجز انسٹال کرتی ہے
+- `intlayer.config.ts` کنفیگریشن فائل بناتی ہے
+- Intlayer کی ٹائپس کو `tsconfig.json` میں اور `.intlayer` کو `.gitignore` میں شامل کرتی ہے
+- آپ کے سرور کی انٹری فائل میں Intlayer middleware رجسٹر کرتی ہے (`app.use("*", intlayer())`)
+- اگر آپ کا پروجیکٹ ESLint، oxlint یا Prettier استعمال کرتا ہے تو Intlayer کے lint اور Prettier پلگ انز رجسٹر کرتی ہے
+
+`--interactive` کے ساتھ، یہ یہ بھی پوچھتی ہے کہ آپ اپنا مواد کیسے declare کرتے ہیں، پھر آپ کو اختیاری ٹولز شامل کرنے دیتی ہے: AI ترجمہ، GitHub Actions workflows، ایجنٹ skills، MCP سرور، VS Code ایکسٹینشن اور CMS۔
+
+> AI ایجنٹس اور CI jobs سوالات کا جواب نہیں دے سکتے: `npx intlayer init` کو `--interactive` کے بغیر چلائیں۔
+
+یہ کمانڈ پہلے سے سیٹ چیزوں کو چھوڑ دیتی ہے، اس لیے اسے دوبارہ چلانا محفوظ ہے۔ تمام آپشنز اور سب کمانڈز کے لیے [`init` کمانڈ کا حوالہ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ur/cli/init.md) دیکھیں۔
+
+- [`init` کمانڈ کا حوالہ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ur/cli/init.md)
+
+اگر آپ نے `init` چلائی ہے تو نیچے دی گئی انسٹالیشن اور سیٹ اپ مکمل ہو چکے ہیں: بنائی گئی فائلیں چیک کریں اور `intlayer.config.ts` میں اپنے locales شامل کریں۔
+
+### تنصیب (Installation)
+
+اپنے پیکیج مینیجر سے پیکجز انسٹال کریں:
 
 ```bash packageManager="npm"
 npm install intlayer hono-intlayer

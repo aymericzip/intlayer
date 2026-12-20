@@ -1,3 +1,4 @@
+import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
 import type {
   RouteDefinition,
   RouteGroup,
@@ -15,7 +16,6 @@ import {
   registerOpenAPI,
 } from '@utils/contract/registerOpenAPI';
 import Fastify, { type FastifyInstance } from 'fastify';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 const validProjectId = '0123456789abcdef01234567';
 

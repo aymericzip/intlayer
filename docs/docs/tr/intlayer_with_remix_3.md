@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-09
-updatedAt: 2026-09-27
+updatedAt: 2026-12-12
 priority: 9
 title: "Remix 3 i18n - Uygulamanızı çevirmek için eksiksiz kılavuz"
 description: "Remix 3'te Intlayer kurulumu: router middleware'inde locale algılama, çevrilmiş rota işleyicileri ve görünümler, yerelleştirilmiş URL'ler."
@@ -20,6 +20,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-remix-3-template
 applicationShowcase: https://intlayer-remix-3-template.vercel.app
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "Yerelleştirilmiş linkler eklendi: `localizeHref`, `localize(redirect)` ve `remix-intlayer` JSX runtime'ı"
   - version: 9.5.5
     date: 2026-09-19
     changes: "remix-intlayer ara yazılımı ve hook'larının kullanımı"
@@ -396,6 +399,7 @@ export const HomePage = () => () => {
                 <li key={localeItem} class="p-1">
                   <a
                     href={getLocalizedUrl(pathWithoutLocale, localeItem)}
+                    hreflang={localeItem}
                     class={isActive ? "active" : undefined}
                     aria-current={isActive ? "page" : undefined}
                   >
@@ -485,7 +489,82 @@ export default {
 ```
 
 </Step>
-<Step number={9} title="Çevirileri Denetleyin ve Otomatik Doldurun">
+<Step number={9} title="Uluslararasılaştırılmış Bağlantılar" isOptional={true}>
+
+Middleware, Fransız ziyaretçileri `/about` adresinden `/fr/about` adresine yönlendirir. Doğrudan yerelleştirilmiş URL'ye link verin: yönlendirmeden kurtulursunuz ve arama motorları doğru URL'yi görür. Bu bileşen `href` değerini isteğin diline göre yerelleştirir:
+
+```tsx fileName="src/views/localized-link.tsx" codeFormat={["typescript", "esm"]}
+import { localizeHref } from "intlayer";
+import { useLocale } from "remix-intlayer";
+import type { Handle, Props } from "remix/component";
+
+export const LocalizedLink =
+  (handle: Handle<Props<"a"> & { href: string }>) => () => {
+    const { locale } = useLocale();
+
+    return (
+      <a {...handle.props} href={localizeHref(handle.props.href, locale)} />
+    );
+  };
+```
+
+Harici linkler, göreli yollar (`#faq`, `../`) ve dosyalar (`/logo.png`) olduğu gibi kalır.
+
+<Tabs group="localized-link">
+  <Tab label="Bileşen" value="component">
+
+Bir route handler içinde yönlendirmeyi aynı şekilde yerelleştirin. Aşağıdaki fonksiyonla `localizedRedirect("/about")` `/fr/about` adresine yönlendirir:
+
+```ts fileName="src/localized-redirect.ts" codeFormat={["typescript", "esm"]}
+import { localizeHref } from "intlayer";
+import { useLocale } from "remix-intlayer";
+import { redirect } from "remix/response/redirect";
+
+export const localizedRedirect = (
+  location: string,
+  init?: ResponseInit | number
+) => {
+  const { locale } = useLocale();
+
+  return redirect(localizeHref(location, locale), init);
+};
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+Bir route handler içinde `redirect` (`remix/response/redirect`) fonksiyonunu `localize` ile sarın: `localizedRedirect("/about")` `/fr/about` adresine yönlendirir.
+
+```ts fileName="src/localized-redirect.ts" codeFormat={["typescript", "esm"]}
+import { localize } from "remix-intlayer/navigation";
+import { redirect } from "remix/response/redirect";
+
+export const localizedRedirect = localize(redirect);
+```
+
+- Başka bir dile yönlendirmek için `locale` geçin: `localize(redirect, { locale: "es" })("/about")` `/es/about` adresine yönlendirir.
+
+  </Tab>
+  <Tab label="Plugin" value="plugin">
+
+JSX import kaynağı olarak `remix/component` yerine `remix-intlayer` kullanın: view'larınızdaki `<a>` öğeleri render sırasında yerelleştirilir, `LocalizedLink` gerekmez ve `<a href="/about">` `/fr/about` adresine gider.
+
+```json fileName="tsconfig.json"
+{
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "jsxImportSource": "remix-intlayer"
+  }
+}
+```
+
+Plugin ile linkler isteğin dilini izler. Başka bir dile giden link, örneğin bir dil değiştiricide, o dili `hreflang` ile belirtir: `<a href="/about" hreflang="es">` `/es/about` adresine gider. Yönlendirmeler için `localize(redirect)` kullanın (önceki sekme).
+
+  </Tab>
+</Tabs>
+
+</Step>
+<Step number={10} title="Çevirileri Denetleyin ve Otomatik Doldurun">
 
 Intlayer, eksik çevirileri denetlemek ve bunları yapay zeka kullanarak otomatik doldurmak için bir CLI sağlar:
 

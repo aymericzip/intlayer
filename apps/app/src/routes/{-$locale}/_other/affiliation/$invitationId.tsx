@@ -2,7 +2,7 @@ import { App_Affiliation } from '@intlayer/design-system/routes';
 import { createFileRoute } from '@tanstack/react-router';
 import {
   defaultLocale,
-  getIntlayerAsync,
+  getIntlayer,
   getLocalizedUrl,
   localeMap,
 } from 'intlayer';
@@ -30,7 +30,7 @@ export const Route = createFileRoute(
     const { locale } = params;
 
     return {
-      content: await getIntlayerAsync('affiliation-invitation-page', locale),
+      content: await getIntlayer('affiliation-invitation-page', locale),
     };
   },
   staleTime: Infinity,

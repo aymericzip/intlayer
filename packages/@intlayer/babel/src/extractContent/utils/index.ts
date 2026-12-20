@@ -6,5 +6,8 @@ export * from './generateKey';
 export * from './getComponentName';
 export * from './getExistingIntlayerInfo';
 export * from './getOrGenerateKey';
+export * from './getParserPlugins';
 export * from './getReadFields';
+export * from './isComponentFunction';
+export * from './moduleScopeKey';
 export * from './resolveDictionaryKey';

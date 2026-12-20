@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-07-27
-updatedAt: 2026-10-08
+updatedAt: 2026-12-08
 priority: 8
 title: "Контент залежно від статі в Intlayer"
 description: "Адаптуйте повідомлення до статі читача за допомогою вузла gender() в Intlayer: чоловічий, жіночий і типовий варіанти в одному місці."
@@ -38,7 +38,7 @@ author: aymericzip
 import { gender, type Dictionary } from "intlayer";
 
 const myGenderContent = {
-  key: "my_key",
+  key: "my-key",
   content: {
     myGender: gender({
       male: "мій контент для чоловіків",
@@ -54,7 +54,7 @@ export default myGenderContent;
 ```json5 fileName="**/*.content.json" contentDeclarationFormat="json"
 {
   "$schema": "https://intlayer.org/schema.json",
-  "key": "my_key",
+  "key": "my-key",
   "content": {
     "myGender": {
       "nodeType": "gender",
@@ -82,7 +82,7 @@ import type { FC } from "react";
 import { useIntlayer } from "react-intlayer";
 
 const GenderComponent: FC = () => {
-  const { myGender } = useIntlayer("my_key");
+  const { myGender } = useIntlayer("my-key");
 
   return (
     <div>
@@ -141,7 +141,7 @@ import type { FC } from "react";
 import { useIntlayer } from "next-intlayer";
 
 const GenderComponent: FC = () => {
-  const { myGender } = useIntlayer("my_key");
+  const { myGender } = useIntlayer("my-key");
 
   return (
     <div>
@@ -163,7 +163,7 @@ export default GenderComponent;
 <script setup lang="ts">
 import { useIntlayer } from "vue-intlayer";
 
-const { myGender } = useIntlayer("my_key");
+const { myGender } = useIntlayer("my-key");
 </script>
 
 <template>
@@ -183,7 +183,7 @@ const { myGender } = useIntlayer("my_key");
 <script lang="ts">
 import { useIntlayer } from "svelte-intlayer";
 
-const content = useIntlayer("my_key");
+const content = useIntlayer("my-key");
 </script>
 
 <div>
@@ -202,7 +202,7 @@ import type { FC } from "preact";
 import { useIntlayer } from "preact-intlayer";
 
 const GenderComponent: FC = () => {
-  const { myGender } = useIntlayer("my_key");
+  const { myGender } = useIntlayer("my-key");
 
   return (
     <div>
@@ -225,7 +225,7 @@ import type { Component } from "solid-js";
 import { useIntlayer } from "solid-intlayer";
 
 const GenderComponent: Component = () => {
-  const { myGender } = useIntlayer("my_key");
+  const { myGender } = useIntlayer("my-key");
 
   return (
     <div>
@@ -257,7 +257,7 @@ import { useIntlayer } from "angular-intlayer";
   `,
 })
 export class GenderComponent {
-  content = useIntlayer("my_key");
+  content = useIntlayer("my-key");
 }
 ```
 
@@ -271,7 +271,7 @@ import { installIntlayer, useIntlayer } from "vanilla-intlayer";
 
 installIntlayer();
 
-const content = useIntlayer("my_key").onChange((newContent) => {
+const content = useIntlayer("my-key").onChange((newContent) => {
   document.getElementById("gender-male")!.textContent =
     newContent.myGender("male");
   document.getElementById("gender-female")!.textContent =

@@ -1,2 +1,3 @@
 export { devServerConfig, getWebpackConfig } from './webpack.config';
-export { IntlayerPlugin } from './webpack-plugin';
+export { getNavigationRule } from './navigation';
+export { IntlayerPlugin, type IntlayerPluginOptions } from './webpack-plugin';

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-11-03
+updatedAt: 2026-12-08
 priority: 8
 title: "פורמט הודעות ICU: תחביר, צורות רבים ו-Select"
 description: מדריך מעשי ל-ICU MessageFormat, אינטרפולציית ארגומנטים, פיצול צורות רבים (plurals) ו-select, קטגוריות רבים של CLDR לפי שפה, והטעויות הנפוצות.
@@ -17,9 +17,12 @@ slugs:
   - blog
   - icu-message-format
 author: aymericzip
+youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=864s
 ---
 
 # פורמט הודעות ICU: התחביר, והמקומות שבהם אנשים נופלים
+
+<iframe title="הכול על i18n: המדריך המלא לבינאום ווב" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=864&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 ICU MessageFormat הוא תחביר מחרוזות המאפשר לתרגום להכיל לוגיקת פיצול (branching) משלו: צורות רבים, צורות מבוססות מגדר, ועיצוב מספרים ותאריכים. הוא נוצר משום שדקדוק שייך למתרגם, ולא למפתח שכותב `if (count === 1)`. פוסט זה מכסה את התחביר, את החלקים תלויי השפה ששוברים מימושים נאיביים, ואת האופן שבו האקוסיסטם של JS מתמודד איתו.
 
@@ -222,7 +225,7 @@ Intlayer אינה משתמשת ב-DSL מחרוזתי. אופרטורי הפיצ�
 import { plural, t, type Dictionary } from "intlayer";
 
 const openingsContent = {
-  key: "total_openings",
+  key: "total-openings",
   content: {
     totalOpenings: t({
       en: plural({
@@ -243,7 +246,7 @@ export default openingsContent;
 ```
 
 ```tsx fileName="**/*.tsx"
-const { totalOpenings } = useIntlayer("total_openings");
+const { totalOpenings } = useIntlayer("total-openings");
 
 totalOpenings(5); // Polish locale → "5 ofert"
 ```

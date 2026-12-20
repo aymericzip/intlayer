@@ -19,7 +19,7 @@ export const ProjectEditionForm: FC = () => {
   const { project } = session ?? {};
   const ProjectSchema = useProjectSchema();
   const { mutate: updateProject, isPending } = useUpdateProject();
-  const { form, isSubmitting } = useForm(ProjectSchema);
+  const form = useForm(ProjectSchema);
   const { title, nameInput, editButton } = useIntlayer('project-form');
 
   const onSubmitSuccess = (data: ProjectFormData) => {
@@ -42,12 +42,7 @@ export const ProjectEditionForm: FC = () => {
         <H3 className="mb-0">{title}</H3>
       </div>
 
-      <Form
-        schema={ProjectSchema}
-        onSubmitSuccess={onSubmitSuccess}
-        className="w-full"
-        {...form}
-      >
+      <Form onSubmitSuccess={onSubmitSuccess} className="w-full" form={form}>
         <FormInput
           name="name"
           id="project-edit-name"
@@ -62,7 +57,7 @@ export const ProjectEditionForm: FC = () => {
             className="mt-4 w-full"
             type="submit"
             color="text"
-            isLoading={isSubmitting || isPending}
+            isLoading={isPending}
             label={editButton.ariaLabel.value}
           >
             {editButton.text}

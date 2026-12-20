@@ -156,6 +156,30 @@ const docDataContent: Dictionary = {
           }),
           default: getDocMetadata('./docs/en/bundle_optimization.md'),
         },
+        load_optimization: {
+          title: t({
+            en: 'Load Optimization',
+            'en-GB': 'Load Optimisation',
+            fr: 'Optimisation du chargement',
+            es: 'Optimización de carga',
+            de: 'Lade-Optimierung',
+            it: 'Ottimizzazione del caricamento',
+            ja: '読み込みの最適化',
+            ko: '로딩 최적화',
+            zh: '加载优化',
+            pt: 'Otimização de carregamento',
+            hi: 'लोड ऑप्टिमाइज़ेशन',
+            ar: 'تحسين التحميل',
+            'he-IL': 'אופטימיזציית טעינה',
+            uk: 'Оптимізація завантаження',
+            ru: 'Оптимизация загрузки',
+            tr: 'Yükleme Optimizasyonu',
+            pl: 'Optymalizacja ładowania',
+            id: 'Optimasi pemuatan',
+            vi: 'Tối ưu hóa tải',
+          }),
+          default: getDocMetadata('./docs/en/load_optimization.md'),
+        },
         routing: {
           title: t({
             en: 'Routing',
@@ -276,6 +300,30 @@ const docDataContent: Dictionary = {
                 vi: 'File cho mỗi ngôn ngữ',
               }),
               default: getDocMetadata('./docs/en/per_locale_file.md'),
+            },
+            schema: {
+              title: t({
+                en: 'Schema Validation',
+                'en-GB': 'Schema Validation',
+                fr: 'Validation par schéma',
+                es: 'Validación por esquema',
+                de: 'Schema-Validierung',
+                it: 'Validazione tramite schema',
+                ja: 'スキーマ検証',
+                ko: '스키마 검증',
+                zh: '模式验证',
+                pt: 'Validação por esquema',
+                hi: 'स्कीमा सत्यापन',
+                ar: 'التحقق عبر المخطط',
+                'he-IL': 'אימות סכמה',
+                uk: 'Валідація за схемою',
+                ru: 'Валидация по схеме',
+                tr: 'Şema Doğrulama',
+                pl: 'Walidacja schematem',
+                id: 'Validasi skema',
+                vi: 'Xác thực bằng schema',
+              }),
+              default: getDocMetadata('./docs/en/dictionary/schema.md'),
             },
             'dynamic-dyctionary': {
               title: t({
@@ -833,22 +881,10 @@ const docDataContent: Dictionary = {
                     './docs/en/packages/intlayer/getIntlayer.md'
                   ),
                 },
-                getIntlayerAsync: {
-                  title: 'getIntlayerAsync',
-                  default: getDocMetadata(
-                    './docs/en/packages/intlayer/getIntlayerAsync.md'
-                  ),
-                },
                 getDictionary: {
                   title: 'getDictionary',
                   default: getDocMetadata(
                     './docs/en/packages/intlayer/getDictionary.md'
-                  ),
-                },
-                getDictionaryAsync: {
-                  title: 'getDictionaryAsync',
-                  default: getDocMetadata(
-                    './docs/en/packages/intlayer/getDictionaryAsync.md'
                   ),
                 },
                 getTranslation: {
@@ -861,12 +897,6 @@ const docDataContent: Dictionary = {
                   title: 'getEnumeration',
                   default: getDocMetadata(
                     './docs/en/packages/intlayer/getEnumeration.md'
-                  ),
-                },
-                getConfiguration: {
-                  title: 'getConfiguration',
-                  default: getDocMetadata(
-                    './docs/en/packages/intlayer/getConfiguration.md'
                   ),
                 },
                 getLocale: {
@@ -1645,6 +1675,7 @@ const docDataContent: Dictionary = {
             id: 'Migrasi',
             vi: 'Di chuyển',
           }),
+          default: getDocMetadata('./docs/en/migration.md'),
           subSections: {
             i18next: {
               title: 'i18next',
@@ -1687,6 +1718,34 @@ const docDataContent: Dictionary = {
                 './docs/en/migration_from_nuxtjs_i18n_to_intlayer.md'
               ),
               frameworks: ['nuxt', 'vue'],
+            },
+            'react-intl': {
+              title: 'react-intl',
+              default: getDocMetadata(
+                './docs/en/migration_from_react-intl_to_intlayer.md'
+              ),
+              frameworks: ['react'],
+            },
+            lingui: {
+              title: 'Lingui',
+              default: getDocMetadata(
+                './docs/en/migration_from_lingui_to_intlayer.md'
+              ),
+              frameworks: ['react'],
+            },
+            'svelte-i18n': {
+              title: 'svelte-i18n',
+              default: getDocMetadata(
+                './docs/en/migration_from_svelte-i18n_to_intlayer.md'
+              ),
+              frameworks: ['svelte'],
+            },
+            'ngx-translate': {
+              title: 'ngx-translate',
+              default: getDocMetadata(
+                './docs/en/migration_from_ngx-translate_to_intlayer.md'
+              ),
+              frameworks: ['angular'],
             },
           },
         },
@@ -1776,10 +1835,14 @@ const docDataContent: Dictionary = {
               ),
               frameworks: ['nextjs', 'react'],
             },
+            vinext: {
+              title: 'vinext',
+              default: getDocMetadata('./docs/en/intlayer_with_vinext.md'),
+              frameworks: ['nextjs', 'react', 'vite'],
+            },
           },
           frameworks: ['nextjs', 'react'],
         },
-
         'tanstack-start': {
           title: 'Tanstack Start',
           default: getDocMetadata('./docs/en/intlayer_with_tanstack.md'),

@@ -141,10 +141,39 @@ const parseHTML = (content: string): ASTNode[] => {
   return elements;
 };
 
+const RESERVED_ENTITIES: Record<string, string> = {
+  amp: '&',
+  lt: '<',
+  gt: '>',
+  quot: '"',
+};
+
+/**
+ * Decodes the entities left by the build, which replaces all the other ones:
+ * their characters would otherwise have been parsed as tags or placeholders.
+ */
+const decodeReservedEntities = (text: string): string =>
+  text.replace(
+    /&(?:#([1-9]\d{0,5})|(amp|lt|gt|quot));/g,
+    (_entity, codePoint: string | undefined, name: string) =>
+      codePoint
+        ? String.fromCodePoint(Number(codePoint))
+        : RESERVED_ENTITIES[name]
+  );
+
 /**
  * Interprets a string containing HTML-like tags and replaces them with provided components or strings.
  */
-export const getHTML = (content: string, values: Components): any => {
+export const getHTML = (
+  content: string,
+  values: Components,
+  {
+    decodeEntities = true,
+  }: {
+    /** Disable when the output will be parsed as HTML by the browser. */
+    decodeEntities?: boolean;
+  } = {}
+) => {
   // Parse into AST (cached)
   const ast = parseHTML(content);
 
@@ -153,7 +182,7 @@ export const getHTML = (content: string, values: Components): any => {
 
   const renderASTNode = (node: ASTNode): any => {
     if (typeof node === 'string') {
-      return node;
+      return decodeEntities ? decodeReservedEntities(node) : node;
     }
 
     const { tagName, props, children } = node;

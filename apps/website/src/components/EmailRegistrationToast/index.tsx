@@ -71,7 +71,7 @@ export const EmailRegistrationToast: FC = () => {
     'email-registration-toast'
   );
   const EmailSchema = useEmailSchema();
-  const { form } = useForm(EmailSchema, {
+  const form = useForm(EmailSchema, {
     mode: 'onSubmit',
     defaultValues: {
       email: user?.email ?? '',
@@ -182,19 +182,18 @@ export const EmailRegistrationToast: FC = () => {
     <Container
       className={cn([
         'group fixed inset-e-0 bottom-5 z-100 mx-8 translate-x-0 border-2 border-text px-8 py-6 transition-all duration-500',
-        !isVisible && 'translate-x-[120%] rtl:-translate-x-[120%]',
+        !isVisible && 'translate-x-[120%] rtl:translate-x-[-120%]',
       ])}
       roundedSize="2xl"
     >
       <div className="flex items-center gap-6 rounded-lg">
         <Mail className="size-6" />
         <Form
-          schema={EmailSchema}
           onSubmitSuccess={handleRegister}
           autoComplete
           toolName="submitNewsletterSubscription"
           toolDescription="Subscribe an email address to the Intlayer newsletter. The user reviews the form before it is sent."
-          {...form}
+          form={form}
         >
           <span className="text-sm font-medium">{content.value}</span>
           {!isAuthenticated && (

@@ -24,6 +24,7 @@ import type {
   InsertionContent,
   MarkdownContent,
 } from '@intlayer/core/transpiler';
+import { defineLazyProperty } from '@intlayer/core/utils';
 import type { KeyPath } from '@intlayer/types/keyPath';
 import type {
   DeclaredLocales,
@@ -31,16 +32,19 @@ import type {
 } from '@intlayer/types/module_augmentation';
 import type { NodeType } from '@intlayer/types/nodeType';
 import * as NodeTypes from '@intlayer/types/nodeType';
-import { type Component, type JSX, lazy, Suspense } from 'solid-js';
+import type { Component } from 'solid-js';
 import { reportExposure } from './analytics/exposureSink';
 import type { HTMLComponents } from './html/types';
 import { type IntlayerNode, renderIntlayerNode } from './IntlayerNode';
+import { LoadingBoundary } from './LoadingBoundary';
+import { lazyComponent } from './solidCompat';
 import { renderSolidElement } from './solidElement/renderSolidElement';
+import type { SolidElement } from './solidTypes';
 
 const LazyContentSelector = (
   process.env.INTLAYER_EDITOR_ENABLED === 'false'
     ? null
-    : lazy(() =>
+    : lazyComponent(() =>
         import('./editor/ContentSelector').then((m) => ({
           default: m.ContentSelector,
         }))
@@ -105,9 +109,9 @@ export const intlayerNodePlugins: Plugins = {
       return renderIntlayerNode({
         value: rest.children,
         children: (
-          <Suspense fallback={rest.children}>
+          <LoadingBoundary fallback={rest.children}>
             <LazyContentSelector {...rest}>{rest.children}</LazyContentSelector>
-          </Suspense>
+          </LoadingBoundary>
         ),
       });
     }
@@ -127,7 +131,7 @@ export type SolidNodeCond<T> = T extends {
   props: any;
   key?: any;
 }
-  ? JSX.Element
+  ? SolidElement
   : never;
 
 /** Translation plugin. Replaces node with a locale string if nodeType = Translation. */
@@ -162,7 +166,7 @@ export const solidNodePlugins: Plugins =
             children:
               process.env.INTLAYER_EDITOR_ENABLED !== 'false' &&
               editor.enabled ? (
-                <Suspense
+                <LoadingBoundary
                   fallback={
                     typeof Node !== 'undefined' && node instanceof Node
                       ? node
@@ -174,7 +178,7 @@ export const solidNodePlugins: Plugins =
                       ? node
                       : renderSolidElement(node)}
                   </LazyContentSelector>
-                </Suspense>
+                </LoadingBoundary>
               ) : typeof Node !== 'undefined' && node instanceof Node ? (
                 node
               ) : (
@@ -193,12 +197,12 @@ export type InsertionCond<T, _S, L extends LocalesValues> = T extends {
   [NodeTypes.INSERTION]: infer I;
   fields: readonly (infer F)[];
 }
-  ? <V extends { [K in Extract<F, string>]: string | number | JSX.Element }>(
+  ? <V extends { [K in Extract<F, string>]: string | number | SolidElement }>(
       values: V
     ) => I extends string
       ? V[keyof V] extends string | number
         ? IntlayerNode<string>
-        : IntlayerNode<JSX.Element>
+        : IntlayerNode<SolidElement>
       : DeepTransformContent<I, L>
   : never;
 
@@ -207,8 +211,8 @@ export type InsertionCond<T, _S, L extends LocalesValues> = T extends {
  */
 const splitAndJoinInsertion = (
   template: string,
-  values: Record<string, string | number | JSX.Element>
-): JSX.Element => {
+  values: Record<string, string | number | SolidElement>
+): SolidElement => {
   const result = splitInsertionTemplate(template, values);
 
   // No JSX elements - use original logic
@@ -218,7 +222,7 @@ const splitAndJoinInsertion = (
   }
 
   // Return as JSX array
-  return result.parts as any[] as JSX.Element;
+  return result.parts as any[] as SolidElement;
 };
 
 /** Insertion plugin for Solid. Handles component/element insertion. */
@@ -240,7 +244,7 @@ export const insertionPlugin: Plugins =
           const children = node[NodeTypes.INSERTION];
 
           // Return the (values) => wrapper at the Insertion level
-          return (values: Record<string, string | number | JSX.Element>) => {
+          return (values: Record<string, string | number | SolidElement>) => {
             /** Insertion string plugin. Replaces strings by injecting the values. */
             const insertionStringPlugin: Plugins = {
               id: 'insertion-string-plugin',
@@ -263,11 +267,9 @@ export const insertionPlugin: Plugins =
                 const transformedResult = deepTransformNode(n, {
                   ...subProps,
                   children: n,
-                  plugins: [
-                    ...(props.plugins ?? ([] as Plugins[])).filter(
-                      (plugin) => plugin.id !== 'intlayer-node-plugin'
-                    ),
-                  ],
+                  plugins: (props.plugins ?? ([] as Plugins[])).filter(
+                    (plugin) => plugin.id !== 'intlayer-node-plugin'
+                  ),
                 });
 
                 // Inject the values captured from the parent scope
@@ -305,7 +307,7 @@ export type MarkdownStringCond<T> = T extends string
       string,
       {
         metadata: DeepTransformContent<string>;
-        use: (components?: HTMLComponents<'permissive', {}>) => JSX.Element;
+        use: (components?: HTMLComponents<'permissive', {}>) => SolidElement;
       }
     >
   : never;
@@ -318,13 +320,13 @@ export type MarkdownStringCond<T> = T extends string
  * fresh instance each pass. `lazy` keeps a single memoised instance and hands
  * pending state to Suspense.
  */
-const MarkdownSuspenseRenderer = lazy(() =>
+const MarkdownSuspenseRenderer = lazyComponent(() =>
   markdownRendererModulePromise!.then((modules) => ({
     default: modules.MarkdownRenderer as Component<Record<string, any>>,
   }))
 );
 
-const MarkdownMetadataSuspenseRenderer = lazy(() =>
+const MarkdownMetadataSuspenseRenderer = lazyComponent(() =>
   markdownRendererModulePromise!.then((modules) => ({
     default: modules.MarkdownMetadataRenderer as Component<Record<string, any>>,
   }))
@@ -343,8 +345,6 @@ export const markdownStringPlugin: Plugins =
             ...rest
           } = props;
 
-          const metadata = getMarkdownMetadata(node) ?? {};
-
           const metadataPlugins: Plugins = {
             id: 'markdown-metadata-plugin',
             canHandle: (metadataNode) =>
@@ -359,7 +359,7 @@ export const markdownStringPlugin: Plugins =
                 children:
                   process.env.INTLAYER_EDITOR_ENABLED !== 'false' &&
                   editor.enabled ? (
-                    <Suspense>
+                    <LoadingBoundary>
                       <LazyContentSelector {...rest}>
                         <MarkdownMetadataSuspenseRenderer
                           {...rest}
@@ -368,7 +368,7 @@ export const markdownStringPlugin: Plugins =
                           {node}
                         </MarkdownMetadataSuspenseRenderer>
                       </LazyContentSelector>
-                    </Suspense>
+                    </LoadingBoundary>
                   ) : (
                     <MarkdownMetadataSuspenseRenderer
                       {...rest}
@@ -380,40 +380,49 @@ export const markdownStringPlugin: Plugins =
               }),
           };
 
-          // Transform metadata while keeping the same structure
-          const metadataNodes = deepTransformNode(metadata, {
-            plugins: [metadataPlugins],
-            dictionaryKey: rest.dictionaryKey,
-            keyPath: [],
-          });
+          // The front matter is parsed on the first read of `.metadata`:
+          // most markdown is only rendered
+          let metadataNodes: unknown;
+          const getMetadataNodes = () =>
+            (metadataNodes ??= deepTransformNode(
+              getMarkdownMetadata(node) ?? {},
+              {
+                plugins: [metadataPlugins],
+                dictionaryKey: rest.dictionaryKey,
+                keyPath: [],
+              }
+            ));
 
           const render = (components?: HTMLComponents) =>
-            renderIntlayerNode({
-              ...props,
-              value: node,
-              children:
-                process.env.INTLAYER_EDITOR_ENABLED !== 'false' &&
-                editor.enabled ? (
-                  <Suspense>
-                    <LazyContentSelector {...rest}>
-                      <MarkdownSuspenseRenderer
-                        {...rest}
-                        components={components}
-                      >
-                        {node}
-                      </MarkdownSuspenseRenderer>
-                    </LazyContentSelector>
-                  </Suspense>
-                ) : (
-                  <MarkdownSuspenseRenderer {...rest} components={components}>
-                    {node}
-                  </MarkdownSuspenseRenderer>
-                ),
-              additionalProps: {
-                metadata: metadataNodes,
-                use: render,
-              },
-            });
+            defineLazyProperty(
+              renderIntlayerNode({
+                ...props,
+                value: node,
+                children:
+                  process.env.INTLAYER_EDITOR_ENABLED !== 'false' &&
+                  editor.enabled ? (
+                    <LoadingBoundary>
+                      <LazyContentSelector {...rest}>
+                        <MarkdownSuspenseRenderer
+                          {...rest}
+                          components={components}
+                        >
+                          {node}
+                        </MarkdownSuspenseRenderer>
+                      </LazyContentSelector>
+                    </LoadingBoundary>
+                  ) : (
+                    <MarkdownSuspenseRenderer {...rest} components={components}>
+                      {node}
+                    </MarkdownSuspenseRenderer>
+                  ),
+                additionalProps: {
+                  use: render,
+                },
+              }),
+              'metadata',
+              getMetadataNodes
+            );
 
           return render() as any;
         },
@@ -428,7 +437,7 @@ export type MarkdownCond<T> = T extends {
   ? IntlayerNode<
       M,
       {
-        use: (components?: HTMLComponents<'permissive', U>) => JSX.Element;
+        use: (components?: HTMLComponents<'permissive', U>) => SolidElement;
         metadata: DeepTransformContent<U>;
       }
     >
@@ -477,13 +486,13 @@ export type HTMLPluginCond<T> = T extends {
     >
   : never;
 
-const HTMLSuspenseRenderer = lazy(() =>
+const HTMLSuspenseRenderer = lazyComponent(() =>
   htmlRendererModulePromise!.then((HTMLRenderer) => ({
     default: HTMLRenderer as Component<Record<string, any>>,
   }))
 );
 
-/** HTML plugin. Replaces node with a function that takes components => JSX.Element. */
+/** HTML plugin. Replaces node with a function that takes components => SolidElement. */
 export const htmlPlugin: Plugins =
   process.env.INTLAYER_NODE_TYPE_HTML === 'false'
     ? fallbackPlugin
@@ -506,7 +515,7 @@ export const htmlPlugin: Plugins =
               children:
                 process.env.INTLAYER_EDITOR_ENABLED !== 'false' &&
                 editor.enabled ? (
-                  <Suspense>
+                  <LoadingBoundary>
                     <LazyContentSelector {...rest}>
                       <HTMLSuspenseRenderer
                         {...rest}
@@ -514,7 +523,7 @@ export const htmlPlugin: Plugins =
                         components={userComponents}
                       />
                     </LazyContentSelector>
-                  </Suspense>
+                  </LoadingBoundary>
                 ) : (
                   <HTMLSuspenseRenderer
                     {...rest}

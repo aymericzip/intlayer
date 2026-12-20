@@ -1,6 +1,5 @@
 import { Browser } from '@intlayer/design-system/browser';
 import { Container } from '@intlayer/design-system/container';
-import { FrameConnectionError } from '@intlayer/design-system/frame-connection-error';
 import {
   useConfiguration,
   useCrossURLPathState,
@@ -8,7 +7,8 @@ import {
   useEditorPingClient,
   useFrameConnectionStatus,
   useFrameReconnection,
-} from '@intlayer/editor-react';
+} from '@intlayer/design-system/editor';
+import { FrameConnectionError } from '@intlayer/design-system/frame-connection-error';
 import { type FC, type RefObject, useCallback, useEffect } from 'react';
 import { useEditorPagesSidebar } from '#hooks/useEditorPagesSidebar';
 import { useSearchParamState } from '#hooks/useSearchParamState';

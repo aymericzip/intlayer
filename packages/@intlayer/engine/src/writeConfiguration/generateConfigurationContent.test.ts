@@ -1,6 +1,6 @@
+import { describe, expect, it } from 'bun:test';
 import { BUILT_CONFIG_KEYS } from '@intlayer/config/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
-import { describe, expect, it } from 'vitest';
 import { generateConfigurationContent } from './generateConfigurationContent';
 
 /**

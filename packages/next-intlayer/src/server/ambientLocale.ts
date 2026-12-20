@@ -115,7 +115,7 @@ const isNextControlFlowError = (error: unknown): boolean =>
   ('digest' in error || '$$typeof' in error);
 
 /**
- * Locale carried by the request, for `getIntlayerAsync` / `getDictionaryAsync`
+ * Locale carried by the request, for `await getIntlayer` / `getDictionaryAsync`
  * calls without a locale. Read per request from the incoming headers and
  * cookies, never from shared module state.
  *

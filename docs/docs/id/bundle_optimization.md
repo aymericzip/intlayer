@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-10-09
+updatedAt: 2026-12-05
 priority: 8
 title: Optimasi Ukuran Bundle & Performa i18n
 description: Kurangi ukuran bundle aplikasi Anda dengan mengoptimalkan konten internasionalisasi (i18n). Pelajari cara memanfaatkan tree shaking dan lazy loading untuk kamus menggunakan Intlayer.
@@ -17,6 +17,12 @@ slugs:
   - concept
   - bundle-optimization
 history:
+  - version: 9.11.0
+    date: 2026-12-05
+    changes: "Lakukan await pada `getIntlayer` agar mode import juga berlaku untuk konten yang dibaca di luar komponen"
+  - version: 9.10.0
+    date: 2026-12-03
+    changes: "Menambahkan tautan optimasi pemuatan pada bagian mode dinamis"
   - version: 9.2.1
     date: 2026-08-09
     changes: "`purge` dan `minify` kini bekerja di Next.js melalui `@intlayer/swc`, tidak perlu `babel.config.js`"
@@ -30,9 +36,12 @@ history:
     date: 2026-04-08
     changes: "Menambahkan opsi `minify` dan `purge` ke konfigurasi build"
 author: aymericzip
+youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=260s
 ---
 
 # Optimasi Ukuran Bundle & Performa i18n
+
+<iframe title="Semua tentang i18n: Panduan lengkap internasionalisasi web" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=260&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 Salah satu tantangan paling umum dari solusi i18n tradisional yang bergantung pada file JSON adalah mengelola ukuran konten. Jika developer tidak secara manual memisahkan konten ke dalam berbagai namespace, sering kali pengguna akan mengunduh terjemahan untuk semua halaman dan berpotensi untuk semua bahasa hanya demi melihat satu halaman saja.
 
@@ -496,6 +505,8 @@ const content = useDictionaryAsync({
 });
 ```
 
+> Pada build produksi, Intlayer memulai unduhan lebih awal dan menunggunya selesai sebelum menampilkan halaman. Jadi, mode dinamis dirender tanpa fallback pemuatan. Lihat [Optimasi Pemuatan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/load_optimization.md).
+
 > Catatan: Apabila `importMode: 'dynamic'` diaplikasikan pada 100 tempat penggunaan `useIntlayer` di sebuah halamannya secara terpisah, hal itu dapat menimbulkan "waterfall" di mana browser memicu 100 pendistribusian network secara parsial. Solusinya, Anda dapat mengelompokkan panggilan dictionary itu di bawah satu nama (dengan me-mergenya jadi satu kelompok besar) ketimbang membaginya menjadi objek komponen terkecil demi keseimbangan loading time Anda.
 
 ### 3. Mode Fetch (Fetch Mode)
@@ -526,6 +537,12 @@ const content = useDictionaryAsync({
 - [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_CMS.md)
 
 > Di dalam mode fetch, purge dan minify tak bisa dilaksanakan disebabkan file JSON Anda dipanggil menggunakan API cloud dengan spesifikasi original names (namanya tetap dipertahankan murni).
+
+### Membaca konten di luar komponen
+
+Untuk mengoptimalkan konten yang dimuat oleh fungsi sisi klien, ubah `getIntlayer("my-key", locale)` menjadi panggilan async, `await getIntlayer("my-key", locale)`. Dalam mode `dynamic` dan `fetch`, hanya konten yang dibutuhkan yang kemudian dimuat.
+
+- [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/getIntlayer.md#melakukan-await-pada-konten)
 
 ## Kesimpulan: Static vs Dinamis (Dynamic)
 

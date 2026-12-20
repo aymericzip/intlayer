@@ -12,7 +12,7 @@ import {
   Section,
   Tailwind,
   Text,
-} from '@react-email/components';
+} from 'react-email';
 
 export type AffiliateConversionEmailProps = {
   commissionRate: number;
@@ -108,3 +108,4 @@ export const AffiliateConversionEmailPL = AffiliateConversionEmail;
 export const AffiliateConversionEmailID = AffiliateConversionEmail;
 export const AffiliateConversionEmailVI = AffiliateConversionEmail;
 export const AffiliateConversionEmailUK = AffiliateConversionEmail;
+export const AffiliateConversionEmailHE_IL = AffiliateConversionEmail;

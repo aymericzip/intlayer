@@ -1,5 +1,5 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
 import type { Command } from 'commander';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { INIT_STEP_COMMANDS, type InitStep } from './init';
 
 const initStepsMock = vi.hoisted(() => vi.fn());

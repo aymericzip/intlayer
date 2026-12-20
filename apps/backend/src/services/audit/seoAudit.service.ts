@@ -7,6 +7,7 @@ import {
 } from '@intlayer/engine/scan';
 import { logger } from '@logger';
 import { isPublicHttpUrl } from '@utils/isPublicUrl';
+import { guardPageRequests } from '@utils/puppeteer/guardPageRequests';
 import { launchBrowser } from '@utils/puppeteer/launchBrowser';
 import type { Browser, HTTPRequest, Page } from 'puppeteer';
 import type { AuditData, AuditEvent } from './types';
@@ -94,28 +95,10 @@ const readRuntimeGlobals = (
   };
 };
 
-/**
- * Block navigations (including redirects) to private addresses and skip the
- * heavy resources the audit does not need.
- */
-const handleRequest = async (request: HTTPRequest): Promise<void> => {
-  const requestUrl = request.url();
-  const isSkipped =
-    SKIPPED_RESOURCE_TYPES.has(request.resourceType()) ||
-    !/^https?:/.test(requestUrl);
-  const isBlockedNavigation =
-    request.isNavigationRequest() && !(await isPublicHttpUrl(requestUrl));
-
-  if (isBlockedNavigation) {
-    logger.warn(`[runSingleAudit] Blocked navigation to ${requestUrl}`);
-  }
-
-  if (isSkipped || isBlockedNavigation) {
-    await request.abort();
-  } else {
-    await request.continue();
-  }
-};
+/** Heavy resources the audit does not need, and non-http(s) schemes. */
+const isSkippedRequest = (request: HTTPRequest): boolean =>
+  SKIPPED_RESOURCE_TYPES.has(request.resourceType()) ||
+  !/^https?:/.test(request.url());
 
 /**
  * Audit a single page: render it with puppeteer, then run the shared
@@ -160,12 +143,7 @@ export const runSingleAudit = async (
     await page.setExtraHTTPHeaders({ 'Accept-Language': 'en-US,en;q=0.9' });
     await page.setViewport({ width: 1280, height: 800 });
 
-    await page.setRequestInterception(true);
-    page.on('request', (request) => {
-      handleRequest(request).catch(() => {
-        /* request already handled */
-      });
-    });
+    await guardPageRequests(page, isSkippedRequest);
 
     const jsResponseMap = new Map<string, string>();
     const requestUrls: string[] = [];

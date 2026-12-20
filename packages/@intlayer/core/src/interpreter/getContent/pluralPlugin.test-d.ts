@@ -1,5 +1,5 @@
+import { describe, expectTypeOf, it } from 'bun:test';
 import * as NodeTypes from '@intlayer/types/nodeType';
-import { describe, expectTypeOf, it } from 'vitest';
 import type { DeepTransformContent } from './plugins';
 
 type PluralNode<Branch> = {

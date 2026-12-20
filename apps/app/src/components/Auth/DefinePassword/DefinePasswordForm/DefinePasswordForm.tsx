@@ -3,6 +3,7 @@ import {
   FormButton,
   FormInputPassword,
   useForm,
+  useFormState,
 } from '@intlayer/design-system/form';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
@@ -24,16 +25,16 @@ export const DefinePasswordForm: FC<DefinePasswordFormProps> = ({
     useIntlayer('define-password-schema');
   const DefinePasswordSchema = useDefinePasswordSchema();
 
-  const { form, isSubmitting, isValid } = useForm(DefinePasswordSchema);
+  const form = useForm(DefinePasswordSchema);
+  const { isValid } = useFormState(form);
 
   return (
     <Form
-      schema={DefinePasswordSchema}
       onSubmitSuccess={onSubmitSuccess}
       onSubmitError={onSubmitError}
       autoComplete
       className="gap-y-0"
-      {...form}
+      form={form}
     >
       <div className="flex flex-col gap-y-6">
         <FormInputPassword
@@ -56,7 +57,6 @@ export const DefinePasswordForm: FC<DefinePasswordFormProps> = ({
         className="mt-4 w-full"
         type="submit"
         color="text"
-        isLoading={isSubmitting}
         disabled={!isValid}
         label={definePasswordButton.ariaLabel.value}
       >

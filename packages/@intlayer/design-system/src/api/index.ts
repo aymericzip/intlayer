@@ -5,6 +5,7 @@ export * from './hooks/asset';
 export * from './hooks/audit';
 export * from './hooks/auth';
 export * from './hooks/bitbucket';
+export * from './hooks/blogComment';
 export * from './hooks/dictionary';
 export * from './hooks/discussions';
 export * from './hooks/editor';

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-23
-updatedAt: 2026-09-28
+updatedAt: 2026-12-05
 priority: 5
 title: Документация функции getIntlayerAsync | intlayer
 description: "Используйте getIntlayerAsync, чтобы загрузить и прочитать контент словаря только для одной локали, не включая другие языки в бандл."
@@ -22,6 +22,9 @@ slugs:
   - intlayer
   - getIntlayerAsync
 history:
+  - version: 9.11.0
+    date: 2026-12-05
+    changes: "Устарело: используйте await getIntlayer"
   - version: 9.5.12
     date: 2026-09-28
     changes: "Без локали ожидается локаль запроса (заголовки и cookies Next.js)"
@@ -32,6 +35,8 @@ author: aymericzip
 ---
 
 # Документация: функция `getIntlayerAsync` в `intlayer`
+
+> **Устарело начиная с v9.11.** [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/intlayer/getIntlayer.md#ожидание-контента-через-await) теперь можно вызывать с `await`, и он загружает одну локаль таким же образом. Замените `await getIntlayerAsync("app", locale)` на `await getIntlayer("app", locale)`. `getIntlayerAsync` продолжает работать.
 
 ## Описание
 

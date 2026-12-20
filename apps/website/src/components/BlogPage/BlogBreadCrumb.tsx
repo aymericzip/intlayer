@@ -1,7 +1,6 @@
-import {
-  Breadcrumb,
-  type BreadcrumbLink,
-  type BreadcrumbProps,
+import type {
+  BreadcrumbLink,
+  BreadcrumbProps,
 } from '@intlayer/design-system/breadcrumb';
 import {
   Website_Blog_Path,
@@ -9,6 +8,7 @@ import {
 } from '@intlayer/design-system/routes';
 import { getLocalizedUrl, type LocalesValues } from 'intlayer';
 import { type FC, useMemo } from 'react';
+import { ArticleBreadcrumb } from '../DocPage/ArticleBreadcrumb';
 import { getBlogSubSection } from './blogData';
 import type { BlogNavMetadata, Section } from './types';
 
@@ -62,13 +62,6 @@ export const BlogBreadCrumb: FC<BlogBreadCrumbProps> = ({
   );
 
   return (
-    <Breadcrumb
-      links={breadcrumbsLinks}
-      className="ms-3 mt-12"
-      locale={locale}
-      size="xs"
-      color="neutral"
-      {...props}
-    />
+    <ArticleBreadcrumb links={breadcrumbsLinks} locale={locale} {...props} />
   );
 };

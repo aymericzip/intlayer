@@ -35,8 +35,7 @@ O `intlayerMinify` é um plugin do Vite que minifica arquivos JSON de dicionári
 
 ## Uso
 
-```ts
-// vite.config.ts
+```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import { intlayerMinify, intlayerPrune } from "vite-intlayer";
 import { createPruneContext } from "@intlayer/babel";

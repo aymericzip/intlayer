@@ -5,6 +5,7 @@ import {
   FormInput,
   FormInputPassword,
   useForm,
+  useFormState,
 } from '@intlayer/design-system/form';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
@@ -31,16 +32,16 @@ export const ChangePasswordForm: FC<ChangePasswordFormProps> = ({
   const { user } = useUser();
   const ChangePasswordSchema = useChangePasswordSchema();
 
-  const { form, isSubmitting, isValid } = useForm(ChangePasswordSchema);
+  const form = useForm(ChangePasswordSchema);
+  const { isValid } = useFormState(form);
 
   return (
     <Form
-      schema={ChangePasswordSchema}
       onSubmitSuccess={onSubmitSuccess}
       onSubmitError={onSubmitError}
       autoComplete
       className="gap-y-0"
-      {...form}
+      form={form}
     >
       <div className="flex flex-col gap-y-6">
         <FormInput
@@ -89,7 +90,6 @@ export const ChangePasswordForm: FC<ChangePasswordFormProps> = ({
         className="w-full"
         type="submit"
         color="text"
-        isLoading={isSubmitting}
         disabled={!isValid}
         label={changePasswordButton.ariaLabel.value}
       >

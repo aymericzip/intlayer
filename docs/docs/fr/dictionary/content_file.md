@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-09-27
+updatedAt: 2026-11-25
 priority: 8
 title: "Fichiers de déclaration de contenu (.content.ts)"
 description: "Déclarez votre contenu multilingue dans des fichiers .content à côté de vos composants : formats supportés, extensions et découverte par Intlayer."
@@ -13,6 +13,9 @@ slugs:
   - concept
   - content
 history:
+  - version: 9.9.0
+    date: 2026-11-25
+    changes: "Lien vers le guide de validation par schéma"
   - version: 9.1.0
     date: 2026-07-30
     changes: "Ajouter le type de contenu select"
@@ -410,7 +413,7 @@ Transforme le dictionnaire en un dictionnaire par locale où chaque champ décla
 
 #### `schema` (SchemaKeys)
 
-Le schéma du contenu du dictionnaire. S'il est défini, le contenu sera validé par rapport à ce schéma. Cela vous permet d'imposer une structure spécifique pour le contenu de votre dictionnaire en utilisant des schémas de validation personnalisés définis dans votre configuration Intlayer.
+Le nom d'un schéma déclaré dans le champ `schemas` de votre configuration Intlayer. S'il est défini, le contenu est validé par ce schéma pour chaque locale au build, et typé à partir de celui-ci dans votre éditeur. Voir [Valider les dictionnaires avec des schémas](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/dictionary/schema.md).
 
 **Exemple :**
 
@@ -826,8 +829,7 @@ fileContent: file("./path/to/content.txt");
 
 Un fichier de contenu exporte un objet par défaut qui satisfait le type `Dictionary` :
 
-```typescript
-// example.content.ts
+```typescript fileName="example.content.ts"
 import { t, cond, nest, md, insert, file } from "intlayer";
 
 export default {
@@ -950,8 +952,7 @@ content:
 
 Pour les dictionnaires par langue, spécifiez la propriété `locale` :
 
-```typescript
-// welcome-page.en.content.ts
+```typescript fileName="welcome-page.en.content.ts"
 export default {
   key: "welcome-page",
   locale: "en",
@@ -964,8 +965,7 @@ export default {
 } satisfies Dictionary;
 ```
 
-```typescript
-// welcome-page.fr.content.ts
+```typescript fileName="welcome-page.fr.content.ts"
 export default {
   key: "welcome-page",
   locale: "fr",

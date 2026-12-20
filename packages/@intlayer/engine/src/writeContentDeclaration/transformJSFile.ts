@@ -4,7 +4,8 @@ import type { ContentNode, Dictionary } from '@intlayer/types/dictionary';
 import type { NodeType } from '@intlayer/types/nodeType';
 import * as NodeTypes from '@intlayer/types/nodeType';
 import * as recast from 'recast';
-import { babelTsParser } from '../utils/babelParser';
+import { babelTsParser, loadBabelParser } from '../utils/babelParser';
+import { restoreHTMLEntities } from './restoreHTMLEntities';
 
 const b = recast.types.builders;
 const n = recast.types.namedTypes;
@@ -162,6 +163,27 @@ const getMatchingProperty = (node: any, key: string) => {
     }
 
     return false;
+  });
+};
+
+/**
+ * Removes the properties of an object literal that `record` no longer holds:
+ * the editor writes the whole `metadata`, so a deleted field leaves the file.
+ */
+const removeMissingProperties = (
+  node: any,
+  record: Record<string, unknown>
+): void => {
+  if (!n.ObjectExpression.check(node)) return;
+
+  node.properties = node.properties.filter((prop: any) => {
+    if (!n.Property.check(prop) && !n.ObjectProperty.check(prop)) return true;
+
+    const propName = n.Identifier.check(prop.key)
+      ? prop.key.name
+      : String((prop.key as { value?: unknown }).value);
+
+    return Object.hasOwn(record, propName);
   });
 };
 
@@ -791,6 +813,8 @@ export const transformJSFile = async (
 ): Promise<string> => {
   if (!dictionary || typeof dictionary !== 'object') return fileContent;
 
+  await loadBabelParser();
+
   let ast: any;
   try {
     ast = recast.parse(fileContent, {
@@ -957,14 +981,27 @@ export const transformJSFile = async (
         );
       }
     }
+
+    if (dictionary.metadata !== undefined) {
+      updateObjectLiteral(
+        rootObject,
+        { metadata: dictionary.metadata },
+        undefined,
+        requiredImports
+      );
+      removeMissingProperties(
+        getMatchingProperty(rootObject, 'metadata')?.value,
+        dictionary.metadata
+      );
+    }
   }
 
   if (dictionary.content !== undefined) {
+    const content = restoreHTMLEntities(dictionary.content, ast);
+
     updateObjectLiteral(
       rootObject,
-      noMetadata
-        ? (dictionary.content as Record<string, any>)
-        : { content: dictionary.content },
+      noMetadata ? (content as Record<string, any>) : { content },
       effectiveFallbackLocale,
       requiredImports
     );

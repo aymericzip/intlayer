@@ -1,4 +1,5 @@
 import { logger } from '@logger';
+import { fetchPublicHttpUrl } from '@utils/isPublicUrl';
 
 /**
  * Verifies that a given URL contains a valid Intlayer bundle
@@ -13,7 +14,7 @@ export const verifyIntlayerBundle = async (url: string): Promise<boolean> => {
   };
 
   try {
-    const response = await fetch(url, fetchOptions);
+    const response = await fetchPublicHttpUrl(url, fetchOptions);
 
     if (!response.ok) {
       logger.error(
@@ -81,7 +82,10 @@ export const verifyIntlayerBundle = async (url: string): Promise<boolean> => {
         if (visitedUrls.has(scriptUrl)) continue;
         visitedUrls.add(scriptUrl);
 
-        const scriptResponse = await fetch(scriptUrl, fetchOptions);
+        const scriptResponse = await fetchPublicHttpUrl(
+          scriptUrl,
+          fetchOptions
+        );
 
         if (!scriptResponse.ok) continue;
 

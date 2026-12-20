@@ -10,6 +10,11 @@ export type DictionaryTarget = {
 export type UsageTarget = DictionaryTarget & {
   /** Caller library, e.g. `'lingui'` — selects its whole-file catalog. */
   library?: string;
+  /**
+   * `true` when `dictionaryKey` is the first segment of the message id (root
+   * scope, `path-first-segment` callers) rather than a declared namespace.
+   */
+  isNamespaceFromMessageId?: boolean;
 };
 
 /** A target matched against the built dictionaries. */
@@ -21,7 +26,22 @@ export type ResolvedDictionaryTarget<TDictionary> = DictionaryTarget & {
    * actual property names, flat dotted keys joined (`['profile.title']`).
    */
   isFieldResolved: boolean;
+  /**
+   * `true` when the field was found in another dictionary than the one the
+   * usage names — read at runtime through i18next's `fallbackNS`.
+   */
+  isFallbackNamespace?: boolean;
 };
+
+/** Lists the key of every built dictionary. */
+export type DictionaryKeyLister = () => string[] | Promise<string[]>;
+
+/**
+ * Libraries whose runtime resolves a key missing from its namespace through
+ * the instance's `fallbackNS` (i18next, react-i18next and next-i18next, which
+ * shares react-i18next's callers).
+ */
+const FALLBACK_NAMESPACE_LIBRARIES = new Set(['i18next', 'react-i18next']);
 
 /**
  * Dictionary produced by a JSON source holding a whole namespace-less catalog
@@ -136,46 +156,197 @@ export const getUsageTargetCandidates = ({
   return candidates;
 };
 
+/** Whether `library` resolves missing keys through i18next's `fallbackNS`. */
+export const isFallbackNamespaceLibrary = (library?: string): boolean =>
+  library !== undefined && FALLBACK_NAMESPACE_LIBRARIES.has(library);
+
+/**
+ * Cheap text pre-filter: whether a source file may read keys through
+ * `fallbackNS` — every i18next-family import source names `i18next`.
+ */
+export const mayReadFallbackNamespaces = (text: string): boolean =>
+  text.includes('i18next');
+
+/**
+ * The key path i18next looks up in its fallback namespaces for a usage: the
+ * whole message id, without the namespace it names. `null` when the usage's
+ * library has no `fallbackNS`, or the usage reads no field.
+ */
+export const getFallbackNamespacePath = ({
+  dictionaryKey,
+  fieldPath,
+  library,
+  isNamespaceFromMessageId,
+}: UsageTarget): string[] | null => {
+  if (!isFallbackNamespaceLibrary(library)) return null;
+
+  const keyPath = isNamespaceFromMessageId
+    ? [dictionaryKey, ...fieldPath]
+    : fieldPath;
+
+  return keyPath.length > 0 ? keyPath : null;
+};
+
+/** The actual content path of `fieldPath` in the first dictionary holding it. */
+const findFieldInDictionaries = (
+  dictionaries: DictionaryWithContent[],
+  fieldPath: string[]
+): string[] | null => {
+  for (const dictionary of dictionaries) {
+    const contentPath = findContentPath(dictionary.content, fieldPath);
+
+    if (contentPath) return contentPath;
+  }
+
+  return null;
+};
+
 /**
  * Match a usage against the built dictionaries: the first candidate whose
- * field exists wins, else the first candidate whose dictionary exists (the
- * field is then missing, but the dictionary is still a useful target).
+ * field exists wins. Otherwise, for i18next-family usages and when
+ * `listDictionaryKeys` is given, every other dictionary holding the key —
+ * what the runtime reaches through `fallbackNS`, which the editor cannot
+ * read. Otherwise the first candidate whose dictionary exists (the field is
+ * then missing, but the dictionary is still a useful target).
  *
  * @param target - Dictionary key + field path guessed from the source.
  * @param loadDictionaries - Built dictionaries by key.
+ * @param listDictionaryKeys - Every built dictionary key; enables the
+ * fallback-namespace search.
+ * @returns The matches, own namespace first; empty when nothing is built.
  */
-export const resolveDictionaryTarget = async <
+export const resolveDictionaryTargets = async <
   TDictionary extends DictionaryWithContent,
 >(
   target: UsageTarget,
-  loadDictionaries: DictionaryLoader<TDictionary>
-): Promise<ResolvedDictionaryTarget<TDictionary> | null> => {
-  let fallback: ResolvedDictionaryTarget<TDictionary> | null = null;
+  loadDictionaries: DictionaryLoader<TDictionary>,
+  listDictionaryKeys?: DictionaryKeyLister
+): Promise<ResolvedDictionaryTarget<TDictionary>[]> => {
+  const candidates = getUsageTargetCandidates(target);
+  let dictionaryOnlyMatch: ResolvedDictionaryTarget<TDictionary> | null = null;
 
-  for (const candidate of getUsageTargetCandidates(target)) {
+  for (const candidate of candidates) {
     const dictionaries =
       (await loadDictionaries(candidate.dictionaryKey)) ?? [];
 
     if (dictionaries.length === 0) continue;
 
-    for (const dictionary of dictionaries) {
-      const contentPath = findContentPath(
-        dictionary.content,
-        candidate.fieldPath
-      );
+    const contentPath = findFieldInDictionaries(
+      dictionaries,
+      candidate.fieldPath
+    );
 
-      if (contentPath) {
-        return {
+    if (contentPath) {
+      return [
+        {
           dictionaryKey: candidate.dictionaryKey,
           fieldPath: contentPath,
           dictionaries,
           isFieldResolved: true,
-        };
+        },
+      ];
+    }
+
+    dictionaryOnlyMatch ??= {
+      ...candidate,
+      dictionaries,
+      isFieldResolved: false,
+    };
+  }
+
+  const fallbackPath = listDictionaryKeys
+    ? getFallbackNamespacePath(target)
+    : null;
+
+  if (fallbackPath && listDictionaryKeys) {
+    const searchedKeys = new Set(
+      candidates.map((candidate) => candidate.dictionaryKey)
+    );
+    const fallbackMatches: ResolvedDictionaryTarget<TDictionary>[] = [];
+
+    for (const dictionaryKey of await listDictionaryKeys()) {
+      if (searchedKeys.has(dictionaryKey)) continue;
+
+      searchedKeys.add(dictionaryKey);
+
+      const dictionaries = (await loadDictionaries(dictionaryKey)) ?? [];
+      const contentPath = findFieldInDictionaries(dictionaries, fallbackPath);
+
+      if (contentPath) {
+        fallbackMatches.push({
+          dictionaryKey,
+          fieldPath: contentPath,
+          dictionaries,
+          isFieldResolved: true,
+          isFallbackNamespace: true,
+        });
       }
     }
 
-    fallback ??= { ...candidate, dictionaries, isFieldResolved: false };
+    if (fallbackMatches.length > 0) return fallbackMatches;
   }
 
-  return fallback;
+  return dictionaryOnlyMatch ? [dictionaryOnlyMatch] : [];
+};
+
+/**
+ * The best match of {@link resolveDictionaryTargets}: the own-namespace
+ * field, else the first fallback-namespace one, else the existing dictionary.
+ */
+export const resolveDictionaryTarget = async <
+  TDictionary extends DictionaryWithContent,
+>(
+  target: UsageTarget,
+  loadDictionaries: DictionaryLoader<TDictionary>,
+  listDictionaryKeys?: DictionaryKeyLister
+): Promise<ResolvedDictionaryTarget<TDictionary> | null> =>
+  (
+    await resolveDictionaryTargets(target, loadDictionaries, listDictionaryKeys)
+  )[0] ?? null;
+
+/**
+ * The usages that read `dictionaryKey` only through i18next's `fallbackNS`:
+ * their key is missing from the namespace they name, but declared in
+ * `dictionaryKey`. Each comes back re-targeted at `dictionaryKey`, its field
+ * path as declared there — for references and unused-content tracking.
+ *
+ * @param usages - Usages of one source file.
+ * @param dictionaryKey - The dictionary the usages may fall back to.
+ * @param loadDictionaries - Built dictionaries by key.
+ */
+export const getFallbackNamespaceUsages = async <
+  TUsage extends UsageTarget,
+  TDictionary extends DictionaryWithContent,
+>(
+  usages: TUsage[],
+  dictionaryKey: string,
+  loadDictionaries: DictionaryLoader<TDictionary>
+): Promise<TUsage[]> => {
+  const targetDictionaries = (await loadDictionaries(dictionaryKey)) ?? [];
+
+  if (targetDictionaries.length === 0) return [];
+
+  const fallbackUsages: TUsage[] = [];
+
+  for (const usage of usages) {
+    const fallbackPath = getFallbackNamespacePath(usage);
+
+    if (!fallbackPath) continue;
+
+    const contentPath = findFieldInDictionaries(
+      targetDictionaries,
+      fallbackPath
+    );
+
+    if (!contentPath) continue;
+
+    // Found in its own namespace: the runtime never reaches the fallback.
+    const ownTarget = await resolveDictionaryTarget(usage, loadDictionaries);
+
+    if (ownTarget?.isFieldResolved) continue;
+
+    fallbackUsages.push({ ...usage, dictionaryKey, fieldPath: contentPath });
+  }
+
+  return fallbackUsages;
 };

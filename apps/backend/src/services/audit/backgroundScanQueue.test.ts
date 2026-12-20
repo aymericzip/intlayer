@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'bun:test';
 
 const auditedUrls: string[] = [];
 const recordedScans: { url: string; source: string }[] = [];

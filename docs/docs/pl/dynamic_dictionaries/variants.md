@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-08-04
+updatedAt: 2026-12-07
 priority: 8
 title: "Warianty: testy A/B i alternatywne treści"
 description: "Deklaruj nazwane alternatywy treści za pomocą wariantów Intlayer do testów A/B, sezonowych banerów, feature flag czy tekstów per użytkownik."
@@ -18,18 +18,21 @@ slugs:
   - concept
   - variants
 history:
-  - version: 9.0.0
-    date: 2026-06-12
-    changes: "Wydanie funkcji wariantów"
-  - version: 9.1.0
-    date: 2026-06-26
-    changes: "`variant` akceptuje teraz ciąg znaków lub obiekt, dawne rekordy `meta` / dynamiczne są deklarowane jako warianty obiektowe"
-  - version: 9.1.1
-    date: 2026-07-31
-    changes: "Wariant deklaruje tylko klucze, które nadpisuje; niezadeklarowane warianty powracają do domyślnego wpisu"
+  - version: 9.10.0
+    date: 2026-12-07
+    changes: "Opis współdzielenia chunków i ładowania renderowanego na serwerze dla wariantów"
   - version: 9.1.2
     date: 2026-08-04
     changes: "Dostawcy przyjmują otaczający prop `variant`; selektory przyjmują uporządkowany łańcuch preferencji"
+  - version: 9.1.1
+    date: 2026-07-31
+    changes: "Wariant deklaruje tylko klucze, które nadpisuje; niezadeklarowane warianty powracają do domyślnego wpisu"
+  - version: 9.1.0
+    date: 2026-06-26
+    changes: "`variant` akceptuje teraz ciąg znaków lub obiekt, dawne rekordy `meta` / dynamiczne są deklarowane jako warianty obiektowe"
+  - version: 9.0.0
+    date: 2026-06-12
+    changes: "Wydanie funkcji wariantów"
 author: aymericzip
 ---
 
@@ -711,9 +714,9 @@ const dictionary = {
 export default dictionary;
 ```
 
-Zobacz [optymalizację bundla](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/bundle_optimization.md), aby poznać szczegóły trybów `static`, `dynamic` i `fetch`.
+W trybie `dynamic` każdy wariant trafia do własnego chunka dla każdego locale, a warianty o tej samej treści (np. `variant: ["school1", "school2"]`) współdzielą jeden. Wariant, którego klucz nie deklaruje, ładuje chunk `default` tego klucza. Na stronie renderowanej na serwerze warianty odczytane przez stronę przychodzą razem z nią, zobacz [optymalizację ładowania](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/load_optimization.md).
 
-- [optymalizację bundla](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/bundle_optimization.md)
+Zobacz [optymalizację bundla](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/bundle_optimization.md), aby poznać szczegóły trybów `static`, `dynamic` i `fetch`.
 
 ## Typowe przypadki użycia
 

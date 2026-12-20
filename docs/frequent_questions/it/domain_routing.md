@@ -55,8 +55,7 @@ Se tutti i domini puntano allo stesso bundle dell'applicazione, sarà necessario
 
 ### Per Next.js
 
-```tsx
-// src/IntlayerProvider.tsx
+```tsx fileName="src/IntlayerProvider.tsx"
 import {
   IntlayerClientProvider,
   type IntlayerClientProviderProps,

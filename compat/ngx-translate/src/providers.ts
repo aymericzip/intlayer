@@ -1,4 +1,9 @@
-import type { Provider, Type } from '@angular/core';
+import type {
+  ClassProvider,
+  FactoryProvider,
+  Provider,
+  Type,
+} from '@angular/core';
 import {
   DefaultMissingTranslationHandler,
   MissingTranslationHandler,
@@ -25,29 +30,26 @@ const isClass = (value: unknown): value is Type<unknown> =>
   typeof value === 'function' &&
   /^class\s/.test(Function.prototype.toString.call(value));
 
-const toProvider = <T>(
-  token: abstract new (...args: never[]) => T,
-  value: ClassOrFactory<T>
-): Provider =>
-  isClass(value)
-    ? { provide: token, useClass: value }
-    : { provide: token, useFactory: value as () => T };
+type PluginProvider<T> = {
+  (implementation: Type<T>): ClassProvider;
+  (factory: () => T): FactoryProvider;
+};
 
-export const provideTranslateLoader = (
-  loader: ClassOrFactory<TranslateLoader>
-): Provider => toProvider(TranslateLoader, loader);
+/** Preserves Angular's provider subtype for both class and factory registrations. */
+const providerFor = <T>(
+  token: abstract new (...args: never[]) => T
+): PluginProvider<T> =>
+  ((value: ClassOrFactory<T>) =>
+    isClass(value)
+      ? { provide: token, useClass: value }
+      : { provide: token, useFactory: value }) as PluginProvider<T>;
 
-export const provideTranslateCompiler = (
-  compiler: ClassOrFactory<TranslateCompiler>
-): Provider => toProvider(TranslateCompiler, compiler);
-
-export const provideTranslateParser = (
-  parser: ClassOrFactory<TranslateParser>
-): Provider => toProvider(TranslateParser, parser);
-
-export const provideMissingTranslationHandler = (
-  handler: ClassOrFactory<MissingTranslationHandler>
-): Provider => toProvider(MissingTranslationHandler, handler);
+export const provideTranslateLoader = providerFor(TranslateLoader);
+export const provideTranslateCompiler = providerFor(TranslateCompiler);
+export const provideTranslateParser = providerFor(TranslateParser);
+export const provideMissingTranslationHandler = providerFor(
+  MissingTranslationHandler
+);
 
 /**
  * A plugin slot: the default class, a bare class / factory (wrapped), or a
@@ -58,15 +60,18 @@ const resolvePluginProvider = <T>(
   value: TranslateProvider | ClassOrFactory<T> | undefined,
   defaultClass: Type<T>
 ): Provider => {
-  if (value === undefined) return toProvider(token, defaultClass);
+  if (value === undefined) return { provide: token, useClass: defaultClass };
   if (typeof value === 'function') {
-    return toProvider(token, value as ClassOrFactory<T>);
+    return isClass(value)
+      ? { provide: token, useClass: value }
+      : { provide: token, useFactory: value };
   }
   return value;
 };
 
 const createProviders = (
-  config: RootTranslateServiceConfig & ChildTranslateServiceConfig
+  config: RootTranslateServiceConfig,
+  isRoot: boolean
 ): Provider[] => [
   resolvePluginProvider(TranslateLoader, config.loader, TranslateNoOpLoader),
   resolvePluginProvider(
@@ -81,7 +86,7 @@ const createProviders = (
     DefaultMissingTranslationHandler
   ),
   TranslateStore,
-  { provide: TRANSLATE_SERVICE_CONFIG, useValue: config },
+  { provide: TRANSLATE_SERVICE_CONFIG, useValue: { ...config, isRoot } },
   TranslateService,
 ];
 
@@ -91,7 +96,7 @@ const createProviders = (
  */
 export const provideTranslateService = (
   config: RootTranslateServiceConfig = {}
-): Provider[] => createProviders(config);
+): Provider[] => createProviders(config, true);
 
 /**
  * Providers for a lazy route or component subtree. Every service shares
@@ -99,4 +104,4 @@ export const provideTranslateService = (
  */
 export const provideChildTranslateService = (
   config: ChildTranslateServiceConfig = {}
-): Provider[] => createProviders(config);
+): Provider[] => createProviders(config, false);

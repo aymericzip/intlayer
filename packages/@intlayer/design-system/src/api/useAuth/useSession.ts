@@ -1,8 +1,8 @@
 'use client';
 
+import { useConfiguration } from '@editor/index';
 import type { SessionAPI } from '@intlayer/backend-contract/session';
 import { editor } from '@intlayer/config/built';
-import { useConfiguration } from '@intlayer/editor-react';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { getAuthAPI } from '../../libs/auth';

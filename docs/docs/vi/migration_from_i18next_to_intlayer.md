@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-09-27
+updatedAt: 2026-12-09
 priority: 7
 title: "Chuyển từ i18next sang Intlayer"
 description: "Chuyển ứng dụng JavaScript hoặc TypeScript từ i18next sang Intlayer từng bước, bắt đầu với adapter @intlayer/i18next để không làm hỏng gì."
@@ -94,9 +94,9 @@ Hướng dẫn này bao gồm **Chiến lược 1** trước tiên (compat adapt
 Các bước sau đây là những bước tối thiểu cần thiết để chạy ứng dụng `i18next` hiện có của bạn trên Intlayer mà không cần thay đổi mã.
 
 <Steps>
-<Step number={1} title="Cài đặt các phụ thuộc">
+<Step number={1} title="Thiết lập nhanh với `intlayer init`">
 
-Cài đặt các gói Intlayer core và bộ adapter tương thích:
+Chạy lệnh `init` tại thư mục gốc của dự án:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -114,9 +114,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> cờ `--interactive` là tùy chọn. Sử dụng `intlayer-cli init` nếu bạn là một agent AI.
+Lệnh này phát hiện `i18next` và kết nối Intlayer phía sau nó, không thay đổi các component của bạn:
 
-> Lệnh này sẽ phát hiện môi trường của bạn và cài đặt các gói cần thiết. Ví dụ:
+- cài đặt Intlayer, adapter `@intlayer/i18next` và plugin `syncJSON`
+- chuyển `i18next` vào `devDependencies`, vì adapter sẽ thay thế nó trong bundle
+- tạo `intlayer.config.ts` với plugin `syncJSON` trỏ tới các tệp thông điệp hiện có của bạn
+- thêm `i18nextVitePlugin` vào `vite.config.ts`
+- giữ nguyên các route, provider và layout của bạn
+
+Với `--interactive`, bạn cũng có thể thêm các công cụ tùy chọn: dịch bằng AI, workflow GitHub Actions, skills cho agent, máy chủ MCP, tiện ích mở rộng VS Code và CMS.
+
+> AI agent và job CI không thể trả lời các câu hỏi tương tác: hãy chạy `npx intlayer init` mà không có `--interactive`.
+
+Lệnh bỏ qua những gì đã được thiết lập, vì vậy bạn có thể chạy lại một cách an toàn. Xem [tài liệu tham khảo lệnh `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/init.md) để biết mọi tùy chọn và lệnh con.
+
+- [Tài liệu tham khảo lệnh `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/init.md)
+
+Nếu bạn đã chạy `init`, các bước 2 đến 4 đã hoàn tất: hãy kiểm tra các tệp được tạo để hoàn thành việc di chuyển nhanh.
+
+</Step>
+<Step number={2} title="Cài đặt các gói Intlayer">
+
+Cài đặt các gói Intlayer core và bộ adapter tương thích:
 
 ```bash packageManager="npm"
 npm install intlayer @intlayer/i18next @intlayer/sync-json-plugin
@@ -137,7 +156,7 @@ bun add intlayer @intlayer/i18next @intlayer/sync-json-plugin
 > Bạn có thể giữ `i18next` được cài đặt, bộ adapter tương thích sử dụng nó như một `devDependency` / `peerDependency` cho các loại TypeScript.
 
 </Step>
-<Step number={2} title="Cấu hình Intlayer">
+<Step number={3} title="Cấu hình Intlayer">
 
 Lệnh `intlayer init` tạo ra một tệp `intlayer.config.ts` khởi động. Cập nhật nó để phù hợp với các locale hiện có của bạn và chỉ plugin `syncJSON` tới các tệp tin thông báo của bạn:
 
@@ -171,7 +190,7 @@ export default config;
 > **`source`** ánh xạ một locale tới đường dẫn tệp JSON của nó. **`location`** cho Intlayer watcher biết thư mục nào để giám sát các thay đổi. Tùy chọn `format: 'i18next'` đảm bảo rằng các placeholder như `{{name}}` được phân tích cú pháp chính xác.
 
 </Step>
-<Step number={3} title="Cập nhật Alias Bundler (Tùy chọn)">
+<Step number={4} title="Cập nhật Alias Bundler (Tùy chọn)">
 
 Nếu bạn đang sử dụng một bundler (Vite, Webpack, esbuild), bạn có thể tiêm một alias module sao cho `import ... from 'i18next'` tự động phân giải thành `@intlayer/i18next`. Điều này loại bỏ nhu cầu thay đổi thủ công bất kỳ import nào trong codebase của bạn.
 
@@ -202,7 +221,7 @@ export default defineConfig({
 Các bước dưới đây là tùy chọn và có thể được thực hiện dần dần. Chúng mở khóa bộ tính năng đầy đủ của Intlayer: trình chỉnh sửa trực quan, CMS, tệp nội dung được gõ, dịch tự động hóa bằng AI, và hơn thế nữa.
 
 <Steps>
-<Step number={4} title="Đổi tên nhập rõ ràng (tùy chọn)" isOptional={true}>
+<Step number={5} title="Đổi tên nhập rõ ràng (tùy chọn)" isOptional={true}>
 
 Nếu bạn muốn làm cho dependency rõ ràng trong các tệp nguồn của mình, hoặc nếu bạn không sử dụng plugin bundler để tạo alias cho các import, bạn có thể đổi tên các import theo cách thủ công:
 
@@ -215,7 +234,7 @@ Nếu bạn muốn làm cho dependency rõ ràng trong các tệp nguồn của 
 Đây là **drop-in replacements**, không cần thay đổi chữ ký hàm, đối số hoặc kiểu trả về.
 
 </Step>
-<Step number={5} title="Bật Tự động hóa Dịch được Cấp năng lượng bằng AI" isOptional={true}>
+<Step number={6} title="Bật Tự động hóa Dịch được Cấp năng lượng bằng AI" isOptional={true}>
 
 Khi Intlayer đã được thiết lập, hãy sử dụng CLI của nó để điền các bản dịch bị thiếu một cách tự động:
 

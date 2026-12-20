@@ -11,7 +11,7 @@
   "dependencies": {
     "@solidjs/meta": "^0.29.4",
     "@solidjs/router": "^1.0.0",
-    "@solidjs/start": "^2.0.0",
+    "@solidjs/start": "^2.2.5",
     "intlayer": "workspace:*",
     "nitro": "^3.0.260610-beta",
     "solid-intlayer": "workspace:*",
@@ -20,7 +20,7 @@
     "vite-intlayer": "workspace:*"
   },
   "devDependencies": {
-    "typescript": "7.0.2"
+    "typescript": "7.1.2"
   },
   "engines": {
     "node": ">=24"

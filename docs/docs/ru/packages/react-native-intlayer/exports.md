@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-06-25
+updatedAt: 2026-12-12
 priority: 5
 title: Документация пакета react-native-intlayer
 description: Поддержка React Native для Intlayer, предоставляющая провайдеры, хуки, полифилы и конфигурацию Metro.
@@ -15,6 +15,9 @@ slugs:
   - react-native-intlayer
   - exports
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "Добавлены subpath navigation и опция navigation в configMetroIntlayer"
   - version: 9.0.0
     date: 2026-06-25
     changes: "Реэкспорт полного API react-intlayer (хуки, утилиты, подпути format/html/markdown), чтобы приложение React Native зависело только от react-native-intlayer"
@@ -52,15 +55,16 @@ import { IntlayerProvider } from "react-native-intlayer";
 
 Они реэкспортируются из `react-intlayer`, поэтому вы можете импортировать их напрямую из `react-native-intlayer`:
 
-| Экспорт                                                                                                           | Описание                                            |
-| ----------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
-| `useIntlayer`                                                                                                     | Доступ к локализованному контенту по ключу словаря. |
-| `useLocale`                                                                                                       | Чтение и изменение текущей локали.                  |
-| `useDictionary`, `useDictionaryAsync`, `useDictionaryDynamic`, `useLoadDynamic`                                   | Загрузка содержимого словаря различными способами.  |
-| `useI18n`                                                                                                         | Совместимый с i18next хук.                          |
-| `t`                                                                                                               | Вспомогательная функция для встроенного перевода.   |
-| `getIntlayer`, `getDictionary`                                                                                    | Императивные геттеры контента.                      |
-| `localeCookie`, `localeInStorage`, `setLocaleCookie`, `setLocaleInStorage`, `useLocaleCookie`, `useLocaleStorage` | Вспомогательные функции для сохранения локали.      |
+| Экспорт                                                                         | Описание                                                                      |
+| ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `useIntlayer`                                                                   | Доступ к локализованному контенту по ключу словаря.                           |
+| `useLocale`                                                                     | Чтение и изменение текущей локали.                                            |
+| `useDictionary`, `useDictionaryAsync`, `useDictionaryDynamic`, `useLoadDynamic` | Загрузка содержимого словаря различными способами.                            |
+| `useI18n`                                                                       | Совместимый с i18next хук.                                                    |
+| `useIntl`                                                                       | Объект `Intl`, привязанный к локали, для форматирования чисел, дат и списков. |
+| `t`                                                                             | Вспомогательная функция для встроенного перевода.                             |
+| `getIntlayer`, `getDictionary`                                                  | Императивные геттеры контента.                                                |
+| `localeInStorage`, `setLocaleInStorage`, `useLocaleCookie`, `useLocaleStorage`  | Вспомогательные функции для сохранения локали.                                |
 
 ```tsx
 import { useIntlayer, useLocale, t } from "react-native-intlayer";
@@ -76,7 +80,7 @@ import { useIntlayer, useLocale, t } from "react-native-intlayer";
 import { intlayerPolyfill } from "react-native-intlayer";
 ```
 
-> Полифил применяется автоматически при импорте `IntlayerProvider`. Вызывайте `intlayerPolyfill` вручную только если вам нужны полифилы до монтирования провайдера.
+> Полифил применяется автоматически при импорте `react-native-intlayer`.
 
 ### Форматтеры
 
@@ -93,6 +97,19 @@ import { MarkdownProvider } from "react-native-intlayer/markdown";
 import { HTMLProvider } from "react-native-intlayer/html";
 ```
 
+### Локализованная навигация
+
+Локализует ссылки и навигацию Expo Router для приложений, развёрнутых также в вебе (`/about` ведёт на `/fr/about`). См. [Локализация ссылок Expo Router](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_with_react_native+expo.md).
+
+| Экспорт (`react-native-intlayer/navigation`) | Описание                                                                                                                     |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `localize`                                   | Оборачивает компонент, хук или объект роутера (`Link`, `useRouter`, `router`), чтобы его адреса назначения следовали локали. |
+| `useLocalizeHref`                            | Возвращает функцию, которая локализует адрес назначения для текущей локали.                                                  |
+
+```tsx
+import { localize } from "react-native-intlayer/navigation";
+```
+
 ### Конфигурация Metro
 
 Пакет `react-native-intlayer` предоставляет утилиты конфигурации Metro, чтобы гарантировать корректную работу Intlayer с React Native.
@@ -106,3 +123,5 @@ import { HTMLProvider } from "react-native-intlayer/html";
 ```tsx
 import { configMetroIntlayer } from "react-native-intlayer/metro";
 ```
+
+Передайте `{ navigation: true }` вторым аргументом, чтобы локализовать импорты `expo-router` в вашем коде при сборке бандла Metro: `configMetroIntlayer(defaultConfig, { navigation: true })`.

@@ -1,5 +1,5 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
 import { join } from 'node:path';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@intlayer/config/node', async () => {
   const actual = await vi.importActual<any>('@intlayer/config/node');
@@ -27,6 +27,11 @@ vi.mock('@intlayer/engine/build', () => ({
     .mockResolvedValue({ status: 'created', path: '/temp/path.json' }),
   buildDictionary: vi.fn().mockResolvedValue({}),
   ensureIntlayerBundle: vi.fn().mockResolvedValue('/temp/path.cjs'),
+  formatLocalDictionaries: (dictionariesRecord: Record<string, object>) =>
+    Object.entries(dictionariesRecord).map(([relativePath, dictionary]) => ({
+      ...dictionary,
+      filePath: relativePath,
+    })),
   loadContentDeclaration: vi.fn().mockResolvedValue(null),
 }));
 
@@ -65,6 +70,8 @@ const writeFormatterConfig = (directory: string): void => {
     join(directory, '.prettierrc.json'),
     JSON.stringify({ singleQuote: true, trailingComma: 'es5' })
   );
+  // Template formatting requires optional plugins and is outside this suite.
+  writeFileSync(join(directory, '.prettierignore'), '*.astro\n*.svelte\n');
 };
 
 describe('extractIntlayer', () => {
@@ -249,6 +256,217 @@ export const InsertionTest = () => {
     );
   });
 
+  it('should insert call and conditional expressions as JSX variables', async () => {
+    const componentPath = join(tmpDir, 'ExpressionInsertion.tsx');
+    writeFileSync(
+      componentPath,
+      `
+const formatDate = (date: Date) => date.toISOString();
+export const ExpressionInsertion = ({ isLead, at }: { isLead: boolean; at: Date }) => (
+  <dd>
+    {isLead ? 'GitHub outreach' : 'Prospect'}, first contact {formatDate(at)}
+  </dd>
+);
+`
+    );
+
+    let extracted: Record<string, string> = {};
+    await extractContent(componentPath, 'react-intlayer', {
+      onExtract: ({ content }) => {
+        extracted = content;
+      },
+    });
+
+    const updatedCode = readFileSync(componentPath, 'utf-8');
+
+    expect(Object.values(extracted)).toContain(
+      '{{value}}, first contact {{formatDate}}'
+    );
+    expect(Object.values(extracted)).not.toContain(', first contact');
+    expect(updatedCode).toMatch(
+      /value: isLead \? content\.\w+ : content\.\w+,\s*formatDate: formatDate\(at\)/
+    );
+  });
+
+  it('should keep texts apart when a JSX child expression renders markup', async () => {
+    const componentPath = join(tmpDir, 'MarkupInsertion.tsx');
+    writeFileSync(
+      componentPath,
+      `
+export const MarkupInsertion = ({ name }: { name?: string }) => (
+  <p>
+    Delete {name ? <b>{name}</b> : 'this item'} for good
+  </p>
+);
+`
+    );
+
+    let extracted: Record<string, string> = {};
+    await extractContent(componentPath, 'react-intlayer', {
+      onExtract: ({ content }) => {
+        extracted = content;
+      },
+    });
+
+    expect(Object.values(extracted).some((value) => value.includes('{{'))).toBe(
+      false
+    );
+  });
+
+  it('should not extract strings already written with {{placeholders}}', async () => {
+    const componentPath = join(tmpDir, 'templates.ts');
+    writeFileSync(
+      componentPath,
+      `
+export const TEMPLATES = [
+  { name: 'Blank template', markdown: 'Hi {{firstName}},\\n\\n' },
+  { name: 'Newsletter template', markdown: \`Hi {{firstName}},
+
+Here is what happened this month.\` },
+];
+`
+    );
+
+    let extracted: Record<string, string> = {};
+    await extractContent(componentPath, 'react-intlayer', {
+      onExtract: ({ content }) => {
+        extracted = content;
+      },
+    });
+
+    expect(Object.values(extracted)).toEqual(
+      expect.arrayContaining(['Blank template', 'Newsletter template'])
+    );
+    expect(Object.values(extracted).some((value) => value.includes('{{'))).toBe(
+      false
+    );
+  });
+
+  it('should parse generic arrow functions in .ts files', async () => {
+    const componentPath = join(tmpDir, 'generic.ts');
+    writeFileSync(
+      componentPath,
+      `
+const identity = <T>(value: unknown): T => value as T;
+export const MESSAGE = identity<string>('Your changes were saved');
+`
+    );
+
+    let extracted: Record<string, string> = {};
+    await extractContent(componentPath, 'react-intlayer', {
+      onExtract: ({ content }) => {
+        extracted = content;
+      },
+    });
+
+    expect(Object.values(extracted)).toContain('Your changes were saved');
+  });
+
+  it('should skip logging calls and HTTP header values', async () => {
+    const componentPath = join(tmpDir, 'jobs.ts');
+    writeFileSync(
+      componentPath,
+      `
+export const runJob = async (
+  token: string,
+  count: number,
+  log: (line: string) => void = console.log
+) => {
+  log(\`Imported \${count} new messages from the mailbox\`);
+  console.warn(\`Retrying the import of \${count} messages\`);
+  await fetch('https://example.com', {
+    headers: { authorization: \`Bearer \${token}\`, 'User-Agent': 'Mailer sync worker' },
+  });
+  return \`Imported \${count} messages\`;
+};
+`
+    );
+
+    let extracted: Record<string, string> = {};
+    await extractContent(componentPath, 'react-intlayer', {
+      onExtract: ({ content }) => {
+        extracted = content;
+      },
+    });
+
+    expect(Object.values(extracted)).toEqual(['Imported {{count}} messages']);
+  });
+
+  it('should join multi-line JSX text around expressions like React renders it', async () => {
+    const componentPath = join(tmpDir, 'MultilineInsertion.tsx');
+    writeFileSync(
+      componentPath,
+      `
+export const MultilineInsertion = ({ locale }: { locale?: string }) => (
+  <option value="">
+    From account (
+    {locale ?? 'default'})
+  </option>
+);
+`
+    );
+
+    let extracted: Record<string, string> = {};
+    await extractContent(componentPath, 'react-intlayer', {
+      onExtract: ({ content }) => {
+        extracted = content;
+      },
+    });
+
+    expect(Object.values(extracted)).toContain('From account ({{value}})');
+  });
+
+  it('should skip AI tool descriptions and schema descriptions', async () => {
+    const componentPath = join(tmpDir, 'tools.ts');
+    writeFileSync(
+      componentPath,
+      `
+import { z } from 'zod';
+export const listTemplates = {
+  description: 'List the email templates with their last update.',
+  inputSchema: z.object({ name: z.string().describe('Internal template name') }),
+  execute: async () => {
+    throw new Error('Template not found in the store');
+  },
+};
+`
+    );
+
+    let extracted: Record<string, string> = {};
+    await extractContent(componentPath, 'react-intlayer', {
+      onExtract: ({ content }) => {
+        extracted = content;
+      },
+    });
+
+    expect(Object.values(extracted)).toEqual([
+      'Template not found in the store',
+    ]);
+  });
+
+  it('should skip inline styles', async () => {
+    const componentPath = join(tmpDir, 'highlight.ts');
+    writeFileSync(
+      componentPath,
+      `
+export const renderHTML = (attributes: { color?: string }) => ({
+  'data-color': attributes.color,
+  style: \`background-color: \${attributes.color}; color: inherit\`,
+  title: 'Highlighted text',
+});
+`
+    );
+
+    let extracted: Record<string, string> = {};
+    await extractContent(componentPath, 'react-intlayer', {
+      onExtract: ({ content }) => {
+        extracted = content;
+      },
+    });
+
+    expect(Object.values(extracted)).toEqual(['Highlighted text']);
+  });
+
   it('should extract JSX insertion when variable expression appears first', async () => {
     const componentPath = join(tmpDir, 'LeadingVarInsertionTest.tsx');
     const componentCode = `
@@ -306,16 +524,17 @@ const tiers = [
     const updatedCode = readFileSync(componentPath, 'utf-8');
 
     expect(updatedCode).toContain("import { getIntlayer } from 'intlayer';");
+    // Read on each access, so a locale switch updates the module values
     expect(updatedCode).toMatch(
-      /const content = getIntlayer\(['"]top-level-array-test['"]\);/
+      /const content = \(\) => getIntlayer\(['"]top-level-array-test['"]\);/
     );
     // Single capitalized words (tier names) are labels and are extracted
-    expect(updatedCode).toContain('content.starter');
-    expect(updatedCode).toContain('content.pro');
+    expect(updatedCode).toContain('content().starter');
+    expect(updatedCode).toContain('content().pro');
     // Multi-word feature labels are still extracted
-    expect(updatedCode).toContain('content.communitySupport');
-    expect(updatedCode).toContain('content.publicResults');
-    expect(updatedCode).toContain('content.prioritySupport');
+    expect(updatedCode).toContain('content().communitySupport');
+    expect(updatedCode).toContain('content().publicResults');
+    expect(updatedCode).toContain('content().prioritySupport');
   });
 
   it('should inject useIntlayer inside custom hooks (React)', async () => {
@@ -473,8 +692,9 @@ export const useCustomHook = () => {
     expect(updatedCode).toMatch(
       /const content = useIntlayer\(['"]combined-template-test['"]\);/
     );
+    // JSX drops the line break: React renders `Static textHello …`
     expect(updatedCode).toContain(
-      'content.staticTextHelloNameYou({ name: name, count: count })'
+      'content.staticTexthelloNameYouHave({ name: name, count: count })'
     );
   });
 
@@ -867,6 +1087,79 @@ export function IgnoreFileTest() {
     expect(matches?.length).toBe(3); // 1 for str1, 1 for str2, 1 for title
   });
 
+  describe('attributes in templates', () => {
+    const row =
+      '<SettingsRow title="Theme" description="Choose how the app looks" hint="Applies to every window" variant="compact layout" />';
+
+    const templates: Record<string, string> = {
+      vue: ['<template>', `  ${row}`, '</template>', ''].join('\n'),
+      svelte: [row, ''].join('\n'),
+      astro: ['---', 'const unused = 1;', '---', row, ''].join('\n'),
+    };
+    const packageNames = {
+      vue: 'vue-intlayer',
+      svelte: 'svelte-intlayer',
+      astro: 'react-intlayer',
+    } as const;
+
+    /** Texts extracted from the template under the given compiler options. */
+    const getExtractedTexts = async (
+      format: keyof typeof templates,
+      compilerOptions: Record<string, unknown> = {}
+    ): Promise<string[]> => {
+      const baseConfiguration = vi.mocked(getConfiguration)();
+      vi.mocked(getConfiguration).mockReturnValue({
+        ...baseConfiguration,
+        compiler: { ...baseConfiguration.compiler, ...compilerOptions },
+      } as any);
+
+      const componentPath = join(tmpDir, `SettingsRow.${format}`);
+      writeFileSync(componentPath, templates[format]!);
+
+      const result = await extractContent(
+        componentPath,
+        packageNames[format as keyof typeof packageNames],
+        { codeOnly: true }
+      );
+
+      // Sorted: the processors do not list the attributes in source order
+      return Object.values(result?.extractedContentMap ?? {})
+        .flatMap((content) => Object.values(content as Record<string, string>))
+        .sort();
+    };
+
+    for (const format of Object.keys(templates)) {
+      describe(format, () => {
+        it('extracts title and description by default', async () => {
+          expect(await getExtractedTexts(format)).toEqual([
+            'Choose how the app looks',
+            'Theme',
+          ]);
+        });
+
+        it('extracts the configured attributes', async () => {
+          expect(
+            await getExtractedTexts(format, { extractAttributes: ['hint'] })
+          ).toEqual([
+            'Applies to every window',
+            'Choose how the app looks',
+            'Theme',
+          ]);
+        });
+
+        it('extracts prose props of components', async () => {
+          expect(
+            await getExtractedTexts(format, { extractComponentProps: true })
+          ).toEqual([
+            'Applies to every window',
+            'Choose how the app looks',
+            'Theme',
+          ]);
+        });
+      });
+    }
+  });
+
   describe('Astro frontmatter', () => {
     it('should extract strings from Astro frontmatter and preserve the HTML template', async () => {
       // Use a non-index filename so the key is derived from the filename, not the directory.
@@ -1251,10 +1544,14 @@ export function LocaleSwitcher() {
 
       const updatedCode = readFileSync(componentPath, 'utf-8');
 
+      // The text and the element it wraps form one insertion in React
       expect(updatedCode).toMatch(
-        /const \{\s*switchLocale,\s*hereContentToExtract\s*\} = useIntlayer\(['"]react-demo['"]\);/
+        /const \{\s*switchLocale,\s*hereContentToExtractlocaleitem\s*\} =\s*useIntlayer\(['"]react-demo['"]\);/
       );
-      expect(updatedCode).toContain('{hereContentToExtract}');
+      expect(updatedCode).toContain('{hereContentToExtractlocaleitem({');
+      expect(updatedCode).toContain(
+        'localeItem: <span className="ls-code">{localeItem}</span>'
+      );
       expect(updatedCode).not.toContain('getIntlayer(');
       const callCount = (updatedCode.match(/useIntlayer\(/g) ?? []).length;
       expect(callCount).toBe(1);

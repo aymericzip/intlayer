@@ -1,29 +1,45 @@
 ---
 createdAt: 2026-09-16
-updatedAt: 2026-10-08
+updatedAt: 2026-12-10
 priority: 8
-title: "2026'da Doğru Vue i18n Kütüphanesi Nasıl Seçilir"
-description: "Vue ve Nuxt i18n için karar rehberi: vue-i18n, @nuxtjs/i18n, fluent-vue, Paraglide ve Intlayer'ı karşılaştırmadan önceki sorular."
+title: "2027'de En İyi Vue i18n ve Nuxt i18n Kütüphanesi"
+description: "Vue 3 ve Nuxt için vue-i18n, @nuxtjs/i18n, fluent-vue, Tolgee, Paraglide ve Intlayer karşılaştırması: bundle boyutu, key tipleri ve SSR, benchmark verileriyle."
 keywords:
+  - vue için en iyi i18n kütüphanesi
   - vue i18n
+  - nuxt i18n
+  - vue 3 i18n
   - vue uluslararasılaştırma
   - vue-i18n
-  - nuxt i18n
+  - "@nuxtjs/i18n"
   - fluent-vue
+  - Tolgee
   - Paraglide
   - Intlayer
-  - i18n kütüphane karşılaştırması
+  - vue i18n kütüphane karşılaştırması
 slugs:
   - blog
   - how-to-pick-vue-i18n-library
 author: aymericzip
 ---
 
-# Doğru Vue i18n kütüphanesi nasıl seçilir
+# En iyi Vue i18n ve Nuxt i18n kütüphanesi: 2027'de nasıl seçilir?
 
-"Vue i18n" hem genel bir terim hem de neredeyse herkesin yüklediği kütüphanenin adıdır. Bu durum aynı anda hem kullanışlı hem de yanıltıcıdır: `vue-i18n` iyi bir varsayılandır, ancak tek seçenek değildir ve seçimi yönlendirmesi gereken sorular (SSR var mı yok mu, kaç sayfa var, çevirileri kim yazıyor) `npm install` öncesinde nadiren sorulur.
+"Vue i18n" hem genel bir terim hem de neredeyse herkesin yüklediği kütüphanenin adıdır. `vue-i18n` iyi bir varsayılandır, ama tek seçenek değildir ve seçimi yönlendirmesi gereken sorular (SSR var mı, kaç sayfa var, çevirileri kim yazıyor) `npm install`'dan önce nadiren sorulur.
 
-Bu rehber önce bu soruları sorar, ardından sade Vite + Vue ve Nuxt için yanıtları uygun kütüphanelerle eşleştirir.
+Bu rehber Vite + Vue 3 ve Nuxt'ı kapsar. Rakamlar, 5 Aralık 2026'da çalıştırılan [Vue benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/vue.md) sonuçlarından gelir: her kütüphaneyle build edilen aynı 10 sayfalı Vite + Vue uygulaması.
+
+- [Vue benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/vue.md)
+
+## Kısa cevap
+
+Bu varsayılanlar çoğu Vue ve Nuxt projesini kapsar.
+
+- **Birkaç locale'li Vite + Vue 3 uygulaması**: runtime-only build için `@intlify/unplugin-vue-i18n` ile birlikte Composition API modunda `vue-i18n`. En büyük ekosisteme sahiptir ve bu ölçekte her locale'i `import()` ile lazy-load etmek yeterlidir.
+- **Yerelleştirilmiş route'lara, `hreflang`'e ve SEO etiketlerine ihtiyaç duyan Nuxt uygulaması**: `@nuxtjs/i18n`. `vue-i18n`'i sarar ve routing'i, dil tespitini ve head etiketlerini kod yazmadan halleder.
+- **Çevirileriniz bir TMS'ten veya bir ajanstan ICU olarak geliyorsa**: Tolgee ICU'yu yerel olarak okur. `vue-i18n` kendi çoğul sözdizimini kullanır ve ICU için özel bir message compiler gerektirir.
+- **Bir şemanın bakımını yapmadan tipli key'ler istiyorsanız**: Paraglide veya Intlayer. İkisi de tipleri içerikten üretir.
+- **İçeriğiniz UI etiketlerinin ötesine geçiyorsa (markdown, cümle içinde linkler) veya AI ile çevriliyorsa**: Intlayer. İçerik node'ları markdown ve HTML kabul eder, `intlayer fill` de eksik locale'leri kendi API key'inizle çevirir.
 
 ## İçindekiler
 
@@ -31,85 +47,95 @@ Bu rehber önce bu soruları sorar, ardından sade Vite + Vue ve Nuxt için yan�
 
 ## Kütüphaneleri karşılaştırmadan önce yanıtlanması gereken altı soru
 
-1. **Vite SPA mı yoksa Nuxt mı?** Bir SPA'da katalog maliyeti bir JS bundle problemidir. Nuxt'ta ise aynı zamanda bir HTML payload problemidir, çünkü mesajlar SSR durumuna serialize edilir ve hydrate edilir. Çoğu "vue-i18n yavaş" bildirimi bu nedenle Nuxt uygulamalarından gelir.
-2. **Çevirileri kim yazıyor?** Geliştiriciler, bir TMS, ICU string'leri teslim eden bir ajans veya bir AI pipeline'ı. `vue-i18n` ICU değil, kendi pipe ile ayrılmış çoğul sözdizimini kullanır. String'ler dışarıdan geliyorsa bu önemlidir.
-3. **Kaç dil ve sayfa var?** İki dil ve beş sayfa her şeyi tek seferde gönderebilir. On dil ve kırk route bunu yapamaz ve yükleme stratejisi ana maliyet haline gelir.
-4. **Key'lerde type'lara ihtiyacınız var mı?** `createI18n`'e bir mesaj schema generic'i iletmediğiniz sürece `t("cart.totl")` `vue-i18n` içinde derlenir ve bu schema, lazy load edilen kataloglarla çakışır.
-5. **İçerik ne barındırıyor?** Yalnızca UI etiketleri mi, yoksa markdown, cümle içi link'ler ve dil bazlı bloklar mı? Zengin içerik, `t()` fonksiyonunun string döndürmesinin hantallaştığı yerdir.
-6. **CSP bir kısıtlama mı?** Varsayılan `vue-i18n` build'i mesajları tarayıcıda `new Function` ile derler. Yalnızca runtime build'leri build time sırasında ön derleme yapmak için `@intlify/unplugin-vue-i18n` gerektirir.
+1. **Vite + Vue 3 SPA mı, Nuxt mı?** Bir SPA'da katalog maliyeti bir JS bundle sorunudur. Nuxt'ta ise aynı zamanda bir HTML payload sorunudur, çünkü mesajlar SSR state'ine serialize edilip hydrate edilir. "vue-i18n yavaş" şikayetlerinin çoğu bu yüzden Nuxt uygulamalarından gelir.
+2. **Çevirileri kim yazıyor?** Geliştiriciler, bir TMS, ICU string'leri teslim eden bir ajans ya da bir AI pipeline'ı. `vue-i18n` ICU değil, pipe ile ayrılmış kendi çoğul sözdizimini kullanır. String'ler dışarıdan geliyorsa bu önemlidir.
+3. **Kaç locale ve sayfa var?** İki locale ve beş sayfa her şeyi gönderebilir. On locale ve kırk route gönderemez; yükleme stratejisi ana maliyet haline gelir.
+4. **Key'lerde tiplere ihtiyacınız var mı?** Bir message schema generic'i geçmediğiniz sürece `t("cart.totl")` `vue-i18n`'de derlenir; o şema da lazy-load edilen kataloglarla çatışır.
+5. **İçerik ne barındırıyor?** Yalnızca UI etiketleri mi, yoksa markdown, cümle içinde linkler ve locale başına bloklar mı? Zengin içerik, string döndüren `t()`'nin hantallaştığı yerdir.
+6. **CSP bir kısıt mı?** Varsayılan `vue-i18n` build'i mesajları tarayıcıda `new Function` ile derler. Runtime-only build'ler, build sırasında ön derleme için `@intlify/unplugin-vue-i18n` gerektirir.
 
-Yanıtları not edin. Aşağıdaki her şey bunlara atıfta bulunacaktır.
+Cevapları not edin. Aşağıdaki her şey onlara geri döner.
 
-## Tek resimde genel manzara
+## Tek bir resimde genel görünüm
 
-Vue ekosisteminde React'e kıyasla daha az i18n kütüphanesi vardır ve bunlar farklı mimari dalgalardan gelir.
+Vue ekosisteminde React'tekinden daha az i18n kütüphanesi vardır ve bunlar farklı mimari dalgalardan gelir.
 
-![History of JavaScript i18n libraries](https://github.com/aymericzip/intlayer/blob/main/docs/assets/history_i18n.webp?raw=true)
+![JavaScript i18n kütüphanelerinin tarihi](https://github.com/aymericzip/intlayer/blob/main/docs/assets/history_i18n.webp?raw=true)
 
 <AccordionGroup>
 <Accordion header="Runtime sözlükleri (2015 - 2019): vue-i18n, @nuxt/i18n">
 
-`vue-i18n` 2015 yılında ortaya çıktı ve o zamandan beri varsayılan oldu. `@nuxt/i18n` bunu dil bazlı routing, SEO etiketleri ve dil başına lazy loading ile sarar. Mesajlar render fonksiyonlarına derlenir; unplugin eklerseniz build time'da, aksi takdirde tarayıcıda derlenir.
+`vue-i18n` 2015'te ortaya çıktı ve o günden beri varsayılan oldu. `@nuxt/i18n` onu locale routing, SEO etiketleri ve locale başına lazy loading ile sarar. Mesajlar render fonksiyonlarına derlenir: unplugin'i eklerseniz build sırasında, aksi halde tarayıcıda.
 
 </Accordion>
 <Accordion header="Alternatif formatlar (2020): fluent-vue">
 
-Mozilla Fluent `.ftl` dosyaları, gramere duyarlı varyantlarla daha kullanıcı dostu bir mesaj sözdizimi getirdi. Key type'ları yoktur ve Vite eklentisi her dili her sayfaya yükler.
+Mozilla Fluent `.ftl` dosyaları, dilbilgisine duyarlı varyantlarla daha dostane bir mesaj sözdizimi getirdi. Key tipleri yok ve Vite plugin'i her locale'i her sayfaya yükler.
 
 </Accordion>
-<Accordion header="Compiler ve birlikte konumlandırılmış içerik (2024 - 2026): Paraglide, Intlayer">
+<Accordion header="Compiler ve colocated içerik (2024 - 2026): Paraglide, Intlayer">
 
-Paraglide mesaj başına bir fonksiyon üretir ve bundler'ın geri kalanını tree-shake etmesine izin verir. Intlayer içeriği bileşen başına `.content.ts` dosyalarında tanımlar, type'lar üretir ve yalnızca bir route'un render ettiği içeriği sunar.
+Paraglide her mesaj için bir fonksiyon üretir ve gerisini bundler'ın tree-shake etmesine bırakır. Intlayer içeriği bileşen başına `.content.ts` dosyalarında tanımlar ve tipleri ondan üretir.
 
 </Accordion>
 </AccordionGroup>
 
-[JavaScript i18n tarihi](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/history_of_i18n.md) her dalgayı ayrıntılı olarak ele almaktadır.
+[JavaScript i18n tarihi](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/history_of_i18n.md) her dalgayı ayrıntılı olarak ele alır.
 
 - [JavaScript i18n tarihi](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/history_of_i18n.md)
 
-## En önemli karar: içerik nerede yaşar ve ne zaman yüklenir
+## En önemli karar: içeriğin nerede durduğu ve ne zaman yüklendiği
 
-İki yapısal tercih, kurulumlar arasındaki bundle farkının çoğunu açıklar:
+Kurulumlar arasındaki bundle farkının çoğunu iki yapısal tercih açıklar:
 
-- **Merkezi veya scoped içerik.** Uygulama için tek bir `locales/en.json` veya bileşen başına bir tanımlama.
-- **Statik veya dinamik import.** Başlangıçta her şey veya aktif dil (ve ideal olarak aktif route) talep üzerine getirilir.
+- **Merkezi veya kapsamlı (scoped) içerik.** Uygulama için tek bir `locales/en.json` ya da bileşen başına bir deklarasyon.
+- **Statik veya dinamik import.** Başlangıçta her şey ya da aktif locale (ve ideal olarak aktif route) ihtiyaç anında getirilir.
 
-Grafik, sayfa başına yaklaşık 30 KB metin içeren, 1 ila 10 dile çevrilmiş, 1 ila 10 sayfalık teorik bir uygulama için payload'u tahmin etmektedir.
+Grafik, 1 ila 10 sayfalık, 1 ila 10 locale'e çevrilmiş ve sayfa başına yaklaşık 30 KB metin içeren teorik bir uygulamanın payload'unu tahmin eder.
 
-![Theoretical content leakage by architecture](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
+![Mimariye göre teorik içerik sızıntısı](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
 
-`vue-i18n` dinamik ekseni destekler: bir `import()` sonrasında `setLocaleMessage`, kimsenin okumadığı dokuz dili göndermeyi bıraktığınız anlamına gelir. Size sağlamadığı şey ise sayfa eksenidir. Bir dil kataloğu tek bir nesnedir ve onu yüklemek her sayfanın metnini yükler. Bir SPA'da bunu kimse fark etmez. Nuxt'ta, `@nuxtjs/i18n` ve ondan fazla sayfa ile her route diğer tüm route'ların string'lerini iki kez taşır: JS chunk'ında ve SSR payload'unda.
+`vue-i18n` dinamik ekseni destekler: bir `import()` sonrasında `setLocaleMessage`, kimsenin okumadığı dokuz locale'i göndermeyi bırakmanız demektir. Size vermediği şey sayfa eksenidir. Bir locale kataloğu tek bir nesnedir ve onu yüklemek her sayfanın metnini yükler. Bir SPA'da kimse fark etmez. Nuxt'ta ise `@nuxtjs/i18n` ve ondan fazla sayfayla her route, diğer her route'un string'lerini iki kez taşır: JS chunk'ında ve SSR payload'unda.
 
-[Vue benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/vue.md) bunu "diğer route'lardan sızıntı" ve "diğer dillerden sızıntı" olarak ölçer. 3. soruya cevabınız "çok sayıda sayfa" ise, bu bölüm her türlü API tercihinden daha ağır basar. [Bileşen bazlı ve merkezi i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/per-component_vs_centralized_i18n.md) yazısı, aynı dengenin bakım tarafını ele alır.
+[Vue benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/vue.md) bunu "diğer route'lardan sızıntı" ve "diğer locale'lerden sızıntı" olarak ölçer. 3. soruya cevabınız "çok sayfa" ise, bu bölüm herhangi bir API tercihinden daha ağır basar. [Bileşen başına ve merkezi i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/per-component_vs_centralized_i18n.md) yazısı aynı ödünleşimin bakım tarafını ele alır.
 
 - [Vue benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/vue.md)
-- [Bileşen bazlı ve merkezi i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/per-component_vs_centralized_i18n.md)
+- [Bileşen başına ve merkezi i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/per-component_vs_centralized_i18n.md)
 
 ## Adaylar
 
-Kütüphane boyutları [Vue benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/vue.md) çalışmasından alınmıştır: 10 sayfalık, 10 dilli bir uygulamada, bundling, tree-shaking ve minification sonrasında boş bir bileşendeki plugin artı composable. İçerik ayrı olarak ölçülür.
+![Vue i18n kütüphane ekosistemi](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
 
-- [Vue benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/vue.md)
+| Kütüphane      | İçerik modeli                                                        | Key tipleri                      | Mesaj formatı                           | Kütüphane boyutu (gzip) |
+| :------------- | :------------------------------------------------------------------- | :------------------------------- | :-------------------------------------- | :---------------------- |
+| Paraglide      | Üretilen mesaj fonksiyonları                                         | Üretilir                         | Kendine ait                             | 59.2 KB                 |
+| `fluent-vue`   | `.ftl` dosyaları (Mozilla Fluent)                                    | Hayır                            | Fluent                                  | 29.5 KB                 |
+| `vue-i18n`     | Locale başına merkezi kataloglar, isteğe bağlı SFC `<i18n>` blokları | İsteğe bağlı (schema generic)    | Kendine ait (pipe çoğulları)            | 27.3 KB                 |
+| `@nuxtjs/i18n` | `vue-i18n` ile aynı, artı routing ve SEO etiketleri                  | `vue-i18n` ile aynı              | `vue-i18n` ile aynı                     | `vue-i18n` artı modül   |
+| `@tolgee/vue`  | Merkezi, in-context düzenleme                                        | Hayır                            | ICU                                     | 13.7 KB                 |
+| `vue-intlayer` | Bileşen başına `.content.ts`                                         | Üretilir, varsayılan olarak açık | Intlayer (+ `format` ile ICU, vue-i18n) | 5.3 KB                  |
 
-![Vue i18n library ecosystem](https://github.com/aymericzip/intlayer/blob/main/docs/assets/cloud_i18n_logo.webp?raw=true)
+Kütüphane boyutu, bundling ve minification sonrasında boş bir bileşendeki plugin artı composable'dır. Paraglide'ın rakamını dikkatle okuyun: kodu reponuza üretilir, bu yüzden kütüphane ile içerik arasındaki sınır diğerlerindekiyle aynı değildir.
 
-| Kütüphane      | İçerik modeli                                                     | Tip güvenliği                   | Mesaj formatı                       | Route başına bölme      | Kütüphane boyutu                                    |
-| :------------- | :---------------------------------------------------------------- | :------------------------------ | :---------------------------------- | :---------------------- | :-------------------------------------------------- |
-| `vue-i18n`     | Dil başına merkezi kataloglar, isteğe bağlı SFC `<i18n>` blokları | 2/5 - Schema generic ile opt-in | Kendine ait (pipe)                  | Hayır                   | ~24.3 kB                                            |
-| `@nuxtjs/i18n` | `vue-i18n` ile aynı, artı routing ve SEO etiketleri               | 2/5 - Aynı                      | Aynı                                | Hayır, sadece dile göre | ~24.3 kB                                            |
-| `fluent-vue`   | `.ftl` dosyaları (Mozilla Fluent)                                 | 1/5 - Yok                       | Fluent                              | Hayır                   | ~29.7 kB                                            |
-| Paraglide      | inlang projesi, üretilen fonksiyonlar                             | 3.5/5 - Üretilen                | Kendine ait                         | Tree-shaking ile        | Sıfıra yakın (kod tabanında üretilen kod sayesinde) |
-| Intlayer       | Bileşen başına bir `.content.ts`                                  | 5/5 - Üretilen, varsayılan açık | Intlayer (+ ICU, i18next, vue-i18n) | Evet, bileşen bazlı     | ~3.9 kB                                             |
+Sürümler: `vue-i18n` 11.4.25, `fluent-vue` 3.8.3, `@tolgee/vue` 7.4.0, Paraglide 3.5.0, `vue-intlayer` 9.10.0. `@nuxtjs/i18n` benchmark'ta yok.
 
-> Rakamlar benchmark sürümlerindeki anlık bir görüntüdür. Yalnızca boyuta göre karar vermeden önce kendi uygulamanızda çalıştırın.
-> Tip güvenliği: 5/5; anahtarların, parametrelerin ve her locale'in, URL biçimlendirici ve yardımcılar (helpers) dahil olmak üzere manuel kurulum olmadan kontrol edildiği anlamına gelir.
+### Bir sayfa gerçekte ne gönderiyor?
 
-Paraglide'ın sıfıra yakın kütüphane boyutu yapısı gereğidir: runtime repository'nizin içine üretilir, bu da her push öncesi yeniden üretim adımı ve üretilen dosyalarda merge conflict anlamına gelir. Intlayer `vite-intlayer`'a (veya Nuxt modülüne) ihtiyaç duyar, bu nedenle build adımı olmadan çalışamaz.
+Kütüphane boyutu tek başına pek bir şey söylemez. Kullanıcıların indirdiği şey kütüphane artı sayfanın içeriğidir. Aynı çalıştırmada i18n'siz uygulama sayfa başına 43.4 KB JavaScript (gzip) yükler.
 
-## Commit etkinliği
+- **`vue-i18n`**: route başına namespace'ler ve dinamik yükleme ile sayfa başına 65.3 KB ve diğer sayfalardan veya diğer locale'lerden %0 içerik. Namespace'ler olmadan, bir sayfanın bundle'ındaki çevrilmiş içeriğin %90'ı başka sayfalara aittir.
+- **`@tolgee/vue`**: dinamik yükleme ile 60.8 KB. Diğer locale'ler %0'a düşer, diğer sayfalar %90'da kalır.
+- **`fluent-vue`**: varsayılan kurulumuyla 174.0 KB; her bundle'da her locale ve her sayfa var, çalıştırmanın en ağır sayfası.
+- **Intlayer**: dinamik build'i statik olanla aynı ölçüldü, her sayfa ve locale bundle'lanmış halde 141.4 KB; Eylül'den beri test edilen dört sürümün hepsinde. Benchmark henüz Vue'da route başına bölmeyi doğrulamadı, bu yüzden kendi uygulamanızda ölçün.
+- **Paraglide**: eksik çalıştırma, sayfa seviyesinde rakam yok.
 
-Commit'ler her projeye ne kadar emek harcandığını gösterir. Bir monorepo yayımladığı her paketi sayar, bu yüzden bu sayıyı kalite değil, aktivite sinyali olarak okuyun.
+Birkaç Vue uygulaması yalnızca kısmen çalıştı; [ham sonuçlar](https://github.com/intlayer-org/benchmark-i18n/tree/main) bunu metrik bazında işaretler.
+
+- [ham sonuçlar](https://github.com/intlayer-org/benchmark-i18n/tree/main)
+
+## Commit aktivitesi
+
+Commit'ler her projeye ne kadar emek harcandığını gösterir. Monorepo'lar yayımladıkları her paketi sayar, bu yüzden sayıyı bir kalite değil, bir aktivite sinyali olarak okuyun.
 
 <GithubCommits repositories="intlify/vue-i18n,nuxt-modules/i18n,fluent-vue/fluent-vue,opral/paraglide-js,aymericzip/intlayer" />
 
@@ -117,65 +143,72 @@ Commit'ler her projeye ne kadar emek harcandığını gösterir. Bir monorepo ya
 
 <NpmDownloads packages="vue-i18n,@nuxtjs/i18n,fluent-vue,@inlang/paraglide-js,vue-intlayer" period="last-6-months" />
 
-İndirme sayıları en iyi çözümleri değil, en eski çözümleri ödüllendirir. Yıllar önce yayımlanmış bir kütüphane, onu o zaman seçen her proje, her CI çalışması ve ona bağımlı her paket tarafından hâlâ kurulur. Bu sayı yeni bir tercihten çok ataleti ölçer.
+İndirmeler en iyi çözümleri değil, en eskileri ödüllendirir. Yıllar önce yayımlanmış bir kütüphane, o zaman onu seçen her proje, her CI çalıştırması ve ona bağımlı her paket tarafından hâlâ yüklenir. Sayı, yeni bir tercihten çok ataleti ölçer. AI asistanları da buna katkıda bulunur: eğitildikleri kodu doldurduğu için varsayılan olarak `vue-i18n` önerirler.
 
-Yapay zekâ asistanları bu etkiyi büyütür. `next-intl`, `i18next` ve `vue-i18n` eğitildikleri kodun her yerinde bulunduğu için, alternatifleri karşılaştırmadan bunları varsayılan olarak önerirler. Her öneri indirme sayısını artırır, bu da bir sonraki öneriyi besler. İndirme sayısına değil, benchmark sonuçlarına göre karşılaştırın.
-
-## Yanıtlarınızı bir kütüphaneyle eşleştirin
+## Cevaplarınızı bir kütüphaneyle eşleştirin
 
 <AccordionGroup>
-<Accordion header="Vite SPA, küçük ekip, az sayıda dil">
+<Accordion header="Vite SPA, küçük ekip, az sayıda locale">
 
-Composition modunda (`legacy: false`) `vue-i18n`, runtime-only build göndermek için `@intlify/unplugin-vue-i18n` ile birlikte. Dilleri `import()` ile lazy load edin. Bu, çoğu küçük uygulamayı kapsar ve topluluk yanıtları her yerdedir. SFC `<i18n>` blokları mesajları bileşenle birlikte konumlandırır, bu yardımcı olur; ancak bunların etrafındaki extraction ve TMS araçları JSON kataloglarına göre daha zayıftır, bu nedenle ekibin hangisini kullanacağına erkenden karar verin.
-
-</Accordion>
-<Accordion header="Dil bazlı routing, sitemap ve hreflang içeren Nuxt">
-
-`@nuxtjs/i18n` size routing stratejisini, `hreflang` etiketlerini ve dil tespitini kod yazmadan sağlar; bu bile tek başına az sayfalı içerik siteleri için onu haklı çıkarır. Sınırı dil başına katalog yapısıdır: on civarı sayfayı geçtikten sonra SSR payload her route'un metnini taşır. Sizin durumunuz buysa, `vue-i18n`'i route bazlı mesajlarla manuel olarak bağlayın veya scoped içeriğe geçin. [Nuxt i18n yazısı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_nuxt.md) önce routing stratejisi seçimini ele alır.
-
-- [Nuxt i18n yazısı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_nuxt.md)
+Composition modunda (`legacy: false`) `vue-i18n`; runtime-only build için `@intlify/unplugin-vue-i18n` ve `import()` ile lazy-load edilen locale'lerle. SFC `<i18n>` blokları mesajları bileşenle colocate eder, ama etraflarındaki extraction ve TMS tooling'i JSON kataloglarınkinden daha zayıftır; bu yüzden ekibin hangisini kullanacağına erkenden karar verin.
 
 </Accordion>
-<Accordion header="Çeviriler bir TMS'den veya ICU teslim eden bir ajanstan geliyor">
+<Accordion header="Çeviriler bir TMS'ten veya ICU teslim eden bir ajanstan geliyorsa">
 
-`vue-i18n`'in çoğul sözdizimi (`"no item | one item | {count} items"`) ICU değildir ve taşınabilir değildir. Çevirmenlere bunun bildirilmesi gerekir ve bir TMS export'u bunu üretmez. Ya ilk katalog oluşmadan önce format üzerinde anlaşın ya da formatı sağlayıcınızla eşleşen bir kütüphane seçin. Intlayer'ın ICU desteği kısmidir, bu nedenle bugün ICU string'leri alıyorsanız bunu da bir engel olarak değerlendirin.
+`vue-i18n`'in çoğul sözdizimi (`"no item | one item | {count} items"`) ICU değildir ve taşınabilir değildir. Bir TMS export'u onu üretmez ve çevirmenlere bundan bahsetmek gerekir. `vue-i18n` ICU'yu özel bir message compiler ile okuyabilir, Tolgee onu yerel olarak okur, Intlayer ise ICU veya `vue-i18n` string'lerini `format` seçeneğiyle okur. İlk katalog oluşmadan önce format üzerinde anlaşın.
 
 </Accordion>
 <Accordion header="Büyük uygulama, çok sayıda route, bundle veya SSR payload bütçesi">
 
-Build time'da derlenen scoped içeriği tercih edin. Paraglide buraya Vite üzerinde vadedildiği gibi çalışan tree-shaking ile ulaşır. Intlayer buraya bileşen başına tanımlamalarla ulaşır ve yalnızca route'un render ettiği içeriği sunar. `vue-i18n` ile mesajları elle route'a göre bölebilirsiniz, ancak hiçbir şey bunu zorlamaz ve global bir namespace import eden paylaşılan bir bileşen bunu sessizce bozar.
+Kapsamlı içeriği ve dinamik yüklemeyi ilk günden planlayın. `vue-i18n` benchmark'ta %0 sızıntıya ulaştı, ama yalnızca elle kurduğunuz route başına namespace'lerle ve hiçbir şey bunları zorunlu kılmaz: global bir namespace import eden paylaşılan bir bileşen, bölmeyi sessizce geri alır. Intlayer içeriği bileşen başına tanımlar, böylece bir route yalnızca kullandığı sözlükleri import eder; ancak Vue benchmark'ı bunu henüz doğrulamadı. Paraglide üretilen fonksiyonların tree-shaking'ine dayanır ve locale başına yüklemesi yoktur.
 
 </Accordion>
-<Accordion header="Type safety tartışılmaz bir gerekliliktir">
+<Accordion header="Tip güvenliği vazgeçilmezse">
 
-`vue-i18n`, `createI18n`'e bir schema generic geçilerek type'landırılabilir. Çalışır, ancak kataloglar lazy load edildiği anda bozulur, çünkü schema henüz orada olmayabilecek mesajları tanımlar. Bunu yönetmek istemiyorsanız, type'ları içerikten üretilen bir kütüphane seçin: Paraglide veya Intlayer. [Eksik çevirileri tespit etme](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/detecting_missing_translations.md) yazısı, her birinin build time sırasında neleri yakaladığını karşılaştırır.
+`vue-i18n`, `createI18n`'e bir schema generic'i geçilerek tiplenebilir. Çalışır, ama kataloglar lazy-load edildiği anda bozulur, çünkü şema henüz orada olmayabilecek mesajları tanımlar. Bunun bakımını yapmak istemiyorsanız, tipleri içerikten üretilen bir kütüphane seçin: Paraglide veya Intlayer. [Eksik çevirileri tespit etme](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/detecting_missing_translations.md) yazısı, her birinin build sırasında neyi yakaladığını karşılaştırır.
 
 - [Eksik çevirileri tespit etme](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/detecting_missing_translations.md)
 
 </Accordion>
-<Accordion header="İçerik UI etiketlerinden fazlasıdır">
+<Accordion header="İçerik UI etiketlerinden fazlasıysa">
 
-Markdown sayfaları, ortasında `<RouterLink>` bulunan cümleler, dil bazlı bileşenler. `vue-i18n`, bileşen interpolasyonu için çalışan ancak ayrıntılı olan `<i18n-t>` bileşenine sahiptir. Intlayer'ın içerik node'ları doğrudan markdown, HTML ve iç içe nesneleri kabul eder, bu da uygulama içerik ağırlıklı olduğunda daha iyi uyum sağlar.
+Markdown sayfaları, ortasında bir `<RouterLink>` olan cümleler, locale başına bileşenler. `vue-i18n`'in bileşen interpolasyonu için `<i18n-t>`'si vardır; çalışır ama uzun yazılır. Intlayer'ın içerik node'ları markdown, HTML ve iç içe nesneleri doğrudan kabul eder; uygulama içerik ağırlıklıysa bu daha iyi oturur.
 
 </Accordion>
-<Accordion header="Çeviriler yapay zeka tarafından üretilecek">
+<Accordion header="Çeviriler AI tarafından üretilecekse">
 
-Bu durumda merkezi JSON'ın varlığını haklı çıkaracak bir kullanıcısı kalmaz. Birlikte konumlandırılmış içerik ve eksik dilleri dolduran bir CLI en kısa yoldur. Intlayer'ın `fill` komutu kendi API anahtarınızla (OpenAI, Anthropic, Mistral, Gemini) çalışır ve yalnızca değişenleri yeniden çevirir.
+O zaman merkezi JSON'u haklı çıkaracak bir tüketici kalmaz. Colocated içerik artı eksik locale'leri dolduran bir CLI daha kısa yoldur. Intlayer'ın `fill` komutu kendi API key'inizle (OpenAI, Anthropic, Mistral, Gemini) çalışır ve yalnızca değişeni yeniden çevirir.
 
 </Accordion>
 </AccordionGroup>
 
-## Her kütüphanenin yetersiz kaldığı yönler
+## Nuxt i18n: @nuxtjs/i18n neler ekler?
 
-- **`vue-i18n`**: grubun en ağırı, kendine ait çoğul formatı, type'lar opt-in ve lazy loading ile kırılgandır, route başına scoping yoktur, kullanılmayan key'ler sessizce birikir. Vue 3 uygulamasında `legacy: true` bırakmak Vue 2 uyumluluk katmanını korur ve `useI18n()` type desteğini kaybettirir.
-- **`@nuxtjs/i18n`**: yukarıdakilerin tümünü devralır ve bir düzine route aşıldığında SSR payload her sayfanın string'lerini taşır.
-- **`fluent-vue`**: güzel mesaj sözdizimi, key type'ları yok ve Vite eklentisi tüm dillerdeki tüm içeriği her sayfaya yükler. Benchmark'taki en ağır kütüphanedir.
-- **Paraglide**: repo'ya commit edilen üretilmiş dosyalar, her push öncesi yeniden üretim ve dil reaktif bir store yerine her mesaj çağrısında cookie veya storage'dan okunur, bu da dil değişiminde ek maliyet yaratır.
-- **Intlayer**: zorunlu build eklentisi, daha küçük ekosistem, kısmi ICU desteği ve tasarım gereği codebase geneline yayılmış içerik, bu yüzden bir çevirmen için tek bir JSON export etmek araç gerektirir.
+`@nuxtjs/i18n`, `vue-i18n` artı bir Nuxt sitesinin etrafında ihtiyaç duyduğu şeylerdir:
 
-## Her seçeneğin kodda görünümü
+- Yerelleştirilmiş route'lar: bir routing stratejisi (`prefix`, `prefix_except_default`, `prefix_and_default` veya `no_prefix`) ve `useLocalePath`, `useSwitchLocalePath` ve `<NuxtLinkLocale>` gibi yardımcılar.
+- Tarayıcıdan dil tespiti, bir cookie'de saklanır.
+- SEO etiketleri: `useLocaleHead`, `hreflang` linklerini, `og:locale`'i ve `<html lang>`'i üretir.
+- Locale dosyaları başlangıçta hepsi birden değil, locale başına yüklenir.
 
-Aynı bileşen, bir başlık ve çoğul içeren bir sepet özeti, her adayla yazılmıştır. İlginç olan kısım template değil, içeriğin nerede yaşadığı ve `vue-tsc`'nin bu konuda ne bildiğidir.
+Bu bile, birkaç sayfalık bir içerik sitesi için modülü haklı çıkarır. `vue-i18n` ile aynı sınırı paylaşır: bir katalog bütün bir locale'i kapsar, bu yüzden on kadar sayfadan sonra SSR payload'u her route'un metnini taşır. Bunu bölmek, route başına mesajları elle bağlamak ya da kapsamlı içeriğe geçmek demektir.
+
+Intlayer içeriği sunarken `@nuxtjs/i18n` API'sini korumak için [`@intlayer/nuxt-i18n` compat adaptörü](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compat/nuxtjs-i18n.md) onun routing composable'larını yansıtır. [Nuxt rehberi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_nuxt.md) sıfırdan bir kurulumu ele alır.
+
+- [`@intlayer/nuxt-i18n` compat adaptörü](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compat/nuxtjs-i18n.md)
+- [Nuxt rehberi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_nuxt.md)
+
+## Her kütüphanenin eksik kaldığı yerler
+
+- **`vue-i18n`**: ağır runtime, kendine ait çoğul formatı, isteğe bağlı ve lazy loading ile kırılgan tipler, varsayılan olarak route başına kapsamlama yok, ölü key'ler sessizce birikir. Bir Vue 3 uygulamasında `legacy: true` bırakmak Vue 2 uyumluluk katmanını tutar ve `useI18n()` tiplemesini kaybettirir.
+- **`fluent-vue`**: hoş bir mesaj sözdizimi, key tipleri yok ve varsayılan Vite kurulumu her dili her sayfaya bundle'lar.
+- **`@tolgee/vue`**: key tipleri yok; onu seçmenin ana nedeni in-context düzenleme.
+- **Paraglide**: repoya commit edilen üretilmiş dosyalar, her push öncesinde yeniden üretim ve locale reaktif bir store'dan okunmak yerine her mesaj çağrısında çözülür. Proje Kasım 2026'da General Translation'a katıldı.
+- **Intlayer**: zorunlu build plugin'i, daha küçük ekosistem, yerel sözdizimi ICU değil (ICU, `format` seçeneği veya compat adaptörleri üzerinden geçer), route başına bölme Vue benchmark'ında henüz doğrulanmadı ve tasarım gereği codebase'e yayılmış içerik; bu yüzden bir çevirmen için tek bir JSON export etmek tooling gerektirir.
+
+## Her seçenek kodda nasıl görünüyor?
+
+Aynı bileşen, başlığı ve bir çoğulu olan bir sepet özeti, her adayla yazıldı. İlginç olan template değil; içeriğin nerede durduğu ve `vue-tsc`'nin onun hakkında ne bildiği.
 
 <Tabs defaultTab="vue-i18n">
   <Tab label="vue-i18n" value="vue-i18n">
@@ -235,7 +268,7 @@ const { t } = useI18n();
 </template>
 ```
 
-Pipe ile ayrılmış çoğullar vue-i18n'in kendi formatıdır, ICU değildir. `createI18n`'e bir mesaj schema generic'i iletmediğiniz sürece `t` herhangi bir string'i kabul eder.
+Pipe ile ayrılmış çoğullar vue-i18n'in kendi formatıdır, ICU değildir; `{count}` ise isimli bir interpolasyondur. Template'ler global `$t`'yi de çağırabilir. `createI18n`'e bir message schema generic'i geçmediğiniz sürece `t` herhangi bir string kabul eder.
 
   </Tab>
   <Tab label="fluent-vue" value="fluent-vue">
@@ -292,7 +325,7 @@ const { $t } = useFluent();
 </template>
 ```
 
-Fluent sözdizimi çoğulları ve gramer varyantlarını iyi yönetir. Mesaj id'leri type tanımlanmamış string'lerdir ve Vite eklentisi her dili her sayfaya paketler.
+Fluent'in sözdizimi çoğulları ve dilbilgisel varyantları iyi yönetir. Mesaj id'leri tipsiz string'lerdir ve Vite plugin'i her locale'i her sayfaya bundle'lar.
 
   </Tab>
   <Tab label="Paraglide" value="paraglide">
@@ -345,7 +378,7 @@ const props = defineProps<{ count: number }>();
 </template>
 ```
 
-Her mesaj üretilmiş, type tanımlı bir fonksiyondur, bu nedenle eksik bir key bir import hatasıdır. `paraglide/` klasörü repo'nuza üretilir ve her değişiklikte yeniden üretilir.
+Her mesaj üretilmiş, tipli bir fonksiyondur, bu yüzden eksik bir key bir import hatasıdır. `paraglide/` klasörü reponuza üretilir ve her değişiklikte yeniden üretilir.
 
   </Tab>
   <Tab label="Intlayer" value="intlayer">
@@ -390,58 +423,58 @@ const { title, items } = useIntlayer("cart-summary");
 </template>
 ```
 
-Tüm diller bileşenin yanındaki tek bir dosyada. Type'lar build sırasında üretilir, bu sayede `title` otomatik tamamlanır ve bir yazım hatası `vue-tsc`'yi patlatır. `<title />` görsel editörün hedefleyebileceği bir node render eder; `{{ items(props.count) }}` düz string döndürür.
+Tüm locale'ler bileşenin yanındaki tek bir dosyada. Tipler build sırasında üretilir, böylece `title` otomatik tamamlanır ve bir yazım hatası `vue-tsc`'yi başarısız kılar. `<title />`, görsel editörün hedefleyebileceği bir node render eder; `{{ items(props.count) }}` ise düz string'i verir.
 
   </Tab>
 </Tabs>
 
-Halihazırda `vue-i18n` kullanıyor musunuz? [`@intlayer/vue-i18n` compat adaptörü](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compat/vue-i18n.md), paketi bundler düzeyinde alias'lar, böylece Intlayer içeriği sunarken `useI18n()`, `$t`, pipe çoğulları ve `v-t` çalışmaya devam eder. [Geçiş rehberi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/migration_from_vue-i18n_to_intlayer.md) sonrasında adaptörden çıkışı kapsar ve bir de [Nuxt'a özel rehber](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/migration_from_nuxtjs_i18n_to_intlayer.md) bulunmaktadır.
+Zaten `vue-i18n` mi kullanıyorsunuz? [`@intlayer/vue-i18n` compat adaptörü](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compat/vue-i18n.md) paketi bundler seviyesinde alias'lar; böylece Intlayer içeriği sunarken `useI18n()`, `$t`, pipe çoğulları ve `v-t` çalışmaya devam eder. [Migration rehberi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/migration_from_vue-i18n_to_intlayer.md) sonrasında adaptörden çıkmayı anlatır; bir de [Nuxt'a özel olanı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/migration_from_nuxtjs_i18n_to_intlayer.md) var.
 
 - [`@intlayer/vue-i18n` compat adaptörü](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compat/vue-i18n.md)
-- [Geçiş rehberi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/migration_from_vue-i18n_to_intlayer.md)
-- [Nuxt'a özel rehber](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/migration_from_nuxtjs_i18n_to_intlayer.md)
+- [Migration rehberi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/migration_from_vue-i18n_to_intlayer.md)
+- [Nuxt'a özel olanı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/migration_from_nuxtjs_i18n_to_intlayer.md)
 
 ## Karar vermeden önce
 
-Bir özellik tablosu size bir kütüphanenin bugün ne yaptığını söyler. Bu maddeler ise onunla yaşamanın nasıl bir şey olacağını anlatır.
+Bir özellik tablosu, bir kütüphanenin bugün ne yaptığını söyler. Bu noktalar ise onunla yaşamanın nasıl olacağını söyler.
 
 **Repository aktivitesini kontrol edin.**
 
-Commit'ler, issue yanıt süresi ve son minor sürümün bu yıl çıkıp çıkmadığı. Bakımı yapılmayan sağlam bir tasarım, gerçekleşmeyi bekleyen bir migrasyondur.
+Commit'ler, issue'lara yanıt süresi ve son minor sürümün bu yıl çıkıp çıkmadığı. Bakımcısı olmayan sağlam bir tasarım, sırada bekleyen bir migration'dır.
 
-**npm indirmelerine göre seçim yapmayın.**
+![JavaScript i18n kütüphaneleri tier list'i](https://github.com/aymericzip/intlayer/blob/main/docs/assets/alphabet_rank_i18n_lib.webp?raw=true)
 
-En çok yüklenen kütüphane ilk çıkan kütüphanedir, 2026 Vue codebase'ine en uygun olan değil. İndirmeler uyumu değil, geçmişi ölçer.
+**Bakımcıya kimin ödeme yaptığını ve ne sattığını sorun.**
 
-![Tier list of JavaScript i18n libraries](https://github.com/aymericzip/intlayer/blob/main/docs/assets/alphabet_rank_i18n_lib.webp?raw=true)
+Birkaç Vue i18n kütüphanesi, çeviri yönetimi satan bir şirkete bağlıdır:
 
-**Bakımını üstlenen kişiye kimin ödeme yaptığını ve ne sattıklarını sorun.**
+- `vue-i18n`: Crowdin, bakımcısının GitHub sponsorudur.
+- `@tolgee/vue`: kütüphane, Tolgee'nin kendi platformunun giriş kapısıdır.
+- Paraglide: 16 Kasım 2026'da General Translation'a katıldı ve README'si artık mesaj dosyalarını çevirmek için GT'yi öneriyor.
 
-`vue-i18n`, `next-intl` ve `svelte-i18n` gibi Crowdin tarafından desteklenmektedir. `i18next`, Locize tarafından desteklenmektedir. Tolgee, Paraglide (inlang) ve Intlayer'ın her biri kendi platformunu işletmektedir. Geliri barındırılan çeviri olan bir sağlayıcının, araç zinciriniz içinde çeviriyi ücretsiz hale getirmek için pek bir nedeni yoktur. Intlayer, CLI aracılığıyla kendi API anahtarınızla yapay zeka çevirisi sunan ve self-host edebileceğiniz bir CMS sağlayan tek seçenektir.
+Bakımcıların finansmana ihtiyacı var ve açık kaynağın çoğu sponsorlukla ayakta kalır. Yine de bu, yol haritasını şekillendirir: barındırılan veya işlenen kelime başına fatura kesen bir şirketin, çeviriyi sizin toolchain'iniz içinde ücretsiz kılmak için pek bir nedeni yoktur. Intlayer kelime başına ücret almaz. `intlayer fill` modeli kendi key'inizle çağırır ve [self-hosted CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/self_hosting.md) için koltuk, kelime veya proje sınırı yoktur.
 
-**Yapay zeka ajanlarına hazır mı?**
+- [self-hosted CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/self_hosting.md)
 
-Ajanlar i18n ile hâlâ zorlanıyor: dilleri unutuyorlar, key uyduruyorlar ve mesaj sözdizimlerini karıştırıyorlar. Kütüphane, ajanın içeriği listeleyebilmesi, doldurabilmesi ve test edebilmesi için [Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/agent_skills.md) veya bir [MCP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/mcp_server.md) sunuyor mu? Ve içerik yükleme varsayılan olarak optimize edilmiş mi, yoksa birinin her çeyrekte namespace'leri ve lazy import'ları gözden geçirmesi mi gerekiyor?
+**AI agent'larına hazır mı?**
+
+Agent'lar i18n'de hâlâ zorlanıyor: locale'leri unutuyor, key uyduruyor ve mesaj sözdizimlerini karıştırıyorlar. Kütüphane, agent'ın içeriği listeleyebilmesi, doldurabilmesi ve test edebilmesi için [Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/agent_skills.md) veya bir [MCP sunucusu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/mcp_server.md) sunuyor mu? İçerik yükleme varsayılan olarak optimize mi, yoksa birinin her çeyrekte namespace'leri ve lazy import'ları gözden geçirmesi mi gerekiyor?
 
 - [Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/agent_skills.md)
-- [MCP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/mcp_server.md)
-
-**Kutudan çıktığı gibi Type safety.**
-
-"Ekstra yapılandırmayla type eklenebilir" değil, "temiz bir kurulumda yanlış bir key `tsc`'yi patlatır". Var olmayan bir key ile ve bir çevirisi eksik olan bir dilde ne olduğunu kontrol edin.
+- [MCP sunucusu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/mcp_server.md)
 
 **Kullanılmayan içeriğin tespiti.**
 
-Kataloglar yalnızca büyür. Intlayer'ın build işlemi kullanılmayan alanları temizler ve bunları loglar (`build.purge`). Paraglide buraya mimarisiyle ulaşır, çünkü çağrılmayan bir mesaj fonksiyonu tree-shake edilir. Diğer her şey temizliği size bırakır.
+Kataloglar yalnızca büyür. Intlayer'ın build'i kullanılmayan alanları purge eder ve loglar (`build.purge`). Paraglide oraya mimarisiyle ulaşır, çünkü çağrılmayan bir mesaj fonksiyonu tree-shake edilir. Geri kalan her şey temizliği size bırakır.
 
-**Developer experience (Geliştirici deneyimi).**
+**Geliştirici deneyimi.**
 
-İlk çevrilmiş string'e kadar kurulum süresi, hover sırasında çeviriyi gösteren ve tanımlamaya atlayan bir [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/lsp.md) veya [VS Code eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/vs_code_extension.md), doldurma, test etme ve push işlemleri için bir [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/index.md), bileşenlerinizdeki sabit kodlanmış dizeleri çıkaran ve böylece her dizeyi anahtar anahtar yönetmenizi gerektirmeyen bir [derleyici](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compiler.md) veya çıkarıcı ve geliştirici olmayanların bir pull request olmadan içeriği düzenlemesinin bir yolu ([görsel editör](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md) veya [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_CMS.md)).
+Çevirileri hover'da gösteren bir [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/lsp.md) veya [VS Code eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/vs_code_extension.md), içeriği doldurmak ve test etmek için bir [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/index.md), hardcoded string'leri dışarı çıkaran bir [compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compiler.md) ve geliştirici olmayanların pull request açmadan içeriği düzenleyebileceği bir yol ([görsel editör](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md) veya [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_CMS.md)) arayın.
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/lsp.md)
 - [VS Code eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/vs_code_extension.md)
 - [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/index.md)
-- [derleyici](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compiler.md)
+- [compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compiler.md)
 - [görsel editör](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md)
 - [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_CMS.md)
 
@@ -449,29 +482,35 @@ Kataloglar yalnızca büyür. Intlayer'ın build işlemi kullanılmayan alanlar�
 
 <FAQ>
 
-<Question title="vue-i18n 2026'da hâlâ doğru varsayılan mı?">
+<Question title="vue-i18n 2027'de hâlâ doğru varsayılan mı?">
 
-Çoğu Vue uygulaması için evet. Ekosistem en büyüğüdür, dokümantasyon kapsamlıdır ve maliyetler öngörülebilirdir: ağır bir runtime, özel bir çoğul formatı ve kendi başınıza inşa edip savunmanız gereken route bazlı scoping.
+Çoğu Vue uygulaması için evet. Ekosistemi en büyüğüdür, dokümantasyonu kapsamlıdır ve maliyetleri öngörülebilirdir: ağır bir runtime, özel bir çoğul formatı ve kendiniz kurup savunmanız gereken route başına kapsamlama.
 
 </Question>
 
-<Question title="Nuxt'ta @nuxtjs/i18n mi kullanmalıyım yoksa vue-i18n'i elle mi bağlamalıyım?">
+<Question title="Hangi vue-i18n sürümü Vue 3 ile çalışır?">
 
-Routing yapınız sıra dışı değilse veya uygulamanız az sayıda sayfaya sahip değilse modülü kullanın. Elle bağlamak; dil route'larını, middleware'i, `hreflang`'i ve sitemap'i kendiniz yeniden oluşturmanız anlamına gelir ve bunlar göründüklerinden daha zahmetlidir.
+9. sürüm ve sonrası Vue 3'ü hedefler, 8. sürüm Vue 2 içindir. Vue 3'te Composition API'yi (`legacy: false`) ve `<script setup>` içinde `useI18n()`'i kullanın.
+
+</Question>
+
+<Question title="Nuxt'ta @nuxtjs/i18n mi kullanmalıyım, yoksa vue-i18n'i elle mi bağlamalıyım?">
+
+Modülü kullanın; elle bağlamak yalnızca routing'iniz alışılmadıksa veya uygulamanız birkaç sayfadan ibaretse mantıklıdır. Bu, locale route'larını, middleware'i, `hreflang`'i ve sitemap'i kendiniz yeniden kurmak demektir ve bunlar göründüklerinden daha uğraştırıcıdır.
 
 </Question>
 
 <Question title="Compiler tabanlı bir kütüphaneye ihtiyacım var mı?">
 
-Yalnızca bundle boyutu, SSR payload'u, üretilen type'lar veya build time eksik key kontrolleri gerçek gereksinimler ise. [Compiler ve deklaratif i18n karşılaştırması](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/compiler_vs_declarative_i18n.md) yazısı, derleyicilerin size ne sağladığını ve nerelerde yanılabileceğini açıklar.
+Yalnızca bundle boyutu, SSR payload'u, üretilen tipler veya build sırasında eksik key kontrolleri gerçek gereksinimlerse. [Compiler ve deklaratif i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/compiler_vs_declarative_i18n.md) yazısı, compiler'ların size ne kazandırdığını ve nerede yanılabileceklerini açıklar.
 
-- [Compiler ve deklaratif i18n karşılaştırması](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/compiler_vs_declarative_i18n.md)
+- [Compiler ve deklaratif i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/compiler_vs_declarative_i18n.md)
 
 </Question>
 
 <Question title="Kütüphane seçimi SEO'yu etkiler mi?">
 
-Dolaylı olarak. Tarayıcı botları routing, `hreflang`, `<html lang>` ve metnin sunucu tarafından render edilen HTML içinde olup olmadığı ile ilgilenir. [hreflang rehberi](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/hreflang_guide_multilingual_seo.md) içeriğine göz atın.
+Dolaylı olarak. Crawler'lar routing'e, `hreflang`'e, `<html lang>`'e ve metnin sunucuda render edilen HTML'de olup olmadığına bakar. Bkz. [hreflang rehberi](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/hreflang_guide_multilingual_seo.md).
 
 - [hreflang rehberi](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/hreflang_guide_multilingual_seo.md)
 
@@ -481,15 +520,17 @@ Dolaylı olarak. Tarayıcı botları routing, `hreflang`, `<html lang>` ve metni
 
 ## Daha fazlası
 
-- [Vue i18n benchmark: bundle boyutu, sızıntı ve dil değiştirme süreleri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/vue.md)
-- [vue-i18n ve Intlayer karşılaştırması, özellik özellik](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/vue-i18n_vs_intlayer.md)
-- [vue-i18n ve Intlayer benchmark karşılaştırması](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/vue-i18n_vs_intlayer.md)
-- [vue-i18n artık eskidi mi?](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/is_vue-i18n_outdated.md)
+- [Vue i18n benchmark: bundle boyutu, sızıntı ve locale değiştirme süreleri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/benchmark/vue.md)
+- [vue-i18n vs Intlayer, özellik özellik](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/vue-i18n_vs_intlayer.md)
+- [vue-i18n eskidi mi?](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/is_vue-i18n_outdated.md)
 - [JavaScript i18n tarihi](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/history_of_i18n.md)
 - [Compiler ve deklaratif i18n karşılaştırması](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/compiler_vs_declarative_i18n.md)
-- [Bileşen bazlı ve merkezi i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/per-component_vs_centralized_i18n.md)
+- [Bileşen başına ve merkezi i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/per-component_vs_centralized_i18n.md)
 - [Vite + Vue uygulamasında i18n kurulumu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_vite+vue.md)
-- [Nuxt uygulamasında i18n kurulumu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_nuxt.md)
+- [Nuxt uygulaması](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_nuxt.md)
+
+Aynı rehber şunlar için de var
+
 - [React](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/how_to_pick_react_i18n_library.md)
 - [Svelte](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/how_to_pick_svelte_i18n_library.md)
 - [Solid](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/how_to_pick_solid_i18n_library.md)

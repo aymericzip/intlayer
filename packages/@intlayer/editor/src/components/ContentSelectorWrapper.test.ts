@@ -1,5 +1,5 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
 import type { KeyPath } from '@intlayer/types/keyPath';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type {
   EditorStateManager,
   FileContent,

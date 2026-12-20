@@ -2,13 +2,13 @@
 
 import { Button } from '@components/Button';
 import { Input } from '@components/Input';
+import { useEditedContent } from '@editor/index';
 import {
   type DragHandleProps,
   type DropZoneProps,
   VERTICAL_DROP_ZONE_CLASS_NAME,
 } from '@hooks/useDragReorder';
 import { getEmptyNode } from '@intlayer/core/dictionaryManipulator';
-import { useEditedContent } from '@intlayer/editor-react';
 import type {
   ContentNode,
   LocalDictionaryId,

@@ -1,13 +1,16 @@
 ---
 createdAt: 2025-12-18
-updatedAt: 2026-09-27
+updatedAt: 2026-12-10
 priority: 8
-title: "Crowdin のオープンソース代替ローカライズツール"
-description: "Crowdin とオープンソースの翻訳管理システム Intlayer を比較：ワークフロー、開発者向け統合、AI 翻訳、料金。"
+title: "JavaScript アプリ向けのオープンソースな Crowdin 代替"
+description: "Crowdin より安い代替を探していますか？Intlayer はオープンソースで、無料でセルフホストでき、自分の AI キーで翻訳します。料金、制約、移行方法。"
 keywords:
-  - L10n
+  - crowdin 代替
+  - crowdin 代替ツール
+  - オープンソース crowdin 代替
+  - crowdin 料金
+  - crowdin vs lokalise
   - TMS
-  - Crowdin
 slugs:
   - blog
   - l10n-platform-alternative
@@ -17,66 +20,175 @@ history:
     date: 2025-12-18
     changes: 初期バージョン
 author: aymericzip
+youtubeVideo: https://www.youtube.com/watch?v=UDDTnirwi_4
 ---
 
-# Crowdin（TMS）への L10N オープンソース代替
+# JavaScript アプリ向けのオープンソースな Crowdin 代替
+
+Crowdin は成熟した翻訳管理システム（TMS）です。ほぼすべてのファイル形式を読み込め、大きな翻訳者コミュニティを抱え、公開のオープンソースプロジェクトには無料で提供されています。モバイルアプリ、PHP のバックエンド、ヘルプセンターを一か所でローカライズしているなら、置き換えるのは簡単ではありません。
+
+このページが扱うのはもっと限定的なケースです。JavaScript や TypeScript のアプリで、翻訳の大半をすでに AI モデルが作り、開発者がそれをレビューしている場合です。この場合、ホスト型の TMS は同期のステップ、単語単位の請求、そしてコードの隣にもう一つのコンテンツのコピーを増やします。
 
 ## 目次
 
 <TOC/>
 
-## 翻訳管理システム
+## 結論
 
-A Translation Management System (TMS) は、翻訳およびローカリゼーション（L10n）プロセスを自動化し、効率化するために設計されたソフトウェアプラットフォームです。従来、TMS はコンテンツをアップロード、整理し、人間の翻訳者に割り当てる中央ハブとして機能します。ワークフローを管理し、翻訳メモリ（同じ文を再翻訳しないため）を保存し、翻訳済みファイルを開発者やコンテンツマネージャーへ返送する処理を扱います。
+Crowdin を使い続けるべきなのは次の場合です。
 
-本質的に、TMS は技術的なコード（文字列が存在する場所）と文化を理解する人間の言語専門家との間の橋渡しでした。
+- JavaScript 以外のコンテンツも翻訳している：Android の XML、iOS の strings、PHP、Office ドキュメントなど
+- ボランティアや翻訳会社の翻訳者が毎日 Crowdin のエディターで作業している
+- プロジェクトが公開のオープンソースで、Free プランでまかなえる
 
-## Crowdin
+Intlayer を検討すべきなのは次の場合です。
 
-Crowdinはこの分野の老舗です。2009年に設立され、ローカリゼーションの主要な課題が接続性であった時代に登場しました。その使命は明確でした：コピーライター、翻訳者、プロジェクトオーナーを効果的に結びつけること。
+- アプリが React、Next.js、Vue、Nuxt、Svelte、Angular、Solid などの JavaScript フレームワークで動いている
+- 翻訳の大半を AI が担っていて、単語単位のプラットフォームよりモデル提供元に直接払いたい
+- セルフホストが必要、またはコンテンツを型付きでコードベース内でレビューしたい
 
-10年以上にわたり、Crowdinはローカリゼーション管理の業界標準でした。チームが`.po`、`.xml`、または`.yaml`ファイルをアップロードし、翻訳者がクラウドインターフェース上で作業できるようにすることで断片化の問題を解決しました。堅牢なワークフロー自動化により評判を築き、企業がスプレッドシートに埋もれることなく1言語から10言語へとスケールすることを可能にしました。
+## Crowdin の料金
 
-## Intlayer
+Crowdin は hosted words で課金します。ソースファイルの単語数に、ターゲット言語の数を掛けたものです。ターゲット言語が 10 のプロジェクトに 500 語のファイルを置くと、5,000 hosted words を消費します。
 
-Intlayerは主にi18nソリューションとして知られていますが、CMSも統合しています。既存のi18nセットアップのラッパーとしてしか機能しないCrowdinとは異なり、Intlayerはバンドリング層からリモートコンテンツ配信までスタック全体を制御するため、よりスムーズで効率的なコンテンツフローを実現します。
+2026 年 12 月 10 日時点の Crowdin 料金ページに掲載されたプラン：
 
-## AI以降、なぜパラダイムが変わったのか？
+| プラン   | 価格（年払い）  | Hosted words                                            |
+| :------- | :-------------- | :------------------------------------------------------ |
+| Free     | 0 ドル          | 40,000、プライベートプロジェクト 1 つ、公開プロジェクト |
+| Pro      | 月 75 ドルから  | 80,000                                                  |
+| Team     | 月 450 ドルから | 500,000                                                 |
+| Business | 要問い合わせ    | 個別                                                    |
 
-Crowdinが人的ワークフローを最適化していた一方で、Large Language Models (LLMs) の登場はローカライゼーションのパラダイムを根本的にシフトさせました。コピーライターの役割はもはや翻訳をゼロから作ることではなく、AI生成コンテンツをレビューすることになっています。
+ソース 8,000 語を 10 言語に翻訳するアプリなら、すでに Pro プランの上限に達します。ロケールを 1 つ追加するたびに、ソース全体がもう一度加算されます。
 
-なぜか？ なぜならAIは1,000倍安価で、無限に速いからです。
+## Crowdin と i18n ライブラリ
 
-ただし、限界があります。コピーライティングは単なる翻訳ではなく、メッセージを異なる文化やコンテキストに合わせて適応させることです。あなたのおばあちゃんにiPhoneを売るのと、中国のビジネスエグゼクティブに売るのでは同じやり方にはなりません。トーン、イディオム、文化的な指標は異なる必要があります。
+Crowdin は JavaScript の i18n エコシステムのかなりの部分に資金を出しています。
 
-今日、最も効率的なワークフローは、まずAIを使ってページをグローバルに翻訳・配置することです。その後、第2フェーズとして、プロダクトが既に収益を生み出している段階で、人間のコピーライターが特定のトラフィックの多いコンテンツを最適化し、コンバージョンを高めます。
+- `next-intl` はバージョン 4.15 まで README に Crowdin をパートナーとして掲載していました
+- Lingui の README には Crowdin のパートナーロゴがあり、2 番目にアクティブなコミッターは Crowdin のエンジニアリングリードです
+- Crowdin は GitHub で `vue-i18n` のメンテナーをスポンサーしています
 
-Crowdinの収益は、その実績あるレガシーソリューションによって主に支えられており引き続き好調ですが、従来のローカリゼーション業界は今後5〜10年の間に大きな影響を受けると私は考えています。管理ツールに対して単語単位や席数単位で支払うというモデルは時代遅れになりつつあります。
+Crowdin はこれらのプロジェクトを買収したわけではなく、どれも MIT ライセンスのままです。資金はプロジェクトの存続を支えていますが、同時にロードマップの方向性にも影響します。Crowdin の収益源は自社プラットフォームに保存・処理される単語です。あなたのリポジトリ内で、あなた自身のモデルを使い、無料でアプリを翻訳するライブラリは、Crowdin の主力製品と競合してしまいます。
 
-## なぜIntlayerはCrowdinの良い代替なのか？
+Intlayer は単語単位では何も販売していません。`fill` コマンドはあなた自身のキーでモデルを呼び出し、セルフホスト版の CMS はクラウド版と同じコードで、制限もありません。
 
-IntlayerはAI時代に生まれたソリューションです。2026年には、生の翻訳そのものがもはや本質的な価値を持たないという原則で設計されました。それ自体はコモディティです。
+## Intlayer の違い
 
-したがって、Intlayerは単にTMSとして位置づけられるのではなく、ビジュアルエディタと国際化ロジックを深く統合した**Content Management**ソリューションとして位置づけられています。
+<iframe title="Web アプリのためのビジュアルエディター + CMS：Intlayer 解説" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/UDDTnirwi_4?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
-Intlayerでは、翻訳は推論コストで生成されます。プラットフォームの料金体系に縛られることはありません。プロバイダー（OpenAI、Anthropic、Mistralなど）とモデルを選択し、CI（Continuous Integration）、CLI、または統合されたCMSから直接翻訳を行えます。価値は翻訳者へのアクセスから、コンテキスト管理へと移行します。
+Intlayer は i18n ライブラリとして始まり、その周りに CMS が育ちました。TMS の代わりになる部分は次のとおりです。
 
-## 比較（サイドバイサイド）
+- 各コンポーネントは、隣に置いた `.content.ts` または JSON ファイルでコンテンツを宣言します。型はそのコンテンツから生成されるので、ロケールが欠けていればビルドが失敗します。同期すべきリモートプロジェクトもありません。
+- `npx intlayer fill` は、新規または変更されたフィールドを、OpenAI、Anthropic、Mistral、Gemini の自分のキー、または Ollama や LM Studio 経由のローカルモデルで翻訳します。費用はプロバイダーに直接支払います。
+- CMS とビジュアルエディターは Docker イメージとして提供されます。オールインワンのコンテナ 1 つか、Compose スタックのどちらかです。すべて Apache-2.0 で、シート数、単語数、プロジェクト数の制限はありません。
+- ビジュアルエディターでは、実行中のアプリのテキストをクリックしてそのまま編集します。変更は正しいコンテンツファイルに書き戻され、普段のレビューを通ります。
+- CI では、`intlayer test` が不足している翻訳を一覧にし、`intlayer scan` がデプロイ済みのページを監査します。`hreflang`、canonical リンク、`<html lang>`、そして JavaScript に他ロケールのコンテンツがどれだけ含まれているかです。
+- 互換アダプターは `next-intl`、`vue-i18n`、Lingui、`react-i18next`、`react-intl` の API をそのまま使えるようにし、JSON や PO ファイルも今の場所に残せます。
 
-| Feature           | Crowdin（レガシーTMS）                                    | Intlayer（AIネイティブ）                      |
-| :---------------- | :-------------------------------------------------------- | :-------------------------------------------- |
-| **コア哲学**      | 人を文字列へと結びつける。                                | コンテンツロジックとAI生成を管理する。        |
-| **Pricing Model** | 席単位 / ホスト型の階層。                                 | 自分の推論の費用を支払う（BYO Key）。         |
-| **Integration**   | ファイルベースのやり取り（アップロード/ダウンロード）。   | コードへの高度な統合（宣言的）。              |
-| **Updates**       | テキストをデプロイするにはしばしばCI/CDの再ビルドが必要。 | コードベースやライブアプリと即時同期。        |
-| **File Formats**  | 多様なフォーマット（.po、.xml、.yaml 等）。               | モダンWeb（JSON、JS、TS）。                   |
-| **Testing**       | 限定的。                                                  | CI / CLI。                                    |
-| **Hosting**       | 主にSaaS。                                                | オープンソース & セルフホスト可能（Docker）。 |
+- [セルフホストガイド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/self_hosting.md)
+- [ビジュアルエディター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)
+- [scan コマンド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/scan.md)
+- [互換アダプター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/compat/index.md)
 
-Intlayerはコンテンツと深く統合できる、完全なオールインワンのi18nソリューションを提供します。リモートのコンテンツはコードベースやライブアプリケーションと直接同期できます。これに対してCrowdinは、コンテンツを更新するためにCI/CDパイプラインでアプリケーションの再ビルドを必要とすることが多く、翻訳チームとデプロイプロセスの間に摩擦を生じさせます。
+## 比較表
 
-さらに、IntlayerはFeature FlagやA/Bテストツールとしても利用でき、異なるコンテンツのバリエーションを動的にテストすることが可能です。これはCrowdinのような標準的なTMSツールがネイティブにサポートしていない機能です。
+|                      | Crowdin                                          | Intlayer                                     |
+| :------------------- | :----------------------------------------------- | :------------------------------------------- |
+| ライセンス           | プロプライエタリ、CLI と SDK はオープンソース    | Apache-2.0、CMS とエディターを含む           |
+| ホスティング         | Crowdin クラウド                                 | 無料でセルフホスト、または Intlayer クラウド |
+| 課金                 | Hosted words、プランごと                         | セルフホストなら無料、モデルの利用料のみ     |
+| AI 翻訳              | 組み込み、Crowdin のプランに含む                 | 自分のキーまたはローカルモデル               |
+| 信頼できる情報源     | Crowdin プロジェクト（リポジトリと同期）         | リポジトリ、必要に応じて CMS                 |
+| 型安全性             | 使っている i18n ライブラリ次第                   | コンテンツから生成                           |
+| インコンテキスト編集 | あり                                             | あり、コンテンツファイルに書き戻す           |
+| ファイル形式         | 数十種類：JSON、XLIFF、PO、Android、iOS、Office… | JSON、PO、`.content.ts`、Markdown            |
+| プラットフォーム     | すべて                                           | JavaScript フレームワークのみ                |
+| 人間の翻訳者         | ベンダーマーケットプレイスとコミュニティ         | 自社のレビュアー                             |
+| i18n と SEO の監査   | なし                                             | `intlayer scan`、Chrome 拡張機能             |
 
-Crowdin は幅広いファイル形式をサポートしており、`.po`、`.xml`、`.yaml` といったレガシー形式も含まれます。これは確立されたワークフローや旧システムを持つプロジェクトにとって有益です。対照的に Intlayer は主に `.json`、`.js`、`.ts` のようなモダンなウェブ向けフォーマットを扱います。つまり、Intlayer はすべてのレガシー形式と互換性があるとは限らず、古いプラットフォームから移行するチームはこの点を考慮する必要があります。
+## Intlayer の弱点
 
-最後に、データ主権やコントロールを重視する場合、Intlayer はオープンソースでセルフホスティング可能です。Docker ファイルはリポジトリに直接用意されており、ローカリゼーションインフラストラクチャの完全な所有権を得ることができます。
+- 対応しているのは JavaScript フレームワークだけです。PHP、Ruby、Python、Java、.NET、ネイティブ iOS、ネイティブ Android には対応していません。React Native と Expo には対応しています。
+- 翻訳メモリ、用語集の管理機能、ベンダーマーケットプレイスはありません。用語やトーンは AI 設定の `applicationContext` プロンプトに書きます。
+- セルフホストにライセンス費用はかかりませんが、バックアップ、アップグレード、メールサーバー、モデルの利用料は自分で負担します。
+- エコシステムは小さめです。Crowdin にはデザインツール、ヘルプセンター、翻訳会社との長年の連携があります。
+
+## Crowdin からの移行
+
+<Steps>
+<Step number={1} title="最後に一度だけ翻訳をダウンロードする">
+
+`crowdin download` を実行し、リポジトリに全ロケールの最新版をそろえます。
+
+</Step>
+<Step number={2} title="今のライブラリはそのまま使う">
+
+使っているライブラリの互換アダプター、または JSON・PO 同期プラグインをインストールします。コンポーネントやメッセージファイルはそのままです。
+
+- [JSON 同期プラグイン](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/plugins/sync-json.md)
+- [PO 同期プラグイン](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/plugins/sync-po.md)
+
+</Step>
+<Step number={3} title="まずローカルで、次に CI で翻訳する">
+
+`intlayer.config.ts` に AI プロバイダーを追加し、`npx intlayer fill` を実行して差分をレビューします。その後、同じコマンドを pull request ごとに CI で実行します。
+
+- [CI/CD ガイド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/CI_CD.md)
+
+</Step>
+<Step number={4} title="必要なら開発者以外にもエディターを用意する">
+
+開発者が管理するコンテンツにはビジュアルエディターを、マーケティングチームが管理するコンテンツにはセルフホストの CMS を使います。
+
+</Step>
+</Steps>
+
+<iframe title="Intlayerを使ってnext-intlのJSON翻訳を自動化する方法" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
+
+## よくある質問
+
+<FAQ>
+
+<Question title="Crowdin はオープンソースですか？">
+
+いいえ。プラットフォーム自体はプロプライエタリです。CLI といくつかの SDK は GitHub でオープンソースとして公開されており、公開のオープンソースプロジェクトはプラットフォームを無料で使えます。
+
+</Question>
+
+<Question title="Crowdin の無料の代替はありますか？">
+
+JavaScript アプリなら、セルフホストの Intlayer は無料で利用制限もなく、支払うのは AI プロバイダーへの料金だけです。あらゆるファイル形式を扱いたいなら、Weblate は GPL の完全なオープンソース TMS で、Crowdin の仕組みに近いです。Tolgee はオープンコアで、コードの大半は Apache-2.0 ですが、エンタープライズ機能にはライセンスキーが必要です。
+
+</Question>
+
+<Question title="人間の翻訳者ではなく AI を使う、Crowdin より安い代替はありますか？">
+
+あります。Intlayer では、AI の呼び出しはあなたのマシンや CI からプロバイダーへ直接送られます。翻訳のコストはモデルがトークンに対して請求する金額だけで、単語単位の上乗せはありません。
+
+</Question>
+
+<Question title="Crowdin と Lokalise のどちらがいいですか？">
+
+どちらも単語数で課金するホスト型 TMS ですが、数え方が違います。Crowdin は hosted words、つまり保存されている単語数 × ターゲット言語数を数えます。Lokalise は processed words、つまり作成・更新されたすべての単語を、AI や機械翻訳によるものも含めて数えます。内容が安定しているなら Lokalise の方式が、更新が多いなら Crowdin の方式が有利です。[Lokalise の代替](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/l10n_platform_alternative/Lokalise.md)も参照してください。
+
+- [Lokalise の代替](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/l10n_platform_alternative/Lokalise.md)
+
+</Question>
+
+<Question title="next-intl、Lingui、vue-i18n をそのまま使えますか？">
+
+はい。互換アダプターがそれぞれの API を保つので、まず CLI、エディター、CMS を導入し、コンポーネントは必要になってから移行できます。
+
+</Question>
+
+</FAQ>
+
+## さらに詳しく
+
+- [Phrase の代替](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/l10n_platform_alternative/phrase.md)
+- [Lokalise の代替](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/l10n_platform_alternative/Lokalise.md)
+- [CI/CD での翻訳の自動化](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/i18n_in_ci_cd_pipelines.md)
+- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_CMS.md)
+- [React に最適な i18n ライブラリ](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/how_to_pick_react_i18n_library.md)

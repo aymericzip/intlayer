@@ -1,14 +1,11 @@
 //! Call-site and import rewriting for the native `useIntlayer` / `getIntlayer`
 //! callers.
 
-use crate::tests::support::{get_config, TestFolder};
-use swc_core::ecma::{parser::Syntax, transforms::testing::test_transform};
+use crate::tests::support::{assert_transform, get_config, TestFolder};
 
 #[test]
 fn static_import() {
-    test_transform(
-        Syntax::default(),
-        None,
+    assert_transform(
         |_| TestFolder {
             cfg: get_config("static"),
             filename: "/app/src/page.tsx".to_string(),
@@ -27,9 +24,7 @@ fn static_import() {
 
 #[test]
 fn dynamic_import() {
-    test_transform(
-        Syntax::default(),
-        None,
+    assert_transform(
         |_| TestFolder {
             cfg: get_config("dynamic"),
             filename: "/app/src/page.tsx".to_string(),
@@ -48,9 +43,7 @@ fn dynamic_import() {
 
 #[test]
 fn fetch_import() {
-    test_transform(
-        Syntax::default(),
-        None,
+    assert_transform(
         |_| TestFolder {
             cfg: get_config("fetch"),
             filename: "/app/src/page.tsx".to_string(),
@@ -69,9 +62,7 @@ fn fetch_import() {
 
 #[test]
 fn svelte_static_import() {
-    test_transform(
-        Syntax::default(),
-        None,
+    assert_transform(
         |_| TestFolder {
             cfg: get_config("static"),
             filename: "/app/src/page.svelte".to_string(),
@@ -90,9 +81,7 @@ fn svelte_static_import() {
 
 #[test]
 fn svelte_dynamic_import() {
-    test_transform(
-        Syntax::default(),
-        None,
+    assert_transform(
         |_| TestFolder {
             cfg: get_config("dynamic"),
             filename: "/app/src/page.svelte".to_string(),
@@ -111,9 +100,7 @@ fn svelte_dynamic_import() {
 
 #[test]
 fn vue_static_import() {
-    test_transform(
-        Syntax::default(),
-        None,
+    assert_transform(
         |_| TestFolder {
             cfg: get_config("static"),
             filename: "/app/src/page.vue".to_string(),
@@ -132,9 +119,7 @@ fn vue_static_import() {
 
 #[test]
 fn vue_dynamic_import() {
-    test_transform(
-        Syntax::default(),
-        None,
+    assert_transform(
         |_| TestFolder {
             cfg: get_config("dynamic"),
             filename: "/app/src/page.vue".to_string(),
@@ -156,9 +141,7 @@ fn nesting_dictionary_uses_companion_module() {
     let mut cfg = get_config("static");
     cfg.nesting_dictionary_keys = vec!["dashboard".to_string()];
 
-    test_transform(
-        Syntax::default(),
-        None,
+    assert_transform(
         |_| TestFolder {
             cfg: cfg.clone(),
             filename: "/app/src/page.tsx".to_string(),
@@ -180,9 +163,7 @@ fn dictionaries_entry_is_emptied() {
     let mut cfg = get_config("static");
     cfg.replace_dictionary_entry = Some(true);
 
-    test_transform(
-        Syntax::default(),
-        None,
+    assert_transform(
         |_| TestFolder {
             cfg: cfg.clone(),
             filename: "/app/.intlayer/dictionaries.mjs".to_string(),
@@ -204,9 +185,7 @@ fn unmerged_dictionaries_entry_is_left_untouched() {
     let mut cfg = get_config("static");
     cfg.replace_dictionary_entry = Some(true);
 
-    test_transform(
-        Syntax::default(),
-        None,
+    assert_transform(
         |_| TestFolder {
             cfg: cfg.clone(),
             filename: "/app/.intlayer/unmerged_dictionaries.mjs".to_string(),
@@ -229,9 +208,7 @@ fn file_outside_files_list_is_skipped() {
     let mut cfg = get_config("static");
     cfg.files_list = vec!["/app/src/other.tsx".to_string()];
 
-    test_transform(
-        Syntax::default(),
-        None,
+    assert_transform(
         |_| TestFolder {
             cfg: cfg.clone(),
             filename: "/app/src/page.tsx".to_string(),
@@ -256,9 +233,7 @@ fn per_dictionary_mode_overrides_global_static_mode() {
             .collect(),
     );
 
-    test_transform(
-        Syntax::default(),
-        None,
+    assert_transform(
         |_| TestFolder {
             cfg: cfg.clone(),
             filename: "/app/src/page.tsx".to_string(),
@@ -279,9 +254,7 @@ fn per_dictionary_mode_overrides_global_static_mode() {
 fn dictionary_key_holding_a_dot_is_not_split() {
     // Native callers look the dictionary up by the exact key string, so
     // `nav.links` is one dictionary — not the `links` field of `nav`.
-    test_transform(
-        Syntax::default(),
-        None,
+    assert_transform(
         |_| TestFolder {
             cfg: get_config("static"),
             filename: "/app/src/page.tsx".to_string(),
@@ -303,9 +276,7 @@ fn package_without_dynamic_helper_stays_static_in_dynamic_mode() {
     // `intlayer` exports no `useDictionaryDynamic`, so its calls keep the
     // static helper even though the sibling `react-intlayer` import goes
     // dynamic. The two decisions are taken per package, never per file.
-    test_transform(
-        Syntax::default(),
-        None,
+    assert_transform(
         |_| TestFolder {
             cfg: get_config("dynamic"),
             filename: "/app/src/page.tsx".to_string(),
@@ -328,6 +299,35 @@ fn package_without_dynamic_helper_stays_static_in_dynamic_mode() {
 }
 
 #[test]
+fn package_without_dynamic_helper_ignores_a_dynamic_dictionary_override() {
+    // The build maps every dictionary to the global mode, so a dynamic project
+    // overrides each key to `dynamic`: a package whose `useDictionary` cannot
+    // read a loader map must still import the bundled dictionary.
+    let mut cfg = get_config("dynamic");
+    cfg.dictionary_mode_map = Some(
+        [("about".to_string(), "dynamic".to_string())]
+            .into_iter()
+            .collect(),
+    );
+
+    assert_transform(
+        |_| TestFolder {
+            cfg: cfg.clone(),
+            filename: "/app/src/page.tsx".to_string(),
+        },
+        r#"
+        import { useIntlayer } from "intlayer";
+        const c = useIntlayer("about");
+        "#,
+        r#"
+        import _5sczV2UpZbQ from "../.intlayer/dictionaries/about.json" with { type: "json" };
+        import { useDictionary as useIntlayer } from "intlayer";
+        const c = useIntlayer(_5sczV2UpZbQ);
+        "#,
+    );
+}
+
+#[test]
 fn import_declared_after_the_call_still_drives_the_helper_choice() {
     // The helper family is resolved by the pre-pass, so a call preceding its
     // own import declaration is rewritten exactly like one following it.
@@ -338,9 +338,7 @@ fn import_declared_after_the_call_still_drives_the_helper_choice() {
             .collect(),
     );
 
-    test_transform(
-        Syntax::default(),
-        None,
+    assert_transform(
         |_| TestFolder {
             cfg: cfg.clone(),
             filename: "/app/src/page.tsx".to_string(),
@@ -359,9 +357,7 @@ fn import_declared_after_the_call_still_drives_the_helper_choice() {
 
 #[test]
 fn use_client_directive_stays_first() {
-    test_transform(
-        Syntax::default(),
-        None,
+    assert_transform(
         |_| TestFolder {
             cfg: get_config("static"),
             filename: "/app/src/page.tsx".to_string(),
@@ -382,9 +378,7 @@ fn use_client_directive_stays_first() {
 
 #[test]
 fn whole_directive_prologue_stays_first() {
-    test_transform(
-        Syntax::default(),
-        None,
+    assert_transform(
         |_| TestFolder {
             cfg: get_config("static"),
             filename: "/app/src/page.tsx".to_string(),
@@ -406,12 +400,10 @@ fn whole_directive_prologue_stays_first() {
 }
 
 #[test]
-fn get_intlayer_async_reads_the_per_locale_loader_in_static_mode() {
-    // Loading a single locale is what the async getter exists for, so it reads
-    // a dynamic loader even though the file is in static mode.
-    test_transform(
-        Syntax::default(),
-        None,
+fn get_intlayer_async_passes_the_bundled_dictionary_in_static_mode() {
+    // Static dictionaries have no per-locale chunks: the bundled dictionary is
+    // passed to `getDictionaryAsync`, which resolves it without loading.
+    assert_transform(
         |_| TestFolder {
             cfg: get_config("static"),
             filename: "/app/src/page.tsx".to_string(),
@@ -421,18 +413,16 @@ fn get_intlayer_async_reads_the_per_locale_loader_in_static_mode() {
         export const load = async (locale) => await getIntlayerAsync("about", locale);
         "#,
         r#"
-        import _5sczV2UpZbQ_dyn from "../.intlayer/dynamic_dictionaries/about.mjs";
+        import _5sczV2UpZbQ from "../.intlayer/dictionaries/about.json" with { type: "json" };
         import { getDictionaryAsync as getIntlayerAsync } from "intlayer";
-        export const load = async (locale) => await getIntlayerAsync(_5sczV2UpZbQ_dyn, "about", locale);
+        export const load = async (locale) => await getIntlayerAsync(_5sczV2UpZbQ, "about", locale);
         "#,
     );
 }
 
 #[test]
 fn get_intlayer_async_reads_the_per_locale_loader_in_dynamic_mode() {
-    test_transform(
-        Syntax::default(),
-        None,
+    assert_transform(
         |_| TestFolder {
             cfg: get_config("dynamic"),
             filename: "/app/src/page.tsx".to_string(),
@@ -458,9 +448,7 @@ fn get_intlayer_async_reads_the_fetch_loader_for_a_fetch_dictionary() {
             .collect(),
     );
 
-    test_transform(
-        Syntax::default(),
-        None,
+    assert_transform(
         |_| TestFolder {
             cfg: cfg.clone(),
             filename: "/app/src/page.tsx".to_string(),
@@ -479,9 +467,7 @@ fn get_intlayer_async_reads_the_fetch_loader_for_a_fetch_dictionary() {
 
 #[test]
 fn get_intlayer_async_leaves_a_sibling_get_intlayer_call_static() {
-    test_transform(
-        Syntax::default(),
-        None,
+    assert_transform(
         |_| TestFolder {
             cfg: get_config("static"),
             filename: "/app/src/page.tsx".to_string(),
@@ -493,10 +479,97 @@ fn get_intlayer_async_leaves_a_sibling_get_intlayer_call_static() {
         "#,
         r#"
         import _FsHhNfuhm85 from "../.intlayer/dictionaries/locale-switcher.json" with { type: "json" };
-        import _5sczV2UpZbQ_dyn from "../.intlayer/dynamic_dictionaries/about.mjs";
+        import _5sczV2UpZbQ from "../.intlayer/dictionaries/about.json" with { type: "json" };
         import { getDictionary as getIntlayer, getDictionaryAsync as getIntlayerAsync } from "intlayer";
         const c = getIntlayer(_FsHhNfuhm85);
-        export const load = async (locale) => await getIntlayerAsync(_5sczV2UpZbQ_dyn, "about", locale);
+        export const load = async (locale) => await getIntlayerAsync(_5sczV2UpZbQ, "about", locale);
+        "#,
+    );
+}
+
+#[test]
+fn awaited_get_intlayer_reads_the_per_locale_loader_in_dynamic_mode() {
+    // `await getIntlayer(…)` loads one locale chunk, like `getIntlayerAsync`,
+    // while the `getIntlayer` import keeps serving the synchronous calls.
+    assert_transform(
+        |_| TestFolder {
+            cfg: get_config("dynamic"),
+            filename: "/app/src/page.tsx".to_string(),
+        },
+        r#"
+        import { getIntlayer } from "intlayer";
+        const c = getIntlayer("locale-switcher");
+        export const load = async (locale) => await getIntlayer("about", locale);
+        "#,
+        r#"
+        import _FsHhNfuhm85 from "../.intlayer/dictionaries/locale-switcher.json" with { type: "json" };
+        import _5sczV2UpZbQ_dyn from "../.intlayer/dynamic_dictionaries/about.mjs";
+        import { getDictionaryAsync as _getDictionaryAsync } from "intlayer";
+        import { getDictionary as getIntlayer } from "intlayer";
+        const c = getIntlayer(_FsHhNfuhm85);
+        export const load = async (locale) => await _getDictionaryAsync(_5sczV2UpZbQ_dyn, "about", locale);
+        "#,
+    );
+}
+
+#[test]
+fn awaited_get_intlayer_passes_the_bundled_dictionary_in_static_mode() {
+    assert_transform(
+        |_| TestFolder {
+            cfg: get_config("static"),
+            filename: "/app/src/page.tsx".to_string(),
+        },
+        r#"
+        import { getIntlayer } from "react-intlayer";
+        export const load = async (locale) => await (getIntlayer("about", locale));
+        "#,
+        r#"
+        import _5sczV2UpZbQ from "../.intlayer/dictionaries/about.json" with { type: "json" };
+        import { getDictionaryAsync as _getDictionaryAsync } from "react-intlayer";
+        import { getDictionary as getIntlayer } from "react-intlayer";
+        export const load = async (locale) => await _getDictionaryAsync(_5sczV2UpZbQ, "about", locale);
+        "#,
+    );
+}
+
+#[test]
+fn get_intlayer_consumed_by_then_or_promise_all_is_an_async_read() {
+    assert_transform(
+        |_| TestFolder {
+            cfg: get_config("dynamic"),
+            filename: "/app/src/page.tsx".to_string(),
+        },
+        r#"
+        import { getIntlayer } from "intlayer";
+        export const load = () => Promise.all([getIntlayer("about"), getIntlayer("locale-switcher")]);
+        export const title = () => getIntlayer("about").then((content) => content.title);
+        "#,
+        r#"
+        import _FsHhNfuhm85_dyn from "../.intlayer/dynamic_dictionaries/locale-switcher.mjs";
+        import _5sczV2UpZbQ_dyn from "../.intlayer/dynamic_dictionaries/about.mjs";
+        import { getDictionaryAsync as _getDictionaryAsync } from "intlayer";
+        import { getDictionary as getIntlayer } from "intlayer";
+        export const load = () => Promise.all([_getDictionaryAsync(_5sczV2UpZbQ_dyn, "about"), _getDictionaryAsync(_FsHhNfuhm85_dyn, "locale-switcher")]);
+        export const title = () => _getDictionaryAsync(_5sczV2UpZbQ_dyn, "about").then((content) => content.title);
+        "#,
+    );
+}
+
+#[test]
+fn awaited_use_intlayer_is_not_an_async_read() {
+    assert_transform(
+        |_| TestFolder {
+            cfg: get_config("static"),
+            filename: "/app/src/page.tsx".to_string(),
+        },
+        r#"
+        import { useIntlayer } from "react-intlayer";
+        const t = await useIntlayer("locale-switcher");
+        "#,
+        r#"
+        import _FsHhNfuhm85 from "../.intlayer/dictionaries/locale-switcher.json" with { type: "json" };
+        import { useDictionary as useIntlayer } from "react-intlayer";
+        const t = await useIntlayer(_FsHhNfuhm85);
         "#,
     );
 }

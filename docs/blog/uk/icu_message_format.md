@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-10-03
+updatedAt: 2026-12-08
 priority: 8
 title: "Формат повідомлень ICU: синтаксис, множина та Select"
 description: Практичний довідник з ICU MessageFormat, інтерполяція аргументів, розгалуження plural і select, категорії множини CLDR за мовами та типові помилки.
@@ -16,9 +16,12 @@ slugs:
   - blog
   - icu-message-format
 author: aymericzip
+youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=864s
 ---
 
 # Формат повідомлень ICU: синтаксис і типові підводні камені
+
+<iframe title="Усе про i18n: повний посібник з інтернаціоналізації вебу" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=864&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 ICU MessageFormat є синтаксисом рядків, що дозволяє перекладу містити власну логіку розгалуження: форми множини, узгодження за родом, форматування чисел і дат. Він базується на тому, що граматика належить перекладачеві, а не розробнику, який пише `if (count === 1)`. У цій статті розглядаються синтаксис, мовні особливості, які ламають наївні реалізації, та способи роботи екосистеми JavaScript із цим стандартом.
 
@@ -222,7 +225,7 @@ Intlayer відмовляється від рядкового DSL. Операт�
 import { plural, t, type Dictionary } from "intlayer";
 
 const openingsContent = {
-  key: "total_openings",
+  key: "total-openings",
   content: {
     totalOpenings: t({
       en: plural({
@@ -249,7 +252,7 @@ export default openingsContent;
 ```
 
 ```tsx fileName="**/*.tsx"
-const { totalOpenings } = useIntlayer("total_openings");
+const { totalOpenings } = useIntlayer("total-openings");
 
 totalOpenings(5); // Українська локаль → "5 вакансій"
 ```

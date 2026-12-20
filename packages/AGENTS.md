@@ -1,0 +1,1 @@
+- For engine, CLI packages, vscode extension, vite-plugin or any system that run in local, ensure path are compatible with Windows

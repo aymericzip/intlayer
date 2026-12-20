@@ -4,6 +4,7 @@ import {
   App_Admin_Users_Path,
   App_Dashboard_Analytics_Path,
   App_Dashboard_Assets_Path,
+  App_Dashboard_Collections_Path,
   App_Dashboard_Dictionaries_Path,
   App_Dashboard_Editor_Path,
   App_Dashboard_IDE_Path,
@@ -12,14 +13,15 @@ import {
   App_Dashboard_Scanner_Path,
   App_Dashboard_Tags_Path,
   App_Dashboard_Translate_Path,
+  App_Dashboard_Variants_Path,
   App_Home_Path,
 } from '@intlayer/design-system/routes';
 import { cn } from '@intlayer/design-system/utils';
 import { WithResizer } from '@intlayer/design-system/with-resizer';
 import { createFileRoute, Outlet, useLocation } from '@tanstack/react-router';
-import { getIntlayerAsync, getPathWithoutLocale } from 'intlayer';
+import { getIntlayer, getPathWithoutLocale } from 'intlayer';
 import { X } from 'lucide-react';
-import { useEffect } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { AuthenticationBarrier } from '#components/Auth/AuthenticationBarrier/AuthenticationBarrier';
 import { DashboardFooter } from '#components/Dashboard/DashboardFooter';
@@ -29,6 +31,8 @@ import {
   type SidebarNavigationItem,
 } from '#components/Dashboard/DashboardSidebar';
 import { DashboardSkeleton } from '#components/Dashboard/DashboardSkeleton';
+import { DemoBanner } from '#components/Dashboard/DemoBanner';
+import { NavigationProgressBar } from '#components/Dashboard/NavigationProgressBar';
 import { TranslationStatusBar } from '#components/TranslationStatusBar';
 import {
   DashboardRightPanelId,
@@ -36,9 +40,18 @@ import {
   useDashboardRightPanel,
 } from '#hooks/useDashboardRightPanel';
 import { useDictionarySidebar } from '#hooks/useDictionarySidebar';
+import { useDynamicDictionarySections } from '#hooks/useDynamicDictionarySections';
 import { useEditorPagesSidebar } from '#hooks/useEditorPagesSidebar';
+import { useSidebarItemLabels } from '#hooks/useSidebarItemLabels';
+import { useSidebarRootOrder } from '#hooks/useSidebarRootOrder';
 import { useTagSidebar } from '#hooks/useTagSidebar';
 import { getOgImageUrl } from '#utils/ogImage';
+import {
+  applyItemLabels,
+  arrangeSidebarItems,
+  getPinnedItemKey,
+  type SidebarMoveResult,
+} from '#utils/sidebarLayout';
 
 export const Route = createFileRoute('/{-$locale}/_dashboard')({
   pendingComponent: DashboardSkeleton,
@@ -46,7 +59,7 @@ export const Route = createFileRoute('/{-$locale}/_dashboard')({
   loader: async ({ params }) => {
     const { locale } = params;
 
-    return { content: await getIntlayerAsync('dashboard-metadata', locale) };
+    return { content: await getIntlayer('dashboard-metadata', locale) };
   },
   staleTime: Infinity,
   head: ({ params, loaderData }) => {
@@ -87,8 +100,10 @@ export const Route = createFileRoute('/{-$locale}/_dashboard')({
 function DashboardLayout() {
   const { locale } = useLocale();
   const { session } = useSession();
-  const { sidebarKeys, pinnedKeys, pin, unpin, removeRecent, trackVisit } =
+  const { sidebarKeys, pinnedKeys, pin, unpin, removeRecent } =
     useDictionarySidebar();
+  const { orders, saveMove } = useSidebarRootOrder();
+  const { labels: itemLabels, renameItem } = useSidebarItemLabels();
   const {
     sidebarKeys: tagSidebarKeys,
     pinnedKeys: pinnedTagKeys,
@@ -110,28 +125,29 @@ function DashboardLayout() {
 
   const pathWithoutLocale = getPathWithoutLocale(pathname);
 
-  const dictionaryDetailMatch = pathWithoutLocale.match(
-    new RegExp(`^${App_Dashboard_Dictionaries_Path}/(.+)$`)
-  );
-  const currentDictionaryKey = dictionaryDetailMatch?.[1] ?? null;
-
   const tagDetailMatch = pathWithoutLocale.match(
     new RegExp(`^${App_Dashboard_Tags_Path}/(.+)$`)
   );
   const currentTagKey = tagDetailMatch?.[1] ?? null;
 
-  useEffect(() => {
-    if (currentDictionaryKey) {
-      trackVisit(currentDictionaryKey);
-    }
-  }, [currentDictionaryKey, trackVisit]);
+  // Tracked on navigation only: re-running when the project changes (new
+  // `trackVisitTag` scope) would leak the previous project's tag into it.
+  const lastTrackedTagKeyRef = useRef<string | null>(null);
 
   useEffect(() => {
-    if (currentTagKey) {
-      trackVisitTag(currentTagKey);
+    if (!currentTagKey) {
+      lastTrackedTagKeyRef.current = null;
+      return;
     }
+
+    if (lastTrackedTagKeyRef.current === currentTagKey) return;
+
+    lastTrackedTagKeyRef.current = currentTagKey;
+    trackVisitTag(currentTagKey);
   }, [currentTagKey, trackVisitTag]);
 
+  const { showCollections, showVariants, showTags } =
+    useDynamicDictionarySections();
   const { navigation } = useIntlayer('dashboard-sidebar');
   const { footerLinks } = useIntlayer('dashboard-footer-content');
 
@@ -178,15 +194,12 @@ function DashboardLayout() {
           label: navigation.editor.label.value,
           title: navigation.editor.title.value,
           description: navigation.editor.description.value,
-          items:
-            editorPageSidebarKeys.length > 0
-              ? editorPageSidebarKeys.map((path) => ({
-                  key: `editor-page-${path}`,
-                  href: `${App_Dashboard_Editor_Path}?path=${encodeURIComponent(path)}`,
-                  label: path,
-                  title: path,
-                }))
-              : undefined,
+          items: editorPageSidebarKeys.map((path) => ({
+            key: `editor-page-${path}`,
+            href: `${App_Dashboard_Editor_Path}?path=${encodeURIComponent(path)}`,
+            label: path,
+            title: path,
+          })),
         },
         {
           key: 'translate',
@@ -203,33 +216,55 @@ function DashboardLayout() {
           label: navigation.dictionaries.label.value,
           title: navigation.dictionaries.title.value,
           description: navigation.dictionaries.description.value,
-          items:
-            sidebarKeys.length > 0
-              ? sidebarKeys.map((dictionaryKey) => ({
-                  key: `dictionary-${dictionaryKey}`,
-                  href: `${App_Dashboard_Dictionaries_Path}/${dictionaryKey}`,
-                  label: dictionaryKey,
-                  title: dictionaryKey,
-                }))
-              : undefined,
+          items: sidebarKeys.map((dictionaryKey) => ({
+            key: `dictionary-${dictionaryKey}`,
+            href: `${App_Dashboard_Dictionaries_Path}/${dictionaryKey}`,
+            label: dictionaryKey,
+            title: dictionaryKey,
+          })),
         },
-        {
-          key: 'tags',
-          href: App_Dashboard_Tags_Path,
-          icon: 'Tags',
-          label: navigation.tags.label.value,
-          title: navigation.tags.title.value,
-          description: navigation.tags.description.value,
-          items:
-            tagSidebarKeys.length > 0
-              ? tagSidebarKeys.map((tagKey) => ({
+        ...(showCollections
+          ? [
+              {
+                key: 'collections',
+                href: App_Dashboard_Collections_Path,
+                icon: 'Layers',
+                label: navigation.collections.label.value,
+                title: navigation.collections.title.value,
+                description: navigation.collections.description.value,
+              },
+            ]
+          : []),
+        ...(showVariants
+          ? [
+              {
+                key: 'variants',
+                href: App_Dashboard_Variants_Path,
+                icon: 'Shapes',
+                label: navigation.variants.label.value,
+                title: navigation.variants.title.value,
+                description: navigation.variants.description.value,
+              },
+            ]
+          : []),
+        ...(showTags
+          ? [
+              {
+                key: 'tags',
+                href: App_Dashboard_Tags_Path,
+                icon: 'Tags',
+                label: navigation.tags.label.value,
+                title: navigation.tags.title.value,
+                description: navigation.tags.description.value,
+                items: tagSidebarKeys.map((tagKey) => ({
                   key: `tag-${tagKey}`,
                   href: `${App_Dashboard_Tags_Path}/${tagKey}`,
                   label: tagKey,
                   title: tagKey,
-                }))
-              : undefined,
-        },
+                })),
+              },
+            ]
+          : []),
         {
           key: 'assets',
           href: App_Dashboard_Assets_Path,
@@ -292,6 +327,36 @@ function DashboardLayout() {
     },
   ];
 
+  const pinnedItemKeys = useMemo(
+    () =>
+      new Set([
+        ...pinnedKeys.map((key) => getPinnedItemKey('dictionary', key)),
+        ...pinnedTagKeys.map((key) => getPinnedItemKey('tag', key)),
+        ...pinnedEditorPageKeys.map((key) =>
+          getPinnedItemKey('editor-page', key)
+        ),
+      ]),
+    [pinnedKeys, pinnedTagKeys, pinnedEditorPageKeys]
+  );
+
+  const sidebarItems = applyItemLabels(
+    arrangeSidebarItems(navigationItems, orders, pinnedItemKeys),
+    itemLabels,
+    pinnedItemKeys
+  );
+
+  const handleSidebarMoveResult = (move: SidebarMoveResult) => {
+    if (move.pin) {
+      const pinEntry = {
+        dictionary: pin,
+        tag: pinTag,
+        'editor-page': pinEditorPage,
+      }[move.pin.kind];
+      pinEntry(move.pin.entry);
+    }
+    saveMove(move);
+  };
+
   const formattedFooterLinks = footerLinks.map((el) => ({
     href: el.href.value,
     label: el.label.value,
@@ -304,10 +369,15 @@ function DashboardLayout() {
         className="flex h-screen max-h-screen flex-col bg-card md:overflow-hidden"
         style={{ fontSize: '75%' }}
       >
+        <NavigationProgressBar />
+        <DemoBanner />
         <DashboardNavbar items={navigationItems} />
         <div className="relative flex min-h-0 w-full flex-1">
           <DashboardSidebar
-            items={navigationItems}
+            items={sidebarItems}
+            pinnedItemKeys={pinnedItemKeys}
+            onMoveResult={handleSidebarMoveResult}
+            onRenameItem={renameItem}
             onPinDictionary={pin}
             onUnpinDictionary={unpin}
             onRemoveDictionary={removeRecent}

@@ -6,6 +6,7 @@ import type {
   InjectableDeclaration,
 } from './partialDeclarations';
 import type {
+  InterpolatableTranslation,
   InterpolatableTranslationObject,
   Language,
   TranslationChangeEvent,
@@ -26,6 +27,36 @@ export class TranslateStore {
     new Subject<TranslationChangeEvent>();
   readonly translationChange$ = this.translationChangeSubject.asObservable();
 
+  private readonly languageList = signal<Language[]>([]);
+  readonly languages = this.languageList.asReadonly();
+  private readonly latestChange = signal<TranslationChangeEvent | null>(null);
+  readonly lastTranslationChange = this.latestChange.asReadonly();
+
+  getLanguages(): readonly Language[] {
+    return this.languages();
+  }
+  addLanguages(languages: Language[]): void {
+    this.languageList.update((current) => [
+      ...new Set([...current, ...languages]),
+    ]);
+  }
+  removeLanguages(languages: Language[]): void {
+    this.languageList.update((current) =>
+      current.filter((language) => !languages.includes(language))
+    );
+  }
+  hasTranslationFor(language: Language): boolean {
+    return this.translations()[language] !== undefined;
+  }
+  private notify(language: Language): void {
+    const event = {
+      lang: language,
+      translations: this.getTranslations(language),
+    };
+    this.latestChange.set(event);
+    this.translationChangeSubject.next(event);
+  }
+
   getTranslations(language: Language): InterpolatableTranslationObject {
     return this.translations()[language] ?? {};
   }
@@ -42,18 +73,24 @@ export class TranslateStore {
           ? mergeDeep(current[language], translations)
           : translations,
     }));
-    this.translationChangeSubject.next({
-      lang: language,
-      translations: this.getTranslations(language),
-    });
+    this.addLanguages([language]);
+    this.notify(language);
   }
 
   deleteTranslations(language: Language): void {
+    if (!this.hasTranslationFor(language)) return;
     this.translationsSignal.update(({ [language]: _removed, ...rest }) => rest);
+    this.notify(language);
   }
 
-  getTranslationValue(language: Language, key: string): unknown {
-    return getValue(this.translations()[language], key);
+  getTranslationValue(
+    language: Language,
+    key: string
+  ): InterpolatableTranslation {
+    return getValue(
+      this.translations()[language],
+      key
+    ) as InterpolatableTranslation;
   }
 
   static ɵfac: i0.ɵɵFactoryDeclaration<TranslateStore, never> =

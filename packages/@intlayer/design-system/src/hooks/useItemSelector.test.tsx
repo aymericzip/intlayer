@@ -1,6 +1,6 @@
+import { afterEach, beforeEach, describe, expect, test, vi } from 'bun:test';
 import { act, render, screen } from '@testing-library/react';
 import { type FC, useRef } from 'react';
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { useItemSelector } from './useItemSelector';
 
 /** Counts how many observers and frames a render pass creates. */

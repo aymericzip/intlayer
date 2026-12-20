@@ -1,5 +1,5 @@
+import { afterEach, describe, expect, it, vi } from 'bun:test';
 import type { FastifyInstance } from 'fastify';
-import { afterEach, describe, expect, it, vi } from 'vitest';
 import { registerMachinePaymentRoutes } from './machinePayment.routes';
 
 vi.mock('@logger', () => ({

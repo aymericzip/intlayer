@@ -1,6 +1,6 @@
+import { describe, expect, it } from 'bun:test';
 import { transformSync } from '@babel/core';
 import { getConfiguration } from '@intlayer/config/node';
-import { describe, expect, it } from 'vitest';
 import {
   type ExtractPluginOptions,
   intlayerExtractBabelPlugin,
@@ -449,7 +449,7 @@ describe('babel-plugin-intlayer-extract', () => {
 
 // ─── Full transformation snapshots ───────────────────────────────────────────
 // These tests document the exact before → after output for a realistic component
-// across every supported framework. Run `vitest --update-snapshots` to refresh.
+// across every supported framework. Run `bun test --update-snapshots` to refresh.
 
 describe('transformation snapshot – React (react-intlayer)', () => {
   it('transforms a component with JSX text, attributes and a string literal', () => {

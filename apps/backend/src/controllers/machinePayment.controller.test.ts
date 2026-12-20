@@ -1,5 +1,5 @@
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'bun:test';
 import type { FastifyReply, FastifyRequest } from 'fastify';
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { stripeMock } = vi.hoisted(() => ({
   stripeMock: {

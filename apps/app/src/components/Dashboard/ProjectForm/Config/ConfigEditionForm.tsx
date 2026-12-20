@@ -3,6 +3,7 @@ import {
   usePushProjectConfiguration,
   useSession,
 } from '@intlayer/design-system/api';
+import { Badge } from '@intlayer/design-system/badge';
 import {
   Form,
   FormAutoSizedTextArea,
@@ -12,6 +13,7 @@ import {
   FormMultiSelect,
   FormSelect,
   useForm,
+  useWatch,
 } from '@intlayer/design-system/form';
 import { H4 } from '@intlayer/design-system/headers';
 import { Modal } from '@intlayer/design-system/modal';
@@ -22,6 +24,7 @@ import { getLocaleName, type Locale } from 'intlayer';
 import { Save } from 'lucide-react';
 import { type FC, useEffect, useMemo } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
+import { formatMaskedAPIKey } from '#utils/formatMaskedAPIKey';
 import {
   type ConfigFormData,
   useConfigFormSchema,
@@ -80,11 +83,11 @@ export const ConfigEditionForm: FC<ConfigEditionFormProps> = ({
     [projectConfig]
   );
 
-  const { form, isSubmitting } = useForm(configSchema, {
+  const form = useForm(configSchema, {
     defaultValues,
   });
 
-  const selectedLocales = form.watch('locales');
+  const selectedLocales = useWatch({ form, name: 'locales' });
 
   useEffect(() => {
     if (projectConfig) {
@@ -135,13 +138,13 @@ export const ConfigEditionForm: FC<ConfigEditionFormProps> = ({
       className="w-2xl"
       isScrollable="y"
       border
+      roundedSize="2xl"
       borderColor="neutral"
     >
       <Form
-        schema={configSchema}
         onSubmitSuccess={onSubmitSuccess}
         className="flex flex-col gap-6 px-3 py-4"
-        {...form}
+        form={form}
       >
         {/* Internationalization Section */}
         <div className="flex flex-col gap-4">
@@ -275,13 +278,23 @@ export const ConfigEditionForm: FC<ConfigEditionFormProps> = ({
             label={aiSection.apiKeyInput.label.value}
             placeholder={aiSection.apiKeyInput.placeholder.value}
             description={
-              <div>
-                <p>{aiSection.apiKeyInput.description}</p>
-                <p>{aiSection.apiKeyInput.currentKey}:</p>
-                <p className="my-2 flex overflow-x-scroll rounded-xl bg-text/10 p-2 pb-4 text-nowrap">
-                  {projectConfig?.ai?.apiKey}
-                </p>
-              </div>
+              <>
+                {aiSection.apiKeyInput.description}
+                {projectConfig?.ai?.apiKey && (
+                  <span className="mt-1 flex items-center gap-2">
+                    {aiSection.apiKeyInput.currentKey}:
+                    <Badge
+                      color="neutral"
+                      variant="outline"
+                      size="sm"
+                      className="max-w-full truncate font-mono"
+                      dir="ltr"
+                    >
+                      {formatMaskedAPIKey(projectConfig.ai.apiKey)}
+                    </Badge>
+                  </span>
+                )}
+              </>
             }
             disabled={!isProjectAdmin}
           />
@@ -311,7 +324,7 @@ export const ConfigEditionForm: FC<ConfigEditionFormProps> = ({
               label={saveButton.ariaLabel.value}
               color="text"
               type="submit"
-              isLoading={isSubmitting || isPending}
+              isLoading={isPending}
               Icon={Save}
             >
               {saveButton.text}

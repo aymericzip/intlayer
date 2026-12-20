@@ -2,16 +2,13 @@
 //! `extraCallers`.
 
 use crate::tests::support::{
-    get_config_with_extra_callers, use_i18n_caller, use_lingui_caller, use_translation_caller,
-    use_translations_caller, TestFolder,
+    assert_transform, get_config_with_extra_callers, use_i18n_caller, use_lingui_caller,
+    use_translation_caller, use_translations_caller, TestFolder,
 };
-use swc_core::ecma::{parser::Syntax, transforms::testing::test_transform};
 
 #[test]
 fn extra_caller_positional_static() {
-    test_transform(
-        Syntax::default(),
-        None,
+    assert_transform(
         |_| TestFolder {
             cfg: get_config_with_extra_callers("static", vec![use_translation_caller()]),
             filename: "/app/src/page.tsx".to_string(),
@@ -30,9 +27,7 @@ fn extra_caller_positional_static() {
 
 #[test]
 fn extra_caller_nested_namespace_static() {
-    test_transform(
-        Syntax::default(),
-        None,
+    assert_transform(
         |_| TestFolder {
             cfg: get_config_with_extra_callers("static", vec![use_translation_caller()]),
             filename: "/app/src/page.tsx".to_string(),
@@ -51,9 +46,7 @@ fn extra_caller_nested_namespace_static() {
 
 #[test]
 fn extra_caller_positional_dynamic() {
-    test_transform(
-        Syntax::default(),
-        None,
+    assert_transform(
         |_| TestFolder {
             cfg: get_config_with_extra_callers("dynamic", vec![use_translation_caller()]),
             filename: "/app/src/page.tsx".to_string(),
@@ -72,9 +65,7 @@ fn extra_caller_positional_dynamic() {
 
 #[test]
 fn extra_caller_option_namespace_static() {
-    test_transform(
-        Syntax::default(),
-        None,
+    assert_transform(
         |_| TestFolder {
             cfg: get_config_with_extra_callers("static", vec![use_i18n_caller()]),
             filename: "/app/src/page.tsx".to_string(),
@@ -93,9 +84,7 @@ fn extra_caller_option_namespace_static() {
 
 #[test]
 fn extra_caller_option_namespace_dropped_when_plain() {
-    test_transform(
-        Syntax::default(),
-        None,
+    assert_transform(
         |_| TestFolder {
             cfg: get_config_with_extra_callers("static", vec![use_i18n_caller()]),
             filename: "/app/src/page.tsx".to_string(),
@@ -114,9 +103,7 @@ fn extra_caller_option_namespace_dropped_when_plain() {
 
 #[test]
 fn extra_caller_fixed_namespace_static() {
-    test_transform(
-        Syntax::default(),
-        None,
+    assert_transform(
         |_| TestFolder {
             cfg: get_config_with_extra_callers("static", vec![use_lingui_caller()]),
             filename: "/app/src/page.tsx".to_string(),
@@ -135,9 +122,7 @@ fn extra_caller_fixed_namespace_static() {
 
 #[test]
 fn extra_caller_unresolvable_namespace_keeps_original() {
-    test_transform(
-        Syntax::default(),
-        None,
+    assert_transform(
         |_| TestFolder {
             cfg: get_config_with_extra_callers("static", vec![use_translation_caller()]),
             filename: "/app/src/page.tsx".to_string(),
@@ -160,9 +145,7 @@ fn namespace_less_call_is_left_untouched() {
     // The optimize pass binds a dictionary from a namespace argument only. A
     // bare `useTranslations()` has none, so the call keeps resolving through
     // the runtime registry.
-    test_transform(
-        Syntax::default(),
-        None,
+    assert_transform(
         |_| TestFolder {
             cfg: get_config_with_extra_callers("static", vec![use_translations_caller()]),
             filename: "/app/src/page.tsx".to_string(),
@@ -189,9 +172,7 @@ fn namespace_less_call_keeps_its_scoped_sibling_unrewritten() {
     // One import specifier serves every call in the file, so a single
     // unresolvable call site has to hold back the scoped calls too — otherwise
     // the re-pointed helper would receive the raw `"about"` string.
-    test_transform(
-        Syntax::default(),
-        None,
+    assert_transform(
         |_| TestFolder {
             cfg: get_config_with_extra_callers("static", vec![use_translations_caller()]),
             filename: "/app/src/page.tsx".to_string(),

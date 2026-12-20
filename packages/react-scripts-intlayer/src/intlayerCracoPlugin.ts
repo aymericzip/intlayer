@@ -5,6 +5,10 @@ import type {
   CracoPlugin,
   WebpackConfigOverride,
 } from '@craco/types';
+import {
+  getNavigationAliasesDir,
+  type NavigationAlias,
+} from '@intlayer/config/navigationAliases';
 import { getConfiguration } from '@intlayer/config/node';
 import { getAlias } from '@intlayer/config/utils';
 import { IntlayerPlugin } from '@intlayer/webpack';
@@ -30,12 +34,57 @@ const alias = getAlias({
   formatter: (value: string) => join(process.cwd(), value),
 });
 
+/** Options of the Intlayer CRACO plugin (`plugins: [{ plugin, options }]`). */
+export type IntlayerCracoPluginOptions = {
+  /**
+   * Localizes your router's links and navigation functions without changing
+   * imports: `<Link to="/about">` goes to `/fr/about`.
+   *
+   * @example
+   * ```js
+   * options: { navigation: reactRouterNavigation() }
+   * ```
+   */
+  navigation?: readonly NavigationAlias[];
+};
+
+/** Structural view of CRA's `ModuleScopePlugin`, limited to what is used here. */
+type ModuleScopePluginLike = { allowedPaths: string[] };
+
+/**
+ * Narrows an entry of `resolve.plugins` to CRA's `ModuleScopePlugin`, which
+ * refuses the imports of `src/` files resolving outside of `src/`.
+ */
+const isModuleScopePlugin = (
+  plugin: unknown
+): plugin is ModuleScopePluginLike =>
+  typeof plugin === 'object' &&
+  plugin !== null &&
+  plugin.constructor?.name === 'ModuleScopePlugin' &&
+  Array.isArray((plugin as Partial<ModuleScopePluginLike>).allowedPaths);
+
 /**
  * Override the final CRA Webpack config.
  */
 export const overrideWebpackConfig = ({
   webpackConfig,
+  pluginOptions,
 }: WebpackConfigOverride): CracoWebpackConfig => {
+  const { navigation = [] }: IntlayerCracoPluginOptions = pluginOptions ?? {};
+
+  // The localized router modules are generated outside of `src/`
+  if (navigation.length > 0) {
+    const navigationAliasesDir = getNavigationAliasesDir(
+      intlayerConfig.system.mainDir
+    );
+
+    for (const plugin of webpackConfig.resolve?.plugins ?? []) {
+      if (isModuleScopePlugin(plugin)) {
+        plugin.allowedPaths.push(navigationAliasesDir);
+      }
+    }
+  }
+
   // 1) Remove `module`, `fs`, `path`, `vm` from externals.
   if (
     webpackConfig.externals &&
@@ -62,15 +111,18 @@ export const overrideWebpackConfig = ({
  */
 export const overrideCracoConfig = ({
   cracoConfig,
-}: CracoConfigOverride): CracoConfig =>
-  defu(
+  pluginOptions,
+}: CracoConfigOverride): CracoConfig => {
+  const { navigation }: IntlayerCracoPluginOptions = pluginOptions ?? {};
+
+  return defu(
     {
       webpack: {
         plugins: {
           // defu overwrites arrays by default, so we manually preserve existing plugins
           add: [
             ...(cracoConfig.webpack?.plugins?.add ?? []),
-            new IntlayerPlugin(intlayerConfig),
+            new IntlayerPlugin(intlayerConfig, { navigation }),
           ],
         },
         // Automatically merges deeply with existing aliases
@@ -79,6 +131,7 @@ export const overrideCracoConfig = ({
     },
     cracoConfig
   ) as CracoConfig;
+};
 
 /**
  * A CRACO plugin that adds the Intlayer configuration to the webpack configuration

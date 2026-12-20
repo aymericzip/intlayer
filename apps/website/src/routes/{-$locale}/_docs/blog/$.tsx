@@ -10,7 +10,6 @@ import {
 import { createFileRoute, notFound, redirect } from '@tanstack/react-router';
 import { defaultLocale, getLocalizedUrl } from 'intlayer';
 import { BlogPageLayout } from '~/components/BlogPage/BlogPageLayout';
-import { DocHeader } from '~/components/DocPage/DocHeader/DocHeader';
 import {
   DocPageNavigation,
   type DocPageNavigationProps,
@@ -209,8 +208,7 @@ function BlogPage() {
       locale={locale ?? defaultLocale}
       currentBlogDocKey={blogData.docKey}
     >
-      <DocHeader {...blogData} />
-      <DocumentationRender codeStyleSheet={codeStyleSheet}>
+      <DocumentationRender header={blogData} codeStyleSheet={codeStyleSheet}>
         {blogParsed}
       </DocumentationRender>
       <DocPageNavigation nextDoc={nextBlog} prevDoc={prevBlog} />

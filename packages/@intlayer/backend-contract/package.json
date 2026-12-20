@@ -1,6 +1,6 @@
 {
   "name": "@intlayer/backend-contract",
-  "version": "9.8.0",
+  "version": "9.13.0-canary.0",
   "private": false,
   "description": "Shared REST contract (routes + zod schemas) between the Intlayer backend, its typed client and the OpenAPI documentation.",
   "keywords": [
@@ -105,6 +105,9 @@
       ],
       "showcaseProject": [
         "./dist/types/showcaseProject.d.ts"
+      ],
+      "s3": [
+        "./dist/types/s3.d.ts"
       ],
       "stripe": [
         "./dist/types/stripe.d.ts"
@@ -239,6 +242,11 @@
       "require": "./dist/cjs/showcaseProject.cjs",
       "import": "./dist/esm/showcaseProject.mjs"
     },
+    "./s3": {
+      "types": "./dist/types/s3.d.ts",
+      "require": "./dist/cjs/s3.cjs",
+      "import": "./dist/esm/s3.mjs"
+    },
     "./stripe": {
       "types": "./dist/types/stripe.d.ts",
       "require": "./dist/cjs/stripe.cjs",
@@ -266,32 +274,39 @@
     "build:ci": "bun --bun tsdown --config tsdown.config.ts",
     "clean": "bun --bun rimraf ./dist .turbo",
     "dev": "bun --bun tsdown --config tsdown.config.ts --watch",
-    "format": "oxfmt --check .",
-    "format:fix": "oxfmt .",
-    "lint": "oxlint .",
-    "lint:fix": "oxlint --fix .",
+    "format": "bun fmt --check",
+    "format:fix": "bun fmt",
+    "lint": "bun lint",
+    "lint:fix": "bun lint --fix",
     "prepublish": "cp -f ../../../README.md ./README.md",
     "publish": "bun publish || true",
     "publish:canary": "bun publish --access public --tag canary || true",
-    "publish:ci": "bun ../../../scripts/publish-package.mjs",
+    "publish:ci": "bun ../../../scripts/publish-package.ts",
     "publish:latest": "bun publish --access public --tag latest || true",
-    "test": "bun vitest run",
-    "test:watch": "bun vitest",
-    "typecheck": "tsc --noEmit --project tsconfig.types.json"
+    "test": "bun test --isolate",
+    "test:watch": "bun test --isolate --watch",
+    "typecheck": "bun check --noEmit --project tsconfig.types.json"
   },
   "dependencies": {
-    "@intlayer/types": "workspace:*",
-    "zod": "4.6.7"
+    "@intlayer/types": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^26",
     "@utils/ts-config": "workspace:*",
     "@utils/ts-config-types": "workspace:*",
     "@utils/tsdown-config": "workspace:*",
-    "rimraf": "6.1.4",
-    "tsdown": "0.23.7",
-    "typescript": "7.0.2",
-    "vitest": "5.1.0"
+    "rimraf": "6.1.5",
+    "tsdown": "0.23.11",
+    "typescript": "7.1.2",
+    "zod": "4.6.7"
+  },
+  "peerDependencies": {
+    "zod": "^4.0.0"
+  },
+  "peerDependenciesMeta": {
+    "zod": {
+      "optional": true
+    }
   },
   "engines": {
     "node": ">=14.18"

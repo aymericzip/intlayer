@@ -3,8 +3,8 @@
   "extends": "@utils/ts-config",
   "compilerOptions": {
     "jsx": "preserve",
-    "jsxImportSource": "solid-js",
-    "types": ["node", "vite/client", "@testing-library/jest-dom"]
+    "jsxImportSource": "@solidjs/web",
+    "types": ["bun", "node", "vite/client", "@testing-library/jest-dom"]
   },
-  "include": ["src/**/*"]
+  "include": ["src/**/*", "test/**/*.ts"]
 }

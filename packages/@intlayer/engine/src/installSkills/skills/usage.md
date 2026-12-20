@@ -21,9 +21,41 @@ To use Intlayer effectively:
 2.  **Declare Content**:
     We recommend creating one content declaration file per component or per section of your application, located alongside the component file. This keeps translations close to the code.
 
+    **Example: `src/app.content.ts`**
+
+    ```ts
+    import { t, type Dictionary } from "intlayer";
+
+    const appContent = {
+      key: "app",
+      content: {
+        title: t({
+          en: "Hello",
+          fr: "Bonjour",
+        }),
+      },
+    } satisfies Dictionary;
+
+    export default appContent;
+    ```
+
 3.  **Consume Content**: Use the provided hooks and functions to access your content.
     - [Intlayer Exports](https://intlayer.org/doc/packages/intlayer/exports.md)
     - [React Intlayer Exports](https://intlayer.org/doc/packages/react-intlayer/exports.md)
+
+    **Example:**
+
+    ```ts
+    import { getIntlayer } from "intlayer";
+
+    // Sync: load multilingual dictionary in chunk
+    const { title } = getIntlayer("app", "fr");
+    console.log(title); // "Bonjour"
+
+    // Async: load only needed locale using dyn import
+    const { title: asyncTitle } = await getIntlayer("app", "fr");
+    console.log(asyncTitle); // "Bonjour"
+    ```
 
     **Common Packages:**
     - `intlayer`: Core package for content declaration and utility functions.

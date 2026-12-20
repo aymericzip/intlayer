@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-11-12
+updatedAt: 2026-12-09
 priority: 8
 title: Trình Biên Dịch Intlayer | Trích Xuất Nội Dung Tự Động cho i18n
 description: "Tự động trích xuất nội dung từ component bằng trình biên dịch Intlayer để làm i18n nhanh hơn trong Vite, Next.js và nhiều nền tảng khác."
@@ -21,6 +21,12 @@ slugs:
   - doc
   - compiler
 history:
+  - version: 9.11.0
+    date: 2026-12-09
+    changes: "Sửa hướng dẫn thiết lập compiler bằng `intlayer init --interactive`"
+  - version: 9.9.7
+    date: 2026-12-02
+    changes: "Trích xuất `description` theo mặc định, thêm `extractAttributes`, `extractComponentProps` và `cache`, ghi chú về các chuỗi ở cấp module sau khi chuyển đổi ngôn ngữ"
   - version: 9.7.4
     date: 2026-11-12
     changes: "Extract single capitalized words, add intlayer-ignore comment directives"
@@ -34,9 +40,12 @@ history:
     date: 2025-11-27
     changes: "Phát hành Trình Biên Dịch"
 author: aymericzip
+youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1230s
 ---
 
 # Trình Biên Dịch Intlayer: Trích Xuất Nội Dung Tự Động cho i18n
+
+<iframe title="Tất cả về i18n: Hướng dẫn đầy đủ về quốc tế hóa web" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/7VtLdbtV1us?autoplay=0&amp;start=1230&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 ## Trình Biên Dịch Intlayer là gì?
 
@@ -79,7 +88,7 @@ Như một giải pháp thay thế, để tự động hóa quy trình i18n củ
 
 ## Cách sử dụng
 
-> Cách nhanh nhất để tích hợp compiler là thiết lập tương tác: chạy `npx intlayer init --interactive` và chọn **Compiler**. Trên Next.js và Vite, nó sẽ tự động kích hoạt khi `compiler.enabled` được bật và đường dẫn `compiler.output` được định cấu hình.
+> Cách nhanh nhất để kết nối compiler là `npx intlayer init --interactive`: khi lệnh hỏi bạn khai báo nội dung ra sao, hãy chọn cách tổ chức với các tệp `.content` (đa ngôn ngữ hoặc theo từng locale) và lệnh sẽ thiết lập `compiler.output` cho bạn. Xem [tài liệu tham khảo lệnh `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/init.md). Trên Next.js và Vite, compiler tự động bật khi `compiler.enabled` được đặt và đường dẫn `compiler.output` được cấu hình.
 
 <Tabs>
  <Tab value='vite'>
@@ -274,6 +283,23 @@ const config: IntlayerConfig = {
      * Tiền tố khóa từ điển
      */
     dictionaryKeyPrefix: "", // Thêm một tiền tố tùy chọn cho các khóa từ điển được trích xuất
+
+    /**
+     * Các thuộc tính được trích xuất trên mọi phần tử, ngoài các thuộc tính có sẵn
+     * `title`, `description`, `placeholder`, `alt`, `aria-label` và `label`.
+     */
+    extractAttributes: ["subtitle", "tooltip"],
+
+    /**
+     * Trích xuất thêm các props dạng chuỗi văn bản của component
+     * (`<SettingsRow hint="Shown in the sidebar" />`).
+     */
+    extractComponentProps: false,
+
+    /**
+     * Tái sử dụng kết quả trích xuất của các component không thay đổi giữa các lần build.
+     */
+    cache: true,
   },
 };
 
@@ -338,6 +364,56 @@ Các thuộc tính sau có thể được cấu hình trong khối `compiler` c�
   - _Loại_: `boolean`
   - _Mặc định_: `false`
   - _Mô tả_: Cho biết liệu các component có nên được lưu sau khi được chuyển đổi hay không.
+
+- **extractAttributes**:
+  - _Loại_: `string[]`
+  - _Mặc định_: `undefined`
+  - _Mô tả_: Các thuộc tính được trích xuất trên mọi phần tử, ngoài các thuộc tính có sẵn `title`, `description`, `placeholder`, `alt`, `aria-label` và `label`. Áp dụng cho các component React, Vue và Svelte.
+  - _Ví dụ_: `extractAttributes: ['subtitle', 'tooltip']`
+
+- **extractComponentProps**:
+  - _Loại_: `boolean`
+  - _Mặc định_: `false`
+  - _Mô tả_: Trích xuất thêm các props dạng chuỗi văn bản của component, chẳng hạn `<SettingsRow hint="Shown in the sidebar" />`.
+  - _Ghi chú_: Chỉ áp dụng cho các phần tử viết hoa chữ cái đầu (`SettingsRow`, `Menu.Item`) và cho các giá trị có từ hai từ trở lên. Các props định danh và style không bao giờ được trích xuất: `className`, `variant`, `href`, `type`, `size`, `*Id`, `data-*`, `on*`…
+
+- **cache**:
+  - _Loại_: `boolean`
+  - _Mặc định_: `true`
+  - _Mô tả_: Tái sử dụng kết quả trích xuất của một component khi mã nguồn, cấu hình compiler và khai báo nội dung của nó đều không thay đổi kể từ lần build trước, nhờ đó lần build thứ hai không trích xuất lại các component giống nhau. Kết quả được lưu trong `.intlayer/cache/compiler`.
+  - _Ghi chú_: Chỉnh sửa một component, hoặc file nội dung mà nó được trích xuất vào, chỉ trích xuất lại component đó. Đặt thành `false` để trích xuất mọi component ở mỗi lần build.
+
+### Các thuộc tính được trích xuất
+
+Trong các template JSX, Vue và Svelte, compiler trích xuất giá trị chuỗi của các thuộc tính sau trên mọi phần tử: `title`, `description`, `placeholder`, `alt`, `aria-label` và `label`.
+
+```tsx
+<SettingsRow title="Theme" description="Choose how the app looks" />
+// → <SettingsRow title={content.theme.value} description={content.chooseHowTheAppLooks.value} />
+```
+
+Thêm các thuộc tính khác bằng `compiler.extractAttributes`, hoặc để compiler tự chọn các props dạng văn bản của component bằng `compiler.extractComponentProps`. Để giữ một giá trị nằm ngoài từ điển, hãy đánh dấu nó bằng `intlayer-ignore-next-line` (xem bên dưới).
+
+### Các chuỗi được khai báo ở cấp module
+
+Các chuỗi được khai báo bên ngoài component (một hằng số, một mảng cấu hình) được đọc khi module được tải. Thay vào đó, compiler đọc từ điển của chúng ở mỗi lần truy cập, nhờ vậy chúng cập nhật theo việc chuyển đổi ngôn ngữ:
+
+```ts fileName="src/settings/labels.ts"
+export const SETTINGS = [{ id: "theme", label: "Theme" }];
+
+// Compiled to:
+const content = () => getIntlayer("labels");
+export const SETTINGS = [
+  {
+    id: "theme",
+    get label() {
+      return content().theme;
+    },
+  },
+];
+```
+
+Các thuộc tính của object trở thành getter, và các hàm đọc từ điển khi được gọi. Một giá trị được tính một lần ở cấp module, chẳng hạn `const LABEL = "Theme"` hoặc một chuỗi bên trong mảng, sẽ giữ ngôn ngữ của thời điểm đó. Quá trình build liệt kê các chuỗi này trong một cảnh báo. Hãy chuyển chúng vào một component, một hàm hoặc một thuộc tính object để chúng theo ngôn ngữ hiện tại.
 
 ### Loại trừ chuỗi khỏi quá trình trích xuất
 

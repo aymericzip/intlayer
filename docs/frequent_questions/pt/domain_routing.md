@@ -55,8 +55,7 @@ Se todos os domínios apontarem para o mesmo pacote de aplicação, você precis
 
 ### Para Next.js
 
-```tsx
-// src/IntlayerProvider.tsx
+```tsx fileName="src/IntlayerProvider.tsx"
 import {
   IntlayerClientProvider,
   type IntlayerClientProviderProps,

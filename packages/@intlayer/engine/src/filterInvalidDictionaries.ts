@@ -10,8 +10,12 @@ import { getBasePlugins, getContent } from '@intlayer/core/interpreter';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import { formatLocale, formatPath } from './utils/formatter';
+import { isValidDictionaryKey } from './utils/isValidDictionaryKey';
 
-type IsInvalidDictionaryOptions = { checkSchema: boolean };
+type IsInvalidDictionaryOptions = {
+  checkSchema: boolean;
+  throwOnSchemaError?: boolean;
+};
 
 export const isInvalidDictionary = (
   dictionary: Dictionary | undefined,
@@ -37,16 +41,9 @@ export const isInvalidDictionary = (
     return false;
   }
 
-  // Reject keys that contain path-unsafe characters.
-  // A key is used as a filename component ({key}.json), so slashes, backslashes,
-  // null bytes, or pure dot-segments can escape the output directory or break
-  // dictionary resolution.
-  // Allows alphanumeric characters, dashes, and underscores.
-  // Allows dots, but not as the first or last character, and no consecutive dots.
-  // Allows chinese or russian characters e.g. 你好
-  const isInsecureKey = !/^[\p{L}\p{N}]+([._-][\p{L}\p{N}]+)*$/u.test(
-    dictionary.key
-  );
+  // A key is used as a filename component ({key}.json): path-unsafe
+  // characters could escape the output directory or break resolution.
+  const isInsecureKey = !isValidDictionaryKey(dictionary.key);
 
   if (isInsecureKey) {
     appLogger(
@@ -73,17 +70,25 @@ export const isInvalidDictionary = (
         dictionary.content !== null &&
         typeof (dictionary.content as any).then === 'function');
 
+    const schema =
+      typeof dictionary.schema === 'string'
+        ? configuration?.schemas?.[dictionary.schema]
+        : undefined;
+
+    if (!schema || typeof schema.safeParse !== 'function') {
+      const message = `Dictionary ${dictionary.key} references unknown or invalid schema ${String(dictionary.schema)}`;
+      appLogger(message, { level: 'error' });
+      if (options.throwOnSchemaError) throw new Error(message);
+      return false;
+    }
+
     if (!isAsync) {
       const locales = configuration?.internationalization?.locales ?? [];
       const isStrict =
         configuration?.internationalization.strictMode === 'strict';
 
-      const schema =
-        typeof dictionary.schema === 'string'
-          ? configuration?.schemas?.[dictionary.schema]
-          : undefined;
-
       if (schema && typeof schema.safeParse === 'function') {
+        let invalid = false;
         for (const locale of locales) {
           const resolvedContent = getContent(
             dictionary.content,
@@ -113,8 +118,16 @@ export const isInvalidDictionary = (
               );
             });
 
-            return false;
+            invalid = true;
           }
+        }
+        if (invalid) {
+          if (options.throwOnSchemaError) {
+            throw new Error(
+              `Schema validation failed for dictionary ${dictionary.key}`
+            );
+          }
+          return false;
         }
       }
     }

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-24
-updatedAt: 2026-09-27
+updatedAt: 2026-12-12
 priority: 9
 title: "Astro + Preact i18n - Guida completa per tradurre la tua applicazione"
 description: "Configura Intlayer in Astro con isole Preact: componenti tradotti, route localizzate e hreflang, con contenuti tipizzati per componente."
@@ -20,6 +20,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-astro-template
 applicationShowcase: https://intlayer-astro-template.vercel.app
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "Aggiungere i link localizzati: `localizeHref`, `localize` e l'opzione `navigation`"
   - version: 9.5.5
     date: 2026-09-19
     changes: "Utilizzo degli hook useIntlayer / useLocale di astro-intlayer nella pagina Astro"
@@ -119,9 +122,9 @@ Più di una semplice soluzione i18n, Intlayer fornisce un **[editor visivo](http
 Controlla il [template dell'applicazione](https://github.com/aymericzip/intlayer-astro-template) su GitHub.
 
 <Steps>
-<Step number={1} title="Installare le dipendenze">
+<Step number={1} title="Configurazione rapida con `intlayer init`">
 
-Installa i pacchetti necessari utilizzando il tuo gestore di pacchetti preferito:
+Esegui il comando `init` nella root del tuo progetto:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -139,9 +142,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> il flag `--interactive` è opzionale. Usa `intlayer-cli init` se sei un agente IA.
+Rileva il tuo framework e il tuo package manager, poi:
 
-> Questo comando rileverà il tuo ambiente e installerà i pacchetti richiesti. Ad esempio:
+- installa i pacchetti Intlayer per il tuo stack
+- crea il file di configurazione `intlayer.config.ts`
+- aggiunge i tipi di Intlayer a `tsconfig.json` e `.intlayer` a `.gitignore`
+- aggiunge l'integrazione `intlayer()` a `astro.config.mjs`
+- registra i plugin Intlayer per lint e Prettier se il tuo progetto usa ESLint, oxlint o Prettier
+
+Con `--interactive`, chiede anche come appare la locale nei tuoi URL e come dichiari i tuoi contenuti, poi ti permette di aggiungere strumenti opzionali: traduzione con IA, workflow GitHub Actions, skill per agenti, server MCP, estensione VS Code e CMS.
+
+> Gli agenti IA e i job di CI non possono rispondere ai prompt: esegui `npx intlayer init` senza `--interactive`.
+
+Il comando salta ciò che è già configurato, quindi puoi rieseguirlo senza rischi. Consulta il [riferimento del comando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/cli/init.md) per tutte le opzioni e i sottocomandi.
+
+- [Riferimento del comando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/cli/init.md)
+
+Se hai eseguito `init`, i passi da 2 a 4 sono già fatti: controlla i file generati e aggiungi le tue locale in `intlayer.config.ts`, poi prosegui con il passo 5.
+
+</Step>
+<Step number={2} title="Installare i pacchetti Intlayer">
+
+Installa i pacchetti con il tuo package manager:
 
 ```bash packageManager="npm"
 npm install intlayer astro-intlayer preact preact-intlayer @astrojs/preact
@@ -175,7 +197,7 @@ bun add intlayer astro-intlayer preact preact-intlayer @astrojs/preact
   Integrazione ufficiale di Astro che consente l'uso di islands di componenti Preact.
 
 </Step>
-<Step number={2} title="Configura il tuo progetto">
+<Step number={3} title="Configura il tuo progetto">
 
 ### Architettura
 
@@ -228,7 +250,7 @@ export default config;
 - [documentazione di configurazione](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/configuration.md)
 
 </Step>
-<Step number={3} title="Integra Intlayer nella tua configurazione Astro">
+<Step number={4} title="Integra Intlayer nella tua configurazione Astro">
 
 Aggiungi il plugin `intlayer` e l'integrazione Preact alla tua configurazione Astro.
 
@@ -250,7 +272,7 @@ export default defineConfig({
 > L'integrazione `preact()` consente di utilizzare islands di componenti Preact tramite `client:only="preact"`.
 
 </Step>
-<Step number={4} title="Dichiara i tuoi contenuti">
+<Step number={5} title="Dichiara i tuoi contenuti">
 
 Crea e gestisci le tue dichiarazioni di contenuto per memorizzare le traduzioni:
 
@@ -283,7 +305,7 @@ export default appContent;
 > Se i tuoi file di contenuto includono codice TSX, potresti dover importare `import { h } from "preact";` o assicurarti che il tuo pragma JSX sia configurato correttamente per Preact.
 
 </Step>
-<Step number={5} title="Utilizzare il contenuto in Astro">
+<Step number={6} title="Utilizzare il contenuto in Astro">
 
 Utilizza i tuoi dizionari nei file `.astro` con gli hook esportati da `astro-intlayer`. Condividono le firme di `react-intlayer`: `useIntlayer("key")` restituisce il contenuto di un dizionario e `useLocale()` la locale corrente, senza alcun argomento da passare.
 
@@ -379,7 +401,7 @@ const { title } = useIntlayer("app");
 > - **`search-param` o `no-prefix`:** non sono necessarie directory per la lingua. La lingua viene gestita tramite parametri di query o cookie.
 
 </Step>
-<Step number={6} title="Crea un componente Preact Island">
+<Step number={7} title="Crea un componente Preact Island">
 
 Crea un componente island che racchiuda la tua applicazione Preact e riceva la lingua rilevata dal server:
 
@@ -414,8 +436,82 @@ export const PreactIsland: FunctionalComponent<{ locale: LocalesValues }> = ({
 
 > Nota: In Preact, viene utilizzata la proprietà HTML `class` invece di `className`.
 
+### Link Internazionalizzati
+
+In un island, `<a href="/about">` porta i lettori francesi alla pagina in inglese. Localizza i tuoi link per la locale dell'island con `localizeHref`:
+
+```tsx fileName="src/components/preact/LocalizedLink.tsx"
+/** @jsxImportSource preact */
+import { localizeHref } from "intlayer";
+import type { AnchorHTMLAttributes } from "preact";
+import { useLocale } from "preact-intlayer";
+
+type LocalizedLinkProps = AnchorHTMLAttributes & { href: string };
+
+export const LocalizedLink = (props: LocalizedLinkProps) => {
+  const { locale } = useLocale();
+
+  return <a {...props} href={localizeHref(props.href, locale)} />;
+};
+```
+
+I link esterni, i percorsi relativi (`#faq`, `../`) e i file (`/logo.png`) restano invariati.
+
+<Tabs group="localized-link">
+  <Tab label="Componente" value="component">
+
+In un island, localizza la destinazione di `navigate` (`astro:transitions/client`) allo stesso modo. Con la funzione seguente, `localizedNavigate("/about")` porta a `/fr/about`:
+
+```ts fileName="src/lib/localizedNavigate.ts"
+import { navigate } from "astro:transitions/client";
+import { getLocaleFromPath, localizeHref } from "intlayer";
+
+export const localizedNavigate = (
+  href: string,
+  options?: Parameters<typeof navigate>[1]
+) =>
+  navigate(
+    localizeHref(href, getLocaleFromPath(window.location.href)),
+    options
+  );
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+Avvolgi `navigate` (`astro:transitions/client`) con `localize`, in un island o in uno `<script>`: `localizedNavigate("/about")` porta a `/fr/about`.
+
+```ts fileName="src/lib/localizedNavigate.ts"
+import { navigate } from "astro:transitions/client";
+import { localize } from "astro-intlayer/navigation";
+
+export const localizedNavigate = localize(navigate);
+```
+
+- Passa `locale` per navigare verso un'altra lingua: `localize(navigate, { locale: "es" })("/about")` porta a `/es/about`.
+
+  </Tab>
+  <Tab label="Plugin" value="plugin">
+
+L'opzione `navigation` localizza `navigate` (`astro:transitions/client`) nei tuoi island e gli elementi `<a>` dei tuoi file `.astro` in fase di build, solo nel tuo codice: gli import restano invariati e `navigate("/about")` porta a `/fr/about`.
+
+```ts fileName="astro.config.ts"
+import preact from "@astrojs/preact";
+import { intlayer } from "astro-intlayer";
+import { defineConfig } from "astro/config";
+
+export default defineConfig({
+  integrations: [intlayer({ navigation: true }), preact()],
+});
+```
+
+Gli elementi `<a>` dei tuoi island mantengono `LocalizedLink`. In un file `.astro`, un link verso un'altra lingua la indica con `hreflang`: `<a href="/about" hreflang="es">` porta a `/es/about`.
+
+  </Tab>
+</Tabs>
+
 </Step>
-<Step number={7} title="Aggiungi un selettore di lingua">
+<Step number={8} title="Aggiungi un selettore di lingua">
 
 Crea un componente Preact `LocaleSwitcher` che legga le lingue disponibili e navighi verso l'URL localizzato quando un utente seleziona una nuova lingua:
 
@@ -463,10 +559,10 @@ export const LocaleSwitcher: FunctionalComponent = () => {
 > **Nota sulla persistenza:**
 > L'uso di `onLocaleChange` per reindirizzare tramite `window.location.href` assicura che il nuovo URL linguistico venga visitato, consentendo al middleware Intlayer di impostare il cookie della lingua e di ricordare la preferenza dell'utente nelle visite future.
 
-> Il `LocaleSwitcher` deve essere reso all'interno dell'`IntlayerProvider` - usalo nel tuo componente island (come mostrato nel passaggio 6).
+> Il `LocaleSwitcher` deve essere reso all'interno dell'`IntlayerProvider` - usalo nel tuo componente island (come mostrato nel passaggio 7).
 
 </Step>
-<Step number={8} title="Sitemap e Robots.txt">
+<Step number={9} title="Sitemap e Robots.txt">
 
 Intlayer offre utilità per creare dinamicamente la tua sitemap localizzata e i file robots.txt.
 
@@ -527,7 +623,7 @@ export const GET: APIRoute = ({ site }) => {
 ```
 
 </Step>
-<Step number={15} title="Estrarre il contenuto dei tuoi componenti" isOptional={true}>
+<Step number={10} title="Estrarre il contenuto dei tuoi componenti" isOptional={true}>
 
 Se hai una base di codice esistente, trasformare migliaia di file può richiedere molto tempo.
 
@@ -721,7 +817,7 @@ Sì. Il [plugin di sincronizzazione JSON](https://github.com/aymericzip/intlayer
 </Question>
 <Question title="Devo spostare il mio contenuto chiave per chiave?">
 
-No. Esegui `npx intlayer extract` e Intlayer legge i tuoi componenti, estrae le stringhe visibili all'utente e scrive un file `.content` accanto a ciascuno, così puoi rivedere un diff invece di copiare le stringhe in un catalogo una alla volta. Il passo 15 di questa guida lo illustra.
+No. Esegui `npx intlayer extract` e Intlayer legge i tuoi componenti, estrae le stringhe visibili all'utente e scrive un file `.content` accanto a ciascuno, così puoi rivedere un diff invece di copiare le stringhe in un catalogo una alla volta. Il passo 10 di questa guida lo illustra.
 
 Per una pipeline completamente automatizzata, il [Compilatore Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/compiler.md) fa lo stesso in fase di build: analizza il tuo codice sorgente JSX, TSX, Vue e Svelte ad ogni modifica, genera i dizionari e li mantiene sincronizzati attraverso l'hot module replacement, così non ci sono affatto chiavi da mantenere a mano.
 
@@ -745,7 +841,7 @@ Cinque componenti, tutti opzionali:
 </Question>
 <Question title="Ho bisogno di una libreria i18n separata all'interno della mia island Preact?">
 
-No. `preact-intlayer` legge gli stessi dizionari del lato Astro, quindi non installi `preact-i18n` accanto ad esso. Il passo 6 mostra il componente island che riceve la locale attiva dalla pagina invece di risolverla di nuovo.
+No. `preact-intlayer` legge gli stessi dizionari del lato Astro, quindi non installi `preact-i18n` accanto ad esso. Il passo 7 mostra il componente island che riceve la locale attiva dalla pagina invece di risolverla di nuovo.
 
 </Question>
 <Question title="Come fa l'island a sapere quale locale sta renderizzando la pagina?">
@@ -760,14 +856,14 @@ Sì per le parti Astro, che sono renderizzate in fase di build, quindi le pagine
 </Question>
 <Question title="Come configuro il routing localizzato e un selettore di locale?">
 
-Il passo 7 copre il selettore. `routing.mode` decide lo schema dell'URL: `"prefix-no-default"` (il predefinito, `/about` e `/fr/about`), `"prefix-all"`, `"no-prefix"` o `"search-params"`, e `routing.domains` associa una locale al proprio dominio. `getLocalizedUrl` riscrive il percorso corrente così cambiare lingua mantiene il lettore sulla stessa pagina. Vedi il [riferimento di configurazione](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/configuration.md).
+Il passo 8 copre il selettore. `routing.mode` decide lo schema dell'URL: `"prefix-no-default"` (il predefinito, `/about` e `/fr/about`), `"prefix-all"`, `"no-prefix"` o `"search-params"`, e `routing.domains` associa una locale al proprio dominio. `getLocalizedUrl` riscrive il percorso corrente così cambiare lingua mantiene il lettore sulla stessa pagina. Vedi il [riferimento di configurazione](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/configuration.md).
 
 - [riferimento di configurazione](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/configuration.md)
 
 </Question>
 <Question title="Come genero una sitemap localizzata e i tag hreflang?">
 
-Il passo 8 copre `sitemap.xml` e `robots.txt`. `getMultilingualUrls` costruisce gli alternate per ogni locale dichiarata, incluso `x-default`, che è ciò che i motori di ricerca usano per servire la versione linguistica giusta.
+Il passo 9 copre `sitemap.xml` e `robots.txt`. `getMultilingualUrls` costruisce gli alternate per ogni locale dichiarata, incluso `x-default`, che è ciò che i motori di ricerca usano per servire la versione linguistica giusta.
 
 </Question>
 <Question title="Come traduco il sito automaticamente con l'AI?">

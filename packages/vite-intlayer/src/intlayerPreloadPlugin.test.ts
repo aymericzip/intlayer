@@ -1,10 +1,10 @@
+import { describe, expect, it } from 'bun:test';
 import {
   DYNAMIC_ENTRY_LOADER_MAP_IDENTIFIER,
   QUALIFIER_DYNAMIC_TYPES_KEY,
 } from '@intlayer/config/defaultValues';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Plugin } from 'vite';
-import { describe, expect, it } from 'vitest';
 import { intlayerPreload } from './intlayerPreloadPlugin';
 
 // The emitted shape (preamble, single-locale request, window guard, skip rules)
@@ -70,7 +70,7 @@ describe('intlayerPreload', () => {
       `${DYNAMIC_DIR}/landing.mjs`
     );
 
-    expect(result?.code).toContain('__intlayerLoader().then(');
+    expect(result?.code).toMatch(/__intlayerLoader\(\)\s*\.then\(/);
   });
 
   it('applies the shared preload transform to a generated entry point', () => {
@@ -82,7 +82,7 @@ describe('intlayerPreload', () => {
       `${DYNAMIC_DIR}/landing.mjs`
     );
 
-    expect(result?.code).toContain('__intlayerLoader().then(');
+    expect(result?.code).toMatch(/__intlayerLoader\(\)\s*\.then\(/);
     expect(result?.code).toContain(
       `export default ${DYNAMIC_ENTRY_LOADER_MAP_IDENTIFIER};`
     );

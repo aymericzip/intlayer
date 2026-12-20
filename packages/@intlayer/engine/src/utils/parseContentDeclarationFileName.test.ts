@@ -1,6 +1,6 @@
+import { describe, expect, it } from 'bun:test';
 import { FILE_EXTENSIONS } from '@intlayer/config/defaultValues';
 import type { IntlayerConfig } from '@intlayer/types/config';
-import { describe, expect, it } from 'vitest';
 import { parseContentDeclarationFileName } from './parseContentDeclarationFileName';
 
 const configuration = {

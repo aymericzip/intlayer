@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-09-27
+updatedAt: 2026-11-30
 priority: 6
 title: "Language server Intlayer (LSP) cho IDE của bạn"
 description: Tìm hiểu cách máy chủ ngôn ngữ Intlayer mang đến khả năng đi tới định nghĩa, tìm tham chiếu, xem trước khi rê chuột, tự động hoàn thành khóa và chẩn đoán cho IDE và tác nhân AI của bạn.
@@ -19,6 +19,9 @@ slugs:
   - doc
   - lsp
 history:
+  - version: 9.9.4
+    date: 2026-11-30
+    changes: "Sửa thiết lập Zed, thêm xem trước giá trị và hỗ trợ Vue, Svelte và Astro"
   - version: 9.1.3
     date: 2026-08-10
     changes: "Bổ sung tìm tham chiếu, xem nhanh khi rê chuột, tự động hoàn thành và chẩn đoán"
@@ -41,11 +44,15 @@ author: aymericzip
 | **Xem nhanh khi rê chuột** | rê con trỏ          | Xem trước các trường của một từ điển, hoặc giá trị đã dịch của một trường, mà không rời khỏi tệp          |
 | **Tự động hoàn thành**     | `"` `'` `` ` `` `.` | Gợi ý các khóa từ điển đã khai báo bên trong getter, và các trường nội dung sau `.` hoặc khi phá cấu trúc |
 | **Chẩn đoán**              | tự động             | Cảnh báo khi một khóa không được khai báo trong bất kỳ tệp nội dung nào                                   |
+| **Xem trước giá trị**      | tự động             | Hiển thị giá trị của từng field trong locale mặc định ở cuối dòng                                         |
+| **Nội dung không dùng**    | tự động             | Làm mờ các từ điển và field không component nào đọc                                                       |
 
-Có hai hành vi bổ sung đáng lưu ý:
+Có thêm một vài hành vi đáng biết:
 
 - **Từ điển được hợp nhất**: một khóa trải trên nhiều tệp nội dung sẽ trả về một kết quả cho mỗi tệp, nhờ đó bạn có thể tới từng khai báo.
 - **Hỗ trợ monorepo**: máy chủ phân giải tệp `intlayer.config.*` _gần nhất_ với mỗi tệp, nhờ đó nhiều dự án trong cùng một workspace đều có từ điển riêng.
+- **Theo cả hai chiều**: trong file nội dung, Go-to-Definition liệt kê các component dùng key hoặc field đó.
+- **Vue, Svelte và Astro**: single-file component được phân tích qua các khối script.
 
 ### Các lệnh gọi được hỗ trợ
 
@@ -133,29 +140,43 @@ Nếu đi tới định nghĩa vẫn không hoạt động, phiên bản Claude 
   </Tab>
   <Tab label="Zed" value="zed">
 
-Zed hỗ trợ LSP sẵn có. Hãy thêm máy chủ vào thiết lập người dùng của bạn:
+Zed chỉ khởi chạy các máy chủ ngôn ngữ do chính Zed hoặc một extension đăng ký, vì vậy `@intlayer/lsp` cần extension **Intlayer**. Chỉ một mục `lsp.intlayer-lsp.binary` trong thiết lập (chẳng hạn `npx --yes @intlayer/lsp`) sẽ không tự khởi chạy gì cả.
+
+Hãy cài **Intlayer** từ trang Extensions của Zed. Cho đến khi extension được phát hành ở đó, hãy cài [`apps/zed-extension`](https://github.com/aymericzip/intlayer/tree/main/apps/zed-extension) bằng `zed: install dev extension`. Bản cài dev sẽ biên dịch extension, nên cần Rust được cài qua [rustup](https://rustup.rs) với target `wasm32-wasip2` (`rustup target add wasm32-wasip2`).
+
+Extension cài `@intlayer/lsp` từ npm, giữ nó luôn cập nhật và khởi chạy nó bằng binary Node.js riêng của Zed, cạnh các máy chủ ngôn ngữ khác của Zed: không cần thiết lập gì. Để xem giá trị field ngay trong code, hãy bật inlay hints:
+
+```json fileName="~/.config/zed/settings.json"
+{
+  "inlay_hints": {
+    "enabled": true,
+    "show_type_hints": false,
+    "show_parameter_hints": false
+  }
+}
+```
+
+`show_type_hints` và `show_parameter_hints` áp dụng cho mọi máy chủ ngôn ngữ. Đặt chúng thành `false` sẽ ẩn gợi ý kiểu và tham số của TypeScript và giữ lại giá trị Intlayer.
+
+Extension cũng đăng ký [máy chủ MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/mcp_server.md) của Intlayer, để agent của Zed có thể đọc tài liệu Intlayer và chạy CLI. Hãy bật nó trong thiết lập Agent Panel.
+
+Để chạy một bản build khác của máy chủ, chẳng hạn một checkout cục bộ, hãy đặt `lsp.intlayer-lsp.binary`. Khi đó extension sẽ khởi chạy lệnh này thay cho package npm; `arguments` mặc định là `["--stdio"]`:
 
 ```json fileName="~/.config/zed/settings.json"
 {
   "lsp": {
     "intlayer-lsp": {
       "binary": {
-        "path": "npx",
-        "arguments": ["--yes", "@intlayer/lsp"]
+        "path": "/usr/local/bin/node",
+        "arguments": [
+          "/path/to/intlayer/packages/@intlayer/lsp/dist/esm/index.mjs",
+          "--stdio"
+        ]
       }
     }
-  },
-  "languages": {
-    "TypeScript": { "language_servers": ["intlayer-lsp", "..."] },
-    "TSX": { "language_servers": ["intlayer-lsp", "..."] },
-    "JavaScript": { "language_servers": ["intlayer-lsp", "..."] },
-    "Vue.js": { "language_servers": ["intlayer-lsp", "..."] },
-    "Svelte": { "language_servers": ["intlayer-lsp", "..."] }
   }
 }
 ```
-
-Ký hiệu `"..."` giữ lại các máy chủ ngôn ngữ mặc định của Zed bên cạnh máy chủ của Intlayer.
 
   </Tab>
   <Tab label="Neovim" value="neovim">
@@ -270,13 +291,14 @@ Khi có yêu cầu, máy chủ phân tích tài liệu (qua [oxc](https://oxc.rs
 
 ## Khắc phục sự cố
 
-| Hiện tượng                                                         | Nguyên nhân có thể             | Cách khắc phục                                                                |
-| ------------------------------------------------------------------ | ------------------------------ | ----------------------------------------------------------------------------- |
-| Hoàn toàn không có gì xảy ra                                       | Máy chủ không chạy             | Kiểm tra `@intlayer/lsp` đã được cài và trình soạn thảo có khởi chạy nó không |
-| Chạy được trong trình soạn thảo nhưng không chạy trong Claude Code | Cài plugin giữa phiên làm việc | Khởi động lại Claude Code, máy chủ ngôn ngữ được nạp lúc khởi động            |
-| Không tìm thấy định nghĩa cho một khóa                             | Từ điển chưa được build        | Chạy `npx intlayer build`, hoặc khởi động máy chủ phát triển                  |
-| Mọi khóa đều bị báo là chưa khai báo                               | Chưa phân giải được cấu hình   | Kiểm tra có tệp `intlayer.config.ts` (hoặc `.js`) ở gốc dự án                 |
-| Dùng nhầm dự án trong monorepo                                     | Thiếu cấu hình cho từng gói    | Thêm `intlayer.config.*` vào mỗi gói có khai báo nội dung riêng               |
-| Máy chủ sập khi khởi động                                          | Phiên bản Node.js quá cũ       | Yêu cầu Node.js ≥ 14.18                                                       |
+| Hiện tượng                                                         | Nguyên nhân có thể               | Cách khắc phục                                                                |
+| ------------------------------------------------------------------ | -------------------------------- | ----------------------------------------------------------------------------- |
+| Hoàn toàn không có gì xảy ra                                       | Máy chủ không chạy               | Kiểm tra `@intlayer/lsp` đã được cài và trình soạn thảo có khởi chạy nó không |
+| Chạy được trong trình soạn thảo nhưng không chạy trong Claude Code | Cài plugin giữa phiên làm việc   | Khởi động lại Claude Code, máy chủ ngôn ngữ được nạp lúc khởi động            |
+| Không tìm thấy định nghĩa cho một khóa                             | Từ điển chưa được build          | Chạy `npx intlayer build`, hoặc khởi động máy chủ phát triển                  |
+| Mọi khóa đều bị báo là chưa khai báo                               | Chưa phân giải được cấu hình     | Kiểm tra có tệp `intlayer.config.ts` (hoặc `.js`) ở gốc dự án                 |
+| Dùng nhầm dự án trong monorepo                                     | Thiếu cấu hình cho từng gói      | Thêm `intlayer.config.*` vào mỗi gói có khai báo nội dung riêng               |
+| Máy chủ sập khi khởi động                                          | Phiên bản Node.js quá cũ         | Yêu cầu Node.js ≥ 14.18                                                       |
+| Không có xem trước giá trị trong Zed                               | Inlay hints bị tắt theo mặc định | Đặt `inlay_hints.enabled` thành `true`                                        |
 
 Trong VS Code, máy chủ ghi log vào **Xem → Output → “Intlayer LSP”**, hữu ích để xác nhận cấu hình nào đã được phân giải và tìm thấy bao nhiêu từ điển.

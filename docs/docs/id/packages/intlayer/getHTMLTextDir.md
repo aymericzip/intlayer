@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-09-27
+updatedAt: 2026-12-08
 priority: 5
 title: Dokumentasi Fungsi getHTMLTextDir | intlayer
 description: "Gunakan getHTMLTextDir untuk mendapatkan arah teks suatu locale (ltr, rtl, atau auto) dan mengatur atribut dir di HTML Anda."
@@ -51,7 +51,7 @@ Fungsi `getHTMLTextDir` menentukan arah teks (`ltr`, `rtl`, atau `auto`) berdasa
 ### Menentukan Arah Teks
 
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
-import { getHTMLTextDir } from "intlayer";
+import { getHTMLTextDir, Locales } from "intlayer";
 
 getHTMLTextDir(Locales.ENGLISH); // Output: "ltr"
 getHTMLTextDir(Locales.FRENCH); // Output: "ltr"

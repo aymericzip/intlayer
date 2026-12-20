@@ -2,7 +2,7 @@ import { App_Dashboard_Editor } from '@intlayer/design-system/routes';
 import { createFileRoute } from '@tanstack/react-router';
 import {
   defaultLocale,
-  getIntlayerAsync,
+  getIntlayer,
   getLocalizedUrl,
   localeMap,
 } from 'intlayer';
@@ -21,7 +21,7 @@ export const Route = createFileRoute(
   loader: async ({ params }) => {
     const { locale } = params;
 
-    return { content: await getIntlayerAsync('editor-dashboard-page', locale) };
+    return { content: await getIntlayer('editor-dashboard-page', locale) };
   },
   staleTime: Infinity,
   head: ({ params, loaderData }) => {

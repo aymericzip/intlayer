@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-11-03
+updatedAt: 2026-12-12
 priority: 9
 title: "בינאום Vite + Preact (i18n) - מדריך מלא לתרגום האפליקציה שלכם"
 description: "הגדירו את Intlayer באפליקציית Vite ו-Preact: תוכן מוקלד לפי רכיב, בורר שפות, נתיבים מותאמים לשפה וחבילות קטנות."
@@ -18,6 +18,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-vite-preact-template
 applicationShowcase: https://intlayer-vite-preact-template.vercel.app
 history:
+  - version: 9.12.0
+    date: 2026-12-11
+    changes: "שימוש ב-`localize` עבור קישורים וניווט מותאמים לשפה"
   - version: 8.9.0
     date: 2026-05-04
     changes: "עדכון השימוש ב-API של useIntlayer ב-Solid לגישה ישירה למאפיינים"
@@ -125,9 +128,9 @@ Intlayer מותאם לפעול בצורה מושלמת עם Preact על ידי �
 ראו את [תבנית האפליקציה (Application Template)](https://github.com/aymericzip/intlayer-vite-preact-template) ב-GitHub.
 
 <Steps>
-<Step number={1} title="התקנת תלויות">
+<Step number={1} title="התקנה מהירה עם `intlayer init`">
 
-התקינו את החבילות הנדרשות באמצעות npm:
+הריצו את הפקודה `init` בתיקיית השורש של הפרויקט:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -145,9 +148,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> הדגל `--interactive` הוא אופציונלי. השתמשו ב-`intlayer-cli init` אם אתם סוכן AI.
+היא מזהה את ה-framework ואת מנהל החבילות שלכם, ואז:
 
-> פקודה זו תזהה את הסביבה שלכם ותתקין את החבילות הנדרשות. לדוגמה:
+- מתקינה את חבילות Intlayer המתאימות ל-stack שלכם
+- יוצרת את קובץ התצורה `intlayer.config.ts`
+- מוסיפה את הטיפוסים של Intlayer ל-`tsconfig.json` ואת `.intlayer` ל-`.gitignore`
+- מוסיפה את הפלאגין `intlayer()` ל-`vite.config.ts`
+- רושמת את הפלאגינים של Intlayer ל-lint ול-Prettier אם הפרויקט משתמש ב-ESLint, oxlint או Prettier
+
+עם `--interactive`, היא גם שואלת איך ה-locale מופיע ב-URL שלכם ואיך אתם מצהירים על התוכן, ואז מאפשרת להוסיף כלים אופציונליים: תרגום באמצעות AI, workflows של GitHub Actions, skills לסוכנים, שרת MCP, תוסף VS Code ו-CMS.
+
+> סוכני AI ו-jobs של CI לא יכולים לענות על שאלות בטרמינל: הריצו `npx intlayer init` בלי `--interactive`.
+
+הפקודה מדלגת על מה שכבר מוגדר, כך שאפשר להריץ אותה שוב בבטחה. לכל האפשרויות ופקודות המשנה, ראו את [התיעוד של הפקודה `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md).
+
+- [התיעוד של הפקודה `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md)
+
+אם הרצתם `init`, שלבים 2 עד 4 כבר בוצעו: בדקו את הקבצים שנוצרו והוסיפו את ה-locales שלכם ל-`intlayer.config.ts`, ואז המשיכו לשלב 5.
+
+</Step>
+<Step number={2} title="התקנת חבילות Intlayer">
+
+התקינו את החבילות עם מנהל החבילות שלכם:
 
 ```bash packageManager="npm"
 npm install intlayer preact-intlayer
@@ -180,7 +202,7 @@ bun add vite-intlayer --dev
   כוללת את תוסף Vite לשילוב Intlayer עם [Vite bundler](https://vite.dev/guide/why.html#why-bundle-for-production), וכן middleware לזיהוי השפה המועדפת על המשתמש, ניהול קובצי cookie וטיפול בהפניות URL.
 
 </Step>
-<Step number={2} title="הגדרת הפרויקט שלכם">
+<Step number={3} title="הגדרת הפרויקט שלכם">
 
 ### ארכיטקטורה
 
@@ -235,7 +257,7 @@ export default config;
 - [תיעוד ההגדרות](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md)
 
 </Step>
-<Step number={3} title="שילוב Intlayer בהגדרות Vite שלכם">
+<Step number={4} title="שילוב Intlayer בהגדרות Vite שלכם">
 
 הוסיפו את תוסף intlayer להגדרות שלכם.
 
@@ -253,7 +275,7 @@ export default defineConfig({
 > תוסף ה-Vite `intlayer()` משמש לשילוב Intlayer עם Vite. הוא מבטיח את בניית קובצי הצהרת התוכן ועוקב אחריהם במצב פיתוח. הוא מגדיר משתני סביבה של Intlayer בתוך אפליקציית Vite. בנוסף, הוא מספק כינויים (aliases) לשיפור הביצועים.
 
 </Step>
-<Step number={4} title="הצהרת התוכן שלכם">
+<Step number={5} title="הצהרת התוכן שלכם">
 
 צרו ונהלו את הצהרות התוכן שלכם כדי לאחסן תרגומים:
 
@@ -393,7 +415,7 @@ export default appContent;
 > אם קובץ התוכן שלכם כולל קוד TSX, ייתכן שתצטרכו לייבא `import { h } from "preact";` או לוודא שה-JSX pragma מוגדר כהלכה עבור Preact.
 
 </Step>
-<Step number={5} title="שימוש ב-Intlayer בקוד שלכם">
+<Step number={6} title="שימוש ב-Intlayer בקוד שלכם">
 
 גשו למילוני התוכן שלכם בכל רחבי האפליקציה:
 
@@ -471,7 +493,7 @@ export default App;
 - [פקודת extract](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/extract.md)
 
 </Step>
-<Step number={6} title="שינוי שפת התוכן שלכם" isOptional={true}>
+<Step number={7} title="שינוי שפת התוכן שלכם" isOptional={true}>
 
 כדי לשנות את שפת התוכן שלכם, תוכלו להשתמש בפונקציה `setLocale` המסופקת על ידי ה-hook‏ `useLocale`. פונקציה זו מאפשרת לכם להגדיר את שפת האפליקציה ולעדכן את התוכן בהתאם.
 
@@ -498,7 +520,7 @@ export default LocaleSwitcher;
 - [תיעוד useLocale Hook | react-intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/react-intlayer/useLocale.md)
 
 </Step>
-<Step number={7} title="הוספת ניתוב מותאם לשפה לאפליקציה שלכם" isOptional={true}>
+<Step number={8} title="הוספת ניתוב מותאם לשפה לאפליקציה שלכם" isOptional={true}>
 
 המטרה של שלב זה היא ליצור נתיבים ייחודיים לכל שפה. זה שימושי ל-SEO ולכתובות URL ידידותיות לקידום אתרים.
 דוגמה:
@@ -590,7 +612,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={8} title="שינוי כתובת ה-URL כאשר השפה משתנה" isOptional={true}>
+<Step number={9} title="שינוי כתובת ה-URL כאשר השפה משתנה" isOptional={true}>
 
 כדי לשנות את כתובת ה-URL כאשר השפה משתנה, תוכלו להשתמש ב-prop‏ `onLocaleChange` המסופק על ידי ה-hook‏ `useLocale`. במקביל, תוכלו להשתמש במתודת `route` מ-`useLocation` של `preact-iso` כדי לעדכן את נתיב ה-URL.
 
@@ -673,7 +695,7 @@ export default LocaleSwitcher;
 > - [Popover API](https://developer.mozilla.org/en-US/docs/Web/API/Popover_API)
 
 </Step>
-<Step number={9} title="החלפת מאפייני השפה והכיווניות ב-HTML" isOptional={true}>
+<Step number={10} title="החלפת מאפייני השפה והכיווניות ב-HTML" isOptional={true}>
 
 כאשר האפליקציה שלכם תומכת במספר שפות, חיוני לעדכן את המאפיינים `lang` ו-`dir` של תגית `<html>` כדי שיתאימו לשפה הנוכחית. פעולה זו מבטיחה:
 
@@ -721,7 +743,7 @@ import type { FunctionalComponent } from "preact";
 import { IntlayerProvider } from "preact-intlayer";
 import { useI18nHTMLAttributes } from "./hooks/useI18nHTMLAttributes";
 import "./app.css";
-// הגדרת AppContent משלב 5
+// הגדרת AppContent משלב 6
 
 const AppWithHooks: FunctionalComponent = () => {
   // החלת ה-hook כדי לעדכן את מאפייני lang ו-dir של תגית <html> על סמך השפה.
@@ -746,73 +768,101 @@ export default App;
 - מתן חוויה **נגישה** יותר, שכן טכנולוגיות מסייעות תלויות במאפיינים אלה כדי לפעול באופן מיטבי.
 
 </Step>
-<Step number={10} title="יצירת רכיב קישור מותאם לשפה (Localized Link)" isOptional={true}>
+<Step number={11} title="יצירת רכיב קישור מותאם לשפה (Localized Link)" isOptional={true}>
 
-כדי להבטיח שהניווט באפליקציה שלכם יכבד את השפה הנוכחית, תוכלו ליצור רכיב `Link` מותאם אישית. רכיב זה מוסיף אוטומטית קידומת של השפה הנוכחית לכתובות URL פנימיות.
+בחרו אחת משלוש גישות: רכיב קטן (הקל ביותר), `localize()` (שומר על הטיפוסים של הנתב) או האפשרות `navigation` של הפלאגין (בלי לשנות imports, לאפליקציות קיימות).
 
-התנהגות זו שימושית מכמה סיבות:
+<Tabs group="localized-link">
+  <Tab label="רכיב" value="component">
 
-- **SEO וחוויית משתמש**: כתובות URL מותאמות לשפה עוזרות למנועי חיפוש לאנדקס כראוי דפים ספציפיים לשפה ומספקות למשתמשים תוכן בשפה המועדפת עליהם.
-- **עקביות**: שימוש בקישור מותאם לשפה בכל רחבי האפליקציה שלכם מבטיח שהניווט יישאר בהקשר של השפה הנוכחית, ומונע מעברי שפה בלתי צפויים.
-- **תחזוקתיות**: ריכוז לוגיקת הלוקליזציה ברכיב בודד מפשט את ניהול כתובות ה-URL.
-
-להלן המימוש של רכיב `Link` מותאם לשפה ב-Preact:
+רכיב שמתאים את היעד שלו לשפה בעזרת `localizeHref`:
 
 ```tsx fileName="src/components/Link.tsx" codeFormat={["typescript", "esm"]}
-import { getLocalizedUrl } from "intlayer";
+import { localizeHref } from "intlayer";
+import type { AnchorHTMLAttributes } from "preact";
 import { useLocale } from "preact-intlayer";
-import { forwardRef } from "preact/compat";
-import type { JSX } from "preact";
 
-export interface LinkProps extends JSX.HTMLAttributes<HTMLAnchorElement> {
-  href: string;
-}
+type LinkProps = AnchorHTMLAttributes & { href: string };
 
-/**
- * פונקציית עזר לבדיקה האם כתובת URL נתונה היא חיצונית.
- * אם ה-URL מתחיל ב-http:// או https://, הוא נחשב חיצוני.
- */
-export const checkIsExternalLink = (href?: string): boolean =>
-  /^https?:\/\//.test(href ?? "");
+export const Link = (props: LinkProps) => {
+  const { locale } = useLocale();
 
-/**
- * רכיב Link מותאם אישית המתאים את מאפיין ה-href על סמך השפה הנוכחית.
- * עבור קישורים פנימיים, הוא משתמש ב-`getLocalizedUrl` כדי להוסיף קידומת שפה ל-URL (למשל /fr/about).
- * הדבר מבטיח שהניווט יישאר בתוך אותו הקשר שפה.
- */
-export const Link = forwardRef<HTMLAnchorElement, LinkProps>(
-  ({ href, children, ...props }, ref) => {
-    const { locale } = useLocale();
-    const isExternalLink = checkIsExternalLink(href);
-
-    // אם הקישור פנימי וסופק href תקין, קבלו את ה-URL המותאם לשפה.
-    const hrefI18n =
-      href && !isExternalLink ? getLocalizedUrl(href, locale) : href;
-
-    return (
-      <a href={hrefI18n} ref={ref} {...props}>
-        {children}
-      </a>
-    );
-  }
-);
-
-Link.displayName = "Link";
+  return <a {...props} href={localizeHref(props.href, locale)} />;
+};
 ```
 
-#### כיצד זה עובד
+- קישורים חיצוניים, נתיבים יחסיים (`#faq`, `../`) וקבצים (`/logo.png`) נשארים ללא שינוי.
 
-- **זיהוי קישורים חיצוניים**:  
-  פונקציית העזר `checkIsExternalLink` קובעת האם כתובת URL היא חיצונית. קישורים חיצוניים נותרים ללא שינוי מכיוון שאינם דורשים לוקליזציה.
-- **אחזור השפה הנוכחית**:  
-  ה-hook‏ `useLocale` מספק את השפה הנוכחית (למשל `fr` עבור צרפתית).
-- **לוקליזציה של ה-URL**:  
-  עבור קישורים פנימיים (כלומר שאינם חיצוניים), נעשה שימוש ב-`getLocalizedUrl` כדי להוסיף אוטומטית את קידומת השפה הנוכחית ל-URL. המשמעות היא שאם המשתמש שלכם בצרפתית, העברת `/about` כ-`href` תהפוך אותו ל-`/fr/about`.
-- **החזרת הקישור**:  
-  הרכיב מחזיר אלמנט `<a>` עם כתובת ה-URL המותאמת לשפה, ומבטיח שהניווט יישאר עקבי עם השפה שנבחרה.
+מהקוד, התאימו את היעד לשפה באותה דרך. עם ה-hook שלהלן, `route("/about")` מוביל אל `/fr/about`:
+
+```tsx fileName="src/hooks/useLocalizedLocation.ts" codeFormat={["typescript", "esm"]}
+import { localizeHref } from "intlayer";
+import { useLocale } from "preact-intlayer";
+import { useLocation } from "preact-iso";
+
+export const useLocalizedLocation = () => {
+  const location = useLocation();
+  const { locale } = useLocale();
+
+  return {
+    ...location,
+    route: (url: string, replace?: boolean) =>
+      location.route(localizeHref(url, locale), replace),
+  };
+};
+```
+
+  </Tab>
+  <Tab label="localize()" value="localize">
+
+`preact-iso` מיירט לחיצות על רכיבי `<a>` מאותו origin, ולכן הקישור יכול להישאר `<a>` רגיל. עטפו את `Anchor` ב-`localize`: ה-props והטיפוסים נשמרים, וכתובות ה-URL הפנימיות מותאמות לשפה הנוכחית. משתמש דובר צרפתית שלוחץ על `/about` מגיע אל `/fr/about`.
+
+```tsx fileName="src/components/Link.tsx" codeFormat={["typescript", "esm"]}
+import type { AnchorHTMLAttributes } from "preact";
+import { localize } from "preact-intlayer/navigation";
+
+const Anchor = ({ children, ...props }: AnchorHTMLAttributes) => (
+  <a {...props}>{children}</a>
+);
+
+export const Link = localize(Anchor);
+```
+
+- קישורים חיצוניים, נתיבים יחסיים (`#faq`, `../`) וקבצים (`/logo.png`) נשארים ללא שינוי.
+- העבירו `locale` כדי לקשר לשפה אחרת: `<Link href="/about" locale="es">` מקשר אל `/es/about`.
+
+`localize` עוטף גם hooks של ניווט. עם ה-hook שלהלן, `route("/about")` מוביל אל `/fr/about`:
+
+```tsx fileName="src/hooks/useLocalizedLocation.ts" codeFormat={["typescript", "esm"]}
+import { useLocation } from "preact-iso";
+import { localize } from "preact-intlayer/navigation";
+
+export const useLocalizedLocation = localize(useLocation);
+```
+
+  </Tab>
+  <Tab label="פלאגין" value="plugin">
+
+האפשרות `navigation` מבצעת לוקליזציה של `useLocation` (`preact-iso`) בזמן ה-build, רק בקוד שלכם: ה-imports נשארים ללא שינוי, ו-`route("/about")` מוביל אל `/fr/about`.
+
+```ts fileName="vite.config.ts"
+import preact from "@preact/preset-vite";
+import { defineConfig } from "vite";
+import { intlayer } from "vite-intlayer";
+import { preactIsoNavigation } from "vite-intlayer/navigation";
+
+export default defineConfig({
+  plugins: [preact(), intlayer({ navigation: preactIsoNavigation() })],
+});
+```
+
+הקישורים נשארים רכיבי `<a>` רגילים: השאירו עבורם את הרכיב `Link`.
+
+  </Tab>
+</Tabs>
 
 </Step>
-<Step number={11} title="רינדור Markdown ו-HTML" isOptional={true}>
+<Step number={12} title="רינדור Markdown ו-HTML" isOptional={true}>
 
 Intlayer תומך ברינדור תוכן Markdown ו-HTML ב-Preact.
 
@@ -847,7 +897,7 @@ return (
 ```
 
 </Step>
-<Step number={12} title="חילוץ התוכן של הרכיבים שלכם" isOptional={true}>
+<Step number={13} title="חילוץ התוכן של הרכיבים שלכם" isOptional={true}>
 
 אם יש לכם בסיס קוד קיים, המרת אלפי קבצים עלולה לגזול זמן רב.
 
@@ -1151,7 +1201,7 @@ Intlayer משתמש ב-module augmentation כדי להפיק תועלת מ-TypeS
 </Question>
 <Question title="האם עליי להעביר את התוכן שלי מפתח אחר מפתח?">
 
-לא. הריצו `npx intlayer extract` ו-Intlayer יקרא את הרכיבים שלכם, ישלוף את המחרוזות המוצגות למשתמש ויכתוב קובץ `.content` לצד כל אחד מהם, כך שתוכלו לסקור diff במקום להעתיק מחרוזות לקטלוג אחת אחת. שלב 12 במדריך זה מפרט זאת.
+לא. הריצו `npx intlayer extract` ו-Intlayer יקרא את הרכיבים שלכם, ישלוף את המחרוזות המוצגות למשתמש ויכתוב קובץ `.content` לצד כל אחד מהם, כך שתוכלו לסקור diff במקום להעתיק מחרוזות לקטלוג אחת אחת. שלב 13 במדריך זה מפרט זאת.
 
 עבור צינור עבודה אוטומטי לחלוטין, [הקומפיילר של Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compiler.md) עושה את אותו הדבר בזמן הבנייה: הוא סורק את קוד המקור שלכם ב-JSX,‏ TSX,‏ Vue ו-Svelte בכל שינוי, מייצר את המילונים ושומר עליהם מסונכרנים באמצעות hot module replacement, כך שאין צורך לתחזק מפתחות ידנית כלל.
 
@@ -1175,7 +1225,7 @@ Intlayer משתמש ב-module augmentation כדי להפיק תועלת מ-TypeS
 </Question>
 <Question title="כיצד אוכל להשתמש בתוכן מתורגם ברכיב Preact?">
 
-קראו ל-`useIntlayer` ברכיב שלכם, בדיוק כפי שהייתם עושים ב-React. החבילה `preact-intlayer` היא קישור טבעי ל-Preact, כך שאינכם צריכים להשתמש ב-`preact/compat` עבורה. שלב 5 מציג את השימוש ושלב 11 מכסה תוכן Markdown ו-HTML.
+קראו ל-`useIntlayer` ברכיב שלכם, בדיוק כפי שהייתם עושים ב-React. החבילה `preact-intlayer` היא קישור טבעי ל-Preact, כך שאינכם צריכים להשתמש ב-`preact/compat` עבורה. שלב 6 מציג את השימוש ושלב 12 מכסה תוכן Markdown ו-HTML.
 
 </Question>
 <Question title="האם Intlayer עובד עם שרת הפיתוח של Vite ו-hot reload?">
@@ -1185,14 +1235,14 @@ Intlayer משתמש ב-module augmentation כדי להפיק תועלת מ-TypeS
 </Question>
 <Question title="כיצד להגדיר ניתוב מותאם לשפה?">
 
-שלבים 7 ו-8 מכסים נתיבים מותאמים לשפה ושכתוב של כתובת ה-URL כאשר השפה משתנה, ושלב 10 מוסיף רכיב קישור מותאם לשפה. האפשרות `routing.mode` קובעת את מבנה ה-URL: `"prefix-no-default"` (ברירת המחדל, `/about` ו-`/fr/about`), `"prefix-all"`, `"no-prefix"` (מפוענח מקובץ cookie, מ-header או מדומיין) או `"search-params"` (`/about?locale=fr`). ראו את [מדריך ההגדרות](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md).
+שלבים 8 ו-9 מכסים נתיבים מותאמים לשפה ושכתוב של כתובת ה-URL כאשר השפה משתנה, ושלב 11 מוסיף רכיב קישור מותאם לשפה. האפשרות `routing.mode` קובעת את מבנה ה-URL: `"prefix-no-default"` (ברירת המחדל, `/about` ו-`/fr/about`), `"prefix-all"`, `"no-prefix"` (מפוענח מקובץ cookie, מ-header או מדומיין) או `"search-params"` (`/about?locale=fr`). ראו את [מדריך ההגדרות](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md).
 
 - [מדריך ההגדרות](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md)
 
 </Question>
 <Question title="כיצד לתמוך בשפות הנכתבות מימין לשמאל כמו ערבית או עברית?">
 
-שלב 9 מכסה זאת. הפונקציה `getHTMLTextDir` מחזירה `ltr`, `rtl` או `auto` עבור שפה נתונה, כך שתוכלו לקשור את `lang` ו-`dir` באלמנט השורש מהשפה הפעילה ולאפשר למאפיינים הלוגיים של ה-CSS שלכם לטפל בשאר.
+שלב 10 מכסה זאת. הפונקציה `getHTMLTextDir` מחזירה `ltr`, `rtl` או `auto` עבור שפה נתונה, כך שתוכלו לקשור את `lang` ו-`dir` באלמנט השורש מהשפה הפעילה ולאפשר למאפיינים הלוגיים של ה-CSS שלכם לטפל בשאר.
 
 </Question>
 <Question title="כיצד לטפל במטא-נתוני SEO באפליקציית Vite המרונדרת בצד הלקוח?">

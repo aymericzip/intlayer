@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-09-19
+updatedAt: 2026-12-12
 priority: 5
 title: intlayer 통합 문서 | astro-intlayer
 description: astro.config.mjs에서 intlayer Astro 통합을 구성하고 사용하는 방법을 살펴봅니다.
@@ -18,6 +18,9 @@ slugs:
   - astro-intlayer
   - intlayer
 history:
+  - version: 9.12.0
+    date: 2026-12-12
+    changes: "`navigation` 옵션 추가"
   - version: 9.5.5
     date: 2026-09-19
     changes: "미들웨어 및 훅 세부 정보로 통합 문서 업데이트"
@@ -49,6 +52,12 @@ Astro CLI의 codemod(`astro add astro-intlayer`)에서도 지원되는 기본 �
 ```ts
 import intlayer from "astro-intlayer";
 ```
+
+## 옵션
+
+| 옵션         | 타입                           | 기본값  | 설명                                                                                                                                                                                                                                                                                                                       |
+| ------------ | ------------------------------ | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `navigation` | `boolean`, `NavigationAlias[]` | `false` | `.astro` 파일의 `<a>` 요소와 `navigate`(`astro:transitions/client`)를 현지화합니다. 프랑스어 페이지에서 `<a href="/about">`는 `/fr/about`로 이동합니다. 다른 언어로 연결하는 링크는 `hreflang`으로 그 언어를 지정합니다. 현지화할 라우터를 고르려면 `true` 대신 `vite-intlayer/navigation`의 내비게이션 별칭을 전달하세요. |
 
 ## 설명
 

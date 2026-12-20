@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-23
-updatedAt: 2026-09-20
+updatedAt: 2026-12-09
 priority: 9
 title: "Vite + Vanilla JS i18n - Kompletní průvodce překladem vaší aplikace"
 description: "Žádný i18next. Průvodce 2026 pro vytváření vícejazyčné (i18n) aplikace Vite + Vanilla JS. Překládejte pomocí agentů AI a optimalizujte velikost bundlu, SEO a výkon."
@@ -74,9 +74,9 @@ S Intlayer můžete:
 ## Průvodce krok za krokem pro nastavení Intlayer v aplikaci Vite a Vanilla JS
 
 <Steps>
-<Step number={1} title="Instalace závislostí">
+<Step number={1} title="Rychlé nastavení pomocí `intlayer init`">
 
-Nainstalujte potřebné balíčky pomocí npm:
+Spusťte příkaz `init` v kořenovém adresáři projektu:
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -94,9 +94,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> příznak `--interactive` je volitelný. Pokud jste AI agent, použijte `intlayer-cli init`.
+Rozpozná váš framework a správce balíčků a poté:
 
-> Tento příkaz detekuje vaše prostředí a nainstaluje potřebné balíčky. Například:
+- nainstaluje balíčky Intlayer pro váš stack
+- vytvoří konfigurační soubor `intlayer.config.ts`
+- přidá typy Intlayer do `tsconfig.json` a `.intlayer` do `.gitignore`
+- přidá plugin `intlayer()` do `vite.config.ts`
+- zaregistruje pluginy Intlayer pro lint a Prettier, pokud projekt používá ESLint, oxlint nebo Prettier
+
+S přepínačem `--interactive` se také zeptá, jak se má locale zobrazovat v URL a jak deklarujete obsah, a pak nabídne volitelné nástroje: překlad pomocí AI, workflowy GitHub Actions, skills pro agenty, MCP server, rozšíření VS Code a CMS.
+
+> AI agenti a CI joby nemohou odpovídat na dotazy v terminálu: spusťte `npx intlayer init` bez `--interactive`.
+
+Příkaz přeskočí vše, co už je nastavené, takže ho lze bezpečně spustit znovu. Všechny volby a podpříkazy najdete v [referenci příkazu `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/cs/cli/init.md).
+
+- [Reference příkazu `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/cs/cli/init.md)
+
+Pokud jste spustili `init`, kroky 2 až 4 jsou hotové: zkontrolujte vygenerované soubory, přidejte své locale do `intlayer.config.ts` a pokračujte krokem 5.
+
+</Step>
+<Step number={2} title="Instalace balíčků Intlayer">
+
+Nainstalujte balíčky pomocí svého správce balíčků:
 
 ```bash packageManager="npm"
 npm install intlayer vanilla-intlayer
@@ -128,7 +147,7 @@ bun add vite-intlayer --dev
   Zahrnuje Vite plugin pro integraci Intlayer do [Vite bundleru](https://vite.dev/guide/why.html#why-bundle-for-production), stejně jako middleware pro detekci preferované lokality uživatele, správu cookies a zpracování přesměrování URL.
 
 </Step>
-<Step number={2} title="Konfigurace vašeho projektu">
+<Step number={3} title="Konfigurace vašeho projektu">
 
 Vytvořte konfigurační soubor pro nastavení jazyků vaší aplikace:
 
@@ -155,7 +174,7 @@ export default config;
 - [dokumentaci ke konfiguraci](https://github.com/aymericzip/intlayer/blob/main/docs/docs/cs/configuration.md)
 
 </Step>
-<Step number={3} title="Integrace Intlayer do vaší konfigurace Vite">
+<Step number={4} title="Integrace Intlayer do vaší konfigurace Vite">
 
 Přidejte plugin intlayer do své konfigurace.
 
@@ -178,7 +197,7 @@ export default defineConfig({
 > Vite plugin `intlayer()` se používá k integraci Intlayer do Vite. Zajišťuje sestavení souborů deklarace obsahu a monitoruje je v režimu vývoje. Definuje proměnné prostředí Intlayer v aplikaci Vite. Navíc poskytuje aliasy pro optimalizaci výkonu.
 
 </Step>
-<Step number={4} title="Bootstrap Intlayer ve vašem vstupním bodě">
+<Step number={5} title="Bootstrap Intlayer ve vašem vstupním bodě">
 
 Zavolejte `installIntlayer()` **před** vykreslením jakéhokoli obsahu, aby byl globální lokální singleton připraven.
 
@@ -204,7 +223,7 @@ import "./app.js";
 ```
 
 </Step>
-<Step number={5} title="Deklarace vašeho obsahu">
+<Step number={6} title="Deklarace vašeho obsahu">
 
 Vytvářejte a spravujte své deklarace obsahu pro uložení překladů:
 
@@ -285,7 +304,7 @@ export default appContent;
 - [dokumentaci k deklaraci obsahu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/cs/dictionary/content_file.md)
 
 </Step>
-<Step number={6} title="Použití Intlayer v JavaScriptu">
+<Step number={7} title="Použití Intlayer v JavaScriptu">
 
 `vanilla-intlayer` zrcadlí povrchové API `react-intlayer`: `useIntlayer(key, locale?)` vrací přeložený obsah přímo. Na výsledek připojte `.onChange()`, abyste se přihlásili k odběru změn lokality - explicitní ekvivalent re-renderu v Reactu.
 
@@ -322,7 +341,7 @@ document.querySelector<HTMLParagraphElement>(".read-the-docs")!.textContent =
 > ```
 
 </Step>
-<Step number={7} title="Změna jazyka vašeho obsahu" isOptional={true}>
+<Step number={8} title="Změna jazyka vašeho obsahu" isOptional={true}>
 
 Chcete-li změnit jazyk svého obsahu, použijte funkci `setLocale` vystavenou funkcí `useLocale`.
 
@@ -358,7 +377,7 @@ export function setupLocaleSwitcher(container: HTMLElement): () => void {
 ```
 
 </Step>
-<Step number={8} title="Vykreslení obsahu Markdown a HTML" isOptional={true}>
+<Step number={9} title="Vykreslení obsahu Markdown a HTML" isOptional={true}>
 
 Intlayer podporuje deklarace obsahu `md()` a `html()`. V čistém JS je kompilovaný výstup vložen jako surové HTML přes `innerHTML`.
 
@@ -418,7 +437,7 @@ document.querySelector<HTMLDivElement>(".edit-note")!.innerHTML =
 > ```
 
 </Step>
-<Step number={9} title="Přidání lokalizovaného směrování do aplikace" isOptional={true}>
+<Step number={10} title="Přidání lokalizovaného směrování do aplikace" isOptional={true}>
 
 Chcete-li vytvořit jedinečné trasy pro každý jazyk (užitečné pro SEO), můžete použít `intlayerProxy` ve vaší konfiguraci Vite pro detekci lokality na straně serveru.
 
@@ -442,7 +461,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={10} title="Změna URL při změně lokality" isOptional={true}>
+<Step number={11} title="Změna URL při změně lokality" isOptional={true}>
 
 Chcete-li aktualizovat URL prohlížeče při změně lokality, zavolejte `useRewriteURL()` po instalaci Intlayer:
 
@@ -457,7 +476,7 @@ const stopRewriteURL = useRewriteURL();
 ```
 
 </Step>
-<Step number={11} title="Přepínání atributů HTML Language a Direction" isOptional={true}>
+<Step number={12} title="Přepínání atributů HTML Language a Direction" isOptional={true}>
 
 Aktualizujte atributy `lang` a `dir` tagu `<html>` tak, aby odpovídaly aktuální lokalitě pro usnadnění přístupu a SEO.
 
@@ -476,7 +495,7 @@ useLocale({
 ```
 
 </Step>
-<Step number={12} title="Líné načítání (Lazy-load) slovníků podle lokality" isOptional={true}>
+<Step number={13} title="Líné načítání (Lazy-load) slovníků podle lokality" isOptional={true}>
 
 U velkých aplikací můžete chtít rozdělit slovník každé lokality do vlastního bloku. Použijte `useDictionaryDynamic` spolu s dynamickým `import()` z Vite:
 
@@ -500,7 +519,7 @@ const unsubscribe = useDictionaryDynamic(
 > Balíček každé lokality se načte pouze tehdy, když se daná lokalita stane aktivní, a výsledek se uloží do mezipaměti - následné přepnutí na stejnou lokalitu je okamžité.
 
 </Step>
-<Step number={13} title="Extrakce obsahu vašich komponent" isOptional={true}>
+<Step number={14} title="Extrakce obsahu vašich komponent" isOptional={true}>
 
 Pokud máte existující kódovou základnu, transformace tisíců souborů může být časově náročná.
 

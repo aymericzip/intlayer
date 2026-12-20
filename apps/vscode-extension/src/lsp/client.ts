@@ -2,6 +2,7 @@ import { basename, join } from 'node:path';
 import {
   DICTIONARIES_NOT_BUILT_NOTIFICATION,
   type DictionariesNotBuiltParams,
+  type IntlayerInitializationOptions,
 } from '@intlayer/lsp/utils';
 import type { ExtensionContext } from 'vscode';
 import { type LocationLink, ProgressLocation, window, workspace } from 'vscode';
@@ -109,8 +110,22 @@ export const startLSPClient = (context: ExtensionContext): void => {
     onDidChangeDictionaries(() => autoBuiltProjects.clear())
   );
 
+  // The extension implements these itself; the server leaves them out so
+  // nothing is answered twice.
+  const initializationOptions: IntlayerInitializationOptions = {
+    clientFeatures: {
+      contentDefinition: true,
+      dictionaryBuild: true,
+      fileWatching: true,
+      singleFileComponents: true,
+      unusedFields: true,
+      valuePreview: true,
+    },
+  };
+
   const clientOptions: LanguageClientOptions = {
     documentSelector: LSP_DOCUMENT_SELECTOR,
+    initializationOptions,
     synchronize: { fileEvents: serverFileWatchers },
     outputChannel,
     // Never auto-reveal — user opens it manually when needed.

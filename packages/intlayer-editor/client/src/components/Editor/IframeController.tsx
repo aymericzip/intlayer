@@ -1,9 +1,6 @@
 import { Browser } from '@intlayer/design-system/browser';
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
-import { FrameConnectionError } from '@intlayer/design-system/frame-connection-error';
-import { Loader } from '@intlayer/design-system/loader';
-import { cn } from '@intlayer/design-system/utils';
 import {
   useConfiguration,
   useCrossURLPathState,
@@ -12,7 +9,10 @@ import {
   useEditorPingClient,
   useFrameConnectionStatus,
   useFrameReconnection,
-} from '@intlayer/editor-react';
+} from '@intlayer/design-system/editor';
+import { FrameConnectionError } from '@intlayer/design-system/frame-connection-error';
+import { Loader } from '@intlayer/design-system/loader';
+import { cn } from '@intlayer/design-system/utils';
 import type { FunctionComponent, RefObject } from 'preact';
 import { useIntlayer } from 'preact-intlayer';
 import { useCallback, useEffect, useState } from 'preact/hooks';

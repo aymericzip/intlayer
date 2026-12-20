@@ -1,5 +1,5 @@
+import { describe, expect, test, vi } from 'bun:test';
 import { fireEvent, render } from '@testing-library/react';
-import { describe, expect, test, vi } from 'vitest';
 import { KeyboardShortcut } from './KeyboardShortcut';
 
 // Mock useDevice hook

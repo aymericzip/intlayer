@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-23
-updatedAt: 2026-10-08
+updatedAt: 2026-12-05
 priority: 5
 title: توثيق دالة getIntlayerAsync | intlayer
 description: "استخدم getIntlayerAsync لتحميل محتوى قاموس وقراءته للغة واحدة فقط، دون تضمين اللغات الأخرى في الحزمة."
@@ -22,6 +22,9 @@ slugs:
   - intlayer
   - getIntlayerAsync
 history:
+  - version: 9.11.0
+    date: 2026-12-05
+    changes: "مُهمَل: استخدم await getIntlayer بدلاً منه"
   - version: 9.5.12
     date: 2026-09-28
     changes: "عند غياب locale، تنتظر locale الطلب (headers و cookies في Next.js)"
@@ -32,6 +35,8 @@ author: aymericzip
 ---
 
 # التوثيق: دالة `getIntlayerAsync` في `intlayer`
+
+> **مُهمَل منذ الإصدار v9.11.** يمكن الآن انتظار [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/getIntlayer.md#انتظار-المحتوى-باستخدام-await) باستخدام `await`، ويحمّل لغة واحدة بالطريقة نفسها. استبدل `await getIntlayerAsync("app", locale)` بـ `await getIntlayer("app", locale)`. يستمر `getIntlayerAsync` في العمل.
 
 ## الوصف
 
@@ -102,12 +107,12 @@ const { title } = await getIntlayerAsync("app", "fr"); // "Bonjour"
 
 ## `getIntlayer` مقابل `getIntlayerAsync`
 
-|                  | [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/getIntlayer.md) | `getIntlayerAsync`                      |
-| ---------------- | --------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
-| الإرجاع          | المحتوى                                                                                                         | وعد بالمحتوى                            |
-| القاموس المحمّل  | القاموس المدمج (جميع اللغات)                                                                                    | جزء اللغة المطلوبة فقط                  |
-| الأنسب للـ       | العرض، مسارات الكود المتزامنة                                                                                   | البيانات الوصفية، المحملات، دوال الخادم |
-| هل يتطلب plugin؟ | لا                                                                                                              | لا، تقسيم كل لغة يتطلب build plugins    |
+|                  | [`getIntlayer`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/getIntlayer.md) | `getIntlayerAsync`                     |
+| ---------------- | --------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| الإرجاع           | المحتوى                                                                                                         | وعد بالمحتوى                           |
+| القاموس المحمّل   | القاموس المدمج (جميع اللغات)                                                                                    | جزء اللغة المطلوبة فقط                 |
+| الأنسب للـ        | العرض، مسارات الكود المتزامنة                                                                                   | البيانات الوصفية، المحملات، دوال الخادم |
+| هل يتطلب plugin؟ | لا                                                                                                               | لا، تقسيم كل لغة يتطلب build plugins    |
 
 كلاهما يقبل نفس المعاملات ويعيد نفس المحتوى: التبديل من أحدهما إلى الآخر يغير فقط **متى** و**كم** يتم تحميله.
 

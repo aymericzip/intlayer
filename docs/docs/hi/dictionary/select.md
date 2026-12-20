@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-30
-updatedAt: 2026-09-27
+updatedAt: 2026-12-08
 priority: 8
 title: "Intlayer में सेलेक्ट आधारित कंटेंट"
 description: "Intlayer के select नोड से किसी भी स्ट्रिंग मान के आधार पर कंटेंट चुनें, स्टेटस, रोल या वेरिएंट के लिए switch जैसा विकल्प।"
@@ -36,11 +36,11 @@ Intlayer में, चयन-आधारित सामग्री को `s
 `select` का उपयोग तब करें जब विवेचक (discriminant) एक मुक्त-स्वरूप स्ट्रिंग हो: एक स्थिति (status), एक योजना (plan), एक प्लेटफ़ॉर्म (platform), एक भूमिका (role)। अन्य विवेचकों के लिए, Intlayer समर्पित नोड्स प्रदान करता है:
 
 | विवेचक (Discriminant) | नोड        |
-| --------------------- | ---------- |
+| -------------------- | ---------- |
 | मात्रा (Quantity)     | `enu()`    |
 | बूलियन (Boolean)      | `cond()`   |
 | लिंग (Gender)         | `gender()` |
-| कोई अन्य स्ट्रिंग     | `select()` |
+| कोई अन्य स्ट्रिंग        | `select()` |
 
 ## चयन-आधारित सामग्री सेट अप करना
 
@@ -50,7 +50,7 @@ Intlayer में, चयन-आधारित सामग्री को `s
 import { select, type Dictionary } from "intlayer";
 
 const myPostContent = {
-  key: "my_key",
+  key: "my-key",
   content: {
     publishStatus: select({
       draft: "This post is a draft",
@@ -67,7 +67,7 @@ export default myPostContent;
 ```json5 fileName="**/*.content.json" contentDeclarationFormat="json"
 {
   "$schema": "https://intlayer.org/schema.json",
-  "key": "my_key",
+  "key": "my-key",
   "content": {
     "publishStatus": {
       "nodeType": "select",
@@ -97,7 +97,7 @@ export default myPostContent;
 
 ```tsx
 // ❌ ऐसा न करें
-const { publishStatus } = useIntlayer("my_key");
+const { publishStatus } = useIntlayer("my-key");
 
 return <p>{publishStatus[publishType]}</p>;
 ```
@@ -108,7 +108,7 @@ Intlayer कंपाइलर (compiler) आपके स्रोत कोड
 
 ```tsx
 // ✅ ऐसा करें
-const { publishStatus } = useIntlayer("my_key");
+const { publishStatus } = useIntlayer("my-key");
 
 return <p>{publishStatus(publishType)}</p>;
 ```
@@ -125,7 +125,7 @@ import type { FC } from "react";
 import { useIntlayer } from "react-intlayer";
 
 const PostStatus: FC = () => {
-  const { publishStatus } = useIntlayer("my_key");
+  const { publishStatus } = useIntlayer("my-key");
 
   return (
     <div>
@@ -166,7 +166,7 @@ import type { FC } from "react";
 import { useIntlayer } from "next-intlayer";
 
 const PostStatus: FC = () => {
-  const { publishStatus } = useIntlayer("my_key");
+  const { publishStatus } = useIntlayer("my-key");
 
   return (
     <div>
@@ -188,7 +188,7 @@ Vue घटकों के भीतर चयन-आधारित साम�
 <script setup lang="ts">
 import { useIntlayer } from "vue-intlayer";
 
-const { publishStatus } = useIntlayer("my_key");
+const { publishStatus } = useIntlayer("my-key");
 </script>
 
 <template>
@@ -208,7 +208,7 @@ Svelte घटकों के भीतर चयन-आधारित सा�
 <script lang="ts">
 import { useIntlayer } from "svelte-intlayer";
 
-const content = useIntlayer("my_key");
+const content = useIntlayer("my-key");
 </script>
 
 <div>
@@ -227,7 +227,7 @@ import type { FC } from "preact";
 import { useIntlayer } from "preact-intlayer";
 
 const PostStatus: FC = () => {
-  const { publishStatus } = useIntlayer("my_key");
+  const { publishStatus } = useIntlayer("my-key");
 
   return (
     <div>
@@ -250,7 +250,7 @@ import type { Component } from "solid-js";
 import { useIntlayer } from "solid-intlayer";
 
 const PostStatus: Component = () => {
-  const { publishStatus } = useIntlayer("my_key");
+  const { publishStatus } = useIntlayer("my-key");
 
   return (
     <div>
@@ -282,7 +282,7 @@ import { useIntlayer } from "angular-intlayer";
   `,
 })
 export class PostStatusComponent {
-  content = useIntlayer("my_key");
+  content = useIntlayer("my-key");
 }
 ```
 
@@ -296,7 +296,7 @@ import { installIntlayer, useIntlayer } from "vanilla-intlayer";
 
 installIntlayer();
 
-const content = useIntlayer("my_key").onChange((newContent) => {
+const content = useIntlayer("my-key").onChange((newContent) => {
   document.getElementById("status")!.textContent =
     newContent.publishStatus("draft");
 });
@@ -316,7 +316,7 @@ document.getElementById("status")!.textContent = content.publishStatus("draft");
 import { insert, select, t, type Dictionary } from "intlayer";
 
 const myPostContent = {
-  key: "my_key",
+  key: "my-key",
   content: {
     publishStatus: select({
       draft: insert(

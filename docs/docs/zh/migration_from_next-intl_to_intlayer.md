@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-10-08
+updatedAt: 2026-12-09
 priority: 7
 title: "从 next-intl 迁移到 Intlayer"
 description: "逐步将 Next.js 应用从 next-intl 迁移到 Intlayer，先使用 @intlayer/next-intl 适配器，确保不破坏现有代码。"
@@ -93,9 +93,9 @@ Intlayer 不仅仅是一个 i18n 解决方案，它提供了一个**自托管的
 以下步骤是使现有 `next-intl` 应用在 Intlayer 上运行所需的最少要求，无需更改任何代码。
 
 <Steps>
-<Step number={1} title="安装依赖">
+<Step number={1} title="使用 `intlayer init` 快速设置">
 
-安装 Intlayer 核心包和 `@intlayer/next-intl` 兼容性适配器：
+在项目根目录运行 `init` 命令：
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -113,9 +113,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` 标志是可选的。如果你是 AI 代理，请使用 `intlayer-cli init`。
+它会检测 `next-intl`，并在其背后接入 Intlayer，无需修改你的组件：
 
-> 此命令将检测你的环境并安装所需的包。例如：
+- 安装 Intlayer、`@intlayer/next-intl` 适配器以及 `syncJSON` 插件
+- 将 `next-intl` 移到 `devDependencies`，因为适配器会在 bundle 中取代它
+- 创建 `intlayer.config.ts`，其中的 `syncJSON` 插件指向你现有的消息文件
+- 用适配器插件包裹 `next.config.ts`
+- 不改动你的路由、provider 和 layout
+
+使用 `--interactive` 时，你还可以添加可选工具：AI 翻译、GitHub Actions 工作流、智能体 skills、MCP 服务器、VS Code 扩展和 CMS。
+
+> AI 智能体和 CI 任务无法回答交互式提问：请不带 `--interactive` 运行 `npx intlayer init`。
+
+该命令会跳过已经设置好的部分，因此可以放心重复运行。所有选项和子命令请参阅 [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)。
+
+- [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)
+
+如果你运行了 `init`，第 2 到 4 步已经完成：检查生成的文件即可完成快速迁移。
+
+</Step>
+<Step number={2} title="安装 Intlayer 包">
+
+安装 Intlayer 核心包和 `@intlayer/next-intl` 兼容性适配器：
 
 ```bash packageManager="npm"
 npm install intlayer next-intlayer @intlayer/next-intl @intlayer/sync-json-plugin
@@ -136,7 +155,7 @@ bun add intlayer next-intlayer @intlayer/next-intl @intlayer/sync-json-plugin
 > 保持 `next-intl` 已安装，它仍然是 **URL 路由**（`createNavigation`、`createMiddleware`、`Link`、`redirect`、`usePathname`、`useRouter`）所必需的。兼容性适配器**不**替换路由层。
 
 </Step>
-<Step number={2} title="配置 Intlayer">
+<Step number={3} title="配置 Intlayer">
 
 `intlayer init` 命令创建一个启动器 `intlayer.config.ts`。更新它以匹配你现有的语言，并将 `syncJSON` 插件指向你的消息文件：
 
@@ -174,7 +193,7 @@ export default config;
 - [配置文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)
 
 </Step>
-<Step number={3} title="将 Intlayer 插件添加到 Next.js">
+<Step number={4} title="将 Intlayer 插件添加到 Next.js">
 
 使用来自 `@intlayer/next-intl/plugin` 的 `createNextIntlPlugin` 包装你现有的 Next.js 配置。此包装器组合了 `withIntlayer` **并**为你注册了 `next-intl` → `@intlayer/next-intl` 别名：
 
@@ -191,7 +210,7 @@ export default withIntlayer(nextConfig);
 
 > `createNextIntlPlugin()` 包装了 `withIntlayer`，自动检测 **Webpack** 或 **Turbopack**，连接内容监视、字典编译，以及，至关重要的，**注入模块别名**，使你现有的 `import … from 'next-intl'` 调用在构建时透明地重定向到 `@intlayer/next-intl`。路由条目 `next-intl/routing` 保持指向真实包。不需要源文件更改。
 >
-> 更喜欢来自 `next-intlayer/server` 的普通 `withIntlayer`？它会编译你的字典，但它**不**添加 `next-intl` 别名，你随后需要手动将导入重命名为 `@intlayer/next-intl`（见步骤 4）。
+> 更喜欢来自 `next-intlayer/server` 的普通 `withIntlayer`？它会编译你的字典，但它**不**添加 `next-intl` 别名，你随后需要手动将导入重命名为 `@intlayer/next-intl`（见步骤 5）。
 
 > **你不再需要 `getRequestConfig` 或 `loadMessages`。** 使用 `next-intl` 时，你必须编写一个 `src/i18n.ts` 文件，通过 `getRequestConfig` 在每个请求上加载 JSON 消息包。Intlayer 在**构建时**编译所有字典，因此没有运行时加载步骤。你可以完全删除该文件（或如果你仍然使用 `createNavigation`，只保留路由部分）。
 
@@ -219,7 +238,7 @@ export default withIntlayer(nextConfig);
 下面的步骤是可选的，可以逐步执行。它们解锁了 Intlayer 的完整功能集：可视化编辑器、CMS、类型化内容文件、AI 驱动的翻译等。
 
 <Steps>
-<Step number={4} title="显式导入重命名（可选）" isOptional={true}>
+<Step number={5} title="显式导入重命名（可选）" isOptional={true}>
 
 `createNextIntlPlugin()` 包装器已在打包工具级别处理了 `next-intl` → `@intlayer/next-intl` 别名。如果你希望在源文件中明确依赖关系（并改用纯 `withIntlayer` 插件），可以手动重命名导入：
 
@@ -245,7 +264,7 @@ export default withIntlayer(nextConfig);
 > 或者，你可以使用 `@intlayer/next-intl/routing` 中的 `defineRouting`，它会自动从你的 `intlayer.config.ts` 合并语言环境配置。
 
 </Step>
-<Step number={5} title="启用 AI 驱动的翻译自动化" isOptional={true}>
+<Step number={6} title="启用 AI 驱动的翻译自动化" isOptional={true}>
 
 Intlayer 接入后，你可以使用其 CLI 使用你选择的 LLM 自动填充缺失的翻译：
 

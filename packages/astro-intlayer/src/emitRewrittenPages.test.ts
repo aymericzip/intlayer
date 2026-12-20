@@ -1,11 +1,11 @@
 // @vitest-environment node
 
+import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
 import { mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import type { IntlayerConfig } from '@intlayer/types/config';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { emitRewrittenPages } from './emitRewrittenPages';
 
 const buildConfiguration = (

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-09-27
+updatedAt: 2026-12-07
 priority: 8
 title: "Dictionnaires dynamiques : collections et variantes"
 description: Vue d'ensemble des fonctionnalités de dictionnaires dynamiques d'Intlayer, collections et variantes, pour créer du contenu i18n flexible et piloté à l'exécution.
@@ -15,12 +15,15 @@ slugs:
   - concept
   - dynamic-dictionaries
 history:
-  - version: 9.0.0
-    date: 2026-06-12
-    changes: "Sortie de la fonctionnalité des dictionnaires dynamiques"
+  - version: 9.10.0
+    date: 2026-12-07
+    changes: "Ajout de l'optimisation du build et du comportement de chargement"
   - version: 9.1.0
     date: 2026-06-26
     changes: "Fusion des enregistrements dynamiques dans les variantes, `variant` accepte désormais une chaîne ou un objet"
+  - version: 9.0.0
+    date: 2026-06-12
+    changes: "Sortie de la fonctionnalité des dictionnaires dynamiques"
 author: aymericzip
 ---
 

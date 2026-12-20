@@ -101,6 +101,27 @@ const readLocale = (
 };
 
 export const legalEntry = {
+  './legal/en/about.md': {
+    en: readLocale('about.md', 'en'),
+    es: readLocale('about.md', 'es'),
+    ru: readLocale('about.md', 'ru'),
+    ja: readLocale('about.md', 'ja'),
+    fr: readLocale('about.md', 'fr'),
+    ko: readLocale('about.md', 'ko'),
+    zh: readLocale('about.md', 'zh'),
+    de: readLocale('about.md', 'de'),
+    ar: readLocale('about.md', 'ar'),
+    it: readLocale('about.md', 'it'),
+    'en-GB': readLocale('about.md', 'en-GB'),
+    pt: readLocale('about.md', 'pt'),
+    hi: readLocale('about.md', 'hi'),
+    tr: readLocale('about.md', 'tr'),
+    pl: readLocale('about.md', 'pl'),
+    id: readLocale('about.md', 'id'),
+    vi: readLocale('about.md', 'vi'),
+    uk: readLocale('about.md', 'uk'),
+    'he-IL': readLocale('about.md', 'he-IL'),
+  } as unknown as Record<LocalesValues, Promise<string>>,
   './legal/en/privacy_notice.md': {
     en: readLocale('privacy_notice.md', 'en'),
     es: readLocale('privacy_notice.md', 'es'),

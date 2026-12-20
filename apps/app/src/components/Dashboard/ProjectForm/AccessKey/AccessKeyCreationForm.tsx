@@ -114,7 +114,7 @@ export const AccessKeyCreationForm: FC<AccessKeyCreationFormProps> = ({
   ];
 
   const AccessKeyCreationSchema = useAccessKeyCreationSchema(permissions);
-  const { form, isSubmitting } = useForm(AccessKeyCreationSchema, {
+  const form = useForm(AccessKeyCreationSchema, {
     defaultValues: { grants: getDefaultGrants(permissions) },
   });
 
@@ -169,8 +169,7 @@ export const AccessKeyCreationForm: FC<AccessKeyCreationFormProps> = ({
 
   return (
     <Form
-      schema={AccessKeyCreationSchema}
-      {...form}
+      form={form}
       className="flex min-w-64 flex-col"
       autoComplete={false}
       onSubmitSuccess={onSubmitSuccess}
@@ -317,7 +316,7 @@ export const AccessKeyCreationForm: FC<AccessKeyCreationFormProps> = ({
         type="submit"
         label={createAccessKeyButton.label.value}
         color="text"
-        isLoading={isSubmitting || isPending}
+        isLoading={isPending}
         className="w-full"
       >
         {createAccessKeyButton.text.value}

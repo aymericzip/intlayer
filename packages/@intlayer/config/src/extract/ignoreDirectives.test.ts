@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { getExtractionIgnoreDirectives } from './ignoreDirectives';
 
 /** Offset of the first occurrence of `needle` in `source`. */

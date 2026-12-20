@@ -1,5 +1,4 @@
 {
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["typescript", "unicorn", "oxc", "react", "jsx-a11y"],
   "categories": {
     "correctness": "error"
@@ -11,6 +10,7 @@
   },
   "ignorePatterns": [
     "**/routeTree.gen.ts",
+    "**/next-env.d.ts",
     "**/out",
     "**/dist",
     "**/.next",
@@ -54,6 +54,7 @@
     "jsx-a11y/role-has-required-aria-props": "warn",
     "jsx-a11y/role-supports-aria-props": "warn",
     "unicorn/no-useless-fallback-in-spread": "off",
+    "unicorn/no-new-array": "warn",
     "react/set-state-in-effect": "warn",
     "react/refs": "warn",
     "react/immutability": "warn",
@@ -68,5 +69,42 @@
     "jsx-a11y/label-has-associated-control": "warn",
     "jsx-a11y/no-noninteractive-element-interactions": "warn",
     "jsx-a11y/no-static-element-interactions": "warn"
-  }
+  },
+  "overrides": [
+    {
+      "files": [
+        "examples/astro-app/src/components/solid/**/*.tsx",
+        "examples/*solid-app/**/*.tsx",
+        "packages/solid-intlayer/**/*.tsx"
+      ],
+      "rules": {
+        "react/jsx-key": "off"
+      }
+    },
+    {
+      "files": ["packages/@intlayer/design-system/src/**/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@intlayer/design-system",
+                  "@intlayer/design-system/*"
+                ],
+                "message": "Import the source module relatively: a self-import makes tsdown emit a second copy of it under dist/esm/dist that the intlayer optimizer does not rewrite."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/@intlayer/design-system/src/**/*.stories.tsx"],
+      "rules": {
+        "no-restricted-imports": "off"
+      }
+    }
+  ]
 }

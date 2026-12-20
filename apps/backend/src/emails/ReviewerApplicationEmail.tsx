@@ -13,7 +13,7 @@ import {
   Section,
   Tailwind,
   Text,
-} from '@react-email/components';
+} from 'react-email';
 
 export type ReviewerApplicationEmailProps = {
   username: string;
@@ -252,3 +252,4 @@ export const ReviewerApplicationEmailPL = ReviewerApplicationEmailEN;
 export const ReviewerApplicationEmailID = ReviewerApplicationEmailEN;
 export const ReviewerApplicationEmailVI = ReviewerApplicationEmailEN;
 export const ReviewerApplicationEmailUK = ReviewerApplicationEmailEN;
+export const ReviewerApplicationEmailHE_IL = ReviewerApplicationEmailEN;

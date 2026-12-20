@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-01-02
-updatedAt: 2025-10-29
+updatedAt: 2026-12-10
 priority: 8
 title: "Automatyzacja tłumaczeń JSON next-intl z Intlayer"
 description: Automatyzuj tłumaczenia JSON za pomocą Intlayer i next-intl dla lepszej internacjonalizacji w aplikacjach Next.js.
@@ -58,10 +58,6 @@ Ten przewodnik pokazuje, jak wykorzystać zaawansowany system deklaracji treści
 > Aby zrozumieć, skąd wzięły się te biblioteki, przeczytaj historię i18n w JavaScript.
 
 - [Historia i18n w JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/pl/history_of_i18n.md)
-
-## Spis treści
-
-<TOC/>
 
 ## Przewodnik krok po kroku, jak skonfigurować Intlayer z next-intl
 

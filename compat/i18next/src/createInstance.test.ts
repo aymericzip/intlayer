@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'bun:test';
 
 const mockConfig = vi.hoisted(() => ({
   editor: { enabled: false },
@@ -19,6 +19,8 @@ vi.mock('@intlayer/dictionaries-entry', () => ({
     translation: {},
     custom: {},
     flatKeys: {},
+    app: {},
+    common: {},
   })),
 }));
 
@@ -41,6 +43,20 @@ vi.mock('@intlayer/core/interpreter', async (importOriginal) => ({
     if (ns === 'custom') {
       return {
         hello: 'Hello!',
+      };
+    }
+    if (ns === 'app') {
+      return {
+        title: 'Dashboard',
+        greeting: 'Hello {{name}}',
+        rawGreeting: 'Hello {{-name}}',
+        userGreeting: 'Hi {{user.name}}',
+      };
+    }
+    if (ns === 'common') {
+      return {
+        title: 'Common title',
+        actions: { save: 'Save' },
       };
     }
     if (ns === 'flatKeys') {
@@ -172,5 +188,268 @@ describe('i18next createInstance compatibility layer', () => {
     );
     expect(i18n.t('flatKeys:resultsTable.bundleSize')).toBe('Bundle Size');
     expect(i18n.t('flatKeys:hero.viewResults')).toBe('View Results');
+  });
+});
+
+describe('i18next createInstance fallbackNS', () => {
+  const options = {
+    lng: 'en',
+    ns: ['app', 'common'],
+    defaultNS: 'app',
+    fallbackNS: 'common',
+  };
+
+  it('resolves a key that only exists in the fallback namespace', async () => {
+    const i18n = createInstance(options);
+    await i18n.init(options);
+
+    expect(i18n.t('actions.save')).toBe('Save');
+    expect(i18n.exists('actions.save')).toBe(true);
+    expect(i18n.getFixedT(null, 'app')('actions.save')).toBe('Save');
+  });
+
+  it('accepts an array of fallback namespaces', async () => {
+    const i18n = createInstance({
+      ...options,
+      fallbackNS: ['custom', 'common'],
+    });
+    await i18n.init();
+
+    expect(i18n.t('actions.save')).toBe('Save');
+    expect(i18n.t('hello')).toBe('Hello!');
+  });
+
+  it('prefers the requested namespace over the fallback', async () => {
+    const i18n = createInstance(options);
+    await i18n.init();
+
+    expect(i18n.t('title')).toBe('Dashboard');
+  });
+
+  it('applies the fallback after an `ns:` prefix and the `ns` option', async () => {
+    const i18n = createInstance(options);
+    await i18n.init();
+
+    expect(i18n.t('custom:actions.save')).toBe('Save');
+    expect(i18n.t('actions.save', { ns: 'custom' })).toBe('Save');
+  });
+
+  it('reads fallbackNS passed to init() only', async () => {
+    const i18n = createInstance();
+    await i18n.init(options);
+
+    expect(i18n.t('actions.save')).toBe('Save');
+    expect(i18n.options.fallbackNS).toBe('common');
+  });
+
+  it('still echoes the key when no namespace has it', async () => {
+    const i18n = createInstance(options);
+    await i18n.init();
+
+    expect(i18n.t('actions.delete')).toBe('actions.delete');
+  });
+});
+
+describe('i18next createInstance namespaces', () => {
+  it('tries every namespace of an `ns` option array', async () => {
+    const i18n = createInstance({ lng: 'en', defaultNS: 'app' });
+    await i18n.init();
+
+    expect(i18n.t('actions.save', { ns: ['app', 'common'] })).toBe('Save');
+  });
+
+  it('tries every namespace of a `defaultNS` array', async () => {
+    const i18n = createInstance({ lng: 'en', defaultNS: ['app', 'common'] });
+    await i18n.init();
+
+    expect(i18n.t('actions.save')).toBe('Save');
+  });
+
+  it('derives the default namespace from the `ns` given to init()', async () => {
+    const i18n = createInstance({ lng: 'en', defaultNS: 'translation' });
+    await i18n.init({ ns: 'custom' });
+
+    expect(i18n.t('hello')).toBe('Hello!');
+  });
+});
+
+describe('i18next createInstance escapeValue', () => {
+  const name = '<b>x</b>';
+
+  it('escapes interpolated values by default, like i18next', async () => {
+    const i18n = createInstance({ lng: 'en', defaultNS: 'app' });
+    await i18n.init();
+
+    expect(i18n.t('greeting', { name })).toBe('Hello &lt;b&gt;x&lt;/b&gt;');
+    expect(i18n.t('userGreeting', { user: { name: 'A & B' } })).toBe(
+      'Hi A &amp; B'
+    );
+    expect(i18n.t('missing', { defaultValue: 'Hi {{name}}', name })).toBe(
+      'Hi &lt;b&gt;x&lt;/b&gt;'
+    );
+  });
+
+  it('leaves `{{- name}}` placeholders unescaped', async () => {
+    const i18n = createInstance({ lng: 'en', defaultNS: 'app' });
+    await i18n.init();
+
+    expect(i18n.t('rawGreeting', { name })).toBe('Hello <b>x</b>');
+  });
+
+  it('does not escape with `interpolation.escapeValue: false`', async () => {
+    const i18n = createInstance({ lng: 'en', defaultNS: 'app' });
+    await i18n.init({ interpolation: { escapeValue: false } });
+
+    expect(i18n.t('greeting', { name })).toBe('Hello <b>x</b>');
+  });
+
+  it('lets a t() call turn escaping off', async () => {
+    const i18n = createInstance({ lng: 'en', defaultNS: 'app' });
+    await i18n.init();
+
+    expect(
+      i18n.t('greeting', { name, interpolation: { escapeValue: false } })
+    ).toBe('Hello <b>x</b>');
+  });
+});
+
+describe('i18next createInstance selectors', () => {
+  it('resolves selector keys in t(), exists() and getFixedT()', async () => {
+    const i18n = createInstance({ lng: 'en' });
+    await i18n.init();
+    const t = i18n.t as unknown as (key: unknown, options?: object) => string;
+
+    expect(t(($: { goodbye: string }) => $.goodbye)).toBe('Goodbye!');
+    expect(
+      t([
+        ($: { missing: string }) => $.missing,
+        ($: { goodbye: string }) => $.goodbye,
+      ])
+    ).toBe('Goodbye!');
+    expect(
+      (i18n.exists as unknown as (key: unknown) => boolean)(
+        ($: { goodbye: string }) => $.goodbye
+      )
+    ).toBe(true);
+
+    const fixedT = i18n.getFixedT('en', 'common') as unknown as (
+      key: unknown
+    ) => string;
+    expect(fixedT(($: { actions: { save: string } }) => $.actions.save)).toBe(
+      'Save'
+    );
+
+    const prefixedT = (
+      i18n.getFixedT as unknown as (
+        language: string,
+        namespace: string,
+        keyPrefix: unknown
+      ) => (key: unknown) => string
+    )('en', 'common', ($: { actions: object }) => $.actions);
+    expect(prefixedT(($: { save: string }) => $.save)).toBe('Save');
+  });
+});
+
+describe('i18next createInstance instance members', () => {
+  it('counts listeners in observers and calls `*` listeners with the event', async () => {
+    const i18n = createInstance();
+    const calls: unknown[][] = [];
+    const listener = (...args: unknown[]) =>
+      calls.push(['languageChanged', ...args]);
+    const wildcard = (...args: unknown[]) => calls.push(['*', ...args]);
+
+    i18n.on('languageChanged', listener);
+    i18n.on('languageChanged', listener);
+    i18n.on('*', wildcard);
+    const { observers } = i18n as unknown as {
+      observers: Record<string, Map<unknown, number>>;
+    };
+    expect(observers.languageChanged?.get(listener)).toBe(2);
+
+    await i18n.changeLanguage('fr');
+    expect(calls).toEqual([
+      ['languageChanged', 'fr', 'en'],
+      ['languageChanged', 'fr', 'en'],
+      ['*', 'languageChanged', 'fr', 'en'],
+    ]);
+
+    i18n.off('languageChanged', listener);
+    expect(observers.languageChanged?.has(listener)).toBe(false);
+  });
+
+  it('keeps the options as passed in userOptions', async () => {
+    const i18n = createInstance({ lng: 'en', ns: ['app'] });
+    await i18n.init({ fallbackNS: 'common' });
+
+    expect((i18n as unknown as { userOptions: object }).userOptions).toEqual({
+      lng: 'en',
+      ns: ['app'],
+      fallbackNS: 'common',
+    });
+    expect(i18n.options.defaultNS).toBe('app');
+  });
+
+  it('applies the hydrated language once and skips clones', async () => {
+    const i18n = createInstance({ lng: 'en' });
+    await i18n.init();
+    const hydrate = (instance: object, language: string) =>
+      (
+        instance as {
+          hydrate: (resources: undefined, language: string) => unknown;
+        }
+      ).hydrate(undefined, language);
+
+    hydrate(i18n, 'fr');
+    expect(i18n.language).toBe('fr');
+    hydrate(i18n, 'en');
+    expect(i18n.language).toBe('fr');
+
+    const clone = i18n.cloneInstance({ lng: 'en' });
+    hydrate(clone, 'fr');
+    expect(clone.language).toBe('en');
+  });
+
+  it('sets resolvedLanguage until the next language change', async () => {
+    const i18n = createInstance({ lng: 'en' });
+    const setResolvedLanguage = (language: string) =>
+      (
+        i18n as unknown as { setResolvedLanguage: (language: string) => void }
+      ).setResolvedLanguage(language);
+
+    setResolvedLanguage('cimode');
+    expect(i18n.resolvedLanguage).toBe('en');
+    setResolvedLanguage('fr');
+    expect(i18n.resolvedLanguage).toBe('fr');
+
+    await i18n.changeLanguage('en');
+    expect(i18n.resolvedLanguage).toBe('en');
+  });
+
+  it('routes logs through a logger module registered with use()', async () => {
+    const output: unknown[][] = [];
+    const i18n = createInstance();
+    i18n.use({
+      type: 'logger',
+      log: (args: unknown[]) => output.push(['log', ...args]),
+      warn: (args: unknown[]) => output.push(['warn', ...args]),
+      error: (args: unknown[]) => output.push(['error', ...args]),
+    } as never);
+    const { logger } = i18n as unknown as {
+      logger: {
+        log: (...args: unknown[]) => void;
+        error: (...args: unknown[]) => void;
+      };
+    };
+
+    await i18n.init();
+    logger.log('hidden without debug');
+    logger.error('always\nshown');
+    await i18n.init({ debug: true });
+    logger.log('now shown');
+
+    expect(output).toEqual([
+      ['error', 'i18next: always shown'],
+      ['log', 'i18next: now shown'],
+    ]);
   });
 });

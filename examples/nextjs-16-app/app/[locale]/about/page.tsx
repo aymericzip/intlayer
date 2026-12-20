@@ -13,11 +13,14 @@ const AboutPageContent = () => {
   );
 };
 
-const AboutPage: NextPageIntlayer = () => (
-  <Suspense fallback={<div>Loading...</div>}>
-    <LocaleSwitcher />
-    <AboutPageContent />
-  </Suspense>
-);
+const AboutPage: NextPageIntlayer = () => {
+  const content = useIntlayer('about-page');
+  return (
+    <Suspense fallback={<div>{content.loading}</div>}>
+      <LocaleSwitcher />
+      <AboutPageContent />
+    </Suspense>
+  );
+};
 
 export default AboutPage;

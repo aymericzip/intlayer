@@ -1,13 +1,16 @@
 ---
 createdAt: 2025-12-18
-updatedAt: 2026-09-27
+updatedAt: 2026-12-10
 priority: 8
-title: "Alternatif open source untuk Crowdin dalam lokalisasi"
-description: "Crowdin dibandingkan dengan Intlayer, sistem manajemen terjemahan open source: alur kerja, integrasi developer, terjemahan AI, dan harga."
+title: "Alternatif Crowdin Open Source untuk Aplikasi JavaScript"
+description: "Mencari alternatif Crowdin yang lebih murah? Intlayer open source, bisa di-self-host gratis, dan menerjemahkan dengan API key AI milik Anda sendiri."
 keywords:
-  - L10n
+  - alternatif crowdin
+  - alternatif crowdin terbaik
+  - alternatif crowdin open source
+  - harga crowdin
+  - crowdin vs lokalise
   - TMS
-  - Crowdin
 slugs:
   - blog
   - l10n-platform-alternative
@@ -17,66 +20,175 @@ history:
     date: 2025-12-18
     changes: Versi awal
 author: aymericzip
+youtubeVideo: https://www.youtube.com/watch?v=UDDTnirwi_4
 ---
 
-# Alternatif Open-Source L10N untuk Crowdin (TMS)
+# Alternatif Crowdin open source untuk aplikasi JavaScript
 
-## Daftar Isi
+Crowdin adalah sistem manajemen terjemahan (TMS) yang matang. Crowdin bisa membaca hampir semua format file, memiliki komunitas penerjemah yang besar, dan gratis untuk proyek open source publik. Jika Anda melokalkan aplikasi mobile, backend PHP, dan pusat bantuan di satu tempat, Crowdin sulit digantikan.
+
+Halaman ini membahas kasus yang lebih sempit: aplikasi JavaScript atau TypeScript yang sebagian besar terjemahannya kini dihasilkan model AI, lalu diperiksa oleh developer. Dalam kasus itu, TMS yang di-host menambah langkah sinkronisasi, tagihan per kata, dan salinan kedua konten Anda di samping kode.
+
+## Daftar isi
 
 <TOC/>
 
-## Sistem Manajemen Terjemahan
+## Jawaban singkat
 
-Sistem Manajemen Terjemahan (TMS) adalah platform perangkat lunak yang dirancang untuk mengotomatisasi dan menyederhanakan proses terjemahan dan lokalisasi (L10n). Secara tradisional, sebuah TMS berfungsi sebagai pusat di mana konten diunggah, diorganisir, dan ditugaskan kepada penerjemah manusia. Ia mengelola alur kerja, menyimpan memori terjemahan (untuk menghindari menerjemahkan ulang kalimat yang sama), dan menangani pengiriman berkas terjemahan kembali kepada pengembang atau manajer konten.
+Tetap gunakan Crowdin jika:
 
-Intinya, secara historis TMS menjadi jembatan antara kode teknis (di mana string berada) dan ahli bahasa manusia (yang memahami konteks budaya).
+- Anda juga menerjemahkan konten non-JavaScript: Android XML, strings iOS, PHP, dokumen Office;
+- penerjemah sukarela atau dari agensi bekerja setiap hari di editor Crowdin;
+- proyek Anda publik dan open source, sehingga tercakup oleh paket Free.
 
-## Crowdin
+Pertimbangkan Intlayer jika:
 
-Crowdin adalah pemain veteran di bidang ini. Didirikan pada 2009, ia muncul pada masa ketika tantangan utama lokalisasi adalah konektivitas. Misinya jelas: menghubungkan copywriter, penerjemah, dan pemilik proyek satu sama lain secara efektif.
+- aplikasi Anda berjalan di React, Next.js, Vue, Nuxt, Svelte, Angular, Solid, atau framework JavaScript lain;
+- AI mengerjakan sebagian besar terjemahan, dan Anda lebih suka membayar penyedia model daripada platform yang menagih per kata;
+- Anda perlu self-host, atau ingin konten yang bertipe dan direview di dalam codebase.
 
-Selama lebih dari satu dekade, Crowdin telah menjadi standar industri untuk mengelola lokalisasi. Ia menyelesaikan masalah fragmentasi dengan memungkinkan tim mengunggah berkas `.po`, `.xml`, atau `.yaml` dan membuat penerjemah bekerja pada berkas-berkas tersebut melalui antarmuka cloud. Ia membangun reputasinya pada otomasi alur kerja yang solid, memungkinkan perusahaan berkembang dari satu bahasa menjadi sepuluh tanpa tenggelam dalam spreadsheet.
+## Berapa biaya Crowdin
 
-## Intlayer
+Crowdin menagih berdasarkan hosted words: jumlah kata di file sumber dikalikan jumlah bahasa target. File berisi 500 kata dalam proyek dengan 10 bahasa target memakai 5.000 hosted words.
 
-Intlayer dikenal terutama sebagai solusi i18n, tetapi juga mengintegrasikan sebuah CMS. Berbeda dengan Crowdin, yang terbatas berfungsi sebagai wrapper di sekitar setup i18n Anda yang sudah ada, Intlayer mengendalikan seluruh stack, dari lapisan bundling hingga pengiriman konten jarak jauh, sehingga menghasilkan alur konten yang lebih mulus dan efisien.
+Paket yang tercantum di halaman harga Crowdin pada 10 Desember 2026:
 
-## Mengapa paradigma berubah sejak hadirnya AI?
+| Paket    | Harga (tagihan tahunan) | Hosted words                              |
+| :------- | :---------------------- | :---------------------------------------- |
+| Free     | $0                      | 40.000, satu proyek privat, proyek publik |
+| Pro      | mulai $75/bulan         | 80.000                                    |
+| Team     | mulai $450/bulan        | 500.000                                   |
+| Business | sesuai permintaan       | kustom                                    |
 
-Sementara Crowdin mengoptimalkan alur kerja manusia, munculnya Large Language Models (LLMs) telah secara fundamental menggeser paradigma lokalisasi. Peran copywriter bukan lagi membuat terjemahan dari awal, melainkan meninjau konten yang dihasilkan AI.
+Aplikasi dengan 8.000 kata sumber dalam 10 bahasa sudah memenuhi paket Pro, dan setiap locale baru menambahkan seluruh sumber sekali lagi.
 
-Kenapa? Karena AI 1.000x lebih murah dan secara praktis tak terbatas lebih cepat.
+## Crowdin dan library i18n
 
-Namun, ada keterbatasan. Copywriting bukan hanya tentang terjemahan; ini tentang menyesuaikan pesan dengan budaya dan konteks yang berbeda. Kita tidak menjual iPhone kepada nenek Anda dengan cara yang sama seperti saat menjualnya kepada seorang eksekutif bisnis Tiongkok. Nada, idiom, dan penanda budaya harus berbeda.
+Crowdin mendanai sebagian besar ekosistem i18n JavaScript:
 
-Saat ini, alur kerja yang paling efisien adalah menerjemahkan dan memposisikan halaman Anda secara global dengan menggunakan AI terlebih dahulu. Kemudian, pada fase kedua, Anda menggunakan copywriter manusia untuk mengoptimalkan konten tertentu yang memiliki lalu lintas tinggi guna meningkatkan konversi setelah produk mulai menghasilkan pendapatan.
+- `next-intl` menampilkan Crowdin sebagai partner di README-nya hingga versi 4.15;
+- README Lingui memuat logo partner Crowdin, dan committer paling aktif kedua di proyek itu adalah engineering lead di Crowdin;
+- Crowdin mensponsori maintainer `vue-i18n` di GitHub.
 
-Meskipun pendapatan Crowdin, yang sebagian besar didorong oleh solusi legacy mereka yang telah terbukti, masih berkinerja baik, saya percaya sektor lokalisasi tradisional akan terdampak parah dalam jangka 5 hingga 10 tahun. Model pembayaran per kata atau per seat untuk alat manajemen semakin menjadi usang.
+Crowdin tidak membeli proyek-proyek ini, dan semuanya tetap berlisensi MIT. Pendanaan itu membuat proyek tetap hidup, dan juga memengaruhi roadmap mereka. Crowdin menghasilkan uang dari kata yang disimpan dan diproses di platformnya, jadi library yang menerjemahkan aplikasi Anda secara gratis, di dalam repo Anda, dengan model Anda sendiri, akan bersaing dengan produk utamanya.
 
-## Mengapa Intlayer menjadi alternatif yang baik untuk Crowdin?
+Intlayer tidak menjual apa pun per kata. Perintah `fill` memanggil model dengan key Anda sendiri, dan CMS yang di-self-host adalah kode yang sama dengan versi cloud, tanpa batasan.
 
-Intlayer adalah solusi yang lahir di era AI. Solusi ini dirancang dengan prinsip bahwa pada tahun 2026, terjemahan mentah tidak lagi memiliki nilai intrinsik. Terjemahan menjadi komoditas.
+## Apa yang berbeda dari Intlayer
 
-Oleh karena itu, Intlayer tidak memposisikan dirinya sekadar sebagai TMS, melainkan sebagai solusi **Content Management** yang mengintegrasikan secara mendalam editor visual dan logika internasionalisasi.
+<iframe title="Editor Visual + CMS untuk Aplikasi Web Anda: Penjelasan Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/UDDTnirwi_4?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
-Dengan Intlayer, Anda menghasilkan terjemahan Anda dengan biaya inferensi Anda. Anda tidak terkunci pada model harga sebuah platform; Anda memilih penyedia (OpenAI, Anthropic, Mistral, dll.), Anda memilih modelnya, dan Anda menerjemahkan melalui CI (Continuous Integration), CLI, atau langsung melalui CMS terintegrasi. Ini menggeser nilai dari akses ke penerjemah ke pengelolaan konteks.
+Intlayer berawal sebagai library i18n, lalu tumbuh CMS di sekitarnya. Bagian yang menggantikan TMS:
 
-## Perbandingan berdampingan
+- Setiap komponen mendeklarasikan kontennya dalam file `.content.ts` atau JSON di sebelahnya. Tipe dihasilkan dari konten tersebut, jadi locale yang hilang membuat build gagal, dan tidak ada proyek jarak jauh yang perlu disinkronkan.
+- `npx intlayer fill` menerjemahkan field baru atau yang berubah dengan key OpenAI, Anthropic, Mistral, atau Gemini milik Anda, atau dengan model lokal lewat Ollama atau LM Studio. Anda membayar penyedia secara langsung.
+- CMS dan editor visual dikirim sebagai image Docker, baik satu container all-in-one maupun stack Compose. Semuanya Apache-2.0, tanpa batas kursi, kata, atau proyek.
+- Di editor visual, Anda mengklik teks di aplikasi yang sedang berjalan lalu mengeditnya. Perubahan ditulis kembali ke file konten yang tepat dan melewati review seperti biasa.
+- Di CI, `intlayer test` menampilkan terjemahan yang hilang, dan `intlayer scan` mengaudit halaman yang sudah di-deploy: `hreflang`, link canonical, `<html lang>`, dan berapa banyak konten locale lain yang ikut terkirim di JavaScript.
+- Adaptor kompatibilitas mempertahankan API `next-intl`, `vue-i18n`, Lingui, `react-i18next`, dan `react-intl`, dan file JSON atau PO Anda tetap di tempatnya.
 
-| Fitur             | Crowdin (Legacy TMS)                                       | Intlayer (AI-Native)                                    |
-| :---------------- | :--------------------------------------------------------- | :------------------------------------------------------ |
-| **Filosofi Inti** | Menghubungkan manusia dengan string.                       | Mengelola logika konten & generasi AI.                  |
-| **Model Harga**   | Per seat / tier hosted.                                    | Bayar untuk inferensi Anda sendiri (BYO Key).           |
-| **Integrasi**     | Pertukaran berbasis file (Upload/Download).                | Integrasi kode mendalam (Deklaratif).                   |
-| **Pembaruan**     | Seringkali memerlukan rebuild CI/CD untuk menerapkan teks. | Sinkronisasi instan dengan codebase atau aplikasi live. |
-| **Format File**   | Beragam (.po, .xml, .yaml, dll.).                          | Web modern (JSON, JS, TS).                              |
-| **Pengujian**     | Terbatas.                                                  | CI / CLI.                                               |
-| **Hosting**       | SaaS (kebanyakan).                                         | Open Source & Bisa Di-host Sendiri (Docker).            |
+- [panduan self-hosting](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/self_hosting.md)
+- [editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md)
+- [perintah scan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/scan.md)
+- [adaptor kompatibilitas](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compat/index.md)
 
-Intlayer menawarkan solusi i18n lengkap dan serba ada yang memungkinkan integrasi mendalam terhadap konten Anda. Konten remote Anda dapat disinkronkan langsung dengan codebase atau aplikasi live Anda. Sebagai perbandingan, Crowdin sering kali mengharuskan rebuild aplikasi Anda di pipeline CI/CD untuk memperbarui konten, yang menimbulkan gesekan antara tim penerjemah dan proses deployment.
+## Perbandingan
 
-Selain itu, Intlayer dapat digunakan sebagai Feature Flag atau alat A/B testing, memungkinkan Anda menguji variasi konten secara dinamis, sesuatu yang tidak didukung secara native oleh alat TMS standar seperti Crowdin.
+|                    | Crowdin                                         | Intlayer                                 |
+| :----------------- | :---------------------------------------------- | :--------------------------------------- |
+| Lisensi            | Platform proprietary, CLI dan SDK open source   | Apache-2.0, termasuk CMS dan editor      |
+| Hosting            | Cloud Crowdin                                   | Self-host gratis, atau cloud Intlayer    |
+| Penagihan          | Hosted words, per paket                         | Gratis jika self-host, hanya biaya model |
+| Terjemahan AI      | Bawaan, dalam paket Crowdin                     | Key Anda sendiri atau model lokal        |
+| Sumber kebenaran   | Proyek Crowdin, disinkronkan dengan repo        | Repo, opsional CMS                       |
+| Keamanan tipe      | Bergantung pada library i18n Anda               | Dihasilkan dari konten                   |
+| Edit dalam konteks | Ya                                              | Ya, menulis kembali ke file konten       |
+| Format file        | Puluhan: JSON, XLIFF, PO, Android, iOS, Office… | JSON, PO, `.content.ts`, Markdown        |
+| Platform           | Semua                                           | Hanya framework JavaScript               |
+| Penerjemah manusia | Marketplace vendor dan komunitas                | Reviewer Anda sendiri                    |
+| Audit i18n dan SEO | Tidak                                           | `intlayer scan`, ekstensi Chrome         |
 
-Crowdin mendukung berbagai format file, termasuk tipe legacy seperti `.po`, `.xml`, dan `.yaml`, yang dapat bermanfaat untuk proyek dengan alur kerja yang telah mapan atau sistem yang lebih tua. Sebaliknya, Intlayer bekerja terutama dengan format modern yang berorientasi web seperti `.json`, `.js`, dan `.ts`. Ini berarti Intlayer mungkin tidak kompatibel dengan semua format file legacy, yang perlu dipertimbangkan oleh tim yang bermigrasi dari platform lama.
+## Kekurangan Intlayer
 
-Akhirnya, bagi mereka yang memprioritaskan kedaulatan data dan kontrol, Intlayer bersifat open-source dan dapat di-host sendiri. File Docker tersedia langsung di repository, memberi Anda kepemilikan penuh atas infrastruktur lokalisasi Anda.
+- Hanya mencakup framework JavaScript. Tidak ada dukungan untuk PHP, Ruby, Python, Java, .NET, iOS native, atau Android native. React Native dan Expo didukung.
+- Tidak ada translation memory, pengelola glosarium, atau marketplace vendor. Terminologi dan gaya bahasa ditulis di prompt `applicationContext` pada konfigurasi AI.
+- Self-hosting tidak memerlukan biaya lisensi, tetapi backup, upgrade, server email, dan biaya model menjadi tanggungan Anda.
+- Ekosistemnya lebih kecil. Crowdin punya integrasi bertahun-tahun dengan tool desain, pusat bantuan, dan agensi penerjemahan.
+
+## Pindah dari Crowdin
+
+<Steps>
+<Step number={1} title="Unduh terjemahan Anda untuk terakhir kali">
+
+Jalankan `crowdin download` agar repo Anda berisi versi terbaru setiap locale.
+
+</Step>
+<Step number={2} title="Pertahankan library Anda saat ini">
+
+Instal adaptor kompatibilitas untuk library Anda, atau plugin sinkronisasi JSON atau PO. Komponen dan file pesan tetap seperti semula.
+
+- [plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/plugins/sync-json.md)
+- [plugin sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/plugins/sync-po.md)
+
+</Step>
+<Step number={3} title="Terjemahkan dari mesin Anda, lalu dari CI">
+
+Tambahkan penyedia AI di `intlayer.config.ts`, jalankan `npx intlayer fill`, dan review diff-nya. Setelah itu jalankan perintah yang sama di CI pada setiap pull request.
+
+- [panduan CI/CD](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/CI_CD.md)
+
+</Step>
+<Step number={4} title="Beri editor untuk non-developer jika diperlukan">
+
+Jalankan editor visual untuk konten yang dikelola developer, atau self-host CMS untuk konten yang dikelola tim marketing.
+
+</Step>
+</Steps>
+
+<iframe title="Cara mengotomatisasi terjemahan JSON next-intl Anda menggunakan Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
+
+## Pertanyaan yang sering diajukan
+
+<FAQ>
+
+<Question title="Apakah Crowdin open source?">
+
+Tidak. Platformnya proprietary. CLI dan beberapa SDK-nya open source di GitHub, dan proyek open source publik dapat memakai platform tersebut secara gratis.
+
+</Question>
+
+<Question title="Apakah ada alternatif Crowdin yang gratis?">
+
+Untuk aplikasi JavaScript, Intlayer yang di-self-host gratis dan tanpa batas penggunaan; Anda hanya membayar penyedia AI. Untuk format file apa pun, Weblate adalah TMS yang sepenuhnya open source di bawah GPL, lebih mirip cara kerja Crowdin. Tolgee bersifat open core: sebagian besar kodenya Apache-2.0, dan fitur enterprise membutuhkan license key.
+
+</Question>
+
+<Question title="Apakah ada alternatif Crowdin yang lebih murah dan memakai AI, bukan penerjemah manusia?">
+
+Ada. Dengan Intlayer, panggilan AI langsung dari mesin atau CI Anda ke penyedia Anda, sehingga biaya terjemahan sama dengan tarif model untuk token, tanpa markup per kata.
+
+</Question>
+
+<Question title="Crowdin atau Lokalise?">
+
+Keduanya TMS yang di-host dan ditagih per kata, dengan cara hitung yang berbeda. Crowdin menghitung hosted words, yaitu kata yang disimpan dikali bahasa target. Lokalise menghitung processed words, yaitu setiap kata yang dibuat atau diperbarui, termasuk oleh AI atau terjemahan mesin. Konten yang stabil lebih untung di model Lokalise, pembaruan yang sering lebih untung di model Crowdin. Lihat [alternatif Lokalise](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/l10n_platform_alternative/Lokalise.md).
+
+- [alternatif Lokalise](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/l10n_platform_alternative/Lokalise.md)
+
+</Question>
+
+<Question title="Bisakah saya tetap memakai next-intl, Lingui, atau vue-i18n?">
+
+Bisa. Adaptor kompatibilitas mempertahankan API-nya, jadi Anda bisa mengadopsi CLI, editor, dan CMS lebih dulu, lalu memindahkan komponen nanti jika mau.
+
+</Question>
+
+</FAQ>
+
+## Bacaan lanjutan
+
+- [Alternatif Phrase](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/l10n_platform_alternative/phrase.md)
+- [Alternatif Lokalise](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/l10n_platform_alternative/Lokalise.md)
+- [Mengotomatisasi terjemahan di CI/CD](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/i18n_in_ci_cd_pipelines.md)
+- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_CMS.md)
+- [Library i18n terbaik untuk React](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/how_to_pick_react_i18n_library.md)

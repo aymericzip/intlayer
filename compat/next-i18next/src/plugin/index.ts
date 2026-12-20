@@ -1,12 +1,19 @@
 import { createRequire } from 'node:module';
 import { dirname, join, relative, resolve, sep } from 'node:path';
-import { REACT_I18NEXT_CALLERS } from '@intlayer/config/callers';
+import {
+  I18NEXT_CALLERS,
+  REACT_I18NEXT_CALLERS,
+} from '@intlayer/config/callers';
 import * as ANSIColors from '@intlayer/config/colors';
 import { colorize, getAppLogger } from '@intlayer/config/logger';
 import { getConfiguration } from '@intlayer/config/node';
 import { runOnce } from '@intlayer/engine/utils';
 import type { NextConfig } from 'next';
 import { withIntlayer } from 'next-intlayer/server';
+import {
+  NEXT_I18NEXT_CONFIG_ENV_KEY,
+  readNextI18nextRuntimeOptions,
+} from './readNextI18nextConfig';
 
 /**
  * `require` that works in both the CJS and ESM builds of this plugin.
@@ -15,13 +22,47 @@ import { withIntlayer } from 'next-intlayer/server';
  */
 const compatRequire = createRequire(import.meta.url);
 
+/** next-i18next export subpaths, each served by the same compat subpath. */
+const NEXT_I18NEXT_SUBPATHS = [
+  'client',
+  'icu',
+  'middleware',
+  'mf2',
+  'pages',
+  'pages/serverSideTranslations',
+  'proxy',
+  'server',
+] as const;
+
+/** react-i18next export subpaths, each served by the same compat subpath. */
+const REACT_I18NEXT_SUBPATHS = [
+  'IcuTransWithoutContext',
+  'initReactI18next',
+  'TransWithoutContext',
+] as const;
+
 /**
- * Maps each original import specifier (next-i18next, react-i18next, i18next) to
- * the `@intlayer/*` specifier that should serve it instead.
+ * Maps each original import specifier (next-i18next, react-i18next, i18next)
+ * and export subpath to the `@intlayer/*` specifier that serves it instead.
+ *
+ * `next-i18next/serverSideTranslations` is the v15 location of
+ * `next-i18next/pages/serverSideTranslations`.
  */
 const ALIAS_ENTRIES: { request: string; replacement: string }[] = [
   { request: 'next-i18next', replacement: '@intlayer/next-i18next' },
+  ...NEXT_I18NEXT_SUBPATHS.map((subpath) => ({
+    request: `next-i18next/${subpath}`,
+    replacement: `@intlayer/next-i18next/${subpath}`,
+  })),
+  {
+    request: 'next-i18next/serverSideTranslations',
+    replacement: '@intlayer/next-i18next/pages/serverSideTranslations',
+  },
   { request: 'react-i18next', replacement: '@intlayer/react-i18next' },
+  ...REACT_I18NEXT_SUBPATHS.map((subpath) => ({
+    request: `react-i18next/${subpath}`,
+    replacement: `@intlayer/react-i18next/${subpath}`,
+  })),
   { request: 'i18next', replacement: '@intlayer/i18next' },
 ];
 
@@ -42,6 +83,23 @@ const splitSpecifier = (
   const subpath = specifier.slice(packageName.length);
   return { packageName, exportKey: subpath === '' ? '.' : `.${subpath}` };
 };
+
+/**
+ * Packages Next.js must bundle rather than externalize on the server.
+ *
+ * Pages Router keeps `node_modules` packages external by default, and its
+ * externals handler re-emits the *original* request (`require('next-i18next')`)
+ * even after the alias resolved it, so Node would load the real library at
+ * runtime. Transpiled packages are always bundled, so the alias applies.
+ */
+export const TRANSPILED_PACKAGES: string[] = [
+  ...new Set(
+    ALIAS_ENTRIES.flatMap(({ request, replacement }) => [
+      splitSpecifier(request).packageName,
+      splitSpecifier(replacement).packageName,
+    ])
+  ),
+];
 
 /**
  * Resolve the absolute path of a package export, preferring the ESM (`import`)
@@ -95,8 +153,15 @@ const toTurbopackAlias = (absolutePath: string): string =>
  * A Next.js plugin for next-i18next compat that wraps next-intlayer's plugin
  * and configures resolve aliases so `next-i18next` imports are served by
  * `@intlayer/next-i18next`.
+ *
+ * The i18next options of `next-i18next.config.js` the runtime needs (e.g.
+ * `fallbackNS`) are inlined through `env`, so pages honor them without
+ * passing the config to `appWithTranslation` or `serverSideTranslations`.
+ *
+ * @param i18nConfigPath - Path of the next-i18next config; defaults to
+ * `I18NEXT_DEFAULT_CONFIG_PATH`, then `./next-i18next.config.js`.
  */
-export const createNextI18nPlugin = (_i18nPath?: string) => {
+export const createNextI18nPlugin = (i18nConfigPath?: string) => {
   return async (nextConfig: NextConfig = {}): Promise<NextConfig> => {
     const intlayerConfig = getConfiguration();
     const appLogger = getAppLogger(intlayerConfig);
@@ -125,6 +190,16 @@ export const createNextI18nPlugin = (_i18nPath?: string) => {
       }
     );
 
+    let runtimeI18nextOptions: Record<string, unknown> | undefined;
+    try {
+      runtimeI18nextOptions = readNextI18nextRuntimeOptions(i18nConfigPath);
+    } catch (error) {
+      appLogger(
+        `${colorize('next-i18next.config', ANSIColors.CYAN)} could not be loaded, its options are ignored: ${String(error)}`,
+        { level: 'warn' }
+      );
+    }
+
     const customWebpack = nextConfig.webpack;
 
     const resolvedTargets = ALIAS_ENTRIES.map(({ request, replacement }) => ({
@@ -132,10 +207,12 @@ export const createNextI18nPlugin = (_i18nPath?: string) => {
       absolutePath: resolveEsmPath(replacement),
     }));
 
-    // Webpack resolves aliases from absolute paths.
+    // Webpack resolves aliases from absolute paths. The `$` suffix makes each
+    // key an exact match: a bare `next-i18next` key would also rewrite
+    // `next-i18next/<subpath>` to the unresolvable `<file>/<subpath>`.
     const webpackAlias = Object.fromEntries(
       resolvedTargets.map(({ request, absolutePath }) => [
-        request,
+        `${request}$`,
         absolutePath,
       ])
     );
@@ -165,6 +242,18 @@ export const createNextI18nPlugin = (_i18nPath?: string) => {
     const mergedConfig: NextConfig = {
       ...nextConfig,
       ...aliasConfig,
+      transpilePackages: [
+        ...new Set([
+          ...(nextConfig.transpilePackages ?? []),
+          ...TRANSPILED_PACKAGES,
+        ]),
+      ],
+      env: {
+        ...nextConfig.env,
+        ...(runtimeI18nextOptions && {
+          [NEXT_I18NEXT_CONFIG_ENV_KEY]: JSON.stringify(runtimeI18nextOptions),
+        }),
+      },
       turbopack: {
         ...(nextConfig.turbopack ?? {}),
         resolveAlias: {
@@ -174,8 +263,9 @@ export const createNextI18nPlugin = (_i18nPath?: string) => {
       },
     };
 
+    // `i18next` is aliased too, so its callers (`i18n.getFixedT`) are analysed
     return await withIntlayer(mergedConfig, {
-      compatCallers: REACT_I18NEXT_CALLERS,
+      compatCallers: [...REACT_I18NEXT_CALLERS, ...I18NEXT_CALLERS],
     });
   };
 };

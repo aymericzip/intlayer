@@ -1,11 +1,14 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { enu, gender, insert, plural } from '../transpiler';
 import { i18nextToIntlayerFormatter } from './i18next';
 import { icuToIntlayerFormatter } from './ICU';
 import {
   createMessageResolver,
   interpolateMessage,
+  type MessageArgumentFormatters,
   parseTaggedMessage,
+  restoreTagMarkup,
+  shieldTagMarkup,
   resolveMessage,
   resolveMessageNode,
   resolveMessageNodeToString,
@@ -133,6 +136,33 @@ describe('resolveMessage', () => {
     ).toBe('Hello Aymeric, you have 1 unread message.');
   });
 
+  it('should resolve a gender-like select on its own variable', () => {
+    const message = '{g, select, male {He} other {They}}';
+    expect(resolveMessage(message, { g: 'male' }, 'en', 'icu')).toBe('He');
+    expect(resolveMessage(message, { g: 'x' }, 'en', 'icu')).toBe('They');
+  });
+
+  it('should resolve a plural on a non-default variable', () => {
+    const message = '{n, plural, one {an item} other {items}}';
+    expect(resolveMessage(message, { n: 1 }, 'en', 'icu')).toBe('an item');
+    expect(resolveMessage(message, { n: 3 }, 'en', 'icu')).toBe('items');
+  });
+
+  it('should check `=N` before the CLDR category', () => {
+    const message = '{n, plural, =1 {one exact} one {one cat} other {# cats}}';
+    expect(resolveMessage(message, { n: 1 }, 'en', 'icu')).toBe('one exact');
+    expect(resolveMessage(message, { n: 2 }, 'en', 'icu')).toBe('2 cats');
+    // Russian `one` also covers 21
+    expect(
+      resolveMessage(
+        '{n, plural, =1 {exact} one {# one} other {# other}}',
+        { n: 21 },
+        'ru',
+        'icu'
+      )
+    ).toBe('21 one');
+  });
+
   it('should resolve ICU plural with exact matches', () => {
     expect(
       resolveMessage(
@@ -179,6 +209,30 @@ describe('resolveMessage', () => {
     expect(
       resolveMessage('Hello {{name}}!', { name: 'John' }, 'en', 'i18next')
     ).toBe('Hello John!');
+  });
+
+  it('should print single braces as text in i18next messages', () => {
+    const values = { count: 2, name: 'John', price: 3 };
+
+    for (const message of [
+      '{count, plural, one {# item} other {# items}}',
+      'Hello {name}',
+      'Price: {price, number}',
+    ]) {
+      expect(resolveMessage(message, values, 'en', 'i18next')).toBe(message);
+    }
+    expect(
+      resolveMessage('{name}: {{count}} items', values, 'en', 'i18next')
+    ).toBe('{name}: 2 items');
+  });
+
+  it('should resolve spaced and unescaped i18next interpolation', () => {
+    const values = { name: '&lt;b&gt;', '-name': '<b>' };
+
+    expect(resolveMessage('{{ name }}', values, 'en', 'i18next')).toBe(
+      '&lt;b&gt;'
+    );
+    expect(resolveMessage('{{- name}}', values, 'en', 'i18next')).toBe('<b>');
   });
 
   it('should resolve vue-i18n named interpolation', () => {
@@ -328,7 +382,121 @@ describe('parseTaggedMessage', () => {
     ]);
   });
 
+  it('should nest tags of the same name', () => {
+    expect(parseTaggedMessage('Hello <1>dear <1>John</1></1>!')).toEqual([
+      'Hello ',
+      { tag: '1', children: ['dear ', { tag: '1', children: ['John'] }] },
+      '!',
+    ]);
+  });
+
+  it('should drop attributes and accept self-closing tags with them', () => {
+    expect(parseTaggedMessage('<a href="/x">go</a><br class="y"/>')).toEqual([
+      { tag: 'a', children: ['go'] },
+      { tag: 'br', children: [] },
+    ]);
+  });
+
+  it('should keep unclosed and unmatched tags as text', () => {
+    expect(parseTaggedMessage('a <b>c')).toEqual(['a <b>c']);
+    expect(parseTaggedMessage('a </b> c')).toEqual(['a </b> c']);
+    expect(parseTaggedMessage('<b>x <i>y</b> z')).toEqual([
+      { tag: 'b', children: ['x <i>y'] },
+      ' z',
+    ]);
+    expect(parseTaggedMessage('1 < 2 > 0')).toEqual(['1 < 2 > 0']);
+  });
+
   it('should return a single text token for plain messages', () => {
     expect(parseTaggedMessage('plain text')).toEqual(['plain text']);
+  });
+});
+
+describe('custom argument formatters', () => {
+  const formatters: MessageArgumentFormatters = {
+    currency: (value, { locale, style }) =>
+      new Intl.NumberFormat(locale, {
+        style: 'currency',
+        currency: style ?? 'USD',
+      }).format(Number(value)),
+    upper: (value) => String(value).toUpperCase(),
+  };
+
+  it('formats an unknown argument type with the matching formatter', () => {
+    expect(
+      interpolateMessage(
+        'Total: {price, currency, EUR}',
+        { price: 12 },
+        'en',
+        formatters
+      )
+    ).toBe('Total: €12.00');
+  });
+
+  it('passes no style when the argument has none', () => {
+    expect(
+      interpolateMessage('Hi {name, upper}', { name: 'ada' }, 'en', formatters)
+    ).toBe('Hi ADA');
+  });
+
+  it('never lets a custom formatter override a built-in type', () => {
+    expect(
+      interpolateMessage('{value, number}', { value: 1000 }, 'en', {
+        number: () => 'overridden',
+      })
+    ).toBe('1,000');
+  });
+
+  it('falls back to the raw value when no formatter matches', () => {
+    expect(
+      interpolateMessage('{name, unknown}', { name: 'ada' }, 'en', formatters)
+    ).toBe('ada');
+  });
+
+  it('reaches formatted arguments nested in converted ICU nodes', () => {
+    const node = icuToIntlayerFormatter(
+      '{count, plural, one {# item for {price, currency, EUR}} other {# items for {price, currency, EUR}}}'
+    );
+
+    expect(
+      resolveMessageNodeToString(node, { count: 2, price: 5 }, 'en', formatters)
+    ).toBe('2 items for €5.00');
+  });
+
+  it('is forwarded by createMessageResolver', () => {
+    const resolveIcu = createMessageResolver(icuToIntlayerFormatter);
+
+    expect(
+      resolveIcu('Hi {name, upper}', { name: 'ada' }, 'en', formatters)
+    ).toBe('Hi ADA');
+  });
+});
+
+describe('shieldTagMarkup', () => {
+  it('keeps interpolated markup out of the tag tree', () => {
+    const name = shieldTagMarkup('<b>x</b> & <0>y</0>');
+    const message = interpolateMessage('Hi {{name}}, <link>docs</link>', {
+      name,
+    });
+
+    expect(parseTaggedMessage(message)).toEqual([
+      'Hi <b>x</b> & <0>y</0>, ',
+      { tag: 'link', children: ['docs'] },
+    ]);
+  });
+
+  it('shields plain objects and arrays deeply, nothing else', () => {
+    const date = new Date(0);
+    const element = { $$typeof: Symbol.for('react.element'), props: {} };
+
+    expect(
+      shieldTagMarkup({ user: { name: '<i>' }, list: ['>'], count: 2 })
+    ).toEqual({ user: { name: '\uE000i\uE001' }, list: ['\uE001'], count: 2 });
+    expect(shieldTagMarkup(date)).toBe(date);
+    expect(shieldTagMarkup(element)).toBe(element);
+  });
+
+  it('round-trips through restoreTagMarkup', () => {
+    expect(restoreTagMarkup(shieldTagMarkup('a <b> c'))).toBe('a <b> c');
   });
 });

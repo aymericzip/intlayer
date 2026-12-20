@@ -1,5 +1,5 @@
+import { beforeEach, describe, expect, it, vi } from 'bun:test';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { NavAccordion, NavSectionItem } from './NavSectionItem';
 
 const mockNavigate = vi.fn();
@@ -19,7 +19,8 @@ vi.mock('react-intlayer', () => ({
   usePathname: () => '',
 }));
 
-vi.mock('@intlayer/core/localization', () => ({
+vi.mock('@intlayer/core/localization', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@intlayer/core/localization')>()),
   getLocalizedUrl: (url: string, locale: string) =>
     locale === 'en' ? url : `/${locale}${url}`,
   getPathWithoutLocale: (path: string) => path,

@@ -1,5 +1,5 @@
+import { afterEach, describe, expect, it, vi } from 'bun:test';
 import { get } from 'svelte/store';
-import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@intlayer/config/built', () => {
   const internationalization = { defaultLocale: 'en', locales: ['en', 'fr'] };

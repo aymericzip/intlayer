@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2025-06-29
+updatedAt: 2026-12-08
 priority: 8
 title: "Function fetching: फ़ंक्शन से कंटेंट लोड करें"
 description: "सिंक या असिंक फ़ंक्शन से Intlayer कंटेंट घोषित करें, जैसे बिल्ड के समय API से अनुवाद लाना।"
@@ -38,7 +38,7 @@ Intlayer आपको अपनी सामग्री मॉड्यूल �
 import type { Dictionary } from "intlayer";
 
 const functionContent = {
-  key: "function_content",
+  key: "function-content",
   content: {
     text: () => "यह सामग्री एक फ़ंक्शन द्वारा प्रस्तुत की गई है",
   },
@@ -50,7 +50,7 @@ export default functionContent;
 ```json fileName="**/*.content.json" contentDeclarationFormat="json"
 {
   "$schema": "https://intlayer.org/schema.json",
-  "key": "function_content",
+  "key": "function-content",
   "content": {
     "text": "यह सामग्री एक फ़ंक्शन द्वारा प्रस्तुत की गई है"
   }
@@ -71,13 +71,11 @@ import type { Dictionary } from "intlayer";
 
 const fakeFetch = async (): Promise<string> => {
   // सर्वर से डेटा प्राप्त करने का अनुकरण करने के लिए 200ms प्रतीक्षा करें
-  return await setTimeout(200).then(
-    () => "यह सामग्री सर्वर से प्राप्त की गई है"
-  );
+  return await setTimeout(200).then(() => "यह सामग्री सर्वर से प्राप्त की गई है");
 };
 
 const asyncFunctionContent = {
-  key: "async_function",
+  key: "async-function-content",
   content: { text: fakeFetch },
 } satisfies Dictionary;
 
@@ -98,7 +96,7 @@ JSON फ़ाइल से सामग्री प्राप्त कर�
 import type { Dictionary } from "intlayer";
 
 const remoteContent = {
-  key: "remote_content",
+  key: "remote-content",
   content: {
     externalContent: fetch("https://example.com").then((res) => res.json()),
   },
@@ -122,8 +120,8 @@ import type { FC } from "react";
 import { useIntlayer } from "react-intlayer";
 
 const MyComponent: FC = () => {
-  const functionContent = useIntlayer("function_content");
-  const asyncFunctionContent = useIntlayer("async_function_content");
+  const functionContent = useIntlayer("function-content");
+  const asyncFunctionContent = useIntlayer("async-function-content");
 
   return (
     <div>

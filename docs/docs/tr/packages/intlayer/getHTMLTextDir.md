@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-09-27
+updatedAt: 2026-12-08
 priority: 5
 title: getHTMLTextDir Fonksiyonu Dokümantasyonu | intlayer
 description: "getHTMLTextDir ile bir locale'in yazı yönünü (ltr, rtl veya auto) alın ve HTML'inizin dir niteliğini ayarlayın."
@@ -51,7 +51,7 @@ author: aymericzip
 ### Metin Yönünü Belirleme
 
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
-import { getHTMLTextDir } from "intlayer";
+import { getHTMLTextDir, Locales } from "intlayer";
 
 getHTMLTextDir(Locales.ENGLISH); // Çıktı: "ltr"
 getHTMLTextDir(Locales.FRENCH); // Çıktı: "ltr"

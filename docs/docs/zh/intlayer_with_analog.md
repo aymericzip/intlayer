@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-10-08
+updatedAt: 2026-12-09
 priority: 9
 title: "Analog i18n - 翻译你的应用的完整指南"
 description: "在 Analog 中配置 Intlayer：按组件的类型化内容、语言检测与切换，以及基于 Vite 的 Angular 本地化路由。"
@@ -114,9 +114,9 @@ Intlayer 不仅仅是一个简单的 i18n 解决方案。它还提供了 **支�
 请参阅 GitHub 上的 [Application Template](https://github.com/aymericzip/intlayer-analog-template)。
 
 <Steps>
-<Step number={1} title="安装依赖项">
+<Step number={1} title="使用 `intlayer init` 快速设置">
 
-使用 npm 安装必要的包：
+在项目根目录运行 `init` 命令：
 
 ```bash packageManager="npm"
 npx intlayer init --interactive
@@ -134,9 +134,28 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> `--interactive` 标志是可选的。如果你是 AI 代理，请使用 `intlayer-cli init`。
+它会检测你的框架和包管理器，然后：
 
-> 此命令将检测你的环境并安装所需的包。例如：
+- 安装适合你技术栈的 Intlayer 包
+- 创建配置文件 `intlayer.config.ts`
+- 将 Intlayer 类型添加到 `tsconfig.json`，并将 `.intlayer` 添加到 `.gitignore`
+- 将 `intlayer()` 插件添加到 `vite.config.ts`
+- 如果你的项目使用 ESLint、oxlint 或 Prettier，注册 Intlayer 的 lint 和 Prettier 插件
+
+使用 `--interactive` 时，它还会询问 locale 在 URL 中如何呈现、你如何声明内容，然后让你添加可选工具：AI 翻译、GitHub Actions 工作流、智能体 skills、MCP 服务器、VS Code 扩展和 CMS。
+
+> AI 智能体和 CI 任务无法回答交互式提问：请不带 `--interactive` 运行 `npx intlayer init`。
+
+该命令会跳过已经设置好的部分，因此可以放心重复运行。所有选项和子命令请参阅 [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)。
+
+- [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)
+
+如果你运行了 `init`，第 2 到 4 步已经完成：检查生成的文件，并在 `intlayer.config.ts` 中添加你的 locale，然后继续第 5 步。
+
+</Step>
+<Step number={2} title="安装 Intlayer 包">
+
+使用你的包管理器安装这些包：
 
 ```bash packageManager="npm"
 npm install intlayer angular-intlayer vite-intlayer
@@ -165,7 +184,7 @@ bun add intlayer angular-intlayer vite-intlayer
   将 Intlayer 与 Vite 集成的包。它提供了一个插件来处理内容声明文件，并为最佳性能设置别名。
 
 </Step>
-<Step number={2} title="配置你的项目">
+<Step number={3} title="配置你的项目">
 
 ### 架构
 
@@ -214,7 +233,7 @@ export default config;
 - [配置文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)
 
 </Step>
-<Step number={3} title="在你的 Vite 配置中集成 Intlayer">
+<Step number={4} title="在你的 Vite 配置中集成 Intlayer">
 
 要将 Intlayer 与 Analog 集成，你需要使用 `vite-intlayer` 插件。
 
@@ -241,7 +260,7 @@ export default defineConfig(() => ({
 > `intlayer()` 插件使用 Intlayer 配置 Vite。它处理内容声明文件并为最佳性能设置别名。
 
 </Step>
-<Step number={4} title="声明你的内容">
+<Step number={5} title="声明你的内容">
 
 创建和管理内容声明以存储翻译：
 
@@ -276,7 +295,7 @@ export default appContent;
 - [内容声明文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md)
 
 </Step>
-<Step number={5} title="在你的代码中使用 Intlayer">
+<Step number={6} title="在你的代码中使用 Intlayer">
 
 要在整个 Analog 应用中使用 Intlayer 的国际化功能，你需要在应用配置中提供 Intlayer。
 
@@ -315,7 +334,7 @@ export default class HomeComponent {
 Intlayer 内容作为 `Signal` 返回，所以你通过调用信号来访问值：`content().title`。
 
 </Step>
-<Step number={6} title="更改你的内容的语言" isOptional={true}>
+<Step number={7} title="更改你的内容的语言" isOptional={true}>
 
 要更改内容的语言，你可以使用由 `useLocale` 函数提供的 `setLocale` 函数。这允许你设置应用的语言环境并相应地更新内容。
 
@@ -514,7 +533,7 @@ Analog 是基于 Vite 构建的 Angular 元框架，因此它继承了 Angular �
 </Question>
 <Question title="如何在运行时切换语言？">
 
-第 6 步对此进行了介绍。`useLocale` 公开活动语言环境、声明的语言环境以及持久化选择的设置函数，而 `getLocalizedUrl` 会重写当前路径，使用户在切换后保留在相同路由上。
+第 7 步对此进行了介绍。`useLocale` 公开活动语言环境、声明的语言环境以及持久化选择的设置函数，而 `getLocalizedUrl` 会重写当前路径，使用户在切换后保留在相同路由上。
 
 </Question>
 <Question title="它是否适用于 Analog 服务端渲染 (SSR) 和 Vite？">

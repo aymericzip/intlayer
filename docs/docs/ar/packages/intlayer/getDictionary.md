@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-23
-updatedAt: 2026-09-27
+updatedAt: 2026-12-08
 priority: 5
 title: وثائق دالة getDictionary | intlayer
 description: "استخدم getDictionary لتفسير كائن قاموس تمرّره بنفسك والحصول على محتواه للغة معيّنة مع تطبيق جميع إضافات المحتوى."
@@ -85,7 +85,7 @@ import { getDictionary, t } from "intlayer";
 
 const content = getDictionary(
   {
-    key: "my_key",
+    key: "my-key",
     content: {
       greeting: t({
         ar: "مرحبا",

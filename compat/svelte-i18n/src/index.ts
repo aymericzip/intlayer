@@ -11,7 +11,6 @@ export {
   getLocaleFromNavigator,
   getLocaleFromPathname,
   getLocaleFromQueryString,
-  getMessageFormatter,
   init,
   register,
   unwrapFunctionStore,
@@ -43,3 +42,4 @@ export type {
 } from './types';
 export { type DictionaryMessageStores, useDictionary } from './useDictionary';
 export { useDictionaryDynamic } from './useDictionaryDynamic';
+export { getMessageFormatter } from './getMessageFormatter';

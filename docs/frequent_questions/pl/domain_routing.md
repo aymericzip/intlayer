@@ -55,8 +55,7 @@ Jeśli wszystkie domeny wskazują na ten sam pakiet aplikacji, musisz wykryć ho
 
 ### Dla Next.js
 
-```tsx
-// src/IntlayerProvider.tsx
+```tsx fileName="src/IntlayerProvider.tsx"
 import {
   IntlayerClientProvider,
   type IntlayerClientProviderProps,

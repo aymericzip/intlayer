@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-09-27
+updatedAt: 2026-12-07
 priority: 8
 title: "القواميس الديناميكية: المجموعات والمتغيرات"
 description: نظرة عامة على ميزات القواميس الديناميكية في Intlayer، المجموعات والمتغيرات، لبناء محتوى i18n مرن ومُوجَّه في وقت التشغيل.
@@ -15,12 +15,15 @@ slugs:
   - concept
   - dynamic-dictionaries
 history:
-  - version: 9.0.0
-    date: 2026-06-12
-    changes: "إصدار ميزة القواميس الديناميكية"
+  - version: 9.10.0
+    date: 2026-12-07
+    changes: "إضافة تحسين البناء وسلوك التحميل"
   - version: 9.1.0
     date: 2026-06-26
     changes: "دمج السجلات الديناميكية في المتغيرات، أصبح `variant` يقبل سلسلة نصية أو كائنًا"
+  - version: 9.0.0
+    date: 2026-06-12
+    changes: "إصدار ميزة القواميس الديناميكية"
 author: aymericzip
 ---
 
@@ -28,7 +31,7 @@ author: aymericzip
 
 يدعم Intlayer آليتين للتعبير عن محتوى يتجاوز قاموسًا ثابتًا واحدًا لكل مفتاح. تُعلَن كل منهما عبر **حقل بيانات وصفية على المستوى الأعلى** في ملف المحتوى؛ ولا حاجة إلى دالة تغليف.
 
-| الميزة                                                                                                         | حقل البيانات الوصفية                    | المُحدِّد في `useIntlayer`                      |
+| الميزة                                                                                                         | حقل البيانات الوصفية                    | المُحدِّد في `useIntlayer`                         |
 | -------------------------------------------------------------------------------------------------------------- | --------------------------------------- | ----------------------------------------------- |
 | [المجموعات](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dynamic_dictionaries/collections.md) | `item: N`                               | `{ item: N }`                                   |
 | [المتغيرات](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dynamic_dictionaries/variants.md)    | `variant: "name"` _أو_ `variant: { … }` | `{ variant: "name" }` _أو_ `{ variant: { … } }` |

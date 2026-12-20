@@ -60,6 +60,7 @@ Under the hood:
 - **Interpolation:** Native support for `{{name}}` replacements and `$t(key)` nesting recursively.
 - **Context & Plurals:** Identifies and resolves suffix formats like `key_male` and `key_one`/`key_other` evaluating against standard `Intl.PluralRules`.
 - **Return objects:** The `returnObjects: true` mode safely extracts trees from Intlayer dictionaries.
+- **Typing:** `getFixedT` keys and return types come from your Intlayer dictionaries. Keys from the namespaces declared in i18next's `CustomTypeOptions['fallbackNS']` type-check too.
 
 > To understand where these libraries come from, read the history of JavaScript i18n.
 

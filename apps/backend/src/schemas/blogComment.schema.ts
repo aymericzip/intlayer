@@ -9,6 +9,12 @@ export const blogCommentSchema = new Schema<BlogCommentSchema>(
       required: true,
       index: true,
     },
+    parentId: {
+      type: Schema.Types.ObjectId,
+      ref: 'blogComment',
+      default: null,
+      index: true,
+    },
     authorName: {
       type: String,
       required: true,
@@ -33,6 +39,20 @@ export const blogCommentSchema = new Schema<BlogCommentSchema>(
       enum: ['pending', 'approved', 'rejected'],
       default: 'pending',
       index: true,
+    },
+    isAdminReply: {
+      type: Boolean,
+      default: false,
+    },
+    likeCount: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    likerIds: {
+      type: [String],
+      default: [],
+      select: false,
     },
   },
   {

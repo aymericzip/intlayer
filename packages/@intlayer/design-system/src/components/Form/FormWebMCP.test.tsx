@@ -1,21 +1,20 @@
+import { describe, expect, it } from 'bun:test';
 import { render } from '@testing-library/react';
 import type { FC } from 'react';
-import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { Form, FormInput, getFormWebMCPAttributes, useForm } from './index';
 
 const schema = z.object({ email: z.string() });
 
 const NewsletterForm: FC<{ autoSubmit?: boolean }> = ({ autoSubmit }) => {
-  const { form } = useForm(schema);
+  const form = useForm(schema);
 
   return (
     <Form
-      schema={schema}
       toolName="subscribeToNewsletter"
       toolDescription="Subscribe an email address"
       toolAutoSubmit={autoSubmit}
-      {...form}
+      form={form}
     >
       <FormInput
         name="email"

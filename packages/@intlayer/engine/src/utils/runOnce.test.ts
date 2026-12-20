@@ -1,8 +1,8 @@
+import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import packageJson from '@intlayer/core/package.json' with { type: 'json' };
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { runOnce } from './runOnce';
 
 const delay = (durationMs: number): Promise<void> =>

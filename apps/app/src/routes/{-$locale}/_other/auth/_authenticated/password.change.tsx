@@ -3,7 +3,7 @@ import { App_Auth_ChangePassword } from '@intlayer/design-system/routes';
 import { createFileRoute } from '@tanstack/react-router';
 import {
   defaultLocale,
-  getIntlayerAsync,
+  getIntlayer,
   getLocalizedUrl,
   localeMap,
 } from 'intlayer';
@@ -17,7 +17,7 @@ export const Route = createFileRoute(
   loader: async ({ params }) => {
     const { locale } = params;
 
-    return { content: await getIntlayerAsync('change-password-page', locale) };
+    return { content: await getIntlayer('change-password-page', locale) };
   },
   staleTime: Infinity,
   head: ({ params, loaderData }) => {

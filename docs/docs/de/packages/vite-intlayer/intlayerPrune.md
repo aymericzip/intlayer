@@ -39,8 +39,7 @@ Das `intlayerPrune` Vite-Plugin wird verwendet, um ungenutzte Wörterbücher aus
 
 Enable pruning through your Intlayer config and the main plugin handles everything:
 
-```ts
-// intlayer.config.ts
+```ts fileName="intlayer.config.ts"
 import { defineConfig } from "intlayer";
 
 export default defineConfig({
@@ -50,8 +49,7 @@ export default defineConfig({
 });
 ```
 
-```ts
-// vite.config.ts
+```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import { intlayer } from "vite-intlayer";
 
@@ -64,8 +62,7 @@ export default defineConfig({
 
 Wenn Sie den Plugin-Stack manuell zusammenstellen, teilen `intlayerPrune` und `intlayerMinify` ein `PruneContext`-Objekt, das einmal erstellt und an beide übergeben werden muss:
 
-```ts
-// vite.config.ts
+```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
 import { intlayerPrune, intlayerMinify } from "vite-intlayer";
 import { createPruneContext } from "@intlayer/babel";

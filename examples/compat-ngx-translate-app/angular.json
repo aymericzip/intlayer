@@ -14,12 +14,12 @@
       "prefix": "app",
       "architect": {
         "build": {
-          "builder": "@angular-builders/custom-esbuild:application",
+          "builder": "angular-intlayer:application",
           "options": {
-            "define": {
-              "process.env": "{}"
-            },
-            "plugins": ["./esbuild.plugins.ts"],
+            "plugins": [
+              "./esbuild.plugins.ts",
+              "@intlayer/ngx-translate/esbuild"
+            ],
             "browser": "src/main.ts",
             "tsConfig": "tsconfig.app.json",
             "assets": [
@@ -55,19 +55,7 @@
           "defaultConfiguration": "production"
         },
         "serve": {
-          "builder": "@angular-builders/custom-esbuild:dev-server",
-          "options": {
-            "prebundle": {
-              "exclude": [
-                "intlayer",
-                "angular-intlayer",
-                "@intlayer/ngx-translate",
-                "@ngx-translate/core",
-                "@intlayer/config",
-                "@intlayer/core"
-              ]
-            }
-          },
+          "builder": "angular-intlayer:dev-server",
           "configurations": {
             "production": {
               "buildTarget": "compat-ngx-translate-app:build:production"
@@ -79,7 +67,7 @@
           "defaultConfiguration": "development"
         },
         "test": {
-          "builder": "@angular/build:unit-test"
+          "builder": "angular-intlayer:unit-test"
         }
       }
     }

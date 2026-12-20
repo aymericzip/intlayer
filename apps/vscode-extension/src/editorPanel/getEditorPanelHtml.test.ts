@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { getEditorFrameHtml, getEditorStatusHtml } from './getEditorPanelHtml';
 
 const EDITOR_URL = 'http://localhost:8000';

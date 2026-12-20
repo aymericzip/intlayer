@@ -1,11 +1,20 @@
 import { MarkdownRenderer } from '@intlayer/design-system/mark-down-render';
 import { cn } from '@intlayer/design-system/utils';
-import type { FC, HTMLAttributes } from 'react';
+import type { ComponentProps, FC, HTMLAttributes } from 'react';
 
 export enum ChatBumbleType {
   QUESTION = 'question',
   ANSWER = 'answer',
 }
+
+/**
+ * Stacks the answer's markdown blocks. Without it, paragraphs and code blocks
+ * carry no margin and touch each other.
+ */
+const AnswerMarkdownWrapper: FC<ComponentProps<'div'>> = ({
+  className,
+  ...props
+}) => <div className={cn('flex flex-col gap-4', className)} {...props} />;
 
 type ChatBumbleProps = Omit<HTMLAttributes<HTMLSpanElement>, 'children'> & {
   type: ChatBumbleType;
@@ -28,7 +37,9 @@ export const ChatBumble: FC<ChatBumbleProps> = ({
       {...props}
     >
       {type === ChatBumbleType.ANSWER ? (
-        <MarkdownRenderer>{children}</MarkdownRenderer>
+        <MarkdownRenderer wrapper={AnswerMarkdownWrapper}>
+          {children}
+        </MarkdownRenderer>
       ) : (
         children
       )}

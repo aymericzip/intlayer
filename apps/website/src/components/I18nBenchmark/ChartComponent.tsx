@@ -152,13 +152,16 @@ export const ChartComponent: FC<{
     const resizeObserver = new ResizeObserver(([entry]) => {
       const { width, height } = entry.contentRect;
 
-      if (width === 0 && height === 0) return;
+      if (width === 0 || height === 0) return;
 
       if (chart) {
         chart.resize(width, height);
         return;
       }
 
+      // Without initial dimensions Chart.js defaults to a 2:1 canvas.
+      canvas.width = width;
+      canvas.height = height;
       chart = new Chart(canvas, configuration);
     });
 
@@ -178,7 +181,7 @@ export const ChartComponent: FC<{
         minHeight: data.length * ROW_HEIGHT_PIXELS + AXIS_HEIGHT_PIXELS,
       }}
     >
-      <canvas ref={canvasRef} className="block size-full" />
+      <canvas ref={canvasRef} className="absolute inset-0 block size-full" />
     </div>
   );
 };

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-08-04
+updatedAt: 2026-12-07
 priority: 8
 title: "Varian: uji A/B dan konten alternatif"
 description: "Deklarasikan alternatif konten bernama dengan varian Intlayer untuk uji A/B, banner musiman, feature flag, atau teks khusus pengguna."
@@ -18,18 +18,21 @@ slugs:
   - concept
   - variants
 history:
-  - version: 9.0.0
-    date: 2026-06-12
-    changes: "Rilis fitur varian"
-  - version: 9.1.0
-    date: 2026-06-26
-    changes: "`variant` kini menerima string atau objek, `meta` / record dinamis sebelumnya dideklarasikan sebagai varian objek"
-  - version: 9.1.1
-    date: 2026-07-31
-    changes: "Varian hanya mendeklarasikan kunci yang ditimpanya; varian yang tidak dideklarasikan akan kembali ke entri default"
+  - version: 9.10.0
+    date: 2026-12-07
+    changes: "Dokumentasi berbagi chunk dan pemuatan yang dirender server untuk varian"
   - version: 9.1.2
     date: 2026-08-04
     changes: "Provider menerima prop `variant` ambien; selektor menerima rantai preferensi terurut"
+  - version: 9.1.1
+    date: 2026-07-31
+    changes: "Varian hanya mendeklarasikan kunci yang ditimpanya; varian yang tidak dideklarasikan akan kembali ke entri default"
+  - version: 9.1.0
+    date: 2026-06-26
+    changes: "`variant` kini menerima string atau objek, `meta` / record dinamis sebelumnya dideklarasikan sebagai varian objek"
+  - version: 9.0.0
+    date: 2026-06-12
+    changes: "Rilis fitur varian"
 author: aymericzip
 ---
 
@@ -711,9 +714,9 @@ const dictionary = {
 export default dictionary;
 ```
 
-Lihat [optimasi bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/bundle_optimization.md) untuk detail tentang mode `static`, `dynamic`, dan `fetch`.
+Dalam mode `dynamic`, setiap varian dikirim sebagai chunk sendiri per locale, dan varian dengan konten yang sama (seperti `variant: ["school1", "school2"]`) berbagi satu chunk. Varian yang tidak dideklarasikan oleh key memuat chunk `default`-nya. Pada halaman yang dirender server, varian yang dibaca halaman tiba bersamanya, lihat [optimasi pemuatan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/load_optimization.md).
 
-- [optimasi bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/bundle_optimization.md)
+Lihat [optimasi bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/bundle_optimization.md) untuk detail tentang mode `static`, `dynamic`, dan `fetch`.
 
 ## Kasus penggunaan umum
 

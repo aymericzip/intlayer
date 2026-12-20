@@ -4,6 +4,7 @@ import {
   PRELOADED_DYNAMIC_KEY,
   QUALIFIER_DYNAMIC_TYPES_KEY,
 } from './defaultValues/dictionary';
+import { escapeRegExp } from './utils/escapeRegExp';
 
 /**
  * Matches a generated dynamic entry point, whose layout is
@@ -11,10 +12,6 @@ import {
  * live one directory deeper, under `json/`, and are deliberately excluded.
  */
 export const DYNAMIC_ENTRY_PATTERN = /\/(?<key>[^/]+)\.mjs$/;
-
-/** Escapes a literal path segment for embedding in a regular expression. */
-const escapeRegExp = (value: string): string =>
-  value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /**
  * Builds a filter matching only the generated dynamic entry points, for
@@ -80,17 +77,39 @@ type PackageManifest = {
  * @returns Absolute path to the ESM build, falling back to whatever the
  *   standard resolution yields if the package ever stops publishing one.
  */
-export const resolvePreloadModuleId = (requireFn: NodeRequire): string => {
-  const manifestPath = requireFn.resolve(
-    `${PRELOAD_PACKAGE_NAME}/package.json`
+export const resolvePreloadModuleId = (requireFn: NodeRequire): string =>
+  resolvePackageEsmEntry(
+    requireFn,
+    PRELOAD_PACKAGE_NAME,
+    PRELOAD_PACKAGE_SUBPATH
   );
+
+/**
+ * Resolves a package subpath to the absolute path of its ESM build, reading
+ * the manifest's `import` entry rather than letting `require.resolve` pick the
+ * CommonJS one (see {@link resolvePreloadModuleId}).
+ *
+ * @param requireFn - `require` of a package that depends on `packageName`.
+ * @param packageName - Package to resolve, e.g. `react-intlayer`.
+ * @param subpath - Export subpath, e.g. `./dynamic-entry`.
+ * @returns Absolute path to the ESM build, falling back to the standard
+ *   resolution when the manifest publishes none.
+ */
+export const resolvePackageEsmEntry = (
+  requireFn: NodeJS.Require,
+  packageName: string,
+  subpath: string
+): string => {
+  const manifestPath = requireFn.resolve(`${packageName}/package.json`);
   const manifest = requireFn(manifestPath) as PackageManifest;
-  const subpathExport = manifest.exports?.[PRELOAD_PACKAGE_SUBPATH];
+  const subpathExport = manifest.exports?.[subpath];
 
   const esmEntry =
     typeof subpathExport === 'string' ? subpathExport : subpathExport?.import;
 
-  if (!esmEntry) return requireFn.resolve(PRELOAD_MODULE_SPECIFIER);
+  if (!esmEntry) {
+    return requireFn.resolve(`${packageName}${subpath.slice(1)}`);
+  }
 
   return resolve(dirname(manifestPath), esmEntry);
 };
@@ -129,23 +148,16 @@ const buildPreloadImport = (preloadModuleId: string): string =>
  *
  * A failed load is swallowed: leaving the marker unset drops the read back onto
  * the asynchronous path, where the existing loading state surfaces the error.
+ *
  */
 const PRELOAD_PREAMBLE = [
   '',
-  '// Injected by Intlayer: starts the browsing locale load with this module.',
   'const __intlayerLocale = __intlayerGetPreloadLocale();',
   `const __intlayerLoader = ${DYNAMIC_ENTRY_LOADER_MAP_IDENTIFIER}[__intlayerLocale];`,
-  '',
-  `if (typeof window !== 'undefined' && typeof __intlayerLoader === 'function') {`,
-  '  __intlayerLoader().then(',
-  '    (__intlayerDictionary) => {',
-  `      ${DYNAMIC_ENTRY_LOADER_MAP_IDENTIFIER}['${PRELOADED_DYNAMIC_KEY}'] = {`,
-  '        locale: __intlayerLocale,',
-  '        dictionary: __intlayerDictionary,',
-  '      };',
-  '    },',
-  '    () => undefined',
-  '  );',
+  "if (typeof window !== 'undefined' && typeof __intlayerLoader === 'function') {",
+  '  __intlayerLoader().then((dictionary) => {',
+  `    ${DYNAMIC_ENTRY_LOADER_MAP_IDENTIFIER}['${PRELOADED_DYNAMIC_KEY}'] = { locale: __intlayerLocale, dictionary };`,
+  '  }, () => undefined);',
   '}',
   '',
 ].join('\n');
@@ -169,11 +181,13 @@ export type PreloadTransformResult =
  * @param code - Source of the generated `<key>.mjs` entry point.
  * @param preloadModuleId - Specifier the preamble imports the locale resolver
  *   from, already resolved against the plugin package.
+ * @param runtimeId - Production runtime that tracks the owning chunk, when available.
  * @returns The transformed source, or the reason it was left alone.
  */
 export const addDynamicEntryPreload = (
   code: string,
-  preloadModuleId: string
+  preloadModuleId: string,
+  runtimeId?: string
 ): PreloadTransformResult => {
   // Qualified entry points (collections, variants) expose a nested tree of
   // loaders per locale rather than one loader, so preloading them would have to
@@ -190,7 +204,152 @@ export const addDynamicEntryPreload = (
     return { skipped: 'unrecognized-shape' };
   }
 
+  if (runtimeId) {
+    return {
+      code: [
+        `import { registerDictionaryPreload as __intlayerRegister } from ${JSON.stringify(runtimeId)};`,
+        code,
+        `__intlayerRegister(import.meta.url, ${DYNAMIC_ENTRY_LOADER_MAP_IDENTIFIER});`,
+        '',
+      ].join('\n'),
+    };
+  }
+
   return {
     code: buildPreloadImport(preloadModuleId) + code + PRELOAD_PREAMBLE,
   };
 };
+
+/**
+ * Makes a generated dynamic entry point wait for the browsing locale's chunk
+ * before it finishes evaluating, through `awaitDynamicEntry(loaderMap, key)`
+ * exported by `runtimeId`.
+ *
+ * Meant for bundles whose framework treats a pending async module as "not
+ * loaded yet" rather than as a render that suspends: React Server Components
+ * (Next.js) wait for a client component's async module before rendering it,
+ * and start it on prefetch. The component then reads the dictionary
+ * synchronously and no Suspense fallback is shown. The runtime resolves at once
+ * when the chunk is already available (transferred with the HTML, or loaded).
+ *
+ * Unlike {@link addDynamicEntryPreload}, this awaits at the top level: apply
+ * it only to the browser bundle of such a framework, never to a `React.lazy`
+ * based router, where a late module strands the boundary (see the preamble).
+ *
+ * A qualified entry point (collection, variant) awaits nothing, since its
+ * chunk depends on the call-site selector, but still calls the runtime: it is
+ * what reads the chunks the server streamed with the HTML. A bare import would
+ * be dropped, the runtime's package being free of side effects.
+ *
+ * @param code - Source of the generated `<key>.mjs` entry point.
+ * @param runtimeSpecifier - Specifier of the runtime, as the importer resolves it.
+ * @param key - Dictionary key of the entry point.
+ * @returns The transformed source, or the reason it was left alone.
+ */
+export const addDynamicEntryAwait = (
+  code: string,
+  runtimeSpecifier: string,
+  key: string
+): PreloadTransformResult => {
+  if (!code.includes(`const ${DYNAMIC_ENTRY_LOADER_MAP_IDENTIFIER} =`)) {
+    return { skipped: 'unrecognized-shape' };
+  }
+
+  const awaitKeyword = code.includes(QUALIFIER_DYNAMIC_TYPES_KEY)
+    ? ''
+    : 'await ';
+
+  return {
+    code: [
+      `import { awaitDynamicEntry as __intlayerAwaitDynamicEntry } from ${JSON.stringify(runtimeSpecifier)};`,
+      code,
+      `${awaitKeyword}__intlayerAwaitDynamicEntry(${DYNAMIC_ENTRY_LOADER_MAP_IDENTIFIER}, ${JSON.stringify(key)});`,
+      '',
+    ].join('\n'),
+  };
+};
+
+/**
+ * Chunks a wrapped `import()`'s target loads dictionaries from, as the build
+ * injects them: the URL the paths are relative to (the importing chunk's
+ * `import.meta.url`), the importing chunk's path table (shared by all its
+ * imports), then indexes into it — the dictionary chunks to request per
+ * locale, and the chunks whose entry points the target evaluates.
+ */
+export type DictionaryChunkDependencies = [
+  baseUrl: string,
+  chunkPaths: readonly string[],
+  chunkIndexesByLocale: Record<string, number[]>,
+  entryChunkIndexes: number[],
+];
+
+/**
+ * Generates the client runtime shared by production Vite entry points and
+ * their consumers. Imports wait for the dictionaries registered by their
+ * static dependencies, even when an earlier hover already started the loads.
+ */
+export const buildDictionaryPreloadRuntime = (
+  preloadModuleId: string
+): string => `import { getPreloadLocale } from ${JSON.stringify(preloadModuleId)};
+
+const entriesByChunkUrl = new Map();
+const requestedChunkUrls = new Set();
+
+export const registerDictionaryPreload = (chunkUrl, loaderMap) => {
+  if (typeof window === 'undefined') return;
+  const pendingByLocale = new Map();
+  let requestedLocale;
+
+  const preload = (locale) => {
+    requestedLocale = locale;
+    if (loaderMap['${PRELOADED_DYNAMIC_KEY}']?.locale === locale) return;
+    const pending = pendingByLocale.get(locale);
+    if (pending) return pending;
+    const loader = loaderMap[locale];
+    if (typeof loader !== 'function') return;
+
+    const promise = loader().then((dictionary) => {
+      if (locale === requestedLocale) {
+        loaderMap['${PRELOADED_DYNAMIC_KEY}'] = { locale, dictionary };
+      }
+    }, () => undefined).finally(() => pendingByLocale.delete(locale));
+    pendingByLocale.set(locale, promise);
+    return promise;
+  };
+
+  const entries = entriesByChunkUrl.get(chunkUrl);
+  if (entries) entries.push(preload);
+  else entriesByChunkUrl.set(chunkUrl, [preload]);
+  preload(getPreloadLocale());
+};
+
+export const awaitDictionaryPreloads = (modulePromise, dependencies) => {
+  if (!dependencies || typeof document === 'undefined') return modulePromise;
+  const [baseUrl, chunkPaths, chunkIndexesByLocale, entryChunkIndexes] = dependencies;
+  const toChunkUrl = (chunkIndex) => new URL(chunkPaths[chunkIndex], baseUrl).href;
+  for (const chunkIndex of chunkIndexesByLocale[getPreloadLocale(true)] || []) {
+    const chunkUrl = toChunkUrl(chunkIndex);
+    if (requestedChunkUrls.has(chunkUrl)) continue;
+    requestedChunkUrls.add(chunkUrl);
+    const link = document.createElement('link');
+    link.rel = 'modulepreload';
+    link.crossOrigin = '';
+    link.href = chunkUrl;
+    document.head.appendChild(link);
+  }
+
+  if (entryChunkIndexes.length === 0) return modulePromise;
+  return modulePromise.then((importedModule) => {
+    const preloads = [];
+    const currentLocale = getPreloadLocale(true);
+    for (const chunkIndex of entryChunkIndexes) {
+      const entries = entriesByChunkUrl.get(toChunkUrl(chunkIndex));
+      for (const preload of entries || []) {
+        const pending = preload(currentLocale);
+        if (pending) preloads.push(pending);
+      }
+    }
+    return preloads.length ? Promise.all(preloads).then(() => importedModule) : importedModule;
+  });
+};
+`;

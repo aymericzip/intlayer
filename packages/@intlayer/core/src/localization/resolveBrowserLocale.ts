@@ -72,14 +72,17 @@ let memoizedLocale: LocalesValues | undefined;
  * locale change honest: navigating to another locale's URL loads further
  * chunks with that locale, instead of preloading the old one and silently
  * falling back to an asynchronous read.
+ *
+ * @param refresh - Recheck storage at a navigation boundary. A no-prefix
+ * route can keep the same URL after a locale switch in this or another tab.
  */
-export const getPreloadLocale = (): LocalesValues => {
+export const getPreloadLocale = (refresh = false): LocalesValues => {
   const currentUrl =
     typeof window === 'undefined'
       ? ''
       : window.location.pathname + window.location.search;
 
-  if (memoizedLocale === undefined || memoizedUrl !== currentUrl) {
+  if (refresh || memoizedLocale === undefined || memoizedUrl !== currentUrl) {
     memoizedUrl = currentUrl;
     memoizedLocale = resolveBrowserLocale();
   }

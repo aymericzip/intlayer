@@ -1,6 +1,6 @@
 {
   "name": "svelte-intlayer",
-  "version": "9.8.0",
+  "version": "9.13.0-canary.0",
   "description": "Easily internationalize i18n your Svelte applications with type-safe multilingual content management.",
   "keywords": [
     "data",
@@ -61,26 +61,36 @@
       "svelte": "./dist/format/index.js",
       "default": "./dist/format/index.js"
     },
+    "./navigation": {
+      "types": "./dist/navigation/index.d.ts",
+      "svelte": "./dist/navigation/index.js",
+      "default": "./dist/navigation/index.js"
+    },
+    "./navigation/runtime": {
+      "types": "./dist/navigation/runtime.d.ts",
+      "svelte": "./dist/navigation/runtime.js",
+      "default": "./dist/navigation/runtime.js"
+    },
     "./package.json": "./package.json"
   },
   "scripts": {
     "build": "svelte-package -i src -o dist",
     "build:ci": "svelte-package -i src -o dist",
-    "check": "svelte-check --tsconfig ./tsconfig.types.json",
+    "check:svelte": "svelte-check --tsconfig ./tsconfig.types.json",
     "clean": "bun --bun rimraf ./dist .turbo",
     "dev": "svelte-package -i src -o dist --watch",
-    "format": "oxfmt --check .",
-    "format:fix": "oxfmt .",
-    "lint": "oxlint .",
-    "lint:fix": "oxlint --fix .",
+    "format": "bun fmt --check",
+    "format:fix": "bun fmt",
+    "lint": "bun lint",
+    "lint:fix": "bun lint --fix",
     "prepublish": "cp -f ../../README.md ./README.md",
     "publish": "bun publish || true",
     "publish:canary": "bun publish --access public --tag canary || true",
-    "publish:ci": "bun ../../scripts/publish-package.mjs",
+    "publish:ci": "bun ../../scripts/publish-package.ts",
     "publish:latest": "bun publish --access public --tag latest || true",
-    "test": "bun --bun vitest run",
-    "test:watch": "bun --bun vitest",
-    "typecheck": "tsc --noEmit --project tsconfig.types.json"
+    "test": "bun test --isolate",
+    "test:watch": "bun test --isolate --watch",
+    "typecheck": "bun run check:svelte"
   },
   "dependencies": {
     "@intlayer/api": "workspace:*",
@@ -90,20 +100,19 @@
     "@intlayer/types": "workspace:*"
   },
   "devDependencies": {
-    "@sveltejs/adapter-auto": "8.0.0",
-    "@sveltejs/package": "3.0.0",
-    "@sveltejs/vite-plugin-svelte": "7.3.1",
+    "@sveltejs/adapter-auto": "10.0.0",
+    "@sveltejs/package": "3.0.3",
+    "@sveltejs/vite-plugin-svelte": "7.3.3",
     "@types/node": "^26",
     "@utils/ts-config": "workspace:*",
     "@utils/ts-config-types": "workspace:*",
     "@utils/tsdown-config": "workspace:*",
-    "rimraf": "6.1.4",
-    "svelte": "5.57.3",
-    "svelte-check": "4.7.8",
-    "tsdown": "0.23.7",
-    "typescript": "5.9.3",
-    "vite": "8.3.8",
-    "vitest": "5.1.0"
+    "rimraf": "6.1.5",
+    "svelte": "5.62.0",
+    "svelte-check": "4.8.1",
+    "tsdown": "0.23.11",
+    "typescript": "6.0.3",
+    "vite": "8.4.4"
   },
   "peerDependencies": {
     "svelte": ">=5.0.0"
