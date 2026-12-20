@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-04
+updatedAt: 2026-12-19
 priority: 8
 title: "Paraglide GT tarafından satın alındı: 2027'de geçiş yapmalı mısınız?"
 description: "Paraglide JS artık General Translation'ın parçası. Intlayer'a geçerek mesajları bileşenlerinize taşımayı, compiler ile çıkarmayı ve yalnızca mevcut yerel ayarı yüklemeyi öğrenin."
@@ -196,9 +196,14 @@ const config: IntlayerConfig = {
   },
   compiler: {
     enabled: true,
-    // Write the extracted content next to each component
-    output: ({ fileName, extension }) => `./${fileName}${extension}`,
   },
+  content: [
+    // Write the extracted content next to each component
+    {
+      code: "**/*",
+      content: ({ fileName, extension }) => `./${fileName}${extension}`,
+    },
+  ],
 };
 
 export default config;
@@ -407,9 +412,9 @@ Evet. General Translation, Paraglide'ın ücretsiz ve MIT lisanslı kalacağın�
 
 <Question title="messages/*.json dosyalarını taşımadan tutabilir miyim?">
 
-Kısmen. `format: "icu"` kullanan [syncJSON plugin'i'i](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/plugins/sync-json.md), `messages/{locale}.json` dosyalarını Intlayer sözlükleri olarak okur; basit `{param}` mesajları doğrudan çalışır. Paraglide çoğul varyantlarının yapısı farklıdır ve [`plural()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/plurial.md) ile yeniden yazılmalıdır. Ayrıca sayfa bazlı ayrımı olmayan büyük bir sözlük kalır.
+Kısmen. `format: "icu"` içeren bir [içerik kuralı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) `messages/{locale}.json` dosyalarını Intlayer sözlükleri olarak okur ve basit `{param}` mesajları olduğu gibi çalışır. Paraglide'ın çoğul varyantlarının yapısı farklıdır ve [`plural()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/plurial.md) ile yeniden yazılmaları gerekir. Ayrıca tek bir büyük sözlükle kalırsınız ve sayfa bazında bölmeyi kaybedersiniz.
 
-- [syncJSON plugin'i](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/plugins/sync-json.md)
+- [İçerik kuralları](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md)
 - [`plural()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/plurial.md)
 
 </Question>

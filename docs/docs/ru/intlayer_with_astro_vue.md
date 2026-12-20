@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-04-24
-updatedAt: 2026-12-12
+updatedAt: 2026-12-19
 priority: 9
 title: "Astro + Vue i18n - Полное руководство по переводу вашего приложения"
 description: "Настройка Intlayer в Astro с островами Vue: переведённые компоненты, локализованные маршруты и hreflang, типизированный контент по компонентам."
@@ -20,6 +20,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-astro-template
 applicationShowcase: https://intlayer-astro-template.vercel.app
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Правила контента вместо `contentDir` и `compiler.output`"
   - version: 9.12.0
     date: 2026-12-12
     changes: "Локализованные ссылки: `localizeHref`, `localize` и опция `navigation`"
@@ -292,7 +295,7 @@ const appContent = {
 export default appContent;
 ```
 
-> Ваши объявления контента могут быть определены в любом месте вашего приложения, если они включены в каталог `contentDir` (по умолчанию `./src`) и соответствуют расширению файла объявления контента (по умолчанию `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}`).
+> Ваши декларации контента можно определять в любом месте приложения: читаются все файлы `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` проекта. Чтобы ограничить, где они ищутся, используйте [правила контента](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/content_rules.md).
 
 > Более подробную информацию см. в [документации по объявлению контента](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/content_file.md).
 
@@ -653,19 +656,9 @@ const config: IntlayerConfig = {
     enabled: true,
 
     /**
-     * Определяет путь к выходным файлам
-     */
-    output: ({ fileName, extension }) => `./${fileName}${extension}`,
-
-    /**
      * Указывает, должны ли компоненты сохраняться после преобразования. Таким образом, компилятор можно запустить только один раз для преобразования приложения, а затем удалить.
      */
     saveComponents: false,
-
-    /**
-     * Префикс ключа словаря
-     */
-    dictionaryKeyPrefix: "",
   },
 };
 

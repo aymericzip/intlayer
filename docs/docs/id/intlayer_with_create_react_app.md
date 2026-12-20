@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-12
+updatedAt: 2026-12-19
 priority: 3
 title: "i18n Create React App: panduan terjemahan lengkap"
 description: "Siapkan Intlayer di proyek Create React App: konten bertipe di samping komponen, pengalih bahasa, dan terjemahan yang dimuat per locale."
@@ -18,6 +18,9 @@ slugs:
   - create-react-app
 applicationTemplate: https://github.com/aymericzip/intlayer-react-cra-template
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Gunakan aturan konten sebagai ganti `contentDir` dan `compiler.output`"
   - version: 9.12.0
     date: 2026-12-12
     changes: "Gunakan `localize` untuk link dan navigasi yang dilokalkan"
@@ -254,7 +257,7 @@ const appContent = {
 export default appContent;
 ```
 
-> Deklarasi konten Anda dapat didefinisikan di mana saja dalam aplikasi Anda selama sudah dimasukkan ke dalam direktori `contentDir` (secara default, `./src`). Dan sesuai dengan ekstensi file deklarasi konten (secara default, `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}`).
+> Deklarasi konten Anda dapat didefinisikan di mana saja dalam aplikasi: semua file `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` proyek dibaca. Untuk membatasi di mana file tersebut dicari, gunakan [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md).
 
 > Untuk detail lebih lanjut, lihat [dokumentasi deklarasi konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/content_file.md).
 

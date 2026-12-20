@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 9
 title: "use-intl ile TanStack Start i18n: Kapsamlı 2026 Kurulum Rehberi"
 description: "TanStack Start uygulamanızı use-intl ile yerelleştirin: dil yönlendirmesi, tipli mesajlar, SSR, hreflang, site haritası ve robots.txt, ayrıca gerçek paket boyutu kıyaslama verileri."
@@ -985,22 +985,22 @@ Kıyaslama testi, use-intl kurulumunun en ağır kısmının çalışma zamanın
 - [`@intlayer/use-intl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compat/index.md)
 
 ```bash packageManager="npm"
-npm install @intlayer/use-intl intlayer @intlayer/sync-json-plugin
+npm install @intlayer/use-intl intlayer
 npx intlayer init
 ```
 
 ```bash packageManager="pnpm"
-pnpm add @intlayer/use-intl intlayer @intlayer/sync-json-plugin
+pnpm add @intlayer/use-intl intlayer
 pnpm intlayer init
 ```
 
 ```bash packageManager="yarn"
-yarn add @intlayer/use-intl intlayer @intlayer/sync-json-plugin
+yarn add @intlayer/use-intl intlayer
 yarn intlayer init
 ```
 
 ```bash packageManager="bun"
-bun add @intlayer/use-intl intlayer @intlayer/sync-json-plugin
+bun add @intlayer/use-intl intlayer
 bunx intlayer init
 ```
 
@@ -1017,10 +1017,9 @@ export default defineConfig({
 });
 ```
 
-[JSON senkronizasyon eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/plugins/sync-json.md) sayesinde JSON dosyalarınız doğruluk kaynağı olarak kalır:
+[İçerik kuralları](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) sayesinde JSON dosyalarınız doğruluk kaynağı olarak kalır:
 
 ```ts fileName="intlayer.config.ts"
-import { syncJSON } from "@intlayer/sync-json-plugin";
 import { type IntlayerConfig, Locales } from "intlayer";
 
 const config: IntlayerConfig = {
@@ -1033,18 +1032,18 @@ const config: IntlayerConfig = {
     importMode: "dynamic",
     format: "icu",
   },
-  plugins: [
-    syncJSON({
-      format: "icu",
-      source: ({ locale, key }) => `./messages/${locale}/${key}.json`,
-    }),
+  content: [
+    {
+      format: "next-intl",
+      content: ({ locale, key }) => `./messages/${locale}/${key}.json`,
+    },
   ],
 };
 
 export default config;
 ```
 
-- [JSON senkronizasyon eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/plugins/sync-json.md)
+- [İçerik kuralları](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md)
 
 > Adaptör ayrıca sorunsuz bir geçiş yolu sunar: çalışır hale geldikten sonra bileşenleri tek tek yerel `useIntlayer` API'sine taşıyabilirsiniz. [Intlayer TanStack Start rehberine](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_tanstack.md) göz atın.
 
@@ -1149,7 +1148,7 @@ use-intl çevirileri işler, ancak bunları **oluşturmanıza** yardımcı olmaz
 
 - CI veya birim testlerinde **eksik çevirileri test edin**. [Çevirilerinizi test etme](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/testing.md) sayfasına bakın.
 - Kendi API anahtarınız ve sağlayıcınızla **yapay zeka ile çevirin**: `npx intlayer fill` eksik anahtarları uygulamanızın bağlamıyla çevirir. [Otomatik tamamlama (auto fill)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/autoFill.md) ve [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/index.md) sayfalarına bakın.
-- [JSON senkronizasyon eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/plugins/sync-json.md) ile **JSON dosyalarınızı** doğruluk kaynağı olarak koruyun.
+- [İçerik kuralları](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) ile **JSON dosyalarınızı doğruluk kaynağı olarak tutun**.
 - Geliştirici olmayanların çevirileri güncelleyebilmesi için [görsel editör](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md) ve [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_CMS.md) ile **içeriği görsel olarak düzenleyin**.
 - [MCP sunucusu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/mcp_server.md) ve [ajan yetenekleri (skills)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/agent_skills.md) ile **yapay zeka ajanınıza bağlam sağlayın**.
 - [Scan komutu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/scan.md) ile dağıtılmış sitenizi eksik `hreflang`, yanlış canonical ve dil sızıntılarına karşı **tarayın**.

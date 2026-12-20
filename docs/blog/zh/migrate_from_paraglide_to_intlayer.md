@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-04
+updatedAt: 2026-12-19
 priority: 8
 title: "Paraglide 被 GT 收购：2027 年应该迁移吗？"
 description: "Paraglide JS 已加入 General Translation。了解如何迁移到 Intlayer，将文本写回组件，由编译器提取，并且只加载当前语言。"
@@ -196,9 +196,14 @@ const config: IntlayerConfig = {
   },
   compiler: {
     enabled: true,
-    // Write the extracted content next to each component
-    output: ({ fileName, extension }) => `./${fileName}${extension}`,
   },
+  content: [
+    // Write the extracted content next to each component
+    {
+      code: "**/*",
+      content: ({ fileName, extension }) => `./${fileName}${extension}`,
+    },
+  ],
 };
 
 export default config;
@@ -406,9 +411,9 @@ export const Hero = ({ name }: { name: string }) => {
 
 <Question title="能保留 messages/*.json 而不迁移吗？">
 
-部分可以。[syncJSON 插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-json.md)配合 `format: "icu"`，可将 `messages/{locale}.json` 读取为 Intlayer 字典，简单的 `{param}` 消息可直接使用。Paraglide 复数变体的结构不同，需使用 [`plural()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/plurial.md) 重写。这样仍保留一个大字典，无法按页拆分。
+部分可以。使用 `format: "icu"` 的[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)会把 `messages/{locale}.json` 读取为 Intlayer 字典，简单的 `{param}` 消息可以直接使用。Paraglide 的复数变体结构不同，需要用 [`plural()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/plurial.md) 重写。此外你仍会保留一个大字典，从而失去按页面拆分。
 
-- [syncJSON 插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-json.md)
+- [内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)
 - [`plural()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/plurial.md)
 
 </Question>

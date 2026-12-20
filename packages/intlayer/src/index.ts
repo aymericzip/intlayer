@@ -54,7 +54,6 @@ export type {
 };
 
 import {
-  content,
   /**
    * The editor configuration defined in the configuration.
    */
@@ -100,12 +99,11 @@ const defaultLocale = internationalization.defaultLocale as DeclaredLocales;
  */
 const configuration: Pick<
   IntlayerConfig,
-  'editor' | 'internationalization' | 'log' | 'routing' | 'content'
+  'editor' | 'internationalization' | 'log' | 'routing'
 > = {
   editor,
   internationalization,
   log,
-  content,
   routing,
 };
 

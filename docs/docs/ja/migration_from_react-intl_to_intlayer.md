@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-09
+updatedAt: 2026-12-19
 priority: 7
 title: "react-intl（FormatJS）から Intlayer への移行"
 description: "React アプリを react-intl から Intlayer へ段階的に移行します。compat adapter @intlayer/react-intl により、useIntl、FormattedMessage、すべての Formatted* コンポーネントはそのまま動作します。"
@@ -19,6 +19,9 @@ slugs:
   - migration
   - react-intl
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "`syncJSON` / `syncPO` プラグインの代わりにコンテンツルールでメッセージファイルを読み込む"
   - version: 9.8.5
     date: 2026-11-23
     changes: "Init history"
@@ -93,9 +96,9 @@ bunx intlayer init --interactive
 
 `react-intl` を検出し、コンポーネントを変更せずにその背後へ Intlayer を接続します：
 
-- Intlayer、`@intlayer/react-intl` アダプタ、`syncJSON` プラグインをインストールする
+- Intlayer と `@intlayer/react-intl` アダプターをインストールする
 - `react-intl` を `devDependencies` に移動する（バンドル内ではアダプタがその代わりになるため）
-- 既存のメッセージファイルを参照する `syncJSON` プラグイン付きで `intlayer.config.ts` を作成する
+- 既存のメッセージファイルを指す[コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)を含む `intlayer.config.ts` を作成する
 - `vite.config.ts` に `reactIntlVitePlugin` を追加する
 - ルート、プロバイダー、レイアウトには手を加えない
 
@@ -115,19 +118,19 @@ bunx intlayer init --interactive
 Intlayer パッケージと互換アダプタをインストールします：
 
 ```bash packageManager="npm"
-npm install intlayer react-intlayer @intlayer/react-intl @intlayer/sync-json-plugin
+npm install intlayer react-intlayer @intlayer/react-intl
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer react-intlayer @intlayer/react-intl @intlayer/sync-json-plugin
+pnpm add intlayer react-intlayer @intlayer/react-intl
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer react-intlayer @intlayer/react-intl @intlayer/sync-json-plugin
+yarn add intlayer react-intlayer @intlayer/react-intl
 ```
 
 ```bash packageManager="bun"
-bun add intlayer react-intlayer @intlayer/react-intl @intlayer/sync-json-plugin
+bun add intlayer react-intlayer @intlayer/react-intl
 ```
 
 > `react-intl` はインストールしたままにしてください。TypeScript の型を提供します。
@@ -135,7 +138,7 @@ bun add intlayer react-intlayer @intlayer/react-intl @intlayer/sync-json-plugin
 </Step>
 <Step number={3} title="Intlayer の設定">
 
-`syncJSON` プラグインを既存のメッセージファイルに向けます。react-intl のカタログは、ドット区切りの id を持つフラットなマップです。
+コンテンツルールを既存のメッセージファイルに向けます。react-intl のカタログはドット区切り id のフラットなマップです：
 
 ```json fileName="src/lang/en.json"
 {
@@ -147,21 +150,18 @@ bun add intlayer react-intlayer @intlayer/react-intl @intlayer/sync-json-plugin
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncJSON({
-      // react-intl uses ICU MessageFormat
-      format: "icu",
-      source: ({ locale }) => `./src/lang/${locale}.json`,
-      // 'home.title' → dictionary `home`, key `title`
-      splitKeys: "key-prefix",
-    }),
+  content: [
+    {
+      // ICU MessageFormat。'home.title' → 辞書 `home`、キー `title`
+      format: "react-intl",
+      content: ({ locale }) => `./src/lang/${locale}.json`,
+    },
   ],
 };
 
@@ -330,7 +330,7 @@ bun x intlayer fill
 ## Go Further
 
 - [react-intl compat adapter](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/compat/react-intl.md)
-- [sync JSON プラグイン](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/plugins/sync-json.md)
+- [コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)
 - [Vite と React で Intlayer を使う](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_with_vite+react.md)
 - [react-i18next からの移行](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/migration_from_react-i18next_to_intlayer.md)
 - [Intlayer ビジュアルエディター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)

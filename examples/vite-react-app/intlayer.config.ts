@@ -1,6 +1,4 @@
 import { id, translatable } from '@intlayer/db/schema';
-import { syncJSON } from '@intlayer/sync-json-plugin';
-import { syncPO } from '@intlayer/sync-po-plugin';
 import { type IntlayerConfig, Locales } from 'intlayer';
 import { z } from 'zod';
 
@@ -33,21 +31,15 @@ const config: IntlayerConfig = {
     applicationContext: 'This is a test application',
     dataSerialization: 'json',
   },
-  content: {
-    contentDir: ['./src', './compiler'],
-  },
   log: {
     mode: 'verbose',
   },
   dictionary: {
     location: 'hybrid',
     importMode: 'dynamic',
-    fill: './{{fileName}}.content.ts',
   },
   compiler: {
     enabled: false,
-    output: (ctx) => `./${ctx.fileName}.content.ts`,
-    noMetadata: false,
     saveComponents: true,
   },
   routing: {
@@ -156,16 +148,27 @@ const config: IntlayerConfig = {
       },
     },
   },
-  plugins: [
-    syncJSON({
+  content: [
+    {
+      content: '/src/**/*.content.*',
+    },
+    {
+      content: '/compiler/**/*.content.*',
+    },
+    {
+      code: '**/*',
+      content: (ctx) => `./${ctx.fileName}.content.ts`,
+      fill: './{{fileName}}.content.ts',
+    },
+    {
       format: 'icu',
-      source: ({ locale }) => `./locales/${locale}.json`,
-      location: 'ICU-content',
-    }),
-    syncPO({
-      source: ({ locale }) => `./locale-po/index.${locale}.po`,
-      location: 'PO-content',
-    }),
+      content: ({ locale }) => `./locales/${locale}.json`,
+      name: 'ICU-content',
+    },
+    {
+      content: ({ locale }) => `./locale-po/index.${locale}.po`,
+      name: 'PO-content',
+    },
   ],
 };
 

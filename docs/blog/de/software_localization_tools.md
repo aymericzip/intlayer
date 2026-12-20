@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-10
-updatedAt: 2026-12-10
+updatedAt: 2026-12-19
 priority: 8
 title: "Software-Lokalisierungstools für JavaScript-Apps (2027)"
 description: "Die Lokalisierungstools, die eine JavaScript-App braucht: i18n-Bibliothek, String-Extraktion, KI- oder maschinelle Übersetzung, TMS oder CMS, CI-Checks und SEO-Audits."
@@ -136,7 +136,7 @@ Für ein Team mit einer bestehenden Bibliothek und einem TMS, das vom Marketing 
 So sinkt die Rechnung pro Wort für die App-Strings ohne Rewrite.
 
 - [Compat-Adapter](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/compat/index.md)
-- [Sync-JSON-Plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/plugins/sync-json.md)
+- [Inhaltsregeln](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/content_rules.md)
 
   </Tab>
 

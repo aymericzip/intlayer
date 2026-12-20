@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-20
-updatedAt: 2026-12-12
+updatedAt: 2026-12-19
 priority: 9
 title: "SvelteKit i18n - 앱을 번역하는 완전 가이드"
 description: "SvelteKit에 Intlayer 설정: hooks로 로케일 라우팅, load 함수와 컴포넌트의 번역 콘텐츠, hreflang과 사이트맵."
@@ -18,6 +18,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-sveltekit-template
 applicationShowcase: https://intlayer-sveltekit-template.vercel.app
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "`contentDir`과 `compiler.output` 대신 콘텐츠 규칙 사용"
   - version: 9.12.0
     date: 2026-12-11
     changes: "현지화된 링크와 내비게이션에 `localize` 사용"
@@ -775,11 +778,6 @@ const config: IntlayerConfig = {
     enabled: true,
 
     /**
-     * 출력 파일 경로를 정의합니다
-     */
-    output: ({ fileName, extension }) => `./${fileName}${extension}`,
-
-    /**
      * 변환 후 컴포넌트를 저장할지 여부를 나타냅니다.
      *
      * - `true`인 경우, 컴파일러는 디스크의 컴포넌트 파일을 다시 작성합니다. 따라서 변환은 영구적이며, 컴파일러는 다음 프로세스에서 변환을 건너뜁니다. 이런 방식으로 컴파일러는 앱을 변환한 후 제거할 수 있습니다.
@@ -787,11 +785,6 @@ const config: IntlayerConfig = {
      * - `false`인 경우, 컴파일러는 `useIntlayer()` 함수 호출을 빌드 출력의 코드에만 주입하고 기본 codebase를 손상되지 않은 상태로 유지합니다. 변환은 메모리에서만 수행됩니다.
      */
     saveComponents: false,
-
-    /**
-     * 딕셔너리 키 접두사
-     */
-    dictionaryKeyPrefix: "",
   },
 };
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-12
+updatedAt: 2026-12-19
 priority: 5
 title: תיעוד תוסף Vite intlayer | vite-intlayer
 description: מדריך מקיף לתוסף Vite intlayer() – הכנת מילונים, כינויים, מעקב פיתוח, פרוקסי לניתוב שפות ומהדר.
@@ -20,6 +20,9 @@ slugs:
   - vite-intlayer
   - intlayer
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "ה-compiler כבר לא צריך `compiler.output`"
   - version: 9.12.0
     date: 2026-12-11
     changes: "נוספה האפשרות `navigation`"
@@ -153,7 +156,7 @@ intlayer({ proxy: { ignore: (req) => req.url?.startsWith("/api") } });
 
 ### 5. מהדר מאוגד (גרסאות 9+)
 
-כאשר `compiler.enabled` מוגדר כ-`true` **וגם** `compiler.output` מוגדר בתצורת ה-Intlayer שלך, `intlayer()` רושם את `intlayerCompiler` אוטומטית. המהדר מחלץ הצהרות תוכן מוטבעות שנכתבו ישירות בתוך קובצי הרכיבים וכותב אותן למילונים בזמן הטרנספורמציה (transform time). עיין ב-[תיעוד intlayerCompiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/vite-intlayer/intlayerCompiler.md).
+`intlayer()` רושם אוטומטית את `intlayerCompiler` כש-`compiler.enabled` הוא `true` בתצורת Intlayer. ה-compiler מחלץ הצהרות תוכן שנכתבו ישירות בקבצי הרכיבים וכותב אותן לאן ש[כללי התוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md) מצביעים, כברירת מחדל ל-`./{{fileName}}.content.ts`. ראו את [התיעוד של intlayerCompiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/vite-intlayer/intlayerCompiler.md).
 
 - [תיעוד intlayerCompiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/vite-intlayer/intlayerCompiler.md)
 

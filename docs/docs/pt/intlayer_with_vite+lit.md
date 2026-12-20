@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-23
-updatedAt: 2026-12-12
+updatedAt: 2026-12-19
 priority: 9
 title: "Vite + Lit i18n - Guia completo para traduzir seu aplicativo"
 description: "Configure o Intlayer em um app Vite e Lit: web components traduzidos com um controller reativo, seletor de idioma e conteúdo tipado."
@@ -19,6 +19,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-vite-lit-template
 applicationShowcase: https://intlayer-vite-lit-template.vercel.app
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Usar regras de conteúdo em vez de `contentDir` e `compiler.output`"
   - version: 9.12.0
     date: 2026-12-12
     changes: "Usar `localize` para links e navegação localizados"
@@ -371,7 +374,7 @@ export default appContent;
 }
 ```
 
-> As suas declarações de conteúdo podem ser definidas em qualquer lugar da sua aplicação, desde que sejam incluídas no diretório `contentDir` (por padrão, `./src`) e correspondam à extensão do ficheiro de declaração de conteúdo (por padrão, `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}`).
+> Suas declarações de conteúdo podem ser definidas em qualquer lugar da sua aplicação: todos os arquivos `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` do projeto são lidos. Para restringir onde eles são procurados, use as [regras de conteúdo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/content_rules.md).
 >
 > Para mais detalhes, consulte a [documentação de declaração de conteúdo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/dictionary/content_file.md).
 
@@ -627,20 +630,10 @@ const config: IntlayerConfig = {
     enabled: true,
 
     /**
-     * Define o caminho dos ficheiros de saída
-     */
-    output: ({ fileName, extension }) => `./${fileName}${extension}`,
-
-    /**
      * Indica se os componentes devem ser guardados após serem transformados.
      * Dessa forma, o compilador pode ser executado apenas uma vez para transformar a app, e depois pode ser removido.
      */
     saveComponents: false,
-
-    /**
-     * Prefixo da chave do dicionário
-     */
-    dictionaryKeyPrefix: "",
   },
 };
 

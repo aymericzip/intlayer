@@ -30,7 +30,7 @@ describe('startContentWatcher', () => {
   beforeEach(() => {
     baseDir = mkdtempSync(join(tmpdir(), 'start-content-watcher-'));
     configuration = {
-      content: { watch: true },
+      build: { watch: true },
       system: { baseDir, tempDir: join(baseDir, '.intlayer', 'tmp') },
       log: { mode: 'silent' },
     } as unknown as IntlayerConfig;
@@ -72,7 +72,7 @@ describe('startContentWatcher', () => {
   });
 
   it('does nothing when content watching is disabled', async () => {
-    configuration.content.watch = false;
+    configuration.build.watch = false;
 
     startContentWatcher(configuration, { label: 'express-intlayer' });
 

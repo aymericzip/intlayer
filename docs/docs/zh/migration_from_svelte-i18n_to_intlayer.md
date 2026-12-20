@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-09
+updatedAt: 2026-12-19
 priority: 7
 title: "从 svelte-i18n 迁移到 Intlayer"
 description: "分步将 Svelte 或 SvelteKit 应用从 svelte-i18n 迁移到 Intlayer。借助 compat adapter @intlayer/svelte-i18n，$_、$date 和 $number store 照常工作。"
@@ -18,6 +18,9 @@ slugs:
   - migration
   - svelte-i18n
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "用内容规则读取消息文件，取代 `syncJSON` / `syncPO` 插件"
   - version: 9.8.5
     date: 2026-11-23
     changes: "Init history"
@@ -92,9 +95,9 @@ bunx intlayer init --interactive
 
 它会检测 `svelte-i18n`，并在其背后接入 Intlayer，无需修改你的组件：
 
-- 安装 Intlayer、`@intlayer/svelte-i18n` 适配器以及 `syncJSON` 插件
+- 安装 Intlayer 和 `@intlayer/svelte-i18n` 适配器
 - 将 `svelte-i18n` 移到 `devDependencies`，因为适配器会在 bundle 中取代它
-- 创建 `intlayer.config.ts`，其中的 `syncJSON` 插件指向你现有的消息文件
+- 创建 `intlayer.config.ts`，包含指向你现有消息文件的[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)
 - 将 `svelteI18nVitePlugin` 添加到 `vite.config.ts`
 - 不改动你的路由、provider 和 layout
 
@@ -114,19 +117,19 @@ bunx intlayer init --interactive
 安装 Intlayer 包和兼容适配器：
 
 ```bash packageManager="npm"
-npm install intlayer @intlayer/svelte-i18n @intlayer/sync-json-plugin
+npm install intlayer @intlayer/svelte-i18n
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer @intlayer/svelte-i18n @intlayer/sync-json-plugin
+pnpm add intlayer @intlayer/svelte-i18n
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer @intlayer/svelte-i18n @intlayer/sync-json-plugin
+yarn add intlayer @intlayer/svelte-i18n
 ```
 
 ```bash packageManager="bun"
-bun add intlayer @intlayer/svelte-i18n @intlayer/sync-json-plugin
+bun add intlayer @intlayer/svelte-i18n
 ```
 
 > 保留 `svelte-i18n`：它提供 TypeScript 类型。
@@ -134,24 +137,23 @@ bun add intlayer @intlayer/svelte-i18n @intlayer/sync-json-plugin
 </Step>
 <Step number={3} title="配置 Intlayer">
 
-将 `syncJSON` 插件指向你现有的消息文件。每个 namespace 一个文件（`src/locales/en/home.json`）时，每个文件都会成为一个字典：
+让一条内容规则指向你现有的翻译文件。每个 namespace 一个文件（`src/locales/en/home.json`）时，每个文件都会成为一个字典：
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncJSON({
+  content: [
+    {
       // svelte-i18n uses ICU MessageFormat
       format: "icu",
       // ./src/locales/en/home.json → dictionary `home`
-      source: ({ key, locale }) => `./src/locales/${locale}/${key}.json`,
-    }),
+      content: ({ key, locale }) => `./src/locales/${locale}/${key}.json`,
+    },
   ],
 };
 
@@ -312,7 +314,7 @@ bun x intlayer fill
 ## Go Further
 
 - [svelte-i18n compat adapter](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compat/svelte-i18n.md)
-- [sync JSON 插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-json.md)
+- [内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)
 - [在 Vite 和 Svelte 中使用 Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_with_vite+svelte.md)
 - [在 SvelteKit 中使用 Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_with_svelte_kit.md)
 - [Intlayer 可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)

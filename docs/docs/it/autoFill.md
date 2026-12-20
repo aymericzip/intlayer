@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 8
 title: "Auto Fill: tradurre automaticamente i contenuti mancanti"
 description: "Usa l'auto fill di Intlayer per generare le traduzioni mancanti dalla locale di origine e scriverle nei file di contenuto giusti."
@@ -17,6 +17,9 @@ slugs:
   - concept
   - auto-fill
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Sostituire `dictionary.fill` con il `fill` delle regole di contenuto. Anche i file di messaggi (next-intl, i18next…) vengono riempiti"
   - version: 6.0.0
     date: 2025-09-20
     changes: "Aggiunta configurazione globale"
@@ -41,17 +44,17 @@ Il comando `fill` include due modalità:
 - **Review**: Riempie automaticamente **tutti** i contenuti per ogni locale e genera per un file specifico, o un altro file se specificato.
 
 Il comando will elaborerà tutti i file di dichiarazione del contenuto locale. In altre parole, non elaborerà i tuoi contenuti remoti dal CMS. Il CMS include la propria gestione delle traduzioni.
-Se utilizzi plugin come `@intlayer/sync-json-plugin`, Intlayer trasformerà i file JSON in file di dichiarazione del contenuto locale. In altre parole, verranno elaborati dal comando `fill`.
+Anche i file di messaggi letti tramite le [regole di contenuto](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/content_rules.md) (next-intl, i18next, vue-i18n, react-intl, Lingui…) vengono riempiti, nel loro formato.
 
 I nuovi file generati includono un'istruzione `filled` come metadati del dizionario. Questa istruzione verrà utilizzata da Intlayer per sapere se il file è stato riempito automaticamente o meno, e saltare questo file dalla traduzione nuovamente se presente.
 
 Intlayer considererà anche le seguenti istruzioni per il riempimento automatico:
 
 - Dal tuo `.content.{ts|js|json}` → istruzione `fill`
-- Dal tuo file di configurazione `.intlayer.config.ts` → istruzione `dictionary.fill`
+- Dal tuo file di configurazione `intlayer.config.ts` → `fill` della regola di contenuto del file
 - Verrà impostato su `true` per impostazione predefinita altrimenti
 
-Per i file di dichiarazione del contenuto per locale, l'istruzione `true` verrà sostituita da `./{{fileName}}.fill.content.json`. Questo è perché un file di dichiarazione del contenuto per locale non può ricevere contenuti localizzati aggiuntivi. Quindi genererà un nuovo file per non sovrascrivere il file esistente.
+Per un file di dichiarazione del contenuto per locale, ogni altro locale viene scritto accanto: `example.en.content.ts` produce `example.fr.content.json`, `example.es.content.json`…
 
 ## Comportamento Predefinito
 
@@ -82,18 +85,17 @@ Puoi anche personalizzare il comportamento per ogni locale utilizzando un oggett
 
 ```ts fileName="intlayer.config.ts"
 const config: IntlayerConfig = {
-  content: {
-    internationalization: {
-      locales: [Locales.ENGLISH, Locales.FRENCH, Locales.POLISH],
-      defaultLocale: Locales.ENGLISH,
-      requiredLocales: [Locales.ENGLISH], // Consigliato per evitare Property 'pl' is missing in type '{ en: string; xxx } on your t function if
-    },
+  internationalization: {
+    locales: [Locales.ENGLISH, Locales.FRENCH, Locales.POLISH],
+    defaultLocale: Locales.ENGLISH,
+    requiredLocales: [Locales.ENGLISH], // Consigliato per evitare Property 'pl' is missing in type '{ en: string; xxx } on your t function if
   },
-  dictionary: {
+  content: {
+    content: "**/*.content.*",
     fill: {
       en: true, // Riempi e modifica il file corrente per l'inglese
       fr: "./translations/fr.json", // Crea file separato per il francese
-      es: false, // Disabilita il fill per lo spagnolo
+      pl: false, // Disattiva il fill per il polacco
     },
   },
 };
@@ -159,7 +161,7 @@ In seguito, entrambi i file di dichiarazione verranno uniti in un unico dizionar
 
 ## Configurazione Globale
 
-Puoi configurare la configurazione di riempimento automatico globale nel file `intlayer.config.ts`.
+Imposta dove vanno le traduzioni con il campo `fill` delle [regole di contenuto](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/content_rules.md) in `intlayer.config.ts`. `fill: true` è il valore predefinito, `fill: false` disattiva il fill.
 
 ```ts fileName="intlayer.config.ts"
 import { type IntlayerConfig, Locales } from "intlayer";
@@ -170,26 +172,33 @@ const config: IntlayerConfig = {
     defaultLocale: Locales.ENGLISH,
     requiredLocales: [Locales.ENGLISH, Locales.FRENCH],
   },
-  dictionary: {
-    // Genera automaticamente le traduzioni mancanti per tutti i dizionari
-    fill: "./{{fileName}}Filled.content.ts",
-    //
-    // fill: "/messages/{{locale}}/{{key}}/{{fileName}}.content.json",
-    //
-    // fill: true, // genera automaticamente le traduzioni mancanti per tutti i dizionari come se usassi "./{{fileName}}.content.json"
-    //
-    // fill: {
-    //   en: "./{{fileName}}.en.content.json",
-    //   fr: "./{{fileName}}.fr.content.json",
-    //   es: "./{{fileName}}.es.content.json",
-    // },
-  },
+  content: [
+    {
+      // Tutti i file .content: traduzioni scritte in un altro file
+      content: "**/*.content.*",
+      fill: ({ fileName }) => `./${fileName}Filled.content.ts`,
+    },
+    {
+      // File di messaggi di una libreria: un file per locale
+      format: "i18next",
+      content: ({ locale, key }) => `/locales/${locale}/${key}.json`,
+    },
+    {
+      // Una sorgente in sola lettura, con le traduzioni in un'altra cartella
+      content: ({ key }) => `/vendor/en/${key}.json`,
+      readOnly: true,
+      fill: {
+        fr: ({ key }) => `/locales/fr/${key}.json`,
+        es: false, // Niente spagnolo
+      },
+    },
+  ],
 };
 
 export default config;
 ```
 
-Puoi comunque mettere a punto per singolo dizionario utilizzando il campo `fill` nei file di contenuto. Intlayer considererà prima la configurazione per singolo dizionario e poi ricorrerà alla configurazione globale.
+Le traduzioni vanno, in quest'ordine, nel `fill` del file di contenuto, nel `fill` della sua regola, nel `content` della regola quando dipende da `{{locale}}`, altrimenti nello stesso file.
 
 ## Formato del File Compilato Automaticamente
 

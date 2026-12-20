@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-12
+updatedAt: 2026-12-19
 priority: 9
 title: "Vite + Solid (1 & 2) i18n - 앱을 번역하는 완전 가이드"
 description: "Vite와 Solid 앱에 Intlayer 설정: 반응형 번역 콘텐츠, 언어 전환기, 현지화된 라우트, 타입 사전."
@@ -17,6 +17,9 @@ slugs:
   - vite-and-solid
 applicationTemplate: https://github.com/aymericzip/intlayer-vite-solid-template
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "`contentDir`과 `compiler.output` 대신 콘텐츠 규칙 사용"
   - version: 9.12.0
     date: 2026-12-11
     changes: "현지화된 링크와 내비게이션에 `localize` 사용"
@@ -336,7 +339,7 @@ export default appContent;
 }
 ```
 
-> 콘텐츠 선언은 애플리케이션 내 어디에서든 `contentDir` 디렉토리(기본값은 `./src`)에 포함되기만 하면 정의할 수 있습니다. 그리고 콘텐츠 선언 파일 확장자(기본값은 `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}`)와 일치해야 합니다.
+> 콘텐츠 선언은 애플리케이션 어디에서나 정의할 수 있습니다: 프로젝트의 모든 `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` 파일을 읽습니다. 검색 위치를 제한하려면 [콘텐츠 규칙](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)을 사용하세요.
 >
 > 자세한 내용은 [콘텐츠 선언 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/content_file.md)를 참조하세요.
 
@@ -793,13 +796,7 @@ import { render } from "solid-js/web";
 import { MarkdownProvider } from "solid-intlayer/markdown";
 import App from "./App";
 
-const root = document.getElementById("root");
-
 render(
-  () => (
-    <MarkdownProvider>
-      <App />
-    </MarkdownProvider>
   ),
   root!
 );

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-23
-updatedAt: 2026-12-09
+updatedAt: 2026-12-19
 priority: 9
 title: "Elysia i18n - Полное руководство по переводу вашего приложения"
 description: "Настройка Intlayer в Elysia: определение локали для каждого запроса через плагин, перевод ответов API и типизированный контент на Bun."
@@ -17,6 +17,9 @@ slugs:
   - elysia
 applicationTemplate: https://github.com/aymericzip/intlayer-elysia-template
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Правила контента вместо `contentDir` и `compiler.output`"
   - version: 9.4.0
     date: 2026-08-24
     changes: "Приведение руководства в соответствие с шаблоном Elysia (типизация контекста, настройка Bun, скрипты)"
@@ -172,7 +175,7 @@ export default indexContent;
 }
 ```
 
-> Объявления контента могут быть определены в любом месте вашего приложения при условии, что они включены в директорию `contentDir` (по умолчанию `./src`). И соответствуют расширению файла объявления контента (по умолчанию `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}`).
+> Ваши декларации контента можно определять в любом месте приложения: читаются все файлы `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` проекта. Чтобы ограничить, где они ищутся, используйте [правила контента](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/content_rules.md).
 
 > Для получения дополнительной информации см. [документацию по объявлению контента](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/content_file.md).
 

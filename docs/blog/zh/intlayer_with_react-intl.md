@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-01-02
-updatedAt: 2026-12-16
+updatedAt: 2026-12-19
 priority: 8
 title: "用 Intlayer 自动化 react-intl 的 JSON 翻译"
 description: 使用 Intlayer 和 react-intl 自动化您的 JSON 翻译，提升 React 应用的国际化体验。
@@ -90,65 +90,63 @@ bunx intlayer init --interactive
 > 此命令将检测您的环境并安装所需的包。例如：
 
 ```bash packageManager="npm"
-npm install intlayer @intlayer/sync-json-plugin --save-dev
+npm install intlayer --save-dev
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer @intlayer/sync-json-plugin --save-dev
+pnpm add intlayer --save-dev
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer @intlayer/sync-json-plugin --dev
+yarn add intlayer --dev
 ```
 
 ```bash packageManager="bun"
-bun add intlayer @intlayer/sync-json-plugin --dev
+bun add intlayer --dev
 ```
 
 **包描述：**
 
 - **intlayer**：国际化管理、内容声明和构建的核心库
-- **@intlayer/sync-json-plugin**：将 Intlayer 内容声明导出为 react-intl 兼容 JSON 格式的插件
 
 </Step>
-<Step number={2} title="实现 Intlayer 插件来包装 JSON">
+<Step number={2} title="让 Intlayer 指向你的 JSON 文件">
 
 创建一个 Intlayer 配置文件来定义您支持的区域设置：
 
-**如果您还想为 react-intl 导出 JSON 字典**，请添加 `syncJSON` 插件：
+用[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)声明你的 react-intl JSON 文件：
 
 ```typescript fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncJSON({
-      format: "icu",
-      source: ({ key, locale }) => `./intl/messages/${locale}/${key}.json`,
-    }),
+  content: [
+    {
+      format: "react-intl",
+      content: ({ key, locale }) => `./intl/messages/${locale}/${key}.json`,
+    },
   ],
 };
 
 export default config;
 ```
 
-`syncJSON` 插件将自动包装 JSON。它将读取和写入 JSON 文件而不更改内容架构。
+Intlayer 按库的格式读写这些 JSON 文件，不改变它们的结构。
 
 如果您想让 JSON 与 intlayer 内容声明文件（`.content` 文件）共存，Intlayer 将按以下方式处理：
 
 1. 加载 JSON 和内容声明文件，并将它们转换为 intlayer 字典。
-2. 如果 JSON 和内容声明文件之间存在冲突，Intlayer 将处理所有字典的合并。这取决于插件的优先级和内容声明文件的优先级（所有都是可配置的）。
+2. 如果 JSON 与内容声明文件之间存在冲突，Intlayer 会根据规则和内容声明文件的 `priority` 合并所有字典。
 
 如果使用 CLI 或 CMS 进行更改以翻译 JSON，Intlayer 将使用新的翻译更新 JSON 文件。
 
-有关 `syncJSON` 插件的更多详细信息，请参考 [syncJSON 插件文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-json.md)。
+参见[内容规则文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)。
 
-- [syncJSON 插件文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-json.md)
+- [内容规则文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)
 
 </Step>
 <Step number={3} title="设置 AI provider">
@@ -167,7 +165,6 @@ Intlayer 为您的 i18next 工作流解锁了一套高级自动化和开发者�
 
 ```ts fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-import { loadJSON, syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
@@ -179,11 +176,11 @@ const config: IntlayerConfig = {
     model: "gpt-5.6-terra",
     apiKey: process.env.OPENAI_API_KEY,
   },
-  plugins: [
-    syncJSON({
-      format: "icu",
-      source: ({ key, locale }) => `./messages/${locale}/${key}.json`,
-    }),
+  content: [
+    {
+      format: "react-intl",
+      content: ({ key, locale }) => `./messages/${locale}/${key}.json`,
+    },
   ],
 };
 

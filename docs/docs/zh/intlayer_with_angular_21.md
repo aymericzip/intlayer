@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-12
+updatedAt: 2026-12-19
 priority: 9
 title: "Angular 22 i18n - 翻译你的应用的完整指南"
 description: "在使用 Vite 的 Angular 22 中配置 Intlayer：组件旁的类型化内容，无需为每种语言单独构建即可切换语言，以及 SEO。"
@@ -17,6 +17,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-angular-22-template
 applicationShowcase: https://intlayer-angular-22-template.vercel.app/
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "使用内容规则取代 `contentDir` 和 `compiler.output`"
   - version: 9.12.0
     date: 2026-12-12
     changes: "添加本地化路由和链接：`localeMap`、`localizeHref` 和 `localize`"
@@ -386,7 +389,7 @@ const appContent = {
 export default appContent;
 ```
 
-> 您的内容声明可以定义在应用程序的任何位置，只需将其包含在 `contentDir` 目录（默认为 `./src`）中，并且符合内容声明的文件后缀名（默认为 `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}`）。
+> 你的内容声明可以定义在应用的任何位置：项目中所有 `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` 文件都会被读取。如需限制搜索范围，请使用[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)。
 
 > 详细信息请参考 [内容声明文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md)。
 

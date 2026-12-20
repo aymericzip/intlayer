@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-09
+updatedAt: 2026-12-19
 priority: 7
 title: "react-intl (FormatJS)에서 Intlayer로 마이그레이션"
 description: "React 앱을 react-intl에서 Intlayer로 단계별로 마이그레이션하세요. compat adapter @intlayer/react-intl로 useIntl, FormattedMessage, 모든 Formatted* 컴포넌트가 그대로 동작합니다."
@@ -19,6 +19,9 @@ slugs:
   - migration
   - react-intl
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "`syncJSON` / `syncPO` 플러그인 대신 콘텐츠 규칙으로 메시지 파일 읽기"
   - version: 9.8.5
     date: 2026-11-23
     changes: "Init history"
@@ -93,9 +96,9 @@ bunx intlayer init --interactive
 
 `react-intl`를 감지하고, 컴포넌트를 변경하지 않은 채 그 뒤에 Intlayer를 연결합니다:
 
-- Intlayer, `@intlayer/react-intl` 어댑터, `syncJSON` 플러그인을 설치합니다
+- Intlayer와 `@intlayer/react-intl` 어댑터를 설치합니다
 - 번들에서 어댑터가 그 자리를 대신하므로 `react-intl`를 `devDependencies`로 옮깁니다
-- 기존 메시지 파일을 가리키는 `syncJSON` 플러그인과 함께 `intlayer.config.ts`를 생성합니다
+- 기존 메시지 파일을 가리키는 [콘텐츠 규칙](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)으로 `intlayer.config.ts`를 생성합니다
 - `vite.config.ts`에 `reactIntlVitePlugin`을 추가합니다
 - 라우트, provider, 레이아웃은 그대로 둡니다
 
@@ -115,19 +118,19 @@ bunx intlayer init --interactive
 Intlayer 패키지와 호환 어댑터를 설치합니다:
 
 ```bash packageManager="npm"
-npm install intlayer react-intlayer @intlayer/react-intl @intlayer/sync-json-plugin
+npm install intlayer react-intlayer @intlayer/react-intl
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer react-intlayer @intlayer/react-intl @intlayer/sync-json-plugin
+pnpm add intlayer react-intlayer @intlayer/react-intl
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer react-intlayer @intlayer/react-intl @intlayer/sync-json-plugin
+yarn add intlayer react-intlayer @intlayer/react-intl
 ```
 
 ```bash packageManager="bun"
-bun add intlayer react-intlayer @intlayer/react-intl @intlayer/sync-json-plugin
+bun add intlayer react-intlayer @intlayer/react-intl
 ```
 
 > `react-intl`은 설치된 상태로 두세요. TypeScript 타입을 제공합니다.
@@ -135,7 +138,7 @@ bun add intlayer react-intlayer @intlayer/react-intl @intlayer/sync-json-plugin
 </Step>
 <Step number={3} title="Intlayer 설정">
 
-`syncJSON` 플러그인이 기존 메시지 파일을 가리키도록 설정하세요. react-intl 카탈로그는 점으로 구분된 id의 평평한 맵입니다.
+콘텐츠 규칙이 기존 메시지 파일을 가리키게 하세요. react-intl 카탈로그는 점으로 구분된 id의 평면 맵입니다:
 
 ```json fileName="src/lang/en.json"
 {
@@ -147,21 +150,18 @@ bun add intlayer react-intlayer @intlayer/react-intl @intlayer/sync-json-plugin
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncJSON({
-      // react-intl uses ICU MessageFormat
-      format: "icu",
-      source: ({ locale }) => `./src/lang/${locale}.json`,
-      // 'home.title' → dictionary `home`, key `title`
-      splitKeys: "key-prefix",
-    }),
+  content: [
+    {
+      // ICU MessageFormat. 'home.title' → 딕셔너리 `home`, 키 `title`
+      format: "react-intl",
+      content: ({ locale }) => `./src/lang/${locale}.json`,
+    },
   ],
 };
 
@@ -330,7 +330,7 @@ bun x intlayer fill
 ## Go Further
 
 - [react-intl compat adapter](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/compat/react-intl.md)
-- [sync JSON 플러그인](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/plugins/sync-json.md)
+- [콘텐츠 규칙](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)
 - [Vite, React와 Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_with_vite+react.md)
 - [react-i18next에서 마이그레이션](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/migration_from_react-i18next_to_intlayer.md)
 - [Intlayer 비주얼 에디터](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_visual_editor.md)

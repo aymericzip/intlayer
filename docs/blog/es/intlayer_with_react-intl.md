@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-01-02
-updatedAt: 2026-12-16
+updatedAt: 2026-12-19
 priority: 8
 title: "Automatiza las traducciones JSON de react-intl con Intlayer"
 description: Automatiza tus traducciones JSON con Intlayer y react-intl para una internacionalización mejorada en aplicaciones React.
@@ -90,65 +90,64 @@ bunx intlayer init --interactive
 > Este comando detectará su entorno e instalará los paquetes necesarios. Por ejemplo:
 
 ```bash packageManager="npm"
-npm install intlayer @intlayer/sync-json-plugin --save-dev
+npm install intlayer --save-dev
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer @intlayer/sync-json-plugin --save-dev
+pnpm add intlayer --save-dev
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer @intlayer/sync-json-plugin --dev
+yarn add intlayer --dev
 ```
 
 ```bash packageManager="bun"
-bun add intlayer @intlayer/sync-json-plugin --dev
+bun add intlayer --dev
 ```
 
 **Descripción de los paquetes:**
 
 - **intlayer**: Biblioteca principal para la gestión de internacionalización, declaración de contenido y construcción
-- **@intlayer/sync-json-plugin**: Plugin para exportar las declaraciones de contenido de Intlayer a un formato JSON compatible con react-intl
 
 </Step>
-<Step number={2} title="Implementar el plugin de Intlayer para envolver el JSON">
+<Step number={2} title="Apuntar Intlayer a tus archivos JSON">
 
 Crea un archivo de configuración de Intlayer para definir tus locales soportados:
 
-**Si también quieres exportar diccionarios JSON para react-intl**, añade el plugin `syncJSON`:
+Declara tus archivos JSON de react-intl con una [regla de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/content_rules.md):
 
 ```typescript fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncJSON({
-      format: "icu",
-      source: ({ key, locale }) => `./intl/messages/${locale}/${key}.json`,
-    }),
+  content: [
+    {
+      format: "react-intl",
+      content: ({ key, locale }) => `./intl/messages/${locale}/${key}.json`,
+    },
   ],
 };
 
 export default config;
 ```
 
-El plugin `syncJSON` envolverá automáticamente el JSON. Leerá y escribirá los archivos JSON sin cambiar la arquitectura del contenido.
+Intlayer lee y escribe estos archivos JSON en el formato de la librería, sin cambiar su estructura.
 
 Si deseas hacer coexistir ese JSON con los archivos de declaración de contenido de Intlayer (archivos `.content`), Intlayer procederá de la siguiente manera:
 
     1. cargará tanto los archivos JSON como los archivos de declaración de contenido y los transformará en un diccionario de Intlayer.
-    2. si hay conflictos entre el JSON y los archivos de declaración de contenido, Intlayer procederá a fusionar todos esos diccionarios. Dependiendo de la prioridad de los plugins y la del archivo de declaración de contenido (todos son configurables).
+
+2. si hay conflictos entre el JSON y los archivos de declaración de contenido, Intlayer fusionará todos esos diccionarios según la `priority` de las reglas y de los archivos de declaración de contenido.
 
 Si se realizan cambios usando la CLI para traducir el JSON, o usando el CMS, Intlayer actualizará el archivo JSON con las nuevas traducciones.
 
-Para ver más detalles sobre el plugin `syncJSON`, por favor consulta la [documentación del plugin syncJSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/plugins/sync-json.md).
+Consulta la [documentación de las reglas de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/content_rules.md).
 
-- [documentación del plugin syncJSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/plugins/sync-json.md)
+- [Documentación de las reglas de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/content_rules.md)
 
 </Step>
 

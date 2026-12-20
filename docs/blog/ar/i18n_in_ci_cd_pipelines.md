@@ -27,28 +27,27 @@ author: aymericzip
 
 ## لا تحتاج إلى الانتقال أو الترحيل لتطبيق الأتمتة
 
-أنماط المسارات البرمجية الموضحة أدناه مستقلة تماماً عن المكتبة المستخدمة، وكذلك الأدوات. إذا كانت رسائلك عبارة عن كتالوجات JSON لـ i18next أو next-intl أو react-intl أو vue-i18n أو next-translate، فإن [إضافة Sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/plugins/sync-json.md) تقرأ وتكتب هذه الملفات مباشرة في مكانها الأصلي:
+أنماط خطوط الأنابيب أدناه مستقلة عن المكتبة، وكذلك الأدوات. إذا كانت رسائلك موجودة في كتالوجات JSON لـ i18next أو next-intl أو react-intl أو vue-i18n أو next-translate، فإن [قواعد المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md) تقرأ تلك الملفات وتكتبها في مكانها:
 
 ```ts fileName="intlayer.config.ts"
-import { syncJSON } from "@intlayer/sync-json-plugin";
-
 const config = {
-  plugins: [
-    syncJSON({
-      source: ({ key, locale }) => `./locales/${locale}/${key}.json`,
-      format: "i18next", // أو "icu" لمكتبات next-intl / react-intl
-    }),
+  content: [
+    {
+      content: ({ key, locale }) => `./locales/${locale}/${key}.json`,
+      // أو "icu" لـ next-intl / react-intl
+      format: "i18next",
+    },
   ],
 };
 
 export default config;
 ```
 
-- [إضافة Sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/plugins/sync-json.md)
+- [قواعد المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md)
 
-يستمر تطبيقك في استيراد ما اعتاد عليه. وتتولى مهام الـ CI ملء كتالوجاتك الحالية وحمايتها، والفرق الذي يراه المراجع في الكود هو مجرد تحديث لملف `locales/fr/checkout.json`، وليس تغييراً معمارياً شاملاً. تتوفر أيضاً [إضافة Sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/plugins/sync-po.md) لتدفقات gettext، و[محولات التوافق](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compat/index.md) للحفاظ على واجهة وقت التشغيل دون أي تعديل.
+يستمر تطبيقك في استيراد ما يستورده حاليًا. تقوم مهام CI أدناه بملء الكتالوجات الحالية والتحقق منها، والـ diff الذي يراه المراجع هو تعديل على `locales/fr/checkout.json`، وليس عملية ترحيل. تدعم [قواعد المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md) أيضًا سير عمل gettext، وتحافظ [محوّلات التوافق](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compat/index.md) على واجهة runtime API كما هي إذا أردت ذلك أيضًا.
 
-- [إضافة Sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/plugins/sync-po.md)
+- [قواعد المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md)
 - [محولات التوافق](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compat/index.md)
 
 ## الفصل بين بوابة الفحص (Gate) والتعبئة (Fill)

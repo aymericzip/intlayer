@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-12
+updatedAt: 2026-12-19
 title: "vinext i18n - Kompletny przewodnik tłumaczenia aplikacji Next.js na Vite"
 description: "Skonfiguruj Intlayer z vinext, czyli API Next.js na Vite: routing według języka z proxy.ts, Server i Client Components, zlokalizowane metadane, sitemap i wdrożenie na Cloudflare Workers."
 keywords:
@@ -17,6 +17,9 @@ slugs:
   - environment
   - vinext
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Reguły treści zamiast `contentDir` i `compiler.output`"
   - version: 9.12.0
     date: 2026-12-11
     changes: "Użycie `localize` do zlokalizowanych linków i nawigacji"
@@ -438,7 +441,7 @@ export default pageContent;
 }
 ```
 
-> Deklaracje treści mogą znajdować się w dowolnym miejscu katalogu `contentDir` (domyślnie `./src`), o ile pasują do rozszerzenia deklaracji treści (domyślnie `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}`).
+> Deklaracje treści można definiować w dowolnym miejscu aplikacji: odczytywane są wszystkie pliki `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` projektu. Aby ograniczyć miejsca wyszukiwania, użyj [reguł treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/content_rules.md).
 
 > Więcej szczegółów znajdziesz w [dokumentacji deklaracji treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dictionary/content_file.md).
 
@@ -919,20 +922,10 @@ const config: IntlayerConfig = {
     enabled: true,
 
     /**
-     * Defines the output files path
-     */
-    output: ({ fileName, extension }) => `./${fileName}${extension}`,
-
-    /**
      * If `true`, the compiler rewrites the component files on disk.
      * If `false`, the transformation stays in the build output only.
      */
     saveComponents: false,
-
-    /**
-     * Dictionary key prefix
-     */
-    dictionaryKeyPrefix: "",
   },
 };
 

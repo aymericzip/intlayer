@@ -578,6 +578,7 @@ export const RESERVED_TABLE_NAMES = [
   'jobs',
   'public-token',
   'batch',
+  'events',
 ] as const;
 
 /** REST contract of the `/api/database` routes (spec §10.1). */

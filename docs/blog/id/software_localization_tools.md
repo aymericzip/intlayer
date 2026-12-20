@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-10
-updatedAt: 2026-12-10
+updatedAt: 2026-12-19
 priority: 8
 title: "Tool Lokalisasi Software untuk Aplikasi JavaScript (2027)"
 description: "Tool lokalisasi yang dibutuhkan aplikasi JavaScript: library i18n, ekstraksi string, terjemahan AI atau mesin, TMS atau CMS, pemeriksaan CI, dan audit SEO."
@@ -136,7 +136,7 @@ Untuk tim dengan library yang sudah ada dan TMS yang dipakai tim marketing.
 Cara ini memangkas tagihan per kata untuk string aplikasi tanpa menulis ulang kode.
 
 - [adaptor kompatibilitas](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compat/index.md)
-- [plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/plugins/sync-json.md)
+- [Aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md)
 
   </Tab>
 

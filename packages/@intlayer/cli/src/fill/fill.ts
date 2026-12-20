@@ -12,17 +12,13 @@ import { getConfiguration } from '@intlayer/config/node';
 import {
   loadContentDeclarations,
   prepareIntlayer,
-  writeContentDeclaration,
 } from '@intlayer/engine/build';
 import {
   type ListGitFilesOptions,
   logConfigDetails,
 } from '@intlayer/engine/cli';
-import {
-  formatPath,
-  getGlobalLimiter,
-  getTaskLimiter,
-} from '@intlayer/engine/utils';
+import { getTranslationFiles } from '@intlayer/engine/contentRules';
+import { getGlobalLimiter, getTaskLimiter } from '@intlayer/engine/utils';
 import type { Locale } from '@intlayer/types/allLocales';
 import type { Fill } from '@intlayer/types/dictionary';
 import {
@@ -31,7 +27,6 @@ import {
   getTargetUnmergedDictionaries,
 } from '../getTargetDictionary';
 import { setupAI } from '../utils/setupAI';
-import { getCompilerOutputFill } from './getCompilerOutputFill';
 import {
   listTranslationsTasks,
   type TranslationTask,
@@ -127,16 +122,15 @@ export const fill = async (options?: FillOptions): Promise<FillResult> => {
 
   // Load the original source content declaration files to recover function-type
   // `fill` values that are lost when dictionaries are JSON-serialised into
-  // unmerged_dictionaries.cjs.  Dictionary-level fill takes priority over the
-  // config-level fill, but we can only know that by reading the source files.
+  // unmerged_dictionaries.cjs. They take priority over the `fill` of the
+  // content rules, but we can only know that by reading the source files.
   const uniqueSourcePaths = [
     ...new Set(
       targetUnmergedDictionaries
-        .filter((unmergedDictionary) =>
-          ['local', 'hybrid'].includes(unmergedDictionary.location!)
-        )
-        .map((unmergedDictionary) => unmergedDictionary.filePath)
-        .filter(Boolean) as string[]
+        .filter(({ location }) => location !== 'remote')
+        .map(({ filePath }) => filePath)
+        // Message files hold no metadata
+        .filter((filePath) => filePath?.includes('.content.')) as string[]
     ),
   ];
   const sourceDictionaries = await loadContentDeclarations(
@@ -224,8 +218,36 @@ export const fill = async (options?: FillOptions): Promise<FillResult> => {
         { level: 'info' }
       );
 
+      const sourceDictionary = targetUnmergedDictionaries.find(
+        ({ localId }) => localId === task.dictionaryLocalId
+      )!;
+
+      // Resolved before the AI is called, so a source that cannot be
+      // translated costs nothing
+      const translationFiles = await getTranslationFiles(
+        {
+          ...sourceDictionary,
+          fill:
+            originalFillByPath.get(sourceDictionary.filePath ?? '') ??
+            sourceDictionary.fill,
+        },
+        task.targetLocales.filter((locale) => locale !== task.sourceLocale),
+        configuration
+      ).catch((error: Error) => {
+        appLogger(`${task.dictionaryPreset} ${x} ${error.message}`, {
+          level: 'error',
+        });
+
+        return [];
+      });
+      const targetLocales = translationFiles.flatMap(
+        ({ locales: fileLocales }) => fileLocales
+      );
+
+      if (targetLocales.length === 0) return;
+
       const translationTaskResult = await translateDictionary(
-        task,
+        { ...task, targetLocales },
         configuration,
         {
           mode,
@@ -240,78 +262,14 @@ export const fill = async (options?: FillOptions): Promise<FillResult> => {
 
       if (!translationTaskResult?.dictionaryOutput) return;
 
-      const { dictionaryOutput, sourceLocale } = translationTaskResult;
-
-      // Determine if we should write to separate files
-      // - If dictionary has explicit fill setting (string, function, or object), use it
-      // - If dictionary is per-locale AND has no explicit fill=false, use global fill config
-      // - If dictionary is multilingual (no locale property), always write to same file
-      //
-      // NOTE: function-type fill values are lost during JSON serialisation of
-      // unmerged_dictionaries.cjs.  We recover them by checking the original
-      // source file that was loaded above (originalFillByPath).  Dictionary-level
-      // fill always takes priority over config-level fill.
-      const originalFill = originalFillByPath.get(
-        dictionaryOutput.filePath ?? ''
+      const isWritten = await writeFill(
+        translationTaskResult.dictionaryOutput,
+        translationFiles,
+        outputLocales,
+        configuration
       );
 
-      // originalFill is undefined when the source file had no fill property; use
-      // the (possibly JSON-preserved) dictionaryOutput.fill as a fallback so that
-      // string/boolean fill values set directly on the dict still work.
-      const dictFill: Fill | undefined =
-        originalFill !== undefined ? originalFill : dictionaryOutput.fill;
-
-      const hasDictionaryLevelFill =
-        typeof dictFill === 'string' ||
-        typeof dictFill === 'function' ||
-        (typeof dictFill === 'object' && dictFill !== null);
-
-      const isPerLocale = typeof dictionaryOutput.locale === 'string';
-
-      // `dictionaryOutput` is always multilingual: read the source dictionary
-      // to route `fill: true` through `compiler.output` for compiler files
-      const sourceDictionary = targetUnmergedDictionaries.find(
-        (unmergedDictionary) =>
-          unmergedDictionary.localId === task.dictionaryLocalId
-      );
-      const configurationFill = configuration.dictionary?.fill ?? true;
-      const compilerOutputFill =
-        sourceDictionary && configurationFill === true
-          ? await getCompilerOutputFill(sourceDictionary, configuration)
-          : undefined;
-
-      const effectiveFill = hasDictionaryLevelFill
-        ? dictFill
-        : (compilerOutputFill ?? (isPerLocale ? configurationFill : false)); // Multilingual dictionaries (no locale property) always write to same file unless explicitly set on the dictionary
-
-      const isFillOtherFile =
-        typeof effectiveFill === 'string' ||
-        typeof effectiveFill === 'function' ||
-        (typeof effectiveFill === 'object' && effectiveFill !== null);
-
-      if (isFillOtherFile) {
-        await writeFill(
-          {
-            ...dictionaryOutput,
-            // Ensure fill is set on the dictionary for writeFill to use
-            fill: effectiveFill,
-          },
-          outputLocales,
-          [sourceLocale],
-          configuration
-        );
-        writtenCount++;
-      } else {
-        await writeContentDeclaration(dictionaryOutput, configuration);
-        writtenCount++;
-
-        if (dictionaryOutput.filePath) {
-          appLogger(
-            `${task.dictionaryPreset} Content declaration written to ${formatPath(basename(dictionaryOutput.filePath))}`,
-            { level: 'info' }
-          );
-        }
-      }
+      if (isWritten) writtenCount++;
     })
   );
 

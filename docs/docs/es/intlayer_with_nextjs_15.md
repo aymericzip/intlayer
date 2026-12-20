@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-06
-updatedAt: 2026-12-12
+updatedAt: 2026-12-19
 priority: 9
 title: "Next.js 15 i18n - Guía completa para traducir tu aplicación"
 description: "Configura Intlayer en Next.js 15 App Router: middleware de enrutamiento, params asíncronos, Server y Client Components, metadatos y sitemap localizados."
@@ -20,6 +20,9 @@ applicationTemplate: https://github.com/aymericzip/intlayer-next-15-template
 applicationShowcase: https://next-15-intlayer-template-xt83.vercel.app
 youtubeVideo: https://www.youtube.com/watch?v=e_PPG7PTqGU
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Usar reglas de contenido en lugar de `contentDir` y `compiler.output`"
   - version: 9.12.0
     date: 2026-12-11
     changes: "Usar `localize` para los enlaces y la navegación localizados"
@@ -431,7 +434,7 @@ export default pageContent;
 }
 ```
 
-> Sus declaraciones de contenido pueden definirse en cualquier parte de su aplicación tan pronto como se incluyan en el directorio `contentDir` (por defecto, `./src`). Y coincidan con la extensión del archivo de declaración de contenido (por defecto, `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}`).
+> Tus declaraciones de contenido pueden definirse en cualquier lugar de tu aplicación: se leen todos los archivos `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` del proyecto. Para restringir dónde se buscan, usa las [reglas de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/content_rules.md).
 
 > Para más detalles, consulte la [documentación de declaración de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/content_file.md).
 

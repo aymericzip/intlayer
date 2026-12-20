@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-09
+updatedAt: 2026-12-19
 priority: 7
 title: "next-intl から Intlayer への移行"
 description: "Next.js アプリを next-intl から Intlayer へ段階的に移行。まず @intlayer/next-intl アダプターで何も壊さずに始めます。"
@@ -18,6 +18,9 @@ slugs:
   - migration
   - next-intl
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "`syncJSON` / `syncPO` プラグインの代わりにコンテンツルールでメッセージファイルを読み込む"
   - version: 9.0.0
     date: 2026-06-05
     changes: "Init history"
@@ -115,9 +118,9 @@ bunx intlayer init --interactive
 
 `next-intl` を検出し、コンポーネントを変更せずにその背後へ Intlayer を接続します：
 
-- Intlayer、`@intlayer/next-intl` アダプタ、`syncJSON` プラグインをインストールする
+- Intlayer と `@intlayer/next-intl` アダプターをインストールする
 - `next-intl` を `devDependencies` に移動する（バンドル内ではアダプタがその代わりになるため）
-- 既存のメッセージファイルを参照する `syncJSON` プラグイン付きで `intlayer.config.ts` を作成する
+- 既存のメッセージファイルを指す[コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)を含む `intlayer.config.ts` を作成する
 - `next.config.ts` をアダプタのプラグインでラップする
 - ルート、プロバイダー、レイアウトには手を加えない
 
@@ -137,19 +140,19 @@ bunx intlayer init --interactive
 Intlayerのコアパッケージと互換性アダプター`@intlayer/next-intl`をインストールします：
 
 ```bash packageManager="npm"
-npm install intlayer next-intlayer @intlayer/next-intl @intlayer/sync-json-plugin
+npm install intlayer next-intlayer @intlayer/next-intl
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer next-intlayer @intlayer/next-intl @intlayer/sync-json-plugin
+pnpm add intlayer next-intlayer @intlayer/next-intl
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer next-intlayer @intlayer/next-intl @intlayer/sync-json-plugin
+yarn add intlayer next-intlayer @intlayer/next-intl
 ```
 
 ```bash packageManager="bun"
-bun add intlayer next-intlayer @intlayer/next-intl @intlayer/sync-json-plugin
+bun add intlayer next-intlayer @intlayer/next-intl
 ```
 
 > `next-intl`はインストールしたままにしておいてください。**URLルーティング** (`createNavigation`、`createMiddleware`、`Link`、`redirect`、`usePathname`、`useRouter`) のために引き続き必要です。互換性アダプターはルーティングレイヤーを置き換え**ません**。
@@ -157,11 +160,10 @@ bun add intlayer next-intlayer @intlayer/next-intl @intlayer/sync-json-plugin
 </Step>
 <Step number={3} title="Intlayerの設定">
 
-`intlayer init`コマンドにより、初期の`intlayer.config.ts`ファイルが作成されます。既存のロケールに合わせて設定を更新し、`syncJSON`プラグインがメッセージファイルを指すようにします：
+`intlayer init` コマンドは初期の `intlayer.config.ts` を作成します。既存のロケールに合わせて更新し、コンテンツルールをメッセージファイルに向けてください：
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
@@ -173,20 +175,19 @@ const config: IntlayerConfig = {
     ],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncJSON({
+  content: [
+    {
       // 'icu'はnext-intlのICUプレースホルダー構文 {name}, {count, plural, ...} に一致させます
-      format: "icu",
-      source: ({ locale }) => `./messages/${locale}.json`,
-      location: "messages",
-    }),
+      format: "next-intl",
+      content: ({ locale }) => `./messages/${locale}.json`,
+    },
   ],
 };
 
 export default config;
 ```
 
-> **`source`**はロケールをそのJSONファイルのパスにマッピングします。**`location`**はIntlayerウォッチャーに変更を監視するフォルダを指示します。`format: 'icu'`オプションは、`{name}`や`{count, plural, one {# item} other {# items}}`のようなICUプレースホルダーが正しく解析されることを保証します。
+> **`content`** は、プロジェクトのルートからのパスで、ロケールをその JSON ファイルに対応付けます。Intlayer は開発中にこれらのファイルを監視します。`format: 'next-intl'` オプションにより、`{name}` や `{count, plural, one {# item} other {# items}}` のような ICU プレースホルダーが正しくパースされます。
 
 > 利用可能なすべての設定オプションについては、[設定ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)を参照してください。
 
@@ -295,25 +296,23 @@ bun x intlayer fill
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncJSON({
-      format: "icu",
-      source: ({ locale }) => `./messages/${locale}.json`,
-      location: "messages",
-    }),
-  ],
   ai: {
     apiKey: process.env.OPENAI_API_KEY,
     // provider: "openai",     // デフォルト
     // model: "gpt-5.6-terra",   // デフォルト
   },
+  content: [
+    {
+      format: "next-intl",
+      content: ({ locale }) => `./messages/${locale}.json`,
+    },
+  ],
 };
 
 export default config;
@@ -335,7 +334,7 @@ export default config;
 | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `src/i18n.ts`内の`getRequestConfig`のエクスポート        | Intlayerはビルド時に辞書をコンパイルします。リクエストごとのメッセージロードはありません。ファイルは`createNavigation`ルーティングヘルパーをエクスポートしている場合のみ保持してください。 |
 | レイアウトでの`loadMessages()` / `getMessages()`呼び出し | `@intlayer/next-intl`の`NextIntlClientProvider`はコンパイルされた出力を読み取ります。`messages`プロップは不要です。                                                                        |
-| レイアウトでの`locales/{locale}/*.json`のインポート      | JSONバンドルは、`syncJSON`プラグインを使用している場合にのみ必要です。`.content.ts`ファイルに移行したら、JSONフォルダを削除できます。                                                      |
+| レイアウトでの`locales/{locale}/*.json`のインポート      | JSON バンドルが必要なのは、コンテンツルールがそれを読み込んでいる間だけです。`.content.ts` ファイルに移行したら、JSON フォルダーは削除できます。                                           |
 
 さらに進める準備ができたら、Intlayerはコードベース内の**どこにある`.content.ts`および`.content.json`ファイルでも自動的に検出します**（デフォルトでは`./src`内）。`about.content.ts`ファイルを`about/page.tsx`のすぐ隣に配置するだけで、追加の設定なしでビルド時にIntlayerがそれを取得します。インポート、登録、中央のインデックスファイルは不要です。これにより、ページやコンポーネントとの翻訳のコロケーションが完全にシームレスになります。
 

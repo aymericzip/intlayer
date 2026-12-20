@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-12
-updatedAt: 2026-12-16
+updatedAt: 2026-12-19
 priority: 8
 title: "כיצד Intlayer פועל: סקירת ארכיטקטורה"
 description: למדו כיצד Intlayer פועל מבפנים. הבינו את הארכיטקטורה והרכיבים שהופכים את Intlayer לחזק ועוצמתי.
@@ -15,6 +15,9 @@ slugs:
   - concept
   - how-works-intlayer
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "קבצי הודעות נקראים באמצעות כללי תוכן, ותוספי sync הוצאו משימוש"
   - version: 9.11.0
     date: 2026-12-12
     changes: "שימוש ב-`await getIntlayer` במקום `getIntlayerAsync` שהוצא משימוש"
@@ -495,18 +498,7 @@ Intlayer מורכב ממספר חבילות, שלכל אחת מהן תפקיד �
 
 תוספים מתווספים לשדה `plugins` בקובץ הקונפיגורציה שלכם.
 
-<Tabs group="plugins">
-  <Tab label="@intlayer/sync-json-plugin" value="sync-json-plugin">
-
-חבילת `@intlayer/sync-json-plugin` שומרת על סנכרון בין קבצי התרגום JSON שלכם למילוני Intlayer. ראו את [תוסף sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-json.md).
-
-  </Tab>
-  <Tab label="@intlayer/sync-po-plugin" value="sync-po-plugin">
-
-חבילת `@intlayer/sync-po-plugin` עושה את אותו הדבר עבור קבצי gettext `.po`. ראו את [תוסף sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-po.md).
-
-  </Tab>
-</Tabs>
+תוספים מתחברים ל-build של המילונים. כבר אין צורך בתוסף כדי לקרוא קבצי הודעות JSON או PO (next-intl, i18next, vue-i18n, react-intl, Lingui): הצהירו עליהם באמצעות [כללי תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md). החבילות `@intlayer/sync-json-plugin` ו-`@intlayer/sync-po-plugin` הוצאו משימוש ב-v10.
 
 ## שיחה עם התיעוד החכם שלנו
 

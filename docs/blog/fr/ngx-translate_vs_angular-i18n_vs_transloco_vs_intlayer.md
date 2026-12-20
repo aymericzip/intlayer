@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-24
-updatedAt: 2026-12-11
+updatedAt: 2026-12-19
 priority: 8
 title: "ngx-translate vs Angular i18n vs Transloco vs Intlayer (2026)"
 description: "ngx-translate, @angular/localize, Transloco ou Intlayer ? Comparez les bibliothèques i18n Angular : changement de langue à l'exécution, typage, lazy loading, pluriels et SSR."
@@ -423,17 +423,17 @@ Un contenu colocalisé et une CLI qui complète les locales manquantes forment l
 - **`@angular/localize`** : un build et un déploiement par locale, rechargement au changement de langue, des ID hashés qui orphelinent les traductions quand le texte source change, et aucun moyen de charger des traductions depuis un CMS après le build sans astuces au bootstrap.
 - **`ngx-translate`** : clés non typées, pluriels et ICU via un plugin, le fichier de locale complet sur chaque page, un pipe impur réévalué à chaque détection de changements, et aucune gestion de `LOCALE_ID` pour les dates et les nombres.
 - **Transloco** : clés non typées, ICU via un plugin, et des scopes qui sont une convention plutôt qu'une garantie. Plusieurs plugins à assembler pour ce que `@angular/localize` fournit nativement.
-- **Intlayer** : ses propres builders dans `angular.json`, une communauté Angular plus petite que les trois autres, un support ICU partiel, et un contenu réparti dans le codebase par conception, donc exporter un seul fichier pour un traducteur demande le [plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/plugins/sync-json.md) ou la CLI.
+- **Intlayer** : ses propres builders dans `angular.json`, une communauté Angular plus petite que les trois autres, un support ICU partiel, et un contenu réparti dans la codebase par conception : exporter un fichier pour un traducteur demande donc les [règles de contenu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/content_rules.md) ou le CLI.
 
-- [plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/plugins/sync-json.md)
+- [Règles de contenu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/content_rules.md)
 
 ## Migrer depuis ngx-translate
 
-L'[adaptateur de compatibilité `@intlayer/ngx-translate`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/compat/ngx-translate.md) conserve `TranslateService`, le pipe `translate` et la directive `[translate]` fonctionnels pendant qu'Intlayer sert le contenu, ce qui permet de migrer les templates un par un. Le [guide de migration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/migration_from_ngx-translate_to_intlayer.md) l'explique pas à pas. Pour Transloco ou `@angular/localize`, le [plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/plugins/sync-json.md) peut garder les catalogues JSON existants comme source de vérité pendant la migration.
+L'[adaptateur de compatibilité `@intlayer/ngx-translate`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/compat/ngx-translate.md) garde `TranslateService`, le pipe `translate` et la directive `[translate]` fonctionnels pendant qu'Intlayer sert le contenu : les templates peuvent être migrés un par un. Le [guide de migration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/migration_from_ngx-translate_to_intlayer.md) détaille la démarche. Pour Transloco ou `@angular/localize`, les [règles de contenu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/content_rules.md) peuvent garder les catalogues JSON existants comme source de vérité pendant la transition.
 
 - [adaptateur de compatibilité `@intlayer/ngx-translate`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/compat/ngx-translate.md)
 - [guide de migration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/migration_from_ngx-translate_to_intlayer.md)
-- [plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/plugins/sync-json.md)
+- [Règles de contenu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/content_rules.md)
 
 ## Foire aux questions
 

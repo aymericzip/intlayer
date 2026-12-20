@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 9
 title: "i18n per TanStack Start con use-intl: Guida completa alla configurazione 2026"
 description: "Traduci la tua app TanStack Start con use-intl: routing per lingua, messaggi tipizzati, SSR, hreflang, sitemap e robots.txt, oltre a dati reali di benchmark sulle dimensioni del bundle."
@@ -985,22 +985,22 @@ Il benchmark evidenzia che la parte più pesante di un setup use-intl è il runt
 - [`@intlayer/use-intl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/compat/index.md)
 
 ```bash packageManager="npm"
-npm install @intlayer/use-intl intlayer @intlayer/sync-json-plugin
+npm install @intlayer/use-intl intlayer
 npx intlayer init
 ```
 
 ```bash packageManager="pnpm"
-pnpm add @intlayer/use-intl intlayer @intlayer/sync-json-plugin
+pnpm add @intlayer/use-intl intlayer
 pnpm intlayer init
 ```
 
 ```bash packageManager="yarn"
-yarn add @intlayer/use-intl intlayer @intlayer/sync-json-plugin
+yarn add @intlayer/use-intl intlayer
 yarn intlayer init
 ```
 
 ```bash packageManager="bun"
-bun add @intlayer/use-intl intlayer @intlayer/sync-json-plugin
+bun add @intlayer/use-intl intlayer
 bunx intlayer init
 ```
 
@@ -1017,10 +1017,9 @@ export default defineConfig({
 });
 ```
 
-I tuoi file JSON rimangono la fonte di verità grazie al [plugin di sincronizzazione JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/plugins/sync-json.md):
+I tuoi file JSON restano la fonte di verità grazie alle [regole di contenuto](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/content_rules.md):
 
 ```ts fileName="intlayer.config.ts"
-import { syncJSON } from "@intlayer/sync-json-plugin";
 import { type IntlayerConfig, Locales } from "intlayer";
 
 const config: IntlayerConfig = {
@@ -1033,18 +1032,18 @@ const config: IntlayerConfig = {
     importMode: "dynamic",
     format: "icu",
   },
-  plugins: [
-    syncJSON({
-      format: "icu",
-      source: ({ locale, key }) => `./messages/${locale}/${key}.json`,
-    }),
+  content: [
+    {
+      format: "next-intl",
+      content: ({ locale, key }) => `./messages/${locale}/${key}.json`,
+    },
   ],
 };
 
 export default config;
 ```
 
-- [plugin di sincronizzazione JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/plugins/sync-json.md)
+- [Regole di contenuto](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/content_rules.md)
 
 > L'adattatore rappresenta anche un percorso di migrazione graduale: una volta configurato, puoi convertire i componenti uno per uno all'API nativa `useIntlayer`. Consulta la [guida a Intlayer con TanStack Start](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_with_tanstack.md).
 
@@ -1149,7 +1148,7 @@ use-intl gestisce il rendering delle traduzioni, ma non ti aiuta a **produrle**.
 
 - **Testa le traduzioni mancanti** in CI o nei test unitari. Vedi [testare le traduzioni](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/testing.md).
 - **Traduci con l'IA** usando la tua chiave API e il tuo provider preferito: `npx intlayer fill` traduce le chiavi mancanti con il contesto della tua applicazione. Vedi [auto fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/autoFill.md) e la [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/cli/index.md).
-- **Mantieni i tuoi file JSON** come fonte di verità grazie al [plugin di sincronizzazione JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/plugins/sync-json.md).
+- **Mantieni i tuoi file JSON** come fonte di verità con le [regole di contenuto](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/content_rules.md).
 - **Modifica i contenuti visivamente** con l'[editor visuale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_visual_editor.md) e il [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_CMS.md), consentendo a chi non è sviluppatore di aggiornare le traduzioni.
 - **Fornisci contesto al tuo agente IA** con il [server MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/mcp_server.md) e le [agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/agent_skills.md).
 - **Scansiona il tuo sito distribuito** alla ricerca di `hreflang` mancanti, canonical errati e perdite di lingua con il [comando scan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/cli/scan.md).

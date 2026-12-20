@@ -1,0 +1,319 @@
+---
+createdAt: 2026-12-19
+updatedAt: 2026-12-19
+priority: 8
+title: "Inhaltsregeln: wo Intlayer Ihre Übersetzungen liest und schreibt"
+description: "Legen Sie mit Inhaltsregeln fest, wo Ihre Inhalte liegen: .content-Dateien, Nachrichtendateien von next-intl, i18next, vue-i18n, react-intl oder Lingui, Extraktionsziele und Ziele des KI-Fill."
+keywords:
+  - Inhaltsregeln
+  - Konfiguration
+  - Nachrichtendateien
+  - next-intl
+  - i18next
+  - Lingui
+  - Compiler
+  - Fill
+slugs:
+  - doc
+  - concept
+  - content-rules
+history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Inhaltsregeln hinzugefügt, die `content.contentDir`, `compiler.output`, `dictionary.fill` und die Sync-Plugins ersetzen"
+author: aymericzip
+---
+
+# Inhaltsregeln
+
+Das Feld `content` in `intlayer.config.ts` sagt Intlayer, wo Ihre Inhalte liegen. Es ersetzt `content.contentDir`, `compiler.output`, `dictionary.fill` und die Plugins `syncJSON` / `syncPO` aus v9.
+
+Jede Regel beantwortet bis zu drei Fragen:
+
+- **`code`**: Für welche Komponenten gilt sie, wenn der [Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/compiler.md) oder `intlayer extract` deren Strings extrahiert?
+- **`content`**: Wo liegt der Inhalt dieser Komponenten, oder welche Dateien sollen gelesen werden?
+- **`fill`**: Wohin gehen die KI-Übersetzungen?
+
+```ts fileName="intlayer.config.ts"
+import type { IntlayerConfig } from "intlayer";
+
+const config: IntlayerConfig = {
+  content: [
+    {
+      code: "src/**/*.tsx",
+      content: ({ componentName }) => `./${componentName}.content.ts`,
+    },
+    {
+      code: "src/pages/**/*.tsx",
+      format: "i18next",
+      content: ({ locale, key }) => `/public/locales/${locale}/${key}.json`,
+    },
+  ],
+};
+
+export default config;
+```
+
+## Inhaltsverzeichnis
+
+<TOC/>
+
+## Vielleicht brauchen Sie gar keine Regel
+
+Ohne `content` liest Intlayer jede `.content.*`-Datei des Projekts (`.ts`, `.tsx`, `.js`, `.json`, `.jsonc`, `.json5`, `.md`, `.mdx`, `.yaml`…), und der Compiler schreibt `./{{fileName}}.content.ts` neben jede Komponente (`.content.js` in einem Projekt ohne TypeScript).
+
+`.content.*`-Dateien werden immer gelesen, egal welche Regeln Sie hinzufügen.
+
+## Zulässige Formen
+
+| Sie schreiben             | Intlayer liest           |
+| ------------------------- | ------------------------ |
+| nichts                    | das Standardverhalten    |
+| `{ format: 'next-intl' }` | eine Regel               |
+| `[{ … }, { … }]`          | mehrere Regeln           |
+| `[]`                      | nur `.content.*`-Dateien |
+
+Das `content` eines Projekts ersetzt das seines [Presets](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/configuration.md). Um es zu erweitern, importieren Sie das Preset und spreaden Sie dessen Array.
+
+## Felder einer Regel
+
+| Feld        | Beschreibung                                                                                                                                 | Standard                           |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| `code`      | Glob (oder Liste von Globs) der Komponenten, deren extrahierter Inhalt dieser Regel folgt.                                                   | keiner: die Regel wird nur gelesen |
+| `content`   | Pfad oder Glob des Inhalts.                                                                                                                  | Konvention von `format`            |
+| `fill`      | Wohin KI-Übersetzungen gehen. `false` deaktiviert Fill, für die Regel oder für eine Locale.                                                  | `content` oder dieselbe Datei      |
+| `key`       | Wörterbuchschlüssel, zum Beispiel `` ({ key }) => `shop-${key}` `` oder `'common'`.                                                          | nach der Komponente benannt        |
+| `format`    | Bibliothek, für die die Dateien geschrieben werden: `next-intl`, `react-intl`, `i18next`, `vue-i18n`, `lingui`, `icu`, `po`, `intlayer`.     | `intlayer`                         |
+| `locale`    | Locale einer Datei, deren Pfad kein `{{locale}}` enthält.                                                                                    | `defaultLocale`                    |
+| `readOnly`  | Diese Dateien nie überschreiben. Übersetzungen brauchen dann einen `fill`-Pfad.                                                              | `false`                            |
+| `priority`  | Reihenfolge der Zusammenführung, wenn mehrere Quellen denselben Schlüssel deklarieren.                                                       | `0`                                |
+| `name`      | Name der Quelle in den Logs und im CMS.                                                                                                      | aus dem Pfad abgeleitet            |
+| `splitKeys` | Ob jeder Schlüssel der obersten Ebene einer Datei ein eigenes Wörterbuch ist. `'key-prefix'` teilt Lingui-Ids nach ihrem ersten Segment auf. | Konvention von `format`            |
+
+## Pfade und Variablen
+
+Ein Pfad ist eine Funktion oder ein `{{variable}}`-Template. Beide sind gleichwertig. Bevorzugen Sie in TypeScript die Funktion: Die Variablen sind typisiert.
+
+<Tabs>
+  <Tab label="Funktion (TypeScript)">
+
+```ts
+content: ({ locale, key }) => `/locales/${locale}/${key}.json`,
+```
+
+  </Tab>
+  <Tab label="Template (JSON, JavaScript)">
+
+```json
+"content": "/locales/{{locale}}/{{key}}.json"
+```
+
+  </Tab>
+</Tabs>
+
+Werte für `src/pages/home/HeroBanner.tsx`:
+
+| Variable             | Wert             | In `key` |
+| -------------------- | ---------------- | -------- |
+| `componentName`      | `HeroBanner`     | ja       |
+| `fileName`           | `heroBanner`     | ja       |
+| `key`                | `hero-banner`    | ja       |
+| `componentDirPath`   | `src/pages/home` | ja       |
+| `componentFileName`  | `HeroBanner`     | ja       |
+| `componentExtension` | `.tsx`           | ja       |
+| `locale`             | `fr`             | nein     |
+| `extension`          | `.content.ts`    | nein     |
+| `format`             | `ts`             | nein     |
+
+Mit `format: 'i18next'` akzeptieren Templates auch `{{lng}}` und `{{ns}}`.
+
+Wo ein Pfad beginnt:
+
+| Pfad beginnt mit | Regel mit `code`          | Regel ohne `code` |
+| ---------------- | ------------------------- | ----------------- |
+| `./`, `../`      | der Ordner der Komponente | der Projektstamm  |
+| `/` oder nichts  | der Projektstamm          | der Projektstamm  |
+
+Die Pfadfunktion einer Nachrichtendatei darf nur ihre Variablen interpolieren: Intlayer liest den Schlüssel aus dem Dateipfad zurück.
+
+## Wenn sich Regeln überschneiden
+
+Die Reihenfolge der Regeln spielt keine Rolle: Die genaueste gilt. Intlayer vergleicht in dieser Reihenfolge die Anzahl literaler Segmente, die Anzahl literaler Zeichen und dann die geringste Anzahl von `**` und Wildcards.
+
+| Datei                     | Regeln                                                | Angewendet                |
+| ------------------------- | ----------------------------------------------------- | ------------------------- |
+| `src/pages/home/Hero.tsx` | `src/**/*.tsx`, `src/pages/home/**/*.tsx`             | `src/pages/home/**/*.tsx` |
+| `src/components/Hero.tsx` | `src/components/**/*.tsx`, `src/components/Hero.tsx`  | `src/components/Hero.tsx` |
+| `locales/fr/home.json`    | `…/{{locale}}/{{key}}.json`, `…/{{locale}}/home.json` | `…/{{locale}}/home.json`  |
+
+Sind zwei Regeln genau gleich präzise, gilt die letzte, und Intlayer warnt Sie. So sehen Sie, welche Regel für eine Datei gilt und warum:
+
+```bash
+npx intlayer config explain src/pages/home/Hero.tsx
+```
+
+## Formate
+
+`format` bestimmt die Nachrichtensyntax, die Aufteilung der Dateien in Wörterbücher und einen Standardpfad:
+
+| `format`                   | Syntax           | Ein Wörterbuch ist                                                                             | Standard für `content`                 |
+| -------------------------- | ---------------- | ---------------------------------------------------------------------------------------------- | -------------------------------------- |
+| keines, `.content.*`       | intlayer         | eine Datei                                                                                     | `./{{fileName}}.content.ts`            |
+| `next-intl` (und use-intl) | ICU              | ein Schlüssel der obersten Ebene                                                               | `/messages/{{locale}}.json`            |
+| `react-intl`               | ICU              | das erste Segment der Id                                                                       | `/src/i18n/{{locale}}.json`            |
+| `i18next` (react-, next-)  | i18next          | eine Datei (Namespace)                                                                         | `/src/locales/{{locale}}/{{key}}.json` |
+| `vue-i18n` (und Nuxt)      | vue-i18n         | eine Datei mit `{{key}}`, sonst ein Schlüssel der obersten Ebene                               | `/locales/{{locale}}/{{key}}.json`     |
+| `lingui`                   | ICU oder gettext | der gesamte Katalog                                                                            | `/src/locales/{{locale}}/{{key}}.po`   |
+| `icu`, `po`                | ICU, gettext     | eine Datei mit `{{key}}`, sonst ein Schlüssel der obersten Ebene (`icu`) oder die Datei (`po`) | keiner: `content` setzen               |
+
+Ein nach einer Bibliothek benanntes Format ist ein Vertrag: Die Bibliothek liest die von Intlayer geschriebenen Dateien auch ohne Intlayer, eine fehlende Übersetzung bleibt fehlend, damit der Fallback der Bibliothek greift, und es werden keine Intlayer-Metadaten hinzugefügt.
+
+Inhalte, die die Bibliothek nicht lesen kann, sind ein Fehler, nie eine näherungsweise Ausgabe. Intlayer nennt das Wörterbuch, das Feld und eine Alternative. Mit den Bibliotheken selbst überprüft:
+
+| Inhalt                                  | ICU (next-intl, react-intl) | Lingui                  | vue-i18n | i18next |
+| --------------------------------------- | --------------------------- | ----------------------- | -------- | ------- |
+| Text, `insert()`, `md()`                | ja                          | ja                      | ja       | ja      |
+| `html()` mit Tags                       | ja (Rich Text)              | ja (roh, für `<Trans>`) | ja       | ja      |
+| `html()` mit Attributen                 | nein                        | ja                      | ja       | ja      |
+| `plural()` auf `count`                  | ja                          | ja                      | ja       | ja      |
+| `plural()` mit einem literalen `#`      | ja                          | nein                    | ja       | ja      |
+| `plural()` auf einer anderen Variable   | ja                          | ja                      | ja       | nein    |
+| `enu()` mit exakten Zahlen              | ja                          | ja                      | ja       | nein    |
+| `enu()` mit Bereichen (`<=3`), `cond()` | nein                        | nein                    | nein     | nein    |
+| `gender()`, `select()`                  | ja                          | ja                      | nein     | ja      |
+| `nest()` eines Feldes                   | nein                        | nein                    | nein     | ja      |
+| Text um ein `plural()` herum (Array)    | ja                          | ja                      | nein     | nein    |
+| Zahlen, Booleans                        | nein                        | nein                    | nein     | ja      |
+
+Extrahierter Text wird für die Zielsyntax escaped (`{`, `}`, `'`, `<` in ICU, `{`, `}`, `@`, `|` in vue-i18n). i18next hat kein Escaping für `{{` und `$t(`: Die Extraktion stoppt dort und schlägt einen Kommentar `intlayer-ignore-next-line` vor.
+
+## Rezepte
+
+<Tabs>
+  <Tab label="Vorhandene Bibliothek">
+
+Lassen Sie die Nachrichtendateien Ihrer Bibliothek unverändert. Es gilt der Standardpfad des Formats:
+
+```ts
+content: { format: "next-intl" },
+```
+
+  </Tab>
+  <Tab label="Eigener Pfad">
+
+```ts
+content: {
+  format: "i18next",
+  content: ({ locale, key }) => `/public/locales/${locale}/${key}.json`,
+},
+```
+
+Der `loadPath` von i18next ist eine URL: `/locales/…` entspricht oft der Datei `/public/locales/…`.
+
+  </Tab>
+  <Tab label="Schrittweise Migration">
+
+Die vorhandenen Dateien bleiben, neuer Code wandert in `.content`-Dateien:
+
+```ts
+content: [
+  { format: "i18next" },
+  {
+    code: "src/features/**/*.tsx",
+    content: ({ fileName }) => `./${fileName}.content.ts`,
+  },
+],
+```
+
+  </Tab>
+  <Tab label="In next-intl extrahieren">
+
+Der Compiler schreibt jede Komponente als Schlüssel von `messages/{{locale}}.json`:
+
+```ts
+content: { code: "src/**/*.tsx", format: "next-intl" },
+```
+
+  </Tab>
+</Tabs>
+
+Weitere Fälle:
+
+```ts
+// Ein JSON pro Bereich, trotzdem ein Wörterbuch pro Komponente im Bundle
+content: [
+  {
+    code: "src/components/**/*.tsx",
+    content: ({ locale }) => `/locales/${locale}/common.json`,
+  },
+  {
+    code: "src/pages/home/**/*.tsx",
+    content: ({ locale }) => `/locales/${locale}/home.json`,
+  },
+],
+
+// Lingui mit Extraktion, aufgeteilt nach dem ersten Segment der Ids
+content: { code: "src/**/*.tsx", format: "lingui", splitKeys: "key-prefix" },
+
+// Ein JSON pro Locale neben jeder Komponente
+content: {
+  code: "src/**/*.tsx",
+  content: ({ locale, componentName }) => `./${locale}/${componentName}.json`,
+},
+
+// Schreibgeschützte Quelle, Übersetzungen an anderer Stelle
+content: {
+  content: ({ key }) => `/vendor/en/${key}.json`,
+  readOnly: true,
+  fill: ({ locale, key }) => `/locales/${locale}/${key}.json`,
+},
+
+// Einschränken, wo .content-Dateien gesucht werden (`contentDir` in v9)
+content: [
+  { content: "/src/**/*.content.*" },
+  { content: "@my-company/design-system/**/*.content.*" },
+],
+```
+
+## Wohin Inhalte geschrieben werden
+
+Alles, was schreibt (der Compiler, `intlayer extract`, `intlayer fill`, `intlayer pull`, der visuelle Editor und die VS-Code-Erweiterung), folgt denselben Regeln:
+
+- ein vorhandener Schlüssel wird in die Datei zurückgeschrieben, die ihn deklariert;
+- ein neuer, aus einer Komponente extrahierter Schlüssel geht an das `content` ihrer genauesten Regel;
+- Übersetzungen gehen an das `fill` der `.content`-Datei, dann an das `fill` der Regel, dann an `content`, wenn es von `{{locale}}` abhängt, sonst in dieselbe Datei.
+
+Dateien behalten ihre Schlüsselreihenfolge, flache oder verschachtelte Form, Einrückung, `$schema` und Kommentare. In einer gemeinsam genutzten Datei werden nur die geänderten Schlüssel neu geschrieben.
+
+## Von v9 migrieren
+
+Aktualisieren Sie die Pakete und migrieren Sie die Konfiguration, ob TypeScript, JavaScript oder JSON, mit einem Befehl:
+
+```bash
+npx intlayer@latest upgrade
+```
+
+Sind Ihre Pakete bereits auf v10, migriert `npx intlayer config migrate` nur die Konfiguration. Eine Konfiguration ohne `content` braucht keine Regel: Jede `.content.*`-Datei wird standardmäßig gelesen.
+
+| v9                                                          | v10                                                    |
+| ----------------------------------------------------------- | ------------------------------------------------------ |
+| `content.contentDir`                                        | eine Regel ohne `code`, mit einem Glob                 |
+| `content.fileExtensions`                                    | entfernt: jede Endung wird gelesen                     |
+| `content.codeDir`, `excludedPath`, `watch`, `formatCommand` | `build.codeDir`, `build.excludedPath`…                 |
+| `compiler.output`                                           | `{ code: '**/*', content }`                            |
+| `compiler.dictionaryKeyPrefix`                              | `` key: ({ key }) => `prefix-${key}` ``                |
+| `compiler.noMetadata`                                       | entfernt: Nachrichtendateien enthalten keine Metadaten |
+| `dictionary.fill`                                           | `fill` einer Regel                                     |
+| `syncJSON({ source, format })`                              | `{ content, format }`                                  |
+| `syncPO({ source })`                                        | `{ content }` mit einem `.po`-Pfad                     |
+| `loadJSON`, `loadPO`                                        | `{ content, readOnly: true }`                          |
+| `location` eines Plugins                                    | `name`                                                 |
+
+Die Sync-Plugins funktionieren in v10 weiterhin, mit einer Warnung, und werden in v11 entfernt. Siehe die [Release Notes zu v10](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/releases/v10.md).
+
+## Siehe auch
+
+- [Konfiguration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/configuration.md)
+- [Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/compiler.md)
+- [Auto Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/autoFill.md)
+- [Kompatibilitätsadapter](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/compat)

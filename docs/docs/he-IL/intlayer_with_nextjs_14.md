@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-06
-updatedAt: 2026-12-12
+updatedAt: 2026-12-19
 priority: 9
 title: "Next.js 14 i18n, מדריך מלא לתרגום האפליקציה שלכם"
 description: "הגדירו את Intlayer ב-Next.js 14 App Router: middleware לניתוב שפות, Server ו-Client Components, ומטא-דאטה ו-sitemap מותאמים לשפות."
@@ -19,6 +19,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-next-14-template
 applicationShowcase: https://intlayer-next-14-template.vercel.app
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "שימוש בכללי תוכן במקום `contentDir` ו-`compiler.output`"
   - version: 9.12.0
     date: 2026-12-11
     changes: "שימוש ב-`localize` עבור קישורים וניווט מותאמים לשפה"
@@ -482,7 +485,7 @@ export default pageContent;
 }
 ```
 
-> הצהרות התוכן שלכם יכולות להיות מוגדרות בכל מקום באפליקציה שלכם, כל עוד הן נכללות בתיקייה `contentDir` (כברירת מחדל, `./src`) ותואמות לסיומת קובץ הצהרת התוכן (כברירת מחדל, `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}`).
+> ניתן להגדיר הצהרות תוכן בכל מקום באפליקציה: כל קבצי `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` בפרויקט נקראים. כדי להגביל היכן מחפשים אותם, השתמשו ב[כללי תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md).
 
 > לפרטים נוספים, עיינו ב[תיעוד הצהרת תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/content_file.md).
 

@@ -74,7 +74,7 @@ const databaseMigrationSchema = new Schema<DatabaseMigrationDocument>(
     kind: { type: String, enum: ['steps', 'function'], default: 'steps' },
     description: { type: String },
     checksum: { type: String },
-    steps: { type: [Schema.Types.Mixed], default: undefined },
+    steps: { type: [{ type: Schema.Types.Mixed }], default: undefined },
     force: { type: Boolean, default: false },
     lastRecordId: { type: Schema.Types.ObjectId, default: null },
     appliedAt: { type: Date, default: null },

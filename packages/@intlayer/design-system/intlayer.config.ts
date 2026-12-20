@@ -11,10 +11,11 @@ const config: CustomIntlayerConfig = {
   routing: {
     enableProxy: false,
   },
-  content: {
-    contentDir: ['./src'],
-    codeDir: ['.'],
-  },
+  content: [
+    {
+      content: '/src/**/*.content.*',
+    },
+  ],
   editor: {
     enabled: false,
   },
@@ -25,6 +26,7 @@ const config: CustomIntlayerConfig = {
     optimize: false,
     minify: false,
     purge: false,
+    codeDir: ['.'],
   },
 };
 

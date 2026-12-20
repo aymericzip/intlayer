@@ -6,6 +6,7 @@
 
 export * from './allLocales';
 export * from './config';
+export * from './contentRule';
 export * from './dictionary';
 export * from './filePathPattern';
 export * from './flag';

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-09
+updatedAt: 2026-12-19
 priority: 7
 title: "Migrasi dari react-intl (FormatJS) ke Intlayer"
 description: "Migrasikan aplikasi React dari react-intl ke Intlayer langkah demi langkah. useIntl, FormattedMessage, dan semua komponen Formatted* tetap berfungsi dengan compat adapter @intlayer/react-intl."
@@ -19,6 +19,9 @@ slugs:
   - migration
   - react-intl
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Membaca file pesan dengan aturan konten sebagai ganti plugin `syncJSON` / `syncPO`"
   - version: 9.8.5
     date: 2026-11-23
     changes: "Init history"
@@ -93,9 +96,9 @@ bunx intlayer init --interactive
 
 Perintah ini mendeteksi `react-intl` dan menghubungkan Intlayer di belakangnya, tanpa mengubah komponen Anda:
 
-- menginstal Intlayer, adapter `@intlayer/react-intl`, dan plugin `syncJSON`
+- menginstal Intlayer dan adapter `@intlayer/react-intl`
 - memindahkan `react-intl` ke `devDependencies`, karena adapter menggantikan posisinya di bundle
-- membuat `intlayer.config.ts` dengan plugin `syncJSON` yang mengarah ke file pesan Anda yang sudah ada
+- membuat `intlayer.config.ts` dengan [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md) yang mengarah ke file pesan Anda yang sudah ada
 - menambahkan `reactIntlVitePlugin` ke `vite.config.ts`
 - tidak mengubah route, provider, dan layout Anda
 
@@ -115,19 +118,19 @@ Jika Anda menjalankan `init`, langkah 2 hingga 4 sudah selesai: periksa file yan
 Instal paket Intlayer dan adapter kompatibilitas:
 
 ```bash packageManager="npm"
-npm install intlayer react-intlayer @intlayer/react-intl @intlayer/sync-json-plugin
+npm install intlayer react-intlayer @intlayer/react-intl
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer react-intlayer @intlayer/react-intl @intlayer/sync-json-plugin
+pnpm add intlayer react-intlayer @intlayer/react-intl
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer react-intlayer @intlayer/react-intl @intlayer/sync-json-plugin
+yarn add intlayer react-intlayer @intlayer/react-intl
 ```
 
 ```bash packageManager="bun"
-bun add intlayer react-intlayer @intlayer/react-intl @intlayer/sync-json-plugin
+bun add intlayer react-intlayer @intlayer/react-intl
 ```
 
 > Biarkan `react-intl` tetap terinstal: package ini menyediakan tipe TypeScript.
@@ -135,7 +138,7 @@ bun add intlayer react-intlayer @intlayer/react-intl @intlayer/sync-json-plugin
 </Step>
 <Step number={3} title="Konfigurasi Intlayer">
 
-Arahkan plugin `syncJSON` ke file pesan Anda yang sudah ada. Katalog react-intl adalah map datar berisi id bertitik:
+Arahkan aturan konten ke file pesan Anda yang sudah ada. Katalog react-intl adalah map datar dengan id bertitik:
 
 ```json fileName="src/lang/en.json"
 {
@@ -147,21 +150,18 @@ Arahkan plugin `syncJSON` ke file pesan Anda yang sudah ada. Katalog react-intl 
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncJSON({
-      // react-intl uses ICU MessageFormat
-      format: "icu",
-      source: ({ locale }) => `./src/lang/${locale}.json`,
-      // 'home.title' → dictionary `home`, key `title`
-      splitKeys: "key-prefix",
-    }),
+  content: [
+    {
+      // ICU MessageFormat. 'home.title' → kamus `home`, kunci `title`
+      format: "react-intl",
+      content: ({ locale }) => `./src/lang/${locale}.json`,
+    },
   ],
 };
 
@@ -330,7 +330,7 @@ Sertakan tipe yang dihasilkan di `tsconfig.json` Anda:
 ## Go Further
 
 - [Compat adapter react-intl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compat/react-intl.md)
-- [Plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/plugins/sync-json.md)
+- [Aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md)
 - [Intlayer dengan Vite dan React](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_with_vite+react.md)
 - [Migrasi dari react-i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/migration_from_react-i18next_to_intlayer.md)
 - [Editor visual Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md)

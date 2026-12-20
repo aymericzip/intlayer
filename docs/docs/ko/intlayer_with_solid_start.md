@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-06
-updatedAt: 2026-12-12
+updatedAt: 2026-12-19
 priority: 9
 title: "Solid Start i18n - 앱 번역을 위한 완벽한 가이드"
 description: "SolidStart에 Intlayer 설정: 서버 렌더링 로케일 라우팅, 반응형 번역 콘텐츠, hreflang, 다국어 사이트맵."
@@ -20,6 +20,9 @@ slugs:
   - solid-start
 applicationTemplate: https://github.com/aymericzip/intlayer-solid-start-template
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "`contentDir`과 `compiler.output` 대신 콘텐츠 규칙 사용"
   - version: 9.12.0
     date: 2026-12-11
     changes: "현지화된 링크와 내비게이션에 `localize` 사용"
@@ -337,7 +340,7 @@ export default homeContent;
 
 > ⚠️ **SolidStart 전용 주의사항**: `src/routes` 아래의 모든 `.ts` / `.tsx` 파일은 라우트가 되고, `.content.ts` 파일에는 기본 내보내기가 있으므로 페이지로 감지될 수 있습니다. **페이지**의 콘텐츠 선언은 라우트 디렉터리 외부에 보관하세요 (`src/contents/`가 적합합니다). **컴포넌트**의 콘텐츠는 `src/components`가 파일 시스템 라우터에 의해 스캔되지 않으므로 같은 위치에 유지할 수 있습니다.
 
-> 콘텐츠 선언은 `contentDir` 디렉터리(기본값 `./src`)에 포함되어 있고 콘텐츠 선언 파일 확장자(기본값 `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}`)와 일치하는 한 애플리케이션 어디에서나 정의할 수 있습니다.
+> 콘텐츠 선언은 애플리케이션 어디에서나 정의할 수 있습니다: 프로젝트의 모든 `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` 파일을 읽습니다. 검색 위치를 제한하려면 [콘텐츠 규칙](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)을 사용하세요.
 >
 > 자세한 내용은 [콘텐츠 선언 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/content_file.md)를 참조하세요.
 
@@ -986,11 +989,6 @@ const config: IntlayerConfig = {
     enabled: true,
 
     /**
-     * 출력 파일 경로를 정의합니다
-     */
-    output: ({ fileName, extension }) => `./${fileName}${extension}`,
-
-    /**
      * 변환 후 컴포넌트를 저장할지 여부를 나타냅니다.
      *
      * - `true`인 경우 컴파일러가 디스크의 컴포넌트 파일을 다시 씁니다. 따라서 변환은 영구적이 되며 다음 프로세스에서 컴파일러가 변환을 건너뜁니다. 그렇게 하면 앱을 변환한 후 컴파일러를 제거할 수 있습니다.
@@ -998,11 +996,6 @@ const config: IntlayerConfig = {
      * - `false`인 경우 컴파일러가 빌드 출력의 코드에만 `useIntlayer()` 함수 호출을 주입하고 기본 코드베이스는 그대로 유지합니다. 변환은 메모리에서만 수행됩니다.
      */
     saveComponents: false,
-
-    /**
-     * 사전 키 접두사
-     */
-    dictionaryKeyPrefix: "",
   },
 };
 

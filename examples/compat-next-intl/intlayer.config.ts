@@ -1,4 +1,3 @@
-import { syncJSON } from '@intlayer/sync-json-plugin';
 import { type IntlayerConfig, Locales } from 'intlayer';
 
 const config: IntlayerConfig = {
@@ -10,11 +9,11 @@ const config: IntlayerConfig = {
     model: 'gpt-5.6-terra',
     apiKey: process.env.OPENAI_API_KEY,
   },
-  plugins: [
-    syncJSON({
-      format: 'icu',
-      source: ({ key, locale }) => `./locales/${locale}/${key}.json`,
-    }),
+  content: [
+    {
+      format: 'next-intl',
+      content: ({ key, locale }) => `./locales/${locale}/${key}.json`,
+    },
   ],
 };
 

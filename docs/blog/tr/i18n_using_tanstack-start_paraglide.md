@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 9
 title: "Paraglide JS ile TanStack Start i18n: 2026 Kurulum Rehberi"
 description: "TanStack Start uygulamanızı Paraglide JS ile yerelleştirin: URL stratejisi, router rewrite, SSR middleware, hreflang, sitemap ve robots.txt, ayrıca gerçek karşılaştırma verileri."
@@ -858,7 +858,7 @@ Paraglide yerine başka bir kütüphaneden geçiyorsanız, [uyumluluk adaptörle
 Paraglide çevirileri görüntüler, ancak bunları **oluşturmanıza** yardımcı olmaz. Intlayer **ücretsiz** ve **açık kaynaklıdır**; araçları bir Paraglide projesinde bile yardımcı olur:
 
 - Kendi API anahtarınızı ve sağlayıcınızı kullanarak **Yapay Zeka ile Çeviri Yapın**. [Otomatik doldurma](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/autoFill.md) ve [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/index.md) sayfalarına bakın.
-- [JSON senkronizasyon eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/plugins/sync-json.md) ile **JSON dosyalarınızı** tek doğruluk kaynağı olarak koruyun.
+- [İçerik kuralları](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) ile **JSON dosyalarınızı doğruluk kaynağı olarak tutun**.
 - CI ortamında **eksik çevirileri test edin**. [Çevirilerinizi test etme](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/testing.md) sayfasına bakın.
 - [Scan komutu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/scan.md) ile **dağıtılmış sitenizi** eksik `hreflang`, yanlış canonical ve dil sızıntılarına karşı tarayın.
 
@@ -903,9 +903,9 @@ Rota `head()` fonksiyonu içinde `localizeUrl` kullanarak dil başına bir mutla
 </Question>
 <Question title="Paraglide'dan Intlayer'a geçiş yapabilir miyim?">
 
-Evet. Her ikisi de derleyici tabanlıdır, bu nedenle zihinsel modelleri oldukça yakındır. [JSON senkronizasyon eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/plugins/sync-json.md) ile JSON dosyalarınızı koruyun, ardından sayfa sayfa `m.key()` çağrılarını `useIntlayer` ile değiştirin. [Intlayer TanStack Start rehberine](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_tanstack.md) göz atın.
+Evet. İkisi de compiler tabanlıdır, bu yüzden zihinsel model benzerdir. JSON dosyalarınızı [içerik kuralları](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) ile koruyun, ardından `m.key()` çağrılarını sayfa sayfa `useIntlayer` ile değiştirin. [Intlayer TanStack Start kılavuzuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_tanstack.md) bakın.
 
-- [JSON senkronizasyon eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/plugins/sync-json.md)
+- [İçerik kuralları](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md)
 - [Intlayer TanStack Start rehberine](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_tanstack.md)
 
 </Question>

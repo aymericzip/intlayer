@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-11-03
+updatedAt: 2026-12-19
 priority: 9
 title: "TanStack Start i18n עם use-intl: מדריך הגדרה מלא לשנת 2026"
 description: "תרגמו את אפליקציית ה-TanStack Start שלכם עם use-intl: ניתוב שפות, הודעות מוקלדות, SSR, hreflang, sitemap ו-robots.txt, כולל נתוני ביצועים (benchmark) של גודל ה-bundle."
@@ -984,22 +984,22 @@ export const startInstance = createStart(() => ({
 - [`@intlayer/use-intl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compat/index.md)
 
 ```bash packageManager="npm"
-npm install @intlayer/use-intl intlayer @intlayer/sync-json-plugin
+npm install @intlayer/use-intl intlayer
 npx intlayer init
 ```
 
 ```bash packageManager="pnpm"
-pnpm add @intlayer/use-intl intlayer @intlayer/sync-json-plugin
+pnpm add @intlayer/use-intl intlayer
 pnpm intlayer init
 ```
 
 ```bash packageManager="yarn"
-yarn add @intlayer/use-intl intlayer @intlayer/sync-json-plugin
+yarn add @intlayer/use-intl intlayer
 yarn intlayer init
 ```
 
 ```bash packageManager="bun"
-bun add @intlayer/use-intl intlayer @intlayer/sync-json-plugin
+bun add @intlayer/use-intl intlayer
 bunx intlayer init
 ```
 
@@ -1016,10 +1016,9 @@ export default defineConfig({
 });
 ```
 
-קובצי ה-JSON שלכם נשארים מקור האמת הודות ל[תוסף סנכרון JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-json.md):
+קבצי ה-JSON שלכם נשארים מקור האמת בזכות [כללי תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md):
 
 ```ts fileName="intlayer.config.ts"
-import { syncJSON } from "@intlayer/sync-json-plugin";
 import { type IntlayerConfig, Locales } from "intlayer";
 
 const config: IntlayerConfig = {
@@ -1032,18 +1031,18 @@ const config: IntlayerConfig = {
     importMode: "dynamic",
     format: "icu",
   },
-  plugins: [
-    syncJSON({
-      format: "icu",
-      source: ({ locale, key }) => `./messages/${locale}/${key}.json`,
-    }),
+  content: [
+    {
+      format: "next-intl",
+      content: ({ locale, key }) => `./messages/${locale}/${key}.json`,
+    },
   ],
 };
 
 export default config;
 ```
 
-- [תוסף סנכרון JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-json.md)
+- [כללי תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md)
 
 > המתאם מהווה גם נתיב הגירה חלק: ברגע שהוא פועל, תוכלו להעביר קומפוננטות אחת אחת ל-API המקורי של `useIntlayer`. ראו את [מדריך TanStack Start עם Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_tanstack.md).
 
@@ -1148,7 +1147,7 @@ export const getServerLocale = createServerFn().handler(() => {
 
 - **בדיקת תרגומים חסרים** ב-CI או בבדיקות יחידה. ראו [בדיקת תרגומים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/testing.md).
 - **תרגום באמצעות בינה מלאכותית (AI)** תוך שימוש במפתח API ובספק לבחירתכם: הפקודה `npx intlayer fill` מתרגמת מפתחות חסרים בהתבסס על הקשר האפליקציה. ראו [מילוי אוטומטי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/autoFill.md) ואת ה-[CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/index.md).
-- **שמירה על קובצי ה-JSON שלכם** כמקור האמת בעזרת [תוסף סנכרון JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-json.md).
+- **שמרו את קבצי ה-JSON שלכם** כמקור האמת באמצעות [כללי תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md).
 - **עריכת תוכן ויזואלית** בעזרת [עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) ו-[CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md), כך שחברי צוות שאינם מפתחים יוכלו לעדכן תרגומים.
 - **הענקת הקשר לסוכני AI** באמצעות [שרת MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/mcp_server.md) ו-[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/agent_skills.md).
 - **סריקת האתר הפעיל שלכם** לזיהוי תגיות `hreflang` חסרות, קישורי canonical שגויים וזליגות שפה באמצעות [פקודת scan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/scan.md).

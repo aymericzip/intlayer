@@ -11,7 +11,6 @@ import {
 import { normalizePath } from '@intlayer/config/utils';
 import { getUnmergedDictionaries } from '@intlayer/entry/unmerged';
 import { RelativePattern, Uri, window, workspace } from 'vscode';
-import { invalidateConfigurationCaches } from '../utils/cacheInvalidation';
 import { resolveProjectDirOrPick } from '../utils/findProjectRoot';
 import { getConfigurationOptions } from '../utils/getConfiguration';
 
@@ -29,26 +28,7 @@ export const extractCommand = async (resource?: Uri): Promise<void> => {
   const configuration = getConfiguration(configOptions);
 
   const { baseDir } = configuration.system;
-  const { codeDir, excludedPath } = configuration.content;
-  const { traversePattern } = configuration.build;
-  const { output } = configuration.compiler;
-
-  if (!output) {
-    // The user is asked to edit the configuration before retrying
-    invalidateConfigurationCaches();
-
-    const action = await window.showErrorMessage(
-      `No output configuration found. Add a 'compiler.output' in your configuration, then retry.`,
-      'Retry'
-    );
-
-    // Restart the command if the user clicks "Retry"
-    if (action === 'Retry') {
-      return extractCommand(resource);
-    }
-
-    return;
-  }
+  const { codeDir, excludedPath, traversePattern } = configuration.build;
 
   const packageName: PackageName = detectPackageName(baseDir);
 

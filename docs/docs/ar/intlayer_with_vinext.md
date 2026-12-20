@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-12
+updatedAt: 2026-12-19
 title: "vinext i18n - دليل كامل لترجمة تطبيق Next.js الخاص بك على Vite"
 description: "قم بإعداد Intlayer مع vinext، وهو واجهة Next.js البرمجية على Vite: توجيه اللغات عبر proxy.ts، ومكونات الخادم والعميل، وبيانات وصفية مترجمة، وخريطة الموقع، والنشر على Cloudflare Workers."
 keywords:
@@ -17,6 +17,9 @@ slugs:
   - environment
   - vinext
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "استخدام قواعد المحتوى بدلًا من `contentDir` و`compiler.output`"
   - version: 9.12.0
     date: 2026-12-11
     changes: "استخدام `localize` للروابط والتنقل حسب اللغة"
@@ -438,7 +441,7 @@ export default pageContent;
 }
 ```
 
-> يمكن أن توجد تعريفات المحتوى في أي مكان داخل مجلد `contentDir` (افتراضياً `./src`)، طالما تطابق امتداد تعريفات المحتوى (افتراضياً `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}`).
+> يمكن تعريف إعلانات المحتوى في أي مكان في تطبيقك: تُقرأ كل ملفات `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` في المشروع. لتقييد أماكن البحث عنها، استخدم [قواعد المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md).
 
 > لمزيد من التفاصيل، راجع [توثيق تعريف المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/content_file.md).
 
@@ -919,20 +922,10 @@ const config: IntlayerConfig = {
     enabled: true,
 
     /**
-     * Defines the output files path
-     */
-    output: ({ fileName, extension }) => `./${fileName}${extension}`,
-
-    /**
      * If `true`, the compiler rewrites the component files on disk.
      * If `false`, the transformation stays in the build output only.
      */
     saveComponents: false,
-
-    /**
-     * Dictionary key prefix
-     */
-    dictionaryKeyPrefix: "",
   },
 };
 

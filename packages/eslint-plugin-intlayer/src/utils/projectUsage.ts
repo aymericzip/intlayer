@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, extname, join, resolve } from 'node:path';
+import { FILE_EXTENSIONS } from '@intlayer/config/defaultValues';
 import type { CallerVariableBinding, MessageUsage } from '@intlayer/lsp/utils';
 
 /**
@@ -96,9 +97,7 @@ type Glob = {
  * rule depends on stays visible in one place.
  */
 export type IntlayerProjectConfig = {
-  content: { fileExtensions?: string[]; codeDir?: string[] };
-  build: { traversePattern?: string[] };
-  compiler?: { transformPattern?: string | string[] };
+  build: { traversePattern?: string[]; codeDir?: string[] };
   system: { baseDir: string; unmergedDictionariesDir: string };
 };
 
@@ -359,26 +358,15 @@ type ScanTargets = {
  * @param configuration - The project configuration.
  */
 const getScanTargets = (configuration: IntlayerProjectConfig): ScanTargets => {
-  const { transformPattern } = configuration.compiler ?? {};
+  const allPatterns = configuration.build.traversePattern ?? [];
 
-  const compilerPatterns = transformPattern
-    ? Array.isArray(transformPattern)
-      ? transformPattern
-      : [transformPattern]
-    : [];
-
-  const allPatterns = [
-    ...(configuration.build.traversePattern ?? []),
-    ...compilerPatterns,
-  ];
-
-  const contentFilePatterns = (configuration.content.fileExtensions ?? []).map(
+  const contentFilePatterns = FILE_EXTENSIONS.map(
     (extension) => `**/*${extension}`
   );
 
   const roots = [
     configuration.system.baseDir,
-    ...(configuration.content.codeDir ?? []),
+    ...(configuration.build.codeDir ?? []),
   ].map((root) => resolve(root));
 
   return {

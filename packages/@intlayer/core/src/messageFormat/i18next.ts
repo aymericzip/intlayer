@@ -2,6 +2,7 @@ import type { Dictionary } from '@intlayer/types/dictionary';
 import * as NodeTypes from '@intlayer/types/nodeType';
 import { deepTransformNode } from '../interpreter';
 import { html, insert } from '../transpiler';
+import { isCompositeMessage } from './compositeMessage';
 import type { JsonValue } from './ICU';
 
 /** An HTML-like tag (`<strong>`, `<1>`), rendered through an `html` node. */
@@ -120,6 +121,35 @@ const expandSuffixedKeys = (content: unknown): unknown => {
   );
 };
 
+/**
+ * Plural, gender and select nodes that have no suffixed keys, which i18next
+ * would display as raw ICU text: in an array, around other texts, on another
+ * variable than `count`, nested twice, or colliding with a sibling.
+ */
+export const getUnexpandedNodes = (content: unknown): Set<unknown> => {
+  const unexpandedNodes = new Set<unknown>();
+
+  const collect = (value: unknown): void => {
+    if (typeof value !== 'object' || value === null) return;
+
+    const { nodeType } = value as { nodeType?: string };
+
+    if (
+      nodeType === NodeTypes.PLURAL ||
+      nodeType === NodeTypes.GENDER ||
+      nodeType === NodeTypes.SELECT
+    ) {
+      unexpandedNodes.add(value);
+    }
+
+    if (!nodeType) Object.values(value).forEach(collect);
+  };
+
+  collect(expandSuffixedKeys(content));
+
+  return unexpandedNodes;
+};
+
 const intlayerToI18nextPlugin = {
   canHandle: (node: any) => {
     if (typeof node === 'string') return true;
@@ -129,6 +159,8 @@ const intlayerToI18nextPlugin = {
       typeof node === 'object' &&
       (node.nodeType === NodeTypes.INSERTION ||
         node.nodeType === NodeTypes.HTML ||
+        node.nodeType === NodeTypes.MARKDOWN ||
+        (node.nodeType === NodeTypes.NESTED && node.nested?.path) ||
         node.nodeType === NodeTypes.ENUMERATION ||
         node.nodeType === NodeTypes.PLURAL ||
         node.nodeType === NodeTypes.GENDER ||
@@ -138,38 +170,7 @@ const intlayerToI18nextPlugin = {
       return true;
     }
 
-    if (Array.isArray(node)) {
-      if (node.length === 0) return false;
-
-      let hasNode = false;
-      let hasPlainObjectOrArray = false;
-
-      for (const item of node) {
-        if (typeof item === 'string') {
-        } else if (
-          item &&
-          typeof item === 'object' &&
-          (item.nodeType === NodeTypes.INSERTION ||
-            item.nodeType === NodeTypes.HTML ||
-            item.nodeType === NodeTypes.ENUMERATION ||
-            item.nodeType === NodeTypes.PLURAL ||
-            item.nodeType === NodeTypes.GENDER ||
-            item.nodeType === NodeTypes.SELECT ||
-            item.nodeType === 'composite')
-        ) {
-          hasNode = true;
-        } else {
-          hasPlainObjectOrArray = true;
-        }
-      }
-
-      // If it contains plain objects or nested arrays, it's a structural array
-      if (hasPlainObjectOrArray) return false;
-      // If it contains ONLY strings, it's a structural array, not a composite string
-      if (!hasNode) return false;
-
-      return true;
-    }
+    if (Array.isArray(node)) return isCompositeMessage(node);
 
     return false;
   },
@@ -179,14 +180,21 @@ const intlayerToI18nextPlugin = {
     }
 
     if (node.nodeType === NodeTypes.INSERTION) {
-      if (node[NodeTypes.INSERTION].match(/\{[^}]*,[^}]*\}/)) {
-        return node[NodeTypes.INSERTION];
-      }
       return node[NodeTypes.INSERTION];
     }
 
     if (node.nodeType === NodeTypes.HTML) {
       return node[NodeTypes.HTML];
+    }
+
+    // i18next has no Markdown type: the source is stored, to render on demand
+    if (node.nodeType === NodeTypes.MARKDOWN) {
+      return next(node[NodeTypes.MARKDOWN], props);
+    }
+
+    if (node.nodeType === NodeTypes.NESTED) {
+      const { dictionaryKey, path } = node[NodeTypes.NESTED];
+      return `$t(${dictionaryKey}:${path})`;
     }
 
     if (node.nodeType === NodeTypes.PLURAL) {

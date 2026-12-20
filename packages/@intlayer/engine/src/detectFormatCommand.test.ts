@@ -52,7 +52,7 @@ const createConfiguration = (
   warn: typeof console.warn = vi.fn()
 ): FormatCommandConfiguration => ({
   system: { baseDir },
-  content: { formatCommand },
+  build: { formatCommand },
   log: { mode: 'default', prefix: '', warn },
 });
 

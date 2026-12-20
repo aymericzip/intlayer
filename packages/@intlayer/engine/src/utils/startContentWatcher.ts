@@ -146,7 +146,7 @@ export const startContentWatcher = (
   const state = getContentWatcherState();
 
   if (state.isWatching || state.isClaimInFlight) return;
-  if (!configuration.content.watch) return;
+  if (!configuration.build.watch) return;
   if (options.getShouldSkip?.()) return;
 
   // Spawned by `intlayer watch --with`: the CLI watcher covers the project, and

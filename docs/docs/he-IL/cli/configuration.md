@@ -19,6 +19,9 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-19
+    changes: "המרת `content`, `compiler`, `dictionary.fill` ותוספי sync לכללי תוכן ב-`configuration migrate`, והוספת `configuration explain`"
+  - version: 10.0.0
+    date: 2026-12-19
     changes: "נוספה הפקודה `configuration migrate`"
 author: aymericzip
 ---
@@ -97,7 +100,16 @@ bun x intlayer configuration push
 
 ## העברת תצורה (Migrate Configuration)
 
-הפקודה `configuration migrate` מעבירה את מפתחות v9 בקובץ התצורה למקומם ב-v10: מ-`editor` ל-`auth`, `cms` ו-`liveSync`. היא עורכת את הקובץ במקום ושומרת כל ערך כפי שנכתב, כולל הפניות ל-`process.env`. `npx intlayer upgrade` מריץ אותה עבורכם.
+הפקודה `configuration migrate` מעבירה את מפתחות v9 של קובץ התצורה למקומם ב-v10. היא עורכת את הקובץ במקומו ושומרת כל ערך כפי שנכתב, כולל הפניות ל-`process.env` והערות. היא קוראת קבצי TypeScript, JavaScript ו-JSON (`.json`, `.jsonc`, `.json5`, `.intlayerrc`), ומעבירה גם את הקבצים של ה-workspaces שבתוך הפרויקט.
+
+בשדרוג מ-v9, הריצו במקום זאת `npx intlayer@latest upgrade`: הפקודה משדרגת את החבילות ואז מריצה את המיגרציה הזו.
+
+- מפתחות `editor` עוברים ל-`auth`, `cms` ו-`liveSync`.
+- `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix` ו-`dictionary.fill` הופכים ל[כללי תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md). `content.codeDir`, `excludedPath`, `watch` ו-`formatCommand` עוברים ל-`build`.
+- התוספים `syncJSON`, `syncPO`, `loadJSON` ו-`loadPO` הופכים לכללי תוכן, ה-imports שלהם נמחקים, והחבילות שיש להסיר מוצגות ברשימה. `format: 'icu'` הופך ל-`next-intl`, `react-intl` או `lingui` כשרק אחת מהן מותקנת.
+- מה שלא ניתן להמיר, כמו `contentDir` שמחושב בזמן ריצה, נשאר במקומו ומדווח יחד עם הסיבה.
+
+תצורה ללא `content` לא מקבלת אחד: כל קבצי `.content.*` נקראים כברירת מחדל. הרצה חוזרת של הפקודה לא משנה דבר.
 
 ```bash packageManager="npm"
 npx intlayer configuration migrate
@@ -122,6 +134,45 @@ bun x intlayer configuration migrate
 
 ## ארגומנטים:
 
-- **`--file`**: קובץ התצורה להעברה, יחסית לתיקיית הבסיס, למשל preset (ברירת מחדל: `intlayer.config.*`).
-- **`--dry-run`**: מציג את המפתחות שיועברו בלי לכתוב את הקובץ.
+- **`--file`**: קובץ התצורה להעברה, יחסית לתיקיית הבסיס, למשל preset (ברירת מחדל: קובץ התצורה של הפרויקט ושל ה-workspaces שלו).
+- **`--dry-run`**: מציג את השינויים בלי לכתוב את הקובץ.
+- **`--base-dir`**: ציון ספריית הבסיס של הפרויקט.
+
+## הסבר על קובץ
+
+הפקודה `configuration explain` מציגה איזה [כלל תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md) חל על רכיב או על קובץ תוכן, אילו כללים נפסלו ומדוע, ולאן הולך התוכן שלו. הכללים נבחרים לפי דיוק, לא לפי סדר: השתמשו בה כששני כללים חופפים.
+
+```bash packageManager="npm"
+npx intlayer configuration explain src/pages/home/Hero.tsx
+```
+
+```bash packageManager="yarn"
+yarn intlayer configuration explain src/pages/home/Hero.tsx
+```
+
+```bash packageManager="pnpm"
+pnpm intlayer configuration explain src/pages/home/Hero.tsx
+```
+
+```bash packageManager="bun"
+bun x intlayer configuration explain src/pages/home/Hero.tsx
+```
+
+```text
+src/pages/home/Hero.tsx (component)
+Rules:
+  ✓ content[1]: src/pages/home/**/*.tsx
+  - content[0]: src/**/*.tsx (פחות מדויק)
+  - כלל גיבוי: **/* (כלל הגיבוי חל אחרון)
+Dictionary key: hero
+Content written to:
+  locales/en/home.json (en)
+  locales/fr/home.json (fr)
+```
+
+עבור קובץ הודעות, היא מדפיסה את הכלל שלו, את תחביר ההודעות, והאם כל מפתח על הוא מילון.
+
+## ארגומנטים:
+
+- **`<file>`**: רכיב או קובץ תוכן, יחסית לתיקיית הבסיס.
 - **`--base-dir`**: ציון ספריית הבסיס של הפרויקט.

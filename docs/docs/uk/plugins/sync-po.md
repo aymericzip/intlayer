@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-10
-updatedAt: 2026-09-27
+updatedAt: 2026-12-20
 priority: 6
 title: "Плагін Sync PO: файли Gettext в Intlayer"
 description: Синхронізуйте словники Intlayer з файлами Gettext PO. Зберігайте існуючу i18n, використовуючи Intlayer для керування, перекладу та тестування ваших повідомлень.
@@ -16,6 +16,9 @@ slugs:
   - sync-po
 youtubeVideo: https://www.youtube.com/watch?v=MpGMxniDHNg
 history:
+  - version: 10.0.0
+    date: 2026-12-20
+    changes: "Плагін оголошено застарілим на користь правил контенту"
   - version: 8.9.4
     date: 2026-05-10
     changes: "Початкова документація плагіна Sync PO"
@@ -23,6 +26,20 @@ author: aymericzip
 ---
 
 # Sync PO (i18n мости) - Синхронізація PO з підтримкою ICU / i18next
+
+> **Застарів у v10, буде видалений у v11.** Оголошуйте PO-файли за допомогою [правила контенту](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/content_rules.md): без додаткового пакета, ті самі файли. `npx intlayer config migrate` перетворює ваші плагіни.
+>
+> ```ts
+> // v9
+> plugins: [syncPO({ source: ({ locale }) => `./locales/${locale}.po` })],
+>
+> // v10
+> content: { content: ({ locale }) => `/locales/${locale}.po` }, // format: "lingui" для проєкту на Lingui
+> ```
+>
+> `loadPO` стає правилом з `readOnly: true`, а опція `location` стає `name`.
+>
+> У v10 плагін і далі працює, як описано нижче, але з попередженням. Поки що залиште його, якщо застосунок сам читає PO-файли і йому потрібні ключі, оголошені лише у файлах `.content`: правило контенту їх не копіює.
 
 Використовуйте Intlayer як доповнення до вашого існуючого стека i18n. Цей плагін синхронізує ваші повідомлення Gettext PO зі словниками Intlayer, щоб ви могли:
 

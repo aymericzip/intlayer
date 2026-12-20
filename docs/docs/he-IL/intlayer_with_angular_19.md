@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-12
+updatedAt: 2026-12-19
 priority: 9
 title: "בינאום Angular 19 (i18n), מדריך מלא לתרגום האפליקציה שלך"
 description: "הגדרת Intlayer ב-Angular 19 עם ה-Angular CLI: תוכן בעל טיפוסיות (typed) לצד רכיבים, החלפת שפה בזמן ריצה וניתוב מתורגם."
@@ -18,6 +18,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-angular-19-template
 applicationShowcase: https://intlayer-angular-19-template.vercel.app
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "שימוש בכללי תוכן במקום `contentDir` ו-`compiler.output`"
   - version: 9.12.0
     date: 2026-12-12
     changes: "הוספת נתיבים וקישורים מותאמים לשפה: `localeMap`, `localizeHref` ו-`localize`"
@@ -339,7 +342,7 @@ const appContent = {
 export default appContent;
 ```
 
-> ניתן להגדיר את הצהרות התוכן שלכם בכל מקום באפליקציה, כל עוד הן נכללות בספריית `contentDir` (כברירת מחדל, `./src`) ותואמות לסיומת קובץ הצהרת התוכן (כברירת מחדל, `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}`).
+> ניתן להגדיר הצהרות תוכן בכל מקום באפליקציה: כל קבצי `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` בפרויקט נקראים. כדי להגביל היכן מחפשים אותם, השתמשו ב[כללי תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md).
 
 > לפרטים נוספים, עיינו ב-[תיעוד הצהרת תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/content_file.md).
 

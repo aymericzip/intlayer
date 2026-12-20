@@ -24,8 +24,6 @@
   },
   "devDependencies": {
     "@intlayer/ai": "workspace:*",
-    "@intlayer/sync-json-plugin": "workspace:*",
-    "@intlayer/sync-po-plugin": "workspace:*",
     "@tailwindcss/vite": "4.3.5",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",

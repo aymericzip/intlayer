@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-09-02
+updatedAt: 2026-12-19
 priority: 8
 title: "Как тестировать переводы без создания хрупких тестов"
 description: Что стоит тестировать в приложении с i18n, а что нет. Тесты рендеринга на основе провайдера, псевдолокализация, покрытие RTL и плюрализации, а также ловушка снэпшотов.
@@ -29,9 +29,9 @@ author: aymericzip
 
 Каждый приведенный ниже паттерн работает на любом стеке i18n. Замените провайдер на `I18nextProvider`, `NextIntlClientProvider` или `IntlProvider`, и тесты останутся идентичными, поскольку они проверяют отрендеренный вывод, а не API конкретной библиотеки.
 
-Инструменты проверки покрытия также переносимы: с [плагином Sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/plugins/sync-json.md), направленным на ваши каталоги, или [адаптером совместимости](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/compat/index.md), создающим псевдонимы для ваших текущих импортов, проверка покрытия выполняется прямо по существующему JSON.
+Инструменты покрытия тоже переносятся: если направить [правила контента](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/content_rules.md) на существующие каталоги или подключить [адаптер совместимости](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/compat/index.md) с алиасом на текущие import, проверка покрытия выполняется по уже имеющемуся JSON.
 
-- [плагином Sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/plugins/sync-json.md)
+- [Правила контента](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/content_rules.md)
 - [адаптером совместимости](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/compat/index.md)
 
 ## Определите, что вы на самом деле тестируете

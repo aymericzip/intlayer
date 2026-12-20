@@ -334,7 +334,7 @@ export default {
 };
 ```
 
-Berbeda dengan aturan lainnya, aturan ini tidak dapat mengambil keputusan hanya dari file yang sedang diperiksa, sebuah field hanya dianggap tidak digunakan secara relatif terhadap keseluruhan proyek. Pada deklarasi konten pertama dalam satu sesi lint, aturan ini memuat konfigurasi Intlayer Anda, memindai file sumber yang dideklarasikan konfigurasi tersebut (`build.traversePattern`, `compiler.transformPattern`), dan menjalankan penganalisis penggunaan yang sama yang menggerakkan `@intlayer/lsp` dan coretan "tidak digunakan" di ekstensi VS Code. Hasilnya di-cache selama `cacheTtl` milidetik, sehingga pemindaian terjadi sekali per sesi dan bukan per file.
+Tidak seperti aturan lainnya, aturan ini tidak dapat memutuskan hanya dari file yang sedang dihadapi: sebuah field hanya tidak terpakai relatif terhadap seluruh proyek. Pada deklarasi konten pertama dalam satu run lint, aturan ini memuat konfigurasi Intlayer Anda, melakukan glob pada file sumber yang dideklarasikan konfigurasi tersebut (`build.traversePattern`, glob `code` dari aturan konten), dan menjalankan analyzer penggunaan yang sama yang menggerakkan `@intlayer/lsp` dan coretan "unused" di ekstensi VS Code. Hasilnya di-cache selama `cacheTtl` milidetik, sehingga pemindaian terjadi sekali per run, bukan per file.
 
 **Opsi**
 

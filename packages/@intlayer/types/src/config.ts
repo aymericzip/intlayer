@@ -1,16 +1,17 @@
 import type { AiProviderModelMap } from './aiModels';
 import type { Locale } from './allLocales';
+import type { ContentConfig, ContentRule } from './contentRule';
 import type {
   ContentAutoTransformation,
   DictionaryFormat,
   DictionaryLocation,
-  Fill,
 } from './dictionary';
 import type { ExperimentsConfig, FlagsConfig } from './flag';
 import type { LocalesValues, StrictModeLocaleMap } from './module_augmentation';
 import type { Plugin } from './plugin';
 
 export type * from './aiModels';
+export type { ContentConfig, ContentRule } from './contentRule';
 
 /**
  * Structural type for schema validation, compatible with Zod and other
@@ -925,6 +926,77 @@ export type BuildConfig = {
    * Note: This can slow down the build.
    */
   checkTypes: boolean;
+
+  /**
+   * Directory where the code is stored, relative to the base directory
+   *
+   * Default: ['.']
+   *
+   * Derived code directory based on the base configuration.
+   *
+   * Note: This is used to watch for code files to transform.
+   */
+  codeDir: string[];
+
+  /**
+   * Glob patterns excluded from content processing
+   *
+   * Default: ['**\/node_modules/**', '**\/dist/**', '**\/out/**', '**\/.next/**', '**\/*.test.*', '**\/*.spec.*', ...]
+   *
+   * Applied to the lookup of the content files, and to the code files content
+   * is extracted from (compiler, `intlayer extract`, VS Code extension).
+   *
+   * A name (`generated`) or `**\/generated/**` applies at any depth, a path
+   * (`src/legacy/**`) from the project root.
+   */
+  excludedPath: string[];
+
+  /**
+   * Indicates if Intlayer should watch for changes in the content declaration files in the app to rebuild the related dictionaries.
+   *
+   * Default: process.env.NODE_ENV === 'development'
+   */
+  watch: boolean;
+
+  /**
+   * Command to format the content. When intlayer write your .content files locally, this command will be used to format the content.
+   *
+   * Example:
+   *
+   * ```bash
+   * npx oxfmt {{file}}
+   * ```
+   *
+   * ```bash
+   * vp fmt {{file}}
+   * ```
+   *
+   * ```bash
+   * npx prettier --write {{file}}
+   * ```
+   *
+   * ```bash
+   * bunx biome format {{file}}
+   * ```
+   *
+   * ```bash
+   * bun fmt {{file}}
+   * ```
+   *
+   * ```bash
+   * npx eslint --fix {{file}}
+   * ```
+   *
+   * Intlayer will replace the {{file}} with the path of the file to format.
+   *
+   * If not set, Intlayer runs the first formatter declared in the project
+   * `package.json` (or the workspace root one) and installed locally: oxfmt,
+   * Prettier, Biome, Vite+ (`vp fmt`), then ESLint. Formatting is skipped
+   * when none is installed.
+   *
+   * Default: undefined
+   */
+  formatCommand?: string;
 };
 
 export type CompilerConfig = {
@@ -935,125 +1007,6 @@ export type CompilerConfig = {
    * Default: false
    */
   enabled: boolean | 'build-only';
-
-  /**
-   * Prefix for the extracted dictionary keys.
-   * Default: ''
-   */
-  dictionaryKeyPrefix?: string;
-
-  /**
-   * Pattern to traverse the code to optimize.
-   *
-   * Allows to avoid to traverse the code that is not relevant to the optimization.
-   * Improve build performance.
-   *
-   * Default: ['**\/*.{ts,tsx,jsx,js,cjs,mjs,svelte,vue}', '!**\/node_modules/**']
-   *
-   * Example: `['src/**\/*.{ts,tsx}', '../ui-library/**\/*.{ts,tsx}', '!**\/node_modules/**']`
-   *
-   * Note:
-   * - This option will be ignored if `optimize` is disabled.
-   * - Use glob pattern.
-   *
-   * @deprecated use build.traversePattern instead
-   */
-  transformPattern?: string | string[];
-
-  /**
-   * Pattern to exclude from the optimization.
-   *
-   * Allows to exclude files from the optimization.
-   *
-   * Default: ['**\/node_modules/**']
-   *
-   * Example: `['**\/node_modules/**', '!**\/node_modules/react/**']`
-   *
-   * @deprecated use build.traversePattern instead
-   */
-  excludePattern?: string | string[];
-
-  /**
-   * Defines the output files path. Replaces `outputDir`.
-   *
-   * - `./` paths are resolved relative to the component directory.
-   * - `/` paths are resolved relative to the project root (`baseDir`).
-   *
-   * - Including the `{{locale}}` variable in the path will trigger the generation of separate dictionaries per locale.
-   *
-   * Example:
-   * ```ts
-   * {
-   *   // Create Multilingual .content.ts files close to the component
-   *   output: ({ fileName, extension }) => `./${fileName}${extension}`,
-   *
-   *   // output: './{{fileName}}{{extension}}', // Equivalent using template string
-   * }
-   * ```
-   *
-   * ```ts
-   * {
-   *   // Create centralize per-locale JSON at the root of the project
-   *   output: ({ key, locale }) => `/locales/${locale}/${key}.content.json`,
-   *
-   *   // output: '/locales/{{locale}}/{{key}}.content.json', // Equivalent using template string
-   * }
-   * ```
-   *
-   * ```ts
-   * {
-   *   // Create per-locale JSON files with locale-specific output paths
-   *   output: {
-   *     en: ({ fileName, locale }) => `${fileName}.${locale}.content.json`,
-   *     fr: '{{fileName}}.{{locale}}.content.json',
-   *     es: false, // skip this locale
-   *   },
-   * }
-   * ```
-   *
-   * Variable list:
-   *   - `fileName`: The name of the file.
-   *   - `key`: The key of the content.
-   *   - `locale`: The locale of the content.
-   *   - `extension`: The extension of the file.
-   *   - `componentFileName`: The name of the component file.
-   *   - `componentExtension`: The extension of the component file.
-   *   - `format`: The format of the dictionary.
-   *   - `componentFormat`: The format of the component dictionary.
-   *   - `componentDirPath`: The directory path of the component.
-   */
-  output?: Fill;
-
-  /**
-   * Indicates if the metadata should be saved in the file.
-   *
-   * If true, the compiler will not save the metadata of the dictionaries.
-   *
-   * If true:
-   *
-   * ```json
-   * {
-   *   "key": "value"
-   * }
-   * ```
-   *
-   * If false:
-   *
-   * ```json
-   * {
-   *   "key": "value",
-   *   "content": {
-   *     "key": "value"
-   *   }
-   * }
-   * ```
-   *
-   * Default: false
-   *
-   * Note: Useful if used with loadJSON plugin
-   *
-   */
-  noMetadata?: boolean;
 
   /**
    * Indicates if the components should be saved after being transformed.
@@ -1327,7 +1280,7 @@ export type CustomIntlayerConfig = {
    *   resolved from there through the package's `exports`.
    * - With several presets, later ones override earlier ones.
    * - Objects are deep merged; arrays are replaced, not concatenated.
-   * - Paths inside a preset (e.g. `content.contentDir`) are resolved from the
+   * - Paths inside a preset (e.g. `build.codeDir`) are resolved from the
    *   inheriting project's `baseDir`.
    *
    * Example: `preset: '../../shared/intlayer.config.ts'` or
@@ -1351,9 +1304,33 @@ export type CustomIntlayerConfig = {
   routing?: Partial<CustomRoutingConfig>;
 
   /**
-   * Custom content configuration
+   * Where the content lives, and where its translations go.
+   *
+   * Content declarations (`.content.ts`, `.content.json`…) are always found
+   * without configuration. A rule tells where extracted content is written,
+   * or which message files to read.
+   *
+   * @example
+   * ```ts
+   * content: { format: 'next-intl' }
+   * ```
+   *
+   * @example
+   * ```ts
+   * content: [
+   *   {
+   *     code: 'src/**\/*.tsx',
+   *     content: ({ fileName }) => `./${fileName}.content.ts`,
+   *   },
+   *   {
+   *     code: 'src/pages/**\/*.tsx',
+   *     format: 'i18next',
+   *     content: ({ locale, key }) => `/public/locales/${locale}/${key}.json`,
+   *   },
+   * ]
+   * ```
    */
-  content?: Partial<ContentConfig>;
+  content?: ContentConfig;
 
   /**
    * Credentials connecting the project to the Intlayer platform.
@@ -1498,63 +1475,6 @@ export type CustomIntlayerConfig = {
 };
 
 export type DictionaryConfig = {
-  /**
-   * Indicate how the dictionary should be filled using AI.
-   *
-   * Default: `true`
-   *
-   * - If `true`, will consider the `compiler.output` field.
-   * - If `false`, will skip the fill process.
-   *
-   * - `./` paths are resolved relative to the component directory.
-   * - `/` paths are resolved relative to the project root (`baseDir`).
-   *
-   * - If includes `{{locale}}` variable in the path, will trigger the generation of separate dictionaries per locale.
-   *
-   * Example:
-   * ```ts
-   * {
-   *   // Create Multilingual .content.ts files close to the component
-   *   fill: ({ fileName, extension }) => `./${fileName}${extension}`,
-   *
-   *   // fill: './{{fileName}}{{extension}}', // Equivalent using template string
-   * }
-   * ```
-   *
-   * ```ts
-   * {
-   *   // Create centralize per-locale JSON at the root of the project
-   *   fill: ({ key, locale }) => `/locales/${locale}/${key}.content.json`,
-   *
-   *   // fill: '/locales/{{locale}}/{{key}}.content.json', // Equivalent using template string
-   * }
-   * ```
-   *
-   * ```ts
-   * {
-   *   // Create custom output based on the locale
-   *   fill: {
-   *     en: ({ key }) => `/locales/en/${key}.content.json`,
-   *     fr: '/locales/fr/{{key}}.content.json',
-   *     es: false,
-   *     de: true,
-   *   },
-   * }
-   * ```
-   *
-   *
-   * Variable list:
-   *   - `fileName`: The name of the file.
-   *   - `key`: The key of the content.
-   *   - `locale`: The locale of the content.
-   *   - `extension`: The extension of the file.
-   *   - `componentFileName`: The name of the component file.
-   *   - `componentExtension`: The extension of the component file.
-   *   - `format`: The format of the dictionary.
-   *   - `componentFormat`: The format of the component dictionary.
-   *   - `componentDirPath`: The directory path of the component.
-   */
-  fill?: Fill;
   /**
    * The description of the dictionary. Helps to understand the purpose of the dictionary in the editor, and the CMS.
    * The description is also used as context for translations generation.
@@ -1707,9 +1627,9 @@ export type IntlayerConfig = {
   routing: RoutingConfig;
 
   /**
-   * Content configuration
+   * Rules of the content, in the order they are declared
    */
-  content: ContentConfig;
+  content: ContentRule[];
 
   /**
    * System configuration
@@ -1785,99 +1705,6 @@ export type IntlayerConfig = {
    * Plugins configuration
    */
   plugins?: Plugin[];
-};
-
-/**
- * Configuration for content handling
- */
-export type ContentConfig = {
-  /**
-   * File extensions of content to look for
-   *
-   * Default: ['.content.ts', '.content.js', '.content.cjs', '.content.mjs', '.content.json', '.content.tsx', '.content.jsx']
-   *
-   * List of file extensions to scan for content.
-   */
-  fileExtensions: string[];
-
-  /**
-   * Directory where the content is stored, relative to the base directory
-   *
-   * Default: ['.']
-   *
-   * Derived content directory based on the base configuration.
-   *
-   * Note: This is used to watch for content files.
-   */
-  contentDir: string[];
-
-  /**
-   * Directory where the code is stored, relative to the base directory
-   *
-   * Default: ['.']
-   *
-   * Derived code directory based on the base configuration.
-   *
-   * Note: This is used to watch for code files to transform.
-   */
-  codeDir: string[];
-
-  /**
-   * Glob patterns excluded from content processing
-   *
-   * Default: ['**\/node_modules/**', '**\/dist/**', '**\/.intlayer/**', '**\/*.test.*', '**\/*.spec.*', ...]
-   *
-   * Applied to content declaration lookup and to the code files the VS Code
-   * extension suggests extracting content from.
-   */
-  excludedPath: string[];
-
-  /**
-   * Indicates if Intlayer should watch for changes in the content declaration files in the app to rebuild the related dictionaries.
-   *
-   * Default: process.env.NODE_ENV === 'development'
-   */
-  watch: boolean;
-
-  /**
-   * Command to format the content. When intlayer write your .content files locally, this command will be used to format the content.
-   *
-   * Example:
-   *
-   * ```bash
-   * npx oxfmt {{file}}
-   * ```
-   *
-   * ```bash
-   * vp fmt {{file}}
-   * ```
-   *
-   * ```bash
-   * npx prettier --write {{file}}
-   * ```
-   *
-   * ```bash
-   * bunx biome format {{file}}
-   * ```
-   *
-   * ```bash
-   * bun fmt {{file}}
-   * ```
-   *
-   * ```bash
-   * npx eslint --fix {{file}}
-   * ```
-   *
-   * Intlayer will replace the {{file}} with the path of the file to format.
-   *
-   * If not set, Intlayer runs the first formatter declared in the project
-   * `package.json` (or the workspace root one) and installed locally: oxfmt,
-   * Prettier, Biome, Vite+ (`vp fmt`), then ESLint. Formatting is skipped
-   * when none is installed.
-   *
-   * Default: undefined
-   */
-  formatCommand: string | undefined;
 };
 
 export type SystemConfig = {

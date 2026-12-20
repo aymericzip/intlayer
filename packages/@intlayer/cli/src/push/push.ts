@@ -20,6 +20,7 @@ import {
   listGitFiles,
   logConfigDetails,
 } from '@intlayer/engine/cli';
+import { isWritableDeclaration } from '@intlayer/engine/contentRules';
 import {
   type DictionaryStatusTone,
   formatDictionaryStatusRows,
@@ -250,10 +251,16 @@ export const push = async (options?: PushOptions): Promise<void> => {
           return;
         }
 
-        await writeContentDeclaration(
-          { ...localDictionary, id: result.id },
-          config
-        );
+        // A remote dictionary is not kept locally, so its file gets no id
+        if (
+          localDictionary.location !== 'remote' &&
+          (await isWritableDeclaration(localDictionary.filePath, config))
+        ) {
+          await writeContentDeclaration(
+            { ...localDictionary, id: result.id },
+            config
+          );
+        }
         setStatus(
           statusObj,
           updated ? 'modified' : created ? 'pushed' : 'up-to-date'
@@ -305,7 +312,8 @@ export const push = async (options?: PushOptions): Promise<void> => {
         ({ status, dictionary }) =>
           (status === 'pushed' || status === 'modified') &&
           dictionary.location === 'remote' &&
-          dictionary.filePath
+          // A message file holds other dictionaries: never deleted
+          dictionary.filePath?.includes('.content.')
       )
       .map(({ dictionary }) => dictionary);
     if (remoteDictionaries.length === 0) return;

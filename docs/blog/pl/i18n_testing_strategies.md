@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-09-02
+updatedAt: 2026-12-19
 priority: 8
 title: "Jak testować tłumaczenia bez pisania kruchych testów"
 description: Co warto testować w aplikacji i18n, a czego nie. Testy renderowania oparte na providerach, pseudolokalizacja, pokrycie RTL i form liczby mnogiej oraz pułapka snapshotów.
@@ -29,9 +29,9 @@ Większość zestawów testów i18n zawodzi na jeden z dwóch sposobów. Albo sp
 
 Każdy poniższy wzorzec działa na dowolnym stosie i18n. Zamień provider na `I18nextProvider`, `NextIntlClientProvider` lub `IntlProvider`, a testy pozostaną identyczne, ponieważ weryfikują wyrenderowany wynik, a nie API konkretnej biblioteki.
 
-Narzędzia pokrycia również można łatwo przenieść: dzięki [wtyczce Sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/plugins/sync-json.md) wskazującej na istniejące katalogi lub [adapterowi kompatybilności](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/compat/index.md) tworzącemu aliasy dla bieżących importów, asercja pokrycia działa bezpośrednio na posiadanym pliku JSON.
+Narzędzia do pokrycia też są przenośne: skieruj [reguły treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/content_rules.md) na istniejące katalogi albo użyj [adaptera kompatybilności](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/compat/index.md) jako aliasu dla obecnych importów, a asercje pokrycia działają na JSON, który już masz.
 
-- [wtyczce Sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/plugins/sync-json.md)
+- [Reguły treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/content_rules.md)
 - [adapterowi kompatybilności](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/compat/index.md)
 
 ## Zdecyduj, co tak naprawdę testujesz

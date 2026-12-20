@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-20
 priority: 6
 title: "Sync JSON eklentisi: i18n JSON dosyalarınızı koruyun"
 description: "Intlayer sözlüklerini i18next, next-intl, react-intl veya vue-i18n JSON dosyalarıyla senkronize edin; Intlayer ile yönetin, çevirin ve test edin."
@@ -25,6 +25,9 @@ slugs:
   - sync-json
 youtubeVideo: https://www.youtube.com/watch?v=MpGMxniDHNg
 history:
+  - version: 10.0.0
+    date: 2026-12-20
+    changes: "Eklenti, içerik kuralları lehine kullanımdan kaldırıldı"
   - version: 9.0.0
     date: 2026-06-21
     changes: "next-intl / react-intl tek dosya düzenleri için splitKeys seçeneği eklendi (üst düzey ad alanı anahtarı başına bir sözlük)"
@@ -38,6 +41,20 @@ author: aymericzip
 ---
 
 # JSON Senkronizasyonu (i18n köprüleri) - ICU / i18next desteği ile JSON Senkronizasyonu
+
+> **v10'da kullanımdan kaldırıldı, v11'de silinecek.** Bunun yerine JSON dosyalarınızı bir [içerik kuralı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) ile tanımlayın: ek paket yok, aynı dosyalar. `npx intlayer config migrate` eklentilerinizi dönüştürür.
+>
+> ```ts
+> // v9
+> plugins: [syncJSON({ format: "i18next", source: ({ locale, key }) => `./locales/${locale}/${key}.json` })],
+>
+> // v10
+> content: { format: "i18next", content: ({ locale, key }) => `/locales/${locale}/${key}.json` },
+> ```
+>
+> `loadJSON`, `readOnly: true` içeren bir kurala dönüşür ve `location` seçeneği `name` olur.
+>
+> Eklenti v10'da aşağıda açıklandığı gibi, bir uyarıyla çalışmaya devam eder. Uygulamanız JSON dosyalarını kendisi okuyor ve yalnızca `.content` dosyalarında tanımlanan anahtarlara ihtiyaç duyuyorsa şimdilik tutun: içerik kuralı bunları kopyalamaz.
 
 <iframe title="JSON çevirilerinizi Intlayer ile nasıl senkronize tutarsınız" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 

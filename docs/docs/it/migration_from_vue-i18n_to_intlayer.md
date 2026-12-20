@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-09
+updatedAt: 2026-12-19
 priority: 7
 title: "Migrare da vue-i18n a Intlayer"
 description: "Migra un'app Vue o Nuxt da vue-i18n a Intlayer passo dopo passo, partendo dall'adattatore @intlayer/vue-i18n per non rompere nulla."
@@ -18,6 +18,9 @@ slugs:
   - migration
   - vue-i18n
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Leggere i file di messaggi con una regola di contenuto al posto del plugin `syncJSON` / `syncPO`"
   - version: 9.0.0
     date: 2026-06-05
     changes: "Init history"
@@ -117,9 +120,9 @@ bunx intlayer init --interactive
 
 Rileva `vue-i18n` e collega Intlayer dietro di essa, senza modificare i tuoi componenti:
 
-- installa Intlayer, l'adapter `@intlayer/vue-i18n` e il plugin `syncJSON`
+- installa Intlayer e l'adapter `@intlayer/vue-i18n`
 - sposta `vue-i18n` nelle `devDependencies`, perché l'adapter ne prende il posto nel bundle
-- crea `intlayer.config.ts` con il plugin `syncJSON` che punta ai tuoi file di messaggi esistenti
+- crea `intlayer.config.ts` con una [regola di contenuto](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/content_rules.md) che punta ai tuoi file di messaggi esistenti
 - aggiunge `vueI18nVitePlugin` a `vite.config.ts`
 - lascia intatti route, provider e layout
 
@@ -139,19 +142,19 @@ Se hai eseguito `init`, i passi da 2 a 4 sono già fatti: controlla i file gener
 Installa i pacchetti principali di Intlayer e l'adattatore di compatibilità:
 
 ```bash packageManager="npm"
-npm install intlayer vue-intlayer @intlayer/vue-i18n @intlayer/sync-json-plugin
+npm install intlayer vue-intlayer @intlayer/vue-i18n
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer vue-intlayer @intlayer/vue-i18n @intlayer/sync-json-plugin
+pnpm add intlayer vue-intlayer @intlayer/vue-i18n
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer vue-intlayer @intlayer/vue-i18n @intlayer/sync-json-plugin
+yarn add intlayer vue-intlayer @intlayer/vue-i18n
 ```
 
 ```bash packageManager="bun"
-bun add intlayer vue-intlayer @intlayer/vue-i18n @intlayer/sync-json-plugin
+bun add intlayer vue-intlayer @intlayer/vue-i18n
 ```
 
 > Puoi mantenere installato in modo sicuro `vue-i18n`, l'adattatore di compatibilità lo usa come `devDependency` / `peerDependency` per i tipi TypeScript.
@@ -159,11 +162,10 @@ bun add intlayer vue-intlayer @intlayer/vue-i18n @intlayer/sync-json-plugin
 </Step>
 <Step number={3} title="Configurare Intlayer">
 
-Il comando `intlayer init` crea un file iniziale `intlayer.config.ts`. Aggiornalo affinché corrisponda alle tue lingue esistenti e indirizza il plugin `syncJSON` verso i tuoi file di messaggi:
+Il comando `intlayer init` crea un file iniziale `intlayer.config.ts`. Aggiornalo affinché corrisponda ai tuoi locale esistenti e punta una regola di contenuto ai tuoi file di messaggi:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
@@ -175,20 +177,19 @@ const config: IntlayerConfig = {
     ],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncJSON({
+  content: [
+    {
       // corrisponde alla sintassi dei placeholder di vue-i18n: {name}
       format: "vue-i18n",
-      source: ({ locale }) => `./src/locales/${locale}.json`,
-      location: "src/locales",
-    }),
+      content: ({ locale }) => `./src/locales/${locale}.json`,
+    },
   ],
 };
 
 export default config;
 ```
 
-> **`source`** mappa un locale al percorso del file JSON. **`location`** dice al watcher di Intlayer quale cartella monitorare per le modifiche. L'opzione `format: 'vue-i18n'` assicura che i placeholder di `vue-i18n` vengano interpretati correttamente.
+> **`content`** associa un locale al percorso del suo file JSON, dalla root del progetto. Intlayer osserva questi file in sviluppo. L'opzione `format: 'vue-i18n'` garantisce che i placeholder vengano analizzati correttamente per `vue-i18n`.
 
 </Step>
 <Step number={4} title="Aggiungere i plugin Intlayer al tuo bundler">
@@ -289,25 +290,23 @@ Aggiungi la configurazione dell'IA in `intlayer.config.ts`:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncJSON({
-      format: "vue-i18n",
-      source: ({ locale }) => `./src/locales/${locale}.json`,
-      location: "src/locales",
-    }),
-  ],
   ai: {
     apiKey: process.env.OPENAI_API_KEY,
     // provider: "openai",     // default
     // model: "gpt-5.6-terra",   // default
   },
+  content: [
+    {
+      format: "vue-i18n",
+      content: ({ locale }) => `./src/locales/${locale}.json`,
+    },
+  ],
 };
 
 export default config;
@@ -325,11 +324,11 @@ export default config;
 
 Una volta installato l'adattatore di compatibilità, il seguente boilerplate standard di `vue-i18n` può essere cancellato:
 
-| File / Modello                                 | Perché non è più necessario                                                                                                                                      |
-| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Chiamate a `createI18n()`                      | Intlayer Provider inizializza tutto automaticamente; non vi è alcun passaggio di caricamento a runtime.                                                          |
-| Registrazione del plugin Vue (`app.use(i18n)`) | Il plugin Intlayer gestisce l'iniezione sotto il cofano.                                                                                                         |
-| Bundle linguistici JSON (`locales/*.json`)     | I bundle JSON sono necessari solo se si continua a utilizzare il plugin `syncJSON`. Una volta migrati verso file `.content.ts`, puoi rimuovere la cartella JSON. |
+| File / Modello                                 | Perché non è più necessario                                                                                                                   |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Chiamate a `createI18n()`                      | Intlayer Provider inizializza tutto automaticamente; non vi è alcun passaggio di caricamento a runtime.                                       |
+| Registrazione del plugin Vue (`app.use(i18n)`) | Il plugin Intlayer gestisce l'iniezione sotto il cofano.                                                                                      |
+| Bundle linguistici JSON (`locales/*.json`)     | I bundle JSON servono solo finché una regola di contenuto li legge. Una volta passato ai file `.content.ts`, puoi eliminare la cartella JSON. |
 
 Quando sei pronto per andare oltre, Intlayer **scopre automaticamente ogni file `.content.ts` e `.content.json` ovunque nella tua codebase** (per impostazione predefinita, in qualsiasi punto all'interno di `./src`). Puoi posizionare un file `my-component.content.ts` proprio accanto al tuo `MyComponent.vue`, ed Intlayer lo rileverà a tempo di build senza alcuna configurazione aggiuntiva, nessuna importazione, nessuna registrazione, nessun file index centrale necessario. Questo rende la co-localizzazione delle traduzioni con pagine e componenti completamente fluida.
 

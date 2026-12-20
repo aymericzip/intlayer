@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-10
-updatedAt: 2026-09-27
+updatedAt: 2026-12-20
 priority: 6
 title: "Plugin Sync PO: file Gettext với Intlayer"
 description: Đồng bộ hóa từ điển Intlayer với các tệp Gettext PO. Giữ nguyên i18n hiện tại của bạn trong khi sử dụng Intlayer để quản lý, dịch và kiểm tra các tin nhắn của bạn.
@@ -16,6 +16,9 @@ slugs:
   - sync-po
 youtubeVideo: https://www.youtube.com/watch?v=MpGMxniDHNg
 history:
+  - version: 10.0.0
+    date: 2026-12-20
+    changes: "Plugin deprecated để dùng content rules"
   - version: 8.9.4
     date: 2026-05-10
     changes: "Tài liệu ban đầu cho plugin Sync PO"
@@ -23,6 +26,20 @@ author: aymericzip
 ---
 
 # Sync PO (cầu nối i18n) - Đồng bộ hóa PO với hỗ trợ ICU / i18next
+
+> **Deprecated trong v10, sẽ bị xóa trong v11.** Thay vào đó hãy khai báo các file PO bằng một [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md): không cần package bổ sung, cùng các file. `npx intlayer config migrate` chuyển đổi các plugin của bạn.
+>
+> ```ts
+> // v9
+> plugins: [syncPO({ source: ({ locale }) => `./locales/${locale}.po` })],
+>
+> // v10
+> content: { content: ({ locale }) => `/locales/${locale}.po` }, // format: "lingui" cho dự án Lingui
+> ```
+>
+> `loadPO` trở thành một rule với `readOnly: true`, và tùy chọn `location` trở thành `name`.
+>
+> Plugin vẫn hoạt động trong v10 như mô tả bên dưới, kèm cảnh báo. Hãy giữ nó lúc này nếu ứng dụng tự đọc các file PO và cần các key chỉ được khai báo trong file `.content`: content rule không sao chép chúng.
 
 Sử dụng Intlayer như một tiện ích bổ sung cho ngăn xếp i18n hiện có của bạn. Plugin này giữ cho các tin nhắn Gettext PO của bạn đồng bộ với từ điển Intlayer để bạn có thể:
 

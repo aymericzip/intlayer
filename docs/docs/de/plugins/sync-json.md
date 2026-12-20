@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-20
 priority: 6
 title: "Sync-JSON-Plugin: Ihre i18n-JSON-Dateien behalten"
 description: "Synchronisieren Sie Intlayer-Wörterbücher mit JSON-Dateien von i18next, next-intl, react-intl oder vue-i18n und verwalten, übersetzen und testen Sie sie mit Intlayer."
@@ -25,6 +25,9 @@ slugs:
   - sync-json
 youtubeVideo: https://www.youtube.com/watch?v=MpGMxniDHNg
 history:
+  - version: 10.0.0
+    date: 2026-12-20
+    changes: "Das Plugin zugunsten von Inhaltsregeln als veraltet markieren"
   - version: 9.0.0
     date: 2026-06-21
     changes: "Option `splitKeys` hinzugefügt (ein Wörterbuch pro Top-Level-Namespace-Schlüssel) für next-intl / react-intl Single-File-Layouts"
@@ -38,6 +41,20 @@ author: aymericzip
 ---
 
 # Sync JSON (i18n-Brücken) - Sync JSON mit ICU / i18next-Unterstützung
+
+> **Veraltet in v10, entfernt in v11.** Deklarieren Sie Ihre JSON-Dateien stattdessen mit einer [Inhaltsregel](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/content_rules.md): kein zusätzliches Paket, dieselben Dateien. `npx intlayer config migrate` wandelt Ihre Plugins um.
+>
+> ```ts
+> // v9
+> plugins: [syncJSON({ format: "i18next", source: ({ locale, key }) => `./locales/${locale}/${key}.json` })],
+>
+> // v10
+> content: { format: "i18next", content: ({ locale, key }) => `/locales/${locale}/${key}.json` },
+> ```
+>
+> `loadJSON` wird zu einer Regel mit `readOnly: true`, und die Option `location` wird zu `name`.
+>
+> Das Plugin funktioniert in v10 weiterhin wie unten beschrieben, mit einer Warnung. Behalten Sie es vorerst, wenn Ihre App die JSON-Dateien selbst liest und Schlüssel braucht, die nur in `.content`-Dateien deklariert sind: Eine Inhaltsregel kopiert sie nicht.
 
 <iframe title="Wie Sie Ihre JSON-Übersetzungen mit Intlayer synchronisiert halten" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 

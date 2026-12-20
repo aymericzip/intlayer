@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-09
+updatedAt: 2026-12-20
 priority: 7
 title: "Di chuyển từ Lingui sang Intlayer"
 description: "Di chuyển ứng dụng React từ Lingui sang Intlayer từng bước. Giữ cho macro Lingui, useLingui và <Trans> tiếp tục hoạt động với compat adapter @intlayer/lingui."
@@ -19,6 +19,12 @@ slugs:
   - migration
   - lingui
 history:
+  - version: 10.0.0
+    date: 2026-12-20
+    changes: "Thiết lập macro bằng `@rolldown/plugin-babel` cho `@vitejs/plugin-react` 6"
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Đọc file thông điệp bằng content rule thay vì plugin `syncJSON` / `syncPO`"
   - version: 9.8.5
     date: 2026-11-23
     changes: "Init history"
@@ -93,9 +99,9 @@ bunx intlayer init --interactive
 
 Lệnh này phát hiện Lingui và kết nối Intlayer phía sau nó, không thay đổi các component của bạn:
 
-- cài đặt Intlayer, adapter `@intlayer/lingui` và plugin `syncPO` (hoặc `syncJSON`)
+- cài Intlayer và adapter `@intlayer/lingui`
 - chuyển Lingui vào `devDependencies`, vì adapter sẽ thay thế nó trong bundle
-- tạo `intlayer.config.ts` với plugin `syncPO` (hoặc `syncJSON`) trỏ tới các tệp thông điệp hiện có của bạn
+- tạo `intlayer.config.ts` với một [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md) trỏ đến các file thông điệp hiện có của bạn
 - trỏ import của plugin Vite của Lingui sang `@intlayer/lingui/plugin`
 - giữ nguyên các route, provider và layout của bạn
 
@@ -115,19 +121,19 @@ Nếu bạn đã chạy `init`, các bước 2 đến 4 đã hoàn tất: hãy k
 Cài đặt các gói Intlayer và adapter tương thích:
 
 ```bash packageManager="npm"
-npm install intlayer react-intlayer @intlayer/lingui @intlayer/sync-po-plugin
+npm install intlayer react-intlayer @intlayer/lingui
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer react-intlayer @intlayer/lingui @intlayer/sync-po-plugin
+pnpm add intlayer react-intlayer @intlayer/lingui
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer react-intlayer @intlayer/lingui @intlayer/sync-po-plugin
+yarn add intlayer react-intlayer @intlayer/lingui
 ```
 
 ```bash packageManager="bun"
-bun add intlayer react-intlayer @intlayer/lingui @intlayer/sync-po-plugin
+bun add intlayer react-intlayer @intlayer/lingui
 ```
 
 > Giữ nguyên `@lingui/core`, `@lingui/react` và plugin macro (`@lingui/babel-plugin-lingui-macro` hoặc `@lingui/swc-plugin`). Macro vẫn chạy, và các package Lingui cung cấp kiểu TypeScript.
@@ -135,22 +141,22 @@ bun add intlayer react-intlayer @intlayer/lingui @intlayer/sync-po-plugin
 </Step>
 <Step number={3} title="Cấu hình Intlayer">
 
-Intlayer đọc các catalog Lingui như nguồn dữ liệu chuẩn. Với cấu trúc mặc định của Lingui (`src/locales/{locale}/messages.po`), hãy trỏ plugin `syncPO` tới chúng:
+Intlayer đọc các catalog Lingui của bạn làm nguồn sự thật. Với layout mặc định của Lingui (`src/locales/{locale}/messages.po`), trỏ một content rule đến chúng:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncPO } from "@intlayer/sync-po-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncPO({
+  content: [
+    {
+      format: "lingui",
       // ./src/locales/en/messages.po → dictionary `messages`
-      source: ({ key, locale }) => `./src/locales/${locale}/${key}.po`,
-    }),
+      content: ({ key, locale }) => `./src/locales/${locale}/${key}.po`,
+    },
   ],
 };
 
@@ -159,18 +165,14 @@ export default config;
 
 <Accordion header="Dùng catalog JSON">
 
-Với `@lingui/format-json`, hãy dùng `syncJSON` với định dạng ICU:
+Với `@lingui/format-json`, trỏ rule đến các file JSON:
 
 ```typescript fileName="intlayer.config.ts"
-import { syncJSON } from "@intlayer/sync-json-plugin";
-
 // ...
-plugins: [
-  syncJSON({
-    format: "icu",
-    source: ({ key, locale }) => `./src/locales/${locale}/${key}.json`,
-  }),
-],
+content: {
+  format: "lingui",
+  content: ({ key, locale }) => `./src/locales/${locale}/${key}.json`,
+},
 ```
 
 </Accordion>
@@ -198,6 +200,25 @@ export default defineConfig({
 ```
 
 > Giữ plugin macro trong plugin React (Babel hoặc `@lingui/swc-plugin`), để macro được biên dịch thành lời gọi `i18n._()` trước khi Intlayer xử lý.
+
+`@vitejs/plugin-react` 6 (Vite 8) không có tùy chọn `babel`. Thay vào đó hãy chạy plugin macro qua `@rolldown/plugin-babel`:
+
+```typescript fileName="vite.config.ts"
+import babel from "@rolldown/plugin-babel";
+import react from "@vitejs/plugin-react";
+import { defineConfig } from "vite";
+import { lingui } from "@intlayer/lingui/plugin";
+
+export default defineConfig({
+  plugins: [
+    react(),
+    babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] }),
+    lingui(),
+  ],
+});
+```
+
+> Plugin macro đọc `lingui.config.js` và thất bại nếu thiếu file này: hãy giữ file đó, dù `lingui extract` và `lingui compile` không còn cần thiết.
 
 </Step>
 </Steps>
@@ -330,7 +351,7 @@ Thêm các kiểu được sinh ra vào `tsconfig.json`:
 ## Go Further
 
 - [Compat adapter Lingui](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compat/lingui.md)
-- [Plugin sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/plugins/sync-po.md)
+- [Content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md)
 - [Intlayer với Vite và React](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_with_vite+react.md)
 - [Trình chỉnh sửa trực quan Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md)
 - [Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/index.md)

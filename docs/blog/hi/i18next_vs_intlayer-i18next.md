@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 8
 title: "i18next बनाम @intlayer/i18next: समान API, पूरी तरह भिन्न बंडल"
 description: "एक React या Next.js ऐप अपने i18next कॉल रखता है, जिन्हें @intlayer/i18next एडैप्टर परोसते हैं। प्रति पेज JavaScript, कंपोनेंट आकार और लीकेज मापे गए।"
@@ -48,7 +48,7 @@ author: aymericzip
 एडेप्टर API को बनाए रखते हैं और ग्लोबल इंस्टेंस को प्रतिस्थापित करते हैं:
 
 1. **आयात उपनामकरण (Import aliasing)।** `@intlayer/next-i18next/plugin` का `createNextI18nPlugin()` (या `withI18next`) `withIntlayer` को लपेटता है और Webpack / Turbopack उपनाम जोड़ता है ताकि `next-i18next`, `react-i18next` और `i18next` अपने समकक्ष `@intlayer/*` पैकेजों पर हल हो सकें। Vite पर, `@intlayer/react-i18next/plugin` से `reactI18nextVitePlugin()` यही कार्य करता है। किसी भी आयात का नाम बदलने की आवश्यकता नहीं होती।
-2. **JSON एकमात्र सत्य स्रोत के रूप में।** `syncJSON` प्लगइन आपकी मौजूदा `locales/{lng}/{ns}.json` फ़ाइलों को `format: "i18next"` के साथ पढ़ता है (ताकि `{{name}}`, `$t()` नेस्टिंग, `_one` / `_other` और संदर्भ प्रत्यय ठीक से पार्स हों) और जब CLI या CMS उन्हें अपडेट करता है तो अनुवाद वापस लिखता है।
+2. **JSON ही source of truth।** एक content rule आपके मौजूदा `locales/{lng}/{ns}.json` को `format: "i18next"` के साथ पढ़ता है (ताकि `{{name}}`, `$t()` nesting, `_one` / `_other` और context suffixes सही तरह parse हों), और जब CLI या CMS अनुवाद अपडेट करते हैं तो उन्हें वापस लिखता है।
 3. **कॉल-साइट बाइंडिंग।** Intlayer अनुकूलन पास `useTranslation("about")` को एक ऐसे कॉल में फिर से लिखता है जो सीधे सक्रिय लोकेल में `about` शब्दकोश प्राप्त करता है। घटक ग्लोबल स्टोर तक पहुंचना बंद कर देता है।
 
 ```tsx fileName="components/About.tsx"
@@ -75,22 +75,22 @@ const About = () => {
 
 ## एडेप्टर क्या रखते हैं, क्या अनदेखा करते हैं और क्या प्रतिस्थापित नहीं कर सकते
 
-| `i18next` API                                                                   | `@intlayer/*` के साथ                                                                                                           |
-| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `useTranslation("ns")`, `useTranslation("ns", { keyPrefix })`                   | ✅ बरकरार। बिल्ड समय पर `ns` शब्दकोश से बाध्य; आपकी सामग्री के अनुसार टाइप किया गया                                            |
-| `t("key", { name })`, `{{interpolation}}`, `$t(key)` नेस्टिंग                   | ✅ बरकरार                                                                                                                      |
-| `key_one` / `key_other` बहुवचन, `key_male` संदर्भ, `returnObjects`              | ✅ बरकरार। बहुवचनों का मूल्यांकन `Intl.PluralRules` से किया जाता है                                                            |
-| `components`, क्रमांकित टैग `<1>...</1>`, `values` के साथ `<Trans>`             | ✅ बरकरार                                                                                                                      |
-| `withTranslation`, `Translation`, `I18nContext`                                 | ✅ बरकरार                                                                                                                      |
-| `i18n.changeLanguage()`, `i18n.language`, `i18n.dir()`, `on("languageChanged")` | ✅ बरकरार। `changeLanguage` Intlayer के लोकेल को चलाता है                                                                      |
-| `getFixedT(lng, ns, keyPrefix)`, `i18n.exists()`, `hasLoadedNamespace()`        | ✅ बरकरार                                                                                                                      |
+| `i18next` API                                                                   | `@intlayer/*` के साथ                                                                                           |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `useTranslation("ns")`, `useTranslation("ns", { keyPrefix })`                   | ✅ बरकरार। बिल्ड समय पर `ns` शब्दकोश से बाध्य; आपकी सामग्री के अनुसार टाइप किया गया                                  |
+| `t("key", { name })`, `{{interpolation}}`, `$t(key)` नेस्टिंग                      | ✅ बरकरार                                                                                                     |
+| `key_one` / `key_other` बहुवचन, `key_male` संदर्भ, `returnObjects`                 | ✅ बरकरार। बहुवचनों का मूल्यांकन `Intl.PluralRules` से किया जाता है                                                  |
+| `components`, क्रमांकित टैग `<1>...</1>`, `values` के साथ `<Trans>`                 | ✅ बरकरार                                                                                                     |
+| `withTranslation`, `Translation`, `I18nContext`                                 | ✅ बरकरार                                                                                                     |
+| `i18n.changeLanguage()`, `i18n.language`, `i18n.dir()`, `on("languageChanged")` | ✅ बरकरार। `changeLanguage` Intlayer के लोकेल को चलाता है                                                        |
+| `getFixedT(lng, ns, keyPrefix)`, `i18n.exists()`, `hasLoadedNamespace()`        | ✅ बरकरार                                                                                                     |
 | `i18n.use(Backend).use(LanguageDetector).init({...})`                           | ⚠️ `use()` प्लगइन के `init` को कॉल करता है और समाप्त होता है; बैकएंड और डिटेक्टरों के पास लोड करने या खोजने के लिए कुछ नहीं है |
-| `init({ resources })`, `addResourceBundle()`                                    | ⚠️ `resources` को देव चेतावनी के साथ **अनदेखा** किया जाता है; बंडल लाभ प्राप्त करने के लिए JSON आयात हटाएं                     |
-| `I18nextProvider i18n={i18n}`                                                   | ⚠️ एक `IntlayerProvider` प्रस्तुत करता है; `i18n` प्रॉप को अनदेखा किया जाता है। App Router पर, लोकेल पास करें (नीचे देखें)     |
-| `serverSideTranslations(locale, ["common"])` (next-i18next)                     | ⚠️ अपेक्षित आकार लौटाता है और कुछ भी लोड नहीं करता है। रखना सुरक्षित, हटाना सुरक्षित                                           |
-| `appWithTranslation(App)` (next-i18next)                                        | ✅ बरकरार                                                                                                                      |
-| `next-i18next.config.js`                                                        | ⚠️ पढ़ा नहीं जाता। लोकेल `intlayer.config.ts` से आते हैं                                                                       |
-| बिना नेमस्पेस के `useTranslation()`                                             | ✅ पूरी फ़ाइल के `translation` शब्दकोश के विरुद्ध काम करता है (`splitKeys: false`)                                             |
+| `init({ resources })`, `addResourceBundle()`                                    | ⚠️ `resources` को देव चेतावनी के साथ **अनदेखा** किया जाता है; बंडल लाभ प्राप्त करने के लिए JSON आयात हटाएं               |
+| `I18nextProvider i18n={i18n}`                                                   | ⚠️ एक `IntlayerProvider` प्रस्तुत करता है; `i18n` प्रॉप को अनदेखा किया जाता है। App Router पर, लोकेल पास करें (नीचे देखें)  |
+| `serverSideTranslations(locale, ["common"])` (next-i18next)                     | ⚠️ अपेक्षित आकार लौटाता है और कुछ भी लोड नहीं करता है। रखना सुरक्षित, हटाना सुरक्षित                                    |
+| `appWithTranslation(App)` (next-i18next)                                        | ✅ बरकरार                                                                                                     |
+| `next-i18next.config.js`                                                        | ⚠️ पढ़ा नहीं जाता। लोकेल `intlayer.config.ts` से आते हैं                                                             |
+| बिना नेमस्पेस के `useTranslation()`                                                 | ✅ पूरी फ़ाइल के `translation` शब्दकोश के विरुद्ध काम करता है (`splitKeys: false`)                                    |
 
 ## बेंचमार्क
 
@@ -118,17 +118,17 @@ const About = () => {
 
 <I18nBenchmark framework="nextjs" packages="next-i18next,@intlayer/next-i18next,next-intlayer" vertical/>
 
-| सेटअप                        | रणनीति         | लाइब्रेरी आकार (gz) | पेज JS औसत (gz) | लोकेल लीकेज | पेज लीकेज | घटक औसत (gz) | E2E प्रतिक्रियाशीलता |   हाइड्रेशन |
-| ---------------------------- | -------------- | ------------------: | --------------: | ----------: | --------: | -----------: | -------------------: | ----------: |
-| **base** (बिना i18n)         | -              |              0.0 KB |        141.0 KB |        0.0% |      0.0% |       0.9 KB |              13.4 ms |     11.8 ms |
-| `next-i18next`               | static         |             19.7 KB |        218.5 KB |        0.0% |     89.8% |      78.5 KB |              16.4 ms |     15.6 ms |
-| `next-i18next`               | dynamic        |             19.7 KB |        169.5 KB |       50.0% |     89.8% |      26.1 KB |              15.4 ms |     27.7 ms |
-| `next-i18next`               | scoped-static  |             19.7 KB |        220.1 KB |        0.0% |     89.8% |      78.9 KB |              16.4 ms |     14.7 ms |
-| `next-i18next`               | scoped-dynamic |             19.7 KB |        163.4 KB |        0.0% |      0.0% |      27.1 KB |              15.9 ms |     15.1 ms |
-| **`@intlayer/next-i18next`** | static         |          **9.4 KB** |    **150.7 KB** |    **0.0%** |  **0.0%** |   **9.7 KB** |          **10.7 ms** | **11.3 ms** |
-| **`@intlayer/next-i18next`** | dynamic        |          **9.4 KB** |    **150.7 KB** |    **0.0%** |  **0.0%** |   **9.7 KB** |          **11.9 ms** | **10.6 ms** |
-| `next-intlayer` (मूल)        | static         |              5.5 KB |        141.3 KB |        0.0% |      0.0% |       8.5 KB |              15.5 ms |     16.9 ms |
-| `next-intlayer` (मूल)        | dynamic        |              5.5 KB |        141.3 KB |        0.0% |      0.0% |       6.9 KB |              15.3 ms |     15.9 ms |
+| सेटअप                         | रणनीति         | लाइब्रेरी आकार (gz) | पेज JS औसत (gz) | लोकेल लीकेज |  पेज लीकेज | घटक औसत (gz) | E2E प्रतिक्रियाशीलता |     हाइड्रेशन |
+| ---------------------------- | -------------- | ----------------: | -------------: | --------: | -------: | -----------: | -----------------: | ----------: |
+| **base** (बिना i18n)         | -              |            0.0 KB |       141.0 KB |      0.0% |     0.0% |       0.9 KB |            13.4 ms |     11.8 ms |
+| `next-i18next`               | static         |           19.7 KB |       218.5 KB |      0.0% |    89.8% |      78.5 KB |            16.4 ms |     15.6 ms |
+| `next-i18next`               | dynamic        |           19.7 KB |       169.5 KB |     50.0% |    89.8% |      26.1 KB |            15.4 ms |     27.7 ms |
+| `next-i18next`               | scoped-static  |           19.7 KB |       220.1 KB |      0.0% |    89.8% |      78.9 KB |            16.4 ms |     14.7 ms |
+| `next-i18next`               | scoped-dynamic |           19.7 KB |       163.4 KB |      0.0% |     0.0% |      27.1 KB |            15.9 ms |     15.1 ms |
+| **`@intlayer/next-i18next`** | static         |        **9.4 KB** |   **150.7 KB** |  **0.0%** | **0.0%** |   **9.7 KB** |        **10.7 ms** | **11.3 ms** |
+| **`@intlayer/next-i18next`** | dynamic        |        **9.4 KB** |   **150.7 KB** |  **0.0%** | **0.0%** |   **9.7 KB** |        **11.9 ms** | **10.6 ms** |
+| `next-intlayer` (मूल)         | static         |            5.5 KB |       141.3 KB |      0.0% |     0.0% |       8.5 KB |            15.5 ms |     16.9 ms |
+| `next-intlayer` (मूल)         | dynamic        |            5.5 KB |       141.3 KB |      0.0% |     0.0% |       6.9 KB |            15.3 ms |     15.9 ms |
 
 **इसे कैसे समझें**
 
@@ -153,11 +153,11 @@ style="border:none;"
 
 Vite और TanStack Start के लिए, बेंचमार्क साधारण `react-i18next` की तुलना `intlayer` से करता है:
 
-| लाइब्रेरी            | रणनीति  | लाइब्रेरी आकार (gz) | पेज JS औसत (gz) | लोकेल लीकेज | पेज लीकेज | घटक औसत (gz) | E2E प्रतिक्रियाशीलता | हाइड्रेशन |
-| -------------------- | ------- | ------------------: | --------------: | ----------: | --------: | -----------: | -------------------: | --------: |
-| **base** (बिना i18n) | -       |              0.0 KB |        111.0 KB |        0.0% |      0.0% |       0.7 KB |               8.1 ms |   21.6 ms |
-| `react-i18next`      | dynamic |             18.4 KB |        136.4 KB |       23.1% |     89.8% |      24.8 KB |             123.1 ms |   32.9 ms |
-| **`intlayer`**       | dynamic |          **5.0 KB** |    **118.6 KB** |    **0.0%** |  **0.0%** |   **6.3 KB** |           **3.6 ms** |   14.1 ms |
+| लाइब्रेरी              | रणनीति  | लाइब्रेरी आकार (gz) | पेज JS औसत (gz) | लोकेल लीकेज |  पेज लीकेज | घटक औसत (gz) | E2E प्रतिक्रियाशीलता | हाइड्रेशन |
+| -------------------- | ------- | ----------------: | -------------: | --------: | -------: | -----------: | -----------------: | ------: |
+| **base** (बिना i18n) | -       |            0.0 KB |       111.0 KB |      0.0% |     0.0% |       0.7 KB |             8.1 ms | 21.6 ms |
+| `react-i18next`      | dynamic |           18.4 KB |       136.4 KB |     23.1% |    89.8% |      24.8 KB |           123.1 ms | 32.9 ms |
+| **`intlayer`**       | dynamic |        **5.0 KB** |   **118.6 KB** |  **0.0%** | **0.0%** |   **6.3 KB** |         **3.6 ms** | 14.1 ms |
 
 <ClickToOpenIframe
 src="https://intlayer.org/markdown?url=https%3A%2F%2Fraw.githubusercontent.com%2Fintlayer-org%2Fbenchmark-i18n%2Fmain%2Freport%2Fscripts%2Fsummarize-tanstack.md"
@@ -198,11 +198,11 @@ style="border:none;"
 
 ![Theoretical content leakage by architecture](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
 
-**`@intlayer/next-i18next` के साथ**, बाइंडिंग सीधे शब्दकोश होती है। `syncJSON` प्रत्येक नेमस्पेस फ़ाइल को एक शब्दकोश में बदल देता है; अनुकूलन पास घटक को वह शब्दकोश सौंपता है जिसे वह निर्दिष्ट करता है, एक ऐसे आयात के रूप में जिसे बंडलर ट्रैक कर सकता है और प्रति पेज और प्रति लोकेल विभाजित कर सकता है।
+**`@intlayer/next-i18next` के साथ** binding ही dictionary है। Content rule हर namespace फ़ाइल को एक dictionary में बदलता है; optimize चरण component को वह dictionary देता है जिसका वह नाम लेता है, एक ऐसे import के रूप में जिसे bundler ट्रेस कर सके और पेज व locale के हिसाब से split कर सके।
 
 ```bash
 .
-├── intlayer.config.ts                # syncJSON({ format: "i18next", source: ... })
+├── intlayer.config.ts                # content: { format: "i18next" }
 ├── public/locales
 │   ├── en/translation.json           # अपरिवर्तित, अभी भी सत्य का स्रोत
 │   └── fr/translation.json
@@ -235,14 +235,13 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-कमांड `i18next` / `react-i18next` / `next-i18next` का पता लगाता है, `intlayer`, फ्रेमवर्क पैकेज (`next-intlayer` या `react-intlayer`), मेल खाने वाला `@intlayer/*` एडेप्टर और `@intlayer/sync-json-plugin` स्थापित करता है, और `intlayer.config.ts` को प्री-फ़िल करता है। मूल पैकेजों को स्थापित रखें: वे पीयर निर्भरता के रूप में कार्य करते हैं और प्रकार प्रदान करते हैं।
+यह command `i18next` / `react-i18next` / `next-i18next` का पता लगाता है, `intlayer`, framework package (`next-intlayer` या `react-intlayer`) और मेल खाता `@intlayer/*` adapter इंस्टॉल करता है, और `intlayer.config.ts` को पहले से भर देता है। मूल packages को इंस्टॉल रहने दें: वे peer dependencies हैं और types प्रदान करते हैं।
 
 </Step>
 <Step number={2} title="Intlayer को अपनी लोकेल फ़ाइलों पर निर्देशित करें">
 
 ```ts fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
@@ -253,14 +252,13 @@ const config: IntlayerConfig = {
     importMode: "dynamic",
     format: "i18next",
   },
-  plugins: [
-    syncJSON({
+  content: [
+    {
       // i18next बोली: {{name}}, $t(key), key_one / key_other, key_male
       format: "i18next",
       // प्रति नेमस्पेस एक फ़ाइल: `useTranslation("about")` → about.json
-      source: ({ locale, key }) => `./public/locales/${locale}/${key}.json`,
-      location: "public/locales",
-    }),
+      content: ({ locale, key }) => `./public/locales/${locale}/${key}.json`,
+    },
   ],
 };
 
@@ -328,14 +326,14 @@ export default defineConfig({
 
 ### इसके बाद आप क्या हटा सकते हैं
 
-| फ़ाइल / पैटर्न                                         | क्यों                                                                  |
-| ------------------------------------------------------ | ---------------------------------------------------------------------- |
-| `resources: { en, fr, ... }` और JSON आयात              | एडेप्टर द्वारा अनदेखा किया गया। यहीं पर 68 KB की बचत थी                |
-| `i18next-http-backend`, `i18next-resources-to-backend` | रनटाइम पर लाने के लिए कुछ नहीं बचा                                     |
+| फ़ाइल / पैटर्न                                            | क्यों                                                           |
+| ------------------------------------------------------ | ------------------------------------------------------------- |
+| `resources: { en, fr, ... }` और JSON आयात              | एडेप्टर द्वारा अनदेखा किया गया। यहीं पर 68 KB की बचत थी            |
+| `i18next-http-backend`, `i18next-resources-to-backend` | रनटाइम पर लाने के लिए कुछ नहीं बचा                                |
 | `i18next-browser-languagedetector`                     | लोकेल का पता लगाना Intlayer के रूटिंग कॉन्फ़िगरेशन द्वारा किया जाता है |
-| `getStaticProps` में `serverSideTranslations()`        | एक खाली संरचना लौटाता है; रखना हानिरहित, हटाना सुरक्षित                |
-| `next-i18next.config.js`                               | पढ़ा नहीं जाता। लोकेल `intlayer.config.ts` में रहते हैं                |
-| प्रति-पेज `ns: [...]` सूचियाँ                          | कंपाइलर प्रति घटक नेमस्पेस चुनता है                                    |
+| `getStaticProps` में `serverSideTranslations()`          | एक खाली संरचना लौटाता है; रखना हानिरहित, हटाना सुरक्षित           |
+| `next-i18next.config.js`                               | पढ़ा नहीं जाता। लोकेल `intlayer.config.ts` में रहते हैं               |
+| प्रति-पेज `ns: [...]` सूचियाँ                              | कंपाइलर प्रति घटक नेमस्पेस चुनता है                                  |
 
 ### बाइट्स से परे आपको क्या लाभ मिलते हैं
 
@@ -380,18 +378,18 @@ export default defineConfig({
 
 बाइट्स से आगे, हर विकल्प आपको क्या देता है:
 
-| फीचर                                              | `i18next` / `react-i18next` / `next-i18next` | `@intlayer/*` एडेप्टर                 | नेटिव Intlayer                          |
-| ------------------------------------------------- | -------------------------------------------- | ------------------------------------- | --------------------------------------- |
-| **आपकी `t()`, `useTranslation`, `<Trans>` कॉल्स** | ✅                                           | ✅ अपरिवर्तित                         | ❌ `useIntlayer` में स्थानांतरित        |
-| **रनटाइम आकार (gzip, Next.js)**                   | 19.7 KB                                      | 9.4 KB                                | 5.5 KB                                  |
-| **मैनुअल namespaces के बिना अन्य-पेज लीकेज**      | ~90%                                         | 0%                                    | 0%                                      |
-| **टाइप्ड कुंजियाँ**                               | ⚠️ मैनुअल घोषणा                              | ✅ कंपाइल की गई डिक्शनरी से           | ✅ स्वतः जनरेट                          |
-| **रनटाइम बैकएंड और प्लगइन्स**                     | ✅ पूर्ण प्लगइन इकोसिस्टम                    | ❌ निष्क्रिय                          | ❌ लागू नहीं, CMS का उपयोग करें         |
-| **कंपोनेंट्स के साथ रखा गया कंटेंट**              | ❌ केंद्रीकृत JSON                           | ⚠️ JSON, `.content.ts` साथ रह सकता है | ✅ हर कंपोनेंट के बगल में `.content.ts` |
-| **CI में छूटे अनुवाद**                            | ⚠️ बिल्ट-इन नहीं                             | ✅ `npx intlayer test`                | ✅ `npx intlayer test`                  |
-| **AI अनुवाद**                                     | ❌ नहीं                                      | ✅ `npx intlayer fill`                | ✅ `npx intlayer fill`                  |
-| **विज़ुअल एडिटर / CMS**                           | ❌ बाहरी प्लेटफ़ॉर्म के माध्यम से            | ✅ उसी JSON पर                        | ✅ हाँ                                  |
-| **इकोसिस्टम / समुदाय**                            | ✅ बहुत बड़ा                                 | ⚠️ छोटा, तेज़ी से बढ़ रहा             | ⚠️ छोटा, तेज़ी से बढ़ रहा               |
+| फीचर                                             | `i18next` / `react-i18next` / `next-i18next` | `@intlayer/*` एडेप्टर                  | नेटिव Intlayer                     |
+| ------------------------------------------------ | -------------------------------------------- | ------------------------------------ | --------------------------------- |
+| **आपकी `t()`, `useTranslation`, `<Trans>` कॉल्स** | ✅                                           | ✅ अपरिवर्तित                         | ❌ `useIntlayer` में स्थानांतरित      |
+| **रनटाइम आकार (gzip, Next.js)**                  | 19.7 KB                                      | 9.4 KB                               | 5.5 KB                            |
+| **मैनुअल namespaces के बिना अन्य-पेज लीकेज**           | ~90%                                         | 0%                                   | 0%                                |
+| **टाइप्ड कुंजियाँ**                                  | ⚠️ मैनुअल घोषणा                                | ✅ कंपाइल की गई डिक्शनरी से             | ✅ स्वतः जनरेट                      |
+| **रनटाइम बैकएंड और प्लगइन्स**                        | ✅ पूर्ण प्लगइन इकोसिस्टम                        | ❌ निष्क्रिय                           | ❌ लागू नहीं, CMS का उपयोग करें       |
+| **कंपोनेंट्स के साथ रखा गया कंटेंट**                     | ❌ केंद्रीकृत JSON                               | ⚠️ JSON, `.content.ts` साथ रह सकता है | ✅ हर कंपोनेंट के बगल में `.content.ts` |
+| **CI में छूटे अनुवाद**                                | ⚠️ बिल्ट-इन नहीं                               | ✅ `npx intlayer test`               | ✅ `npx intlayer test`            |
+| **AI अनुवाद**                                     | ❌ नहीं                                       | ✅ `npx intlayer fill`               | ✅ `npx intlayer fill`            |
+| **विज़ुअल एडिटर / CMS**                            | ❌ बाहरी प्लेटफ़ॉर्म के माध्यम से                   | ✅ उसी JSON पर                       | ✅ हाँ                             |
+| **इकोसिस्टम / समुदाय**                             | ✅ बहुत बड़ा                                   | ⚠️ छोटा, तेज़ी से बढ़ रहा                | ⚠️ छोटा, तेज़ी से बढ़ रहा             |
 
 > रनटाइम आकार ऊपर वर्णित Next.js रन से लिए गए हैं।
 
@@ -436,7 +434,7 @@ export default defineConfig({
 
 <Question title="यदि मैं प्रति भाषा एकल translation.json का उपयोग करता हूँ तो क्या होगा?">
 
-`syncJSON` प्लगइन में `splitKeys: false` सेट करें। पूरी फ़ाइल एक शब्दकोश बनी रहती है और एक साधारण `useTranslation()` इसके विरुद्ध हल करना जारी रखता है।
+Content rule पर `splitKeys: false` सेट करें। पूरी फ़ाइल एक ही dictionary रहती है, और बिना argument वाला `useTranslation()` उसी से resolve होता रहता है।
 
 </Question>
 
@@ -448,7 +446,7 @@ export default defineConfig({
 
 <Question title="क्या अनुवादक उसी तरह काम करना जारी रख सकते हैं जैसे वे आज करते हैं?">
 
-हाँ। `locales/{lng}/{ns}.json` सत्य का स्रोत बना रहता है: `syncJSON` इसे i18next बोली के साथ पढ़ता है और जब CLI या CMS उन्हें अपडेट करता है तो अनुवाद वापस लिखता है।
+हाँ। `locales/{lng}/{ns}.json` source of truth बना रहता है: content rule इसे i18next dialect में पढ़ता है और जब CLI या CMS अनुवाद अपडेट करते हैं तो उन्हें वापस लिखता है।
 
 </Question>
 

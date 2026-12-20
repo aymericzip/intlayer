@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-09
+updatedAt: 2026-12-19
 priority: 7
 title: "الترحيل من svelte-i18n إلى Intlayer"
 description: "رحّل تطبيق Svelte أو SvelteKit من svelte-i18n إلى Intlayer خطوة بخطوة. تستمر مخازن $_ و$date و$number في العمل مع compat adapter ‏@intlayer/svelte-i18n."
@@ -18,6 +18,9 @@ slugs:
   - migration
   - svelte-i18n
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "قراءة ملفات الرسائل عبر قاعدة محتوى بدلًا من إضافة `syncJSON` / `syncPO`"
   - version: 9.8.5
     date: 2026-11-23
     changes: "Init history"
@@ -92,9 +95,9 @@ bunx intlayer init --interactive
 
 يكتشف الأمر `svelte-i18n` ويربط Intlayer خلفها، دون تغيير مكوناتك:
 
-- يثبّت Intlayer والمحول `@intlayer/svelte-i18n` وإضافة `syncJSON`
+- يثبّت Intlayer ومحوّل `@intlayer/svelte-i18n`
 - ينقل `svelte-i18n` إلى `devDependencies`، لأن المحول يأخذ مكانها في الـ bundle
-- ينشئ `intlayer.config.ts` مع إضافة `syncJSON` التي تشير إلى ملفات الرسائل الموجودة لديك
+- ينشئ `intlayer.config.ts` مع [قاعدة محتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md) تشير إلى ملفات رسائلك الحالية
 - يضيف `svelteI18nVitePlugin` إلى `vite.config.ts`
 - لا يغيّر مساراتك ولا الـ providers ولا الـ layouts
 
@@ -114,19 +117,19 @@ bunx intlayer init --interactive
 ثبّت حزم Intlayer ومحول التوافق:
 
 ```bash packageManager="npm"
-npm install intlayer @intlayer/svelte-i18n @intlayer/sync-json-plugin
+npm install intlayer @intlayer/svelte-i18n
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer @intlayer/svelte-i18n @intlayer/sync-json-plugin
+pnpm add intlayer @intlayer/svelte-i18n
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer @intlayer/svelte-i18n @intlayer/sync-json-plugin
+yarn add intlayer @intlayer/svelte-i18n
 ```
 
 ```bash packageManager="bun"
-bun add intlayer @intlayer/svelte-i18n @intlayer/sync-json-plugin
+bun add intlayer @intlayer/svelte-i18n
 ```
 
 > أبقِ `svelte-i18n` مثبّتًا: فهو يوفر أنواع TypeScript.
@@ -134,24 +137,23 @@ bun add intlayer @intlayer/svelte-i18n @intlayer/sync-json-plugin
 </Step>
 <Step number={3} title="إعداد Intlayer">
 
-وجّه إضافة `syncJSON` إلى ملفات الرسائل الحالية. مع ملف واحد لكل namespace ‏(`src/locales/en/home.json`)، يصبح كل ملف قاموسًا:
+وجّه قاعدة محتوى إلى ملفات الترجمة الحالية. مع ملف واحد لكل namespace (`src/locales/en/home.json`)، يصبح كل ملف قاموسًا:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncJSON({
+  content: [
+    {
       // svelte-i18n uses ICU MessageFormat
       format: "icu",
       // ./src/locales/en/home.json → dictionary `home`
-      source: ({ key, locale }) => `./src/locales/${locale}/${key}.json`,
-    }),
+      content: ({ key, locale }) => `./src/locales/${locale}/${key}.json`,
+    },
   ],
 };
 
@@ -312,7 +314,7 @@ bun x intlayer fill
 ## Go Further
 
 - [svelte-i18n compat adapter](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compat/svelte-i18n.md)
-- [إضافة sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/plugins/sync-json.md)
+- [قواعد المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md)
 - [Intlayer مع Vite وSvelte](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_vite+svelte.md)
 - [Intlayer مع SvelteKit](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_svelte_kit.md)
 - [المحرر المرئي لـ Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md)

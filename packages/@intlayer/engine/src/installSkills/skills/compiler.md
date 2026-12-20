@@ -34,6 +34,8 @@ To set up the Intlayer compiler for your project (Vite, Next.js, Babel, Webpack)
 
 Once the compiler plugins are properly configured, simply write your translatable strings inline according to the framework's specifics, and the Intlayer compiler will automatically generate the dictionaries.
 
+Set `compiler: { enabled: true }`: extracted content goes to `./{{fileName}}.content.ts` next to each component. To write elsewhere, add a content rule with a `code` glob, e.g. `content: { code: 'src/**/*.tsx', format: 'next-intl' }` to extract into `messages/{{locale}}.json`, or ``{ code: 'src/**/*.tsx', content: ({ fileName }) => `./${fileName}.content.json` }``. The dictionary key comes from the `key` of the rule. See [Content rules](https://intlayer.org/doc/concept/content-rules.md).
+
 For more information, visit the [Intlayer Compiler Architecture Documentation](https://intlayer.org/doc/compiler.md).
 
 ### Packages

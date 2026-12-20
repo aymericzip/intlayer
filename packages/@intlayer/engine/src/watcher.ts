@@ -2,6 +2,7 @@ import { existsSync, watch as fsWatch } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { basename, dirname, extname, resolve } from 'node:path';
 import * as ANSIColor from '@intlayer/config/colors';
+import { EXCLUDED_PATHS } from '@intlayer/config/defaultValues';
 import { transpileTSToCJS } from '@intlayer/config/file';
 import { colorize, getAppLogger } from '@intlayer/config/logger';
 import {
@@ -16,6 +17,8 @@ import {
   normalizePath,
 } from '@intlayer/config/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
+import { getContentFileMatcher } from './contentFiles';
+import { getExclusionGlobs } from './contentRules/excludedPath';
 import { writeFlags } from './createDictionaryEntryPoint/writeFlags';
 import { handleAdditionalContentDeclarationFile } from './handleAdditionalContentDeclarationFile';
 import { handleContentDeclarationFilesChange } from './handleContentDeclarationFileChange';
@@ -25,7 +28,6 @@ import { prepareIntlayer } from './prepareIntlayer';
 import {
   formatPath,
   getFormatFromExtension,
-  isDirectoryExcluded,
   parseContentDeclarationFileName,
 } from './utils';
 import { createBatchDebounce } from './utils/createBatchDebounce';
@@ -100,14 +102,9 @@ export const watch = async (options?: WatchOptions) => {
     options?.configuration ?? configResult.configuration;
   const appLogger = getAppLogger(configuration);
 
-  const {
-    watch: isWatchMode,
-    fileExtensions,
-    contentDir,
-    excludedPath,
-  } = configuration.content;
+  const { watch: isWatchMode } = configuration.build;
 
-  if (!configuration.content.watch) return;
+  if (!isWatchMode) return;
 
   appLogger('Watching Intlayer content declarations');
 
@@ -128,10 +125,8 @@ export const watch = async (options?: WatchOptions) => {
     );
   }
 
-  // Strip glob markers from excludedPath entries to get plain segments (e.g. 'node_modules')
-  const excludedSegments = excludedPath.map((segment) =>
-    segment.replace(/^\*\*\//, '').replace(/\/\*\*$/, '')
-  );
+  // Content described by the rules, updated with the configuration
+  let contentFileMatcher = await getContentFileMatcher(configuration);
 
   // The configuration file and its presets: a change to any reloads the configuration
   const normalizedConfigPaths = new Set(
@@ -275,20 +270,6 @@ export const watch = async (options?: WatchOptions) => {
   });
 
   // ── main content watcher ───────────────────────────────────────────────────
-  // Ignore patterns for @parcel/watcher (micromatch globs)
-  const ignorePatterns = excludedSegments.map((s) => `**/${s}/**`);
-
-  // Strip trailing slashes so directory matching stays exact. A user-supplied
-  const contentDirs = contentDir
-    .map((dir) => normalizePath(dir).replace(/\/+$/, ''))
-    .filter(existsSync);
-
-  // Collect unique directories to subscribe to (dirs only, not file paths)
-  const dirsToWatch = new Set<string>(contentDirs);
-  for (const normalizedConfigPath of normalizedConfigPaths) {
-    dirsToWatch.add(normalizePath(dirname(normalizedConfigPath)));
-  }
-
   const contentHandler = (
     err: Error | null,
     events: Array<{ type: string; path: string }>
@@ -307,30 +288,9 @@ export const watch = async (options?: WatchOptions) => {
       const isConfigFile = normalizedConfigPaths.has(path);
 
       if (!isConfigFile) {
-        // Must originate from a watched content directory (the most specific)
-        const matchingContentDir = contentDirs
-          .filter(
-            (dictionary) =>
-              path.startsWith(`${dictionary}/`) || path === dictionary
-          )
-          .reduce<string | undefined>(
-            (longest, dictionary) =>
-              longest === undefined || dictionary.length > longest.length
-                ? dictionary
-                : longest,
-            undefined
-          );
-        if (matchingContentDir === undefined) continue;
+        const isOwnFile = path.startsWith(`${normalizedIntlayerDir}/`);
 
-        // Exclusions apply below the content directory only, so an explicit
-        // `contentDir` inside e.g. a `dist` folder is still watched
-        const relativeDirectory = dirname(
-          path.slice(matchingContentDir.length)
-        );
-        if (isDirectoryExcluded(relativeDirectory, excludedPath)) continue;
-
-        if (!fileExtensions.some((extension) => path.endsWith(extension)))
-          continue;
+        if (isOwnFile || !contentFileMatcher.getFileType(path)) continue;
       }
 
       if (event.type === 'create') {
@@ -374,7 +334,10 @@ export const watch = async (options?: WatchOptions) => {
           scheduleStable(path, () => {
             processEvent(async () => {
               const fileContent = await readFile(filePath, 'utf-8');
-              const isEmpty = fileContent === '';
+              // An empty message file has no message yet
+              const isEmpty =
+                fileContent === '' &&
+                contentFileMatcher.getFileType(path) === 'declaration';
 
               if (isEmpty) {
                 const { key, locale } = parseContentDeclarationFileName(
@@ -432,6 +395,9 @@ export const watch = async (options?: WatchOptions) => {
               getConfigurationAndFilePath(configurationOptions).configuration;
 
             await prepareIntlayer(configuration, { clean: false });
+
+            contentFileMatcher = await getContentFileMatcher(configuration);
+            await watchContentDirectories();
           });
         });
       } else if (event.type === 'delete') {
@@ -449,13 +415,54 @@ export const watch = async (options?: WatchOptions) => {
     }
   };
 
-  for (const dir of dirsToWatch) {
-    const sub = await subscribe(dir, contentHandler, {
-      ignore: ignorePatterns,
-    });
+  const contentSubscriptions = new Map<
+    string,
+    { unsubscribe: () => Promise<void> }
+  >();
 
-    subscriptions.push(sub);
-  }
+  /** Follows the directories of the rules, and of the configuration files. */
+  const watchContentDirectories = async () => {
+    const directories = new Set([
+      ...contentFileMatcher.directories,
+      ...[...normalizedConfigPaths].map((configPath) =>
+        normalizePath(dirname(configPath))
+      ),
+    ]);
+
+    for (const [directory, subscription] of contentSubscriptions) {
+      if (directories.has(directory)) continue;
+
+      contentSubscriptions.delete(directory);
+      await subscription.unsubscribe();
+    }
+
+    for (const directory of directories) {
+      if (contentSubscriptions.has(directory)) continue;
+
+      contentSubscriptions.set(
+        directory,
+        await subscribe(directory, contentHandler, {
+          // Relative to the watched directory, as the matcher of the events
+          ignore: getExclusionGlobs(
+            configuration.build.excludedPath ?? EXCLUDED_PATHS
+          ),
+        })
+      );
+    }
+  };
+
+  await watchContentDirectories();
+
+  subscriptions.push({
+    unsubscribe: async () => {
+      await Promise.all(
+        [...contentSubscriptions.values()].map(({ unsubscribe }) =>
+          unsubscribe()
+        )
+      );
+      contentSubscriptions.clear();
+    },
+  });
 
   return subscriptions;
 };
@@ -473,7 +480,7 @@ export const buildAndWatchIntlayer = async (options?: WatchOptions) => {
   }
 
   // Only enter watch mode when the caller explicitly opts in via `persistent`.
-  // `configuration.content.watch` is the dev-mode signal consumed by bundler
+  // `configuration.build.watch` is the dev-mode signal consumed by bundler
   // plugins (e.g. vite-intlayer's `configureServer`); it must not coerce
   // `intlayer build` (which passes `persistent: false`) into a persistent
   // watcher, since that prevents the build command from ever exiting.

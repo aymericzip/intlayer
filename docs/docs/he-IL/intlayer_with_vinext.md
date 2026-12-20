@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-12
+updatedAt: 2026-12-19
 title: "vinext i18n - מדריך מלא לתרגום אפליקציית Next.js שלכם על Vite"
 description: "הגדירו את Intlayer עם vinext, ה-API של Next.js על גבי Vite: ניתוב לפי שפה עם proxy.ts, Server ו-Client Components, מטא-דאטה מתורגמת, sitemap ופריסה ל-Cloudflare Workers."
 keywords:
@@ -17,6 +17,9 @@ slugs:
   - environment
   - vinext
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "שימוש בכללי תוכן במקום `contentDir` ו-`compiler.output`"
   - version: 9.12.0
     date: 2026-12-11
     changes: "שימוש ב-`localize` עבור קישורים וניווט מותאמים לשפה"
@@ -438,7 +441,7 @@ export default pageContent;
 }
 ```
 
-> הצהרות תוכן יכולות להימצא בכל מקום בתוך התיקייה `contentDir` (כברירת מחדל `./src`), כל עוד הן תואמות לסיומת של הצהרות תוכן (כברירת מחדל `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}`).
+> ניתן להגדיר הצהרות תוכן בכל מקום באפליקציה: כל קבצי `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` בפרויקט נקראים. כדי להגביל היכן מחפשים אותם, השתמשו ב[כללי תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md).
 
 > לפרטים נוספים ראו את [תיעוד הצהרת התוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/content_file.md).
 
@@ -919,20 +922,10 @@ const config: IntlayerConfig = {
     enabled: true,
 
     /**
-     * Defines the output files path
-     */
-    output: ({ fileName, extension }) => `./${fileName}${extension}`,
-
-    /**
      * If `true`, the compiler rewrites the component files on disk.
      * If `false`, the transformation stays in the build output only.
      */
     saveComponents: false,
-
-    /**
-     * Dictionary key prefix
-     */
-    dictionaryKeyPrefix: "",
   },
 };
 

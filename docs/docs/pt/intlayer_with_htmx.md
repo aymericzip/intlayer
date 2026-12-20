@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-29
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 9
 title: "htmx i18n - Guia completo para traduzir sua aplicação"
 description: "Configure o Intlayer com htmx: renderize fragmentos HTML traduzidos no servidor, detecte o locale por requisição e troque de idioma sem SPA."
@@ -17,6 +17,9 @@ slugs:
   - environment
   - htmx
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Usar regras de conteúdo em vez de `contentDir` e `compiler.output`"
   - version: 9.4.1
     date: 2026-08-29
     changes: "Histórico inicial"
@@ -221,7 +224,7 @@ const appContent = {
 export default appContent;
 ```
 
-> As declarações de conteúdo podem estar em qualquer lugar dentro de `contentDir` (por padrão `./src`) e corresponder a `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}`. Consulte a [documentação de declaração de conteúdo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/dictionary/content_file.md).
+> As declarações de conteúdo podem ficar em qualquer lugar da sua aplicação: todos os arquivos `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` são lidos. Veja a [documentação das declarações de conteúdo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/dictionary/content_file.md).
 
 - [documentação de declaração de conteúdo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/dictionary/content_file.md)
 

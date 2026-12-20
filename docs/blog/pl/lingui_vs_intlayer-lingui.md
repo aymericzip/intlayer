@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 8
 title: "Lingui vs @intlayer/lingui: Te same makra, inny runtime"
 description: "Aplikacja React zachowuje makra Lingui obsługiwane przez adapter @intlayer/lingui. Zmierzono rozmiar komponentów, hydratację, wycieki i JavaScript na stronę."
@@ -43,7 +43,7 @@ Lingui składa się z kompilatora i środowiska wykonawczego. Makra w kodzie źr
 `@intlayer/lingui` zachowuje makra oraz interfejs API, zastępując mechanizm przeszukiwania katalogów:
 
 1. **Aliasy importów.** Wtyczka `lingui()` z pakietu `@intlayer/lingui/plugin` opakowuje `vite-intlayer` i dodaje wpisy `resolve.alias`, dzięki czemu `@lingui/core` i `@lingui/react` kierują do `@intlayer/lingui`. Twoje importy pozostają nienaruszone.
-2. **Katalogi jako jedyne źródło prawdy.** Wtyczka `syncJSON` (lub `syncPO` dla plików `.po`) odczytuje istniejące katalogi i przekształca je w słowniki Intlayer, zapisując tłumaczenia z powrotem w plikach, gdy aktualizacji dokonuje CLI lub CMS. Dzięki opcji `splitKeys: "key-prefix"` płaski katalog z identyfikatorami oddzielonymi kropkami (`footer.github`, `hero.title`) staje się zbiorem małych słowników podzielonych według prefiksów, zamiast jednego pliku o wielkości 244 KB.
+2. **Katalogi jako źródło prawdy.** Reguła treści odczytuje istniejące katalogi i zamienia je w słowniki Intlayer, zapisując tłumaczenia z powrotem, gdy CLI lub CMS je aktualizuje. Z `splitKeys: "key-prefix"` płaski katalog z identyfikatorami z kropkami (`footer.github`, `hero.title`) staje się jednym małym słownikiem na prefiks zamiast jednego pliku 244 KB.
 3. **Wiązanie w miejscu wywołania.** Krok optymalizacyjny Intlayer zbiera identyfikatory przekazywane do `_`, `t` oraz `<Trans>` w każdym pliku i przekazuje komponentowi wyłącznie pasujące słowniki. `<Trans id="hero.title">` wiąże się autonomicznie; `useLingui()` wiąże się ze wszystkimi prefiksami użytymi w pliku. Identyfikatory pozbawione kropek (identyfikatory hashowane, `mockBanner`) odwołują się do pojedynczego słownika awaryjnego `messages` Lingui.
 
 ```tsx fileName="src/components/Hero.tsx"
@@ -97,7 +97,7 @@ Komponent nie łączy się już z globalną instancją i monolitycznym katalogie
 | `i18n.activate(locale)`                                  | ✅ Zachowane                                                                                                  |
 | `i18n.load(locale, messages)` / `loadAndActivate()`      | ⚠️ Akceptowane jako **fallback w runtime**. Słowniki kompilowane mają pierwszeństwo; ostrzeżenie w trybie dev |
 | `setupI18n({ messages, missing })`                       | ⚠️ `messages` scalane jako fallback; parametr `missing` jest ignorowany                                       |
-| `lingui extract` / `lingui compile`                      | ✅ Twój tradycyjny workflow pozostaje bez zmian. Skieruj `syncPO` / `syncJSON` na wyodrębnione katalogi       |
+| `lingui extract` / `lingui compile`                      | ✅ Twój workflow się nie zmienia. Skieruj regułę treści na wyodrębnione katalogi                              |
 | `defaultComponent` w `I18nProvider`                      | ⚠️ Przechowywany w kontekście, nie jest stosowany podczas renderowania                                        |
 | Next.js                                                  | ❌ Wtyczka opakowuje `vite-intlayer`. Działa tylko z Vite, TanStack Start i React Router                      |
 
@@ -164,7 +164,7 @@ Dwa czynniki determinują powyższe wyniki: **z czym powiązany jest komponent**
 
 ```bash
 .
-├── intlayer.config.ts                   # syncJSON({ splitKeys: "key-prefix" })
+├── intlayer.config.ts                   # content: { format: "lingui", splitKeys: "key-prefix" }
 ├── .intlayer/                           # wygenerowane: słownik na prefiks id dla każdego języka
 └── src
     ├── locales
@@ -197,7 +197,7 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-Polecenie wykrywa Lingui, analizuje plik `lingui.config.ts` w celu wybrania `syncPO` (katalogi `.po`) lub `syncJSON` (katalogi JSON), instaluje pakiety `intlayer`, `react-intlayer`, `@intlayer/lingui` oraz odpowiednią wtyczkę synchronizującą, a także podmienia wtyczkę `@lingui/vite-plugin` na wtyczkę adaptera w pliku `vite.config.ts`. Pakiety `@lingui/core`, `@lingui/react` i wtyczkę makr należy zachować: makra nadal się kompilują, a adapter korzysta z typów Lingui.
+Polecenie wykrywa Lingui, odczytuje `lingui.config.ts`, aby skierować regułę treści na Twoje katalogi `.po` lub JSON, instaluje `intlayer`, `react-intlayer` i `@intlayer/lingui`, a jeśli używasz `@lingui/vite-plugin`, zastępuje go w `vite.config.ts` pluginem adaptera. Pozostaw zainstalowane `@lingui/core`, `@lingui/react` i plugin makr: makra nadal się kompilują, a adapter korzysta z typów Lingui.
 
 </Step>
 <Step number={2} title="Powiązanie Intlayer z katalogami">
@@ -206,7 +206,6 @@ Dla katalogów JSON (gdy `format: "minimal"` w `lingui.config.ts`):
 
 ```ts fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
@@ -217,22 +216,22 @@ const config: IntlayerConfig = {
     importMode: "dynamic",
     format: "icu",
   },
-  plugins: [
-    syncJSON({
-      format: "icu",
-      source: ({ locale, key }) => `./src/locales/${locale}/${key}.json`,
+  content: [
+    {
+      format: "lingui",
+      content: ({ locale, key }) => `./src/locales/${locale}/${key}.json`,
       // Grupowanie identyfikatorów po pierwszym segmencie: `footer.github` → słownik `footer`
       splitKeys: "key-prefix",
-    }),
+    },
   ],
 };
 
 export default config;
 ```
 
-Dla katalogów `.po` zastąp `syncJSON` wtyczką `syncPO` z pakietu `@intlayer/sync-po-plugin` z tym samym wzorcem `source` i rozszerzeniem `.po`. Szczegóły znajdziesz w [dokumentacji wtyczki Sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/plugins/sync-po.md).
+Dla katalogów `.po` użyj tego samego wzorca `content` z rozszerzeniem `.po`. Zobacz [reguły treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/content_rules.md).
 
-- [dokumentacji wtyczki Sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/plugins/sync-po.md)
+- [Reguły treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/content_rules.md)
 
 Parametr `splitKeys: "key-prefix"` stanowi klucz do drastycznego zmniejszenia wagi komponentów. Sam plik katalogu zachowuje swoją płaską strukturę; podział istnieje tylko w generowanych słownikach, a mechanizm zapisu zwrotnego automatycznie scala klucze.
 

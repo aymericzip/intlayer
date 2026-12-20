@@ -1,4 +1,3 @@
-import { loadJSON, syncJSON } from '@intlayer/sync-json-plugin';
 import { type IntlayerConfig, Locales } from 'intlayer';
 
 export const locales = [Locales.ENGLISH, Locales.SPANISH];
@@ -16,18 +15,13 @@ const config: IntlayerConfig = {
     apiKey: process.env.OPENAI_API_KEY,
   },
 
-  plugins: [
+  content: [
     // loadJSON({
     //   source: ({ key }) => `./src/**/${key}.i18n.json`,
     //   locale: Locales.ENGLISH,
     //   format: 'intlayer',
     //   priority: 1,
     // }),
-    syncJSON({
-      format: 'icu',
-      source: ({ locale }) => `./messages_ICU/${locale}.json`,
-      location: 'messages_ICU',
-    }),
     // syncJSON({
     //   format: 'i18next',
     //   source: ({ locale }) => `./messages_i18next/${locale}.json`,
@@ -37,6 +31,11 @@ const config: IntlayerConfig = {
     //   source: ({ locale }) => `./messages_intlayer/${locale}.json`,
     //   location: 'messages_intlayer',
     // }),
+    {
+      format: 'next-intl',
+      content: ({ locale }) => `./messages_ICU/${locale}.json`,
+      name: 'messages_ICU',
+    },
   ],
 };
 

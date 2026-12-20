@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-10
-updatedAt: 2026-12-10
+updatedAt: 2026-12-19
 priority: 8
 title: "Інструменти локалізації ПЗ для JavaScript-застосунків (2027)"
 description: "Інструменти локалізації, потрібні JavaScript-застосунку: i18n-бібліотека, витягування рядків, переклад ШІ чи машинний переклад, TMS або CMS, перевірки в CI та SEO-аудит."
@@ -136,7 +136,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1230s
 Так рахунок за слова для рядків застосунку зменшується без переписування коду.
 
 - [compat-адаптери](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/compat/index.md)
-- [плагін sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/plugins/sync-json.md)
+- [Правила контенту](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/content_rules.md)
 
   </Tab>
 

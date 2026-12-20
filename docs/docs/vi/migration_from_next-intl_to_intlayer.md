@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-09
+updatedAt: 2026-12-19
 priority: 7
 title: "Chuyển từ next-intl sang Intlayer"
 description: "Chuyển ứng dụng Next.js từ next-intl sang Intlayer từng bước, bắt đầu với adapter @intlayer/next-intl để không làm hỏng gì."
@@ -18,6 +18,9 @@ slugs:
   - migration
   - next-intl
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Đọc file thông điệp bằng content rule thay vì plugin `syncJSON` / `syncPO`"
   - version: 9.0.0
     date: 2026-06-05
     changes: "Init history"
@@ -115,9 +118,9 @@ bunx intlayer init --interactive
 
 Lệnh này phát hiện `next-intl` và kết nối Intlayer phía sau nó, không thay đổi các component của bạn:
 
-- cài đặt Intlayer, adapter `@intlayer/next-intl` và plugin `syncJSON`
+- cài Intlayer và adapter `@intlayer/next-intl`
 - chuyển `next-intl` vào `devDependencies`, vì adapter sẽ thay thế nó trong bundle
-- tạo `intlayer.config.ts` với plugin `syncJSON` trỏ tới các tệp thông điệp hiện có của bạn
+- tạo `intlayer.config.ts` với một [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md) trỏ đến các file thông điệp hiện có của bạn
 - bọc `next.config.ts` bằng plugin của adapter
 - giữ nguyên các route, provider và layout của bạn
 
@@ -137,19 +140,19 @@ Nếu bạn đã chạy `init`, các bước 2 đến 4 đã hoàn tất: hãy k
 Cài đặt các gói lõi của Intlayer và adapter tương thích `@intlayer/next-intl`:
 
 ```bash packageManager="npm"
-npm install intlayer next-intlayer @intlayer/next-intl @intlayer/sync-json-plugin
+npm install intlayer next-intlayer @intlayer/next-intl
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer next-intlayer @intlayer/next-intl @intlayer/sync-json-plugin
+pnpm add intlayer next-intlayer @intlayer/next-intl
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer next-intlayer @intlayer/next-intl @intlayer/sync-json-plugin
+yarn add intlayer next-intlayer @intlayer/next-intl
 ```
 
 ```bash packageManager="bun"
-bun add intlayer next-intlayer @intlayer/next-intl @intlayer/sync-json-plugin
+bun add intlayer next-intlayer @intlayer/next-intl
 ```
 
 > Giữ `next-intl` được cài đặt, nó vẫn được yêu cầu cho **định tuyến URL** (`createNavigation`, `createMiddleware`, `Link`, `redirect`, `usePathname`, `useRouter`). Adapter tương thích **không** thay thế lớp định tuyến.
@@ -157,11 +160,10 @@ bun add intlayer next-intlayer @intlayer/next-intl @intlayer/sync-json-plugin
 </Step>
 <Step number={3} title="Cấu hình Intlayer">
 
-Lệnh `intlayer init` tạo một `intlayer.config.ts` khởi đầu. Cập nhật nó để khớp với các locale hiện tại của bạn và trỏ plugin `syncJSON` tới các tệp tin message của bạn:
+Lệnh `intlayer init` tạo một `intlayer.config.ts` ban đầu. Cập nhật nó cho khớp với các locale hiện có và trỏ một content rule đến các file thông điệp của bạn:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
@@ -173,20 +175,19 @@ const config: IntlayerConfig = {
     ],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncJSON({
+  content: [
+    {
       // 'icu' khớp với cú pháp placeholder ICU của next-intl: {name}, {count, plural, ...}
-      format: "icu",
-      source: ({ locale }) => `./messages/${locale}.json`,
-      location: "messages",
-    }),
+      format: "next-intl",
+      content: ({ locale }) => `./messages/${locale}.json`,
+    },
   ],
 };
 
 export default config;
 ```
 
-> **`source`** ánh xạ một locale tới đường dẫn tệp JSON của nó. **`location`** cho Intlayer watcher biết thư mục nào cần theo dõi các thay đổi. Tùy chọn `format: 'icu'` đảm bảo các placeholder ICU như `{name}` và `{count, plural, one {# item} other {# items}}` được phân tích chính xác.
+> **`content`** ánh xạ một locale đến đường dẫn file JSON của nó tính từ thư mục gốc dự án. Intlayer theo dõi các file này trong quá trình phát triển. Tùy chọn `format: 'next-intl'` đảm bảo các placeholder ICU như `{name}` và `{count, plural, one {# item} other {# items}}` được parse đúng.
 
 > Để xem danh sách đầy đủ các tùy chọn cấu hình, xem [tài liệu cấu hình](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md).
 
@@ -295,25 +296,23 @@ Thêm `OPENAI_API_KEY` (hoặc khóa nhà cung cấp ưu tiên của bạn) vào
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncJSON({
-      format: "icu",
-      source: ({ locale }) => `./messages/${locale}.json`,
-      location: "messages",
-    }),
-  ],
   ai: {
     apiKey: process.env.OPENAI_API_KEY,
     // provider: "openai",     // mặc định
     // model: "gpt-5.6-terra",   // mặc định
   },
+  content: [
+    {
+      format: "next-intl",
+      content: ({ locale }) => `./messages/${locale}.json`,
+    },
+  ],
 };
 
 export default config;
@@ -335,7 +334,7 @@ Once `@intlayer/next-intl` is in place, the following `next-intl` boilerplate ca
 | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `src/i18n.ts` → `getRequestConfig` export         | Intlayer compiles dictionaries at build time; there is no per-request message loading. Keep the file only if it also exports `createNavigation` routing helpers. |
 | `loadMessages()` / `getMessages()` call in layout | The `NextIntlClientProvider` from `@intlayer/next-intl` reads from compiled output; no `messages` prop is required.                                              |
-| `locales/{locale}/*.json` imports in layout       | JSON bundles are only needed if you still use the `syncJSON` plugin. Once you migrate to `.content.ts` files you can delete the JSON folder.                     |
+| `locales/{locale}/*.json` imports in layout       | Bạn chỉ cần các bundle JSON chừng nào content rule còn đọc chúng. Sau khi migrate sang file `.content.ts`, bạn có thể xóa thư mục JSON.                          |
 
 When you are ready to go further, Intlayer **automatically discovers all `.content.ts` and `.content.json` files anywhere in your codebase** (by default, anywhere inside `./src`). You can place an `about.content.ts` file right next to your `about/page.tsx` and Intlayer will pick it up at build time with no additional configuration, no imports, no registration, no centralized index file needed. This makes co-locating translations with pages and components completely frictionless.
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-16
+updatedAt: 2026-12-19
 priority: 8
 title: "אוטומציה של תרגומי vue-i18n JSON באמצעות Intlayer"
 description: שלבו את Intlayer עם vue-i18n לפתרון בינאום מקיף ב-Vue.js
@@ -102,65 +102,63 @@ bunx intlayer init --interactive
 > פקודה זו תזהה את הסביבה שלכם ותתקין את החבילות הנדרשות. לדוגמה:
 
 ```bash packageManager="npm"
-npm install intlayer @intlayer/sync-json-plugin --save-dev
+npm install intlayer --save-dev
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer @intlayer/sync-json-plugin --save-dev
+pnpm add intlayer --save-dev
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer @intlayer/sync-json-plugin --dev
+yarn add intlayer --dev
 ```
 
 ```bash packageManager="bun"
-bun add intlayer @intlayer/sync-json-plugin --dev
+bun add intlayer --dev
 ```
 
 **הסבר על החבילות:**
 
 - **intlayer**: ספריית הליבה להצהרת תוכן וניהולו
-- **@intlayer/sync-json-plugin**: תוסף לסנכרון הצהרות תוכן של Intlayer לפורמט JSON של vue-i18n
 
 </Step>
-<Step number={2} title="הטמעת תוסף Intlayer לעטיפת ה-JSON">
+<Step number={2} title="הפנו את Intlayer לקבצי ה-JSON שלכם">
 
 צרו קובץ תצורה של Intlayer כדי להגדיר את השפות הנתמכות שלכם:
 
-**אם ברצונכם לייצא גם מילוני JSON עבור vue-i18n**, הוסיפו את התוסף `syncJSON`:
+הצהירו על קבצי ה-JSON של vue-i18n באמצעות [כלל תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md):
 
 ```typescript fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncJSON({
+  content: [
+    {
       format: "vue-i18n",
-      source: ({ key, locale }) => `./src/locales/${locale}/${key}.json`,
-    }),
+      content: ({ key, locale }) => `./src/locales/${locale}/${key}.json`,
+    },
   ],
 };
 
 export default config;
 ```
 
-התוסף `syncJSON` יעטוף אוטומטית את ה-JSON. הוא יקרא ויכתוב את קובצי ה-JSON מבלי לשנות את ארכיטקטורת התוכן.
+Intlayer קורא וכותב את קבצי ה-JSON האלה בפורמט של הספרייה, בלי לשנות את המבנה שלהם.
 
 אם ברצונכם שקובצי ה-JSON יתקיימו לצד קובצי הצהרת התוכן של Intlayer (קובצי `.content`), Intlayer תפעל באופן הבא:
 
 1. טעינת קובצי ה-JSON וקובצי הצהרת התוכן והמרתם למילון של Intlayer.
-2. אם קיימות התנגשויות בין ה-JSON לבין קובצי הצהרת התוכן, Intlayer תבצע מיזוג (merge) של כל המילונים, בהתאם לעדיפות התוספים ועדיפות קובץ הצהרת התוכן (הכול ניתן להגדרה).
+2. אם יש התנגשויות בין קבצי ה-JSON לקבצי הצהרת התוכן, Intlayer ימזג את כל המילונים לפי ה-`priority` של הכללים ושל קבצי הצהרת התוכן.
 
 אם מבוצעים שינויים באמצעות ה-CLI לתרגום ה-JSON, או באמצעות ה-CMS, Intlayer תעדכן את קובץ ה-JSON עם התרגומים החדשים.
 
-לפרטים נוספים אודות התוסף `syncJSON`, עיינו ב[תיעוד התוסף syncJSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-json.md).
+ראו את [תיעוד כללי התוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md).
 
-- [תיעוד התוסף syncJSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-json.md)
+- [תיעוד כללי התוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md)
 
 </Step>
 <Step number={3} title="הגדרת ספק AI">
@@ -179,7 +177,6 @@ Intlayer פותחת שורה של תכונות אוטומציה מתקדמות �
 
 ```ts fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-import { loadJSON, syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
@@ -191,11 +188,11 @@ const config: IntlayerConfig = {
     model: "gpt-5.6-terra",
     apiKey: process.env.OPENAI_API_KEY,
   },
-  plugins: [
-    syncJSON({
+  content: [
+    {
       format: "vue-i18n",
-      source: ({ key, locale }) => `./src/locales/${locale}/${key}.json`,
-    }),
+      content: ({ key, locale }) => `./src/locales/${locale}/${key}.json`,
+    },
   ],
 };
 

@@ -109,14 +109,9 @@ export const clearIntlayerConfigCache = (): void => {
   clearAllCache();
 };
 
-/** Whether `filePath` is a content declaration file of the project. */
-export const isContentDeclarationFile = (
-  filePath: string,
-  configuration: IntlayerConfig
-): boolean =>
-  (configuration.content?.fileExtensions ?? FILE_EXTENSIONS).some((extension) =>
-    filePath.endsWith(extension)
-  );
+/** Whether `filePath` is a content declaration file. */
+export const isContentDeclarationFile = (filePath: string): boolean =>
+  FILE_EXTENSIONS.some((extension) => filePath.endsWith(extension));
 
 /**
  * Built dictionary JSON file, re-read only when it changes on disk (checked on

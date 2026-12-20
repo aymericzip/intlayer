@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 5
 title: "intlayer init: إعداد Intlayer في مشروعك"
 description: "شغّل intlayer init لإضافة Intlayer إلى مشروع موجود: يكتشف إطار العمل أو مكتبة i18n الحالية، ويثبّت الحزم، ويكتب الإعداد ويربط المُجمِّع (bundler)."
@@ -15,6 +15,9 @@ slugs:
   - cli
   - init
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "كتابة قواعد محتوى بدلًا من `compiler.output` وإضافات sync"
   - version: 9.12.1
     date: 2026-12-18
     changes: "إضافة init editor"
@@ -105,9 +108,9 @@ bunx intlayer init
 
 إذا كان المشروع يستخدم مكتبة i18n بالفعل (i18next، react-i18next، next-intl، next-i18next، vue-i18n، `@nuxtjs/i18n`، react-intl، Lingui، svelte-i18n، ngx-translate، …)، يربط `init` مكتبة Intlayer خلفها بدلًا من ذلك:
 
-- يثبّت محوّل التوافق (adapter) `@intlayer/*` المناسب والإضافة `syncJSON` (أو `syncPO`)
+- يثبّت محوّل التوافق `@intlayer/*` المطابق
 - ينقل المكتبة الأصلية إلى `devDependencies`، لأن المحوّل يأخذ مكانها في الـ bundle
-- ينشئ `intlayer.config.ts` باللغات التي عثر عليها وإضافة المزامنة التي تشير إلى ملفات الرسائل لديك
+- ينشئ `intlayer.config.ts` باللغات التي عُثر عليها و[قاعدة محتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md) تشير إلى ملفات رسائلك، مثل `{ format: 'next-intl' }`
 - يضيف إضافة المحوّل إلى `vite.config.ts` أو `next.config.ts` أو `nuxt.config.ts`
 - يترك المسارات والمزوّدات (providers) والـ layouts كما هي
 
@@ -144,12 +147,12 @@ npx intlayer init --interactive
   - `search-params`: `/about?locale=fr`
   - `none`: لا proxy ولا مقطع لغة، تدير اللغة بنفسك
 - `--content <layout>`: كيف تصرّح عن المحتوى:
-  - `multilingual`: `{fileName}.content.{ts,json}` بجانب المكوّن، كل اللغات في ملف واحد (يضبط `compiler.output`)
-  - `per-locale`: `{fileName}.{locale}.content.{ts,json}` بجانب المكوّن (يضبط `compiler.output` و`dictionary.locale`)
-  - `centralized`: كتالوج `/locales/{locale}.{json,po}` واحد لكل لغة (يضيف الإضافة `syncJSON` / `syncPO`)
-  - `namespaces`: كتالوجات `/locales/{locale}/{namespace}.{json,po}` (يضيف الإضافة `syncJSON` / `syncPO`)
+  - `multilingual`: `{fileName}.content.{ts,json}` بجانب المكوّن، كل اللغات في ملف واحد (الافتراضي لـ `ts`، وقاعدة محتوى لـ `json`)
+  - `per-locale`: `{fileName}.{locale}.content.{ts,json}` بجانب المكوّن (يضيف قاعدة محتوى)
+  - `centralized`: ملف `/locales/{locale}.{json,po}` واحد لكل لغة (يضيف قاعدة محتوى)
+  - `namespaces`: ملفات `/locales/{locale}/{namespace}.{json,po}` (يضيف قاعدة محتوى)
 - `--content-format <format>`: مع `--content`. `ts` أو `json` لـ `multilingual` / `per-locale`، و`json` أو `po` لـ `centralized` / `namespaces`. الافتراضي هو الأول.
-- `--message-format <format>`: مع `--content centralized` أو `namespaces` بصيغة JSON. صيغة الرسائل في الكتالوجات: `icu` (الافتراضي)، `i18next`، `vue-i18n` أو `intlayer`.
+- `--message-format <format>`: مع `--content centralized` أو `namespaces` في JSON. صيغة الرسائل في الملفات، وتُكتب في `format` القاعدة: `icu` (افتراضي) أو `i18next` أو `vue-i18n` أو `intlayer`.
 - `--no-gitignore`: عدم إضافة `.intlayer` إلى `.gitignore`.
 - `--no-framework-setup`: تثبيت الحزم فقط.
 - `--no-eslint`: عدم تفعيل قواعد lint الخاصة بـ Intlayer.

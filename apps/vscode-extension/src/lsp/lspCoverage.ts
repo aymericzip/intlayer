@@ -1,10 +1,7 @@
 import { extname } from 'node:path';
 import type { TextDocument } from 'vscode';
 import { LSP_LANGUAGES } from '../documentSelector';
-import {
-  getCachedConfig,
-  isContentDeclarationFile,
-} from '../utils/intlayerCache';
+import { isContentDeclarationFile } from '../utils/intlayerCache';
 import { isLSPClientRunning } from './client';
 
 /**
@@ -48,5 +45,5 @@ export const isDefinitionHandledByLSPServer = async (
 
   // Content files: the server bails out and delegates to the extension
   // providers (reverse lookup, `file()` / `nest()` redirection).
-  return !isContentDeclarationFile(filePath, await getCachedConfig(projectDir));
+  return !isContentDeclarationFile(filePath);
 };

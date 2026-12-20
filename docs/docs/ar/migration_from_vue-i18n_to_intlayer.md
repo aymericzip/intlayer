@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-09
+updatedAt: 2026-12-19
 priority: 7
 title: "الانتقال من vue-i18n إلى Intlayer"
 description: "انقل تطبيق Vue أو Nuxt من vue-i18n إلى Intlayer خطوة بخطوة، بدءًا بمحوّل @intlayer/vue-i18n حتى لا يتعطل شيء."
@@ -18,6 +18,9 @@ slugs:
   - migration
   - vue-i18n
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "قراءة ملفات الرسائل عبر قاعدة محتوى بدلًا من إضافة `syncJSON` / `syncPO`"
   - version: 9.0.0
     date: 2026-06-05
     changes: "بدء السجل"
@@ -117,9 +120,9 @@ bunx intlayer init --interactive
 
 يكتشف الأمر `vue-i18n` ويربط Intlayer خلفها، دون تغيير مكوناتك:
 
-- يثبّت Intlayer والمحول `@intlayer/vue-i18n` وإضافة `syncJSON`
+- يثبّت Intlayer ومحوّل `@intlayer/vue-i18n`
 - ينقل `vue-i18n` إلى `devDependencies`، لأن المحول يأخذ مكانها في الـ bundle
-- ينشئ `intlayer.config.ts` مع إضافة `syncJSON` التي تشير إلى ملفات الرسائل الموجودة لديك
+- ينشئ `intlayer.config.ts` مع [قاعدة محتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md) تشير إلى ملفات رسائلك الحالية
 - يضيف `vueI18nVitePlugin` إلى `vite.config.ts`
 - لا يغيّر مساراتك ولا الـ providers ولا الـ layouts
 
@@ -139,19 +142,19 @@ bunx intlayer init --interactive
 قم بتثبيت حزم Intlayer الأساسية ومحول التوافق:
 
 ```bash packageManager="npm"
-npm install intlayer vue-intlayer @intlayer/vue-i18n @intlayer/sync-json-plugin
+npm install intlayer vue-intlayer @intlayer/vue-i18n
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer vue-intlayer @intlayer/vue-i18n @intlayer/sync-json-plugin
+pnpm add intlayer vue-intlayer @intlayer/vue-i18n
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer vue-intlayer @intlayer/vue-i18n @intlayer/sync-json-plugin
+yarn add intlayer vue-intlayer @intlayer/vue-i18n
 ```
 
 ```bash packageManager="bun"
-bun add intlayer vue-intlayer @intlayer/vue-i18n @intlayer/sync-json-plugin
+bun add intlayer vue-intlayer @intlayer/vue-i18n
 ```
 
 > يمكنك الاحتفاظ بـ `vue-i18n` مثبتة، يستخدم محول التوافق كـ `devDependency` / `peerDependency` لأنواع TypeScript.
@@ -159,11 +162,10 @@ bun add intlayer vue-intlayer @intlayer/vue-i18n @intlayer/sync-json-plugin
 </Step>
 <Step number={3} title="تكوين Intlayer">
 
-ينشئ أمر `intlayer init` ملف `intlayer.config.ts` بدء. حدثّه ليطابق البيئات المحلية الموجودة لديك وأشر إلى مكوّن `syncJSON` في ملفات الرسائل الخاصة بك:
+ينشئ الأمر `intlayer init` ملف `intlayer.config.ts` أوليًا. حدّثه ليطابق لغاتك الحالية ووجّه قاعدة محتوى إلى ملفات رسائلك:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
@@ -175,20 +177,19 @@ const config: IntlayerConfig = {
     ],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncJSON({
+  content: [
+    {
       // يطابق صيغة ملاصقات vue-i18n: {name}
       format: "vue-i18n",
-      source: ({ locale }) => `./src/locales/${locale}.json`,
-      location: "src/locales",
-    }),
+      content: ({ locale }) => `./src/locales/${locale}.json`,
+    },
   ],
 };
 
 export default config;
 ```
 
-> **`source`** يعيّن بيئة محلية إلى مسار ملف JSON الخاص بها. **`location`** يخبر مراقب Intlayer أي مجلد للبحث عن التغييرات. يضمن الخيار `format: 'vue-i18n'` أن الملاصقات يتم تحليلها بشكل صحيح لـ `vue-i18n`.
+> يربط **`content`** لغةً بمسار ملف JSON الخاص بها انطلاقًا من جذر المشروع. يراقب Intlayer هذه الملفات أثناء التطوير. يضمن الخيار `format: 'vue-i18n'` تحليل العناصر النائبة لـ `vue-i18n` بشكل صحيح.
 
 </Step>
 <Step number={4} title="إضافة مكوّن Intlayer إلى Bundler الخاص بك">
@@ -289,25 +290,23 @@ bun x intlayer fill
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncJSON({
-      format: "vue-i18n",
-      source: ({ locale }) => `./src/locales/${locale}.json`,
-      location: "src/locales",
-    }),
-  ],
   ai: {
     apiKey: process.env.OPENAI_API_KEY,
     // provider: "openai",     // افتراضي
     // model: "gpt-5.6-terra",   // افتراضي
   },
+  content: [
+    {
+      format: "vue-i18n",
+      content: ({ locale }) => `./src/locales/${locale}.json`,
+    },
+  ],
 };
 
 export default config;
@@ -325,11 +324,11 @@ export default config;
 
 بمجرد وضع محولات التوافق، يمكن إزالة نموذج `vue-i18n` التالي:
 
-| الملف / النمط                      | لماذا لم تعد هناك حاجة                                                                                            |
-| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| استدعاءات `createI18n()`           | تهيّئ provider من Intlayer كل شيء تلقائياً؛ لا توجد خطوة تحميل runtime.                                              |
-| تسجيل Vue plugin (`app.use(i18n)`) | يتولى مكوّن Intlayer الحقن والـ bootstrapping تحت الغطاء.                                                          |
-| حزم اللغات JSON (`locales/*.json`) | تُحتاج حزم JSON فقط إذا كنت تستخدم مكوّن `syncJSON` بعد. بمجرد الترحيل إلى ملفات `.content.ts` يمكنك حذف مجلد JSON. |
+| الملف / النمط                      | لماذا لم تعد هناك حاجة                                                                                         |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| استدعاءات `createI18n()`           | تهيّئ provider من Intlayer كل شيء تلقائياً؛ لا توجد خطوة تحميل runtime.                                           |
+| تسجيل Vue plugin (`app.use(i18n)`) | يتولى مكوّن Intlayer الحقن والـ bootstrapping تحت الغطاء.                                                       |
+| حزم اللغات JSON (`locales/*.json`) | تحتاج إلى حزم JSON فقط ما دامت قاعدة المحتوى تقرأها. بعد الترحيل إلى ملفات `.content.ts`، يمكنك حذف مجلد JSON. |
 
 عندما تكون جاهزاً للمضي أبعد، يكتشف Intlayer **تلقائياً جميع ملفات `.content.ts` و `.content.json` في أي مكان في قاعدة الكود الخاصة بك** (افتراضياً، في أي مكان داخل `./src`). يمكنك وضع ملف `my-component.content.ts` بجانب `MyComponent.vue` مباشرة وسيلتقطه Intlayer في وقت البناء بدون تكوين إضافي، لا استيرادات، لا تسجيل، لا حاجة لملف فهرس مركزي. هذا يجعل دمج الترجمات مع الصفحات والمكونات بدون احتكاك تماماً.
 

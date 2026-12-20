@@ -43,7 +43,7 @@ export const getYoutubeStartTime = (src: string | undefined): number | null => {
   const match = src.match(/[?&](?:amp;)?(?:start|t)=([\dhms]+)/i);
   if (!match?.[1]) return null;
 
-  const startTime = parseYoutubeTime(match[1]);
+  const startTime = parseYoutubeTime(match[1] ?? '');
 
   return startTime && startTime > 0 ? startTime : null;
 };

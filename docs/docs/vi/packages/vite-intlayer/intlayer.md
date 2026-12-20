@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-12
+updatedAt: 2026-12-19
 priority: 5
 title: Tài liệu Plugin intlayer cho Vite | vite-intlayer
 description: Xem cách sử dụng plugin intlayer cho package vite-intlayer
@@ -18,6 +18,9 @@ slugs:
   - vite-intlayer
   - intlayer
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Compiler không còn cần `compiler.output`"
   - version: 9.12.0
     date: 2026-12-11
     changes: "Thêm tùy chọn `navigation`"
@@ -148,7 +151,7 @@ Xem [tài liệu intlayerProxy](https://github.com/aymericzip/intlayer/blob/main
 
 ### 5. Trình biên dịch được đóng gói (v9+)
 
-Khi `compiler.enabled` là `true` **và** `compiler.output` được đặt trong cấu hình Intlayer của bạn, `intlayer()` sẽ tự động đăng ký `intlayerCompiler`. Trình biên dịch trích xuất các khai báo nội dung nội tuyến được viết trực tiếp bên trong các tệp thành phần và ghi chúng vào các từ điển tại thời điểm chuyển đổi. Xem [tài liệu intlayerCompiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/vite-intlayer/intlayerCompiler.md).
+`intlayer()` tự động đăng ký `intlayerCompiler` khi `compiler.enabled` là `true` trong cấu hình Intlayer. Compiler trích xuất các khai báo nội dung viết trực tiếp trong file component và ghi chúng vào nơi [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md) chỉ định, mặc định là `./{{fileName}}.content.ts`. Xem [tài liệu intlayerCompiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/vite-intlayer/intlayerCompiler.md).
 
 - [tài liệu intlayerCompiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/vite-intlayer/intlayerCompiler.md)
 

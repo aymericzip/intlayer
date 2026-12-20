@@ -1,4 +1,3 @@
-import { syncJSON } from '@intlayer/sync-json-plugin';
 import { type IntlayerConfig, Locales } from 'intlayer';
 
 const config: IntlayerConfig = {
@@ -14,16 +13,16 @@ const config: IntlayerConfig = {
     minify: true,
     purge: true,
   },
-  plugins: [
+  content: [
     /**
      * Keeps the svelte-i18n message files as the source of truth.
      * `./src/locales/en/home.json` becomes the `home` dictionary, so
      * `$_('home.title')` resolves to its `title` field.
      */
-    syncJSON({
+    {
       format: 'icu',
-      source: ({ key, locale }) => `./src/locales/${locale}/${key}.json`,
-    }),
+      content: ({ key, locale }) => `./src/locales/${locale}/${key}.json`,
+    },
   ],
 };
 

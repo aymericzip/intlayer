@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-10
-updatedAt: 2026-10-08
+updatedAt: 2026-12-20
 priority: 6
 title: "إضافة Sync PO: ملفات Gettext مع Intlayer"
 description: قم بمزامنة قواميس Intlayer مع ملفات Gettext PO. حافظ على نظام i18n الحالي الخاص بك مع استخدام Intlayer لإدارة رسائلك وترجمتها واختبارها.
@@ -16,6 +16,9 @@ slugs:
   - sync-po
 youtubeVideo: https://www.youtube.com/watch?v=MpGMxniDHNg
 history:
+  - version: 10.0.0
+    date: 2026-12-20
+    changes: "إهمال الإضافة لصالح قواعد المحتوى"
   - version: 8.9.4
     date: 2026-05-10
     changes: "التوثيق الأولي لإضافة Sync PO"
@@ -23,6 +26,20 @@ author: aymericzip
 ---
 
 # Sync PO (جسور i18n) - مزامنة PO مع دعم ICU / i18next
+
+> **مهملة في v10، وستُزال في v11.** صرّح بملفات PO عبر [قاعدة محتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md) بدلًا من ذلك: بدون حزمة إضافية، وبالملفات نفسها. يحوّل `npx intlayer config migrate` إضافاتك.
+>
+> ```ts
+> // v9
+> plugins: [syncPO({ source: ({ locale }) => `./locales/${locale}.po` })],
+>
+> // v10
+> content: { content: ({ locale }) => `/locales/${locale}.po` }, // format: "lingui" لمشروع Lingui
+> ```
+>
+> يصبح `loadPO` قاعدة مع `readOnly: true`، ويصبح الخيار `location` هو `name`.
+>
+> تستمر الإضافة في العمل في v10 كما هو موضح أدناه، مع تحذير. احتفظ بها في الوقت الحالي إذا كان تطبيقك يقرأ ملفات PO بنفسه ويحتاج إلى مفاتيح معلنة فقط في ملفات `.content`: قاعدة المحتوى لا تنسخها.
 
 استخدم Intlayer كإضافة لمجموعة أدوات i18n الحالية لديك. تحافظ هذه الإضافة على رسائل Gettext PO الخاصة بك متزامنة مع قواميس Intlayer حتى تتمكن من:
 

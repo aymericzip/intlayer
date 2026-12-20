@@ -351,10 +351,10 @@ export const intlayerPlugin = (
 
   // Compiler: extracts content declared inline in components into dictionaries.
   // Bundled directly into the main plugin so users no longer need to register
-  // `intlayerCompiler()` separately. Only added when the compiler is enabled and
-  // an `output` path is configured. Registering `intlayerCompiler()` manually as
-  // well is safe — the compiler deduplicates itself.
-  if (intlayerConfig.compiler?.enabled && intlayerConfig.compiler?.output) {
+  // `intlayerCompiler()` separately. Only added when the compiler is enabled.
+  // Registering `intlayerCompiler()` manually as well is safe — the compiler
+  // deduplicates itself.
+  if (intlayerConfig.compiler?.enabled) {
     plugins.push(intlayerCompiler({ configOptions: getConfigOptions }));
 
     // Reads the calls the compiler injected in memory, so its dictionaries

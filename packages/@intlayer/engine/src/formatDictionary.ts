@@ -67,15 +67,33 @@ export const formatDictionaries = async (
   dictionaries: Dictionary[]
 ): Promise<Dictionary[]> => Promise.all(dictionaries.map(formatDictionary));
 
+type FormatDictionaryOutputOptions = {
+  /**
+   * Whether the tags of a text are quoted in ICU, as the libraries parse them.
+   * Default: `true`.
+   */
+  shouldEscapeTags?: boolean;
+};
+
+/**
+ * Converts Intlayer content to a message format.
+ *
+ * @param dictionary - Content in the Intlayer form: its strings are texts,
+ * and their syntax characters are escaped.
+ */
 export const formatDictionaryOutput = (
   dictionary: Dictionary,
-  format: Dictionary['format']
+  format: Dictionary['format'],
+  { shouldEscapeTags = true }: FormatDictionaryOutputOptions = {}
 ) => {
   if (format === 'icu') {
     return {
       ...dictionary,
       format: 'icu',
-      content: intlayerToICUFormatter(dictionary.content),
+      content: intlayerToICUFormatter(dictionary.content, {
+        shouldEscapeText: true,
+        shouldEscapeTags,
+      }),
     };
   }
 
@@ -91,11 +109,13 @@ export const formatDictionaryOutput = (
     return {
       ...dictionary,
       format: 'vue-i18n',
-      content: intlayerToVueI18nFormatter(dictionary.content),
+      content: intlayerToVueI18nFormatter(dictionary.content, {
+        shouldEscapeText: true,
+      }),
     };
   }
 
-  if (dictionary.format === 'po') {
+  if (format === 'po') {
     return {
       ...dictionary,
       format: 'po',

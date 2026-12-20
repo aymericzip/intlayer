@@ -10,7 +10,6 @@
   },
   "dependencies": {
     "@intlayer/next-intl": "workspace:*",
-    "@intlayer/sync-json-plugin": "workspace:*",
     "intlayer": "workspace:*",
     "next": "16.5.3",
     "next-intlayer": "workspace:*",

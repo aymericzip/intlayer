@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 9
 title: "Lingui के साथ TanStack Start i18n: संपूर्ण 2026 सेटअप गाइड"
 description: "Lingui के साथ अपने TanStack Start ऐप का अनुवाद करें: macros, PO catalogs, SSR, locale routing, hreflang, sitemap और robots.txt, साथ ही वास्तविक bundle-size benchmark डेटा।"
@@ -71,11 +71,11 @@ TanStack Start में कोई अंतर्निहित i18n लेय
 `@lingui/core@6.6.0` के लिए मुख्य आंकड़े, 2026-09-26 को मापे गए (gzip):
 
 | सेटअप                           | लाइब्रेरी का आकार | प्रति पेज JS | अन्य लोकेल लीक | अन्य पेज लीक |
-| :------------------------------ | ----------------: | -----------: | -------------: | -----------: |
-| कोई i18n नहीं (बेस ऐप)          |                 - |     111.0 KB |             0% |           0% |
-| Lingui (इस गाइड का सेटअप)       |           56.7 KB |     115.2 KB |           9.3% |           0% |
-| `@intlayer/lingui` (संगतता)     |            9.8 KB |     136.7 KB |           9.9% |           0% |
-| `react-intlayer` (मूल Intlayer) |            4.5 KB |     126.8 KB |             0% |           0% |
+| :----------------------------- | --------------: | ---------: | -----------: | ---------: |
+| कोई i18n नहीं (बेस ऐप)           |               - |   111.0 KB |           0% |         0% |
+| Lingui (इस गाइड का सेटअप)       |         56.7 KB |   115.2 KB |         9.3% |         0% |
+| `@intlayer/lingui` (संगतता)     |          9.8 KB |   136.7 KB |         9.9% |         0% |
+| `react-intlayer` (मूल Intlayer) |          4.5 KB |   126.8 KB |           0% |         0% |
 
 मुख्य निष्कर्ष:
 
@@ -90,23 +90,23 @@ TanStack Start में कोई अंतर्निहित i18n लेय
 
 TanStack Start पर आमतौर पर उपयोग की जाने वाली अन्य पुस्तकालयों के साथ Lingui की तुलना:
 
-| फीचर                                     | `react-intlayer` (Intlayer)           | `use-intl`                   | Paraglide JS                      | Lingui                              |
-| ---------------------------------------- | ------------------------------------- | ---------------------------- | --------------------------------- | ----------------------------------- |
-| **कंपोनेंट्स के पास अनुवाद**             | ✅ सह-स्थित (Co-located)              | ❌ केंद्रीकृत JSON           | ❌ प्रति लोकेल एक JSON फ़ाइल      | ⚠️ कंपोनेंट्स में स्रोत टेक्स्ट     |
-| **TypeScript एकीकरण**                    | ✅ स्वतः जनरेट किए गए प्रकार          | ✅ `AppConfig` के माध्यम से  | ✅ टाइप किए गए संदेश फ़ंक्शन      | ⚠️ केवल Macros                      |
-| **लापता अनुवाद का पता लगाना**            | ✅ टाइप त्रुटियां और बिल्ड चेतावनियां | ⚠️ रनटाइम फ़ॉलबैक            | ⚠️ बेस लोकेल पर फ़ॉलबैक करता है   | ⚠️ स्रोत टेक्स्ट पर फ़ॉलबैक करता है |
-| **रिच कंटेंट (JSX, Markdown)**           | ✅ प्रत्यक्ष समर्थन                   | ⚠️ `t.rich` के माध्यम से टैग | ⚠️ स्ट्रिंग्स                     | ✅ `<Trans>` के अंदर JSX            |
-| **स्थानीयकृत रूटिंग**                    | ✅ अंतर्निहित                         | ❌ मैन्युअल `{-$locale}`     | ✅ `urlPatterns` + राउटर रीराइट   | ❌ मैन्युअल `{-$locale}`            |
-| **रीलोड किए बिना लोकेल स्विच**           | ✅ हाँ                                | ✅ हाँ                       | ❌ पूरा पेज रीलोड                 | ✅ हाँ                              |
-| **बहुवचन (Pluralization)**               | ✅ गणना आधारित                        | ✅ ICU                       | ✅ वेरिएंट्स                      | ✅ ICU                              |
-| **ICU MessageFormat**                    | ✅ `format: "icu"` के माध्यम से       | ✅ नेटिव                     | ⚠️ inlang प्लगइन के माध्यम से     | ✅ नेटिव                            |
-| **कंटेंट प्रारूप**                       | ✅ `.ts`, `.json`, `.md`, `.yaml`...  | ⚠️ `.json`                   | ⚠️ inlang JSON                    | ✅ PO, JSON, CSV                    |
-| **AI अनुवाद**                            | ✅ आपका अपना प्रदाता और कुंजी         | ❌ नहीं                      | ❌ नहीं                           | ❌ नहीं                             |
-| **विजुअल एडिटर / CMS**                   | ✅ स्थानीय एडिटर + वैकल्पिक CMS       | ❌ बाहरी प्लेटफॉर्म          | ⚠️ inlang इकोसिस्टम ऐप्स          | ❌ बाहरी प्लेटफॉर्म                 |
-| **SEO सहायक (hreflang, sitemap)**        | ✅ अंतर्निहित                         | ❌ मैन्युअल                  | ⚠️ स्थानीयकृत URLs, बाकी मैन्युअल | ❌ मैन्युअल                         |
-| **रनटाइम आकार (gzip, benchmark)**        | 4.5 KB                                | 75.9 KB                      | 1.8 KB                            | 56.7 KB                             |
-| **लीक, सर्वश्रेष्ठ सेटअप (लोकेल / पेज)** | 0% / 0%                               | 0% / 0%                      | 49.7% / 0%                        | 8.6% / 0%                           |
-| **CI में लापता अनुवाद**                  | ✅ `npx intlayer test`                | ⚠️ अंतर्निहित नहीं           | ⚠️ अंतर्निहित नहीं                | ✅ `lingui compile --strict`        |
+| फीचर                              | `react-intlayer` (Intlayer)          | `use-intl`               | Paraglide JS                    | Lingui                       |
+| --------------------------------- | ------------------------------------ | ------------------------ | ------------------------------- | ---------------------------- |
+| **कंपोनेंट्स के पास अनुवाद**            | ✅ सह-स्थित (Co-located)              | ❌ केंद्रीकृत JSON           | ❌ प्रति लोकेल एक JSON फ़ाइल       | ⚠️ कंपोनेंट्स में स्रोत टेक्स्ट        |
+| **TypeScript एकीकरण**             | ✅ स्वतः जनरेट किए गए प्रकार            | ✅ `AppConfig` के माध्यम से | ✅ टाइप किए गए संदेश फ़ंक्शन         | ⚠️ केवल Macros                |
+| **लापता अनुवाद का पता लगाना**      | ✅ टाइप त्रुटियां और बिल्ड चेतावनियां      | ⚠️ रनटाइम फ़ॉलबैक          | ⚠️ बेस लोकेल पर फ़ॉलबैक करता है      | ⚠️ स्रोत टेक्स्ट पर फ़ॉलबैक करता है |
+| **रिच कंटेंट (JSX, Markdown)**       | ✅ प्रत्यक्ष समर्थन                      | ⚠️ `t.rich` के माध्यम से टैग | ⚠️ स्ट्रिंग्स                       | ✅ `<Trans>` के अंदर JSX       |
+| **स्थानीयकृत रूटिंग**                 | ✅ अंतर्निहित                          | ❌ मैन्युअल `{-$locale}`    | ✅ `urlPatterns` + राउटर रीराइट | ❌ मैन्युअल `{-$locale}`        |
+| **रीलोड किए बिना लोकेल स्विच**      | ✅ हाँ                                | ✅ हाँ                    | ❌ पूरा पेज रीलोड                 | ✅ हाँ                        |
+| **बहुवचन (Pluralization)**         | ✅ गणना आधारित                       | ✅ ICU                   | ✅ वेरिएंट्स                       | ✅ ICU                       |
+| **ICU MessageFormat**             | ✅ `format: "icu"` के माध्यम से         | ✅ नेटिव                  | ⚠️ inlang प्लगइन के माध्यम से       | ✅ नेटिव                      |
+| **कंटेंट प्रारूप**                     | ✅ `.ts`, `.json`, `.md`, `.yaml`... | ⚠️ `.json`               | ⚠️ inlang JSON                  | ✅ PO, JSON, CSV             |
+| **AI अनुवाद**                      | ✅ आपका अपना प्रदाता और कुंजी           | ❌ नहीं                   | ❌ नहीं                          | ❌ नहीं                       |
+| **विजुअल एडिटर / CMS**             | ✅ स्थानीय एडिटर + वैकल्पिक CMS         | ❌ बाहरी प्लेटफॉर्म         | ⚠️ inlang इकोसिस्टम ऐप्स          | ❌ बाहरी प्लेटफॉर्म             |
+| **SEO सहायक (hreflang, sitemap)** | ✅ अंतर्निहित                          | ❌ मैन्युअल                 | ⚠️ स्थानीयकृत URLs, बाकी मैन्युअल    | ❌ मैन्युअल                     |
+| **रनटाइम आकार (gzip, benchmark)** | 4.5 KB                               | 75.9 KB                  | 1.8 KB                          | 56.7 KB                      |
+| **लीक, सर्वश्रेष्ठ सेटअप (लोकेल / पेज)** | 0% / 0%                              | 0% / 0%                  | 49.7% / 0%                      | 8.6% / 0%                    |
+| **CI में लापता अनुवाद**              | ✅ `npx intlayer test`               | ⚠️ अंतर्निहित नहीं          | ⚠️ अंतर्निहित नहीं                 | ✅ `lingui compile --strict` |
 
 > रनटाइम आकार और लीक के आंकड़े [TanStack Start बेंचमार्क](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/benchmark/tanstack.md) से लिए गए हैं। लीक प्रत्येक लाइब्रेरी के सर्वोत्तम सेटअप पर मापा जाता है।
 
@@ -943,22 +943,22 @@ export const Route = createFileRoute("/{-$locale}/$")({
 - [`@intlayer/lingui`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compat/lingui.md)
 
 ```bash packageManager="npm"
-npm install @intlayer/lingui intlayer @intlayer/sync-json-plugin
+npm install @intlayer/lingui intlayer
 npx intlayer init
 ```
 
 ```bash packageManager="pnpm"
-pnpm add @intlayer/lingui intlayer @intlayer/sync-json-plugin
+pnpm add @intlayer/lingui intlayer
 pnpm intlayer init
 ```
 
 ```bash packageManager="yarn"
-yarn add @intlayer/lingui intlayer @intlayer/sync-json-plugin
+yarn add @intlayer/lingui intlayer
 yarn intlayer init
 ```
 
 ```bash packageManager="bun"
-bun add @intlayer/lingui intlayer @intlayer/sync-json-plugin
+bun add @intlayer/lingui intlayer
 bunx intlayer init
 ```
 
@@ -982,10 +982,10 @@ export default defineConfig({
 });
 ```
 
-कैटलॉग को [sync JSON प्लगइन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/plugins/sync-json.md) (JSON कैटलॉग) या [sync PO प्लगइन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/plugins/sync-po.md) (PO कैटलॉग) के साथ सिंक्रनाइज़ किया जाता है। पूरा सेटअप [Lingui संगतता गाइड](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compat/lingui.md) में देखें, और [Lingui बनाम @intlayer/lingui](https://github.com/aymericzip/intlayer/blob/main/docs/blog/hi/lingui_vs_intlayer-lingui.md) में आमने-सामने तुलना देखें।
+Catalogs [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md) (JSON catalogs) या [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md) (PO catalogs) के ज़रिए sync होते हैं। पूरे setup के लिए [Lingui compat गाइड](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compat/lingui.md) और आमने-सामने तुलना के लिए [Lingui vs @intlayer/lingui](https://github.com/aymericzip/intlayer/blob/main/docs/blog/hi/lingui_vs_intlayer-lingui.md) देखें।
 
-- [sync JSON प्लगइन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/plugins/sync-json.md)
-- [sync PO प्लगइन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/plugins/sync-po.md)
+- [Content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md)
+- [Content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md)
 - [Lingui संगतता गाइड](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compat/lingui.md)
 - [Lingui बनाम @intlayer/lingui](https://github.com/aymericzip/intlayer/blob/main/docs/blog/hi/lingui_vs_intlayer-lingui.md)
 
@@ -995,7 +995,7 @@ export default defineConfig({
 Lingui संदेश निकालता है, लेकिन दर्जनों कैटलॉग को हाथ से भरने में सबसे अधिक समय जाता है। Intlayer **मुफ़्त** और **ओपन सोर्स** है, और इसके टूल्स Lingui के साथ काम करते हैं:
 
 - **AI से अनुवाद करें** अपनी स्वयं की API कुंजी और प्रदाता का उपयोग करके। [auto fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/autoFill.md) और [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/index.md) देखें।
-- **अपनी PO फ़ाइलें बनाए रखें** सत्य के स्रोत के रूप में [sync PO प्लगइन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/plugins/sync-po.md) के साथ।
+- [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md) के ज़रिए **अपनी PO फ़ाइलों को source of truth के रूप में रखें**।
 - **लापता अनुवादों का परीक्षण करें** CI में। [अपने अनुवादों का परीक्षण करना](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/testing.md) देखें।
 - **अपनी परिनियोजित (deployed) साइट का ऑडिट करें** लापता `hreflang`, गलत कैनोनिकल और लोकेल लीक के लिए [scan कमांड](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/scan.md) के साथ।
 

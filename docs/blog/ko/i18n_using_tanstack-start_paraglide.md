@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 9
 title: "Paraglide JS를 활용한 TanStack Start i18n: 2026 설정 가이드"
 description: "Paraglide JS로 TanStack Start 앱을 번역하세요: URL 전략, 라우터 재작성, SSR 미들웨어, hreflang, 사이트맵 및 robots.txt 설정과 실제 벤치마크 데이터까지 알아봅니다."
@@ -858,7 +858,7 @@ Paraglide가 아닌 다른 라이브러리에서 마이그레이션하는 경우
 Paraglide는 번역을 렌더링하지만 번역을 **생성**하는 데는 도움이 되지 않습니다. Intlayer는 **무료**이며 **오픈 소스**로, Paraglide 프로젝트에서도 유용한 도구들을 제공합니다:
 
 - 자체 API 키와 프로바이더를 사용하여 **AI로 번역**하세요. [자동 완성(auto fill)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/autoFill.md) 및 [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/index.md)를 참고하세요.
-- [JSON 동기화 플러그인](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/plugins/sync-json.md)으로 **JSON 파일을 신뢰할 수 있는 소스**로 유지하세요.
+- [콘텐츠 규칙](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)으로 **JSON 파일을 신뢰할 수 있는 소스로 유지**하세요.
 - CI에서 **누락된 번역을 테스트**하세요. [번역 테스트 가이드](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/testing.md)를 참고하세요.
 - [scan 명령어](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/scan.md)를 사용하여 배포된 사이트에서 누락된 `hreflang`, 잘못된 canonical URL 및 로케일 누출을 **스캔**하세요.
 
@@ -903,9 +903,9 @@ Paraglide는 번역을 렌더링하지만 번역을 **생성**하는 데는 도�
 </Question>
 <Question title="Paraglide에서 Intlayer로 마이그레이션할 수 있나요?">
 
-네, 가능합니다. 두 라이브러리 모두 컴파일러 기반이므로 멘탈 모델이 매우 유사합니다. [JSON 동기화 플러그인](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/plugins/sync-json.md)으로 기존 JSON 파일을 유지한 후, 페이지별로 `m.key()` 호출을 `useIntlayer`로 점진적으로 교체하세요. [Intlayer TanStack Start 가이드](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_with_tanstack.md)를 참고하세요.
+네. 둘 다 컴파일러 기반이라 사고방식이 비슷합니다. [콘텐츠 규칙](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)으로 JSON 파일을 유지한 다음, 페이지 단위로 `m.key()` 호출을 `useIntlayer`로 바꾸세요. [Intlayer TanStack Start 가이드](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_with_tanstack.md)를 참고하세요.
 
-- [JSON 동기화 플러그인](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/plugins/sync-json.md)
+- [콘텐츠 규칙](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)
 - [Intlayer TanStack Start 가이드](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_with_tanstack.md)
 
 </Question>

@@ -16,6 +16,8 @@ metadata:
 
 Define rich and dynamic content using Intlayer functions. Use the reference below for each node type.
 
+Where content files live (`.content.*` files, library message files such as `messages/{{locale}}.json`) is set by the `content` rules of `intlayer.config.ts`: see [Content rules](https://intlayer.org/doc/concept/content-rules.md). Message files in a library format hold only what that library can read.
+
 ## Translation (`t`)
 
 Define multilingual content mapped to locales.

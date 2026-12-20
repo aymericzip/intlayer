@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-09-02
+updatedAt: 2026-12-19
 priority: 8
 title: "كيف تختبر الترجمات دون كتابة اختبارات هشة"
 description: ما يستحق الاختبار في تطبيق يدعم i18n وما لا يستحق. اختبارات العرض القائمة على الموفرات (Providers)، والتوطين الزائف (pseudolocalization)، وتغطية RTL والجموع، وفخ لقطات الشاشة (snapshots).
@@ -29,9 +29,9 @@ author: aymericzip
 
 يعمل كل نمط موضح أدناه على أي بيئة i18n. استبدل الموفر بـ `I18nextProvider` أو `NextIntlClientProvider` أو `IntlProvider` وستظل الاختبارات متطابقة تماماً، لأنها تؤكد على المخرجات المعروضة بدلاً من واجهة برمجة التطبيقات لمكتبة معينة.
 
-أدوات التغطية قابلة للنقل أيضاً: مع [إضافة Sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/plugins/sync-json.md) الموجهة إلى كتالوجاتك الحالية، أو [محول التوافق](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compat/index.md) الذي يربط استيراداتك الحالية، يعمل تأكيد التغطية مباشرة على ملفات JSON الموجودة لديك بالفعل.
+أدوات التغطية قابلة للنقل أيضًا: وجّه [قواعد المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md) إلى كتالوجاتك الحالية، أو استخدم [محوّل توافق](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compat/index.md) كاسم مستعار لعمليات import الحالية، وستعمل تأكيدات التغطية على ملفات JSON التي لديك بالفعل.
 
-- [إضافة Sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/plugins/sync-json.md)
+- [قواعد المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md)
 - [محول التوافق](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compat/index.md)
 
 ## حدد ما تختبره بالفعل
@@ -40,13 +40,13 @@ author: aymericzip
 
 ما يستحق الاختبار فعلياً هو الأمور الميكانيكية:
 
-| يستحق الاختبار                        | لا يستحق الاختبار                |
+| يستحق الاختبار                         | لا يستحق الاختبار                  |
 | :------------------------------------ | :------------------------------- |
 | كل لغة مطلوبة تحتوي على قيمة          | ما إذا كانت الصياغة اللغوية جيدة |
 | وصول اللغة الصحيحة إلى المكون البرمجي | النص المطابق لكل تسمية أو زر     |
 | صيغ الجمع تعمل لكل تصنيف لغوي         | ما إذا كان المترجم أدى عمله بدقة |
-| لغات RTL تضبط الاتجاه وانعكاس الواجهة | كل نص في كل لغة                  |
-| التواريخ والأرقام المنسقة تتبع اللغة  | صحة التنفيذ الداخلي لـ `Intl`    |
+| لغات RTL تضبط الاتجاه وانعكاس الواجهة  | كل نص في كل لغة                  |
+| التواريخ والأرقام المنسقة تتبع اللغة   | صحة التنفيذ الداخلي لـ `Intl`    |
 
 فحص التغطية يتبع لاختبار واحد موجه بالبيانات، وليس لاختبارات المكونات الفردية. تمت تغطية هذا بالتفصيل في [اكتشاف الترجمات المفقودة](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ar/detecting_missing_translations.md)؛ يتناول هذا المقال بقية الجوانب.
 

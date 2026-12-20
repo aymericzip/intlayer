@@ -27,28 +27,27 @@ Manual translation does not survive contact with a release cadence. Someone adds
 
 ## You do not have to migrate to automate
 
-The pipeline shapes below are library-agnostic, and so is the tooling. If your messages are JSON catalogues for i18next, next-intl, react-intl, vue-i18n or next-translate, the [Sync JSON plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/plugins/sync-json.md) reads and writes those files in place:
+The pipeline shapes below are library-agnostic, and so is the tooling. If your messages are JSON catalogues for i18next, next-intl, react-intl, vue-i18n or next-translate, [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/content_rules.md) read and write those files in place:
 
 ```ts fileName="intlayer.config.ts"
-import { syncJSON } from "@intlayer/sync-json-plugin";
-
 const config = {
-  plugins: [
-    syncJSON({
-      source: ({ key, locale }) => `./locales/${locale}/${key}.json`,
-      format: "i18next", // or "icu" for next-intl / react-intl
-    }),
+  content: [
+    {
+      content: ({ key, locale }) => `./locales/${locale}/${key}.json`,
+      // or "icu" for next-intl / react-intl
+      format: "i18next",
+    },
   ],
 };
 
 export default config;
 ```
 
-- [Sync JSON plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/plugins/sync-json.md)
+- [Content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/content_rules.md)
 
-Your app keeps importing what it imports. The CI jobs below then fill and gate your existing catalogues, and the diff a reviewer sees is a change to `locales/fr/checkout.json`, not a migration. There is a [Sync PO plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/plugins/sync-po.md) for gettext workflows, and [compat adapters](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/compat/index.md) if you also want the runtime API to stay unchanged.
+Your app keeps importing what it imports. The CI jobs below then fill and gate your existing catalogues, and the diff a reviewer sees is a change to `locales/fr/checkout.json`, not a migration. [Content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/content_rules.md) also cover gettext workflows, and there are [compat adapters](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/compat/index.md) if you also want the runtime API to stay unchanged.
 
-- [Sync PO plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/plugins/sync-po.md)
+- [Content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/content_rules.md)
 - [compat adapters](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/compat/index.md)
 
 ## Separate the gate from the fill

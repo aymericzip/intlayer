@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 5
 title: "intlayer init: הגדרת Intlayer בפרויקט שלך"
 description: "הרץ את intlayer init כדי להוסיף את Intlayer לפרויקט קיים: הפקודה מזהה את הפריימוורק או את ספריית ה-i18n הנוכחית שלך, מתקינה את החבילות, כותבת את התצורה ומחברת את הבאנדלר."
@@ -16,6 +16,9 @@ slugs:
   - cli
   - init
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "כתיבת כללי תוכן במקום `compiler.output` ותוספי sync"
   - version: 9.12.1
     date: 2026-12-18
     changes: "הוספת init editor"
@@ -106,9 +109,9 @@ bunx intlayer init
 
 אם הפרויקט כבר משתמש בספריית i18n (i18next, react-i18next, next-intl, next-i18next, vue-i18n, `@nuxtjs/i18n`, react-intl, Lingui, svelte-i18n, ngx-translate, …), `init` מחברת את Intlayer מאחוריה במקום זאת:
 
-- מתקינה את מתאם התאימות (adapter) `@intlayer/*` המתאים ואת הפלאגין `syncJSON` (או `syncPO`)
+- מתקינה את מתאם התאימות `@intlayer/*` המתאים
 - מעבירה את הספרייה המקורית ל-`devDependencies`, כי המתאם תופס את מקומה ב-bundle
-- יוצרת את `intlayer.config.ts` עם השפות שנמצאו ועם פלאגין הסנכרון שמצביע על קבצי ההודעות שלך
+- יוצרת את `intlayer.config.ts` עם השפות שנמצאו ו[כלל תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md) שמצביע על קבצי ההודעות שלכם, למשל `{ format: 'next-intl' }`
 - מוסיפה את הפלאגין של המתאם ל-`vite.config.ts`, `next.config.ts` או `nuxt.config.ts`
 - משאירה את ה-routes, ה-providers וה-layouts שלך ללא שינוי
 
@@ -145,12 +148,12 @@ npx intlayer init --interactive
   - `search-params`: `/about?locale=fr`
   - `none`: בלי proxy ובלי מקטע שפה, אתה מנהל את השפה בעצמך
 - `--content <layout>`: איך אתה מצהיר על התוכן:
-  - `multilingual`: `{fileName}.content.{ts,json}` ליד הקומפוננטה, כל השפות בקובץ אחד (מגדירה `compiler.output`)
-  - `per-locale`: `{fileName}.{locale}.content.{ts,json}` ליד הקומפוננטה (מגדירה `compiler.output` ו-`dictionary.locale`)
-  - `centralized`: קטלוג `/locales/{locale}.{json,po}` אחד לכל שפה (מוסיפה את הפלאגין `syncJSON` / `syncPO`)
-  - `namespaces`: קטלוגים `/locales/{locale}/{namespace}.{json,po}` (מוסיפה את הפלאגין `syncJSON` / `syncPO`)
+  - `multilingual`: `{fileName}.content.{ts,json}` ליד הרכיב, כל השפות בקובץ אחד (ברירת המחדל עבור `ts`, כלל תוכן עבור `json`)
+  - `per-locale`: `{fileName}.{locale}.content.{ts,json}` ליד הרכיב (מוסיף כלל תוכן)
+  - `centralized`: קובץ `/locales/{locale}.{json,po}` אחד לכל שפה (מוסיף כלל תוכן)
+  - `namespaces`: קבצי `/locales/{locale}/{namespace}.{json,po}` (מוסיף כלל תוכן)
 - `--content-format <format>`: עם `--content`. `ts` או `json` עבור `multilingual` / `per-locale`, `json` או `po` עבור `centralized` / `namespaces`. ברירת המחדל היא הראשון.
-- `--message-format <format>`: עם `--content centralized` או `namespaces` ב-JSON. תחביר ההודעות בקטלוגים: `icu` (ברירת מחדל), `i18next`, `vue-i18n` או `intlayer`.
+- `--message-format <format>`: עם `--content centralized` או `namespaces` ב-JSON. תחביר ההודעות של הקבצים, נכתב ב-`format` של הכלל: `icu` (ברירת מחדל), `i18next`, `vue-i18n` או `intlayer`.
 - `--no-gitignore`: לא להוסיף את `.intlayer` ל-`.gitignore`.
 - `--no-framework-setup`: להתקין רק את החבילות.
 - `--no-eslint`: לא להפעיל את כללי ה-lint של Intlayer.

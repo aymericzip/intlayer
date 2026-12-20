@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-11
+updatedAt: 2026-12-19
 priority: 7
 title: "Migrasi dari ngx-translate ke Intlayer"
 description: "Migrasikan aplikasi Angular dari ngx-translate ke Intlayer langkah demi langkah. Pipe translate, directive translate, dan TranslateService tetap berfungsi dengan compat adapter @intlayer/ngx-translate."
@@ -17,6 +17,9 @@ slugs:
   - migration
   - ngx-translate
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Membaca file pesan dengan aturan konten sebagai ganti plugin `syncJSON` / `syncPO`"
   - version: 9.12.0
     date: 2026-12-11
     changes: "Mengganti custom builder esbuild dengan builder angular-intlayer"
@@ -94,9 +97,9 @@ bunx intlayer init --interactive
 
 Perintah ini mendeteksi `@ngx-translate/core` dan menghubungkan Intlayer di belakangnya, tanpa mengubah komponen Anda:
 
-- menginstal Intlayer, adapter `@intlayer/ngx-translate`, dan plugin `syncJSON`
+- menginstal Intlayer dan adapter `@intlayer/ngx-translate`
 - memindahkan `@ngx-translate/core` ke `devDependencies`, karena adapter menggantikan posisinya di bundle
-- membuat `intlayer.config.ts` dengan plugin `syncJSON` yang mengarah ke file pesan Anda yang sudah ada
+- membuat `intlayer.config.ts` dengan [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md) yang mengarah ke file pesan Anda yang sudah ada
 - mengarahkan target `build`, `serve`, dan `test` di `angular.json` ke builder Intlayer, dengan plugin ngx-translate
 - tidak mengubah route, provider, dan layout Anda
 
@@ -116,19 +119,19 @@ Jika Anda menjalankan `init`, langkah 2 sampai 4 sudah selesai: periksa file yan
 Instal paket Intlayer dan adapter kompatibilitas:
 
 ```bash packageManager="npm"
-npm install intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
+npm install intlayer angular-intlayer @intlayer/ngx-translate
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
+pnpm add intlayer angular-intlayer @intlayer/ngx-translate
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
+yarn add intlayer angular-intlayer @intlayer/ngx-translate
 ```
 
 ```bash packageManager="bun"
-bun add intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
+bun add intlayer angular-intlayer @intlayer/ngx-translate
 ```
 
 > Biarkan `@ngx-translate/core` tetap terinstal: package ini menyediakan tipe TypeScript. `@ngx-translate/http-loader` dapat dihapus.
@@ -136,24 +139,23 @@ bun add intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-pl
 </Step>
 <Step number={3} title="Konfigurasi Intlayer">
 
-Arahkan plugin `syncJSON` ke file terjemahan Anda yang sudah ada. Dengan satu file per namespace (`src/i18n/en/home.json`), setiap file menjadi sebuah kamus:
+Arahkan aturan konten ke file terjemahan Anda yang sudah ada. Dengan satu file per namespace (`src/i18n/en/home.json`), setiap file menjadi kamus:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncJSON({
+  content: [
+    {
       // matches ngx-translate placeholder syntax: {{name}}
       format: "i18next",
       // ./src/i18n/en/home.json → dictionary `home`
-      source: ({ key, locale }) => `./src/i18n/${locale}/${key}.json`,
-    }),
+      content: ({ key, locale }) => `./src/i18n/${locale}/${key}.json`,
+    },
   ],
 };
 
@@ -407,6 +409,6 @@ Sertakan tipe yang dihasilkan di `tsconfig.json` Anda:
 ## Go Further
 
 - [Compat adapter ngx-translate](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compat/ngx-translate.md)
-- [Plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/plugins/sync-json.md)
+- [Aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md)
 - [Intlayer dengan Angular](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_with_angular_21.md)
 - [Editor visual Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md)

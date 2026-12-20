@@ -1,4 +1,5 @@
 import { dirname, extname, resolve } from 'node:path';
+import { FILE_EXTENSIONS } from '@intlayer/config/defaultValues';
 import {
   ALL_FIELDS_USED,
   analyzeCompilerTextFieldUsages,
@@ -72,13 +73,9 @@ const extractScriptContentWithAngularTemplate = async (
 export const listProjectSourceFiles = async (
   projectDir: string
 ): Promise<Uri[]> => {
-  const { build, compiler, content, system } =
-    await getCachedConfig(projectDir);
+  const { build, system } = await getCachedConfig(projectDir);
 
-  const patterns = [
-    ...[build.traversePattern ?? []].flat(),
-    ...[compiler.transformPattern ?? []].flat(),
-  ].filter((pattern): pattern is string => typeof pattern === 'string');
+  const patterns = build.traversePattern ?? [];
 
   const includePatterns = patterns.filter(
     (pattern) => !pattern.startsWith('!')
@@ -87,11 +84,11 @@ export const listProjectSourceFiles = async (
     ...patterns
       .filter((pattern) => pattern.startsWith('!'))
       .map((pattern) => pattern.slice(1)),
-    ...(content.fileExtensions ?? []).map((extension) => `**/*${extension}`),
+    ...FILE_EXTENSIONS.map((extension) => `**/*${extension}`),
   ];
 
   const searchRoots = new Set(
-    [system.baseDir, ...(content.codeDir ?? [])].map((directory) =>
+    [system.baseDir, ...(build.codeDir ?? [])].map((directory) =>
       resolve(directory)
     )
   );

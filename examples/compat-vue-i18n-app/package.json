@@ -20,10 +20,10 @@
     "lucide-vue-next": "^0.479.0",
     "vue": "^3.5.32",
     "vue-i18n": "^11.4.0",
+    "vue-intlayer": "workspace:*",
     "vue-router": "^5.1.0"
   },
   "devDependencies": {
-    "@intlayer/sync-json-plugin": "workspace:*",
     "@intlify/unplugin-vue-i18n": "^11.1.2",
     "@tailwindcss/typography": "^0.5.16",
     "@tailwindcss/vite": "^4.0.0",

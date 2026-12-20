@@ -16,7 +16,6 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "@intlayer/sync-json-plugin": "workspace:*",
     "@types/node": "^26",
     "@types/react": "19.3.4",
     "intlayer": "workspace:*",

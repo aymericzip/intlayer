@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-12
+updatedAt: 2026-12-19
 priority: 9
 title: "Vite + Preact i18n - あなたのアプリを翻訳する完全ガイド"
 description: "Vite と Preact のアプリに Intlayer を導入：コンポーネント単位の型付きコンテンツ、言語切り替え、ローカライズされたルート、小さなバンドル。"
@@ -18,6 +18,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-vite-preact-template
 applicationShowcase: https://intlayer-vite-preact-template.vercel.app
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "`contentDir` と `compiler.output` の代わりにコンテンツルールを使用"
   - version: 9.12.0
     date: 2026-12-11
     changes: "ローカライズされたリンクとナビゲーションに `localize` を使用"
@@ -403,7 +406,7 @@ export default appContent;
 }
 ```
 
-> コンテンツ宣言は、`contentDir` ディレクトリ (デフォルトでは `./src`) に含まれており、コンテンツ宣言ファイルの拡張子 (デフォルトでは `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}`) と一致する限り、アプリケーションのどこでも定義できます。
+> コンテンツ宣言はアプリケーションのどこにでも定義できます：プロジェクト内のすべての `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` ファイルが読み込まれます。検索する場所を制限するには、[コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)を使ってください。
 
 > 詳細については、[コンテンツ宣言ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/content_file.md)を参照してください。
 
@@ -915,11 +918,6 @@ const config: IntlayerConfig = {
     enabled: true,
 
     /**
-     * 出力ファイルパスを定義します
-     */
-    output: ({ fileName, extension }) => `./${fileName}${extension}`,
-
-    /**
      * 変換後、コンポーネントを保存するかどうかを示します。
      *
      * - `true` の場合、コンパイラはディスク上のコンポーネントファイルを上書きします。したがって、変換は永続的になり、コンパイラは次のプロセスで変換をスキップします。このように、コンパイラはアプリを変換してから削除できます。
@@ -927,11 +925,6 @@ const config: IntlayerConfig = {
      * - `false` の場合、コンパイラはビルド出力のコード内にのみ `useIntlayer()` 関数呼び出しを挿入し、ベース codebase をそのままにします。変換はメモリ内でのみ行われます。
      */
     saveComponents: false,
-
-    /**
-     * 辞書キープレフィックス
-     */
-    dictionaryKeyPrefix: "",
   },
 };
 

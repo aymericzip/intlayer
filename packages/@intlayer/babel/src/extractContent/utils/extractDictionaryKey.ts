@@ -1,6 +1,10 @@
-import { COMPILER_DICTIONARY_KEY_PREFIX } from '@intlayer/config/defaultValues';
-import { camelCaseToKebabCase } from '@intlayer/config/utils';
+import {
+  camelCaseToKebabCase,
+  kebabCaseToCamelCase,
+} from '@intlayer/config/utils';
 import { detectExportedComponentName } from '@intlayer/engine/cli';
+import { getComponentDictionaryKey } from '@intlayer/engine/contentRules';
+import type { IntlayerConfig } from '@intlayer/types/config';
 
 /**
  * File names set by routing conventions (Next.js `page.tsx`, SvelteKit
@@ -38,6 +42,26 @@ const toDictionaryKeyName = (name: string): string =>
     .replace(/-{2,}/g, '-')
     .replace(/^-|-$/g, '');
 
+/** Name of a file without its extension, kept whole for a dot file. */
+const getFileBaseName = (fileName: string): string => {
+  const lastDotIndex = fileName.lastIndexOf('.');
+
+  return lastDotIndex > 0 ? fileName.slice(0, lastDotIndex) : fileName;
+};
+
+/**
+ * Closest folder that is not a route parameter or group, for a file whose
+ * name is set by a convention (`index`, `page`, `+page`…).
+ */
+const getConventionalFolderName = (filePath: string): string | undefined => {
+  const pathParts = filePath.split(/[\\/]/).filter(Boolean);
+  const fileBaseName = getFileBaseName(pathParts.pop() ?? '');
+
+  return CONVENTIONAL_FILE_NAMES.has(fileBaseName.toLowerCase())
+    ? pathParts.reverse().find((segment) => !isRouteParameterSegment(segment))
+    : undefined;
+};
+
 /**
  * Extracts a dictionary key from a file path. Conventional file names
  * (`index`, `page`, `+page`…) take the name of the closest folder that is
@@ -46,41 +70,62 @@ const toDictionaryKeyName = (name: string): string =>
  * Example: "src/components/MyComponent/index.tsx" -> "my-component"
  * Example: "app/[locale]/(marketing)/about/page.tsx" -> "about"
  */
-export const extractDictionaryKeyFromPath = (
-  filePath: string,
-  prefix = COMPILER_DICTIONARY_KEY_PREFIX
-): string => {
-  const pathParts = filePath.split(/[\\/]/).filter(Boolean);
-  const fileNameWithExtension = pathParts.pop() ?? '';
-  const lastDotIndex = fileNameWithExtension.lastIndexOf('.');
-  const fileBaseName =
-    lastDotIndex > 0
-      ? fileNameWithExtension.slice(0, lastDotIndex)
-      : fileNameWithExtension;
+export const extractDictionaryKeyFromPath = (filePath: string): string => {
+  const fileBaseName = getFileBaseName(filePath.split(/[\\/]/).pop() ?? '');
+  const baseName = getConventionalFolderName(filePath) ?? fileBaseName;
 
-  let baseName = fileBaseName;
-
-  if (CONVENTIONAL_FILE_NAMES.has(fileBaseName.toLowerCase())) {
-    const folderName = [...pathParts]
-      .reverse()
-      .find((segment) => !isRouteParameterSegment(segment));
-
-    if (folderName) baseName = folderName;
-  }
-
-  return `${prefix}${toDictionaryKeyName(baseName) || toDictionaryKeyName(fileBaseName) || 'content'}`;
+  return (
+    toDictionaryKeyName(baseName) ||
+    toDictionaryKeyName(fileBaseName) ||
+    'content'
+  );
 };
 
+/**
+ * Name of a component: the one its file exports, else the one of its file, or
+ * of its folder for a conventional file name.
+ */
+export const extractComponentName = (
+  filePath: string,
+  fileText: string
+): string => {
+  const exportedName = detectExportedComponentName(fileText);
+
+  if (exportedName) return exportedName;
+
+  if (!getConventionalFolderName(filePath)) {
+    return getFileBaseName(filePath.split(/[\\/]/).pop() ?? '');
+  }
+
+  const camelCaseName = kebabCaseToCamelCase(
+    extractDictionaryKeyFromPath(filePath)
+  );
+
+  return camelCaseName.charAt(0).toUpperCase() + camelCaseName.slice(1);
+};
+
+/**
+ * Dictionary key of a component: named after it, or given by the `key` of its
+ * content rule.
+ *
+ * @param configuration - Holds the content rules. Without it, the default key.
+ */
 export const extractDictionaryKey = (
   filePath: string,
   fileText: string,
-  prefix = COMPILER_DICTIONARY_KEY_PREFIX
+  configuration?: IntlayerConfig
 ): string => {
-  const componentName = detectExportedComponentName(fileText);
+  const exportedName = detectExportedComponentName(fileText);
+  const defaultKey = exportedName
+    ? toDictionaryKeyName(exportedName)
+    : extractDictionaryKeyFromPath(filePath);
 
-  if (componentName) {
-    return `${prefix}${toDictionaryKeyName(componentName)}`;
-  }
-
-  return extractDictionaryKeyFromPath(filePath, prefix);
+  return configuration
+    ? getComponentDictionaryKey(
+        defaultKey,
+        filePath,
+        extractComponentName(filePath, fileText),
+        configuration
+      )
+    : defaultKey;
 };

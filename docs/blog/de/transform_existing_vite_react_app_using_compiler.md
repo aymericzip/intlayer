@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 8
 title: "Eine bestehende Vite + React-App mehrsprachig machen"
 description: "i18n in eine bestehende Vite- und React-App bringen, ohne sie umzuschreiben: fest codierte Texte automatisch extrahieren, mit KI übersetzen und Bundles klein halten."
@@ -353,7 +353,7 @@ Ja. Die Intlayer-CLI enthält den Befehl `npx intlayer fill`, der sich mit Ihrem
 </Question>
 <Question title="Kann ich von react-i18next oder react-intl migrieren, ohne meine Komponenten neu zu schreiben?">
 
-Ja. Intlayer bietet Kompatibilitäts-Adapter für `react-i18next` und `react-intl` sowie Plugins zur Synchronisierung bestehender JSON-Übersetzungsdateien (`sync-json`).
+Ja. Intlayer bietet Kompatibilitätsadapter für `react-i18next` und `react-intl` sowie Inhaltsregeln, die Ihre vorhandenen JSON-Übersetzungsdateien lesen.
 
 </Question>
 

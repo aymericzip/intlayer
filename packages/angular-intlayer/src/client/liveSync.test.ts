@@ -7,6 +7,7 @@ const mockConfig = vi.hoisted(() => ({
   internationalization: { defaultLocale: 'en', locales: ['en', 'fr'] },
   routing: { mode: 'prefix-no-default', storage: [] },
   analytics: { enabled: false },
+  editor: { enabled: false },
 }));
 
 vi.mock('@intlayer/config/built', () => ({

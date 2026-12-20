@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-10-08
+updatedAt: 2026-12-20
 priority: 6
 title: "Plugin Sync JSON: zachowaj swoje pliki JSON i18n"
 description: "Synchronizuj słowniki Intlayer z plikami JSON i18next, next-intl, react-intl lub vue-i18n i zarządzaj nimi, tłumacz je i testuj w Intlayer."
@@ -25,6 +25,9 @@ slugs:
   - sync-json
 youtubeVideo: https://www.youtube.com/watch?v=MpGMxniDHNg
 history:
+  - version: 10.0.0
+    date: 2026-12-20
+    changes: "Plugin przestarzały na rzecz reguł treści"
   - version: 9.0.0
     date: 2026-06-21
     changes: "Dodano opcję splitKeys (jeden słownik na klucz przestrzeni nazw najwyższego poziomu) dla układów jednoplikowych next-intl / react-intl"
@@ -35,6 +38,20 @@ author: aymericzip
 ---
 
 # Sync JSON (mosty i18n) - Sync JSON z obsługą ICU / i18next
+
+> **Przestarzały w v10, zostanie usunięty w v11.** Zamiast tego zadeklaruj pliki JSON za pomocą [reguły treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/content_rules.md): bez dodatkowego pakietu, te same pliki. `npx intlayer config migrate` konwertuje Twoje pluginy.
+>
+> ```ts
+> // v9
+> plugins: [syncJSON({ format: "i18next", source: ({ locale, key }) => `./locales/${locale}/${key}.json` })],
+>
+> // v10
+> content: { format: "i18next", content: ({ locale, key }) => `/locales/${locale}/${key}.json` },
+> ```
+>
+> `loadJSON` staje się regułą z `readOnly: true`, a opcja `location` staje się `name`.
+>
+> W v10 plugin nadal działa, jak opisano poniżej, z ostrzeżeniem. Na razie go zostaw, jeśli aplikacja sama odczytuje pliki JSON i potrzebuje kluczy zadeklarowanych tylko w plikach `.content`: reguła treści ich nie kopiuje.
 
 <iframe title="Jak zachować synchronizację tłumaczeń JSON z Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 

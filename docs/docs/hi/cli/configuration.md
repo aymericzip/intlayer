@@ -18,6 +18,9 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-19
+    changes: "`configuration migrate` में `content`, `compiler`, `dictionary.fill` और sync plugins को content rules में बदलें, और `configuration explain` जोड़ें"
+  - version: 10.0.0
+    date: 2026-12-19
     changes: "`configuration migrate` कमांड जोड़ी गई"
 author: aymericzip
 ---
@@ -96,7 +99,16 @@ bun x intlayer configuration push
 
 ## कॉन्फ़िगरेशन माइग्रेट करें
 
-`configuration migrate` कमांड आपकी कॉन्फ़िगरेशन फ़ाइल की v9 keys को v10 में उनकी जगह पर ले जाती है: `editor` से `auth`, `cms` और `liveSync` में। यह फ़ाइल को वहीं संपादित करती है और हर वैल्यू को लिखे अनुसार रखती है, `process.env` रेफ़रेंस सहित। `npx intlayer upgrade` इसे आपके लिए चलाता है।
+`configuration migrate` command आपकी configuration फ़ाइल की v9 keys को उनकी v10 जगह पर ले जाता है। यह फ़ाइल को उसी जगह संपादित करता है और हर value को वैसे ही रखता है जैसी वह लिखी गई थी, जिसमें `process.env` references और comments भी शामिल हैं। यह TypeScript, JavaScript और JSON फ़ाइलें (`.json`, `.jsonc`, `.json5`, `.intlayerrc`) पढ़ता है, और प्रोजेक्ट के अंदर के workspaces की फ़ाइलें भी migrate करता है।
+
+v9 से अपग्रेड करते समय, इसके बजाय `npx intlayer@latest upgrade` चलाएँ: यह packages अपग्रेड करता है और फिर यह migration चलाता है।
+
+- `editor` keys `auth`, `cms` और `liveSync` में चली जाती हैं।
+- `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix` और `dictionary.fill` [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md) बन जाते हैं। `content.codeDir`, `excludedPath`, `watch` और `formatCommand` `build` में चले जाते हैं।
+- `syncJSON`, `syncPO`, `loadJSON` और `loadPO` plugins content rules बन जाते हैं, उनके imports हटा दिए जाते हैं, और हटाने वाले packages की सूची दिखाई जाती है। जब `next-intl`, `react-intl` या `lingui` में से केवल एक इंस्टॉल हो, तो `format: 'icu'` वही बन जाता है।
+- जो बदला नहीं जा सकता, जैसे runtime पर गणना किया गया `contentDir`, वह अपनी जगह रहता है और कारण के साथ रिपोर्ट किया जाता है।
+
+जिस configuration में `content` नहीं है, उसमें कुछ नहीं जोड़ा जाता: डिफ़ॉल्ट रूप से सभी `.content.*` फ़ाइलें पढ़ी जाती हैं। Command दोबारा चलाने से कुछ नहीं बदलता।
 
 ```bash packageManager="npm"
 npx intlayer configuration migrate
@@ -121,6 +133,45 @@ bun x intlayer configuration migrate
 
 ## तर्क:
 
-- **`--file`**: माइग्रेट करने के लिए कॉन्फ़िगरेशन फ़ाइल, बेस डायरेक्टरी के सापेक्ष, जैसे कोई preset (डिफ़ॉल्ट: `intlayer.config.*`)।
-- **`--dry-run`**: फ़ाइल लिखे बिना स्थानांतरित होने वाली keys की सूची दिखाता है।
+- **`--file`**: Migrate करने वाली configuration फ़ाइल, base directory के सापेक्ष, जैसे कोई preset (डिफ़ॉल्ट: प्रोजेक्ट और उसके workspaces की configuration फ़ाइल)।
+- **`--dry-run`**: फ़ाइल लिखे बिना बदलावों की सूची दिखाता है।
+- **`--base-dir`**: परियोजना के लिए बेस डायरेक्टरी निर्दिष्ट करें।
+
+## किसी फ़ाइल की व्याख्या
+
+`configuration explain` command दिखाता है कि किसी component या content फ़ाइल पर कौन सा [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md) लागू होता है, कौन से rules बाहर हुए और क्यों, और उसका content कहाँ जाता है। Rules क्रम से नहीं, सटीकता से चुने जाते हैं: जब दो rules overlap करें तो इसका उपयोग करें।
+
+```bash packageManager="npm"
+npx intlayer configuration explain src/pages/home/Hero.tsx
+```
+
+```bash packageManager="yarn"
+yarn intlayer configuration explain src/pages/home/Hero.tsx
+```
+
+```bash packageManager="pnpm"
+pnpm intlayer configuration explain src/pages/home/Hero.tsx
+```
+
+```bash packageManager="bun"
+bun x intlayer configuration explain src/pages/home/Hero.tsx
+```
+
+```text
+src/pages/home/Hero.tsx (component)
+Rules:
+  ✓ content[1]: src/pages/home/**/*.tsx
+  - content[0]: src/**/*.tsx (कम सटीक)
+  - fallback rule: **/* (fallback rule सबसे आखिर में लागू होता है)
+Dictionary key: hero
+Content written to:
+  locales/en/home.json (en)
+  locales/fr/home.json (fr)
+```
+
+Message फ़ाइल के लिए, यह उसका rule, उसका message syntax, और हर top-level key dictionary है या नहीं, यह दिखाता है।
+
+## तर्क:
+
+- **`<file>`**: कोई component या content फ़ाइल, base directory के सापेक्ष।
 - **`--base-dir`**: परियोजना के लिए बेस डायरेक्टरी निर्दिष्ट करें।

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 8
 title: "Lingui बनाम @intlayer/lingui: समान मैक्रोज़, अलग रनटाइम"
 description: "एक React ऐप अपने Lingui मैक्रो रखता है, जिन्हें @intlayer/lingui एडैप्टर परोसता है। कंपोनेंट आकार, हाइड्रेशन, लीकेज और प्रति पेज JavaScript मापे गए।"
@@ -43,7 +43,7 @@ Lingui एक कंपाइलर और रनटाइम का संय�
 `@intlayer/lingui` मैक्रोज़ और API को बनाए रखता है और कैटलॉग लुकअप को बदल देता है:
 
 1. **इम्पोर्ट एलियासिंग (Import aliasing)।** `@intlayer/lingui/plugin` से `lingui()` प्लगइन `vite-intlayer` को रैप करता है और `resolve.alias` प्रविष्टियाँ जोड़ता है ताकि `@lingui/core` और `@lingui/react` सीधे `@intlayer/lingui` पर निर्देशित हों। आपके कोड इम्पोर्ट में कोई बदलाव नहीं होता।
-2. **सच्चाई के स्रोत के रूप में कैटलॉग।** `syncJSON` प्लगइन (`.po` फ़ाइलों के लिए `syncPO`) आपके मौजूदा कैटलॉग को पढ़ता है और उन्हें Intlayer डिक्शनरी में बदल देता है, जब भी CLI या CMS अपडेट करता है तो अनुवाद वापस लिख देता है। `splitKeys: "key-prefix"` के साथ, डॉटेड आईडी (`footer.github`, `hero.title`) का एक फ्लैट कैटलॉग 244 KB की एक भारी फ़ाइल के बजाय प्रति प्रीफ़िक्स छोटी डिक्शनरी में विभाजित हो जाता है।
+2. **Catalogs ही source of truth।** एक content rule आपके मौजूदा catalogs को पढ़कर उन्हें Intlayer dictionaries में बदलता है, और जब CLI या CMS अनुवाद अपडेट करते हैं तो उन्हें वापस लिखता है। `splitKeys: "key-prefix"` के साथ, dotted ids वाला flat catalog (`footer.github`, `hero.title`) एक 244 KB फ़ाइल की जगह हर prefix के लिए एक छोटी dictionary बन जाता है।
 3. **कॉल-साइट बाइंडिंग।** Intlayer ऑप्टिमाइज़ पास प्रत्येक फ़ाइल में `_`, `t` और `<Trans>` को पास की गई आईडी को एकत्र करता है, और केवल मेल खाने वाली डिक्शनरी ही घटक को सौंपता है। `<Trans id="hero.title">` स्वतंत्र रूप से बाइंड होता है; `useLingui()` फ़ाइल में उपयोग किए गए प्रत्येक प्रीफ़िक्स से बाइंड होता है। बिना डॉट वाली आईडी (हैश की गई आईडी, `mockBanner`) Lingui की एकल `messages` फ़ॉलबैक डिक्शनरी पर वापस आ जाती हैं।
 
 ```tsx fileName="src/components/Hero.tsx"
@@ -86,20 +86,20 @@ const Hero = () => {
 
 ## एडॉप्टर क्या रखता है, क्या अनदेखा करता है, और क्या नहीं बदलता
 
-| Lingui API                                                  | `@intlayer/lingui` के साथ                                                                                        |
-| ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Lingui API                                               | `@intlayer/lingui` के साथ                                                                                  |
+| -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
 | `` t`...` ``, `msg`, `plural`, `select`, `<Trans>` मैक्रोज़ | ✅ बनाए रखा गया। Intlayer पास से पहले बिल्ड में `@lingui/babel-plugin-lingui-macro` या `@lingui/swc-plugin` रखें |
-| `useLingui()` → `{ i18n, _, t }`                            | ✅ बनाए रखा गया। प्रोवाइडर के बाहर भी काम करता है (`react-intlayer` से भाषा प्राप्त होती है)                     |
-| `i18n._(id, values)`, `i18n.t()`                            | ✅ बनाए रखा गया। स्पष्ट और हैश की गई आईडी दोनों का समाधान करता है                                                |
-| ICU बहुवचन रूप, `select`, `selectordinal`, `#`              | ✅ बनाए रखा गया, Intlayer के ICU रिज़ॉल्वर के माध्यम से                                                          |
-| `i18n.date()`, `i18n.number()`, `formats`                   | ✅ बनाए रखा गया, नेटिव `Intl` द्वारा समर्थित                                                                     |
-| `I18nProvider`                                              | ✅ बनाए रखा गया। `IntlayerProvider` को लपेटता है; `i18n.on("change")` सुनता है ताकि `activate()` पर री-रेंडर हो  |
-| `i18n.activate(locale)`                                     | ✅ बनाए रखा गया                                                                                                  |
-| `i18n.load(locale, messages)` / `loadAndActivate()`         | ⚠️ **रनटाइम फ़ॉलबैक** के रूप में स्वीकृत। संकलित डिक्शनरी को प्राथमिकता; कोड हटाने का सुझाव देने वाली चेतावनी    |
-| `setupI18n({ messages, missing })`                          | ⚠️ `messages` फ़ॉलबैक के रूप में मर्ज होते हैं; `missing` को अनदेखा किया जाता है                                 |
-| `lingui extract` / `lingui compile`                         | ✅ आपका सामान्य वर्कफ़्लो बना रहता है। निकाले गए कैटलॉग की ओर `syncPO` / `syncJSON` को इंगित करें                |
-| `I18nProvider` पर `defaultComponent`                        | ⚠️ संदर्भ में संग्रहीत, लेकिन रेंडरिंग के समय लागू नहीं होता                                                     |
-| Next.js                                                     | ❌ यह प्लगइन `vite-intlayer` को रैप करता है। केवल Vite, TanStack Start और React Router समर्थित                   |
+| `useLingui()` → `{ i18n, _, t }`                         | ✅ बनाए रखा गया। प्रोवाइडर के बाहर भी काम करता है (`react-intlayer` से भाषा प्राप्त होती है)                     |
+| `i18n._(id, values)`, `i18n.t()`                         | ✅ बनाए रखा गया। स्पष्ट और हैश की गई आईडी दोनों का समाधान करता है                                              |
+| ICU बहुवचन रूप, `select`, `selectordinal`, `#`             | ✅ बनाए रखा गया, Intlayer के ICU रिज़ॉल्वर के माध्यम से                                                         |
+| `i18n.date()`, `i18n.number()`, `formats`                | ✅ बनाए रखा गया, नेटिव `Intl` द्वारा समर्थित                                                                 |
+| `I18nProvider`                                           | ✅ बनाए रखा गया। `IntlayerProvider` को लपेटता है; `i18n.on("change")` सुनता है ताकि `activate()` पर री-रेंडर हो |
+| `i18n.activate(locale)`                                  | ✅ बनाए रखा गया                                                                                           |
+| `i18n.load(locale, messages)` / `loadAndActivate()`      | ⚠️ **रनटाइम फ़ॉलबैक** के रूप में स्वीकृत। संकलित डिक्शनरी को प्राथमिकता; कोड हटाने का सुझाव देने वाली चेतावनी             |
+| `setupI18n({ messages, missing })`                       | ⚠️ `messages` फ़ॉलबैक के रूप में मर्ज होते हैं; `missing` को अनदेखा किया जाता है                                      |
+| `lingui extract` / `lingui compile`                      | ✅ आपका workflow नहीं बदलता। Content rule को extracted catalogs की ओर इंगित करें                              |
+| `I18nProvider` पर `defaultComponent`                     | ⚠️ संदर्भ में संग्रहीत, लेकिन रेंडरिंग के समय लागू नहीं होता                                                           |
+| Next.js                                                  | ❌ यह प्लगइन `vite-intlayer` को रैप करता है। केवल Vite, TanStack Start और React Router समर्थित                 |
 
 ## बेंचमार्क तुलना
 
@@ -123,17 +123,17 @@ Lingui को चार लोडिंग रणनीतियों में
 
 ### TanStack Start पर परिणाम
 
-| सेटअप                  | रणनीति         | Lib size (gz) | Page JS औसत (gz) | भाषा लीकेज | पेज लीकेज | घटक औसत (gz) | E2E प्रतिक्रिया |   हाइड्रेशन |
-| ---------------------- | -------------- | ------------: | ---------------: | ---------: | --------: | -----------: | --------------: | ----------: |
-| **base** (बिना i18n)   | -              |        0.0 KB |         111.0 KB |       0.0% |      0.0% |       0.7 KB |          8.1 ms |     21.6 ms |
-| Lingui                 | static         |       11.2 KB |         152.2 KB |      50.0% |     90.0% |      58.0 KB |          3.9 ms |     19.9 ms |
-| Lingui                 | dynamic        |       11.2 KB |     **115.2 KB** |       9.3% |      0.0% |      85.5 KB |          5.9 ms |     28.0 ms |
-| Lingui                 | scoped-static  |       11.2 KB |         120.8 KB |       4.0% |      0.0% |     147.9 KB |          7.1 ms |     33.9 ms |
-| Lingui                 | scoped-dynamic |       11.2 KB |         120.2 KB |       8.6% |      0.0% |      83.7 KB |         42.1 ms |     32.9 ms |
-| **`@intlayer/lingui`** | static         |   **10.3 KB** |         140.5 KB |      50.0% |  **0.0%** |  **14.9 KB** |      **3.3 ms** | **11.3 ms** |
-| **`@intlayer/lingui`** | dynamic        |   **10.3 KB** |         137.0 KB |       9.9% |  **0.0%** |  **12.8 KB** |      **2.9 ms** | **19.7 ms** |
-| `intlayer` (नेटिव)     | static         |        5.0 KB |         125.8 KB |      50.0% |      0.0% |       8.1 KB |          3.2 ms |     11.5 ms |
-| `intlayer` (नेटिव)     | dynamic        |        5.0 KB |         118.6 KB |       0.0% |      0.0% |       6.3 KB |          3.6 ms |     14.1 ms |
+| सेटअप                   | रणनीति         | Lib size (gz) | Page JS औसत (gz) | भाषा लीकेज |  पेज लीकेज | घटक औसत (gz) | E2E प्रतिक्रिया |     हाइड्रेशन |
+| ---------------------- | -------------- | ------------: | ---------------: | --------: | -------: | -----------: | ------------: | ----------: |
+| **base** (बिना i18n)   | -              |        0.0 KB |         111.0 KB |      0.0% |     0.0% |       0.7 KB |        8.1 ms |     21.6 ms |
+| Lingui                 | static         |       11.2 KB |         152.2 KB |     50.0% |    90.0% |      58.0 KB |        3.9 ms |     19.9 ms |
+| Lingui                 | dynamic        |       11.2 KB |     **115.2 KB** |      9.3% |     0.0% |      85.5 KB |        5.9 ms |     28.0 ms |
+| Lingui                 | scoped-static  |       11.2 KB |         120.8 KB |      4.0% |     0.0% |     147.9 KB |        7.1 ms |     33.9 ms |
+| Lingui                 | scoped-dynamic |       11.2 KB |         120.2 KB |      8.6% |     0.0% |      83.7 KB |       42.1 ms |     32.9 ms |
+| **`@intlayer/lingui`** | static         |   **10.3 KB** |         140.5 KB |     50.0% | **0.0%** |  **14.9 KB** |    **3.3 ms** | **11.3 ms** |
+| **`@intlayer/lingui`** | dynamic        |   **10.3 KB** |         137.0 KB |      9.9% | **0.0%** |  **12.8 KB** |    **2.9 ms** | **19.7 ms** |
+| `intlayer` (नेटिव)      | static         |        5.0 KB |         125.8 KB |     50.0% |     0.0% |       8.1 KB |        3.2 ms |     11.5 ms |
+| `intlayer` (नेटिव)      | dynamic        |        5.0 KB |         118.6 KB |      0.0% |     0.0% |       6.3 KB |        3.6 ms |     14.1 ms |
 
 **परिणामों का विश्लेषण**
 
@@ -164,7 +164,7 @@ Lingui को चार लोडिंग रणनीतियों में
 
 ```bash
 .
-├── intlayer.config.ts                   # syncJSON({ splitKeys: "key-prefix" })
+├── intlayer.config.ts                   # content: { format: "lingui", splitKeys: "key-prefix" }
 ├── .intlayer/                           # जनरेटेड: प्रति आईडी प्रीफ़िक्स, प्रति भाषा एक डिक्शनरी
 └── src
     ├── locales
@@ -197,7 +197,7 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-यह कमांड Lingui का पता लगाता है, `lingui.config.ts` पढ़कर `syncPO` (`.po` कैटलॉग) या `syncJSON` (JSON कैटलॉग) चुनता है, `intlayer`, `react-intlayer`, `@intlayer/lingui` और उपयुक्त सिंक प्लगइन इंस्टॉल करता है, और `vite.config.ts` में `@lingui/vite-plugin` को एडॉप्टर प्लगइन से बदल देता है। `@lingui/core`, `@lingui/react` और अपने मैक्रो प्लगइन को इंस्टॉल रखें: मैक्रोज़ कंपाइल होते रहेंगे और एडॉप्टर Lingui के प्रकारों का उपयोग करता है।
+यह command Lingui का पता लगाता है, `lingui.config.ts` पढ़कर content rule को आपके `.po` या JSON catalogs की ओर इंगित करता है, `intlayer`, `react-intlayer` और `@intlayer/lingui` इंस्टॉल करता है, और अगर आप `@lingui/vite-plugin` का उपयोग करते हैं तो `vite.config.ts` में उसे adapter plugin से बदल देता है। `@lingui/core`, `@lingui/react` और अपना macro plugin इंस्टॉल रहने दें: macros अब भी compile होते हैं, और adapter Lingui के types का उपयोग करता है।
 
 </Step>
 <Step number={2} title="Intlayer को अपने कैटलॉग से जोड़ें">
@@ -206,7 +206,6 @@ JSON कैटलॉग के लिए (`lingui.config.ts` में `format: 
 
 ```ts fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
@@ -217,22 +216,22 @@ const config: IntlayerConfig = {
     importMode: "dynamic",
     format: "icu",
   },
-  plugins: [
-    syncJSON({
-      format: "icu",
-      source: ({ locale, key }) => `./src/locales/${locale}/${key}.json`,
+  content: [
+    {
+      format: "lingui",
+      content: ({ locale, key }) => `./src/locales/${locale}/${key}.json`,
       // डॉटेड आईडी को पहले सेगमेंट द्वारा समूहीकृत करें: `footer.github` → डिक्शनरी `footer`
       splitKeys: "key-prefix",
-    }),
+    },
   ],
 };
 
 export default config;
 ```
 
-`.po` कैटलॉग के लिए, `syncJSON` को `@intlayer/sync-po-plugin` के `syncPO` से बदलें और `.po` एक्सटेंशन के साथ समान `source` पैटर्न का उपयोग करें। [Sync PO प्लगइन दस्तावेज़](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/plugins/sync-po.md) देखें।
+`.po` catalogs के लिए, `.po` extension के साथ वही `content` pattern इस्तेमाल करें। [Content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md) देखें।
 
-- [Sync PO प्लगइन दस्तावेज़](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/plugins/sync-po.md)
+- [Content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md)
 
 `splitKeys: "key-prefix"` घटक आकार को अत्यधिक कम करने का प्रमुख कारक है। कैटलॉग फ़ाइल अपना फ्लैट आकार बनाए रखती है; विभाजन केवल उत्पन्न डिक्शनरी में मौजूद होता है, और रिवर्स सिंक स्वचालित रूप से कुंजियों को फिर से जोड़ देता है।
 
@@ -264,11 +263,11 @@ export default defineConfig({
 
 ### इसके बाद आप क्या हटा सकते हैं
 
-| फ़ाइल / पैटर्न                                       | कारण                                                                                                              |
-| ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `await import(\`./locales/${locale}/messages.mjs\`)` | डिक्शनरी उन घटकों द्वारा सीधे इम्पोर्ट की जाती हैं जो उनका उपयोग करते हैं। `i18n.load()` फ़ॉलबैक बन जाता है       |
-| `i18n.load()` / `i18n.loadAndActivate()`             | `i18n.activate(locale)` रखें; कैटलॉग की मैन्युअल लोडिंग हटा दें                                                   |
-| बिल्ड स्क्रिप्ट में `lingui compile`                 | केवल तभी जब आप JSON या `.po` को प्राथमिक स्रोत के रूप में उपयोग कर रहे हैं और संकलित मॉड्यूल इम्पोर्ट नहीं कर रहे |
+| फ़ाइल / पैटर्न                                          | कारण                                                                                             |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `await import(\`./locales/${locale}/messages.mjs\`)` | डिक्शनरी उन घटकों द्वारा सीधे इम्पोर्ट की जाती हैं जो उनका उपयोग करते हैं। `i18n.load()` फ़ॉलबैक बन जाता है    |
+| `i18n.load()` / `i18n.loadAndActivate()`             | `i18n.activate(locale)` रखें; कैटलॉग की मैन्युअल लोडिंग हटा दें                                           |
+| बिल्ड स्क्रिप्ट में `lingui compile`                       | केवल तभी जब आप JSON या `.po` को प्राथमिक स्रोत के रूप में उपयोग कर रहे हैं और संकलित मॉड्यूल इम्पोर्ट नहीं कर रहे |
 
 ### बाइट्स की बचत के अलावा लाभ
 

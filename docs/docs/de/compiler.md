@@ -23,6 +23,9 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-19
+    changes: "Mit Inhaltsregeln festlegen, wohin extrahierte Inhalte gehen. `compiler.output`, `compiler.noMetadata` und `compiler.dictionaryKeyPrefix` werden ersetzt. Die Extraktion funktioniert ohne Ausgabepfad und in Nachrichtendateien von next-intl, i18next, vue-i18n, react-intl oder Lingui"
+  - version: 10.0.0
+    date: 2026-12-19
     changes: 'Extraktion von Angular-Templates und Vue-Pug-Templates, `translate="no"` wird übersprungen, Flow-Dateien werden geparst, neu: `intlayer extract --check`'
   - version: 9.11.0
     date: 2026-12-09
@@ -91,7 +94,7 @@ Als Alternative, um Ihren i18n-Prozess zu automatisieren und gleichzeitig die vo
 
 ## Verwendung
 
-> Am schnellsten binden Sie den Compiler mit `npx intlayer init --interactive` ein: Wenn der Befehl fragt, wie Sie Ihre Inhalte deklarieren, wählen Sie ein Layout mit `.content`-Dateien (mehrsprachig oder pro Locale), und er setzt `compiler.output` für Sie. Siehe die [Referenz des Befehls `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/cli/init.md). Unter Next.js und Vite aktiviert sich der Compiler automatisch, sobald `compiler.enabled` gesetzt und ein `compiler.output`-Pfad konfiguriert ist.
+> Am schnellsten binden Sie den Compiler mit `npx intlayer init --interactive` ein: Wenn der Befehl fragt, wie Sie Ihre Inhalte deklarieren, wählen Sie ein Layout, und er schreibt die passende Inhaltsregel. Siehe die [Referenz zum Befehl `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/cli/init.md). Bei Next.js und Vite wird der Compiler aktiv, sobald `compiler.enabled` gesetzt ist. Ohne Regel gehen extrahierte Inhalte nach `./{{fileName}}.content.ts` neben jeder Komponente.
 
 <Tabs>
  <Tab value='vite'>
@@ -108,7 +111,7 @@ npm install vite-intlayer
 
 #### Konfiguration
 
-Aktualisieren Sie Ihre `vite.config.ts`, um das `intlayerCompiler` Plugin einzubinden:
+Das Plugin `intlayer()` enthält den Compiler bereits. Er wird aktiv, sobald `compiler.enabled` in Ihrer `intlayer.config.ts` gesetzt ist (siehe [Benutzerdefinierte Konfiguration](#benutzerdefinierte-konfiguration) unten):
 
 ```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
@@ -208,58 +211,34 @@ Diese Konfiguration stellt sicher, dass Inhalte, die in Ihren Komponenten deklar
 
 ### Benutzerdefinierte Konfiguration
 
-Um das Verhalten des Compilers anzupassen, können Sie die Datei `intlayer.config.ts` im Stammverzeichnis Ihres Projekts aktualisieren.
+Um das Verhalten des Compilers anzupassen, bearbeiten Sie die Datei `intlayer.config.ts` im Stammverzeichnis Ihres Projekts. Wohin der Inhalt jeder Komponente geht, ihr Wörterbuchschlüssel und das Zielformat werden durch [Inhaltsregeln](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/content_rules.md) festgelegt. Führen Sie `npx intlayer config explain <component>` aus, um die für eine Komponente geltende Regel zu sehen.
 
-````ts fileName="intlayer.config.ts"
+```ts fileName="intlayer.config.ts"
 import { type IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
+  /**
+   * Wohin extrahierte Inhalte geschrieben werden: Der genaueste `code`-Glob gewinnt.
+   * Ohne Regel `./{{fileName}}.content.ts` neben jeder Komponente.
+   */
+  content: [
+    {
+      code: "src/**/*.tsx",
+      content: ({ fileName }) => `./${fileName}.content.ts`,
+    },
+    {
+      // Seiten gehen in next-intl-Nachrichtendateien, ein Schlüssel pro Komponente
+      code: "src/app/**/*.tsx",
+      format: "next-intl",
+    },
+  ],
+
   compiler: {
     /**
      * Gibt an, ob der Compiler aktiviert werden soll.
      * Stellen Sie build-only ein, um den Compiler während der Entwicklung zu überspringen und die Startzeiten zu beschleunigen.
      */
     enabled: true,
-
-    /**
-     * Definiert den Pfad der Ausgabedateien. Ersetzt `outputDir`.
-     *
-     * - `./` Pfade werden relativ zum Verzeichnis der Komponente aufgelöst.
-     * - `/` Pfade werden relativ zum Projektstamm (`baseDir`) aufgelöst.
-     *
-     * - Das Einbeziehen der Variable `{{locale}}` im Pfad löst die Generierung separater Wörterbücher pro Sprache aus.
-     *
-     * Beispiel:
-     * ```ts
-     * {
-     *   // Erstelle mehrsprachige .content.ts-Dateien in der Nähe der Komponente
-     *   output: ({ fileName, extension }) => `./${fileName}${extension}`,
-     *
-     *   // output: './{{fileName}}{{extension}}', // Äquivalent mit einem Template-String
-     * }
-     * ```
-     *
-     * ```ts
-     * {
-     *   // Erstelle zentralisierte JSON-Dateien pro Sprache im Projektstamm
-     *   output: ({ key, locale }) => `/locales/${locale}/${key}.content.json`,
-     *
-     *   // output: '/locales/{{locale}}/{{key}}.content.json', // Äquivalent mit einem Template-String
-     * }
-     * ```
-     *
-     * Liste der Variablen:
-     *   - `fileName`: Der Name der Datei.
-     *   - `key`: Der Schlüssel des Inhalts.
-     *   - `locale`: Die Sprache des Inhalts.
-     *   - `extension`: Die Dateierweiterung.
-     *   - `componentFileName`: Der Dateiname der Komponente.
-     *   - `componentExtension`: Die Dateierweiterung der Komponente.
-     *   - `format`: Das Wörterbuchformat.
-     *   - `componentFormat`: Das Wörterbuchformat der Komponente.
-     *   - `componentDirPath`: Der Verzeichnispfad der Komponente.
-     */
-    output: ({ fileName, extension }) => `./${fileName}${extension}`,
 
     /**
      * Gibt an, ob die Komponenten nach der Transformation gespeichert werden sollen.
@@ -269,18 +248,6 @@ const config: IntlayerConfig = {
      * - Wenn `false`, fügt der Compiler den `useIntlayer()` Funktionsaufruf nur in den Code der Build-Ausgabe ein und lässt die Basis-Code-Basis intakt. Die Transformation erfolgt nur im Speicher.
      */
     saveComponents: false,
-
-    /**
-     * Fügt nur den Inhalt in die generierte Datei ein. Hilfreich für i18next oder ICU MessageFormat pro Sprach-JSON-Ausgaben.
-     *
-     * - `output: ({ locale, key }) => `./locale/${locale}/${key}.json`,`
-     */
-    noMetadata: false,
-
-    /**
-     * Wörterbuch-Schlüssel-Präfix
-     */
-    dictionaryKeyPrefix: "", // Optionales Präfix für extrahierte Wörterbuchschlüssel hinzufügen
 
     /**
      * Attribute, die auf jedem Element extrahiert werden, zusätzlich zu den integrierten
@@ -302,7 +269,7 @@ const config: IntlayerConfig = {
 };
 
 export default config;
-````
+```
 
 ### Compiler-Konfigurationsreferenz
 
@@ -312,51 +279,6 @@ Die folgenden Eigenschaften können im Block `compiler` Ihrer Datei `intlayer.co
   - _Typ_: `boolean | 'build-only'`
   - _Standard_: `true`
   - _Beschreibung_: Gibt an, ob der Compiler aktiviert werden soll.
-
-- **dictionaryKeyPrefix**:
-  - _Typ_: `string`
-  - _Standard_: `''`
-  - _Beschreibung_: Präfix für die extrahierten Wörterbuchschlüssel.
-
-- **transformPattern**:
-  - _Typ_: `string | string[]`
-  - _Standard_: `['**/*.{js,ts,mjs,cjs,jsx,tsx,vue,svelte}', '!**/node_modules/**']`
-  - _Beschreibung_: (Veraltet: verwenden Sie stattdessen `build.traversePattern`) Muster zum Durchlaufen des zu optimierenden Codes.
-
-- **excludePattern**:
-  - _Typ_: `string | string[]`
-  - _Standard_: `['**/node_modules/**']`
-  - _Beschreibung_: (Veraltet: verwenden Sie stattdessen `build.traversePattern`) Muster, die von der Optimierung ausgeschlossen werden sollen.
-
-- **output**:
-  - _Typ_: `FilePathPattern`
-  - _Standard_: `({ key }) => 'compiler/${key}.content.json'`
-  - _Beschreibung_: Definiert den Pfad der Ausgabedateien. Ersetzt `outputDir`. Verarbeitet dynamische Variablen wie `{{locale}}`, `{{key}}`, `{{fileName}}`, `{{extension}}`, `{{format}}`, `{{dirPath}}`, `{{componentFileName}}`, `{{componentExtension}}`, `{{componentFormat}}`. Kann als String im Format `'my/{{var}}/path'` oder als Funktion festgelegt werden.
-  - _Hinweis_: `./**/*` Pfade werden relativ zur Komponente aufgelöst. `/**/*` Pfade werden relativ zum Intlayer `baseDir` aufgelöst.
-  - _Hinweis_: Wenn die Locale im Pfad gesetzt ist, werden Wörterbücher pro Locale generiert.
-  - _Beispiel_: `output: ({ locale, key }) => 'compiler/${locale}/${key}.json'`
-
-- **noMetadata**:
-  - _Typ_: `boolean`
-  - _Standard_: `false`
-  - _Beschreibung_: Gibt an, ob die Metadaten in der Datei gespeichert werden sollen. Wenn true, speichert der Compiler nicht die Metadaten der Wörterbücher (Schlüssel, Content-Wrapper). Nützlich für i18next- oder ICU-MessageFormat-JSON-Ausgaben pro Sprache.
-  - _Hinweis_: Nützlich bei Verwendung mit dem `loadJSON`-Plugin.
-  - _Beispiel_:
-    Wenn `true`:
-    ```json
-    {
-      "key": "value"
-    }
-    ```
-    Wenn `false`:
-    ```json
-    {
-      "key": "value",
-      "content": {
-        "key": "value"
-      }
-    }
-    ```
 
 - **saveComponents**:
   - _Typ_: `boolean`

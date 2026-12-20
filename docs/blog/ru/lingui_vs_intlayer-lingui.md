@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 8
 title: "Lingui против @intlayer/lingui: те же макросы, другой рантайм"
 description: "Приложение React сохраняет макросы Lingui, которые обслуживает адаптер @intlayer/lingui. Измерены размер компонентов, гидратация, утечки и JavaScript на страницу."
@@ -43,7 +43,7 @@ Lingui состоит из компилятора и рантайма. Макр�
 `@intlayer/lingui` сохраняет макросы и привычный API, полностью преобразуя логику поиска сообщений:
 
 1. **Алиасы импортов.** Плагин `lingui()` из пакета `@intlayer/lingui/plugin` оборачивает `vite-intlayer` и настраивает `resolve.alias`, направляя `@lingui/core` и `@lingui/react` на `@intlayer/lingui`. Ваши пути импорта остаются прежними.
-2. **Каталоги как единый источник правды.** Плагин `syncJSON` (или `syncPO` для файлов `.po`) читает существующие каталоги и конвертирует их в словари Intlayer, записывая переводы обратно при обновлении через CLI или CMS. С опцией `splitKeys: "key-prefix"` плоский каталог с составными идентификаторами (`footer.github`, `hero.title`) превращается в набор компактных словарей по префиксам вместо одного тяжелого файла на 244 КБ.
+2. **Каталоги как источник истины.** Правило контента читает существующие каталоги и превращает их в словари Intlayer, записывая переводы обратно, когда их обновляет CLI или CMS. С `splitKeys: "key-prefix"` плоский каталог с id через точку (`footer.github`, `hero.title`) превращается в небольшой словарь на каждый префикс вместо одного файла на 244 КБ.
 3. **Привязка к месту вызова.** Этап оптимизации Intlayer собирает идентификаторы, переданные в `_`, `t` и `<Trans>` в каждом файле, и передает компоненту только релевантные словари. Элемент `<Trans id="hero.title">` связывается автономно; хук `useLingui()` подключает все префиксы, используемые в текущем файле. Идентификаторы без точек (хешированные id, `mockBanner`) обращаются к общему запасному словарю `messages` Lingui.
 
 ```tsx fileName="src/components/Hero.tsx"
@@ -97,7 +97,7 @@ const Hero = () => {
 | `i18n.activate(locale)`                                        | ✅ Сохраняется                                                                                                    |
 | `i18n.load(locale, messages)` / `loadAndActivate()`            | ⚠️ Допускается как **рантайм-фолбек**. Скомпилированные словари в приоритете; предупреждение в dev-режиме         |
 | `setupI18n({ messages, missing })`                             | ⚠️ `messages` объединяются как фолбек; параметр `missing` игнорируется                                            |
-| `lingui extract` / `lingui compile`                            | ✅ Ваш процесс не меняется. Укажите `syncPO` / `syncJSON` на извлеченные каталоги                                 |
+| `lingui extract` / `lingui compile`                            | ✅ Ваш workflow остаётся прежним. Направьте правило контента на извлечённые каталоги                              |
 | `defaultComponent` в `I18nProvider`                            | ⚠️ Сохраняется в контексте, но не применяется при рендере                                                         |
 | Next.js                                                        | ❌ Плагин оборачивает `vite-intlayer`. Поддерживаются только Vite, TanStack Start и React Router                  |
 
@@ -164,7 +164,7 @@ Lingui компилировался в четырех стратегиях за�
 
 ```bash
 .
-├── intlayer.config.ts                   # syncJSON({ splitKeys: "key-prefix" })
+├── intlayer.config.ts                   # content: { format: "lingui", splitKeys: "key-prefix" }
 ├── .intlayer/                           # сгенерировано: словарь на префикс id для каждого языка
 └── src
     ├── locales
@@ -197,7 +197,7 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-Команда обнаружит Lingui, изучит `lingui.config.ts`, чтобы подключить `syncPO` (для каталогов `.po`) или `syncJSON` (для каталогов JSON), установит пакеты `intlayer`, `react-intlayer`, `@intlayer/lingui` и требуемый плагин синхронизации, а также заменит `@lingui/vite-plugin` на плагин адаптера в `vite.config.ts`. Пакеты `@lingui/core`, `@lingui/react` и плагин макросов удалять не нужно: макросы компилируются штатно, а адаптер опирается на типы Lingui.
+Команда обнаруживает Lingui, читает `lingui.config.ts`, чтобы направить правило контента на ваши каталоги `.po` или JSON, устанавливает `intlayer`, `react-intlayer` и `@intlayer/lingui`, а если вы используете `@lingui/vite-plugin`, заменяет его в `vite.config.ts` на плагин адаптера. Оставьте установленными `@lingui/core`, `@lingui/react` и плагин макросов: макросы по-прежнему компилируются, а адаптер использует типы Lingui.
 
 </Step>
 <Step number={2} title="Настройка связи Intlayer с каталогами">
@@ -206,7 +206,6 @@ bunx intlayer init --interactive
 
 ```ts fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
@@ -217,22 +216,22 @@ const config: IntlayerConfig = {
     importMode: "dynamic",
     format: "icu",
   },
-  plugins: [
-    syncJSON({
-      format: "icu",
-      source: ({ locale, key }) => `./src/locales/${locale}/${key}.json`,
+  content: [
+    {
+      format: "lingui",
+      content: ({ locale, key }) => `./src/locales/${locale}/${key}.json`,
       // Группировка идентификаторов по первому сегменту: `footer.github` → словарь `footer`
       splitKeys: "key-prefix",
-    }),
+    },
   ],
 };
 
 export default config;
 ```
 
-Для каталогов `.po` замените `syncJSON` на `syncPO` из пакета `@intlayer/sync-po-plugin` с аналогичным шаблоном в свойстве `source` и расширением `.po`. Подробнее в [документации плагина Sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/plugins/sync-po.md).
+Для каталогов `.po` используйте тот же шаблон `content` с расширением `.po`. См. [правила контента](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/content_rules.md).
 
-- [документации плагина Sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/plugins/sync-po.md)
+- [Правила контента](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/content_rules.md)
 
 Параметр `splitKeys: "key-prefix"` как раз обеспечивает уменьшение размера компонентов. Сам файл каталога сохраняет линейную структуру, разбивка применяется только к сгенерированным словарям, а обратная синхронизация автоматически объединяет ключи.
 

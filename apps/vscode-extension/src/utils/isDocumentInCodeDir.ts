@@ -17,7 +17,7 @@ const matchesRelativePattern = (
 
 /**
  * Whether the document is a source file of the project: inside a
- * `content.codeDir` and not matched by `content.excludedPath` (build output,
+ * `build.codeDir` and not matched by `build.excludedPath` (build output,
  * test files…). Exclusions apply below the code directory, so a `codeDir`
  * inside e.g. `node_modules` still counts.
  */
@@ -25,7 +25,7 @@ export const isDocumentInCodeDir = (
   document: TextDocument,
   configuration: IntlayerConfig
 ): boolean => {
-  const { codeDir, excludedPath } = configuration.content;
+  const { codeDir, excludedPath } = configuration.build;
 
   return codeDir.some(
     (directory) =>

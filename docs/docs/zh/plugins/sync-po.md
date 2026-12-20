@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-10
-updatedAt: 2026-10-08
+updatedAt: 2026-12-20
 priority: 6
 title: "Sync PO 插件：在 Intlayer 中使用 Gettext 文件"
 description: 将 Intlayer 字典与 Gettext PO 文件同步。在使用 Intlayer 管理、翻译和测试消息的同时，保留现有的 i18n。
@@ -16,6 +16,9 @@ slugs:
   - sync-po
 youtubeVideo: https://www.youtube.com/watch?v=MpGMxniDHNg
 history:
+  - version: 10.0.0
+    date: 2026-12-20
+    changes: "弃用该插件，改用内容规则"
   - version: 8.9.4
     date: 2026-05-10
     changes: "初始 Sync PO 插件文档"
@@ -23,6 +26,20 @@ author: aymericzip
 ---
 
 # Sync PO (i18n 桥接) - 支持 ICU / i18next 的 Sync PO
+
+> **v10 中弃用，v11 中移除。** 请改用[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)声明你的 PO 文件：无需额外的包，文件保持不变。`npx intlayer config migrate` 会转换你的插件。
+>
+> ```ts
+> // v9
+> plugins: [syncPO({ source: ({ locale }) => `./locales/${locale}.po` })],
+>
+> // v10
+> content: { content: ({ locale }) => `/locales/${locale}.po` }, // Lingui 项目使用 format: "lingui"
+> ```
+>
+> `loadPO` 变为带 `readOnly: true` 的规则，`location` 选项变为 `name`。
+>
+> 在 v10 中，插件仍按下文所述工作，但会显示警告。如果你的应用自己读取 PO 文件，并且需要仅在 `.content` 文件中声明的键，请暂时保留它：内容规则不会复制这些键。
 
 将 Intlayer 作为现有 i18n 栈的补充。此插件使您的 Gettext PO 消息与 Intlayer 字典保持同步，以便您可以：
 

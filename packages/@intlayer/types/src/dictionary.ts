@@ -59,7 +59,7 @@ type ReplaceContentValue<
  *
  * Default: `true`
  *
- * - If `true`, will consider the `compiler.output` field.
+ * - If `true`, will follow the content rule of the file (`content` in the configuration).
  * - If `false`, will skip the fill process.
  *
  * - `./` paths are resolved relative to the component directory.
@@ -1010,7 +1010,7 @@ type DictionaryBase = {
    *
    * Default: `true`
    *
-   * - If `true`, will consider the `compiler.output` field.
+   * - If `true`, will follow the content rule of the file (`content` in the configuration).
    * - If `false`, will skip the fill process.
    *
    * - `./` paths are resolved relative to the component directory.

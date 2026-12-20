@@ -61,10 +61,7 @@ export const translateFile = async ({
       }
     );
 
-    const translatedParts: string[] = Array.from(
-      { length: totalChunks },
-      () => ''
-    );
+    const translatedParts = Array.from({ length: totalChunks }, () => '');
 
     // Fallback if no limiter is provided (runs immediately)
     const runTask = limit ?? ((fn) => fn());

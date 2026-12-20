@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-10-08
+updatedAt: 2026-12-20
 priority: 6
 title: "إضافة Sync JSON: احتفظ بملفات JSON للترجمة"
 description: "زامن قواميس Intlayer مع ملفات JSON الخاصة بـ i18next أو next-intl أو react-intl أو vue-i18n، وأدِرها وترجمها واختبرها عبر Intlayer."
@@ -25,6 +25,9 @@ slugs:
   - sync-json
 youtubeVideo: https://www.youtube.com/watch?v=MpGMxniDHNg
 history:
+  - version: 10.0.0
+    date: 2026-12-20
+    changes: "إهمال الإضافة لصالح قواعد المحتوى"
   - version: 9.0.0
     date: 2026-06-21
     changes: "إضافة خيار splitKeys (قاموس واحد لكل مفتاح مساحة اسم من المستوى الأعلى) لتخطيطات الملف الواحد في next-intl / react-intl"
@@ -38,6 +41,20 @@ author: aymericzip
 ---
 
 # مزامنة JSON (جسور التدويل) - مزامنة JSON مع دعم ICU / i18next
+
+> **مهملة في v10، وستُزال في v11.** صرّح بملفات JSON عبر [قاعدة محتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md) بدلًا من ذلك: بدون حزمة إضافية، وبالملفات نفسها. يحوّل `npx intlayer config migrate` إضافاتك.
+>
+> ```ts
+> // v9
+> plugins: [syncJSON({ format: "i18next", source: ({ locale, key }) => `./locales/${locale}/${key}.json` })],
+>
+> // v10
+> content: { format: "i18next", content: ({ locale, key }) => `/locales/${locale}/${key}.json` },
+> ```
+>
+> يصبح `loadJSON` قاعدة مع `readOnly: true`، ويصبح الخيار `location` هو `name`.
+>
+> تستمر الإضافة في العمل في v10 كما هو موضح أدناه، مع تحذير. احتفظ بها في الوقت الحالي إذا كان تطبيقك يقرأ ملفات JSON بنفسه ويحتاج إلى مفاتيح معلنة فقط في ملفات `.content`: قاعدة المحتوى لا تنسخها.
 
 <iframe title="كيفية الحفاظ على مزامنة ترجمات JSON الخاصة بك مع Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 

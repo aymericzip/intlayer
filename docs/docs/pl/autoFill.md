@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 8
 title: "Auto Fill: automatyczne tłumaczenie brakujących treści"
 description: "Użyj auto fill w Intlayer, aby wygenerować brakujące tłumaczenia z locale źródłowego i zapisać je w odpowiednich plikach treści."
@@ -17,6 +17,9 @@ slugs:
   - concept
   - auto-fill
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "`dictionary.fill` zastąpione przez `fill` reguł treści. Pliki komunikatów (next-intl, i18next…) też są uzupełniane"
   - version: 7.0.0
     date: 2025-10-23
     changes: "Zmiana nazwy `autoFill` na `fill` oraz aktualizacja zachowania"
@@ -44,17 +47,17 @@ Polecenie `fill` zawiera dwa tryby:
 - **Review**: Automatycznie wypełnia **całą** treść dla każdej lokalizacji i generuje dla określonego pliku lub innego pliku, jeśli jest określony.
 
 Polecenie fill będzie przetwarzać wszystkie pliki deklaracji treści lokalizacji. To znaczy, nie będzie przetwarzać zdalnej treści z CMS. CMS zawiera własne zarządzanie tłumaczeniami.
-Jeśli używasz wtyczek takich jak `@intlayer/sync-json-plugin`, Intlayer przekształci pliki JSON w pliki deklaracji treści lokalizacji. To znaczy, będą przetwarzane przez polecenie `fill`.
+Pliki komunikatów odczytywane przez [reguły treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/content_rules.md) (next-intl, i18next, vue-i18n, react-intl, Lingui…) też są uzupełniane, we własnym formacie.
 
 Nowo wygenerowane pliki zawierają instrukcję `filled` jako metadane słownika. Instrukcja ta będzie używana przez Intlayer do określenia, czy plik został automatycznie wypełniony, czy nie, i pominie ten plik z ponownego tłumaczenia, jeśli jest obecny.
 
 Intlayer będzie również uwzględniać następującą instrukcję do automatycznego wypełniania:
 
 - Z twojego pliku `.content.{ts|js|json}` → instrukcja `fill`
-- Z pliku konfiguracyjnego `.intlayer.config.ts` → instrukcja `dictionary.fill`
+- Z pliku konfiguracyjnego `intlayer.config.ts` → `fill` reguły treści danego pliku
 - Będzie domyślnie ustawiona na `true` w przeciwnym razie
 
-W przypadku plików deklaracji treści dla poszczególnych lokalizacji instrukcja `true` zostanie zastąpiona przez `./{{fileName}}.fill.content.json`. Dzieje się tak, ponieważ plik deklaracji treści dla poszczególnych lokalizacji nie może otrzymać dodatkowej zlokalizowanej treści. Dlatego wygeneruje nowy plik, aby nie nadpisać istniejącego pliku.
+W przypadku pliku deklaracji treści dla jednego locale każde inne locale jest zapisywane obok niego: z `example.en.content.ts` powstają `example.fr.content.json`, `example.es.content.json`…
 
 ## Domyślne zachowanie
 
@@ -83,18 +86,17 @@ Możesz również dostosować zachowanie dla każdej lokalizacji, używając obi
 
 ```ts fileName="intlayer.config.ts"
 const config: IntlayerConfig = {
-  content: {
-    internationalization: {
-      locales: [Locales.ENGLISH, Locales.FRENCH, Locales.POLISH],
-      defaultLocale: Locales.ENGLISH,
-      requiredLocales: [Locales.ENGLISH], // Zalecane, aby uniknąć błędu Property 'pl' is missing in type '{ en: string; xxx }' w funkcji t
-    },
+  internationalization: {
+    locales: [Locales.ENGLISH, Locales.FRENCH, Locales.POLISH],
+    defaultLocale: Locales.ENGLISH,
+    requiredLocales: [Locales.ENGLISH], // Zalecane, aby uniknąć błędu Property 'pl' is missing in type '{ en: string; xxx }' w funkcji t
   },
-  dictionary: {
+  content: {
+    content: "**/*.content.*",
     fill: {
       en: true, // Wypełnij i edytuj bieżący plik dla języka angielskiego
       fr: "./translations/fr.json", // Utwórz osobny plik dla języka francuskiego
-      es: false, // Wyłącz wypełnianie dla języka hiszpańskiego
+      pl: false, // Wyłącz fill dla polskiego
     },
   },
 };
@@ -160,7 +162,7 @@ Następnie oba pliki deklaracji zostaną scalone w jeden słownik, dostępny za 
 
 ## Konfiguracja globalna
 
-Możesz skonfigurować globalną konfigurację automatycznego wypełniania w pliku `intlayer.config.ts`.
+To, gdzie trafiają tłumaczenia, ustawia się polem `fill` [reguł treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/content_rules.md) w `intlayer.config.ts`. `fill: true` to wartość domyślna, a `fill: false` wyłącza fill.
 
 ```ts fileName="intlayer.config.ts"
 import { type IntlayerConfig, Locales } from "intlayer";
@@ -171,26 +173,33 @@ const config: IntlayerConfig = {
     defaultLocale: Locales.ENGLISH,
     requiredLocales: [Locales.ENGLISH, Locales.FRENCH],
   },
-  dictionary: {
-    // Automatyczne generowanie brakujących tłumaczeń dla wszystkich słowników
-    fill: "./{{fileName}}Filled.content.ts",
-    //
-    // fill: "/messages/{{locale}}/{{key}}/{{fileName}}.content.json",
-    //
-    // fill: true, // automatyczne generowanie brakujących tłumaczeń dla wszystkich słowników, jak przy użyciu "./{{fileName}}.content.json"
-    //
-    // fill: {
-    //   en: "./{{fileName}}.en.content.json",
-    //   fr: "./{{fileName}}.fr.content.json",
-    //   es: "./{{fileName}}.es.content.json",
-    // },
-  },
+  content: [
+    {
+      // Wszystkie pliki .content: tłumaczenia zapisywane w innym pliku
+      content: "**/*.content.*",
+      fill: ({ fileName }) => `./${fileName}Filled.content.ts`,
+    },
+    {
+      // Pliki komunikatów biblioteki: jeden plik na locale
+      format: "i18next",
+      content: ({ locale, key }) => `/locales/${locale}/${key}.json`,
+    },
+    {
+      // Źródło tylko do odczytu, tłumaczenia w innym folderze
+      content: ({ key }) => `/vendor/en/${key}.json`,
+      readOnly: true,
+      fill: {
+        fr: ({ key }) => `/locales/fr/${key}.json`,
+        es: false, // Bez hiszpańskiego
+      },
+    },
+  ],
 };
 
 export default config;
 ```
 
-Możesz nadal precyzyjnie dostosować konfigurację dla poszczególnych słowników, używając pola `fill` w plikach z zawartością. Intlayer najpierw uwzględni konfigurację dla konkretnego słownika, a następnie, w razie potrzeby, przejdzie do konfiguracji globalnej.
+Tłumaczenia trafiają, w tej kolejności, do `fill` pliku treści, `fill` jego reguły, `content` reguły, jeśli zależy od `{{locale}}`, w przeciwnym razie do tego samego pliku.
 
 ## Format pliku automatycznie wypełnianego
 

@@ -28,6 +28,9 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-19
+    changes: "בחירת המקום של התוכן שחולץ באמצעות כללי תוכן. `compiler.output`, `compiler.noMetadata` ו-`compiler.dictionaryKeyPrefix` הוחלפו. החילוץ עובד ללא נתיב פלט, וגם אל קבצי הודעות של next-intl, i18next, vue-i18n, react-intl או Lingui"
+  - version: 10.0.0
+    date: 2026-12-19
     changes: 'חילוץ תבניות Angular ותבניות Pug של Vue, דילוג על `translate="no"`, ניתוח קבצי Flow, והוספת `intlayer extract --check`'
   - version: 9.11.0
     date: 2026-12-09
@@ -95,7 +98,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1230s
 
 ## שימוש
 
-> הדרך המהירה ביותר לחבר את הקומפיילר היא `npx intlayer init --interactive`: כשהיא שואלת איך אתם מצהירים על התוכן, בחרו מבנה עם קובצי `.content` (רב-לשוני או לפי locale) והיא תגדיר עבורכם את `compiler.output`. ראו את [התיעוד של הפקודה `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md). ב-Next.js וב-Vite, הקומפיילר מופעל אוטומטית ברגע ש-`compiler.enabled` מוגדר ונתיב `compiler.output` מוגדר.
+> הדרך המהירה ביותר לחבר את ה-compiler היא `npx intlayer init --interactive`: כשהיא שואלת איך אתם מצהירים על התוכן, בחרו מבנה והיא תכתוב את כלל התוכן המתאים. ראו את [מדריך הפקודה `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/init.md). ב-Next.js וב-Vite, ה-compiler פעיל ברגע ש-`compiler.enabled` מוגדר. ללא כלל, התוכן שחולץ נכתב ל-`./{{fileName}}.content.ts` ליד כל רכיב.
 
 <Tabs>
  <Tab value='vite'>
@@ -112,7 +115,7 @@ npm install vite-intlayer
 
 #### תצורה
 
-התוסף `intlayer()` כבר כולל את המהדר. הוא מופעל אוטומטית ברגע ש-`compiler.enabled` מוגדר ונתיב `compiler.output` מוגדר בקובץ ה-`intlayer.config.ts` שלך (ראה [תצורה מותאמת אישית](#תצורה-מותאמת-אישית) להלן):
+התוסף `intlayer()` כבר כולל את ה-compiler. הוא פעיל ברגע ש-`compiler.enabled` מוגדר ב-`intlayer.config.ts` (ראו [תצורה מותאמת](#תצורה-מותאמת-אישית) בהמשך):
 
 ```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
@@ -212,58 +215,34 @@ module.exports = {
 
 ### תצורה מותאמת אישית
 
-כדי להתאים אישית את התנהגות המהדר, תוכל לעדכן את הקובץ `intlayer.config.ts` בשורש הפרויקט שלך.
+כדי להתאים את התנהגות ה-compiler, עדכנו את הקובץ `intlayer.config.ts` בשורש הפרויקט. לאן הולך התוכן של כל רכיב, מפתח המילון שלו ופורמט היעד מוגדרים באמצעות [כללי תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md). הריצו `npx intlayer config explain <component>` כדי לראות את הכלל שחל על רכיב.
 
-````ts fileName="intlayer.config.ts"
+```ts fileName="intlayer.config.ts"
 import { type IntlayerConfig, Locales } from "intlayer";
 
 const config: IntlayerConfig = {
+  /**
+   * לאן נכתב התוכן שחולץ: ה-glob של `code` המדויק ביותר גובר.
+   * ללא כלל: `./{{fileName}}.content.ts` ליד כל רכיב.
+   */
+  content: [
+    {
+      code: "src/**/*.tsx",
+      content: ({ fileName }) => `./${fileName}.content.ts`,
+    },
+    {
+      // עמודים נכתבים לקבצי ההודעות של next-intl, מפתח אחד לכל רכיב
+      code: "src/app/**/*.tsx",
+      format: "next-intl",
+    },
+  ],
+
   compiler: {
     /**
      * מציין אם יש להפעיל את המהדר.
      * הגדר ל-'build-only' כדי לדלג על המהדר במהלך פיתוח ולהאיץ את זמני ההפעלה.
      */
     enabled: true,
-
-    /**
-     * מגדיר את נתיב קובצי הפלט. מחליף את `outputDir`.
-     *
-     * - נתיבים המתחילים ב-`./` מפוענחים ביחס לספריית הרכיב.
-     * - נתיבים המתחילים ב-`/` מפוענחים ביחס לשורש הפרויקט (`baseDir`).
-     *
-     * - הכללת המשתנה `{{locale}}` בנתיב תפעיל יצירה של מילונים נפרדים לכל שפה.
-     *
-     * דוגמה:
-     * ```ts
-     * {
-     *   // יצירת קובצי .content.ts רב-לשוניים סמוך לרכיב
-     *   output: ({ fileName, extension }) => `./${fileName}${extension}`,
-     *
-     *   // output: './{{fileName}}{{extension}}', // שווה ערך באמצעות תבנית מחרוזת
-     * }
-     * ```
-     *
-     * ```ts
-     * {
-     *   // יצירת קובצי JSON מרוכזים לכל שפה בשורש הפרויקט
-     *   output: ({ key, locale }) => `/locales/${locale}/${key}.content.json`,
-     *
-     *   // output: '/locales/{{locale}}/{{key}}.content.json', // שווה ערך באמצעות תבנית מחרוזת
-     * }
-     * ```
-     *
-     * רשימת משתנים:
-     *   - `fileName`: שם הקובץ.
-     *   - `key`: מפתח התוכן.
-     *   - `locale`: שפת התוכן.
-     *   - `extension`: סיומת הקובץ.
-     *   - `componentFileName`: שם קובץ הרכיב.
-     *   - `componentExtension`: סיומת קובץ הרכיב.
-     *   - `format`: פורמט המילון.
-     *   - `componentFormat`: פורמט מילון הרכיב.
-     *   - `componentDirPath`: נתיב ספריית הרכיב.
-     */
-    output: ({ fileName, extension }) => `./${fileName}${extension}`,
 
     /**
      * מציין אם יש לשמור את הרכיבים לאחר הטרנספורמציה.
@@ -273,18 +252,6 @@ const config: IntlayerConfig = {
      * - אם `false`, המהדר יזריק את קריאת הפונקציה `useIntlayer()` לתוך הקוד בפלט הבנייה בלבד, וישמור על בסיס הקוד ללא שינוי. השינוי יתבצע בזיכרון בלבד.
      */
     saveComponents: false,
-
-    /**
-     * הכנסת תוכן בלבד לקובץ שנוצר. שימושי עבור פלטי JSON של i18next או ICU MessageFormat פר-שפה.
-     *
-     * - `output: ({ locale, key }) => `./locale/${locale}/${key}.json`,`
-     */
-    noMetadata: false,
-
-    /**
-     * קידומת מפתח מילון
-     */
-    dictionaryKeyPrefix: "", // הוספת קידומת אופציונלית עבור מפתחות המילון שחולצו
 
     /**
      * מאפיינים שמחולצים מכל רכיב, בנוסף למאפיינים המובנים
@@ -306,7 +273,7 @@ const config: IntlayerConfig = {
 };
 
 export default config;
-````
+```
 
 ### הפניה לתצורת המהדר (Compiler Configuration Reference)
 
@@ -316,51 +283,6 @@ export default config;
   - _סוג_: `boolean | 'build-only'`
   - _ברירת מחדל_: `true`
   - _תיאור_: מציין אם יש להפעיל את המהדר.
-
-- **dictionaryKeyPrefix**:
-  - _סוג_: `string`
-  - _ברירת מחדל_: `''`
-  - _תיאור_: קידומת עבור מפתחות המילון שחולצו.
-
-- **transformPattern**:
-  - _סוג_: `string | string[]`
-  - _ברירת מחדל_: `['**/*.{js,ts,mjs,cjs,jsx,tsx,vue,svelte}', '!**/node_modules/**']`
-  - _תיאור_: (לא מומלץ: השתמש ב-`build.traversePattern` במקום) תבניות לסריקת הקוד לצורך אופטימיזציה.
-
-- **excludePattern**:
-  - _סוג_: `string | string[]`
-  - _ברירת מחדל_: `['**/node_modules/**']`
-  - _תיאור_: (לא מומלץ: השתמש ב-`build.traversePattern` במקום) תבניות להחרגה מהאופטימיזציה.
-
-- **output**:
-  - _סוג_: `FilePathPattern`
-  - _ברירת מחדל_: `({ key }) => 'compiler/${key}.content.json'`
-  - _תיאור_: מגדיר את נתיב קובצי הפלט. מחליף את `outputDir`. תומך במשתנים דינמיים כגון `{{locale}}`, `{{key}}`, `{{fileName}}`, `{{extension}}`, `{{format}}`, `{{dirPath}}`, `{{componentFileName}}`, `{{componentExtension}}`, `{{componentFormat}}`. ניתן להגדרה כמחרוזת בפורמט `'my/{{var}}/path'`, או כפונקציה.
-  - _הערה_: נתיבי `./**/*` מפוענחים ביחס לרכיב. נתיבי `/**/*` מפוענחים ביחס ל-`baseDir` של Intlayer.
-  - _הערה_: אם מוגדר שדה locale בנתיב, ייווצרו מילונים נפרדים לכל שפה.
-  - _דוגמה_: `output: ({ locale, key }) => 'compiler/${locale}/${key}.json'`
-
-- **noMetadata**:
-  - _סוג_: `boolean`
-  - _ברירת מחדל_: `false`
-  - _תיאור_: מציין אם יש לשמור את המטא-דאטה בקובץ. אם מוגדר true, המהדר לא ישמור את המטא-דאטה של המילונים (key, מעטפת תוכן). שימושי עבור פלטי JSON של i18next או ICU MessageFormat פר-שפה.
-  - _הערה_: שימושי אם משתמשים בתוסף `loadJSON`.
-  - _דוגמה_:
-    אם `true`:
-    ```json
-    {
-      "key": "value"
-    }
-    ```
-    אם `false`:
-    ```json
-    {
-      "key": "value",
-      "content": {
-        "key": "value"
-      }
-    }
-    ```
 
 - **saveComponents**:
   - _סוג_: `boolean`

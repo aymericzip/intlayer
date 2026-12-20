@@ -334,7 +334,7 @@ export default {
 };
 ```
 
-Không giống như các quy tắc khác, quy tắc này không thể quyết định chỉ từ tệp đang kiểm tra, một trường chỉ được xem là không sử dụng khi so với toàn bộ dự án. Khi gặp khai báo nội dung đầu tiên trong một lần lint, nó sẽ tải cấu hình Intlayer, quét các tệp nguồn mà cấu hình đó khai báo (`build.traversePattern`, `compiler.transformPattern`) và chạy cùng bộ phân tích mức độ sử dụng đang vận hành `@intlayer/lsp` và tính năng gạch ngang "không sử dụng" trong tiện ích mở rộng VS Code. Kết quả được lưu vào bộ nhớ cache trong `cacheTtl` mili giây, do đó quá trình quét diễn ra một lần cho mỗi lượt chạy thay vì mỗi tệp.
+Khác với các rule khác, rule này không thể kết luận chỉ từ file đang xử lý: một trường chỉ không được dùng khi xét trên toàn bộ dự án. Ở khai báo nội dung đầu tiên trong một lần chạy lint, nó tải cấu hình Intlayer của bạn, glob các file nguồn mà cấu hình đó khai báo (`build.traversePattern`, các glob `code` của content rules), và chạy cùng bộ phân tích sử dụng đứng sau `@intlayer/lsp` và gạch ngang "unused" trong extension VS Code. Kết quả được cache trong `cacheTtl` mili giây, nên việc quét diễn ra một lần mỗi lần chạy, không phải cho từng file.
 
 **Tùy chọn**
 

@@ -1,8 +1,12 @@
 import { stat } from 'node:fs/promises';
-import { normalizePath } from '@intlayer/config/utils';
+import { EXCLUDED_PATHS } from '@intlayer/config/defaultValues';
 import type { IntlayerConfig } from '@intlayer/types/config';
-import fg from 'fast-glob';
-import { isDirectoryExcluded } from './utils/isDirectoryExcluded';
+import { listCatalogFiles } from './catalog/listCatalogFiles';
+import {
+  getContentSources,
+  listContentDeclarations,
+} from './contentRules/contentSources';
+import { resolveContentRules } from './contentRules/resolveContentRules';
 
 /**
  * List all dictionaries absolute paths in the project
@@ -12,46 +16,33 @@ import { isDirectoryExcluded } from './utils/isDirectoryExcluded';
 export const listDictionaries = async (
   configuration: IntlayerConfig
 ): Promise<string[]> => {
-  const { fileExtensions, contentDir, excludedPath } = configuration.content;
+  const { baseDir } = configuration.system;
+  const rules = await resolveContentRules(configuration);
 
-  const watchedPatterns = fileExtensions.flatMap((extension) =>
-    contentDir.map((directory) => {
-      // Trailing separators dropped, a lone root `/` kept (UNC `//` intact)
-      const normalizedDirectory = normalizePath(directory).replace(
-        /(?<=.)\/+$/,
-        ''
-      );
-
-      return {
-        // The static part of the pattern, before any wildcard
-        basePattern: `${normalizedDirectory}/`,
-        // Escaped: `(`, `[`, `{`… in the directory name are not glob syntax
-        pattern: `${fg.convertPathToPattern(normalizedDirectory)}/**/*${extension}`,
-      };
-    })
-  );
-
-  const filePromises = watchedPatterns.map(async ({ basePattern, pattern }) => {
-    // An exclusion matching the explicit base path itself (e.g. a contentDir
-    // inside `dist`) is dropped: the contentDir is more precise than it
-    const applicableIgnore = excludedPath.filter(
-      (excludePattern) => !isDirectoryExcluded(basePattern, [excludePattern])
-    );
-
-    // Run fast-glob with the customized ignore list
-    return fg(pattern, {
-      ignore: applicableIgnore,
-      absolute: true,
-      dot: true,
-    });
+  return await listContentDeclarations(getContentSources(rules, baseDir), {
+    baseDir,
+    excludedPath: configuration.build?.excludedPath ?? EXCLUDED_PATHS,
   });
+};
 
-  const filesArrays = await Promise.all(filePromises);
+/**
+ * Lists every content file of the project: content declarations and message
+ * files, as absolute paths.
+ */
+export const listContentFiles = async (
+  configuration: IntlayerConfig
+): Promise<string[]> => {
+  const [declarationPaths, catalogFiles] = await Promise.all([
+    listDictionaries(configuration),
+    listCatalogFiles(configuration),
+  ]);
 
-  // Flatten and deduplicate
-  const uniqueFiles = Array.from(new Set(filesArrays.flat()));
-
-  return uniqueFiles;
+  return [
+    ...new Set([
+      ...declarationPaths,
+      ...catalogFiles.map(({ filePath }) => filePath),
+    ]),
+  ];
 };
 
 export const listDictionariesWithStats = async (

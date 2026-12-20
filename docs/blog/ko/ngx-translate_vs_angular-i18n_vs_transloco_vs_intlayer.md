@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-24
-updatedAt: 2026-12-11
+updatedAt: 2026-12-19
 priority: 8
 title: "ngx-translate vs Angular i18n vs Transloco vs Intlayer 비교 (2026)"
 description: "Angular i18n 라이브러리 ngx-translate, @angular/localize, Transloco, Intlayer의 런타임 언어 전환, 타입 안전성, 지연 로딩, 복수형, SSR을 비교합니다."
@@ -422,17 +422,17 @@ Intlayer만 기본적으로 키에 타입을 제공합니다. `ngx-translate`와
 - **`@angular/localize`**: 로케일별 빌드와 배포, 언어 변경 시 재로드, 원문 변경으로 연결을 잃는 해시 ID가 부담입니다. 빌드 후 CMS에서 번역을 로드하려면 부트스트랩 처리를 우회해야 합니다.
 - **`ngx-translate`**: 키에 타입이 없고, 복수형과 ICU는 플러그인이 필요하며, 매 페이지에서 전체 로케일 파일을 가져옵니다. 비순수 pipe는 변경 감지마다 재평가하고 날짜와 숫자의 `LOCALE_ID`도 처리하지 않습니다.
 - **Transloco**: 키에 타입이 없고 ICU는 플러그인이 필요하며, 스코프는 보장이 아닌 규약입니다. `@angular/localize`의 기본 기능을 얻으려면 여러 플러그인을 조합해야 합니다.
-- **Intlayer**: `angular.json`에 자체 builder 설정이 필요하며 Angular 커뮤니티는 다른 세 라이브러리보다 작습니다. ICU 지원도 부분적입니다. 콘텐츠가 코드 전반에 분산되는 설계이므로 번역자에게 한 파일로 내보내려면 [JSON 동기화 플러그인](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/plugins/sync-json.md)이나 CLI가 필요합니다.
+- **Intlayer**: `angular.json`의 자체 builder, 다른 셋보다 작은 Angular 커뮤니티, 부분적인 ICU 지원, 그리고 설계상 codebase 전반에 흩어진 콘텐츠. 그래서 번역가용 파일 하나를 내보내려면 [콘텐츠 규칙](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)이나 CLI가 필요합니다.
 
-- [JSON 동기화 플러그인](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/plugins/sync-json.md)
+- [콘텐츠 규칙](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)
 
 ## ngx-translate에서 마이그레이션
 
-[`@intlayer/ngx-translate` 호환 어댑터](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/compat/ngx-translate.md)는 Intlayer가 콘텐츠를 제공하면서도 `TranslateService`, `translate` pipe, `[translate]` 디렉티브를 유지하므로 템플릿을 하나씩 옮길 수 있습니다. [마이그레이션 가이드](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/migration_from_ngx-translate_to_intlayer.md)를 따라가세요. Transloco나 `@angular/localize`에서는 [JSON 동기화 플러그인](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/plugins/sync-json.md)으로 기존 JSON 카탈로그를 마이그레이션 중에도 원본으로 유지할 수 있습니다.
+[`@intlayer/ngx-translate` 호환 어댑터](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/compat/ngx-translate.md)는 Intlayer가 콘텐츠를 제공하는 동안에도 `TranslateService`, `translate` 파이프, `[translate]` 디렉티브가 계속 동작하게 하므로 템플릿을 하나씩 옮길 수 있습니다. [마이그레이션 가이드](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/migration_from_ngx-translate_to_intlayer.md)에서 과정을 안내합니다. Transloco나 `@angular/localize`의 경우, 전환하는 동안 [콘텐츠 규칙](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)으로 기존 JSON 카탈로그를 신뢰할 수 있는 소스로 유지할 수 있습니다.
 
 - [`@intlayer/ngx-translate` 호환 어댑터](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/compat/ngx-translate.md)
 - [마이그레이션 가이드](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/migration_from_ngx-translate_to_intlayer.md)
-- [JSON 동기화 플러그인](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/plugins/sync-json.md)
+- [콘텐츠 규칙](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)
 
 ## 자주 묻는 질문
 

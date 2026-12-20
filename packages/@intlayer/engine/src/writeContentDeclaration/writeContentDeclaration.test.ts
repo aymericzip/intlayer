@@ -27,7 +27,8 @@ describe('writeContentDeclaration (JSON)', () => {
     baseDir = await mkdtemp(join(tmpdir(), 'intlayer-write-declaration-'));
     configuration = {
       system: { baseDir, unmergedDictionariesDir: join(baseDir, 'unmerged') },
-      compiler: { noMetadata: false },
+      internationalization: { locales: ['en', 'fr'], defaultLocale: 'en' },
+      content: [],
     } as unknown as IntlayerConfig;
   });
 

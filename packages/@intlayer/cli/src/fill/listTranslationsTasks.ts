@@ -72,10 +72,7 @@ export const listTranslationsTasks = (
       continue;
     }
 
-    const dictionaryFill =
-      targetUnmergedDictionary.fill ?? configuration.dictionary?.fill ?? false;
-
-    if (dictionaryFill === false) continue;
+    if (targetUnmergedDictionary.fill === false) continue;
 
     const sourceLocale: Locale = (targetUnmergedDictionary.locale ??
       baseLocale) as Locale;

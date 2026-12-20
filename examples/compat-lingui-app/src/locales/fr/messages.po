@@ -1,0 +1,47 @@
+msgid ""
+msgstr ""
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: fr\n"
+
+#. js-lingui-explicit-id
+#: src/components/LocaleSwitcher.tsx
+msgid "common.language"
+msgstr "Langue"
+
+#. js-lingui-explicit-id
+#: src/components/Counter.tsx
+msgid "counter.clicks"
+msgstr "{count, plural, =0 {Cliquez pour compter} one {Cliqué # fois} other {Cliqué # fois}}"
+
+#. js-lingui-explicit-id
+#: src/components/Home.tsx
+msgid "home.title"
+msgstr "React + Lingui"
+
+#. js-lingui-explicit-id
+#: src/components/Home.tsx
+msgid "home.greeting"
+msgstr "Bonjour {name}, cette page est propulsée par Intlayer"
+
+#. js-lingui-explicit-id
+#: src/components/Home.tsx
+msgid "home.docs"
+msgstr "Lisez la <0>documentation</0>"
+
+#. js-lingui-explicit-id
+#: src/components/Home.tsx
+msgid "home.featureCode"
+msgstr "Gardez votre code Lingui"
+
+#. js-lingui-explicit-id
+#: src/components/Home.tsx
+msgid "home.featureCompiled"
+msgstr "Messages compilés au build"
+
+#. js-lingui-explicit-id
+#: src/components/Home.tsx
+msgid "home.featurePurged"
+msgstr "Clés inutilisées retirées du bundle"

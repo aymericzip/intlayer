@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 5
 title: "intlayer init：プロジェクトに Intlayer を導入"
 description: "intlayer init を実行して既存のプロジェクトに Intlayer を追加します。フレームワークや現在の i18n ライブラリを検出し、パッケージをインストールし、設定を書き込み、バンドラーを接続します。"
@@ -15,6 +15,9 @@ slugs:
   - cli
   - init
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "`compiler.output` と sync プラグインの代わりにコンテンツルールを書き込む"
   - version: 9.12.1
     date: 2026-12-18
     changes: "init editor を追加"
@@ -105,9 +108,9 @@ bunx intlayer init
 
 プロジェクトがすでに i18n ライブラリ（i18next、react-i18next、next-intl、next-i18next、vue-i18n、`@nuxtjs/i18n`、react-intl、Lingui、svelte-i18n、ngx-translate など）を使っている場合、`init` は代わりにその背後に Intlayer を接続します。
 
-- 対応する `@intlayer/*` 互換アダプターと `syncJSON`（または `syncPO`）プラグインをインストールします
+- 対応する `@intlayer/*` 互換アダプターをインストールする
 - アダプターが bundle 内で元のライブラリの代わりになるため、元のライブラリを `devDependencies` に移動します
-- 検出したロケールと、メッセージファイルを指す同期プラグインを含む `intlayer.config.ts` を作成します
+- 見つかったロケールと、メッセージファイルを指す[コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)（`{ format: 'next-intl' }` など）を含む `intlayer.config.ts` を作成する
 - アダプターのプラグインを `vite.config.ts`、`next.config.ts`、`nuxt.config.ts` のいずれかに追加します
 - ルート、プロバイダー、レイアウトには手を加えません
 
@@ -144,12 +147,12 @@ npx intlayer init --interactive
   - `search-params`: `/about?locale=fr`
   - `none`: proxy もロケールセグメントもなし、ロケールは自分で管理
 - `--content <layout>`: コンテンツの宣言方法:
-  - `multilingual`: コンポーネントの隣に `{fileName}.content.{ts,json}`、すべてのロケールを 1 ファイルに（`compiler.output` を設定）
-  - `per-locale`: コンポーネントの隣に `{fileName}.{locale}.content.{ts,json}`（`compiler.output` と `dictionary.locale` を設定）
-  - `centralized`: ロケールごとに 1 つの `/locales/{locale}.{json,po}` カタログ（`syncJSON` / `syncPO` プラグインを追加）
-  - `namespaces`: `/locales/{locale}/{namespace}.{json,po}` カタログ（`syncJSON` / `syncPO` プラグインを追加）
+  - `multilingual`：コンポーネントの隣に `{fileName}.content.{ts,json}`、すべてのロケールを 1 ファイルに（`ts` ではデフォルト、`json` ではコンテンツルール）
+  - `per-locale`：コンポーネントの隣に `{fileName}.{locale}.content.{ts,json}`（コンテンツルールを追加）
+  - `centralized`：ロケールごとに 1 つの `/locales/{locale}.{json,po}` ファイル（コンテンツルールを追加）
+  - `namespaces`：`/locales/{locale}/{namespace}.{json,po}` ファイル（コンテンツルールを追加）
 - `--content-format <format>`: `--content` と併用。`multilingual` / `per-locale` では `ts` または `json`、`centralized` / `namespaces` では `json` または `po`。デフォルトは前者です。
-- `--message-format <format>`: JSON で `--content centralized` または `namespaces` と併用。カタログのメッセージ構文: `icu`（デフォルト）、`i18next`、`vue-i18n`、`intlayer`。
+- `--message-format <format>`：JSON で `--content centralized` または `namespaces` と併用。ファイルのメッセージ構文で、ルールの `format` に書き込まれます：`icu`（デフォルト）、`i18next`、`vue-i18n`、`intlayer`。
 - `--no-gitignore`: `.intlayer` を `.gitignore` に追加しません。
 - `--no-framework-setup`: パッケージのインストールだけを行います。
 - `--no-eslint`: Intlayer の lint ルールを有効にしません。

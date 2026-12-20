@@ -3,9 +3,16 @@ import { relative, resolve } from 'node:path';
 import { normalizePath } from '@intlayer/config/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary } from '@intlayer/types/dictionary';
+import { getCatalogFile } from '../catalog/listCatalogFiles';
+import { loadCatalogDictionaries } from '../catalog/loadCatalogDictionaries';
+import { resolveContentRules } from '../contentRules/resolveContentRules';
 import { formatDictionaries } from '../formatDictionary';
 import { loadContentDeclarations } from './loadContentDeclaration';
 
+/**
+ * Loads the dictionaries of content files: one per content declaration, and
+ * as many as a message file holds.
+ */
 export const loadLocalDictionaries = async (
   contentDeclarationsPaths: string[] | string,
   configuration: IntlayerConfig
@@ -21,8 +28,22 @@ export const loadLocalDictionaries = async (
   await mkdir(resolve(dictionariesDir), { recursive: true });
 
   const result: Dictionary[] = [];
+  const rules = await resolveContentRules(configuration);
 
   for await (const contentDeclarationPath of contentDeclarationsPaths) {
+    const catalogFile = getCatalogFile(
+      contentDeclarationPath,
+      rules,
+      configuration
+    );
+
+    if (catalogFile) {
+      result.push(
+        ...(await loadCatalogDictionaries(configuration, [catalogFile]))
+      );
+      continue;
+    }
+
     const dictionary = await loadContentDeclarations(
       [contentDeclarationPath],
       configuration

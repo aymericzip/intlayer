@@ -9,7 +9,7 @@ A Vite + Svelte 5 app written with the **svelte-i18n** API (`$_`, `$json`,
 - `vite.config.ts` registers `svelteI18nVitePlugin()`, which aliases
   `svelte-i18n` to `@intlayer/svelte-i18n` and adds the Intlayer Vite plugin.
 - The message files stay in `src/locales/{locale}/{namespace}.json`. The
-  `syncJSON` plugin (`intlayer.config.ts`) turns each file into a dictionary:
+  content rule of `intlayer.config.ts` turns each file into a dictionary:
   `$_('home.title')` reads the `title` field of the `home` dictionary.
 - `src/lib/i18n.ts` keeps the usual `init()` call. No `register()` or
   `addMessages()` is needed: messages come from the compiled dictionaries.

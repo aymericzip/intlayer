@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-04
+updatedAt: 2026-12-19
 priority: 8
 title: "GT ने Paraglide को अधिग्रहित किया: क्या आपको 2027 में माइग्रेट करना चाहिए?"
 description: "Paraglide JS अब General Translation का हिस्सा है। यदि आपने इसे छोटे बंडल के लिए चुना था, तो Intlayer पर जाने का तरीका यह है: अपने मैसेज वापस कंपोनेंट्स में लिखें, कंपाइलर को उन्हें एक्सट्रैक्ट करने दें, और केवल वर्तमान लोकेल भेजें।"
@@ -196,9 +196,14 @@ const config: IntlayerConfig = {
   },
   compiler: {
     enabled: true,
-    // Write the extracted content next to each component
-    output: ({ fileName, extension }) => `./${fileName}${extension}`,
   },
+  content: [
+    // Write the extracted content next to each component
+    {
+      code: "**/*",
+      content: ({ fileName, extension }) => `./${fileName}${extension}`,
+    },
+  ],
 };
 
 export default config;
@@ -408,9 +413,9 @@ export const Hero = ({ name }: { name: string }) => {
 
 <Question title="क्या मैं अपनी messages/*.json फ़ाइलें माइग्रेट करने के बजाय रख सकता हूँ?">
 
-आंशिक रूप से। `format: "icu"` के साथ [syncJSON plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/plugins/sync-json.md) `messages/{locale}.json` को Intlayer डिक्शनरी के रूप में पढ़ता है, और साधारण `{param}` मैसेज वैसे ही काम करते हैं। Paraglide के बहुवचन variants की संरचना अलग है और उन्हें [`plural()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/plurial.md) से दोबारा लिखना होगा। साथ ही आपके पास एक बड़ी डिक्शनरी बनी रहेगी, जिससे प्रति-पेज विभाजन खो जाता है।
+आंशिक रूप से। `format: "icu"` वाला [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md) `messages/{locale}.json` को Intlayer dictionaries के रूप में पढ़ता है, और सरल `{param}` messages जैसे के तैसे काम करते हैं। Paraglide के plural variants का आकार अलग है और उन्हें [`plural()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/plurial.md) से फिर से लिखना होगा। साथ ही आपके पास एक बड़ी dictionary बनी रहती है, जिससे per-page splitting खो जाती है।
 
-- [syncJSON plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/plugins/sync-json.md)
+- [Content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md)
 - [`plural()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/plurial.md)
 
 </Question>

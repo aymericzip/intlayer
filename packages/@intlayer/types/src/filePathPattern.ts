@@ -20,6 +20,8 @@ export type FilePathPatternContext = {
     | '.mjs';
   componentFormat?: 'ts' | 'cjs' | 'esm' | 'md' | 'yaml';
 
+  /** Name of the component, as it is exported. */
+  componentName?: string;
   componentFileName?: string;
   componentDirPath?: string;
 };

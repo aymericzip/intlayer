@@ -27,12 +27,10 @@ const componentCode = `export const Home = () => <h1>Hello world</h1>;`;
 
 const configuration = {
   internationalization: { locales: ['en', 'fr'], defaultLocale: 'en' },
-  content: { fileExtensions: ['.content.ts', '.content.json'] },
+  content: [],
   compiler: {
     enabled: true,
     saveComponents: false,
-    noMetadata: false,
-    dictionaryKeyPrefix: '',
   },
   build: { importMode: 'static' },
   editor: { enabled: false },

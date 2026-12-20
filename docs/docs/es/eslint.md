@@ -334,7 +334,7 @@ export default {
 };
 ```
 
-A diferencia de las otras reglas, esta no puede responder solo a partir del archivo evaluado: un campo no se usa únicamente en relación con todo el proyecto. En la primera declaración de contenido de una ejecución de lint, carga tu configuración de Intlayer, busca los archivos fuente que declara dicha configuración (`build.traversePattern`, `compiler.transformPattern`) y ejecuta el mismo analizador de uso que alimenta `@intlayer/lsp` y el tachado de "no utilizado" en la extensión de VS Code. El resultado se almacena en caché durante `cacheTtl` milisegundos, por lo que el escaneo ocurre una vez por ejecución en lugar de una vez por archivo.
+A diferencia de las demás reglas, esta no puede responder a partir del archivo que tiene delante: un campo solo está sin usar en relación con todo el proyecto. En la primera declaración de contenido de una ejecución del lint, carga tu configuración de Intlayer, recorre los archivos fuente que declara esa configuración (`build.traversePattern`, los globs `code` de las reglas de contenido) y ejecuta el mismo analizador de uso que emplean `@intlayer/lsp` y el tachado "unused" de la extensión de VS Code. El resultado se guarda en caché durante `cacheTtl` milisegundos, así que el escaneo se hace una vez por ejecución y no una vez por archivo.
 
 **Opciones**
 

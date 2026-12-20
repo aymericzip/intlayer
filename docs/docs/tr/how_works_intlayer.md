@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-12-16
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer nasıl çalışır: mimari genel bakış"
 description: Intlayer'ın dahili olarak nasıl çalıştığını öğrenin. Intlayer'ı güçlü kılan mimari ve bileşenleri anlayın.
@@ -15,6 +15,9 @@ slugs:
   - concept
   - how-works-intlayer
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Mesaj dosyaları içerik kurallarıyla okunur, sync eklentileri kullanımdan kaldırıldı"
   - version: 9.11.0
     date: 2026-12-12
     changes: "Kullanımdan kaldırılan `getIntlayerAsync` yerine `await getIntlayer` kullan"
@@ -496,18 +499,7 @@ Create React App tabanlı uygulama ile Intlayer'ı entegre etmek için `react-sc
 
 Eklentiler, yapılandırma dosyanızın `plugins` alanına eklenir.
 
-<Tabs group="plugins">
-  <Tab label="@intlayer/sync-json-plugin" value="sync-json-plugin">
-
-`@intlayer/sync-json-plugin` paketi, JSON çeviri dosyalarınızı Intlayer sözlükleriyle senkronize tutar. [sync JSON eklentisine](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/plugins/sync-json.md) bakın.
-
-  </Tab>
-  <Tab label="@intlayer/sync-po-plugin" value="sync-po-plugin">
-
-`@intlayer/sync-po-plugin` paketi aynısını gettext `.po` dosyaları için yapar. [sync PO eklentisine](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/plugins/sync-po.md) bakın.
-
-  </Tab>
-</Tabs>
+Eklentiler sözlük build'ine bağlanır. JSON veya PO mesaj dosyalarını (next-intl, i18next, vue-i18n, react-intl, Lingui) okumak artık eklenti gerektirmez: bunları [içerik kurallarıyla](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) tanımlayın. `@intlayer/sync-json-plugin` ve `@intlayer/sync-po-plugin` paketleri v10'da kullanımdan kaldırıldı.
 
 ## Akıllı dokümantasyonumuzla sohbet edin
 

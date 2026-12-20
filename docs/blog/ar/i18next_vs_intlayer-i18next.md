@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-10-08
+updatedAt: 2026-12-19
 priority: 8
 title: "مقارنة i18next مقابل @intlayer/i18next: نفس واجهة البرمجة (API)، وحزمة برمجية مختلفة تماماً"
 description: "تطبيق React أو Next.js يحتفظ باستدعاءات i18next التي تخدمها محوّلات @intlayer/i18next. قياس JavaScript لكل صفحة وحجم المكوّنات والتسرّب."
@@ -48,7 +48,7 @@ author: aymericzip
 تحافظ المحولات على نفس واجهة البرمجة وتستبدل الكائن العام:
 
 1. **الأسماء المستعارة للاستيراد (Import Aliasing).** تقوم `createNextI18nPlugin()` من حزمة `@intlayer/next-i18next/plugin` (أو `withI18next`) بتغليف `withIntlayer` وإضافة أسماء مستعارة لـ Webpack / Turbopack بحيث يتم توجيه استيرادات `next-i18next` و `react-i18next` و `i18next` إلى نظيراتها في `@intlayer/*`. وفي Vite، تؤدي `reactI18nextVitePlugin()` من حزمة `@intlayer/react-i18next/plugin` نفس الغرض. لا حاجة لتغيير أي عبارة استيراد.
-2. **اعتماد JSON كمصدر وحيد للحقيقة.** يقرأ ملحق `syncJSON` ملفاتك الحالية `locales/{lng}/{ns}.json` مع إعداد `format: "i18next"` (بحيث يتم تحليل `{{name}}` وتداخل `$t()` وصيغ `_one` / `_other` وسياقات النصوص بدقة) ويكتب الترجمات مرة أخرى عندما تقوم واجهة الأوامر CLI أو نظام إدارة المحتوى CMS بتحديثها.
+2. **JSON كمصدر للحقيقة.** تقرأ قاعدة محتوى ملفات `locales/{lng}/{ns}.json` الحالية باستخدام `format: "i18next"` (فيتم تحليل `{{name}}` وتداخل `$t()` و`_one` / `_other` ولواحق السياق بشكل صحيح)، وتكتب الترجمات مرة أخرى عندما يحدّثها CLI أو CMS.
 3. **الربط عند نقطة الاستدعاء.** تقوم مرحلة التحسين في Intlayer بإعادة كتابة `useTranslation("about")` لتصبح استدعاءً يستلم مباشرة قاموس `about` في اللغة النشطة. يتوقف المكون تماماً عن الوصول إلى المخزن العام.
 
 ```tsx fileName="components/About.tsx"
@@ -77,20 +77,20 @@ const About = () => {
 
 | واجهة برمجة `i18next`                                                           | مع حزم `@intlayer/*`                                                                                           |
 | ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `useTranslation("ns")`, `useTranslation("ns", { keyPrefix })`                   | ✅ تم الاحتفاظ بها. مرتبطة بقاموس `ns` وقت البناء؛ ومفحوصة الأنواع وفق محتواك                                  |
-| `t("key", { name })`, `{{interpolation}}`, تداخل `$t(key)`                      | ✅ تم الاحتفاظ بها                                                                                             |
-| صيغ الجمع `key_one` / `key_other`, سياق `key_male`, `returnObjects`             | ✅ تم الاحتفاظ بها. تُحسب صيغ الجمع باستخدام `Intl.PluralRules`                                                |
-| `<Trans>` مع `components`، والوسوم المرقمة `<1>...</1>`، و `values`             | ✅ تم الاحتفاظ بها                                                                                             |
-| `withTranslation`, `Translation`, `I18nContext`                                 | ✅ تم الاحتفاظ بها                                                                                             |
-| `i18n.changeLanguage()`, `i18n.language`, `i18n.dir()`, `on("languageChanged")` | ✅ تم الاحتفاظ بها. تقود `changeLanguage` لغة Intlayer                                                         |
-| `getFixedT(lng, ns, keyPrefix)`, `i18n.exists()`, `hasLoadedNamespace()`        | ✅ تم الاحتفاظ بها                                                                                             |
-| `i18n.use(Backend).use(LanguageDetector).init({...})`                           | ⚠️ تقوم `use()` باستدعاء `init` للملحق ثم تنتهي؛ لا يوجد شيء لتحميله أو اكتشافه في الخلفيات                    |
+| `useTranslation("ns")`, `useTranslation("ns", { keyPrefix })`                   | ✅ تم الاحتفاظ بها. مرتبطة بقاموس `ns` وقت البناء؛ ومفحوصة الأنواع وفق محتواك                                    |
+| `t("key", { name })`, `{{interpolation}}`, تداخل `$t(key)`                      | ✅ تم الاحتفاظ بها                                                                                              |
+| صيغ الجمع `key_one` / `key_other`, سياق `key_male`, `returnObjects`             | ✅ تم الاحتفاظ بها. تُحسب صيغ الجمع باستخدام `Intl.PluralRules`                                                  |
+| `<Trans>` مع `components`، والوسوم المرقمة `<1>...</1>`، و `values`             | ✅ تم الاحتفاظ بها                                                                                              |
+| `withTranslation`, `Translation`, `I18nContext`                                 | ✅ تم الاحتفاظ بها                                                                                              |
+| `i18n.changeLanguage()`, `i18n.language`, `i18n.dir()`, `on("languageChanged")` | ✅ تم الاحتفاظ بها. تقود `changeLanguage` لغة Intlayer                                                          |
+| `getFixedT(lng, ns, keyPrefix)`, `i18n.exists()`, `hasLoadedNamespace()`        | ✅ تم الاحتفاظ بها                                                                                              |
+| `i18n.use(Backend).use(LanguageDetector).init({...})`                           | ⚠️ تقوم `use()` باستدعاء `init` للملحق ثم تنتهي؛ لا يوجد شيء لتحميله أو اكتشافه في الخلفيات                     |
 | `init({ resources })`, `addResourceBundle()`                                    | ⚠️ يتم **تجاهل** `resources` مع إظهار تحذير في بيئة التطوير؛ احذف استيرادات JSON للحصول على فوائد تصغير الحزمة |
 | `I18nextProvider i18n={i18n}`                                                   | ⚠️ تقوم بتصيير `IntlayerProvider`؛ ويتم تجاهل خاصية `i18n`. في App Router، مرر اللغة مباشرة (انظر أدناه)       |
-| `serverSideTranslations(locale, ["common"])` (next-i18next)                     | ⚠️ تعيد الهيكل المتوقع ولا تقوم بتحميل أي شيء. آمنة للإبقاء، وآمنة للحذف                                       |
-| `appWithTranslation(App)` (next-i18next)                                        | ✅ تم الاحتفاظ بها                                                                                             |
-| `next-i18next.config.js`                                                        | ⚠️ لا يتم قراءتها. يتم ضبط اللغات في ملف `intlayer.config.ts`                                                  |
-| استدعاء `useTranslation()` البسيط بدون مساحة أسماء                              | ✅ يعمل بالاعتماد على قاموس `translation` الكامل للملف (`splitKeys: false`)                                    |
+| `serverSideTranslations(locale, ["common"])` (next-i18next)                     | ⚠️ تعيد الهيكل المتوقع ولا تقوم بتحميل أي شيء. آمنة للإبقاء، وآمنة للحذف                                         |
+| `appWithTranslation(App)` (next-i18next)                                        | ✅ تم الاحتفاظ بها                                                                                              |
+| `next-i18next.config.js`                                                        | ⚠️ لا يتم قراءتها. يتم ضبط اللغات في ملف `intlayer.config.ts`                                                   |
+| استدعاء `useTranslation()` البسيط بدون مساحة أسماء                              | ✅ يعمل بالاعتماد على قاموس `translation` الكامل للملف (`splitKeys: false`)                                     |
 
 ## اختبار الأداء المقارن
 
@@ -118,17 +118,17 @@ const About = () => {
 
 <I18nBenchmark framework="nextjs" packages="next-i18next,@intlayer/next-i18next,next-intlayer" vertical/>
 
-| الإعداد                      | الاستراتيجية   | حجم المكتبة (gz) | متوسط JS للصفحة (gz) | تسريب اللغات | تسريب الصفحات | متوسط المكون (gz) | تفاعلية E2E |     الترطيب |
+| الإعداد                       | الاستراتيجية    | حجم المكتبة (gz) | متوسط JS للصفحة (gz) | تسريب اللغات | تسريب الصفحات | متوسط المكون (gz) | تفاعلية E2E |     الترطيب |
 | ---------------------------- | -------------- | ---------------: | -------------------: | -----------: | ------------: | ----------------: | ----------: | ----------: |
-| **الأساس** (بدون i18n)       | -              |           0.0 KB |             141.0 KB |         0.0% |          0.0% |            0.9 KB |     13.4 ms |     11.8 ms |
+| **الأساس** (بدون i18n)        | -              |           0.0 KB |             141.0 KB |         0.0% |          0.0% |            0.9 KB |     13.4 ms |     11.8 ms |
 | `next-i18next`               | static         |          19.7 KB |             218.5 KB |         0.0% |         89.8% |           78.5 KB |     16.4 ms |     15.6 ms |
 | `next-i18next`               | dynamic        |          19.7 KB |             169.5 KB |        50.0% |         89.8% |           26.1 KB |     15.4 ms |     27.7 ms |
 | `next-i18next`               | scoped-static  |          19.7 KB |             220.1 KB |         0.0% |         89.8% |           78.9 KB |     16.4 ms |     14.7 ms |
 | `next-i18next`               | scoped-dynamic |          19.7 KB |             163.4 KB |         0.0% |          0.0% |           27.1 KB |     15.9 ms |     15.1 ms |
 | **`@intlayer/next-i18next`** | static         |       **9.4 KB** |         **150.7 KB** |     **0.0%** |      **0.0%** |        **9.7 KB** | **10.7 ms** | **11.3 ms** |
 | **`@intlayer/next-i18next`** | dynamic        |       **9.4 KB** |         **150.7 KB** |     **0.0%** |      **0.0%** |        **9.7 KB** | **11.9 ms** | **10.6 ms** |
-| `next-intlayer` (الأصلي)     | static         |           5.5 KB |             141.3 KB |         0.0% |          0.0% |            8.5 KB |     15.5 ms |     16.9 ms |
-| `next-intlayer` (الأصلي)     | dynamic        |           5.5 KB |             141.3 KB |         0.0% |          0.0% |            6.9 KB |     15.3 ms |     15.9 ms |
+| `next-intlayer` (الأصلي)      | static         |           5.5 KB |             141.3 KB |         0.0% |          0.0% |            8.5 KB |     15.5 ms |     16.9 ms |
+| `next-intlayer` (الأصلي)      | dynamic        |           5.5 KB |             141.3 KB |         0.0% |          0.0% |            6.9 KB |     15.3 ms |     15.9 ms |
 
 **قراءة البيانات وتحليلها**
 
@@ -153,11 +153,11 @@ style="border:none;"
 
 بالنسبة لـ Vite و TanStack Start، يقيس الاختبار `react-i18next` العادي مقابل `intlayer`:
 
-| المكتبة                | الاستراتيجية | حجم المكتبة (gz) | متوسط JS للصفحة (gz) | تسريب اللغات | تسريب الصفحات | متوسط المكون (gz) | تفاعلية E2E | الترطيب |
-| ---------------------- | ------------ | ---------------: | -------------------: | -----------: | ------------: | ----------------: | ----------: | ------: |
-| **الأساس** (بدون i18n) | -            |           0.0 KB |             111.0 KB |         0.0% |          0.0% |            0.7 KB |      8.1 ms | 21.6 ms |
-| `react-i18next`        | dynamic      |          18.4 KB |             136.4 KB |        23.1% |         89.8% |           24.8 KB |    123.1 ms | 32.9 ms |
-| **`intlayer`**         | dynamic      |       **5.0 KB** |         **118.6 KB** |     **0.0%** |      **0.0%** |        **6.3 KB** |  **3.6 ms** | 14.1 ms |
+| المكتبة               | الاستراتيجية | حجم المكتبة (gz) | متوسط JS للصفحة (gz) | تسريب اللغات | تسريب الصفحات | متوسط المكون (gz) | تفاعلية E2E | الترطيب |
+| --------------------- | ----------- | ---------------: | -------------------: | -----------: | ------------: | ----------------: | ----------: | ------: |
+| **الأساس** (بدون i18n) | -           |           0.0 KB |             111.0 KB |         0.0% |          0.0% |            0.7 KB |      8.1 ms | 21.6 ms |
+| `react-i18next`       | dynamic     |          18.4 KB |             136.4 KB |        23.1% |         89.8% |           24.8 KB |    123.1 ms | 32.9 ms |
+| **`intlayer`**        | dynamic     |       **5.0 KB** |         **118.6 KB** |     **0.0%** |      **0.0%** |        **6.3 KB** |  **3.6 ms** | 14.1 ms |
 
 <ClickToOpenIframe
 src="https://intlayer.org/markdown?url=https%3A%2F%2Fraw.githubusercontent.com%2Fintlayer-org%2Fbenchmark-i18n%2Fmain%2Freport%2Fscripts%2Fsummarize-tanstack.md"
@@ -198,11 +198,11 @@ style="border:none;"
 
 ![Theoretical content leakage by architecture](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
 
-**مع `@intlayer/next-i18next`**، يتم الربط مباشرة بالقاموس. يقوم ملحق `syncJSON` بتحويل كل ملف مساحة أسماء إلى قاموس مخصص؛ وتمرر مرحلة التحسين للمكون القاموس المعني مباشرة في صورة استيراد يستطيع مجمع الحزم تتبعه وتقسيمه لكل صفحة ولكل لغة بدقة.
+**مع `@intlayer/next-i18next`** يكون الـ binding هو القاموس. تحوّل قاعدة المحتوى كل ملف namespace إلى قاموس؛ وتمرّر خطوة التحسين إلى المكوّن القاموس الذي يسمّيه، كـ import يمكن للـ bundler تتبّعه وتقسيمه حسب الصفحة واللغة.
 
 ```bash
 .
-├── intlayer.config.ts                # syncJSON({ format: "i18next", source: ... })
+├── intlayer.config.ts                # content: { format: "i18next" }
 ├── public/locales
 │   ├── en/translation.json           # بدون تغيير، يظل المصدر الحقيقي
 │   └── fr/translation.json
@@ -235,14 +235,13 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-يكتشف الأمر وجود `i18next` / `react-i18next` / `next-i18next`، ويثبت `intlayer` وحزمة إطار العمل المعنية (`next-intlayer` أو `react-intlayer`) ومحول `@intlayer/*` المناسب مع ملحق `@intlayer/sync-json-plugin`، ويجهز إعدادات `intlayer.config.ts`. احتفظ بالحزم الأصلية مثبتة لديك، لأنها توفر تعريفات TypeScript وتعمل كاعتماديات نظيرة.
+يكتشف الأمر `i18next` / `react-i18next` / `next-i18next`، ويثبّت `intlayer` وحزمة إطار العمل (`next-intlayer` أو `react-intlayer`) ومحوّل `@intlayer/*` المطابق، ويملأ `intlayer.config.ts` مسبقًا. أبقِ الحزم الأصلية مثبّتة: فهي peer dependencies وتوفّر الأنواع.
 
 </Step>
 <Step number={2} title="توجيه Intlayer إلى ملفات الترجمة الحالية">
 
 ```ts fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
@@ -253,14 +252,13 @@ const config: IntlayerConfig = {
     importMode: "dynamic",
     format: "i18next",
   },
-  plugins: [
-    syncJSON({
+  content: [
+    {
       // نمط i18next: يدعم {{name}} و $t(key) وصيغ الجمع _one / _other والسياق
       format: "i18next",
       // ملف لكل مساحة أسماء: `useTranslation("about")` ← about.json
-      source: ({ locale, key }) => `./public/locales/${locale}/${key}.json`,
-      location: "public/locales",
-    }),
+      content: ({ locale, key }) => `./public/locales/${locale}/${key}.json`,
+    },
   ],
 };
 
@@ -328,14 +326,14 @@ export default defineConfig({
 
 ### ما يمكنك حذفه بعد الانتهاء
 
-| الملف / النمط                                          | السبب                                                                                    |
-| ------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
-| `resources: { en, fr, ... }` واستيرادات JSON           | يتم تجاهلها بواسطة المحول؛ ومن هنا جاءت إزالة الـ 68 كيلوبايت الفائضة                    |
-| `i18next-http-backend`, `i18next-resources-to-backend` | لم يعد هناك شيء لجلبه في وقت التشغيل عبر الشبكة                                          |
+| الملف / النمط                                          | السبب                                                                                   |
+| ------------------------------------------------------ | --------------------------------------------------------------------------------------- |
+| `resources: { en, fr, ... }` واستيرادات JSON           | يتم تجاهلها بواسطة المحول؛ ومن هنا جاءت إزالة الـ 68 كيلوبايت الفائضة                   |
+| `i18next-http-backend`, `i18next-resources-to-backend` | لم يعد هناك شيء لجلبه في وقت التشغيل عبر الشبكة                                         |
 | `i18next-browser-languagedetector`                     | أصبح اكتشاف اللغة يدار عبر توجيه Intlayer (بادئة الرابط، ملفات تعريف الارتباط، الترويسة) |
-| استدعاء `serverSideTranslations()` في `getStaticProps` | يعيد كائناً فارغاً؛ وجوده غير ضار لكنه غير ضروري                                         |
-| `next-i18next.config.js`                               | لا يتم قراءته؛ تُدار اللغات مركزياً في `intlayer.config.ts`                              |
-| قوائم `ns: [...]` المحددة لكل صفحة                     | يحدد المترجم مساحات الأسماء المطلوبة لكل مكون تلقائياً                                   |
+| استدعاء `serverSideTranslations()` في `getStaticProps` | يعيد كائناً فارغاً؛ وجوده غير ضار لكنه غير ضروري                                          |
+| `next-i18next.config.js`                               | لا يتم قراءته؛ تُدار اللغات مركزياً في `intlayer.config.ts`                                |
+| قوائم `ns: [...]` المحددة لكل صفحة                     | يحدد المترجم مساحات الأسماء المطلوبة لكل مكون تلقائياً                                    |
 
 ### ما تكسبه بجانب تقليص الحجم
 
@@ -380,18 +378,18 @@ export default defineConfig({
 
 بعيداً عن حجم البايتات، إليك ما يقدمه كل خيار:
 
-| الميزة                                                       | `i18next` / `react-i18next` / `next-i18next` | محولات `@intlayer/*`                      | Intlayer الأصلي                |
+| الميزة                                                       | `i18next` / `react-i18next` / `next-i18next` | محولات `@intlayer/*`                       | Intlayer الأصلي                 |
 | ------------------------------------------------------------ | -------------------------------------------- | ----------------------------------------- | ------------------------------ |
 | **استدعاءات `t()` و `useTranslation` و `<Trans>` الخاصة بك** | ✅                                           | ✅ دون تغيير                              | ❌ منقولة إلى `useIntlayer`    |
 | **حجم وقت التشغيل (gzip, Next.js)**                          | 19.7 KB                                      | 9.4 KB                                    | 5.5 KB                         |
-| **تسريب الصفحات الأخرى دون namespaces يدوية**                | ~90%                                         | 0%                                        | 0%                             |
-| **مفاتيح مُنمّطة**                                           | ⚠️ تعريف يدوي                                | ✅ من القواميس المُجمّعة                  | ✅ مُولّدة تلقائياً            |
-| **الـ backends والإضافات وقت التشغيل**                       | ✅ منظومة إضافات كاملة                       | ❌ غير فعّالة                             | ❌ غير مطبّق، استخدم الـ CMS   |
+| **تسريب الصفحات الأخرى دون namespaces يدوية**                 | ~90%                                         | 0%                                        | 0%                             |
+| **مفاتيح مُنمّطة**                                             | ⚠️ تعريف يدوي                                | ✅ من القواميس المُجمّعة                    | ✅ مُولّدة تلقائياً               |
+| **الـ backends والإضافات وقت التشغيل**                        | ✅ منظومة إضافات كاملة                       | ❌ غير فعّالة                              | ❌ غير مطبّق، استخدم الـ CMS    |
 | **المحتوى بجانب المكونات**                                   | ❌ JSON مركزي                                | ⚠️ JSON، ويمكن أن يتعايش مع `.content.ts` | ✅ `.content.ts` بجانب كل مكون |
 | **الترجمات المفقودة في CI**                                  | ⚠️ غير مدمج                                  | ✅ `npx intlayer test`                    | ✅ `npx intlayer test`         |
-| **الترجمة بالذكاء الاصطناعي**                                | ❌ لا                                        | ✅ `npx intlayer fill`                    | ✅ `npx intlayer fill`         |
+| **الترجمة بالذكاء الاصطناعي**                                 | ❌ لا                                         | ✅ `npx intlayer fill`                    | ✅ `npx intlayer fill`         |
 | **المحرر المرئي / CMS**                                      | ❌ عبر منصات خارجية                          | ✅ على نفس ملفات JSON                     | ✅ نعم                         |
-| **المنظومة / المجتمع**                                       | ✅ كبير جداً                                 | ⚠️ أصغر، وينمو بسرعة                      | ⚠️ أصغر، وينمو بسرعة           |
+| **المنظومة / المجتمع**                                       | ✅ كبير جداً                                  | ⚠️ أصغر، وينمو بسرعة                      | ⚠️ أصغر، وينمو بسرعة           |
 
 > أحجام وقت التشغيل مأخوذة من اختبار Next.js الموصوف أعلاه.
 
@@ -436,7 +434,7 @@ export default defineConfig({
 
 <Question title="ماذا لو كنت أستخدم ملف translation.json واحدًا لكل لغة؟">
 
-اضبط `splitKeys: false` في ملحق `syncJSON`. يظل الملف بأكمله قاموسًا واحدًا ويستمر استدعاء `useTranslation()` البسيط في التحليل عليه.
+عيّن `splitKeys: false` في قاعدة المحتوى. يبقى الملف بأكمله قاموسًا واحدًا، ويستمر `useTranslation()` دون وسيط في الحلّ منه.
 
 </Question>
 
@@ -448,7 +446,7 @@ export default defineConfig({
 
 <Question title="هل يمكن للمترجمين مواصلة العمل بالطريقة التي يعملون بها اليوم؟">
 
-نعم. يظل `locales/{lng}/{ns}.json` هو المصدر الوحيد للحقيقة: يقرأه `syncJSON` بلهجة i18next ويكتب الترجمات مرة أخرى عندما يقوم CLI أو CMS بتحديثها.
+نعم. يبقى `locales/{lng}/{ns}.json` مصدر الحقيقة: تقرأه قاعدة المحتوى بلهجة i18next وتكتب الترجمات مرة أخرى عندما يحدّثها CLI أو CMS.
 
 </Question>
 

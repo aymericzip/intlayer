@@ -334,7 +334,7 @@ export default {
 };
 ```
 
-अन्य नियमों के विपरीत, यह नियम केवल सामने की फ़ाइल से निर्णय नहीं ले सकता, एक फ़ील्ड केवल पूरे प्रोजेक्ट के सापेक्ष ही अप्रयुक्त होती है। लिंट रन की पहली सामग्री घोषणा पर यह आपके Intlayer कॉन्फ़िगरेशन को लोड करता है, उन सोर्स फ़ाइलों को स्कैन करता है जिन्हें वह कॉन्फ़िगरेशन घोषित करता है (`build.traversePattern`, `compiler.transformPattern`) और उसी उपयोग विश्लेषक को चलाता है जो `@intlayer/lsp` और VS Code एक्सटेंशन में "अप्रयुक्त" स्ट्राइकथ्रू को शक्ति प्रदान करता है। परिणाम को `cacheTtl` मिलीसेकंड के लिए कैश किया जाता है, इसलिए स्कैन प्रत्येक फ़ाइल के बजाय प्रति रन एक बार होता है।
+बाकी rules के विपरीत, यह rule केवल सामने की फ़ाइल से फ़ैसला नहीं कर सकता: कोई field केवल पूरे प्रोजेक्ट के सापेक्ष ही unused होता है। Lint run के पहले content declaration पर, यह आपकी Intlayer configuration लोड करता है, उस configuration में declare की गई source फ़ाइलों (`build.traversePattern`, content rules के `code` globs) को glob करता है, और वही usage analyzer चलाता है जो `@intlayer/lsp` और VS Code extension के "unused" strikethrough को चलाता है। परिणाम `cacheTtl` milliseconds के लिए cache होता है, इसलिए scan हर फ़ाइल पर नहीं, हर run में एक बार होता है।
 
 **विकल्प**
 

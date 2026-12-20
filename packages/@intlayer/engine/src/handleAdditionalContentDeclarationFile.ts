@@ -1,8 +1,10 @@
 import { getAppLogger } from '@intlayer/config/logger';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import { buildDictionary } from './buildIntlayerDictionary/buildIntlayerDictionary';
+import { runAfterBuild } from './catalog/runAfterBuild';
 import { createDictionaryEntryPoint } from './createDictionaryEntryPoint/createDictionaryEntryPoint';
 import { createModuleAugmentation, createTypes } from './createType/index';
+import { formatDictionaries } from './formatDictionary';
 import { loadLocalDictionaries } from './loadDictionaries/loadLocalDictionaries';
 import { formatPath } from './utils/formatter';
 
@@ -17,7 +19,9 @@ export const handleAdditionalContentDeclarationFile = async (
     isVerbose: true,
   });
 
-  const localeDictionaries = await loadLocalDictionaries(filePath, config);
+  const localeDictionaries = await formatDictionaries(
+    await loadLocalDictionaries(filePath, config)
+  );
 
   const dictionariesOutput = await buildDictionary(localeDictionaries, config);
 
@@ -39,17 +43,5 @@ export const handleAdditionalContentDeclarationFile = async (
     isVerbose: true,
   });
 
-  // Plugin transformation
-  // Allow plugins to post-process the final build output (e.g., write back ICU JSON)
-  for await (const plugin of config.plugins ?? []) {
-    const { unmergedDictionaries, mergedDictionaries } = dictionariesOutput;
-
-    await plugin.afterBuild?.({
-      dictionaries: {
-        unmergedDictionaries,
-        mergedDictionaries,
-      },
-      configuration: config,
-    });
-  }
+  await runAfterBuild(dictionariesOutput, config);
 };

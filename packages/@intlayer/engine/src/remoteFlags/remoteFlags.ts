@@ -42,7 +42,7 @@ export const toRemoteFlagDefinition = (
       rules.push({
         kind: 'experiment',
         experiment: rule.experimentKey,
-        arms: rule.arms,
+        arms: rule.arms.map(({ value, weight }) => ({ value, weight })),
         ...(rule.allocation === undefined
           ? {}
           : { allocation: rule.allocation }),
