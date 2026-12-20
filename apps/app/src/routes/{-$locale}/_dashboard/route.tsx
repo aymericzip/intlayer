@@ -468,9 +468,9 @@ function DashboardLayout() {
             handlePosition="left"
             style={false}
             className={cn(
-              'md:min-w-2',
               activePanel !== null &&
-                'max-md:absolute! max-md:inset-y-0 max-md:inset-e-0 max-md:z-50 max-md:w-full! max-md:max-w-none!'
+                'border-s border-neutral/20 max-md:absolute! max-md:inset-y-0 max-md:inset-e-0 max-md:z-50 max-md:w-full! max-md:max-w-none! md:min-w-2',
+              activePanel === null && 'overflow-hidden'
             )}
           >
             <aside

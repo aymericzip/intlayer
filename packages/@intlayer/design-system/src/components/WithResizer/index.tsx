@@ -378,7 +378,7 @@ export const WithResizer: FC<PropsWithChildren<WithResizerProps>> = ({
         aria-hidden="true"
         className={cn(
           'pointer-events-none absolute inset-0 transition-colors',
-          handlePosition === 'right' ? 'border-s' : 'border-e',
+          handlePosition === 'right' && 'border-s',
           isResizing ? 'border-ring bg-muted' : 'border-border bg-card'
         )}
       />
