@@ -11,9 +11,9 @@
  */
 import { logger } from '@logger';
 import { processDatabaseStorage } from '@services/database/databaseStorageReconciliation.service';
-import { getMongoDBUri } from '@utils/mongoDB/getMongoDBUri';
+import { connectMongoDB } from '@utils/mongoDB/connectMongoDB';
 import dotenv from 'dotenv';
-import { connect, disconnect } from 'mongoose';
+import { disconnect } from 'mongoose';
 
 const environment = process.env.NODE_ENV || 'development';
 
@@ -29,7 +29,7 @@ dotenv.config({
 
 /** Runs the job once and returns the process exit code. */
 const runJob = async (): Promise<number> => {
-  await connect(getMongoDBUri());
+  await connectMongoDB();
 
   try {
     const reports = await processDatabaseStorage();
