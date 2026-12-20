@@ -363,10 +363,48 @@ export const WithResizer: FC<PropsWithChildren<WithResizerProps>> = ({
     [getIsHandleOnPhysicalLeft, maxWidth, minWidth, width]
   );
 
+  const handle = (
+    <div
+      role="presentation"
+      className={cn(
+        'relative z-10 h-full w-5 shrink-0',
+        isOpen !== false ? 'cursor-ew-resize' : 'cursor-default'
+      )}
+      onMouseDown={startResizing}
+      onTouchStart={startResizing}
+      onDoubleClick={handleDoubleClick}
+    >
+      <span
+        aria-hidden="true"
+        className={cn(
+          'pointer-events-none absolute inset-0 transition-colors',
+          handlePosition === 'right' ? 'border-s' : 'border-e',
+          isResizing ? 'border-ring bg-muted' : 'border-border bg-card'
+        )}
+      />
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 flex items-center justify-center"
+      >
+        <span className="grid grid-cols-2 gap-[3px]">
+          {Array.from({ length: 8 }).map((_, index) => (
+            <span
+              key={index}
+              className={cn(
+                'size-1 rounded-full transition-colors',
+                isResizing ? 'bg-foreground' : 'bg-muted-foreground'
+              )}
+            />
+          ))}
+        </span>
+      </span>
+    </div>
+  );
+
   return (
     <div
       className={cn(
-        'relative size-full max-w-[80%] shrink-0',
+        'relative flex size-full max-w-[80%] shrink-0',
         style && (handlePosition === 'right' ? 'border-e-2' : 'border-s-2'),
         style &&
           'border-neutral-200 transition active:border-neutral-400 dark:border-neutral-950 dark:active:border-neutral-600',
@@ -386,27 +424,16 @@ export const WithResizer: FC<PropsWithChildren<WithResizerProps>> = ({
       role="slider"
       tabIndex={0}
     >
-      {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- This div stops event propagation to prevent content clicks from triggering resize */}
+      {handlePosition === 'left' ? handle : null}
       <div
         role="presentation"
-        className="absolute inset-s-0 top-0 size-full cursor-default overflow-hidden"
+        className="relative min-w-0 flex-1 cursor-default overflow-hidden"
         onMouseDown={(e) => e.stopPropagation()}
         onTouchStart={(e) => e.stopPropagation()}
       >
         {children}
       </div>
-      {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- Invisible handle strip — owns resize events so content stopPropagation doesn't block them */}
-      <div
-        role="presentation"
-        className={cn(
-          'absolute top-0 z-10 h-full w-3',
-          isOpen !== false ? 'cursor-ew-resize' : 'cursor-default',
-          handlePosition === 'right' ? 'inset-e-0' : 'inset-s-0'
-        )}
-        onMouseDown={startResizing}
-        onTouchStart={startResizing}
-        onDoubleClick={handleDoubleClick}
-      />
+      {handlePosition === 'right' ? handle : null}
     </div>
   );
 };

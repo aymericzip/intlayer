@@ -27,8 +27,8 @@ export const DictionaryListSkeleton: FC<DictionaryListSkeletonProps> = ({
     )}
     {/* Table Skeleton */}
     <div className="flex w-full flex-1 flex-col overflow-x-auto overflow-y-hidden">
-      <div className="mx-10 overflow-hidden rounded-2xl border border-neutral-200 dark:border-neutral-700">
-        <Table className="w-full border-separate border-spacing-0">
+      <div className="mx-10 overflow-hidden rounded-lg border border-neutral-200 dark:border-neutral-700">
+        <Table className="w-full border-separate border-spacing-0 rounded-lg!">
           <thead>
             <tr className="border-b border-neutral-200 dark:border-neutral-700">
               <th className="px-4 py-3">

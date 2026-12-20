@@ -87,9 +87,15 @@ const DataTableComponent = <TData extends RowData>({
           ))}
         </ResponsiveCardGrid>
       ) : (
-        <div className="mx-10 overflow-hidden rounded-2xl border border-neutral-200 bg-card/20 dark:border-neutral-700">
+        <div className="mx-10 overflow-hidden rounded-lg border border-neutral-200 bg-card/20 dark:border-neutral-700">
           <div className="overflow-x-auto">
-            <Table className={cn(DATA_TABLE_CLASS_NAMES.table, className)}>
+            <Table
+              className={cn(
+                DATA_TABLE_CLASS_NAMES.table,
+                'rounded-lg! [&_tbody_tr:last-child_td:first-child]:rounded-es-lg! [&_tbody_tr:last-child_td:last-child]:rounded-ee-lg! [&_thead_tr:first-child_th:first-child]:rounded-ss-lg! [&_thead_tr:first-child_th:last-child]:rounded-se-lg!',
+                className
+              )}
+            >
               <thead>
                 {table.getHeaderGroups().map((headerGroup) => (
                   <tr

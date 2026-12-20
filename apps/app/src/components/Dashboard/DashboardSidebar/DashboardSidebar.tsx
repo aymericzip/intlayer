@@ -39,7 +39,6 @@ import {
 } from 'framer-motion';
 import { getPathWithoutLocale } from 'intlayer';
 import {
-  ArrowLeftToLine,
   BarChart3,
   Book,
   Building2,
@@ -56,6 +55,8 @@ import {
   LayoutDashboard,
   type LucideIcon,
   MessageSquare,
+  PanelLeftClose,
+  PanelLeftOpen,
   Pencil,
   PenTool,
   Pin,
@@ -352,16 +353,9 @@ export const groupFlatItemsBySection = (
 
 /** Horizontal offset (px) of the level 2+ branch from the level 1 trunk */
 const TREE_NESTED_BRANCH_OFFSET = 24;
-/** Corner radius (px) of the branch elbow */
-const TREE_ELBOW_RADIUS = 8;
-/** Horizontal length (px) of the branch, measured from its trunk */
-const TREE_BRANCH_LENGTH = 12;
-/** Path length (px) long enough to reach the row edge; clipped by the svg */
-const TREE_FULL_EXTENT = 999;
 
 type SidebarTreeConnectorProps = {
   level: number;
-  isLastChild: boolean;
   continuationLevels: number[];
 };
 
@@ -376,39 +370,28 @@ type SidebarTreeConnectorProps = {
  */
 const SidebarTreeConnector: FC<SidebarTreeConnectorProps> = ({
   level,
-  isLastChild,
   continuationLevels,
 }) => {
-  const branchX = (level - 1) * TREE_NESTED_BRANCH_OFFSET + 0.5;
-  const elbowPath = [
-    `M${branchX} ${-TREE_FULL_EXTENT}`,
-    `V${-TREE_ELBOW_RADIUS}`,
-    `A${TREE_ELBOW_RADIUS} ${TREE_ELBOW_RADIUS} 0 0 0 ${branchX + TREE_ELBOW_RADIUS} 0`,
-    `H${branchX + TREE_BRANCH_LENGTH}`,
-  ].join(' ');
+  const branchX = (level - 1) * TREE_NESTED_BRANCH_OFFSET;
 
   return (
-    <svg
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-s-4 -top-0.5 h-[calc(100%+4px)] text-neutral opacity-70 rtl:-scale-x-100"
-      fill="none"
-      stroke="currentColor"
-      width={branchX + TREE_BRANCH_LENGTH + 1}
-      strokeWidth={1}
-    >
-      <g style={{ transformBox: 'view-box', transform: 'translateY(50%)' }}>
-        {continuationLevels.map((depth) => (
-          <path
-            key={depth}
-            d={`M${(depth - 1) * TREE_NESTED_BRANCH_OFFSET + 0.5} ${-TREE_FULL_EXTENT} V${TREE_FULL_EXTENT}`}
-          />
-        ))}
-        <path d={elbowPath} />
-        {!isLastChild && (
-          <path d={`M${branchX} ${-TREE_ELBOW_RADIUS} V${TREE_FULL_EXTENT}`} />
-        )}
-      </g>
-    </svg>
+    <>
+      {continuationLevels.map((depth) => (
+        <span
+          key={depth}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 w-px bg-neutral/40"
+          style={{
+            insetInlineStart: 16 + (depth - 1) * TREE_NESTED_BRANCH_OFFSET,
+          }}
+        />
+      ))}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-0 w-px bg-neutral/40"
+        style={{ insetInlineStart: 16 + branchX }}
+      />
+    </>
   );
 };
 
@@ -621,7 +604,6 @@ const SidebarTabItem = forwardRef<HTMLDivElement, SidebarTabItemProps>(
             {!isCollapsed && isChild && (
               <SidebarTreeConnector
                 level={item.level}
-                isLastChild={Boolean(item.isLastChild)}
                 continuationLevels={item.continuationLevels}
               />
             )}
@@ -1099,22 +1081,23 @@ export const DashboardSidebar: FC<DashboardSidebarProps> = ({
 
         <div
           className={cn(
-            'flex w-full pt-2',
+            // Matches the paginated list footer (pt-4 + 38px row + 16px bottom,
+            // plus a 1px tweak) so both bottom dividers line up.
+            'flex w-full border-t border-text/10 pt-4 pb-2.25',
             isCollapsed ? 'justify-center' : 'justify-start'
           )}
         >
           <PopoverStatic identifier="dashboard-nav-collapse" className="w-full">
             <Button
-              Icon={() => (
-                <ArrowLeftToLine
-                  className={cn(
-                    'size-4 transition-transform',
-                    isCollapsed && 'rotate-180'
-                  )}
-                />
-              )}
+              Icon={() =>
+                isCollapsed ? (
+                  <PanelLeftOpen className="size-4" />
+                ) : (
+                  <PanelLeftClose className="size-4" />
+                )
+              }
               className={cn(
-                'w-full text-text/80',
+                'min-h-9.5 w-full text-text/80',
                 isCollapsed && 'justify-center! px-0!'
               )}
               size={isCollapsed ? 'icon-lg' : 'md'}
