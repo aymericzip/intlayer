@@ -12,15 +12,22 @@ import {
 import { ScrollFade } from '@intlayer/design-system/scroll-fade';
 import {
   FileText,
-  Table2,
   type LucideIcon,
   Monitor,
   Moon,
   Search,
   Sun,
+  Table2,
   Tag,
 } from 'lucide-react';
-import { type FC, type MouseEvent, useEffect, useMemo, useState } from 'react';
+import {
+  type FC,
+  type MouseEvent,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useTheme } from '#/providers/ThemeProvider';
 import { Link } from '#components/Link/Link';
@@ -61,6 +68,7 @@ export const GlobalSearch: FC<GlobalSearchProps> = ({ pages }) => {
   const { setTheme } = useTheme();
   const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState('');
+  const inputRef = useRef<HTMLInputElement>(null);
 
   // Capture phase: works while an input has focus, and beats page shortcuts.
   useEffect(() => {
@@ -74,6 +82,32 @@ export const GlobalSearch: FC<GlobalSearchProps> = ({ pages }) => {
     window.addEventListener('keydown', handleKeyDown, true);
     return () => window.removeEventListener('keydown', handleKeyDown, true);
   }, []);
+
+  // The modal portal is still `visibility: hidden` when `autoFocus` fires on
+  // mount, so the focus call is ignored. Retry until the input is focusable.
+  useEffect(() => {
+    if (!isOpen) return;
+
+    let animationFrame: number | undefined;
+    let remainingAttempts = 10;
+
+    const focusInput = () => {
+      const input = inputRef.current;
+      if (!input) return;
+
+      input.focus();
+      if (document.activeElement !== input && remainingAttempts > 0) {
+        remainingAttempts -= 1;
+        animationFrame = requestAnimationFrame(focusInput);
+      }
+    };
+
+    animationFrame = requestAnimationFrame(focusInput);
+
+    return () => {
+      if (animationFrame !== undefined) cancelAnimationFrame(animationFrame);
+    };
+  }, [isOpen]);
 
   const closeSearch = () => {
     setIsOpen(false);
@@ -226,8 +260,7 @@ export const GlobalSearch: FC<GlobalSearchProps> = ({ pages }) => {
         {isOpen && (
           <CommandRoot className="min-h-0 flex-1 gap-2 px-5 pt-6 pb-0">
             <Command.Input
-              // oxlint-disable-next-line jsx-a11y/no-autofocus -- palette opens to type
-              autoFocus
+              ref={inputRef}
               value={search}
               onValueChange={setSearch}
               placeholder={content.placeholder.value}
