@@ -1,6 +1,6 @@
+import { afterEach, describe, expect, it, vi } from 'bun:test';
 import type { QualifiedDictionaryGroup } from '@intlayer/types/dictionary';
 import { get } from 'svelte/store';
-import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@intlayer/config/built', () => {
   const internationalization = { defaultLocale: 'en', locales: ['en', 'fr'] };

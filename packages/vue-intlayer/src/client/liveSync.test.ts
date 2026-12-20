@@ -1,5 +1,5 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
 import type { Dictionary } from '@intlayer/types/dictionary';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   createApp,
   defineComponent,

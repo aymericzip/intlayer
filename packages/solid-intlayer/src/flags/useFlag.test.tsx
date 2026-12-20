@@ -1,6 +1,6 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
 import type { FlagStore } from '@intlayer/core/flags';
-import { render } from 'solid-js/web';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { render } from '@solidjs/web';
 
 const flagStoreReference = vi.hoisted(() => ({
   current: undefined as FlagStore | undefined,

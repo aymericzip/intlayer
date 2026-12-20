@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { DatabaseError } from './DatabaseError';
 import { normalizeTableOptions } from './tableDefinition';
 import {

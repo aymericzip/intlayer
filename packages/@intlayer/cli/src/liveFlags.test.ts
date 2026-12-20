@@ -1,9 +1,9 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { FlagAPI } from '@intlayer/api';
 import type { IntlayerConfig } from '@intlayer/types/config';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { getFlags } = vi.hoisted(() => ({ getFlags: vi.fn() }));
 

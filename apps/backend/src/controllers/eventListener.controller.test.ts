@@ -1,5 +1,5 @@
+import { afterEach, describe, expect, it, vi } from 'bun:test';
 import type { FastifyReply, FastifyRequest } from 'fastify';
-import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { FlagAPI } from '@/types/flag.types';
 import {
   listenChangeSSE,

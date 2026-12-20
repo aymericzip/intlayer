@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import type { ReactiveController, ReactiveControllerHost } from 'lit';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@intlayer/config/built', () => {
   const config = {

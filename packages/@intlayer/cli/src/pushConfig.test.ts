@@ -1,5 +1,5 @@
+import { beforeEach, describe, expect, it, vi } from 'bun:test';
 import type { IntlayerConfig } from '@intlayer/types/config';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { pushConfig } from './pushConfig';
 
 let configuration: Partial<

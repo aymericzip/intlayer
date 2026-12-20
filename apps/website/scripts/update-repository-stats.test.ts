@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { extractComparedNames } from './update-repository-stats.ts';
 
 describe('extractComparedNames', () => {

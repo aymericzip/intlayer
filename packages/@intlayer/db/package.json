@@ -1,6 +1,6 @@
 {
   "name": "@intlayer/db",
-  "version": "9.12.0",
+  "version": "9.13.0-canary.0",
   "private": false,
   "description": "Typed, isomorphic client for Intlayer Database: tables declared in zod, multilingual fields translated by Auto-fill, record variants for A/B tests.",
   "keywords": [
@@ -91,13 +91,13 @@
     "build:ci": "bun --bun tsdown --config tsdown.config.ts",
     "clean": "bun --bun rimraf ./dist .turbo",
     "dev": "bun --bun tsdown --config tsdown.config.ts --watch",
-    "format": "oxfmt --check .",
-    "format:fix": "oxfmt .",
-    "lint": "oxlint .",
-    "lint:fix": "oxlint --fix .",
-    "test": "bun --bun vitest run",
-    "test:watch": "bun --bun vitest",
-    "typecheck": "tsc --noEmit --project tsconfig.types.json"
+    "format": "bun fmt --check",
+    "format:fix": "bun fmt",
+    "lint": "bun lint",
+    "lint:fix": "bun lint --fix",
+    "test": "bun exec 'bun check --no-follow-imports test-d/*.test-d.ts' && bun test --isolate --pass-with-no-tests",
+    "test:watch": "bun test --isolate --watch",
+    "typecheck": "bun check --noEmit --project tsconfig.types.json"
   },
   "dependencies": {
     "@intlayer/api": "workspace:*",
@@ -111,11 +111,10 @@
     "@utils/ts-config": "workspace:*",
     "@utils/ts-config-types": "workspace:*",
     "@utils/tsdown-config": "workspace:*",
-    "rimraf": "6.1.4",
+    "rimraf": "6.1.5",
     "rolldown": "1.3.0",
-    "tsdown": "0.23.10",
-    "typescript": "7.0.2",
-    "vitest": "5.1.2",
+    "tsdown": "0.23.11",
+    "typescript": "7.1.2",
     "zod": "4.6.7"
   },
   "peerDependencies": {

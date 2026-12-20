@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
+import { expect, it, onTestFinished, vi } from 'bun:test';
 import { fireEvent, screen } from '@testing-library/dom';
 import type { ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
-import { expect, it, onTestFinished, vi } from 'vitest';
 import { ProjectCreation } from '../ProjectForm/ProjectCreation';
 import { EnvironmentDropdown } from './EnvironmentDropdown';
 import { OrganizationDropdown } from './OrganizationDropdown';

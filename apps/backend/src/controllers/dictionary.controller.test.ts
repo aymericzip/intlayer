@@ -1,8 +1,8 @@
+import { beforeEach, describe, expect, it, vi } from 'bun:test';
 import { sendDictionaryUpdate } from '@controllers/eventListener.controller';
 import { deleteDictionariesByIds } from '@services/dictionary.service';
 import { hasPermission } from '@utils/permissions';
 import type { FastifyReply } from 'fastify';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { deleteDictionaries } from './dictionary.controller';
 
 vi.mock('@logger', () => ({

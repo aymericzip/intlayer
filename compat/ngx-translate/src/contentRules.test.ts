@@ -1,9 +1,9 @@
 // @vitest-environment node
+import { beforeAll, describe, expect, it, vi } from 'bun:test';
 import { Injector, signal } from '@angular/core';
 import { loadCatalogDictionaries } from '@intlayer/engine/catalog';
 import * as upstream from '@ngx-translate/core';
 import { buildMessageFileDictionaries } from '@utils/compat-api-parity/messageFiles';
-import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 /**
  * End to end: the `src/i18n/{locale}/{key}.json` of ngx-translate, read by a content

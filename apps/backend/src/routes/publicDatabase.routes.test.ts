@@ -1,8 +1,8 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
 import { getTestTableContext } from '@services/database/databaseTestFixtures';
 import type { TableContext } from '@services/database/tableContext';
 import Fastify, { type FastifyInstance } from 'fastify';
 import { Types } from 'mongoose';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { publicDatabaseRoute, publicDatabaseRouter } from './database.routes';
 
 const state = vi.hoisted(() => ({

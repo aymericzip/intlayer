@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'bun:test';
 import { z } from 'zod';
 import { mutation as browserMutation } from '../index.browser';
 import { id } from '../schema/metadata';

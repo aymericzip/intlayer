@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
 import type { McpRequestContext } from '../server/requestContext';
 import { loadServer } from '../server/server';
 import type { ToolResult } from './docs';

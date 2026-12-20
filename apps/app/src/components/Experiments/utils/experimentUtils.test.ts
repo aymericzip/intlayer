@@ -1,5 +1,5 @@
+import { describe, expect, it } from 'bun:test';
 import type { ExperimentAPI } from '@intlayer/backend-contract/experiment';
-import { describe, expect, it } from 'vitest';
 import {
   EMPTY_EXPERIMENT_DRAFT,
   filterExperiments,

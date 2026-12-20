@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'bun:test';
 import { ANALYTICS_CMS_MESSAGE, initAnalytics } from './initAnalytics';
 
 const installAnalyticsPackageMock = vi.hoisted(() =>

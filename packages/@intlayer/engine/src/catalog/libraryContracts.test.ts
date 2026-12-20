@@ -1,3 +1,4 @@
+import { describe, expect, it, vi } from 'bun:test';
 import { existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
@@ -14,7 +15,6 @@ import {
   select,
 } from '@intlayer/core/transpiler';
 import type { DictionaryFormat } from '@intlayer/types/dictionary';
-import { describe, expect, it, vi } from 'vitest';
 import {
   getMessageDialect,
   type MessageDialect,

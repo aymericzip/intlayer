@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'bun:test';
 import { createEndUserTokenProvider, readTokenExpiry } from './endUserToken';
 
 /** Unsigned JWT carrying `payload`: the SDK never verifies tokens. */

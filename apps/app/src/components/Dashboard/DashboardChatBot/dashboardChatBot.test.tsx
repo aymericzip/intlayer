@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
+import { beforeEach, expect, it, onTestFinished, vi } from 'bun:test';
 import { fireEvent, screen } from '@testing-library/dom';
 import type { FC, ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
-import { beforeEach, expect, it, onTestFinished, vi } from 'vitest';
 import { DashboardChatBot } from './index';
 
 const sendChat = vi.fn();

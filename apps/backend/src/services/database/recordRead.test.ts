@@ -1,6 +1,6 @@
+import { describe, expect, it } from 'bun:test';
 import type { Locale } from '@intlayer/types/allLocales';
 import { Types } from 'mongoose';
-import { describe, expect, it } from 'vitest';
 import type { RecordDocument } from '@/types/database.types';
 import { getTestTableContext } from './databaseTestFixtures';
 import { toRecordAPI, toVariantAPI } from './recordRead';

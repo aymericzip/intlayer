@@ -1,5 +1,5 @@
+import { describe, expect, it } from 'bun:test';
 import type { FlagAPI } from '@intlayer/backend-contract/flag';
-import { describe, expect, it } from 'vitest';
 import {
   countFlagFilters,
   EMPTY_FLAG_FILTERS,

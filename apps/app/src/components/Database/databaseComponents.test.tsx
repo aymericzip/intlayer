@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
 import { LocaleSwitcherContentProvider } from '@intlayer/design-system/locale-switcher-content-drop-down';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { createElement, Fragment, type ReactNode } from 'react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PermissionButton } from './PermissionButton';
 import { RecordFormContext } from './RecordForm/RecordFormContext';
 import type { RecordFormContextValue } from './RecordForm/RecordFormContext';

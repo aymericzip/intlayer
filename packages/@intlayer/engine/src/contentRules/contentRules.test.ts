@@ -1,5 +1,5 @@
+import { describe, expect, it } from 'bun:test';
 import type { ContentConfig, ContentRule } from '@intlayer/types/config';
-import { describe, expect, it } from 'vitest';
 import { getPathTemplate, renderPathTemplate } from './contentPath';
 import {
   findRuleForComponent,

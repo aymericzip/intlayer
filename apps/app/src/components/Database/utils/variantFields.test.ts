@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { formatVariantLabel, toObjectVariant } from './variantFields';
 
 describe('toObjectVariant', () => {

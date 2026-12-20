@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'bun:test';
 import { z } from 'zod';
 import type { DataAdapter, StoredRecord } from '../core/adapter';
 import { DatabaseError } from '../core/DatabaseError';

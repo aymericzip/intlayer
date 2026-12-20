@@ -1,5 +1,5 @@
+import { describe, expect, it } from 'bun:test';
 import type { FlagDefinitions } from '@intlayer/types/flag';
-import { describe, expect, it } from 'vitest';
 import {
   attachRemoteFlagDefinitions,
   mergeLiveFlagDefinitions,

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
+import { expect, it, vi } from 'bun:test';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { expect, it, vi } from 'vitest';
 import { useConfigFormSchema } from './useConfigFormSchema';
 
 vi.mock('react-intlayer', () => ({

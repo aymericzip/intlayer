@@ -1,5 +1,5 @@
+import { beforeEach, describe, expect, it, vi } from 'bun:test';
 import { Types } from 'mongoose';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { IncomingAnalyticsEvent } from '@/types/analytics.types';
 
 const { participantModel, goalModel } = vi.hoisted(() => ({

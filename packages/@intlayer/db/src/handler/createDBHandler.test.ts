@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'bun:test';
 import { z } from 'zod';
 import { createFunctionFactory } from '../client/functions';
 import type { DBClient } from '../client/types';

@@ -1,6 +1,6 @@
+import { describe, expect, it } from 'bun:test';
 import { isDatabaseError, parseFilter, parseOrderBy } from '@intlayer/db/core';
 import { Types } from 'mongoose';
-import { describe, expect, it } from 'vitest';
 import type { RecordDocument } from '@/types/database.types';
 import { getTestTableContext } from './databaseTestFixtures';
 import {

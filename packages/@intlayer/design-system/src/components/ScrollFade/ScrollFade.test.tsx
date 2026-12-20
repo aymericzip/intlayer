@@ -1,5 +1,5 @@
+import { beforeAll, describe, expect, test } from 'bun:test';
 import { render } from '@testing-library/react';
-import { beforeAll, describe, expect, test } from 'vitest';
 import { ScrollFade } from './ScrollFade';
 
 beforeAll(() => {

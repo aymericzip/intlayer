@@ -1,7 +1,7 @@
+import { describe, expect, it } from 'bun:test';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import * as builtConfiguration from '@intlayer/config/built';
-import { describe, expect, it } from 'vitest';
 import { configuration } from './index';
 
 describe('intlayer entry point', () => {

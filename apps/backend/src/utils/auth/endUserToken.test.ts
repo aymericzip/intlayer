@@ -1,3 +1,4 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
 import { logger } from '@logger';
 import {
   exportJWK,
@@ -6,7 +7,6 @@ import {
   type JWK,
   SignJWT,
 } from 'jose';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   createEndUserTokenVerifier,
   type EndUserTokenIssuer,

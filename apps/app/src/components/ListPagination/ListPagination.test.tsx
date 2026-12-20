@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
+import { expect, it, onTestFinished, vi } from 'bun:test';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
-import { expect, it, onTestFinished, vi } from 'vitest';
 import { ListPagination } from './ListPagination';
 
 vi.mock('@intlayer/design-system/pagination', () => ({

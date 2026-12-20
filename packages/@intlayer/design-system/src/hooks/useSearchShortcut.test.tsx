@@ -1,6 +1,6 @@
+import { describe, expect, it } from 'bun:test';
 import { fireEvent, render } from '@testing-library/react';
 import { useRef } from 'react';
-import { describe, expect, it } from 'vitest';
 import { useSearchShortcut } from './useSearchShortcut';
 
 const Field = ({ id }: { id: string }) => {

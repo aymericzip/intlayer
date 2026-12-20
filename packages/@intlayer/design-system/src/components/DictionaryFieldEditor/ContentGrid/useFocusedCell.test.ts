@@ -1,7 +1,7 @@
+import { describe, expect, it, vi } from 'bun:test';
 import type { KeyPath } from '@intlayer/types/keyPath';
 import * as NodeTypes from '@intlayer/types/nodeType';
 import { act, renderHook } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
 import type { ContentRow } from './flattenContentRows';
 import { useFocusedCell } from './useFocusedCell';
 

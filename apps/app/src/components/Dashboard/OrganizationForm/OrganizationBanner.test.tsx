@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
+import { afterEach, describe, expect, it, vi } from 'bun:test';
 import type { OrganizationAPI } from '@intlayer/backend-contract/organization';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { afterEach, describe, expect, it, vi } from 'vitest';
 import { OrganizationBanner } from './OrganizationBanner';
 
 const credits = {

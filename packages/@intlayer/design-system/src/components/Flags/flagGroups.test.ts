@@ -1,7 +1,7 @@
+import { describe, expect, it } from 'bun:test';
 import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { describe, expect, it } from 'vitest';
 import { flagFileByLocale, UNKNOWN_FLAG_FILE } from './flagFiles';
 import { FLAG_GROUP_COUNT, getFlagGroupLocales } from './getFlagGroupLocales';
 import { flagGroupIndexByFile, flagGroupLoaders } from './groups';

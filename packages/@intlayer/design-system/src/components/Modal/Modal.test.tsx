@@ -1,5 +1,5 @@
+import { afterEach, describe, expect, test, vi } from 'bun:test';
 import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, test, vi } from 'vitest';
 import { Modal } from './Modal';
 
 // The real packages load the config and dictionaries (and esbuild) at import
