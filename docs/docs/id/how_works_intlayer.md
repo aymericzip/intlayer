@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-12
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Cara kerja Intlayer: gambaran arsitektur"
 description: Pelajari bagaimana Intlayer beroperasi secara internal. Pahami arsitektur dan komponen yang membuat Intlayer kuat.
@@ -99,11 +99,11 @@ Hook ini akan mengelola deteksi locale untuk Anda dan akan mengembalikan konten 
 
 ## Konten Jarak Jauh
 
-Intlayer memungkinkan Anda untuk mendeklarasikan konten secara lokal, dan kemudian mengekspornya ke CMS agar dapat diedit oleh tim non-teknis Anda.
+Intlayer memungkinkan Anda untuk mendeklarasikan konten secara lokal, dan kemudian mengekspornya ke Studio agar dapat diedit oleh tim non-teknis Anda.
 
-Jadi Anda akan dapat mendorong dan menarik konten dari CMS ke aplikasi Anda, dengan cara yang mirip seperti yang Anda lakukan dengan Git untuk kode Anda.
+Jadi Anda akan dapat mendorong dan menarik konten dari Studio ke aplikasi Anda, dengan cara yang mirip seperti yang Anda lakukan dengan Git untuk kode Anda.
 
-Untuk kamus yang dieksternalisasi menggunakan CMS, Intlayer melakukan operasi fetch dasar untuk mengambil kamus jarak jauh dan menggabungkannya dengan kamus lokal Anda. Jika dikonfigurasi pada proyek Anda, Intlayer akan secara otomatis mengelola pengambilan konten dari CMS saat aplikasi dimulai (dev) / dibangun (prod).
+Untuk kamus yang dieksternalisasi menggunakan Studio, Intlayer melakukan operasi fetch dasar untuk mengambil kamus jarak jauh dan menggabungkannya dengan kamus lokal Anda. Jika dikonfigurasi pada proyek Anda, Intlayer akan secara otomatis mengelola pengambilan konten dari Studio saat aplikasi dimulai (dev) / dibangun (prod).
 
 ## Editor Visual
 
@@ -577,9 +577,9 @@ Dari sumber yang tercantum dalam `routing.storage`, secara berurutan: prefix URL
 </Question>
 <Question title="Apa perbedaan antara kamus lokal dan jarak jauh (remote)?">
 
-Kamus lokal dideklarasikan di codebase Anda dan dikompilasi bersama aplikasi Anda. Kamus remote dikelola di [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_CMS.md) dan di-resolve saat runtime, sehingga dapat berubah tanpa deployment. Keduanya dibaca melalui hook yang sama, dan konten remote akan kembali (fallback) ke deklarasi lokal ketika tidak tersedia.
+Kamus lokal dideklarasikan di codebase Anda dan dikompilasi bersama aplikasi Anda. Kamus remote dikelola di [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md) dan di-resolve saat runtime, sehingga dapat berubah tanpa deployment. Keduanya dibaca melalui hook yang sama, dan konten remote akan kembali (fallback) ke deklarasi lokal ketika tidak tersedia.
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)
 
 </Question>
 <Question title="Apakah Intlayer bekerja tanpa TypeScript?">
@@ -613,9 +613,9 @@ Pertahankan provider untuk aplikasi interaktif yang mengganti locale di tempat a
 </Question>
 <Question title="Apakah saya perlu me-rebuild saat menambahkan terjemahan?">
 
-Di lingkungan development, tidak: plugin memantau file konten Anda dan membangun ulang kamus yang terpengaruh saat disimpan. Di produksi, kamus merupakan bagian dari build, kecuali jika kontennya remote, dalam hal ini [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_CMS.md) dan [live sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/live.md) menerapkan perubahan tanpa deployment.
+Di lingkungan development, tidak: plugin memantau file konten Anda dan membangun ulang kamus yang terpengaruh saat disimpan. Di produksi, kamus merupakan bagian dari build, kecuali jika kontennya remote, dalam hal ini [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md) dan [live sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/live.md) menerapkan perubahan tanpa deployment.
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)
 - [live sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/live.md)
 
 </Question>

@@ -1,13 +1,13 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
-title: التزامن الحي | اعكس تغييرات محتوى CMS في الوقت الفعلي
-description: اجعل تطبيقك يعكس تغييرات محتوى Intlayer CMS في وقت التشغيل، دون الحاجة لإعادة البناء أو إعادة النشر.
+title: التزامن الحي | اعكس تغييرات محتوى Studio في الوقت الفعلي
+description: اجعل تطبيقك يعكس تغييرات محتوى Intlayer Studio في وقت التشغيل، دون الحاجة لإعادة البناء أو إعادة النشر.
 keywords:
   - التزامن الحي
   - Live Sync
-  - CMS
+  - Studio
   - المحرر المرئي
   - التدويل
   - التوثيق
@@ -38,9 +38,9 @@ author: aymericzip
 
 # التزامن الحي
 
-يطبّق Live Sync تغييرات [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_CMS.md) على تطبيق قيد التشغيل، دون rebuild أو إعادة نشر. تتحدث الصفحات المفتوحة دون إعادة تحميل، ويعرض خادمك المحتوى الجديد.
+يطبّق Live Sync تغييرات [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md) على تطبيق قيد التشغيل، دون rebuild أو إعادة نشر. تتحدث الصفحات المفتوحة دون إعادة تحميل، ويعرض خادمك المحتوى الجديد.
 
-يحتفظ تطبيقك بمحتوى الـ build الخاص به. يعمل `intlayer live` بجانبه، ويحتفظ بتغييرات CMS في الذاكرة، ويقدّم فقط القواميس التي تغيرت منذ الـ build. لا يكتب أبدًا في `.intlayer`، لذا يعمل في حاويات للقراءة فقط.
+يحتفظ تطبيقك بمحتوى الـ build الخاص به. يعمل `intlayer live` بجانبه، ويحتفظ بتغييرات Studio في الذاكرة، ويقدّم فقط القواميس التي تغيرت منذ الـ build. لا يكتب أبدًا في `.intlayer`، لذا يعمل في حاويات للقراءة فقط.
 
 ## جدول المحتويات
 
@@ -56,7 +56,7 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   auth: {
-    // مفتاح وصول مشروعك، لاستقبال تغييرات CMS
+    // مفتاح وصول مشروعك، لاستقبال تغييرات Studio
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
@@ -160,9 +160,9 @@ liveSync: {
 يتوقف `intlayer live` عند البدء إذا لم يشر `liveSync.url` المحلي إلى المنفذ الذي يستمع عليه، مثل `http://localhost:4000` مع `intlayer live 3000:4143`. خلف reverse proxy، حيث يكون لـ URL العام منفذ آخر، اضبط `liveSync.port` على المنفذ الذي يستمع عليه `intlayer live`.
 
 </Step>
-<Step number={3} title="حرّر قاموسًا في CMS">
+<Step number={3} title="حرّر قاموسًا في Studio">
 
-افتح تطبيقك واحفظ تغييرًا في CMS: تتحدث المكوّنات التي تعرض هذا القاموس خلال ثوانٍ.
+افتح تطبيقك واحفظ تغييرًا في Studio: تتحدث المكوّنات التي تعرض هذا القاموس خلال ثوانٍ.
 
 </Step>
 </Steps>
@@ -170,7 +170,7 @@ liveSync: {
 ## كيف يتحدث المحتوى
 
 ```
-Intlayer CMS ──▶ intlayer live (in memory)
+Intlayer Studio ──▶ intlayer live (in memory)
                    ├── /_intlayer/events ──▶ browsers
                    └── /_intlayer/state ───▶ your server, React Native
 ```
@@ -189,7 +189,7 @@ Intlayer CMS ──▶ intlayer live (in memory)
 | صفحات Astro وloaders ومسارات API (`getIntlayer`)          | يقرأ المحتوى الجديد.                                                         | تتبع islands إطار العمل الخاص بها أعلاه.                         |
 | React Native                                              | لا شيء.                                                                       | يعرض المحتوى الجديد.                                            |
 
-تستخدم [Feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/feature_flags.md) الاتصال نفسه. بدون Live Sync، يضمّن `intlayer build` قيم الـ flags والتجارب من الـ CMS عند إعداد مفتاح وصول.
+تستخدم [Feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/feature_flags.md) الاتصال نفسه. بدون Live Sync، يضمّن `intlayer build` قيم الـ flags والتجارب من الـ Studio عند إعداد مفتاح وصول.
 
 ## نشر Live Sync
 
@@ -206,7 +206,7 @@ Intlayer CMS ──▶ intlayer live (in memory)
 </Step>
 <Step number={3} title="اسمح له بالوصول إلى الـ backend الخاص بـ Intlayer">
 
-يُبقي `intlayer live` اتصال HTTPS مفتوحًا مع `cms.backendURL` (القيمة الافتراضية `https://back.intlayer.org`) لاستقبال تغييرات CMS. اسمح بهذا الاتصال الصادر.
+يُبقي `intlayer live` اتصال HTTPS مفتوحًا مع `cms.backendURL` (القيمة الافتراضية `https://back.intlayer.org`) لاستقبال تغييرات Studio. اسمح بهذا الاتصال الصادر.
 
 </Step>
 </Steps>
@@ -216,7 +216,7 @@ Intlayer CMS ──▶ intlayer live (in memory)
 - صفحة Next.js يتم عرضها وقت الـ build (ثابتة) تحتفظ بمحتوى الـ build الخاص بها في Server Components: اجعلها ديناميكية لإظهار التغييرات. تتحدث مكوّنات العميل في كل صفحة.
 - يجب السماح بـ `liveSync.url` الموجود على origin مختلف عن موقعك في `connect-src` ضمن سياسة الأمان (CSP).
 - إذا تعذّر الوصول إلى `intlayer live`، تحتفظ الصفحات المفتوحة بآخر محتوى استقبلته وتعيد الاتصال من تلقاء نفسها.
-- مسارات `/_intlayer` عامة وللقراءة فقط. لا يتغيّر المحتوى والـ flags إلا في الـ CMS، بحساب أو مفتاح وصول يملك صلاحية الكتابة. ولا يصل `clientSecret` إلى المتصفح أبدًا.
+- مسارات `/_intlayer` عامة وللقراءة فقط. لا يتغيّر المحتوى والـ flags إلا في الـ Studio، بحساب أو مفتاح وصول يملك صلاحية الكتابة. ولا يصل `clientSecret` إلى المتصفح أبدًا.
 - يمكن للزوار قراءة كل flag وقاموس يُقدَّم. لا تضع فيها أسرارًا أبدًا، وتحقّق من الصلاحيات على خادمك، لا باستخدام flag.
 
 ## FAQ
@@ -225,7 +225,7 @@ Intlayer CMS ──▶ intlayer live (in memory)
 
 <Question title="هل يكتب intlayer live في المجلد .intlayer؟">
 
-لا. يقرأ `.intlayer` عند البدء ويحتفظ بتغييرات CMS في الذاكرة. يمكن لحاويتك تركيبه للقراءة فقط.
+لا. يقرأ `.intlayer` عند البدء ويحتفظ بتغييرات Studio في الذاكرة. يمكن لحاويتك تركيبه للقراءة فقط.
 
 </Question>
 <Question title="هل يبطّئ Live Sync صفحاتي؟">
@@ -235,7 +235,7 @@ Intlayer CMS ──▶ intlayer live (in memory)
 </Question>
 <Question title="هل أحتاج إلى importMode: 'fetch'؟">
 
-لا. يتبع كل وضع استيراد تغييرات CMS.
+لا. يتبع كل وضع استيراد تغييرات Studio.
 
 </Question>
 
@@ -243,7 +243,7 @@ Intlayer CMS ──▶ intlayer live (in memory)
 
 ## روابط مفيدة
 
-- [نظام إدارة المحتوى Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md)
 - [المحرر المرئي لـ Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md)
 - [مرجع التهيئة](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md)
 - [دليل الاستضافة الذاتية](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/self_hosting.md)

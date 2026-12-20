@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-02-09
-updatedAt: 2026-12-18
+updatedAt: 2026-12-20
 priority: 6
 title: "Yapay zeka kodlama ajanları için Intlayer Agent Skills"
 description: "Yapay zeka kodlama ajanınıza Intlayer yetenekleri verin: içerik, metadata, sitemap ve server actions için kurulum rehberleri."
@@ -102,7 +102,7 @@ npx skills add aymericzip/intlayer-skills
 
 **intlayer-remote-content**
 
-- Ajanın uzak içeriği entegre etmesine ve yönetmesine olanak tanıyarak Intlayer CMS aracılığıyla canlı senkronizasyon ve uzak çeviri iş akışlarını işlemesini sağlar.
+- Ajanın uzak içeriği entegre etmesine ve yönetmesine olanak tanıyarak Intlayer Studio aracılığıyla canlı senkronizasyon ve uzak çeviri iş akışlarını işlemesini sağlar.
 
 **intlayer-usage**
 

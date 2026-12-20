@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 7
 title: "Von react-intl (FormatJS) zu Intlayer migrieren"
 description: "Migriere eine React-App Schritt für Schritt von react-intl zu Intlayer. useIntl, FormattedMessage und alle Formatted*-Komponenten funktionieren mit dem Compat Adapter @intlayer/react-intl weiter."
@@ -50,12 +50,12 @@ Co-lokalisierter Content **reduziert den nötigen Kontext** für LLMs. Intlayer 
 </Accordion>
 <Accordion header="Automatisierung">
 
-Übersetze fehlende Nachrichten in deiner CI/CD-Pipeline mit dem LLM deiner Wahl oder im Hintergrund mit der [Webplattform](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_CMS.md).
+Übersetze fehlende Nachrichten in deiner CI/CD-Pipeline mit dem LLM deiner Wahl oder im Hintergrund mit der [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md).
 
 </Accordion>
 <Accordion header="Skalieren mit Nicht-Entwicklern">
 
-Intlayer bietet einen selbst gehosteten **[visuellen Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_visual_editor.md)** und ein **[vollständiges CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_CMS.md)**, damit Übersetzer und Texter Inhalte in Echtzeit bearbeiten können.
+Intlayer bietet einen selbst gehosteten **[visuellen Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_visual_editor.md)** und ein **[vollständiges CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md)**, damit Übersetzer und Texter Inhalte in Echtzeit bearbeiten können.
 
 </Accordion>
 </AccordionGroup>
@@ -102,7 +102,7 @@ Er erkennt `react-intl` und schaltet Intlayer dahinter, ohne Ihre Komponenten zu
 - fügt `reactIntlVitePlugin` zu `vite.config.ts` hinzu
 - lässt Ihre Routen, Provider und Layouts unverändert
 
-Mit `--interactive` können Sie außerdem optionale Tools hinzufügen: KI-Übersetzung, GitHub-Actions-Workflows, Agent-Skills, MCP-Server, VS-Code-Erweiterung und CMS.
+Mit `--interactive` können Sie außerdem optionale Tools hinzufügen: KI-Übersetzung, GitHub-Actions-Workflows, Agent-Skills, MCP-Server, VS-Code-Erweiterung und Studio.
 
 > KI-Agenten und CI-Jobs können keine Prompts beantworten: Führen Sie `npx intlayer init` ohne `--interactive` aus.
 

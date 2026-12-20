@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-12-05
+updatedAt: 2026-12-20
 priority: 8
 title: Optimisation de la taille et des performances du bundle i18n
 description: Réduisez la taille du bundle de votre application en optimisant le contenu d'internationalisation (i18n). Apprenez à exploiter le tree shaking et le lazy loading pour les dictionnaires avec Intlayer.
@@ -67,7 +67,7 @@ Une solution i18n alourdit votre bundle de cinq manières. Intlayer répond à c
 
 4. **Contenu inutilisé et verbeux.** Sur Vite et Next.js, Intlayer [purge](#purge-suppression-des-champs-inutilises) les champs du dictionnaire que votre code ne lit jamais et [minifie](#minification-renommage-des-cles-de-champs) les clés restantes.
 
-5. **Contenu dupliqué.** Les dictionnaires partageant la même clé, qu'ils proviennent de plusieurs fichiers `.content` ou de sources locales et distantes ([CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_CMS.md)), sont fusionnés en un seul dictionnaire.
+5. **Contenu dupliqué.** Les dictionnaires partageant la même clé, qu'ils proviennent de plusieurs fichiers `.content` ou de sources locales et distantes ([Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_studio.md)), sont fusionnés en un seul dictionnaire.
 
 ## Comment ça fonctionne
 
@@ -532,9 +532,9 @@ const content = useDictionaryAsync({
 });
 ```
 
-> Voir la documentation du CMS pour plus de détails : [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_CMS.md)
+> Voir la documentation de Studio pour plus de détails : [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_studio.md)
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_studio.md)
 
 > En mode fetch, la purge et la minification ne sont pas appliquées car le JSON est servi par une API distante utilisant les noms originaux de champs.
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-16
-updatedAt: 2026-12-10
+updatedAt: 2026-12-20
 priority: 8
 title: "2027년 최고의 Vue i18n·Nuxt i18n 라이브러리"
 description: "Vue 3와 Nuxt에서 vue-i18n, @nuxtjs/i18n, fluent-vue, Tolgee, Paraglide, Intlayer 비교: 번들 크기, 키 타입, SSR을 벤치마크 데이터와 함께 정리했습니다."
@@ -469,14 +469,14 @@ const { title, items } = useIntlayer("cart-summary");
 
 **개발자 경험.**
 
-hover로 번역을 보여 주는 [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/lsp.md)나 [VS Code 확장](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/vs_code_extension.md), 콘텐츠를 채우고 테스트하는 [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/index.md), 하드코딩된 문자열을 추출하는 [컴파일러](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/compiler.md), 그리고 개발자가 아닌 사람이 pull request 없이 콘텐츠를 수정할 수 있는 방법([비주얼 에디터](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_visual_editor.md)나 [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_CMS.md))이 있는지 확인하세요.
+hover로 번역을 보여 주는 [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/lsp.md)나 [VS Code 확장](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/vs_code_extension.md), 콘텐츠를 채우고 테스트하는 [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/index.md), 하드코딩된 문자열을 추출하는 [컴파일러](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/compiler.md), 그리고 개발자가 아닌 사람이 pull request 없이 콘텐츠를 수정할 수 있는 방법([비주얼 에디터](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_visual_editor.md)나 [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md))이 있는지 확인하세요.
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/lsp.md)
 - [VS Code 확장](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/vs_code_extension.md)
 - [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/index.md)
 - [컴파일러](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/compiler.md)
 - [비주얼 에디터](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_visual_editor.md)
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_CMS.md)
+- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)
 
 ## 자주 묻는 질문
 

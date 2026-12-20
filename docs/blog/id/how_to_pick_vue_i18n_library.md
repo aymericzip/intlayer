@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-16
-updatedAt: 2026-12-10
+updatedAt: 2026-12-20
 priority: 8
 title: "Library Vue i18n dan Nuxt i18n Terbaik di 2027"
 description: "vue-i18n, @nuxtjs/i18n, fluent-vue, Tolgee, Paraglide dan Intlayer dibandingkan untuk Vue 3 dan Nuxt: ukuran bundle, tipe key, dan SSR, dengan data benchmark."
@@ -469,14 +469,14 @@ Katalog hanya terus bertambah. Build Intlayer membuang field yang tidak terpakai
 
 **Developer experience.**
 
-Cari [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/lsp.md) atau [ekstensi VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/vs_code_extension.md) yang menampilkan terjemahan saat hover, [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/index.md) untuk mengisi dan menguji konten, [compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compiler.md) yang mengekstrak string hard-coded, dan cara bagi non-developer untuk mengedit konten ([editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md) atau [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_CMS.md)) tanpa pull request.
+Cari [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/lsp.md) atau [ekstensi VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/vs_code_extension.md) yang menampilkan terjemahan saat hover, [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/index.md) untuk mengisi dan menguji konten, [compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compiler.md) yang mengekstrak string hard-coded, dan cara bagi non-developer untuk mengedit konten ([editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md) atau [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)) tanpa pull request.
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/lsp.md)
 - [Ekstensi VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/vs_code_extension.md)
 - [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/index.md)
 - [Compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compiler.md)
 - [Editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md)
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_CMS.md)
+- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)
 
 ## Pertanyaan yang Sering Diajukan
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-09-22
+updatedAt: 2026-12-20
 priority: 1
 title: Pemberitahuan Privasi Intlayer
 description: Temukan bagaimana Intlayer menangani informasi yang dikumpulkan melalui situs web dan CMS kami. Ikuti dokumentasi untuk memahami berbagai format dan kasus penggunaan.
@@ -43,7 +43,7 @@ Untuk informasi lebih lanjut:
 
 ## Autentikasi dan Data Pengguna
 
-Akses ke CMS Intlayer memerlukan autentikasi pengguna. Kami menawarkan autentikasi menggunakan email/password serta masuk melalui pihak ketiga via **Google** dan **GitHub**.
+Akses ke Intlayer Studio memerlukan autentikasi pengguna. Kami menawarkan autentikasi menggunakan email/password serta masuk melalui pihak ketiga via **Google** dan **GitHub**.
 
 Selama proses autentikasi, kami mengumpulkan:
 

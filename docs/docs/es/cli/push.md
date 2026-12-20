@@ -1,16 +1,16 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-20
 priority: 5
-title: "intlayer push: subir diccionarios al CMS"
-description: "Sube tus diccionarios locales de Intlayer al editor visual y al CMS para que traductores y gestores de contenido puedan editarlos."
+title: "intlayer push: subir diccionarios a Studio"
+description: "Sube tus diccionarios locales de Intlayer al editor visual y a Studio para que traductores y gestores de contenido puedan editarlos."
 keywords:
   - Empujar
   - Diccionarios
   - CLI
   - Intlayer
   - Editor
-  - CMS
+  - Studio
 slugs:
   - doc
   - concept
@@ -37,7 +37,7 @@ pnpm intlayer dictionary push
 bun x intlayer dictionary push
 ```
 
-Si el [editor de intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_visual_editor.md) está instalado, también puedes empujar diccionarios al editor. Este comando permitirá que los diccionarios estén disponibles para [el editor](https://app.intlayer.org/). De esta manera, puedes compartir tus diccionarios con tu equipo y editar tu contenido sin modificar el código de tu aplicación.
+Si el [editor de intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_visual_editor.md) está instalado, también puedes empujar diccionarios al editor. Este comando permitirá que los diccionarios estén disponibles para [el editor](https://studio.intlayer.org/). De esta manera, puedes compartir tus diccionarios con tu equipo y editar tu contenido sin modificar el código de tu aplicación.
 
 - [editor de intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_visual_editor.md)
 

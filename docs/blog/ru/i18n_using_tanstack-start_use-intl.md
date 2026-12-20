@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 9
 title: "Интернационализация TanStack Start с помощью use-intl: Полное руководство 2026 года"
 description: "Переведите ваше приложение на TanStack Start с помощью use-intl: маршрутизация по локалям, типизированные сообщения, SSR, hreflang, sitemap и robots.txt, а также реальные данные бенчмарков размера бандла."
@@ -1149,7 +1149,7 @@ use-intl выполняет рендеринг переводов, но не п�
 - **Тестирование отсутствующих переводов** в CI или модульных тестах. См. [тестирование переводов](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/testing.md).
 - **Перевод с помощью ИИ** с использованием вашего собственного API-ключа и провайдера: команда `npx intlayer fill` переводит недостающие ключи с учетом контекста вашего приложения. См. [автозаполнение](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/autoFill.md) и [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/index.md).
 - **Сохраняйте ваши JSON-файлы** в качестве источника истины с помощью [правил контента](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/content_rules.md).
-- **Визуальное редактирование контента** через [визуальный редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md) и [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_CMS.md), благодаря чему специалисты без навыков разработки могут обновлять тексты.
+- **Визуальное редактирование контента** через [визуальный редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md) и [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md), благодаря чему специалисты без навыков разработки могут обновлять тексты.
 - **Предоставление контекста вашему ИИ-агенту** с помощью [MCP-сервера](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/mcp_server.md) и [навыков агента](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/agent_skills.md).
 - **Сканирование развернутого сайта** на предмет отсутствующих `hreflang`, некорректных канонических ссылок и утечек локалей с помощью команды [сканирования](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/scan.md).
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-17
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "A/B Testing: thử nghiệm nội dung bằng feature flag"
 description: "Chạy A/B test trên nội dung của bạn với Intlayer: khai báo một thử nghiệm trong intlayer.config.ts và phục vụ một biến thể dictionary cho mỗi nhánh trong React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit hoặc vanilla JS, không nhấp nháy hay hydration mismatch."
@@ -314,7 +314,7 @@ Khách truy cập nhận id mới nên có thể rơi vào nhánh khác. Điều
 Có. Mỗi thử nghiệm tự chia khách truy cập, nên nhánh trong thử nghiệm này không nói lên gì về nhánh trong thử nghiệm khác.
 
 </Question>
-<Question title="Tôi có thể bắt đầu hoặc dừng thử nghiệm từ CMS không?">
+<Question title="Tôi có thể bắt đầu hoặc dừng thử nghiệm từ Studio không?">
 
 Có, từ trang **Experiments** của dashboard. Ứng dụng của bạn nhận thay đổi qua [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/live-sync.md) (`intlayer live`), không cần rebuild. Thử nghiệm từ dashboard được áp dụng trước các quy tắc trong `intlayer.config.ts`. Không có `intlayer live`, lần `intlayer build` tiếp theo có access key sẽ áp dụng thay đổi.
 

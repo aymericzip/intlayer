@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-16
-updatedAt: 2026-12-10
+updatedAt: 2026-12-20
 priority: 8
 title: "Vue i18n i Nuxt i18n: najlepsza biblioteka w 2027"
 description: "vue-i18n, @nuxtjs/i18n, fluent-vue, Tolgee, Paraglide i Intlayer porównane dla Vue 3 i Nuxt: rozmiar bundle, typy kluczy i SSR, z danymi z benchmarku."
@@ -474,14 +474,14 @@ Katalogi tylko rosną. Build Intlayer usuwa nieużywane pola i je loguje (`build
 
 **Developer experience.**
 
-Szukaj [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/lsp.md) lub [rozszerzenia VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/vs_code_extension.md), które pokazuje tłumaczenia po najechaniu kursorem, [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/index.md) do uzupełniania i testowania treści, [kompilatora](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/compiler.md), który wyciąga zakodowane na sztywno stringi, oraz sposobu, by osoby nietechniczne edytowały treść ([edytor wizualny](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_visual_editor.md) lub [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_CMS.md)) bez pull requesta.
+Szukaj [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/lsp.md) lub [rozszerzenia VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/vs_code_extension.md), które pokazuje tłumaczenia po najechaniu kursorem, [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/index.md) do uzupełniania i testowania treści, [kompilatora](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/compiler.md), który wyciąga zakodowane na sztywno stringi, oraz sposobu, by osoby nietechniczne edytowały treść ([edytor wizualny](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_visual_editor.md) lub [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md)) bez pull requesta.
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/lsp.md)
 - [Rozszerzenie VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/vs_code_extension.md)
 - [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/index.md)
 - [Kompilator](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/compiler.md)
 - [Edytor wizualny](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_visual_editor.md)
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_CMS.md)
+- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md)
 
 ## Najczęściej zadawane pytania
 

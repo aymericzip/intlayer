@@ -2,15 +2,15 @@
 createdAt: 2024-08-11
 updatedAt: 2026-09-27
 priority: 5
-title: "intlayer pull: Pull Dictionaries from the CMS"
-description: "Download the dictionaries edited in the Intlayer visual editor or CMS into your project, so remote content changes land in your codebase."
+title: "intlayer pull: Pull Dictionaries from Studio"
+description: "Download the dictionaries edited in the Intlayer visual editor or Studio into your project, so remote content changes land in your codebase."
 keywords:
   - Pull
   - Dictionaries
   - CLI
   - Intlayer
   - Editor
-  - CMS
+  - Studio
 slugs:
   - doc
   - concept

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-19
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Content rules: nơi Intlayer đọc và ghi bản dịch của bạn"
 description: "Cấu hình nơi chứa nội dung bằng content rules: file .content, file thông điệp next-intl, i18next, vue-i18n, react-intl hoặc Lingui, đích trích xuất và đích AI fill."
@@ -87,7 +87,7 @@ File `.content.*` luôn được đọc, dù bạn thêm rule nào.
 | `locale`    | Locale của một file có đường dẫn không chứa `{{locale}}`.                                                                       | `defaultLocale`             |
 | `readOnly`  | Không bao giờ ghi lại các file này. Khi đó bản dịch cần một đường dẫn `fill`.                                                   | `false`                     |
 | `priority`  | Thứ tự hợp nhất khi nhiều nguồn khai báo cùng một key.                                                                          | `0`                         |
-| `name`      | Tên nguồn trong log và trong CMS.                                                                                               | suy ra từ đường dẫn         |
+| `name`      | Tên nguồn trong log và trong Studio.                                                                                            | suy ra từ đường dẫn         |
 | `splitKeys` | Mỗi key cấp cao nhất của file có phải là một dictionary riêng hay không. `'key-prefix'` tách id Lingui theo phân đoạn đầu tiên. | quy ước `format`            |
 
 ## Đường dẫn và biến

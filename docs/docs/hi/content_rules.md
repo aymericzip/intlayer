@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-19
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Content rules: Intlayer आपके अनुवाद कहाँ पढ़ता और लिखता है"
 description: "Content rules से तय करें कि content कहाँ है: .content फ़ाइलें, next-intl, i18next, vue-i18n, react-intl या Lingui message फ़ाइलें, extraction targets और AI fill targets।"
@@ -87,7 +87,7 @@ export default config;
 | `locale`    | उस फ़ाइल का locale जिसके path में `{{locale}}` नहीं है।                                                                          | `defaultLocale`              |
 | `readOnly`  | इन फ़ाइलों को कभी फिर से न लिखें। तब अनुवादों को एक `fill` path चाहिए।                                                            | `false`                      |
 | `priority`  | जब कई स्रोत एक ही key declare करते हैं तो merge का क्रम।                                                                        | `0`                          |
-| `name`      | Logs और CMS में स्रोत का नाम।                                                                                                 | Path से निकाला गया            |
+| `name`      | Logs और Studio में स्रोत का नाम।                                                                                              | Path से निकाला गया            |
 | `splitKeys` | फ़ाइल की हर top-level key अलग dictionary है या नहीं। `'key-prefix'` Lingui ids को पहले segment से बाँटता है।                      | `format` की परंपरा            |
 
 ## Paths और variables

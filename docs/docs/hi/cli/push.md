@@ -1,16 +1,16 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-20
 priority: 5
-title: "intlayer push: डिक्शनरी CMS पर भेजें"
-description: "अपनी लोकल Intlayer डिक्शनरी विज़ुअल एडिटर और CMS पर अपलोड करें, ताकि अनुवादक और कंटेंट मैनेजर उन्हें बदल सकें।"
+title: "intlayer push: डिक्शनरी Studio पर भेजें"
+description: "अपनी लोकल Intlayer डिक्शनरी विज़ुअल एडिटर और Studio पर अपलोड करें, ताकि अनुवादक और कंटेंट मैनेजर उन्हें बदल सकें।"
 keywords:
   - पुश
   - शब्दकोश
   - CLI
   - Intlayer
   - संपादक
-  - CMS
+  - Studio
 slugs:
   - doc
   - concept
@@ -37,7 +37,7 @@ pnpm intlayer dictionary push
 bun x intlayer dictionary push
 ```
 
-यदि [intlayer संपादक](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md) स्थापित है, तो आप शब्दकोशों को संपादक में भी पुश कर सकते हैं। यह कमांड शब्दकोशों को [संपादक](https://app.intlayer.org/) के लिए उपलब्ध कराएगा। इस तरह, आप अपने शब्दकोशों को अपनी टीम के साथ साझा कर सकते हैं और अपने एप्लिकेशन के कोड को संपादित किए बिना अपनी सामग्री को संपादित कर सकते हैं।
+यदि [intlayer संपादक](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md) स्थापित है, तो आप शब्दकोशों को संपादक में भी पुश कर सकते हैं। यह कमांड शब्दकोशों को [संपादक](https://studio.intlayer.org/) के लिए उपलब्ध कराएगा। इस तरह, आप अपने शब्दकोशों को अपनी टीम के साथ साझा कर सकते हैं और अपने एप्लिकेशन के कोड को संपादित किए बिना अपनी सामग्री को संपादित कर सकते हैं।
 
 - [intlayer संपादक](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md)
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "next-intl vs @intlayer/next-intl: Cùng API, Bundle Khác Nhau"
 description: "Ứng dụng Next.js giữ nguyên import next-intl, được phục vụ qua adapter @intlayer/next-intl. Đo kích thước bundle, rò rỉ, kích thước component và hydration."
@@ -421,7 +421,7 @@ Tài liệu tham khảo:
 - [Tối ưu hóa bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/bundle_optimization.md)
 - [trình biên dịch Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compiler.md)
 - [Visual Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md)
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_CMS.md)
+- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)
 - [dịch thuật AI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/autoFill.md)
 
 > Để hiểu các thư viện này đến từ đâu, hãy đọc lịch sử i18n trong JavaScript.

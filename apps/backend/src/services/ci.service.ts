@@ -16,7 +16,7 @@ export const GITHUB_WORKFLOW_FILENAME = '.github/workflows/intlayer-cms.yml';
 export const GITLAB_PIPELINE_FILENAME = '.gitlab-ci.yml';
 export const BITBUCKET_PIPELINE_FILENAME = 'bitbucket-pipelines.yml';
 
-export const GITHUB_TEMPLATE = `name: Intlayer CMS Update
+export const GITHUB_TEMPLATE = `name: Intlayer Studio Update
 on:
   repository_dispatch:
     types: [intlayer_cms_update]
@@ -51,7 +51,7 @@ export const BITBUCKET_TEMPLATE = `pipelines:
             - npm run build
 `;
 
-export const CODEBERG_TEMPLATE = `name: Intlayer CMS Update
+export const CODEBERG_TEMPLATE = `name: Intlayer Studio Update
 on:
   workflow_dispatch:
 jobs:
@@ -68,7 +68,7 @@ jobs:
 /** Gitee Go pipeline, run manually from the Gitee pipeline page. */
 export const GITEE_TEMPLATE = `version: '1.0'
 name: intlayer-cms-update
-displayName: Intlayer CMS Update
+displayName: Intlayer Studio Update
 triggers:
   trigger: manual
 stages:
@@ -316,7 +316,7 @@ export const installCI = async (
           GITHUB_WORKFLOW_FILENAME,
           GITHUB_TEMPLATE,
           branch,
-          'Add Intlayer CMS workflow'
+          'Add Intlayer Studio workflow'
         );
         break;
       }
@@ -334,7 +334,7 @@ export const installCI = async (
           GITLAB_TEMPLATE,
           branch,
           instanceUrl,
-          'Add Intlayer CMS pipeline'
+          'Add Intlayer Studio pipeline'
         );
         break;
       }
@@ -359,7 +359,7 @@ export const installCI = async (
           path,
           content,
           branch,
-          'Add Intlayer CMS workflow'
+          'Add Intlayer Studio workflow'
         );
         break;
       }

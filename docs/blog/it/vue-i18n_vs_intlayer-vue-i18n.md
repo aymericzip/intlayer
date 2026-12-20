@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "vue-i18n vs @intlayer/vue-i18n: Stessa API, Bundle Diverso"
 description: "Un'app Vue 3 mantiene le chiamate vue-i18n, servite dall'adattatore @intlayer/vue-i18n. JavaScript per pagina, dimensione di runtime e componenti, leakage misurati."
@@ -286,9 +286,9 @@ Se i tuoi messaggi si trovano all'interno dei componenti, devono essere spostati
 </Accordion>
 <Accordion header="Il caricamento dei messaggi a runtime scompare">
 
-`setLocaleMessage()` e `mergeLocaleMessage()` mostrano un avviso e ritornano. Le traduzioni recuperate da un CMS a runtime richiedono il [CMS Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_CMS.md) o i comandi `intlayer pull` / `push`.
+`setLocaleMessage()` e `mergeLocaleMessage()` mostrano un avviso e ritornano. Le traduzioni recuperate da un CMS a runtime richiedono il [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_studio.md) o i comandi `intlayer pull` / `push`.
 
-- [CMS Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="messages è un ripiego, non è gratuito">
@@ -392,7 +392,7 @@ Documentazione di riferimento:
 - [Ottimizzazione del bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/bundle_optimization.md)
 - [il compilatore Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/compiler.md)
 - [Visual Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_visual_editor.md)
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_CMS.md)
+- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_studio.md)
 - [traduzione AI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/autoFill.md)
 
 > Per capire da dove vengono queste librerie, leggi la storia dell'i18n in JavaScript.

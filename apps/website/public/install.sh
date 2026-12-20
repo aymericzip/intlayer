@@ -267,7 +267,7 @@ EOF
   PUBLIC_DOMAIN="$(normalize_domain "$(prompt 'Domain Intlayer will be served on (empty = localhost only)')")"
 
   if [ -n "$PUBLIC_DOMAIN" ]; then
-    PUBLIC_APP_URL="$(prompt 'Dashboard URL' "https://cms.${PUBLIC_DOMAIN}")"
+    PUBLIC_APP_URL="$(prompt 'Studio URL' "https://studio.${PUBLIC_DOMAIN}")"
     PUBLIC_BACKEND_URL="$(prompt 'API URL' "https://back.${PUBLIC_DOMAIN}")"
 
     set_env "$target" DOMAIN "$PUBLIC_DOMAIN"
@@ -442,8 +442,8 @@ run_desktop() {
 
   cat <<EOF
 
-  Intlayer desktop is installed. It signs in to the Intlayer Cloud
-  (https://app.intlayer.org) — no server to run.
+  Intlayer Studio is installed. It signs in to the Intlayer Cloud
+  (https://studio.intlayer.org) — no server to run.
 
   To self-host instead, re-run this installer with --mode docker or
   --mode compose.

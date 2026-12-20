@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-18
+updatedAt: 2026-12-20
 priority: 5
 title: "intlayer init: আপনার প্রজেক্টে Intlayer সেট আপ করুন"
 description: "বিদ্যমান প্রজেক্টে Intlayer যোগ করতে intlayer init চালান: এটি আপনার ফ্রেমওয়ার্ক বা বর্তমান i18n লাইব্রেরি শনাক্ত করে, প্যাকেজ ইনস্টল করে, কনফিগারেশন লেখে এবং আপনার বান্ডলার যুক্ত করে।"
@@ -62,7 +62,7 @@ bunx intlayer init
 
 `intlayer init` একটি বিদ্যমান প্রজেক্টে Intlayer যোগ করে। এটি আপনার ফ্রেমওয়ার্ক, প্যাকেজ ম্যানেজার এবং আপনি যে i18n লাইব্রেরি আগে থেকেই ব্যবহার করছেন তা শনাক্ত করে, তারপর প্যাকেজ ইনস্টল করে এবং আপনার জন্য সেটআপ লিখে দেয়। এরপর কনটেন্ট ডিক্লেয়ার করতে আপনার ফ্রেমওয়ার্কের গাইড অনুসরণ করুন।
 
-বাকি সবকিছু (AI অনুবাদ, CI workflows, এজেন্ট skills, MCP সার্ভার, এডিটর টুল, CMS, ভিজ্যুয়াল এডিটর, অ্যানালিটিক্স, ডেটাবেস, ইনফ্রাস্ট্রাকচার) ঐচ্ছিক: এটি [`--interactive` চেকলিস্ট](#ইন্টারঅ্যাকটিভ-সেটআপ) থেকে বেছে নিন, অথবা এর [আলাদা সাবকমান্ড](#এক-এক-ধাপে-সেটআপ) চালান।
+বাকি সবকিছু (AI অনুবাদ, CI workflows, এজেন্ট skills, MCP সার্ভার, এডিটর টুল, Studio, ভিজ্যুয়াল এডিটর, অ্যানালিটিক্স, ডেটাবেস, ইনফ্রাস্ট্রাকচার) ঐচ্ছিক: এটি [`--interactive` চেকলিস্ট](#ইন্টারঅ্যাকটিভ-সেটআপ) থেকে বেছে নিন, অথবা এর [আলাদা সাবকমান্ড](#এক-এক-ধাপে-সেটআপ) চালান।
 
 ## সূচিপত্র
 
@@ -122,7 +122,7 @@ npx intlayer init --interactive
    - **Codebase**: প্যাকেজ, প্রজেক্ট সেটআপ, AI অনুবাদ, GitHub Actions workflows
    - **DevTools**: VS Code এক্সটেনশন, lint রুল, Prettier প্লাগইন, Chrome এক্সটেনশন
    - **কোডিং অ্যাসিস্ট্যান্ট**: AI skills, MCP সার্ভার, এডিটর LSP
-   - **CMS**: CMS লগইন, লোকাল ভিজ্যুয়াল এডিটর, অ্যানালিটিক্স, ডেটাবেস, git রিপোজিটরি, ইনফ্রাস্ট্রাকচার (ডেস্কটপ অ্যাপ বা self-hosting)
+   - **Studio**: Studio লগইন, লোকাল ভিজ্যুয়াল এডিটর, অ্যানালিটিক্স, ডেটাবেস, git রিপোজিটরি, ইনফ্রাস্ট্রাকচার (ডেস্কটপ অ্যাপ বা self-hosting)
 2. ওয়েব অ্যাপের **locale routing**, `--routing`-এর মতো।
 3. **আপনি কীভাবে কনটেন্ট ডিক্লেয়ার করেন**, `--content`-এর মতো: লেআউট, তার ফরম্যাট এবং JSON ক্যাটালগের জন্য মেসেজ সিনট্যাক্স।
 
@@ -170,11 +170,11 @@ npx intlayer init --interactive
 | `intlayer init skills [--platform <platform>] [--skills <skills…>]`            | AI এজেন্ট skills হিসেবে Intlayer ডকুমেন্টেশন                                                           |
 | `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]`          | Intlayer MCP সার্ভার                                                                                   |
 | `intlayer init extension [--browser <chrome/firefox>]`                         | Intlayer ব্রাউজার এক্সটেনশনের স্টোর পেজ খোলে                                                             |
-| `intlayer init cms`                                                            | আপনার ব্রাউজারের মাধ্যমে Intlayer CMS-এ লগইন করে এবং ক্রেডেনশিয়াল `.env`-এ সংরক্ষণ করে                       |
+| `intlayer init cms`                                                            | আপনার ব্রাউজারের মাধ্যমে Intlayer Studio-এ লগইন করে এবং ক্রেডেনশিয়াল `.env`-এ সংরক্ষণ করে                    |
 | `intlayer init editor`                                                         | `intlayer-editor` dev dependency হিসেবে ইনস্টল করে এবং কনফিগারেশনে এডিটর চালু করে                       |
 | `intlayer init analytics`                                                      | `@intlayer/analytics` ইনস্টল করে, যাতে কোন কনটেন্ট দেখানো হচ্ছে তা ট্র্যাক করা যায় এবং তার উপর A/B টেস্ট চালানো যায় |
 | `intlayer init database`                                                       | বহুভাষিক টেবিলে অ্যাপের ডেটা রাখতে `@intlayer/db` ও `zod` ইনস্টল করে                                       |
-| `intlayer init repository`                                                     | আপনার ব্রাউজারের মাধ্যমে আপনার git রিপোজিটরিকে CMS প্রজেক্টের সাথে যুক্ত করে এবং তার build সেটিংস ঠিক করে        |
+| `intlayer init repository`                                                     | আপনার ব্রাউজারের মাধ্যমে আপনার git রিপোজিটরিকে Studio প্রজেক্টের সাথে যুক্ত করে এবং তার build সেটিংস ঠিক করে     |
 | `intlayer init infra --mode <desktop/docker/compose>`                          | ডেস্কটপ অ্যাপ বা self-hosted stack                                                                      |
 
 ### AI এজেন্ট বা CI job থেকে

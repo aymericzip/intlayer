@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-09-28
+updatedAt: 2026-12-20
 priority: 8
 title: Ist next-intl im Jahr 2026 veraltet?
 description: next-intl wurde zur Standardlösung für den Next.js App Router. Doch unter der Haube verursacht es Runtime-Bundle-Overhead und aufwendiges manuelles Namespace-Management.
@@ -321,9 +321,9 @@ Erkennt und übersetzt fehlende Texte automatisch mit eigenen API-Schlüsseln (O
 
 **Selbst hostbares visuelles CMS:**
 
-Ermöglicht Redakteuren im [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_CMS.md) visuelles Bearbeiten mit direktem Git-Commit.
+Ermöglicht Redakteuren im [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md) visuelles Bearbeiten mit direktem Git-Commit.
 
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md)
 
 **Permissive Open-Source-Lizenz:**
 

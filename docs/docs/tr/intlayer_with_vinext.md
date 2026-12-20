@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 title: "vinext i18n - Next.js uygulamanızı Vite üzerinde çevirmek için eksiksiz rehber"
 description: "Intlayer'ı vinext ile kurun, yani Vite üzerindeki Next.js API'si: proxy.ts ile dil yönlendirme, Server ve Client Components, yerelleştirilmiş meta veriler, sitemap ve Cloudflare Workers dağıtımı."
 keywords:
@@ -74,17 +74,17 @@ Sayfalarınıza devasa JSON dosyaları yüklemek yerine yalnızca gerekli içeri
 </Accordion>
 <Accordion header="Otomasyon">
 
-CI/CD hattınızda seçtiğiniz LLM ile çeviri yapın, maliyeti yapay zeka sağlayıcınız karşılar. Intlayer ayrıca içerik çıkarmayı otomatikleştiren bir **derleyici** ve **arka planda çeviri** yapan bir [web platformu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_CMS.md) sunar.
+CI/CD hattınızda seçtiğiniz LLM ile çeviri yapın, maliyeti yapay zeka sağlayıcınız karşılar. Intlayer ayrıca içerik çıkarmayı otomatikleştiren bir **derleyici** ve **arka planda çeviri** yapan bir [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md) sunar.
 
-- [Web platformu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_CMS.md)
+- [Web platformu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="Geliştirici olmayanlarla ölçekleme">
 
-Intlayer, çevirmenler ve metin yazarlarıyla **gerçek zamanlı** olarak çok dilli içerik yönetmeniz için **kendi sunucunuzda barındırılabilen bir [görsel editör](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md)** ve **[tam bir CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_CMS.md)** sağlar. İçerik yerel ve/veya uzak olarak saklanabilir.
+Intlayer, çevirmenler ve metin yazarlarıyla **gerçek zamanlı** olarak çok dilli içerik yönetmeniz için **kendi sunucunuzda barındırılabilen bir [görsel editör](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md)** ve **[tam bir CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)** sağlar. İçerik yerel ve/veya uzak olarak saklanabilir.
 
 - [Görsel editör](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md)
-- [Tam CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_CMS.md)
+- [Tam CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>
@@ -1017,10 +1017,10 @@ Anahtar otomatik tamamlama, eksik çeviri hataları, satır içi önizlemeler ve
 
 ### Daha fazlası
 
-[Görsel editörü](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md) ekleyin veya içeriğinizi [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_CMS.md) ile dışarıya taşıyın.
+[Görsel editörü](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md) ekleyin veya içeriğinizi [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md) ile dışarıya taşıyın.
 
 - [Görsel editör](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md)
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)
 
 ## Sıkça sorulan sorular
 
@@ -1091,7 +1091,7 @@ CI'da `npx intlayer test` komutunu çalıştırın. Bildirilen bir dilde içerik
 </Question>
 <Question title="Intlayer ücretsiz ve açık kaynak mı?">
 
-Evet. Intlayer, Apache 2.0 lisansı altında açık kaynaklıdır; kütüphane, CLI, görsel editör ve derleyici ticari kullanım dahil ücretsizdir. Barındırılan CMS isteğe bağlı ücretli bir hizmettir ve [kendi sunucunuzda barındırılabilir](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/self_hosting.md).
+Evet. Intlayer, Apache 2.0 lisansı altında açık kaynaklıdır; kütüphane, CLI, görsel editör ve derleyici ticari kullanım dahil ücretsizdir. Barındırılan Studio isteğe bağlı ücretli bir hizmettir ve [kendi sunucunuzda barındırılabilir](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/self_hosting.md).
 
 - [Kendi sunucunuzda barındırma](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/self_hosting.md)
 

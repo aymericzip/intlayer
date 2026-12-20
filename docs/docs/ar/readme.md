@@ -17,7 +17,7 @@
   <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/content_file.md" rel="">Docs</a> •
   <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_nextjs_16.md" rel="">Next.js</a> •
   <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_vite+react.md" rel="">React + Vite</a> •
-  <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_CMS.md" rel="">CMS</a> •
+  <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md" rel="">Studio</a> •
   <a href="https://discord.gg/7uxamYVeCk" rel="noopener noreferrer nofollow">Discord</a>
 </p>
 <p align="center" style="margin-top:15px;">
@@ -59,7 +59,7 @@ Intlayer هو **حل i18n حديث** لتطبيقات الويب والهاتف 
 | <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/file_tree.png?raw=true" alt="Feature" width="700">                           | **قاعدة شفرة منظمة**<br><br>حافظ على تنظيم قاعدة الشفرة الخاصة بك بشكل أفضل: مكون واحد = قاموس واحد في نفس المجلد. الترجمات قريبة من مكوناتها الخاصة، مما يحسن الوضوح وسهولة الصيانة. <br><br> - [كيف يعمل Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/how_works_intlayer.md)                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/url_routing.png?raw=true" alt="Feature" width="700">                         | **توجيه محسّن**<br><br>دعم كامل لتوجيه التطبيقات، يتكيف بسلاسة مع هياكل التطبيقات المعقدة، لـ Next.js و React و Vite و Vue.js وغيرها.<br><br> - [استكشاف تكامل Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_nextjs_16.md)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/markdown.png?raw=true" alt="Feature" width="700">                            | **دعم ماركداون**<br><br>استيراد وتفسير ملفات اللغة وملفات ماركداون عن بُعد للمحتوى متعدد اللغات مثل سياسات الخصوصية والوثائق وغيرها. تفسير وجعل بيانات التعريف الخاصة بماركداون متاحة في كودك.<br><br> - [ملفات المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/file.md)                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/visual_editor.webp?raw=true" alt="Feature" width="700">                      | **محرر مرئي ونظام إدارة محتوى مجاني**<br><br>يتوفر محرر مرئي ونظام إدارة محتوى مجاني لكتاب المحتوى، مما يلغي الحاجة إلى منصات التوطين. حافظ على تزامن محتواك باستخدام Git، أو قم بإخراجه كليًا أو جزئيًا باستخدام نظام إدارة المحتوى.<br><br> - [محرر Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md) <br> - [نظام إدارة محتوى Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_CMS.md)                                                                                                                                                                                                                                                                        |
+| <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/visual_editor.webp?raw=true" alt="Feature" width="700">                      | **محرر مرئي ونظام إدارة محتوى مجاني**<br><br>يتوفر محرر مرئي ونظام إدارة محتوى مجاني لكتاب المحتوى، مما يلغي الحاجة إلى منصات التوطين. حافظ على تزامن محتواك باستخدام Git، أو قم بإخراجه كليًا أو جزئيًا باستخدام نظام إدارة المحتوى.<br><br> - [محرر Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md) <br> - [نظام إدارة محتوى Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md)                                                                                                                                                                                                                                                                     |
 | <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/bundle.webp?raw=true" alt="Feature" width="700">                             | **محتوى قابل للتقليل (Tree-shakable)**<br><br>محتوى قابل للتقليل يقلل من حجم الحزمة النهائية. يقوم بتحميل المحتوى لكل مكون، مستبعدًا أي محتوى غير مستخدم. يدعم التحميل الكسول (lazy loading) لتحسين الكفاءة. <br><br> - [تحسين بناء التطبيق](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/how_works_intlayer.md#app-build-optimization)                                                                                                                                                                                                                                                                                                                                                                                         |
 | <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/static_rendering.webp?raw=true" alt="Feature" width="700">                   | **التصيير الثابت (Static Rendering)**<br><br>لا يعيق التصيير الثابت. <br><br> - [تكامل Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_nextjs_16.md)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/AI_translation.png?raw=true" alt="Feature" width="700">                      | **ترجمة مدعومة بالذكاء الاصطناعي**<br><br>حوّل موقعك إلى 231 لغة بنقرة واحدة باستخدام أدوات الترجمة المتقدمة من Intlayer التي تستخدم مزود الذكاء الاصطناعي / مفتاح API الخاص بك. <br><br> - [التكامل مع CI/CD](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/CI_CD.md) <br> - [واجهة سطر الأوامر Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/index.md) <br> - [الملء التلقائي](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/autoFill.md)                                                                                                                                                                                                                                       |
@@ -156,6 +156,18 @@ const HomePage = () => {
 </ul>
 </details>
 
+<details open>
+<summary style="font-size:16px; font-weight:bold;">🧩 منتجات Intlayer</summary>
+<ul>
+  <li><a href="https://intlayer.org/ar/tms" rel=''>TMS</a></li>
+  <li><a href="https://intlayer.org/ar/ab-testing" rel=''>اختبار A/B</a></li>
+  <li><a href="https://intlayer.org/ar/database" rel=''>قاعدة البيانات</a></li>
+  <li><a href="https://intlayer.org/ar" rel=''>مكتبة i18n</a></li>
+  <li><a href="https://intlayer.org/ar/translate" rel=''>CLI</a></li>
+  <li><a href="https://intlayer.org/ar/markdown" rel=''>Markdown</a></li>
+</ul>
+</details>
+
 <details>
 <summary style="font-size:16px; font-weight:bold;">⚙️ المفهوم</summary>
 <ul>
@@ -165,7 +177,7 @@ const HomePage = () => {
   <li><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compiler.md" rel=''>المترجم (Compiler)</a></li>
 
   <li><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md" rel=''>محرر Intlayer</a></li>
-  <li><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_CMS.md" rel=''>نظام إدارة المحتوى Intlayer CMS</a></li>
+  <li><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md" rel=''>نظام إدارة المحتوى Intlayer Studio</a></li>
   <li><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/content_file.md" rel=''>القاموس</a>
     <ul>
       <li><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/per_locale_file.md" rel=''>ملف إعلان المحتوى لكل لغة</a></li>
@@ -259,7 +271,7 @@ const HomePage = () => {
 
 ## نظام إدارة محتوى متعدد اللغات
 
-أكثر من مجرد مكتبة i18n، يعتبر Intlayer **نظام إدارة محتوى متعدد اللغات** متكامل. يتوفر نظام إدارة محتوى (CMS) كامل مجانًا على [app.intlayer.org](https://app.intlayer.org).
+أدِر الترجمات وقواعد البيانات وتابع تحليلات مشاريعك في [Intlayer Studio](https://studio.intlayer.org).
 
 يربط Intlayer بين **المطورين** و**كتاب المحتوى** و**وكلاء الذكاء الاصطناعي** في تدفق عمل واحد لإنشاء مواقع الويب متعددة اللغات وصيانتها دون عناء. يستبدل Intlayer الأدوات والأنظمة التالية بحل واحد:
 
@@ -267,7 +279,7 @@ const HomePage = () => {
 - أنظمة إدارة الترجمة (TMS) (مثل Crowdin و Phrase و Lokalise)
 - أنظمة إدارة المحتوى بدون واجهة (Headless CMS) (مثل Contentful و Strapi و Sanity)
 
-![CMS Preview](https://github.com/aymericzip/intlayer/blob/main/docs/assets/CMS.webp?raw=true)
+![Studio Preview](https://github.com/aymericzip/intlayer/blob/main/docs/assets/Studio.webp?raw=true)
 
 ## 🌐 ملف README بلغات أخرى
 

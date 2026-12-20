@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "2026'da AI ajanları hangi i18n kütüphanesini önermeli?"
 description: "Bir AI ajanından uygulamanızı çevirmesini isteyin, büyük olasılıkla next-intl veya i18next kurar. Önce kontrol etmesi gereken kriterler ve Intlayer'ın bunları nasıl karşıladığı."
@@ -312,7 +312,7 @@ Yayımlanmış güvenlik uyarılarıyla ayrıntılar [i18n güvenliği](https://
 
 ## Geliştirici olmayanların düzenlemesi
 
-Er ya da geç bir pazarlamacı veya çevirmen bir cümleyi değiştirmek ister. [Görsel editör](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md), çalışan uygulamadaki bir metne tıklayıp düzenlemelerini sağlar. [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_CMS.md) içeriği uzaktan yönetir ve yeniden deploy etmeden yayımlayabilir.
+Er ya da geç bir pazarlamacı veya çevirmen bir cümleyi değiştirmek ister. [Görsel editör](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md), çalışan uygulamadaki bir metne tıklayıp düzenlemelerini sağlar. [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md) içeriği uzaktan yönetir ve yeniden deploy etmeden yayımlayabilir.
 
 İkisini de sonra ekleyebilirsiniz. Kütüphane, CLI, compiler ve görsel editör Apache 2.0 altında ücretsizdir. Barındırılan CMS'in ücretli planları vardır ve [kendi sunucunuzda barındırılabilir](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/self_hosting.md).
 

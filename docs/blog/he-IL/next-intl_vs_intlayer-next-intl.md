@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "next-intl מול @intlayer/next-intl: אותו ה-API, חבילת קוד (Bundle) שונה"
 description: "יישום Next.js שומר על הייבואים של next-intl, המוגשים דרך מתאם @intlayer/next-intl. מדידת גודל bundle, דליפות, גודל קומפוננטה והידרציה."
@@ -417,7 +417,7 @@ export default withIntlayer(nextConfig);
 - [אופטימיזציית bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md)
 - [קומפיילר Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compiler.md)
 - [עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md)
+- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 - [תרגום ב-AI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/autoFill.md)
 
 דוחות benchmark:

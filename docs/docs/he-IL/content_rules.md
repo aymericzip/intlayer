@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-19
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "כללי תוכן: איפה Intlayer קורא וכותב את התרגומים שלכם"
 description: "הגדירו איפה נמצא התוכן באמצעות כללי תוכן: קבצי .content, קבצי ההודעות של next-intl, i18next, vue-i18n, react-intl או Lingui, יעדי חילוץ ויעדי AI fill."
@@ -87,7 +87,7 @@ export default config;
 | `locale`    | השפה של קובץ שהנתיב שלו לא כולל `{{locale}}`.                                                                      | `defaultLocale`         |
 | `readOnly`  | לעולם לא לכתוב מחדש את הקבצים האלה. התרגומים צריכים אז נתיב `fill`.                                                | `false`                 |
 | `priority`  | סדר המיזוג כשכמה מקורות מצהירים על אותו מפתח.                                                                      | `0`                     |
-| `name`      | שם המקור ביומנים וב-CMS.                                                                                           | נגזר מהנתיב             |
+| `name`      | שם המקור ביומנים וב-Studio.                                                                                        | נגזר מהנתיב             |
 | `splitKeys` | האם כל מפתח על בקובץ הוא מילון נפרד. `'key-prefix'` מפצל מזהי Lingui לפי המקטע הראשון.                             | המוסכמה של `format`     |
 
 ## נתיבים ומשתנים

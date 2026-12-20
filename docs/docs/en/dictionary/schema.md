@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-25
-updatedAt: 2026-11-25
+updatedAt: 2026-12-20
 priority: 8
 title: "Validate Dictionaries with Schemas (Zod)"
 description: "Declare Zod schemas in intlayer.config.ts and attach them to your dictionaries to validate every locale at build time and type the content in your editor."
@@ -33,7 +33,7 @@ Intlayer then:
 - **Validates** the dictionary for every locale when it builds the dictionaries, and reports each issue with its locale and field path.
 - **Types** the dictionary content in your editor, so a missing or mistyped field is caught before the build.
 
-Schemas are useful when several dictionaries must share the same structure (SEO metadata, product cards, CMS-like entries), or when content must respect constraints that TypeScript cannot express, such as a maximum length on every translation.
+Schemas are useful when several dictionaries must share the same structure (SEO metadata, product cards, Studio-like entries), or when content must respect constraints that TypeScript cannot express, such as a maximum length on every translation.
 
 <AccordionGroup>
 <Accordion header="Markdown frontmatter">
@@ -208,7 +208,7 @@ For each locale listed in `internationalization.locales`, Intlayer resolves the 
 
 - **Missing translations**: with the default `strictMode`, a missing translation falls back to the default locale before validation. With `strictMode: "strict"`, a missing translation makes a required field fail.
 - **Other content nodes**: `enu()`, `plural()`, `cond()`, `gender()`, `select()` and `insert()` resolve to functions, and `md()` or `html()` resolve to nodes. Declare these fields with `z.any()`, and keep the constraints on fields that resolve to plain values.
-- **Not validated**: content provided by a function or a Promise ([function fetching](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/function_fetching.md)), and dictionaries pulled from the [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_CMS.md).
+- **Not validated**: content provided by a function or a Promise ([function fetching](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/function_fetching.md)), and dictionaries pulled from [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md).
 
 ## Using another validation library
 

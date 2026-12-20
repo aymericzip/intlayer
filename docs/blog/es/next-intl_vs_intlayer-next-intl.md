@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "next-intl vs @intlayer/next-intl: Misma API, Diferentes Bundle"
 description: "Una app Next.js mantiene sus imports de next-intl, servidos por el adaptador @intlayer/next-intl. Tamaño del bundle, fugas, componentes e hidratación medidos."
@@ -421,7 +421,7 @@ Documentación de referencia:
 - [Optimización del bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/bundle_optimization.md)
 - [el compilador Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/compiler.md)
 - [Visual Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_visual_editor.md)
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_CMS.md)
+- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md)
 - [traducción por IA](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/autoFill.md)
 
 > Para entender de dónde vienen estas bibliotecas, lee la historia del i18n en JavaScript.

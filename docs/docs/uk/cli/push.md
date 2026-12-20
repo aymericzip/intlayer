@@ -1,16 +1,16 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-20
 priority: 5
-title: "intlayer push: надсилання словників у CMS"
-description: "Надішліть локальні словники Intlayer у візуальний редактор і CMS, щоб перекладачі та контент-менеджери могли їх редагувати."
+title: "intlayer push: надсилання словників у Studio"
+description: "Надішліть локальні словники Intlayer у візуальний редактор і Studio, щоб перекладачі та контент-менеджери могли їх редагувати."
 keywords:
   - Push
   - Словники
   - CLI
   - Intlayer
   - Editor
-  - CMS
+  - Studio
 slugs:
   - doc
   - concept
@@ -37,7 +37,7 @@ pnpm intlayer dictionary push
 bun x intlayer dictionary push
 ```
 
-Якщо [intlayer editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_visual_editor.md) встановлено, ви також можете передавати словники до редактора. Ця команда дозволяє зробити словники доступними в [редакторі](https://app.intlayer.org/). Таким чином ви можете ділитися своїми словниками з командою та редагувати вміст без редагування коду вашого додатка.
+Якщо [intlayer editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_visual_editor.md) встановлено, ви також можете передавати словники до редактора. Ця команда дозволяє зробити словники доступними в [редакторі](https://studio.intlayer.org/). Таким чином ви можете ділитися своїми словниками з командою та редагувати вміст без редагування коду вашого додатка.
 
 - [intlayer editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_visual_editor.md)
 

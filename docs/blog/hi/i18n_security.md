@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-04
+updatedAt: 2026-12-20
 priority: 7
 title: "i18n सुरक्षा: कंटेंट में छेड़छाड़, XSS और सप्लाई चेन जोखिम"
 description: "आपकी साइट का टेक्स्ट कौन बदल सकता है? दस i18n लाइब्रेरी के अटैक सरफ़ेस, सुरक्षा एडवाइज़री, पैच की गति और सप्लाई चेन डेटा की Intlayer के कंपाइल किए गए तरीके से तुलना।"
@@ -202,7 +202,7 @@ Paraglide और Lingui जैसे कंपाइल किए गए वि�
 
 ### CMS और live sync
 
-[CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_CMS.md) रिमोट मॉडल वापस लाता है, production तक दो रास्तों के साथ:
+[CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md) रिमोट मॉडल वापस लाता है, production तक दो रास्तों के साथ:
 
 - **Build के समय खींचना।** Build के पास CMS credentials होने पर रिमोट डिक्शनरी लोकल से मर्ज होती हैं। बदलाव बिना commit अगले deployment में यूज़र तक पहुँचता है।
 - **Runtime में लाना।** `importMode: "fetch"` और live sync सर्वर से बदलाव बिना build पहुँचता है। Live sync HTTPS पर दें और उसे production infrastructure मानें।

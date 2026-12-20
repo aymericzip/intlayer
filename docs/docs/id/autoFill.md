@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Auto Fill: terjemahkan konten yang hilang otomatis"
 description: "Gunakan auto fill Intlayer untuk membuat terjemahan yang hilang dari locale sumber dan menuliskannya ke file konten yang tepat."
@@ -46,7 +46,7 @@ Perintah `fill` mencakup dua mode:
 - **Complete**: Secara otomatis mengisi semua konten yang hilang untuk setiap locale dan mengedit file saat ini, atau file lain jika ditentukan. Artinya, mode complete akan melewatkan penerjemahan konten yang sudah ada, jika sudah diterjemahkan.
 - **Review**: Secara otomatis mengisi **semua** konten untuk setiap locale dan menghasilkan untuk file tertentu, atau file lain jika ditentukan.
 
-Perintah will akan memproses semua file deklarasi konten locale Anda. Artinya, tidak akan memproses konten jarak jauh dari CMS. CMS mencakup manajemen terjemahan sendiri.
+Perintah will akan memproses semua file deklarasi konten locale Anda. Artinya, tidak akan memproses konten jarak jauh dari Studio. Studio mencakup manajemen terjemahan sendiri.
 File pesan yang dibaca melalui [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md) (next-intl, i18next, vue-i18n, react-intl, Lingui…) juga diisi, dalam formatnya sendiri.
 
 File yang baru dihasilkan mencakup instruksi `filled` sebagai metadata kamus. Instruksi ini akan digunakan oleh Intlayer untuk mengetahui apakah file telah diisi secara otomatis atau tidak, dan melewati file ini dari penerjemahan lagi jika ada.

@@ -17,7 +17,7 @@
   <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/dictionary/content_file.md" rel="">Docs</a> •
   <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_with_nextjs_16.md" rel="">Next.js</a> •
   <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_with_vite+react.md" rel="">React + Vite</a> •
-  <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_CMS.md" rel="">CMS</a> •
+  <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md" rel="">Studio</a> •
   <a href="https://discord.gg/7uxamYVeCk" rel="noopener noreferrer nofollow">Discord</a>
 </p>
 <p align="center" style="margin-top:15px;">
@@ -59,7 +59,7 @@ Mit **lokalspezifischen Inhaltsdateien**, **TypeScript-Autovervollständigung**,
 | <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/file_tree.png?raw=true" alt="Feature" width="700">                           | **Organisierte Codebasis**<br><br>Halten Sie Ihre Codebasis organisierter: 1 Komponente = 1 Wörterbuch im selben Ordner. Übersetzungen in der Nähe ihrer jeweiligen Komponenten verbessern die Wartbarkeit und Klarheit. <br><br> - [Wie Intlayer funktioniert](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/how_works_intlayer.md)                                                                                                                                                                                                                                                                                                                                                                                                          |
 | <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/url_routing.png?raw=true" alt="Feature" width="700">                         | **Verbessertes Routing**<br><br>Volle Unterstützung für App-Routing, das sich nahtlos an komplexe Anwendungsstrukturen anpasst, für Next.js, React, Vite, Vue.js usw.<br><br> - [Next.js-Integration erkunden](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_with_nextjs_16.md)                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/markdown.png?raw=true" alt="Feature" width="700">                            | **Markdown-Unterstützung**<br><br>Importier und interpretieren Sie lokale Dateien und Remote-Markdown für mehrsprachige Inhalte wie Datenschutzrichtlinien, Dokumentationen usw. Interpretieren Sie Markdown-Metadaten und machen Sie sie in Ihrem Code zugänglich.<br><br> - [Inhaltsdateien](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/dictionary/file.md)                                                                                                                                                                                                                                                                                                                                                                              |
-| <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/visual_editor.webp?raw=true" alt="Feature" width="700">                      | **Kostenloser visueller Editor & CMS**<br><br>Ein kostenloser visueller Editor und ein CMS stehen für Content-Autoren zur Verfügung, sodass keine Lokalisierungsplattform erforderlich ist. Halten Sie Ihren Inhalt mit Git synchron oder externalisieren Sie ihn ganz oder teilweise mit dem CMS.<br><br> - [Intlayer Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_visual_editor.md) <br> - [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_CMS.md)                                                                                                                                                                                                                                  |
+| <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/visual_editor.webp?raw=true" alt="Feature" width="700">                      | **Kostenloser visueller Editor & CMS**<br><br>Ein kostenloser visueller Editor und ein CMS stehen für Content-Autoren zur Verfügung, sodass keine Lokalisierungsplattform erforderlich ist. Halten Sie Ihren Inhalt mit Git synchron oder externalisieren Sie ihn ganz oder teilweise mit dem CMS.<br><br> - [Intlayer Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_visual_editor.md) <br> - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md)                                                                                                                                                                                                                            |
 | <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/bundle.webp?raw=true" alt="Feature" width="700">                             | **Tree-shakable Inhalt**<br><br>Tree-shakable Inhalt, der die Größe des endgültigen Bundles reduziert. Lädt Inhalt pro Komponente und schließt ungenutzten Inhalt aus Ihrem Bundle aus. Unterstützt Lazy Loading, um die Ladeeffizienz der App zu verbessern. <br><br> - [App-Build-Optimierung](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/how_works_intlayer.md#app-build-optimization)                                                                                                                                                                                                                                                                                                                                                  |
 | <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/static_rendering.webp?raw=true" alt="Feature" width="700">                   | **Statisches Rendering**<br><br>Blockiert statisches Rendering nicht. <br><br> - [Next.js-Integration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_with_nextjs_16.md)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/AI_translation.png?raw=true" alt="Feature" width="700">                      | **KI-gestützte Übersetzung**<br><br>Verwandeln Sie Ihre Website mit nur einem Klick in 231 Sprachen mit den fortschrittlichen KI-gestützten Übersetzungswerkzeugen von Intlayer unter Verwendung Ihres eigenen KI-Anbieters / API-Schlüssels. <br><br> - [CI/CD-Integration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/CI_CD.md) <br> - [Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/cli/index.md) <br> - [Auto-Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/autoFill.md)                                                                                                                                                                                                          |
@@ -156,6 +156,18 @@ Erkunden Sie unsere umfassende Dokumentation, um mit Intlayer zu beginnen und zu
 </ul>
 </details>
 
+<details open>
+<summary style="font-size:16px; font-weight:bold;">🧩 Intlayer-Produkte</summary>
+<ul>
+  <li><a href="https://intlayer.org/de/tms" rel=''>TMS</a></li>
+  <li><a href="https://intlayer.org/de/ab-testing" rel=''>A/B-Test</a></li>
+  <li><a href="https://intlayer.org/de/database" rel=''>Datenbank</a></li>
+  <li><a href="https://intlayer.org/de" rel=''>i18n-Bibliothek</a></li>
+  <li><a href="https://intlayer.org/de/translate" rel=''>CLI</a></li>
+  <li><a href="https://intlayer.org/de/markdown" rel=''>Markdown</a></li>
+</ul>
+</details>
+
 <details>
 <summary style="font-size:16px; font-weight:bold;">⚙️ Konzept</summary>
 <ul>
@@ -165,7 +177,7 @@ Erkunden Sie unsere umfassende Dokumentation, um mit Intlayer zu beginnen und zu
   <li><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/compiler.md" rel=''>Compiler</a></li>
 
   <li><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_visual_editor.md" rel=''>Intlayer Editor</a></li>
-  <li><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_CMS.md" rel=''>Intlayer CMS</a></li>
+  <li><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md" rel=''>Intlayer Studio</a></li>
   <li><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/dictionary/content_file.md" rel=''>Wörterbuch</a>
     <ul>
       <li><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/per_locale_file.md" rel=''>Lokalspezifische Inhaltsdeklarationsdatei</a></li>
@@ -259,7 +271,7 @@ Erkunden Sie unsere umfassende Dokumentation, um mit Intlayer zu beginnen und zu
 
 ## Mehrsprachiges Content-Management-System
 
-Mehr als eine i18n-Bibliothek: Intlayer ist ein vollständiges **mehrsprachiges Content-Management-System**. Ein vollständiges CMS steht kostenlos unter [app.intlayer.org](https://app.intlayer.org/?utm_source=chatgpt.com) zur Verfügung.
+Verwalten Sie Übersetzungen und Datenbanken und verfolgen Sie Ihre Projektstatistiken in [Intlayer Studio](https://studio.intlayer.org).
 
 Intlayer verbindet **Entwickler**, **Texter** und **KI-Agenten** in einem einzigen Workflow zur mühelosen Erstellung und Pflege mehrsprachiger Websites. Intlayer ersetzt den folgenden Stack in einer einzigen Lösung:
 
@@ -267,7 +279,7 @@ Intlayer verbindet **Entwickler**, **Texter** und **KI-Agenten** in einem einzig
 - TMSs (Translation Management Systems) (z. B. Crowdin, Phrase, Lokalise)
 - Headless CMSs (z. B. Contentful, Strapi, Sanity)
 
-![CMS Preview](https://github.com/aymericzip/intlayer/blob/main/docs/assets/CMS.webp?raw=true)
+![Studio Preview](https://github.com/aymericzip/intlayer/blob/main/docs/assets/Studio.webp?raw=true)
 
 ## 🌐 Readme in anderen Sprachen
 

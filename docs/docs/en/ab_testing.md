@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-17
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "A/B Testing: Run Content Experiments with Feature Flags"
 description: "Run A/B tests on your content with Intlayer: declare an experiment in intlayer.config.ts, serve a dictionary variant per arm in React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit or vanilla JS, without flicker or hydration mismatch."
@@ -312,7 +312,7 @@ The visitor gets a new id, so they can land in another arm. The same applies acr
 Yes. Each experiment splits the visitors on its own, so being in an arm of one experiment says nothing about the arm of another.
 
 </Question>
-<Question title="Can I start or stop an experiment from the CMS?">
+<Question title="Can I start or stop an experiment from Studio?">
 
 Yes, from the **Experiments** page of the dashboard. Your app receives the change through [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/live-sync.md) (`intlayer live`), with no rebuild. A dashboard experiment is applied before the rules of `intlayer.config.ts`. Without `intlayer live`, the next `intlayer build` with an access key applies it.
 

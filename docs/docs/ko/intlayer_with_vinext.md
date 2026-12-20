@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 title: "vinext i18n - Vite 위에서 Next.js 앱을 번역하는 완벽 가이드"
 description: "Vite 위의 Next.js API인 vinext에 Intlayer를 설정하세요. proxy.ts 로케일 라우팅, Server 및 Client Components, 현지화된 메타데이터, 사이트맵, Cloudflare Workers 배포까지 다룹니다."
 keywords:
@@ -74,17 +74,17 @@ Intlayer는 두 개의 패키지로 이 구성에 연결됩니다. Next.js에서
 </Accordion>
 <Accordion header="자동화">
 
-원하는 LLM을 사용해 CI/CD 파이프라인에서 번역하세요. 비용은 AI 제공업체에 직접 지불합니다. Intlayer는 콘텐츠 추출을 자동화하는 **컴파일러**와 **백그라운드에서 번역**하는 [웹 플랫폼](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_CMS.md)도 제공합니다.
+원하는 LLM을 사용해 CI/CD 파이프라인에서 번역하세요. 비용은 AI 제공업체에 직접 지불합니다. Intlayer는 콘텐츠 추출을 자동화하는 **컴파일러**와 **백그라운드에서 번역**하는 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)도 제공합니다.
 
-- [웹 플랫폼](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_CMS.md)
+- [웹 플랫폼](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="비개발자와 함께 확장하기">
 
-Intlayer는 **셀프 호스팅 가능한 [비주얼 에디터](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_visual_editor.md)**와 **[완전한 CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_CMS.md)**를 제공하여 번역가, 카피라이터와 **실시간**으로 다국어 콘텐츠를 관리할 수 있습니다. 콘텐츠는 로컬 및/또는 원격에 저장할 수 있습니다.
+Intlayer는 **셀프 호스팅 가능한 [비주얼 에디터](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_visual_editor.md)**와 **[완전한 CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)**를 제공하여 번역가, 카피라이터와 **실시간**으로 다국어 콘텐츠를 관리할 수 있습니다. 콘텐츠는 로컬 및/또는 원격에 저장할 수 있습니다.
 
 - [비주얼 에디터](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_visual_editor.md)
-- [완전한 CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_CMS.md)
+- [완전한 CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>
@@ -1017,10 +1017,10 @@ Intlayer가 생성한 파일을 무시하세요.
 
 ### 더 알아보기
 
-[비주얼 에디터](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_visual_editor.md)를 추가하거나 [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_CMS.md)로 콘텐츠를 외부로 분리하세요.
+[비주얼 에디터](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_visual_editor.md)를 추가하거나 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)로 콘텐츠를 외부로 분리하세요.
 
 - [비주얼 에디터](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_visual_editor.md)
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)
 
 ## 자주 묻는 질문
 
@@ -1091,7 +1091,7 @@ CI에서 `npx intlayer test`를 실행하세요. 선언된 로케일에 콘텐�
 </Question>
 <Question title="Intlayer는 무료이고 오픈 소스인가요?">
 
-네. Intlayer는 Apache 2.0 라이선스의 오픈 소스이며, 라이브러리, CLI, 비주얼 에디터, 컴파일러는 상업적 용도를 포함해 무료로 사용할 수 있습니다. 호스팅형 CMS는 선택적인 유료 서비스이며, [셀프 호스팅](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/self_hosting.md)도 가능합니다.
+네. Intlayer는 Apache 2.0 라이선스의 오픈 소스이며, 라이브러리, CLI, 비주얼 에디터, 컴파일러는 상업적 용도를 포함해 무료로 사용할 수 있습니다. 호스팅형 Studio는 선택적인 유료 서비스이며, [셀프 호스팅](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/self_hosting.md)도 가능합니다.
 
 - [셀프 호스팅](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/self_hosting.md)
 

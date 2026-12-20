@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-11-03
+updatedAt: 2026-12-20
 priority: 4
 title: הגבלת צריכת ה-Tokens של Claude Code בעת תרגום
 description: מדוע תרגום באמצעות Claude Code שורף tokens רבים, מה Intlayer עושה במקום זאת, וכיצד לעשות שימוש חוזר במנוי Claude עבור תרגומים.
@@ -141,7 +141,7 @@ CLAUDE_CODE_OAUTH_TOKEN=... claude -p "Run npx intlayer extract on src/component
 
 הסשן נושא רק את אותה הנחיה ואת פלט הפקודה, ולא את כל השיחה שלך. אותו אסימון עובד גם ב-[Claude Code GitHub Action](https://github.com/anthropics/claude-code-action) להרצת `intlayer fill` בכל pull request.
 
-> האסימון שמונפק על ידי `claude setup-token` מאמת את Claude Code בלבד. לא ניתן להשתמש בו כמפתח Anthropic API ב-`ai.apiKey`. עבור התרגום עצמו, `intlayer fill` משתמשת ב[חשבון Intlayer שלך](https://app.intlayer.org) (כולל מסלול חינמי) או במפתח ספק משלך המוגדר ב-[`ai`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md#ai-configuration).
+> האסימון שמונפק על ידי `claude setup-token` מאמת את Claude Code בלבד. לא ניתן להשתמש בו כמפתח Anthropic API ב-`ai.apiKey`. עבור התרגום עצמו, `intlayer fill` משתמשת ב[חשבון Intlayer שלך](https://studio.intlayer.org) (כולל מסלול חינמי) או במפתח ספק משלך המוגדר ב-[`ai`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md#ai-configuration).
 
 ## סיכום
 

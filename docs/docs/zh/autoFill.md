@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Auto Fill：自动翻译缺失的内容"
 description: "使用 Intlayer 的 auto fill 从源语言生成缺失的翻译，并写入正确的内容文件。"
@@ -43,7 +43,7 @@ author: aymericzip
 - **Complete**: 自动为每个区域设置填充所有缺失的内容，并编辑当前文件或指定的另一个文件。也就是说，完整模式将跳过已翻译内容的翻译。
 - **Review**: 自动为每个区域设置填充**所有**内容，并为特定文件或指定的另一个文件生成。
 
-fill 命令将处理您的所有区域内容声明文件。也就是说，它不会处理来自 CMS 的远程内容。CMS 包含其自己的翻译管理。
+fill 命令将处理您的所有区域内容声明文件。也就是说，它不会处理来自 Studio 的远程内容。Studio 包含其自己的翻译管理。
 通过[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)读取的消息文件（next-intl、i18next、vue-i18n、react-intl、Lingui…）也会按各自格式被填充。
 
 新生成的文件包含一个 `filled` 指令作为字典元数据。此指令将由 Intlayer 用来判断文件是否已自动填充，以及如果存在则跳过此文件不再进行翻译。

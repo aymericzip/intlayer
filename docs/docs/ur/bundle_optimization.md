@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-10-09
+updatedAt: 2026-12-20
 priority: 8
 title: i18n بنڈل سائز اور کارکردگی کی آپٹیمائزیشن
 description: انٹرنیشنلائزیشن (i18n) مواد کو آپٹیمائز کرکے اپنی ایپلیکیشن کے بنڈل سائز کو کم کریں۔ جانیں کہ Intlayer کے ساتھ ڈکشنریوں کے لیے ٹری شیکنگ (tree shaking) اور لیزی لوڈنگ (lazy loading) کا استعمال کیسے کریں۔
@@ -61,7 +61,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=260s
 
 4. **غیر استعمال شدہ اور طویل مواد۔** Vite اور Next.js پر، Intlayer ڈکشنری کے ان فیلڈز کو [صاف کرتا ہے (purge)](#پرجنگ-غیر-استعمال-شدہ-فیلڈز-کو-ہٹانا) جنہیں آپ کا کوڈ کبھی نہیں پڑھتا اور باقی ماندہ کیز کو [چھوٹا کرتا ہے (minify)](#منی-فیکیشن-فیلڈ-کی-کا-نام-بدلنا)۔
 
-5. **ڈپلیکیٹ مواد۔** ایک ہی کی شیئر کرنے والی ڈکشنریاں، چاہے وہ متعدد `.content` فائلوں سے آئیں یا مقامی اور ریموٹ ([CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ur/intlayer_CMS.md)) ذرائع سے، ایک ہی ڈکشنری میں ضم ہو جاتی ہیں۔
+5. **ڈپلیکیٹ مواد۔** ایک ہی کی شیئر کرنے والی ڈکشنریاں، چاہے وہ متعدد `.content` فائلوں سے آئیں یا مقامی اور ریموٹ ([Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md)) ذرائع سے، ایک ہی ڈکشنری میں ضم ہو جاتی ہیں۔
 
 ## یہ کیسے کام کرتا ہے
 
@@ -524,9 +524,9 @@ const content = useDictionaryAsync({
 });
 ```
 
-> مزید تفصیلات کے لیے CMS کی دستاویزات دیکھیں: [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ur/intlayer_CMS.md)
+> مزید تفصیلات کے لیے Studio کی دستاویزات دیکھیں: [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md)
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ur/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md)
 
 > فیچ موڈ میں، پرج (purge) اور منی فائی (minify) کو استعمال نہیں کیا جا سکتا کیونکہ JSON کو ریموٹ API کی مدد سے اصل ناموں (original field names) کے ذریعے پیش کیا جاتا ہے۔
 

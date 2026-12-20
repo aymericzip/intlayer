@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 7
 title: "ngx-translate から Intlayer への移行"
 description: "Angular アプリを ngx-translate から Intlayer へ段階的に移行します。compat adapter @intlayer/ngx-translate により、translate パイプ、translate ディレクティブ、TranslateService はそのまま動作します。"
@@ -51,12 +51,12 @@ ngx-translate は `TranslateHttpLoader` を通じてランタイムにロケー�
 </Accordion>
 <Accordion header="自動化">
 
-CI/CD パイプラインで好きな LLM を使って不足しているメッセージを翻訳したり、[Web プラットフォーム](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_CMS.md) でバックグラウンドで翻訳したりできます。
+CI/CD パイプラインで好きな LLM を使って不足しているメッセージを翻訳したり、[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md) でバックグラウンドで翻訳したりできます。
 
 </Accordion>
 <Accordion header="非開発者とのスケール">
 
-Intlayer はセルフホスト可能な **[ビジュアルエディター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)** と **[フル機能の CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_CMS.md)** を提供し、翻訳者やコピーライターがリアルタイムでコンテンツを編集できます。
+Intlayer はセルフホスト可能な **[ビジュアルエディター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)** と **[フル機能の CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)** を提供し、翻訳者やコピーライターがリアルタイムでコンテンツを編集できます。
 
 </Accordion>
 </AccordionGroup>
@@ -103,7 +103,7 @@ bunx intlayer init --interactive
 - `angular.json` の `build`、`serve`、`test` ターゲットを ngx-translate プラグイン付きの Intlayer ビルダーに切り替える
 - ルート、プロバイダー、レイアウトには手を加えない
 
-`--interactive` を付けると、オプションのツールも追加できます：AI 翻訳、GitHub Actions ワークフロー、エージェント用 skills、MCP サーバー、VS Code 拡張機能、CMS。
+`--interactive` を付けると、オプションのツールも追加できます：AI 翻訳、GitHub Actions ワークフロー、エージェント用 skills、MCP サーバー、VS Code 拡張機能、Studio。
 
 > AI エージェントや CI ジョブはプロンプトに回答できません。`--interactive` を付けずに `npx intlayer init` を実行してください。
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-18
-updatedAt: 2026-12-10
+updatedAt: 2026-12-20
 priority: 8
 title: "Alternativa open source ao Phrase Strings para apps JS"
 description: "Phrase Strings comparado ao Intlayer para apps JavaScript: modelo de preços, fluxo do desenvolvedor, tradução com IA usando suas próprias chaves, auto-hospedagem e limites."
@@ -145,4 +145,4 @@ Sim. O Intlayer pode gravar o conteúdo em arquivos JSON ou PO, que o Phrase Str
 - [Alternativa ao Crowdin](https://github.com/aymericzip/intlayer/blob/main/docs/blog/pt/l10n_platform_alternative/crowdin.md)
 - [Alternativa ao Lokalise](https://github.com/aymericzip/intlayer/blob/main/docs/blog/pt/l10n_platform_alternative/Lokalise.md)
 - [Automatizar traduções em CI/CD](https://github.com/aymericzip/intlayer/blob/main/docs/blog/pt/i18n_in_ci_cd_pipelines.md)
-- [CMS do Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_studio.md)

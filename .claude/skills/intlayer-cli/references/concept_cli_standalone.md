@@ -10,7 +10,7 @@ keywords:
   - CLI
   - Intlayer
   - Editor
-  - CMS
+  - Studio
 slugs:
   - doc
   - concept

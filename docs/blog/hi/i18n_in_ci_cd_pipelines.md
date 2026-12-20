@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "खराब कॉपी भेजे बिना CI/CD में अनुवादों को स्वचालित करना"
 description: i18n को स्वचालित करने के तीन स्थान, pre-push, pull request और runtime। कवरेज पर बिल्ड को कैसे रोकें, सुरक्षित रूप से ऑटो-फिल कैसे करें, और हमेशा के लिए कमिट करने वाले CI लूप से कैसे बचें।
@@ -216,9 +216,9 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-यह उन टीमों के लिए उपयुक्त है जहाँ गैर-डेवलपर्स कॉपी के मालिक हैं। यह एक व्यापार है, अपग्रेड नहीं: आप संपादक स्वायत्तता प्राप्त करते हैं और संपत्ति खो देते हैं कि एक गिट चेकआउट पूरी तरह से वर्णन करता है कि ऐप क्या रेंडर करता है। [CMS दस्तावेज़ीकरण](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_CMS.md) में विवरण।
+यह उन टीमों के लिए उपयुक्त है जहाँ गैर-डेवलपर्स कॉपी के मालिक हैं। यह एक व्यापार है, अपग्रेड नहीं: आप संपादक स्वायत्तता प्राप्त करते हैं और संपत्ति खो देते हैं कि एक गिट चेकआउट पूरी तरह से वर्णन करता है कि ऐप क्या रेंडर करता है। [CMS दस्तावेज़ीकरण](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md) में विवरण।
 
-- [CMS दस्तावेज़ीकरण](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_CMS.md)
+- [CMS दस्तावेज़ीकरण](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md)
 
 ध्यान दें कि `clientSecret` एक सर्वर-साइड क्रेडेंशियल है। यह CI रहस्यों और आपके सर्वर वातावरण में रहता है, कभी भी किसी ऐसी चीज़ में नहीं जो क्लाइंट बंडल तक पहुँचती है।
 

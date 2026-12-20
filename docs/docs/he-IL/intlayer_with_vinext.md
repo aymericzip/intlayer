@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 title: "vinext i18n - מדריך מלא לתרגום אפליקציית Next.js שלכם על Vite"
 description: "הגדירו את Intlayer עם vinext, ה-API של Next.js על גבי Vite: ניתוב לפי שפה עם proxy.ts, Server ו-Client Components, מטא-דאטה מתורגמת, sitemap ופריסה ל-Cloudflare Workers."
 keywords:
@@ -74,17 +74,17 @@ Intlayer משתלב בהגדרה הזו בשתי חבילות: `next-intlayer` �
 </Accordion>
 <Accordion header="אוטומציה">
 
-תרגמו בצינור ה-CI/CD שלכם עם ה-LLM לפי בחירתכם, על חשבון ספק ה-AI שלכם. Intlayer מציע גם **קומפיילר** לאוטומציה של חילוץ תוכן, ו[פלטפורמת ווב](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md) ל**תרגום ברקע**.
+תרגמו בצינור ה-CI/CD שלכם עם ה-LLM לפי בחירתכם, על חשבון ספק ה-AI שלכם. Intlayer מציע גם **קומפיילר** לאוטומציה של חילוץ תוכן, ו[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md) ל**תרגום ברקע**.
 
-- [פלטפורמת ווב](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md)
+- [פלטפורמת ווב](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="התרחבות עם מי שאינם מפתחים">
 
-Intlayer מספק **[עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) לאירוח עצמי** ו-**[CMS מלא](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md)** לניהול תוכן רב-לשוני ב**זמן אמת** עם מתרגמים וקופירייטרים. אפשר לאחסן את התוכן מקומית ו/או מרחוק.
+Intlayer מספק **[עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) לאירוח עצמי** ו-**[CMS מלא](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)** לניהול תוכן רב-לשוני ב**זמן אמת** עם מתרגמים וקופירייטרים. אפשר לאחסן את התוכן מקומית ו/או מרחוק.
 
 - [עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
-- [CMS מלא](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md)
+- [CMS מלא](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>
@@ -1017,10 +1017,10 @@ Intlayer משתמש ב-module augmentation כדי להקליד את מפתחות
 
 ### להמשך
 
-הוסיפו את [העורך הוויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) או הוציאו את התוכן החוצה עם ה-[CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md).
+הוסיפו את [העורך הוויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) או הוציאו את התוכן החוצה עם ה-[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md).
 
 - [עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 
 ## שאלות נפוצות
 
@@ -1091,7 +1091,7 @@ vinext הוא תוסף Vite בקוד פתוח, בתחזוקת Cloudflare, שממ
 </Question>
 <Question title="האם Intlayer חינמי ובקוד פתוח?">
 
-כן. Intlayer הוא בקוד פתוח ברישיון Apache 2.0, והספרייה, ה-CLI, העורך הוויזואלי והקומפיילר חינמיים לשימוש, כולל שימוש מסחרי. ה-CMS המאוחסן הוא שירות בתשלום אופציונלי, וניתן גם [לאחסן אותו בעצמכם](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/self_hosting.md).
+כן. Intlayer הוא בקוד פתוח ברישיון Apache 2.0, והספרייה, ה-CLI, העורך הוויזואלי והקומפיילר חינמיים לשימוש, כולל שימוש מסחרי. ה-Studio המאוחסן הוא שירות בתשלום אופציונלי, וניתן גם [לאחסן אותו בעצמכם](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/self_hosting.md).
 
 - [אירוח עצמי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/self_hosting.md)
 

@@ -140,9 +140,9 @@ const SKILL_CATALOG_METADATA: Readonly<
     ],
   },
   'intlayer-remote-content': {
-    displayName: 'Intlayer Remote Content and CMS',
+    displayName: 'Intlayer Remote Content and Studio',
     representativeQueries: [
-      'fetch translations from the Intlayer CMS at runtime',
+      'fetch translations from Intlayer Studio at runtime',
       'let non-developers edit content without redeploying the app',
       'load remote dictionaries on the server',
     ],
@@ -230,12 +230,12 @@ const STATIC_ENTRIES: readonly CatalogEntry[] = [
     type: 'application/mcp-server-card+json',
     url: getWebsiteUrl(WellKnown_McpServerCard_Path),
     description:
-      'Remote MCP server exposing Intlayer as tools: search the documentation, run CLI commands such as dictionary builds and translation fills, and manage CMS projects, environments and dictionaries.',
+      'Remote MCP server exposing Intlayer as tools: search the documentation, run CLI commands such as dictionary builds and translation fills, and manage Studio projects, environments and dictionaries.',
     representativeQueries: [
       'connect my IDE agent to the Intlayer MCP server',
       'search the Intlayer documentation from an MCP client',
       'run an Intlayer translation fill from an agent',
-      'manage Intlayer CMS projects and dictionaries programmatically',
+      'manage Intlayer Studio projects and dictionaries programmatically',
     ],
     tags: ['mcp', 'i18n', 'intlayer', 'tools'],
   },

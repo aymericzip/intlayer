@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-30
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "אירוח עצמי של Intlayer באמצעות Docker"
 description: "הריצו את Intlayer על התשתית שלכם כאפליקציית שולחן עבודה (desktop), כקונטיינר Docker הכל-באחד או כ-Docker Compose stack, ללא צורך בחשבון ענן."
@@ -11,7 +11,7 @@ keywords:
   - Docker Compose
   - אפליקציית שולחן עבודה
   - Intlayer
-  - CMS
+  - Studio
   - התקנה
   - תשתית
 slugs:
@@ -52,7 +52,7 @@ Intlayer יכול לפעול על התשתית שלכם, ללא צורך בחש�
 <Tabs group="mode">
 <Tab label="אפליקציית שולחן עבודה" value="desktop">
 
-לוח הבקרה של Intlayer כאפליקציה מקומית (native), שנבנתה באמצעות Tauri. היא מתחברת ל-Intlayer Cloud (`https://app.intlayer.org`), כך שאין צורך לארח דבר. זוהי הבחירה הנכונה כאשר אתם מעוניינים בלקוח מקומי במקום בלשונית בדפדפן.
+Intlayer Studio כאפליקציה מקומית (native), שנבנתה באמצעות Tauri. היא מתחברת ל-Intlayer Cloud (`https://studio.intlayer.org`), כך שאין צורך לארח דבר. זוהי הבחירה הנכונה כאשר אתם מעוניינים בלקוח מקומי במקום בלשונית בדפדפן.
 
 ### התקנה
 
@@ -111,7 +111,7 @@ npx intlayer init infra --mode desktop
 
 | שירות       | פורט(ים) במארח   | מטרה                                                              |
 | ----------- | ---------------- | ----------------------------------------------------------------- |
-| **app**     | `3000`           | לוח בקרה (ממשק ה-CMS)                                             |
+| **app**     | `3000`           | לוח בקרה (ממשק ה-Studio)                                          |
 | **backend** | `3100`           | REST API (נקודת קצה `/health`)                                    |
 | **mongo**   | פנימי בלבד       | MongoDB 8, קבוצת שעתוק בצומת יחיד (single-node replica set) `rs0` |
 | **redis**   | פנימי בלבד       | תורי משימות (BullMQ) ושמירה במטמון (caching)                      |
@@ -160,7 +160,7 @@ npx intlayer init infra --mode docker
 
 כלי ההתקנה מבקש להזין (לחצו על Enter כדי לקבל את ההצעה, ניתן לשנות כל תשובה בקובץ מאוחר יותר):
 
-- **הדומיין** שבו יופעל Intlayer. השאירו ריק כדי להישאר ב-`localhost`. עם דומיין כגון `example.org`, הוא מציע את `https://cms.example.org` עבור לוח הבקרה ו-`https://back.example.org` עבור ה-API, וכותב את `DOMAIN`, `APP_URL` ו-`BACKEND_URL`. ראו [דומיין מותאם אישית](#דומיין-מותאם-אישית-%28custom-domain%29) להמשך.
+- **הדומיין** שבו יופעל Intlayer. השאירו ריק כדי להישאר ב-`localhost`. עם דומיין כגון `example.org`, הוא מציע את `https://studio.example.org` עבור לוח הבקרה ו-`https://back.example.org` עבור ה-API, וכותב את `DOMAIN`, `APP_URL` ו-`BACKEND_URL`. ראו [דומיין מותאם אישית](#דומיין-מותאם-אישית-%28custom-domain%29) להמשך.
 - **שירות הדוא"ל (mailer)**: Resend (מפתח API) או ממסר SMTP (שרת, פורט, פרטי הזדהות), בתוספת כתובת השולח. ניתן לדלג על שלב זה ולהגדיר ידנית מאוחר יותר.
 - **מפתח API אופציונלי של OpenAI** עבור תכונות ה-AI.
 
@@ -445,7 +445,7 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
 
    ```sh fileName="intlayer.env"
    DOMAIN=example.org                          # דומיין העוגיות, אב של השרתים המפורטים להלן
-   APP_URL=https://cms.example.org
+   APP_URL=https://studio.example.org
    BACKEND_URL=https://back.example.org
    ```
 
@@ -458,14 +458,14 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
    # הכל-באחד
    docker build -f docker/selfhost/Dockerfile \
      --build-arg VITE_DOMAIN=example.org \
-     --build-arg VITE_SITE_URL=https://cms.example.org \
-     --build-arg VITE_IDE_URL=https://cms.example.org \
+     --build-arg VITE_SITE_URL=https://studio.example.org \
+     --build-arg VITE_IDE_URL=https://studio.example.org \
      --build-arg VITE_BACKEND_URL=https://back.example.org \
      -t intlayer/cms-all:custom \
      https://github.com/aymericzip/intlayer.git#main
    ```
 
-לאחר מכן הציבו reverse proxy עם TLS לפני הקונטיינר: `cms.example.org` ← פורט `3000`, `back.example.org` ← `3100`. שני המארחים חייבים לחלוק את אותה סיומת `DOMAIN`, שכן עוגיית הסשן מוגבלת אליה.
+לאחר מכן הציבו reverse proxy עם TLS לפני הקונטיינר: `studio.example.org` ← פורט `3000`, `back.example.org` ← `3100`. שני המארחים חייבים לחלוק את אותה סיומת `DOMAIN`, שכן עוגיית הסשן מוגבלת אליה.
 
 ### משתנים אופציונליים (היעדרם גורם להשבתה חיננית של התכונה)
 
@@ -554,8 +554,8 @@ const config: IntlayerConfig = {
   },
   cms: {
     /**
-     * כתובת לוח הבקרה של ה-CMS באירוח עצמי.
-     * ברירת מחדל: https://app.intlayer.org
+     * כתובת לוח הבקרה של ה-Studio באירוח עצמי.
+     * ברירת מחדל: https://studio.intlayer.org
      */
     url: process.env.INTLAYER_CMS_URL, // לדוגמה http://localhost:3000
 
@@ -611,9 +611,9 @@ const { data: dictionaries } = await dictionaryEndpoint(cms).getDictionaries();
 
 ## קישורים שימושיים
 
-- [תיעוד Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 - [מדריך תצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md)
-- [CMS SDK: `@intlayer/api`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md#programmatic-access-with-the-intlayerapi-sdk)
+- [Studio SDK: `@intlayer/api`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md#programmatic-access-with-the-intlayerapi-sdk)
 - [שחרורי אפליקציית שולחן עבודה](https://github.com/aymericzip/intlayer/releases/latest)
 - Docker Hub: [`intlayer/cms-all`](https://hub.docker.com/r/intlayer/cms-all), [`intlayer/cms-frontend`](https://hub.docker.com/r/intlayer/cms-frontend), [`intlayer/cms-backend`](https://hub.docker.com/r/intlayer/cms-backend), מראה ב-GHCR תחת `ghcr.io/aymericzip/intlayer/`
 - [`docker/selfhost/`](https://github.com/aymericzip/intlayer/tree/main/docker/selfhost): Dockerfile, `docker-compose.yml` ו-`.env.template`

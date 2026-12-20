@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-19
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Reguły treści: gdzie Intlayer odczytuje i zapisuje Twoje tłumaczenia"
 description: "Skonfiguruj, gdzie jest treść, za pomocą reguł treści: pliki .content, pliki komunikatów next-intl, i18next, vue-i18n, react-intl lub Lingui, cele ekstrakcji i cele AI fill."
@@ -87,7 +87,7 @@ Pliki `.content.*` są zawsze odczytywane, niezależnie od dodanych reguł.
 | `locale`    | Locale pliku, którego ścieżka nie zawiera `{{locale}}`.                                                                                    | `defaultLocale`                     |
 | `readOnly`  | Nigdy nie przepisuj tych plików. Tłumaczenia potrzebują wtedy ścieżki `fill`.                                                              | `false`                             |
 | `priority`  | Kolejność scalania, gdy kilka źródeł deklaruje ten sam klucz.                                                                              | `0`                                 |
-| `name`      | Nazwa źródła w logach i w CMS.                                                                                                             | wyprowadzona ze ścieżki             |
+| `name`      | Nazwa źródła w logach i w Studio.                                                                                                          | wyprowadzona ze ścieżki             |
 | `splitKeys` | Czy każdy klucz najwyższego poziomu pliku jest osobnym słownikiem. `'key-prefix'` dzieli identyfikatory Lingui według pierwszego segmentu. | konwencja `format`                  |
 
 ## Ścieżki i zmienne

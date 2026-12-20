@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Çeviriler için Intlayer CI/CD entegrasyonu"
 description: Otomatik içerik yönetimi ve dağıtım için Intlayer'ı CI/CD hattınıza nasıl entegre edeceğinizi öğrenin.
@@ -31,9 +31,9 @@ Intlayer, içerik bildirim dosyalarınız için çevirilerin otomatik olarak olu
 
 <TOC/>
 
-## CMS Kullanarak
+## Studio Kullanarak
 
-Intlayer ile, sadece tek bir yerel ayar yerel olarak bildirilirken, tüm çevirilerin CMS aracılığıyla uzaktan yönetildiği bir iş akışı benimseyebilirsiniz. Bu, içerik ve çevirileri kod tabanından tamamen ayırmaya izin verir, içerik editörleri için daha fazla esneklik sunar ve sıcak içerik yeniden yüklemesini etkinleştirir (değişiklikleri uygulamak için uygulamayı yeniden oluşturmaya gerek yoktur).
+Intlayer ile, sadece tek bir yerel ayar yerel olarak bildirilirken, tüm çevirilerin Studio aracılığıyla uzaktan yönetildiği bir iş akışı benimseyebilirsiniz. Bu, içerik ve çevirileri kod tabanından tamamen ayırmaya izin verir, içerik editörleri için daha fazla esneklik sunar ve sıcak içerik yeniden yüklemesini etkinleştirir (değişiklikleri uygulamak için uygulamayı yeniden oluşturmaya gerek yoktur).
 
 ### Örnek Konfigürasyon
 
@@ -47,9 +47,9 @@ const config: IntlayerConfig = {
     defaultLocale: Locales.ENGLISH,
   },
   auth: {
-    applicationURL: process.env.APPLICATION_URL, // CMS tarafından kullanılan uygulama URL'si
+    applicationURL: process.env.APPLICATION_URL, // Studio tarafından kullanılan uygulama URL'si
 
-    clientId: process.env.INTLAYER_CLIENT_ID, // CMS kimlik bilgileri
+    clientId: process.env.INTLAYER_CLIENT_ID, // Studio kimlik bilgileri
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
   cms: {
@@ -63,9 +63,9 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-CMS hakkında daha fazla bilgi için [resmi dokümantasyona](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_CMS.md) bakın.
+Studio hakkında daha fazla bilgi için [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md) bakın.
 
-- [Intlayer CMS: Externalize Your Multilingual Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)
 
 ## Husky Kullanarak
 

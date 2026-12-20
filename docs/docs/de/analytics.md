@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Intlayer Analytics: Content-Exposition und A/B-Tests"
 description: Erfahren Sie, wie @intlayer/analytics Seiten-/Gebietsschema-Aufrufe und die Anzeige von Inhalten nachverfolgt und wie Sie damit A/B-Tests für Ihre Intlayer-Inhalte durchführen können.
@@ -438,7 +438,7 @@ Sitzungen im visuellen Editor von Intlayer werden nie gezählt.
 
 ## Dashboard: Analytics-Seite
 
-Sobald Ihr Projekt Ereignisse gesammelt hat, zeigt die Seite **Analytics** im [Intlayer Dashboard](https://app.intlayer.org/analytics) (sichtbar in der Seitenleiste, sobald ein Projekt ausgewählt ist) Folgendes an:
+Sobald Ihr Projekt Ereignisse gesammelt hat, zeigt die Seite **Analytics** in [Intlayer Studio](https://studio.intlayer.org/analytics) (sichtbar in der Seitenleiste, sobald ein Projekt ausgewählt ist) Folgendes an:
 
 - **Aktive Nutzer**: eindeutige Besucher über das ausgewählte rollierende Zeitfenster (7 / 30 / 90 Tage).
 - **Nutzer heute** und **Nutzer in den letzten 7 Tagen**.
@@ -450,7 +450,7 @@ Sobald Ihr Projekt Ereignisse gesammelt hat, zeigt die Seite **Analytics** im [I
 ## Nützliche Links
 
 - [Dynamische Wörterbücher - Kollektionen & Varianten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/dynamic_dictionaries/index.md)
-- [Intlayer CMS - CMS SDK](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_CMS.md)
+- [Intlayer Studio SDK](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md)
 - [Intlayer Visueller Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_visual_editor.md)
 - [Konfigurationsreferenz](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/configuration.md)
 - [Self-Hosting-Leitfaden](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/self_hosting.md)

@@ -42,7 +42,7 @@ Migration guides also exist for Nuxt I18n, NGX Translate, Transloco, Svelte I18n
 
 ## Keep Existing Catalogs: Content Rules
 
-To keep the current library **and** its message files, declare them with a content rule in `intlayer.config.ts`, alongside the adapter. Intlayer then manages the catalogs (AI fill, CI tests, CMS) without changing the rendering runtime. No extra package is needed.
+To keep the current library **and** its message files, declare them with a content rule in `intlayer.config.ts`, alongside the adapter. Intlayer then manages the catalogs (AI fill, CI tests, Studio) without changing the rendering runtime. No extra package is needed.
 
 ```ts
 content: { format: 'next-intl' }, // default path: /messages/{{locale}}.json

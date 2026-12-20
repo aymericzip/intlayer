@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-20
 priority: 5
 title: "intlayer standalone: Intlayer para cualquier página"
 description: "Genera un único bundle JavaScript de Intlayer y los paquetes que necesites, para usarlo en páginas sin gestor de paquetes ni bundler."
@@ -10,7 +10,7 @@ keywords:
   - CLI
   - Intlayer
   - Editor
-  - CMS
+  - Studio
 slugs:
   - doc
   - concept

@@ -1,15 +1,15 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 5
 title: "intlayer configuration: Konfiguration lesen und pushen"
-description: "Geben Sie mit der Intlayer CLI Ihre aufgelöste Konfiguration aus und pushen Sie sie ins Intlayer CMS, damit Dashboard und Projekt synchron bleiben."
+description: "Geben Sie mit der Intlayer CLI Ihre aufgelöste Konfiguration aus und pushen Sie sie ins Intlayer Studio, damit Dashboard und Projekt synchron bleiben."
 keywords:
   - Konfiguration
   - Config
   - CLI
   - Intlayer
-  - CMS
+  - Studio
 slugs:
   - doc
   - concept
@@ -63,7 +63,7 @@ bun x intlayer configuration get
 
 ## Konfiguration hochladen
 
-Der Befehl `configuration push` lädt Ihre Konfiguration in das Intlayer CMS und den Editor hoch. Dieser Schritt ist notwendig, um die Verwendung entfernter Wörterbücher im Intlayer Visual Editor zu ermöglichen.
+Der Befehl `configuration push` lädt Ihre Konfiguration in Intlayer Studio und den Editor hoch. Dieser Schritt ist notwendig, um die Verwendung entfernter Wörterbücher im Intlayer Visual Editor zu ermöglichen.
 
 ```bash packageManager="npm"
 npx intlayer configuration push
@@ -95,7 +95,7 @@ bun x intlayer configuration push
 - **`--no-cache`**: Deaktiviert den Cache.
 - **`--ci`**: Führt den Befehl in jedem Intlayer-Projekt des Monorepos aus (oder nur im aktuellen, wenn er aus einem Projektverzeichnis gestartet wird). Projektspezifische Zugangsdaten können über `INTLAYER_PROJECT_CREDENTIALS` eingefügt werden, ein JSON-Objekt, das jedem Projektpfad `{ "clientId", "clientSecret" }` zuordnet.
 
-Durch das Hochladen der Konfiguration ist Ihr Projekt vollständig in das Intlayer CMS integriert, was eine nahtlose Verwaltung von Wörterbüchern über Teams hinweg ermöglicht.
+Durch das Hochladen der Konfiguration ist Ihr Projekt vollständig in Intlayer Studio integriert, was eine nahtlose Verwaltung von Wörterbüchern über Teams hinweg ermöglicht.
 
 ## Konfiguration migrieren
 

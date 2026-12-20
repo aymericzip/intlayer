@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-30
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Self-host Intlayer dengan Docker"
 description: "Jalankan Intlayer di infrastruktur Anda sendiri: aplikasi desktop, container Docker all-in-one, atau stack Docker Compose, tanpa akun cloud."
@@ -10,7 +10,7 @@ keywords:
   - Docker Compose
   - Aplikasi Desktop
   - Intlayer
-  - CMS
+  - Studio
   - Instalasi
   - Infrastruktur
 slugs:
@@ -51,7 +51,7 @@ Penginstal akan menanyakan pengaturan yang diinginkan, memeriksa prasyarat (mena
 <Tabs group="mode">
 <Tab label="Aplikasi Desktop" value="desktop">
 
-Dasbor Intlayer sebagai aplikasi native yang dibangun dengan Tauri. Masuk ke Intlayer Cloud (`https://app.intlayer.org`), sehingga tidak ada yang perlu di-host. Pilihan yang tepat ketika Anda menginginkan klien lokal daripada tab browser.
+Intlayer Studio sebagai aplikasi native yang dibangun dengan Tauri. Masuk ke Intlayer Cloud (`https://studio.intlayer.org`), sehingga tidak ada yang perlu di-host. Pilihan yang tepat ketika Anda menginginkan klien lokal daripada tab browser.
 
 ### Instalasi
 
@@ -110,7 +110,7 @@ Semuanya berjalan di dalam satu kontainer `intlayer/cms-all`, diawasi oleh [s6-o
 
 | Layanan     | Port Host       | Tujuan                                                                       |
 | ----------- | --------------- | ---------------------------------------------------------------------------- |
-| **app**     | `3000`          | Dasbor (UI CMS)                                                              |
+| **app**     | `3000`          | Dasbor (UI Studio)                                                           |
 | **backend** | `3100`          | REST API (endpoint `/health`)                                                |
 | **mongo**   | internal        | MongoDB 8, replica-set node tunggal `rs0`                                    |
 | **redis**   | internal        | Antrean pekerjaan (BullMQ) dan caching                                       |
@@ -159,7 +159,7 @@ npx intlayer init infra --mode docker
 
 Penginstal menanyakan (tekan Enter untuk menerima saran; setiap jawaban dapat diubah di file nanti):
 
-- **Domain** tempat Intlayer disajikan. Biarkan kosong untuk tetap di `localhost`. Dengan domain seperti `example.org`, penginstal menyarankan `https://cms.example.org` untuk dasbor dan `https://back.example.org` untuk API, lalu menulis `DOMAIN`, `APP_URL`, dan `BACKEND_URL`. Lihat [Domain kustom](#domain-kustom) untuk langkah selanjutnya.
+- **Domain** tempat Intlayer disajikan. Biarkan kosong untuk tetap di `localhost`. Dengan domain seperti `example.org`, penginstal menyarankan `https://studio.example.org` untuk dasbor dan `https://back.example.org` untuk API, lalu menulis `DOMAIN`, `APP_URL`, dan `BACKEND_URL`. Lihat [Domain kustom](#domain-kustom) untuk langkah selanjutnya.
 - **Mailer**: Resend (kunci API) atau relay SMTP (host, port, kredensial), serta alamat pengirim. Langkah ini dapat dilewati dan dilakukan secara manual nanti.
 - **Kunci API OpenAI** opsional untuk fitur AI.
 
@@ -444,7 +444,7 @@ Backend membaca URL publiknya saat runtime, tetapi dasbor memilikinya **terkompi
 
    ```sh fileName="intlayer.env"
    DOMAIN=example.org                          # cookie domain, parent of the hosts below
-   APP_URL=https://cms.example.org
+   APP_URL=https://studio.example.org
    BACKEND_URL=https://back.example.org
    ```
 
@@ -457,14 +457,14 @@ Backend membaca URL publiknya saat runtime, tetapi dasbor memilikinya **terkompi
    # All-in-one
    docker build -f docker/selfhost/Dockerfile \
      --build-arg VITE_DOMAIN=example.org \
-     --build-arg VITE_SITE_URL=https://cms.example.org \
-     --build-arg VITE_IDE_URL=https://cms.example.org \
+     --build-arg VITE_SITE_URL=https://studio.example.org \
+     --build-arg VITE_IDE_URL=https://studio.example.org \
      --build-arg VITE_BACKEND_URL=https://back.example.org \
      -t intlayer/cms-all:custom \
      https://github.com/aymericzip/intlayer.git#main
    ```
 
-Kemudian pasang reverse proxy dengan TLS di depan kontainer: `cms.example.org` → port `3000`, `back.example.org` → `3100`. Kedua host harus berbagi sufiks `DOMAIN`, karena cookie sesi dibatasi pada domain tersebut.
+Kemudian pasang reverse proxy dengan TLS di depan kontainer: `studio.example.org` → port `3000`, `back.example.org` → `3100`. Kedua host harus berbagi sufiks `DOMAIN`, karena cookie sesi dibatasi pada domain tersebut.
 
 ### Opsional (fitur akan dinonaktifkan dengan lancar jika tidak disetel)
 
@@ -553,8 +553,8 @@ const config: IntlayerConfig = {
   },
   cms: {
     /**
-     * URL of the self-hosted CMS dashboard.
-     * Default: https://app.intlayer.org
+     * URL of the self-hosted Studio.
+     * Default: https://studio.intlayer.org
      */
     url: process.env.INTLAYER_CMS_URL, // e.g. http://localhost:3000
 
@@ -610,9 +610,9 @@ const { data: dictionaries } = await dictionaryEndpoint(cms).getDictionaries();
 
 ## Tautan Berguna
 
-- [Dokumentasi Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)
 - [Referensi Konfigurasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md)
-- [CMS SDK: `@intlayer/api`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_CMS.md#programmatic-access-with-the-intlayerapi-sdk)
+- [Studio SDK: `@intlayer/api`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md#programmatic-access-with-the-intlayerapi-sdk)
 - [Rilis Aplikasi Desktop](https://github.com/aymericzip/intlayer/releases/latest)
 - Docker Hub: [`intlayer/cms-all`](https://hub.docker.com/r/intlayer/cms-all), [`intlayer/cms-frontend`](https://hub.docker.com/r/intlayer/cms-frontend), [`intlayer/cms-backend`](https://hub.docker.com/r/intlayer/cms-backend), mirror GHCR: `ghcr.io/aymericzip/intlayer/`
 - [`docker/selfhost/`](https://github.com/aymericzip/intlayer/tree/main/docker/selfhost): Dockerfile, `docker-compose.yml`, `.env.template`

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-18
-updatedAt: 2026-12-10
+updatedAt: 2026-12-20
 priority: 8
 title: "Alternatif Crowdin Open Source untuk Aplikasi JavaScript"
 description: "Mencari alternatif Crowdin yang lebih murah? Intlayer open source, bisa di-self-host gratis, dan menerjemahkan dengan API key AI milik Anda sendiri."
@@ -190,5 +190,5 @@ Bisa. Adaptor kompatibilitas mempertahankan API-nya, jadi Anda bisa mengadopsi C
 - [Alternatif Phrase](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/l10n_platform_alternative/phrase.md)
 - [Alternatif Lokalise](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/l10n_platform_alternative/Lokalise.md)
 - [Mengotomatisasi terjemahan di CI/CD](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/i18n_in_ci_cd_pipelines.md)
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)
 - [Library i18n terbaik untuk React](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/how_to_pick_react_i18n_library.md)

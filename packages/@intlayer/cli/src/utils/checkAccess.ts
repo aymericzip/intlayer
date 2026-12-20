@@ -126,7 +126,7 @@ export const checkCMSAuth = async (
 
     appLogger(
       [
-        'CMS auth not provided. Run',
+        'Studio auth not provided. Run',
         colorize('npx intlayer login', ANSIColors.CYAN),
         'to authenticate, or set',
         colorize('INTLAYER_CLIENT_ID', ANSIColors.BLUE),
@@ -134,7 +134,10 @@ export const checkCMSAuth = async (
         colorize('INTLAYER_CLIENT_SECRET', ANSIColors.BLUE),
         'in your .env file',
         colorize('(see doc:', ANSIColors.GREY_LIGHT),
-        colorize('https://intlayer.org/doc/concept/cms', ANSIColors.GREY_DARK),
+        colorize(
+          'https://intlayer.org/doc/concept/studio',
+          ANSIColors.GREY_DARK
+        ),
         colorize(')', ANSIColors.GREY_LIGHT),
         '.',
       ],
@@ -191,6 +194,6 @@ export const checkAIAccess = async (
     return true;
   }
 
-  // No local AI key — delegate to CMS auth check (which will auto-login if needed)
+  // No local AI key — delegate to Studio auth check (which will auto-login if needed)
   return await checkCMSAuth(configuration, shouldCheckConfigConsistency);
 };

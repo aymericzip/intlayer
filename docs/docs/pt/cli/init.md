@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 5
 title: "intlayer init: configurar o Intlayer no projeto"
 description: "Execute intlayer init para adicionar o Intlayer a um projeto existente: ele detecta seu framework ou sua biblioteca de i18n atual, instala os pacotes, escreve a configuração e conecta seu bundler."
@@ -68,7 +68,7 @@ bunx intlayer init
 
 O `intlayer init` adiciona o Intlayer a um projeto existente. Ele detecta seu framework, seu gerenciador de pacotes e a biblioteca de i18n que você já usa, depois instala os pacotes e escreve a configuração para você. Quando terminar, siga o guia do seu framework para declarar seu conteúdo.
 
-Todo o resto (tradução com IA, workflows de CI, skills para agentes, servidor MCP, ferramentas do editor, CMS, editor visual, analytics, banco de dados, infraestrutura) é opcional: escolha na [checklist do `--interactive`](#modo-interativo) ou execute o [subcomando dedicado](#configurar-um-passo-de-cada-vez).
+Todo o resto (tradução com IA, workflows de CI, skills para agentes, servidor MCP, ferramentas do editor, Studio, editor visual, analytics, banco de dados, infraestrutura) é opcional: escolha na [checklist do `--interactive`](#modo-interativo) ou execute o [subcomando dedicado](#configurar-um-passo-de-cada-vez).
 
 ## Índice
 
@@ -128,7 +128,7 @@ O `--interactive` (`-i`) permite escolher o que configurar:
    - **Codebase**: pacotes, configuração do projeto, tradução com IA, workflows do GitHub Actions
    - **DevTools**: extensão do VS Code, regras de lint, plugin do Prettier, extensão do Chrome
    - **Assistente de código**: skills de IA, servidor MCP, LSP do editor
-   - **CMS**: login no CMS, editor visual local, analytics, banco de dados, repositório git, infraestrutura (app desktop ou self-hosting)
+   - **Studio**: login no Studio, editor visual local, analytics, banco de dados, repositório git, infraestrutura (app desktop ou self-hosting)
 2. **O routing por locale** dos apps web, como com `--routing`.
 3. **Como você declara seu conteúdo**, como com `--content`: a organização, seu formato e, para catálogos JSON, a sintaxe das mensagens.
 
@@ -176,11 +176,11 @@ Cada passo da checklist do `--interactive` tem o seu próprio subcomando. Eles n
 | `intlayer init skills [--platform <platform>] [--skills <skills…>]`            | A documentação do Intlayer como skills para agentes de IA                                                     |
 | `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]`          | O servidor MCP do Intlayer                                                                                    |
 | `intlayer init extension [--browser <chrome/firefox>]`                         | Abre a página da loja da extensão de navegador do Intlayer                                                    |
-| `intlayer init cms`                                                            | Faz login no CMS do Intlayer pelo seu navegador e salva as credenciais no `.env`                              |
+| `intlayer init cms`                                                            | Faz login no Intlayer Studio pelo seu navegador e salva as credenciais no `.env`                              |
 | `intlayer init editor`                                                         | Instala `intlayer-editor` como dependência de desenvolvimento e ativa o editor na sua configuração            |
 | `intlayer init analytics`                                                      | Instala o `@intlayer/analytics` para acompanhar qual conteúdo é exibido e fazer testes A/B nele               |
 | `intlayer init database`                                                       | Instala `@intlayer/db` e `zod` para armazenar os dados da aplicação em tabelas multilíngues                   |
-| `intlayer init repository`                                                     | Conecta seu repositório git ao projeto do CMS e define as configurações de build, pelo seu navegador          |
+| `intlayer init repository`                                                     | Conecta seu repositório git ao projeto do Studio e define as configurações de build, pelo seu navegador       |
 | `intlayer init infra --mode <desktop/docker/compose>`                          | O app desktop ou uma stack self-hosted                                                                        |
 
 ### A partir de um agente de IA ou de um job de CI

@@ -1,16 +1,16 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-20
 priority: 5
-title: "intlayer push: Push Dictionaries to the CMS"
-description: "Upload your local Intlayer dictionaries to the visual editor and CMS so translators and content managers can edit them."
+title: "intlayer push: Push Dictionaries to Studio"
+description: "Upload your local Intlayer dictionaries to the visual editor and Studio so translators and content managers can edit them."
 keywords:
   - Push
   - Dictionaries
   - CLI
   - Intlayer
   - Editor
-  - CMS
+  - Studio
 slugs:
   - doc
   - concept
@@ -37,7 +37,7 @@ pnpm intlayer dictionary push
 bun x intlayer dictionary push
 ```
 
-If [intlayer editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_visual_editor.md) is installed, you can also push dictionaries to the editor. This command will allow to make the dictionaries available to [the editor](https://app.intlayer.org/). By this way, you can share your dictionaries with your team and edit your content without editing the code of your application.
+If [intlayer editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_visual_editor.md) is installed, you can also push dictionaries to the editor. This command will allow to make the dictionaries available to [the editor](https://studio.intlayer.org/). By this way, you can share your dictionaries with your team and edit your content without editing the code of your application.
 
 - [intlayer editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_visual_editor.md)
 
@@ -84,7 +84,7 @@ If [intlayer editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/
 
 **Output options:**
 
-Dictionaries are hybrid by default. The command keeps the local file and syncs it with the CMS. It only offers to delete a local file after successfully creating or updating a dictionary with `location: "remote"`.
+Dictionaries are hybrid by default. The command keeps the local file and syncs it with Studio. It only offers to delete a local file after successfully creating or updating a dictionary with `location: "remote"`.
 
 - **`-r`, `--delete-locale-dictionary`**: Delete the local files for those `remote` dictionaries without asking for confirmation.
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-18
-updatedAt: 2026-12-10
+updatedAt: 2026-12-20
 priority: 8
 title: "חלופה בקוד פתוח ל-Crowdin לאפליקציות JavaScript"
 description: "מחפשים חלופה זולה יותר ל-Crowdin? Intlayer הוא קוד פתוח, אפשר לארח אותו בעצמכם בחינם, והוא מתרגם עם מפתחות ה-AI שלכם."
@@ -190,5 +190,5 @@ Intlayer התחילה כספריית i18n, ומסביבה צמח CMS. החלקי
 - [חלופה ל-Phrase](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/l10n_platform_alternative/phrase.md)
 - [חלופה ל-Lokalise](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/l10n_platform_alternative/Lokalise.md)
 - [אוטומציה של תרגומים ב-CI/CD](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/i18n_in_ci_cd_pipelines.md)
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 - [ספריית ה-i18n הטובה ביותר ל-React](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/how_to_pick_react_i18n_library.md)

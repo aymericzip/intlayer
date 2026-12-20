@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-19
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "콘텐츠 규칙: Intlayer가 번역을 읽고 쓰는 위치"
 description: "콘텐츠 규칙으로 콘텐츠 위치를 설정하세요: .content 파일, next-intl, i18next, vue-i18n, react-intl, Lingui 메시지 파일, 추출 대상, AI fill 대상."
@@ -87,7 +87,7 @@ export default config;
 | `locale`    | 경로에 `{{locale}}`이 없는 파일의 로케일.                                                                           | `defaultLocale`          |
 | `readOnly`  | 이 파일을 절대 다시 쓰지 않음. 이 경우 번역에는 `fill` 경로가 필요합니다.                                           | `false`                  |
 | `priority`  | 여러 소스가 같은 키를 선언할 때의 병합 순서.                                                                        | `0`                      |
-| `name`      | 로그와 CMS에 표시되는 소스 이름.                                                                                    | 경로에서 파생            |
+| `name`      | 로그와 Studio에 표시되는 소스 이름.                                                                                 | 경로에서 파생            |
 | `splitKeys` | 파일의 각 최상위 키를 별도 딕셔너리로 할지 여부. `'key-prefix'`는 Lingui id를 첫 번째 세그먼트로 나눕니다.          | `format`의 관례          |
 
 ## 경로와 변수

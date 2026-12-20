@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-23
-updatedAt: 2026-12-09
+updatedAt: 2026-12-20
 priority: 9
 title: "Vite + Lit i18n - Volledige gids voor het vertalen van uw app"
 description: "Geen i18next meer. De 2026-gids voor het bouwen van een meertalige (i18n) Vite + Lit-app. Vertaal met AI-agenten en optimaliseer bundelgrootte, SEO en prestaties."
@@ -101,7 +101,7 @@ Het detecteert uw framework en package manager, en daarna:
 - voegt het de plugin `intlayer()` toe aan `vite.config.ts`
 - registreert het de Intlayer-plugins voor lint en Prettier als uw project ESLint, oxlint of Prettier gebruikt
 
-Met `--interactive` vraagt het ook hoe de locale in uw URL's verschijnt en hoe u uw content declareert, en kunt u daarna optionele tools toevoegen: AI-vertaling, GitHub Actions-workflows, agent skills, MCP-server, VS Code-extensie en CMS.
+Met `--interactive` vraagt het ook hoe de locale in uw URL's verschijnt en hoe u uw content declareert, en kunt u daarna optionele tools toevoegen: AI-vertaling, GitHub Actions-workflows, agent skills, MCP-server, VS Code-extensie en Studio.
 
 > AI-agents en CI-jobs kunnen geen prompts beantwoorden: voer `npx intlayer init` uit zonder `--interactive`.
 
@@ -768,7 +768,7 @@ Raadpleeg de [documentatie van de Intlayer VS Code-extensie](https://github.com/
 
 ### Verder gaan
 
-Om verder te gaan, kun je de [visuele editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/nl/intlayer_visual_editor.md) implementeren of je inhoud externaliseren met behulp van het [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/nl/intlayer_CMS.md).
+Om verder te gaan, kun je de [visuele editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/nl/intlayer_visual_editor.md) implementeren of je inhoud externaliseren met behulp van het [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md).
 
 - [visuele editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/nl/intlayer_visual_editor.md)
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/nl/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md)

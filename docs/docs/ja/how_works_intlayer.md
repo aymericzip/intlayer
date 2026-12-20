@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-12
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Intlayer の仕組み：アーキテクチャ概要"
 description: Intlayerが内部でどのように機能するかを学びます。Intlayerを強力にするアーキテクチャとコンポーネントを理解しましょう。
@@ -100,11 +100,11 @@ const MyComponent = () => {
 
 ## 遠隔コンテンツ
 
-Intlayerを使用すると、コンテンツをローカルで宣言し、それをCMSにエクスポートして非技術的なチームが編集できるようにすることができます。
+Intlayerを使用すると、コンテンツをローカルで宣言し、それをStudioにエクスポートして非技術的なチームが編集できるようにすることができます。
 
-そのため、Gitでコードを操作するのと同様に、CMSからアプリケーションにコンテンツをプッシュおよびプルすることが可能です。
+そのため、Gitでコードを操作するのと同様に、Studioからアプリケーションにコンテンツをプッシュおよびプルすることが可能です。
 
-CMSを使用して外部化された辞書の場合、Intlayerは基本的なフェッチ操作を行い、遠隔の辞書を取得してローカルの辞書とマージします。プロジェクトで設定されている場合、Intlayerはアプリケーションの起動（開発）やビルド（本番）時にCMSからのコンテンツ取得を自動的に管理します。
+Studioを使用して外部化された辞書の場合、Intlayerは基本的なフェッチ操作を行い、遠隔の辞書を取得してローカルの辞書とマージします。プロジェクトで設定されている場合、Intlayerはアプリケーションの起動（開発）やビルド（本番）時にStudioからのコンテンツ取得を自動的に管理します。
 
 ## ビジュアルエディタ
 
@@ -403,7 +403,7 @@ Intlayerは、翻訳プロセスにおいて特定の役割を持つ複数のパ
   </Tab>
   <Tab label="@intlayer/design-system" value="design-system">
 
-`@intlayer/design-system`パッケージは、CMSとビジュアルエディター間でUIコンポーネントを共有します。また、アプリケーションをビジュアルエディターに接続するReactのステート、コンテキスト、フックを`@intlayer/design-system/editor`から提供します。
+`@intlayer/design-system`パッケージは、Studioとビジュアルエディター間でUIコンポーネントを共有します。また、アプリケーションをビジュアルエディターに接続するReactのステート、コンテキスト、フックを`@intlayer/design-system/editor`から提供します。
 
   </Tab>
 </Tabs>
@@ -582,9 +582,9 @@ Viteバンドラー([Vite](https://vite.dev/guide/why.html#why-bundle-for-produc
 </Question>
 <Question title="ローカル辞書とリモート辞書の違いは何ですか？">
 
-ローカル辞書はコードベースで宣言され、アプリケーションとともにコンパイルされます。リモート辞書は[CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_CMS.md)で管理され、ランタイム時に解決されるため、デプロイなしで変更できます。どちらも同じhooksを通じて読み取られ、リモートコンテンツが利用できない場合はローカル宣言にフォールバックします。
+ローカル辞書はコードベースで宣言され、アプリケーションとともにコンパイルされます。リモート辞書は[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)で管理され、ランタイム時に解決されるため、デプロイなしで変更できます。どちらも同じhooksを通じて読み取られ、リモートコンテンツが利用できない場合はローカル宣言にフォールバックします。
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)
 
 </Question>
 <Question title="IntlayerはTypeScriptなしで動作しますか？">
@@ -618,9 +618,9 @@ Viteバンドラー([Vite](https://vite.dev/guide/why.html#why-bundle-for-produc
 </Question>
 <Question title="翻訳を追加するたびに再ビルドする必要がありますか？">
 
-開発環境では、いいえ。pluginはコンテンツファイルを監視し、保存時に影響を受ける辞書を再ビルドします。本番環境では、コンテンツがリモートでない限り、辞書はビルドの一部です。リモートコンテンツの場合は、[CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_CMS.md)と[live sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/live.md)がデプロイなしで変更を適用します。
+開発環境では、いいえ。pluginはコンテンツファイルを監視し、保存時に影響を受ける辞書を再ビルドします。本番環境では、コンテンツがリモートでない限り、辞書はビルドの一部です。リモートコンテンツの場合は、[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)と[live sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/live.md)がデプロイなしで変更を適用します。
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)
 - [live sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/live.md)
 
 </Question>

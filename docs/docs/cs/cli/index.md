@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-18
+updatedAt: 2026-12-20
 priority: 8
 title: CLI - Všechny příkazy Intlayer CLI pro váš vícejazyčný web
 description: Naučte se používat Intlayer CLI pro správu vašeho vícejazyčného webu. Postupujte podle kroků v této online dokumentaci a nastavte svůj projekt během několika minut.
@@ -132,7 +132,7 @@ Chcete-li se dozvědět, jak nakonfigurovat dostupné jazyky nebo jiné parametr
 
 ### Autentizace
 
-- **[Login](https://github.com/aymericzip/intlayer/blob/main/docs/docs/cs/cli/login.md)** - Autentizujte se v Intlayer CMS a získejte přístupové údaje
+- **[Login](https://github.com/aymericzip/intlayer/blob/main/docs/docs/cs/cli/login.md)** - Autentizujte se v Intlayer Studio a získejte přístupové údaje
 
 ### Základní příkazy
 
@@ -157,7 +157,7 @@ Chcete-li se dozvědět, jak nakonfigurovat dostupné jazyky nebo jiné parametr
 ### Konfigurace
 
 - **[Initialize Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/cs/cli/init.md)** - Nastavte Intlayer ve vašem projektu s automatickou konfigurací
-- **[Manage Configuration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/cs/cli/configuration.md)** - Získejte svou konfiguraci Intlayer a odešlete ji do CMS
+- **[Manage Configuration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/cs/cli/configuration.md)** - Získejte svou konfiguraci Intlayer a odešlete ji do Studio
 
 ### Správa dokumentů
 

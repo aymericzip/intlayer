@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-10
-updatedAt: 2026-12-10
+updatedAt: 2026-12-20
 priority: 8
 title: "מהי מערכת לניהול תרגומים (TMS)? מדריך 2027"
 description: "מה עושה מערכת לניהול תרגומים, איך מערכות TMS מתמחרות, אילו מהן קוד פתוח, ומתי צוות פיתוח שמתרגם עם AI יכול להסתדר בלעדיה."
@@ -116,9 +116,9 @@ TMS מניח קטלוג מרכזי אחד לכל locale, שנערך מחוץ ל�
 
 <Question title="מה ההבדל בין TMS ל-CMS?">
 
-CMS מנהל תוכן: עמודים, מאמרים, נתוני מוצר, בדרך כלל קודם בשפה אחת. TMS מנהל את התרגום של תוכן שנמצא במקום אחר. מערכות CMS מסוג headless עם לוקליזציה מובנית, כמו Intlayer CMS, מטשטשות את הגבול הזה עבור תוכן של אפליקציות.
+CMS מנהל תוכן: עמודים, מאמרים, נתוני מוצר, בדרך כלל קודם בשפה אחת. TMS מנהל את התרגום של תוכן שנמצא במקום אחר. מערכות CMS מסוג headless עם לוקליזציה מובנית, כמו Intlayer Studio, מטשטשות את הגבול הזה עבור תוכן של אפליקציות.
 
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 
 </Question>
 

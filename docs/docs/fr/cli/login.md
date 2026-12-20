@@ -1,14 +1,14 @@
 ---
 createdAt: 2025-12-16
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 5
-title: "intlayer login : s'authentifier auprès du CMS"
-description: Apprenez à utiliser la commande login de l'Intlayer CLI pour vous authentifier auprès du CMS Intlayer et obtenir des identifiants d'accès.
+title: "intlayer login : s'authentifier auprès de Studio"
+description: Apprenez à utiliser la commande login de l'Intlayer CLI pour vous authentifier auprès d’Intlayer Studio et obtenir des identifiants d'accès.
 keywords:
   - CLI
   - Connexion
   - Authentification
-  - CMS
+  - Studio
   - Intlayer
   - Identifiants
 slugs:
@@ -23,7 +23,7 @@ author: aymericzip
 
 ## Description
 
-La commande `login` de l'Intlayer CLI vous permet de vous authentifier auprès du CMS Intlayer. Cette commande ouvre automatiquement votre navigateur par défaut pour compléter le processus d'authentification et recevoir les identifiants nécessaires (Client ID et Client Secret) pour utiliser les services Intlayer.
+La commande `login` de l'Intlayer CLI vous permet de vous authentifier auprès d’Intlayer Studio. Cette commande ouvre automatiquement votre navigateur par défaut pour compléter le processus d'authentification et recevoir les identifiants nécessaires (Client ID et Client Secret) pour utiliser les services Intlayer.
 
 ## Utilisation
 
@@ -53,7 +53,7 @@ intlayer login [options]
 
 ### `--cms-url <url>`
 
-Spécifie l'URL du CMS Intlayer auquel se connecter pour l'authentification.
+Spécifie l'URL d’Intlayer Studio auquel se connecter pour l'authentification.
 
 - **Type**: `string`
 - **Par défaut**: la valeur configurée dans `intlayer.config.*` ou `https://intlayer.org`
@@ -87,10 +87,10 @@ Vous pouvez également utiliser les options de configuration courantes :
 
 ## Fonctionnement
 
-1. **Démarrage du serveur local** : la commande lance un serveur HTTP local sur un port aléatoire pour recevoir les identifiants depuis le CMS
-2. **Ouverture du navigateur** : La commande ouvre automatiquement votre navigateur par défaut à l'URL de connexion du CMS
+1. **Démarrage du serveur local** : la commande lance un serveur HTTP local sur un port aléatoire pour recevoir les identifiants depuis Studio
+2. **Ouverture du navigateur** : La commande ouvre automatiquement votre navigateur par défaut à l'URL de connexion de Studio
 3. **Authentification** : Complétez l'authentification dans le navigateur en utilisant votre compte Intlayer
-4. **Réception des identifiants** : Le serveur local reçoit le Client ID et le Client Secret depuis le CMS
+4. **Réception des identifiants** : Le serveur local reçoit le Client ID et le Client Secret depuis Studio
 5. **Instructions** : La commande affiche des instructions pour configurer les identifiants dans votre projet
 
 ## Sortie
@@ -147,7 +147,7 @@ Intlayer force cela plutôt que de simplement le documenter :
 - `clientSecret` est **supprimée de la configuration que votre bundler inline**, elle ne peut donc pas atteindre un bundle navigateur quel que soit l'intégration de framework que vous utilisez. Elle n'est lue que côté serveur, au runtime, depuis l'environnement.
 - `clientId` est différente : c'est la **clé publique** du projet, sûre à déployer, et utilisée par [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/analytics.md#configuration) pour obtenir un token à courte durée de vie, réservé à l'ingestion.
 
-Commenter `clientId` suffit pour désactiver tout comportement authentifié (récupération de dictionnaire distant, accès CMS, analytics) même quand les variables d'environnement sont toujours définies.
+Commenter `clientId` suffit pour désactiver tout comportement authentifié (récupération de dictionnaire distant, accès Studio, analytics) même quand les variables d'environnement sont toujours définies.
 
 Pour les pipelines CI, préférez le drapeau `--ci`, qui injecte les credentials pour la durée d'une seule exécution au lieu de les persister.
 
@@ -157,7 +157,7 @@ Si le navigateur ne s'ouvre pas automatiquement, vous pouvez visiter manuellemen
 
 ## Exemples
 
-### Connexion avec une URL CMS personnalisée
+### Connexion avec une URL Studio personnalisée
 
 ```bash packageManager="npm"
 npx intlayer login --cms-url https://custom-cms.example.com
@@ -221,7 +221,7 @@ Si le navigateur ne s'ouvre pas automatiquement, copiez l'URL affichée dans le 
 
 Si vous rencontrez des problèmes de connexion, vérifiez :
 
-1. Que l'URL du CMS est correcte
+1. Que l'URL de Studio est correcte
 2. Que votre connexion internet fonctionne correctement
 3. Qu'aucun pare-feu ne bloque la connexion
 
@@ -248,4 +248,4 @@ Après avoir terminé la connexion :
 
 - [Documentation CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/cli/index.md)
 - [Configuration d'Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/configuration.md)
-- [CMS Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_studio.md)

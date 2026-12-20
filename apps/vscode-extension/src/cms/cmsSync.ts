@@ -35,7 +35,7 @@ import { syncProjectConfiguration } from './syncProjectConfiguration';
 /** Groups configuration change bursts (env + config file saved together). */
 const RESTART_DEBOUNCE_DELAY = 1000;
 
-/** Stops the CMS sync of a project. */
+/** Stops Intlayer Studio sync of a project. */
 type StopProjectSync = () => void;
 
 /**
@@ -69,7 +69,7 @@ const selectSessionEnvironment = async (
   await intlayerAPI.environment.selectEnvironment(environment.id);
 };
 
-/** Keys of the CMS dictionaries to write to their local `hybrid` file. */
+/** Keys of Intlayer Studio dictionaries to write to their local `hybrid` file. */
 const filterPulledDictionaryKeys = (
   dictionaryKeys: string[],
   configuration: IntlayerConfig,
@@ -85,7 +85,7 @@ const filterPulledDictionaryKeys = (
 
 /**
  * Tells the developer what the hybrid sync did. `lastNotReadyReason` dedupes
- * the warning across the CMS change events.
+ * the warning across Intlayer Studio change events.
  */
 const createHybridSyncReporter = () => {
   let lastNotReadyReason: string | undefined;
@@ -94,7 +94,7 @@ const createHybridSyncReporter = () => {
     if (result.status === 'not-ready') {
       if (result.reason !== lastNotReadyReason) {
         window.showWarningMessage(
-          `${prefix}CMS dictionaries not synced: ${result.reason}.`
+          `${prefix}Studio dictionaries not synced: ${result.reason}.`
         );
       }
 
@@ -108,13 +108,13 @@ const createHybridSyncReporter = () => {
 
     if (result.modifiedDictionaryKeys.length) {
       window.showWarningMessage(
-        `${prefix}CMS changes not pulled, the content files have uncommitted changes: ${result.modifiedDictionaryKeys.join(', ')}.`
+        `${prefix}Studio changes not pulled, the content files have uncommitted changes: ${result.modifiedDictionaryKeys.join(', ')}.`
       );
     }
 
     if (result.committedDictionaryKeys.length) {
       window.showInformationMessage(
-        `${prefix}Committed CMS changes of ${result.committedDictionaryKeys.join(', ')} (not pushed).`
+        `${prefix}Committed Studio changes of ${result.committedDictionaryKeys.join(', ')} (not pushed).`
       );
     }
   };
@@ -136,15 +136,15 @@ const getListenerConfiguration = (
 });
 
 /**
- * Syncs one project with the CMS: pulls and pushes the configuration of the
+ * Syncs one project with Intlayer Studio: pulls and pushes the configuration of the
  * production environment (else the default one), pulls the remote
- * dictionaries, then keeps listening to CMS dictionary changes.
+ * dictionaries, then keeps listening to Studio dictionary changes.
  *
  * Runs only when the project sets access key credentials. `hybrid`
- * dictionaries are left to git when the CMS commits them to the repository;
+ * dictionaries are left to git when Intlayer Studio commits them to the repository;
  * otherwise the extension pulls and commits them locally (not pushed).
  *
- * @returns Stops the sync, or `undefined` when the CMS is not set up.
+ * @returns Stops the sync, or `undefined` when Intlayer Studio is not set up.
  */
 const startProjectSync = async (
   projectDir: string
@@ -206,7 +206,7 @@ const startProjectSync = async (
         );
       } catch (error) {
         window.showWarningMessage(
-          `${prefix}CMS dictionaries sync failed: ${extractErrorMessage(error)}`
+          `${prefix}Studio dictionaries sync failed: ${extractErrorMessage(error)}`
         );
       }
     });
@@ -241,7 +241,7 @@ const startProjectSync = async (
 };
 
 /**
- * Connects every Intlayer project of the workspace that sets CMS credentials
+ * Connects every Intlayer project of the workspace that sets Studio credentials
  * once the extension loads, and reconnects them when the configuration or
  * an env file changes.
  */
@@ -277,7 +277,7 @@ export const startCmsSync = (context: ExtensionContext): void => {
           }
         } catch (error) {
           window.showWarningMessage(
-            `${prefix}CMS sync failed: ${extractErrorMessage(error)}`
+            `${prefix}Studio sync failed: ${extractErrorMessage(error)}`
           );
         }
       })

@@ -33,15 +33,15 @@ const configOptionsSchema = z
             editor: z.optional(
               z.object({
                 clientId: z.optional(z.string()).register(z.globalRegistry, {
-                  description: 'Intlayer CMS client ID',
+                  description: 'Intlayer Studio client ID',
                 }),
                 clientSecret: z
                   .optional(z.string())
                   .register(z.globalRegistry, {
-                    description: 'Intlayer CMS client secret',
+                    description: 'Intlayer Studio client secret',
                   }),
                 backendURL: z.optional(z.string()).register(z.globalRegistry, {
-                  description: 'Intlayer CMS backend URL',
+                  description: 'Intlayer Studio backend URL',
                 }),
               })
             ),

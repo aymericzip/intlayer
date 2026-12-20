@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-11-03
+updatedAt: 2026-12-20
 priority: 8
 title: "i18next מול Intlayer: מבחן ביצועים והשוואה לשנת 2026"
 description: "react-i18next ו-next-i18next נמדדות מול Intlayer ב-Next.js וב-TanStack Start. גודל bundle, זליגת תוכן, מהירות החלפת שפה וחוויית מפתח."
@@ -482,10 +482,10 @@ export default defineConfig({
 </Accordion>
 <Accordion header="לבחור ב-Intlayer">
 
-אתם מעוניינים ב**תוכן מתוחם לקומפוננטה**, **TypeScript קפדני**, **שגיאות build על מפתחות חסרים**, **tree-shaking וטעינה עצלה ללא מאמץ**, החלפת שפה מיידית, קומפוננטות שרת סינכרוניות, וכלי עריכה מובנים ([עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md), [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md), [תרגום ב-AI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/autoFill.md), [שרת MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/mcp_server.md)). רלוונטי במיוחד עבור בסיסי קוד מודולריים גדולים ו-Design Systems.
+אתם מעוניינים ב**תוכן מתוחם לקומפוננטה**, **TypeScript קפדני**, **שגיאות build על מפתחות חסרים**, **tree-shaking וטעינה עצלה ללא מאמץ**, החלפת שפה מיידית, קומפוננטות שרת סינכרוניות, וכלי עריכה מובנים ([עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md), [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md), [תרגום ב-AI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/autoFill.md), [שרת MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/mcp_server.md)). רלוונטי במיוחד עבור בסיסי קוד מודולריים גדולים ו-Design Systems.
 
 - [עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md)
+- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 - [תרגום ב-AI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/autoFill.md)
 - [שרת MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/mcp_server.md)
 
@@ -533,9 +533,9 @@ export default defineConfig({
 
 <Question title="מה קורה לתוספי ה-i18next שלי?">
 
-תוספי backends וגלאי שפה מתקבלים ללא שגיאה אך אינם פעילים: אין עוד צורך לטעון או לזהות שום דבר בזמן ריצה. זיהוי שפה מנוהל דרך הגדרות הניתוב של Intlayer (קידומת URL, עוגייה, header). אם האפליקציה שולפת תרגומים מ-CMS בזמן ריצה, השתמשו ב-[Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md) או ב-`intlayer pull` / `push`.
+תוספי backends וגלאי שפה מתקבלים ללא שגיאה אך אינם פעילים: אין עוד צורך לטעון או לזהות שום דבר בזמן ריצה. זיהוי שפה מנוהל דרך הגדרות הניתוב של Intlayer (קידומת URL, עוגייה, header). אם האפליקציה שולפת תרגומים מ-CMS בזמן ריצה, השתמשו ב-[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md) או ב-`intlayer pull` / `push`.
 
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 
 </Question>
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-14
-updatedAt: 2026-11-03
+updatedAt: 2026-12-20
 priority: 8
 title: "מדוע Intlayer? יתרונות על פני ספריות i18n אחרות"
 description: גלו את היתרונות והמעלות של שימוש ב-Intlayer בפרויקטים שלכם. הבינו מדוע Intlayer בולט בין ספריות ושלדי פיתוח אחרים.
@@ -75,9 +75,9 @@ Intlayer מציע מגוון תכונות נוספות שאין בפתרונות
 </Accordion>
 <Accordion header="אוטומציה">
 
-השתמשו באוטומציה כדי לתרגם בתוך תהליך ה-CI/CD שלכם באמצעות ה-LLM המועדף עליכם בעלות ישירה מול ספק ה-AI שלכם. Intlayer מציע גם **מהדר (compiler)** לאוטומציה של חילוץ תוכן, וכן [פלטפורמת ווב](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md) המסייעת **לתרגם ברקע**.
+השתמשו באוטומציה כדי לתרגם בתוך תהליך ה-CI/CD שלכם באמצעות ה-LLM המועדף עליכם בעלות ישירה מול ספק ה-AI שלכם. Intlayer מציע גם **מהדר (compiler)** לאוטומציה של חילוץ תוכן, וכן [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md) המסייעת **לתרגם ברקע**.
 
-- [פלטפורמת ווב](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md)
+- [פלטפורמת ווב](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="ביצועים">
@@ -87,10 +87,10 @@ Intlayer מציע מגוון תכונות נוספות שאין בפתרונות
 </Accordion>
 <Accordion header="הרחבת העבודה לאנשי תוכן שאינם מפתחים">
 
-יותר מסתם פתרון i18n,‏ Intlayer מספק **[עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) באירוח עצמי (self-hosted)** ו-**[CMS מלא](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md)** שיעזרו לכם לנהל את התוכן הרב-לשוני שלכם ב**זמן אמת**, מה שהופך את שיתוף הפעולה עם מתרגמים, כותבי תוכן וחברי צוות אחרים לחלק ופשוט. ניתן לשמור תוכן מקומית ו/או מרחוק.
+יותר מסתם פתרון i18n,‏ Intlayer מספק **[עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) באירוח עצמי (self-hosted)** ו-**[CMS מלא](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)** שיעזרו לכם לנהל את התוכן הרב-לשוני שלכם ב**זמן אמת**, מה שהופך את שיתוף הפעולה עם מתרגמים, כותבי תוכן וחברי צוות אחרים לחלק ופשוט. ניתן לשמור תוכן מקומית ו/או מרחוק.
 
 - [עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
-- [CMS מלא](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md)
+- [CMS מלא](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="ארכיטקטורה חוצת-Frameworks">
@@ -260,7 +260,7 @@ export const ComponentExample = () => {
 | ![Feature](https://github.com/aymericzip/intlayer/blob/main/docs/assets/file_tree.png?raw=true)                           | **בסיס קוד מאורגן**<br><br>שמרו על בסיס קוד מסודר: רכיב 1 = מילון 1 באותה התיקייה. תרגומים בסמוך לרכיבים שלהם משפרים את התחזוקתיות והבהירות.<br><br> - [כיצד Intlayer עובד](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/how_works_intlayer.md)                                                                                                                                                                                                                                                                                                                                                                   |
 | ![Feature](https://github.com/aymericzip/intlayer/blob/main/docs/assets/url_routing.png?raw=true)                         | **ניתוב משופר**<br><br>תמיכה מלאה בניתוב אפליקציה, תוך התאמה חלקה למבני יישום מורכבים ב-Next.js, React, Vite, Vue.js ועוד.<br><br> - [סקירת אינטגרציה עם Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_nextjs_16.md)                                                                                                                                                                                                                                                                                                                                                                        |
 | ![Feature](https://github.com/aymericzip/intlayer/blob/main/docs/assets/markdown.png?raw=true)                            | **תמיכה ב-Markdown**<br><br>ייבאו ופענחו קובצי שפה ו-Markdown מרוחק עבור תוכן רב-לשוני כגון מדיניות פרטיות, תיעוד ועוד. קבלו גישה ישירה למטא-דאטה של Markdown בקוד שלכם.<br><br> - [קובצי תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/file.md)                                                                                                                                                                                                                                                                                                                                                  |
-| ![Feature](https://github.com/aymericzip/intlayer/blob/main/docs/assets/visual_editor.webp?raw=true)                      | **עורך ויזואלי ו-CMS חינמיים**<br><br>עורך ויזואלי ו-CMS חינמיים זמינים לכותבי תוכן, מה שמייתר את הצורך בפלטפורמת לוקליזציה חיצונית. סנכרנו תוכן בעזרת Git, או הוציאו אותו החוצה באופן מלא או חלקי עם ה-CMS.<br><br> - [עורך Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) <br> - [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md)                                                                                                                                                                                            |
+| ![Feature](https://github.com/aymericzip/intlayer/blob/main/docs/assets/visual_editor.webp?raw=true)                      | **עורך ויזואלי ו-CMS חינמיים**<br><br>עורך ויזואלי ו-CMS חינמיים זמינים לכותבי תוכן, מה שמייתר את הצורך בפלטפורמת לוקליזציה חיצונית. סנכרנו תוכן בעזרת Git, או הוציאו אותו החוצה באופן מלא או חלקי עם ה-CMS.<br><br> - [עורך Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) <br> - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)                                                                                                                                                                                      |
 | ![Feature](https://github.com/aymericzip/intlayer/blob/main/docs/assets/bundle.webp?raw=true)                             | **תוכן הניתן לניפוי (Tree-shakable)**<br><br>תוכן הניתן ל-tree-shaking, המפחית את גודל ה-bundle הסופי. טוען תוכן לפי רכיב ומשמיט כל תוכן שאינו בשימוש מה-bundle. תומך בטעינה עצלה (lazy loading) להגברת יעילות טעינת האפליקציה.<br><br> - [אופטימיזציית בנייה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/how_works_intlayer.md#app-build-optimization)                                                                                                                                                                                                                                                         |
 | ![Feature](https://github.com/aymericzip/intlayer/blob/main/docs/assets/static_rendering.webp?raw=true)                   | **רינדור סטטי (Static Rendering)**<br><br>אינו חוסם רינדור סטטי כלל.<br><br> - [אינטגרציה עם Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_nextjs_16.md)                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | ![Feature](https://github.com/aymericzip/intlayer/blob/main/docs/assets/AI_translation.png?raw=true)                      | **תרגום מבוסס AI**<br><br>תרגמו את האתר שלכם ל-231 שפות בלחיצת כפתור אחת בעזרת כלי התרגום המתקדמים של Intlayer המונעים ב-AI, תוך שימוש בספק ובמפתח ה-API שלכם.<br><br> - [שילוב ב-CI/CD](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/CI_CD.md) <br> - [Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/index.md) <br> - [מילוי אוטומטי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/autoFill.md)                                                                                                                                                         |
@@ -423,13 +423,13 @@ export const ComponentExample = () => {
 </Question>
 <Question title="מה Intlayer מציע שספריות i18n אחרות אינן מציעות?">
 
-[תוכן Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/markdown.md), [תוכן שנשלף ממקור חיצוני](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/content_file.md), טעינת תוכן מקבצים, [עדכוני תוכן חיים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/live.md), [עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md), [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md), [מהדר (compiler)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compiler.md) שמחלץ תוכן מרכיבים קיימים, [וריאנטים של תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dynamic_dictionaries/variants.md) עבור בדיקות A/B, [אנליטיקה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/analytics.md) על חשיפת תוכן, [שרת MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/mcp_server.md), שרת [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/lsp.md) ו-[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/agent_skills.md).
+[תוכן Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/markdown.md), [תוכן שנשלף ממקור חיצוני](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/content_file.md), טעינת תוכן מקבצים, [עדכוני תוכן חיים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/live.md), [עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md), [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md), [מהדר (compiler)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compiler.md) שמחלץ תוכן מרכיבים קיימים, [וריאנטים של תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dynamic_dictionaries/variants.md) עבור בדיקות A/B, [אנליטיקה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/analytics.md) על חשיפת תוכן, [שרת MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/mcp_server.md), שרת [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/lsp.md) ו-[agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/agent_skills.md).
 
 - [תוכן Markdown](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/markdown.md)
 - [תוכן שנשלף ממקור חיצוני](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/content_file.md)
 - [עדכוני תוכן חיים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/live.md)
 - [עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 - [מהדר](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compiler.md)
 - [וריאנטים של תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dynamic_dictionaries/variants.md)
 - [אנליטיקה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/analytics.md)
@@ -445,7 +445,7 @@ export const ComponentExample = () => {
 </Question>
 <Question title="האם Intlayer הוא חינמי ובקוד פתוח?">
 
-כן, תחת רישיון Apache 2.0, כולל שימוש מסחרי. ה-CMS המנוהל הוא שירות אופציונלי בתשלום שניתן גם [לארח עצמאית (self-hosted)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/self_hosting.md).
+כן, תחת רישיון Apache 2.0, כולל שימוש מסחרי. ה-Studio המנוהל הוא שירות אופציונלי בתשלום שניתן גם [לארח עצמאית (self-hosted)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/self_hosting.md).
 
 - [אירוח עצמי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/self_hosting.md)
 

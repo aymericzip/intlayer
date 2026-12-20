@@ -1,9 +1,9 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-11-03
+updatedAt: 2026-12-20
 priority: 5
-title: "intlayer push: העלאת מילונים ל-CMS"
-description: "העלה את מילוני ה-Intlayer המקומיים שלך לעורך הוויזואלי ול-CMS כדי שמתרגמים ומנהלי תוכן יוכלו לערוך אותם."
+title: "intlayer push: העלאת מילונים ל-Studio"
+description: "העלה את מילוני ה-Intlayer המקומיים שלך לעורך הוויזואלי ול-Studio כדי שמתרגמים ומנהלי תוכן יוכלו לערוך אותם."
 keywords:
   - Push
   - העלאה
@@ -13,7 +13,7 @@ keywords:
   - Intlayer
   - Editor
   - עורך
-  - CMS
+  - Studio
 slugs:
   - doc
   - concept
@@ -40,7 +40,7 @@ pnpm intlayer dictionary push
 bun x intlayer dictionary push
 ```
 
-אם [עורך Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) מותקן, תוכל גם להעלות מילונים לעורך. פקודה זו תאפשר להפוך את המילונים לזמינים ב[עורך](https://app.intlayer.org/). בדרך זו תוכל לשתף את המילונים שלך עם הצוות שלך ולערוך את התוכן ללא צורך בעריכת קוד האפליקציה.
+אם [עורך Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) מותקן, תוכל גם להעלות מילונים לעורך. פקודה זו תאפשר להפוך את המילונים לזמינים ב[עורך](https://studio.intlayer.org/). בדרך זו תוכל לשתף את המילונים שלך עם הצוות שלך ולערוך את התוכן ללא צורך בעריכת קוד האפליקציה.
 
 - [עורך Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
 

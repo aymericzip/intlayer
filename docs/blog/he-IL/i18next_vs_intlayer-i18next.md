@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "i18next מול @intlayer/i18next: אותו API, Bundle שונה"
 description: "אפליקציית React או Next.js שומרת על קריאות ה-i18next שלה, המוגשות דרך מתאמי @intlayer/i18next. מדידת JavaScript לכל עמוד, גודל קומפוננטות וזליגת תוכן."
@@ -347,9 +347,9 @@ export default defineConfig({
 <AccordionGroup>
 <Accordion header="תוספי Backends וגלאים אינם פעילים">
 
-הקריאה `i18n.use(HttpBackend)` מפעילה את פונקציית ה-`init` של התוסף ותו לא. אם האפליקציה שלכם הסתמכה על משיכת תרגומים מ-CMS בזמן ריצה לפי בקשה, זרימה זו אינה נתמכת; השתמשו ב-[Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md) או בפקודות `intlayer pull` / `push` במקום זאת. זיהוי שפה מנוהל דרך הגדרות הניתוב של Intlayer (קידומת URL, עוגייה, header).
+הקריאה `i18n.use(HttpBackend)` מפעילה את פונקציית ה-`init` של התוסף ותו לא. אם האפליקציה שלכם הסתמכה על משיכת תרגומים מ-CMS בזמן ריצה לפי בקשה, זרימה זו אינה נתמכת; השתמשו ב-[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md) או בפקודות `intlayer pull` / `push` במקום זאת. זיהוי שפה מנוהל דרך הגדרות הניתוב של Intlayer (קידומת URL, עוגייה, header).
 
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="המאפיין resources מוזנח, לא ממוזג">
@@ -472,7 +472,7 @@ export default defineConfig({
 - [אופטימיזציה של Bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md)
 - [קומפיילר Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compiler.md)
 - [עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md)
+- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 - [תרגום בבינה מלאכותית (AI)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/autoFill.md)
 
 מתאמי תאימות:

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-12
+updatedAt: 2026-12-20
 priority: 5
 title: Standalone Bundel
 description: Leer hoe u een zelfstandige JavaScript-bundel van de applicatie-inhoud kunt maken.
@@ -10,7 +10,7 @@ keywords:
   - CLI
   - Intlayer
   - Editor
-  - CMS
+  - Studio
 slugs:
   - doc
   - concept

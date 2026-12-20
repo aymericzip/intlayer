@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "העורך הוויזואלי של Intlayer: עריכת תוכן בהקשר האפליקציה"
 description: גלו כיצד להשתמש בעורך של Intlayer כדי לנהל את האתר הרב-לשוני שלכם. עקבו אחר השלבים בתיעוד מקוון זה כדי להגדיר את הפרויקט שלכם תוך מספר דקות.
@@ -38,7 +38,7 @@ author: aymericzip
 
 # תיעוד העורך הוויזואלי של Intlayer
 
-<iframe title="Visual Editor + CMS for Your Web App: Intlayer Explained" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/UDDTnirwi_4?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
+<iframe title="Visual Editor + Studio for Your Web App: Intlayer Explained" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/UDDTnirwi_4?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 העורך הוויזואלי של Intlayer הוא כלי שעוטף את האתר שלכם כדי לאפשר אינטראקציה עם קובצי הצהרת התוכן שלכם באמצעות עורך ויזואלי.
 
@@ -46,13 +46,13 @@ author: aymericzip
 
 חבילת `intlayer-editor` מבוססת על Intlayer וזמינה עבור יישומי JavaScript, כגון React (Create React App), Vite + React, ו-Next.js.
 
-## עורך ויזואלי לעומת CMS
+## עורך ויזואלי לעומת Studio
 
 העורך הוויזואלי של Intlayer הוא כלי המאפשר לכם לנהל את התוכן שלכם בעורך ויזואלי עבור מילונים מקומיים. ברגע שמבוצע שינוי, התוכן יוחלף ישירות בבסיס הקוד שלכם. המשמעות היא שהאפליקציה תיבנה מחדש והדף יתרענן כדי להציג את התוכן החדש.
 
-לעומת זאת, [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md) הוא כלי המאפשר לכם לנהל את התוכן שלכם בעורך ויזואלי עבור מילונים מרוחקים. ברגע שמבוצע שינוי, התוכן **לא** ישפיע על בסיס הקוד שלכם, והאתר יציג אוטומטית את התוכן המעודכן.
+לעומת זאת, [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md) הוא כלי המאפשר לכם לנהל את התוכן שלכם בעורך ויזואלי עבור מילונים מרוחקים. ברגע שמבוצע שינוי, התוכן **לא** ישפיע על בסיס הקוד שלכם, והאתר יציג אוטומטית את התוכן המעודכן.
 
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 
 ## שילוב Intlayer באפליקציה שלכם
 
@@ -243,11 +243,11 @@ pnpm intlayer-editor start -e development
 
 <FAQ>
 
-<Question title="מה ההבדל בין העורך הוויזואלי ל-CMS?">
+<Question title="מה ההבדל בין העורך הוויזואלי ל-Studio?">
 
-העורך הוויזואלי עורך מילונים מקומיים וכותב את השינויים ישירות בחזרה לבסיס הקוד שלכם, כך שהם עוברים את תהליך הסקירה וה-deployment הרגיל שלכם. ה-[CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md) עורך מילונים מרוחקים, שמשתנים באתר הפעיל ללא צורך ב-deployment. העורך מתאים לתוכן שמנוהל על ידי מפתחים, בעוד ה-CMS מתאים לתוכן שמנוהל על ידי צוות שיווק או תוכן.
+העורך הוויזואלי עורך מילונים מקומיים וכותב את השינויים ישירות בחזרה לבסיס הקוד שלכם, כך שהם עוברים את תהליך הסקירה וה-deployment הרגיל שלכם. ה-[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md) עורך מילונים מרוחקים, שמשתנים באתר הפעיל ללא צורך ב-deployment. העורך מתאים לתוכן שמנוהל על ידי מפתחים, בעוד ה-Studio מתאים לתוכן שמנוהל על ידי צוות שיווק או תוכן.
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 
 </Question>
 <Question title="כמה i18n מוסיף לגודל ה-bundle שלי?">
@@ -323,23 +323,23 @@ pnpm intlayer-editor start -e development
 </Question>
 <Question title="האם ניתן להשתמש בעורך הוויזואלי ב-production?">
 
-הוא מיועד לפיתוח (development) ו-staging, שבהם בנייה מחדש (rebuild) לאחר עריכה היא מקובלת. לצורך עריכת תוכן באתר פעיל ללא צורך ב-deployment, השתמשו ב-[CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md) ובמילונים המרוחקים שלו במקום זאת.
+הוא מיועד לפיתוח (development) ו-staging, שבהם בנייה מחדש (rebuild) לאחר עריכה היא מקובלת. לצורך עריכת תוכן באתר פעיל ללא צורך ב-deployment, השתמשו ב-[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md) ובמילונים המרוחקים שלו במקום זאת.
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 
 </Question>
 <Question title="מהי עלות הביצועים של העורך הוויזואלי? האם זה עומס מיותר אם אינני זקוק לו?">
 
 לעורך הוויזואלי של Intlayer יש **אפס השפעה (zero cost)** על האפליקציה שלכם אם הוא אינו מוגדר. הלוגיקה הנוספת נטענת רק אם היא מופעלת במפורש ונחוצה.
 
-אם הוא מופעל, ההשפעה קלה ביותר (כ-5 KB, נטענים דינמית רק בעת הפעלה) מכיוון שהלוגיקה הראשית מנוהלת על ידי שרת העורך ב-[app.intlayer.org](https://app.intlayer.org) או דרך חבילת `intlayer-editor`. אם אתם זקוקים רק להגדרת תרגום פשוטה ללא עריכה ויזואלית, Intlayer אינו מוסיף שום תקורה לאפליקציה שלכם.
+אם הוא מופעל, ההשפעה קלה ביותר (כ-5 KB, נטענים דינמית רק בעת הפעלה) מכיוון שהלוגיקה הראשית מנוהלת על ידי שרת העורך ב-[studio.intlayer.org](https://studio.intlayer.org) או דרך חבילת `intlayer-editor`. אם אתם זקוקים רק להגדרת תרגום פשוטה ללא עריכה ויזואלית, Intlayer אינו מוסיף שום תקורה לאפליקציה שלכם.
 
 </Question>
 <Question title="האם העורך הוויזואלי חינמי?">
 
-כן. העורך הוויזואלי הוא חלק מפרויקט הקוד הפתוח, תחת רישיון Apache 2.0, כולל שימוש מסחרי. רק שירות ה-[CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md) המתארח הוא שירות בתשלום, וגם אותו ניתן [לארח באופן עצמאי (self hosted)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/self_hosting.md).
+כן. העורך הוויזואלי הוא חלק מפרויקט הקוד הפתוח, תחת רישיון Apache 2.0, כולל שימוש מסחרי. רק שירות ה-[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md) המתארח הוא שירות בתשלום, וגם אותו ניתן [לארח באופן עצמאי (self hosted)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/self_hosting.md).
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 - [אירוח עצמי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/self_hosting.md)
 
 </Question>

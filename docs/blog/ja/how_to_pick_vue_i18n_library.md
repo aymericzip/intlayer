@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-16
-updatedAt: 2026-12-10
+updatedAt: 2026-12-20
 priority: 8
 title: "2027年のベストVue i18n・Nuxt i18nライブラリ"
 description: "Vue 3とNuxt向けにvue-i18n、@nuxtjs/i18n、fluent-vue、Tolgee、Paraglide、Intlayerを比較：バンドルサイズ、キーの型、SSRをベンチマークデータで解説。"
@@ -472,14 +472,14 @@ Vueのi18nライブラリのいくつかは、翻訳管理を販売する企業�
 
 **開発者体験。**
 
-ホバーで翻訳を表示する[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/lsp.md)や[VS Code拡張機能](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/vs_code_extension.md)、コンテンツを補完・テストする[CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/index.md)、ハードコードされた文字列を抽出する[コンパイラ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/compiler.md)、そして開発者以外がpull requestなしでコンテンツを編集できる手段（[ビジュアルエディター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)や[CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_CMS.md)）があるかを確認しましょう。
+ホバーで翻訳を表示する[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/lsp.md)や[VS Code拡張機能](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/vs_code_extension.md)、コンテンツを補完・テストする[CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/index.md)、ハードコードされた文字列を抽出する[コンパイラ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/compiler.md)、そして開発者以外がpull requestなしでコンテンツを編集できる手段（[ビジュアルエディター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)や[CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)）があるかを確認しましょう。
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/lsp.md)
 - [VS Code拡張機能](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/vs_code_extension.md)
 - [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/index.md)
 - [コンパイラ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/compiler.md)
 - [ビジュアルエディター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_CMS.md)
+- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)
 
 ## よくある質問
 

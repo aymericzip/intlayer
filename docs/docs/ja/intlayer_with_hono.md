@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 9
 title: "Hono i18n - あなたのアプリを翻訳する完全ガイド"
 description: "Hono に Intlayer を導入：ミドルウェアでリクエストごとにロケールを検出し、API レスポンスを翻訳。Node、Bun、エッジランタイムで動作。"
@@ -90,7 +90,7 @@ Hono とパッケージマネージャーを検出したうえで、次の処理
 - サーバーのエントリーファイルに Intlayer ミドルウェアを登録する（`app.use("*", intlayer())`）
 - プロジェクトで ESLint、oxlint、Prettier を使っている場合、Intlayer の lint プラグインと Prettier プラグインを登録する
 
-`--interactive` を付けると、コンテンツをどう宣言するかも質問され、その後でオプションのツールを追加できます：AI 翻訳、GitHub Actions ワークフロー、エージェント用 skills、MCP サーバー、VS Code 拡張機能、CMS。
+`--interactive` を付けると、コンテンツをどう宣言するかも質問され、その後でオプションのツールを追加できます：AI 翻訳、GitHub Actions ワークフロー、エージェント用 skills、MCP サーバー、VS Code 拡張機能、Studio。
 
 > AI エージェントや CI ジョブはプロンプトに回答できません。`--interactive` を付けずに `npx intlayer init` を実行してください。
 
@@ -446,9 +446,9 @@ Honoには独自のi18nレイヤーがないため、選択肢としては、`i1
 </Question>
 <Question title="Intlayerは無料でオープンソースですか？">
 
-はい、`Apache 2.0 license`の下で、商用利用を含め無料でオープンソースです。ホスト型[CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_CMS.md)はオプションの有料サービスですが、[セルフホスト](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/self_hosting.md)することも可能です。
+はい、`Apache 2.0 license`の下で、商用利用を含め無料でオープンソースです。ホスト型[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)はオプションの有料サービスですが、[セルフホスト](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/self_hosting.md)することも可能です。
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)
 - [セルフホスト](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/self_hosting.md)
 
 </Question>

@@ -1,16 +1,16 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-20
 priority: 5
-title: "intlayer pull: descargar diccionarios del CMS"
-description: "Descarga en tu proyecto los diccionarios editados en el editor visual o el CMS de Intlayer, para llevar los cambios remotos a tu código."
+title: "intlayer pull: descargar diccionarios de Studio"
+description: "Descarga en tu proyecto los diccionarios editados en el editor visual o Intlayer Studio, para llevar los cambios remotos a tu código."
 keywords:
   - Extraer
   - Diccionarios
   - CLI
   - Intlayer
   - Editor
-  - CMS
+  - Studio
 slugs:
   - doc
   - concept

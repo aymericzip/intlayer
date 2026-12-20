@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-11-23
+updatedAt: 2026-12-20
 priority: 4
 title: "האם Intlayer יציב ומוכן לפרודקשן?"
 description: "באיזה שלב פיתוח נמצא Intlayer? Intlayer יציב מאז v9, פועל במלואו עם React, Next.js, Vue, Svelte, Solid, Angular ו-JavaScript נקי, ללא שינויי API שוברים מתוכננים."
@@ -44,7 +44,7 @@ author: aymericzip
 כשהליבה יציבה, הפיתוח מתמקד במה שסביבה:
 
 - **כלי פיתוח**: [שרת MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/mcp_server.md), [תוסף VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/vs_code_extension.md), [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/lsp.md), ותוספים ל-[ESLint](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/eslint.md) ול-[Prettier](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/prettier.md).
-- **ה-[CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md)**, כדי שגם מי שאינם מפתחים יוכלו לערוך תוכן יחד עם שאר הצוות.
+- **ה-[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)**, כדי שגם מי שאינם מפתחים יוכלו לערוך תוכן יחד עם שאר הצוות.
 - **ה-[קומפיילר](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compiler.md) ו[מתאמי התאימות](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compat/index.md)**, כדי לחלץ תוכן אוטומטית ולעבור מספריות i18n אחרות במאמץ קטן יותר.
 - **יכולות פלטפורמה חדשות**: ניהול בלוגים, אנליטיקה ובדיקות A/B.
 

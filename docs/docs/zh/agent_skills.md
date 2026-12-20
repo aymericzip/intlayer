@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-02-09
-updatedAt: 2026-12-18
+updatedAt: 2026-12-20
 priority: 6
 title: "面向 AI 编程代理的 Intlayer Agent Skills"
 description: "为你的 AI 编程代理提供 Intlayer 技能：内容、元数据、站点地图和 Server Actions 的配置指南。"
@@ -102,7 +102,7 @@ npx skills add aymericzip/intlayer-skills
 
 **intlayer-remote-content**
 
-- 允许代理集成和管理远程内容，使其能够通过 Intlayer CMS 处理实时同步和远程翻译工作流程。
+- 允许代理集成和管理远程内容，使其能够通过 Intlayer Studio 处理实时同步和远程翻译工作流程。
 
 **intlayer-usage**
 
@@ -162,4 +162,4 @@ npx skills add aymericzip/intlayer-skills
 
 **intlayer-feature-flags**
 
-- 指导代理在 `intlayer.config.ts` 中声明带类型的功能开关，在任意框架中用 `useFlag` 或 `getFlag` 读取开关值，并通过 Live Sync 在 CMS 中修改这些值，无需重新构建。
+- 指导代理在 `intlayer.config.ts` 中声明带类型的功能开关，在任意框架中用 `useFlag` 或 `getFlag` 读取开关值，并通过 Live Sync 在 Studio 中修改这些值，无需重新构建。

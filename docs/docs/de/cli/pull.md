@@ -1,16 +1,16 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-20
 priority: 5
-title: "intlayer pull: Wörterbücher aus dem CMS laden"
-description: "Laden Sie die im visuellen Editor oder im Intlayer CMS bearbeiteten Wörterbücher in Ihr Projekt, damit Remote-Änderungen im Code landen."
+title: "intlayer pull: Wörterbücher aus Studio laden"
+description: "Laden Sie die im visuellen Editor oder in Intlayer Studio bearbeiteten Wörterbücher in Ihr Projekt, damit Remote-Änderungen im Code landen."
 keywords:
   - Herunterladen
   - Wörterbücher
   - CLI
   - Intlayer
   - Editor
-  - CMS
+  - Studio
 slugs:
   - doc
   - concept

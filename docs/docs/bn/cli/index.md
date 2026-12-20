@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-18
+updatedAt: 2026-12-20
 priority: 8
 title: CLI - আপনার বহুভাষিক ওয়েবসাইটের জন্য সমস্ত Intlayer CLI কমান্ড
 description: আপনার বহুভাষিক ওয়েবসাইট পরিচালনা করতে Intlayer CLI কীভাবে ব্যবহার করবেন তা আবিষ্কার করুন। কয়েক মিনিটের মধ্যে আপনার প্রজেক্ট সেট আপ করতে এই অনলাইন ডকুমেন্টেশনের ধাপগুলো অনুসরণ করুন।
@@ -132,7 +132,7 @@ Intlayer একাধিক কনফিগারেশন ফাইল ফর�
 
 ### প্রমাণীকরণ (Authentication)
 
-- **[Login](https://github.com/aymericzip/intlayer/blob/main/docs/docs/bn/cli/login.md)** - Intlayer CMS-এর মাধ্যমে প্রমাণীকরণ করুন এবং অ্যাক্সেস ক্রেডেনশিয়াল পান।
+- **[Login](https://github.com/aymericzip/intlayer/blob/main/docs/docs/bn/cli/login.md)** - Intlayer Studio-এর মাধ্যমে প্রমাণীকরণ করুন এবং অ্যাক্সেস ক্রেডেনশিয়াল পান।
 
 ### কোর কমান্ড (Core Commands)
 
@@ -157,7 +157,7 @@ Intlayer একাধিক কনফিগারেশন ফাইল ফর�
 ### কনফিগারেশন
 
 - **[Initialize Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/bn/cli/init.md)** - স্বয়ংক্রিয় কনফিগারেশন সহ আপনার প্রজেক্টে Intlayer সেট আপ করুন।
-- **[Manage Configuration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/bn/cli/configuration.md)** - আপনার Intlayer কনফিগারেশন পান এবং এটি CMS-এ পাঠান।
+- **[Manage Configuration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/bn/cli/configuration.md)** - আপনার Intlayer কনফিগারেশন পান এবং এটি Studio-এ পাঠান।
 
 ### ডকুমেন্ট ম্যানেজমেন্ট (Doc Management)
 

@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { relative, sep } from 'node:path';
 import { searchConfigurationFile } from '@intlayer/config/node';
 
-/** Git providers the Intlayer CMS can connect a repository from. */
+/** Git providers Intlayer Studio can connect a repository from. */
 export type GitRepositoryProvider =
   | 'github'
   | 'gitlab'

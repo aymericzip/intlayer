@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-10
-updatedAt: 2026-12-10
+updatedAt: 2026-12-20
 priority: 8
 title: "Was ist ein Translation-Management-System (TMS)? Leitfaden 2027"
 description: "Was ein Translation-Management-System macht, wie TMS abrechnen, welche TMS Open Source sind und wann ein Entwicklerteam, das mit KI übersetzt, ohne auskommt."
@@ -116,9 +116,9 @@ Ein CAT-Tool (computergestützte Übersetzung) ist der Editor, in dem ein Übers
 
 <Question title="Was ist der Unterschied zwischen einem TMS und einem CMS?">
 
-Ein CMS verwaltet Inhalte: Seiten, Artikel, Produktdaten, meist zuerst in einer Sprache. Ein TMS verwaltet die Übersetzung von Inhalten, die woanders liegen. Headless-CMS mit eingebauter Lokalisierung, etwa das Intlayer CMS, verwischen die Grenze für App-Inhalte.
+Ein CMS verwaltet Inhalte: Seiten, Artikel, Produktdaten, meist zuerst in einer Sprache. Ein TMS verwaltet die Übersetzung von Inhalten, die woanders liegen. Headless-CMS mit eingebauter Lokalisierung, etwa das Intlayer Studio, verwischen die Grenze für App-Inhalte.
 
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md)
 
 </Question>
 

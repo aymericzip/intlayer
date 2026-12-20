@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 9
 title: "use-intlを使用したTanStack Startのi18n: 2026年完全セットアップガイド"
 description: "use-intlを使用してTanStack Startアプリを多言語化: ロケールルーティング、型付けされたメッセージ、SSR、hreflang、サイトマップ、robots.txt、実際のバンドルサイズベンチマークデータ。"
@@ -1149,7 +1149,7 @@ use-intlは翻訳をレンダリングしますが、翻訳を**生成・管理�
 - **CIや単体テストでの翻訳漏れテスト**: [翻訳のテスト](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/testing.md)をご覧ください。
 - **AIによる翻訳**: 独自のAPIキーとプロバイダーを使用して、`npx intlayer fill`がアプリの文脈を理解しながら不足しているキーを翻訳します。[自動入力（auto fill）](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/autoFill.md)および[CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/index.md)をご覧ください。
 - [コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)で **JSON ファイルを信頼できる情報源として維持**します。
-- **ビジュアルなコンテンツ編集**: [ビジュアルエディター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)と[CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_CMS.md)により、非エンジニアでも翻訳を更新できます。
+- **ビジュアルなコンテンツ編集**: [ビジュアルエディター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)と[CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)により、非エンジニアでも翻訳を更新できます。
 - **AIエージェントへのコンテキスト提供**: [MCPサーバー](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/mcp_server.md)と[エージェントスキル](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/agent_skills.md)を利用します。
 - **デプロイ済みサイトのスキャン**: [scanコマンド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/scan.md)により、`hreflang`の欠落、誤ったカノニカル、ロケール漏洩を検出します。
 

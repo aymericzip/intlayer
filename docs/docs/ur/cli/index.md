@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-18
+updatedAt: 2026-12-20
 priority: 8
 title: CLI - آپ کی کثیر لسانی ویب سائٹ کے لیے تمام Intlayer CLI کمانڈز
 description: اپنی کثیر لسانی ویب سائٹ کو منظم کرنے کے لیے Intlayer CLI کا استعمال سیکھیں۔ چند منٹوں میں اپنے پروجیکٹ کو ترتیب دینے کے لیے اس آن لائن دستاویزات کے مراحل پر عمل کریں۔
@@ -132,7 +132,7 @@ Intlayer کئی کنفیگریشن فائل فارمیٹس قبول کرتا ہ�
 
 ### توثیق (Authentication)
 
-- **[لاگ ان](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ur/cli/login.md)** - Intlayer CMS سے توثیق کریں اور رسائی کی اسناد حاصل کریں
+- **[لاگ ان](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ur/cli/login.md)** - Intlayer Studio سے توثیق کریں اور رسائی کی اسناد حاصل کریں
 
 ### بنیادی کمانڈز
 
@@ -157,7 +157,7 @@ Intlayer کئی کنفیگریشن فائل فارمیٹس قبول کرتا ہ�
 ### کنفیگریشن
 
 - **[Initialize Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ur/cli/init.md)** - خودکار کنفیگریشن کے ساتھ اپنے پروجیکٹ میں Intlayer ترتیب دیں
-- **[Manage Configuration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ur/cli/configuration.md)** - اپنی Intlayer کنفیگریشن حاصل کریں اور اسے CMS پر بھیجیں
+- **[Manage Configuration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ur/cli/configuration.md)** - اپنی Intlayer کنفیگریشن حاصل کریں اور اسے Studio پر بھیجیں
 
 ### دستاویز کا انتظام (Doc Management)
 

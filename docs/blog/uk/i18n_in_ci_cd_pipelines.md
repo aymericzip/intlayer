@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Автоматизація перекладів у CI/CD без випуску некоректних текстів"
 description: Три точки для автоматизації i18n, pre-push, pull request та runtime. Як блокувати збірку за покриттям, безпечно автозаповнювати переклади та уникати нескінченного циклу комітів.
@@ -216,9 +216,9 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-Це чудово підходить командам, де текстами займаються не-розробники. Це компроміс: ви отримуєте свободу редагування, але втрачаєте властивість, за якої стан git checkout повністю визначає відображення додатка. Детальніше в [документації до CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_CMS.md).
+Це чудово підходить командам, де текстами займаються не-розробники. Це компроміс: ви отримуєте свободу редагування, але втрачаєте властивість, за якої стан git checkout повністю визначає відображення додатка. Детальніше в [документації до CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_studio.md).
 
-- [документації до CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_CMS.md)
+- [документації до CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_studio.md)
 
 Зверніть увагу, що `clientSecret` є конфіденційним сервером ключем. Його місце виключно в секретах CI та змінних середовища сервера, він ніколи не повинен потрапляти в клієнтські бандли.
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-01
-updatedAt: 2026-10-27
+updatedAt: 2026-12-20
 priority: 8
 title: "Intlayer で翻訳をテストする"
 description: "Intlayer のコンテンツをテスト：不足している翻訳の検出、CI での辞書の検証、ユニットテストでのロケールごとのコンポーネント描画。"
@@ -8,7 +8,7 @@ keywords:
   - テスト
   - Intlayer
   - 国際化
-  - CMS
+  - Studio
   - コンテンツ管理システム
   - ビジュアルエディタ
 slugs:

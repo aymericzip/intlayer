@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-11-03
+updatedAt: 2026-12-20
 priority: 8
 title: "Lingui מול Intlayer: מבחן ביצועים והשוואה לשנת 2026"
 description: "שתי ספריות i18n מבוססות קומפיילר נמדדות על גבי Next.js ו-TanStack Start: גודל bundle, דליפת תוכן, גודל קומפוננטה, הידרציה והחלפת שפה."
@@ -414,10 +414,10 @@ export default defineConfig({
 </Accordion>
 <Accordion header="בחרו ב-Intlayer">
 
-אתם רוצים **תוכן מבודד ברמת הקומפוננטה**, **TypeScript קפדני**, **שגיאות בזמן build על מפתחות חסרים**, **tree-shaking וטעינה עצלה ללא מאמץ**, קומפוננטות קטנות, הידרציה מהירה, החלפת שפה מיידית, וכלי עריכה מובנים ([עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md), [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md), [תרגום ב-AI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/autoFill.md), [שרת MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/mcp_server.md)). רלוונטי במיוחד עבור בסיסי קוד גדולים, מודולריים ומערכות עיצוב (Design Systems).
+אתם רוצים **תוכן מבודד ברמת הקומפוננטה**, **TypeScript קפדני**, **שגיאות בזמן build על מפתחות חסרים**, **tree-shaking וטעינה עצלה ללא מאמץ**, קומפוננטות קטנות, הידרציה מהירה, החלפת שפה מיידית, וכלי עריכה מובנים ([עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md), [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md), [תרגום ב-AI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/autoFill.md), [שרת MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/mcp_server.md)). רלוונטי במיוחד עבור בסיסי קוד גדולים, מודולריים ומערכות עיצוב (Design Systems).
 
 - [עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md)
+- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 - [תרגום ב-AI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/autoFill.md)
 - [שרת MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/mcp_server.md)
 

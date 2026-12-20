@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-12-05
+updatedAt: 2026-12-20
 priority: 8
 title: تحسين حجم وأداء حزمة i18n
 description: قم بتقليل حجم حزمة تطبيقك عن طريق تحسين محتوى التدويل (i18n). تعلم كيفية الاستفادة من "tree shaking" والتحميل الكسول (lazy loading) للقواميس مع Intlayer.
@@ -67,7 +67,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=260s
 
 4. **المحتوى غير المستخدم والمطول.** في Vite و Next.js، يقوم Intlayer بـ [تطهير](#التطهير-إزالة-الحقول-غير-المستخدمة) حقول القاموس التي لا يقرأها الكود مطلقاً و [تصغير](#التصغير-إعادة-تسمية-مفتاح-الحقل) المفاتيح المتبقية.
 
-5. **المحتوى المكرر.** يتم دمج القواميس التي تشترك في نفس المفتاح في قاموس واحد، سواء كانت قادمة من ملفات `.content` متعددة أو من مصادر محلية وعن بُعد ([CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_CMS.md)).
+5. **المحتوى المكرر.** يتم دمج القواميس التي تشترك في نفس المفتاح في قاموس واحد، سواء كانت قادمة من ملفات `.content` متعددة أو من مصادر محلية وعن بُعد ([Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md)).
 
 ## كيف يعمل
 
@@ -532,9 +532,9 @@ const content = useDictionaryAsync({
 });
 ```
 
-> راجع وثائق نظام إدارة المحتوى (CMS) لمزيد من التفاصيل: [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_CMS.md)
+> راجع وثائق نظام إدارة المحتوى (Studio) لمزيد من التفاصيل: [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md)
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md)
 
 > في وضع الجلب (fetch)، لا يتم تطبيق التطهير (purge) والتصغير (minification) لأن ملف JSON يتم تقديمه من API بعيدة باستخدام أسماء الحقول الأصلية.
 

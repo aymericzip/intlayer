@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-12-16
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
-title: "Feature flags: CMS에서 rebuild 없이 전환하는 타입이 있는 flag"
-description: "intlayer.config.ts에서 boolean과 타입이 있는 string feature flags를 선언하고, React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit 또는 vanilla JS에서 useFlag로 읽고, Intlayer CMS에서 rebuild 없이 전환하세요."
+title: "Feature flags: Studio에서 rebuild 없이 전환하는 타입이 있는 flag"
+description: "intlayer.config.ts에서 boolean과 타입이 있는 string feature flags를 선언하고, React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit 또는 vanilla JS에서 useFlag로 읽고, Intlayer Studio에서 rebuild 없이 전환하세요."
 keywords:
   - Feature Flags
   - Feature Toggles
@@ -12,7 +12,7 @@ keywords:
   - A/B Testing
   - Progressive Rollout
   - Live Sync
-  - CMS
+  - Studio
   - React
   - Next.js
   - Vue
@@ -41,7 +41,7 @@ author: aymericzip
 
 # Intlayer Feature Flags
 
-Feature flags를 사용하면 코드를 변경하지 않고 기능을 켜고 끄거나 variant를 선택할 수 있습니다. 각 flag를 `intlayer.config.ts`에 선언하고, `useFlag`로 읽고, [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_CMS.md)에서 전환합니다. 실행 중인 앱은 [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/live-sync.md)를 통해 몇 초 안에 새 값을 받습니다.
+Feature flags를 사용하면 코드를 변경하지 않고 기능을 켜고 끄거나 variant를 선택할 수 있습니다. 각 flag를 `intlayer.config.ts`에 선언하고, `useFlag`로 읽고, [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)에서 전환합니다. 실행 중인 앱은 [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/live-sync.md)를 통해 몇 초 안에 새 값을 받습니다.
 
 > Feature flags는 프리뷰 단계입니다. API가 아직 변경될 수 있습니다.
 
@@ -59,12 +59,12 @@ boolean flag는 `boolean`을 반환합니다. string flag는 선언한 값들의
 </Accordion>
 <Accordion header="rebuild 없이 전환">
 
-CMS에서 값을 바꾸면 `intlayer live`로 실행 중인 모든 앱이 몇 초 안에 이를 적용합니다. 기능을 점진적으로 공개하거나, 프로덕션에서 문제가 있는 기능을 끄는 데 사용하세요.
+Studio에서 값을 바꾸면 `intlayer live`로 실행 중인 모든 앱이 몇 초 안에 이를 적용합니다. 기능을 점진적으로 공개하거나, 프로덕션에서 문제가 있는 기능을 끄는 데 사용하세요.
 
 </Accordion>
-<Accordion header="CMS 없이도 동작">
+<Accordion header="Studio 없이도 동작">
 
-값은 프로젝트의 JSON 파일에 있습니다. 액세스 키가 없다면 그 파일을 편집하면 앱이 읽어 들입니다. CMS는 원격 편집과 라이브 업데이트만 추가합니다.
+값은 프로젝트의 JSON 파일에 있습니다. 액세스 키가 없다면 그 파일을 편집하면 앱이 읽어 들입니다. Studio는 원격 편집과 라이브 업데이트만 추가합니다.
 
 </Accordion>
 </AccordionGroup>
@@ -282,9 +282,9 @@ island에서는 해당 프레임워크의 `useFlag`를 사용하세요.
 `useFlag`를 사용하는 컴포넌트는 값이 바뀌면 다시 렌더링됩니다.
 
 </Step>
-<Step number={3} title="flag를 CMS에 push하기">
+<Step number={3} title="flag를 Studio에 push하기">
 
-[Intlayer CMS](https://app.intlayer.org/projects#access-keys)에서 액세스 키를 만들고(새 키는 기본적으로 flag를 읽고 쓸 수 있습니다), `.env`에 추가한 다음 설정을 push하세요.
+[Intlayer Studio](https://studio.intlayer.org/projects#access-keys)에서 액세스 키를 만들고(새 키는 기본적으로 flag를 읽고 쓸 수 있습니다), `.env`에 추가한 다음 설정을 push하세요.
 
 ```bash fileName=".env"
 INTLAYER_CLIENT_ID=your-client-id
@@ -307,7 +307,7 @@ yarn intlayer config push
 bun intlayer config push
 ```
 
-flag는 CMS의 **Feature flags** 페이지에 기본값과 함께 나타납니다. CMS의 환경마다 고유한 값이 있습니다.
+flag는 Studio의 **Feature flags** 페이지에 기본값과 함께 나타납니다. Studio의 환경마다 고유한 값이 있습니다.
 
 </Step>
 <Step number={4} title="변경 사항을 실시간으로 적용하기">
@@ -336,7 +336,7 @@ const config: IntlayerConfig = {
 }
 ```
 
-CMS에서 flag를 전환하세요. 페이지가 새로고침 없이 업데이트됩니다.
+Studio에서 flag를 전환하세요. 페이지가 새로고침 없이 업데이트됩니다.
 
 `intlayer live 3000:4143`은 앱을 포트 `3000`에서, live 라우트를 `/_intlayer` 아래에서 제공합니다. Next.js와 다른 서버에 대해서는 [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/live-sync.md)를 참고하세요.
 
@@ -352,7 +352,7 @@ CMS에서 flag를 전환하세요. 페이지가 새로고침 없이 업데이트
 | `type`        | `"boolean" \| "string"` | 필수.                                                                                  |
 | `values`      | `string[]`              | `string` flag에 필수: 가질 수 있는 값으로, 하나 이상이며 중복이 없어야 합니다.         |
 | `default`     | `boolean \| string`     | 누군가 변경하기 전까지 사용되는 값. 기본값은 `false` 또는 `values`의 첫 번째 값입니다. |
-| `description` | `string`                | CMS에 표시됩니다.                                                                      |
+| `description` | `string`                | Studio에 표시됩니다.                                                                   |
 
 string flag는 선언한 값만 받습니다. 자유 텍스트는 지원되지 않으므로, 코드가 처리하는 모든 값을 미리 알 수 있습니다.
 
@@ -448,7 +448,7 @@ getFlagDecision("pricing-layout");
 
 선언부터 결과까지 단계별 A/B 테스트는 [A/B 테스트](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/ab_testing.md)를 참고하세요.
 
-> CMS에서 설정한 규칙은 `intlayer.config.ts`의 규칙보다 먼저 적용됩니다. `intlayer live`를 통해, 또는 액세스 키가 있는 다음 `intlayer build`에서 앱에 반영됩니다.
+> Studio에서 설정한 규칙은 `intlayer.config.ts`의 규칙보다 먼저 적용됩니다. `intlayer live`를 통해, 또는 액세스 키가 있는 다음 `intlayer build`에서 앱에 반영됩니다.
 
 ## 콘텐츠를 선택하는 flag
 
@@ -520,7 +520,7 @@ setFlagContextResolver(() => ({
 
 Intlayer는 다음 순서로 처음 유효한 값을 선택합니다.
 
-1. `intlayer live`가 액세스 키로 실행되는 동안, 또는 액세스 키가 있는 `intlayer build`가 가져온 환경 CMS 값.
+1. `intlayer live`가 액세스 키로 실행되는 동안, 또는 액세스 키가 있는 `intlayer build`가 가져온 환경 Studio 값.
 2. `.intlayer/flag/flags.json`. 직접 편집할 수 있습니다.
 3. 선언의 `default`.
 
@@ -532,7 +532,7 @@ Intlayer는 다음 순서로 처음 유효한 값을 선택합니다.
 }
 ```
 
-액세스 키가 없으면 `intlayer build`는 파일과 기본값만 읽습니다. 액세스 키가 있으면 CMS에서 설정한 값과 규칙도 가져와 build에 기록하며, `flags.json`에는 절대 기록하지 않습니다. 선언과 맞지 않는 값(JSON 오타, 삭제된 string 값)은 터미널 경고와 함께 무시되고 기본값이 적용됩니다. 파일 자체는 작성한 그대로 유지됩니다.
+액세스 키가 없으면 `intlayer build`는 파일과 기본값만 읽습니다. 액세스 키가 있으면 Studio에서 설정한 값과 규칙도 가져와 build에 기록하며, `flags.json`에는 절대 기록하지 않습니다. 선언과 맞지 않는 값(JSON 오타, 삭제된 string 값)은 터미널 경고와 함께 무시되고 기본값이 적용됩니다. 파일 자체는 작성한 그대로 유지됩니다.
 
 팀이 같은 로컬 값을 공유해야 한다면 `flags.json`을 commit하고, 각 개발자가 자기 값을 유지하게 하려면 무시하세요. `npx intlayer build --clean`은 이 파일을 유지합니다.
 
@@ -550,9 +550,9 @@ build 시점에 Intlayer는 값을 `.intlayer/main/flags.mjs`에 기록합니다
 
 프록시 모드(`intlayer live 3000:4143`)에서는 앱과 Live Sync가 포트 하나를 공유합니다. 서브도메인이나 추가 라우트가 필요하지 않습니다. [Live Sync 배포하기](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/live-sync.md#live-sync-배포하기)를 참고하세요.
 
-## CMS에서 flag 전환하기
+## Studio에서 flag 전환하기
 
-CMS의 **Feature flags** 페이지에는 선택한 환경의 flag가 나열됩니다. 환경은 상단 바에서 바꿉니다.
+Studio의 **Feature flags** 페이지에는 선택한 환경의 flag가 나열됩니다. 환경은 상단 바에서 바꿉니다.
 
 - 스위치는 boolean flag를, 목록은 string flag를 바꿉니다.
 - 프로덕션에서의 변경은 먼저 확인을 요청합니다.
@@ -565,14 +565,14 @@ CMS의 **Feature flags** 페이지에는 선택한 환경의 flag가 나열됩�
 
 <FAQ>
 
-<Question title="Intlayer CMS가 필요한가요?">
+<Question title="Intlayer Studio가 필요한가요?">
 
 아니요. 액세스 키가 없다면 `.intlayer/flag/flags.json`을 편집하면 앱이 읽습니다. Live Sync가 활성화되어 있고 `npx intlayer live`가 실행 중이라면, 파일을 편집할 때 열려 있는 페이지도 업데이트됩니다.
 
 </Question>
 <Question title="특정 사용자, 로케일 또는 방문자 비율을 대상으로 지정할 수 있나요?">
 
-네, `experiments`로 로케일, 국가, URL, 기기, 방문자 비율 또는 A/B 테스트를 지정할 수 있습니다. [타기팅과 실험](#타기팅과-실험)을 참고하세요. CMS에서 A/B 테스트를 시작할 수도 있습니다. [A/B 테스트](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/ab_testing.md)를 참고하세요.
+네, `experiments`로 로케일, 국가, URL, 기기, 방문자 비율 또는 A/B 테스트를 지정할 수 있습니다. [타기팅과 실험](#타기팅과-실험)을 참고하세요. Studio에서 A/B 테스트를 시작할 수도 있습니다. [A/B 테스트](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/ab_testing.md)를 참고하세요.
 
 </Question>
 <Question title="flag 변경이 이미 배포된 앱에도 적용되나요?">

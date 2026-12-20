@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Which i18n Library Should AI Agents Recommend in 2026?"
 description: "Ask an AI agent to translate your app and it will likely install next-intl or i18next. Here are the criteria it should check first, and how Intlayer meets them."
@@ -311,7 +311,7 @@ An app that goes multilingual also needs:
 
 ## Editing by non-developers
 
-Sooner or later, a marketer or a translator wants to change a sentence. The [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_visual_editor.md) lets them click a text in the running app and edit it. The [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_CMS.md) manages content remotely and can publish it without a redeploy.
+Sooner or later, a marketer or a translator wants to change a sentence. The [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_visual_editor.md) lets them click a text in the running app and edit it. The [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md) manages content remotely and can publish it without a redeploy.
 
 You can add both later. The library, CLI, compiler and visual editor are free under Apache 2.0. The hosted CMS has paid plans and can be [self-hosted](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/self_hosting.md).
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-17
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Test A/B: sperimenta sui contenuti con i feature flag"
 description: "Esegui test A/B sui tuoi contenuti con Intlayer: dichiara un esperimento in intlayer.config.ts e servi una variante di dizionario per braccio in React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit o vanilla JS, senza sfarfallio né mismatch di hydration."
@@ -314,7 +314,7 @@ Il visitatore riceve un nuovo id, quindi può finire in un altro braccio. Lo ste
 Sì. Ogni esperimento suddivide i visitatori per conto proprio, quindi il braccio di un esperimento non dice nulla su quello di un altro.
 
 </Question>
-<Question title="Posso avviare o fermare un esperimento dal CMS?">
+<Question title="Posso avviare o fermare un esperimento dal Studio?">
 
 Sì, dalla pagina **Experiments** della dashboard. La tua app riceve la modifica tramite [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/live-sync.md) (`intlayer live`), senza rebuild. Un esperimento della dashboard si applica prima delle regole di `intlayer.config.ts`. Senza `intlayer live`, il prossimo `intlayer build` con una chiave di accesso lo applica.
 

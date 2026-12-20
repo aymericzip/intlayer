@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "翻訳のための Intlayer CI/CD 連携"
 description: Intlayer を CI/CD パイプラインに統合して、自動化されたコンテンツ管理とデプロイメントを実現する方法を学びます。
@@ -27,13 +27,13 @@ author: aymericzip
 
 Intlayer は、コンテンツ宣言ファイルの翻訳を自動生成することを可能にします。ワークフローに応じて、これを実現する複数の方法があります。
 
-## CMS の利用
+## Studio の利用
 
-Intlayer を使用すると、ローカルでは単一のロケールのみを宣言し、すべての翻訳は CMS を通じてリモートで管理するワークフローを採用できます。これにより、コンテンツと翻訳がコードベースから完全に切り離され、コンテンツ編集者にとってより柔軟性が提供され、ホットコンテンツリロード（変更を適用するためにアプリケーションを再ビルドする必要なし）が可能になります。
+Intlayer を使用すると、ローカルでは単一のロケールのみを宣言し、すべての翻訳は Studio を通じてリモートで管理するワークフローを採用できます。これにより、コンテンツと翻訳がコードベースから完全に切り離され、コンテンツ編集者にとってより柔軟性が提供され、ホットコンテンツリロード（変更を適用するためにアプリケーションを再ビルドする必要なし）が可能になります。
 
-## CMSを使用する
+## Studioを使用する
 
-Intlayerを使用すると、単一のロケールのみをローカルで宣言し、すべての翻訳をCMSを介してリモートで管理するワークフローを採用できます。これにより、コンテンツと翻訳をコードベースから完全に分離でき、コンテンツエディターに対しより高い柔軟性を提供し、Live Sync（アプリケーションを再構築することなく変更を適用）を有効にします。
+Intlayerを使用すると、単一のロケールのみをローカルで宣言し、すべての翻訳をStudioを介してリモートで管理するワークフローを採用できます。これにより、コンテンツと翻訳をコードベースから完全に分離でき、コンテンツエディターに対しより高い柔軟性を提供し、Live Sync（アプリケーションを再構築することなく変更を適用）を有効にします。
 
 ### 設定例
 
@@ -47,9 +47,9 @@ const config: IntlayerConfig = {
     defaultLocale: Locales.ENGLISH,
   },
   auth: {
-    applicationURL: process.env.APPLICATION_URL, // CMSで使用されるアプリケーションのURL
+    applicationURL: process.env.APPLICATION_URL, // Studioで使用されるアプリケーションのURL
 
-    clientId: process.env.INTLAYER_CLIENT_ID, // CMSの認証情報
+    clientId: process.env.INTLAYER_CLIENT_ID, // Studioの認証情報
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
   cms: {
@@ -63,9 +63,9 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-CMSの詳細については、[公式ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_CMS.md)を参照してください。
+Studioの詳細については、[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)を参照してください。
 
-- [Intlayer CMS：多言語コンテンツを外部化する](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)
 
 ## Huskyの使用
 

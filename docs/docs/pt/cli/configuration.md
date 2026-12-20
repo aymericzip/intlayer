@@ -1,15 +1,15 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 5
 title: "intlayer configuration: ler e enviar a config"
-description: "Use a CLI do Intlayer para exibir sua configuração resolvida e enviá-la ao CMS do Intlayer, mantendo o painel e o projeto sincronizados."
+description: "Use a CLI do Intlayer para exibir sua configuração resolvida e enviá-la ao Intlayer Studio, mantendo o painel e o projeto sincronizados."
 keywords:
   - Configuração
   - Config
   - CLI
   - Intlayer
-  - CMS
+  - Studio
 slugs:
   - doc
   - concept
@@ -63,7 +63,7 @@ bun x intlayer configuration get
 
 ## Enviar Configuração
 
-O comando `configuration push` envia sua configuração para o CMS e editor do Intlayer. Esta etapa é necessária para habilitar o uso de dicionários remotos no Editor Visual do Intlayer.
+O comando `configuration push` envia sua configuração para o Studio e editor do Intlayer. Esta etapa é necessária para habilitar o uso de dicionários remotos no Editor Visual do Intlayer.
 
 ```bash packageManager="npm"
 npx intlayer configuration push
@@ -95,7 +95,7 @@ bun x intlayer configuration push
 - **`--no-cache`**: Desativa o cache.
 - **`--ci`**: Executa o comando em cada projeto Intlayer do monorepo (ou apenas no atual quando executado de dentro de um diretório de projeto). Credenciais por projeto podem ser injetadas via `INTLAYER_PROJECT_CREDENTIALS`, um objeto JSON que associa cada caminho de projeto a `{ "clientId", "clientSecret" }`.
 
-Ao enviar a configuração, seu projeto fica totalmente integrado com o CMS do Intlayer, permitindo uma gestão fluida dos dicionários entre equipes.
+Ao enviar a configuração, seu projeto fica totalmente integrado com o Intlayer Studio, permitindo uma gestão fluida dos dicionários entre equipes.
 
 ## Migrar a Configuração
 

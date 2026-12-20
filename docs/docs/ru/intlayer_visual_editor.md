@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Визуальный редактор Intlayer: правка контента в контексте"
 description: Узнайте, как использовать редактор Intlayer для управления вашим многоязычным веб-сайтом. Следуйте шагам в этой онлайн-документации, чтобы настроить ваш проект за несколько минут.
@@ -29,7 +29,7 @@ author: aymericzip
 
 # Документация по Intlayer Visual Editor
 
-<iframe title="Visual Editor + CMS for Your Web App: Intlayer Explained" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/UDDTnirwi_4?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
+<iframe title="Visual Editor + Studio for Your Web App: Intlayer Explained" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/UDDTnirwi_4?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 
 Intlayer Visual Editor - это инструмент, который оборачивает ваш веб-сайт для взаимодействия с файлами декларации контента с использованием визуального редактора.
 
@@ -37,13 +37,13 @@ Intlayer Visual Editor - это инструмент, который обора�
 
 Пакет `intlayer-editor` основан на Intlayer и доступен для JavaScript-приложений, таких как React (Create React App), Vite + React и Next.js.
 
-## Визуальный редактор vs CMS
+## Визуальный редактор vs Studio
 
 Intlayer Visual Editor - это инструмент, который позволяет управлять вашим контентом в визуальном редакторе для локальных словарей. После внесения изменений контент будет заменён в кодовой базе. Это означает, что приложение будет пересобрано, и страница будет перезагружена для отображения нового контента.
 
-В отличие от этого, [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_CMS.md) - это инструмент, который позволяет управлять вашим контентом в визуальном редакторе для удалённых словарей. После внесения изменений контент **не** повлияет на вашу кодовую базу. И веб-сайт автоматически отобразит изменённый контент.
+В отличие от этого, [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md) - это инструмент, который позволяет управлять вашим контентом в визуальном редакторе для удалённых словарей. После внесения изменений контент **не** повлияет на вашу кодовую базу. И веб-сайт автоматически отобразит изменённый контент.
 
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md)
 
 ## Интеграция Intlayer в ваше приложение
 
@@ -228,17 +228,17 @@ pnpm intlayer-editor start -e development
   - Обязательные поля:
     - URL приложения должен совпадать с тем, который вы указали в конфигурации (`auth.applicationURL`).
 
-- Визуальный редактор использует iframe для отображения вашего сайта. Убедитесь, что политика безопасности контента (Content Security Policy, CSP) вашего сайта разрешает URL CMS в качестве `frame-ancestors` (по умолчанию `http://localhost:8000`). Проверьте консоль редактора на наличие ошибок.
+- Визуальный редактор использует iframe для отображения вашего сайта. Убедитесь, что политика безопасности контента (Content Security Policy, CSP) вашего сайта разрешает URL Studio в качестве `frame-ancestors` (по умолчанию `http://localhost:8000`). Проверьте консоль редактора на наличие ошибок.
 
 ## Часто задаваемые вопросы
 
 <FAQ>
 
-<Question title="В чём разница между визуальным редактором и CMS?">
+<Question title="В чём разница между визуальным редактором и Studio?">
 
-Визуальный редактор редактирует локальные словари и записывает изменение обратно в вашу кодовую базу, поэтому оно проходит через ваш обычный процесс проверки и развёртывания. [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_CMS.md) редактирует удалённые словари, которые меняются на работающем сайте без развёртывания. Редактор подходит для контента, которым владеют разработчики; CMS подходит для контента, которым владеет маркетинговая команда.
+Визуальный редактор редактирует локальные словари и записывает изменение обратно в вашу кодовую базу, поэтому оно проходит через ваш обычный процесс проверки и развёртывания. [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md) редактирует удалённые словари, которые меняются на работающем сайте без развёртывания. Редактор подходит для контента, которым владеют разработчики; Studio подходит для контента, которым владеет маркетинговая команда.
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md)
 
 </Question>
 <Question title="Насколько i18n увеличивает размер моего бандла?">
@@ -314,23 +314,23 @@ pnpm intlayer-editor start -e development
 </Question>
 <Question title="Могу ли я использовать визуальный редактор в продакшене?">
 
-Он предназначен для разработки и staging, где пересборка после правки приемлема. Для редактирования контента на живом сайте без развёртывания используйте вместо этого [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_CMS.md) и её удалённые словари.
+Он предназначен для разработки и staging, где пересборка после правки приемлема. Для редактирования контента на живом сайте без развёртывания используйте вместо этого [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md) и её удалённые словари.
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md)
 
 </Question>
 <Question title="Каковы затраты ресурсов на визуальный редактор? Не является ли он избыточным, если он мне не нужен?">
 
 Визуальный редактор Intlayer имеет **нулевую стоимость** для вашего приложения, если он не настроен. Дополнительная логика загружается только в том случае, если она явно включена и необходима.
 
-Даже если он включен, влияние крайне незначительно (+5 кБ, загружается динамически только при активации), поскольку основная логика обрабатывается серверным редактором на [app.intlayer.org](https://app.intlayer.org) или через пакет `intlayer-editor`. Если вам нужно простое решение для перевода без визуального редактирования, Intlayer не создает никаких накладных расходов для вашего приложения.
+Даже если он включен, влияние крайне незначительно (+5 кБ, загружается динамически только при активации), поскольку основная логика обрабатывается серверным редактором на [studio.intlayer.org](https://studio.intlayer.org) или через пакет `intlayer-editor`. Если вам нужно простое решение для перевода без визуального редактирования, Intlayer не создает никаких накладных расходов для вашего приложения.
 
 </Question>
 <Question title="Бесплатен ли визуальный редактор?">
 
-Да. Визуальный редактор является частью проекта с открытым исходным кодом, по лицензии Apache 2.0, включая коммерческое использование. Только размещённая [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_CMS.md) является платным сервисом, и её также можно [разместить самостоятельно](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/self_hosting.md).
+Да. Визуальный редактор является частью проекта с открытым исходным кодом, по лицензии Apache 2.0, включая коммерческое использование. Только размещённая [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md) является платным сервисом, и её также можно [разместить самостоятельно](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/self_hosting.md).
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md)
 - [разместить самостоятельно](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/self_hosting.md)
 
 </Question>

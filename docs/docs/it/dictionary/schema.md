@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-25
-updatedAt: 2026-11-25
+updatedAt: 2026-12-20
 priority: 8
 title: "Validare i dizionari con gli schemi (Zod)"
 description: "Dichiara schemi Zod in intlayer.config.ts e collegali ai tuoi dizionari per validare ogni locale al build e tipizzare il contenuto nel tuo editor."
@@ -33,7 +33,7 @@ Intlayer quindi:
 - **Valida** il dizionario per ogni locale quando costruisce i dizionari, e segnala ogni errore con la sua locale e il percorso del campo.
 - **Tipizza** il contenuto del dizionario nel tuo editor, così un campo mancante o con il tipo sbagliato viene individuato prima del build.
 
-Gli schemi sono utili quando più dizionari devono condividere la stessa struttura (metadati SEO, schede prodotto, voci in stile CMS), o quando il contenuto deve rispettare vincoli che TypeScript non può esprimere, come una lunghezza massima per ogni traduzione.
+Gli schemi sono utili quando più dizionari devono condividere la stessa struttura (metadati SEO, schede prodotto, voci in stile Studio), o quando il contenuto deve rispettare vincoli che TypeScript non può esprimere, come una lunghezza massima per ogni traduzione.
 
 <AccordionGroup>
 <Accordion header="Metadati Markdown">
@@ -208,7 +208,7 @@ Per ogni locale elencata in `internationalization.locales`, Intlayer risolve il 
 
 - **Traduzioni mancanti**: con lo `strictMode` predefinito, una traduzione mancante ripiega sulla locale predefinita prima della validazione. Con `strictMode: "strict"`, una traduzione mancante fa fallire un campo obbligatorio.
 - **Altri nodi di contenuto**: `enu()`, `plural()`, `cond()`, `gender()`, `select()` e `insert()` vengono risolti in funzioni, e `md()` o `html()` in nodi. Dichiara questi campi con `z.any()` e mantieni i vincoli sui campi che si risolvono in valori semplici.
-- **Non validato**: il contenuto fornito da una funzione o da una Promise ([function fetching](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/dictionary/function_fetching.md)), e i dizionari recuperati dal [CMS di Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_CMS.md).
+- **Non validato**: il contenuto fornito da una funzione o da una Promise ([function fetching](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/dictionary/function_fetching.md)), e i dizionari recuperati dal [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_studio.md).
 
 ## Usare un'altra libreria di validazione
 

@@ -89,7 +89,7 @@ export const getStatusAPI = (
 };
 
 /**
- * Instance status endpoints bound to an Intlayer CMS authenticator.
+ * Instance status endpoints bound to an Intlayer Studio authenticator.
  *
  * Pass an authenticator created with `createIntlayerCMS`, or omit it to use
  * the build-time configuration (`@intlayer/config/built`).

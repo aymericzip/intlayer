@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-12-05
+updatedAt: 2026-12-20
 priority: 8
 title: Optymalizacja Rozmiaru Paczki i Wydajności i18n
 description: Zmniejsz rozmiar paczki swojej aplikacji, optymalizując treści umiędzynarodowienia (i18n). Dowiedz się, jak wykorzystać tree shaking i leniwe ładowanie (lazy loading) dla słowników dzięki Intlayer.
@@ -67,7 +67,7 @@ Rozwiązanie i18n zwiększa rozmiar paczki na pięć sposobów. Intlayer rozwią
 
 4. **Nieużywana i rozwlekła treść.** W Vite i Next.js Intlayer [oczyszcza (purge)](#purging-usuwanie-nieużytych-przestrzeni) pola słownika, których Twój kod nigdy nie odczytuje, oraz [minifikuje](#minifikacja-zmienianie-nazw-kluczy) pozostałe klucze.
 
-5. **Zduplikowana treść.** Słowniki współdzielące ten sam klucz – niezależnie od tego, czy pochodzą z wielu plików `.content`, czy ze źródeł lokalnych i zdalnych ([CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_CMS.md)) – są łączone w jeden słownik.
+5. **Zduplikowana treść.** Słowniki współdzielące ten sam klucz – niezależnie od tego, czy pochodzą z wielu plików `.content`, czy ze źródeł lokalnych i zdalnych ([Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md)) – są łączone w jeden słownik.
 
 ## Jak to Działa
 
@@ -531,9 +531,9 @@ const content = useDictionaryAsync({
 });
 ```
 
-> Zaglądnij do źródeł, jeżeli brakuje Tobie stosownej wiedzy operującej opcjami dla CMS: [Rozwiązania Typu CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_CMS.md)
+> Zaglądnij do źródeł, jeżeli brakuje Tobie stosownej wiedzy operującej opcjami dla Studio: [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md)
 
-- [Rozwiązania Typu CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md)
 
 > W środowisku opartym modelem o formy z API o parametrze fetch całkowicie ominięte obłożone procesy z grupy eliminowania (purge) i ukrywania z modyfikacjami optycznymi (minify) kluczy tablicy ulegają trwałemu przeistoczeniu, z powodem opartym m.in. użyciu zapytania przez wektor o relacje klucza zachowującego swoje parametry oryginału.
 

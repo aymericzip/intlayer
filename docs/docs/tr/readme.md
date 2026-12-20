@@ -17,7 +17,7 @@
   <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/content_file.md" rel="">Docs</a> •
   <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_nextjs_16.md" rel="">Next.js</a> •
   <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_vite+react.md" rel="">React + Vite</a> •
-  <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_CMS.md" rel="">CMS</a> •
+  <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md" rel="">Studio</a> •
   <a href="https://discord.gg/7uxamYVeCk" rel="noopener noreferrer nofollow">Discord</a>
 </p>
 <p align="center" style="margin-top:15px;">
@@ -59,7 +59,7 @@ Framework bağımsızdır, **yapay zeka desteklidir** ve ücretsiz bir **CMS ve 
 | <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/file_tree.png?raw=true" alt="Feature" width="700">                           | **Düzenli Kod Tabanı**<br><br>Kod tabanınızı daha düzenli tutun: 1 bileşen = aynı klasörde 1 sözlük. Çevirilerin ilgili bileşenlere yakın olması bakım kolaylığını ve netliği artırır. <br><br> - [Intlayer nasıl çalışır](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/how_works_intlayer.md)                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/url_routing.png?raw=true" alt="Feature" width="700">                         | **Gelişmiş Yönlendirme**<br><br>Next.js, React, Vite, Vue.js vb. için karmaşık uygulama yapısına sorunsuz uyum sağlayarak uygulama yönlendirmesini tam destekler.<br><br> - [Next.js entegrasyonunu keşfedin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_nextjs_16.md)                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/markdown.png?raw=true" alt="Feature" width="700">                            | **Markdown Desteği**<br><br>Gizlilik politikaları, dokümantasyon gibi çok dilli içerikler için yerel dosyaları ve uzak Markdown dosyalarını içe aktarır ve yorumlar. Markdown meta verilerini yorumlayarak kodunuzda erişilebilir hale getirir.<br><br> - [İçerik dosyaları](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/file.md)                                                                                                                                                                                                                                                                                                                                                                                                            |
-| <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/visual_editor.webp?raw=true" alt="Feature" width="700">                      | **Ücretsiz Görsel Editör ve CMS**<br><br>İçerik yazarları için ücretsiz bir görsel editör ve CMS mevcuttur; böylece yerelleştirme platformuna ihtiyaç kalmaz. İçeriğinizi Git kullanarak senkronize tutun veya CMS ile tamamen ya da kısmen dışa aktarın.<br><br> - [Intlayer Editör](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md) <br> - [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_CMS.md)                                                                                                                                                                                                                                                                                       |
+| <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/visual_editor.webp?raw=true" alt="Feature" width="700">                      | **Ücretsiz Görsel Editör ve CMS**<br><br>İçerik yazarları için ücretsiz bir görsel editör ve CMS mevcuttur; böylece yerelleştirme platformuna ihtiyaç kalmaz. İçeriğinizi Git kullanarak senkronize tutun veya CMS ile tamamen ya da kısmen dışa aktarın.<br><br> - [Intlayer Editör](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md) <br> - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)                                                                                                                                                                                                                                                                                 |
 | <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/bundle.webp?raw=true" alt="Feature" width="700">                             | **Ağaç Sallanabilir İçerik**<br><br>Son bundle boyutunu azaltan ağaç sallanabilir içerik. Her bileşen için içerik yükler, kullanılmayan içeriği paketinizden hariç tutar. Uygulama yükleme verimliliğini artırmak için tembel yüklemeyi (lazy loading) destekler. <br><br> - [Uygulama derleme optimizasyonu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/how_works_intlayer.md#app-build-optimization)                                                                                                                                                                                                                                                                                                                                                 |
 | <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/static_rendering.webp?raw=true" alt="Feature" width="700">                   | **Statik Renderlama**<br><br>Statik renderlamayı engellemez. <br><br> - [Next.js entegrasyonu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_nextjs_16.md)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/AI_translation.png?raw=true" alt="Feature" width="700">                      | **Yapay Zeka Destekli Çeviri**<br><br>Kendi yapay zeka sağlayıcınız / API anahtarınızı kullanarak Intlayer'ın gelişmiş yapay zeka destekli çeviri araçları ile web sitenizi tek bir tıklamayla 231 dile dönüştürün. <br><br> - [CI/CD entegrasyonu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/CI_CD.md) <br> - [Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/index.md) <br> - [Otomatik doldurma](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/autoFill.md)                                                                                                                                                                                                                                       |
@@ -156,6 +156,18 @@ Intlayer ile başlamanıza yardımcı olacak kapsamlı dokümantasyonumuzu keşf
 </ul>
 </details>
 
+<details open>
+<summary style="font-size:16px; font-weight:bold;">🧩 Intlayer ürünleri</summary>
+<ul>
+  <li><a href="https://intlayer.org/tr/tms" rel=''>TMS</a></li>
+  <li><a href="https://intlayer.org/tr/ab-testing" rel=''>A/B testi</a></li>
+  <li><a href="https://intlayer.org/tr/database" rel=''>Veritabanı</a></li>
+  <li><a href="https://intlayer.org/tr" rel=''>i18n kütüphanesi</a></li>
+  <li><a href="https://intlayer.org/tr/translate" rel=''>CLI</a></li>
+  <li><a href="https://intlayer.org/tr/markdown" rel=''>Markdown</a></li>
+</ul>
+</details>
+
 <details>
 <summary style="font-size:16px; font-weight:bold;">⚙️ Kavram</summary>
 <ul>
@@ -165,7 +177,7 @@ Intlayer ile başlamanıza yardımcı olacak kapsamlı dokümantasyonumuzu keşf
   <li><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compiler.md" rel=''>Derleyici (Compiler)</a></li>
 
   <li><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md" rel=''>Intlayer Editör</a></li>
-  <li><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_CMS.md" rel=''>Intlayer CMS</a></li>
+  <li><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md" rel=''>Intlayer Studio</a></li>
   <li><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/content_file.md" rel=''>Sözlük</a>
     <ul>
       <li><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/per_locale_file.md" rel=''>Yerel bazlı içerik bildirim dosyası</a></li>
@@ -259,7 +271,7 @@ Intlayer ile başlamanıza yardımcı olacak kapsamlı dokümantasyonumuzu keşf
 
 ## Çok Dilli İçerik Yönetim Sistemi
 
-Bir i18n kütüphanesinden çok daha fazlası olan Intlayer, eksiksiz bir **çok dilli içerik yönetim sistemidir**. Ücretsiz ve tam kapsamlı bir CMS'ye [app.intlayer.org](https://app.intlayer.org/?utm_source=chatgpt.com) adresinden erişilebilir.
+[Intlayer Studio](https://studio.intlayer.org)’da çevirileri ve veritabanlarını yönetin, proje istatistiklerini takip edin.
 
 Intlayer, çok dilli web sitelerini zahmetsizce oluşturmak ve sürdürmek için **geliştiricileri**, **metin yazarlarını** ve **yapay zeka ajanlarını** tek bir iş akışında birleştirir. Intlayer, aşağıdaki teknolojileri tek bir çözümde bir araya getirerek değiştirir:
 
@@ -267,7 +279,7 @@ Intlayer, çok dilli web sitelerini zahmetsizce oluşturmak ve sürdürmek için
 - TMS'ler (Çeviri Yönetim Sistemleri) (örn. Crowdin, Phrase, Lokalise)
 - Headless CMS'ler (örn. Contentful, Strapi, Sanity)
 
-![CMS Preview](https://github.com/aymericzip/intlayer/blob/main/docs/assets/CMS.webp?raw=true)
+![Studio Preview](https://github.com/aymericzip/intlayer/blob/main/docs/assets/Studio.webp?raw=true)
 
 ## 🌐 Diğer dillerde Readme
 

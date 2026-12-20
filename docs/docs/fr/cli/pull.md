@@ -1,16 +1,16 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-20
 priority: 5
-title: "intlayer pull : récupérer les dictionnaires du CMS"
-description: "Téléchargez dans votre projet les dictionnaires modifiés dans l'éditeur visuel ou le CMS Intlayer, pour intégrer les changements distants à votre code."
+title: "intlayer pull : récupérer les dictionnaires de Studio"
+description: "Téléchargez dans votre projet les dictionnaires modifiés dans l'éditeur visuel ou Intlayer Studio, pour intégrer les changements distants à votre code."
 keywords:
   - Récupérer
   - Dictionnaires
   - CLI
   - Intlayer
   - Éditeur
-  - CMS
+  - Studio
 slugs:
   - doc
   - concept

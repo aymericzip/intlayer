@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 9
 title: "TanStack Start i18n với use-intl: Hướng Dẫn Thiết Lập Đầy Đủ 2026"
 description: "Bản địa hóa ứng dụng TanStack Start của bạn với use-intl: định tuyến ngôn ngữ, thông điệp định kiểu, SSR, hreflang, sitemap và robots.txt, cùng dữ liệu đo điểm chuẩn dung lượng bundle thực tế."
@@ -1150,7 +1150,7 @@ use-intl phụ trách render các bản dịch, nhưng không hỗ trợ bạn *
 - **Kiểm tra thiếu bản dịch** trong CI hoặc unit tests. Xem [kiểm thử bản dịch](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/testing.md).
 - **Dịch tự động bằng AI** sử dụng API key và nhà cung cấp của riêng bạn: `npx intlayer fill` dịch các key bị thiếu với đầy đủ ngữ cảnh của ứng dụng. Xem [tự động điền (auto fill)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/autoFill.md) và [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/index.md).
 - **Giữ các file JSON của bạn** làm nguồn sự thật thông qua [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md).
-- **Chỉnh sửa nội dung trực quan** bằng [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md) và [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_CMS.md), giúp những người không phải lập trình viên cũng có thể cập nhật bản dịch.
+- **Chỉnh sửa nội dung trực quan** bằng [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md) và [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md), giúp những người không phải lập trình viên cũng có thể cập nhật bản dịch.
 - **Cung cấp ngữ cảnh cho trợ lý AI của bạn** với [MCP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/mcp_server.md) và [agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/agent_skills.md).
 - **Quét trang web đã triển khai** để tìm các thẻ `hreflang` bị thiếu, canonical sai và rò rỉ ngôn ngữ bằng [lệnh scan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/scan.md).
 

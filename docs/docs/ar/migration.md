@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-09
+updatedAt: 2026-12-20
 priority: 7
 title: "الترحيل إلى Intlayer من i18next وnext-intl وreact-intl وLingui وvue-i18n وغيرها"
 description: "انقل تطبيقًا قائمًا إلى Intlayer دون إعادة كتابة استدعاءات الترجمة. تحافظ compat adapters على واجهة API الخاصة بـ i18next وreact-i18next وnext-intl وreact-intl وLingui وvue-i18n وsvelte-i18n وngx-translate."
@@ -38,7 +38,7 @@ author: aymericzip
 2. **احتفظ بملفات الرسائل.** يقرأ [إضافة sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/plugins/sync-json.md) (أو [إضافة sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/plugins/sync-po.md)) ملفاتك الحالية ويكتب الترجمات فيها.
 3. **استبدل إضافة الـ bundler.** يأتي كل adapter مع إضافة تبني قواميسك وتعيد توجيه imports المكتبة الأصلية إلى الـ adapter. لا حاجة لتغيير أي import.
 
-تحصل على مفاتيح مُنمَّطة، وتحميل القواميس لكل صفحة، وترجمة بالذكاء الاصطناعي عبر [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/index.md)، و[المحرر المرئي](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md) و[CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_CMS.md). بعد ذلك يمكنك الانتقال إلى ملفات `.content.ts` الأصلية، مكوّنًا تلو الآخر.
+تحصل على مفاتيح مُنمَّطة، وتحميل القواميس لكل صفحة، وترجمة بالذكاء الاصطناعي عبر [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/index.md)، و[المحرر المرئي](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md) و[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md). بعد ذلك يمكنك الانتقال إلى ملفات `.content.ts` الأصلية، مكوّنًا تلو الآخر.
 
 > لفهم أصل هذه المكتبات، اقرأ [تاريخ i18n في JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ar/history_of_i18n.md).
 

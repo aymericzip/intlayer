@@ -17,7 +17,7 @@
   <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/content_file.md" rel="">Docs</a> •
   <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_with_nextjs_16.md" rel="">Next.js</a> •
   <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_with_vite+react.md" rel="">React + Vite</a> •
-  <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_CMS.md" rel="">CMS</a> •
+  <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md" rel="">Studio</a> •
   <a href="https://discord.gg/7uxamYVeCk" rel="noopener noreferrer nofollow">Discord</a>
 </p>
 <p align="center" style="margin-top:15px;">
@@ -59,7 +59,7 @@ Intlayer는 웹 및 모바일 애플리케이션을 위한 **최신 i18n 솔루�
 | <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/file_tree.png?raw=true" alt="Feature" width="700">                           | **정리된 코드베이스**<br><br>코드베이스를 더 체계적으로 유지하세요: 1 컴포넌트 = 동일 폴더 내 1 사전. 컴포넌트 근처의 번역은 유지 관리성과 명확성을 높여줍니다. <br><br> - [Intlayer 작동 방식](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/how_works_intlayer.md)                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/url_routing.png?raw=true" alt="Feature" width="700">                         | **향상된 라우팅**<br><br>Next.js, React, Vite, Vue.js 등을 위한 복잡한 애플리케이션 구조에 완벽하게 적응하는 앱 라우팅을 완전 지원합니다.<br><br> - [Next.js 통합 탐색](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_with_nextjs_16.md)                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/markdown.png?raw=true" alt="Feature" width="700">                            | **마크다운 지원**<br><br>개인정보 보호 정책, 문서 등과 같은 다국어 콘텐츠를 위해 로컬 파일 및 원격 마크다운을 가져오고 해석합니다. 마크다운 메타데이터를 해석하고 코드에서 액세스할 수 있도록 합니다.<br><br> - [콘텐츠 파일](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/file.md)                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/visual_editor.webp?raw=true" alt="Feature" width="700">                      | **무료 시각적 편집기 및 CMS**<br><br>콘텐츠 작성자를 위한 무료 시각적 편집기와 CMS가 제공되어 현지화 플랫폼이 필요하지 않습니다. Git을 사용하여 콘텐츠를 동기화된 상태로 유지하거나 CMS를 통해 전체 또는 일부를 외부화하세요.<br><br> - [Intlayer 편집기](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_visual_editor.md) <br> - [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_CMS.md)                                                                                                                                                                                                                                                                                      |
+| <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/visual_editor.webp?raw=true" alt="Feature" width="700">                      | **무료 시각적 편집기 및 CMS**<br><br>콘텐츠 작성자를 위한 무료 시각적 편집기와 CMS가 제공되어 현지화 플랫폼이 필요하지 않습니다. Git을 사용하여 콘텐츠를 동기화된 상태로 유지하거나 CMS를 통해 전체 또는 일부를 외부화하세요.<br><br> - [Intlayer 편집기](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_visual_editor.md) <br> - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)                                                                                                                                                                                                                                                                                |
 | <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/bundle.webp?raw=true" alt="Feature" width="700">                             | **트리 쉐이킹 가능한 콘텐츠**<br><br>최종 번들 크기를 줄이는 트리 쉐이킹 가능한 콘텐츠입니다. 컴포넌트별로 콘텐츠를 로드하여 번들에서 사용하지 않는 콘텐츠를 제외합니다. 앱 로딩 효율성을 높이기 위해 지연 로딩을 지원합니다. <br><br> - [앱 빌드 최적화](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/how_works_intlayer.md#app-build-optimization)                                                                                                                                                                                                                                                                                                                                                                        |
 | <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/static_rendering.webp?raw=true" alt="Feature" width="700">                   | **정적 렌더링**<br><br>정적 렌더링을 차단하지 않습니다. <br><br> - [Next.js 통합](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_with_nextjs_16.md)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/AI_translation.png?raw=true" alt="Feature" width="700">                      | **AI 기반 번역**<br><br>자체 AI 제공자 / API 키를 사용하는 Intlayer의 고급 AI 기반 번역 도구를 사용하여 한 번의 클릭으로 웹사이트를 231개 언어로 변환하세요. <br><br> - [CI/CD 통합](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/CI_CD.md) <br> - [Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/index.md) <br> - [자동 완성](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/autoFill.md)                                                                                                                                                                                                                                                                                 |
@@ -156,6 +156,18 @@ Intlayer를 시작하고 프로젝트에 통합하는 방법을 배우려면 종
 </ul>
 </details>
 
+<details open>
+<summary style="font-size:16px; font-weight:bold;">🧩 Intlayer 제품</summary>
+<ul>
+  <li><a href="https://intlayer.org/ko/tms" rel=''>TMS</a></li>
+  <li><a href="https://intlayer.org/ko/ab-testing" rel=''>A/B 테스트</a></li>
+  <li><a href="https://intlayer.org/ko/database" rel=''>데이터베이스</a></li>
+  <li><a href="https://intlayer.org/ko" rel=''>i18n 라이브러리</a></li>
+  <li><a href="https://intlayer.org/ko/translate" rel=''>CLI</a></li>
+  <li><a href="https://intlayer.org/ko/markdown" rel=''>Markdown</a></li>
+</ul>
+</details>
+
 <details>
 <summary style="font-size:16px; font-weight:bold;">⚙️ 개념</summary>
 <ul>
@@ -165,7 +177,7 @@ Intlayer를 시작하고 프로젝트에 통합하는 방법을 배우려면 종
   <li><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/compiler.md" rel=''>컴파일러</a></li>
 
   <li><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_visual_editor.md" rel=''>Intlayer 편집기</a></li>
-  <li><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_CMS.md" rel=''>Intlayer CMS</a></li>
+  <li><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md" rel=''>Intlayer Studio</a></li>
   <li><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/content_file.md" rel=''>사전</a>
     <ul>
       <li><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/per_locale_file.md" rel=''>로케일별 콘텐츠 선언 파일</a></li>
@@ -259,7 +271,7 @@ Intlayer를 시작하고 프로젝트에 통합하는 방법을 배우려면 종
 
 ## 다국어 콘텐츠 관리 시스템
 
-단순한 i18n 라이브러리를 넘어, Intlayer는 완전한 **다국어 콘텐츠 관리 시스템**입니다. 전체 CMS는 [app.intlayer.org](https://app.intlayer.org/?utm_source=chatgpt.com)에서 무료로 사용할 수 있습니다.
+[Intlayer Studio](https://studio.intlayer.org)에서 번역과 데이터베이스를 관리하고 프로젝트 분석 데이터를 확인하세요.
 
 Intlayer는 **개발자**, **카피라이터**, **AI 에이전트**를 하나의 워크플로우로 연결하여 다국어 웹사이트를 손쉽게 구축하고 유지 관리할 수 있도록 지원합니다. Intlayer는 단 하나의 솔루션으로 다음 스택을 대체합니다:
 
@@ -267,7 +279,7 @@ Intlayer는 **개발자**, **카피라이터**, **AI 에이전트**를 하나의
 - TMS (번역 관리 시스템) (예: Crowdin, Phrase, Lokalise)
 - Headless CMS (예: Contentful, Strapi, Sanity)
 
-![CMS Preview](https://github.com/aymericzip/intlayer/blob/main/docs/assets/CMS.webp?raw=true)
+![Studio Preview](https://github.com/aymericzip/intlayer/blob/main/docs/assets/Studio.webp?raw=true)
 
 ## 🌐 다른 언어로 된 Readme
 

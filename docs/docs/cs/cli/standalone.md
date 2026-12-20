@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-12
+updatedAt: 2026-12-20
 priority: 5
 title: Samostatný balíček (Standalone Bundle)
 description: Naučte se, jak vytvořit samostatný balíček JavaScriptu pro obsah aplikace.
@@ -10,7 +10,7 @@ keywords:
   - CLI
   - Intlayer
   - Editor
-  - CMS
+  - Studio
 slugs:
   - doc
   - concept

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-04
+updatedAt: 2026-12-20
 priority: 7
 title: "אבטחת i18n: שינוי זדוני של תוכן, XSS וסיכוני שרשרת אספקה"
 description: "מי יכול לשנות את הטקסט באתר שלכם? משטחי תקיפה, התראות, מהירות תיקון ונתוני שרשרת אספקה של עשר ספריות i18n, בהשוואה לגישת הקומפילציה של Intlayer."
@@ -202,7 +202,7 @@ export default config;
 
 ### CMS וסנכרון חי
 
-ה-[CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md) מחזיר את המודל המרוחק, עם שני נתיבים לפרודקשן:
+ה-[CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md) מחזיר את המודל המרוחק, עם שני נתיבים לפרודקשן:
 
 - **משיכה בזמן build.** כשה-build מחזיק בפרטי גישה ל-CMS, מילונים מרוחקים מתמזגים עם המקומיים. עריכה מגיעה למשתמשים בפריסה הבאה, ללא commit.
 - **שליפה בזמן ריצה.** עם `importMode: "fetch"` ושרת הסנכרון החי, עריכה מגיעה ללא build. ספקו סנכרון חי דרך HTTPS והתייחסו אליו כתשתית פרודקשן.

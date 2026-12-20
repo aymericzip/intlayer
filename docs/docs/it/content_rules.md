@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-19
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Regole di contenuto: dove Intlayer legge e scrive le tue traduzioni"
 description: "Configura dove si trovano i tuoi contenuti con le regole di contenuto: file .content, file di messaggi next-intl, i18next, vue-i18n, react-intl o Lingui, destinazioni di estrazione e del fill IA."
@@ -87,7 +87,7 @@ Il `content` di un progetto sostituisce quello del suo [preset](https://github.c
 | `locale`    | Locale di un file il cui percorso non contiene `{{locale}}`.                                                                    | `defaultLocale`                     |
 | `readOnly`  | Non riscrivere mai questi file. Le traduzioni richiedono allora un percorso `fill`.                                             | `false`                             |
 | `priority`  | Ordine di unione quando più sorgenti dichiarano la stessa chiave.                                                               | `0`                                 |
-| `name`      | Nome della sorgente nei log e nel CMS.                                                                                          | derivato dal percorso               |
+| `name`      | Nome della sorgente nei log e in Studio.                                                                                        | derivato dal percorso               |
 | `splitKeys` | Se ogni chiave di primo livello di un file è un dizionario a sé. `'key-prefix'` divide gli id Lingui in base al primo segmento. | convenzione del `format`            |
 
 ## Percorsi e variabili

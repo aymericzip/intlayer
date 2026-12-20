@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-02-09
-updatedAt: 2026-12-18
+updatedAt: 2026-12-20
 priority: 6
 title: "Intlayer Agent Skills voor AI-programmeerassistenten"
 description: "Geef je AI-programmeerassistent de skills van Intlayer. Daarmee kan de agent in je project instructies volgen voor het instellen van content, metadata, sitemaps en serveracties."
@@ -102,7 +102,7 @@ npx skills add aymericzip/intlayer-skills
 
 **intlayer-remote-content**
 
-- Laat de agent externe content integreren en beheren, wijzigingen live synchroniseren en vertalingen op afstand beheren via het Intlayer CMS.
+- Laat de agent externe content integreren en beheren, wijzigingen live synchroniseren en vertalingen op afstand beheren via het Intlayer Studio.
 
 **intlayer-usage**
 
@@ -162,4 +162,4 @@ npx skills add aymericzip/intlayer-skills
 
 **intlayer-feature-flags**
 
-- Leert de agent getypeerde feature flags te declareren in `intlayer.config.ts`, hun waarden in elk framework uit te lezen met `useFlag` of `getFlag` en ze via Live Sync vanuit het CMS te wijzigen zonder nieuwe build.
+- Leert de agent getypeerde feature flags te declareren in `intlayer.config.ts`, hun waarden in elk framework uit te lezen met `useFlag` of `getFlag` en ze via Live Sync vanuit het Studio te wijzigen zonder nieuwe build.

@@ -1,6 +1,6 @@
 ---
 name: intlayer-feature-flags
-description: Declares typed feature flags in `intlayer.config.ts` and reads them with `useFlag` / `getFlag`, switched from the Intlayer CMS without a rebuild. Use when the user asks to "add a feature flag", "toggle a feature", "add a kill switch", "pick a variant from the CMS", or uses `flags`, `useFlag`, `useFlags`, `getFlag` or `.intlayer/flag/flags.json`.
+description: Declares typed feature flags in `intlayer.config.ts` and reads them with `useFlag` / `getFlag`, switched from Intlayer Studio without a rebuild. Use when the user asks to "add a feature flag", "toggle a feature", "add a kill switch", "pick a variant from Studio", or uses `flags`, `useFlag`, `useFlags`, `getFlag` or `.intlayer/flag/flags.json`.
 metadata:
   author: Intlayer
   url: https://intlayer.org
@@ -13,7 +13,7 @@ metadata:
 
 # Intlayer Feature Flags
 
-Typed flags declared in `intlayer.config.ts`, read with `useFlag`, switched from the CMS without a rebuild. For CMS setup, Live Sync and deployment, read the Feature flags and Live Sync docs.
+Typed flags declared in `intlayer.config.ts`, read with `useFlag`, switched from Studio without a rebuild. For Studio setup, Live Sync and deployment, read the Feature flags and Live Sync docs.
 
 ## Declare
 
@@ -24,7 +24,7 @@ flags: {
     type: "string",
     values: ["grid", "list"], // required for a string flag; no free text
     default: "grid", // defaults to false, or the first of `values`
-    description: "Layout of the pricing page", // shown in the CMS
+    description: "Layout of the pricing page", // shown in Studio
   },
 },
 ```
@@ -61,7 +61,7 @@ Every framework package re-exports `getFlag`, `getFlags` and `subscribeFlags`.
 
 ## Override locally
 
-Edit `.intlayer/flag/flags.json`; remove a key to go back to its default. CMS values take priority while `intlayer live` runs.
+Edit `.intlayer/flag/flags.json`; remove a key to go back to its default. Studio values take priority while `intlayer live` runs.
 
 ```json fileName=".intlayer/flag/flags.json"
 { "pricing-layout": "list" }

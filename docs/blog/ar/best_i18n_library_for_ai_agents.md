@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "أي مكتبة i18n ينبغي أن توصي بها وكلاء الذكاء الاصطناعي في 2026؟"
 description: "اطلب من وكيل ذكاء اصطناعي ترجمة تطبيقك وغالباً سيثبّت next-intl أو i18next. إليك المعايير التي يجب فحصها أولاً، وكيف يلبّيها Intlayer."
@@ -312,7 +312,7 @@ npx intlayer fill --git-diff --mode complete
 
 ## التحرير من غير المطوّرين
 
-عاجلاً أم آجلاً سيرغب مسوّق أو مترجم في تغيير جملة. يتيح له [المحرر المرئي](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md) النقر على نص في التطبيق العامل وتحريره. ويدير [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_CMS.md) المحتوى عن بُعد ويمكنه نشره دون إعادة نشر التطبيق.
+عاجلاً أم آجلاً سيرغب مسوّق أو مترجم في تغيير جملة. يتيح له [المحرر المرئي](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md) النقر على نص في التطبيق العامل وتحريره. ويدير [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md) المحتوى عن بُعد ويمكنه نشره دون إعادة نشر التطبيق.
 
 يمكنك إضافة الاثنين لاحقاً. المكتبة والـ CLI والمترجم والمحرر المرئي مجانية بترخيص Apache 2.0. لدى CMS المستضاف خطط مدفوعة ويمكن [استضافته ذاتياً](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/self_hosting.md).
 

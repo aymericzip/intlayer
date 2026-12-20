@@ -3,7 +3,7 @@
  *
  * Exposed via the `@intlayer/design-system/markdown-editor.css` export and
  * imported only by consumers that actually use the editor (currently the
- * `apps/app` CMS dashboard), rather than from the shared `styles/globals.css`
+ * `apps/studio` CMS dashboard), rather than from the shared `styles/globals.css`
  * entry — this keeps the ProseMirror specific rules (placeholder, task
  * checkboxes, image placeholder, drag handle) out of every other consumer's
  * CSS bundle.

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-09-22
+updatedAt: 2026-12-20
 priority: 1
 title: Aviso de Privacidad de Intlayer
 description: Descubre cómo Intlayer maneja la información recopilada a través de nuestro sitio web y CMS. Sigue la documentación para entender los diferentes formatos y casos de uso.
@@ -43,7 +43,7 @@ Para más información:
 
 ## Autenticación y Datos de Usuario
 
-El acceso al CMS de Intlayer requiere autenticación de usuario. Ofrecemos tanto autenticación por correo electrónico/contraseña como inicio de sesión a través de terceros mediante **Google** y **GitHub**.
+El acceso al Intlayer Studio requiere autenticación de usuario. Ofrecemos tanto autenticación por correo electrónico/contraseña como inicio de sesión a través de terceros mediante **Google** y **GitHub**.
 
 Durante el proceso de autenticación, recopilamos:
 

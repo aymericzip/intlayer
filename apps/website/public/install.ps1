@@ -216,7 +216,7 @@ function Set-EnvFileAnswers([string] $Target) {
   $script:PublicDomain = Get-NormalizedDomain (Read-Answer 'Domain Intlayer will be served on (empty = localhost only)')
 
   if ($PublicDomain) {
-    $script:PublicAppUrl = Read-Answer 'Dashboard URL' "https://cms.$PublicDomain"
+    $script:PublicAppUrl = Read-Answer 'Studio URL' "https://studio.$PublicDomain"
     $script:PublicBackendUrl = Read-Answer 'API URL' "https://back.$PublicDomain"
 
     Set-EnvValue $Target 'DOMAIN' $PublicDomain
@@ -346,8 +346,8 @@ function Invoke-Desktop {
 
   Write-Host @'
 
-  Intlayer desktop is being installed. It signs in to the Intlayer Cloud
-  (https://app.intlayer.org) — no server to run.
+  Intlayer Studio is being installed. It signs in to the Intlayer Cloud
+  (https://studio.intlayer.org) — no server to run.
 
   To self-host instead, re-run this installer with $env:INTLAYER_MODE set to
   "docker" or "compose".

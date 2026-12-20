@@ -2,7 +2,7 @@ import {
   App_Dashboard_Projects,
   Backend_OAuth2_Token,
   Backend_Root,
-  Website_Doc_IntlayerCMS,
+  Website_Doc_IntlayerStudio,
   Website_Domain,
   WellKnown_OAuthProtectedResource_Path,
 } from '@intlayer/design-system/routes';
@@ -92,7 +92,7 @@ Tokens issued from a deleted key stop validating.
 
 ## Documentation
 
-${Website_Doc_IntlayerCMS}
+${Website_Doc_IntlayerStudio}
 `;
 
 export const Route = createFileRoute('/auth.md')({

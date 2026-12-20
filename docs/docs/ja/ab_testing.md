@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-17
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "A/Bテスト：feature flagsで行うコンテンツ実験"
 description: "IntlayerでコンテンツのA/Bテストを実行できます。intlayer.config.tsで実験を宣言し、React、Next.js、Vue、Svelte、Solid、Preact、Angular、Lit、vanilla JSでアームごとに辞書のバリアントを配信します。ちらつきやhydrationの不一致はありません。"
@@ -314,7 +314,7 @@ getFlagDecision("cta-copy");
 はい。各実験は独立して訪問者を振り分けるため、ある実験のアームから別の実験のアームは分かりません。
 
 </Question>
-<Question title="CMSから実験を開始または停止できますか？">
+<Question title="Studioから実験を開始または停止できますか？">
 
 はい、ダッシュボードの**Experiments**ページからできます。アプリは[Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/live-sync.md)（`intlayer live`）を通じて、rebuildなしで変更を受け取ります。ダッシュボードの実験は`intlayer.config.ts`のルールより先に適用されます。`intlayer live`がない場合は、アクセスキーを持つ次の`intlayer build`で反映されます。
 

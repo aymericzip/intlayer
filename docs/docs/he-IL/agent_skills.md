@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-02-09
-updatedAt: 2026-12-18
+updatedAt: 2026-12-20
 priority: 6
 title: "כישורי סוכן Intlayer עבור סוכני קידוד AI (Agent Skills)"
 description: "העניקו לסוכן הקידוד שלכם מבוסס AI כישורי Intlayer: מדריכי הגדרה לתוכן, מטא-דאטה, מפות אתר ו-server actions שהוא יכול לבצע בפרויקט שלכם."
@@ -102,7 +102,7 @@ npx skills add aymericzip/intlayer-skills
 
 **intlayer-remote-content**
 
-- מאפשר לסוכן לשלב ולנהל תוכן מרוחק, ומאפשר לו לטפל בסנכרון חי (live-syncing) ותהליכי עבודה של תרגום מרוחק באמצעות Intlayer CMS.
+- מאפשר לסוכן לשלב ולנהל תוכן מרוחק, ומאפשר לו לטפל בסנכרון חי (live-syncing) ותהליכי עבודה של תרגום מרוחק באמצעות Intlayer Studio.
 
 **intlayer-usage**
 
@@ -162,4 +162,4 @@ npx skills add aymericzip/intlayer-skills
 
 **intlayer-feature-flags**
 
-- מלמד את הסוכן להגדיר דגלי תכונות עם טיפוסים ב־`intlayer.config.ts`, לקרוא את הערכים שלהם בכל פריימוורק באמצעות `useFlag` או `getFlag` ולשנות אותם מה־CMS דרך Live Sync בלי להריץ שוב את ה־build.
+- מלמד את הסוכן להגדיר דגלי תכונות עם טיפוסים ב־`intlayer.config.ts`, לקרוא את הערכים שלהם בכל פריימוורק באמצעות `useFlag` או `getFlag` ולשנות אותם מה־Studio דרך Live Sync בלי להריץ שוב את ה־build.

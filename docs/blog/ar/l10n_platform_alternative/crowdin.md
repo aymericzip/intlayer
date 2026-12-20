@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-18
-updatedAt: 2026-12-10
+updatedAt: 2026-12-20
 priority: 8
 title: "بديل مفتوح المصدر لـ Crowdin لتطبيقات JavaScript"
 description: "تبحث عن بديل أرخص لـ Crowdin؟ Intlayer مفتوح المصدر، ويمكن استضافته ذاتيًا مجانًا، ويترجم بمفاتيح الذكاء الاصطناعي الخاصة بك."
@@ -190,5 +190,5 @@ Crowdin نظام ناضج لإدارة الترجمة (TMS). يقرأ تقريب
 - [بديل Phrase](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ar/l10n_platform_alternative/phrase.md)
 - [بديل Lokalise](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ar/l10n_platform_alternative/Lokalise.md)
 - [أتمتة الترجمات في CI/CD](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ar/i18n_in_ci_cd_pipelines.md)
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md)
 - [أفضل مكتبة i18n لـ React](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ar/how_to_pick_react_i18n_library.md)

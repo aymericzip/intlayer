@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-12-16
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
-title: "Feature flag'ler: CMS'ten rebuild olmadan değiştirdiğiniz tipli flag'ler"
-description: "intlayer.config.ts içinde boolean ve tipli string feature flag'leri tanımlayın, React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit veya vanilla JS'te useFlag ile okuyun ve Intlayer CMS'ten rebuild olmadan değiştirin."
+title: "Feature flag'ler: Studio'ten rebuild olmadan değiştirdiğiniz tipli flag'ler"
+description: "intlayer.config.ts içinde boolean ve tipli string feature flag'leri tanımlayın, React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit veya vanilla JS'te useFlag ile okuyun ve Intlayer Studio'ten rebuild olmadan değiştirin."
 keywords:
   - Feature Flags
   - Feature Toggles
@@ -12,7 +12,7 @@ keywords:
   - A/B Testing
   - Progressive Rollout
   - Live Sync
-  - CMS
+  - Studio
   - React
   - Next.js
   - Vue
@@ -41,7 +41,7 @@ author: aymericzip
 
 # Intlayer Feature Flag'leri
 
-Feature flag'ler, kodunuzu değiştirmeden bir özelliği açıp kapatmanızı veya bir varyant seçmenizi sağlar. Her flag'i `intlayer.config.ts` içinde tanımlar, `useFlag` ile okur ve [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_CMS.md) üzerinden değiştirirsiniz. Çalışan uygulamalar yeni değeri [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/live-sync.md) aracılığıyla birkaç saniye içinde alır.
+Feature flag'ler, kodunuzu değiştirmeden bir özelliği açıp kapatmanızı veya bir varyant seçmenizi sağlar. Her flag'i `intlayer.config.ts` içinde tanımlar, `useFlag` ile okur ve [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md) üzerinden değiştirirsiniz. Çalışan uygulamalar yeni değeri [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/live-sync.md) aracılığıyla birkaç saniye içinde alır.
 
 > Feature flag'ler önizleme aşamasındadır: API'leri hâlâ değişebilir.
 
@@ -59,12 +59,12 @@ Boolean bir flag `boolean` döndürür. String bir flag tanımlı değerlerinin 
 </Accordion>
 <Accordion header="Rebuild olmadan değiştirilir">
 
-CMS'te bir değeri değiştirin; `intlayer live` ile çalışan her uygulama bunu birkaç saniye içinde uygular. Bir özelliği kademeli açmak veya production'daki bozuk bir özelliği kapatmak için kullanın.
+Studio'te bir değeri değiştirin; `intlayer live` ile çalışan her uygulama bunu birkaç saniye içinde uygular. Bir özelliği kademeli açmak veya production'daki bozuk bir özelliği kapatmak için kullanın.
 
 </Accordion>
-<Accordion header="CMS olmadan da çalışır">
+<Accordion header="Studio olmadan da çalışır">
 
-Değerler projenizdeki bir JSON dosyasında durur. Erişim anahtarı olmadan bu dosyayı düzenleyin, uygulamanız onu okur. CMS yalnızca uzaktan düzenleme ve canlı güncellemeler ekler.
+Değerler projenizdeki bir JSON dosyasında durur. Erişim anahtarı olmadan bu dosyayı düzenleyin, uygulamanız onu okur. Studio yalnızca uzaktan düzenleme ve canlı güncellemeler ekler.
 
 </Accordion>
 </AccordionGroup>
@@ -282,9 +282,9 @@ Bir island içinde, kendi framework'ünün `useFlag`'ini kullanın.
 `useFlag` kullanan bileşenler, değer değiştiğinde yeniden render edilir.
 
 </Step>
-<Step number={3} title="Flag'leri CMS'e gönderin">
+<Step number={3} title="Flag'leri Studio'e gönderin">
 
-[Intlayer CMS](https://app.intlayer.org/projects#access-keys) içinde bir erişim anahtarı oluşturun (yeni anahtarlar varsayılan olarak flag okuyup yazabilir), `.env` dosyanıza ekleyin, ardından yapılandırmayı gönderin:
+[Intlayer Studio](https://studio.intlayer.org/projects#access-keys) içinde bir erişim anahtarı oluşturun (yeni anahtarlar varsayılan olarak flag okuyup yazabilir), `.env` dosyanıza ekleyin, ardından yapılandırmayı gönderin:
 
 ```bash fileName=".env"
 INTLAYER_CLIENT_ID=your-client-id
@@ -307,7 +307,7 @@ yarn intlayer config push
 bun intlayer config push
 ```
 
-Flag'ler, CMS'in **Feature flags** sayfasında varsayılan değerleriyle görünür. Her CMS ortamının kendi değerleri vardır.
+Flag'ler, Studio'in **Feature flags** sayfasında varsayılan değerleriyle görünür. Her Studio ortamının kendi değerleri vardır.
 
 </Step>
 <Step number={4} title="Değişiklikleri canlı uygulayın">
@@ -336,7 +336,7 @@ const config: IntlayerConfig = {
 }
 ```
 
-CMS'te bir flag'i değiştirin: sayfa yeniden yüklenmeden güncellenir.
+Studio'te bir flag'i değiştirin: sayfa yeniden yüklenmeden güncellenir.
 
 `intlayer live 3000:4143` uygulamanızı `3000` portunda, live rotalarını `/_intlayer` altında sunar. Next.js ve diğer sunucular için [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/live-sync.md) sayfasına bakın.
 
@@ -352,7 +352,7 @@ CMS'te bir flag'i değiştirin: sayfa yeniden yüklenmeden güncellenir.
 | `type`        | `"boolean" \| "string"` | Zorunlu.                                                                                         |
 | `values`      | `string[]`              | `string` flag için zorunlu: alabileceği değerler, en az bir tane, tekrar yok.                    |
 | `default`     | `boolean \| string`     | Biri değiştirene kadar kullanılan değer. Varsayılan `false` veya `values` içindeki ilk değerdir. |
-| `description` | `string`                | CMS'te gösterilir.                                                                               |
+| `description` | `string`                | Studio'te gösterilir.                                                                            |
 
 String bir flag yalnızca tanımlı değerlerini kabul eder: serbest metin desteklenmez, bu yüzden kodunuzun ele aldığı her değer önceden bilinir.
 
@@ -448,7 +448,7 @@ getFlagDecision("pricing-layout");
 
 Tanımdan sonuçlara kadar adım adım bir A/B testi için [A/B Testi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/ab_testing.md) sayfasına bakın.
 
-> CMS'te tanımlanan kurallar `intlayer.config.ts` kurallarından önce uygulanır. Uygulamanıza `intlayer live` ile ya da erişim anahtarı olan bir sonraki `intlayer build` ile ulaşırlar.
+> Studio'te tanımlanan kurallar `intlayer.config.ts` kurallarından önce uygulanır. Uygulamanıza `intlayer live` ile ya da erişim anahtarı olan bir sonraki `intlayer build` ile ulaşırlar.
 
 ## İçerik seçen flag'ler
 
@@ -520,7 +520,7 @@ Uygulamanız bu özelliklerin bedelini yalnızca onları kullandığında öder:
 
 Intlayer geçerli ilk değeri şu sırayla seçer:
 
-1. `intlayer live` bir erişim anahtarıyla çalışırken ya da `intlayer build` bir erişim anahtarıyla aldığında ortamın CMS değeri.
+1. `intlayer live` bir erişim anahtarıyla çalışırken ya da `intlayer build` bir erişim anahtarıyla aldığında ortamın Studio değeri.
 2. Elle düzenleyebileceğiniz `.intlayer/flag/flags.json`.
 3. Tanımdaki `default`.
 
@@ -550,9 +550,9 @@ Bundle'lanmış bir uygulama kendi build'inin değerlerini korur. Flag'leri rebu
 
 Proxy modunda (`intlayer live 3000:4143`) uygulamanız ve Live Sync tek bir portu paylaşır: alt domain veya ek rota gerekmez. Bkz. [Live Sync'i deploy etme](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/live-sync.md#live-sync'i-deploy-etme).
 
-## Flag'leri CMS'ten değiştirme
+## Flag'leri Studio'ten değiştirme
 
-CMS'in **Feature flags** sayfası, seçili ortamın flag'lerini listeler. Ortamı üst çubuktan değiştirin.
+Studio'in **Feature flags** sayfası, seçili ortamın flag'lerini listeler. Ortamı üst çubuktan değiştirin.
 
 - Bir anahtar boolean flag'i, bir liste string flag'i değiştirir.
 - Production'daki bir değişiklik önce onay ister.
@@ -565,14 +565,14 @@ Proje yöneticileri ve üyeleri flag'leri değiştirebilir. Reviewer'lar yalnız
 
 <FAQ>
 
-<Question title="Intlayer CMS'e ihtiyacım var mı?">
+<Question title="Intlayer Studio'e ihtiyacım var mı?">
 
 Hayır. Erişim anahtarı olmadan `.intlayer/flag/flags.json` dosyasını düzenleyin, uygulamanız onu okur. Live Sync etkinken ve `npx intlayer live` çalışırken dosyayı düzenlemek açık sayfaları da günceller.
 
 </Question>
 <Question title="Bir kullanıcıyı, bir locale'i veya ziyaretçilerin bir yüzdesini hedefleyebilir miyim?">
 
-Evet, `experiments` ile: bir locale, ülke, URL, cihaz, ziyaretçi yüzdesi veya A/B testi. Bkz. [Hedefleme ve deneyler](#hedefleme-ve-deneyler). CMS'ten de bir A/B testi başlatabilirsiniz: bkz. [A/B Testi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/ab_testing.md).
+Evet, `experiments` ile: bir locale, ülke, URL, cihaz, ziyaretçi yüzdesi veya A/B testi. Bkz. [Hedefleme ve deneyler](#hedefleme-ve-deneyler). Studio'ten de bir A/B testi başlatabilirsiniz: bkz. [A/B Testi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/ab_testing.md).
 
 </Question>
 <Question title="Bir flag değişikliği zaten deploy edilmiş bir uygulamaya uygulanır mı?">

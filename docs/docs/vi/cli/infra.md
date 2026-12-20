@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-09-21
-updatedAt: 2026-09-27
+updatedAt: 2026-12-20
 priority: 5
-title: "intlayer init infra: tự host Intlayer CMS"
-description: "Cài ứng dụng desktop Intlayer hoặc tự host Intlayer CMS bằng Docker, dưới dạng container all-in-one hoặc stack Docker Compose."
+title: "intlayer init infra: tự host Intlayer Studio"
+description: "Cài ứng dụng desktop Intlayer hoặc tự host Intlayer Studio bằng Docker, dưới dạng container all-in-one hoặc stack Docker Compose."
 keywords:
   - CLI
   - Cơ sở hạ tầng
@@ -11,7 +11,7 @@ keywords:
   - Ứng dụng máy tính để bàn
   - Docker
   - Docker Compose
-  - CMS
+  - Studio
   - Intlayer
 slugs:
   - doc
@@ -119,7 +119,7 @@ npx intlayer init infra --mode compose
     Upgrade   docker compose pull && docker compose up -d
 ```
 
-Khi được cung cấp một tên miền (ví dụ `example.org`), trình cài đặt đề xuất `https://cms.example.org`, `https://back.example.org` và `https://s3.example.org/intlayer` cho bảng điều khiển, API và bộ lưu trữ đối tượng, ghi chúng vào tệp môi trường và chuyển lệnh khởi động sang build từ repository, vì image bảng điều khiển đã phát hành chỉ hoạt động trên `localhost`. Xem [Tên miền tùy chỉnh](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/self_hosting.md#custom-domain).
+Khi được cung cấp một tên miền (ví dụ `example.org`), trình cài đặt đề xuất `https://studio.example.org`, `https://back.example.org` và `https://s3.example.org/intlayer` cho bảng điều khiển, API và bộ lưu trữ đối tượng, ghi chúng vào tệp môi trường và chuyển lệnh khởi động sang build từ repository, vì image bảng điều khiển đã phát hành chỉ hoạt động trên `localhost`. Xem [Tên miền tùy chỉnh](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/self_hosting.md#custom-domain).
 
 - [Tên miền tùy chỉnh](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/self_hosting.md#custom-domain)
 
@@ -166,4 +166,4 @@ INTLAYER_COMPOSE_DIR=./cms npx intlayer init infra --mode compose
 
 - [Hướng dẫn tự lưu trữ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/self_hosting.md)
 - [Khởi tạo Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/init.md)
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)

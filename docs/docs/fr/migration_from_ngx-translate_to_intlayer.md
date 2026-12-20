@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 7
 title: "Migrer de ngx-translate vers Intlayer"
 description: "Migrez une application Angular de ngx-translate vers Intlayer étape par étape. Gardez le pipe translate, la directive translate et TranslateService fonctionnels grâce au compat adapter @intlayer/ngx-translate."
@@ -51,12 +51,12 @@ Le contenu co-localisé **réduit le contexte nécessaire** aux LLM. Intlayer fo
 </Accordion>
 <Accordion header="Automatisation">
 
-Traduisez les messages manquants dans votre pipeline CI/CD avec le LLM de votre choix, ou en arrière-plan avec la [plateforme web](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_CMS.md).
+Traduisez les messages manquants dans votre pipeline CI/CD avec le LLM de votre choix, ou en arrière-plan avec l[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_studio.md).
 
 </Accordion>
 <Accordion header="Passage à l'échelle avec les non-développeurs">
 
-Intlayer fournit un **[éditeur visuel](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_visual_editor.md)** auto-hébergé et un **[CMS complet](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_CMS.md)** pour que traducteurs et rédacteurs modifient le contenu en temps réel.
+Intlayer fournit un **[éditeur visuel](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_visual_editor.md)** auto-hébergé et un **[CMS complet](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_studio.md)** pour que traducteurs et rédacteurs modifient le contenu en temps réel.
 
 </Accordion>
 </AccordionGroup>
@@ -103,7 +103,7 @@ Elle détecte `@ngx-translate/core` et branche Intlayer derrière, sans modifier
 - fait pointer les cibles `build`, `serve` et `test` de `angular.json` vers les builders Intlayer, avec le plugin ngx-translate
 - laisse vos routes, providers et layouts intacts
 
-Avec `--interactive`, vous pouvez aussi ajouter des outils optionnels : traduction par IA, workflows GitHub Actions, skills pour agents, serveur MCP, extension VS Code et CMS.
+Avec `--interactive`, vous pouvez aussi ajouter des outils optionnels : traduction par IA, workflows GitHub Actions, skills pour agents, serveur MCP, extension VS Code et Studio.
 
 > Les agents IA et les jobs de CI ne peuvent pas répondre aux prompts : lancez `npx intlayer init` sans `--interactive`.
 

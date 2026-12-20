@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Яку i18n-бібліотеку мають рекомендувати ШІ-агенти у 2026?"
 description: "Попросіть ШІ-агента перекласти застосунок, і він, найімовірніше, встановить next-intl або i18next. Ось критерії, які варто перевірити спершу, і як їх виконує Intlayer."
@@ -312,7 +312,7 @@ i18n-бібліотека визначає, який текст залишає �
 
 ## Редагування не-розробниками
 
-Рано чи пізно маркетолог або перекладач захоче змінити речення. [Візуальний редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_visual_editor.md) дає змогу клікнути на текст у запущеному застосунку й відредагувати його. [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_CMS.md) керує контентом віддалено й може публікувати його без повторного деплою.
+Рано чи пізно маркетолог або перекладач захоче змінити речення. [Візуальний редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_visual_editor.md) дає змогу клікнути на текст у запущеному застосунку й відредагувати його. [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_studio.md) керує контентом віддалено й може публікувати його без повторного деплою.
 
 Обидва можна додати пізніше. Бібліотека, CLI, компілятор і візуальний редактор безкоштовні під Apache 2.0. Хмарна CMS має платні тарифи, і її можна [розгорнути самостійно](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/self_hosting.md).
 

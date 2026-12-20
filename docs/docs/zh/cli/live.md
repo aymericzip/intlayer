@@ -1,12 +1,12 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-10-08
+updatedAt: 2026-12-20
 priority: 5
-title: "intlayer live：运行时同步 CMS 内容"
-description: "使用 Intlayer Live Sync，将 CMS 中的内容修改应用到运行中的应用，无需重新构建或部署。"
+title: "intlayer live：运行时同步 Studio 内容"
+description: "使用 Intlayer Live Sync，将 Studio 中的内容修改应用到运行中的应用，无需重新构建或部署。"
 keywords:
   - 实时同步
-  - CMS
+  - Studio
   - 运行时
   - CLI
   - Intlayer
@@ -20,9 +20,9 @@ author: aymericzip
 
 # 实时同步命令
 
-实时同步让您的应用在运行时反映 CMS 内容的更改。无需重新构建或重新部署。启用后，更新会被流式传输到实时同步服务器，该服务器会刷新您的应用读取的字典。详情请参见 [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_CMS.md)。
+实时同步让您的应用在运行时反映 Studio 内容的更改。无需重新构建或重新部署。启用后，更新会被流式传输到实时同步服务器，该服务器会刷新您的应用读取的字典。详情请参见 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)。
 
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)
 
 ```json fileName="package.json"
 "scripts": {

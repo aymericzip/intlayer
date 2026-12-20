@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-12
-updatedAt: 2026-12-12
+updatedAt: 2026-12-20
 priority: 7
 title: Intlayer hakkında
 description: Intlayer, Aymeric tarafından kurulan, JavaScript uygulamaları için açık kaynaklı bir i18n paketidir; i18n kütüphanesi, çok dilli CMS, SEO tarayıcıları ve yapay zekâ çevirisi içerir. Ücretsiz ve self-hosted.
@@ -35,7 +35,7 @@ Intlayer, JavaScript uygulamaları için en gelişmiş uluslararasılaştırma (
 
 - **Her framework için bir i18n kütüphanesi.** İçerik, kendi scope'u olan sözlüklerde, codebase'in istediğiniz yerinde tanımlanır ve TypeScript tipleri bu içerikten üretilir.
 - **Bir derleyici**: bileşenlere doğrudan yazılmış string'leri çıkarır, böylece mevcut bir uygulama elle yeniden yazılmadan çevrilebilir.
-- **Görsel editörlü çok dilli bir [CMS](https://intlayer.org/cms).** Editörler metni canlı sayfa üzerinde değiştirir; metin kodla birlikte gelse de uzakta saklansa da.
+- **Görsel editörlü çok dilli bir [CMS](https://intlayer.org/studio).** Editörler metni canlı sayfa üzerinde değiştirir; metin kodla birlikte gelse de uzakta saklansa da.
 - **Bir içerik veritabanı**: CMS'te yönetilen sözlükleri saklar, böylece içerik deploy sonrasında değiştirilebilir.
 - **Tarayıcılar**, örneğin hreflang etiketlerini, `html lang`'i, canonical bağlantıları, sitemap'i ve robots.txt'yi kontrol eden ücretsiz [i18n SEO tarayıcısı](https://intlayer.org/i18n-seo-scanner).
 - **Geliştirici araçları**: bir CLI, bir VS Code eklentisi, yapay zekâ ajanları için bir MCP sunucusu, bir Chrome eklentisi ve koda gömülü string'leri işaretleyen lint kuralları.

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-12
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Intlayer 작동 방식: 아키텍처 개요"
 description: Intlayer가 내부적으로 어떻게 작동하는지 알아보세요. Intlayer를 강력하게 만드는 아키텍처와 구성 요소를 이해하십시오.
@@ -100,11 +100,11 @@ const MyComponent = () => {
 
 ## 원격 콘텐츠
 
-Intlayer를 사용하면 콘텐츠를 로컬에서 선언한 후 CMS로 내보내어 비기술 팀이 편집할 수 있도록 할 수 있습니다.
+Intlayer를 사용하면 콘텐츠를 로컬에서 선언한 후 Studio로 내보내어 비기술 팀이 편집할 수 있도록 할 수 있습니다.
 
-따라서 Git으로 코드를 관리하는 것과 유사한 방식으로 CMS에서 애플리케이션으로 콘텐츠를 푸시하고 가져올 수 있습니다.
+따라서 Git으로 코드를 관리하는 것과 유사한 방식으로 Studio에서 애플리케이션으로 콘텐츠를 푸시하고 가져올 수 있습니다.
 
-CMS를 사용하는 외부 사전의 경우, Intlayer는 원격 사전을 가져오는 기본적인 fetch 작업을 수행하고 이를 로컬 사전과 병합합니다. 프로젝트에 구성된 경우, Intlayer는 애플리케이션 시작(개발) 또는 빌드(프로덕션) 시 CMS에서 콘텐츠를 자동으로 가져오는 작업을 관리합니다.
+Studio를 사용하는 외부 사전의 경우, Intlayer는 원격 사전을 가져오는 기본적인 fetch 작업을 수행하고 이를 로컬 사전과 병합합니다. 프로젝트에 구성된 경우, Intlayer는 애플리케이션 시작(개발) 또는 빌드(프로덕션) 시 Studio에서 콘텐츠를 자동으로 가져오는 작업을 관리합니다.
 
 ## 시각적 편집기
 
@@ -403,7 +403,7 @@ Intlayer는 번역 프로세스에서 특정 역할을 하는 여러 패키지�
   </Tab>
   <Tab label="@intlayer/design-system" value="design-system">
 
-`@intlayer/design-system` 패키지는 CMS와 시각적 편집기 간에 UI 컴포넌트를 공유합니다. 또한 애플리케이션을 시각적 편집기에 연결하는 React 상태, 컨텍스트, 훅을 `@intlayer/design-system/editor`에서 제공합니다.
+`@intlayer/design-system` 패키지는 Studio와 시각적 편집기 간에 UI 컴포넌트를 공유합니다. 또한 애플리케이션을 시각적 편집기에 연결하는 React 상태, 컨텍스트, 훅을 `@intlayer/design-system/editor`에서 제공합니다.
 
   </Tab>
 </Tabs>
@@ -581,9 +581,9 @@ Express를 기반으로 한 서버는 시각적 편집기 요청을 수신하고
 </Question>
 <Question title="로컬 사전과 원격 사전의 차이점은 무엇인가요?">
 
-로컬 사전은 코드베이스에 선언되어 애플리케이션과 함께 컴파일됩니다. 원격 사전은 [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_CMS.md)에서 관리되고 런타임에 확인되므로 배포 없이도 변경될 수 있습니다. 둘 다 동일한 훅을 통해 읽히며, 원격 콘텐츠를 사용할 수 없는 경우 로컬 선언으로 원활하게 폴백됩니다.
+로컬 사전은 코드베이스에 선언되어 애플리케이션과 함께 컴파일됩니다. 원격 사전은 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)에서 관리되고 런타임에 확인되므로 배포 없이도 변경될 수 있습니다. 둘 다 동일한 훅을 통해 읽히며, 원격 콘텐츠를 사용할 수 없는 경우 로컬 선언으로 원활하게 폴백됩니다.
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)
 
 </Question>
 <Question title="Intlayer는 TypeScript 없이도 작동하나요?">
@@ -617,9 +617,9 @@ Express를 기반으로 한 서버는 시각적 편집기 요청을 수신하고
 </Question>
 <Question title="번역을 추가할 때 다시 빌드해야 하나요?">
 
-개발 환경에서는 필요하지 않습니다. 플러그인이 콘텐츠 파일을 감시하고 저장 시 영향을 받는 사전을 자동으로 다시 빌드합니다. 프로덕션 환경에서는 사전이 빌드의 일부가 되지만, 원격 콘텐츠인 경우 [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_CMS.md) 및 [실시간 동기화](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/live.md)를 통해 배포 없이 변경 사항을 적용할 수 있습니다.
+개발 환경에서는 필요하지 않습니다. 플러그인이 콘텐츠 파일을 감시하고 저장 시 영향을 받는 사전을 자동으로 다시 빌드합니다. 프로덕션 환경에서는 사전이 빌드의 일부가 되지만, 원격 콘텐츠인 경우 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md) 및 [실시간 동기화](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/live.md)를 통해 배포 없이 변경 사항을 적용할 수 있습니다.
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)
 - [실시간 동기화](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/live.md)
 
 </Question>

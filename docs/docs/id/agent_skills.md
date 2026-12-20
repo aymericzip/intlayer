@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-02-09
-updatedAt: 2026-12-18
+updatedAt: 2026-12-20
 priority: 6
 title: "Intlayer Agent Skills untuk agen coding AI"
 description: "Berikan skill Intlayer kepada agen coding AI Anda: panduan pengaturan untuk konten, metadata, sitemap, dan server actions."
@@ -102,7 +102,7 @@ npx skills add aymericzip/intlayer-skills
 
 **intlayer-remote-content**
 
-- Memungkinkan agen untuk mengintegrasikan dan mengelola konten jarak jauh, memungkinkannya menangani penyelarasan langsung dan alur kerja terjemahan jarak jauh melalui CMS Intlayer.
+- Memungkinkan agen untuk mengintegrasikan dan mengelola konten jarak jauh, memungkinkannya menangani penyelarasan langsung dan alur kerja terjemahan jarak jauh melalui Intlayer Studio.
 
 **intlayer-usage**
 
@@ -162,4 +162,4 @@ npx skills add aymericzip/intlayer-skills
 
 **intlayer-feature-flags**
 
-- Mengajarkan agen cara mendeklarasikan feature flag bertipe di `intlayer.config.ts`, membaca nilainya dengan `useFlag` atau `getFlag` di semua framework, dan mengubah nilainya dari CMS melalui Live Sync tanpa melakukan build ulang.
+- Mengajarkan agen cara mendeklarasikan feature flag bertipe di `intlayer.config.ts`, membaca nilainya dengan `useFlag` atau `getFlag` di semua framework, dan mengubah nilainya dari Studio melalui Live Sync tanpa melakukan build ulang.

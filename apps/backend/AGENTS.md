@@ -1,6 +1,6 @@
 ## What
 
-Fastify REST API for Intlayer CMS. `https://api.intlayer.org`. Consumed by `apps/app` (dashboard) and end-user CLI integrations.
+Fastify REST API for Intlayer Studio. `https://api.intlayer.org`. Consumed by `apps/studio` (Intlayer Studio) and end-user CLI integrations.
 
 ## Commands
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-11-03
+updatedAt: 2026-12-20
 priority: 8
 title: האם vue-i18n מיושנת ב-2026?
 description: vue-i18n הייתה התקן עבור יישומי Vue ו-Nuxt במשך עשור. אך במבחני הביצועים שלנו, היא התגלתה כספריית ה-i18n הכבדה ביותר ברשת בזמן ריצה. הנה הסיבה.
@@ -295,9 +295,9 @@ Intlayer מספקת כלים מובנים:
 
 **CMS חזותי הניתן לאירוח עצמי:**
 
-השתמשו ב-[Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md) כדי לאפשר לאנשים שאינם מפתחים לערוך תוכן בעוד השינויים נשמרים ישירות ל-Git.
+השתמשו ב-[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md) כדי לאפשר לאנשים שאינם מפתחים לערוך תוכן בעוד השינויים נשמרים ישירות ל-Git.
 
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 
 **רישיון קוד פתוח מתירני:**
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 9
 title: "i18n TanStack Start avec use-intl : Guide de configuration complet 2026"
 description: "Traduisez votre application TanStack Start avec use-intl : routage par locale, messages typés, SSR, hreflang, sitemap et robots.txt, ainsi que de véritables données de benchmark de taille de bundle."
@@ -1149,7 +1149,7 @@ use-intl affiche les traductions, mais ne vous aide pas à les **produire**. Int
 - **Testez les traductions manquantes** dans la CI ou les tests unitaires. Voir [tester vos traductions](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/testing.md).
 - **Traduisez avec l'IA** en utilisant votre propre clé d'API et fournisseur : `npx intlayer fill` traduit les clés manquantes avec le contexte de votre application. Voir [remplissage automatique](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/autoFill.md) et la [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/cli/index.md).
 - **Conservez vos fichiers JSON** comme source de vérité grâce aux [règles de contenu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/content_rules.md).
-- **Éditez le contenu visuellement** avec l'[éditeur visuel](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_visual_editor.md) et le [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_CMS.md), pour permettre aux non-développeurs de mettre à jour les traductions.
+- **Éditez le contenu visuellement** avec l'[éditeur visuel](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_visual_editor.md) et le [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_studio.md), pour permettre aux non-développeurs de mettre à jour les traductions.
 - **Donnez du contexte à votre agent IA** avec le [serveur MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/mcp_server.md) et les [skills d'agent](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/agent_skills.md).
 - **Analysez votre site déployé** pour détecter les balises `hreflang` manquantes, les mauvaises balises canoniques et les fuites de locale avec la [commande scan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/cli/scan.md).
 

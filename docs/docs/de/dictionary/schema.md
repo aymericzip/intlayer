@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-25
-updatedAt: 2026-11-25
+updatedAt: 2026-12-20
 priority: 8
 title: "Wörterbücher mit Schemas validieren (Zod)"
 description: "Deklariere Zod-Schemas in intlayer.config.ts und hänge sie an deine Wörterbücher, um jede Locale beim Build zu validieren und den Inhalt im Editor zu typisieren."
@@ -33,7 +33,7 @@ Intlayer wird dann:
 - **Validieren**: Beim Build der Wörterbücher wird jedes Wörterbuch für jede Locale geprüft, und jeder Fehler wird mit Locale und Feldpfad gemeldet.
 - **Typisieren**: Der Inhalt des Wörterbuchs wird in deinem Editor typisiert, sodass ein fehlendes oder falsch typisiertes Feld vor dem Build auffällt.
 
-Schemas sind nützlich, wenn mehrere Wörterbücher dieselbe Struktur teilen müssen (SEO-Metadaten, Produktkarten, CMS-ähnliche Einträge), oder wenn der Inhalt Einschränkungen erfüllen muss, die TypeScript nicht ausdrücken kann, etwa eine maximale Länge für jede Übersetzung.
+Schemas sind nützlich, wenn mehrere Wörterbücher dieselbe Struktur teilen müssen (SEO-Metadaten, Produktkarten, Studio-ähnliche Einträge), oder wenn der Inhalt Einschränkungen erfüllen muss, die TypeScript nicht ausdrücken kann, etwa eine maximale Länge für jede Übersetzung.
 
 <AccordionGroup>
 <Accordion header="Markdown-Frontmatter">
@@ -208,7 +208,7 @@ Für jede in `internationalization.locales` aufgeführte Locale löst Intlayer d
 
 - **Fehlende Übersetzungen**: Mit dem Standard-`strictMode` fällt eine fehlende Übersetzung vor der Validierung auf die Standard-Locale zurück. Mit `strictMode: "strict"` lässt eine fehlende Übersetzung ein Pflichtfeld scheitern.
 - **Andere Content-Knoten**: `enu()`, `plural()`, `cond()`, `gender()`, `select()` und `insert()` werden zu Funktionen aufgelöst, `md()` oder `html()` zu Knoten. Deklariere diese Felder mit `z.any()` und halte die Einschränkungen auf Feldern, die zu einfachen Werten aufgelöst werden.
-- **Nicht validiert**: Inhalt, der von einer Funktion oder einer Promise geliefert wird ([function fetching](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/dictionary/function_fetching.md)), und Wörterbücher, die aus dem [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_CMS.md) geladen werden.
+- **Nicht validiert**: Inhalt, der von einer Funktion oder einer Promise geliefert wird ([function fetching](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/dictionary/function_fetching.md)), und Wörterbücher, die aus [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md) geladen werden.
 
 ## Eine andere Validierungsbibliothek verwenden
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-01
-updatedAt: 2026-10-27
+updatedAt: 2026-12-20
 priority: 8
 title: "Probar tus traducciones con Intlayer"
 description: "Prueba tu contenido de Intlayer: detecta traducciones que faltan, valida los diccionarios en CI y renderiza componentes por locale en tus tests."
@@ -8,7 +8,7 @@ keywords:
   - Pruebas
   - Intlayer
   - Internacionalización
-  - CMS
+  - Studio
   - Sistema de Gestión de Contenidos
   - Editor Visual
 slugs:

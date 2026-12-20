@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Intlayer Analytics: חשיפת תוכן ובדיקות A/B"
 description: גלו כיצד @intlayer/analytics עוקב אחר צפיות בדפים/שפות וחשיפת תוכן, וכיצד להשתמש בו לביצוע בדיקות A/B על תוכן ה-Intlayer שלכם.
@@ -439,7 +439,7 @@ export default config;
 
 ## לוח בקרה: דף Analytics
 
-לאחר שהפרויקט שלכם אסף אירועים, דף ה-**Analytics** ב-[לוח הבקרה של Intlayer](https://app.intlayer.org/analytics) (המופיע בסרגל הצד לאחר בחירת פרויקט) מציג:
+לאחר שהפרויקט שלכם אסף אירועים, דף ה-**Analytics** ב-[Intlayer Studio](https://studio.intlayer.org/analytics) (המופיע בסרגל הצד לאחר בחירת פרויקט) מציג:
 
 - **משתמשים פעילים**: מבקרים ייחודיים לאורך חלון הזמן הנבחר (7 / 30 / 90 ימים).
 - **משתמשים היום** ו**משתמשים ב-7 הימים האחרונים**.
@@ -451,7 +451,7 @@ export default config;
 ## קישורים שימושיים
 
 - [מילונים דינמיים - אוספים וגרסאות](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dynamic_dictionaries/index.md)
-- [Intlayer CMS - CMS SDK](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md)
+- [Intlayer Studio SDK](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 - [עורך ויזואלי של Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
 - [מדריך תצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md)
 - [מדריך אירוח עצמי (Self-Hosting)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/self_hosting.md)

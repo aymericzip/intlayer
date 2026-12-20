@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-10
-updatedAt: 2026-12-10
+updatedAt: 2026-12-20
 priority: 8
 title: "ट्रांसलेशन मैनेजमेंट सिस्टम (TMS) क्या है? 2027 गाइड"
 description: "ट्रांसलेशन मैनेजमेंट सिस्टम क्या करता है, TMS का प्राइसिंग कैसे काम करता है, कौन से TMS ओपन सोर्स हैं, और AI से अनुवाद करने वाली dev टीम कब इसके बिना काम चला सकती है।"
@@ -116,9 +116,9 @@ CAT (computer-assisted translation) टूल वह एडिटर है ज�
 
 <Question title="TMS और CMS में क्या अंतर है?">
 
-CMS कंटेंट मैनेज करता है: पेज, लेख, प्रोडक्ट डेटा, आमतौर पर पहले एक भाषा में। TMS उस कंटेंट के अनुवाद को मैनेज करता है जो कहीं और रहता है। बिल्ट-इन लोकलाइज़ेशन वाले headless CMS, जैसे Intlayer CMS, ऐप कंटेंट के लिए यह रेखा धुँधली कर देते हैं।
+CMS कंटेंट मैनेज करता है: पेज, लेख, प्रोडक्ट डेटा, आमतौर पर पहले एक भाषा में। TMS उस कंटेंट के अनुवाद को मैनेज करता है जो कहीं और रहता है। बिल्ट-इन लोकलाइज़ेशन वाले headless CMS, जैसे Intlayer Studio, ऐप कंटेंट के लिए यह रेखा धुँधली कर देते हैं।
 
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md)
 
 </Question>
 

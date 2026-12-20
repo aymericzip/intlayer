@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-19
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "コンテンツルール：Intlayer が翻訳を読み書きする場所"
 description: "コンテンツルールでコンテンツの場所を設定します：.content ファイル、next-intl、i18next、vue-i18n、react-intl、Lingui のメッセージファイル、抽出先、AI fill の書き込み先。"
@@ -87,7 +87,7 @@ export default config;
 | `locale`    | パスに `{{locale}}` がないファイルのロケール。                                                                            | `defaultLocale`               |
 | `readOnly`  | これらのファイルを決して書き換えない。その場合、翻訳には `fill` のパスが必要です。                                        | `false`                       |
 | `priority`  | 複数のソースが同じキーを宣言したときのマージ順序。                                                                        | `0`                           |
-| `name`      | ログと CMS でのソース名。                                                                                                 | パスから導出                  |
+| `name`      | ログと Studio でのソース名。                                                                                              | パスから導出                  |
 | `splitKeys` | ファイルの各トップレベルキーを個別の辞書にするかどうか。`'key-prefix'` は Lingui の id を最初のセグメントで分割します。   | `format` の規約               |
 
 ## パスと変数

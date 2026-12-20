@@ -7,7 +7,7 @@ case "$BUILD_CONTEXT" in
   china|tauri|vscode)
     case "$BUILD_CONTEXT" in
       china) filters=(--filter=website-tanstack^... --filter=./docs) ;;
-      tauri) filters=(--filter=app^...) ;;
+      tauri) filters=(--filter=studio^...) ;;
       vscode) filters=(--filter=intlayer-vs-code-extension^...) ;;
     esac
     bun run turbo run build:ci "${filters[@]}" --dry=json > "$RUNNER_TEMP/workspace-graph.json"

@@ -1,15 +1,15 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 5
 title: "intlayer configuration: कॉन्फ़िग पढ़ें और भेजें"
-description: "Intlayer CLI से अपना रिज़ॉल्व हुआ कॉन्फ़िगरेशन देखें और Intlayer CMS पर भेजें, ताकि डैशबोर्ड और प्रोजेक्ट सिंक रहें।"
+description: "Intlayer CLI से अपना रिज़ॉल्व हुआ कॉन्फ़िगरेशन देखें और Intlayer Studio पर भेजें, ताकि डैशबोर्ड और प्रोजेक्ट सिंक रहें।"
 keywords:
   - कॉन्फ़िगरेशन
   - कॉन्फ़िग
   - CLI
   - Intlayer
-  - CMS
+  - Studio
 slugs:
   - doc
   - concept
@@ -63,7 +63,7 @@ bun x intlayer configuration get
 
 ## कॉन्फ़िगरेशन पुश करें
 
-`configuration push` कमांड आपकी कॉन्फ़िगरेशन को Intlayer CMS और संपादक पर अपलोड करता है। यह कदम Intlayer Visual Editor में दूरस्थ शब्दकोशों के उपयोग को सक्षम करने के लिए आवश्यक है।
+`configuration push` कमांड आपकी कॉन्फ़िगरेशन को Intlayer Studio और संपादक पर अपलोड करता है। यह कदम Intlayer Visual Editor में दूरस्थ शब्दकोशों के उपयोग को सक्षम करने के लिए आवश्यक है।
 
 ```bash packageManager="npm"
 npx intlayer configuration push
@@ -95,7 +95,7 @@ bun x intlayer configuration push
 - **`--no-cache`**: कैश को अक्षम करें।
 - **`--ci`**: मोनोरेपो के हर Intlayer प्रोजेक्ट में कमांड चलाता है (प्रोजेक्ट डायरेक्टरी से चलाने पर केवल वर्तमान प्रोजेक्ट में)। प्रति-प्रोजेक्ट क्रेडेंशियल `INTLAYER_PROJECT_CREDENTIALS` के माध्यम से इंजेक्ट किए जा सकते हैं, जो प्रोजेक्ट पाथ को `{ "clientId", "clientSecret" }` से मैप करने वाला JSON ऑब्जेक्ट है।
 
-कॉन्फ़िगरेशन को पुश करने से, आपकी परियोजना पूरी तरह से Intlayer CMS के साथ एकीकृत हो जाती है, जिससे टीमों के बीच निर्बाध शब्दकोश प्रबंधन सक्षम होता है।
+कॉन्फ़िगरेशन को पुश करने से, आपकी परियोजना पूरी तरह से Intlayer Studio के साथ एकीकृत हो जाती है, जिससे टीमों के बीच निर्बाध शब्दकोश प्रबंधन सक्षम होता है।
 
 ## कॉन्फ़िगरेशन माइग्रेट करें
 

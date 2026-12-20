@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-25
-updatedAt: 2026-11-25
+updatedAt: 2026-12-20
 priority: 8
 title: "Schema से डिक्शनरी वैलिडेट करें (Zod)"
 description: "intlayer.config.ts में Zod schema घोषित करें और उन्हें अपनी डिक्शनरी से जोड़ें, ताकि build के समय हर locale वैलिडेट हो और एडिटर में कंटेंट को टाइप मिले।"
@@ -33,7 +33,7 @@ Schema किसी डिक्शनरी के कंटेंट की �
 - डिक्शनरी build करते समय हर locale के लिए डिक्शनरी को **वैलिडेट** करता है, और हर समस्या को उसके locale और फ़ील्ड path के साथ रिपोर्ट करता है।
 - आपके एडिटर में डिक्शनरी कंटेंट को **टाइप** करता है, ताकि कोई गायब या गलत टाइप वाला फ़ील्ड build से पहले ही पकड़ में आ जाए।
 
-Schema तब उपयोगी होते हैं जब कई डिक्शनरी को एक ही संरचना साझा करनी हो (SEO मेटाडेटा, प्रोडक्ट कार्ड, CMS जैसी एंट्री), या जब कंटेंट को ऐसी सीमाओं का पालन करना हो जिन्हें TypeScript व्यक्त नहीं कर सकता, जैसे हर अनुवाद की अधिकतम लंबाई।
+Schema तब उपयोगी होते हैं जब कई डिक्शनरी को एक ही संरचना साझा करनी हो (SEO मेटाडेटा, प्रोडक्ट कार्ड, Studio जैसी एंट्री), या जब कंटेंट को ऐसी सीमाओं का पालन करना हो जिन्हें TypeScript व्यक्त नहीं कर सकता, जैसे हर अनुवाद की अधिकतम लंबाई।
 
 <AccordionGroup>
 <Accordion header="Markdown फ्रंटमैटर">
@@ -208,7 +208,7 @@ export default productCardContent;
 
 - **गायब अनुवाद**: डिफ़ॉल्ट `strictMode` में, गायब अनुवाद वैलिडेशन से पहले डिफ़ॉल्ट locale पर fallback करता है। `strictMode: "strict"` में, गायब अनुवाद के कारण आवश्यक फ़ील्ड fail हो जाता है।
 - **अन्य कंटेंट नोड**: `enu()`, `plural()`, `cond()`, `gender()`, `select()` और `insert()` फ़ंक्शन में resolve होते हैं, और `md()` या `html()` नोड में। ऐसे फ़ील्ड को `z.any()` से घोषित करें, और सीमाएँ उन फ़ील्ड पर रखें जो सामान्य वैल्यू में resolve होते हैं।
-- **वैलिडेट नहीं होता**: किसी फ़ंक्शन या Promise द्वारा दिया गया कंटेंट ([function fetching](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/function_fetching.md)), और [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_CMS.md) से लाई गई डिक्शनरी।
+- **वैलिडेट नहीं होता**: किसी फ़ंक्शन या Promise द्वारा दिया गया कंटेंट ([function fetching](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/function_fetching.md)), और [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md) से लाई गई डिक्शनरी।
 
 ## कोई दूसरी वैलिडेशन लाइब्रेरी इस्तेमाल करें
 

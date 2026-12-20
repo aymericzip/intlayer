@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 9
 title: "تدويل TanStack Start مع use-intl: دليل الإعداد الشامل لعام 2026"
 description: "ترجم تطبيق TanStack Start الخاص بك باستخدام use-intl: التوجيه بحسب اللغة، الرسائل المكتوبة بأنواع TypeScript، العرض على الخادم SSR، و hreflang وخريطة الموقع sitemap و robots.txt، مع بيانات مقارنة حجم الحزمة الحقيقية."
@@ -1149,7 +1149,7 @@ export const getServerLocale = createServerFn().handler(() => {
 - **اختبار الترجمات المفقودة** في CI أو في اختبارات الوحدة. راجع [اختبار ترجماتك](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/testing.md).
 - **الترجمة بالذكاء الاصطناعي** باستخدام مفتاح API ومزود الخدمة الخاص بك: يقوم الأمر `npx intlayer fill` بترجمة المفاتيح المفقودة مع فهم سياق تطبيقك. راجع [الملء التلقائي](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/autoFill.md) و[واجهة سطر الأوامر CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/index.md).
 - **احتفظ بملفات JSON** كمصدر للحقيقة عبر [قواعد المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md).
-- **تحرير المحتوى بصرياً** باستخدام [المحرر المرئي](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md) و[نظام إدارة المحتوى CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_CMS.md)، مما يتيح لغير المطورين تحديث الترجمات بسهولة.
+- **تحرير المحتوى بصرياً** باستخدام [المحرر المرئي](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md) و[نظام إدارة المحتوى CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md)، مما يتيح لغير المطورين تحديث الترجمات بسهولة.
 - **تزويد وكيل الذكاء الاصطناعي الخاص بك بالسياق** عبر [خادم MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/mcp_server.md) و[مهارات الوكيل (Agent Skills)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/agent_skills.md).
 - **فحص موقعك المنشور** للتأكد من عدم وجود وسوم `hreflang` مفقودة أو روابط أساسية خاطئة أو تسريبات لغوية عبر [أمر الفحص scan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/scan.md).
 

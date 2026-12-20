@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-18
-updatedAt: 2026-12-10
+updatedAt: 2026-12-20
 priority: 8
 title: "Open-source альтернатива Phrase Strings для JS-приложений"
 description: "Phrase Strings и Intlayer для JavaScript-приложений: модель цен, рабочий процесс разработчика, перевод ИИ с вашими ключами, self-hosting и ограничения."
@@ -145,4 +145,4 @@ Memsource купила Phrase в январе 2021 года, а в сентяб�
 - [Альтернатива Crowdin](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ru/l10n_platform_alternative/crowdin.md)
 - [Альтернатива Lokalise](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ru/l10n_platform_alternative/Lokalise.md)
 - [Автоматизация переводов в CI/CD](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ru/i18n_in_ci_cd_pipelines.md)
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md)

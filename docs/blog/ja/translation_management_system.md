@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-10
-updatedAt: 2026-12-10
+updatedAt: 2026-12-20
 priority: 8
 title: "翻訳管理システム（TMS）とは？2027年版ガイド"
 description: "翻訳管理システムの役割、TMS の料金体系、オープンソースの TMS、そして AI で翻訳する開発チームが TMS なしで済むのはどんなときかを解説します。"
@@ -116,9 +116,9 @@ CAT（コンピューター支援翻訳）ツールは、翻訳者が作業す�
 
 <Question title="TMS と CMS の違いは？">
 
-CMS はページ、記事、商品データなどのコンテンツを管理し、通常はまず1つの言語で作成します。TMS は別の場所にあるコンテンツの翻訳を管理します。Intlayer CMS のようにローカライズ機能を内蔵したヘッドレス CMS では、アプリのコンテンツについてこの境界があいまいになります。
+CMS はページ、記事、商品データなどのコンテンツを管理し、通常はまず1つの言語で作成します。TMS は別の場所にあるコンテンツの翻訳を管理します。Intlayer Studio のようにローカライズ機能を内蔵したヘッドレス CMS では、アプリのコンテンツについてこの境界があいまいになります。
 
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)
 
 </Question>
 

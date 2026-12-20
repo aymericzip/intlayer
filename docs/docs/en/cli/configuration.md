@@ -1,15 +1,15 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 5
 title: "intlayer configuration: Get and Push Config"
-description: "Use the Intlayer CLI to print your resolved configuration and push it to the Intlayer CMS, so the dashboard and your project stay in sync."
+description: "Use the Intlayer CLI to print your resolved configuration and push it to Intlayer Studio, so the dashboard and your project stay in sync."
 keywords:
   - Configuration
   - Config
   - CLI
   - Intlayer
-  - CMS
+  - Studio
 slugs:
   - doc
   - concept
@@ -63,7 +63,7 @@ bun x intlayer configuration get
 
 ## Push Configuration
 
-The `configuration push` command uploads your configuration to the Intlayer CMS and editor. This step is necessary to enable the use of distant dictionaries in the Intlayer Visual Editor.
+The `configuration push` command uploads your configuration to Intlayer Studio and editor. This step is necessary to enable the use of distant dictionaries in the Intlayer Visual Editor.
 
 ```bash packageManager="npm"
 npx intlayer configuration push
@@ -95,7 +95,7 @@ bun x intlayer configuration push
 - **`--no-cache`**: Disable the cache.
 - **`--ci`**: Run the command in every Intlayer project of the monorepo (or only the current one when run from a project directory). Per-project credentials can be injected via `INTLAYER_PROJECT_CREDENTIALS`, a JSON map of project path to `{ "clientId", "clientSecret" }`.
 
-By pushing the configuration, your project is fully integrated with the Intlayer CMS, enabling seamless dictionary management across teams.
+By pushing the configuration, your project is fully integrated with Intlayer Studio, enabling seamless dictionary management across teams.
 
 ## Migrate Configuration
 

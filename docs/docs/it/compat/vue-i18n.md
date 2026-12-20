@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-20
 priority: 7
 title: "@intlayer/vue-i18n: adattatore di compatibilità per vue-i18n"
 description: "Mantieni il tuo codice vue-i18n e servilo con Intlayer: installa @intlayer/vue-i18n, reindirizza gli import e scopri cosa cambia l'adattatore dietro le quinte."
@@ -56,7 +56,7 @@ Il `vueI18nVitePlugin` inietta un alias di modulo nel tuo bundler. Qualsiasi imp
 - **Stato globale e locale:** `global.locale` è mappato a un `WritableComputedRef` supportato dal client Intlayer, quindi la reattività si comporta esattamente come previsto (ad esempio `locale.value = 'fr'`).
 - **Direttive:** La direttiva `v-t` è registrata e funziona normalmente.
 
-La tua applicazione continua a renderizzarsi esattamente come prima, ma il contenuto è alimentato dai tuoi dizionari Intlayer, offrendoti type safety, una migliore ottimizzazione del bundle e un'integrazione CMS senza interruzioni.
+La tua applicazione continua a renderizzarsi esattamente come prima, ma il contenuto è alimentato dai tuoi dizionari Intlayer, offrendoti type safety, una migliore ottimizzazione del bundle e un'integrazione Studio senza interruzioni.
 
 > Per capire da dove vengono queste librerie, leggi la storia dell'i18n in JavaScript.
 

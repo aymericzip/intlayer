@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 9
 title: "use-intl ile TanStack Start i18n: Kapsamlı 2026 Kurulum Rehberi"
 description: "TanStack Start uygulamanızı use-intl ile yerelleştirin: dil yönlendirmesi, tipli mesajlar, SSR, hreflang, site haritası ve robots.txt, ayrıca gerçek paket boyutu kıyaslama verileri."
@@ -1149,7 +1149,7 @@ use-intl çevirileri işler, ancak bunları **oluşturmanıza** yardımcı olmaz
 - CI veya birim testlerinde **eksik çevirileri test edin**. [Çevirilerinizi test etme](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/testing.md) sayfasına bakın.
 - Kendi API anahtarınız ve sağlayıcınızla **yapay zeka ile çevirin**: `npx intlayer fill` eksik anahtarları uygulamanızın bağlamıyla çevirir. [Otomatik tamamlama (auto fill)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/autoFill.md) ve [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/index.md) sayfalarına bakın.
 - [İçerik kuralları](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) ile **JSON dosyalarınızı doğruluk kaynağı olarak tutun**.
-- Geliştirici olmayanların çevirileri güncelleyebilmesi için [görsel editör](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md) ve [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_CMS.md) ile **içeriği görsel olarak düzenleyin**.
+- Geliştirici olmayanların çevirileri güncelleyebilmesi için [görsel editör](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md) ve [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md) ile **içeriği görsel olarak düzenleyin**.
 - [MCP sunucusu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/mcp_server.md) ve [ajan yetenekleri (skills)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/agent_skills.md) ile **yapay zeka ajanınıza bağlam sağlayın**.
 - [Scan komutu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/scan.md) ile dağıtılmış sitenizi eksik `hreflang`, yanlış canonical ve dil sızıntılarına karşı **tarayın**.
 

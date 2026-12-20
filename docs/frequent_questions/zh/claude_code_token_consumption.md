@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-20
 priority: 4
 title: "翻译时限制 Claude Code 的 token 消耗"
 description: "为什么用 Claude Code 翻译会消耗大量 token，Intlayer 的替代做法，以及如何复用你的 Claude 订阅进行翻译。"
@@ -139,7 +139,7 @@ CLAUDE_CODE_OAUTH_TOKEN=... claude -p "Run npx intlayer extract on src/component
 
 该会话仅包含该 Prompt 和命令输出，无需携带冗长的对话上下文。同一个 Token 也可以在 [Claude Code GitHub Action](https://github.com/anthropics/claude-code-action) 中使用，从而在每次 Pull Request 时运行 `intlayer fill`。
 
-> 通过 `claude setup-token` 颁发的 Token 仅用于 Claude Code 认证。它不能在 `ai.apiKey` 中作为 Anthropic API Key 使用。对于翻译本身，`intlayer fill` 会使用您的 [Intlayer 账户](https://app.intlayer.org)（包含免费额度）或在 [`ai`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md#ai-configuration) 中配置的专属模型 Key。
+> 通过 `claude setup-token` 颁发的 Token 仅用于 Claude Code 认证。它不能在 `ai.apiKey` 中作为 Anthropic API Key 使用。对于翻译本身，`intlayer fill` 会使用您的 [Intlayer 账户](https://studio.intlayer.org)（包含免费额度）或在 [`ai`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md#ai-configuration) 中配置的专属模型 Key。
 
 ## 总结
 

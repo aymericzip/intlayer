@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-20
 priority: 5
 title: "intlayer standalone: Intlayer لأي صفحة"
 description: "أنشئ حزمة JavaScript واحدة تضم Intlayer والحزم التي تحتاجها، لاستخدامها في صفحات بلا مدير حزم أو أداة تجميع."
@@ -10,7 +10,7 @@ keywords:
   - CLI
   - Intlayer
   - Editor
-  - CMS
+  - Studio
 slugs:
   - doc
   - concept

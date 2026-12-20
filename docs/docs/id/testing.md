@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-01
-updatedAt: 2026-10-27
+updatedAt: 2026-12-20
 priority: 8
 title: "Menguji terjemahan dengan Intlayer"
 description: "Uji konten Intlayer Anda: deteksi terjemahan yang hilang, validasi kamus di CI, dan render komponen per locale dalam unit test."
@@ -8,7 +8,7 @@ keywords:
   - Pengujian
   - Intlayer
   - Internasionalisasi
-  - CMS
+  - Studio
   - Sistem Manajemen Konten
   - Editor Visual
 slugs:

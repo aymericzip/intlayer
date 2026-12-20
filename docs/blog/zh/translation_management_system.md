@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-10
-updatedAt: 2026-12-10
+updatedAt: 2026-12-20
 priority: 8
 title: "什么是翻译管理系统（TMS）？2027 指南"
 description: "翻译管理系统做什么、TMS 如何收费、哪些 TMS 是开源的，以及用 AI 翻译的开发团队什么时候可以不用 TMS。"
@@ -116,9 +116,9 @@ CAT（计算机辅助翻译）工具是译者工作时使用的编辑器，带�
 
 <Question title="TMS 和 CMS 有什么区别？">
 
-CMS 管理内容：页面、文章、产品数据，通常先以一种语言编写。TMS 管理存放在别处的内容的翻译。内置本地化功能的无头 CMS（例如 Intlayer CMS）让应用内容的这条界线变得模糊。
+CMS 管理内容：页面、文章、产品数据，通常先以一种语言编写。TMS 管理存放在别处的内容的翻译。内置本地化功能的无头 CMS（例如 Intlayer Studio）让应用内容的这条界线变得模糊。
 
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)
 
 </Question>
 

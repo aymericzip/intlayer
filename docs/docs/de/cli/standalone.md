@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-20
 priority: 5
 title: "intlayer standalone: Intlayer für jede Seite bündeln"
 description: "Erstellen Sie ein einzelnes JavaScript-Bundle aus Intlayer und den benötigten Paketen, für Seiten ohne Paketmanager oder Bundler."
@@ -10,7 +10,7 @@ keywords:
   - CLI
   - Intlayer
   - Editor
-  - CMS
+  - Studio
 slugs:
   - doc
   - concept

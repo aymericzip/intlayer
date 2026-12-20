@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-09-28
+updatedAt: 2026-12-20
 priority: 8
 title: Czy vue-i18n jest przestarzały w 2026 roku?
 description: vue-i18n był standardem dla ekosystemu Vue i Nuxt przez dekadę. Jednak w naszych testach okazał się najcięższym runtime i18n w sieci. Wyjaśniamy dlaczego.
@@ -294,9 +294,9 @@ Uzupełnia puste wpisy przy użyciu własnych kluczy API OpenAI, Anthropic, Mist
 
 **Samodzielnie wdrażany CMS wizualny:**
 
-Zainstaluj [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_CMS.md), aby dać zespołom redakcyjnym podgląd zmian z bezpośrednim zapisem w Git.
+Zainstaluj [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md), aby dać zespołom redakcyjnym podgląd zmian z bezpośrednim zapisem w Git.
 
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md)
 
 **Licencja open source:**
 

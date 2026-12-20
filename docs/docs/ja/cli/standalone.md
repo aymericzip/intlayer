@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-20
 priority: 5
 title: "intlayer standalone：どのページでも Intlayer を"
 description: "Intlayer と必要なパッケージを 1 つの JavaScript バンドルにまとめ、パッケージマネージャーやバンドラーのないページで利用します。"
@@ -10,7 +10,7 @@ keywords:
   - CLI
   - Intlayer
   - Editor
-  - CMS
+  - Studio
 slugs:
   - doc
   - concept

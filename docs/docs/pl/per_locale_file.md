@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-08
+updatedAt: 2026-12-20
 priority: 8
 title: "Pliki deklaracji treści dla każdego locale"
 description: Dowiedz się, jak deklarować zawartość per locale w Intlayer. Postępuj zgodnie z dokumentacją, aby zrozumieć różne formaty i przypadki użycia.
@@ -40,9 +40,9 @@ Ta elastyczność umożliwia:
 Ten format jest idealny dla:
 
 - Szybkiej iteracji w kodzie.
-- Bezproblemowej integracji z CMS.
+- Bezproblemowej integracji z Studio.
 
-Jest to zalecane podejście dla większości przypadków użycia. Centralizuje tłumaczenia, co ułatwia iterację i integrację z CMS.
+Jest to zalecane podejście dla większości przypadków użycia. Centralizuje tłumaczenia, co ułatwia iterację i integrację z Studio.
 
 ```tsx fileName="hello-world.content.ts" contentDeclarationFormat={["typescript", "esm"]}
 import { t, type Dictionary } from "intlayer";
@@ -184,7 +184,7 @@ Możesz łączyć oba podejścia deklaracji dla tego samego klucza zawartości. 
 To rozwiązanie jest szczególnie przydatne, gdy:
 
 - Chcesz zdefiniować początkową strukturę zawartości w kodzie.
-- Planujesz wzbogacić lub uzupełnić tłumaczenia później, korzystając z CMS lub narzędzi automatycznych.
+- Planujesz wzbogacić lub uzupełnić tłumaczenia później, korzystając z Studio lub narzędzi automatycznych.
 
 ```bash codeFormat="typescript"
 .

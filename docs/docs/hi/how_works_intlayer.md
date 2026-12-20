@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-12
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Intlayer कैसे काम करता है: आर्किटेक्चर का अवलोकन"
 description: जानें कि Intlayer आंतरिक रूप से कैसे काम करता है। समझें कि Intlayer को शक्तिशाली बनाने वाली संरचना और घटक क्या हैं।
@@ -100,11 +100,11 @@ const MyComponent = () => {
 
 ## दूरस्थ सामग्री
 
-Intlayer आपको सामग्री को स्थानीय रूप से घोषित करने और फिर उन्हें CMS में निर्यात करने की अनुमति देता है ताकि आपकी गैर-तकनीकी टीम द्वारा इसे संपादित किया जा सके।
+Intlayer आपको सामग्री को स्थानीय रूप से घोषित करने और फिर उन्हें Studio में निर्यात करने की अनुमति देता है ताकि आपकी गैर-तकनीकी टीम द्वारा इसे संपादित किया जा सके।
 
-इसलिए आप CMS से सामग्री को अपनी एप्लिकेशन में पुश और पुल कर सकेंगे, जैसे कि आप अपने कोड के लिए Git के साथ करते हैं।
+इसलिए आप Studio से सामग्री को अपनी एप्लिकेशन में पुश और पुल कर सकेंगे, जैसे कि आप अपने कोड के लिए Git के साथ करते हैं।
 
-CMS का उपयोग करके बाहरी डिक्शनरीज़ के लिए, Intlayer एक बुनियादी फ़ेच ऑपरेशन करता है ताकि दूरस्थ डिक्शनरीज़ को पुनः प्राप्त किया जा सके और उन्हें आपकी स्थानीय डिक्शनरीज़ के साथ मर्ज किया जा सके। यदि आपके प्रोजेक्ट पर कॉन्फ़िगर किया गया है, तो Intlayer स्वचालित रूप से एप्लिकेशन शुरू होने (डेव) / निर्माण (प्रोड) के समय CMS से सामग्री प्राप्त करने का प्रबंधन करेगा।
+Studio का उपयोग करके बाहरी डिक्शनरीज़ के लिए, Intlayer एक बुनियादी फ़ेच ऑपरेशन करता है ताकि दूरस्थ डिक्शनरीज़ को पुनः प्राप्त किया जा सके और उन्हें आपकी स्थानीय डिक्शनरीज़ के साथ मर्ज किया जा सके। यदि आपके प्रोजेक्ट पर कॉन्फ़िगर किया गया है, तो Intlayer स्वचालित रूप से एप्लिकेशन शुरू होने (डेव) / निर्माण (प्रोड) के समय Studio से सामग्री प्राप्त करने का प्रबंधन करेगा।
 
 ## दृश्य संपादक
 
@@ -403,7 +403,7 @@ Intlayer कई पैकेजों से बना है, जिनमे�
   </Tab>
   <Tab label="@intlayer/design-system" value="design-system">
 
-`@intlayer/design-system` पैकेज CMS और विज़ुअल एडिटर के बीच UI कंपोनेंट्स साझा करता है। यह `@intlayer/design-system/editor` से React states, contexts और hooks भी प्रदान करता है, जो किसी एप्लिकेशन को विज़ुअल एडिटर से जोड़ते हैं।
+`@intlayer/design-system` पैकेज Studio और विज़ुअल एडिटर के बीच UI कंपोनेंट्स साझा करता है। यह `@intlayer/design-system/editor` से React states, contexts और hooks भी प्रदान करता है, जो किसी एप्लिकेशन को विज़ुअल एडिटर से जोड़ते हैं।
 
   </Tab>
 </Tabs>
@@ -581,9 +581,9 @@ Plugins dictionary build में hook करते हैं। JSON या PO
 </Question>
 <Question title="स्थानीय और दूरस्थ (remote) शब्दकोशों में क्या अंतर है?">
 
-एक स्थानीय शब्दकोश आपके कोडबेस में घोषित किया जाता है और आपके एप्लिकेशन के साथ संकलित किया जाता है। एक रिमोट शब्दकोश [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_CMS.md) में प्रबंधित किया जाता है और रनटाइम पर हल किया जाता है, इसलिए यह बिना डिप्लॉयमेंट के बदल सकता है। दोनों को एक ही हुक्स के माध्यम से पढ़ा जाता है, और जब रिमोट सामग्री उपलब्ध नहीं होती तो वह स्थानीय घोषणा पर वापस आ जाती है।
+एक स्थानीय शब्दकोश आपके कोडबेस में घोषित किया जाता है और आपके एप्लिकेशन के साथ संकलित किया जाता है। एक रिमोट शब्दकोश [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md) में प्रबंधित किया जाता है और रनटाइम पर हल किया जाता है, इसलिए यह बिना डिप्लॉयमेंट के बदल सकता है। दोनों को एक ही हुक्स के माध्यम से पढ़ा जाता है, और जब रिमोट सामग्री उपलब्ध नहीं होती तो वह स्थानीय घोषणा पर वापस आ जाती है।
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md)
 
 </Question>
 <Question title="क्या Intlayer TypeScript के बिना काम करता है?">
@@ -617,9 +617,9 @@ Plugins dictionary build में hook करते हैं। JSON या PO
 </Question>
 <Question title="अनुवाद जोड़ते समय क्या मुझे फिर से रीबिल्ड करने की आवश्यकता है?">
 
-डेवलपमेंट में नहीं: प्लगइन आपकी सामग्री फ़ाइलों की निगरानी करता है और सहेजने पर प्रभावित शब्दकोशों को फिर से बनाता है। प्रोडक्शन में शब्दकोश बिल्ड का हिस्सा होते हैं, जब तक कि सामग्री रिमोट न हो, उस स्थिति में [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_CMS.md) और [लाइव सिंक](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/live.md) बिना डिप्लॉयमेंट के बदलाव लागू करते हैं।
+डेवलपमेंट में नहीं: प्लगइन आपकी सामग्री फ़ाइलों की निगरानी करता है और सहेजने पर प्रभावित शब्दकोशों को फिर से बनाता है। प्रोडक्शन में शब्दकोश बिल्ड का हिस्सा होते हैं, जब तक कि सामग्री रिमोट न हो, उस स्थिति में [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md) और [लाइव सिंक](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/live.md) बिना डिप्लॉयमेंट के बदलाव लागू करते हैं।
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md)
 - [लाइव सिंक](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/live.md)
 
 </Question>

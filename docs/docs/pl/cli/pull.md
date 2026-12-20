@@ -1,16 +1,16 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-20
 priority: 5
-title: "intlayer pull: pobieranie słowników z CMS"
-description: "Pobierz do projektu słowniki edytowane w edytorze wizualnym lub Intlayer CMS, aby zdalne zmiany trafiły do kodu."
+title: "intlayer pull: pobieranie słowników z Studio"
+description: "Pobierz do projektu słowniki edytowane w edytorze wizualnym lub Intlayer Studio, aby zdalne zmiany trafiły do kodu."
 keywords:
   - Pobieranie
   - Słowniki
   - CLI
   - Intlayer
   - Edytor
-  - CMS
+  - Studio
 slugs:
   - doc
   - concept

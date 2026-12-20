@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-11
-updatedAt: 2026-09-26
+updatedAt: 2026-12-20
 priority: 5
 title: Scan Website
 description: Naučte se používat příkaz scan v Intlayer CLI pro měření velikosti stránky a audit i18n/SEO zdraví jakéhokoli webu.
@@ -154,7 +154,7 @@ Kontroly odkazů, kanonických odkazů, robots.txt a souborů sitemap interpretu
 
 ## Detekovaný stack
 
-Frameworky, i18n knihovny (Intlayer, i18next, react-i18next, next-i18next, next-intl, use-intl, react-intl, vue-i18n, @nuxtjs/i18n, Lingui, svelte-i18n, Paraglide, ngx-translate, Transloco, Polylang, WPML…), systémy pro správu překladů (Crowdin, Phrase, Lokalise, locize, Transifex, Tolgee, Localazy, SimpleLocalize, Localizely, Smartling, Intlayer CMS) a překladové proxy (Weglot, Localize, GTranslate…) jsou identifikovány z HTML, načtených prostředků a JavaScriptových balíčků. Hloubkový režim čte také globální proměnné window a cookies.
+Frameworky, i18n knihovny (Intlayer, i18next, react-i18next, next-i18next, next-intl, use-intl, react-intl, vue-i18n, @nuxtjs/i18n, Lingui, svelte-i18n, Paraglide, ngx-translate, Transloco, Polylang, WPML…), systémy pro správu překladů (Crowdin, Phrase, Lokalise, locize, Transifex, Tolgee, Localazy, SimpleLocalize, Localizely, Smartling, Intlayer Studio) a překladové proxy (Weglot, Localize, GTranslate…) jsou identifikovány z HTML, načtených prostředků a JavaScriptových balíčků. Hloubkový režim čte také globální proměnné window a cookies.
 
 ## Co se kontroluje
 

@@ -47,7 +47,7 @@ const landingListContent = {
       zh: 'Intlayer 产品',
     }),
     cli: 'CLI',
-    cms: 'CMS',
+    studio: 'Studio',
     database: t({
       en: 'Database',
       ar: 'قاعدة البيانات',
@@ -116,7 +116,7 @@ const landingListContent = {
   },
   title: 'Landing product list content',
   description:
-    'Labels of the product strip shown on every landing page: CMS, TMS, A/B test, feature flags, database, i18n library, CLI, Markdown and analytics.',
+    'Labels of the product strip shown on every landing page: Studio, TMS, A/B test, feature flags, database, i18n library, CLI, Markdown and analytics.',
   tags: ['hero page', 'section content'],
 } satisfies Dictionary;
 

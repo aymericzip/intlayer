@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-17
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "בדיקות A/B: ניסויי תוכן עם feature flags"
 description: "הריצו בדיקות A/B על התוכן שלכם עם Intlayer: הגדירו ניסוי ב-intlayer.config.ts והגישו וריאנט מילון לכל זרוע ב-React, ‏Next.js, ‏Vue, ‏Svelte, ‏Solid, ‏Preact, ‏Angular, ‏Lit או vanilla JS, בלי הבהובים ובלי אי-התאמת hydration."
@@ -314,7 +314,7 @@ getFlagDecision("cta-copy");
 כן. כל ניסוי מחלק את המבקרים באופן עצמאי, ולכן הזרוע בניסוי אחד לא אומרת כלום על הזרוע בניסוי אחר.
 
 </Question>
-<Question title="אפשר להתחיל או לעצור ניסוי מה-CMS?">
+<Question title="אפשר להתחיל או לעצור ניסוי מה-Studio?">
 
 כן, מהעמוד **Experiments** בדשבורד. האפליקציה מקבלת את השינוי דרך [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/live-sync.md) (`intlayer live`), בלי rebuild. ניסוי מהדשבורד חל לפני הכללים של `intlayer.config.ts`. בלי `intlayer live`, ה-`intlayer build` הבא עם מפתח גישה מחיל את השינוי.
 

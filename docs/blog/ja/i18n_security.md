@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-04
+updatedAt: 2026-12-20
 priority: 7
 title: "i18nのセキュリティ：コンテンツ改ざん、XSS、サプライチェーンのリスク"
 description: "サイトの文章を変更できるのは誰か。10種類のi18nライブラリの攻撃面、勧告、修正速度、サプライチェーンのデータを整理し、Intlayerのコンパイル方式と比較します。"
@@ -202,7 +202,7 @@ ParaglideやLinguiなどのコンパイル方式にも共通する性質があ�
 
 ### CMSとライブ同期
 
-[CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_CMS.md)はリモート方式を再導入し、本番への経路が2つあります。
+[CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)はリモート方式を再導入し、本番への経路が2つあります。
 
 - **ビルド時に取得。** ビルドがCMS認証情報を持つと、リモート辞書をローカル辞書とマージします。編集はコミットなしで次のデプロイ時に届きます。
 - **実行時に取得。** `importMode: "fetch"`とライブ同期サーバーでは、ビルドなしで編集が届きます。HTTPSで提供し、本番インフラとして扱ってください。

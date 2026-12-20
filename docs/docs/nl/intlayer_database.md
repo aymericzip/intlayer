@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-13
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Intlayer Database: meertalige tabellen met AI-vertaling"
 description: "Sla producten, artikelen en gebruikerscontent op in getypeerde tabellen die je met Zod definieert. Auto Fill vertaalt meertalige velden. Gebruikers kunnen hun eigen records bewerken in de browser of een React Native-app."
@@ -12,7 +12,7 @@ keywords:
   - Records van gebruikers
   - A/B-tests
   - Zod
-  - CMS
+  - Studio
   - Intlayer
 slugs:
   - doc
@@ -27,7 +27,7 @@ author: aymericzip
 
 # Intlayer Database
 
-Intlayer Database bewaart de gegevens van je app (producten, artikelen en restaurantpagina's) in getypeerde tabellen. [Auto Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/autoFill.md) vertaalt de meertalige velden. Je definieert de tabellen met Zod in `intlayer.config.ts`, leest en schrijft gegevens met de client `@intlayer/db` en bewerkt ze in het [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_CMS.md).
+Intlayer Database bewaart de gegevens van je app (producten, artikelen en restaurantpagina's) in getypeerde tabellen. [Auto Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/autoFill.md) vertaalt de meertalige velden. Je definieert de tabellen met Zod in `intlayer.config.ts`, leest en schrijft gegevens met de client `@intlayer/db` en bewerkt ze in het [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md).
 
 > Intlayer Database is beschikbaar als preview. Het pakket `@intlayer/db` staat nog niet op npm en de API kan nog veranderen.
 
@@ -40,9 +40,9 @@ Intlayer Database bewaart de gegevens van je app (producten, artikelen en restau
 <AccordionGroup>
 <Accordion header="Je content en gegevens op één plek">
 
-Je legt de teksten van je interface in de code vast in [woordenboeken](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/content_file.md). Gegevens zoals producten, artikelen en berichten van gebruikers veranderen dagelijks en horen niet thuis in de code. Meestal gebruik je daarvoor een tweede CMS of een eigen database met een apart vertaalproces.
+Je legt de teksten van je interface in de code vast in [woordenboeken](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/content_file.md). Gegevens zoals producten, artikelen en berichten van gebruikers veranderen dagelijks en horen niet thuis in de code. Meestal gebruik je daarvoor een tweede Studio of een eigen database met een apart vertaalproces.
 
-Met Intlayer Database staat alles in hetzelfde project. Je gebruikt dezelfde locales, hetzelfde CMS, dezelfde Auto Fill en dezelfde toegangssleutel.
+Met Intlayer Database staat alles in hetzelfde project. Je gebruikt dezelfde locales, hetzelfde Studio, dezelfde Auto Fill en dezelfde toegangssleutel.
 
 </Accordion>
 <Accordion header="Automatische vertaling">
@@ -141,7 +141,7 @@ export default config;
 </Step>
 <Step number={3} title="Stel je toegangssleutel in">
 
-Maak een toegangssleutel aan in het [Intlayer CMS](https://app.intlayer.org/projects#access-keys) en voeg deze toe aan je `.env`.
+Maak een toegangssleutel aan in het [Intlayer Studio](https://studio.intlayer.org/projects#access-keys) en voeg deze toe aan je `.env`.
 
 ```bash fileName=".env"
 INTLAYER_CLIENT_ID=your-client-id
@@ -151,7 +151,7 @@ INTLAYER_CLIENT_SECRET=your-client-secret
 De geheime sleutel blijft op de server. De browser ontvangt alleen de openbare `clientId`.
 
 </Step>
-<Step number={4} title="Stuur de tabellen naar het CMS">
+<Step number={4} title="Stuur de tabellen naar het Studio">
 
 ```bash packageManager="npm"
 npx intlayer config push
@@ -169,7 +169,7 @@ yarn intlayer config push
 bun intlayer config push
 ```
 
-Voeg `--dry-run` toe om wijzigingen te bekijken zonder ze toe te passen. Elke CMS-omgeving heeft eigen tabellen en gegevens.
+Voeg `--dry-run` toe om wijzigingen te bekijken zonder ze toe te passen. Elke Studio-omgeving heeft eigen tabellen en gegevens.
 
 </Step>
 <Step number={5} title="Maak de client aan">
@@ -422,7 +422,7 @@ slug: translatable(z.string().regex(/^[a-z0-9-]+$/), { autoFill: false }),
 
 | Optie van `translatable()`                      | Effect                                                                                 |
 | ----------------------------------------------- | -------------------------------------------------------------------------------------- |
-| `format` met `'text'`, `'markdown'` of `'html'` | Bepaalt de editor in het CMS en de instructie voor de AI                               |
+| `format` met `'text'`, `'markdown'` of `'html'` | Bepaalt de editor in het Studio en de instructie voor de AI                            |
 | `autoFill: false`                               | Eén waarde per locale, uitsluitend met de hand ingevuld (bijvoorbeeld vertaalde slugs) |
 
 Met `locale` is een vertaalbaar veld een `string`. Zonder die optie is het een object met een waarde voor elke locale.

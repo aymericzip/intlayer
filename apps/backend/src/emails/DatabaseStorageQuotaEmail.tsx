@@ -463,8 +463,8 @@ export const createDatabaseStorageQuotaEmail = (
     organizationName: 'Acme',
     usedText: '412 MB',
     limitText: '500 MB',
-    storageUrl: 'https://app.intlayer.org/organization#plan',
-    supportUrl: 'https://app.intlayer.org/support',
+    storageUrl: 'https://studio.intlayer.org/organization#plan',
+    supportUrl: 'https://studio.intlayer.org/support',
   } satisfies DatabaseStorageQuotaEmailProps;
 
   return DatabaseStorageQuotaEmail;

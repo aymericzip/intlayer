@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-04
+updatedAt: 2026-12-20
 priority: 7
 title: "أمان i18n: التلاعب بالمحتوى وXSS ومخاطر سلسلة التوريد"
 description: "من يستطيع تغيير نص موقعك؟ مقارنة أسطح الهجوم والتنبيهات وسرعة التصحيح وبيانات سلسلة التوريد لعشر مكتبات i18n مع نهج Intlayer القائم على التجميع."
@@ -202,7 +202,7 @@ export default config;
 
 ### CMS والمزامنة المباشرة
 
-يعيد [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_CMS.md) النموذج البعيد، مع مسارين إلى الإنتاج:
+يعيد [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md) النموذج البعيد، مع مسارين إلى الإنتاج:
 
 - **السحب أثناء build.** عندما يمتلك build بيانات اعتماد CMS، تُدمج القواميس البعيدة مع المحلية. يصل التعديل عند النشر التالي دون commit.
 - **الجلب وقت التشغيل.** مع `importMode: "fetch"` وخادم المزامنة المباشرة، يصل التعديل دون build. قدّم المزامنة عبر HTTPS وتعامل معها كبنية تحتية للإنتاج.

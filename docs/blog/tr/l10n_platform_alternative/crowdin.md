@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-18
-updatedAt: 2026-12-10
+updatedAt: 2026-12-20
 priority: 8
 title: "JavaScript Uygulamaları İçin Açık Kaynak Crowdin Alternatifi"
 description: "Crowdin'e daha ucuz bir alternatif mi arıyorsunuz? Intlayer açık kaynaklıdır, ücretsiz self-host edilir ve kendi AI anahtarlarınızla çeviri yapar."
@@ -190,5 +190,5 @@ Evet. Uyumluluk adaptörleri API'lerini korur. Önce CLI, editör ve CMS'i benim
 - [Phrase alternatifi](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/l10n_platform_alternative/phrase.md)
 - [Lokalise alternatifi](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/l10n_platform_alternative/Lokalise.md)
 - [CI/CD'de çevirileri otomatikleştirme](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/i18n_in_ci_cd_pipelines.md)
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)
 - [React için en iyi i18n kütüphanesi](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/how_to_pick_react_i18n_library.md)

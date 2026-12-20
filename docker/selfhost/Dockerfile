@@ -31,7 +31,7 @@ WORKDIR /workspace
 
 COPY \
     --exclude=**/*.stories.* \
-    --exclude=apps/app \
+    --exclude=apps/studio \
     --exclude=apps/marketplace \
     --exclude=apps/showcase \
     --exclude=apps/vscode-extension \
@@ -115,7 +115,7 @@ RUN bun install --production --ignore-scripts --libc=glibc --filter=./apps/backe
     && rm -rf ~/.bun/install/cache
 
 # ---------------------------------------------------------------------------
-# app-builder — mirrors apps/app/Dockerfile build logic
+# app-builder — mirrors apps/studio/Dockerfile build logic
 # ---------------------------------------------------------------------------
 FROM oven/bun:1.5.0-alpine AS app-builder
 
@@ -179,9 +179,9 @@ COPY \
 
 RUN bun install
 
-RUN bun x turbo run build:ci --filter=./apps/app
+RUN bun x turbo run build:ci --filter=./apps/studio
 
-WORKDIR /workspace/apps/app
+WORKDIR /workspace/apps/studio
 
 ENV NODE_ENV=production
 
@@ -244,7 +244,7 @@ RUN addgroup -S app && adduser -S app -G app
 
 WORKDIR /app
 
-COPY --from=app-builder --chown=app:app /workspace/apps/app/.output ./.output
+COPY --from=app-builder --chown=app:app /workspace/apps/studio/.output ./.output
 
 USER app
 
@@ -365,7 +365,7 @@ ENV NODE_ENV=production \
 
 # Built artifacts
 COPY --from=backend-dependencies-glibc /workspace /workspace
-COPY --from=app-builder /workspace/apps/app/.output /app/.output
+COPY --from=app-builder /workspace/apps/studio/.output /app/.output
 
 # s6 service definitions (run scripts, oneshots, init scripts)
 COPY docker/selfhost/rootfs /

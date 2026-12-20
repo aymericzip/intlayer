@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-09-21
-updatedAt: 2026-09-27
+updatedAt: 2026-12-20
 priority: 5
-title: "intlayer init infra: autoalojar el CMS de Intlayer"
-description: "Instala la app de escritorio de Intlayer o autoaloja el CMS de Intlayer con Docker, como contenedor todo en uno o stack de Docker Compose."
+title: "intlayer init infra: autoalojar Intlayer Studio"
+description: "Instala la app de escritorio de Intlayer o autoaloja Intlayer Studio con Docker, como contenedor todo en uno o stack de Docker Compose."
 keywords:
   - CLI
   - Infraestructura
@@ -11,7 +11,7 @@ keywords:
   - Aplicación de escritorio
   - Docker
   - Docker Compose
-  - CMS
+  - Studio
   - Intlayer
 slugs:
   - doc
@@ -119,7 +119,7 @@ npx intlayer init infra --mode compose
     Upgrade   docker compose pull && docker compose up -d
 ```
 
-Dado un dominio (por ejemplo `example.org`), el instalador sugiere `https://cms.example.org`, `https://back.example.org` y `https://s3.example.org/intlayer` para el dashboard, la API y el almacenamiento de objetos, los escribe en el archivo de entorno y cambia el comando de inicio a una compilación desde el repositorio, ya que la imagen publicada del dashboard solo funciona en `localhost`. Consulte [Dominio personalizado](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/self_hosting.md#custom-domain).
+Dado un dominio (por ejemplo `example.org`), el instalador sugiere `https://studio.example.org`, `https://back.example.org` y `https://s3.example.org/intlayer` para el dashboard, la API y el almacenamiento de objetos, los escribe en el archivo de entorno y cambia el comando de inicio a una compilación desde el repositorio, ya que la imagen publicada del dashboard solo funciona en `localhost`. Consulte [Dominio personalizado](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/self_hosting.md#custom-domain).
 
 - [Dominio personalizado](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/self_hosting.md#custom-domain)
 
@@ -166,4 +166,4 @@ INTLAYER_COMPOSE_DIR=./cms npx intlayer init infra --mode compose
 
 - [Guía de autoalojamiento](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/self_hosting.md)
 - [Inicializar Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/init.md)
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md)

@@ -17,7 +17,7 @@
   <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/content_file.md" rel="">Docs</a> •
   <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_with_nextjs_16.md" rel="">Next.js</a> •
   <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_with_vite+react.md" rel="">React + Vite</a> •
-  <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_CMS.md" rel="">CMS</a> •
+  <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md" rel="">Studio</a> •
   <a href="https://discord.gg/7uxamYVeCk" rel="noopener noreferrer nofollow">Discord</a>
 </p>
 <p align="center" style="margin-top:15px;">
@@ -59,7 +59,7 @@ Intlayer वेब और मोबाइल एप्लिकेशन के 
 | <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/file_tree.png?raw=true" alt="Feature" width="700">                           | **संगठित कोडबेस**<br><br>अपने कोडबेस को अधिक व्यवस्थित रखें: 1 घटक = उसी फ़ोल्डर में 1 शब्दकोश। अनुवाद अपने संबंधित घटकों के करीब होने से रखरखाव और स्पष्टता बढ़ती है। <br><br> - [Intlayer कैसे काम करता है](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/how_works_intlayer.md)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/url_routing.png?raw=true" alt="Feature" width="700">                         | **उन्नत रूटिंग**<br><br>ऐप रूटिंग के लिए पूर्ण समर्थन, Next.js, React, Vite, Vue.js आदि के लिए जटिल एप्लिकेशन संरचनाओं में सहजता से ढल जाता है।<br><br> - [Next.js एकीकरण का अन्वेषण करें](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_with_nextjs_16.md)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/markdown.png?raw=true" alt="Feature" width="700">                            | **मार्कडाउन समर्थन**<br><br>गोपनीयता नीतियों, दस्तावेज़ों आदि जैसी बहुभाषी सामग्री के लिए स्थानीय फ़ाइलों और दूरस्थ मार्कडाउन को आयात और व्याख्या करें। मार्कडाउन मेटाडेटा को व्याख्यायित करें और इसे अपने कोड में सुलभ बनाएं।<br><br> - [सामग्री फ़ाइलें](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/file.md)                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/visual_editor.webp?raw=true" alt="Feature" width="700">                      | **मुफ्त विज़ुअल एडिटर और CMS**<br><br>सामग्री लेखकों के लिए एक मुफ्त विज़ुअल एडिटर और CMS उपलब्ध है, जिससे स्थानीयकरण प्लेटफ़ॉर्म की आवश्यकता समाप्त हो जाती है। अपनी सामग्री को Git का उपयोग करके सिंक्रनाइज़ रखें, या इसे CMS के साथ पूरी तरह या आंशिक रूप से बाहरीकृत करें।<br><br> - [Intlayer एडिटर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md) <br> - [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_CMS.md)                                                                                                                                                                                                                                                                                       |
+| <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/visual_editor.webp?raw=true" alt="Feature" width="700">                      | **मुफ्त विज़ुअल एडिटर और CMS**<br><br>सामग्री लेखकों के लिए एक मुफ्त विज़ुअल एडिटर और CMS उपलब्ध है, जिससे स्थानीयकरण प्लेटफ़ॉर्म की आवश्यकता समाप्त हो जाती है। अपनी सामग्री को Git का उपयोग करके सिंक्रनाइज़ रखें, या इसे CMS के साथ पूरी तरह या आंशिक रूप से बाहरीकृत करें।<br><br> - [Intlayer एडिटर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md) <br> - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md)                                                                                                                                                                                                                                                                                 |
 | <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/bundle.webp?raw=true" alt="Feature" width="700">                             | **ट्री-शेकेबल सामग्री**<br><br>ट्री-शेकेबल सामग्री, जो अंतिम बंडल के आकार को कम करती है। प्रति घटक सामग्री लोड करता है, आपके बंडल से किसी भी अप्रयुक्त सामग्री को बाहर रखता है। ऐप लोडिंग दक्षता बढ़ाने के लिए लेज़ी लोडिंग का समर्थन करता है। <br><br> - [ऐप बिल्ड ऑप्टिमाइज़ेशन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/how_works_intlayer.md#app-build-optimization)                                                                                                                                                                                                                                                                                                                                                                                              |
 | <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/static_rendering.webp?raw=true" alt="Feature" width="700">                   | **स्टैटिक रेंडरिंग**<br><br>स्टैटिक रेंडरिंग को ब्लॉक नहीं करता है। <br><br> - [Next.js एकीकरण](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_with_nextjs_16.md)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/AI_translation.png?raw=true" alt="Feature" width="700">                      | **AI-संचालित अनुवाद**<br><br>Intlayer के उन्नत AI-संचालित अनुवाद टूल का उपयोग करके अपनी वेबसाइट को केवल एक क्लिक में 231 भाषाओं में बदलें, अपने स्वयं के AI प्रदाता / API कुंजी के साथ। <br><br> - [CI/CD एकीकरण](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/CI_CD.md) <br> - [Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/index.md) <br> - [ऑटो-फ़िल](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/autoFill.md)                                                                                                                                                                                                                                                                                          |
@@ -156,6 +156,18 @@ Intlayer के साथ शुरुआत करने और इसे अ�
 </ul>
 </details>
 
+<details open>
+<summary style="font-size:16px; font-weight:bold;">🧩 Intlayer उत्पाद</summary>
+<ul>
+  <li><a href="https://intlayer.org/hi/tms" rel=''>TMS</a></li>
+  <li><a href="https://intlayer.org/hi/ab-testing" rel=''>A/B परीक्षण</a></li>
+  <li><a href="https://intlayer.org/hi/database" rel=''>डेटाबेस</a></li>
+  <li><a href="https://intlayer.org/hi" rel=''>i18n लाइब्रेरी</a></li>
+  <li><a href="https://intlayer.org/hi/translate" rel=''>CLI</a></li>
+  <li><a href="https://intlayer.org/hi/markdown" rel=''>Markdown</a></li>
+</ul>
+</details>
+
 <details>
 <summary style="font-size:16px; font-weight:bold;">⚙️ अवधारणा</summary>
 <ul>
@@ -165,7 +177,7 @@ Intlayer के साथ शुरुआत करने और इसे अ�
   <li><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compiler.md" rel=''>कंपाइलर</a></li>
 
   <li><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md" rel=''>Intlayer एडिटर</a></li>
-  <li><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_CMS.md" rel=''>Intlayer CMS</a></li>
+  <li><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md" rel=''>Intlayer Studio</a></li>
   <li><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/content_file.md" rel=''>शब्दकोश</a>
     <ul>
       <li><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/per_locale_file.md" rel=''>प्रति-स्थानीय सामग्री घोषणा फ़ाइल</a></li>
@@ -259,7 +271,7 @@ Intlayer के साथ शुरुआत करने और इसे अ�
 
 ## बहुभाषी सामग्री प्रबंधन प्रणाली
 
-केवल एक i18n लाइब्रेरी से कहीं अधिक, Intlayer एक संपूर्ण **बहुभाषी सामग्री प्रबंधन प्रणाली** है। एक पूर्ण CMS [app.intlayer.org](https://app.intlayer.org/?utm_source=chatgpt.com) पर मुफ्त में उपलब्ध है।
+[Intlayer Studio](https://studio.intlayer.org) में अनुवाद और डेटाबेस प्रबंधित करें और अपने प्रोजेक्ट के आँकड़े देखें।
 
 Intlayer बहुभाषी वेबसाइटों को आसानी से बनाने और बनाए रखने के लिए एक ही वर्कफ़्लो में **डेवलपर्स**, **कॉपीराइटर्स** और **AI एजेंटों** को जोड़ता है। Intlayer एक ही समाधान में निम्नलिखित स्टैक को प्रतिस्थापित करता है:
 
@@ -267,7 +279,7 @@ Intlayer बहुभाषी वेबसाइटों को आसान�
 - TMS (अनुवाद प्रबंधन प्रणाली) (जैसे Crowdin, Phrase, Lokalise)
 - हेडलेस CMS (जैसे Contentful, Strapi, Sanity)
 
-![CMS Preview](https://github.com/aymericzip/intlayer/blob/main/docs/assets/CMS.webp?raw=true)
+![Studio Preview](https://github.com/aymericzip/intlayer/blob/main/docs/assets/Studio.webp?raw=true)
 
 ## 🌐 अन्य भाषाओं में Readme
 

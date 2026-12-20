@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-19
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Aturan konten: di mana Intlayer membaca dan menulis terjemahan Anda"
 description: "Atur lokasi konten dengan aturan konten: file .content, file pesan next-intl, i18next, vue-i18n, react-intl, atau Lingui, target ekstraksi, dan target AI fill."
@@ -87,7 +87,7 @@ File `.content.*` selalu dibaca, apa pun aturan yang Anda tambahkan.
 | `locale`    | Locale dari file yang path-nya tidak memiliki `{{locale}}`.                                                                      | `defaultLocale`                |
 | `readOnly`  | Jangan pernah menulis ulang file ini. Terjemahan kemudian memerlukan path `fill`.                                                | `false`                        |
 | `priority`  | Urutan penggabungan saat beberapa sumber mendeklarasikan kunci yang sama.                                                        | `0`                            |
-| `name`      | Nama sumber di log dan di CMS.                                                                                                   | diturunkan dari path           |
+| `name`      | Nama sumber di log dan di Studio.                                                                                                | diturunkan dari path           |
 | `splitKeys` | Apakah setiap kunci tingkat atas file adalah kamus tersendiri. `'key-prefix'` memecah id Lingui berdasarkan segmen pertama.      | konvensi `format`              |
 
 ## Path dan variabel

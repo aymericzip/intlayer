@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-07
+updatedAt: 2026-12-20
 priority: 8
 title: "Varyantlar: A/B testleri ve alternatif içerik"
 description: "Intlayer varyantlarıyla adlandırılmış içerik alternatifleri tanımlayın; A/B testleri, sezonluk banner'lar, feature flag'ler veya kullanıcıya özel metinler için."
@@ -10,7 +10,7 @@ keywords:
   - Özellik Bayrakları
   - Dinamik İçerik
   - Dinamik Kayıtlar
-  - CMS
+  - Studio
   - Intlayer
   - Uluslararasılaştırma
 slugs:
@@ -43,7 +43,7 @@ Bir **varyant**, aynı sözlük anahtarını (`key`) paylaşan ancak her biri fa
 `variant` değeri **iki biçim** alabilir:
 
 - **Bir dize**: tek bir adlandırılmış alternatif (A/B testleri, sezonluk afişler, özellik bayrakları).
-- **Bir nesne**: bir alan kümesiyle adreslenen yapılandırılmış bir ayırt edici (CMS kayıtları, kullanıcıya özel metin, opak bir kimlikle anahtarlanan herhangi bir içerik). Kimlik nesnenin tamamıdır: seçici, girdiyi çözümlemek için **eşit** bir nesne sağlamalıdır.
+- **Bir nesne**: bir alan kümesiyle adreslenen yapılandırılmış bir ayırt edici (Studio kayıtları, kullanıcıya özel metin, opak bir kimlikle anahtarlanan herhangi bir içerik). Kimlik nesnenin tamamıdır: seçici, girdiyi çözümlemek için **eşit** bir nesne sağlamalıdır.
 
 > Nesne biçimi eski `meta` alanının yerini alır. Daha önce `meta: { id, … }` yazdığınız her yerde `variant: { id, … }` yazın ve onu `{ variant: { id, … } }` ile seçin.
 
@@ -724,6 +724,6 @@ export default dictionary;
 - Sezonluk veya promosyon afişleri
 - Özellik bayraklı mesajlaşma
 - Locale'e özgü pazarlama kampanyaları
-- CMS'te yönetilen ürün başına pazarlama metni
+- Studio'te yönetilen ürün başına pazarlama metni
 - Kullanıcıya veya hesaba özel içerik
 - Çalışma zamanında opak bir kimlikle anahtarlanan herhangi bir içerik

@@ -518,7 +518,7 @@ export const loadAPITools: LoadAPITools = (server, options = {}) => {
     {
       title: 'List CMS Projects',
       description:
-        'List all Intlayer CMS projects for the selected organization. These are server-side projects, not local project directories.',
+        'List all Intlayer Studio projects for the selected organization. These are server-side projects, not local project directories.',
       inputSchema: {
         ...authSchema,
         page: z

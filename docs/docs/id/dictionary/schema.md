@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-25
-updatedAt: 2026-11-25
+updatedAt: 2026-12-20
 priority: 8
 title: "Validasi Kamus dengan Skema (Zod)"
 description: "Deklarasikan skema Zod di intlayer.config.ts dan pasangkan ke kamus Anda untuk memvalidasi setiap locale saat build dan memberi tipe pada konten di editor."
@@ -208,7 +208,7 @@ Untuk setiap locale yang tercantum di `internationalization.locales`, Intlayer m
 
 - **Terjemahan yang hilang**: dengan `strictMode` default, terjemahan yang hilang akan fallback ke locale default sebelum validasi. Dengan `strictMode: "strict"`, terjemahan yang hilang membuat field wajib gagal.
 - **Node konten lainnya**: `enu()`, `plural()`, `cond()`, `gender()`, `select()` dan `insert()` di-resolve menjadi fungsi, sedangkan `md()` atau `html()` menjadi node. Deklarasikan field ini dengan `z.any()`, dan simpan batasan pada field yang di-resolve menjadi nilai biasa.
-- **Tidak divalidasi**: konten yang disediakan oleh fungsi atau Promise ([function fetching](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/function_fetching.md)), serta kamus yang diambil dari [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_CMS.md).
+- **Tidak divalidasi**: konten yang disediakan oleh fungsi atau Promise ([function fetching](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/function_fetching.md)), serta kamus yang diambil dari [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md).
 
 ## Menggunakan library validasi lain
 

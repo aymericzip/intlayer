@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-17
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "A/B Testi: feature flag'lerle içerik deneyleri"
 description: "Intlayer ile içeriğinizde A/B testleri çalıştırın: intlayer.config.ts içinde bir deney tanımlayın ve React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit veya vanilla JS'te her kol için bir sözlük varyantı sunun, titreme veya hydration uyuşmazlığı olmadan."
@@ -314,7 +314,7 @@ Ziyaretçi yeni bir id alır, dolayısıyla başka bir kola düşebilir. Aynıs�
 Evet. Her deney ziyaretçileri bağımsız olarak böler, bu yüzden bir deneydeki kol başka bir deneydeki kol hakkında hiçbir şey söylemez.
 
 </Question>
-<Question title="CMS'ten bir deneyi başlatabilir veya durdurabilir miyim?">
+<Question title="Studio'ten bir deneyi başlatabilir veya durdurabilir miyim?">
 
 Evet, dashboard'daki **Experiments** sayfasından. Uygulamanız değişikliği [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/live-sync.md) (`intlayer live`) ile, rebuild olmadan alır. Dashboard'daki bir deney, `intlayer.config.ts` kurallarından önce uygulanır. `intlayer live` olmadan, erişim anahtarı olan bir sonraki `intlayer build` değişikliği uygular.
 

@@ -29,7 +29,7 @@ WORKDIR /workspace
 # Copy the monorepo, excluding packages not needed by the backend
 COPY \
     --exclude=**/*.stories.* \
-    --exclude=apps/app \
+    --exclude=apps/studio \
     --exclude=apps/marketplace \
     --exclude=apps/showcase \
     --exclude=apps/vscode-extension \    

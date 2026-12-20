@@ -140,9 +140,9 @@ describe('chromeExtension in init flow', () => {
 });
 
 describe('analytics in init flow', () => {
-  it('includes analytics in the CMS step group', () => {
+  it('includes analytics in the Studio step group', () => {
     expect(
-      INIT_STEP_GROUPS.CMS?.some((option) => option.value === 'analytics')
+      INIT_STEP_GROUPS.Studio?.some((option) => option.value === 'analytics')
     ).toBe(true);
   });
 
@@ -155,9 +155,9 @@ describe('analytics in init flow', () => {
 });
 
 describe('visual editor in init flow', () => {
-  it('includes the visual editor in the CMS step group', () => {
+  it('includes the visual editor in the Studio step group', () => {
     expect(
-      INIT_STEP_GROUPS.CMS?.some((option) => option.value === 'visualEditor')
+      INIT_STEP_GROUPS.Studio?.some((option) => option.value === 'visualEditor')
     ).toBe(true);
   });
 
@@ -170,9 +170,9 @@ describe('visual editor in init flow', () => {
 });
 
 describe('database in init flow', () => {
-  it('includes the database in the CMS step group', () => {
+  it('includes the database in the Studio step group', () => {
     expect(
-      INIT_STEP_GROUPS.CMS?.some((option) => option.value === 'database')
+      INIT_STEP_GROUPS.Studio?.some((option) => option.value === 'database')
     ).toBe(true);
   });
 
@@ -340,7 +340,7 @@ describe('initCms', () => {
 
     expect(loginMock).not.toHaveBeenCalled();
     expect(logInfoMock).toHaveBeenCalledWith(
-      'CMS skipped. Run `intlayer init cms` to set it up later.'
+      'Studio skipped. Run `intlayer init cms` to set it up later.'
     );
   });
 });

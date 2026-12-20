@@ -1,12 +1,12 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-20
 priority: 5
-title: "intlayer live: CMS içeriğini çalışma anında senkronize edin"
-description: "Intlayer Live Sync ile CMS'te yapılan değişiklikleri yeniden derleme veya dağıtım yapmadan çalışan uygulamanıza yansıtın."
+title: "intlayer live: Studio içeriğini çalışma anında senkronize edin"
+description: "Intlayer Live Sync ile Studio'te yapılan değişiklikleri yeniden derleme veya dağıtım yapmadan çalışan uygulamanıza yansıtın."
 keywords:
   - Canlı Senkronizasyon
-  - CMS
+  - Studio
   - Çalışma Zamanı
   - CLI
   - Intlayer
@@ -20,9 +20,9 @@ author: aymericzip
 
 # Canlı Senkronizasyon komutları
 
-Canlı Senkronizasyon, uygulamanızın CMS içerik değişikliklerini çalışma zamanında yansıtmasını sağlar. Yeniden derleme veya yeniden dağıtım gerekmez. Etkinleştirildiğinde, güncellemeler uygulamanızın okuduğu sözlükleri yenileyen bir Canlı Senkronizasyon sunucusuna aktarılır. Daha fazla detay için [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_CMS.md) sayfasına bakın.
+Canlı Senkronizasyon, uygulamanızın Studio içerik değişikliklerini çalışma zamanında yansıtmasını sağlar. Yeniden derleme veya yeniden dağıtım gerekmez. Etkinleştirildiğinde, güncellemeler uygulamanızın okuduğu sözlükleri yenileyen bir Canlı Senkronizasyon sunucusuna aktarılır. Daha fazla detay için [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md) sayfasına bakın.
 
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)
 
 ```json fileName="package.json"
 "scripts": {

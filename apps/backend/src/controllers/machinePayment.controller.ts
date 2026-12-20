@@ -192,7 +192,7 @@ export const getMachinePaymentDiscovery = async (
       .type('application/json; charset=utf-8')
       .send({
         ...document,
-        // Absolute, so copies served from other origins (app.intlayer.org)
+        // Absolute, so copies served from other origins (studio.intlayer.org)
         // still send agents to the API.
         servers: [{ url: backendUrl }],
         components: {

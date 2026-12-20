@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-13
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Intlayer Database: многоязычные таблицы с переводом на базе ИИ"
 description: "Храните товары, статьи и пользовательский контент в типизированных таблицах, описанных с помощью Zod. Auto Fill переводит многоязычные поля, а пользователи могут редактировать свои записи в браузере или приложении React Native."
@@ -12,7 +12,7 @@ keywords:
   - Записи пользователей
   - A/B-тестирование
   - Zod
-  - CMS
+  - Studio
   - Intlayer
 slugs:
   - doc
@@ -27,7 +27,7 @@ author: aymericzip
 
 # Intlayer Database
 
-Intlayer Database хранит данные приложения (товары, статьи, страницы ресторанов) в типизированных таблицах. Многоязычные поля переводит [Auto Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/autoFill.md). Опишите таблицы с помощью Zod в `intlayer.config.ts`, читайте и записывайте данные через клиент `@intlayer/db` и редактируйте их в [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_CMS.md).
+Intlayer Database хранит данные приложения (товары, статьи, страницы ресторанов) в типизированных таблицах. Многоязычные поля переводит [Auto Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/autoFill.md). Опишите таблицы с помощью Zod в `intlayer.config.ts`, читайте и записывайте данные через клиент `@intlayer/db` и редактируйте их в [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md).
 
 > Intlayer Database доступна в предварительной версии. Пакет `@intlayer/db` ещё не опубликован в npm, и его API может измениться.
 
@@ -40,9 +40,9 @@ Intlayer Database хранит данные приложения (товары, 
 <AccordionGroup>
 <Accordion header="Контент и данные в одном месте">
 
-Тексты интерфейса вы объявляете в коде в виде [словарей](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/content_file.md). Товары, статьи и публикации пользователей меняются каждый день, поэтому хранить их в коде неудобно. Обычно для них используют отдельную CMS или собственную базу данных со своим процессом перевода.
+Тексты интерфейса вы объявляете в коде в виде [словарей](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/content_file.md). Товары, статьи и публикации пользователей меняются каждый день, поэтому хранить их в коде неудобно. Обычно для них используют отдельную Studio или собственную базу данных со своим процессом перевода.
 
-В Intlayer Database и то и другое находится в одном проекте с общими локалями, CMS, Auto Fill и ключом доступа.
+В Intlayer Database и то и другое находится в одном проекте с общими локалями, Studio, Auto Fill и ключом доступа.
 
 </Accordion>
 <Accordion header="Автоматический перевод">
@@ -141,7 +141,7 @@ export default config;
 </Step>
 <Step number={3} title="Настройте ключ доступа">
 
-Создайте ключ доступа в [Intlayer CMS](https://app.intlayer.org/projects#access-keys) и добавьте его в файл `.env`.
+Создайте ключ доступа в [Intlayer Studio](https://studio.intlayer.org/projects#access-keys) и добавьте его в файл `.env`.
 
 ```bash fileName=".env"
 INTLAYER_CLIENT_ID=your-client-id
@@ -169,7 +169,7 @@ yarn intlayer config push
 bun intlayer config push
 ```
 
-Добавьте `--dry-run`, чтобы просмотреть изменения без их применения. У каждого окружения CMS свои таблицы и данные.
+Добавьте `--dry-run`, чтобы просмотреть изменения без их применения. У каждого окружения Studio свои таблицы и данные.
 
 </Step>
 <Step number={5} title="Создайте клиент">
@@ -422,7 +422,7 @@ slug: translatable(z.string().regex(/^[a-z0-9-]+$/), { autoFill: false }),
 
 | Параметр `translatable()`                                 | Действие                                                                                      |
 | --------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `format` со значением `'text'`, `'markdown'` или `'html'` | Определяет редактор в CMS и инструкцию для ИИ                                                 |
+| `format` со значением `'text'`, `'markdown'` или `'html'` | Определяет редактор в Studio и инструкцию для ИИ                                              |
 | `autoFill: false`                                         | Отдельное значение для каждой локали, вводимое только вручную (например, локализованный слаг) |
 
 Если указан `locale`, переводимое поле имеет тип `string`. В противном случае это объект со значением для каждой локали.

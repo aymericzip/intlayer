@@ -1,15 +1,15 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 5
 title: "intlayer configuration : lire et pousser la config"
-description: "Utilisez la CLI Intlayer pour afficher votre configuration résolue et la pousser vers le CMS Intlayer, afin que le dashboard et votre projet restent synchronisés."
+description: "Utilisez la CLI Intlayer pour afficher votre configuration résolue et la pousser vers Intlayer Studio, afin que le dashboard et votre projet restent synchronisés."
 keywords:
   - Configuration
   - Config
   - CLI
   - Intlayer
-  - CMS
+  - Studio
 slugs:
   - doc
   - concept
@@ -63,7 +63,7 @@ bun x intlayer configuration get
 
 ## Pousser la Configuration
 
-La commande `configuration push` télécharge votre configuration vers le CMS et l'éditeur Intlayer. Cette étape est nécessaire pour permettre l'utilisation des dictionnaires distants dans l'éditeur visuel Intlayer.
+La commande `configuration push` télécharge votre configuration vers Studio et l'éditeur Intlayer. Cette étape est nécessaire pour permettre l'utilisation des dictionnaires distants dans l'éditeur visuel Intlayer.
 
 ```bash packageManager="npm"
 npx intlayer configuration push
@@ -95,7 +95,7 @@ bun x intlayer configuration push
 - **`--no-cache`** : Désactive le cache.
 - **`--ci`** : Exécute la commande dans chaque projet Intlayer du monorepo (ou uniquement le projet courant si lancée depuis son répertoire). Des identifiants par projet peuvent être injectés via `INTLAYER_PROJECT_CREDENTIALS`, un objet JSON associant chaque chemin de projet à `{ "clientId", "clientSecret" }`.
 
-En poussant la configuration, votre projet est entièrement intégré au CMS Intlayer, permettant une gestion fluide des dictionnaires entre les équipes.
+En poussant la configuration, votre projet est entièrement intégré à Intlayer Studio, permettant une gestion fluide des dictionnaires entre les équipes.
 
 ## Migrer la Configuration
 

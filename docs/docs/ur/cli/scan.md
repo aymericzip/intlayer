@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-11
-updatedAt: 2026-09-26
+updatedAt: 2026-12-20
 priority: 5
 title: ویب سائٹ اسکین کریں
 description: کسی بھی ویب سائٹ کے صفحے کے سائز کی پیمائش کرنے اور i18n/SEO کی صحت کا آڈٹ کرنے کے لیے Intlayer CLI اسکین کمانڈ استعمال کرنے کا طریقہ سیکھیں۔
@@ -154,30 +154,30 @@ Bundle locale weight:
 
 ## شناخت شدہ اسٹیک
 
-فریم ورکس، i18n لائبریریاں (Intlayer، i18next، react-i18next، next-i18next، next-intl، use-intl، react-intl، vue-i18n، @nuxtjs/i18n، Lingui، svelte-i18n، Paraglide، ngx-translate، Transloco، Polylang، WPML…)، ترجمہ کے انتظام کے سسٹمز (Crowdin، Phrase، Lokalise، locize، Transifex، Tolgee، Localazy، SimpleLocalize، Localizely، Smartling، Intlayer CMS) اور ترجمہ پراکسیز (Weglot، Localize، GTranslate…) کو HTML، لوڈ کردہ وسائل اور JavaScript بنڈلز سے شناخت کیا جاتا ہے۔ ڈیپ موڈ window گلوبل ویری ایبلز اور کوکیز کو بھی پڑھتا ہے۔
+فریم ورکس، i18n لائبریریاں (Intlayer، i18next، react-i18next، next-i18next، next-intl، use-intl، react-intl، vue-i18n، @nuxtjs/i18n، Lingui، svelte-i18n، Paraglide، ngx-translate، Transloco، Polylang، WPML…)، ترجمہ کے انتظام کے سسٹمز (Crowdin، Phrase، Lokalise، locize، Transifex، Tolgee، Localazy، SimpleLocalize، Localizely، Smartling، Intlayer Studio) اور ترجمہ پراکسیز (Weglot، Localize، GTranslate…) کو HTML، لوڈ کردہ وسائل اور JavaScript بنڈلز سے شناخت کیا جاتا ہے۔ ڈیپ موڈ window گلوبل ویری ایبلز اور کوکیز کو بھی پڑھتا ہے۔
 
 ## کیا چیک کیا جاتا ہے
 
-| چیک                             | تفصیل                                                                                                   | سکور کا وزن |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------- | ----------- |
-| `html lang`                     | `<html lang>` صفت موجود ہے اور ایک درست BCP 47 ٹیگ ہے                                                   | 9           |
-| `html dir`                      | دائیں سے بائیں لکھی جانے والی زبانوں کے لیے `dir="rtl"` سیٹ ہے (`ltr` ڈیفالٹ ہے)                        | 3           |
+| چیک                             | تفصیل                                                                                                  | سکور کا وزن |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------ | ----------- |
+| `html lang`                     | `<html lang>` صفت موجود ہے اور ایک درست BCP 47 ٹیگ ہے                                                  | 9           |
+| `html dir`                      | دائیں سے بائیں لکھی جانے والی زبانوں کے لیے `dir="rtl"` سیٹ ہے (`ltr` ڈیفالٹ ہے)                       | 3           |
 | `locale signals consistent`     | `<html lang>`، URL کی لوکل اور خود کی طرف اشارہ کرنے والا hreflang اندراج ایک دوسرے سے مطابقت رکھتے ہیں | 5           |
-| `og:locale`                     | `og:locale` سیٹ ہے اور `<html lang>` سے مطابقت رکھتا ہے                                                 | 3           |
-| `canonical`                     | ایک کینونیکل لنک موجود ہے اور کسی دوسرے لوکل ورژن کی طرف اشارہ نہیں کرتا                                | 10          |
-| `hreflang`                      | درست کوڈز، مطلق URLs، بغیر کسی نقل اور اپنے حوالے کے ساتھ hreflang ٹیگز موجود ہیں                       | 9           |
-| `x-default hreflang`            | ایک `x-default` hreflang متبادل موجود ہے                                                                | 7           |
-| `hreflang alternates link back` | متبادلات 200 کے ساتھ جواب دیتے ہیں، ری ڈائریکٹ نہیں ہوتے، واپس لنک دیتے ہیں اور زبان کا اعلان کرتے ہیں  | 8           |
-| `localized links`               | اندرونی لنکس صفحے کی لوکل کی طرف اشارہ کرتے ہیں                                                         | 8           |
-| `all links keep the locale`     | کوئی بھی اندرونی لنک لوکل کو تبدیل یا ختم نہیں کرتا                                                     | 6           |
-| `language switcher`             | دیگر لوکل ورژنز کے لیے کرال کے قابل `<a href>` لنکس موجود ہیں                                           | 6           |
-| `robots.txt present`            | `/robots.txt` ایک 200 جواب واپس کرتا ہے                                                                 | 10          |
+| `og:locale`                     | `og:locale` سیٹ ہے اور `<html lang>` سے مطابقت رکھتا ہے                                                | 3           |
+| `canonical`                     | ایک کینونیکل لنک موجود ہے اور کسی دوسرے لوکل ورژن کی طرف اشارہ نہیں کرتا                               | 10          |
+| `hreflang`                      | درست کوڈز، مطلق URLs، بغیر کسی نقل اور اپنے حوالے کے ساتھ hreflang ٹیگز موجود ہیں                      | 9           |
+| `x-default hreflang`            | ایک `x-default` hreflang متبادل موجود ہے                                                               | 7           |
+| `hreflang alternates link back` | متبادلات 200 کے ساتھ جواب دیتے ہیں، ری ڈائریکٹ نہیں ہوتے، واپس لنک دیتے ہیں اور زبان کا اعلان کرتے ہیں   | 8           |
+| `localized links`               | اندرونی لنکس صفحے کی لوکل کی طرف اشارہ کرتے ہیں                                                        | 8           |
+| `all links keep the locale`     | کوئی بھی اندرونی لنک لوکل کو تبدیل یا ختم نہیں کرتا                                                    | 6           |
+| `language switcher`             | دیگر لوکل ورژنز کے لیے کرال کے قابل `<a href>` لنکس موجود ہیں                                          | 6           |
+| `robots.txt present`            | `/robots.txt` ایک 200 جواب واپس کرتا ہے                                                                | 10          |
 | `robots.txt localized URLs`     | نہ تو سائٹ اور نہ ہی اس کے مقامی URLs گوگل بوٹ کے لیے بلاک ہیں                                          | 8           |
-| `sitemap present`               | سائٹ میپ مل گیا ہے (robots.txt میں `Sitemap:` ہدایات، `/sitemap.xml`، `/sitemap_index.xml`)             | 10          |
+| `sitemap present`               | سائٹ میپ مل گیا ہے (robots.txt میں `Sitemap:` ہدایات، `/sitemap.xml`، `/sitemap_index.xml`)            | 10          |
 | `sitemap locale coverage`       | ہر لوکل درج ہے، اور متبادلات والی اندراجات خود کو بھی درج کرتی ہیں                                      | 9           |
-| `sitemap alternates`            | سائٹ میپ میں `hreflang` متبادل لنکس شامل ہیں                                                            | 8           |
-| `sitemap x-default`             | سائٹ میپ میں ایک `x-default` hreflang شامل ہے                                                           | 7           |
-| `unused bundle content`         | مرکزی JS بنڈل دیگر لوکلز کے غیر ضروری ترجمے شامل نہیں کرتا                                              | 8           |
+| `sitemap alternates`            | سائٹ میپ میں `hreflang` متبادل لنکس شامل ہیں                                                           | 8           |
+| `sitemap x-default`             | سائٹ میپ میں ایک `x-default` hreflang شامل ہے                                                          | 7           |
+| `unused bundle content`         | مرکزی JS بنڈل دیگر لوکلز کے غیر ضروری ترجمے شامل نہیں کرتا                                             | 8           |
 
 انتباہ سے وزن کا نصف ملتا ہے۔ حتمی سکور تمام چلائے جانے والے چیکوں کا وزنی مجموعہ فیصد کے طور پر ہوتا ہے (0-100)۔ ناکام ہونے والے چیکس پہلے پائے جانے والے مسائل کو پرنٹ کرتے ہیں؛ مکمل تفصیلات کے لیے `--json` استعمال کریں۔
 

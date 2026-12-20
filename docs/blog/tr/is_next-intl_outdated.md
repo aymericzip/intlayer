@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-09-28
+updatedAt: 2026-12-20
 priority: 8
 title: next-intl 2026'da Güncelliğini Yitirdi mi?
 description: next-intl, Next.js App Router için varsayılan çözüm haline geldi. Ancak arka planda çalışma zamanı paket şişkinliği ve manuel ad alanı yükü taşımayı sürdürüyor.
@@ -321,9 +321,9 @@ Eksik çevirileri OpenAI, Anthropic, Mistral veya Gemini API anahtarlarınızla 
 
 **Kendi Sunucunuzda Barındırılabilir Görsel CMS:**
 
-Teknik olmayan ekiplerin Git ile entegre biçimde metin düzenlemesi için [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_CMS.md) kullanın.
+Teknik olmayan ekiplerin Git ile entegre biçimde metin düzenlemesi için [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md) kullanın.
 
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)
 
 **Özgür Açık Kaynak Lisansı:**
 

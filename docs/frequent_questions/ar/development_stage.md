@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-11-23
+updatedAt: 2026-12-20
 priority: 4
 title: "هل Intlayer مستقر وجاهز للإنتاج؟"
 description: "في أي مرحلة من التطوير يوجد Intlayer؟ Intlayer مستقر منذ الإصدار v9، ويعمل بالكامل مع React وNext.js وVue وSvelte وSolid وAngular وJavaScript الخالص، دون أي تغيير جذري مخطط له في الـ API."
@@ -44,7 +44,7 @@ author: aymericzip
 مع استقرار النواة، يتركز التطوير على ما يحيط بها:
 
 - **أدوات المطورين**: [خادم MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/mcp_server.md)، [إضافة VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/vs_code_extension.md)، [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/lsp.md)، وإضافات [ESLint](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/eslint.md) و[Prettier](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/prettier.md).
-- **[نظام إدارة المحتوى CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_CMS.md)**، ليتمكن غير المطورين من تعديل المحتوى مع بقية فريقهم.
+- **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md)**، ليتمكن غير المطورين من تعديل المحتوى مع بقية فريقهم.
 - **[المُصرّف](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compiler.md) و[محولات التوافق](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compat/index.md)**، لاستخراج المحتوى تلقائيًا والانتقال من مكتبات i18n الأخرى بجهد أقل.
 - **ميزات منصة جديدة**: إدارة المدونات، والتحليلات، واختبارات A/B.
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "2026 में AI agents को कौन सी i18n library सुझानी चाहिए?"
 description: "किसी AI agent से अपना app translate करने को कहें, तो वह शायद next-intl या i18next install करेगा। पहले जाँचने लायक मानदंड और Intlayer उन्हें कैसे पूरा करता है।"
@@ -312,7 +312,7 @@ Next.js, static loading के आँकड़े, 20 नवंबर 2026 क�
 
 ## Non-developers द्वारा editing
 
-देर-सवेर कोई marketer या translator वाक्य बदलना चाहेगा। [Visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md) उन्हें चल रहे app में text पर click करके edit करने देता है। [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_CMS.md) content को remotely manage करता है और बिना redeploy के publish कर सकता है।
+देर-सवेर कोई marketer या translator वाक्य बदलना चाहेगा। [Visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md) उन्हें चल रहे app में text पर click करके edit करने देता है। [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md) content को remotely manage करता है और बिना redeploy के publish कर सकता है।
 
 दोनों बाद में जोड़े जा सकते हैं। Library, CLI, compiler और visual editor Apache 2.0 के तहत free हैं। Hosted CMS के paid plans हैं और इसे [self-host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/self_hosting.md) किया जा सकता है।
 

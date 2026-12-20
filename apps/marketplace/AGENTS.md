@@ -1,6 +1,6 @@
 ## What
 
-Intlayer CMS dashboard. TanStack Start (SSR) + React. `https://app.intlayer.org`. Manages projects, dictionaries, environments, members, translations, access keys.
+Intlayer Marketplace. TanStack Start (SSR) + React. `https://marketplace.intlayer.org`.
 
 ## Commands
 

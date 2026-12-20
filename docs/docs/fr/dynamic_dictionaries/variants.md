@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-07
+updatedAt: 2026-12-20
 priority: 8
 title: "Variantes : tests A/B et contenus alternatifs"
 description: "Déclarez des alternatives de contenu nommées avec les variantes Intlayer pour tests A/B, bannières saisonnières, feature flags ou textes par utilisateur."
@@ -10,7 +10,7 @@ keywords:
   - Feature Flags
   - Contenu dynamique
   - Enregistrements dynamiques
-  - CMS
+  - Studio
   - Intlayer
   - Internationalisation
 slugs:
@@ -43,7 +43,7 @@ Une **variante** est un ensemble de fichiers de contenu qui partagent la même c
 La valeur `variant` peut prendre **deux formes** :
 
 - **Une chaîne**: une seule alternative nommée (tests A/B, bannières saisonnières, feature flags).
-- **Un objet**: un discriminant structuré adressé par un ensemble de champs (enregistrements de CMS, contenu propre à un utilisateur, tout contenu indexé par un identifiant opaque). L'objet entier constitue l'identité : le sélecteur doit fournir un objet **égal** pour résoudre l'entrée.
+- **Un objet**: un discriminant structuré adressé par un ensemble de champs (enregistrements de Studio, contenu propre à un utilisateur, tout contenu indexé par un identifiant opaque). L'objet entier constitue l'identité : le sélecteur doit fournir un objet **égal** pour résoudre l'entrée.
 
 > La forme objet remplace l'ancien champ `meta`. Partout où vous écriviez `meta: { id, … }`, écrivez `variant: { id, … }`, et sélectionnez-la avec `{ variant: { id, … } }`.
 
@@ -281,7 +281,7 @@ const content = useIntlayer("hero-banner", {
 
 ## Variantes objet (structurées)
 
-Une variante objet adresse le contenu par un ensemble arbitraire de paires clé-valeur déclarées dans le champ `variant`, permettant de modéliser des enregistrements de CMS, du contenu propre à un utilisateur ou tout contenu dont la clé est un identifiant opaque. L'**objet entier** constitue l'identité : le sélecteur doit fournir un objet égal pour que l'entrée soit résolue.
+Une variante objet adresse le contenu par un ensemble arbitraire de paires clé-valeur déclarées dans le champ `variant`, permettant de modéliser des enregistrements de Studio, du contenu propre à un utilisateur ou tout contenu dont la clé est un identifiant opaque. L'**objet entier** constitue l'identité : le sélecteur doit fournir un objet égal pour que l'entrée soit résolue.
 
 ```ts fileName="product.abc.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, type Dictionary } from "intlayer";
@@ -724,6 +724,6 @@ Voir [optimisation du bundle](https://github.com/aymericzip/intlayer/blob/main/d
 - Bannières saisonnières ou promotionnelles
 - Messages sous feature flag
 - Campagnes marketing spécifiques à une locale
-- Texte marketing par produit géré dans un CMS
+- Texte marketing par produit géré dans un Studio
 - Contenu propre à un utilisateur ou à un compte
 - Tout contenu indexé par un identifiant opaque à l'exécution

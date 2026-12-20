@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-12
-updatedAt: 2026-12-12
+updatedAt: 2026-12-20
 priority: 7
 title: Tentang Intlayer
 description: Intlayer adalah suite i18n open source untuk aplikasi JavaScript yang didirikan oleh Aymeric, berisi library i18n, CMS multibahasa, pemindai SEO, dan terjemahan AI. Gratis dan self-hosted.
@@ -35,7 +35,7 @@ Intlayer adalah solusi internasionalisasi (i18n) paling canggih untuk aplikasi J
 
 - **Library i18n** untuk setiap framework. Konten dideklarasikan dalam kamus dengan scope sendiri, di mana pun Anda mau di codebase, dan tipe TypeScript dihasilkan dari konten tersebut.
 - **Compiler** yang mengekstrak string yang di-hardcode di komponen, sehingga aplikasi yang sudah ada bisa diterjemahkan tanpa menulis ulang secara manual.
-- **[CMS](https://intlayer.org/cms) multibahasa** dengan editor visual. Editor mengubah teks langsung di halaman live, baik teks itu dikirim bersama kode maupun disimpan secara remote.
+- **[CMS](https://intlayer.org/studio) multibahasa** dengan editor visual. Editor mengubah teks langsung di halaman live, baik teks itu dikirim bersama kode maupun disimpan secara remote.
 - **Database konten** yang menyimpan kamus yang dikelola di CMS, sehingga konten bisa diubah setelah deploy.
 - **Pemindai**, termasuk [pemindai SEO i18n](https://intlayer.org/i18n-seo-scanner) gratis yang memeriksa tag hreflang, `html lang`, tautan canonical, sitemap, dan robots.txt.
 - **Alat pengembang**: CLI, ekstensi VS Code, server MCP untuk agen AI, ekstensi Chrome, dan aturan lint yang menandai string yang di-hardcode.

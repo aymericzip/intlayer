@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-10
-updatedAt: 2026-12-10
+updatedAt: 2026-12-20
 priority: 8
 title: "Cos'è un sistema di gestione delle traduzioni (TMS)? Guida 2027"
 description: "Cosa fa un sistema di gestione delle traduzioni, come fatturano i TMS, quali sono open source e quando un team di sviluppo che traduce con l'AI può farne a meno."
@@ -116,9 +116,9 @@ Uno strumento CAT (traduzione assistita dal computer) è l'editor in cui lavora 
 
 <Question title="Che differenza c'è tra un TMS e un CMS?">
 
-Un CMS gestisce contenuti: pagine, articoli, dati di prodotto, di solito prima in una sola lingua. Un TMS gestisce la traduzione di contenuti che vivono altrove. I CMS headless con localizzazione integrata, come il CMS di Intlayer, rendono meno netto il confine per i contenuti di un'app.
+Un CMS gestisce contenuti: pagine, articoli, dati di prodotto, di solito prima in una sola lingua. Un TMS gestisce la traduzione di contenuti che vivono altrove. I CMS headless con localizzazione integrata, come il Intlayer Studio, rendono meno netto il confine per i contenuti di un'app.
 
-- [CMS di Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_studio.md)
 
 </Question>
 

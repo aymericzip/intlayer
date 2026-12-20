@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-08
+updatedAt: 2026-12-20
 priority: 8
 title: "Treść z pliku: osadzanie plików zewnętrznych"
 description: "Osadzaj zewnętrzne pliki, jak markdown czy tekst, w słownikach Intlayer za pomocą funkcji file(), zsynchronizowane z plikiem źródłowym."
@@ -26,11 +26,11 @@ author: aymericzip
 
 # Zawartość pliku / Osadzanie plików w Intlayer
 
-W Intlayer funkcja `file` pozwala na osadzenie zawartości zewnętrznego pliku w słowniku. Takie podejście zapewnia, że Intlayer rozpoznaje plik źródłowy, umożliwiając płynną integrację z Intlayer Visual Editor i CMS.
+W Intlayer funkcja `file` pozwala na osadzenie zawartości zewnętrznego pliku w słowniku. Takie podejście zapewnia, że Intlayer rozpoznaje plik źródłowy, umożliwiając płynną integrację z Intlayer Visual Editor i Studio.
 
 ## Dlaczego używać `file` zamiast `import`, `require` lub `fs`?
 
-W przeciwieństwie do metod odczytu plików za pomocą `import`, `require` lub `fs`, użycie `file` wiąże plik ze słownikiem, co pozwala Intlayer śledzić i dynamicznie aktualizować treść podczas edycji pliku. W rezultacie użycie `file` zapewnia znacznie lepszą integrację z edytorem wizualnym Intlayer Visual Editor oraz systemem CMS.
+W przeciwieństwie do metod odczytu plików za pomocą `import`, `require` lub `fs`, użycie `file` wiąże plik ze słownikiem, co pozwala Intlayer śledzić i dynamicznie aktualizować treść podczas edycji pliku. W rezultacie użycie `file` zapewnia znacznie lepszą integrację z edytorem wizualnym Intlayer Visual Editor oraz systemem Studio.
 
 ## Konfiguracja zawartości pliku
 

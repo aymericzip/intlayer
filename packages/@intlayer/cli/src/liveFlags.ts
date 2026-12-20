@@ -21,14 +21,14 @@ const FILE_CHANGE_DEBOUNCE_MS = 50;
 
 export type LiveFlagSync = {
   /**
-   * Resolves the values (CMS values first when `pullFromBackend`), then
+   * Resolves the values (Studio values first when `pullFromBackend`), then
    * follows the edits of `flags.json` by hand.
    */
   start: (options: { pullFromBackend: boolean }) => Promise<void>;
-  /** Applies a value, rules or content changed in the CMS. */
+  /** Applies a value, rules or content changed in Studio. */
   applyFlagChange: (flag: FlagAPI) => Promise<void>;
   /**
-   * Forgets the rules and content of a flag deleted in the CMS. A declared
+   * Forgets the rules and content of a flag deleted in Studio. A declared
    * flag keeps its current value; a content flag is gone.
    */
   applyFlagDeletion: (flag: FlagAPI) => Promise<void>;
@@ -39,16 +39,16 @@ export type LiveFlagSync = {
 };
 
 /**
- * Feature flag side of `intlayer live`: values of the CMS, over those of
+ * Feature flag side of `intlayer live`: values of Studio, over those of
  * `.intlayer/flag/flags.json`, over the declared defaults. Held in memory:
  * nothing is written.
  *
- * Content flags created in the CMS (`content.<key>`, `table.<name>`) are
- * not declared in the configuration: their CMS value is served as is.
+ * Content flags created in Studio (`content.<key>`, `table.<name>`) are
+ * not declared in the configuration: their Studio value is served as is.
  *
  * @param configuration - The resolved Intlayer configuration.
  * @param onValuesChange - Called with the values each time they change.
- * @param onDefinitionsChange - Called with the CMS rules and content each
+ * @param onDefinitionsChange - Called with Studio rules and content each
  * time they change.
  */
 export const createLiveFlagSync = (
@@ -59,11 +59,11 @@ export const createLiveFlagSync = (
   const appLogger = getAppLogger(configuration);
   const declarations = configuration.flags ?? {};
   const hasFlags = Object.keys(declarations).length > 0;
-  /** Values set in the CMS, by key. */
+  /** Values set in Studio, by key. */
   const cmsValues: Record<string, unknown> = {};
-  /** Values of the content flags of the CMS (never declared), by key. */
+  /** Values of the content flags of Studio (never declared), by key. */
   const contentFlagValues = new Map<string, FlagValue>();
-  /** Rules and content set in the CMS, by key. */
+  /** Rules and content set in Studio, by key. */
   let cmsDefinitions: FlagDefinitions = {};
   let currentValues: FlagValues = {};
   let fileWatcher: FSWatcher | undefined;
@@ -90,7 +90,7 @@ export const createLiveFlagSync = (
     onValuesChange(nextValues);
   };
 
-  /** Records the rules and content of a CMS flag. */
+  /** Records the rules and content of a Studio flag. */
   const setDefinition = (flag: FlagAPI) => {
     const definition =
       flag.kind === 'content' || declarations[flag.key]
@@ -109,7 +109,7 @@ export const createLiveFlagSync = (
     onDefinitionsChange(cmsDefinitions);
   };
 
-  /** Keeps the CMS value of a flag: declared, or a content flag. */
+  /** Keeps Studio value of a flag: declared, or a content flag. */
   const setCMSValue = (flag: FlagAPI) => {
     if (flag.kind === 'content') {
       contentFlagValues.set(flag.key, flag.value);
@@ -165,7 +165,7 @@ export const createLiveFlagSync = (
           }
         } catch (error) {
           appLogger(
-            `Failed to fetch the feature flags of the CMS, serving ${basename(getFlagValuesPath(configuration))}: ${String(error)}`,
+            `Failed to fetch the feature flags of Studio, serving ${basename(getFlagValuesPath(configuration))}: ${String(error)}`,
             { level: 'warn' }
           );
         }
@@ -181,7 +181,7 @@ export const createLiveFlagSync = (
     applyFlagChange: async (flag) => {
       if (flag.kind !== 'content' && !declarations[flag.key]) {
         appLogger(
-          `Feature flag ${colorizeKey(flag.key)} changed in the CMS but is not declared in the configuration: ignored`,
+          `Feature flag ${colorizeKey(flag.key)} changed in Studio but is not declared in the configuration: ignored`,
           { isVerbose: true }
         );
         return;

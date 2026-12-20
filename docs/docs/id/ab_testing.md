@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-17
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "A/B Testing: eksperimen konten dengan feature flag"
 description: "Jalankan uji A/B pada konten Anda dengan Intlayer: deklarasikan eksperimen di intlayer.config.ts dan sajikan satu varian kamus per lengan di React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit, atau vanilla JS, tanpa flicker atau hydration mismatch."
@@ -314,7 +314,7 @@ Pengunjung mendapat id baru, sehingga bisa masuk ke lengan lain. Hal yang sama b
 Ya. Setiap eksperimen membagi pengunjung secara mandiri, jadi lengan di satu eksperimen tidak menunjukkan apa pun tentang lengan di eksperimen lain.
 
 </Question>
-<Question title="Bisakah saya memulai atau menghentikan eksperimen dari CMS?">
+<Question title="Bisakah saya memulai atau menghentikan eksperimen dari Studio?">
 
 Ya, dari halaman **Experiments** di dashboard. Aplikasi Anda menerima perubahan melalui [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/live-sync.md) (`intlayer live`), tanpa rebuild. Eksperimen dari dashboard diterapkan sebelum aturan di `intlayer.config.ts`. Tanpa `intlayer live`, `intlayer build` berikutnya dengan access key yang menerapkannya.
 

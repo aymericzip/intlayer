@@ -1,13 +1,13 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
-title: 라이브 동기화 | CMS 콘텐츠 변경 사항을 실시간으로 반영
-description: 재빌드나 재배포 없이 Intlayer CMS 콘텐츠 변경 사항을 앱에 실시간으로 반영하세요.
+title: 라이브 동기화 | Studio 콘텐츠 변경 사항을 실시간으로 반영
+description: 재빌드나 재배포 없이 Intlayer Studio 콘텐츠 변경 사항을 앱에 실시간으로 반영하세요.
 keywords:
   - 라이브 동기화
   - Live Sync
-  - CMS
+  - Studio
   - 비주얼 에디터
   - 국제화
   - 문서
@@ -38,9 +38,9 @@ author: aymericzip
 
 # 라이브 동기화
 
-Live Sync는 [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_CMS.md)의 변경 사항을 rebuild나 재배포 없이 실행 중인 앱에 적용합니다. 열려 있는 페이지는 새로고침 없이 업데이트되고, 서버는 새 콘텐츠를 렌더링합니다.
+Live Sync는 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)의 변경 사항을 rebuild나 재배포 없이 실행 중인 앱에 적용합니다. 열려 있는 페이지는 새로고침 없이 업데이트되고, 서버는 새 콘텐츠를 렌더링합니다.
 
-앱은 build 시점의 콘텐츠를 유지합니다. `intlayer live`는 그 옆에서 실행되며 CMS 변경 사항을 메모리에 보관하고, build 이후 변경된 딕셔너리만 제공합니다. `.intlayer`에는 쓰지 않으므로 읽기 전용 컨테이너에서도 동작합니다.
+앱은 build 시점의 콘텐츠를 유지합니다. `intlayer live`는 그 옆에서 실행되며 Studio 변경 사항을 메모리에 보관하고, build 이후 변경된 딕셔너리만 제공합니다. `.intlayer`에는 쓰지 않으므로 읽기 전용 컨테이너에서도 동작합니다.
 
 ## 목차
 
@@ -56,7 +56,7 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   auth: {
-    // CMS 변경 사항을 받기 위한 프로젝트의 액세스 키
+    // Studio 변경 사항을 받기 위한 프로젝트의 액세스 키
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
@@ -160,9 +160,9 @@ liveSync: {
 로컬 `liveSync.url`이 수신 포트를 가리키지 않으면(예: `intlayer live 3000:4143`에서 `http://localhost:4000`) `intlayer live`는 시작할 때 중단됩니다. 공개 URL의 포트가 다른 리버스 프록시 뒤에서는 `liveSync.port`를 `intlayer live`가 수신하는 포트로 설정하세요.
 
 </Step>
-<Step number={3} title="CMS에서 딕셔너리 편집하기">
+<Step number={3} title="Studio에서 딕셔너리 편집하기">
 
-앱을 열고 CMS에서 변경 사항을 저장하세요. 이 딕셔너리를 표시하는 컴포넌트가 몇 초 안에 업데이트됩니다.
+앱을 열고 Studio에서 변경 사항을 저장하세요. 이 딕셔너리를 표시하는 컴포넌트가 몇 초 안에 업데이트됩니다.
 
 </Step>
 </Steps>
@@ -170,7 +170,7 @@ liveSync: {
 ## 콘텐츠가 업데이트되는 방식
 
 ```
-Intlayer CMS ──▶ intlayer live (in memory)
+Intlayer Studio ──▶ intlayer live (in memory)
                    ├── /_intlayer/events ──▶ browsers
                    └── /_intlayer/state ───▶ your server, React Native
 ```
@@ -189,7 +189,7 @@ Intlayer CMS ──▶ intlayer live (in memory)
 | Astro 페이지, loader, API 라우트(`getIntlayer`)           | 새 콘텐츠를 읽습니다.                                                                              | island는 위의 각 프레임워크를 따릅니다.                      |
 | React Native                                              | 없음.                                                                                              | 새 콘텐츠를 표시합니다.                                      |
 
-[Feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/feature_flags.md)도 같은 연결을 사용합니다. Live Sync가 없어도 액세스 키가 설정되어 있으면 `intlayer build`가 CMS의 flag 값과 실험을 포함합니다.
+[Feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/feature_flags.md)도 같은 연결을 사용합니다. Live Sync가 없어도 액세스 키가 설정되어 있으면 `intlayer build`가 Studio의 flag 값과 실험을 포함합니다.
 
 ## Live Sync 배포하기
 
@@ -206,7 +206,7 @@ Intlayer CMS ──▶ intlayer live (in memory)
 </Step>
 <Step number={3} title="Intlayer 백엔드에 접근할 수 있게 하기">
 
-`intlayer live`는 CMS 변경 사항을 받기 위해 `cms.backendURL`(기본값 `https://back.intlayer.org`)에 대한 HTTPS 연결을 열어 둡니다. 이 아웃바운드 연결을 허용하세요.
+`intlayer live`는 Studio 변경 사항을 받기 위해 `cms.backendURL`(기본값 `https://back.intlayer.org`)에 대한 HTTPS 연결을 열어 둡니다. 이 아웃바운드 연결을 허용하세요.
 
 </Step>
 </Steps>
@@ -216,7 +216,7 @@ Intlayer CMS ──▶ intlayer live (in memory)
 - build 시점에 렌더링되는(정적) Next.js 페이지는 Server Components에서 build 시점의 콘텐츠를 유지합니다. 변경 사항을 표시하려면 동적으로 만드세요. 클라이언트 컴포넌트는 모든 페이지에서 업데이트됩니다.
 - 사이트와 다른 origin에 있는 `liveSync.url`은 보안 정책(CSP)의 `connect-src`에서 허용되어야 합니다.
 - `intlayer live`에 연결할 수 없으면 열려 있는 페이지는 마지막으로 받은 콘텐츠를 유지하고 스스로 다시 연결합니다.
-- `/_intlayer` 라우트는 공개되어 있으며 읽기 전용입니다. 콘텐츠와 flag는 쓰기 권한이 있는 계정이나 액세스 키로 CMS에서만 변경됩니다. `clientSecret`은 브라우저에 절대 전달되지 않습니다.
+- `/_intlayer` 라우트는 공개되어 있으며 읽기 전용입니다. 콘텐츠와 flag는 쓰기 권한이 있는 계정이나 액세스 키로 Studio에서만 변경됩니다. `clientSecret`은 브라우저에 절대 전달되지 않습니다.
 - 방문자는 제공되는 모든 flag와 사전을 읽을 수 있습니다. 비밀 정보를 절대 넣지 말고, 권한은 flag가 아니라 서버에서 확인하세요.
 
 ## FAQ
@@ -225,7 +225,7 @@ Intlayer CMS ──▶ intlayer live (in memory)
 
 <Question title="intlayer live는 .intlayer 폴더에 쓰나요?">
 
-아니요. 시작할 때 `.intlayer`를 읽고 CMS 변경 사항을 메모리에 보관합니다. 컨테이너에서 읽기 전용으로 마운트할 수 있습니다.
+아니요. 시작할 때 `.intlayer`를 읽고 Studio 변경 사항을 메모리에 보관합니다. 컨테이너에서 읽기 전용으로 마운트할 수 있습니다.
 
 </Question>
 <Question title="Live Sync 때문에 페이지가 느려지나요?">
@@ -235,7 +235,7 @@ Intlayer CMS ──▶ intlayer live (in memory)
 </Question>
 <Question title="importMode: 'fetch'가 필요한가요?">
 
-아니요. 모든 import 모드가 CMS 변경 사항을 따라갑니다.
+아니요. 모든 import 모드가 Studio 변경 사항을 따라갑니다.
 
 </Question>
 
@@ -243,7 +243,7 @@ Intlayer CMS ──▶ intlayer live (in memory)
 
 ## 유용한 링크
 
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)
 - [Intlayer 비주얼 에디터](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_visual_editor.md)
 - [구성 참조](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md)
 - [자체 호스팅 가이드](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/self_hosting.md)

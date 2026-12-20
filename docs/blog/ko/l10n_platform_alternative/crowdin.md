@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-18
-updatedAt: 2026-12-10
+updatedAt: 2026-12-20
 priority: 8
 title: "JavaScript 앱을 위한 오픈소스 Crowdin 대안"
 description: "더 저렴한 Crowdin 대안을 찾고 있나요? Intlayer는 오픈소스이고, 무료로 셀프 호스팅할 수 있으며, 자신의 AI 키로 번역합니다. 가격, 한계, 마이그레이션."
@@ -190,5 +190,5 @@ JavaScript 앱이라면 셀프 호스팅 Intlayer는 무료이고 사용량 제�
 - [Phrase 대안](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ko/l10n_platform_alternative/phrase.md)
 - [Lokalise 대안](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ko/l10n_platform_alternative/Lokalise.md)
 - [CI/CD에서 번역 자동화하기](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ko/i18n_in_ci_cd_pipelines.md)
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)
 - [React를 위한 최고의 i18n 라이브러리](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ko/how_to_pick_react_i18n_library.md)

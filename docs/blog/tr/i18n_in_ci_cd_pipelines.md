@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Hatalı Metinler Göndermeden CI/CD'de Çevirileri Otomatikleştirmek"
 description: i18n'i otomatikleştirebileceğiniz üç yer, pre-push, pull request ve çalışma zamanı. Bir derlemeyi kapsam üzerinden nasıl denetleyeceğinizi, güvenle otomatik dolduracağınızı ve sonsuz CI döngülerinden nasıl kaçınacağınızı öğrenin.
@@ -216,9 +216,9 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-Bu, geliştirici olmayan ekiplerin içeriğe sahip olduğu durumlar için uygundur. Bu bir ödünleşimdir: editör özerkliği kazanırsınız ve git checkout'un uygulamanın neyi render ettiğini tam olarak tanımlaması özelliğini kaybedersiniz. Ayrıntılar [CMS dokümantasyonunda](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_CMS.md).
+Bu, geliştirici olmayan ekiplerin içeriğe sahip olduğu durumlar için uygundur. Bu bir ödünleşimdir: editör özerkliği kazanırsınız ve git checkout'un uygulamanın neyi render ettiğini tam olarak tanımlaması özelliğini kaybedersiniz. Ayrıntılar [CMS dokümantasyonunda](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md).
 
-- [CMS dokümantasyonunda](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_CMS.md)
+- [CMS dokümantasyonunda](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)
 
 `clientSecret`'ın sunucu tarafı bir kimlik bilgisi olduğunu unutmayın. CI sırlarında ve sunucu ortamınızda bulunmalıdır, istemci paketine ulaşan hiçbir şeyde yer almamalıdır.
 

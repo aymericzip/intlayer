@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-30
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Docker से Intlayer सेल्फ-होस्ट करें"
 description: "Intlayer को अपने इंफ्रास्ट्रक्चर पर चलाएँ: डेस्कटॉप ऐप, ऑल-इन-वन Docker कंटेनर या Docker Compose स्टैक, बिना क्लाउड अकाउंट के।"
@@ -10,7 +10,7 @@ keywords:
   - Docker Compose
   - डेस्कटॉप ऐप
   - Intlayer
-  - CMS
+  - Studio
   - इंस्टॉलेशन
   - इंफ्रास्ट्रक्चर
 slugs:
@@ -51,7 +51,7 @@ Intlayer आपके अपने बुनियादी ढांचे प�
 <Tabs group="mode">
 <Tab label="डेस्कटॉप ऐप" value="desktop">
 
-Tauri के साथ निर्मित एक नेटिव एप्लिकेशन के रूप में Intlayer डैशबोर्ड। यह Intlayer Cloud (`https://app.intlayer.org`) में साइन इन करता है, इसलिए कुछ भी होस्ट करने की आवश्यकता नहीं है। जब आप ब्राउज़र टैब के बजाय स्थानीय क्लाइंट चाहते हैं तो यह सही विकल्प है।
+Tauri के साथ निर्मित एक नेटिव एप्लिकेशन के रूप में Intlayer Studio। यह Intlayer Cloud (`https://studio.intlayer.org`) में साइन इन करता है, इसलिए कुछ भी होस्ट करने की आवश्यकता नहीं है। जब आप ब्राउज़र टैब के बजाय स्थानीय क्लाइंट चाहते हैं तो यह सही विकल्प है।
 
 ### इंस्टॉल करें
 
@@ -110,7 +110,7 @@ npx intlayer init infra --mode desktop
 
 | सेवा         | होस्ट पोर्ट     | उद्देश्य                                                          |
 | ----------- | ------------- | -------------------------------------------------------------- |
-| **app**     | `3000`        | डैशबोर्ड (CMS UI)                                                |
+| **app**     | `3000`        | डैशबोर्ड (Studio)                                                |
 | **backend** | `3100`        | REST API (`/health` एंडपॉइंट)                                    |
 | **mongo**   | आंतरिक         | MongoDB 8, एकल-नोड प्रतिकृति सेट `rs0`                            |
 | **redis**   | आंतरिक         | कार्य कतारें (BullMQ) और कैशिंग                                     |
@@ -159,7 +159,7 @@ npx intlayer init infra --mode docker
 
 इंस्टॉलर निम्नलिखित पूछता है (किसी सुझाव को स्वीकार करने के लिए Enter दबाएँ, हर उत्तर को बाद में फ़ाइल में बदला जा सकता है):
 
-- वह **डोमेन** जिस पर Intlayer सर्व किया जाता है। `localhost` पर बने रहने के लिए इसे खाली छोड़ दें। `example.org` जैसे डोमेन के साथ, यह डैशबोर्ड के लिए `https://cms.example.org` और API के लिए `https://back.example.org` सुझाता है, और `DOMAIN`, `APP_URL` तथा `BACKEND_URL` लिखता है। आगे के चरणों के लिए [कस्टम डोमेन](#कस्टम-डोमेन) देखें।
+- वह **डोमेन** जिस पर Intlayer सर्व किया जाता है। `localhost` पर बने रहने के लिए इसे खाली छोड़ दें। `example.org` जैसे डोमेन के साथ, यह डैशबोर्ड के लिए `https://studio.example.org` और API के लिए `https://back.example.org` सुझाता है, और `DOMAIN`, `APP_URL` तथा `BACKEND_URL` लिखता है। आगे के चरणों के लिए [कस्टम डोमेन](#कस्टम-डोमेन) देखें।
 - **मेलर**: Resend (API कुंजी) या एक SMTP रिले (होस्ट, पोर्ट, क्रेडेंशियल), साथ ही प्रेषक का पता। इसे छोड़ा जा सकता है और बाद में हाथ से किया जा सकता है।
 - AI सुविधाओं के लिए एक वैकल्पिक **OpenAI API कुंजी**।
 
@@ -444,7 +444,7 @@ Compose `app` सेवा अतिरिक्त रूप से `INTLAYER_B
 
    ```sh fileName="intlayer.env"
    DOMAIN=example.org                          # cookie domain, parent of the hosts below
-   APP_URL=https://cms.example.org
+   APP_URL=https://studio.example.org
    BACKEND_URL=https://back.example.org
    ```
 
@@ -457,14 +457,14 @@ Compose `app` सेवा अतिरिक्त रूप से `INTLAYER_B
    # All-in-one
    docker build -f docker/selfhost/Dockerfile \
      --build-arg VITE_DOMAIN=example.org \
-     --build-arg VITE_SITE_URL=https://cms.example.org \
-     --build-arg VITE_IDE_URL=https://cms.example.org \
+     --build-arg VITE_SITE_URL=https://studio.example.org \
+     --build-arg VITE_IDE_URL=https://studio.example.org \
      --build-arg VITE_BACKEND_URL=https://back.example.org \
      -t intlayer/cms-all:custom \
      https://github.com/aymericzip/intlayer.git#main
    ```
 
-फिर कंटेनर के सामने TLS के साथ एक रिवर्स प्रॉक्सी लगाएँ: `cms.example.org` → पोर्ट `3000`, `back.example.org` → `3100`। दोनों होस्ट को `DOMAIN` प्रत्यय साझा करना होगा, क्योंकि सेशन कुकी उसी तक सीमित है।
+फिर कंटेनर के सामने TLS के साथ एक रिवर्स प्रॉक्सी लगाएँ: `studio.example.org` → पोर्ट `3000`, `back.example.org` → `3100`। दोनों होस्ट को `DOMAIN` प्रत्यय साझा करना होगा, क्योंकि सेशन कुकी उसी तक सीमित है।
 
 ### वैकल्पिक (अनुपस्थित होने पर सुविधाएं सुचारू रूप से कार्य करती हैं)
 
@@ -553,8 +553,8 @@ const config: IntlayerConfig = {
   },
   cms: {
     /**
-     * URL of the self-hosted CMS dashboard.
-     * Default: https://app.intlayer.org
+     * URL of the self-hosted Studio.
+     * Default: https://studio.intlayer.org
      */
     url: process.env.INTLAYER_CMS_URL, // e.g. http://localhost:3000
 
@@ -610,9 +610,9 @@ const { data: dictionaries } = await dictionaryEndpoint(cms).getDictionaries();
 
 ## उपयोगी लिंक्स
 
-- [Intlayer CMS दस्तावेज़](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md)
 - [कॉन्फ़िगरेशन संदर्भ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md)
-- [CMS SDK: `@intlayer/api`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_CMS.md#programmatic-access-with-the-intlayerapi-sdk)
+- [Studio SDK: `@intlayer/api`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md#programmatic-access-with-the-intlayerapi-sdk)
 - [डेस्कटॉप ऐप रिलीज़](https://github.com/aymericzip/intlayer/releases/latest)
 - Docker Hub: [`intlayer/cms-all`](https://hub.docker.com/r/intlayer/cms-all), [`intlayer/cms-frontend`](https://hub.docker.com/r/intlayer/cms-frontend), [`intlayer/cms-backend`](https://hub.docker.com/r/intlayer/cms-backend), GHCR मिरर: `ghcr.io/aymericzip/intlayer/`
 - [`docker/selfhost/`](https://github.com/aymericzip/intlayer/tree/main/docker/selfhost): Dockerfile, `docker-compose.yml`, `.env.template`

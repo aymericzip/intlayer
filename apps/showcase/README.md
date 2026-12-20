@@ -18,7 +18,7 @@
   <a href="https://intlayer.org/doc/concept/content" rel="">Docs</a> •
   <a href="https://intlayer.org/doc/environment/nextjs" rel="">Next.js</a> •
   <a href="https://intlayer.org/doc/environment/vite-and-react" rel="">React + Vite</a> •
-  <a href="https://intlayer.org/doc/concept/cms" rel="">CMS</a> •
+  <a href="https://intlayer.org/doc/concept/studio" rel="">Studio</a> •
   <a href="https://discord.gg/7uxamYVeCk" rel="noopener noreferrer nofollow">Discord</a>
 </p>
 <p align="center" style="margin-top:15px;">

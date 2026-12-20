@@ -2,11 +2,11 @@
 createdAt: 2024-08-11
 updatedAt: 2026-09-27
 priority: 5
-title: "intlayer live: Sync CMS Content at Runtime"
-description: "Use Intlayer Live Sync to push content changes made in the CMS to your running application without rebuilding or redeploying it."
+title: "intlayer live: Sync Studio Content at Runtime"
+description: "Use Intlayer Live Sync to push content changes made in Studio to your running application without rebuilding or redeploying it."
 keywords:
   - Live Sync
-  - CMS
+  - Studio
   - Runtime
   - CLI
   - Intlayer
@@ -20,9 +20,9 @@ author: aymericzip
 
 # Live Sync commands
 
-Live Sync lets your app reflect CMS content changes at runtime. No rebuild or redeploy required. When enabled, updates are streamed to a Live Sync server that refreshes the dictionaries your application reads. See [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_CMS.md) for more details.
+Live Sync lets your app reflect Studio content changes at runtime. No rebuild or redeploy required. When enabled, updates are streamed to a Live Sync server that refreshes the dictionaries your application reads. See [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md) for more details.
 
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md)
 
 ```json fileName="package.json"
 "scripts": {

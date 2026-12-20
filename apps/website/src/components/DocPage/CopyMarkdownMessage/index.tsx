@@ -4,7 +4,7 @@ import { type FC, useRef } from 'react';
 import { useIntlayer } from 'react-intlayer';
 
 type CopyMarkdownMessageProps = {
-  /** Address serving the page's markdown source, e.g. `/doc/concept/cms.md`. */
+  /** Address serving the page's markdown source, e.g. `/doc/concept/studio.md`. */
   markdownUrl: string;
 };
 

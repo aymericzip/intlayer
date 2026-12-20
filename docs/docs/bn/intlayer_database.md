@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-13
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Intlayer Database-এ AI দিয়ে অনূদিত বহুভাষিক টেবিল"
 description: "Zod দিয়ে টাইপ নির্ধারণ করে টেবিলে পণ্য, নিবন্ধ ও ব্যবহারকারীর কনটেন্ট রাখুন। Auto Fill বহুভাষিক ফিল্ড অনুবাদ করে। ব্যবহারকারীরা ব্রাউজার বা React Native অ্যাপ থেকে নিজের রেকর্ড সম্পাদনা করতে পারেন।"
@@ -12,7 +12,7 @@ keywords:
   - ব্যবহারকারীর নিজস্ব রেকর্ড
   - A/B পরীক্ষা
   - Zod
-  - CMS
+  - Studio
   - Intlayer
 slugs:
   - doc
@@ -27,7 +27,7 @@ author: aymericzip
 
 # Intlayer Database
 
-Intlayer Database আপনার অ্যাপের পণ্য, নিবন্ধ ও রেস্তোরাঁর পেজের মতো ডেটা নির্দিষ্ট টাইপের টেবিলে রাখে। [Auto Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/autoFill.md) বহুভাষিক ফিল্ড অনুবাদ করে। `intlayer.config.ts` ফাইলে Zod দিয়ে টেবিল ঘোষণা করুন, `@intlayer/db` ক্লায়েন্ট দিয়ে পড়ুন ও লিখুন এবং [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/bn/intlayer_CMS.md) থেকে সম্পাদনা করুন।
+Intlayer Database আপনার অ্যাপের পণ্য, নিবন্ধ ও রেস্তোরাঁর পেজের মতো ডেটা নির্দিষ্ট টাইপের টেবিলে রাখে। [Auto Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/autoFill.md) বহুভাষিক ফিল্ড অনুবাদ করে। `intlayer.config.ts` ফাইলে Zod দিয়ে টেবিল ঘোষণা করুন, `@intlayer/db` ক্লায়েন্ট দিয়ে পড়ুন ও লিখুন এবং [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/bn/intlayer_studio.md) থেকে সম্পাদনা করুন।
 
 > Intlayer Database এখন প্রিভিউ পর্যায়ে আছে। `@intlayer/db` এখনও npm-এ প্রকাশিত হয়নি এবং এর API বদলাতে পারে।
 
@@ -40,9 +40,9 @@ Intlayer Database আপনার অ্যাপের পণ্য, নিব�
 <AccordionGroup>
 <Accordion header="কনটেন্ট আর ডেটা একই জায়গায়">
 
-ইন্টারফেসের লেখা কোডে [ডিকশনারি](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/content_file.md) হিসেবে ঘোষণা করেন। পণ্য, নিবন্ধ ও ব্যবহারকারীর পোস্ট প্রতিদিন বদলায় বলে কোডে রাখা সুবিধাজনক নয়। সাধারণত এগুলো আলাদা CMS বা নিজস্ব ডেটাবেসে রাখতে হয় এবং অনুবাদের ব্যবস্থাও আলাদা হয়।
+ইন্টারফেসের লেখা কোডে [ডিকশনারি](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/content_file.md) হিসেবে ঘোষণা করেন। পণ্য, নিবন্ধ ও ব্যবহারকারীর পোস্ট প্রতিদিন বদলায় বলে কোডে রাখা সুবিধাজনক নয়। সাধারণত এগুলো আলাদা Studio বা নিজস্ব ডেটাবেসে রাখতে হয় এবং অনুবাদের ব্যবস্থাও আলাদা হয়।
 
-Intlayer Database-এ দুটোই একই প্রোজেক্টের লোকেল, CMS, Auto Fill ও অ্যাক্সেস কী ব্যবহার করে।
+Intlayer Database-এ দুটোই একই প্রোজেক্টের লোকেল, Studio, Auto Fill ও অ্যাক্সেস কী ব্যবহার করে।
 
 </Accordion>
 <Accordion header="স্বয়ংক্রিয় অনুবাদ">
@@ -141,7 +141,7 @@ export default config;
 </Step>
 <Step number={3} title="অ্যাক্সেস কী সেট করুন">
 
-[Intlayer CMS](https://app.intlayer.org/projects#access-keys) থেকে অ্যাক্সেস কী তৈরি করে `.env` ফাইলে যোগ করুন।
+[Intlayer Studio](https://studio.intlayer.org/projects#access-keys) থেকে অ্যাক্সেস কী তৈরি করে `.env` ফাইলে যোগ করুন।
 
 ```bash fileName=".env"
 INTLAYER_CLIENT_ID=your-client-id
@@ -169,7 +169,7 @@ yarn intlayer config push
 bun intlayer config push
 ```
 
-পরিবর্তন প্রয়োগ না করে দেখতে `--dry-run` যোগ করুন। CMS-এর প্রতিটি এনভায়রনমেন্টের টেবিল ও ডেটা আলাদা।
+পরিবর্তন প্রয়োগ না করে দেখতে `--dry-run` যোগ করুন। Studio-এর প্রতিটি এনভায়রনমেন্টের টেবিল ও ডেটা আলাদা।
 
 </Step>
 <Step number={5} title="ক্লায়েন্ট তৈরি করুন">
@@ -422,7 +422,7 @@ slug: translatable(z.string().regex(/^[a-z0-9-]+$/), { autoFill: false }),
 
 | `translatable()`-এর অপশন                          | কাজ                                        |
 | ------------------------------------------------- | ----------------------------------------- |
-| `format` হিসেবে `'text'`, `'markdown'` বা `'html'` | CMS-এর এডিটর ও AI-কে দেওয়া নির্দেশ          |
+| `format` হিসেবে `'text'`, `'markdown'` বা `'html'` | Studio-এর এডিটর ও AI-কে দেওয়া নির্দেশ       |
 | `autoFill: false`                                 | প্রতি লোকেলে শুধু হাতে লেখা মান, যেমন স্থানীয় স্লাগ |
 
 `locale` দিলে অনুবাদযোগ্য ফিল্ডের টাইপ `string`। না দিলে প্রতি লোকেলের জন্য একটি করে মানসহ অবজেক্ট পাওয়া যায়।

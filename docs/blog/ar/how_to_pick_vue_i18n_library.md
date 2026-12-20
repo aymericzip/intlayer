@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-16
-updatedAt: 2026-12-10
+updatedAt: 2026-12-20
 priority: 8
 title: "أفضل مكتبة Vue i18n وNuxt i18n في 2027"
 description: "مقارنة vue-i18n و@nuxtjs/i18n وfluent-vue وTolgee وParaglide وIntlayer لـ Vue 3 وNuxt: حجم الـ bundle، وأنواع المفاتيح، وSSR، مع بيانات benchmark."
@@ -469,14 +469,14 @@ const { title, items } = useIntlayer("cart-summary");
 
 **تجربة المطوّر.**
 
-ابحث عن [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/lsp.md) أو [إضافة VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/vs_code_extension.md) تعرض الترجمات عند الـ hover، و[CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/index.md) لملء المحتوى واختباره، و[compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compiler.md) يستخرج الـ strings المكتوبة مباشرة في الكود، وطريقة تتيح لغير المطورين تعديل المحتوى ([المحرر المرئي](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md) أو [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_CMS.md)) دون pull request.
+ابحث عن [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/lsp.md) أو [إضافة VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/vs_code_extension.md) تعرض الترجمات عند الـ hover، و[CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/index.md) لملء المحتوى واختباره، و[compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compiler.md) يستخرج الـ strings المكتوبة مباشرة في الكود، وطريقة تتيح لغير المطورين تعديل المحتوى ([المحرر المرئي](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md) أو [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md)) دون pull request.
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/lsp.md)
 - [إضافة VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/vs_code_extension.md)
 - [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/index.md)
 - [compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compiler.md)
 - [المحرر المرئي](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md)
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_CMS.md)
+- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md)
 
 ## الأسئلة الشائعة
 

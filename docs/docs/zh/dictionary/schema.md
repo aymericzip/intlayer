@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-25
-updatedAt: 2026-11-25
+updatedAt: 2026-12-20
 priority: 8
 title: "使用 Schema 校验字典 (Zod)"
 description: "在 intlayer.config.ts 中声明 Zod schema 并将其关联到字典，在构建时校验每个 locale，并在编辑器中为内容提供类型。"
@@ -33,7 +33,7 @@ Schema 描述了字典内容的预期结构。你只需在 `intlayer.config.ts` 
 - 在构建字典时针对每个 locale **校验**字典，并报告每个问题所在的 locale 和字段路径。
 - 在编辑器中为字典内容**提供类型**，让缺失或类型错误的字段在构建之前就被发现。
 
-当多个字典需要共享相同结构（SEO 元数据、商品卡片、类 CMS 条目），或者内容需要满足 TypeScript 无法表达的约束（例如每条翻译的最大长度）时，Schema 非常有用。
+当多个字典需要共享相同结构（SEO 元数据、商品卡片、类 Studio 条目），或者内容需要满足 TypeScript 无法表达的约束（例如每条翻译的最大长度）时，Schema 非常有用。
 
 <AccordionGroup>
 <Accordion header="Markdown 前置元数据">
@@ -208,7 +208,7 @@ export default productCardContent;
 
 - **缺失的翻译**：在默认的 `strictMode` 下，缺失的翻译会在校验前回退到默认 locale。在 `strictMode: "strict"` 下，缺失的翻译会导致必填字段校验失败。
 - **其他内容节点**：`enu()`、`plural()`、`cond()`、`gender()`、`select()` 和 `insert()` 会被解析为函数，`md()` 或 `html()` 会被解析为节点。请使用 `z.any()` 声明这些字段，并将约束放在解析为普通值的字段上。
-- **不会被校验**：由函数或 Promise 提供的内容（[function fetching](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/function_fetching.md)），以及从 [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_CMS.md) 拉取的字典。
+- **不会被校验**：由函数或 Promise 提供的内容（[function fetching](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/function_fetching.md)），以及从 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md) 拉取的字典。
 
 ## 使用其他校验库
 

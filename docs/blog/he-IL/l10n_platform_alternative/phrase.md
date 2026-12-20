@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-18
-updatedAt: 2026-12-10
+updatedAt: 2026-12-20
 priority: 8
 title: "חלופה בקוד פתוח ל-Phrase Strings לאפליקציות JS"
 description: "השוואה בין Phrase Strings ל-Intlayer לאפליקציות JavaScript: מודל תמחור, תהליך העבודה של המפתח, תרגום AI עם המפתחות שלכם, אירוח עצמי ומגבלות."
@@ -145,4 +145,4 @@ Memsource קנתה את Phrase בינואר 2021, ושני המותגים התא
 - [חלופה ל-Crowdin](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/l10n_platform_alternative/crowdin.md)
 - [חלופה ל-Lokalise](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/l10n_platform_alternative/Lokalise.md)
 - [אוטומציה של תרגומים ב-CI/CD](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/i18n_in_ci_cd_pipelines.md)
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)

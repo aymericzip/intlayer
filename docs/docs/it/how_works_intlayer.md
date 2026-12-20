@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-12
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Come funziona Intlayer: architettura"
 description: Scopri come funziona Intlayer internamente. Comprendi l'architettura e i componenti che rendono Intlayer potente.
@@ -100,11 +100,11 @@ Questo hook gestirà per te il rilevamento della lingua e restituirà il contenu
 
 ## Contenuto remoto
 
-Intlayer ti consente di dichiarare contenuti localmente e poi esportarli nel CMS per renderli modificabili dal tuo team non tecnico.
+Intlayer ti consente di dichiarare contenuti localmente e poi esportarli in Studio per renderli modificabili dal tuo team non tecnico.
 
-Quindi sarai in grado di inviare e recuperare contenuti dal CMS alla tua applicazione, in modo simile a ciò che fai con Git per il tuo codice.
+Quindi sarai in grado di inviare e recuperare contenuti dal Studio alla tua applicazione, in modo simile a ciò che fai con Git per il tuo codice.
 
-Per i dizionari esternalizzati che utilizzano il CMS, Intlayer esegue una semplice operazione di fetch per recuperare i dizionari remoti e li unisce con quelli locali. Se configurato nel tuo progetto, Intlayer gestirà automaticamente il recupero dei contenuti dal CMS all'avvio dell'applicazione (dev) o durante la build (prod).
+Per i dizionari esternalizzati che utilizzano Studio, Intlayer esegue una semplice operazione di fetch per recuperare i dizionari remoti e li unisce con quelli locali. Se configurato nel tuo progetto, Intlayer gestirà automaticamente il recupero dei contenuti dal Studio all'avvio dell'applicazione (dev) o durante la build (prod).
 
 ## Editor visivo
 
@@ -403,7 +403,7 @@ Il pacchetto `@intlayer/editor` fornisce le utility relative all'editor dei dizi
   </Tab>
   <Tab label="@intlayer/design-system" value="design-system">
 
-Il pacchetto `@intlayer/design-system` condivide i componenti UI tra il CMS e l'editor visivo. Fornisce anche gli stati, i contesti e gli hook React che collegano un'applicazione all'editor visivo, da `@intlayer/design-system/editor`.
+Il pacchetto `@intlayer/design-system` condivide i componenti UI tra Studio e l'editor visivo. Fornisce anche gli stati, i contesti e gli hook React che collegano un'applicazione all'editor visivo, da `@intlayer/design-system/editor`.
 
   </Tab>
 </Tabs>
@@ -581,9 +581,9 @@ Dalle fonti elencate in `routing.storage`, in ordine: il prefisso dell'URL quand
 </Question>
 <Question title="Qual è la differenza tra dizionari locali e remoti?">
 
-Un dizionario locale è dichiarato nel tuo codice e compilato con la tua applicazione. Un dizionario remoto è gestito nel [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_CMS.md) e risolto a runtime, quindi può cambiare senza un deployment. Entrambi vengono letti attraverso gli stessi hook, e il contenuto remoto ricade sulla dichiarazione locale quando non è disponibile.
+Un dizionario locale è dichiarato nel tuo codice e compilato con la tua applicazione. Un dizionario remoto è gestito in [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_studio.md) e risolto a runtime, quindi può cambiare senza un deployment. Entrambi vengono letti attraverso gli stessi hook, e il contenuto remoto ricade sulla dichiarazione locale quando non è disponibile.
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_studio.md)
 
 </Question>
 <Question title="Intlayer funziona senza TypeScript?">
@@ -617,9 +617,9 @@ Tieni il provider per le app interattive che cambiano locale sul posto o renderi
 </Question>
 <Question title="Devo ricostruire quando aggiungo una traduzione?">
 
-In sviluppo, no: il plugin osserva i tuoi file di contenuto e ricostruisce i dizionari interessati al salvataggio. In produzione i dizionari fanno parte della build, a meno che il contenuto non sia remoto, nel qual caso il [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_CMS.md) e la [sincronizzazione live](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/cli/live.md) applicano la modifica senza un deployment.
+In sviluppo, no: il plugin osserva i tuoi file di contenuto e ricostruisce i dizionari interessati al salvataggio. In produzione i dizionari fanno parte della build, a meno che il contenuto non sia remoto, nel qual caso [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_studio.md) e la [sincronizzazione live](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/cli/live.md) applicano la modifica senza un deployment.
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_studio.md)
 - [sincronizzazione live](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/cli/live.md)
 
 </Question>

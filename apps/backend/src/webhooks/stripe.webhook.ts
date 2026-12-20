@@ -513,7 +513,8 @@ export const stripeWebhook = async (
           if (affiliate) {
             const user = await getUserById(String(affiliate.userId));
             if (user) {
-              const appUrl = process.env.APP_URL ?? 'https://app.intlayer.org';
+              const appUrl =
+                process.env.APP_URL ?? 'https://studio.intlayer.org';
               const referralLink = `${appUrl}/pricing?ref=${affiliate.referralCode}`;
               await emailService.sendEmail({
                 type: 'affiliateActivated',

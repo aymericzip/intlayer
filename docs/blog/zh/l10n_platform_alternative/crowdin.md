@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-18
-updatedAt: 2026-12-10
+updatedAt: 2026-12-20
 priority: 8
 title: "面向 JavaScript 应用的开源 Crowdin 替代方案"
 description: "在找更便宜的 Crowdin 替代方案？Intlayer 开源、可免费自托管，并使用你自己的 AI 密钥翻译。价格、局限与迁移方法。"
@@ -190,5 +190,5 @@ Intlayer 最初是一个 i18n 库，后来围绕它发展出了 CMS。可以替�
 - [Phrase 替代方案](https://github.com/aymericzip/intlayer/blob/main/docs/blog/zh/l10n_platform_alternative/phrase.md)
 - [Lokalise 替代方案](https://github.com/aymericzip/intlayer/blob/main/docs/blog/zh/l10n_platform_alternative/Lokalise.md)
 - [在 CI/CD 中自动化翻译](https://github.com/aymericzip/intlayer/blob/main/docs/blog/zh/i18n_in_ci_cd_pipelines.md)
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)
 - [最适合 React 的 i18n 库](https://github.com/aymericzip/intlayer/blob/main/docs/blog/zh/how_to_pick_react_i18n_library.md)

@@ -44,7 +44,7 @@ const getAuthorizationServerMetadata = () => {
     grant_types_supported: ['client_credentials'],
     response_types_supported: [],
     token_endpoint_auth_methods_supported: ['client_secret_post'],
-    service_documentation: `${getWebsiteUrl()}/doc/concept/cms`,
+    service_documentation: `${getWebsiteUrl()}/doc/concept/studio`,
     /**
      * Agent-facing registration hints (auth.md). Registration is a human step:
      * an account holder creates a project access key in the dashboard, so
@@ -53,11 +53,11 @@ const getAuthorizationServerMetadata = () => {
      */
     agent_auth: {
       skill: `${getWebsiteUrl()}/auth.md`,
-      register_uri: 'https://app.intlayer.org/projects',
+      register_uri: 'https://studio.intlayer.org/projects',
       registration_type: 'manual',
       identity_types_supported: ['project'],
       credential_types_supported: ['client_credentials'],
-      revocation_uri: 'https://app.intlayer.org/projects',
+      revocation_uri: 'https://studio.intlayer.org/projects',
       token_lifetime_seconds: ACCESS_TOKEN_EXPIRES_IN,
     },
   };
@@ -79,7 +79,7 @@ const getProtectedResourceMetadata = () => {
     resource: backendUrl,
     authorization_servers: [backendUrl],
     bearer_methods_supported: ['header'],
-    resource_documentation: `${getWebsiteUrl()}/doc/concept/cms`,
+    resource_documentation: `${getWebsiteUrl()}/doc/concept/studio`,
     resource_registration: `${getWebsiteUrl()}/auth.md`,
   };
 };

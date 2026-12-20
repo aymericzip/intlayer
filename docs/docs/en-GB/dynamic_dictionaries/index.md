@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-07
+updatedAt: 2026-12-20
 priority: 8
 title: "Dynamic Dictionaries: Collections and Variants"
 description: Overview of Intlayer's dynamic dictionary features, collections and variants, for building flexible, runtime-driven i18n content.
@@ -43,7 +43,7 @@ Both compose with the locale argument and support selective / lazy loading via `
 - **Collections**: ordered list of items managed in separate files (FAQ entries, blog posts, products).
 - **Variants**: named or structured content alternatives:
   - a **string** variant for A/B tests, seasonal banners, or feature flags;
-  - an **object** variant for CMS records, user-specific copy, or any content addressed by a set of fields (the former "dynamic records").
+  - an **object** variant for Studio records, user-specific copy, or any content addressed by a set of fields (the former "dynamic records").
 
 > Earlier versions exposed a separate `meta` field for record-keyed content. It has been merged into `variant`: pass an **object** to `variant` instead of using `meta`.
 

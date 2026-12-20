@@ -1,8 +1,8 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-20
 priority: 5
-title: "intlayer pull: sözlükleri CMS'ten çekin"
+title: "intlayer pull: sözlükleri Studio'ten çekin"
 description: "Intlayer görsel editöründe veya CMS'te düzenlenen sözlükleri projenize indirin; uzak değişiklikler kodunuza gelsin."
 keywords:
   - Çekme
@@ -10,7 +10,7 @@ keywords:
   - CLI
   - Intlayer
   - Editör
-  - CMS
+  - Studio
 slugs:
   - doc
   - concept

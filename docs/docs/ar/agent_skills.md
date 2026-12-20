@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-02-09
-updatedAt: 2026-12-18
+updatedAt: 2026-12-20
 priority: 6
 title: "مهارات Intlayer لوكلاء البرمجة بالذكاء الاصطناعي"
 description: "امنح وكيل البرمجة بالذكاء الاصطناعي مهارات Intlayer: أدلة إعداد للمحتوى والبيانات الوصفية وخرائط الموقع وserver actions."
@@ -102,7 +102,7 @@ npx skills add aymericzip/intlayer-skills
 
 **intlayer-remote-content**
 
-- يسمح للوكيل بدمج وإدارة المحتوى عن بُعد، مما يُمكّنه من التعامل مع سير عمل المزامنة المباشرة والترجمة عن بُعد عبر Intlayer CMS.
+- يسمح للوكيل بدمج وإدارة المحتوى عن بُعد، مما يُمكّنه من التعامل مع سير عمل المزامنة المباشرة والترجمة عن بُعد عبر Intlayer Studio.
 
 **intlayer-usage**
 

@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-09-21
-updatedAt: 2026-09-27
+updatedAt: 2026-12-20
 priority: 5
-title: "intlayer init infra: self-host Intlayer CMS"
-description: "Pasang aplikasi desktop Intlayer atau self-host Intlayer CMS dengan Docker, sebagai container all-in-one atau stack Docker Compose."
+title: "intlayer init infra: self-host Intlayer Studio"
+description: "Pasang aplikasi desktop Intlayer atau self-host Intlayer Studio dengan Docker, sebagai container all-in-one atau stack Docker Compose."
 keywords:
   - CLI
   - Infrastruktur
@@ -11,7 +11,7 @@ keywords:
   - Aplikasi desktop
   - Docker
   - Docker Compose
-  - CMS
+  - Studio
   - Intlayer
 slugs:
   - doc
@@ -119,7 +119,7 @@ npx intlayer init infra --mode compose
     Upgrade   docker compose pull && docker compose up -d
 ```
 
-Jika diberikan sebuah domain (misalnya `example.org`), penginstal menyarankan `https://cms.example.org`, `https://back.example.org`, dan `https://s3.example.org/intlayer` untuk dasbor, API, dan penyimpanan objek, menuliskannya ke file lingkungan, dan mengganti perintah start menjadi build dari repositori, karena image dasbor yang dipublikasikan hanya berfungsi di `localhost`. Lihat [Domain kustom](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/self_hosting.md#custom-domain).
+Jika diberikan sebuah domain (misalnya `example.org`), penginstal menyarankan `https://studio.example.org`, `https://back.example.org`, dan `https://s3.example.org/intlayer` untuk dasbor, API, dan penyimpanan objek, menuliskannya ke file lingkungan, dan mengganti perintah start menjadi build dari repositori, karena image dasbor yang dipublikasikan hanya berfungsi di `localhost`. Lihat [Domain kustom](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/self_hosting.md#custom-domain).
 
 - [Domain kustom](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/self_hosting.md#custom-domain)
 
@@ -166,4 +166,4 @@ INTLAYER_COMPOSE_DIR=./cms npx intlayer init infra --mode compose
 
 - [Panduan self-hosting](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/self_hosting.md)
 - [Inisialisasi Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/init.md)
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)

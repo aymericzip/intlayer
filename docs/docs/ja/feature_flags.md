@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-12-16
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
-title: "Feature flags：CMSからrebuildなしで切り替える型付きフラグ"
-description: "intlayer.config.tsでbooleanと型付きstringのfeature flagsを宣言し、React、Next.js、Vue、Svelte、Solid、Preact、Angular、Lit、vanilla JSでuseFlagを使って読み取り、Intlayer CMSからrebuildなしで切り替えます。"
+title: "Feature flags：Studioからrebuildなしで切り替える型付きフラグ"
+description: "intlayer.config.tsでbooleanと型付きstringのfeature flagsを宣言し、React、Next.js、Vue、Svelte、Solid、Preact、Angular、Lit、vanilla JSでuseFlagを使って読み取り、Intlayer Studioからrebuildなしで切り替えます。"
 keywords:
   - Feature Flags
   - Feature Toggles
@@ -12,7 +12,7 @@ keywords:
   - A/B Testing
   - Progressive Rollout
   - Live Sync
-  - CMS
+  - Studio
   - React
   - Next.js
   - Vue
@@ -41,7 +41,7 @@ author: aymericzip
 
 # Intlayer Feature Flags
 
-Feature flagsを使うと、コードを変更せずに機能のオン・オフやバリアントの選択ができます。各フラグを`intlayer.config.ts`で宣言し、`useFlag`で読み取り、[Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_CMS.md)から切り替えます。実行中のアプリは、[Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/live-sync.md)を通じて数秒以内に新しい値を受け取ります。
+Feature flagsを使うと、コードを変更せずに機能のオン・オフやバリアントの選択ができます。各フラグを`intlayer.config.ts`で宣言し、`useFlag`で読み取り、[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)から切り替えます。実行中のアプリは、[Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/live-sync.md)を通じて数秒以内に新しい値を受け取ります。
 
 > Feature flagsはプレビュー版です。APIは今後変更される可能性があります。
 
@@ -59,12 +59,12 @@ booleanのフラグは`boolean`を返します。stringのフラグは宣言し�
 </Accordion>
 <Accordion header="rebuildなしで切り替え">
 
-CMSで値を変更すると、`intlayer live`で動作しているすべてのアプリが数秒以内に反映します。機能の段階的な公開や、本番で不具合のある機能のオフに使えます。
+Studioで値を変更すると、`intlayer live`で動作しているすべてのアプリが数秒以内に反映します。機能の段階的な公開や、本番で不具合のある機能のオフに使えます。
 
 </Accordion>
-<Accordion header="CMSなしでも動作">
+<Accordion header="Studioなしでも動作">
 
-値はプロジェクト内のJSONファイルにあります。アクセスキーがない場合は、そのファイルを編集すればアプリが読み取ります。CMSが追加するのは、リモート編集とライブ更新だけです。
+値はプロジェクト内のJSONファイルにあります。アクセスキーがない場合は、そのファイルを編集すればアプリが読み取ります。Studioが追加するのは、リモート編集とライブ更新だけです。
 
 </Accordion>
 </AccordionGroup>
@@ -282,9 +282,9 @@ islandでは、そのフレームワークの`useFlag`を使います。
 `useFlag`を使うコンポーネントは、値が変わると再レンダリングされます。
 
 </Step>
-<Step number={3} title="フラグをCMSにpushする">
+<Step number={3} title="フラグをStudioにpushする">
 
-[Intlayer CMS](https://app.intlayer.org/projects#access-keys)でアクセスキーを作成し（新しいキーはデフォルトでフラグの読み取りと書き込みができます）、`.env`に追加してから、設定をpushします。
+[Intlayer Studio](https://studio.intlayer.org/projects#access-keys)でアクセスキーを作成し（新しいキーはデフォルトでフラグの読み取りと書き込みができます）、`.env`に追加してから、設定をpushします。
 
 ```bash fileName=".env"
 INTLAYER_CLIENT_ID=your-client-id
@@ -307,7 +307,7 @@ yarn intlayer config push
 bun intlayer config push
 ```
 
-フラグは、CMSの**Feature flags**ページにデフォルト値とともに表示されます。CMSの環境ごとに値が異なります。
+フラグは、Studioの**Feature flags**ページにデフォルト値とともに表示されます。Studioの環境ごとに値が異なります。
 
 </Step>
 <Step number={4} title="変更をライブで反映する">
@@ -336,7 +336,7 @@ const config: IntlayerConfig = {
 }
 ```
 
-CMSでフラグを切り替えると、ページはリロードなしで更新されます。
+Studioでフラグを切り替えると、ページはリロードなしで更新されます。
 
 `intlayer live 3000:4143`は、アプリをポート`3000`で、liveルートを`/_intlayer`以下で提供します。Next.jsやその他のサーバーについては、[Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/live-sync.md)を参照してください。
 
@@ -352,7 +352,7 @@ CMSでフラグを切り替えると、ページはリロードなしで更新�
 | `type`        | `"boolean" \| "string"` | 必須。                                                                        |
 | `values`      | `string[]`              | `string`フラグでは必須。取りうる値で、1つ以上、重複なし。                     |
 | `default`     | `boolean \| string`     | 誰かが変更するまで使われる値。デフォルトは`false`、または`values`の最初の値。 |
-| `description` | `string`                | CMSに表示されます。                                                           |
+| `description` | `string`                | Studioに表示されます。                                                        |
 
 stringフラグは宣言した値のみを受け付けます。自由入力のテキストはサポートされないため、コードが扱うすべての値が事前にわかります。
 
@@ -448,7 +448,7 @@ getFlagDecision("pricing-layout");
 
 宣言から結果までのA/Bテストの手順は、[A/Bテスト](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/ab_testing.md)を参照してください。
 
-> CMSで設定したルールは、`intlayer.config.ts`のルールより先に適用されます。`intlayer live`を通じて、またはアクセスキーを持つ次の`intlayer build`でアプリに反映されます。
+> Studioで設定したルールは、`intlayer.config.ts`のルールより先に適用されます。`intlayer live`を通じて、またはアクセスキーを持つ次の`intlayer build`でアプリに反映されます。
 
 ## コンテンツを選ぶフラグ
 
@@ -520,7 +520,7 @@ setFlagContextResolver(() => ({
 
 Intlayerは、次の順序で最初の有効な値を選びます。
 
-1. `intlayer live`がアクセスキーで動作している間、またはアクセスキーを持つ`intlayer build`が取得した、環境のCMSの値。
+1. `intlayer live`がアクセスキーで動作している間、またはアクセスキーを持つ`intlayer build`が取得した、環境のStudioの値。
 2. `.intlayer/flag/flags.json`。手動で編集できます。
 3. 宣言の`default`。
 
@@ -532,7 +532,7 @@ Intlayerは、次の順序で最初の有効な値を選びます。
 }
 ```
 
-アクセスキーがない場合、`intlayer build`はファイルとデフォルト値だけを読み取ります。アクセスキーがある場合は、CMSで設定した値とルールも取得してbuildに書き込みます。`flags.json`には書き込みません。宣言に一致しない値（JSONのタイプミス、削除されたstring値）は、ターミナルに警告を出して無視され、デフォルトが適用されます。ファイル自体は書いたままです。
+アクセスキーがない場合、`intlayer build`はファイルとデフォルト値だけを読み取ります。アクセスキーがある場合は、Studioで設定した値とルールも取得してbuildに書き込みます。`flags.json`には書き込みません。宣言に一致しない値（JSONのタイプミス、削除されたstring値）は、ターミナルに警告を出して無視され、デフォルトが適用されます。ファイル自体は書いたままです。
 
 チームで同じローカルの値を共有する場合は`flags.json`をcommitし、各開発者が独自の値を持つ場合は無視してください。`npx intlayer build --clean`では保持されます。
 
@@ -550,9 +550,9 @@ build時に、Intlayerは値を`.intlayer/main/flags.mjs`に書き込みます�
 
 プロキシモード（`intlayer live 3000:4143`）では、アプリとLive Syncが1つのポートを共有します。サブドメインや追加のルートは不要です。[Live Syncをデプロイする](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/live-sync.md#live-syncをデプロイする)を参照してください。
 
-## CMSからフラグを切り替える
+## Studioからフラグを切り替える
 
-CMSの**Feature flags**ページには、選択した環境のフラグが一覧表示されます。環境は上部のバーで切り替えます。
+Studioの**Feature flags**ページには、選択した環境のフラグが一覧表示されます。環境は上部のバーで切り替えます。
 
 - スイッチでbooleanフラグを、リストでstringフラグを切り替えます。
 - 本番での変更では、最初に確認が求められます。
@@ -565,14 +565,14 @@ CMSの**Feature flags**ページには、選択した環境のフラグが一覧
 
 <FAQ>
 
-<Question title="Intlayer CMSは必要ですか？">
+<Question title="Intlayer Studioは必要ですか？">
 
 いいえ。アクセスキーがない場合は、`.intlayer/flag/flags.json`を編集すれば、アプリが読み取ります。Live Syncが有効で`npx intlayer live`が実行中であれば、ファイルを編集すると開いているページも更新されます。
 
 </Question>
 <Question title="ユーザー、ロケール、訪問者の一定割合をターゲットにできますか？">
 
-はい、`experiments`を使えば、ロケール、国、URL、デバイス、訪問者の割合、A/Bテストで対象を絞れます。[ターゲティングと実験](#ターゲティングと実験)を参照してください。CMSからA/Bテストを開始することもできます。[A/Bテスト](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/ab_testing.md)を参照してください。
+はい、`experiments`を使えば、ロケール、国、URL、デバイス、訪問者の割合、A/Bテストで対象を絞れます。[ターゲティングと実験](#ターゲティングと実験)を参照してください。StudioからA/Bテストを開始することもできます。[A/Bテスト](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/ab_testing.md)を参照してください。
 
 </Question>
 <Question title="フラグの変更は、すでにデプロイ済みのアプリにも適用されますか？">

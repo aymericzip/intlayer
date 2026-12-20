@@ -1,12 +1,12 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-20
 priority: 5
-title: "intlayer live：CMS コンテンツを実行時に同期"
-description: "Intlayer の Live Sync で、CMS での変更を再ビルドや再デプロイなしに実行中のアプリケーションへ反映します。"
+title: "intlayer live：Studio コンテンツを実行時に同期"
+description: "Intlayer の Live Sync で、Studio での変更を再ビルドや再デプロイなしに実行中のアプリケーションへ反映します。"
 keywords:
   - ライブ同期
-  - CMS
+  - Studio
   - ランタイム
   - CLI
   - Intlayer
@@ -20,9 +20,9 @@ author: aymericzip
 
 # ライブ同期コマンド
 
-ライブ同期を使うと、アプリがランタイムでCMSのコンテンツ変更を反映できます。再ビルドや再デプロイは不要です。有効にすると、更新はライブ同期サーバーにストリーミングされ、アプリケーションが読み込む辞書が更新されます。詳細は[Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_CMS.md)を参照してください。
+ライブ同期を使うと、アプリがランタイムでStudioのコンテンツ変更を反映できます。再ビルドや再デプロイは不要です。有効にすると、更新はライブ同期サーバーにストリーミングされ、アプリケーションが読み込む辞書が更新されます。詳細は[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)を参照してください。
 
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)
 
 ```json fileName="package.json"
 "scripts": {

@@ -233,7 +233,7 @@ export const getGitlabAPI = (
 };
 
 /**
- * Authenticated `gitlab` endpoint bound to an Intlayer CMS authenticator.
+ * Authenticated `gitlab` endpoint bound to an Intlayer Studio authenticator.
  *
  * Pass an authenticator created with `createIntlayerCMS`, or omit it to use
  * the build-time configuration (`@intlayer/config/built`).

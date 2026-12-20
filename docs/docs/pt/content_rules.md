@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-19
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Regras de conteúdo: onde o Intlayer lê e escreve suas traduções"
 description: "Configure onde fica seu conteúdo com regras de conteúdo: arquivos .content, arquivos de mensagens do next-intl, i18next, vue-i18n, react-intl ou Lingui, destinos de extração e destinos do fill por IA."
@@ -87,7 +87,7 @@ O `content` de um projeto substitui o do seu [preset](https://github.com/aymeric
 | `locale`    | Locale de um arquivo cujo caminho não tem `{{locale}}`.                                                                               | `defaultLocale`                |
 | `readOnly`  | Nunca reescrever esses arquivos. As traduções precisam então de um caminho `fill`.                                                    | `false`                        |
 | `priority`  | Ordem de mesclagem quando várias fontes declaram a mesma chave.                                                                       | `0`                            |
-| `name`      | Nome da fonte nos logs e no CMS.                                                                                                      | derivado do caminho            |
+| `name`      | Nome da fonte nos logs e no Studio.                                                                                                   | derivado do caminho            |
 | `splitKeys` | Se cada chave de primeiro nível de um arquivo é um dicionário próprio. `'key-prefix'` divide os ids do Lingui pelo primeiro segmento. | convenção do `format`          |
 
 ## Caminhos e variáveis

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-25
-updatedAt: 2026-11-25
+updatedAt: 2026-12-20
 priority: 8
 title: "Validar diccionarios con esquemas (Zod)"
 description: "Declara esquemas Zod en intlayer.config.ts y adjúntalos a tus diccionarios para validar cada locale en el build y tipar el contenido en tu editor."
@@ -33,7 +33,7 @@ Intlayer entonces:
 - **Valida** el diccionario para cada locale cuando construye los diccionarios, e informa de cada error con su locale y la ruta del campo.
 - **Tipa** el contenido del diccionario en tu editor, para que un campo ausente o mal tipado se detecte antes del build.
 
-Los esquemas son útiles cuando varios diccionarios deben compartir la misma estructura (metadatos SEO, fichas de producto, entradas tipo CMS), o cuando el contenido debe respetar restricciones que TypeScript no puede expresar, como una longitud máxima en cada traducción.
+Los esquemas son útiles cuando varios diccionarios deben compartir la misma estructura (metadatos SEO, fichas de producto, entradas tipo Studio), o cuando el contenido debe respetar restricciones que TypeScript no puede expresar, como una longitud máxima en cada traducción.
 
 <AccordionGroup>
 <Accordion header="Frontmatter de Markdown">
@@ -208,7 +208,7 @@ Para cada locale listado en `internationalization.locales`, Intlayer resuelve el
 
 - **Traducciones ausentes**: con el `strictMode` por defecto, una traducción ausente recurre al locale por defecto antes de la validación. Con `strictMode: "strict"`, una traducción ausente hace fallar un campo obligatorio.
 - **Otros nodos de contenido**: `enu()`, `plural()`, `cond()`, `gender()`, `select()` e `insert()` se resuelven en funciones, y `md()` o `html()` en nodos. Declara estos campos con `z.any()` y mantén las restricciones en los campos que se resuelven en valores simples.
-- **No validado**: el contenido proporcionado por una función o una Promise ([function fetching](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/function_fetching.md)), y los diccionarios obtenidos desde el [CMS de Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_CMS.md).
+- **No validado**: el contenido proporcionado por una función o una Promise ([function fetching](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/function_fetching.md)), y los diccionarios obtenidos desde [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md).
 
 ## Usar otra librería de validación
 

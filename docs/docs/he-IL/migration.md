@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-09
+updatedAt: 2026-12-20
 priority: 7
 title: "מעבר ל-Intlayer מ-i18next, ‏next-intl, ‏react-intl, ‏Lingui, ‏vue-i18n ועוד"
 description: "העבירו אפליקציה קיימת ל-Intlayer בלי לשכתב את קריאות התרגום. ה-compat adapters שומרים על ה-API של i18next, ‏react-i18next, ‏next-intl, ‏react-intl, ‏Lingui, ‏vue-i18n, ‏svelte-i18n ו-ngx-translate."
@@ -38,7 +38,7 @@ author: aymericzip
 2. **שמרו על קובצי ההודעות.** [תוסף sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-json.md) (או [תוסף sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-po.md)) קורא את הקבצים הקיימים וכותב אליהם את התרגומים בחזרה.
 3. **החליפו את תוסף ה-bundler.** כל adapter מגיע עם תוסף שבונה את המילונים ומפנה את ה-imports של הספרייה המקורית ל-adapter. אין צורך לשנות אף import.
 
-תקבלו מפתחות עם טיפוסים, טעינת מילונים לפי עמוד, תרגום בבינה מלאכותית דרך ה-[CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/index.md), את [העורך הוויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) ואת ה-[CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md). לאחר מכן אפשר לעבור לקובצי `.content.ts` נייטיב, קומפוננטה אחת בכל פעם.
+תקבלו מפתחות עם טיפוסים, טעינת מילונים לפי עמוד, תרגום בבינה מלאכותית דרך ה-[CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/index.md), את [העורך הוויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) ואת ה-[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md). לאחר מכן אפשר לעבור לקובצי `.content.ts` נייטיב, קומפוננטה אחת בכל פעם.
 
 > כדי להבין מאיפה הגיעו הספריות האלה, קראו את [ההיסטוריה של i18n ב-JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he-IL/history_of_i18n.md).
 

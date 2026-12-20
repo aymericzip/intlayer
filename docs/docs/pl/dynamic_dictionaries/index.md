@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-07
+updatedAt: 2026-12-20
 priority: 8
 title: "Dynamiczne słowniki: kolekcje i warianty"
 description: Przegląd funkcji słowników dynamicznych Intlayer, kolekcji i wariantów, do tworzenia elastycznej, sterowanej w czasie wykonywania treści i18n.
@@ -43,7 +43,7 @@ Oba łączą się z argumentem locale i obsługują selektywne / leniwe ładowan
 - **Kolekcje**: uporządkowana lista elementów zarządzanych w osobnych plikach (wpisy FAQ, posty na blogu, produkty).
 - **Warianty**: nazwane lub strukturalne alternatywy treści:
   - wariant **tekstowy** do testów A/B, banerów sezonowych lub feature flag;
-  - wariant **obiektowy** dla rekordów CMS, treści zależnej od użytkownika lub dowolnej treści adresowanej zestawem pól (dawne „rekordy dynamiczne").
+  - wariant **obiektowy** dla rekordów Studio, treści zależnej od użytkownika lub dowolnej treści adresowanej zestawem pól (dawne „rekordy dynamiczne").
 
 > Wcześniejsze wersje udostępniały osobne pole `meta` dla treści indeksowanej rekordami. Zostało scalone z `variant`: przekaż do `variant` **obiekt** zamiast używać `meta`.
 

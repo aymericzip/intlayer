@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-16
-updatedAt: 2026-12-10
+updatedAt: 2026-12-20
 priority: 8
 title: "2027'de En İyi Vue i18n ve Nuxt i18n Kütüphanesi"
 description: "Vue 3 ve Nuxt için vue-i18n, @nuxtjs/i18n, fluent-vue, Tolgee, Paraglide ve Intlayer karşılaştırması: bundle boyutu, key tipleri ve SSR, benchmark verileriyle."
@@ -469,14 +469,14 @@ Kataloglar yalnızca büyür. Intlayer'ın build'i kullanılmayan alanları purg
 
 **Geliştirici deneyimi.**
 
-Çevirileri hover'da gösteren bir [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/lsp.md) veya [VS Code eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/vs_code_extension.md), içeriği doldurmak ve test etmek için bir [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/index.md), hardcoded string'leri dışarı çıkaran bir [compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compiler.md) ve geliştirici olmayanların pull request açmadan içeriği düzenleyebileceği bir yol ([görsel editör](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md) veya [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_CMS.md)) arayın.
+Çevirileri hover'da gösteren bir [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/lsp.md) veya [VS Code eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/vs_code_extension.md), içeriği doldurmak ve test etmek için bir [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/index.md), hardcoded string'leri dışarı çıkaran bir [compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compiler.md) ve geliştirici olmayanların pull request açmadan içeriği düzenleyebileceği bir yol ([görsel editör](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md) veya [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)) arayın.
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/lsp.md)
 - [VS Code eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/vs_code_extension.md)
 - [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/index.md)
 - [compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compiler.md)
 - [görsel editör](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md)
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_CMS.md)
+- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)
 
 ## Sıkça Sorulan Sorular
 

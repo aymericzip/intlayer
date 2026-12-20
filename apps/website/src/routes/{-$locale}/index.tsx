@@ -102,10 +102,10 @@ export const Route = createFileRoute('/{-$locale}/')({
           children: JSON.stringify(
             buildProductJsonLd({
               url: Website_Home,
-              name: 'Intlayer CMS',
+              name: 'Intlayer Studio',
               description: productContent.description,
               imageUrl:
-                'https://raw.githubusercontent.com/aymericzip/intlayer/main/docs/assets/CMS.webp',
+                'https://raw.githubusercontent.com/aymericzip/intlayer/main/docs/assets/Studio.webp',
               offers,
             })
           ),

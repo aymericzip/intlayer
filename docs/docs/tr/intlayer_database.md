@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-13
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Intlayer Database: yapay zekâ ile çevrilen çok dilli tablolar"
 description: "Ürünleri, makaleleri ve kullanıcı içeriklerini Zod ile tanımladığınız tipli tablolarda saklayın. Auto Fill çok dilli alanları çevirir. Kullanıcılar kendi kayıtlarını tarayıcıdan veya React Native uygulamasından düzenleyebilir."
@@ -12,7 +12,7 @@ keywords:
   - Kullanıcı kayıtları
   - A/B testleri
   - Zod
-  - CMS
+  - Studio
   - Intlayer
 slugs:
   - doc
@@ -27,7 +27,7 @@ author: aymericzip
 
 # Intlayer Database
 
-Intlayer Database, uygulamanızın verilerini (ürünler, makaleler, restoran sayfaları) tipli tablolarda saklar. Çok dilli alanları [Auto Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/autoFill.md) çevirir. Tabloları `intlayer.config.ts` dosyasında Zod ile tanımlayabilir, `@intlayer/db` istemcisiyle veri okuyup yazabilir ve kayıtları [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_CMS.md) üzerinden düzenleyebilirsiniz.
+Intlayer Database, uygulamanızın verilerini (ürünler, makaleler, restoran sayfaları) tipli tablolarda saklar. Çok dilli alanları [Auto Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/autoFill.md) çevirir. Tabloları `intlayer.config.ts` dosyasında Zod ile tanımlayabilir, `@intlayer/db` istemcisiyle veri okuyup yazabilir ve kayıtları [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md) üzerinden düzenleyebilirsiniz.
 
 > Intlayer Database şu anda önizleme aşamasında. `@intlayer/db` henüz npm'de yayımlanmadı ve API değişebilir.
 
@@ -40,9 +40,9 @@ Intlayer Database, uygulamanızın verilerini (ürünler, makaleler, restoran sa
 <AccordionGroup>
 <Accordion header="İçerikleriniz ve verileriniz aynı yerde">
 
-Arayüz metinlerini kodunuzda [sözlükler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/content_file.md) olarak tanımlarsınız. Ürünler, makaleler ve kullanıcıların yazdığı gönderiler ise her gün değişir. Bu verileri kodun dışında tutmak için genellikle ikinci bir CMS veya kendi veritabanınızı kullanır ve ayrı bir çeviri süreci yürütürsünüz.
+Arayüz metinlerini kodunuzda [sözlükler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/content_file.md) olarak tanımlarsınız. Ürünler, makaleler ve kullanıcıların yazdığı gönderiler ise her gün değişir. Bu verileri kodun dışında tutmak için genellikle ikinci bir Studio veya kendi veritabanınızı kullanır ve ayrı bir çeviri süreci yürütürsünüz.
 
-Intlayer Database ile her ikisini de aynı projede yönetirsiniz. Dil seçenekleri, CMS, Auto Fill ve erişim anahtarı ortaktır.
+Intlayer Database ile her ikisini de aynı projede yönetirsiniz. Dil seçenekleri, Studio, Auto Fill ve erişim anahtarı ortaktır.
 
 </Accordion>
 <Accordion header="Otomatik çeviri">
@@ -141,7 +141,7 @@ export default config;
 </Step>
 <Step number={3} title="Erişim anahtarını ayarlayın">
 
-[Intlayer CMS](https://app.intlayer.org/projects#access-keys) üzerinden bir erişim anahtarı oluşturup `.env` dosyanıza ekleyin.
+[Intlayer Studio](https://studio.intlayer.org/projects#access-keys) üzerinden bir erişim anahtarı oluşturup `.env` dosyanıza ekleyin.
 
 ```bash fileName=".env"
 INTLAYER_CLIENT_ID=your-client-id
@@ -169,7 +169,7 @@ yarn intlayer config push
 bun intlayer config push
 ```
 
-Değişiklikleri uygulamadan görmek için `--dry-run` ekleyin. Her CMS ortamının kendi tabloları ve verileri vardır.
+Değişiklikleri uygulamadan görmek için `--dry-run` ekleyin. Her Studio ortamının kendi tabloları ve verileri vardır.
 
 </Step>
 <Step number={5} title="İstemciyi oluşturun">
@@ -422,7 +422,7 @@ slug: translatable(z.string().regex(/^[a-z0-9-]+$/), { autoFill: false }),
 
 | `translatable()` seçeneği                          | İşlev                                                                                      |
 | -------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `format` için `'text'`, `'markdown'` veya `'html'` | CMS'de kullanılan editörü ve yapay zekâya verilen talimatı belirler                        |
+| `format` için `'text'`, `'markdown'` veya `'html'` | Studio'de kullanılan editörü ve yapay zekâya verilen talimatı belirler                     |
 | `autoFill: false`                                  | Her locale için yalnızca elle girilen bir değer saklar (örneğin yerelleştirilmiş slug'lar) |
 
 `locale` belirtildiğinde çevrilebilir alanın tipi `string` olur. Belirtilmediğinde alan, her locale için bir değer içeren nesnedir.

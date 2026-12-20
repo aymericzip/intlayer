@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-13
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Intlayer Database: Tabel multibahasa dengan terjemahan AI"
 description: "Simpan produk, artikel, dan konten pengguna dalam tabel bertipe yang dideklarasikan dengan Zod. Auto Fill menerjemahkan kolom multibahasa dan setiap pengguna bisa mengedit data miliknya dari browser atau aplikasi React Native."
@@ -12,7 +12,7 @@ keywords:
   - Data milik pengguna
   - Pengujian A/B
   - Zod
-  - CMS
+  - Studio
   - Intlayer
 slugs:
   - doc
@@ -27,7 +27,7 @@ author: aymericzip
 
 # Intlayer Database
 
-Intlayer Database menyimpan data aplikasi Anda (produk, artikel, halaman restoran) dalam tabel bertipe. [Auto Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/autoFill.md) menerjemahkan kolom multibahasa. Deklarasikan tabel dengan Zod di `intlayer.config.ts`, gunakan klien `@intlayer/db` untuk membaca dan menulis data, lalu edit data di [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_CMS.md).
+Intlayer Database menyimpan data aplikasi Anda (produk, artikel, halaman restoran) dalam tabel bertipe. [Auto Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/autoFill.md) menerjemahkan kolom multibahasa. Deklarasikan tabel dengan Zod di `intlayer.config.ts`, gunakan klien `@intlayer/db` untuk membaca dan menulis data, lalu edit data di [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md).
 
 > Intlayer Database masih dalam tahap pratinjau. `@intlayer/db` belum dirilis di npm dan API-nya masih dapat berubah.
 
@@ -40,9 +40,9 @@ Intlayer Database menyimpan data aplikasi Anda (produk, artikel, halaman restora
 <AccordionGroup>
 <Accordion header="Kelola konten dan data di satu tempat">
 
-Teks antarmuka dideklarasikan di dalam kode sebagai [kamus](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/content_file.md). Data seperti produk, artikel, dan postingan pengguna berubah setiap hari sehingga kurang cocok disimpan dalam kode. Biasanya data tersebut disimpan di CMS kedua atau basis data sendiri dengan alur penerjemahan tersendiri.
+Teks antarmuka dideklarasikan di dalam kode sebagai [kamus](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/content_file.md). Data seperti produk, artikel, dan postingan pengguna berubah setiap hari sehingga kurang cocok disimpan dalam kode. Biasanya data tersebut disimpan di Studio kedua atau basis data sendiri dengan alur penerjemahan tersendiri.
 
-Dengan Intlayer Database, keduanya berada dalam satu proyek dan menggunakan locale, CMS, Auto Fill, serta kunci akses yang sama.
+Dengan Intlayer Database, keduanya berada dalam satu proyek dan menggunakan locale, Studio, Auto Fill, serta kunci akses yang sama.
 
 </Accordion>
 <Accordion header="Terjemahan otomatis">
@@ -141,7 +141,7 @@ export default config;
 </Step>
 <Step number={3} title="Atur kunci akses">
 
-Buat kunci akses di [Intlayer CMS](https://app.intlayer.org/projects#access-keys) lalu tambahkan ke berkas `.env`.
+Buat kunci akses di [Intlayer Studio](https://studio.intlayer.org/projects#access-keys) lalu tambahkan ke berkas `.env`.
 
 ```bash fileName=".env"
 INTLAYER_CLIENT_ID=your-client-id
@@ -169,7 +169,7 @@ yarn intlayer config push
 bun intlayer config push
 ```
 
-Tambahkan `--dry-run` untuk meninjau perubahan tanpa menerapkannya. Setiap lingkungan CMS memiliki tabel dan data sendiri.
+Tambahkan `--dry-run` untuk meninjau perubahan tanpa menerapkannya. Setiap lingkungan Studio memiliki tabel dan data sendiri.
 
 </Step>
 <Step number={5} title="Buat klien">
@@ -422,7 +422,7 @@ slug: translatable(z.string().regex(/^[a-z0-9-]+$/), { autoFill: false }),
 
 | Opsi `translatable()`                                       | Fungsi                                                                              |
 | ----------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `format` dapat berupa `'text'`, `'markdown'`, atau `'html'` | Menentukan editor dalam CMS dan instruksi untuk AI                                  |
+| `format` dapat berupa `'text'`, `'markdown'`, atau `'html'` | Menentukan editor dalam Studio dan instruksi untuk AI                               |
 | `autoFill: false`                                           | Satu nilai per locale yang hanya diisi secara manual, misalnya slug yang dilokalkan |
 
 Jika `locale` ditentukan, kolom yang dapat diterjemahkan bertipe `string`. Jika dihilangkan, hasilnya berupa objek dengan satu nilai per locale.

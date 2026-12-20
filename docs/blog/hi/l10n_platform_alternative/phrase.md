@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-18
-updatedAt: 2026-12-10
+updatedAt: 2026-12-20
 priority: 8
 title: "JS ऐप्स के लिए Phrase Strings का ओपन-सोर्स विकल्प"
 description: "JavaScript ऐप्स के लिए Phrase Strings और Intlayer की तुलना: प्राइसिंग मॉडल, डेवलपर वर्कफ़्लो, अपनी keys से AI अनुवाद, सेल्फ-होस्टिंग और सीमाएँ।"
@@ -145,4 +145,4 @@ JavaScript ऐप्स के लिए Intlayer, Phrase Strings की जग�
 - [Crowdin विकल्प](https://github.com/aymericzip/intlayer/blob/main/docs/blog/hi/l10n_platform_alternative/crowdin.md)
 - [Lokalise विकल्प](https://github.com/aymericzip/intlayer/blob/main/docs/blog/hi/l10n_platform_alternative/Lokalise.md)
 - [CI/CD में अनुवाद ऑटोमेट करना](https://github.com/aymericzip/intlayer/blob/main/docs/blog/hi/i18n_in_ci_cd_pipelines.md)
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md)

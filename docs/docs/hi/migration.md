@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-09
+updatedAt: 2026-12-20
 priority: 7
 title: "i18next, next-intl, react-intl, Lingui, vue-i18n और अन्य से Intlayer पर माइग्रेट करें"
 description: "ट्रांसलेशन कॉल्स को दोबारा लिखे बिना किसी मौजूदा ऐप को Intlayer पर ले जाएँ। compat adapters i18next, react-i18next, next-intl, react-intl, Lingui, vue-i18n, svelte-i18n और ngx-translate का API बनाए रखते हैं।"
@@ -38,7 +38,7 @@ author: aymericzip
 2. **अपनी मैसेज फ़ाइलें रखें।** [sync JSON प्लगइन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/plugins/sync-json.md) (या [sync PO प्लगइन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/plugins/sync-po.md)) आपकी मौजूदा फ़ाइलें पढ़ता है और ट्रांसलेशन उन्हीं में वापस लिखता है।
 3. **bundler प्लगइन बदलें।** हर adapter के साथ एक प्लगइन आता है जो आपकी डिक्शनरी build करता है और मूल लाइब्रेरी के imports को adapter पर रीडायरेक्ट करता है। किसी import को बदलने की ज़रूरत नहीं।
 
-आपको टाइप्ड keys, हर पेज के हिसाब से डिक्शनरी लोडिंग, [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/index.md) के ज़रिए AI ट्रांसलेशन, [विज़ुअल एडिटर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md) और [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_CMS.md) मिलते हैं। इसके बाद आप एक-एक कॉम्पोनेंट करके नेटिव `.content.ts` फ़ाइलों पर जा सकते हैं।
+आपको टाइप्ड keys, हर पेज के हिसाब से डिक्शनरी लोडिंग, [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/index.md) के ज़रिए AI ट्रांसलेशन, [विज़ुअल एडिटर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md) और [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md) मिलते हैं। इसके बाद आप एक-एक कॉम्पोनेंट करके नेटिव `.content.ts` फ़ाइलों पर जा सकते हैं।
 
 > ये लाइब्रेरी कहाँ से आईं, यह समझने के लिए [JavaScript i18n का इतिहास](https://github.com/aymericzip/intlayer/blob/main/docs/blog/hi/history_of_i18n.md) पढ़ें।
 

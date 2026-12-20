@@ -1,13 +1,13 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
-title: Live Sync | Відображення змін контенту CMS у реальному часі
-description: Дозвольте вашому застосунку відображати зміни контенту Intlayer CMS у реальному часі, без пересборки чи повторного розгортання.
+title: Live Sync | Відображення змін контенту Studio у реальному часі
+description: Дозвольте вашому застосунку відображати зміни контенту Intlayer Studio у реальному часі, без пересборки чи повторного розгортання.
 keywords:
   - Live Sync
   - Жива синхронізація
-  - CMS
+  - Studio
   - Візуальний редактор
   - Інтернаціоналізація
   - Документація
@@ -38,9 +38,9 @@ author: aymericzip
 
 # Live Sync
 
-Live Sync застосовує зміни [CMS Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_CMS.md) до запущеного застосунку без rebuild і повторного деплою. Відкриті сторінки оновлюються без перезавантаження, а ваш сервер рендерить новий контент.
+Live Sync застосовує зміни [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_studio.md) до запущеного застосунку без rebuild і повторного деплою. Відкриті сторінки оновлюються без перезавантаження, а ваш сервер рендерить новий контент.
 
-Застосунок зберігає контент своєї збірки. `intlayer live` працює поруч, тримає зміни з CMS у пам'яті та віддає лише ті словники, які змінилися після збірки. Він ніколи не пише в `.intlayer`, тому працює в контейнерах лише для читання.
+Застосунок зберігає контент своєї збірки. `intlayer live` працює поруч, тримає зміни з Studio у пам'яті та віддає лише ті словники, які змінилися після збірки. Він ніколи не пише в `.intlayer`, тому працює в контейнерах лише для читання.
 
 ## Зміст
 
@@ -56,7 +56,7 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   auth: {
-    // Ключ доступу вашого проєкту для отримання змін із CMS
+    // Ключ доступу вашого проєкту для отримання змін із Studio
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
@@ -160,9 +160,9 @@ liveSync: {
 `intlayer live` зупиняється під час запуску, якщо локальний `liveSync.url` не вказує на порт, який він слухає, наприклад `http://localhost:4000` з `intlayer live 3000:4143`. За reverse proxy, де публічний URL має інший порт, задайте `liveSync.port` як порт, який слухає `intlayer live`.
 
 </Step>
-<Step number={3} title="Змініть словник у CMS">
+<Step number={3} title="Змініть словник у Studio">
 
-Відкрийте застосунок і збережіть зміну в CMS: компоненти, що показують цей словник, оновляться протягом кількох секунд.
+Відкрийте застосунок і збережіть зміну в Studio: компоненти, що показують цей словник, оновляться протягом кількох секунд.
 
 </Step>
 </Steps>
@@ -170,7 +170,7 @@ liveSync: {
 ## Як оновлюється контент
 
 ```
-Intlayer CMS ──▶ intlayer live (in memory)
+Intlayer Studio ──▶ intlayer live (in memory)
                    ├── /_intlayer/events ──▶ browsers
                    └── /_intlayer/state ───▶ your server, React Native
 ```
@@ -189,7 +189,7 @@ Intlayer CMS ──▶ intlayer live (in memory)
 | Сторінки Astro, loaders, API-маршрути (`getIntlayer`)     | Читає новий контент.                                                                                 | Islands слідують своєму фреймворку вище.                               |
 | React Native                                              | Немає.                                                                                               | Показує новий контент.                                                 |
 
-[Feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/feature_flags.md) використовують те саме з'єднання. Без Live Sync `intlayer build` включає значення флагів і експерименти з CMS, якщо налаштовано ключ доступу.
+[Feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/feature_flags.md) використовують те саме з'єднання. Без Live Sync `intlayer build` включає значення флагів і експерименти з Studio, якщо налаштовано ключ доступу.
 
 ## Деплой Live Sync
 
@@ -206,7 +206,7 @@ Intlayer CMS ──▶ intlayer live (in memory)
 </Step>
 <Step number={3} title="Дозвольте доступ до бекенду Intlayer">
 
-`intlayer live` тримає відкритим HTTPS-з'єднання з `cms.backendURL` (за замовчуванням `https://back.intlayer.org`), щоб отримувати зміни з CMS. Дозвольте це вихідне з'єднання.
+`intlayer live` тримає відкритим HTTPS-з'єднання з `cms.backendURL` (за замовчуванням `https://back.intlayer.org`), щоб отримувати зміни з Studio. Дозвольте це вихідне з'єднання.
 
 </Step>
 </Steps>
@@ -216,7 +216,7 @@ Intlayer CMS ──▶ intlayer live (in memory)
 - Сторінка Next.js, відрендерена під час збірки (статична), зберігає в Server Components контент своєї збірки: зробіть її динамічною, щоб показувати зміни. Клієнтські компоненти оновлюються на кожній сторінці.
 - `liveSync.url` на іншому origin, ніж ваш сайт, потрібно дозволити в `connect-src` вашої політики безпеки (CSP).
 - Якщо `intlayer live` недоступний, відкриті сторінки зберігають останній отриманий контент і перепідключаються самі.
-- Маршрути `/_intlayer` публічні й доступні лише для читання. Контент і прапорці змінюються тільки в CMS, з акаунтом або ключем доступу, що має право запису. `clientSecret` ніколи не потрапляє в браузер.
+- Маршрути `/_intlayer` публічні й доступні лише для читання. Контент і прапорці змінюються тільки в Studio, з акаунтом або ключем доступу, що має право запису. `clientSecret` ніколи не потрапляє в браузер.
 - Відвідувачі можуть прочитати будь-який прапорець і словник, що віддається. Ніколи не зберігайте в них секрети й перевіряйте права на своєму сервері, а не за допомогою прапорця.
 
 ## FAQ
@@ -225,7 +225,7 @@ Intlayer CMS ──▶ intlayer live (in memory)
 
 <Question title="Чи пише intlayer live в папку .intlayer?">
 
-Ні. Він читає `.intlayer` під час запуску й тримає зміни з CMS у пам'яті. Ваш контейнер може змонтувати її лише для читання.
+Ні. Він читає `.intlayer` під час запуску й тримає зміни з Studio у пам'яті. Ваш контейнер може змонтувати її лише для читання.
 
 </Question>
 <Question title="Чи сповільнює Live Sync мої сторінки?">
@@ -235,7 +235,7 @@ Intlayer CMS ──▶ intlayer live (in memory)
 </Question>
 <Question title="Чи потрібен importMode: 'fetch'?">
 
-Ні. Будь-який режим імпорту слідує за змінами CMS.
+Ні. Будь-який режим імпорту слідує за змінами Studio.
 
 </Question>
 
@@ -243,7 +243,7 @@ Intlayer CMS ──▶ intlayer live (in memory)
 
 ## Корисні посилання
 
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_studio.md)
 - [Візуальний редактор Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_visual_editor.md)
 - [Довідник з конфігурації](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/configuration.md)
 - [Посібник із самостійного розгортання](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/self_hosting.md)

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-09-28
+updatedAt: 2026-12-20
 priority: 8
 title: ¿Está vue-i18n obsoleto en 2026?
 description: vue-i18n ha sido el estándar para aplicaciones Vue y Nuxt durante una década. Sin embargo, en nuestros benchmarks resultó ser el runtime de i18n más pesado de la web. Descubre por qué.
@@ -294,9 +294,9 @@ Rellena las claves pendientes mediante tus claves API de OpenAI, Anthropic, Mist
 
 **CMS visual autoalojable:**
 
-Habilita el [CMS Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_CMS.md) para que editores no técnicos adapten textos con confirmación directa en Git.
+Habilita el [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md) para que editores no técnicos adapten textos con confirmación directa en Git.
 
-- [CMS Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md)
 
 **Licencia de código abierto:**
 

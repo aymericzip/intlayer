@@ -1,16 +1,16 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-20
 priority: 5
-title: "intlayer pull: завантаження словників із CMS"
-description: "Завантажте в проєкт словники, відредаговані у візуальному редакторі або Intlayer CMS, щоб віддалені зміни потрапили в код."
+title: "intlayer pull: завантаження словників із Studio"
+description: "Завантажте в проєкт словники, відредаговані у візуальному редакторі або Intlayer Studio, щоб віддалені зміни потрапили в код."
 keywords:
   - Витягування
   - Словники
   - CLI
   - Intlayer
   - Редактор
-  - CMS
+  - Studio
 slugs:
   - doc
   - concept

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-09-22
+updatedAt: 2026-12-20
 priority: 1
 title: Intlayer Gizlilik Bildirimi
 description: Intlayer'ın web sitesi ve CMS üzerinden topladığı bilgileri nasıl işlediğini öğrenin. Farklı formatlar ve kullanım durumları için dokümantasyonu takip edin.
@@ -43,7 +43,7 @@ Daha fazla bilgi için:
 
 ## Kimlik Doğrulama ve Kullanıcı Verisi
 
-Intlayer CMS'ye erişim için kullanıcı kimlik doğrulaması gereklidir. E-posta/şifre ile girişin yanı sıra **Google** ve **GitHub** ile üçüncü taraf oturum açma seçenekleri sunuyoruz.
+Intlayer Studio'ye erişim için kullanıcı kimlik doğrulaması gereklidir. E-posta/şifre ile girişin yanı sıra **Google** ve **GitHub** ile üçüncü taraf oturum açma seçenekleri sunuyoruz.
 
 Kimlik doğrulama sırasında şu veriler toplanır:
 

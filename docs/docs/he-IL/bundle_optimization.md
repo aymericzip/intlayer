@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-12-05
+updatedAt: 2026-12-20
 priority: 8
 title: "אופטימיזציית גודל ה-Bundle וביצועי i18n"
 description: "הפחיתו את גודל ה-bundle של האפליקציה על ידי אופטימיזציה של תוכן בינאום (i18n). למדו כיצד למנף tree shaking וטעינה עצלה (lazy loading) עבור מילונים עם Intlayer."
@@ -67,7 +67,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=260s
 
 4. **תוכן לא מנוצל ומילולי מדי.** ב-Vite וב-Next.js,‏ Intlayer [מנקה (purges)](#purging-unused-field-removal) את שדות המילון שהקוד שלכם אינו קורא לעולם ו-[ממזער (minifies)](#minification-field-key-renaming) את המפתחות הנותרים.
 
-5. **תוכן כפול.** מילונים החולקים את אותו המפתח, בין אם הם מגיעים ממספר קובצי `.content` או ממקורות מקומיים ומרוחקים ([CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md)), ממוזגים למילון יחיד.
+5. **תוכן כפול.** מילונים החולקים את אותו המפתח, בין אם הם מגיעים ממספר קובצי `.content` או ממקורות מקומיים ומרוחקים ([Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)), ממוזגים למילון יחיד.
 
 ## כיצד זה פועל
 
@@ -532,9 +532,9 @@ const content = useDictionaryAsync({
 });
 ```
 
-> עיינו בתיעוד ה-CMS לפרטים נוספים: [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md)
+> עיינו בתיעוד ה-Studio לפרטים נוספים: [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 
 > במצב fetch, ניקוי (purge) ומזעור (minify) אינם מוחלים כיוון שה-JSON מוגש מ-API מרוחק באמצעות שמות השדות המקוריים.
 

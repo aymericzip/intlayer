@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-08
+updatedAt: 2026-12-20
 priority: 8
 title: "按语言环境拆分的内容声明文件"
 description: 了解如何在 Intlayer 中按语言声明内容。遵循文档以理解不同格式和使用场景。
@@ -40,9 +40,9 @@ Intlayer 支持两种声明多语言内容的方式：
 这种格式适用于：
 
 - 代码中的快速迭代。
-- 与内容管理系统（CMS）的无缝集成。
+- 与内容管理系统（Studio）的无缝集成。
 
-这是大多数使用场景推荐的方法。它将翻译集中管理，便于迭代和与 CMS 集成。
+这是大多数使用场景推荐的方法。它将翻译集中管理，便于迭代和与 Studio 集成。
 
 ```tsx fileName="hello-world.content.ts" contentDeclarationFormat={["typescript", "esm"]}
 import { t, type Dictionary } from "intlayer";
@@ -185,7 +185,7 @@ export default helloWorldContent;
 这种设置特别适用于：
 
 - 您想在代码中定义初始内容结构。
-- 您计划稍后使用 CMS 或自动化工具丰富或完善翻译。
+- 您计划稍后使用 Studio 或自动化工具丰富或完善翻译。
 
 ```bash codeFormat="typescript"
 .

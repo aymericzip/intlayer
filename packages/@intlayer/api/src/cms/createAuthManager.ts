@@ -336,7 +336,7 @@ export const createAuthManager = (
     if (skipAuth && !sessionToken && isBrowser()) {
       return async () => {
         throw new Error(
-          'Intlayer CMS credentials are not available in the browser. ' +
+          'Intlayer Studio credentials are not available in the browser. ' +
             '`clientSecret` is a server-side credential and is never bundled. ' +
             'Call this from a server route, or pass a user session token: ' +
             'createIntlayerCMS(config, { sessionToken }).'

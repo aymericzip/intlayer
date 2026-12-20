@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-04
+updatedAt: 2026-12-20
 priority: 7
 title: "Seguridad i18n: manipulación de contenido, XSS y riesgos de la cadena de suministro"
 description: "¿Quién puede cambiar el texto de tu sitio? Superficies de ataque, avisos, rapidez de los parches y cadena de suministro de diez librerías i18n, frente al enfoque compilado de Intlayer."
@@ -202,7 +202,7 @@ La función [`file()`](https://github.com/aymericzip/intlayer/blob/main/docs/doc
 
 ### CMS y live sync
 
-El [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_CMS.md) recupera el modelo remoto, con dos vías a producción:
+El [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md) recupera el modelo remoto, con dos vías a producción:
 
 - **Descarga durante el build.** Si el build tiene credenciales del CMS, los diccionarios remotos se fusionan con los locales. Una edición llega a los usuarios en el siguiente despliegue, sin commit.
 - **Carga en runtime.** Con `importMode: "fetch"` y el servidor de live sync, una edición llega sin build. Sirve live sync mediante HTTPS y trátalo como infraestructura de producción.
