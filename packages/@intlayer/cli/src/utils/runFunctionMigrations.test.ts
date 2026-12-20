@@ -1,6 +1,6 @@
+import { describe, expect, it, vi } from 'bun:test';
 import type { IntlayerAPIProxy } from '@intlayer/api';
 import type { IntlayerConfig } from '@intlayer/types/config';
-import { describe, expect, it, vi } from 'vitest';
 import { runFunctionMigrations } from './runFunctionMigrations';
 
 vi.mock('@intlayer/config/logger', async (importOriginal) => ({

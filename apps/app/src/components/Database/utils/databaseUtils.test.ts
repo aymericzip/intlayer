@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { blogPostRecord, blogPostTable } from './blogPostTable.fixture';
 import { applyColumnPreferences, moveColumn } from './columnPreferences';
 import {

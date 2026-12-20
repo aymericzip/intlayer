@@ -98,7 +98,7 @@
     "magic-string": "1.5.1"
   },
   "devDependencies": {
-    "@angular/compiler": "22.3.0",
+    "@angular/compiler": "22.3.4",
     "@babel/plugin-syntax-jsx": "8.1.5",
     "@types/babel__core": "7.20.5",
     "@types/babel__generator": "7.27.1",

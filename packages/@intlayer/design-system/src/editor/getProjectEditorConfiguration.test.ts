@@ -1,5 +1,5 @@
+import { describe, expect, it } from 'bun:test';
 import type { ProjectConfiguration } from '@intlayer/backend-contract/project';
-import { describe, expect, it } from 'vitest';
 import { getProjectEditorConfiguration } from './getProjectEditorConfiguration';
 
 describe('getProjectEditorConfiguration', () => {

@@ -50,8 +50,9 @@ type ReplaceContentValue<
 > = NodeType extends object
   ? IsArray<NodeType> extends true
     ? ReplaceContentValueArray<NodeType, FetchableNode>
-    : | ContentNode<NodeType, FetchableNode>
-      | ReplaceContentValueObject<NodeType, FetchableNode>
+    :
+        | ContentNode<NodeType, FetchableNode>
+        | ReplaceContentValueObject<NodeType, FetchableNode>
   : ContentNode<NodeType, FetchableNode>;
 
 /**
@@ -1117,8 +1118,9 @@ type DictionaryWithSchema<
       schema: K;
       content: ContentType extends undefined
         ? ReplaceContentValue<Schema<K>, FetchableNode> | Schema<K>
-        : | ReplaceContentValue<ContentType & Schema<K>, FetchableNode>
-          | (ContentType & Schema<K>);
+        :
+            | ReplaceContentValue<ContentType & Schema<K>, FetchableNode>
+            | (ContentType & Schema<K>);
     }
   : never;
 

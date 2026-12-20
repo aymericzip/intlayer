@@ -1,8 +1,8 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import type { CustomIntlayerConfig } from '@intlayer/types/config';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { explainConfig } from './explainConfig';
 
 let baseDir: string;
@@ -44,12 +44,12 @@ beforeEach(async () => {
   baseDir = await mkdtemp(join(tmpdir(), 'explain-config-'));
   await write('package.json', '{}');
   await write('tsconfig.json', '{}');
-  process.exitCode = undefined;
+  process.exitCode = 0;
 });
 
 afterEach(async () => {
   await rm(baseDir, { recursive: true, force: true });
-  process.exitCode = undefined;
+  process.exitCode = 0;
 });
 
 describe('explainConfig', () => {

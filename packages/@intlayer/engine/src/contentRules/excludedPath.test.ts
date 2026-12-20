@@ -1,5 +1,5 @@
+import { describe, expect, it } from 'bun:test';
 import { EXCLUDED_PATHS } from '@intlayer/config/defaultValues';
-import { describe, expect, it } from 'vitest';
 import { getExclusionGlobs, isPathExcluded } from './excludedPath';
 
 // The directories above the project are named as build outputs on purpose

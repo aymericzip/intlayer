@@ -1,6 +1,6 @@
+import { describe, expect, it } from 'bun:test';
 import type { DatabaseTableAPI } from '@intlayer/backend-contract/database';
 import type { JsonSchemaNode } from '@intlayer/db/core';
-import { describe, expect, it } from 'vitest';
 import { blogPostTable } from '../utils/blogPostTable.fixture';
 import {
   buildDiagramModel,

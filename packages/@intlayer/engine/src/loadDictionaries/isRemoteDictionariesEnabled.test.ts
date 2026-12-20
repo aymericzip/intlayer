@@ -1,5 +1,5 @@
+import { describe, expect, it } from 'bun:test';
 import type { IntlayerConfig } from '@intlayer/types/config';
-import { describe, expect, it } from 'vitest';
 import { isRemoteDictionariesEnabled } from './isRemoteDictionariesEnabled';
 
 const credentials = { clientId: 'client-id', clientSecret: 'client-secret' };

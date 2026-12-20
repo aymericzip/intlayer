@@ -1,7 +1,7 @@
+import { beforeEach, describe, expect, it, vi } from 'bun:test';
 import { isDatabaseError, type PlainObject } from '@intlayer/db/core';
 import type { Locale } from '@intlayer/types/allLocales';
 import { Types } from 'mongoose';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type {
   DatabaseScope,
   RecordDocument,

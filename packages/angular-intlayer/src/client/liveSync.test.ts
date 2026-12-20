@@ -1,6 +1,6 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
 import { Injector, runInInjectionContext, signal } from '@angular/core';
 import type { Dictionary } from '@intlayer/types/dictionary';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mockConfig = vi.hoisted(() => ({
   liveSync: { enabled: true, url: 'http://localhost:4000' },

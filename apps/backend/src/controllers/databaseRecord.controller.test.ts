@@ -1,9 +1,9 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
 import type { Locale } from '@intlayer/types/allLocales';
 import { findRecordForWrite } from '@services/database/databaseRecord.service';
 import { getTestTableContext } from '@services/database/databaseTestFixtures';
 import type { FastifyReply } from 'fastify';
 import { Types } from 'mongoose';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { upsertRecordVariant } from './databaseRecord.controller';
 
 const tableContext = getTestTableContext('post');

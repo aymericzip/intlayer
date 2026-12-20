@@ -1,6 +1,6 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
 import Fastify, { type FastifyInstance } from 'fastify';
 import { Types } from 'mongoose';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Session } from '@/types/session.types';
 import { databaseRoute, databaseRouter } from './database.routes';
 

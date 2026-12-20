@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { blogPostTable } from './blogPostTable.fixture';
 import {
   countTableFilters,

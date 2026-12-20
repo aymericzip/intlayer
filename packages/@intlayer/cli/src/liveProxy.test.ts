@@ -1,6 +1,6 @@
+import { afterEach, describe, expect, it } from 'bun:test';
 import { createServer, request, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { afterEach, describe, expect, it } from 'vitest';
 import {
   createLiveProxy,
   getLiveRoutePath,

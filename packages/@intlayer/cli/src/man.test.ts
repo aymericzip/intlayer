@@ -1,3 +1,4 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
 import { spawnSync } from 'node:child_process';
 import {
   lstatSync,
@@ -11,7 +12,6 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, join } from 'node:path';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   getDefaultManInstallDirectory,
   installManPages,
@@ -52,11 +52,11 @@ const createManDirectory = (): string => {
 
 describe('openManPage', () => {
   beforeEach(() => {
-    process.exitCode = undefined;
+    process.exitCode = 0;
   });
 
   afterEach(() => {
-    process.exitCode = undefined;
+    process.exitCode = 0;
   });
 
   it('opens the page of a command with man', () => {
@@ -70,7 +70,7 @@ describe('openManPage', () => {
       [join(manDirectory, 'intlayer-fill.1')],
       { stdio: 'inherit' }
     );
-    expect(process.exitCode).toBeUndefined();
+    expect(process.exitCode).toBe(0);
   });
 
   it('opens the program page without a command', () => {
@@ -146,11 +146,11 @@ describe('getDefaultManInstallDirectory', () => {
 
 describe('installManPages', () => {
   beforeEach(() => {
-    process.exitCode = undefined;
+    process.exitCode = 0;
   });
 
   afterEach(() => {
-    process.exitCode = undefined;
+    process.exitCode = 0;
   });
 
   it('links every page into the man1 folder', () => {

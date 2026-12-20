@@ -1,3 +1,4 @@
+import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
 import {
   mkdir,
   mkdtemp,
@@ -15,7 +16,6 @@ import type {
   CustomIntlayerConfig,
   IntlayerConfig,
 } from '@intlayer/types/config';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { getContentFileMatcher } from './contentFiles';
 import { handleContentDeclarationFilesChange } from './handleContentDeclarationFileChange';
 import { handleUnlinkedContentDeclarationFile } from './handleUnlinkedContentDeclarationFile';

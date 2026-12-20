@@ -1,6 +1,6 @@
+import { describe, expect, it } from 'bun:test';
 import type { DatabaseRecordAPI } from '@intlayer/backend-contract/database';
 import { isDatabaseError } from '@intlayer/db/core';
-import { describe, expect, it } from 'vitest';
 import { getTestTableContext } from './databaseTestFixtures';
 import {
   resolveServedSchema,

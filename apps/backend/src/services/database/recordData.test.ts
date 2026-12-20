@@ -1,6 +1,6 @@
+import { describe, expect, it } from 'bun:test';
 import { isDatabaseError, type PlainObject } from '@intlayer/db/core';
 import type { Locale } from '@intlayer/types/allLocales';
-import { describe, expect, it } from 'vitest';
 import { getTestTableContext } from './databaseTestFixtures';
 import {
   assertAllowedWriteLocales,

@@ -1,5 +1,5 @@
+import { describe, expect, it } from 'bun:test';
 import type { ContentRule, IntlayerConfig } from '@intlayer/types/config';
-import { describe, expect, it } from 'vitest';
 import { explainContentRule } from './explainContentRule';
 
 const baseDir = '/project';

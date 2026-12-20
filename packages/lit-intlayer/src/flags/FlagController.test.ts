@@ -1,6 +1,6 @@
+import { beforeEach, describe, expect, it, vi } from 'bun:test';
 import type { FlagStore } from '@intlayer/core/flags';
 import type { ReactiveController, ReactiveControllerHost } from 'lit';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const flagStoreReference = vi.hoisted(() => ({
   current: undefined as FlagStore | undefined,

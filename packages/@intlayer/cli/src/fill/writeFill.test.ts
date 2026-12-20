@@ -1,3 +1,4 @@
+import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
 import {
   mkdirSync,
   mkdtempSync,
@@ -11,7 +12,6 @@ import { getTranslationFiles } from '@intlayer/engine/contentRules';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { ContentRule } from '@intlayer/types/contentRule';
 import type { Dictionary } from '@intlayer/types/dictionary';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { writeFill } from './writeFill';
 
 let baseDir: string;

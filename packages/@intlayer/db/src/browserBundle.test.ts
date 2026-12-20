@@ -1,7 +1,7 @@
+import { describe, expect, it } from 'bun:test';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { type OutputChunk, rolldown } from 'rolldown';
-import { describe, expect, it } from 'vitest';
 
 /** Budget of the browser entry (spec §9.5). */
 const BROWSER_BUDGET_BYTES = 3 * 1024;

@@ -1,5 +1,5 @@
+import { describe, expect, it, vi } from 'bun:test';
 import type { FlagsConfig } from '@intlayer/types/flag';
-import { describe, expect, it, vi } from 'vitest';
 import {
   getFlagDefaultValue,
   isValidFlagValue,

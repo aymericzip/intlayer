@@ -1,5 +1,5 @@
+import { beforeEach, describe, expect, it, vi } from 'bun:test';
 import type { FastifyReply, FastifyRequest } from 'fastify';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { createCliSessionTokenMock } = vi.hoisted(() => ({
   createCliSessionTokenMock: vi.fn(),

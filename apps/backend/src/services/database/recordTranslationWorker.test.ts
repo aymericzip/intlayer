@@ -1,6 +1,6 @@
+import { beforeEach, describe, expect, it, vi } from 'bun:test';
 import type { Locale } from '@intlayer/types/allLocales';
 import { Types } from 'mongoose';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DatabaseScope, RecordDocument } from '@/types/database.types';
 import type { RecordOperationContext } from './databaseRecord.service';
 import { getTestTableContext } from './databaseTestFixtures';

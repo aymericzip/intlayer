@@ -1,7 +1,7 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
 import type { Dictionary } from '@intlayer/types/dictionary';
-import { render } from '@solidjs/testing-library';
 import * as Solid from 'solid-js';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { render } from '../../test/render';
 import { isSolidTwo } from '../solidCompat';
 
 const mockConfig = vi.hoisted(() => ({
@@ -82,7 +82,7 @@ afterEach(() => {
 
 describe('useDictionary with live sync (Solid)', () => {
   it('updates when the dictionary changes in the CMS', async () => {
-    const { container, unmount } = render(() => <HomeTitle />);
+    const { container } = render(() => <HomeTitle />);
     flushUpdates();
 
     expect(container.textContent).toBe('Groupé');
@@ -92,6 +92,5 @@ describe('useDictionary with live sync (Solid)', () => {
     flushUpdates();
 
     expect(container.textContent).toBe('Modifié dans le CMS');
-    unmount();
   });
 });

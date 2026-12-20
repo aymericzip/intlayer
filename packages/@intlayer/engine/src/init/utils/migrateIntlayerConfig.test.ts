@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { migrateIntlayerConfig } from './migrateIntlayerConfig';
 
 const V9_TS_CONFIG = `import { type IntlayerConfig, Locales } from 'intlayer';

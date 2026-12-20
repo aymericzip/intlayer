@@ -1,3 +1,4 @@
+import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
 import {
   mkdirSync,
   mkdtempSync,
@@ -12,7 +13,6 @@ import {
   FLAGS_ENTRY_VALUES_START,
 } from '@intlayer/config/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
-import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
 import { getFlags } from './flags';
 
 describe('getFlags (Node stub)', () => {

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import {
   FLAGS_ENTRY_DEFINITIONS_START,
   FLAGS_ENTRY_VALUES_END,

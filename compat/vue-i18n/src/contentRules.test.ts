@@ -1,7 +1,7 @@
 // @vitest-environment node
+import { beforeAll, describe, expect, it, vi } from 'bun:test';
 import { loadCatalogDictionaries } from '@intlayer/engine/catalog';
 import { buildMessageFileDictionaries } from '@utils/compat-api-parity/messageFiles';
-import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { ref } from 'vue';
 import { createI18n as createUpstreamI18n } from 'vue-i18n';
 

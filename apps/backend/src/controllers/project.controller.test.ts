@@ -1,6 +1,6 @@
+import { describe, expect, it, vi } from 'bun:test';
 import { projectContract } from '@intlayer/backend-contract/project';
 import type { FastifyReply, FastifyRequest } from 'fastify';
-import { describe, expect, it, vi } from 'vitest';
 import {
   pushProjectConfiguration,
   type PushProjectConfigurationBody,

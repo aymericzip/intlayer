@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'bun:test';
 import {
   DATABASE_CMS_MESSAGE,
   DATABASE_NEXT_STEPS_MESSAGE,

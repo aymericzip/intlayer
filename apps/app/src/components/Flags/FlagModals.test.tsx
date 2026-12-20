@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
+import { beforeEach, expect, it, onTestFinished, vi } from 'bun:test';
 import { fireEvent, within } from '@testing-library/dom';
 import type { ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { IntlayerProvider } from 'react-intlayer';
-import { beforeEach, expect, it, onTestFinished, vi } from 'vitest';
 import {
   ConfirmFlagChangeModal,
   type FlagChange,
