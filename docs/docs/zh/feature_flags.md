@@ -11,7 +11,7 @@ keywords:
   - Kill Switch
   - A/B Testing
   - Progressive Rollout
-  - Live Sync
+  - Live Content
   - Studio
   - React
   - Next.js
@@ -41,7 +41,7 @@ author: aymericzip
 
 # Intlayer Feature Flags
 
-Feature flags 让你无需修改代码就能开启或关闭功能，或选择某个变体。你在 `intlayer.config.ts` 中声明每个 flag，用 `useFlag` 读取，并在 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md) 中切换。运行中的应用会通过 [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/live-sync.md) 在几秒内收到新值。
+Feature flags 让你无需修改代码就能开启或关闭功能，或选择某个变体。你在 `intlayer.config.ts` 中声明每个 flag，用 `useFlag` 读取，并在 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md) 中切换。运行中的应用会通过 [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/live-sync.md) 在几秒内收到新值。
 
 > Feature flags 处于预览阶段：其 API 仍可能变化。
 
@@ -312,7 +312,7 @@ bun intlayer config push
 </Step>
 <Step number={4} title="实时应用变更">
 
-启用 Live Sync，然后将你的应用与 `intlayer live` 一起启动：
+启用 Live Content，然后将你的应用与 `intlayer live` 一起启动：
 
 ```ts fileName="intlayer.config.ts"
 const config: IntlayerConfig = {
@@ -320,7 +320,7 @@ const config: IntlayerConfig = {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
-  liveSync: {
+  liveContent: {
     enabled: true,
   },
   // ... flags
@@ -338,7 +338,7 @@ const config: IntlayerConfig = {
 
 在 Studio 中切换一个 flag：页面无需刷新即可更新。
 
-`intlayer live 3000:4143` 在端口 `3000` 上提供你的应用，并在 `/_intlayer` 下提供 live 路由。有关 Next.js 和其他服务器，请参见 [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/live-sync.md)。
+`intlayer live 3000:4143` 在端口 `3000` 上提供你的应用，并在 `/_intlayer` 下提供 live 路由。有关 Next.js 和其他服务器，请参见 [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/live-sync.md)。
 
 </Step>
 </Steps>
@@ -542,13 +542,13 @@ Intlayer 按以下顺序选择第一个有效的值：
 
 > 在应用 build 完成之前，请保持 `.intlayer` 完整：bundler 通过它来解析 flags。在 `intlayer build` 与应用 build 之间，不要删除它，也不要把它排除在 build 上下文（`.dockerignore`、CI 缓存）之外。
 
-打包后的应用保留其 build 时的值。若要在不 rebuild 的情况下切换 flags，请用 `intlayer live` 运行它并启用 Live Sync（[步骤 4](#设置)）：
+打包后的应用保留其 build 时的值。若要在不 rebuild 的情况下切换 flags，请用 `intlayer live` 运行它并启用 Live Content（[步骤 4](#设置)）：
 
 - **浏览器**监听 `intlayer live` 并更新已打开的页面。
 - **你的服务器**（服务端渲染、API 路由）在后台刷新这些值，最多每秒一次。
 - **普通 Node 服务器**（没有 bundler）读取在 `.intlayer/main` 中生成的值：请把该文件夹随它一起部署。
 
-在代理模式（`intlayer live 3000:4143`）下，你的应用和 Live Sync 共用一个端口：不需要子域名或额外的路由。参见[部署 Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/live-sync.md#部署-live-sync)。
+在代理模式（`intlayer live 3000:4143`）下，你的应用和 Live Content 共用一个端口：不需要子域名或额外的路由。参见[部署 Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/live-sync.md#部署-live-content)。
 
 ## 在 Studio 中切换 flags
 
@@ -567,7 +567,7 @@ Studio 的 **Feature flags** 页面会列出所选环境的 flags。可在顶部
 
 <Question title="我需要 Intlayer Studio 吗？">
 
-不需要。没有访问密钥时，编辑 `.intlayer/flag/flags.json`，应用就会读取它。启用 Live Sync 并运行 `npx intlayer live` 时，编辑该文件也会更新已打开的页面。
+不需要。没有访问密钥时，编辑 `.intlayer/flag/flags.json`，应用就会读取它。启用 Live Content 并运行 `npx intlayer live` 时，编辑该文件也会更新已打开的页面。
 
 </Question>
 <Question title="我可以定向到某个用户、某个语言或一定比例的访客吗？">
@@ -577,12 +577,12 @@ Studio 的 **Feature flags** 页面会列出所选环境的 flags。可在顶部
 </Question>
 <Question title="flag 的变更会应用到已经部署的应用吗？">
 
-会，只要应用使用 `intlayer live` 运行并启用了 Live Sync：已打开的页面和服务端渲染都会跟随变更。没有使用它启动的应用会保留 build 时的值，直到下一次 build。参见[在生产环境中](#在生产环境中)。
+会，只要应用使用 `intlayer live` 运行并启用了 Live Content：已打开的页面和服务端渲染都会跟随变更。没有使用它启动的应用会保留 build 时的值，直到下一次 build。参见[在生产环境中](#在生产环境中)。
 
 </Question>
 <Question title="flags 会让我的 bundle 变大吗？">
 
-几乎不会。这些值是写在生成模块中的一个小对象。只有当组件读取 flag 且启用了 Live Sync 时，才会建立实时连接。
+几乎不会。这些值是写在生成模块中的一个小对象。只有当组件读取 flag 且启用了 Live Content 时，才会建立实时连接。
 
 </Question>
 <Question title="服务端渲染时会发生什么？">

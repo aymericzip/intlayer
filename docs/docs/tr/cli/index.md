@@ -176,10 +176,10 @@ Mevcut dillerin veya diğer parametrelerin nasıl yapılandırılacağını öğ
 - [Translate Document](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/doc-translate.md)
 - [Review Document](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/doc-review.md)
 
-### Düzenleyici ve Canlı Senkronizasyon (Live Sync)
+### Düzenleyici ve Canlı Senkronizasyon (Live Content)
 
 - [Editor Commands](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/editor.md)
-- [Live Sync Commands](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/live.md)
+- [Live Content Commands](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/live.md)
 
 ### Denetim & Teşhis
 

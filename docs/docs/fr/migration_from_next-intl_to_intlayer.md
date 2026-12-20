@@ -67,10 +67,10 @@ Connecter des fichiers JSON massifs aux composants peut entraîner des problème
 </Accordion>
 <Accordion header="Évolutivité avec des non-développeurs">
 
-Plus qu'une simple solution i18n, Intlayer fournit un **[éditeur visuel](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_visual_editor.md)** auto-hébergé et un **[CMS complet](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_studio.md)** pour vous aider à gérer votre contenu multilingue en **temps réel**, rendant la collaboration avec les traducteurs, les rédacteurs et les autres membres de l'équipe transparente. Le contenu peut être stocké localement et/ou à distance.
+Plus qu'une simple solution i18n, Intlayer fournit un **[éditeur visuel](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_visual_editor.md)** auto-hébergé et **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_studio.md)** pour vous aider à gérer votre contenu multilingue en **temps réel**, rendant la collaboration avec les traducteurs, les rédacteurs et les autres membres de l'équipe transparente. Le contenu peut être stocké localement et/ou à distance.
 
 - [éditeur visuel](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_visual_editor.md)
-- [CMS complet](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_studio.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>
@@ -85,7 +85,7 @@ L'approche recommandée pour les applications existantes est l'**adaptateur de c
 
 Vous conservez vos `useTranslations`, `getTranslations`, `NextIntlClientProvider` existants et autres amis, **le seul changement est le chemin d'importation**. Aucun refactoring des signatures d'appel, des formes de prop ou de la structure des composants n'est requis.
 
-Au fil du temps, vous pouvez optionnellement migrer des fichiers individuels vers le format `.content.ts` plus riche d'Intlayer pour débloquer l'éditeur visuel, le CMS et la portée du contenu par composant, mais cette étape est entièrement facultative et peut être effectuée de manière incrémentielle.
+Au fil du temps, vous pouvez optionnellement migrer des fichiers individuels vers le format `.content.ts` plus riche d'Intlayer pour débloquer l'éditeur visuel, Intlayer Studio et la portée du contenu par composant, mais cette étape est entièrement facultative et peut être effectuée de manière incrémentielle.
 
 ## Table des Matières
 
@@ -236,7 +236,7 @@ C'est tout pour la migration rapide. Votre application fonctionne désormais sur
 
 ## Migration complète
 
-Les étapes ci-dessous sont facultatives et peuvent être effectuées de manière incrémentielle. Elles débloquent l'ensemble des fonctionnalités d'Intlayer : éditeur visuel, CMS, fichiers de contenu typés, traduction alimentée par l'IA, et plus encore.
+Les étapes ci-dessous sont facultatives et peuvent être effectuées de manière incrémentielle. Elles débloquent l'ensemble des fonctionnalités d'Intlayer : éditeur visuel, Intlayer Studio, fichiers de contenu typés, traduction alimentée par l'IA, et plus encore.
 
 <Steps>
 <Step number={5} title="Renommage explicite des imports (optionnel)" isOptional={true}>

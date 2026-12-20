@@ -3,9 +3,9 @@ createdAt: 2024-08-11
 updatedAt: 2026-12-20
 priority: 5
 title: "intlayer live: đồng bộ nội dung Studio khi chạy"
-description: "Dùng Live Sync của Intlayer để áp dụng thay đổi từ Studio vào ứng dụng đang chạy mà không cần build lại hay deploy lại."
+description: "Dùng Live Content của Intlayer để áp dụng thay đổi từ Studio vào ứng dụng đang chạy mà không cần build lại hay deploy lại."
 keywords:
-  - Live Sync
+  - Live Content
   - Studio
   - Runtime
   - CLI
@@ -18,9 +18,9 @@ slugs:
 author: aymericzip
 ---
 
-# Lệnh Live Sync
+# Lệnh Live Content
 
-Live Sync cho phép ứng dụng của bạn phản ánh các thay đổi nội dung Studio trong thời gian chạy. Không cần xây dựng lại hoặc triển khai lại. Khi được bật, các cập nhật sẽ được truyền đến một máy chủ Live Sync để làm mới các từ điển mà ứng dụng của bạn đọc. Xem thêm [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md) để biết chi tiết.
+Live Content cho phép ứng dụng của bạn phản ánh các thay đổi nội dung Studio trong thời gian chạy. Không cần xây dựng lại hoặc triển khai lại. Khi được bật, các cập nhật sẽ được truyền đến một máy chủ Live Content để làm mới các từ điển mà ứng dụng của bạn đọc. Xem thêm [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md) để biết chi tiết.
 
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)
 

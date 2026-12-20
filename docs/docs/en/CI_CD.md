@@ -33,7 +33,7 @@ Intlayer allows the automatic generation of translations for your content declar
 
 ## Using Studio
 
-With Intlayer, you can adopt a workflow where only a single locale is declared locally, while all translations are managed remotely through Studio. This allows content and translations to be completely detached from the codebase, offering more flexibility for content editors and enabling Live Sync (no need to rebuild the application to apply changes).
+With Intlayer, you can adopt a workflow where only a single locale is declared locally, while all translations are managed remotely through Studio. This allows content and translations to be completely detached from the codebase, offering more flexibility for content editors and enabling Live Content (no need to rebuild the application to apply changes).
 
 ### Example Configuration
 
@@ -51,7 +51,7 @@ const config: IntlayerConfig = {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
-  liveSync: {
+  liveContent: {
     enabled: true,
   },
   ai: {

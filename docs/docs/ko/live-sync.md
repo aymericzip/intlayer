@@ -6,7 +6,7 @@ title: 라이브 동기화 | Studio 콘텐츠 변경 사항을 실시간으로 �
 description: 재빌드나 재배포 없이 Intlayer Studio 콘텐츠 변경 사항을 앱에 실시간으로 반영하세요.
 keywords:
   - 라이브 동기화
-  - Live Sync
+  - Live Content
   - Studio
   - 비주얼 에디터
   - 국제화
@@ -38,7 +38,7 @@ author: aymericzip
 
 # 라이브 동기화
 
-Live Sync는 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)의 변경 사항을 rebuild나 재배포 없이 실행 중인 앱에 적용합니다. 열려 있는 페이지는 새로고침 없이 업데이트되고, 서버는 새 콘텐츠를 렌더링합니다.
+Live Content는 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)의 변경 사항을 rebuild나 재배포 없이 실행 중인 앱에 적용합니다. 열려 있는 페이지는 새로고침 없이 업데이트되고, 서버는 새 콘텐츠를 렌더링합니다.
 
 앱은 build 시점의 콘텐츠를 유지합니다. `intlayer live`는 그 옆에서 실행되며 Studio 변경 사항을 메모리에 보관하고, build 이후 변경된 딕셔너리만 제공합니다. `.intlayer`에는 쓰지 않으므로 읽기 전용 컨테이너에서도 동작합니다.
 
@@ -46,7 +46,7 @@ Live Sync는 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/
 
 <TOC/>
 
-## Live Sync 활성화
+## Live Content 활성화
 
 <Steps>
 <Step number={1} title="설정에서 활성화하기">
@@ -60,7 +60,7 @@ const config: IntlayerConfig = {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
-  liveSync: {
+  liveContent: {
     enabled: true,
   },
 };
@@ -68,9 +68,9 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-이 변경 후에 앱을 다시 build하세요. 각 딕셔너리는 Live Sync가 비교하는 리비전을 가지고 있습니다. Live Sync는 모든 `importMode`에서 동작합니다.
+이 변경 후에 앱을 다시 build하세요. 각 딕셔너리는 Live Content가 비교하는 리비전을 가지고 있습니다. Live Content는 모든 `importMode`에서 동작합니다.
 
-live 라우트는 항상 `/_intlayer` 아래에 있습니다. `liveSync.url`이 없으면 페이지는 앱의 origin에서 이를 찾습니다. 아래의 프록시 모드가 그곳에서 제공하므로 CORS나 CSP 변경 없이 어떤 도메인에서든 동작합니다.
+live 라우트는 항상 `/_intlayer` 아래에 있습니다. `liveContent.url`이 없으면 페이지는 앱의 origin에서 이를 찾습니다. 아래의 프록시 모드가 그곳에서 제공하므로 CORS나 CSP 변경 없이 어떤 도메인에서든 동작합니다.
 
 </Step>
 <Step number={2} title="intlayer live 뒤에서 앱 시작하기">
@@ -120,7 +120,7 @@ TanStack Start, React Router, Nuxt, SvelteKit, SolidStart 또는 Astro로 빌드
   </Tab>
   <Tab label="React Native" value="react-native">
 
-앱은 프록시 뒤가 아니라 기기에서 실행됩니다. `intlayer live`를 단독으로 시작하고 `liveSync.url`이 컴퓨터의 IP를 가리키도록 하세요.
+앱은 프록시 뒤가 아니라 기기에서 실행됩니다. `intlayer live`를 단독으로 시작하고 `liveContent.url`이 컴퓨터의 IP를 가리키도록 하세요.
 
 ```json5 fileName="package.json"
 {
@@ -131,7 +131,7 @@ TanStack Start, React Router, Nuxt, SvelteKit, SolidStart 또는 Astro로 빌드
 ```
 
 ```typescript fileName="intlayer.config.ts"
-liveSync: {
+liveContent: {
   enabled: true,
   url: "http://192.168.1.20:4000", // Android 에뮬레이터에서는 10.0.2.2
 },
@@ -140,7 +140,7 @@ liveSync: {
   </Tab>
 </Tabs>
 
-포트를 지정하지 않으면 `intlayer live`는 단독으로 실행되며 앱을 제공하지 않습니다. `liveSync.url`을 경로 없이 그 origin으로 설정하세요. `intlayer live`는 이 URL의 포트에서 수신합니다(포트가 없으면 `4000`).
+포트를 지정하지 않으면 `intlayer live`는 단독으로 실행되며 앱을 제공하지 않습니다. `liveContent.url`을 경로 없이 그 origin으로 설정하세요. `intlayer live`는 이 URL의 포트에서 수신합니다(포트가 없으면 `4000`).
 
 ```json5 fileName="package.json"
 {
@@ -151,13 +151,13 @@ liveSync: {
 ```
 
 ```typescript fileName="intlayer.config.ts"
-liveSync: {
+liveContent: {
   enabled: true,
   url: "http://localhost:4000",
 },
 ```
 
-로컬 `liveSync.url`이 수신 포트를 가리키지 않으면(예: `intlayer live 3000:4143`에서 `http://localhost:4000`) `intlayer live`는 시작할 때 중단됩니다. 공개 URL의 포트가 다른 리버스 프록시 뒤에서는 `liveSync.port`를 `intlayer live`가 수신하는 포트로 설정하세요.
+로컬 `liveContent.url`이 수신 포트를 가리키지 않으면(예: `intlayer live 3000:4143`에서 `http://localhost:4000`) `intlayer live`는 시작할 때 중단됩니다. 공개 URL의 포트가 다른 리버스 프록시 뒤에서는 `liveContent.port`를 `intlayer live`가 수신하는 포트로 설정하세요.
 
 </Step>
 <Step number={3} title="Studio에서 딕셔너리 편집하기">
@@ -189,9 +189,9 @@ Intlayer Studio ──▶ intlayer live (in memory)
 | Astro 페이지, loader, API 라우트(`getIntlayer`)           | 새 콘텐츠를 읽습니다.                                                                              | island는 위의 각 프레임워크를 따릅니다.                      |
 | React Native                                              | 없음.                                                                                              | 새 콘텐츠를 표시합니다.                                      |
 
-[Feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/feature_flags.md)도 같은 연결을 사용합니다. Live Sync가 없어도 액세스 키가 설정되어 있으면 `intlayer build`가 Studio의 flag 값과 실험을 포함합니다.
+[Feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/feature_flags.md)도 같은 연결을 사용합니다. Live Content가 없어도 액세스 키가 설정되어 있으면 `intlayer build`가 Studio의 flag 값과 실험을 포함합니다.
 
-## Live Sync 배포하기
+## Live Content 배포하기
 
 <Steps>
 <Step number={1} title="포트 하나만 노출하기">
@@ -214,7 +214,7 @@ Intlayer Studio ──▶ intlayer live (in memory)
 ## 참고 사항 및 제약
 
 - build 시점에 렌더링되는(정적) Next.js 페이지는 Server Components에서 build 시점의 콘텐츠를 유지합니다. 변경 사항을 표시하려면 동적으로 만드세요. 클라이언트 컴포넌트는 모든 페이지에서 업데이트됩니다.
-- 사이트와 다른 origin에 있는 `liveSync.url`은 보안 정책(CSP)의 `connect-src`에서 허용되어야 합니다.
+- 사이트와 다른 origin에 있는 `liveContent.url`은 보안 정책(CSP)의 `connect-src`에서 허용되어야 합니다.
 - `intlayer live`에 연결할 수 없으면 열려 있는 페이지는 마지막으로 받은 콘텐츠를 유지하고 스스로 다시 연결합니다.
 - `/_intlayer` 라우트는 공개되어 있으며 읽기 전용입니다. 콘텐츠와 flag는 쓰기 권한이 있는 계정이나 액세스 키로 Studio에서만 변경됩니다. `clientSecret`은 브라우저에 절대 전달되지 않습니다.
 - 방문자는 제공되는 모든 flag와 사전을 읽을 수 있습니다. 비밀 정보를 절대 넣지 말고, 권한은 flag가 아니라 서버에서 확인하세요.
@@ -228,9 +228,9 @@ Intlayer Studio ──▶ intlayer live (in memory)
 아니요. 시작할 때 `.intlayer`를 읽고 Studio 변경 사항을 메모리에 보관합니다. 컨테이너에서 읽기 전용으로 마운트할 수 있습니다.
 
 </Question>
-<Question title="Live Sync 때문에 페이지가 느려지나요?">
+<Question title="Live Content 때문에 페이지가 느려지나요?">
 
-아니요. 컴포넌트는 Live Sync를 기다리지 않습니다. 변경된 딕셔너리가 로드될 때까지는 이전 콘텐츠를 표시합니다. build 이후 변경된 딕셔너리만 로드됩니다. `liveSync` 없이 만든 build는 번들에서 Live Sync 코드를 제거합니다.
+아니요. 컴포넌트는 Live Content를 기다리지 않습니다. 변경된 딕셔너리가 로드될 때까지는 이전 콘텐츠를 표시합니다. build 이후 변경된 딕셔너리만 로드됩니다. `liveContent` 없이 만든 build는 번들에서 Live Content 코드를 제거합니다.
 
 </Question>
 <Question title="importMode: 'fetch'가 필요한가요?">

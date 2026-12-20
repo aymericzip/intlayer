@@ -281,7 +281,7 @@ getFlagDecision("cta-copy");
 - **Перейменування `experiment`** заново розподіляє всі гілки: робіть це, лише щоб почати з нуля.
 - **Два прапорці з однаковим ім'ям `experiment`** та однаковими гілками поміщають відвідувача в ту саму гілку обох. Так можна протестувати зміну, що охоплює кілька прапорців.
 
-Експерименти з `intlayer.config.ts` змінюються під час перезбірки. Експерименти, запущені з дашборду, потрапляють у застосунок через [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/live-sync.md) без перезбірки, а наступний `intlayer build` з ключем доступу включає їх.
+Експерименти з `intlayer.config.ts` змінюються під час перезбірки. Експерименти, запущені з дашборду, потрапляють у застосунок через [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/live-sync.md) без перезбірки, а наступний `intlayer build` з ключем доступу включає їх.
 
 ## Завершення експерименту
 
@@ -316,7 +316,7 @@ getFlagDecision("cta-copy");
 </Question>
 <Question title="Чи можна запустити або зупинити експеримент із Studio?">
 
-Так, на сторінці **Experiments** дашборду. Застосунок отримує зміну через [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/live-sync.md) (`intlayer live`), без перезбірки. Експеримент із дашборду застосовується раніше за правила з `intlayer.config.ts`. Без `intlayer live` зміну застосує наступний `intlayer build` з ключем доступу.
+Так, на сторінці **Experiments** дашборду. Застосунок отримує зміну через [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/live-sync.md) (`intlayer live`), без перезбірки. Експеримент із дашборду застосовується раніше за правила з `intlayer.config.ts`. Без `intlayer live` зміну застосує наступний `intlayer build` з ключем доступу.
 
 </Question>
 <Question title="Чи може ціллю бути сторінка, а не клік?">

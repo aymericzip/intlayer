@@ -451,11 +451,11 @@ await pushDictionaries([{ key: "home", content: { title: "Home" } }]);
 
 ## Live sync
 
-Live Sync permite que tu aplicación refleje los cambios de contenido de Studio en tiempo de ejecución, sin necesidad de reconstruir o redeplegar. Cuando está habilitado, las actualizaciones se transmiten a un servidor Live Sync que actualiza los diccionarios que tu aplicación lee.
+Live Content permite que tu aplicación refleje los cambios de contenido de Studio en tiempo de ejecución, sin necesidad de reconstruir o redeplegar. Cuando está habilitado, las actualizaciones se transmiten a un servidor Live Content que actualiza los diccionarios que tu aplicación lee.
 
-Para la guía de configuración completa (configuración, iniciar el servidor Live Sync, el flujo de trabajo de desarrollo local y limitaciones), consulta la [documentación de Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/live-sync.md).
+Para la guía de configuración completa (configuración, iniciar el servidor Live Content, el flujo de trabajo de desarrollo local y limitaciones), consulta la [documentación de Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/live-sync.md).
 
-- [documentación de Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/live-sync.md)
+- [documentación de Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/live-sync.md)
 
 ## Auto-hospedaje
 

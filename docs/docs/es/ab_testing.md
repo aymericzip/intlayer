@@ -281,7 +281,7 @@ Un visitante conserva su brazo mientras el experimento conserve su nombre, sus b
 - **Renombrar `experiment`** vuelve a sortear todos los brazos: hazlo solo para empezar de cero.
 - **Dos flags con el mismo nombre de `experiment`** y los mismos brazos colocan al visitante en el mismo brazo en ambos. Úsalo para probar un cambio que abarca varios flags.
 
-Los experimentos declarados en `intlayer.config.ts` cambian con un rebuild. Los lanzados desde el dashboard llegan a tu aplicación mediante [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/live-sync.md) sin rebuild, y el siguiente `intlayer build` con una clave de acceso los incluye.
+Los experimentos declarados en `intlayer.config.ts` cambian con un rebuild. Los lanzados desde el dashboard llegan a tu aplicación mediante [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/live-sync.md) sin rebuild, y el siguiente `intlayer build` con una clave de acceso los incluye.
 
 ## Terminar un experimento
 
@@ -316,7 +316,7 @@ Sí. Cada experimento reparte a los visitantes por su cuenta, así que estar en 
 </Question>
 <Question title="¿Puedo iniciar o detener un experimento desde Studio?">
 
-Sí, desde la página **Experiments** del dashboard. Tu aplicación recibe el cambio mediante [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/live-sync.md) (`intlayer live`), sin rebuild. Un experimento del dashboard se aplica antes que las reglas de `intlayer.config.ts`. Sin `intlayer live`, el siguiente `intlayer build` con una clave de acceso lo aplica.
+Sí, desde la página **Experiments** del dashboard. Tu aplicación recibe el cambio mediante [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/live-sync.md) (`intlayer live`), sin rebuild. Un experimento del dashboard se aplica antes que las reglas de `intlayer.config.ts`. Sin `intlayer live`, el siguiente `intlayer build` con una clave de acceso lo aplica.
 
 </Question>
 <Question title="¿Puede un objetivo ser una página en lugar de un clic?">

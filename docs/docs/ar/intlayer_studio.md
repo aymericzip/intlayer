@@ -452,9 +452,9 @@ await pushDictionaries([{ key: "home", content: { title: "Home" } }]);
 
 يتيح التزامن الحي لتطبيقك عكس تغييرات محتوى نظام إدارة المحتوى أثناء وقت التشغيل. لا حاجة لإعادة البناء أو إعادة النشر. عند التمكين، يتم بث التحديثات إلى خادم التزامن الحي الذي يقوم بتحديث القواميس التي يقرأها تطبيقك.
 
-للحصول على دليل الإعداد الكامل (التفعيل، تشغيل خادم Live Sync، سير عمل التطوير المحلي، والقيود)، راجع [توثيق Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/live-sync.md).
+للحصول على دليل الإعداد الكامل (التفعيل، تشغيل خادم Live Content، سير عمل التطوير المحلي، والقيود)، راجع [توثيق Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/live-sync.md).
 
-- [توثيق Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/live-sync.md)
+- [توثيق Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/live-sync.md)
 
 ## الاستضافة الذاتية (Self-Hosting)
 

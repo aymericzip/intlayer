@@ -55,7 +55,7 @@ Translate missing messages in your CI/CD pipeline with the LLM of your choice, o
 </Accordion>
 <Accordion header="Scaling with non-dev">
 
-Intlayer provides a self-hosted **[visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_visual_editor.md)** and a **[full CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md)** so translators and copywriters can edit content in real time.
+Intlayer provides a self-hosted **[visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_visual_editor.md)** and **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md)** so translators and copywriters can edit content in real time.
 
 </Accordion>
 </AccordionGroup>

@@ -281,7 +281,7 @@ getFlagDecision("cta-copy");
 - **שינוי השם של `experiment`** מגריל מחדש את כל הזרועות: עשו זאת רק כדי להתחיל מאפס.
 - **שני flags עם אותו שם `experiment`** ואותן זרועות מציבים את המבקר באותה זרוע בשניהם. השתמשו בזה כדי לבדוק שינוי שמשתרע על כמה flags.
 
-ניסויים שמוגדרים ב-`intlayer.config.ts` משתנים עם rebuild. ניסויים שמריצים מהדשבורד מגיעים לאפליקציה דרך [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/live-sync.md) בלי rebuild, וה-`intlayer build` הבא עם מפתח גישה כולל אותם.
+ניסויים שמוגדרים ב-`intlayer.config.ts` משתנים עם rebuild. ניסויים שמריצים מהדשבורד מגיעים לאפליקציה דרך [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/live-sync.md) בלי rebuild, וה-`intlayer build` הבא עם מפתח גישה כולל אותם.
 
 ## סיום ניסוי
 
@@ -316,7 +316,7 @@ getFlagDecision("cta-copy");
 </Question>
 <Question title="אפשר להתחיל או לעצור ניסוי מה-Studio?">
 
-כן, מהעמוד **Experiments** בדשבורד. האפליקציה מקבלת את השינוי דרך [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/live-sync.md) (`intlayer live`), בלי rebuild. ניסוי מהדשבורד חל לפני הכללים של `intlayer.config.ts`. בלי `intlayer live`, ה-`intlayer build` הבא עם מפתח גישה מחיל את השינוי.
+כן, מהעמוד **Experiments** בדשבורד. האפליקציה מקבלת את השינוי דרך [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/live-sync.md) (`intlayer live`), בלי rebuild. ניסוי מהדשבורד חל לפני הכללים של `intlayer.config.ts`. בלי `intlayer live`, ה-`intlayer build` הבא עם מפתח גישה מחיל את השינוי.
 
 </Question>
 <Question title="האם יעד יכול להיות עמוד במקום קליק?">

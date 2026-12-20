@@ -162,4 +162,4 @@ npx skills add aymericzip/intlayer-skills
 
 **intlayer-feature-flags**
 
-- ایجنٹ کو `intlayer.config.ts` میں فیچر فلیگز کی ٹائپ متعین کر کے ان کا اعلان کرنا، ہر فریم ورک میں `useFlag` یا `getFlag` سے ان کی قدریں پڑھنا اور دوبارہ بلڈ کیے بغیر Live Sync کے ذریعے Studio سے ان کی قدریں بدلنا سکھاتی ہے۔
+- ایجنٹ کو `intlayer.config.ts` میں فیچر فلیگز کی ٹائپ متعین کر کے ان کا اعلان کرنا، ہر فریم ورک میں `useFlag` یا `getFlag` سے ان کی قدریں پڑھنا اور دوبارہ بلڈ کیے بغیر Live Content کے ذریعے Studio سے ان کی قدریں بدلنا سکھاتی ہے۔

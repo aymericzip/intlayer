@@ -279,7 +279,7 @@ Un visiteur garde son bras tant que l'expérience garde son nom, ses bras et leu
 - **Renommer `experiment`** réattribue tous les bras : ne le faites que pour repartir de zéro.
 - **Deux flags avec le même nom d'`experiment`** et les mêmes bras placent un visiteur dans le même bras pour les deux. Utilisez-le pour tester un changement qui touche plusieurs flags.
 
-Les expériences déclarées dans `intlayer.config.ts` changent avec un rebuild. Celles lancées depuis le dashboard arrivent dans votre application via [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/live-sync.md) sans rebuild, et le prochain `intlayer build` avec une clé d'accès les inclut.
+Les expériences déclarées dans `intlayer.config.ts` changent avec un rebuild. Celles lancées depuis le dashboard arrivent dans votre application via [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/live-sync.md) sans rebuild, et le prochain `intlayer build` avec une clé d'accès les inclut.
 
 ## Terminer une expérience
 
@@ -314,7 +314,7 @@ Oui. Chaque expérience répartit les visiteurs de son côté : être dans un br
 </Question>
 <Question title="Puis-je démarrer ou arrêter une expérience depuis Studio ?">
 
-Oui, depuis la page **Experiments** du dashboard. Votre application reçoit le changement via [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/live-sync.md) (`intlayer live`), sans rebuild. Une expérience du dashboard s'applique avant les règles de `intlayer.config.ts`. Sans `intlayer live`, le prochain `intlayer build` avec une clé d'accès l'applique.
+Oui, depuis la page **Experiments** du dashboard. Votre application reçoit le changement via [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/live-sync.md) (`intlayer live`), sans rebuild. Une expérience du dashboard s'applique avant les règles de `intlayer.config.ts`. Sans `intlayer live`, le prochain `intlayer build` avec une clé d'accès l'applique.
 
 </Question>
 <Question title="Un objectif peut-il être une page plutôt qu'un clic ?">

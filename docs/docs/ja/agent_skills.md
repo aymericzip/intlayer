@@ -162,4 +162,4 @@ npx skills add aymericzip/intlayer-skills
 
 **intlayer-feature-flags**
 
-- `intlayer.config.ts` で型付きの機能フラグを宣言し、どのフレームワークでも `useFlag` または `getFlag` で値を読み取り、再ビルドせずに Live Sync 経由で Studio から値を変更する方法をエージェントに教えます。
+- `intlayer.config.ts` で型付きの機能フラグを宣言し、どのフレームワークでも `useFlag` または `getFlag` で値を読み取り、再ビルドせずに Live Content 経由で Studio から値を変更する方法をエージェントに教えます。

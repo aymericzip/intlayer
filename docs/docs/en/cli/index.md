@@ -176,10 +176,10 @@ To see how to configure available locales, or other parameters, refer to the [co
 - [Translate Document](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/doc-translate.md)
 - [Review Document](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/doc-review.md)
 
-### Editor & Live Sync
+### Editor & Live Content
 
 - [Editor Commands](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/editor.md)
-- [Live Sync Commands](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/live.md)
+- [Live Content Commands](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/live.md)
 
 ### Auditing & Diagnostics
 

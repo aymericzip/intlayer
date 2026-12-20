@@ -3,9 +3,9 @@ createdAt: 2024-08-11
 updatedAt: 2026-12-20
 priority: 5
 title: "intlayer live: sincronizar conteúdo do Studio"
-description: "Use o Live Sync do Intlayer para aplicar alterações feitas no Studio à sua aplicação em execução, sem rebuild nem novo deploy."
+description: "Use o Live Content do Intlayer para aplicar alterações feitas no Studio à sua aplicação em execução, sem rebuild nem novo deploy."
 keywords:
-  - Live Sync
+  - Live Content
   - Studio
   - Runtime
   - CLI
@@ -18,9 +18,9 @@ slugs:
 author: aymericzip
 ---
 
-# Comandos Live Sync
+# Comandos Live Content
 
-O Live Sync permite que seu app reflita mudanças de conteúdo do Studio em tempo de execução. Não é necessário rebuild ou redeploy. Quando ativado, as atualizações são transmitidas para um servidor Live Sync que atualiza os dicionários que sua aplicação lê. Vej[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_studio.md) para mais detalhes.
+O Live Content permite que seu app reflita mudanças de conteúdo do Studio em tempo de execução. Não é necessário rebuild ou redeploy. Quando ativado, as atualizações são transmitidas para um servidor Live Content que atualiza os dicionários que sua aplicação lê. Vej[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_studio.md) para mais detalhes.
 
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_studio.md)
 

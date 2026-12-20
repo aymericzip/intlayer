@@ -176,10 +176,10 @@ Intlayer कई कॉन्फ़िगरेशन फ़ाइल प्र�
 - [Translate Document](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/doc-translate.md)
 - [Review Document](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/doc-review.md)
 
-### संपादक और लाइव सिंक (Editor and Live Sync)
+### संपादक और लाइव सिंक (Editor and Live Content)
 
 - [Editor Commands](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/editor.md)
-- [Live Sync Commands](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/live.md)
+- [Live Content Commands](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/live.md)
 
 ### ऑडिटिंग और डायग्नोस्टिक्स
 

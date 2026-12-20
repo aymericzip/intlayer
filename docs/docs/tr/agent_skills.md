@@ -162,4 +162,4 @@ npx skills add aymericzip/intlayer-skills
 
 **intlayer-feature-flags**
 
-- Ajana `intlayer.config.ts` içinde feature flag'leri tipleriyle birlikte tanımlamayı, her framework'te `useFlag` veya `getFlag` ile değerlerini okumayı ve yeniden build almadan bu değerleri Live Sync aracılığıyla CMS üzerinden değiştirmeyi öğretir.
+- Ajana `intlayer.config.ts` içinde feature flag'leri tipleriyle birlikte tanımlamayı, her framework'te `useFlag` veya `getFlag` ile değerlerini okumayı ve yeniden build almadan bu değerleri Live Content aracılığıyla CMS üzerinden değiştirmeyi öğretir.

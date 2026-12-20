@@ -373,9 +373,9 @@ const config: IntlayerConfig = {
   },
 
   /**
-   * Configuration de Live Sync.
+   * Configuration de Live Content.
    */
-  liveSync: {
+  liveContent: {
     /**
      * Indique s'il faut activer la synchronisation du contenu en temps réel.
      * Par défaut : false
@@ -685,7 +685,7 @@ Définit les paramètres liés à l'internationalisation, y compris les locales 
 
 ### Configuration de l'Authentification (Auth Configuration)
 
-Définit les identifiants qui connectent le projet à la plateforme Intlayer (Studio, Live Sync, Intlayer Database, analytics) et l'URL de l'application.
+Définit les identifiants qui connectent le projet à la plateforme Intlayer (Studio, Live Content, Intlayer Database, analytics) et l'URL de l'application.
 
 | Champ            | Description                                                                                                                                                                         | Type                              | Par défaut  | Exemple                                                                                         | Note                                                                                                                                                                 |
 | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | ----------- | ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -714,9 +714,9 @@ Définit où tourne Intlayer Studio et comment ses dictionnaires sont fusionnés
 | `backendURL`                 | L'URL du serveur backend.                                                             | `string`  | `https://back.intlayer.org`     | `http://localhost:4000`         |                                                                                                                                   |
 | `dictionaryPriorityStrategy` | Stratégie de priorité des dictionnaires lorsque le local et le distant sont présents. | `string`  | `'local_first'`                 | `'distant_first'`               | • `'distant_first'`: donne la priorité au distant sur le local.<br/>• `'local_first'`: donne la priorité au local sur le distant. |
 
-### Configuration de Live Sync (Live Sync Configuration)
+### Configuration de Live Content (Live Content Configuration)
 
-Définit Live Sync, qui pousse les changements de Studio vers les applications en cours d'exécution sans rebuild. Voir [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/live-sync.md).
+Définit Live Content, qui pousse les changements de Studio vers les applications en cours d'exécution sans rebuild. Voir [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/live-sync.md).
 
 | Champ     | Description                                                                                                                                              | Type      | Par défaut                       | Exemple                   | Note                                                                                                                                                                                                                                                                   |
 | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | -------------------------------- | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

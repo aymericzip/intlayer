@@ -64,7 +64,7 @@ import { build } from "@intlayer/cli";
 | Funktion                  | Beschreibung                                                    |
 | ------------------------- | --------------------------------------------------------------- |
 | `build`                   | Erstellt die Intlayer-Wörterbücher.                             |
-| `liveSync`                | Synchronisiert Wörterbücher in Echtzeit.                        |
+| `liveContent`             | Synchronisiert Wörterbücher in Echtzeit.                        |
 | `pull`                    | Holt Wörterbücher aus einer entfernten Quelle.                  |
 | `push`                    | Schiebt Wörterbücher zu einer entfernten Quelle.                |
 | `testMissingTranslations` | Führt Tests für Wörterbücher durch.                             |

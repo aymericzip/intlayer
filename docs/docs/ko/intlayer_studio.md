@@ -456,9 +456,9 @@ await pushDictionaries([{ key: "home", content: { title: "Home" } }]);
 
 라이브 동기화는 앱이 런타임에 Studio 콘텐츠 변경 사항을 반영할 수 있게 합니다. 재빌드나 재배포가 필요 없습니다. 활성화되면 업데이트가 라이브 동기화 서버로 스트리밍되어 애플리케이션이 읽는 사전을 갱신합니다.
 
-전체 설정 가이드(구성 활성화, Live Sync 서버 시작, 로컬 개발 워크플로, 제약 사항)는 [Live Sync 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/live-sync.md)를 참조하세요.
+전체 설정 가이드(구성 활성화, Live Content 서버 시작, 로컬 개발 워크플로, 제약 사항)는 [Live Content 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/live-sync.md)를 참조하세요.
 
-- [Live Sync 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/live-sync.md)
+- [Live Content 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/live-sync.md)
 
 ## 자체 호스팅
 

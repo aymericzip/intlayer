@@ -3,7 +3,7 @@ createdAt: 2024-08-11
 updatedAt: 2026-12-20
 priority: 5
 title: "intlayer live: مزامنة محتوى Studio أثناء التشغيل"
-description: "استخدم Live Sync في Intlayer لتطبيق تغييرات Studio على تطبيقك أثناء تشغيله دون إعادة البناء أو النشر."
+description: "استخدم Live Content في Intlayer لتطبيق تغييرات Studio على تطبيقك أثناء تشغيله دون إعادة البناء أو النشر."
 keywords:
   - المزامنة الحية
   - Studio

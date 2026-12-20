@@ -373,9 +373,9 @@ const config: IntlayerConfig = {
   },
 
   /**
-   * Live Sync configuration.
+   * Live Content configuration.
    */
-  liveSync: {
+  liveContent: {
     /**
      * Whether to enable real-time content synchronization.
      * Default: false
@@ -684,7 +684,7 @@ Defines settings related to internationalization, including available locales an
 
 ### Auth Configuration
 
-Defines the credentials connecting the project to the Intlayer platform (Studio, Live Sync, Intlayer Database, analytics) and the URL of the application.
+Defines the credentials connecting the project to the Intlayer platform (Studio, Live Content, Intlayer Database, analytics) and the URL of the application.
 
 | Field            | Description                                                                                                                                                    | Type                              | Default     | Example                                                                                         | Note                                                                                                                               |
 | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | ----------- | ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
@@ -713,9 +713,9 @@ Defines where Intlayer Studio runs and how its dictionaries merge with the local
 | `backendURL`                 | The URL of the backend server.                                               | `string`  | `https://back.intlayer.org`     | `http://localhost:4000`         |                                                                                                             |
 | `dictionaryPriorityStrategy` | Strategy to prioritize dictionaries when both local and distant are present. | `string`  | `'local_first'`                 | `'distant_first'`               | • `'distant_first'`: prioritizes distant over local.<br/>• `'local_first'`: prioritizes local over distant. |
 
-### Live Sync Configuration
+### Live Content Configuration
 
-Defines Live Sync, which pushes Studio changes to running applications without a rebuild. See [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/live-sync.md).
+Defines Live Content, which pushes Studio changes to running applications without a rebuild. See [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/live-sync.md).
 
 | Field     | Description                                                                                                                  | Type      | Default                          | Example                   | Note                                                                                                                                                                                                                 |
 | --------- | ---------------------------------------------------------------------------------------------------------------------------- | --------- | -------------------------------- | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

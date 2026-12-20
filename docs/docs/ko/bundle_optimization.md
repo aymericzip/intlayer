@@ -511,7 +511,7 @@ const content = useDictionaryAsync({
 
 ### 3. Fetch 모드
 
-Dynamic 모드와 유사하게 작동하지만 먼저 Intlayer Live Sync API에서 사전을 가져오려고 시도합니다. API 호출이 실패하거나 콘텐츠가 실시간 업데이트용으로 표시되지 않은 경우 동적(dynamic) 가져오기로 폴백(fallback)합니다.
+Dynamic 모드와 유사하게 작동하지만 먼저 Intlayer Live Content API에서 사전을 가져오려고 시도합니다. API 호출이 실패하거나 콘텐츠가 실시간 업데이트용으로 표시되지 않은 경우 동적(dynamic) 가져오기로 폴백(fallback)합니다.
 
 **변환된 코드 예시:**
 

@@ -6,7 +6,7 @@ title: Canlı senkronizasyon | Studio içerik değişikliklerini çalışma zama
 description: Uygulamanızın, yeniden derleme veya yeniden dağıtım gerektirmeden Intlayer Studio içerik değişikliklerini çalışma zamanında yansıtmasını sağlayın.
 keywords:
   - Canlı senkronizasyon
-  - Live Sync
+  - Live Content
   - Studio
   - Görsel Düzenleyici
   - Uluslararasılaştırma
@@ -38,7 +38,7 @@ author: aymericzip
 
 # Canlı senkronizasyon
 
-Live Sync, [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md) değişikliklerini çalışan bir uygulamaya rebuild veya yeniden deploy olmadan uygular. Açık sayfalar yeniden yüklenmeden güncellenir ve sunucunuz yeni içeriği render eder.
+Live Content, [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md) değişikliklerini çalışan bir uygulamaya rebuild veya yeniden deploy olmadan uygular. Açık sayfalar yeniden yüklenmeden güncellenir ve sunucunuz yeni içeriği render eder.
 
 Uygulamanız build'inin içeriğini korur. `intlayer live` onun yanında çalışır, Studio değişikliklerini bellekte tutar ve yalnızca build'den sonra değişen sözlükleri sunar. `.intlayer` klasörüne asla yazmaz, bu yüzden salt okunur container'larda çalışır.
 
@@ -46,7 +46,7 @@ Uygulamanız build'inin içeriğini korur. `intlayer live` onun yanında çalı�
 
 <TOC/>
 
-## Live Sync'i etkinleştirme
+## Live Content'i etkinleştirme
 
 <Steps>
 <Step number={1} title="Yapılandırmanızda etkinleştirin">
@@ -60,7 +60,7 @@ const config: IntlayerConfig = {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
-  liveSync: {
+  liveContent: {
     enabled: true,
   },
 };
@@ -68,9 +68,9 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-Bu değişiklikten sonra uygulamanızı yeniden build edin: her sözlük, Live Sync'in karşılaştırdığı bir revizyon taşır. Live Sync her `importMode` ile çalışır.
+Bu değişiklikten sonra uygulamanızı yeniden build edin: her sözlük, Live Content'in karşılaştırdığı bir revizyon taşır. Live Content her `importMode` ile çalışır.
 
-Live rotaları her zaman `/_intlayer` altındadır. `liveSync.url` olmadan sayfalar bunları uygulamanızın origin'inde arar: aşağıdaki proxy modu bunları orada sunar, bu yüzden CORS veya CSP değişikliği olmadan her domain'de çalışır.
+Live rotaları her zaman `/_intlayer` altındadır. `liveContent.url` olmadan sayfalar bunları uygulamanızın origin'inde arar: aşağıdaki proxy modu bunları orada sunar, bu yüzden CORS veya CSP değişikliği olmadan her domain'de çalışır.
 
 </Step>
 <Step number={2} title="Uygulamanızı intlayer live arkasında başlatın">
@@ -120,7 +120,7 @@ TanStack Start, React Router, Nuxt, SvelteKit, SolidStart veya Astro ile oluştu
   </Tab>
   <Tab label="React Native" value="react-native">
 
-Uygulama bir proxy arkasında değil, bir cihazda çalışır: `intlayer live`'ı tek başına başlatın ve `liveSync.url`'i bilgisayarınızın IP'sine yönlendirin.
+Uygulama bir proxy arkasında değil, bir cihazda çalışır: `intlayer live`'ı tek başına başlatın ve `liveContent.url`'i bilgisayarınızın IP'sine yönlendirin.
 
 ```json5 fileName="package.json"
 {
@@ -131,7 +131,7 @@ Uygulama bir proxy arkasında değil, bir cihazda çalışır: `intlayer live`'�
 ```
 
 ```typescript fileName="intlayer.config.ts"
-liveSync: {
+liveContent: {
   enabled: true,
   url: "http://192.168.1.20:4000", // Android emülatöründe 10.0.2.2
 },
@@ -140,7 +140,7 @@ liveSync: {
   </Tab>
 </Tabs>
 
-Port verilmezse `intlayer live` tek başına çalışır ve uygulamanızı sunmaz. `liveSync.url`'i path olmadan onun origin'ine ayarlayın: `intlayer live` bu URL'nin portunu dinler (port yoksa `4000`).
+Port verilmezse `intlayer live` tek başına çalışır ve uygulamanızı sunmaz. `liveContent.url`'i path olmadan onun origin'ine ayarlayın: `intlayer live` bu URL'nin portunu dinler (port yoksa `4000`).
 
 ```json5 fileName="package.json"
 {
@@ -151,13 +151,13 @@ Port verilmezse `intlayer live` tek başına çalışır ve uygulamanızı sunma
 ```
 
 ```typescript fileName="intlayer.config.ts"
-liveSync: {
+liveContent: {
   enabled: true,
   url: "http://localhost:4000",
 },
 ```
 
-Yerel bir `liveSync.url`, `intlayer live`'ın dinlediği porta işaret etmiyorsa (örneğin `intlayer live 3000:4143` ile `http://localhost:4000`), `intlayer live` başlangıçta durur. Herkese açık URL'nin başka bir port kullandığı bir reverse proxy arkasında, `liveSync.port`'u `intlayer live`'ın dinlediği porta ayarlayın.
+Yerel bir `liveContent.url`, `intlayer live`'ın dinlediği porta işaret etmiyorsa (örneğin `intlayer live 3000:4143` ile `http://localhost:4000`), `intlayer live` başlangıçta durur. Herkese açık URL'nin başka bir port kullandığı bir reverse proxy arkasında, `liveContent.port`'u `intlayer live`'ın dinlediği porta ayarlayın.
 
 </Step>
 <Step number={3} title="Studio'te bir sözlüğü düzenleyin">
@@ -189,9 +189,9 @@ Her framework değişikliği şu şekilde render eder:
 | Astro sayfaları, loader'lar, API rotaları (`getIntlayer`) | Yeni içeriği okur.                                                                                 | Island'lar yukarıdaki kendi framework'lerini izler.                     |
 | React Native                                              | Yok.                                                                                               | Yeni içeriği gösterir.                                                  |
 
-[Feature flag'ler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/feature_flags.md) aynı bağlantıyı kullanır. Live Sync olmadan, bir erişim anahtarı yapılandırıldığında `intlayer build` Studio'deki flag değerlerini ve deneyleri dahil eder.
+[Feature flag'ler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/feature_flags.md) aynı bağlantıyı kullanır. Live Content olmadan, bir erişim anahtarı yapılandırıldığında `intlayer build` Studio'deki flag değerlerini ve deneyleri dahil eder.
 
-## Live Sync'i deploy etme
+## Live Content'i deploy etme
 
 <Steps>
 <Step number={1} title="Tek bir port açın">
@@ -214,7 +214,7 @@ Proxy modunda uygulamanız ve live rotaları herkese açık portu paylaşır (yu
 ## Notlar ve kısıtlamalar
 
 - Build sırasında render edilen (statik) bir Next.js sayfası, Server Components'te build'inin içeriğini korur: değişiklikleri göstermek için onu dinamik yapın. Client bileşenleri her sayfada güncellenir.
-- Sitenizden farklı bir origin'deki `liveSync.url`, güvenlik politikanızın (CSP) `connect-src` kısmında izinli olmalıdır.
+- Sitenizden farklı bir origin'deki `liveContent.url`, güvenlik politikanızın (CSP) `connect-src` kısmında izinli olmalıdır.
 - `intlayer live`'a ulaşılamazsa açık sayfalar en son aldıkları içeriği korur ve kendiliğinden yeniden bağlanır.
 - `/_intlayer` route'ları herkese açık ve salt okunurdur. İçerik ve flag'ler yalnızca CMS'te, yazma izni olan bir hesap veya erişim anahtarıyla değişir. `clientSecret` tarayıcıya asla ulaşmaz.
 - Ziyaretçiler sunulan her flag'i ve sözlüğü okuyabilir. Bunlara asla gizli bilgi koymayın ve izinleri bir flag ile değil, sunucunuzda kontrol edin.
@@ -228,9 +228,9 @@ Proxy modunda uygulamanız ve live rotaları herkese açık portu paylaşır (yu
 Hayır. Başlangıçta `.intlayer`'ı okur ve Studio değişikliklerini bellekte tutar. Container'ınız onu salt okunur olarak mount edebilir.
 
 </Question>
-<Question title="Live Sync sayfalarımı yavaşlatır mı?">
+<Question title="Live Content sayfalarımı yavaşlatır mı?">
 
-Hayır. Bileşenler Live Sync'i asla beklemez: değişen bir sözlük yüklenene kadar önceki içeriği gösterir. Yalnızca build'den sonra değişen sözlükler yüklenir. `liveSync` olmadan alınan bir build, Live Sync kodunu bundle'dan çıkarır.
+Hayır. Bileşenler Live Content'i asla beklemez: değişen bir sözlük yüklenene kadar önceki içeriği gösterir. Yalnızca build'den sonra değişen sözlükler yüklenir. `liveContent` olmadan alınan bir build, Live Content kodunu bundle'dan çıkarır.
 
 </Question>
 <Question title="importMode: 'fetch' gerekli mi?">

@@ -162,4 +162,4 @@ npx skills add aymericzip/intlayer-skills
 
 **intlayer-feature-flags**
 
-- Uczy agenta, jak deklarować flagi funkcji z określonym typem w `intlayer.config.ts`, odczytywać ich wartości w dowolnym frameworku za pomocą `useFlag` lub `getFlag` i zmieniać je z poziomu Studio przez Live Sync bez ponownego budowania aplikacji.
+- Uczy agenta, jak deklarować flagi funkcji z określonym typem w `intlayer.config.ts`, odczytywać ich wartości w dowolnym frameworku za pomocą `useFlag` lub `getFlag` i zmieniać je z poziomu Studio przez Live Content bez ponownego budowania aplikacji.

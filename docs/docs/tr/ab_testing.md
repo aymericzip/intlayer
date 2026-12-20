@@ -281,7 +281,7 @@ Deney adını, kollarını ve ağırlıklarını koruduğu sürece ziyaretçi ko
 - **`experiment` adını değiştirmek** tüm kolları yeniden dağıtır: bunu yalnızca sıfırdan başlamak için yapın.
 - **Aynı `experiment` adına** ve aynı kollara sahip iki flag, ziyaretçiyi ikisinde de aynı kola yerleştirir. Bunu birden fazla flag'i kapsayan bir değişikliği test etmek için kullanın.
 
-`intlayer.config.ts` içinde tanımlanan deneyler rebuild ile değişir. Dashboard'dan başlatılan deneyler uygulamanıza [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/live-sync.md) ile rebuild olmadan ulaşır ve erişim anahtarı olan bir sonraki `intlayer build` onları içerir.
+`intlayer.config.ts` içinde tanımlanan deneyler rebuild ile değişir. Dashboard'dan başlatılan deneyler uygulamanıza [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/live-sync.md) ile rebuild olmadan ulaşır ve erişim anahtarı olan bir sonraki `intlayer build` onları içerir.
 
 ## Bir deneyi sonlandırma
 
@@ -316,7 +316,7 @@ Evet. Her deney ziyaretçileri bağımsız olarak böler, bu yüzden bir deneyde
 </Question>
 <Question title="Studio'ten bir deneyi başlatabilir veya durdurabilir miyim?">
 
-Evet, dashboard'daki **Experiments** sayfasından. Uygulamanız değişikliği [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/live-sync.md) (`intlayer live`) ile, rebuild olmadan alır. Dashboard'daki bir deney, `intlayer.config.ts` kurallarından önce uygulanır. `intlayer live` olmadan, erişim anahtarı olan bir sonraki `intlayer build` değişikliği uygular.
+Evet, dashboard'daki **Experiments** sayfasından. Uygulamanız değişikliği [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/live-sync.md) (`intlayer live`) ile, rebuild olmadan alır. Dashboard'daki bir deney, `intlayer.config.ts` kurallarından önce uygulanır. `intlayer live` olmadan, erişim anahtarı olan bir sonraki `intlayer build` değişikliği uygular.
 
 </Question>
 <Question title="Hedef, tıklama yerine bir sayfa olabilir mi?">

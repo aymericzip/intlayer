@@ -103,7 +103,7 @@ bun x intlayer configuration push
 
 v9 からの場合は、代わりに `npx intlayer@latest upgrade` を実行してください：パッケージを更新してから、この移行を実行します。
 
-- `editor` のキーは `auth`、`studio`、`liveSync` に移動します。
+- `editor` のキーは `auth`、`studio`、`liveContent` に移動します。
 - `content.contentDir`、`compiler.output`、`compiler.dictionaryKeyPrefix`、`dictionary.fill` は[コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)になります。`content.codeDir`、`excludedPath`、`watch`、`formatCommand` は `build` に移動します。
 - `syncJSON`、`syncPO`、`loadJSON`、`loadPO` プラグインはコンテンツルールになり、その import は削除され、アンインストールすべきパッケージが一覧表示されます。`format: 'icu'` は、`next-intl`、`react-intl`、`lingui` のうち 1 つだけがインストールされている場合、それに置き換わります。
 - 実行時に計算される `contentDir` など、変換できないものはそのまま残され、理由とともに報告されます。

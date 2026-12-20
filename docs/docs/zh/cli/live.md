@@ -3,7 +3,7 @@ createdAt: 2024-08-11
 updatedAt: 2026-12-20
 priority: 5
 title: "intlayer live：运行时同步 Studio 内容"
-description: "使用 Intlayer Live Sync，将 Studio 中的内容修改应用到运行中的应用，无需重新构建或部署。"
+description: "使用 Intlayer Live Content，将 Studio 中的内容修改应用到运行中的应用，无需重新构建或部署。"
 keywords:
   - 实时同步
   - Studio

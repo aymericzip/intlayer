@@ -3,7 +3,7 @@ createdAt: 2024-08-11
 updatedAt: 2026-12-20
 priority: 5
 title: "intlayer live: Studio içeriğini çalışma anında senkronize edin"
-description: "Intlayer Live Sync ile Studio'te yapılan değişiklikleri yeniden derleme veya dağıtım yapmadan çalışan uygulamanıza yansıtın."
+description: "Intlayer Live Content ile Studio'te yapılan değişiklikleri yeniden derleme veya dağıtım yapmadan çalışan uygulamanıza yansıtın."
 keywords:
   - Canlı Senkronizasyon
   - Studio

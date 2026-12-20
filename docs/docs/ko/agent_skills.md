@@ -162,4 +162,4 @@ npx skills add aymericzip/intlayer-skills
 
 **intlayer-feature-flags**
 
-- 에이전트에게 `intlayer.config.ts`에서 타입을 지정해 기능 플래그를 선언하고, 모든 프레임워크에서 `useFlag` 또는 `getFlag`로 값을 읽고, 다시 빌드하지 않고도 Studio에서 Live Sync를 통해 값을 변경하는 방법을 알려 줍니다.
+- 에이전트에게 `intlayer.config.ts`에서 타입을 지정해 기능 플래그를 선언하고, 모든 프레임워크에서 `useFlag` 또는 `getFlag`로 값을 읽고, 다시 빌드하지 않고도 Studio에서 Live Content를 통해 값을 변경하는 방법을 알려 줍니다.

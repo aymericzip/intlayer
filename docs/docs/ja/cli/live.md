@@ -3,7 +3,7 @@ createdAt: 2024-08-11
 updatedAt: 2026-12-20
 priority: 5
 title: "intlayer live：Studio コンテンツを実行時に同期"
-description: "Intlayer の Live Sync で、Studio での変更を再ビルドや再デプロイなしに実行中のアプリケーションへ反映します。"
+description: "Intlayer の Live Content で、Studio での変更を再ビルドや再デプロイなしに実行中のアプリケーションへ反映します。"
 keywords:
   - ライブ同期
   - Studio

@@ -11,7 +11,7 @@ keywords:
   - Kill Switch
   - A/B Testing
   - Progressive Rollout
-  - Live Sync
+  - Live Content
   - Studio
   - React
   - Next.js
@@ -41,7 +41,7 @@ author: aymericzip
 
 # Intlayer Feature Flags
 
-Feature flags מאפשרים להפעיל או לכבות פיצ'ר, או לבחור וריאנט, בלי לשנות את הקוד. מגדירים כל flag ב-`intlayer.config.ts`, קוראים אותו עם `useFlag` ומחליפים אותו מתוך [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md). אפליקציות שרצות מקבלות את הערך החדש תוך שניות דרך [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/live-sync.md).
+Feature flags מאפשרים להפעיל או לכבות פיצ'ר, או לבחור וריאנט, בלי לשנות את הקוד. מגדירים כל flag ב-`intlayer.config.ts`, קוראים אותו עם `useFlag` ומחליפים אותו מתוך [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md). אפליקציות שרצות מקבלות את הערך החדש תוך שניות דרך [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/live-sync.md).
 
 > Feature flags נמצאים בתצוגה מקדימה: ה-API שלהם עדיין עשוי להשתנות.
 
@@ -312,7 +312,7 @@ bun intlayer config push
 </Step>
 <Step number={4} title="החילו שינויים בזמן אמת">
 
-הפעילו את Live Sync ואז הפעילו את האפליקציה לצד `intlayer live`:
+הפעילו את Live Content ואז הפעילו את האפליקציה לצד `intlayer live`:
 
 ```ts fileName="intlayer.config.ts"
 const config: IntlayerConfig = {
@@ -320,7 +320,7 @@ const config: IntlayerConfig = {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
-  liveSync: {
+  liveContent: {
     enabled: true,
   },
   // ... flags
@@ -338,7 +338,7 @@ const config: IntlayerConfig = {
 
 החליפו flag ב-Studio: העמוד מתעדכן בלי רענון.
 
-`intlayer live 3000:4143` מגיש את האפליקציה שלכם על port ‏`3000` ואת נתיבי ה-live תחת `/_intlayer`. ראו [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/live-sync.md) עבור Next.js ושרתים אחרים.
+`intlayer live 3000:4143` מגיש את האפליקציה שלכם על port ‏`3000` ואת נתיבי ה-live תחת `/_intlayer`. ראו [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/live-sync.md) עבור Next.js ושרתים אחרים.
 
 </Step>
 </Steps>
@@ -542,13 +542,13 @@ Intlayer בוחר את הערך התקין הראשון, בסדר הזה:
 
 > השאירו את `.intlayer` שלמה עד שהאפליקציה שלכם נבנית: ה-bundler מפענח דרכה את ה-flags. אל תמחקו אותה ואל תוציאו אותה מהקשר ה-build (`.dockerignore`, ‏CI cache) בין `intlayer build` לבין ה-build של האפליקציה.
 
-אפליקציה ארוזה שומרת את הערכים של ה-build שלה. כדי להחליף flags בלי rebuild, הריצו אותה עם `intlayer live` ו-Live Sync מופעל ([שלב 4](#התקנה)):
+אפליקציה ארוזה שומרת את הערכים של ה-build שלה. כדי להחליף flags בלי rebuild, הריצו אותה עם `intlayer live` ו-Live Content מופעל ([שלב 4](#התקנה)):
 
 - **דפדפנים** מאזינים ל-`intlayer live` ומעדכנים דפים פתוחים.
 - **השרת שלכם** (רינדור בשרת, נתיבי API) מרענן את הערכים ברקע, לכל היותר פעם בשנייה.
 - **שרת Node פשוט** (בלי bundler) קורא את הערכים שנוצרו ב-`.intlayer/main`: פרסו את התיקייה הזו יחד איתו.
 
-במצב proxy (`intlayer live 3000:4143`) האפליקציה שלכם ו-Live Sync חולקים port אחד: אין צורך בתת-דומיין או בנתיב נוסף. ראו [פריסת Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/live-sync.md#פריסת-live-sync).
+במצב proxy (`intlayer live 3000:4143`) האפליקציה שלכם ו-Live Content חולקים port אחד: אין צורך בתת-דומיין או בנתיב נוסף. ראו [פריסת Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/live-sync.md#פריסת-live-content).
 
 ## החלפת flags מה-Studio
 
@@ -567,7 +567,7 @@ Intlayer בוחר את הערך התקין הראשון, בסדר הזה:
 
 <Question title="האם אני צריך את Intlayer Studio?">
 
-לא. בלי מפתח גישה, ערכו את `.intlayer/flag/flags.json` והאפליקציה שלכם תקרא אותו. כש-Live Sync מופעל ו-`npx intlayer live` רץ, עריכת הקובץ מעדכנת גם דפים פתוחים.
+לא. בלי מפתח גישה, ערכו את `.intlayer/flag/flags.json` והאפליקציה שלכם תקרא אותו. כש-Live Content מופעל ו-`npx intlayer live` רץ, עריכת הקובץ מעדכנת גם דפים פתוחים.
 
 </Question>
 <Question title="האם אפשר למקד משתמש, locale או אחוז מהמבקרים?">
@@ -577,12 +577,12 @@ Intlayer בוחר את הערך התקין הראשון, בסדר הזה:
 </Question>
 <Question title="האם שינוי flag חל על אפליקציה שכבר נפרסה?">
 
-כן, אם האפליקציה רצה עם `intlayer live` ו-Live Sync מופעל: דפים פתוחים ורינדור בשרת שניהם עוקבים אחר השינוי. אפליקציה שהופעלה בלעדיו שומרת את הערכים של ה-build שלה עד ה-build הבא. ראו [ב-production](#ב-production).
+כן, אם האפליקציה רצה עם `intlayer live` ו-Live Content מופעל: דפים פתוחים ורינדור בשרת שניהם עוקבים אחר השינוי. אפליקציה שהופעלה בלעדיו שומרת את הערכים של ה-build שלה עד ה-build הבא. ראו [ב-production](#ב-production).
 
 </Question>
 <Question title="האם flags מכבידים על הבאנדל שלי?">
 
-בקושי. הערכים הם אובייקט קטן שנכתב במודול שנוצר. החיבור החי נפתח רק כשקומפוננטה קוראת flag ו-Live Sync מופעל.
+בקושי. הערכים הם אובייקט קטן שנכתב במודול שנוצר. החיבור החי נפתח רק כשקומפוננטה קוראת flag ו-Live Content מופעל.
 
 </Question>
 <Question title="מה קורה עם רינדור בצד השרת?">

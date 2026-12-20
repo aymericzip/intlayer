@@ -6,7 +6,7 @@ title: ライブ同期 | Studioコンテンツの変更をリアルタイムに�
 description: リビルドや再デプロイなしで、Intlayer Studio のコンテンツ変更をアプリにリアルタイムで反映させます。
 keywords:
   - ライブ同期
-  - Live Sync
+  - Live Content
   - Studio
   - ビジュアルエディタ
   - 国際化
@@ -38,7 +38,7 @@ author: aymericzip
 
 # ライブ同期
 
-Live Syncは、[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)の変更を、rebuildや再デプロイなしで実行中のアプリに反映します。開いているページはリロードなしで更新され、サーバーは新しいコンテンツをレンダリングします。
+Live Contentは、[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)の変更を、rebuildや再デプロイなしで実行中のアプリに反映します。開いているページはリロードなしで更新され、サーバーは新しいコンテンツをレンダリングします。
 
 アプリはbuild時のコンテンツを保持します。`intlayer live`はその隣で動作し、Studioの変更をメモリに保持して、build以降に変更された辞書だけを提供します。`.intlayer`には書き込まないため、読み取り専用のコンテナでも動作します。
 
@@ -46,7 +46,7 @@ Live Syncは、[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/mai
 
 <TOC/>
 
-## Live Syncを有効にする
+## Live Contentを有効にする
 
 <Steps>
 <Step number={1} title="設定で有効にする">
@@ -60,7 +60,7 @@ const config: IntlayerConfig = {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
-  liveSync: {
+  liveContent: {
     enabled: true,
   },
 };
@@ -68,9 +68,9 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-この変更のあとでアプリをbuildしてください。各辞書がLive Syncの比較対象となるリビジョンを持ちます。Live Syncはすべての`importMode`で動作します。
+この変更のあとでアプリをbuildしてください。各辞書がLive Contentの比較対象となるリビジョンを持ちます。Live Contentはすべての`importMode`で動作します。
 
-liveルートは常に`/_intlayer`以下にあります。`liveSync.url`がない場合、ページはアプリのoriginでliveルートを探します。以下のプロキシモードがそこで提供するため、CORSやCSPを変更せずにどのドメインでも動作します。
+liveルートは常に`/_intlayer`以下にあります。`liveContent.url`がない場合、ページはアプリのoriginでliveルートを探します。以下のプロキシモードがそこで提供するため、CORSやCSPを変更せずにどのドメインでも動作します。
 
 </Step>
 <Step number={2} title="intlayer liveの背後でアプリを起動する">
@@ -120,7 +120,7 @@ TanStack Start、React Router、Nuxt、SvelteKit、SolidStart、Astroでbuildさ
   </Tab>
   <Tab label="React Native" value="react-native">
 
-アプリはプロキシの背後ではなくデバイス上で動作します。`intlayer live`を単独で起動し、`liveSync.url`をコンピューターのIPに向けてください。
+アプリはプロキシの背後ではなくデバイス上で動作します。`intlayer live`を単独で起動し、`liveContent.url`をコンピューターのIPに向けてください。
 
 ```json5 fileName="package.json"
 {
@@ -131,7 +131,7 @@ TanStack Start、React Router、Nuxt、SvelteKit、SolidStart、Astroでbuildさ
 ```
 
 ```typescript fileName="intlayer.config.ts"
-liveSync: {
+liveContent: {
   enabled: true,
   url: "http://192.168.1.20:4000", // Androidエミュレーターでは10.0.2.2
 },
@@ -140,7 +140,7 @@ liveSync: {
   </Tab>
 </Tabs>
 
-ポートを指定しない場合、`intlayer live`は単独で動作し、アプリは提供しません。`liveSync.url`をパスなしでそのoriginに設定します。`intlayer live`はこのURLのポートで待ち受けます（ポートがない場合は`4000`）。
+ポートを指定しない場合、`intlayer live`は単独で動作し、アプリは提供しません。`liveContent.url`をパスなしでそのoriginに設定します。`intlayer live`はこのURLのポートで待ち受けます（ポートがない場合は`4000`）。
 
 ```json5 fileName="package.json"
 {
@@ -151,13 +151,13 @@ liveSync: {
 ```
 
 ```typescript fileName="intlayer.config.ts"
-liveSync: {
+liveContent: {
   enabled: true,
   url: "http://localhost:4000",
 },
 ```
 
-ローカルの`liveSync.url`が待ち受けポートを指していない場合（たとえば`intlayer live 3000:4143`に対して`http://localhost:4000`）、`intlayer live`は起動時に停止します。公開URLのポートが異なるリバースプロキシの背後では、`liveSync.port`を`intlayer live`が待ち受けるポートに設定してください。
+ローカルの`liveContent.url`が待ち受けポートを指していない場合（たとえば`intlayer live 3000:4143`に対して`http://localhost:4000`）、`intlayer live`は起動時に停止します。公開URLのポートが異なるリバースプロキシの背後では、`liveContent.port`を`intlayer live`が待ち受けるポートに設定してください。
 
 </Step>
 <Step number={3} title="Studioで辞書を編集する">
@@ -189,9 +189,9 @@ Intlayer Studio ──▶ intlayer live (in memory)
 | Astroのページ、loader、APIルート（`getIntlayer`）         | 新しいコンテンツを読み取ります。                                                                            | islandは上記の各フレームワークに従います。                             |
 | React Native                                              | なし。                                                                                                      | 新しいコンテンツを表示します。                                         |
 
-[Feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/feature_flags.md)も同じ接続を使います。 Live Syncを使わない場合でも、アクセスキーが設定されていれば`intlayer build`がStudioのflagの値と実験を取り込みます。
+[Feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/feature_flags.md)も同じ接続を使います。 Live Contentを使わない場合でも、アクセスキーが設定されていれば`intlayer build`がStudioのflagの値と実験を取り込みます。
 
-## Live Syncをデプロイする
+## Live Contentをデプロイする
 
 <Steps>
 <Step number={1} title="ポートを1つだけ公開する">
@@ -214,7 +214,7 @@ Intlayer Studio ──▶ intlayer live (in memory)
 ## 注意事項と制約
 
 - build時にレンダリングされる（静的な）Next.jsのページは、Server Componentsでbuild時のコンテンツを保持します。変更を表示するには動的にしてください。クライアントコンポーネントはすべてのページで更新されます。
-- サイトとは別のoriginにある`liveSync.url`は、セキュリティポリシー（CSP）の`connect-src`で許可する必要があります。
+- サイトとは別のoriginにある`liveContent.url`は、セキュリティポリシー（CSP）の`connect-src`で許可する必要があります。
 - `intlayer live`に接続できない場合、開いているページは最後に受け取ったコンテンツを保持し、自動で再接続します。
 - `/_intlayer`ルートは公開されており、読み取り専用です。コンテンツとフラグを変更できるのはStudioだけで、書き込み権限のあるアカウントまたはアクセスキーが必要です。`clientSecret`がブラウザに届くことはありません。
 - 訪問者は、配信されているすべてのフラグと辞書を読み取れます。シークレットは決して入れず、権限の確認はフラグではなくサーバーで行ってください。
@@ -228,9 +228,9 @@ Intlayer Studio ──▶ intlayer live (in memory)
 いいえ。起動時に`.intlayer`を読み取り、Studioの変更をメモリに保持します。コンテナでは読み取り専用でマウントできます。
 
 </Question>
-<Question title="Live Syncでページは遅くなりますか？">
+<Question title="Live Contentでページは遅くなりますか？">
 
-いいえ。コンポーネントはLive Syncを待ちません。変更された辞書が読み込まれるまでは、以前のコンテンツを表示します。読み込まれるのは、build以降に変更された辞書だけです。`liveSync`なしのbuildでは、Live Syncのコードがバンドルから取り除かれます。
+いいえ。コンポーネントはLive Contentを待ちません。変更された辞書が読み込まれるまでは、以前のコンテンツを表示します。読み込まれるのは、build以降に変更された辞書だけです。`liveContent`なしのbuildでは、Live Contentのコードがバンドルから取り除かれます。
 
 </Question>
 <Question title="importMode: 'fetch'は必要ですか？">

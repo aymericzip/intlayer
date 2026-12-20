@@ -449,13 +449,13 @@ export const pushDictionaries = dictionary.pushDictionaries;
 await pushDictionaries([{ key: "home", content: { title: "Home" } }]);
 ```
 
-## Synchronisation en direct
+## Live Content
 
-La Synchronisation en direct permet à votre application de refléter les changements de contenu Studio à l'exécution, aucune reconstruction ou redéploiement requis. Lorsqu'elle est activée, les mises à jour sont diffusées vers un serveur Live Sync qui actualise les dictionnaires que votre application lit.
+Live Content permet à votre application de refléter les changements de contenu Studio à l'exécution, aucune reconstruction ou redéploiement requis. Lorsqu'elle est activée, les mises à jour sont diffusées vers un serveur Live Content qui actualise les dictionnaires que votre application lit.
 
-Pour le guide de configuration complet (configuration, démarrage du serveur Live Sync, le flux de travail de développement local et les contraintes), consultez la [documentation Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/live-sync.md).
+Pour le guide de configuration complet (configuration, démarrage du serveur Live Content, le flux de travail de développement local et les contraintes), consultez la [documentation Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/live-sync.md).
 
-- [documentation Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/live-sync.md)
+- [documentation Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/live-sync.md)
 
 ## Auto-hébergement
 
@@ -565,9 +565,9 @@ Oui. Studio peut tourner sur votre propre infrastructure, ce qui est la réponse
 </Question>
 <Question title="Les éditeurs de contenu ont-ils besoin d'un développeur pour publier un changement ?">
 
-Non. C'est tout l'intérêt des dictionnaires distants : un éditeur modifie le texte dans Studio et le site le reflète, avec la [synchronisation en direct](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/cli/live.md) qui applique la mise à jour à l'exécution au lieu d'attendre un build.
+Non. C'est tout l'intérêt des dictionnaires distants : un éditeur modifie le texte dans Studio et le site le reflète, avec la [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/cli/live.md) qui applique la mise à jour à l'exécution au lieu d'attendre un build.
 
-- [synchronisation en direct](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/cli/live.md)
+- [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/cli/live.md)
 
 </Question>
 <Question title="Puis-je automatiser Studio au lieu d'utiliser l'interface ?">

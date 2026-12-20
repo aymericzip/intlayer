@@ -453,9 +453,9 @@ await pushDictionaries([{ key: "home", content: { title: "Home" } }]);
 
 Synchronizacja na żywo pozwala Twojej aplikacji odzwierciedlać zmiany treści Studio w czasie rzeczywistym. Nie jest wymagane ponowne budowanie ani wdrażanie. Po włączeniu aktualizacje są przesyłane do serwera synchronizacji na żywo, który odświeża słowniki odczytywane przez Twoją aplikację.
 
-Pełny przewodnik po konfiguracji (włączanie, uruchamianie serwera Live Sync, lokalny przepływ pracy programistycznej i ograniczenia) znajdziesz w [dokumentacji Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/live-sync.md).
+Pełny przewodnik po konfiguracji (włączanie, uruchamianie serwera Live Content, lokalny przepływ pracy programistycznej i ograniczenia) znajdziesz w [dokumentacji Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/live-sync.md).
 
-- [dokumentacji Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/live-sync.md)
+- [dokumentacji Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/live-sync.md)
 
 ## Samodzielne hostowanie (Self-Hosting)
 

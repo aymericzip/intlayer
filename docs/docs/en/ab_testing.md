@@ -279,7 +279,7 @@ A visitor keeps their arm as long as the experiment keeps its name, its arms and
 - **Renaming `experiment`** draws every arm again: do it only to restart from scratch.
 - **Two flags with the same `experiment` name** and the same arms put a visitor in the same arm for both. Use it to test a change that spans several flags.
 
-Experiments declared in `intlayer.config.ts` change with a rebuild. Experiments run from the dashboard reach your app through [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/live-sync.md) without a rebuild, and the next `intlayer build` with an access key includes them.
+Experiments declared in `intlayer.config.ts` change with a rebuild. Experiments run from the dashboard reach your app through [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/live-sync.md) without a rebuild, and the next `intlayer build` with an access key includes them.
 
 ## Ending an experiment
 
@@ -314,7 +314,7 @@ Yes. Each experiment splits the visitors on its own, so being in an arm of one e
 </Question>
 <Question title="Can I start or stop an experiment from Studio?">
 
-Yes, from the **Experiments** page of the dashboard. Your app receives the change through [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/live-sync.md) (`intlayer live`), with no rebuild. A dashboard experiment is applied before the rules of `intlayer.config.ts`. Without `intlayer live`, the next `intlayer build` with an access key applies it.
+Yes, from the **Experiments** page of the dashboard. Your app receives the change through [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/live-sync.md) (`intlayer live`), with no rebuild. A dashboard experiment is applied before the rules of `intlayer.config.ts`. Without `intlayer live`, the next `intlayer build` with an access key applies it.
 
 </Question>
 <Question title="Can a goal be a page instead of a click?">

@@ -11,7 +11,7 @@ keywords:
   - Kill Switch
   - A/B Testing
   - Progressive Rollout
-  - Live Sync
+  - Live Content
   - Studio
   - React
   - Next.js
@@ -41,7 +41,7 @@ author: aymericzip
 
 # Intlayer Feature Flags
 
-Mit Feature Flags schalten Sie ein Feature ein oder aus oder wählen eine Variante, ohne Ihren Code zu ändern. Sie deklarieren jedes Flag in `intlayer.config.ts`, lesen es mit `useFlag` und schalten es in [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md) um. Laufende Apps erhalten den neuen Wert innerhalb weniger Sekunden über [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/live-sync.md).
+Mit Feature Flags schalten Sie ein Feature ein oder aus oder wählen eine Variante, ohne Ihren Code zu ändern. Sie deklarieren jedes Flag in `intlayer.config.ts`, lesen es mit `useFlag` und schalten es in [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md) um. Laufende Apps erhalten den neuen Wert innerhalb weniger Sekunden über [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/live-sync.md).
 
 > Feature Flags sind eine Vorschau: Ihre API kann sich noch ändern.
 
@@ -312,7 +312,7 @@ Die Flags erscheinen mit ihrem Standardwert auf der Seite **Feature flags** von 
 </Step>
 <Step number={4} title="Änderungen live anwenden">
 
-Aktivieren Sie Live Sync und starten Sie Ihre App dann neben `intlayer live`:
+Aktivieren Sie Live Content und starten Sie Ihre App dann neben `intlayer live`:
 
 ```ts fileName="intlayer.config.ts"
 const config: IntlayerConfig = {
@@ -320,7 +320,7 @@ const config: IntlayerConfig = {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
-  liveSync: {
+  liveContent: {
     enabled: true,
   },
   // ... flags
@@ -338,7 +338,7 @@ const config: IntlayerConfig = {
 
 Schalten Sie ein Flag in Studio um: Die Seite aktualisiert sich ohne Neuladen.
 
-`intlayer live 3000:4143` liefert Ihre App auf Port `3000` und die Live-Routen unter `/_intlayer` aus. Siehe [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/live-sync.md) für Next.js und andere Server.
+`intlayer live 3000:4143` liefert Ihre App auf Port `3000` und die Live-Routen unter `/_intlayer` aus. Siehe [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/live-sync.md) für Next.js und andere Server.
 
 </Step>
 </Steps>
@@ -542,13 +542,13 @@ Zur Build-Zeit schreibt Intlayer die Werte in `.intlayer/main/flags.mjs`, ein ei
 
 > Lassen Sie `.intlayer` unverändert, bis Ihre App gebaut ist: Der Bundler löst die Flags darüber auf. Löschen Sie ihn nicht und schließen Sie ihn zwischen `intlayer build` und dem Build Ihrer App nicht aus dem Build-Kontext aus (`.dockerignore`, CI-Cache).
 
-Eine gebündelte App behält die Werte ihres Builds. Um Flags ohne Rebuild umzuschalten, führen Sie sie mit `intlayer live` und aktiviertem Live Sync aus ([Schritt 4](#einrichtung)):
+Eine gebündelte App behält die Werte ihres Builds. Um Flags ohne Rebuild umzuschalten, führen Sie sie mit `intlayer live` und aktiviertem Live Content aus ([Schritt 4](#einrichtung)):
 
 - **Browser** hören `intlayer live` ab und aktualisieren geöffnete Seiten.
 - **Ihr Server** (Server-Rendering, API-Routen) aktualisiert die Werte im Hintergrund, höchstens einmal pro Sekunde.
 - **Ein einfacher Node-Server** (ohne Bundler) liest die in `.intlayer/main` generierten Werte: Deployen Sie diesen Ordner mit.
 
-Im Proxy-Modus (`intlayer live 3000:4143`) teilen sich Ihre App und Live Sync einen Port: Es ist keine Subdomain und keine zusätzliche Route nötig. Siehe [Live Sync deployen](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/live-sync.md#live-sync-deployen).
+Im Proxy-Modus (`intlayer live 3000:4143`) teilen sich Ihre App und Live Content einen Port: Es ist keine Subdomain und keine zusätzliche Route nötig. Siehe [Live Content deployen](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/live-sync.md#live-content-deployen).
 
 ## Flags in Studio umschalten
 
@@ -567,7 +567,7 @@ Projekt-Admins und Mitglieder können Flags umschalten. Reviewer können sie nur
 
 <Question title="Brauche ich Intlayer Studio?">
 
-Nein. Ohne Zugriffsschlüssel bearbeiten Sie `.intlayer/flag/flags.json`, und Ihre App liest sie. Ist Live Sync aktiviert und läuft `npx intlayer live`, aktualisiert das Bearbeiten der Datei auch geöffnete Seiten.
+Nein. Ohne Zugriffsschlüssel bearbeiten Sie `.intlayer/flag/flags.json`, und Ihre App liest sie. Ist Live Content aktiviert und läuft `npx intlayer live`, aktualisiert das Bearbeiten der Datei auch geöffnete Seiten.
 
 </Question>
 <Question title="Kann ich einen Nutzer, eine Locale oder einen Prozentsatz der Besucher ansprechen?">
@@ -577,12 +577,12 @@ Ja, mit `experiments`: eine Locale, ein Land, eine URL, ein Gerät, ein Prozents
 </Question>
 <Question title="Gilt eine Flag-Änderung für eine bereits deployte App?">
 
-Ja, wenn die App mit `intlayer live` läuft und Live Sync aktiviert ist: Geöffnete Seiten und Server-Rendering folgen beide der Änderung. Eine ohne Live Sync gestartete App behält die Werte ihres Builds bis zum nächsten Build. Siehe [In der Produktion](#in-der-produktion).
+Ja, wenn die App mit `intlayer live` läuft und Live Content aktiviert ist: Geöffnete Seiten und Server-Rendering folgen beide der Änderung. Eine ohne Live Content gestartete App behält die Werte ihres Builds bis zum nächsten Build. Siehe [In der Produktion](#in-der-produktion).
 
 </Question>
 <Question title="Machen Flags mein Bundle größer?">
 
-Kaum. Die Werte sind ein kleines Objekt in einem generierten Modul. Die Live-Verbindung wird nur geöffnet, wenn eine Komponente ein Flag liest und Live Sync aktiviert ist.
+Kaum. Die Werte sind ein kleines Objekt in einem generierten Modul. Die Live-Verbindung wird nur geöffnet, wenn eine Komponente ein Flag liest und Live Content aktiviert ist.
 
 </Question>
 <Question title="Was passiert beim Server-Side-Rendering?">

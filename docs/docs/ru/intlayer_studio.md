@@ -456,9 +456,9 @@ await pushDictionaries([{ key: "home", content: { title: "Home" } }]);
 
 Живая синхронизация позволяет вашему приложению отражать изменения контента Studio в режиме реального времени. Пересборка или повторный деплой не требуются. Когда функция включена, обновления передаются на сервер живой синхронизации, который обновляет словари, используемые вашим приложением.
 
-Полное руководство по настройке (включение, запуск сервера Live Sync, рабочий процесс локальной разработки и ограничения) см. в [документации Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/live-sync.md).
+Полное руководство по настройке (включение, запуск сервера Live Content, рабочий процесс локальной разработки и ограничения) см. в [документации Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/live-sync.md).
 
-- [документации Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/live-sync.md)
+- [документации Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/live-sync.md)
 
 ## Самостоятельное размещение (Self-Hosting)
 

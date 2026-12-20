@@ -456,9 +456,9 @@ await pushDictionaries([{ key: "home", content: { title: "Home" } }]);
 
 ライブ同期は、アプリが実行時に Studio のコンテンツ変更を反映できるようにします。再ビルドや再デプロイは不要です。有効にすると、更新がライブ同期サーバーにストリームされ、アプリケーションが読み込む辞書が更新されます。
 
-設定方法、Live Sync サーバーの起動、ローカル開発ワークフロー、制約事項などの完全なガイドは、[Live Sync ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/live-sync.md)を参照してください。
+設定方法、Live Content サーバーの起動、ローカル開発ワークフロー、制約事項などの完全なガイドは、[Live Content ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/live-sync.md)を参照してください。
 
-- [Live Sync ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/live-sync.md)
+- [Live Content ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/live-sync.md)
 
 ## セルフホスティング
 

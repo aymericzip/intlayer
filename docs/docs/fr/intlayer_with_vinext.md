@@ -81,10 +81,10 @@ Traduisez dans votre pipeline CI/CD avec le LLM de votre choix, aux frais de vot
 </Accordion>
 <Accordion header="Collaborer avec des non-développeurs">
 
-Intlayer fournit un **[éditeur visuel](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_visual_editor.md) auto-hébergé** et un **[CMS complet](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_studio.md)** pour gérer le contenu multilingue en **temps réel** avec traducteurs et rédacteurs. Le contenu peut être stocké en local et/ou à distance.
+Intlayer fournit un **[éditeur visuel](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_visual_editor.md) auto-hébergé** et **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_studio.md)** pour gérer le contenu multilingue en **temps réel** avec traducteurs et rédacteurs. Le contenu peut être stocké en local et/ou à distance.
 
 - [Éditeur visuel](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_visual_editor.md)
-- [CMS complet](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_studio.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>

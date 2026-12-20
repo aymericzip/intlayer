@@ -460,7 +460,7 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   // ... অন্যান্য কনফিগারেশন সেটিংস
-  liveSync: {
+  liveContent: {
     /**
      * পরিবর্তন সনাক্ত হলে লোকেল কনফিগারেশনের হট রিলোডিং সক্রিয় করে।
      * উদাহরণস্বরূপ, যখন একটি ডিকশনারি যোগ বা আপডেট করা হয়, অ্যাপ্লিকেশনটি
@@ -537,9 +537,9 @@ Vite ব্যবহার করার উদাহরণ:
 
 Studio থেকে পরিবর্তন বিজ্ঞপ্তি পেতে, লাইভ সিঙ্ক সার্ভার ব্যাকএন্ডে একটি SSE সংযোগ বজায় রাখে। Studio-এ কন্টেন্ট পরিবর্তন হলে, ব্যাকএন্ড লাইভ সিঙ্ক সার্ভারে আপডেট ফরোয়ার্ড করে, যা নতুন ডিকশনারি লেখে। আপনার অ্যাপ্লিকেশন পরবর্তী নেভিগেশন বা ব্রাউজার রিলোডে আপডেট প্রতিফলিত করবে, কোনো পুনর্নির্মাণ ছাড়াই।
 
-ফ্লো চার্ট (Studio/Backend -> Live Sync Server -> Application Server -> Frontend):
+ফ্লো চার্ট (Studio/Backend -> Live Content Server -> Application Server -> Frontend):
 
-![লাইভ সিঙ্ক ফ্লো Studio/Backend/Live Sync Server/Application Server/Frontend স্কিমা](https://github.com/aymericzip/intlayer/blob/main/docs/assets/live_sync_flow_scema.svg)
+![লাইভ সিঙ্ক ফ্লো Studio/Backend/Live Content Server/Application Server/Frontend স্কিমা](https://github.com/aymericzip/intlayer/blob/main/docs/assets/live_sync_flow_scema.svg)
 
 এটি কীভাবে কাজ করে:
 
@@ -569,7 +569,7 @@ const config: IntlayerConfig = {
   auth: {
     applicationURL: "http://localhost:5173",
   },
-  liveSync: {
+  liveContent: {
     url: "http://localhost:4000",
     enabled: true,
   },

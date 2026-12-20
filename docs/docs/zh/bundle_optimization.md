@@ -511,7 +511,7 @@ const content = useDictionaryAsync({
 
 ### 3. Fetch 模式（Fetch Mode）
 
-行为跟 Dynamic 有所重叠，不过最优先则是朝 Intlayer Live Sync API 请求其词典内容。假如获取数据时遭到拦截或者内容不属于实时的数据内容体系的话，接下来便将其作为兜底顺延递回之前的动切请求。
+行为跟 Dynamic 有所重叠，不过最优先则是朝 Intlayer Live Content API 请求其词典内容。假如获取数据时遭到拦截或者内容不属于实时的数据内容体系的话，接下来便将其作为兜底顺延递回之前的动切请求。
 
 **代码在转换之后的图示（举例）:**
 

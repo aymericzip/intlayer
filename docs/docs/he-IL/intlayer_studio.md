@@ -453,11 +453,11 @@ await pushDictionaries([{ key: "home", content: { title: "Home" } }]);
 
 ## סנכרון חי (Live sync)
 
-Live Sync מאפשר לאפליקציה שלכם לשקף שינויי תוכן מה-Studio בזמן ריצה, ללא צורך בבנייה מחדש או ב-deployment. כאשר הוא מופעל, עדכונים מוזרמים לשרת Live Sync המרענן את המילונים שהאפליקציה שלכם קוראת.
+Live Content מאפשר לאפליקציה שלכם לשקף שינויי תוכן מה-Studio בזמן ריצה, ללא צורך בבנייה מחדש או ב-deployment. כאשר הוא מופעל, עדכונים מוזרמים לשרת Live Content המרענן את המילונים שהאפליקציה שלכם קוראת.
 
-למדריך ההגדרה המלא (תצורה, הפעלת שרת Live Sync, זרימת העבודה בפיתוח מקומי ומגבלות), עיינו ב[תיעוד Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/live-sync.md).
+למדריך ההגדרה המלא (תצורה, הפעלת שרת Live Content, זרימת העבודה בפיתוח מקומי ומגבלות), עיינו ב[תיעוד Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/live-sync.md).
 
-- [תיעוד Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/live-sync.md)
+- [תיעוד Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/live-sync.md)
 
 ## אירוח עצמי (Self-Hosting)
 

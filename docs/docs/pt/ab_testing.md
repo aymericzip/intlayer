@@ -281,7 +281,7 @@ Um visitante mantém o seu braço enquanto o experimento mantiver o nome, os bra
 - **Renomear `experiment`** sorteia todos os braços de novo: faça isso apenas para recomeçar do zero.
 - **Duas flags com o mesmo nome de `experiment`** e os mesmos braços colocam o visitante no mesmo braço em ambas. Use isso para testar uma mudança que envolve várias flags.
 
-Os experimentos declarados em `intlayer.config.ts` mudam com um rebuild. Os iniciados pelo dashboard chegam ao seu app pelo [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/live-sync.md) sem rebuild, e o próximo `intlayer build` com uma chave de acesso os inclui.
+Os experimentos declarados em `intlayer.config.ts` mudam com um rebuild. Os iniciados pelo dashboard chegam ao seu app pelo [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/live-sync.md) sem rebuild, e o próximo `intlayer build` com uma chave de acesso os inclui.
 
 ## Encerrar um experimento
 
@@ -316,7 +316,7 @@ Sim. Cada experimento divide os visitantes por conta própria, então estar em u
 </Question>
 <Question title="Posso iniciar ou parar um experimento pelo Studio?">
 
-Sim, na página **Experiments** do dashboard. Seu app recebe a mudança pelo [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/live-sync.md) (`intlayer live`), sem rebuild. Um experimento do dashboard é aplicado antes das regras de `intlayer.config.ts`. Sem `intlayer live`, o próximo `intlayer build` com uma chave de acesso a aplica.
+Sim, na página **Experiments** do dashboard. Seu app recebe a mudança pelo [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/live-sync.md) (`intlayer live`), sem rebuild. Um experimento do dashboard é aplicado antes das regras de `intlayer.config.ts`. Sem `intlayer live`, o próximo `intlayer build` com uma chave de acesso a aplica.
 
 </Question>
 <Question title="Um objetivo pode ser uma página em vez de um clique?">

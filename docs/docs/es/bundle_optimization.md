@@ -511,7 +511,7 @@ const content = useDictionaryAsync({
 
 ### 3. Modo Fetch
 
-Trabaja de un modo afín al Dinámico, con la disyuntiva de tratar de consultar su modelo hacia la API remota de "Intlayer Live Sync". Confiando de primera mano sobre este y recayendo en la importación dinámica en el fallo de este.
+Trabaja de un modo afín al Dinámico, con la disyuntiva de tratar de consultar su modelo hacia la API remota de "Intlayer Live Content". Confiando de primera mano sobre este y recayendo en la importación dinámica en el fallo de este.
 
 **Ejemplo de código transformado:**
 

@@ -449,13 +449,13 @@ export const pushDictionaries = dictionary.pushDictionaries;
 await pushDictionaries([{ key: "home", content: { title: "Home" } }]);
 ```
 
-## Live Sync
+## Live Content
 
-Live Sync дозволяє вашому застосунку відображати зміни контенту з Studio під час виконання. Немає потреби у перебудові або повторному розгортанні. Коли увімкнено, оновлення передаються на сервер Live Sync, який оновлює словники, які читає ваш застосунок.
+Live Content дозволяє вашому застосунку відображати зміни контенту з Studio під час виконання. Немає потреби у перебудові або повторному розгортанні. Коли увімкнено, оновлення передаються на сервер Live Content, який оновлює словники, які читає ваш застосунок.
 
-Повний посібник з налаштування (увімкнення, запуск сервера Live Sync, локальний робочий процес розробки та обмеження) наведено в [документації Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/live-sync.md).
+Повний посібник з налаштування (увімкнення, запуск сервера Live Content, локальний робочий процес розробки та обмеження) наведено в [документації Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/live-sync.md).
 
-- [документації Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/live-sync.md)
+- [документації Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/live-sync.md)
 
 ## Самостійне розгортання (Self-Hosting)
 

@@ -11,7 +11,7 @@ keywords:
   - Kill Switch
   - A/B Testing
   - Progressive Rollout
-  - Live Sync
+  - Live Content
   - Studio
   - React
   - Next.js
@@ -41,7 +41,7 @@ author: aymericzip
 
 # Intlayer Feature Flags
 
-Feature flagsを使うと、コードを変更せずに機能のオン・オフやバリアントの選択ができます。各フラグを`intlayer.config.ts`で宣言し、`useFlag`で読み取り、[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)から切り替えます。実行中のアプリは、[Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/live-sync.md)を通じて数秒以内に新しい値を受け取ります。
+Feature flagsを使うと、コードを変更せずに機能のオン・オフやバリアントの選択ができます。各フラグを`intlayer.config.ts`で宣言し、`useFlag`で読み取り、[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)から切り替えます。実行中のアプリは、[Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/live-sync.md)を通じて数秒以内に新しい値を受け取ります。
 
 > Feature flagsはプレビュー版です。APIは今後変更される可能性があります。
 
@@ -312,7 +312,7 @@ bun intlayer config push
 </Step>
 <Step number={4} title="変更をライブで反映する">
 
-Live Syncを有効にしてから、アプリを`intlayer live`と一緒に起動します。
+Live Contentを有効にしてから、アプリを`intlayer live`と一緒に起動します。
 
 ```ts fileName="intlayer.config.ts"
 const config: IntlayerConfig = {
@@ -320,7 +320,7 @@ const config: IntlayerConfig = {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
-  liveSync: {
+  liveContent: {
     enabled: true,
   },
   // ... flags
@@ -338,7 +338,7 @@ const config: IntlayerConfig = {
 
 Studioでフラグを切り替えると、ページはリロードなしで更新されます。
 
-`intlayer live 3000:4143`は、アプリをポート`3000`で、liveルートを`/_intlayer`以下で提供します。Next.jsやその他のサーバーについては、[Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/live-sync.md)を参照してください。
+`intlayer live 3000:4143`は、アプリをポート`3000`で、liveルートを`/_intlayer`以下で提供します。Next.jsやその他のサーバーについては、[Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/live-sync.md)を参照してください。
 
 </Step>
 </Steps>
@@ -542,13 +542,13 @@ build時に、Intlayerは値を`.intlayer/main/flags.mjs`に書き込みます�
 
 > アプリのbuildが完了するまで、`.intlayer`はそのままにしておいてください。bundlerはこれを通じてフラグを解決します。`intlayer build`からアプリのbuildまでの間に、削除したり、buildコンテキスト（`.dockerignore`、CIキャッシュ）から除外したりしないでください。
 
-バンドルされたアプリは、buildの値を保持します。rebuildなしでフラグを切り替えるには、`intlayer live`でLive Syncを有効にして実行します（[ステップ4](#セットアップ)）。
+バンドルされたアプリは、buildの値を保持します。rebuildなしでフラグを切り替えるには、`intlayer live`でLive Contentを有効にして実行します（[ステップ4](#セットアップ)）。
 
 - **ブラウザー**は`intlayer live`をリッスンし、開いているページを更新します。
 - **サーバー**（サーバーレンダリング、APIルート）は、バックグラウンドで値を更新します。頻度は最大で1秒に1回です。
 - **単純なNodeサーバー**（bundlerなし）は、`.intlayer/main`に生成された値を読み取ります。このフォルダーも一緒にデプロイしてください。
 
-プロキシモード（`intlayer live 3000:4143`）では、アプリとLive Syncが1つのポートを共有します。サブドメインや追加のルートは不要です。[Live Syncをデプロイする](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/live-sync.md#live-syncをデプロイする)を参照してください。
+プロキシモード（`intlayer live 3000:4143`）では、アプリとLive Contentが1つのポートを共有します。サブドメインや追加のルートは不要です。[Live Contentをデプロイする](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/live-sync.md#live-contentをデプロイする)を参照してください。
 
 ## Studioからフラグを切り替える
 
@@ -567,7 +567,7 @@ Studioの**Feature flags**ページには、選択した環境のフラグが一
 
 <Question title="Intlayer Studioは必要ですか？">
 
-いいえ。アクセスキーがない場合は、`.intlayer/flag/flags.json`を編集すれば、アプリが読み取ります。Live Syncが有効で`npx intlayer live`が実行中であれば、ファイルを編集すると開いているページも更新されます。
+いいえ。アクセスキーがない場合は、`.intlayer/flag/flags.json`を編集すれば、アプリが読み取ります。Live Contentが有効で`npx intlayer live`が実行中であれば、ファイルを編集すると開いているページも更新されます。
 
 </Question>
 <Question title="ユーザー、ロケール、訪問者の一定割合をターゲットにできますか？">
@@ -577,12 +577,12 @@ Studioの**Feature flags**ページには、選択した環境のフラグが一
 </Question>
 <Question title="フラグの変更は、すでにデプロイ済みのアプリにも適用されますか？">
 
-はい。アプリが`intlayer live`で動作しLive Syncが有効であれば、開いているページとサーバーレンダリングの両方が変更に追従します。そうでない場合、アプリは次のbuildまでbuild時の値を保持します。[本番環境では](#本番環境では)を参照してください。
+はい。アプリが`intlayer live`で動作しLive Contentが有効であれば、開いているページとサーバーレンダリングの両方が変更に追従します。そうでない場合、アプリは次のbuildまでbuild時の値を保持します。[本番環境では](#本番環境では)を参照してください。
 
 </Question>
 <Question title="フラグでバンドルは重くなりますか？">
 
-ほとんど変わりません。値は、生成されたモジュールに書かれた小さなオブジェクトです。ライブ接続が開くのは、コンポーネントがフラグを読み取り、Live Syncが有効なときだけです。
+ほとんど変わりません。値は、生成されたモジュールに書かれた小さなオブジェクトです。ライブ接続が開くのは、コンポーネントがフラグを読み取り、Live Contentが有効なときだけです。
 
 </Question>
 <Question title="サーバーサイドレンダリングではどうなりますか？">
