@@ -3,9 +3,9 @@ createdAt: 2024-08-11
 updatedAt: 2026-12-20
 priority: 5
 title: "intlayer live: sinkronkan konten Studio saat runtime"
-description: "Gunakan Live Sync Intlayer untuk menerapkan perubahan dari Studio ke aplikasi yang berjalan tanpa build ulang atau deploy ulang."
+description: "Gunakan Live Content Intlayer untuk menerapkan perubahan dari Studio ke aplikasi yang berjalan tanpa build ulang atau deploy ulang."
 keywords:
-  - Live Sync
+  - Live Content
   - Studio
   - Runtime
   - CLI
@@ -18,9 +18,9 @@ slugs:
 author: aymericzip
 ---
 
-# Perintah Live Sync
+# Perintah Live Content
 
-Live Sync memungkinkan aplikasi Anda mencerminkan perubahan konten Studio saat runtime. Tidak perlu membangun ulang atau menerapkan ulang. Saat diaktifkan, pembaruan dikirimkan ke server Live Sync yang menyegarkan kamus yang dibaca aplikasi Anda. Lihat [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md) untuk detail lebih lanjut.
+Live Content memungkinkan aplikasi Anda mencerminkan perubahan konten Studio saat runtime. Tidak perlu membangun ulang atau menerapkan ulang. Saat diaktifkan, pembaruan dikirimkan ke server Live Content yang menyegarkan kamus yang dibaca aplikasi Anda. Lihat [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md) untuk detail lebih lanjut.
 
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)
 

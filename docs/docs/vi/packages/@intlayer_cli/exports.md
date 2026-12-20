@@ -64,7 +64,7 @@ import { build } from "@intlayer/cli";
 | Hàm                       | Mô tả                                            |
 | ------------------------- | ------------------------------------------------ |
 | `build`                   | Xây dựng các từ điển Intlayer.                   |
-| `liveSync`                | Đồng bộ hóa từ điển theo thời gian thực.         |
+| `liveContent`             | Đồng bộ hóa từ điển theo thời gian thực.         |
 | `pull`                    | Kéo từ điển từ một nguồn từ xa.                  |
 | `push`                    | Đẩy từ điển tới một nguồn từ xa.                 |
 | `testMissingTranslations` | Chạy kiểm thử trên các từ điển.                  |

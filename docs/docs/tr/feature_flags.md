@@ -11,7 +11,7 @@ keywords:
   - Kill Switch
   - A/B Testing
   - Progressive Rollout
-  - Live Sync
+  - Live Content
   - Studio
   - React
   - Next.js
@@ -41,7 +41,7 @@ author: aymericzip
 
 # Intlayer Feature Flag'leri
 
-Feature flag'ler, kodunuzu değiştirmeden bir özelliği açıp kapatmanızı veya bir varyant seçmenizi sağlar. Her flag'i `intlayer.config.ts` içinde tanımlar, `useFlag` ile okur ve [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md) üzerinden değiştirirsiniz. Çalışan uygulamalar yeni değeri [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/live-sync.md) aracılığıyla birkaç saniye içinde alır.
+Feature flag'ler, kodunuzu değiştirmeden bir özelliği açıp kapatmanızı veya bir varyant seçmenizi sağlar. Her flag'i `intlayer.config.ts` içinde tanımlar, `useFlag` ile okur ve [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md) üzerinden değiştirirsiniz. Çalışan uygulamalar yeni değeri [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/live-sync.md) aracılığıyla birkaç saniye içinde alır.
 
 > Feature flag'ler önizleme aşamasındadır: API'leri hâlâ değişebilir.
 
@@ -312,7 +312,7 @@ Flag'ler, Studio'in **Feature flags** sayfasında varsayılan değerleriyle gör
 </Step>
 <Step number={4} title="Değişiklikleri canlı uygulayın">
 
-Live Sync'i etkinleştirin, ardından uygulamanızı `intlayer live` ile birlikte başlatın:
+Live Content'i etkinleştirin, ardından uygulamanızı `intlayer live` ile birlikte başlatın:
 
 ```ts fileName="intlayer.config.ts"
 const config: IntlayerConfig = {
@@ -320,7 +320,7 @@ const config: IntlayerConfig = {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
-  liveSync: {
+  liveContent: {
     enabled: true,
   },
   // ... flags
@@ -338,7 +338,7 @@ const config: IntlayerConfig = {
 
 Studio'te bir flag'i değiştirin: sayfa yeniden yüklenmeden güncellenir.
 
-`intlayer live 3000:4143` uygulamanızı `3000` portunda, live rotalarını `/_intlayer` altında sunar. Next.js ve diğer sunucular için [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/live-sync.md) sayfasına bakın.
+`intlayer live 3000:4143` uygulamanızı `3000` portunda, live rotalarını `/_intlayer` altında sunar. Next.js ve diğer sunucular için [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/live-sync.md) sayfasına bakın.
 
 </Step>
 </Steps>
@@ -542,13 +542,13 @@ Build sırasında Intlayer değerleri, uygulamanızla birlikte bundle'lanan düz
 
 > Uygulamanız build edilene kadar `.intlayer`'ı olduğu gibi bırakın: bundler flag'leri onun üzerinden çözer. `intlayer build` ile uygulamanızın build'i arasında onu silmeyin veya build bağlamından (`.dockerignore`, CI cache) çıkarmayın.
 
-Bundle'lanmış bir uygulama kendi build'inin değerlerini korur. Flag'leri rebuild olmadan değiştirmek için uygulamayı `intlayer live` ve etkin Live Sync ile çalıştırın ([4. adım](#kurulum)):
+Bundle'lanmış bir uygulama kendi build'inin değerlerini korur. Flag'leri rebuild olmadan değiştirmek için uygulamayı `intlayer live` ve etkin Live Content ile çalıştırın ([4. adım](#kurulum)):
 
 - **Tarayıcılar** `intlayer live`'ı dinler ve açık sayfaları günceller.
 - **Sunucunuz** (sunucu render'ı, API rotaları) değerleri arka planda, saniyede en fazla bir kez yeniler.
 - **Düz bir Node sunucusu** (bundler yok) `.intlayer/main` içinde üretilen değerleri okur: bu klasörü onunla birlikte deploy edin.
 
-Proxy modunda (`intlayer live 3000:4143`) uygulamanız ve Live Sync tek bir portu paylaşır: alt domain veya ek rota gerekmez. Bkz. [Live Sync'i deploy etme](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/live-sync.md#live-sync'i-deploy-etme).
+Proxy modunda (`intlayer live 3000:4143`) uygulamanız ve Live Content tek bir portu paylaşır: alt domain veya ek rota gerekmez. Bkz. [Live Content'i deploy etme](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/live-sync.md#live-content'i-deploy-etme).
 
 ## Flag'leri Studio'ten değiştirme
 
@@ -567,7 +567,7 @@ Proje yöneticileri ve üyeleri flag'leri değiştirebilir. Reviewer'lar yalnız
 
 <Question title="Intlayer Studio'e ihtiyacım var mı?">
 
-Hayır. Erişim anahtarı olmadan `.intlayer/flag/flags.json` dosyasını düzenleyin, uygulamanız onu okur. Live Sync etkinken ve `npx intlayer live` çalışırken dosyayı düzenlemek açık sayfaları da günceller.
+Hayır. Erişim anahtarı olmadan `.intlayer/flag/flags.json` dosyasını düzenleyin, uygulamanız onu okur. Live Content etkinken ve `npx intlayer live` çalışırken dosyayı düzenlemek açık sayfaları da günceller.
 
 </Question>
 <Question title="Bir kullanıcıyı, bir locale'i veya ziyaretçilerin bir yüzdesini hedefleyebilir miyim?">
@@ -577,12 +577,12 @@ Evet, `experiments` ile: bir locale, ülke, URL, cihaz, ziyaretçi yüzdesi veya
 </Question>
 <Question title="Bir flag değişikliği zaten deploy edilmiş bir uygulamaya uygulanır mı?">
 
-Evet, uygulama `intlayer live` ile çalışıyorsa ve Live Sync etkinse: açık sayfalar ve sunucu render'ı değişikliği takip eder. Onsuz başlatılan bir uygulama, sonraki build'e kadar build'inin değerlerini korur. Bkz. [Production'da](#production'da).
+Evet, uygulama `intlayer live` ile çalışıyorsa ve Live Content etkinse: açık sayfalar ve sunucu render'ı değişikliği takip eder. Onsuz başlatılan bir uygulama, sonraki build'e kadar build'inin değerlerini korur. Bkz. [Production'da](#production'da).
 
 </Question>
 <Question title="Flag'ler bundle'ımı ağırlaştırır mı?">
 
-Pek sayılmaz. Değerler, üretilen bir modüle yazılmış küçük bir nesnedir. Live bağlantı yalnızca bir bileşen bir flag okuduğunda ve Live Sync etkin olduğunda açılır.
+Pek sayılmaz. Değerler, üretilen bir modüle yazılmış küçük bir nesnedir. Live bağlantı yalnızca bir bileşen bir flag okuduğunda ve Live Content etkin olduğunda açılır.
 
 </Question>
 <Question title="Sunucu tarafı render'da ne olur?">

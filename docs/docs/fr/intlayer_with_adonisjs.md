@@ -348,7 +348,7 @@ Pour ce faire, vous pouvez ajouter les instructions suivantes à votre fichier `
 
 <Question title="Quelles sont les différentes solutions pour internationaliser un backend AdonisJS ?">
 
-AdonisJS fournit `@adonisjs/i18n`, qui couvre les messages ICU dans des fichiers `resources/lang` avec un service à portée de requête. L'alternative est `Intlayer` via `adonis-intlayer`, qui déclare le contenu dans des fichiers typés partagés avec votre frontend, résout la locale par requête, et ajoute la traduction par IA, la vérification des traductions manquantes et un CMS.
+AdonisJS fournit `@adonisjs/i18n`, qui couvre les messages ICU dans des fichiers `resources/lang` avec un service à portée de requête. L'alternative est `Intlayer` via `adonis-intlayer`, qui déclare le contenu dans des fichiers typés partagés avec votre frontend, résout la locale par requête, et ajoute la traduction par IA, la vérification des traductions manquantes et Intlayer Studio.
 
 La raison d'internationaliser le backend est qu'une grande partie du texte qu'un utilisateur lit ne passe jamais par le frontend : messages d'erreur d'API, e-mails transactionnels, notifications push, SMS et exports PDF. Ceux-ci ont besoin de la langue du destinataire, résolue par requête plutôt que par session.
 

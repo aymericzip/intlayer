@@ -179,7 +179,7 @@ Intlayerは、複数の設定ファイル形式をサポートしています：
 ### エディターとライブ同期
 
 - [Editor Commands](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/editor.md)
-- [Live Sync Commands](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/live.md)
+- [Live Content Commands](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/live.md)
 
 ### 監査と診断
 

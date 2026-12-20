@@ -114,10 +114,10 @@ Associer de gros fichiers JSON à vos composants peut ralentir les performances 
 </Accordion>
 <Accordion header="Collaboration avec les non-développeurs">
 
-Bien plus qu'une simple solution i18n, Intlayer propose un **[éditeur visuel](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_visual_editor.md)** auto-hébergé et un **[CMS complet](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_studio.md)** pour gérer votre contenu multilingue en **temps réel**. Cela rend la collaboration avec les traducteurs, concepteurs-rédacteurs et autres membres de l'équipe extrêmement simple. Le contenu peut être stocké localement et/ou à distance.
+Bien plus qu'une simple solution i18n, Intlayer propose un **[éditeur visuel](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_visual_editor.md)** auto-hébergé et **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_studio.md)** pour gérer votre contenu multilingue en **temps réel**. Cela rend la collaboration avec les traducteurs, concepteurs-rédacteurs et autres membres de l'équipe extrêmement simple. Le contenu peut être stocké localement et/ou à distance.
 
 - [éditeur visuel](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_visual_editor.md)
-- [CMS complet](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_studio.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>
@@ -761,7 +761,7 @@ Astro fournit une option `i18n` au niveau du routage qui gère les préfixes de 
 
 - **L'`i18n` intégrée d'Astro** plus des dictionnaires JSON ou TypeScript écrits à la main : aucune dépendance, mais aucun typage, aucune règle de pluriel et aucun outil.
 - **`i18next`** ou **`vue-i18n` / `svelte-i18n`** à l'intérieur des îlots : une bibliothèque complète par framework d'îlot, chacune avec son propre catalogue.
-- **`Intlayer`** : une seule couche de contenu partagée par les pages Astro et tous les frameworks d'îlot, compilée au moment du build, entièrement typée, avec traduction par IA, un éditeur visuel et un CMS.
+- **`Intlayer`** : une seule couche de contenu partagée par les pages Astro et tous les frameworks d'îlot, compilée au moment du build, entièrement typée, avec traduction par IA, un éditeur visuel et Intlayer Studio.
 
 Le gain propre à Astro est que le même dictionnaire sert une page `.astro` et un îlot React, Vue, Svelte, Solid, Preact ou Lit, au lieu d'une bibliothèque d'i18n par runtime d'îlot. Voir [pourquoi Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/interest_of_intlayer.md).
 

@@ -162,4 +162,4 @@ npx skills add aymericzip/intlayer-skills
 
 **intlayer-feature-flags**
 
-- Навчає агента оголошувати типізовані прапорці функцій у `intlayer.config.ts`, читати їхні значення за допомогою `useFlag` або `getFlag` у будь-якому фреймворку й змінювати їх із Studio через Live Sync без повторної збірки.
+- Навчає агента оголошувати типізовані прапорці функцій у `intlayer.config.ts`, читати їхні значення за допомогою `useFlag` або `getFlag` у будь-якому фреймворку й змінювати їх із Studio через Live Content без повторної збірки.

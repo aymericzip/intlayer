@@ -162,4 +162,4 @@ npx skills add aymericzip/intlayer-skills
 
 **intlayer-feature-flags**
 
-- يعلّم الوكيل كيفية تعريف أعلام الميزات وتحديد أنواعها في `intlayer.config.ts`، وقراءة قيمها باستخدام `useFlag` أو `getFlag` في أي إطار عمل، وتغييرها من نظام إدارة المحتوى عبر Live Sync دون إعادة بناء التطبيق.
+- يعلّم الوكيل كيفية تعريف أعلام الميزات وتحديد أنواعها في `intlayer.config.ts`، وقراءة قيمها باستخدام `useFlag` أو `getFlag` في أي إطار عمل، وتغييرها من نظام إدارة المحتوى عبر Live Content دون إعادة بناء التطبيق.

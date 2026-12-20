@@ -11,7 +11,7 @@ keywords:
   - Kill Switch
   - A/B Testing
   - Progressive Rollout
-  - Live Sync
+  - Live Content
   - Studio
   - React
   - Next.js
@@ -41,7 +41,7 @@ author: aymericzip
 
 # Feature flag của Intlayer
 
-Feature flag cho phép bạn bật hoặc tắt một tính năng, hoặc chọn một variant, mà không cần đổi code. Bạn khai báo từng flag trong `intlayer.config.ts`, đọc nó bằng `useFlag` và bật tắt từ [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md). Các ứng dụng đang chạy nhận giá trị mới trong vài giây thông qua [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/live-sync.md).
+Feature flag cho phép bạn bật hoặc tắt một tính năng, hoặc chọn một variant, mà không cần đổi code. Bạn khai báo từng flag trong `intlayer.config.ts`, đọc nó bằng `useFlag` và bật tắt từ [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md). Các ứng dụng đang chạy nhận giá trị mới trong vài giây thông qua [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/live-sync.md).
 
 > Feature flag đang ở dạng bản xem trước: API của chúng vẫn có thể thay đổi.
 
@@ -312,7 +312,7 @@ Các flag xuất hiện trên trang **Feature flags** của CMS, cùng giá tr�
 </Step>
 <Step number={4} title="Áp dụng thay đổi trực tiếp">
 
-Bật Live Sync, rồi khởi động ứng dụng cùng với `intlayer live`:
+Bật Live Content, rồi khởi động ứng dụng cùng với `intlayer live`:
 
 ```ts fileName="intlayer.config.ts"
 const config: IntlayerConfig = {
@@ -320,7 +320,7 @@ const config: IntlayerConfig = {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
-  liveSync: {
+  liveContent: {
     enabled: true,
   },
   // ... flags
@@ -338,7 +338,7 @@ const config: IntlayerConfig = {
 
 Bật tắt một flag trong Studio: trang cập nhật mà không cần tải lại.
 
-`intlayer live 3000:4143` phục vụ ứng dụng của bạn trên cổng `3000` và các route live dưới `/_intlayer`. Xem [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/live-sync.md) cho Next.js và các server khác.
+`intlayer live 3000:4143` phục vụ ứng dụng của bạn trên cổng `3000` và các route live dưới `/_intlayer`. Xem [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/live-sync.md) cho Next.js và các server khác.
 
 </Step>
 </Steps>
@@ -542,13 +542,13 @@ Khi build, Intlayer ghi các giá trị vào `.intlayer/main/flags.mjs`, một m
 
 > Giữ nguyên `.intlayer` cho đến khi ứng dụng của bạn được build: bundler resolve các flag thông qua nó. Đừng xóa nó, hoặc loại nó khỏi build context (`.dockerignore`, cache CI), giữa `intlayer build` và lần build ứng dụng.
 
-Một ứng dụng đã bundle giữ các giá trị của lần build. Để bật tắt flag mà không cần rebuild, hãy chạy nó với `intlayer live` và Live Sync được bật ([bước 4](#cai-đat)):
+Một ứng dụng đã bundle giữ các giá trị của lần build. Để bật tắt flag mà không cần rebuild, hãy chạy nó với `intlayer live` và Live Content được bật ([bước 4](#cai-đat)):
 
 - **Trình duyệt** lắng nghe `intlayer live` và cập nhật các trang đang mở.
 - **Server của bạn** (server rendering, route API) làm mới các giá trị ở nền, tối đa mỗi giây một lần.
 - **Một server Node thuần** (không có bundler) đọc các giá trị được tạo trong `.intlayer/main`: hãy deploy thư mục đó cùng với nó.
 
-Ở chế độ proxy (`intlayer live 3000:4143`), ứng dụng và Live Sync dùng chung một cổng: không cần subdomain hay route bổ sung. Xem [Deploy Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/live-sync.md#deploy-live-sync).
+Ở chế độ proxy (`intlayer live 3000:4143`), ứng dụng và Live Content dùng chung một cổng: không cần subdomain hay route bổ sung. Xem [Deploy Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/live-sync.md#deploy-live-content).
 
 ## Bật tắt flag từ Studio
 
@@ -567,7 +567,7 @@ Admin và thành viên dự án có thể bật tắt flag. Reviewer chỉ có t
 
 <Question title="Tôi có cần Intlayer Studio không?">
 
-Không. Khi không có access key, hãy chỉnh sửa `.intlayer/flag/flags.json` và ứng dụng sẽ đọc nó. Khi Live Sync được bật và `npx intlayer live` đang chạy, việc sửa file cũng cập nhật các trang đang mở.
+Không. Khi không có access key, hãy chỉnh sửa `.intlayer/flag/flags.json` và ứng dụng sẽ đọc nó. Khi Live Content được bật và `npx intlayer live` đang chạy, việc sửa file cũng cập nhật các trang đang mở.
 
 </Question>
 <Question title="Tôi có thể nhắm đến một người dùng, một locale hay một tỷ lệ phần trăm khách truy cập không?">
@@ -577,12 +577,12 @@ Có, với `experiments`: một locale, một quốc gia, một URL, một thi�
 </Question>
 <Question title="Thay đổi flag có áp dụng cho ứng dụng đã deploy không?">
 
-Có, nếu ứng dụng chạy với `intlayer live` và Live Sync được bật: cả trang đang mở lẫn server rendering đều theo thay đổi. Ứng dụng khởi động mà không có nó giữ các giá trị của lần build cho đến lần build tiếp theo. Xem [Trên production](#tren-production).
+Có, nếu ứng dụng chạy với `intlayer live` và Live Content được bật: cả trang đang mở lẫn server rendering đều theo thay đổi. Ứng dụng khởi động mà không có nó giữ các giá trị của lần build cho đến lần build tiếp theo. Xem [Trên production](#tren-production).
 
 </Question>
 <Question title="Flag có làm bundle của tôi nặng hơn không?">
 
-Hầu như không. Các giá trị là một object nhỏ được ghi trong một module được tạo sẵn. Kết nối live chỉ mở khi một component đọc flag và Live Sync được bật.
+Hầu như không. Các giá trị là một object nhỏ được ghi trong một module được tạo sẵn. Kết nối live chỉ mở khi một component đọc flag và Live Content được bật.
 
 </Question>
 <Question title="Điều gì xảy ra với server-side rendering?">

@@ -449,9 +449,9 @@ export const pushDictionaries = dictionary.pushDictionaries;
 await pushDictionaries([{ key: "home", content: { title: "Home" } }]);
 ```
 
-## Live Sync
+## Live Content
 
-Live Sync ermöglicht es deiner App, Studio-Inhaltsänderungen zur Laufzeit zu reflektieren, kein Rebuild oder Redeploy erforderlich. Wenn aktiviert, werden Updates zu einem Live-Sync-Server gestreamt, der die Wörterbücher aktualisiert, die deine Anwendung liest.
+Live Content ermöglicht es deiner App, Studio-Inhaltsänderungen zur Laufzeit zu reflektieren, kein Rebuild oder Redeploy erforderlich. Wenn aktiviert, werden Updates zu einem Live-Sync-Server gestreamt, der die Wörterbücher aktualisiert, die deine Anwendung liest.
 
 Für die vollständige Setupanleitung (Konfiguration, Starten des Live-Sync-Servers, der lokalen Entwicklungs-Workflow und Einschränkungen) siehe die [Live-Sync-Dokumentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/live-sync.md).
 

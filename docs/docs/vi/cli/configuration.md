@@ -103,7 +103,7 @@ Lệnh `configuration migrate` chuyển các key v9 trong file cấu hình sang 
 
 Khi nâng cấp từ v9, hãy chạy `npx intlayer@latest upgrade` thay thế: lệnh này nâng cấp các package rồi chạy migration này.
 
-- Các key `editor` chuyển sang `auth`, `studio` và `liveSync`.
+- Các key `editor` chuyển sang `auth`, `studio` và `liveContent`.
 - `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix` và `dictionary.fill` trở thành [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md). `content.codeDir`, `excludedPath`, `watch` và `formatCommand` chuyển sang `build`.
 - Các plugin `syncJSON`, `syncPO`, `loadJSON` và `loadPO` trở thành content rules, import của chúng bị xóa, và các package cần gỡ cài đặt được liệt kê. `format: 'icu'` trở thành `next-intl`, `react-intl` hoặc `lingui` khi chỉ một trong số đó được cài.
 - Những gì không thể chuyển đổi, như một `contentDir` được tính toán lúc runtime, được giữ nguyên và báo cáo kèm lý do.

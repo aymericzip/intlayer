@@ -162,4 +162,4 @@ npx skills add aymericzip/intlayer-skills
 
 **intlayer-feature-flags**
 
-- Hướng dẫn agent khai báo feature flag có kiểu dữ liệu trong `intlayer.config.ts`, đọc giá trị bằng `useFlag` hoặc `getFlag` trong mọi framework và thay đổi giá trị từ Studio qua Live Sync mà không cần build lại.
+- Hướng dẫn agent khai báo feature flag có kiểu dữ liệu trong `intlayer.config.ts`, đọc giá trị bằng `useFlag` hoặc `getFlag` trong mọi framework và thay đổi giá trị từ Studio qua Live Content mà không cần build lại.

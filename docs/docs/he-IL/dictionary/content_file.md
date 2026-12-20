@@ -599,7 +599,7 @@ export default aboutPageMetaContent;
 
 - `'static'`: המילון מיובא באופן סטטי בזמן הבנייה (build time). זהו מצב ברירת המחדל.
 - `'dynamic'`: המילון מיובא באופן דינמי בזמן ריצה באמצעות ממשק ה-Suspense API.
-- `'fetch'`: המילון מיובא באופן דינמי באמצעות ממשק ה-Live Sync API.
+- `'fetch'`: המילון מיובא באופן דינמי באמצעות ממשק ה-Live Content API.
 
 אם הוגדר, מאפיין זה דורס את ה-`importMode` הגלובלי שהוגדר במאפיין `dictionary` בתוך `intlayer.config.ts`.
 

@@ -64,7 +64,7 @@ import { build } from "@intlayer/cli";
 | Función                   | Descripción                                                    |
 | ------------------------- | -------------------------------------------------------------- |
 | `build`                   | Construye los diccionarios de Intlayer.                        |
-| `liveSync`                | Sincroniza los diccionarios en tiempo real.                    |
+| `liveContent`             | Sincroniza los diccionarios en tiempo real.                    |
 | `pull`                    | Extrae diccionarios desde una fuente remota.                   |
 | `push`                    | Envía diccionarios a una fuente remota.                        |
 | `testMissingTranslations` | Ejecuta pruebas en los diccionarios.                           |

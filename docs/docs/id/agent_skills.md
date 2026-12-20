@@ -162,4 +162,4 @@ npx skills add aymericzip/intlayer-skills
 
 **intlayer-feature-flags**
 
-- Mengajarkan agen cara mendeklarasikan feature flag bertipe di `intlayer.config.ts`, membaca nilainya dengan `useFlag` atau `getFlag` di semua framework, dan mengubah nilainya dari Studio melalui Live Sync tanpa melakukan build ulang.
+- Mengajarkan agen cara mendeklarasikan feature flag bertipe di `intlayer.config.ts`, membaca nilainya dengan `useFlag` atau `getFlag` di semua framework, dan mengubah nilainya dari Studio melalui Live Content tanpa melakukan build ulang.

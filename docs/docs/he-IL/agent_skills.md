@@ -162,4 +162,4 @@ npx skills add aymericzip/intlayer-skills
 
 **intlayer-feature-flags**
 
-- מלמד את הסוכן להגדיר דגלי תכונות עם טיפוסים ב־`intlayer.config.ts`, לקרוא את הערכים שלהם בכל פריימוורק באמצעות `useFlag` או `getFlag` ולשנות אותם מה־Studio דרך Live Sync בלי להריץ שוב את ה־build.
+- מלמד את הסוכן להגדיר דגלי תכונות עם טיפוסים ב־`intlayer.config.ts`, לקרוא את הערכים שלהם בכל פריימוורק באמצעות `useFlag` או `getFlag` ולשנות אותם מה־Studio דרך Live Content בלי להריץ שוב את ה־build.

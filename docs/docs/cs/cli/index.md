@@ -164,10 +164,10 @@ Chcete-li se dozvědět, jak nakonfigurovat dostupné jazyky nebo jiné parametr
 - [Translate Document](https://github.com/aymericzip/intlayer/blob/main/docs/docs/cs/cli/doc-translate.md)
 - [Review Document](https://github.com/aymericzip/intlayer/blob/main/docs/docs/cs/cli/doc-review.md)
 
-### Editor a Live Sync
+### Editor a Live Content
 
 - [Editor Commands](https://github.com/aymericzip/intlayer/blob/main/docs/docs/cs/cli/editor.md)
-- [Live Sync Commands](https://github.com/aymericzip/intlayer/blob/main/docs/docs/cs/cli/live.md)
+- [Live Content Commands](https://github.com/aymericzip/intlayer/blob/main/docs/docs/cs/cli/live.md)
 
 ### Audit a diagnostika
 

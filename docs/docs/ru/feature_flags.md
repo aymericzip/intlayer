@@ -11,7 +11,7 @@ keywords:
   - Kill Switch
   - A/B Testing
   - Progressive Rollout
-  - Live Sync
+  - Live Content
   - Studio
   - React
   - Next.js
@@ -41,7 +41,7 @@ author: aymericzip
 
 # Feature flags Intlayer
 
-Feature flags позволяют включать и отключать функцию или выбирать вариант, не меняя код. Вы объявляете каждый флаг в `intlayer.config.ts`, читаете его через `useFlag` и переключаете из [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md). Запущенные приложения получают новое значение в течение нескольких секунд через [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/live-sync.md).
+Feature flags позволяют включать и отключать функцию или выбирать вариант, не меняя код. Вы объявляете каждый флаг в `intlayer.config.ts`, читаете его через `useFlag` и переключаете из [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md). Запущенные приложения получают новое значение в течение нескольких секунд через [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/live-sync.md).
 
 > Feature flags находятся в превью: их API ещё может измениться.
 
@@ -312,7 +312,7 @@ bun intlayer config push
 </Step>
 <Step number={4} title="Применяйте изменения в реальном времени">
 
-Включите Live Sync, затем запустите приложение рядом с `intlayer live`:
+Включите Live Content, затем запустите приложение рядом с `intlayer live`:
 
 ```ts fileName="intlayer.config.ts"
 const config: IntlayerConfig = {
@@ -320,7 +320,7 @@ const config: IntlayerConfig = {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
-  liveSync: {
+  liveContent: {
     enabled: true,
   },
   // ... flags
@@ -338,7 +338,7 @@ const config: IntlayerConfig = {
 
 Переключите флаг в Studio: страница обновится без перезагрузки.
 
-`intlayer live 3000:4143` отдаёт ваше приложение на порту `3000` и live-маршруты под `/_intlayer`. См. [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/live-sync.md) для Next.js и других серверов.
+`intlayer live 3000:4143` отдаёт ваше приложение на порту `3000` и live-маршруты под `/_intlayer`. См. [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/live-sync.md) для Next.js и других серверов.
 
 </Step>
 </Steps>
@@ -542,13 +542,13 @@ Intlayer выбирает первое допустимое значение в 
 
 > Не трогайте `.intlayer`, пока приложение не собрано: бандлер разрешает флаги через неё. Не удаляйте её и не исключайте из контекста сборки (`.dockerignore`, кэш CI) между `intlayer build` и сборкой вашего приложения.
 
-Собранное приложение хранит значения своей сборки. Чтобы переключать флаги без rebuild, запускайте его с `intlayer live` и включённым Live Sync ([шаг 4](#настроика)):
+Собранное приложение хранит значения своей сборки. Чтобы переключать флаги без rebuild, запускайте его с `intlayer live` и включённым Live Content ([шаг 4](#настроика)):
 
 - **Браузеры** слушают `intlayer live` и обновляют открытые страницы.
 - **Ваш сервер** (серверный рендеринг, API-маршруты) обновляет значения в фоне, не чаще раза в секунду.
 - **Обычный сервер Node** (без бандлера) читает значения, сгенерированные в `.intlayer/main`: разверните эту папку вместе с ним.
 
-В режиме прокси (`intlayer live 3000:4143`) ваше приложение и Live Sync используют один порт: поддомен и дополнительный маршрут не нужны. См. [Деплой Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/live-sync.md#деплои-live-sync).
+В режиме прокси (`intlayer live 3000:4143`) ваше приложение и Live Content используют один порт: поддомен и дополнительный маршрут не нужны. См. [Деплой Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/live-sync.md#деплои-live-content).
 
 ## Переключение флагов из Studio
 
@@ -567,7 +567,7 @@ Intlayer выбирает первое допустимое значение в 
 
 <Question title="Нужен ли мне Intlayer Studio?">
 
-Нет. Без ключа доступа редактируйте `.intlayer/flag/flags.json`, и приложение его прочитает. При включённом Live Sync и запущенном `npx intlayer live` редактирование файла также обновляет открытые страницы.
+Нет. Без ключа доступа редактируйте `.intlayer/flag/flags.json`, и приложение его прочитает. При включённом Live Content и запущенном `npx intlayer live` редактирование файла также обновляет открытые страницы.
 
 </Question>
 <Question title="Можно ли таргетировать пользователя, локаль или процент посетителей?">
@@ -577,12 +577,12 @@ Intlayer выбирает первое допустимое значение в 
 </Question>
 <Question title="Применяется ли изменение флага к уже развёрнутому приложению?">
 
-Да, если приложение запущено с `intlayer live` и включён Live Sync: открытые страницы и серверный рендеринг следуют за изменением. Приложение, запущенное без него, хранит значения своей сборки до следующей сборки. См. [В production](#в-production).
+Да, если приложение запущено с `intlayer live` и включён Live Content: открытые страницы и серверный рендеринг следуют за изменением. Приложение, запущенное без него, хранит значения своей сборки до следующей сборки. См. [В production](#в-production).
 
 </Question>
 <Question title="Увеличивают ли флаги мой бандл?">
 
-Почти нет. Значения представляют собой небольшой объект в сгенерированном модуле. Live-соединение открывается только тогда, когда компонент читает флаг и включён Live Sync.
+Почти нет. Значения представляют собой небольшой объект в сгенерированном модуле. Live-соединение открывается только тогда, когда компонент читает флаг и включён Live Content.
 
 </Question>
 <Question title="Что происходит при серверном рендеринге?">

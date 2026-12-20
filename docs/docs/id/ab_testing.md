@@ -281,7 +281,7 @@ Pengunjung tetap di lengannya selama eksperimen mempertahankan nama, lengan, dan
 - **Mengganti nama `experiment`** mengundi ulang semua lengan: lakukan hanya untuk memulai dari nol.
 - **Dua flag dengan nama `experiment` yang sama** dan lengan yang sama menempatkan pengunjung di lengan yang sama untuk keduanya. Gunakan ini untuk menguji perubahan yang mencakup beberapa flag.
 
-Eksperimen yang dideklarasikan di `intlayer.config.ts` berubah dengan rebuild. Eksperimen yang dijalankan dari dashboard sampai ke aplikasi Anda melalui [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/live-sync.md) tanpa rebuild, dan `intlayer build` berikutnya dengan access key menyertakannya.
+Eksperimen yang dideklarasikan di `intlayer.config.ts` berubah dengan rebuild. Eksperimen yang dijalankan dari dashboard sampai ke aplikasi Anda melalui [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/live-sync.md) tanpa rebuild, dan `intlayer build` berikutnya dengan access key menyertakannya.
 
 ## Mengakhiri eksperimen
 
@@ -316,7 +316,7 @@ Ya. Setiap eksperimen membagi pengunjung secara mandiri, jadi lengan di satu eks
 </Question>
 <Question title="Bisakah saya memulai atau menghentikan eksperimen dari Studio?">
 
-Ya, dari halaman **Experiments** di dashboard. Aplikasi Anda menerima perubahan melalui [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/live-sync.md) (`intlayer live`), tanpa rebuild. Eksperimen dari dashboard diterapkan sebelum aturan di `intlayer.config.ts`. Tanpa `intlayer live`, `intlayer build` berikutnya dengan access key yang menerapkannya.
+Ya, dari halaman **Experiments** di dashboard. Aplikasi Anda menerima perubahan melalui [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/live-sync.md) (`intlayer live`), tanpa rebuild. Eksperimen dari dashboard diterapkan sebelum aturan di `intlayer.config.ts`. Tanpa `intlayer live`, `intlayer build` berikutnya dengan access key yang menerapkannya.
 
 </Question>
 <Question title="Bisakah tujuan berupa halaman, bukan klik?">

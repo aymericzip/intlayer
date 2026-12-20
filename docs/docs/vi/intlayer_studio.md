@@ -448,11 +448,11 @@ await pushDictionaries([{ key: "home", content: { title: "Home" } }]);
 
 ## Đồng bộ trực tiếp (Live sync)
 
-Live Sync cho phép ứng dụng của bạn phản ánh các thay đổi nội dung Studio trong thời gian chạy. Không cần xây dựng lại hoặc triển khai lại. Khi được bật, các cập nhật sẽ được truyền đến máy chủ Live Sync để làm mới các từ điển mà ứng dụng của bạn đang đọc.
+Live Content cho phép ứng dụng của bạn phản ánh các thay đổi nội dung Studio trong thời gian chạy. Không cần xây dựng lại hoặc triển khai lại. Khi được bật, các cập nhật sẽ được truyền đến máy chủ Live Content để làm mới các từ điển mà ứng dụng của bạn đang đọc.
 
-Để xem hướng dẫn thiết lập đầy đủ (kích hoạt, khởi động máy chủ Live Sync, quy trình phát triển cục bộ và các giới hạn), xem [tài liệu Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/live-sync.md).
+Để xem hướng dẫn thiết lập đầy đủ (kích hoạt, khởi động máy chủ Live Content, quy trình phát triển cục bộ và các giới hạn), xem [tài liệu Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/live-sync.md).
 
-- [tài liệu Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/live-sync.md)
+- [tài liệu Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/live-sync.md)
 
 ## Tự Hosting
 

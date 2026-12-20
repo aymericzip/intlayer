@@ -164,10 +164,10 @@ Om te zien hoe u beschikbare talen of andere parameters configureert, raadpleegt
 - [Document Vertalen](https://github.com/aymericzip/intlayer/blob/main/docs/docs/nl/cli/doc-translate.md)
 - [Document Beoordelen](https://github.com/aymericzip/intlayer/blob/main/docs/docs/nl/cli/doc-review.md)
 
-### Editor & Live Sync
+### Editor & Live Content
 
 - [Editor-commando's](https://github.com/aymericzip/intlayer/blob/main/docs/docs/nl/cli/editor.md)
-- [Live Sync-commando's](https://github.com/aymericzip/intlayer/blob/main/docs/docs/nl/cli/live.md)
+- [Live Content-commando's](https://github.com/aymericzip/intlayer/blob/main/docs/docs/nl/cli/live.md)
 
 ### Audit & Diagnostiek
 

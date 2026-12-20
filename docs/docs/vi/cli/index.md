@@ -176,7 +176,7 @@ Intlayer chấp nhận nhiều định dạng tệp cấu hình khác nhau:
 - [Dịch tài liệu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/doc-translate.md)
 - [Đánh giá tài liệu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/doc-review.md)
 
-### Trình chỉnh sửa và Đồng bộ trực tiếp (Live Sync)
+### Trình chỉnh sửa và Đồng bộ trực tiếp (Live Content)
 
 - [Các lệnh trình chỉnh sửa](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/editor.md)
 - [Các lệnh đồng bộ trực tiếp](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/live.md)

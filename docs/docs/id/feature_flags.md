@@ -11,7 +11,7 @@ keywords:
   - Kill Switch
   - A/B Testing
   - Progressive Rollout
-  - Live Sync
+  - Live Content
   - Studio
   - React
   - Next.js
@@ -41,7 +41,7 @@ author: aymericzip
 
 # Feature Flag Intlayer
 
-Feature flag memungkinkan Anda menyalakan atau mematikan fitur, atau memilih varian, tanpa mengubah kode. Anda mendeklarasikan setiap flag di `intlayer.config.ts`, membacanya dengan `useFlag`, dan mengubahnya dari [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md). Aplikasi yang berjalan menerima nilai baru dalam hitungan detik melalui [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/live-sync.md).
+Feature flag memungkinkan Anda menyalakan atau mematikan fitur, atau memilih varian, tanpa mengubah kode. Anda mendeklarasikan setiap flag di `intlayer.config.ts`, membacanya dengan `useFlag`, dan mengubahnya dari [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md). Aplikasi yang berjalan menerima nilai baru dalam hitungan detik melalui [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/live-sync.md).
 
 > Feature flag masih berupa pratinjau: API-nya masih dapat berubah.
 
@@ -312,7 +312,7 @@ Flag muncul di halaman **Feature flags** pada CMS, dengan nilai defaultnya. Seti
 </Step>
 <Step number={4} title="Terapkan perubahan secara live">
 
-Aktifkan Live Sync, lalu jalankan aplikasi Anda di samping `intlayer live`:
+Aktifkan Live Content, lalu jalankan aplikasi Anda di samping `intlayer live`:
 
 ```ts fileName="intlayer.config.ts"
 const config: IntlayerConfig = {
@@ -320,7 +320,7 @@ const config: IntlayerConfig = {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
-  liveSync: {
+  liveContent: {
     enabled: true,
   },
   // ... flags
@@ -338,7 +338,7 @@ const config: IntlayerConfig = {
 
 Ubah flag di Studio: halaman diperbarui tanpa reload.
 
-`intlayer live 3000:4143` menyajikan aplikasi Anda di port `3000` dan rute live di bawah `/_intlayer`. Lihat [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/live-sync.md) untuk Next.js dan server lain.
+`intlayer live 3000:4143` menyajikan aplikasi Anda di port `3000` dan rute live di bawah `/_intlayer`. Lihat [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/live-sync.md) untuk Next.js dan server lain.
 
 </Step>
 </Steps>
@@ -542,13 +542,13 @@ Saat build, Intlayer menulis nilai ke `.intlayer/main/flags.mjs`, modul JavaScri
 
 > Biarkan `.intlayer` utuh sampai aplikasi Anda di-build: bundler me-resolve flag melaluinya. Jangan hapus atau keluarkan dari konteks build (`.dockerignore`, cache CI) antara `intlayer build` dan build aplikasi Anda.
 
-Aplikasi yang di-bundle mempertahankan nilai dari build-nya. Untuk mengubah flag tanpa rebuild, jalankan dengan `intlayer live` dan Live Sync aktif ([langkah 4](#setup)):
+Aplikasi yang di-bundle mempertahankan nilai dari build-nya. Untuk mengubah flag tanpa rebuild, jalankan dengan `intlayer live` dan Live Content aktif ([langkah 4](#setup)):
 
 - **Browser** mendengarkan `intlayer live` dan memperbarui halaman yang terbuka.
 - **Server Anda** (server rendering, rute API) menyegarkan nilai di latar belakang, paling sering sekali per detik.
 - **Server Node biasa** (tanpa bundler) membaca nilai yang dihasilkan di `.intlayer/main`: deploy folder itu bersamanya.
 
-Dalam mode proxy (`intlayer live 3000:4143`), aplikasi Anda dan Live Sync berbagi satu port: tidak perlu subdomain atau rute tambahan. Lihat [Men-deploy Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/live-sync.md#men-deploy-live-sync).
+Dalam mode proxy (`intlayer live 3000:4143`), aplikasi Anda dan Live Content berbagi satu port: tidak perlu subdomain atau rute tambahan. Lihat [Men-deploy Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/live-sync.md#men-deploy-live-content).
 
 ## Mengubah flag dari Studio
 
@@ -567,7 +567,7 @@ Admin dan anggota proyek dapat mengubah flag. Reviewer hanya dapat melihatnya.
 
 <Question title="Apakah saya membutuhkan Intlayer Studio?">
 
-Tidak. Tanpa access key, edit `.intlayer/flag/flags.json` dan aplikasi Anda membacanya. Dengan Live Sync aktif dan `npx intlayer live` berjalan, mengedit file juga memperbarui halaman yang terbuka.
+Tidak. Tanpa access key, edit `.intlayer/flag/flags.json` dan aplikasi Anda membacanya. Dengan Live Content aktif dan `npx intlayer live` berjalan, mengedit file juga memperbarui halaman yang terbuka.
 
 </Question>
 <Question title="Bisakah saya menargetkan pengguna, locale, atau persentase pengunjung?">
@@ -577,12 +577,12 @@ Ya, dengan `experiments`: locale, negara, URL, perangkat, persentase pengunjung,
 </Question>
 <Question title="Apakah perubahan flag berlaku untuk aplikasi yang sudah di-deploy?">
 
-Ya, jika aplikasi berjalan dengan `intlayer live` dan Live Sync aktif: halaman yang terbuka dan server rendering sama-sama mengikuti perubahan. Aplikasi yang dijalankan tanpanya mempertahankan nilai dari build-nya sampai build berikutnya. Lihat [Di production](#di-production).
+Ya, jika aplikasi berjalan dengan `intlayer live` dan Live Content aktif: halaman yang terbuka dan server rendering sama-sama mengikuti perubahan. Aplikasi yang dijalankan tanpanya mempertahankan nilai dari build-nya sampai build berikutnya. Lihat [Di production](#di-production).
 
 </Question>
 <Question title="Apakah flag membuat bundle saya lebih berat?">
 
-Hampir tidak. Nilai berupa objek kecil yang ditulis dalam modul yang dihasilkan. Koneksi live hanya dibuka ketika komponen membaca flag dan Live Sync aktif.
+Hampir tidak. Nilai berupa objek kecil yang ditulis dalam modul yang dihasilkan. Koneksi live hanya dibuka ketika komponen membaca flag dan Live Content aktif.
 
 </Question>
 <Question title="Apa yang terjadi pada server-side rendering?">

@@ -3,7 +3,7 @@ createdAt: 2024-08-11
 updatedAt: 2026-12-20
 priority: 5
 title: "intlayer live: 런타임에 Studio 콘텐츠 동기화"
-description: "Intlayer Live Sync로 Studio에서 변경한 내용을 재빌드나 재배포 없이 실행 중인 애플리케이션에 반영합니다."
+description: "Intlayer Live Content로 Studio에서 변경한 내용을 재빌드나 재배포 없이 실행 중인 애플리케이션에 반영합니다."
 keywords:
   - 라이브 싱크
   - Studio

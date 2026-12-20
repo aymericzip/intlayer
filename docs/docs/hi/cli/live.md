@@ -3,7 +3,7 @@ createdAt: 2024-08-11
 updatedAt: 2026-12-20
 priority: 5
 title: "intlayer live: रनटाइम पर Studio कंटेंट सिंक"
-description: "Intlayer Live Sync से Studio में किए बदलाव बिना दोबारा बिल्ड या डिप्लॉय किए चल रहे ऐप में लागू करें।"
+description: "Intlayer Live Content से Studio में किए बदलाव बिना दोबारा बिल्ड या डिप्लॉय किए चल रहे ऐप में लागू करें।"
 keywords:
   - लाइव सिंक
   - Studio

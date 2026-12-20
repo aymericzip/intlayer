@@ -2,10 +2,10 @@
 createdAt: 2026-07-08
 updatedAt: 2026-12-20
 priority: 8
-title: Live Sync | Відображення змін контенту Studio у реальному часі
+title: Live Content | Відображення змін контенту Studio у реальному часі
 description: Дозвольте вашому застосунку відображати зміни контенту Intlayer Studio у реальному часі, без пересборки чи повторного розгортання.
 keywords:
-  - Live Sync
+  - Live Content
   - Жива синхронізація
   - Studio
   - Візуальний редактор
@@ -36,9 +36,9 @@ history:
 author: aymericzip
 ---
 
-# Live Sync
+# Live Content
 
-Live Sync застосовує зміни [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_studio.md) до запущеного застосунку без rebuild і повторного деплою. Відкриті сторінки оновлюються без перезавантаження, а ваш сервер рендерить новий контент.
+Live Content застосовує зміни [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_studio.md) до запущеного застосунку без rebuild і повторного деплою. Відкриті сторінки оновлюються без перезавантаження, а ваш сервер рендерить новий контент.
 
 Застосунок зберігає контент своєї збірки. `intlayer live` працює поруч, тримає зміни з Studio у пам'яті та віддає лише ті словники, які змінилися після збірки. Він ніколи не пише в `.intlayer`, тому працює в контейнерах лише для читання.
 
@@ -46,7 +46,7 @@ Live Sync застосовує зміни [Intlayer Studio](https://github.com/a
 
 <TOC/>
 
-## Увімкнення Live Sync
+## Увімкнення Live Content
 
 <Steps>
 <Step number={1} title="Увімкніть його в конфігурації">
@@ -60,7 +60,7 @@ const config: IntlayerConfig = {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
-  liveSync: {
+  liveContent: {
     enabled: true,
   },
 };
@@ -68,9 +68,9 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-Перезберіть застосунок після цієї зміни: кожен словник містить ревізію, з якою порівнює Live Sync. Live Sync працює з будь-яким `importMode`.
+Перезберіть застосунок після цієї зміни: кожен словник містить ревізію, з якою порівнює Live Content. Live Content працює з будь-яким `importMode`.
 
-Live-маршрути завжди розташовані під `/_intlayer`. Без `liveSync.url` сторінки шукають їх на origin вашого застосунку: режим проксі нижче віддає їх там, тож усе працює на будь-якому домені без змін CORS чи CSP.
+Live-маршрути завжди розташовані під `/_intlayer`. Без `liveContent.url` сторінки шукають їх на origin вашого застосунку: режим проксі нижче віддає їх там, тож усе працює на будь-якому домені без змін CORS чи CSP.
 
 </Step>
 <Step number={2} title="Запустіть застосунок за intlayer live">
@@ -120,7 +120,7 @@ Vite не читає `PORT`: передайте йому другий порт �
   </Tab>
   <Tab label="React Native" value="react-native">
 
-Застосунок працює на пристрої, а не за проксі: запустіть `intlayer live` окремо та вкажіть у `liveSync.url` IP вашого комп'ютера.
+Застосунок працює на пристрої, а не за проксі: запустіть `intlayer live` окремо та вкажіть у `liveContent.url` IP вашого комп'ютера.
 
 ```json5 fileName="package.json"
 {
@@ -131,7 +131,7 @@ Vite не читає `PORT`: передайте йому другий порт �
 ```
 
 ```typescript fileName="intlayer.config.ts"
-liveSync: {
+liveContent: {
   enabled: true,
   url: "http://192.168.1.20:4000", // 10.0.2.2 в емуляторі Android
 },
@@ -140,7 +140,7 @@ liveSync: {
   </Tab>
 </Tabs>
 
-Без портів `intlayer live` працює окремо й не віддає ваш застосунок. Задайте `liveSync.url` як його origin, без шляху: `intlayer live` слухає порт із цього URL (`4000`, якщо порту немає).
+Без портів `intlayer live` працює окремо й не віддає ваш застосунок. Задайте `liveContent.url` як його origin, без шляху: `intlayer live` слухає порт із цього URL (`4000`, якщо порту немає).
 
 ```json5 fileName="package.json"
 {
@@ -151,13 +151,13 @@ liveSync: {
 ```
 
 ```typescript fileName="intlayer.config.ts"
-liveSync: {
+liveContent: {
   enabled: true,
   url: "http://localhost:4000",
 },
 ```
 
-`intlayer live` зупиняється під час запуску, якщо локальний `liveSync.url` не вказує на порт, який він слухає, наприклад `http://localhost:4000` з `intlayer live 3000:4143`. За reverse proxy, де публічний URL має інший порт, задайте `liveSync.port` як порт, який слухає `intlayer live`.
+`intlayer live` зупиняється під час запуску, якщо локальний `liveContent.url` не вказує на порт, який він слухає, наприклад `http://localhost:4000` з `intlayer live 3000:4143`. За reverse proxy, де публічний URL має інший порт, задайте `liveContent.port` як порт, який слухає `intlayer live`.
 
 </Step>
 <Step number={3} title="Змініть словник у Studio">
@@ -189,9 +189,9 @@ Intlayer Studio ──▶ intlayer live (in memory)
 | Сторінки Astro, loaders, API-маршрути (`getIntlayer`)     | Читає новий контент.                                                                                 | Islands слідують своєму фреймворку вище.                               |
 | React Native                                              | Немає.                                                                                               | Показує новий контент.                                                 |
 
-[Feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/feature_flags.md) використовують те саме з'єднання. Без Live Sync `intlayer build` включає значення флагів і експерименти з Studio, якщо налаштовано ключ доступу.
+[Feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/feature_flags.md) використовують те саме з'єднання. Без Live Content `intlayer build` включає значення флагів і експерименти з Studio, якщо налаштовано ключ доступу.
 
-## Деплой Live Sync
+## Деплой Live Content
 
 <Steps>
 <Step number={1} title="Відкрийте один порт">
@@ -214,7 +214,7 @@ Intlayer Studio ──▶ intlayer live (in memory)
 ## Примітки та обмеження
 
 - Сторінка Next.js, відрендерена під час збірки (статична), зберігає в Server Components контент своєї збірки: зробіть її динамічною, щоб показувати зміни. Клієнтські компоненти оновлюються на кожній сторінці.
-- `liveSync.url` на іншому origin, ніж ваш сайт, потрібно дозволити в `connect-src` вашої політики безпеки (CSP).
+- `liveContent.url` на іншому origin, ніж ваш сайт, потрібно дозволити в `connect-src` вашої політики безпеки (CSP).
 - Якщо `intlayer live` недоступний, відкриті сторінки зберігають останній отриманий контент і перепідключаються самі.
 - Маршрути `/_intlayer` публічні й доступні лише для читання. Контент і прапорці змінюються тільки в Studio, з акаунтом або ключем доступу, що має право запису. `clientSecret` ніколи не потрапляє в браузер.
 - Відвідувачі можуть прочитати будь-який прапорець і словник, що віддається. Ніколи не зберігайте в них секрети й перевіряйте права на своєму сервері, а не за допомогою прапорця.
@@ -228,9 +228,9 @@ Intlayer Studio ──▶ intlayer live (in memory)
 Ні. Він читає `.intlayer` під час запуску й тримає зміни з Studio у пам'яті. Ваш контейнер може змонтувати її лише для читання.
 
 </Question>
-<Question title="Чи сповільнює Live Sync мої сторінки?">
+<Question title="Чи сповільнює Live Content мої сторінки?">
 
-Ні. Компоненти ніколи не чекають на Live Sync: доки змінений словник не завантажено, вони показують попередній контент. Завантажуються лише словники, що змінилися після збірки. Збірка без `liveSync` прибирає код Live Sync із бандла.
+Ні. Компоненти ніколи не чекають на Live Content: доки змінений словник не завантажено, вони показують попередній контент. Завантажуються лише словники, що змінилися після збірки. Збірка без `liveContent` прибирає код Live Content із бандла.
 
 </Question>
 <Question title="Чи потрібен importMode: 'fetch'?">

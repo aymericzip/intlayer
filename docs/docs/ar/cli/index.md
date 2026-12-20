@@ -176,7 +176,7 @@ bun add @intlayer/cli -g
 - [Translate Document](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/doc-translate.md)
 - [Review Document](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/doc-review.md)
 
-### المحرر والمزامنة المباشرة (Live Sync)
+### المحرر والمزامنة المباشرة (Live Content)
 
 - [Editor Commands](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/editor.md)
 - [أوامر المزامنة المباشرة](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/live.md)

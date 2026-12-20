@@ -511,7 +511,7 @@ const content = useDictionaryAsync({
 
 ### 3. Fetch Mode
 
-Behaves similarly to Dynamic mode but attempts to fetch dictionaries from the Intlayer Live Sync API first. If the API call fails or the content is not marked for live updates, it falls back to the dynamic import.
+Behaves similarly to Dynamic mode but attempts to fetch dictionaries from the Intlayer Live Content API first. If the API call fails or the content is not marked for live updates, it falls back to the dynamic import.
 
 **Transformed code example:**
 

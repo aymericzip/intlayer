@@ -64,7 +64,7 @@ import { build } from "@intlayer/cli";
 | 函数                      | 描述                         |
 | ------------------------- | ---------------------------- |
 | `build`                   | 构建 Intlayer 字典。         |
-| `liveSync`                | 实时同步字典。               |
+| `liveContent`             | 实时同步字典。               |
 | `pull`                    | 从远程源拉取字典。           |
 | `push`                    | 将字典推送到远程源。         |
 | `testMissingTranslations` | 对字典运行测试。             |

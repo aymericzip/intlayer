@@ -162,4 +162,4 @@ npx skills add aymericzip/intlayer-skills
 
 **intlayer-feature-flags**
 
-- এজেন্টকে `intlayer.config.ts`-এ টাইপসহ ফিচার ফ্ল্যাগ ঘোষণা করতে, যেকোনো ফ্রেমওয়ার্কে `useFlag` বা `getFlag` দিয়ে সেগুলোর মান পড়তে এবং আবার বিল্ড না করেই Live Sync-এর মাধ্যমে Studio থেকে মান বদলাতে শেখায়।
+- এজেন্টকে `intlayer.config.ts`-এ টাইপসহ ফিচার ফ্ল্যাগ ঘোষণা করতে, যেকোনো ফ্রেমওয়ার্কে `useFlag` বা `getFlag` দিয়ে সেগুলোর মান পড়তে এবং আবার বিল্ড না করেই Live Content-এর মাধ্যমে Studio থেকে মান বদলাতে শেখায়।

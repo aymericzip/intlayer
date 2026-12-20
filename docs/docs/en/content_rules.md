@@ -295,19 +295,20 @@ npx intlayer@latest upgrade
 
 If your packages are already on v10, `npx intlayer config migrate` migrates the configuration only. A configuration without `content` needs no rule: every `.content.*` file is read by default.
 
-| v9                                                          | v10                                     |
-| ----------------------------------------------------------- | --------------------------------------- |
-| `content.contentDir`                                        | a rule without `code`, with a glob      |
-| `content.fileExtensions`                                    | removed: every extension is read        |
-| `content.codeDir`, `excludedPath`, `watch`, `formatCommand` | `build.codeDir`, `build.excludedPath`…  |
-| `compiler.output`                                           | `{ code: '**/*', content }`             |
-| `compiler.dictionaryKeyPrefix`                              | `` key: ({ key }) => `prefix-${key}` `` |
-| `compiler.noMetadata`                                       | removed: message files hold no metadata |
-| `dictionary.fill`                                           | `fill` of a rule                        |
-| `syncJSON({ source, format })`                              | `{ content, format }`                   |
-| `syncPO({ source })`                                        | `{ content }` with a `.po` path         |
-| `loadJSON`, `loadPO`                                        | `{ content, readOnly: true }`           |
-| `location` of a plugin                                      | `name`                                  |
+| v9                                | v10                                     |
+| --------------------------------- | --------------------------------------- |
+| `content.contentDir`              | a rule without `code`, with a glob      |
+| `content.fileExtensions`          | removed: every extension is read        |
+| `content.codeDir`, `excludedPath` | `system.codeDir`, `system.excludedPath` |
+| `content.watch`, `formatCommand`  | `build.watch`, `build.formatCommand`    |
+| `compiler.output`                 | `{ code: '**/*', content }`             |
+| `compiler.dictionaryKeyPrefix`    | `` key: ({ key }) => `prefix-${key}` `` |
+| `compiler.noMetadata`             | removed: message files hold no metadata |
+| `dictionary.fill`                 | `fill` of a rule                        |
+| `syncJSON({ source, format })`    | `{ content, format }`                   |
+| `syncPO({ source })`              | `{ content }` with a `.po` path         |
+| `loadJSON`, `loadPO`              | `{ content, readOnly: true }`           |
+| `location` of a plugin            | `name`                                  |
 
 The sync plugins still work in v10, with a warning, and will be removed in v11. See the [v10 release notes](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/releases/v10.md).
 

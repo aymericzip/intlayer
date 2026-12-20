@@ -9,7 +9,7 @@
 </h1>
 
 <h2 align="center">
-  <strong>AI-powered translation. Visual Editor. Multilingual CMS.</strong>
+  <strong>AI-powered translation. Visual Editor. Intlayer Studio.</strong>
 </h2>
 
 <br />

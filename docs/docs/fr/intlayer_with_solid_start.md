@@ -120,10 +120,10 @@ Connecter de volumineux fichiers JSON à des composants peut entraîner des prob
 </Accordion>
 <Accordion header="Évolution avec les non-développeurs">
 
-Bien plus qu'une simple solution i18n, Intlayer fournit un **[éditeur visuel](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_visual_editor.md) auto-hébergé** et un **[CMS complet](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_studio.md)** pour vous aider à gérer votre contenu multilingue en **temps réel**, rendant la collaboration avec les traducteurs, rédacteurs et autres membres de l'équipe fluide. Le contenu peut être stocké localement et/ou à distance.
+Bien plus qu'une simple solution i18n, Intlayer fournit un **[éditeur visuel](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_visual_editor.md) auto-hébergé** et **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_studio.md)** pour vous aider à gérer votre contenu multilingue en **temps réel**, rendant la collaboration avec les traducteurs, rédacteurs et autres membres de l'équipe fluide. Le contenu peut être stocké localement et/ou à distance.
 
 - [éditeur visuel](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_visual_editor.md)
-- [CMS complet](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_studio.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>
@@ -1193,7 +1193,7 @@ Oui. `solid-intlayer` fonctionne avec Solid 1.9 et Solid 2 depuis le même packa
 
 - **`@solid-primitives/i18n`** : la primitive communautaire, un dictionnaire plat que vous assemblez, chargez et typez vous-même.
 - **`i18next`** avec un wrapper Solid : des catalogues matures, mais rien pour le routage sensible à la locale ni le rendu serveur dans Solid Start.
-- **`Intlayer`** : contenu déclaré à côté de chaque composant et compilé au moment du build, avec des routes localisées, la résolution de la locale côté serveur, des liens canoniques et hreflang, un sitemap multilingue, la traduction par IA, un éditeur visuel et un CMS.
+- **`Intlayer`** : contenu déclaré à côté de chaque composant et compilé au moment du build, avec des routes localisées, la résolution de la locale côté serveur, des liens canoniques et hreflang, un sitemap multilingue, la traduction par IA, un éditeur visuel et Intlayer Studio.
 
 Sur Solid Start, la différence se voit dans les éléments serveur, que ce guide couvre en étapes dédiées plutôt que de vous les laisser. Voir [pourquoi Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/interest_of_intlayer.md) et le [benchmark Solid i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/benchmark/solid.md).
 

@@ -64,7 +64,7 @@ import { build } from "@intlayer/cli";
 | Function                  | Description                                              |
 | ------------------------- | -------------------------------------------------------- |
 | `build`                   | Intlayer sözlüklerini oluşturur.                         |
-| `liveSync`                | Sözlükleri gerçek zamanlı olarak senkronize eder.        |
+| `liveContent`             | Sözlükleri gerçek zamanlı olarak senkronize eder.        |
 | `pull`                    | Sözlükleri uzak bir kaynaktan çeker.                     |
 | `push`                    | Sözlükleri uzak bir kaynağa gönderir.                    |
 | `testMissingTranslations` | Sözlükler üzerinde testleri çalıştırır.                  |

@@ -176,10 +176,10 @@ Untuk mempelajari cara mengonfigurasi bahasa yang tersedia atau parameter lainny
 - [Translate Document](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/doc-translate.md)
 - [Review Document](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/doc-review.md)
 
-### Editor dan Live Sync
+### Editor dan Live Content
 
 - [Editor Commands](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/editor.md)
-- [Live Sync Commands](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/live.md)
+- [Live Content Commands](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/live.md)
 
 ### Audit & Diagnostik
 

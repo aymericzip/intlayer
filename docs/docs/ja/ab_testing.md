@@ -281,7 +281,7 @@ getFlagDecision("cta-copy");
 - **`experiment`の名前を変える**と、すべてのアームが振り直されます。最初からやり直すときだけにしてください。
 - **同じ`experiment`名**と同じアームを持つ2つのフラグでは、訪問者は両方で同じアームに入ります。複数のフラグにまたがる変更のテストに使えます。
 
-`intlayer.config.ts`で宣言した実験は、rebuildで変更されます。ダッシュボードから実行した実験は、[Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/live-sync.md)を通じてrebuildなしでアプリに届き、アクセスキーを持つ次の`intlayer build`にも含まれます。
+`intlayer.config.ts`で宣言した実験は、rebuildで変更されます。ダッシュボードから実行した実験は、[Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/live-sync.md)を通じてrebuildなしでアプリに届き、アクセスキーを持つ次の`intlayer build`にも含まれます。
 
 ## 実験を終了する
 
@@ -316,7 +316,7 @@ getFlagDecision("cta-copy");
 </Question>
 <Question title="Studioから実験を開始または停止できますか？">
 
-はい、ダッシュボードの**Experiments**ページからできます。アプリは[Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/live-sync.md)（`intlayer live`）を通じて、rebuildなしで変更を受け取ります。ダッシュボードの実験は`intlayer.config.ts`のルールより先に適用されます。`intlayer live`がない場合は、アクセスキーを持つ次の`intlayer build`で反映されます。
+はい、ダッシュボードの**Experiments**ページからできます。アプリは[Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/live-sync.md)（`intlayer live`）を通じて、rebuildなしで変更を受け取ります。ダッシュボードの実験は`intlayer.config.ts`のルールより先に適用されます。`intlayer live`がない場合は、アクセスキーを持つ次の`intlayer build`で反映されます。
 
 </Question>
 <Question title="クリックではなくページをゴールにできますか？">

@@ -162,4 +162,4 @@ npx skills add aymericzip/intlayer-skills
 
 **intlayer-feature-flags**
 
-- 指导代理在 `intlayer.config.ts` 中声明带类型的功能开关，在任意框架中用 `useFlag` 或 `getFlag` 读取开关值，并通过 Live Sync 在 Studio 中修改这些值，无需重新构建。
+- 指导代理在 `intlayer.config.ts` 中声明带类型的功能开关，在任意框架中用 `useFlag` 或 `getFlag` 读取开关值，并通过 Live Content 在 Studio 中修改这些值，无需重新构建。

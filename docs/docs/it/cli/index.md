@@ -176,10 +176,10 @@ Per vedere come configurare le lingue disponibili o altri parametri, fai riferim
 - [Traduci Documento](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/cli/doc-translate.md)
 - [Esamina Documento](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/cli/doc-review.md)
 
-### Editor e Live Sync
+### Editor e Live Content
 
 - [Comandi Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/cli/editor.md)
-- [Comandi Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/cli/live.md)
+- [Comandi Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/cli/live.md)
 
 ### Controllo & Diagnostica
 

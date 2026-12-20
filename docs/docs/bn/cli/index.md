@@ -164,10 +164,10 @@ Intlayer একাধিক কনফিগারেশন ফাইল ফর�
 - [Translate Document](https://github.com/aymericzip/intlayer/blob/main/docs/docs/bn/cli/doc-translate.md)
 - [Review Document](https://github.com/aymericzip/intlayer/blob/main/docs/docs/bn/cli/doc-review.md)
 
-### এডিটর এবং লাইভ সিঙ্ক (Editor and Live Sync)
+### এডিটর এবং লাইভ সিঙ্ক (Editor and Live Content)
 
 - [Editor Commands](https://github.com/aymericzip/intlayer/blob/main/docs/docs/bn/cli/editor.md)
-- [Live Sync Commands](https://github.com/aymericzip/intlayer/blob/main/docs/docs/bn/cli/live.md)
+- [Live Content Commands](https://github.com/aymericzip/intlayer/blob/main/docs/docs/bn/cli/live.md)
 
 ### অডিটিং এবং ডায়াগনস্টিকস
 

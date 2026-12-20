@@ -312,7 +312,7 @@ To do this, you can add the following instructions to your `.gitignore` file:
 
 <Question title="What are the different solutions available to internationalize a Express backend?">
 
-The historical option is `i18next` with `i18next-http-middleware`, which loads JSON catalogs per namespace and stores the locale on the request. The alternative is `Intlayer` through `express-intlayer`, which declares content in typed files shared with your frontend, resolves the locale per request, and adds AI translation and a CMS.
+The historical option is `i18next` with `i18next-http-middleware`, which loads JSON catalogs per namespace and stores the locale on the request. The alternative is `Intlayer` through `express-intlayer`, which declares content in typed files shared with your frontend, resolves the locale per request, and adds AI translation and Intlayer Studio.
 
 The reason to internationalize the backend at all is that a large part of the text a user reads never passes through the frontend: API error messages, transactional emails, push notifications, SMS and PDF exports. Those need the recipient's language, resolved per request rather than per session.
 

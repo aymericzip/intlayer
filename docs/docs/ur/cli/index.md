@@ -164,10 +164,10 @@ Intlayer کئی کنفیگریشن فائل فارمیٹس قبول کرتا ہ�
 - [Translate Document](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ur/cli/doc-translate.md)
 - [Review Document](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ur/cli/doc-review.md)
 
-### ایڈیٹر اور لائیو سنک (Live Sync)
+### ایڈیٹر اور لائیو سنک (Live Content)
 
 - [Editor Commands](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ur/cli/editor.md)
-- [Live Sync Commands](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ur/cli/live.md)
+- [Live Content Commands](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ur/cli/live.md)
 
 ### آڈٹ اور تشخیصی عمل
 

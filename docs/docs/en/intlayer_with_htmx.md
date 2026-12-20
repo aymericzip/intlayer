@@ -694,7 +694,7 @@ Serve your pages under a locale prefix (`/fr/cart`) and read the locale from the
 </Question>
 <Question title="Do I have to escape translated values?">
 
-Yes, for anything you interpolate into a template string, exactly as for any other dynamic value. Content coming from the CMS or from a translator is not markup you control. Step 5 shows a minimal escaper.
+Yes, for anything you interpolate into a template string, exactly as for any other dynamic value. Content coming from Intlayer Studio or from a translator is not markup you control. Step 5 shows a minimal escaper.
 
 </Question>
 <Question title="Can the same content serve my API responses too?">

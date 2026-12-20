@@ -176,7 +176,7 @@ Intlayer는 여러 설정 파일 형식을 허용합니다:
 - [문서 번역](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/doc-translate.md)
 - [문서 검토](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/doc-review.md)
 
-### 에디터 및 라이브 동기화 (Live Sync)
+### 에디터 및 라이브 동기화 (Live Content)
 
 - [에디터 명령어](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/editor.md)
 - [라이브 동기화 명령어](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/live.md)

@@ -6,7 +6,7 @@ title: التزامن الحي | اعكس تغييرات محتوى Studio في 
 description: اجعل تطبيقك يعكس تغييرات محتوى Intlayer Studio في وقت التشغيل، دون الحاجة لإعادة البناء أو إعادة النشر.
 keywords:
   - التزامن الحي
-  - Live Sync
+  - Live Content
   - Studio
   - المحرر المرئي
   - التدويل
@@ -38,7 +38,7 @@ author: aymericzip
 
 # التزامن الحي
 
-يطبّق Live Sync تغييرات [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md) على تطبيق قيد التشغيل، دون rebuild أو إعادة نشر. تتحدث الصفحات المفتوحة دون إعادة تحميل، ويعرض خادمك المحتوى الجديد.
+يطبّق Live Content تغييرات [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md) على تطبيق قيد التشغيل، دون rebuild أو إعادة نشر. تتحدث الصفحات المفتوحة دون إعادة تحميل، ويعرض خادمك المحتوى الجديد.
 
 يحتفظ تطبيقك بمحتوى الـ build الخاص به. يعمل `intlayer live` بجانبه، ويحتفظ بتغييرات Studio في الذاكرة، ويقدّم فقط القواميس التي تغيرت منذ الـ build. لا يكتب أبدًا في `.intlayer`، لذا يعمل في حاويات للقراءة فقط.
 
@@ -46,7 +46,7 @@ author: aymericzip
 
 <TOC/>
 
-## تفعيل Live Sync
+## تفعيل Live Content
 
 <Steps>
 <Step number={1} title="فعّله في إعداداتك">
@@ -60,7 +60,7 @@ const config: IntlayerConfig = {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
-  liveSync: {
+  liveContent: {
     enabled: true,
   },
 };
@@ -68,9 +68,9 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-أعد build تطبيقك بعد هذا التغيير: يحمل كل قاموس مراجعة (revision) يقارن بها Live Sync. يعمل Live Sync مع كل `importMode`.
+أعد build تطبيقك بعد هذا التغيير: يحمل كل قاموس مراجعة (revision) يقارن بها Live Content. يعمل Live Content مع كل `importMode`.
 
-توجد مسارات live دائمًا تحت `/_intlayer`. بدون `liveSync.url`، تبحث الصفحات عنها في origin تطبيقك: يقدّمها وضع proxy أدناه هناك، لذا يعمل على أي نطاق دون تغيير CORS أو CSP.
+توجد مسارات live دائمًا تحت `/_intlayer`. بدون `liveContent.url`، تبحث الصفحات عنها في origin تطبيقك: يقدّمها وضع proxy أدناه هناك، لذا يعمل على أي نطاق دون تغيير CORS أو CSP.
 
 </Step>
 <Step number={2} title="شغّل تطبيقك خلف intlayer live">
@@ -120,7 +120,7 @@ export default config;
   </Tab>
   <Tab label="React Native" value="react-native">
 
-يعمل التطبيق على جهاز، وليس خلف proxy: شغّل `intlayer live` وحده ووجّه `liveSync.url` إلى عنوان IP لحاسوبك.
+يعمل التطبيق على جهاز، وليس خلف proxy: شغّل `intlayer live` وحده ووجّه `liveContent.url` إلى عنوان IP لحاسوبك.
 
 ```json5 fileName="package.json"
 {
@@ -131,7 +131,7 @@ export default config;
 ```
 
 ```typescript fileName="intlayer.config.ts"
-liveSync: {
+liveContent: {
   enabled: true,
   url: "http://192.168.1.20:4000", // 10.0.2.2 على محاكي Android
 },
@@ -140,7 +140,7 @@ liveSync: {
   </Tab>
 </Tabs>
 
-بدون منافذ، يعمل `intlayer live` وحده ولا يقدّم تطبيقك. اضبط `liveSync.url` على origin الخاص به، بدون مسار: يستمع `intlayer live` على منفذ هذا الـ URL (`4000` إذا لم يكن له منفذ).
+بدون منافذ، يعمل `intlayer live` وحده ولا يقدّم تطبيقك. اضبط `liveContent.url` على origin الخاص به، بدون مسار: يستمع `intlayer live` على منفذ هذا الـ URL (`4000` إذا لم يكن له منفذ).
 
 ```json5 fileName="package.json"
 {
@@ -151,13 +151,13 @@ liveSync: {
 ```
 
 ```typescript fileName="intlayer.config.ts"
-liveSync: {
+liveContent: {
   enabled: true,
   url: "http://localhost:4000",
 },
 ```
 
-يتوقف `intlayer live` عند البدء إذا لم يشر `liveSync.url` المحلي إلى المنفذ الذي يستمع عليه، مثل `http://localhost:4000` مع `intlayer live 3000:4143`. خلف reverse proxy، حيث يكون لـ URL العام منفذ آخر، اضبط `liveSync.port` على المنفذ الذي يستمع عليه `intlayer live`.
+يتوقف `intlayer live` عند البدء إذا لم يشر `liveContent.url` المحلي إلى المنفذ الذي يستمع عليه، مثل `http://localhost:4000` مع `intlayer live 3000:4143`. خلف reverse proxy، حيث يكون لـ URL العام منفذ آخر، اضبط `liveContent.port` على المنفذ الذي يستمع عليه `intlayer live`.
 
 </Step>
 <Step number={3} title="حرّر قاموسًا في Studio">
@@ -189,9 +189,9 @@ Intlayer Studio ──▶ intlayer live (in memory)
 | صفحات Astro وloaders ومسارات API (`getIntlayer`)          | يقرأ المحتوى الجديد.                                                         | تتبع islands إطار العمل الخاص بها أعلاه.                         |
 | React Native                                              | لا شيء.                                                                       | يعرض المحتوى الجديد.                                            |
 
-تستخدم [Feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/feature_flags.md) الاتصال نفسه. بدون Live Sync، يضمّن `intlayer build` قيم الـ flags والتجارب من الـ Studio عند إعداد مفتاح وصول.
+تستخدم [Feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/feature_flags.md) الاتصال نفسه. بدون Live Content، يضمّن `intlayer build` قيم الـ flags والتجارب من الـ Studio عند إعداد مفتاح وصول.
 
-## نشر Live Sync
+## نشر Live Content
 
 <Steps>
 <Step number={1} title="اكشف منفذًا واحدًا">
@@ -214,7 +214,7 @@ Intlayer Studio ──▶ intlayer live (in memory)
 ## ملاحظات وقيود
 
 - صفحة Next.js يتم عرضها وقت الـ build (ثابتة) تحتفظ بمحتوى الـ build الخاص بها في Server Components: اجعلها ديناميكية لإظهار التغييرات. تتحدث مكوّنات العميل في كل صفحة.
-- يجب السماح بـ `liveSync.url` الموجود على origin مختلف عن موقعك في `connect-src` ضمن سياسة الأمان (CSP).
+- يجب السماح بـ `liveContent.url` الموجود على origin مختلف عن موقعك في `connect-src` ضمن سياسة الأمان (CSP).
 - إذا تعذّر الوصول إلى `intlayer live`، تحتفظ الصفحات المفتوحة بآخر محتوى استقبلته وتعيد الاتصال من تلقاء نفسها.
 - مسارات `/_intlayer` عامة وللقراءة فقط. لا يتغيّر المحتوى والـ flags إلا في الـ Studio، بحساب أو مفتاح وصول يملك صلاحية الكتابة. ولا يصل `clientSecret` إلى المتصفح أبدًا.
 - يمكن للزوار قراءة كل flag وقاموس يُقدَّم. لا تضع فيها أسرارًا أبدًا، وتحقّق من الصلاحيات على خادمك، لا باستخدام flag.
@@ -228,9 +228,9 @@ Intlayer Studio ──▶ intlayer live (in memory)
 لا. يقرأ `.intlayer` عند البدء ويحتفظ بتغييرات Studio في الذاكرة. يمكن لحاويتك تركيبه للقراءة فقط.
 
 </Question>
-<Question title="هل يبطّئ Live Sync صفحاتي؟">
+<Question title="هل يبطّئ Live Content صفحاتي؟">
 
-لا. لا تنتظر المكوّنات Live Sync أبدًا: إلى أن يُحمَّل القاموس المتغير، تعرض المحتوى السابق. لا تُحمَّل إلا القواميس التي تغيرت منذ الـ build. يزيل أي build بدون `liveSync` كود Live Sync من الحزمة.
+لا. لا تنتظر المكوّنات Live Content أبدًا: إلى أن يُحمَّل القاموس المتغير، تعرض المحتوى السابق. لا تُحمَّل إلا القواميس التي تغيرت منذ الـ build. يزيل أي build بدون `liveContent` كود Live Content من الحزمة.
 
 </Question>
 <Question title="هل أحتاج إلى importMode: 'fetch'؟">

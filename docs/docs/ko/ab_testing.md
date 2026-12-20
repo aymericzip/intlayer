@@ -281,7 +281,7 @@ getFlagDecision("cta-copy");
 - **`experiment` 이름 변경**은 모든 그룹을 다시 배정합니다. 처음부터 다시 시작할 때만 하세요.
 - **`experiment` 이름이 같고** 그룹도 같은 두 flag는 방문자를 양쪽에서 같은 그룹에 넣습니다. 여러 flag에 걸친 변경을 테스트할 때 사용하세요.
 
-`intlayer.config.ts`에 선언한 실험은 rebuild로 변경됩니다. 대시보드에서 실행한 실험은 [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/live-sync.md)를 통해 rebuild 없이 앱에 전달되고, 액세스 키가 있는 다음 `intlayer build`에도 포함됩니다.
+`intlayer.config.ts`에 선언한 실험은 rebuild로 변경됩니다. 대시보드에서 실행한 실험은 [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/live-sync.md)를 통해 rebuild 없이 앱에 전달되고, 액세스 키가 있는 다음 `intlayer build`에도 포함됩니다.
 
 ## 실험 종료하기
 
@@ -316,7 +316,7 @@ getFlagDecision("cta-copy");
 </Question>
 <Question title="Studio에서 실험을 시작하거나 중지할 수 있나요?">
 
-네, 대시보드의 **Experiments** 페이지에서 할 수 있습니다. 앱은 [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/live-sync.md)(`intlayer live`)를 통해 rebuild 없이 변경 사항을 받습니다. 대시보드 실험은 `intlayer.config.ts`의 규칙보다 먼저 적용됩니다. `intlayer live`가 없으면 액세스 키가 있는 다음 `intlayer build`에서 반영됩니다.
+네, 대시보드의 **Experiments** 페이지에서 할 수 있습니다. 앱은 [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/live-sync.md)(`intlayer live`)를 통해 rebuild 없이 변경 사항을 받습니다. 대시보드 실험은 `intlayer.config.ts`의 규칙보다 먼저 적용됩니다. `intlayer live`가 없으면 액세스 키가 있는 다음 `intlayer build`에서 반영됩니다.
 
 </Question>
 <Question title="클릭 대신 페이지를 목표로 할 수 있나요?">

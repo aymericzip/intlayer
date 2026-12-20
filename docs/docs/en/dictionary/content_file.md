@@ -456,7 +456,7 @@ export default aboutPageMetaContent;
 Indicates the location of the dictionary. This property can be set to control where the dictionary is sourced from:
 
 - `'local'`: Local dictionary (from content files)
-- `'remote'`: Remote dictionary (from external source/CMS)
+- `'remote'`: Remote dictionary (managed in Intlayer Studio)
 - `'hybrid'`: Dictionary that exists both locally and remotely
 - `'plugin'`: Dictionary provided by a plugin
 
@@ -597,7 +597,7 @@ The import mode determines how your dictionary is imported in your application.
 
 - `'static'`: The dictionary is imported statically at build time. This is the default mode.
 - `'dynamic'`: The dictionary is imported dynamically at runtime using the suspense API.
-- `'fetch'`: The dictionary is imported dynamically using the live sync API.
+- `'fetch'`: The dictionary is imported dynamically using the Live Content API.
 
 If set, this property overrides the global `importMode` defined in the `dictionary` property of `intlayer.config.ts`.
 

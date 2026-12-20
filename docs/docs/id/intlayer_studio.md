@@ -450,9 +450,9 @@ await pushDictionaries([{ key: "home", content: { title: "Home" } }]);
 
 Sinkronisasi Langsung memungkinkan aplikasi Anda mencerminkan perubahan konten Studio secara real-time. Tidak perlu membangun ulang atau menerapkan ulang. Saat diaktifkan, pembaruan dikirimkan ke server Sinkronisasi Langsung yang menyegarkan kamus yang dibaca aplikasi Anda.
 
-Untuk panduan pengaturan lengkap (mengaktifkan, menjalankan server Live Sync, alur kerja pengembangan lokal, dan batasan), lihat [dokumentasi Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/live-sync.md).
+Untuk panduan pengaturan lengkap (mengaktifkan, menjalankan server Live Content, alur kerja pengembangan lokal, dan batasan), lihat [dokumentasi Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/live-sync.md).
 
-- [dokumentasi Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/live-sync.md)
+- [dokumentasi Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/live-sync.md)
 
 ## Self-Hosting
 

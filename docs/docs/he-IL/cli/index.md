@@ -176,10 +176,10 @@ Intlayer תומך במספר פורמטים של קובצי תצורה:
 - [Translate Document (תרגום מסמך)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/doc-translate.md)
 - [Review Document (סקירת מסמך)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/doc-review.md)
 
-### עורך וסנכרון בזמן אמת (Editor & Live Sync)
+### עורך וסנכרון בזמן אמת (Editor & Live Content)
 
 - [Editor Commands (פקודות עורך)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/editor.md)
-- [Live Sync Commands (פקודות סנכרון חי)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/live.md)
+- [Live Content Commands (פקודות סנכרון חי)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/live.md)
 
 ### ביקורת ואבחון
 

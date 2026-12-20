@@ -281,7 +281,7 @@ getFlagDecision("cta-copy");
 - **`experiment` का नाम बदलना** सभी arms को फिर से बाँटता है: ऐसा सिर्फ़ शुरू से दोबारा शुरू करने के लिए करें।
 - **एक ही `experiment` नाम वाले दो flags**, जिनके arms भी वही हों, विज़िटर को दोनों में एक ही arm में रखते हैं। कई flags में फैले बदलाव को टेस्ट करने के लिए इसका उपयोग करें।
 
-`intlayer.config.ts` में घोषित प्रयोग rebuild से बदलते हैं। डैशबोर्ड से चलाए गए प्रयोग [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/live-sync.md) के ज़रिए बिना rebuild के आपके ऐप तक पहुँचते हैं, और access key वाला अगला `intlayer build` उन्हें शामिल करता है।
+`intlayer.config.ts` में घोषित प्रयोग rebuild से बदलते हैं। डैशबोर्ड से चलाए गए प्रयोग [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/live-sync.md) के ज़रिए बिना rebuild के आपके ऐप तक पहुँचते हैं, और access key वाला अगला `intlayer build` उन्हें शामिल करता है।
 
 ## प्रयोग समाप्त करना
 
@@ -316,7 +316,7 @@ Single-page app में नहीं: arm पहले render से पहल
 </Question>
 <Question title="क्या Studio से प्रयोग शुरू या बंद किया जा सकता है?">
 
-हाँ, डैशबोर्ड के **Experiments** पेज से। आपके ऐप को बदलाव [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/live-sync.md) (`intlayer live`) से मिलता है, बिना rebuild के। डैशबोर्ड का प्रयोग `intlayer.config.ts` के नियमों से पहले लागू होता है। `intlayer live` के बिना, access key वाला अगला `intlayer build` इसे लागू करता है।
+हाँ, डैशबोर्ड के **Experiments** पेज से। आपके ऐप को बदलाव [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/live-sync.md) (`intlayer live`) से मिलता है, बिना rebuild के। डैशबोर्ड का प्रयोग `intlayer.config.ts` के नियमों से पहले लागू होता है। `intlayer live` के बिना, access key वाला अगला `intlayer build` इसे लागू करता है।
 
 </Question>
 <Question title="क्या क्लिक के बजाय कोई पेज लक्ष्य हो सकता है?">

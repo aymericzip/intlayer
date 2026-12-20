@@ -503,7 +503,7 @@ const content = useDictionaryAsync({
 
 ### 3. Fetch režim (Fetch Mode)
 
-Z pohledu chování jde o něco velice podobného dynamickému režimu, avšak nejdříve se vždy zkusí stáhnout slovníky přímo z Intlayer Live Sync API. Jestliže API spojení selže, nebo jestliže příslušný obsah není označen k živé aktualizaci (live updates), vrátí se aplikace automaticky ke stažení přes dynamický import.
+Z pohledu chování jde o něco velice podobného dynamickému režimu, avšak nejdříve se vždy zkusí stáhnout slovníky přímo z Intlayer Live Content API. Jestliže API spojení selže, nebo jestliže příslušný obsah není označen k živé aktualizaci (live updates), vrátí se aplikace automaticky ke stažení přes dynamický import.
 
 **Ukázka transformovaného kódu:**
 

@@ -696,7 +696,7 @@ Servez vos pages sous un préfixe de locale (`/fr/cart`) et lisez la locale à p
 </Question>
 <Question title="Dois-je échapper les valeurs traduites ?">
 
-Oui, pour tout ce que vous interpolez dans une chaîne de template, exactement comme pour toute autre valeur dynamique. Le contenu provenant du CMS ou d'un traducteur n'est pas du balisage que vous contrôlez. L'étape 5 montre un échappeur minimal.
+Oui, pour tout ce que vous interpolez dans une chaîne de template, exactement comme pour toute autre valeur dynamique. Le contenu provenant d'Intlayer Studio ou d'un traducteur n'est pas du balisage que vous contrôlez. L'étape 5 montre un échappeur minimal.
 
 </Question>
 <Question title="Le même contenu peut-il aussi servir mes réponses d'API ?">

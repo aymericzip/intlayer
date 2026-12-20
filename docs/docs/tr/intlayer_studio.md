@@ -453,9 +453,9 @@ await pushDictionaries([{ key: "home", content: { title: "Home" } }]);
 
 Canlı Senkronizasyon, uygulamanızın Studio içerik değişikliklerini çalışma zamanında yansıtmasını sağlar. Yeniden derleme veya yeniden dağıtım gerekmez. Etkinleştirildiğinde, güncellemeler uygulamanızın okuduğu sözlükleri yenileyen bir Canlı Senkronizasyon sunucusuna aktarılır.
 
-Tam kurulum kılavuzu (etkinleştirme, Live Sync sunucusunu başlatma, yerel geliştirme iş akışı ve kısıtlamalar) için [Live Sync belgelerine](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/live-sync.md) bakın.
+Tam kurulum kılavuzu (etkinleştirme, Live Content sunucusunu başlatma, yerel geliştirme iş akışı ve kısıtlamalar) için [Live Content belgelerine](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/live-sync.md) bakın.
 
-- [Live Sync belgelerine](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/live-sync.md)
+- [Live Content belgelerine](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/live-sync.md)
 
 ## Kendi Sunucunuzda Barındırma
 

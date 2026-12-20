@@ -450,9 +450,9 @@ await pushDictionaries([{ key: "home", content: { title: "Home" } }]);
 
 实时同步让您的应用在运行时反映 Studio 内容的更改。无需重新构建或重新部署。启用后，更新会被流式传输到实时同步服务器，刷新您的应用读取的字典。
 
-完整的设置指南（启用方式、启动 Live Sync 服务器、本地开发工作流程和限制条件）请参阅 [Live Sync 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/live-sync.md)。
+完整的设置指南（启用方式、启动 Live Content 服务器、本地开发工作流程和限制条件）请参阅 [Live Content 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/live-sync.md)。
 
-- [Live Sync 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/live-sync.md)
+- [Live Content 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/live-sync.md)
 
 ## 自托管
 

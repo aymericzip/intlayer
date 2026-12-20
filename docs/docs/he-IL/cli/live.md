@@ -3,9 +3,9 @@ createdAt: 2024-08-11
 updatedAt: 2026-12-20
 priority: 5
 title: "intlayer live: סנכרון תוכן Studio בזמן ריצה"
-description: "השתמש ב-Intlayer Live Sync כדי להעביר שינויי תוכן שבוצעו ב-Studio ישירות לאפליקציה הרצה שלך ללא צורך בבנייה מחדש או פריסה מחדש."
+description: "השתמש ב-Intlayer Live Content כדי להעביר שינויי תוכן שבוצעו ב-Studio ישירות לאפליקציה הרצה שלך ללא צורך בבנייה מחדש או פריסה מחדש."
 keywords:
-  - Live Sync
+  - Live Content
   - סנכרון חי
   - Studio
   - Runtime
@@ -20,9 +20,9 @@ slugs:
 author: aymericzip
 ---
 
-# פקודות סנכרון חי (Live Sync commands)
+# פקודות סנכרון חי (Live Content commands)
 
-סנכרון חי (Live Sync) מאפשר לאפליקציה שלך לשקף שינויי תוכן מה-Studio בזמן ריצה. אין צורך בבנייה מחדש (rebuild) או פריסה מחדש (redeploy). כאשר התכונה מופעלת, העדכונים מוזרמים לשרת Live Sync שמרענן את המילונים שהאפליקציה שלך קוראת. ראה [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md) לפרטים נוספים.
+סנכרון חי (Live Content) מאפשר לאפליקציה שלך לשקף שינויי תוכן מה-Studio בזמן ריצה. אין צורך בבנייה מחדש (rebuild) או פריסה מחדש (redeploy). כאשר התכונה מופעלת, העדכונים מוזרמים לשרת Live Content שמרענן את המילונים שהאפליקציה שלך קוראת. ראה [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md) לפרטים נוספים.
 
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 

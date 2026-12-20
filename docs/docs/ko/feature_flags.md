@@ -11,7 +11,7 @@ keywords:
   - Kill Switch
   - A/B Testing
   - Progressive Rollout
-  - Live Sync
+  - Live Content
   - Studio
   - React
   - Next.js
@@ -41,7 +41,7 @@ author: aymericzip
 
 # Intlayer Feature Flags
 
-Feature flags를 사용하면 코드를 변경하지 않고 기능을 켜고 끄거나 variant를 선택할 수 있습니다. 각 flag를 `intlayer.config.ts`에 선언하고, `useFlag`로 읽고, [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)에서 전환합니다. 실행 중인 앱은 [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/live-sync.md)를 통해 몇 초 안에 새 값을 받습니다.
+Feature flags를 사용하면 코드를 변경하지 않고 기능을 켜고 끄거나 variant를 선택할 수 있습니다. 각 flag를 `intlayer.config.ts`에 선언하고, `useFlag`로 읽고, [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)에서 전환합니다. 실행 중인 앱은 [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/live-sync.md)를 통해 몇 초 안에 새 값을 받습니다.
 
 > Feature flags는 프리뷰 단계입니다. API가 아직 변경될 수 있습니다.
 
@@ -312,7 +312,7 @@ flag는 Studio의 **Feature flags** 페이지에 기본값과 함께 나타납�
 </Step>
 <Step number={4} title="변경 사항을 실시간으로 적용하기">
 
-Live Sync를 활성화한 다음, 앱을 `intlayer live`와 함께 시작하세요.
+Live Content를 활성화한 다음, 앱을 `intlayer live`와 함께 시작하세요.
 
 ```ts fileName="intlayer.config.ts"
 const config: IntlayerConfig = {
@@ -320,7 +320,7 @@ const config: IntlayerConfig = {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
-  liveSync: {
+  liveContent: {
     enabled: true,
   },
   // ... flags
@@ -338,7 +338,7 @@ const config: IntlayerConfig = {
 
 Studio에서 flag를 전환하세요. 페이지가 새로고침 없이 업데이트됩니다.
 
-`intlayer live 3000:4143`은 앱을 포트 `3000`에서, live 라우트를 `/_intlayer` 아래에서 제공합니다. Next.js와 다른 서버에 대해서는 [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/live-sync.md)를 참고하세요.
+`intlayer live 3000:4143`은 앱을 포트 `3000`에서, live 라우트를 `/_intlayer` 아래에서 제공합니다. Next.js와 다른 서버에 대해서는 [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/live-sync.md)를 참고하세요.
 
 </Step>
 </Steps>
@@ -542,13 +542,13 @@ build 시점에 Intlayer는 값을 `.intlayer/main/flags.mjs`에 기록합니다
 
 > 앱이 build될 때까지 `.intlayer`를 그대로 두세요. bundler가 이를 통해 flag를 해석합니다. `intlayer build`와 앱의 build 사이에 삭제하거나 build 컨텍스트(`.dockerignore`, CI 캐시)에서 제외하지 마세요.
 
-번들된 앱은 build 시점의 값을 유지합니다. rebuild 없이 flag를 전환하려면 Live Sync를 활성화하고 `intlayer live`로 실행하세요([4단계](#설정)).
+번들된 앱은 build 시점의 값을 유지합니다. rebuild 없이 flag를 전환하려면 Live Content를 활성화하고 `intlayer live`로 실행하세요([4단계](#설정)).
 
 - **브라우저**는 `intlayer live`를 수신하고 열려 있는 페이지를 업데이트합니다.
 - **서버**(서버 렌더링, API 라우트)는 백그라운드에서 값을 새로 고칩니다. 최대 초당 한 번입니다.
 - **단순한 Node 서버**(bundler 없음)는 `.intlayer/main`에 생성된 값을 읽습니다. 이 폴더를 함께 배포하세요.
 
-프록시 모드(`intlayer live 3000:4143`)에서는 앱과 Live Sync가 포트 하나를 공유합니다. 서브도메인이나 추가 라우트가 필요하지 않습니다. [Live Sync 배포하기](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/live-sync.md#live-sync-배포하기)를 참고하세요.
+프록시 모드(`intlayer live 3000:4143`)에서는 앱과 Live Content가 포트 하나를 공유합니다. 서브도메인이나 추가 라우트가 필요하지 않습니다. [Live Content 배포하기](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/live-sync.md#live-content-배포하기)를 참고하세요.
 
 ## Studio에서 flag 전환하기
 
@@ -567,7 +567,7 @@ Studio의 **Feature flags** 페이지에는 선택한 환경의 flag가 나열�
 
 <Question title="Intlayer Studio가 필요한가요?">
 
-아니요. 액세스 키가 없다면 `.intlayer/flag/flags.json`을 편집하면 앱이 읽습니다. Live Sync가 활성화되어 있고 `npx intlayer live`가 실행 중이라면, 파일을 편집할 때 열려 있는 페이지도 업데이트됩니다.
+아니요. 액세스 키가 없다면 `.intlayer/flag/flags.json`을 편집하면 앱이 읽습니다. Live Content가 활성화되어 있고 `npx intlayer live`가 실행 중이라면, 파일을 편집할 때 열려 있는 페이지도 업데이트됩니다.
 
 </Question>
 <Question title="특정 사용자, 로케일 또는 방문자 비율을 대상으로 지정할 수 있나요?">
@@ -577,12 +577,12 @@ Studio의 **Feature flags** 페이지에는 선택한 환경의 flag가 나열�
 </Question>
 <Question title="flag 변경이 이미 배포된 앱에도 적용되나요?">
 
-네. 앱이 `intlayer live`로 실행되고 Live Sync가 활성화되어 있다면, 열려 있는 페이지와 서버 렌더링 모두 변경을 따라갑니다. 그렇지 않은 앱은 다음 build 전까지 build 시점의 값을 유지합니다. [프로덕션에서](#프로덕션에서)를 참고하세요.
+네. 앱이 `intlayer live`로 실행되고 Live Content가 활성화되어 있다면, 열려 있는 페이지와 서버 렌더링 모두 변경을 따라갑니다. 그렇지 않은 앱은 다음 build 전까지 build 시점의 값을 유지합니다. [프로덕션에서](#프로덕션에서)를 참고하세요.
 
 </Question>
 <Question title="flag 때문에 번들이 무거워지나요?">
 
-거의 아닙니다. 값은 생성된 모듈에 기록된 작은 객체입니다. 라이브 연결은 컴포넌트가 flag를 읽고 Live Sync가 활성화되었을 때만 열립니다.
+거의 아닙니다. 값은 생성된 모듈에 기록된 작은 객체입니다. 라이브 연결은 컴포넌트가 flag를 읽고 Live Content가 활성화되었을 때만 열립니다.
 
 </Question>
 <Question title="서버 사이드 렌더링에서는 어떻게 되나요?">

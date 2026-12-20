@@ -162,4 +162,4 @@ npx skills add aymericzip/intlayer-skills
 
 **intlayer-feature-flags**
 
-- Učí agenta deklarovat typované přepínače funkcí v `intlayer.config.ts`, číst jejich hodnoty v libovolném frameworku pomocí `useFlag` nebo `getFlag` a měnit je z Studio přes Live Sync bez nového buildu.
+- Učí agenta deklarovat typované přepínače funkcí v `intlayer.config.ts`, číst jejich hodnoty v libovolném frameworku pomocí `useFlag` nebo `getFlag` a měnit je z Studio přes Live Content bez nového buildu.
