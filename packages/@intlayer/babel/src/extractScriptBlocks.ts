@@ -21,7 +21,7 @@ export type ScriptBlock = {
  * Regex that matches every `<script …>…</script>` block in an SFC (Vue or
  * Svelte).  Works for both instance scripts and module/setup scripts.
  *
- * Limitations (shared with `svelte-intlayer/compiler`'s own approach):
+ * Limitations (shared with `@intlayer/svelte-compiler`'s own approach):
  *  - A literal `</script>` inside a string or comment inside the script block
  *    would prematurely close the match.  This is an accepted trade-off for the
  *    vast majority of real-world files.
@@ -62,7 +62,7 @@ const extractAstroFrontmatter = (code: string): ScriptBlock[] => {
  * returning each block's text content together with its start/end byte offsets
  * in the original source.
  *
- * Uses the same regex strategy as `svelte-intlayer/compiler` internally.
+ * Uses the same regex strategy as `@intlayer/svelte-compiler` internally.
  */
 const extractSFCScriptBlocks = (code: string): ScriptBlock[] => {
   const blocks: ScriptBlock[] = [];

@@ -134,9 +134,9 @@ See complete tutorial: [Translate Vite and React with Intlayer](https://github.c
 
 - **React / JSX / TSX**: Обрабатывается нативно.
 
-- **Vue**: Обрабатывается `vue-intlayer/compiler`, входящим в `vue-intlayer`.
+- **Vue**: Обрабатывается `@intlayer/vue-compiler`, входящим в `vue-intlayer`.
 
-- **Svelte**: Обрабатывается `svelte-intlayer/compiler`, входящим в `svelte-intlayer`.
+- **Svelte**: Обрабатывается `@intlayer/svelte-compiler`, входящим в `svelte-intlayer`.
 
 - **Vue с Pug** (`<template lang="pug">`): читается через пакет `pug`, который ваш проект уже устанавливает для его компиляции.
 

@@ -133,9 +133,9 @@ The Vite plugin automatically detects and handles different file types:
 
 - **React / JSX / TSX**: Handled natively.
 
-- **Vue**: Handled by `vue-intlayer/compiler`, included in `vue-intlayer`.
+- **Vue**: Handled by `@intlayer/vue-compiler`, included in `vue-intlayer`.
 
-- **Svelte**: Handled by `svelte-intlayer/compiler`, included in `svelte-intlayer`.
+- **Svelte**: Handled by `@intlayer/svelte-compiler`, included in `svelte-intlayer`.
 
 - **Vue with Pug** (`<template lang="pug">`): read through the `pug` package your project already installs to compile it.
 

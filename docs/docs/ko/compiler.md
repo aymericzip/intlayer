@@ -134,9 +134,9 @@ Vite 플러그인은 다양한 파일 유형을 자동으로 감지하고 처리
 
 - **React / JSX / TSX**: 기본적으로 처리됩니다.
 
-- **Vue**: `vue-intlayer`에 포함된 `vue-intlayer/compiler`가 처리합니다.
+- **Vue**: `vue-intlayer`에 포함된 `@intlayer/vue-compiler`가 처리합니다.
 
-- **Svelte**: `svelte-intlayer`에 포함된 `svelte-intlayer/compiler`가 처리합니다.
+- **Svelte**: `svelte-intlayer`에 포함된 `@intlayer/svelte-compiler`가 처리합니다.
 
 - **Pug를 쓰는 Vue** (`<template lang="pug">`): 컴파일을 위해 프로젝트에 이미 설치된 `pug` 패키지로 읽습니다.
 

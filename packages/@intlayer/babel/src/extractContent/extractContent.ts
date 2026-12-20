@@ -1,4 +1,5 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { basename, dirname, extname, join, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import * as ANSIColors from '@intlayer/config/colors';
@@ -113,8 +114,8 @@ const SCRIPT_EXTENSIONS = ['.tsx', '.jsx', '.ts', '.js', '.cjs', '.mjs'];
 /** Files a selection can be extracted from, besides Angular templates. */
 const SELECTION_EXTENSIONS = [...SCRIPT_EXTENSIONS, '.vue', '.svelte'];
 
-type VueCompiler = typeof import('vue-intlayer/compiler');
-type SvelteCompiler = typeof import('svelte-intlayer/compiler');
+type VueCompiler = typeof import('@intlayer/vue-compiler');
+type SvelteCompiler = typeof import('@intlayer/svelte-compiler');
 
 // Module caches
 let vueCompiler: VueCompiler | null = null;
@@ -177,6 +178,50 @@ const loadAngularCompilerSync = (baseDir: string): void => {
     ) as AngularTemplateCompiler;
   } catch {
     angularCompiler = false;
+  }
+};
+
+/** Framework package that depends on each extractor. */
+const FRAMEWORK_OF_COMPILER = {
+  '@intlayer/vue-compiler': 'vue-intlayer',
+  '@intlayer/svelte-compiler': 'svelte-intlayer',
+} as const;
+
+type FrameworkCompilerName = keyof typeof FRAMEWORK_OF_COMPILER;
+
+/**
+ * Path of an extractor: from the project, else through the framework package
+ * that installs it, as pnpm and Yarn PnP keep transitive dependencies out of
+ * the project's `node_modules`.
+ */
+const resolveFrameworkCompiler = (
+  compilerName: FrameworkCompilerName,
+  baseDir: string
+): string => {
+  const projectRequire = getProjectRequire(baseDir);
+
+  try {
+    return projectRequire.resolve(compilerName);
+  } catch {
+    const frameworkPackageJsonPath = projectRequire.resolve(
+      `${FRAMEWORK_OF_COMPILER[compilerName]}/package.json`
+    );
+
+    return createRequire(frameworkPackageJsonPath).resolve(compilerName);
+  }
+};
+
+/** Imports an extractor, from `@intlayer/babel` or else from the project. */
+const importFrameworkCompiler = async <Compiler>(
+  compilerName: FrameworkCompilerName,
+  baseDir: string
+): Promise<Compiler> => {
+  try {
+    return (await import(compilerName)) as Compiler;
+  } catch {
+    return (await import(
+      pathToFileURL(resolveFrameworkCompiler(compilerName, baseDir)).href
+    )) as Compiler;
   }
 };
 
@@ -664,7 +709,10 @@ const loadFileCompilers = async (
 ): Promise<void> => {
   if (componentExtension === '.vue' && !vueCompiler) {
     try {
-      vueCompiler = await import('vue-intlayer/compiler');
+      vueCompiler = await importFrameworkCompiler<VueCompiler>(
+        '@intlayer/vue-compiler',
+        baseDir
+      );
     } catch {
       appLogger(
         `${colorize('Compiler:', ANSIColors.GREY_DARK)} Install ${colorizePath('vue-intlayer', ANSIColors.YELLOW)} to process Vue files.`
@@ -677,7 +725,10 @@ const loadFileCompilers = async (
 
   if (componentExtension === '.svelte' && !svelteCompiler) {
     try {
-      svelteCompiler = await import('svelte-intlayer/compiler');
+      svelteCompiler = await importFrameworkCompiler<SvelteCompiler>(
+        '@intlayer/svelte-compiler',
+        baseDir
+      );
     } catch {
       appLogger(
         `${colorize('Compiler:', ANSIColors.GREY_DARK)} Install ${colorizePath('svelte-intlayer', ANSIColors.YELLOW)} to process Svelte files.`
@@ -854,14 +905,16 @@ export const extractContentSync = (
 
   if (cachedExtraction !== undefined) return cachedExtraction ?? undefined;
 
-  const requireFn = getProjectRequire();
+  const requireFn = getProjectRequire(baseDir);
 
   if (isAngularFile(packageName, filePath, fileText))
     loadAngularCompilerSync(baseDir);
 
   if (componentExtension === '.vue' && !vueCompiler) {
     try {
-      vueCompiler = requireFn('vue-intlayer/compiler') as VueCompiler;
+      vueCompiler = requireFn(
+        resolveFrameworkCompiler('@intlayer/vue-compiler', baseDir)
+      ) as VueCompiler;
     } catch {
       appLogger(
         `${colorize('Compiler:', ANSIColors.GREY_DARK)} Install ${colorizePath('vue-intlayer', ANSIColors.YELLOW)} to process Vue files.`
@@ -871,7 +924,9 @@ export const extractContentSync = (
 
   if (componentExtension === '.svelte' && !svelteCompiler) {
     try {
-      svelteCompiler = requireFn('svelte-intlayer/compiler') as SvelteCompiler;
+      svelteCompiler = requireFn(
+        resolveFrameworkCompiler('@intlayer/svelte-compiler', baseDir)
+      ) as SvelteCompiler;
     } catch {
       appLogger(
         `${colorize('Compiler:', ANSIColors.GREY_DARK)} Install ${colorizePath('svelte-intlayer', ANSIColors.YELLOW)} to process Svelte files.`
