@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-11-03
+updatedAt: 2026-12-19
 priority: 8
 title: "next-intl מול @intlayer/next-intl: אותו ה-API, חבילת קוד (Bundle) שונה"
 description: "יישום Next.js שומר על הייבואים של next-intl, המוגשים דרך מתאם @intlayer/next-intl. מדידת גודל bundle, דליפות, גודל קומפוננטה והידרציה."
@@ -48,7 +48,7 @@ author: aymericzip
 שלושה מנגנונים גורמים לזה לעבוד:
 
 1. **כינויי ייבוא (Import aliasing):** הפונקציה `createNextIntlPlugin()` מתוך `@intlayer/next-intl/plugin` עוטפת את `withIntlayer` ומוסיפה כינויים ל-Webpack ול-Turbopack כך ש-`next-intl`, ‏`next-intl/server`, ‏`next-intl/navigation` ו-`next-intl/middleware` מנותבים אל `@intlayer/next-intl`. אין צורך לשנות אף שורת ייבוא בקוד שלכם.
-2. **JSON כמקור האמת:** תוסף `syncJSON` קורא את קובץ `messages/{locale}.json` הקיים שלכם, מפצל את המפתחות ברמה העליונה למילון נפרד לכל namespace, וכותב תרגומים בחזרה לאותם קבצים בדיוק כאשר ה-CLI או ה-CMS מעדכנים אותם. תהליך העבודה של המתרגמים נותר ללא שינוי.
+2. **JSON כמקור האמת.** כלל תוכן קורא את קבצי `messages/{locale}.json` הקיימים, מפצל את מפתחות העל למילונים לפי namespace, וכותב את התרגומים בחזרה לאותם קבצים כשה-CLI או ה-CMS מעדכנים אותם. תהליך העבודה של המתרגמים לא משתנה.
 3. **קישור ברמת מוקד הקריאה (Call-site binding):** שלב האופטימיזציה של Intlayer (דרך Babel או SWC) משכתב את הקריאה `useTranslations("about")` לקריאה שמקבלת ישירות את מילון `about`. הקומפוננטה אינה ניגשת עוד לעץ הודעות גלובלי, אלא אך ורק לתוכן שלה.
 
 ```tsx fileName="app/[locale]/about/page.tsx"
@@ -75,22 +75,22 @@ const AboutPage = () => {
 
 ## מה המתאם שומר, ממה הוא מתעלם ומה אינו מוחלף
 
-| ה-API של `next-intl`                                                 | עם `@intlayer/next-intl`                                                                                              |
-| -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `useTranslations("ns")` / `getTranslations("ns")`                    | ✅ נשמר. נקשר למילון `ns` בזמן build. המפתחות מוקלדים ומאומתים מול התוכן שלכם.                                        |
-| `getTranslations({ locale, namespace })`                             | ✅ נשמר                                                                                                               |
-| `t("key", { name })`, `t.rich()`, `t.markup()`, `t.raw()`            | ✅ נשמר. צורות רבים ב-ICU, ‏`select`, ‏`selectordinal`, ‏`#`, ‏`{ts, date, long}` מעובדים דרך מפענח ה-ICU של Intlayer |
-| `useLocale()` / `getLocale()` / `setRequestLocale()` / `setLocale`   | ✅ נשמר                                                                                                               |
-| `useFormatter()`                                                     | ✅ נשמר. `dateTime`, `number`, `relativeTime`, `list`, `dateTimeRange` מגשרים ל-`Intl` המקורי                         |
-| `NextIntlClientProvider`                                             | ✅ נשמר. הפרופס `messages`, `timeZone` ו-`now` **מתקבלים אך מתעלמים מהם** (אזהרת פיתוח תציין זאת)                     |
-| `getMessages()`                                                      | ✅ נשמר לצורכי תאימות; אינו נחוץ עוד                                                                                  |
-| `getRequestConfig()` ב-`src/i18n.ts`                                 | ⚠️ אינו נחוץ. המילונים מתקמפלים בזמן build; אין טעינת הודעות לכל בקשה                                                 |
-| `defineRouting()`                                                    | ✅ נשמר. שדות שלא צוינו (`locales`, `defaultLocale`, `localePrefix`) נקראים מתוך `intlayer.config.ts`                 |
-| `createNavigation()`, `Link`, `redirect`, `usePathname`, `useRouter` | ✅ נשמר. ממומש מחדש על גבי תצורת הניתוב של Intlayer; הארגומנט `routing` מתקבל אך מתעלמים ממנו                         |
-| `pathnames` (שמות נתיבים מתורגמים)                                   | ❌ מתקבל עבור בדיקת טיפוסים, **אינו מפוענח**. שמרו על נתיבים רגילים או העבירו מיפוי זה ל-`rewrite` של Intlayer        |
-| `createMiddleware()`                                                 | ✅ נשמר. מחזיר את הפרוקסי של Intlayer; מגדיר את ה-cookie בשם `NEXT_LOCALE` כדי ש-`useLocale()` והמחליף ימשיכו לעבוד   |
-| עוגיית `NEXT_LOCALE`                                                 | ✅ נקראת כברירת מחדל (אלא אם הגדרתם את `routing.storage` בעצמכם)                                                      |
-| שימוש ב-`useTranslations()` ללא ציון namespace                       | ⚠️ עובד, אך מוקד הקריאה אינו נקשר מראש: הוא מפוענח דרך רישום בזמן ריצה. ציינו namespace כדי ליהנות מהחיסכון ב-bundle  |
+| ה-API של `next-intl`                                                 | עם `@intlayer/next-intl`                                                                                             |
+| -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `useTranslations("ns")` / `getTranslations("ns")`                    | ✅ נשמר. נקשר למילון `ns` בזמן build. המפתחות מוקלדים ומאומתים מול התוכן שלכם.                                       |
+| `getTranslations({ locale, namespace })`                             | ✅ נשמר                                                                                                              |
+| `t("key", { name })`, `t.rich()`, `t.markup()`, `t.raw()`            | ✅ נשמר. צורות רבים ב-ICU, ‏`select`, ‏`selectordinal`, ‏`#`, ‏`{ts, date, long}` מעובדים דרך מפענח ה-ICU של Intlayer    |
+| `useLocale()` / `getLocale()` / `setRequestLocale()` / `setLocale`   | ✅ נשמר                                                                                                              |
+| `useFormatter()`                                                     | ✅ נשמר. `dateTime`, `number`, `relativeTime`, `list`, `dateTimeRange` מגשרים ל-`Intl` המקורי                        |
+| `NextIntlClientProvider`                                             | ✅ נשמר. הפרופס `messages`, `timeZone` ו-`now` **מתקבלים אך מתעלמים מהם** (אזהרת פיתוח תציין זאת)                    |
+| `getMessages()`                                                      | ✅ נשמר לצורכי תאימות; אינו נחוץ עוד                                                                                 |
+| `getRequestConfig()` ב-`src/i18n.ts`                                 | ⚠️ אינו נחוץ. המילונים מתקמפלים בזמן build; אין טעינת הודעות לכל בקשה                                                |
+| `defineRouting()`                                                    | ✅ נשמר. שדות שלא צוינו (`locales`, `defaultLocale`, `localePrefix`) נקראים מתוך `intlayer.config.ts`                |
+| `createNavigation()`, `Link`, `redirect`, `usePathname`, `useRouter` | ✅ נשמר. ממומש מחדש על גבי תצורת הניתוב של Intlayer; הארגומנט `routing` מתקבל אך מתעלמים ממנו                        |
+| `pathnames` (שמות נתיבים מתורגמים)                                   | ❌ מתקבל עבור בדיקת טיפוסים, **אינו מפוענח**. שמרו על נתיבים רגילים או העבירו מיפוי זה ל-`rewrite` של Intlayer       |
+| `createMiddleware()`                                                 | ✅ נשמר. מחזיר את הפרוקסי של Intlayer; מגדיר את ה-cookie בשם `NEXT_LOCALE` כדי ש-`useLocale()` והמחליף ימשיכו לעבוד  |
+| עוגיית `NEXT_LOCALE`                                                 | ✅ נקראת כברירת מחדל (אלא אם הגדרתם את `routing.storage` בעצמכם)                                                     |
+| שימוש ב-`useTranslations()` ללא ציון namespace                       | ⚠️ עובד, אך מוקד הקריאה אינו נקשר מראש: הוא מפוענח דרך רישום בזמן ריצה. ציינו namespace כדי ליהנות מהחיסכון ב-bundle |
 
 ## מבחן הביצועים (Benchmark)
 
@@ -204,11 +204,11 @@ style="border:none;"
         └── about/page.tsx            # useTranslations("about")
 ```
 
-**עם `@intlayer/next-intl`**, הקישור נעשה ברמת המילון. תוסף `syncJSON` הופך את `messages/en.json` למילון נפרד לכל מפתח ראשי; הקומפיילר מזהה איזו קומפוננטה קוראת ל-`useTranslations("about")` ומעביר לה ישירות את מילון `about`, בשפה הפעילה, כייבוא שניתן למעקב ולפיצול ב-bundler.
+**עם `@intlayer/next-intl`** ה-binding הוא המילון. כלל התוכן הופך את `messages/en.json` למילון לכל מפתח על; ה-compiler מזהה איזה רכיב קורא ל-`useTranslations("about")` ומעביר לו את `about` ישירות, בשפה הפעילה, כ-import שה-bundler יכול לעקוב אחריו ולפצל.
 
 ```bash
 .
-├── intlayer.config.ts                # syncJSON({ source: ({ locale }) => `./messages/${locale}.json` })
+├── intlayer.config.ts                # content: { format: "next-intl" }
 ├── messages
 │   ├── en.json                       # ללא שינוי, עדיין מקור האמת
 │   └── fr.json
@@ -243,14 +243,13 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-הפקודה מזהה את `next-intl` ומתקינה את `intlayer`, ‏`next-intlayer`, ‏`@intlayer/next-intl` ואת `@intlayer/sync-json-plugin`. השאירו את `next-intl` מותקנת: היא peer dependency של המתאם ומספקת את הטיפוסים.
+הפקודה מזהה את `next-intl` ומתקינה את `intlayer`, `next-intlayer` ו-`@intlayer/next-intl`. השאירו את `next-intl` מותקן: הוא peer dependency של המתאם ומספק את הטיפוסים.
 
 </Step>
 <Step number={2} title="כיוון Intlayer אל קובצי ההודעות שלכם">
 
 ```ts fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
@@ -261,13 +260,12 @@ const config: IntlayerConfig = {
     // "static" אורז את כל השפות; "dynamic" טוען את השפה הפעילה לפי דרישה
     importMode: "dynamic",
   },
-  plugins: [
-    syncJSON({
+  content: [
+    {
       // מחזיקי מקום ב-ICU: {name}, {count, plural, one {# item} other {# items}}
-      format: "icu",
-      source: ({ locale }) => `./messages/${locale}.json`,
-      location: "messages",
-    }),
+      format: "next-intl",
+      content: ({ locale }) => `./messages/${locale}.json`,
+    },
   ],
 };
 

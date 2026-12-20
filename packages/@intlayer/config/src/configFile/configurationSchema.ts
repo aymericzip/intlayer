@@ -1,10 +1,13 @@
 import { AiProviders } from '@intlayer/types/config';
+import type { ContentFormat } from '@intlayer/types/contentRule';
 import { FLAG_KEY_MAX_LENGTH, FLAG_KEY_PATTERN } from '@intlayer/types/flag';
 import { z } from 'zod/mini';
 import englishLocale from 'zod/v4/locales/en.js';
 import {
   getMovedEditorKeyMessage,
+  getReplacedKeyMessage,
   isMovedEditorKey,
+  type ReplacedKeySection,
 } from './movedConfigurationKeys';
 
 export const internationalizationSchema = z.object({
@@ -118,14 +121,152 @@ export const systemSchema = z.object({
   flagsDir: z.optional(z.string()),
 });
 
-export const contentSchema = z.object({
-  fileExtensions: z.optional(z.array(z.string())),
-  contentDir: z.optional(z.array(z.string())),
-  codeDir: z.optional(z.array(z.string())),
-  excludedPath: z.optional(z.array(z.string())),
-  watch: z.optional(z.boolean()),
-  formatCommand: z.optional(z.string()),
+/** Receives the issues of a `superRefine` check. */
+type IssueContext = Parameters<Parameters<typeof z.superRefine>[0]>[1];
+
+/**
+ * Reports the v9 options of a section with what replaces them in v10.
+ *
+ * @param section - Section the value belongs to.
+ * @param value - Value of the section.
+ * @param context - Receives one issue per replaced option.
+ */
+const checkReplacedKeys = (
+  section: ReplacedKeySection,
+  value: Record<string, unknown>,
+  context: IssueContext
+): void => {
+  for (const key of Object.keys(value)) {
+    const message = getReplacedKeyMessage(section, key);
+
+    if (message) {
+      context.addIssue({
+        code: 'custom',
+        input: value[key],
+        message,
+        path: [key],
+      });
+    }
+  }
+};
+
+/** Message formats of a content rule, see `ContentFormat`. */
+const CONTENT_FORMATS = [
+  'intlayer',
+  'icu',
+  'po',
+  'i18next',
+  'vue-i18n',
+  'next-intl',
+  'react-intl',
+  'lingui',
+] as const satisfies readonly ContentFormat[];
+
+/** Formats naming a syntax only: they have no default path. */
+const FORMATS_WITHOUT_PATH: readonly unknown[] = [
+  'icu',
+  'po',
+] satisfies ContentFormat[];
+
+const functionSchema = z.custom<(variables: never) => unknown>(
+  (value) => typeof value === 'function',
+  { message: 'Expected a function' }
+);
+
+const contentPathSchema = z.union([
+  z.string().check(z.minLength(1)),
+  functionSchema,
+]);
+
+/** File source (`list`, `read` and `write`), see `ContentAdapter`. */
+const contentAdapterSchema = z.looseObject({
+  list: functionSchema,
+  read: functionSchema,
+  write: functionSchema,
 });
+
+const contentRuleShape = {
+  code: z.optional(z.union([z.string(), z.array(z.string()), functionSchema])),
+  content: z.optional(z.union([contentPathSchema, contentAdapterSchema])),
+  fill: z.optional(
+    z.union([
+      z.boolean(),
+      contentPathSchema,
+      z.record(z.string(), z.union([z.boolean(), contentPathSchema])),
+    ])
+  ),
+  key: z.optional(contentPathSchema),
+  format: z.optional(z.enum(CONTENT_FORMATS)),
+  locale: z.optional(z.string()),
+  readOnly: z.optional(z.boolean()),
+  priority: z.optional(z.number()),
+  name: z.optional(z.string()),
+  splitKeys: z.optional(z.union([z.boolean(), z.literal('key-prefix')])),
+};
+
+/**
+ * Loose so that v9 options and unknown fields reach the check below, which
+ * tells what replaces them or which fields exist.
+ */
+export const contentRuleSchema = z.looseObject(contentRuleShape).check(
+  z.superRefine((rule, context) => {
+    checkReplacedKeys('content', rule, context);
+
+    for (const key of Object.keys(rule)) {
+      if (Object.hasOwn(contentRuleShape, key)) continue;
+      if (getReplacedKeyMessage('content', key)) continue;
+
+      context.addIssue({
+        code: 'custom',
+        input: rule[key],
+        message: `Unknown field. The fields of a content rule are ${Object.keys(
+          contentRuleShape
+        )
+          .map((field) => `\`${field}\``)
+          .join(', ')}.`,
+        path: [key],
+      });
+    }
+
+    if (rule.content === undefined) {
+      if (FORMATS_WITHOUT_PATH.includes(rule.format)) {
+        context.addIssue({
+          code: 'custom',
+          input: rule,
+          message: `The format \`${rule.format}\` has no default path: set the \`content\` of this rule.`,
+          path: ['content'],
+        });
+      }
+      return;
+    }
+
+    const isGlobDestination =
+      rule.code !== undefined &&
+      typeof rule.content === 'string' &&
+      rule.content.includes('*');
+
+    if (isGlobDestination) {
+      context.addIssue({
+        code: 'custom',
+        input: rule.content,
+        message:
+          'A glob cannot be a destination: extracted content is written to this path. Use variables, such as `./{{fileName}}.content.ts`.',
+        path: ['content'],
+      });
+    }
+  })
+);
+
+/**
+ * One rule, or a list of rules. Wrapped rather than a union, whose issues
+ * would only say that nothing matched.
+ */
+export const contentSchema = z.pipe(
+  z.transform((content: unknown) =>
+    Array.isArray(content) ? content : [content]
+  ),
+  z.array(contentRuleSchema)
+);
 
 /** `http://localhost:4000` or `https://example.com/`: no path, query or hash. */
 const isOriginURL = (value: string): boolean => {
@@ -237,37 +378,47 @@ export const buildSchema = z.object({
   cache: z.optional(z.boolean()),
   require: z.optional(z.unknown()),
   checkTypes: z.optional(z.boolean()),
+  codeDir: z.optional(z.array(z.string())),
+  excludedPath: z.optional(z.array(z.string())),
+  watch: z.optional(z.boolean()),
+  formatCommand: z.optional(z.string()),
 });
 
-export const compilerSchema = z.object({
-  enabled: z.optional(z.union([z.boolean(), z.literal('build-only')])),
-  dictionaryKeyPrefix: z.optional(z.string()),
-  transformPattern: z.optional(z.union([z.string(), z.array(z.string())])),
-  excludePattern: z.optional(z.union([z.string(), z.array(z.string())])),
-  output: z.optional(z.unknown()),
-  noMetadata: z.optional(z.boolean()),
-  saveComponents: z.optional(z.boolean()),
-  extractAttributes: z.optional(z.array(z.string())),
-  extractComponentProps: z.optional(z.boolean()),
-  cache: z.optional(z.boolean()),
-});
+export const compilerSchema = z
+  .looseObject({
+    enabled: z.optional(z.union([z.boolean(), z.literal('build-only')])),
+    saveComponents: z.optional(z.boolean()),
+    extractAttributes: z.optional(z.array(z.string())),
+    extractComponentProps: z.optional(z.boolean()),
+    cache: z.optional(z.boolean()),
+  })
+  .check(
+    z.superRefine((compiler, context) =>
+      checkReplacedKeys('compiler', compiler, context)
+    )
+  );
 
-export const dictionarySchema = z.object({
-  fill: z.optional(z.unknown()),
-  contentAutoTransformation: z.optional(
-    z.union([
-      z.boolean(),
-      z.object({
-        markdown: z.optional(z.boolean()),
-        html: z.optional(z.boolean()),
-        insertion: z.optional(z.boolean()),
-      }),
-    ])
-  ),
-  location: z.optional(z.string()),
-  locale: z.optional(z.string()),
-  title: z.optional(z.string()),
-});
+export const dictionarySchema = z
+  .looseObject({
+    contentAutoTransformation: z.optional(
+      z.union([
+        z.boolean(),
+        z.object({
+          markdown: z.optional(z.boolean()),
+          html: z.optional(z.boolean()),
+          insertion: z.optional(z.boolean()),
+        }),
+      ])
+    ),
+    location: z.optional(z.string()),
+    locale: z.optional(z.string()),
+    title: z.optional(z.string()),
+  })
+  .check(
+    z.superRefine((dictionary, context) =>
+      checkReplacedKeys('dictionary', dictionary, context)
+    )
+  );
 
 /** Key of a feature flag (`flags.<key>`). */
 const flagKeySchema = z.string().check(
@@ -432,7 +583,7 @@ const checkExperimentsAgainstFlags = (
     flags?: z.output<typeof flagsSchema>;
     experiments?: z.output<typeof experimentsSchema>;
   },
-  context: Parameters<Parameters<typeof z.superRefine>[0]>[1]
+  context: IssueContext
 ): void => {
   for (const [experimentKey, experiment] of Object.entries(
     configuration.experiments ?? {}

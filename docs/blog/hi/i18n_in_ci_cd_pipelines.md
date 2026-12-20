@@ -27,28 +27,27 @@ author: aymericzip
 
 ## स्वचालित करने के लिए आपको माइग्रेट करने की आवश्यकता नहीं है
 
-नीचे दिए गए पाइपलाइन आकार लाइब्रेरी-अज्ञेयवादी हैं, और टूलिंग भी वैसी ही है। यदि आपके संदेश i18next, next-intl, react-intl, vue-i18n या next-translate के लिए JSON कैटलॉग हैं, तो [Sync JSON प्लगइन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/plugins/sync-json.md) उन फ़ाइलों को सीधे पढ़ता और लिखता है:
+नीचे दिए गए pipeline patterns लाइब्रेरी से स्वतंत्र हैं, और टूलिंग भी। अगर आपके messages i18next, next-intl, react-intl, vue-i18n या next-translate के JSON catalogs में हैं, तो [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md) उन फ़ाइलों को उसी जगह पढ़ते और लिखते हैं:
 
 ```ts fileName="intlayer.config.ts"
-import { syncJSON } from "@intlayer/sync-json-plugin";
-
 const config = {
-  plugins: [
-    syncJSON({
-      source: ({ key, locale }) => `./locales/${locale}/${key}.json`,
-      format: "i18next", // या next-intl / react-intl के लिए "icu"
-    }),
+  content: [
+    {
+      content: ({ key, locale }) => `./locales/${locale}/${key}.json`,
+      // या next-intl / react-intl के लिए "icu"
+      format: "i18next",
+    },
   ],
 };
 
 export default config;
 ```
 
-- [Sync JSON प्लगइन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/plugins/sync-json.md)
+- [Content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md)
 
-आपका ऐप वही आयात करता रहता है जो वह आयात करता है। फिर नीचे दिए गए CI जॉब्स आपके मौजूदा कैटलॉग को भरते हैं और जांचते हैं, और एक समीक्षक जो डिफ देखता है वह `locales/fr/checkout.json` में बदलाव है, न कि कोई माइग्रेशन। gettext वर्कफ़्लो के लिए एक [Sync PO प्लगइन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/plugins/sync-po.md) है, और यदि आप रनटाइम API को अपरिवर्तित रखना चाहते हैं तो [कम्पैट एडॉप्टर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compat/index.md) भी उपलब्ध हैं।
+आपका ऐप वही import करता रहता है जो वह आज करता है। नीचे के CI jobs मौजूदा catalogs को भरते और जाँचते हैं, और reviewer जो diff देखता है वह `locales/fr/checkout.json` में एक बदलाव है, migration नहीं। [Content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md) gettext workflows को भी सपोर्ट करते हैं, और अगर आप runtime API को भी बिना बदले रखना चाहते हैं तो [compat adapters](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compat/index.md) उपलब्ध हैं।
 
-- [Sync PO प्लगइन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/plugins/sync-po.md)
+- [Content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md)
 - [कम्पैट एडॉप्टर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compat/index.md)
 
 ## गेट (Gate) को भराव (Fill) से अलग करें

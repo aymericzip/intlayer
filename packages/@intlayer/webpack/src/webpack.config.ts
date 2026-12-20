@@ -1,4 +1,5 @@
 import { join } from 'node:path';
+import { FILE_EXTENSIONS } from '@intlayer/config/defaultValues';
 import { getConfiguration } from '@intlayer/config/node';
 import type { IntlayerConfig } from '@intlayer/types/config';
 // @ts-ignore - Export exists
@@ -26,7 +27,7 @@ export const devServerConfig: DevServerConfiguration = {
   host: 'localhost',
   port: 8080,
 
-  watchFiles: './src/', // derived from content.fileExtensions + content.contentDir
+  watchFiles: './src/', // content declarations may be anywhere in the sources
 
   devMiddleware: {
     // Enable write to disk to reuse the output
@@ -40,8 +41,6 @@ export const devServerConfig: DevServerConfiguration = {
 export const getWebpackConfig = (
   configuration: IntlayerConfig = getConfiguration()
 ): WebPackConfiguration => {
-  const { fileExtensions } = configuration.content;
-
   /**
    * Set the __dirname global variable to make the config work in both ESM and CJS environments
    */
@@ -124,7 +123,7 @@ export const getWebpackConfig = (
       rules: [
         {
           // Rule for .content.ts files
-          test: new RegExp(`(${fileExtensions.join('|')})$`),
+          test: new RegExp(`(${FILE_EXTENSIONS.join('|')})$`),
           use: [
             {
               // Transpile with esbuild-loader

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-01-02
-updatedAt: 2026-12-16
+updatedAt: 2026-12-19
 priority: 8
 title: "Automatize traduções JSON do react-i18next com o Intlayer"
 description: Automatize suas traduções JSON com Intlayer e react-i18next para uma internacionalização aprimorada em aplicações React.
@@ -92,106 +92,63 @@ bunx intlayer init --interactive
 > Este comando detectará seu ambiente e instalará os pacotes necessários. Por exemplo:
 
 ```bash packageManager="npm"
-npm install intlayer @intlayer/sync-json-plugin --save-dev
+npm install intlayer --save-dev
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer @intlayer/sync-json-plugin --save-dev
+pnpm add intlayer --save-dev
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer @intlayer/sync-json-plugin --dev
+yarn add intlayer --dev
 ```
 
 ```bash packageManager="bun"
-bun add intlayer @intlayer/sync-json-plugin --dev
+bun add intlayer --dev
 ```
 
 **Descrição dos pacotes:**
 
 - **intlayer**: Biblioteca principal para gerenciamento de internacionalização, declaração de conteúdo e construção
-- **@intlayer/sync-json-plugin**: Plugin para exportar declarações de conteúdo do Intlayer para o formato JSON compatível com react-i18next
 
 </Step>
-<Step number={2} title="Implemente o plugin Intlayer para envolver o JSON">
+<Step number={2} title="Aponte o Intlayer para seus arquivos JSON">
 
 Crie um arquivo de configuração do Intlayer para definir os seus locais suportados:
 
-**Se você também quiser exportar dicionários JSON para react-i18next**, adicione o plugin `syncJSON`:
+Declare seus arquivos JSON do react-i18next com uma [regra de conteúdo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/content_rules.md):
 
 ```typescript fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncJSON({
-      source: ({ key, locale }) => `./locales/${locale}/${key}.json`,
-    }),
+  content: [
+    {
+      content: ({ key, locale }) => `./locales/${locale}/${key}.json`,
+    },
   ],
 };
 
 export default config;
 ```
 
-O plugin `syncJSON` irá automaticamente envolver o JSON. Ele irá ler e escrever os arquivos JSON sem alterar a arquitetura do conteúdo.
+O Intlayer lê e escreve esses arquivos JSON no formato da biblioteca, sem mudar sua estrutura.
 
 Se você quiser fazer coexistir esse JSON com arquivos de declaração de conteúdo do Intlayer (arquivos `.content`), o Intlayer procederá da seguinte forma:
 
     1. carregar tanto os arquivos JSON quanto os arquivos de declaração de conteúdo e transformá-los em um dicionário do Intlayer.
-    2. se houver conflitos entre os arquivos JSON e os arquivos de declaração de conteúdo, o Intlayer irá processar a fusão de todos esses dicionários. Dependendo da prioridade dos plugins e da do arquivo de declaração de conteúdo (tudo é configurável).
+
+2. se houver conflitos entre o JSON e os arquivos de declaração de conteúdo, o Intlayer mesclará todos esses dicionários, de acordo com a `priority` das regras e dos arquivos de declaração de conteúdo.
 
 Se alterações forem feitas usando o CLI para traduzir o JSON, ou usando o CMS, o Intlayer atualizará o arquivo JSON com as novas traduções.
 
-Para ver mais detalhes sobre o plugin `syncJSON`, por favor consulte a [documentação do plugin syncJSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/plugins/sync-json.md).
+Veja a [documentação das regras de conteúdo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/content_rules.md).
 
-- [documentação do plugin syncJSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/plugins/sync-json.md)
-
-</Step>
-<Step number={3} title="Implementar traduções JSON por componente" isOptional={true}>
-
-Por padrão, o Intlayer irá carregar, mesclar e sincronizar tanto os arquivos JSON quanto os arquivos de declaração de conteúdo. Veja [a documentação da declaração de conteúdo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/dictionary/content_file.md) para mais detalhes. Mas se preferir, usando um plugin do Intlayer, você também pode implementar o gerenciamento por componente de JSON localizado em qualquer lugar da sua base de código.
-
-Para isso, você pode usar o plugin `loadJSON`.
-
-```ts fileName="intlayer.config.ts"
-import { Locales, type IntlayerConfig } from "intlayer";
-import { loadJSON, syncJSON } from "@intlayer/sync-json-plugin";
-
-const config: IntlayerConfig = {
-  internationalization: {
-    locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
-    defaultLocale: Locales.ENGLISH,
-  },
-
-  // Mantenha seus arquivos JSON atuais sincronizados com os dicionários do Intlayer
-  plugins: [
-    /**
-     * Carregará todos os arquivos JSON na pasta src que correspondem ao padrão {key}.i18n.json
-     */
-    loadJSON({
-      source: ({ key }) => `./src/**/${key}.i18n.json`,
-      locale: Locales.ENGLISH,
-      priority: 1, // Garante que esses arquivos JSON tenham precedência sobre os arquivos em `./locales/en/${key}.json`
-    }),
-    /**
-     * Carregará e escreverá a saída e as traduções de volta nos arquivos JSON no diretório de locais
-     */
-    syncJSON({
-      source: ({ key, locale }) => `./locales/${locale}/${key}.json`,
-      priority: 0,
-    }),
-  ],
-};
-
-export default config;
-```
-
-Isso carregará todos os arquivos JSON no diretório `src` que correspondem ao padrão `{key}.i18n.json` e os carregará como dicionários do Intlayer.
+- [Documentação das regras de conteúdo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/content_rules.md)
 
 </Step>
 

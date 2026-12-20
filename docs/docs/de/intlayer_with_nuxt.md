@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-18
-updatedAt: 2026-12-12
+updatedAt: 2026-12-19
 priority: 9
 title: "Nuxt i18n - Vollständiger Leitfaden zur Übersetzung Ihrer App"
 description: "Intlayer in Nuxt einrichten: typisierte Inhalte pro Komponente, Locale-Routing und -Erkennung, lokalisierte SEO-Meta-Tags und mehrsprachige Sitemap."
@@ -19,6 +19,9 @@ applicationTemplate: https://github.com/aymericzip/intlayer-nuxt-4-template
 applicationShowcase: https://intlayer-nuxt-4-template.vercel.app
 youtubeVideo: https://www.youtube.com/watch?v=nhUcUAVQ6eQ
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Inhaltsregeln statt `contentDir` und `compiler.output` verwenden"
   - version: 9.12.0
     date: 2026-12-11
     changes: "`localize` für lokalisierte Links und Navigation verwenden"
@@ -302,7 +305,7 @@ const content = {
 export default content;
 ```
 
-> Ihre Inhaltsdeklarationen können überall in Ihrer Anwendung definiert werden, solange sie im Verzeichnis `contentDir` enthalten sind (standardmäßig `./src`). Und die Dateiendung der Inhaltsdeklaration entspricht (standardmäßig `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}`).
+> Ihre Inhaltsdeklarationen können an beliebiger Stelle in Ihrer Anwendung definiert werden: Jede `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}`-Datei des Projekts wird gelesen. Um einzuschränken, wo danach gesucht wird, verwenden Sie [Inhaltsregeln](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/content_rules.md).
 
 > Für weitere Details siehe die [Dokumentation zur Inhaltsdeklaration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/dictionary/content_file.md).
 

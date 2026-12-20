@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-12-09
+updatedAt: 2026-12-19
 priority: 9
 title: "NestJS i18n - Vollständiger Leitfaden zur Übersetzung Ihrer App"
 description: "Intlayer in NestJS einrichten: Locale pro Request erkennen, Controller-Antworten und Validierungsmeldungen übersetzen, durchgehend typisiert."
@@ -19,6 +19,9 @@ author:
   name: AydinTheFirst
   github: AydinTheFirst
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Inhaltsregeln statt `contentDir` und `compiler.output` verwenden"
   - version: 8.9.0
     date: 2026-05-04
     changes: "Aktualisieren der Solid useIntlayer API-Nutzung auf direkten Eigenschaftszugriff"
@@ -160,7 +163,7 @@ const appContent: Dictionary = {
 export default appContent;
 ```
 
-> Ihre Inhaltsdeklarationen können überall in Ihrer Anwendung definiert werden, solange sie im Verzeichnis `contentDir` enthalten sind (standardmäßig `./src`). Und die Dateiendung der Inhaltsdeklaration entspricht (standardmäßig `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}`).
+> Ihre Inhaltsdeklarationen können an beliebiger Stelle in Ihrer Anwendung definiert werden: Jede `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}`-Datei des Projekts wird gelesen. Um einzuschränken, wo danach gesucht wird, verwenden Sie [Inhaltsregeln](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/content_rules.md).
 
 > Für weitere Details siehe die [Inhaltsdeklarationsdokumentation](/doc/concept/content).
 

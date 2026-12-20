@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-09-22
+updatedAt: 2026-12-19
 priority: 8
 title: "next-intl vs @intlayer/next-intl: Ten sam API, Inny Bundle"
 description: "Aplikacja Next.js zachowuje importy next-intl obsługiwane przez adapter @intlayer/next-intl. Zmierzono rozmiar bundla, wycieki, rozmiar komponentów i hydratację."
@@ -48,7 +48,7 @@ Artykuł porównuje oba na tej samej aplikacji Next.js, zbudowanej raz z `next-i
 Trzy mechanizmy sprawiają, że to działa:
 
 1. **Import aliasing.** `createNextIntlPlugin()` z `@intlayer/next-intl/plugin` owija `withIntlayer` i dodaje aliasy Webpack / Turbopack, aby `next-intl`, `next-intl/server`, `next-intl/navigation` i `next-intl/middleware` rezolwowały się do `@intlayer/next-intl`. Żaden import w Twojej codebase nie zostaje przemianowany.
-2. **JSON jako źródło prawdy.** Plugin `syncJSON` czyta istniejący plik `messages/{locale}.json`, dzieli jego klucze najwyższego poziomu na jeden słownik na namespace i zapisuje tłumaczenia z powrotem do tych samych plików, gdy CLI lub CMS je aktualizuje. Przepływ pracy tłumaczy pozostaje niezmieniony.
+2. **JSON jako źródło prawdy.** Reguła treści odczytuje istniejące `messages/{locale}.json`, dzieli klucze najwyższego poziomu na słowniki według namespace i zapisuje tłumaczenia z powrotem do tych samych plików, gdy CLI lub CMS je aktualizuje. Workflow tłumaczy się nie zmienia.
 3. **Call-site binding.** Intlayer optimize pass (Babel lub SWC) przepisuje `useTranslations("about")` na wywołanie, które otrzymuje słownik `about` bezpośrednio. Komponent nie sięga już globalnego drzewa wiadomości; sięga własnej zawartości.
 
 ```tsx fileName="app/[locale]/about/page.tsx"
@@ -206,11 +206,11 @@ Nic w komponencie się nie zmieniło, więc zyski pochodzą całkowicie z tego, 
         └── about/page.tsx            # useTranslations("about")
 ```
 
-**Z `@intlayer/next-intl`**, wiązanie to słownik. `syncJSON` zamienia `messages/en.json` w jeden słownik na każdy klucz najwyższego poziomu; kompilator rozpoznaje, który komponent wywołuje `useTranslations("about")` i bezpośrednio przekazuje mu `about` w aktywnym locale, jako import, który bundler może śledzić i dzielić.
+**Z `@intlayer/next-intl`** binding jest słownikiem. Reguła treści zamienia `messages/en.json` w jeden słownik na każdy klucz najwyższego poziomu; kompilator ustala, który komponent wywołuje `useTranslations("about")`, i przekazuje mu `about` bezpośrednio, w aktywnym locale, jako import, który bundler może śledzić i dzielić.
 
 ```bash
 .
-├── intlayer.config.ts                # syncJSON({ source: ({ locale }) => `./messages/${locale}.json` })
+├── intlayer.config.ts                # content: { format: "next-intl" }
 ├── messages
 │   ├── en.json                       # unchanged, wciąż źródło prawdy
 │   └── fr.json
@@ -245,14 +245,13 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-Polecenie wykrywa `next-intl` i instaluje `intlayer`, `next-intlayer`, `@intlayer/next-intl` i `@intlayer/sync-json-plugin`. Zachowaj `next-intl` zainstalowany: jest to peer dependency adaptera i dostarcza typy.
+Polecenie wykrywa `next-intl` i instaluje `intlayer`, `next-intlayer` oraz `@intlayer/next-intl`. Pozostaw `next-intl` zainstalowany: jest peer dependency adaptera i dostarcza typy.
 
 </Step>
 <Step number={2} title="Wskaż Intlayer na twoje wiadomości">
 
 ```ts fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
@@ -263,13 +262,12 @@ const config: IntlayerConfig = {
     // "static" pakuje każdą locale; "dynamic" ładuje aktywną na żądanie
     importMode: "dynamic",
   },
-  plugins: [
-    syncJSON({
+  content: [
+    {
       // Placeholdery ICU: {name}, {count, plural, one {# item} other {# items}}
-      format: "icu",
-      source: ({ locale }) => `./messages/${locale}.json`,
-      location: "messages",
-    }),
+      format: "next-intl",
+      content: ({ locale }) => `./messages/${locale}.json`,
+    },
   ],
 };
 

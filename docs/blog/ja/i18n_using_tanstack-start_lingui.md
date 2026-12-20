@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 9
 title: "Lingui を使用した TanStack Start の i18n：2026年完全セットアップガイド"
 description: "Lingui を使用して TanStack Start アプリを多言語化：マクロ、PO カタログ、SSR、ロケールルーティング、hreflang、サイトマップ、robots.txt、さらに実際のバンドルサイズベンチマークデータ。"
@@ -940,22 +940,22 @@ export const Route = createFileRoute("/{-$locale}/$")({
 - [`@intlayer/lingui`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/compat/lingui.md)
 
 ```bash packageManager="npm"
-npm install @intlayer/lingui intlayer @intlayer/sync-json-plugin
+npm install @intlayer/lingui intlayer
 npx intlayer init
 ```
 
 ```bash packageManager="pnpm"
-pnpm add @intlayer/lingui intlayer @intlayer/sync-json-plugin
+pnpm add @intlayer/lingui intlayer
 pnpm intlayer init
 ```
 
 ```bash packageManager="yarn"
-yarn add @intlayer/lingui intlayer @intlayer/sync-json-plugin
+yarn add @intlayer/lingui intlayer
 yarn intlayer init
 ```
 
 ```bash packageManager="bun"
-bun add @intlayer/lingui intlayer @intlayer/sync-json-plugin
+bun add @intlayer/lingui intlayer
 bunx intlayer init
 ```
 
@@ -979,10 +979,10 @@ export default defineConfig({
 });
 ```
 
-カタログは [JSON 同期プラグイン](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/plugins/sync-json.md)（JSON カタログ）または [PO 同期プラグイン](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/plugins/sync-po.md)（PO カタログ）と同期されます。詳細なセットアップについては [Lingui 互換ガイド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/compat/lingui.md)を、詳細な比較については [Lingui vs @intlayer/lingui](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/lingui_vs_intlayer-lingui.md) をご覧ください。
+カタログは[コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)（JSON カタログ）または[コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)（PO カタログ）で同期されます。完全なセットアップは [Lingui 互換ガイド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/compat/lingui.md)、比較は [Lingui vs @intlayer/lingui](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/lingui_vs_intlayer-lingui.md) を参照してください。
 
-- [JSON 同期プラグイン](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/plugins/sync-json.md)
-- [PO 同期プラグイン](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/plugins/sync-po.md)
+- [コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)
+- [コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)
 - [Lingui 互換ガイド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/compat/lingui.md)
 - [Lingui vs @intlayer/lingui](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/lingui_vs_intlayer-lingui.md)
 
@@ -992,7 +992,7 @@ export default defineConfig({
 Lingui はメッセージを抽出しますが、何十ものカタログを手作業で入力することに多くの時間が費やされます。Intlayer は**無料**かつ**オープンソース**であり、そのツール群は Lingui と併用して動作します：
 
 - 独自の API キーとプロバイダーを使用した **AI 翻訳**。[自動入力](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/autoFill.md)および [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/index.md) をご覧ください。
-- [PO 同期プラグイン](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/plugins/sync-po.md)により **PO ファイルを信頼できる唯一の情報源（SSOT）として維持**。
+- [コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)で **PO ファイルを信頼できる情報源として維持**します。
 - CI での**未翻訳メッセージのテスト**。[翻訳のテスト](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/testing.md)をご覧ください。
 - [scan コマンド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/scan.md)により**デプロイされたサイトを監査**し、欠落している `hreflang`、誤った canonical、ロケール混入を検出。
 

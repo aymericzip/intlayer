@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 9
 title: "Next.js 16 i18n với Lingui: Hướng dẫn thiết lập App Router"
 description: "Thiết lập Lingui trong Next.js 16 App Router: Server Components, SWC macros, định tuyến proxy, generateMetadata, hreflang, sitemap và robots.txt, kèm dữ liệu benchmark."
@@ -1066,7 +1066,7 @@ Như bảng benchmark đã chỉ ra, adapter giúp giảm kích thước runtime
 Lingui hỗ trợ trích xuất thông điệp, nhưng việc dịch thủ công hàng chục catalog là công đoạn tiêu tốn nhiều thời gian nhất. Intlayer là giải pháp **miễn phí** và **mã nguồn mở**, cung cấp các công cụ hoạt động song song cùng Lingui:
 
 - **Dịch bằng AI** với API key và nhà cung cấp của chính bạn. Xem [tự động điền (auto fill)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/autoFill.md) và [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/index.md).
-- **Giữ các tệp PO** làm nguồn chân lý duy nhất với [plugin sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/plugins/sync-po.md).
+- **Giữ các file PO của bạn** làm nguồn sự thật thông qua [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md).
 - **Kiểm tra bản dịch bị thiếu** trong CI. Xem [kiểm thử bản dịch](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/testing.md).
 - **Kiểm tra website đã triển khai** để phát hiện thiếu `hreflang`, sai canonical và rò rỉ ngôn ngữ với [lệnh scan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/scan.md).
 

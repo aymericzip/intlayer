@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-09
+updatedAt: 2026-12-19
 priority: 7
 title: "Migrasi dari next-i18next ke Intlayer"
 description: "Migrasikan aplikasi Next.js dari next-i18next ke Intlayer langkah demi langkah, dimulai dengan adaptor @intlayer/next-i18next agar tidak ada yang rusak."
@@ -20,6 +20,9 @@ slugs:
   - migration
   - next-i18next
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Membaca file pesan dengan aturan konten sebagai ganti plugin `syncJSON` / `syncPO`"
   - version: 9.0.0
     date: 2026-06-05
     changes: "Init history"
@@ -119,9 +122,9 @@ bunx intlayer init --interactive
 
 Perintah ini mendeteksi `next-i18next` dan menghubungkan Intlayer di belakangnya, tanpa mengubah komponen Anda:
 
-- menginstal Intlayer, adapter `@intlayer/next-i18next`, `@intlayer/react-i18next`, dan `@intlayer/i18next`, dan plugin `syncJSON`
+- menginstal Intlayer dan adapter `@intlayer/next-i18next`, `@intlayer/react-i18next`, dan `@intlayer/i18next`
 - memindahkan `next-i18next` ke `devDependencies`, karena adapter menggantikan posisinya di bundle
-- membuat `intlayer.config.ts` dengan plugin `syncJSON` yang mengarah ke file pesan Anda yang sudah ada
+- membuat `intlayer.config.ts` dengan [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md) yang mengarah ke file pesan Anda yang sudah ada
 - membungkus `next.config.ts` dengan plugin adapter
 - tidak mengubah route, provider, dan layout Anda
 
@@ -141,19 +144,19 @@ Jika Anda menjalankan `init`, langkah 2 hingga 4 sudah selesai: periksa file yan
 Pasang paket inti Intlayer dan adapter kompatibilitas:
 
 ```bash packageManager="npm"
-npm install intlayer next-intlayer react-intlayer @intlayer/next-i18next @intlayer/react-i18next @intlayer/i18next @intlayer/sync-json-plugin
+npm install intlayer next-intlayer react-intlayer @intlayer/next-i18next @intlayer/react-i18next @intlayer/i18next
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer next-intlayer react-intlayer @intlayer/next-i18next @intlayer/react-i18next @intlayer/i18next @intlayer/sync-json-plugin
+pnpm add intlayer next-intlayer react-intlayer @intlayer/next-i18next @intlayer/react-i18next @intlayer/i18next
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer next-intlayer react-intlayer @intlayer/next-i18next @intlayer/react-i18next @intlayer/i18next @intlayer/sync-json-plugin
+yarn add intlayer next-intlayer react-intlayer @intlayer/next-i18next @intlayer/react-i18next @intlayer/i18next
 ```
 
 ```bash packageManager="bun"
-bun add intlayer next-intlayer react-intlayer @intlayer/next-i18next @intlayer/react-i18next @intlayer/i18next @intlayer/sync-json-plugin
+bun add intlayer next-intlayer react-intlayer @intlayer/next-i18next @intlayer/react-i18next @intlayer/i18next
 ```
 
 > Anda dapat dengan aman menyimpan `next-i18next`, `react-i18next`, dan `i18next` yang terinstal selama migrasi, meskipun Anda akan menghapusnya setelah dialias.
@@ -161,11 +164,10 @@ bun add intlayer next-intlayer react-intlayer @intlayer/next-i18next @intlayer/r
 </Step>
 <Step number={3} title="Configure Intlayer">
 
-Perintah `intlayer init` membuat file `intlayer.config.ts` pemula. Perbarui untuk mencocokkan lokal yang ada dan arahkan plugin `syncJSON` ke file pesan `next-i18next` Anda (biasanya di dalam `public/locales`):
+Perintah `intlayer init` membuat `intlayer.config.ts` awal. Perbarui agar sesuai dengan locale Anda yang ada dan arahkan aturan konten ke file pesan `next-i18next` Anda (biasanya di `public/locales`):
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
@@ -177,20 +179,19 @@ const config: IntlayerConfig = {
     ],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncJSON({
+  content: [
+    {
       // cocok dengan sintaks placeholder i18next: {{name}}
       format: "i18next",
-      source: ({ key, locale }) => `./public/locales/${locale}/${key}.json`,
-      location: "public/locales",
-    }),
+      content: ({ key, locale }) => `./public/locales/${locale}/${key}.json`,
+    },
   ],
 };
 
 export default config;
 ```
 
-> **`source`** memetakan lokal dan namespace (`key`) ke jalur file JSON-nya. **`location`** memberi tahu pengawas Intlayer folder mana yang akan dipantau untuk perubahan. Opsi `format: 'i18next'` memastikan placeholder diurai dengan benar untuk `next-i18next`.
+> **`content`** memetakan locale dan namespace (`key`) ke path file JSON-nya dari root proyek. Intlayer memantau file-file ini selama development. Opsi `format: 'i18next'` memastikan placeholder `next-i18next` di-parse dengan benar.
 
 </Step>
 <Step number={4} title="Update Next.js Configuration">
@@ -286,25 +287,23 @@ Tambahkan konfigurasi AI ke `intlayer.config.ts`:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncJSON({
-      format: "i18next",
-      source: ({ key, locale }) => `./public/locales/${locale}/${key}.json`,
-      location: "public/locales",
-    }),
-  ],
   ai: {
     apiKey: process.env.OPENAI_API_KEY,
     // provider: "openai",     // default
     // model: "gpt-5.6-terra",   // default
   },
+  content: [
+    {
+      format: "i18next",
+      content: ({ key, locale }) => `./public/locales/${locale}/${key}.json`,
+    },
+  ],
 };
 
 export default config;
@@ -322,11 +321,11 @@ export default config;
 
 Setelah adapter kompatibilitas sudah diterapkan, boilerplate `next-i18next` berikut dapat dihapus:
 
-| File / pola                                     | Mengapa sudah tidak diperlukan                                                                                                                            |
-| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `next-i18next.config.js`                        | Intlayer menangani routing, loading kamus, dan locale default secara internal berdasarkan `intlayer.config.ts`.                                           |
-| `next-i18next` dari `package.json`              | Sepenuhnya digantikan oleh `@intlayer/next-i18next` dan aliasing.                                                                                         |
-| JSON language bundles (`public/locales/*.json`) | JSON bundles hanya diperlukan jika Anda masih menggunakan plugin `syncJSON`. Setelah Anda migrasi ke file `.content.ts` Anda dapat menghapus folder JSON. |
+| File / pola                                     | Mengapa sudah tidak diperlukan                                                                                                                 |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `next-i18next.config.js`                        | Intlayer menangani routing, loading kamus, dan locale default secara internal berdasarkan `intlayer.config.ts`.                                |
+| `next-i18next` dari `package.json`              | Sepenuhnya digantikan oleh `@intlayer/next-i18next` dan aliasing.                                                                              |
+| JSON language bundles (`public/locales/*.json`) | Anda hanya memerlukan bundle JSON selama aturan konten membacanya. Setelah bermigrasi ke file `.content.ts`, Anda dapat menghapus folder JSON. |
 
 Ketika Anda siap untuk melangkah lebih jauh, Intlayer **secara otomatis menemukan semua file `.content.ts` dan `.content.json` di mana pun dalam codebase Anda** (secara default, di mana pun di dalam `./src`). Anda dapat menempatkan file `my-component.content.ts` tepat di sebelah `MyComponent.tsx` Anda dan Intlayer akan mengambilnya pada waktu build tanpa konfigurasi tambahan, tidak ada imports, registrasi, atau file index terpusat yang diperlukan. Ini membuat co-locating terjemahan dengan halaman dan komponen sepenuhnya tanpa hambatan.
 

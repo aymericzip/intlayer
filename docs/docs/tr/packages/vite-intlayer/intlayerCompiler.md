@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-06-25
+updatedAt: 2026-12-19
 priority: 5
 title: intlayerCompiler Vite Eklenti Dokümantasyonu | vite-intlayer
 description: Bileşen dosyalarından satır içi Intlayer içerik bildirimlerini ayıklayan ve bunları derleme/dönüştürme zamanında sözlük JSON dosyalarına yazan Vite eklentisi.
@@ -19,6 +19,12 @@ slugs:
   - vite-intlayer
   - intlayerCompiler
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Çıkarılan içeriği içerik kurallarının gösterdiği yere yazma"
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "`contentDir` ve `compiler.output` yerine içerik kurallarını kullanın"
   - version: 9.0.0
     date: 2026-06-25
     changes: "intlayer() içine dahil edildi; dokümantasyon başlatıldı"
@@ -29,7 +35,7 @@ author: aymericzip
 
 `intlayerCompiler`, bileşen kaynak dosyalarını **satır içi Intlayer içerik bildirimleri** (ayrı bir `.content.ts` dosyası yerine doğrudan bir bileşen içinde tanımlanan içerikler) için tarayan ve bunları dönüştürme aşamasında sözlük JSON dosyalarına yazan bir Vite eklentisidir.
 
-> **Intlayer v9'dan beri** `intlayerCompiler`, Intlayer yapılandırmanızda hem `compiler.enabled` değeri `true` hem de `compiler.output` ayarlandığında ana [`intlayer()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/vite-intlayer/intlayer.md) eklentisine otomatik olarak dahil edilir. Yalnızca derleyiciye özel yapılandırma üzerinde tam kontrol sahibi olmak istediğinizde bunu ayrıca kaydetmeniz gerekir.
+> **Intlayer v9'dan beri**, Intlayer yapılandırmasında `compiler.enabled` `true` olduğunda `intlayerCompiler` ana [`intlayer()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/vite-intlayer/intlayer.md) eklentisine otomatik olarak dahil edilir. Yalnızca compiler'a özgü ayarlar üzerinde tam kontrol istiyorsanız ayrıca kaydetmeniz gerekir.
 
 - [`intlayer()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/vite-intlayer/intlayer.md)
 
@@ -45,7 +51,6 @@ import { defineConfig } from "intlayer";
 export default defineConfig({
   compiler: {
     enabled: true,
-    output: "./src/dictionaries", // ayıklanan sözlüklerin yazılacağı yer
   },
 });
 ```
@@ -99,7 +104,7 @@ intlayerCompiler({
 `compiler.filesList` ile eşleşen her kaynak dosya için derleyici eklentisi:
 
 1. Dosya içeriğini `@intlayer/babel` paketindeki `extractContent` işlevine iletir.
-2. Bulunan her bildirim için `onExtract` işlevini çağırır ve bu işlev, ortaya çıkan sözlük JSON dosyasını `compiler.output` yoluna yazar.
+2. Bulunan her bildirim için `onExtract` çağırır; bu, içeriği bileşenin [içerik kurallarının](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) seçtiği dosyaya yazar.
 3. Satır içi bildirimlerin standart `useIntlayer('key')` / `getIntlayer('key')` çağrılarıyla değiştirildiği dönüştürülmüş kaynak kodu döndürür.
 
 Desteklenen dosya türleri: `.ts`, `.tsx`, `.js`, `.jsx`, `.vue`, `.svelte`, `.astro`.

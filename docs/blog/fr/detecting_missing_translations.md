@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-09-02
+updatedAt: 2026-12-19
 priority: 8
 title: "Comment détecter les traductions manquantes avant vos utilisateurs"
 description: Les traductions manquantes échouent en silence. Pourquoi le fallback les dissimule, les quatre niveaux de détection efficaces et comment bloquer un build sur une clé non traduite.
@@ -29,24 +29,23 @@ Une traduction manquante ne déclenche presque jamais d'erreur explicite. Selon 
 
 Rien ici n'est spécifique à une stack particulière. Les niveaux de détection décrits ci-dessous fonctionnent de manière identique sur i18next, react-i18next, next-intl, react-intl, vue-i18n, next-translate ou Lingui, car ils résolvent tous les clés et échouent selon la même logique.
 
-L'outillage est tout aussi portable. Si vos messages sont aujourd'hui stockés dans des catalogues JSON, le [plugin Sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/plugins/sync-json.md) connecte Intlayer à ces fichiers, vous permettant d'utiliser les commandes d'audit, de remplissage et de test sans déplacer vos contenus ni modifier un seul import :
+L'outillage est portable, lui aussi. Si vos messages sont aujourd'hui dans des catalogues JSON, les [règles de contenu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/content_rules.md) pointent Intlayer vers ces fichiers : vous obtenez les commandes d'audit, de fill et de test sans déplacer votre contenu ni changer un seul import :
 
 ```ts fileName="intlayer.config.ts"
-import { syncJSON } from "@intlayer/sync-json-plugin";
-
 const config = {
-  plugins: [
-    syncJSON({
-      source: ({ key, locale }) => `./locales/${locale}/${key}.json`,
-      format: "i18next", // ou "icu" pour next-intl / react-intl
-    }),
+  content: [
+    {
+      content: ({ key, locale }) => `./locales/${locale}/${key}.json`,
+      // ou "icu" pour next-intl / react-intl
+      format: "i18next",
+    },
   ],
 };
 
 export default config;
 ```
 
-- [plugin Sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/plugins/sync-json.md)
+- [Règles de contenu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/content_rules.md)
 
 Si vous souhaitez également conserver votre API runtime inchangée, les [adaptateurs de compatibilité](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/compat/index.md) créent des alias pour `useTranslation`, `$t` et leurs équivalents au niveau du bundler. Quoi qu'il en soit, considérez les commandes ci-dessous comme une mise en œuvre concrète du principe, et non comme une obligation technique.
 

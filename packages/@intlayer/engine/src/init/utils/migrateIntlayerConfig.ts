@@ -5,12 +5,20 @@ import {
 } from '@intlayer/config/node';
 import * as recast from 'recast';
 import { typescriptParser } from '../../utils/babelParser';
+import {
+  findProperty,
+  getPropertyName,
+  type ObjectExpression,
+} from './configObjectProperties';
 import { genericRecastVisit } from './configObjectVisitor';
+import {
+  type ContentMigrationReport,
+  type MigrateContentRulesOptions,
+  migrateContentRules,
+  removeUnusedPluginImports,
+} from './migrateContentRules';
 
 const { builders: b, namedTypes: n } = recast.types;
-
-type ObjectExpression = recast.types.namedTypes.ObjectExpression;
-type ObjectMember = ObjectExpression['properties'][number];
 
 /** A v9 key moved by the migration, as `editor.clientId` → `auth.clientId`. */
 export type MovedConfigurationKey = {
@@ -29,7 +37,16 @@ export type MigrateIntlayerConfigResult = {
   content: string;
   movedKeys: MovedConfigurationKey[];
   skippedKeys: SkippedConfigurationKey[];
+  /** What to check or do by hand once the file is migrated. */
+  notes: string[];
+  /** Packages of sync plugins the file no longer imports. */
+  removedPackages: string[];
 };
+
+export type MigrateIntlayerConfigOptions = Pick<
+  MigrateContentRulesOptions,
+  'installedPackages' | 'declarationFormat'
+>;
 
 /** Order of the sections created by the migration, around `editor`. */
 const SECTION_ORDER: MovedEditorKeySection[] = [
@@ -41,33 +58,6 @@ const SECTION_ORDER: MovedEditorKeySection[] = [
 
 /** Prefix turning a JSON configuration into a parsable module. */
 const JSON_MODULE_PREFIX = 'export default ';
-
-/**
- * Name of a property key (`clientId`, `'clientId'`), or `undefined` for a
- * computed key or a spread element.
- */
-const getPropertyName = (property: ObjectMember): string | undefined => {
-  if (!('key' in property) || ('computed' in property && property.computed)) {
-    return undefined;
-  }
-
-  const { key } = property;
-
-  if (n.Identifier.check(key)) return key.name;
-  if (n.StringLiteral.check(key)) return key.value;
-  if (n.Literal.check(key) && typeof key.value === 'string') return key.value;
-
-  return undefined;
-};
-
-/** Finds a property of an object literal by key name. */
-const findProperty = (
-  objectExpression: ObjectExpression,
-  name: string
-): ObjectMember | undefined =>
-  objectExpression.properties.find(
-    (property) => getPropertyName(property) === name
-  );
 
 /**
  * Returns the object literal of a section, creating it next to the other
@@ -284,8 +274,10 @@ const removeInsertedBlankLines = (source: string, output: string): string => {
 
 /**
  * Migrates an Intlayer configuration file from v9 to v10: moves the keys of
- * `editor` that now live in `auth`, `cms` and `liveSync`, and renames
- * `editor.editorURL` to `editor.url`.
+ * `editor` that now live in `auth`, `cms` and `liveSync`, renames
+ * `editor.editorURL` to `editor.url`, and turns `content`, `compiler.output`,
+ * `dictionary.fill` and the sync plugins into content rules. Running it again
+ * changes nothing.
  *
  * The file is edited in place through its syntax tree, not regenerated: values
  * keep their source (`process.env.INTLAYER_CLIENT_SECRET` stays a reference,
@@ -298,36 +290,84 @@ const removeInsertedBlankLines = (source: string, output: string): string => {
  */
 export const migrateIntlayerConfig = (
   content: string,
-  extension: string
+  extension: string,
+  options: MigrateIntlayerConfigOptions = {}
 ): MigrateIntlayerConfigResult => {
   const isJSON = /^json[c5]?$/.test(extension);
-  const result: MigrateIntlayerConfigResult = {
+  const result: MigrateIntlayerConfigResult & ContentMigrationReport = {
     content,
     movedKeys: [],
     skippedKeys: [],
+    notes: [],
+    removedPackages: [],
+    removedPluginFunctions: new Set(),
   };
 
   const source = isJSON ? `${JSON_MODULE_PREFIX}${content}` : content;
   const ast = recast.parse(source, { parser: typescriptParser });
 
+  let hasConfigObject = false;
+
   genericRecastVisit(ast, (configObject) => {
     if (n.ObjectExpression.check(configObject)) {
+      hasConfigObject = true;
       migrateConfigObject(configObject, isJSON, result);
+      migrateContentRules(
+        configObject,
+        {
+          ...options,
+          isJSON,
+          isTypeScript: /^[mc]?tsx?$/.test(extension),
+        },
+        result
+      );
     }
   });
 
-  if (result.movedKeys.length === 0) return result;
+  if (!hasConfigObject) {
+    result.skippedKeys.push({
+      path: 'The configuration',
+      reason: 'the file does not export an object literal, migrate it by hand',
+    });
+  }
+
+  const { removedPluginFunctions, ...report } = result;
+
+  if (report.movedKeys.length === 0) return report;
+
+  report.removedPackages = removeUnusedPluginImports(
+    ast,
+    removedPluginFunctions
+  );
+
+  // Reprinted objects follow the indentation of the file: recast would guess
+  // it from every line, JSDoc ` * ` lines included
+  const indentation = source.match(/\n([ \t]+)[^\s*]/)?.[1] ?? '  ';
+  const indentationOptions: recast.Options = indentation.startsWith('\t')
+    ? { useTabs: true }
+    : { tabWidth: indentation.length };
 
   // Reprinted objects follow the trailing comma style of the file
   const printOptions: recast.Options = isJSON
-    ? { quote: 'double' }
-    : { trailingComma: /,\s*\n\s*[}\]]/.test(source) };
+    ? { quote: 'double', ...indentationOptions }
+    : {
+        ...indentationOptions,
+        trailingComma: /,\s*\n\s*[}\]]/.test(source),
+        // The strings created follow the quotes of the file
+        quote:
+          (source.match(/'/g)?.length ?? 0) >= (source.match(/"/g)?.length ?? 0)
+            ? 'single'
+            : 'double',
+      };
   const printed = removeInsertedBlankLines(
     source,
     recast.print(ast, printOptions).code
   );
 
-  result.content = isJSON ? printed.slice(JSON_MODULE_PREFIX.length) : printed;
+  report.content = isJSON
+    ? // Reprinted, the module statement gets a semicolon JSON cannot hold
+      printed.slice(JSON_MODULE_PREFIX.length).replace(/;(\s*)$/, '$1')
+    : printed;
 
-  return result;
+  return report;
 };

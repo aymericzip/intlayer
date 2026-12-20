@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-10-08
+updatedAt: 2026-12-19
 priority: 8
 title: "Как находить недостающие переводы раньше ваших пользователей"
 description: Ошибки отсутствия переводов происходят молча. Почему фолбэк маскирует их, какие четыре уровня обнаружения действительно работают и как ронять сборку на непереведенных ключах.
@@ -29,24 +29,23 @@ author: aymericzip
 
 Здесь нет привязки к какому-то одному стеку. Описанные ниже уровни обнаружения одинаково функционируют в i18next, react-i18next, next-intl, react-intl, vue-i18n, next-translate или Lingui, поскольку все они одинаково разрешают ключи и одинаково дают сбои.
 
-Инструменты также переносимы. Если ваши переводы сейчас хранятся в JSON-каталогах, [плагин Sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/plugins/sync-json.md) подключает Intlayer к этим файлам, предоставляя команды аудита, автозаполнения и тестирования без переноса контента и без изменения импортов:
+Инструменты тоже переносимы. Если ваши сообщения сейчас лежат в JSON-каталогах, [правила контента](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/content_rules.md) направляют Intlayer на эти файлы: вы получаете команды audit, fill и test, не перемещая контент и не меняя ни одного import:
 
 ```ts fileName="intlayer.config.ts"
-import { syncJSON } from "@intlayer/sync-json-plugin";
-
 const config = {
-  plugins: [
-    syncJSON({
-      source: ({ key, locale }) => `./locales/${locale}/${key}.json`,
-      format: "i18next", // или "icu" для next-intl / react-intl
-    }),
+  content: [
+    {
+      content: ({ key, locale }) => `./locales/${locale}/${key}.json`,
+      // или "icu" для next-intl / react-intl
+      format: "i18next",
+    },
   ],
 };
 
 export default config;
 ```
 
-- [плагин Sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/plugins/sync-json.md)
+- [Правила контента](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/content_rules.md)
 
 Если вы хотите сохранить привычный runtime API, [адаптеры совместимости](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/compat/index.md) создают псевдонимы для `useTranslation`, `$t` и других функций на уровне сборщика. В любом случае воспринимайте приведенные команды как наглядную реализацию концепции, а не жесткое требование.
 

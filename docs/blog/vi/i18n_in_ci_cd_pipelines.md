@@ -27,28 +27,27 @@ Dịch thuật thủ công không thể theo kịp tốc độ phát hành phầ
 
 ## Bạn không cần di chuyển mã nguồn để tự động hóa
 
-Các cấu trúc pipeline dưới đây hoàn toàn độc lập với thư viện, và công cụ cũng vậy. Nếu các thông điệp của bạn là các danh mục JSON cho i18next, next-intl, react-intl, vue-i18n hoặc next-translate, [plugin Sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/plugins/sync-json.md) sẽ đọc và ghi trực tiếp vào các file đó tại chỗ:
+Các mẫu pipeline dưới đây không phụ thuộc vào thư viện, công cụ cũng vậy. Nếu thông điệp của bạn nằm trong các catalog JSON cho i18next, next-intl, react-intl, vue-i18n hoặc next-translate, [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md) sẽ đọc và ghi các file đó tại chỗ:
 
 ```ts fileName="intlayer.config.ts"
-import { syncJSON } from "@intlayer/sync-json-plugin";
-
 const config = {
-  plugins: [
-    syncJSON({
-      source: ({ key, locale }) => `./locales/${locale}/${key}.json`,
-      format: "i18next", // hoặc "icu" cho next-intl / react-intl
-    }),
+  content: [
+    {
+      content: ({ key, locale }) => `./locales/${locale}/${key}.json`,
+      // hoặc "icu" cho next-intl / react-intl
+      format: "i18next",
+    },
   ],
 };
 
 export default config;
 ```
 
-- [plugin Sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/plugins/sync-json.md)
+- [Content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md)
 
-Ứng dụng của bạn vẫn tiếp tục import những gì nó vốn import. Các tác vụ CI sau đó sẽ tự động điền và kiểm tra các danh mục hiện có, và diff mà reviewer nhìn thấy chỉ là thay đổi trên `locales/fr/checkout.json`, không phải là một đợt di chuyển kiến trúc mã nguồn. Ngoài ra còn có [plugin Sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/plugins/sync-po.md) cho quy trình gettext và [adapter tương thích](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compat/index.md) nếu bạn muốn giữ nguyên runtime API.
+Ứng dụng của bạn vẫn import những gì nó đang import. Các job CI dưới đây điền và kiểm tra các catalog hiện có, và diff mà reviewer thấy là một thay đổi trong `locales/fr/checkout.json`, không phải một lần migration. [Content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md) cũng hỗ trợ workflow gettext, và [compat adapters](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compat/index.md) giữ nguyên runtime API nếu bạn cũng muốn điều đó.
 
-- [plugin Sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/plugins/sync-po.md)
+- [Content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md)
 - [adapter tương thích](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compat/index.md)
 
 ## Phân tách rào chắn kiểm tra (gate) khỏi quá trình điền dữ liệu (fill)

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-23
-updatedAt: 2026-12-12
+updatedAt: 2026-12-19
 priority: 9
 title: "Vite + Vanilla JS の i18n：翻訳の完全ガイド"
 description: "フレームワークなしの Vite アプリに Intlayer を導入：DOM を翻訳し、ロケールを切り替え、.content ファイルで型付きコンテンツを管理。"
@@ -20,6 +20,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-vite-vanilla-template
 applicationShowcase: https://intlayer-vite-vanilla.vercel.app
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "`contentDir` と `compiler.output` の代わりにコンテンツルールを使用"
   - version: 9.12.0
     date: 2026-12-12
     changes: "ローカライズされたリンクとナビゲーションに `localize` を使用"
@@ -361,7 +364,7 @@ export default appContent;
 }
 ```
 
-> コンテンツ宣言は、`contentDir` ディレクトリ（デフォルトは `./src`）に含まれ、コンテンツ宣言のファイル拡張子（デフォルトは `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}`）に一致していれば、アプリケーション内のどこにでも定義できます。
+> コンテンツ宣言はアプリケーションのどこにでも定義できます：プロジェクト内のすべての `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` ファイルが読み込まれます。検索する場所を制限するには、[コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)を使ってください。
 >
 > 詳細については、[コンテンツ宣言ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/content_file.md)を参照してください。
 
@@ -610,20 +613,10 @@ const config: IntlayerConfig = {
     enabled: true,
 
     /**
-     * 出力ファイルのパスを定義
-     */
-    output: ({ fileName, extension }) => `./${fileName}${extension}`,
-
-    /**
      * 変換後にコンポーネントを保存するかどうかを指定。
      * これにより、コンパイラを一度だけ実行してアプリを変換し、その後削除できます。
      */
     saveComponents: false,
-
-    /**
-     * 辞書キーの接頭辞
-     */
-    dictionaryKeyPrefix: "",
   },
 };
 

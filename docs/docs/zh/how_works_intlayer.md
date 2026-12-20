@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-12
-updatedAt: 2026-12-16
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer 的工作原理：架构概览"
 description: 了解Intlayer的内部运作方式。理解使Intlayer强大的架构和组件。
@@ -15,6 +15,9 @@ slugs:
   - concept
   - how-works-intlayer
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "消息文件通过内容规则读取，sync 插件已弃用"
   - version: 9.11.0
     date: 2026-12-12
     changes: "使用 `await getIntlayer` 取代已弃用的 `getIntlayerAsync`"
@@ -495,18 +498,7 @@ Intlayer 由多个包组成，每个包在翻译过程中都有特定的角色�
 
 插件需要添加到配置文件的 `plugins` 字段中。
 
-<Tabs group="plugins">
-  <Tab label="@intlayer/sync-json-plugin" value="sync-json-plugin">
-
-`@intlayer/sync-json-plugin` 包让 JSON 翻译文件与 Intlayer 字典保持同步。参见 [sync JSON 插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-json.md)。
-
-  </Tab>
-  <Tab label="@intlayer/sync-po-plugin" value="sync-po-plugin">
-
-`@intlayer/sync-po-plugin` 包对 gettext `.po` 文件执行相同的操作。参见 [sync PO 插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-po.md)。
-
-  </Tab>
-</Tabs>
+插件挂接在字典的 build 过程中。读取 JSON 或 PO 消息文件（next-intl、i18next、vue-i18n、react-intl、Lingui）不再需要插件：用[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)声明它们即可。`@intlayer/sync-json-plugin` 和 `@intlayer/sync-po-plugin` 包在 v10 中已弃用。
 
 ## 与我们的智能文档聊天
 

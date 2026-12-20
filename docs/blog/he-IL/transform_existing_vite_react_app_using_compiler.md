@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-11-03
+updatedAt: 2026-12-19
 priority: 8
 title: "הפיכת אפליקציית Vite + React קיימת לרב-לשונית"
 description: "הוסיפו i18n לאפליקציית Vite ו-React קיימת מבלי לשכתב אותה: חלצו מחרוזות מקודדות אוטומטית, תרגמו אותן באמצעות AI ושמרו על גודל חבילה קטן."
@@ -367,7 +367,7 @@ Intlayer משתמשת בהגדרות מילון לפי-רכיב ובאופטימ
 </Question>
 <Question title="האם ניתן להגר מ-react-i18next או react-intl מבלי לשכתב את הרכיבים שלי?">
 
-כן. Intlayer מספקת מתאמי תאימות (adapters) עבור `react-i18next` ו-`react-intl`, וכן פלאגינים לסנכרון קובצי תרגום JSON קיימים (`sync-json`).
+כן. Intlayer מספק מתאמי תאימות ל-`react-i18next` ול-`react-intl`, וכללי תוכן שקוראים את קבצי תרגום ה-JSON הקיימים שלכם.
 
 </Question>
 

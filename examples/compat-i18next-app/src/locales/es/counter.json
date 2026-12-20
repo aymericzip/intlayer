@@ -1,0 +1,5 @@
+{
+  "clicks_zero": "Haz clic para contar",
+  "clicks_one": "Pulsado {{count}} vez",
+  "clicks_other": "Pulsado {{count}} veces"
+}

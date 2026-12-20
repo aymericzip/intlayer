@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 9
 title: "i18n TanStack Start dengan Lingui: Panduan Pengaturan Lengkap 2026"
 description: "Terjemahkan aplikasi TanStack Start Anda dengan Lingui: makro, katalog PO, SSR, perutean lokal, hreflang, sitemap dan robots.txt, serta data benchmark ukuran bundle nyata."
@@ -943,22 +943,22 @@ Adaptor kompatibilitas [`@intlayer/lingui`](https://github.com/aymericzip/intlay
 - [`@intlayer/lingui`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compat/lingui.md)
 
 ```bash packageManager="npm"
-npm install @intlayer/lingui intlayer @intlayer/sync-json-plugin
+npm install @intlayer/lingui intlayer
 npx intlayer init
 ```
 
 ```bash packageManager="pnpm"
-pnpm add @intlayer/lingui intlayer @intlayer/sync-json-plugin
+pnpm add @intlayer/lingui intlayer
 pnpm intlayer init
 ```
 
 ```bash packageManager="yarn"
-yarn add @intlayer/lingui intlayer @intlayer/sync-json-plugin
+yarn add @intlayer/lingui intlayer
 yarn intlayer init
 ```
 
 ```bash packageManager="bun"
-bun add @intlayer/lingui intlayer @intlayer/sync-json-plugin
+bun add @intlayer/lingui intlayer
 bunx intlayer init
 ```
 
@@ -982,10 +982,10 @@ export default defineConfig({
 });
 ```
 
-Katalog disinkronkan dengan [plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/plugins/sync-json.md) (katalog JSON) atau [plugin sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/plugins/sync-po.md) (katalog PO). Lihat konfigurasi lengkapnya di [panduan kompatibilitas Lingui](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compat/lingui.md), dan perbandingan berdampingan di [Lingui vs @intlayer/lingui](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/lingui_vs_intlayer-lingui.md).
+Katalog disinkronkan melalui [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md) (katalog JSON) atau [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md) (katalog PO). Lihat [panduan kompatibilitas Lingui](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compat/lingui.md) untuk pengaturan lengkap dan [Lingui vs @intlayer/lingui](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/lingui_vs_intlayer-lingui.md) untuk perbandingan berdampingan.
 
-- [plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/plugins/sync-json.md)
-- [plugin sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/plugins/sync-po.md)
+- [Aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md)
+- [Aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md)
 - [panduan kompatibilitas Lingui](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compat/lingui.md)
 - [Lingui vs @intlayer/lingui](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/lingui_vs_intlayer-lingui.md)
 
@@ -995,7 +995,7 @@ Katalog disinkronkan dengan [plugin sync JSON](https://github.com/aymericzip/int
 Lingui mengekstrak pesan, tetapi mengisi puluhan katalog secara manual adalah hal yang memakan sebagian besar waktu. Intlayer bersifat **gratis** dan **open source**, dan perkakasnya bekerja berdampingan dengan Lingui:
 
 - **Terjemahkan dengan AI** menggunakan kunci API dan penyedia Anda sendiri. Lihat [auto fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/autoFill.md) dan [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/index.md).
-- **Pertahankan file PO Anda** sebagai sumber kebenaran (source of truth) dengan [plugin sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/plugins/sync-po.md).
+- **Pertahankan file PO Anda** sebagai sumber kebenaran melalui [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md).
 - **Uji terjemahan yang hilang** di CI. Lihat [menguji terjemahan Anda](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/testing.md).
 - **Audit situs Anda yang telah di-deploy** untuk memeriksa `hreflang` yang hilang, kanonikal yang salah, dan kebocoran lokal dengan [perintah scan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/scan.md).
 

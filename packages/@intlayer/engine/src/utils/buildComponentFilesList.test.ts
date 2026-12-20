@@ -4,7 +4,10 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { TRAVERSE_PATTERN } from '@intlayer/config/defaultValues';
 import type { IntlayerConfig } from '@intlayer/types/config';
-import { buildComponentFilesList } from './buildComponentFilesList';
+import {
+  buildComponentFilesList,
+  buildExtractableFilesList,
+} from './buildComponentFilesList';
 
 const createFile = async (filePath: string): Promise<void> => {
   await mkdir(dirname(filePath), { recursive: true });
@@ -14,9 +17,7 @@ const createFile = async (filePath: string): Promise<void> => {
 const createConfig = (baseDir: string, codeDir: string[]): IntlayerConfig =>
   ({
     system: { baseDir },
-    build: { traversePattern: TRAVERSE_PATTERN },
-    compiler: { transformPattern: [] },
-    content: { codeDir, fileExtensions: ['.content.ts'] },
+    build: { traversePattern: TRAVERSE_PATTERN, codeDir },
   }) as unknown as IntlayerConfig;
 
 describe('buildComponentFilesList', () => {
@@ -67,5 +68,34 @@ describe('buildComponentFilesList', () => {
       join(baseDir, 'dist/esm/node_modules/dep/index.mjs')
     );
     expect(files).toContain(join(baseDir, 'dist/esm/Button.mjs'));
+  });
+
+  it.each(['out', '.next', '.angular', '.open-next'])(
+    'skips the build output %s',
+    async (directory) => {
+      await createFile(join(baseDir, directory, 'page.js'));
+
+      expect(buildComponentFilesList(createConfig(baseDir, []))).toEqual([
+        join(baseDir, 'src/App.tsx'),
+      ]);
+    }
+  );
+
+  it('does not extract from what `excludedPath` leaves out', async () => {
+    await createFile(join(baseDir, 'src/legacy/Old.tsx'));
+    const configuration = createConfig(baseDir, [
+      baseDir,
+      join(baseDir, 'dist/esm'),
+    ]);
+    configuration.build.excludedPath = ['**/dist/**', 'src/legacy/**'];
+
+    // Still read, to know which content is used
+    expect(buildComponentFilesList(configuration)).toContain(
+      join(baseDir, 'src/legacy/Old.tsx')
+    );
+    expect(buildExtractableFilesList(configuration).sort()).toEqual([
+      join(baseDir, 'dist/esm/Button.mjs'),
+      join(baseDir, 'src/App.tsx'),
+    ]);
   });
 });

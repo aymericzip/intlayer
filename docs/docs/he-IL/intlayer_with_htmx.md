@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-29
-updatedAt: 2026-11-03
+updatedAt: 2026-12-19
 priority: 9
 title: "htmx i18n - מדריך מלא לתרגום האפליקציה שלך"
 description: "הגדירו את Intlayer עם htmx: רנדרו מקטעי (fragments) של HTML מתורגמים בשרת, זהו את השפה לכל בקשה והחליפו שפות ללא צורך ב-SPA."
@@ -17,6 +17,9 @@ slugs:
   - environment
   - htmx
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "שימוש בכללי תוכן במקום `contentDir` ו-`compiler.output`"
   - version: 9.4.1
     date: 2026-08-29
     changes: "היסטוריה ראשונית"
@@ -218,7 +221,7 @@ const appContent = {
 export default appContent;
 ```
 
-> הצהרות תוכן יכולות להימצא בכל מקום תחת `contentDir` (כברירת מחדל `./src`) ולהתאים לסיומת `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}`. ראו את [תיעוד הצהרת התוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/content_file.md).
+> הצהרות תוכן יכולות להיות בכל מקום באפליקציה: כל קבצי `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` נקראים. ראו את [תיעוד הצהרת התוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/content_file.md).
 
 - [תיעוד הצהרת התוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/content_file.md)
 

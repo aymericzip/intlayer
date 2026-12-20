@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 9
 title: "TanStack Start i18n với Paraglide JS: Hướng dẫn thiết lập 2026"
 description: "Dịch ứng dụng TanStack Start của bạn với Paraglide JS: chiến lược URL, router rewrite, SSR middleware, hreflang, sitemap và robots.txt, cùng dữ liệu benchmark thực tế."
@@ -858,7 +858,7 @@ Xem [Intlayer có nhẹ hơn Paraglide không?](https://github.com/aymericzip/in
 Paraglide giúp hiển thị các bản dịch, nhưng nó không hỗ trợ bạn **tạo** chúng. Intlayer là **miễn phí** và **mã nguồn mở**, cùng bộ công cụ hữu ích ngay cả trong dự án Paraglide:
 
 - **Dịch bằng AI** sử dụng API key và nhà cung cấp của riêng bạn. Xem [tự động điền (auto fill)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/autoFill.md) và [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/index.md).
-- **Giữ các tệp JSON của bạn** làm nguồn chân lý với [plugin đồng bộ JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/plugins/sync-json.md).
+- **Giữ các file JSON của bạn** làm nguồn sự thật thông qua [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md).
 - **Kiểm tra các bản dịch bị thiếu** trong quy trình CI. Xem [kiểm thử bản dịch của bạn](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/testing.md).
 - **Quét trang web đã triển khai của bạn** để phát hiện các thẻ `hreflang` bị thiếu, canonical sai và rò rỉ ngôn ngữ với [lệnh scan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/scan.md).
 
@@ -903,9 +903,9 @@ Các **thông điệp (messages)** không sử dụng sẽ bị loại bỏ khi 
 </Question>
 <Question title="Tôi có thể chuyển đổi từ Paraglide sang Intlayer không?">
 
-Có. Cả hai đều dựa trên trình biên dịch (compiler-based), nên mô hình tư duy rất tương đồng. Hãy giữ các tệp JSON của bạn với [plugin đồng bộ JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/plugins/sync-json.md), sau đó thay thế các lệnh gọi `m.key()` bằng `useIntlayer`, từng trang một. Xem [Hướng dẫn Intlayer cho TanStack Start](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_with_tanstack.md).
+Có. Cả hai đều dựa trên compiler, nên mô hình tư duy tương tự. Giữ các file JSON qua [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md), sau đó thay các lời gọi `m.key()` bằng `useIntlayer` theo từng trang. Xem [hướng dẫn Intlayer TanStack Start](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_with_tanstack.md).
 
-- [plugin đồng bộ JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/plugins/sync-json.md)
+- [Content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md)
 - [Hướng dẫn Intlayer cho TanStack Start](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_with_tanstack.md)
 
 </Question>

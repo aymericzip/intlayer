@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-23
-updatedAt: 2026-12-09
+updatedAt: 2026-12-19
 priority: 9
 title: "Elysia i18n - Uygulamanızı çevirmek için eksiksiz kılavuz"
 description: "Elysia'da Intlayer kurulumu: eklentiyle her istekte locale algılama, API yanıtlarını çevirme ve Bun üzerinde tipli içerik."
@@ -17,6 +17,9 @@ slugs:
   - elysia
 applicationTemplate: https://github.com/aymericzip/intlayer-elysia-template
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "`contentDir` ve `compiler.output` yerine içerik kurallarını kullanın"
   - version: 9.4.0
     date: 2026-08-24
     changes: "Kılavuzu Elysia şablonuyla hizalar (context tipleme, Bun kurulumu, scriptler)"
@@ -172,7 +175,7 @@ export default indexContent;
 }
 ```
 
-> İçerik bildirimleriniz, `contentDir` dizinine dahil oldukları sürece (varsayılan olarak `./src`) uygulamanızın herhangi bir yerinde tanımlanabilir. Ve içerik bildirimi dosya uzantısıyla eşleşmelidir (varsayılan olarak `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}`).
+> İçerik bildirimleriniz uygulamanızın herhangi bir yerinde tanımlanabilir: projedeki tüm `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` dosyaları okunur. Nerede aranacaklarını sınırlamak için [içerik kurallarını](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) kullanın.
 
 > Daha fazla ayrıntı için [içerik bildirimi belgelerine](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/content_file.md) bakın.
 

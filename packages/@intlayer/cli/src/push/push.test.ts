@@ -135,6 +135,35 @@ describe('push local declarations', () => {
     expect(existsSync(join(baseDir, 'about.content.json'))).toBe(true);
   });
 
+  it('pushes the dictionaries of a message file, the file left as is', async () => {
+    const config = getConfiguration(options().configOptions);
+    const source = '{ "hero": { "title": "Hi {name}" } }\n';
+    await mkdir(join(baseDir, 'messages'), { recursive: true });
+    await writeFile(join(baseDir, 'messages/en.json'), source);
+    const hero: Dictionary = {
+      key: 'hero',
+      locale: 'en',
+      location: 'hybrid',
+      filePath: 'messages/en.json',
+      localId: 'hero::local::messages/en.json',
+      content: { title: 'Hi' },
+    };
+    await writeFile(
+      join(config.system.unmergedDictionariesDir, 'hero.json'),
+      JSON.stringify([hero])
+    );
+
+    await push({ ...options(), dictionaries: ['hero'] });
+
+    expect(pushDictionaries).toHaveBeenCalledExactlyOnceWith([
+      expect.objectContaining({ key: 'hero', filePath: 'messages/en.json' }),
+    ]);
+    expect(confirm).not.toHaveBeenCalled();
+    expect(await readFile(join(baseDir, 'messages/en.json'), 'utf8')).toBe(
+      source
+    );
+  });
+
   it('keeps a remote declaration if its push fails', async () => {
     await writeRemoteDeclaration();
     pushDictionaries.mockRejectedValueOnce(new Error('Push failed'));

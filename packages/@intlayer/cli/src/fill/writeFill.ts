@@ -1,121 +1,76 @@
-import { resolve } from 'node:path';
+import { relative, resolve } from 'node:path';
 import { colorizeKey, getAppLogger } from '@intlayer/config/logger';
+import { normalizePath } from '@intlayer/config/utils';
 import { writeContentDeclaration } from '@intlayer/engine/build';
+import type { TranslationFile } from '@intlayer/engine/contentRules';
 import { formatLocale, formatPath } from '@intlayer/engine/utils';
-import { getDictionaries } from '@intlayer/entry';
 import type { Locale } from '@intlayer/types/allLocales';
 import type { IntlayerConfig } from '@intlayer/types/config';
-import type { Dictionary, Fill } from '@intlayer/types/dictionary';
-import { type FillData, formatFillData } from './formatFillData';
+import type { Dictionary } from '@intlayer/types/dictionary';
 import { getAvailableLocalesInDictionary } from './getAvailableLocalesInDictionary';
 
+/**
+ * Writes the translations of a dictionary to their files.
+ *
+ * @param dictionary - Source dictionary, its translations included.
+ * @param translationFiles - Files of `getTranslationFiles`.
+ * @param outputLocales - Locales a multilingual file receives.
+ * @returns Whether a file was written.
+ */
 export const writeFill = async (
-  contentDeclarationFile: Dictionary,
+  dictionary: Dictionary,
+  translationFiles: TranslationFile[],
   outputLocales: Locale[],
-  parentLocales: Locale[],
   configuration: IntlayerConfig
-) => {
+): Promise<boolean> => {
   const appLogger = getAppLogger(configuration);
-  const dictionaries = getDictionaries(configuration);
+  const { baseDir } = configuration.system;
+  const { fill: _fill, ...translatedDictionary } = dictionary;
 
-  const fullDictionary = dictionaries[contentDeclarationFile.key];
+  const sourceFilePath =
+    dictionary.filePath && resolve(baseDir, dictionary.filePath);
+  const availableLocales = getAvailableLocalesInDictionary(dictionary);
+  // The AI may have left a locale out: its file must not be created empty
+  const writtenFiles = translationFiles.filter(({ locales }) =>
+    locales.some((locale) => availableLocales.includes(locale))
+  );
 
-  const { filePath } = contentDeclarationFile;
-
-  if (!filePath || !fullDictionary) {
-    appLogger('No file path found for dictionary', {
-      level: 'error',
-    });
-    return;
-  }
-
-  const fillOptions: Fill | undefined =
-    contentDeclarationFile.fill ?? configuration.dictionary?.fill ?? true;
-
-  if ((fillOptions as boolean) === false) {
+  if (writtenFiles.length === 0) {
     appLogger(
-      `Auto fill is disabled for '${colorizeKey(fullDictionary.key)}'`,
-      {
-        level: 'info',
-      }
+      `No translations available for dictionary '${colorizeKey(dictionary.key)}'`
     );
-    return;
+
+    return false;
   }
 
-  const requestedLocales: Locale[] = (
-    outputLocales ?? configuration.internationalization.locales
-  ).filter((locale) => !parentLocales?.includes(locale));
+  for (const { filePath, locales, isPerLocale } of writtenFiles) {
+    if (filePath === sourceFilePath) {
+      await writeContentDeclaration(dictionary, configuration);
 
-  // Get locales that actually have translations in the content
-  const availableLocales = getAvailableLocalesInDictionary(
-    contentDeclarationFile
-  );
-
-  // Only write files for locales that have actual translations
-  const localeList = requestedLocales.filter((locale) =>
-    availableLocales.includes(locale)
-  );
-
-  if (localeList.length === 0) {
-    appLogger(
-      `No translations available for dictionary '${colorizeKey(fullDictionary.key)}'`,
-      {
-        level: 'info',
-      }
-    );
-    return;
-  }
-
-  const fillData: FillData[] = await formatFillData(
-    fillOptions as Fill,
-    localeList,
-    filePath,
-    fullDictionary.key,
-    configuration
-  );
-
-  for await (const output of fillData) {
-    if (!output.filePath) {
       appLogger(
-        `No file path found for auto filled content declaration for '${colorizeKey(fullDictionary.key)}'`,
-        {
-          level: 'error',
-        }
+        `Translations of '${colorizeKey(dictionary.key)}' written to ${formatPath(filePath)}`
       );
       continue;
     }
 
-    const { fill, ...rest } = contentDeclarationFile;
+    const relativeFilePath = normalizePath(relative(baseDir, filePath));
 
     await writeContentDeclaration(
       {
-        ...rest,
+        ...translatedDictionary,
         filled: true,
-        locale: output.isPerLocale ? output.localeList[0] : undefined,
-        localId: `${contentDeclarationFile.key}::local::${output.filePath}`,
-        filePath: resolve(configuration.system.baseDir, output.filePath), // Use absolute path for vscode extension
+        locale: isPerLocale ? locales[0] : undefined,
+        localId: `${dictionary.key}::local::${relativeFilePath}`,
+        filePath: relativeFilePath,
       },
       configuration,
-      {
-        // Per-locale files: write only the specific locale.
-        // Multilingual files (string/function fill, single output): include all
-        // output locales (including source) so the file is complete.
-        localeList: output.isPerLocale
-          ? output.localeList
-          : (outputLocales ?? configuration.internationalization.locales),
-      }
+      { localeList: isPerLocale ? locales : outputLocales }
     );
 
-    if (output.isPerLocale) {
-      appLogger(
-        `Auto filled per-locale content declaration for '${colorizeKey(fullDictionary.key)}' written to ${formatPath(output.filePath)} for locale ${formatLocale(output.localeList[0]!)}`,
-        { level: 'info' }
-      );
-    } else {
-      appLogger(
-        `Auto filled content declaration for '${colorizeKey(fullDictionary.key)}' written to ${formatPath(output.filePath)}`,
-        { level: 'info' }
-      );
-    }
+    appLogger(
+      `Translations of '${colorizeKey(dictionary.key)}' written to ${formatPath(filePath)}${isPerLocale ? ` for locale ${formatLocale(locales[0]!)}` : ''}`
+    );
   }
+
+  return true;
 };

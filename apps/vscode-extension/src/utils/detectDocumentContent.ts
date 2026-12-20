@@ -34,8 +34,8 @@ export const EXTRACTABLE_EXTENSIONS = new Set([
 /**
  * The hardcoded strings of a component the extractor would move to a
  * dictionary, or `[]` when the document is not a component of an Intlayer
- * project configured with a `compiler.output`, or lies outside its
- * `content.codeDir` / inside its `content.excludedPath`.
+ * project, or lies outside its `build.codeDir` / inside its
+ * `build.excludedPath`.
  */
 export const detectDocumentContent = async (
   document: TextDocument
@@ -57,12 +57,9 @@ export const detectDocumentContent = async (
 
   const configuration = await getCachedConfig(projectDir);
 
-  // Without `compiler.output` the extraction has nowhere to write
-  if (!configuration.compiler?.output) return [];
+  if (isContentDeclarationFile(filePath)) return [];
 
-  if (isContentDeclarationFile(filePath, configuration)) return [];
-
-  // Test files, build output… (`content.excludedPath`) are not components
+  // Test files, build output… (`build.excludedPath`) are not components
   if (!isDocumentInCodeDir(document, configuration)) return [];
 
   if (JSX_EXTENSIONS.has(extension))

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-23
-updatedAt: 2026-11-13
+updatedAt: 2026-12-19
 priority: 5
 title: CLI - Intlayer-Pakete aktualisieren
 description: Erfahren Sie, wie Sie mit dem Befehl upgrade des Intlayer-CLI alle Intlayer-Pakete Ihres Projekts oder Monorepos auflisten und auf die neueste Version aktualisieren.
@@ -17,6 +17,9 @@ slugs:
   - cli
   - upgrade
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Konfigurationsdateien auf v10 migrieren"
   - version: 9.8.1
     date: 2026-11-13
     changes: "Lint- / Prettier-Plugins installieren und registrieren, MCP-Server-Einträge aktualisieren"
@@ -44,12 +47,14 @@ pnpm intlayer upgrade
 bun x intlayer upgrade
 ```
 
-Der Befehl `upgrade` listet die in jeder `package.json` Ihres Projekts deklarierten Intlayer-Pakete auf, einschließlich Monorepo-Workspaces, und aktualisiert sie auf die neueste veröffentlichte Version: Framework-Integrationen, `eslint-plugin-intlayer`, `prettier-plugin-intlayer`, `intlayer-editor`, `@intlayer/mcp` und alle anderen `@intlayer/*`-Pakete. Danach bringt er das zugehörige Tooling auf den neuesten Stand.
+Der Befehl `upgrade` listet die Intlayer-Pakete auf, die in jeder `package.json` Ihres Projekts deklariert sind, einschließlich Monorepo-Workspaces, und aktualisiert sie auf die neueste veröffentlichte Version: Framework-Integrationen, `eslint-plugin-intlayer`, `prettier-plugin-intlayer`, `intlayer-editor`, `@intlayer/mcp` und jedes andere `@intlayer/*`-Paket. Danach migriert er Ihre Konfigurationsdateien und bringt das Tooling drumherum auf den neuesten Stand.
+
+> **Upgrade von v9 auf v10?** Führen Sie `npx intlayer@latest upgrade` aus. Ohne `@latest` läuft Ihre installierte v9-CLI, und die migriert die Konfiguration nicht. Siehe die [Migrationshinweise zu v10](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/releases/v10.md#mit-einem-befehl-migrieren).
 
 ## Argumente:
 
 - `--project-root [projectRoot]` - Optional. Das Projekt-Stammverzeichnis. Standardmäßig startet der Befehl von der nächstgelegenen `package.json` oberhalb des aktuellen Arbeitsverzeichnisses.
-- `--dry-run` - Optional. Listet die Pakete und ihre Zielversion auf, ohne Dateien zu ändern.
+- `--dry-run` - Optional. Listet die Pakete mit ihrer Zielversion und die zu migrierenden Konfigurationsschlüssel auf, ohne eine Datei zu ändern.
 - `--tag <tag>` - Optional. Das npm-dist-tag, auf das aktualisiert werden soll (zum Beispiel `canary`). Standardmäßig `latest`.
 - `--no-eslint` - Optional. Installiert und registriert die Intlayer-Lint-Regeln nicht.
 - `--no-prettier` - Optional. Installiert und registriert das Intlayer-Prettier-Plugin nicht.
@@ -72,8 +77,9 @@ Wenn keine Lock-Datei vorhanden ist, wird das Feld `packageManager` der `package
 
 Bereiche, die nicht auf die Registry verweisen, wie `workspace:*`, `file:`, `link:`, `catalog:` oder Git-URLs, werden niemals geändert.
 
-5. **Lint- und Prettier-Plugins** - Wenn das Projekt ESLint / oxlint oder Prettier nutzt, werden fehlende `eslint-plugin-intlayer` / `prettier-plugin-intlayer` installiert und registriert: `...intlayer.configs.recommended` in der ESLint-Flat-Config, die Regeln in `.oxlintrc.json` und das Plugin in der Prettier-Config (JSON, YAML, JavaScript oder TypeScript). Kann eine Config nicht sicher bearbeitet werden, wird stattdessen das einzufügende Snippet ausgegeben.
-6. **MCP-Server** - Richtet die stdio-Intlayer-MCP-Einträge des Projekts (`.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`…) auf `@intlayer/mcp@<tag>` aus, damit `npx` den aktualisierten Server statt einer gecachten Kopie startet.
+5. **Konfigurationsdateien** - Migriert die Datei `intlayer.config.*` oder `.intlayerrc` des Projekts und jedes Workspaces auf die aktuellen Schlüssel, so wie [`intlayer config migrate`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/cli/configuration.md#konfiguration-migrieren).
+6. **Lint- und Prettier-Plugins** - Wenn das Projekt ESLint / oxlint zum Linten oder Prettier zum Formatieren nutzt, installiert der Befehl `eslint-plugin-intlayer` / `prettier-plugin-intlayer`, falls sie fehlen, und registriert sie: `...intlayer.configs.recommended` in der ESLint Flat Config, die Regeln in `.oxlintrc.json` und das Plugin in der Prettier-Konfiguration (JSON, YAML, JavaScript oder TypeScript). Lässt sich die Form einer Konfiguration nicht sicher bearbeiten, zeigt der Befehl stattdessen das Snippet zum Einfügen.
+7. **MCP-Server** - Verweist die stdio-Einträge von Intlayer MCP im Projekt (`.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`…) auf `@intlayer/mcp@<tag>`, damit `npx` den aktualisierten Server statt einer gecachten Kopie startet.
 
 ## Beispiele:
 

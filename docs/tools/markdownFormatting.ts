@@ -266,7 +266,8 @@ const validationRules: ValidationRule[] = [
       lines.forEach((line, index) => {
         const trimmedLine = line.trim();
         if (trimmedLine.startsWith('|') && trimmedLine.endsWith('|')) {
-          const columns = trimmedLine.split('|').length - 2; // Exclude empty first/last
+          // `\|` is a pipe inside a cell; the first and last parts are empty
+          const columns = trimmedLine.split(/(?<!\\)\|/).length - 2;
 
           if (!inTable) {
             inTable = true;

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-25
-updatedAt: 2026-12-12
+updatedAt: 2026-12-19
 priority: 9
 title: "TanStack Start + Solid (1 & 2) i18n: vollständiger Übersetzungsleitfaden"
 description: "Intlayer in TanStack Start mit Solid einrichten: Locale-Routenparameter, reaktive übersetzte Inhalte, lokalisierte Head-Metadaten und hreflang."
@@ -23,6 +23,9 @@ applicationTemplate: https://github.com/aymericzip/intlayer-tanstack-start-solid
 applicationShowcase: https://intlayer-tanstack-start-solid.vercel.app
 youtubeVideo: https://www.youtube.com/watch?v=_XTdKVWaeqg
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Inhaltsregeln statt `contentDir` und `compiler.output` verwenden"
   - version: 9.12.0
     date: 2026-12-12
     changes: "Metadaten mit `await getIntlayer` lesen, das das veraltete `getIntlayerAsync` ersetzt"
@@ -483,7 +486,7 @@ const appContent = {
 export default appContent;
 ```
 
-> Ihre Inhaltsdeklarationen können an beliebiger Stelle in Ihrer Anwendung definiert werden, solange sie im Verzeichnis `contentDir` (standardmäßig `./app`) enthalten sind. Und der Dateierweiterung für Inhaltsdeklarationen (standardmäßig `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}`) entsprechen.
+> Ihre Inhaltsdeklarationen können an beliebiger Stelle in Ihrer Anwendung definiert werden: Jede `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}`-Datei des Projekts wird gelesen. Um einzuschränken, wo danach gesucht wird, verwenden Sie [Inhaltsregeln](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/content_rules.md).
 
 > Weitere Informationen finden Sie in der [Dokumentation zur Inhaltsdeklaration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/dictionary/content_file.md).
 
@@ -1045,11 +1048,6 @@ const config: IntlayerConfig = {
     enabled: true,
 
     /**
-     * Definiert den Pfad der Ausgabedateien
-     */
-    output: ({ fileName, extension }) => `./${fileName}${extension}`,
-
-    /**
      * Gibt an, ob die Komponenten nach der Transformation gespeichert werden sollen.
      *
      * - Wenn `true`, schreibt der Compiler die Komponentendatei auf die Festplatte um. Die Transformation wird also permanent sein, und der Compiler überspringt die Transformation für den nächsten Prozess. Auf diese Weise kann der Compiler die Anwendung transformieren und anschließend entfernt werden.
@@ -1057,11 +1055,6 @@ const config: IntlayerConfig = {
      * - Wenn `false`, injiziert der Compiler den Funktionsaufruf `useIntlayer()` nur in den Code der Build-Ausgabe und lässt die Basis-Codebasis intakt. Die Transformation erfolgt nur im Speicher.
      */
     saveComponents: false,
-
-    /**
-     * Wörterbuch-Schlüsselpräfix
-     */
-    dictionaryKeyPrefix: "",
   },
 };
 

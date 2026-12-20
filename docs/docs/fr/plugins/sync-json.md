@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-20
 priority: 6
 title: "Plugin Sync JSON : gardez vos fichiers JSON i18n"
 description: "Synchronisez les dictionnaires Intlayer avec vos fichiers JSON i18next, next-intl, react-intl ou vue-i18n, et gérez, traduisez et testez-les avec Intlayer."
@@ -25,6 +25,9 @@ slugs:
   - sync-json
 youtubeVideo: https://www.youtube.com/watch?v=MpGMxniDHNg
 history:
+  - version: 10.0.0
+    date: 2026-12-20
+    changes: "Déprécier le plugin au profit des règles de contenu"
   - version: 9.0.0
     date: 2026-06-21
     changes: "Ajout de l'option splitKeys (un dictionnaire par clé de namespace de premier niveau) pour les layouts de fichiers uniques next-intl / react-intl"
@@ -38,6 +41,20 @@ author: aymericzip
 ---
 
 # Sync JSON (ponts i18n) - Sync JSON avec support ICU / i18next
+
+> **Déprécié en v10, supprimé en v11.** Déclarez plutôt vos fichiers JSON avec une [règle de contenu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/content_rules.md) : pas de package en plus, les mêmes fichiers. `npx intlayer config migrate` convertit vos plugins.
+>
+> ```ts
+> // v9
+> plugins: [syncJSON({ format: "i18next", source: ({ locale, key }) => `./locales/${locale}/${key}.json` })],
+>
+> // v10
+> content: { format: "i18next", content: ({ locale, key }) => `/locales/${locale}/${key}.json` },
+> ```
+>
+> `loadJSON` devient une règle avec `readOnly: true`, et l'option `location` devient `name`.
+>
+> Le plugin continue de fonctionner en v10 comme décrit ci-dessous, avec un avertissement. Gardez-le pour l'instant si votre application lit elle-même les fichiers JSON et a besoin des clés déclarées uniquement dans des fichiers `.content` : une règle de contenu ne les copie pas.
 
 <iframe title="Comment garder vos traductions JSON synchronisées avec Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 

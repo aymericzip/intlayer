@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-24
-updatedAt: 2026-12-11
+updatedAt: 2026-12-19
 priority: 8
 title: "ngx-translate、Angular i18n、Transloco 与 Intlayer 对比（2026）"
 description: "Angular 国际化该选 ngx-translate、@angular/localize、Transloco 还是 Intlayer？比较运行时语言切换、类型安全、懒加载、复数和 SSR。"
@@ -422,17 +422,17 @@ export class CartSummaryComponent {
 - **`@angular/localize`**：每个 locale 需要独立构建和部署，切换语言会刷新，原文变化后哈希 ID 使翻译失去关联，构建后从 CMS 加载翻译需要特殊的启动处理。
 - **`ngx-translate`**：键无类型，复数和 ICU 依赖插件，每页加载完整 locale 文件，非纯 pipe 每次变更检测都重新求值，日期和数字不处理 `LOCALE_ID`。
 - **Transloco**：键无类型，ICU 依赖插件，scope 是约定而非保证。要组合多个插件，才能实现 `@angular/localize` 原生具备的功能。
-- **Intlayer**：`angular.json` 需配置自带的 builder，Angular 社区小于其他三者，ICU 支持不完整。内容有意分散在代码中，向译者导出单个文件需要 [JSON 同步插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-json.md)或 CLI。
+- **Intlayer**：在 `angular.json` 中有自己的 builder，Angular 社区比其他三者小，ICU 支持不完整，而且内容按设计分散在整个 codebase 中，因此要为译者导出一个文件，需要用到[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)或 CLI。
 
-- [JSON 同步插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-json.md)
+- [内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)
 
 ## 从 ngx-translate 迁移
 
-[`@intlayer/ngx-translate` 兼容适配器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compat/ngx-translate.md)让 `TranslateService`、`translate` pipe 和 `[translate]` 指令继续工作，由 Intlayer 提供内容，因此可以逐个迁移模板。步骤见[迁移指南](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/migration_from_ngx-translate_to_intlayer.md)。从 Transloco 或 `@angular/localize` 迁移时，可通过 [JSON 同步插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-json.md)继续以现有 JSON 目录为唯一数据源。
+[`@intlayer/ngx-translate` 兼容适配器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compat/ngx-translate.md)在 Intlayer 提供内容的同时，让 `TranslateService`、`translate` 管道和 `[translate]` 指令继续工作，因此可以逐个迁移模板。[迁移指南](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/migration_from_ngx-translate_to_intlayer.md)介绍了具体步骤。对于 Transloco 或 `@angular/localize`，[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)可以在迁移期间把现有 JSON 目录保留为唯一可信源。
 
 - [`@intlayer/ngx-translate` 兼容适配器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compat/ngx-translate.md)
 - [迁移指南](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/migration_from_ngx-translate_to_intlayer.md)
-- [JSON 同步插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-json.md)
+- [内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)
 
 ## 常见问题
 

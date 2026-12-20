@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-09
+updatedAt: 2026-12-19
 priority: 7
 title: "Migrer de @nuxtjs/i18n vers Intlayer"
 description: "Migrez une app Nuxt de @nuxtjs/i18n vers Intlayer pas à pas, en commençant par l'adaptateur @intlayer/vue-i18n pour ne rien casser."
@@ -19,6 +19,9 @@ slugs:
   - migration
   - nuxtjs-i18n
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Lire les fichiers de messages avec une règle de contenu à la place du plugin `syncJSON` / `syncPO`"
   - version: 9.0.0
     date: 2026-06-05
     changes: "Init history"
@@ -118,9 +121,9 @@ bunx intlayer init --interactive
 
 Elle détecte `@nuxtjs/i18n` et branche Intlayer derrière, sans modifier vos composants :
 
-- installe Intlayer, l'adaptateur `@intlayer/nuxtjs-i18n` et le plugin `syncJSON`
+- installe Intlayer et l'adaptateur `@intlayer/nuxtjs-i18n`
 - déplace `@nuxtjs/i18n` dans les `devDependencies`, car l'adaptateur prend sa place dans le bundle
-- crée `intlayer.config.ts` avec le plugin `syncJSON` pointant vers vos fichiers de messages existants
+- crée `intlayer.config.ts` avec une [règle de contenu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/content_rules.md) pointant vers vos fichiers de messages existants
 - ajoute le module `@intlayer/nuxtjs-i18n` à `nuxt.config.ts`
 - laisse vos routes, providers et layouts intacts
 
@@ -140,19 +143,19 @@ Si vous avez lancé `init`, les étapes 2 à 4 sont déjà faites : vérifiez le
 Installez les packages principaux d'Intlayer et l'adaptateur de compatibilité :
 
 ```bash packageManager="npm"
-npm install intlayer vue-intlayer nuxt-intlayer @intlayer/vue-i18n @intlayer/sync-json-plugin
+npm install intlayer vue-intlayer nuxt-intlayer @intlayer/vue-i18n
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer vue-intlayer nuxt-intlayer @intlayer/vue-i18n @intlayer/sync-json-plugin
+pnpm add intlayer vue-intlayer nuxt-intlayer @intlayer/vue-i18n
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer vue-intlayer nuxt-intlayer @intlayer/vue-i18n @intlayer/sync-json-plugin
+yarn add intlayer vue-intlayer nuxt-intlayer @intlayer/vue-i18n
 ```
 
 ```bash packageManager="bun"
-bun add intlayer vue-intlayer nuxt-intlayer @intlayer/vue-i18n @intlayer/sync-json-plugin
+bun add intlayer vue-intlayer nuxt-intlayer @intlayer/vue-i18n
 ```
 
 > Vous pouvez garder `@nuxtjs/i18n` installé en toute sécurité pendant la migration, bien que vous le supprimiez de votre configuration Nuxt sous peu.
@@ -160,11 +163,10 @@ bun add intlayer vue-intlayer nuxt-intlayer @intlayer/vue-i18n @intlayer/sync-js
 </Step>
 <Step number={3} title="Configurer Intlayer">
 
-La commande `intlayer init` crée un fichier `intlayer.config.ts` de démarrage. Mettez-le à jour pour qu'il corresponde à vos paramètres régionaux existants et pointez le plugin `syncJSON` sur vos fichiers de messages :
+La commande `intlayer init` crée un fichier `intlayer.config.ts` de démarrage. Mettez-le à jour pour qu'il corresponde à vos locales existantes et pointez une règle de contenu vers vos fichiers de messages :
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
@@ -176,20 +178,19 @@ const config: IntlayerConfig = {
     ],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncJSON({
+  content: [
+    {
       // correspond à la syntaxe d'espace réservé vue-i18n : {name}
       format: "vue-i18n",
-      source: ({ locale }) => `./locales/${locale}.json`,
-      location: "locales",
-    }),
+      content: ({ locale }) => `./locales/${locale}.json`,
+    },
   ],
 };
 
 export default config;
 ```
 
-> **`source`** mappe un paramètre régional à son chemin de fichier JSON. **`location`** indique à l'observateur Intlayer quel dossier surveiller pour les modifications. L'option `format: 'vue-i18n'` garantit que les espaces réservés sont analysés correctement pour `vue-i18n`.
+> **`content`** associe une locale au chemin de son fichier JSON, depuis la racine du projet. Intlayer surveille ces fichiers en développement. L'option `format: 'vue-i18n'` garantit que les placeholders sont parsés correctement pour `vue-i18n`.
 
 </Step>
 <Step number={4} title="Mettre à jour la Configuration Nuxt">
@@ -258,25 +259,23 @@ Ajoutez la configuration de l'IA à `intlayer.config.ts` :
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncJSON({
-      format: "vue-i18n",
-      source: ({ locale }) => `./locales/${locale}.json`,
-      location: "locales",
-    }),
-  ],
   ai: {
     apiKey: process.env.OPENAI_API_KEY,
     // provider: "openai",     // défaut
     // model: "gpt-5.6-terra",   // défaut
   },
+  content: [
+    {
+      format: "vue-i18n",
+      content: ({ locale }) => `./locales/${locale}.json`,
+    },
+  ],
 };
 
 export default config;
@@ -294,11 +293,11 @@ export default config;
 
 Une fois l'adaptateur de compatibilité en place, le code standard suivant peut être supprimé :
 
-| Fichier / modèle                            | Pourquoi ce n'est plus nécessaire                                                                                                                                                       |
-| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| configurations `i18n` dans `nuxt.config.ts` | Intlayer gère le routage, le chargement des dictionnaires et les paramètres régionaux par défaut en interne.                                                                            |
-| `@nuxtjs/i18n` dans `package.json`          | Remplacé entièrement par `nuxt-intlayer`.                                                                                                                                               |
-| Bundles de langue JSON (`locales/*.json`)   | Les bundles JSON ne sont nécessaires que si vous utilisez encore le plugin `syncJSON`. Une fois que vous migrez vers des fichiers `.content.ts`, vous pouvez supprimer le dossier JSON. |
+| Fichier / modèle                            | Pourquoi ce n'est plus nécessaire                                                                                                                                |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| configurations `i18n` dans `nuxt.config.ts` | Intlayer gère le routage, le chargement des dictionnaires et les paramètres régionaux par défaut en interne.                                                     |
+| `@nuxtjs/i18n` dans `package.json`          | Remplacé entièrement par `nuxt-intlayer`.                                                                                                                        |
+| Bundles de langue JSON (`locales/*.json`)   | Les bundles JSON ne sont nécessaires que tant qu'une règle de contenu les lit. Une fois passé aux fichiers `.content.ts`, vous pouvez supprimer le dossier JSON. |
 
 Lorsque vous êtes prêt à aller plus loin, Intlayer **découvre automatiquement tous les fichiers `.content.ts` et `.content.json` n'importe où dans votre base de code** (par défaut, n'importe où dans `./src`). Vous pouvez placer un fichier `my-component.content.ts` juste à côté de votre `MyComponent.vue` et Intlayer le détectera au moment de la construction sans configuration supplémentaire, pas d'imports, pas d'enregistrement, pas besoin de fichier d'index centralisé. Cela rend la colocalisation des traductions avec les pages et les composants complètement transparente.
 

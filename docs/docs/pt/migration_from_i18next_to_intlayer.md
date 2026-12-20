@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-09
+updatedAt: 2026-12-19
 priority: 7
 title: "Migrar do i18next para o Intlayer"
 description: "Migre um app JavaScript ou TypeScript do i18next para o Intlayer passo a passo, começando pelo adaptador @intlayer/i18next para não quebrar nada."
@@ -17,6 +17,9 @@ slugs:
   - migration
   - i18next
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Ler os arquivos de mensagens com uma regra de conteúdo em vez do plugin `syncJSON` / `syncPO`"
   - version: 9.0.0
     date: 2026-06-05
     changes: "Init history"
@@ -116,9 +119,9 @@ bunx intlayer init --interactive
 
 Ele detecta `i18next` e conecta o Intlayer por trás, sem alterar seus componentes:
 
-- instala o Intlayer, o adaptador `@intlayer/i18next` e o plugin `syncJSON`
+- instala o Intlayer e o adaptador `@intlayer/i18next`
 - move `i18next` para as `devDependencies`, já que o adaptador ocupa o lugar dela no bundle
-- cria o `intlayer.config.ts` com o plugin `syncJSON` apontando para os seus arquivos de mensagens existentes
+- cria o `intlayer.config.ts` com uma [regra de conteúdo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/content_rules.md) apontando para os seus arquivos de mensagens existentes
 - adiciona `i18nextVitePlugin` ao `vite.config.ts`
 - mantém intactos suas rotas, providers e layouts
 
@@ -138,19 +141,19 @@ Se você executou o `init`, os passos 2 a 4 já estão feitos: revise os arquivo
 Instale o pacote principal do Intlayer e o adaptador de compatibilidade:
 
 ```bash packageManager="npm"
-npm install intlayer @intlayer/i18next @intlayer/sync-json-plugin
+npm install intlayer @intlayer/i18next
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer @intlayer/i18next @intlayer/sync-json-plugin
+pnpm add intlayer @intlayer/i18next
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer @intlayer/i18next @intlayer/sync-json-plugin
+yarn add intlayer @intlayer/i18next
 ```
 
 ```bash packageManager="bun"
-bun add intlayer @intlayer/i18next @intlayer/sync-json-plugin
+bun add intlayer @intlayer/i18next
 ```
 
 > Você pode manter o `i18next` instalado com segurança, o adaptador de compatibilidade o utiliza como uma `devDependency` / `peerDependency` para tipos TypeScript.
@@ -158,11 +161,10 @@ bun add intlayer @intlayer/i18next @intlayer/sync-json-plugin
 </Step>
 <Step number={3} title="Configure o Intlayer">
 
-O comando `intlayer init` cria um arquivo inicial `intlayer.config.ts`. Atualize-o para corresponder aos seus locales existentes e aponte o plugin `syncJSON` para os seus arquivos de mensagens:
+O comando `intlayer init` cria um arquivo inicial `intlayer.config.ts`. Atualize-o para corresponder aos seus locales existentes e aponte uma regra de conteúdo para os seus arquivos de mensagens:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
@@ -174,20 +176,20 @@ const config: IntlayerConfig = {
     ],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncJSON({
+  content: [
+    {
       // Corresponde à sintaxe de espaço reservado do i18next: {{name}}
       format: "i18next",
-      source: ({ locale }) => `./src/locales/${locale}.json`,
-      location: "src/locales",
-    }),
+      content: ({ locale }) => `./src/locales/${locale}.json`,
+      splitKeys: true,
+    },
   ],
 };
 
 export default config;
 ```
 
-> **`source`** mapeia um locale para o caminho de seu arquivo JSON. **`location`** diz ao observador (watcher) do Intlayer qual pasta monitorar para alterações. A opção `format: 'i18next'` garante que espaços reservados como `{{name}}` sejam interpretados corretamente.
+> **`content`** associa um locale ao caminho do seu arquivo JSON, a partir da raiz do projeto. O Intlayer observa esses arquivos em desenvolvimento. A opção `format: 'i18next'` garante que placeholders como `{{name}}` sejam interpretados corretamente.
 
 </Step>
 <Step number={4} title="Atualize o Alias do Bundler (Opcional)">
@@ -262,25 +264,24 @@ Adicione a configuração de IA ao seu `intlayer.config.ts`:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncJSON({
-      format: "i18next",
-      source: ({ locale }) => `./src/locales/${locale}.json`,
-      location: "src/locales",
-    }),
-  ],
   ai: {
     apiKey: process.env.OPENAI_API_KEY,
     // provider: "openai",     // padrão
     // model: "gpt-5.6-terra",   // padrão
   },
+  content: [
+    {
+      format: "i18next",
+      content: ({ locale }) => `./src/locales/${locale}.json`,
+      splitKeys: true,
+    },
+  ],
 };
 
 export default config;
@@ -298,11 +299,11 @@ export default config;
 
 Uma vez que o adaptador de compatibilidade esteja implementado, o seguinte boilerplate padrão do `i18next` pode ser excluído:
 
-| Arquivo / Padrão                              | Por que não é mais necessário                                                                                                                                  |
-| --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Chamadas a `i18next.init()`                   | O Intlayer inicializa tudo automaticamente; não há passo de carregamento em tempo de execução.                                                                 |
-| `i18next.use(...)`                            | O Intlayer não usa plugins de i18next, backends ou detectores de idiomas.                                                                                      |
-| Pacotes de idiomas em JSON (`locales/*.json`) | Pacotes JSON são necessários apenas se você continuar a usar o plugin `syncJSON`. Uma vez migrado para arquivos `.content.ts`, você pode remover a pasta JSON. |
+| Arquivo / Padrão                              | Por que não é mais necessário                                                                                                                          |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Chamadas a `i18next.init()`                   | O Intlayer inicializa tudo automaticamente; não há passo de carregamento em tempo de execução.                                                         |
+| `i18next.use(...)`                            | O Intlayer não usa plugins de i18next, backends ou detectores de idiomas.                                                                              |
+| Pacotes de idiomas em JSON (`locales/*.json`) | Os bundles JSON só são necessários enquanto uma regra de conteúdo os lê. Depois de migrar para arquivos `.content.ts`, você pode excluir a pasta JSON. |
 
 Quando você estiver pronto para ir mais além, o Intlayer **descobre automaticamente todos os arquivos `.content.ts` e `.content.json` em qualquer lugar da sua base de código** (por padrão, em qualquer lugar sob `./src`). Basta colocar um arquivo `my-component.content.ts` ao lado de sua lógica, e o Intlayer o detectará em tempo de build sem necessidade de configuração adicional, não são necessários imports, registros ou um arquivo index central. Isso torna a co-localização das traduções totalmente simples e integrada.
 

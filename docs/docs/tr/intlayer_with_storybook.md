@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 6
 title: "Storybook i18n - Uygulamanızı çevirmek için eksiksiz kılavuz"
 description: "Storybook'ta Intlayer kurulumu: çok dilli story decorator'ları ve locale değişimi, uygulamanızla aynı tipli içerikle."
@@ -18,6 +18,9 @@ slugs:
   - doc
   - storybook
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "`contentDir` ve `compiler.output` yerine içerik kurallarını kullanın"
   - version: 8.9.0
     date: 2026-05-04
     changes: "Solid useIntlayer API kullanımını doğrudan özellik erişimine güncelle"
@@ -144,9 +147,8 @@ const config: IntlayerConfig = {
     ],
     defaultLocale: Locales.ENGLISH,
   },
-  content: {
-    contentDir: ["./src"], // *.content.ts dosyalarınızın bulunduğu yer
-  },
+  // İsteğe bağlı: *.content.ts dosyalarını yalnızca ./src altında ara
+  content: [{ content: "/src/**/*.content.*" }],
 };
 
 export default config;
@@ -297,9 +299,7 @@ const config: IntlayerConfig = {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  content: {
-    contentDir: ["./src"],
-  },
+  content: [{ content: "/src/**/*.content.*" }],
 };
 
 export default config;

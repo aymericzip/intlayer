@@ -334,7 +334,7 @@ export default {
 };
 ```
 
-与其他规则不同，此规则无法仅凭眼前的文件给出判断，字段是否未使用仅相对于整个项目而言。在一次 lint 运行的首次内容声明时，它会加载你的 Intlayer 配置，匹配该配置声明的源文件（`build.traversePattern`、`compiler.transformPattern`），并运行驱动 `@intlayer/lsp` 和 VS Code 扩展中“未使用”删除线的同一套使用情况分析器。结果会缓存 `cacheTtl` 毫秒，因此每次运行只会扫描一次，而不是每个文件扫描一次。
+与其他规则不同，这条规则无法仅凭眼前的文件给出结论：一个字段是否未被使用，只能相对于整个项目来判断。在一次 lint 运行的第一个内容声明处，它会加载你的 Intlayer 配置，用 glob 收集该配置声明的源文件（`build.traversePattern`、内容规则的 `code` glob），并运行与 `@intlayer/lsp` 以及 VS Code 扩展中 "unused" 删除线相同的使用分析器。结果会缓存 `cacheTtl` 毫秒，因此扫描每次运行只进行一次，而不是每个文件一次。
 
 **配置选项**
 

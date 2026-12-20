@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-10
-updatedAt: 2026-12-10
+updatedAt: 2026-12-19
 priority: 8
 title: "JavaScript 앱을 위한 소프트웨어 현지화 도구 (2027)"
 description: "JavaScript 앱에 필요한 현지화 도구: i18n 라이브러리, 문자열 추출, AI 번역 또는 기계 번역, TMS 또는 CMS, CI 검사와 SEO 감사."
@@ -136,7 +136,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1230s
 재작성 없이 앱 문자열에 드는 단어 단위 비용을 줄입니다.
 
 - [호환 어댑터](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/compat/index.md)
-- [sync JSON 플러그인](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/plugins/sync-json.md)
+- [콘텐츠 규칙](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)
 
   </Tab>
 

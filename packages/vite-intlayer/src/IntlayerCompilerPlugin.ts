@@ -16,7 +16,6 @@ import {
   colorizeNumber,
   colorizePath,
   getAppLogger,
-  x,
 } from '@intlayer/config/logger';
 import {
   type GetConfigurationOptions,
@@ -96,7 +95,7 @@ export type IntlayerCompilerOptions = {
  * });
  * ```
  *
- * @deprecated Since Intlayer v9, the compiler is bundled directly into the `intlayer()` plugin and activates automatically once `compiler.enabled` is set with a `compiler.output` path. Registering `intlayerCompiler()` separately as shown below is now optional. See the [v9 release notes](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/releases/v9.md).
+ * @deprecated Since Intlayer v9, the compiler is bundled directly into the `intlayer()` plugin and activates automatically once `compiler.enabled` is set. Registering `intlayerCompiler()` separately as shown below is now optional. See the [v9 release notes](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/releases/v9.md).
  */
 export const intlayerCompiler = (
   options?: IntlayerCompilerOptions
@@ -536,17 +535,6 @@ export const intlayerCompiler = (
       }
       if (!logger) {
         logger = getAppLogger(config);
-      }
-
-      if (!config.compiler.output) {
-        logger(
-          `${x} No output configuration found. Add a ${colorize('compiler.output', ANSIColors.BLUE)} in your configuration.`,
-          {
-            level: 'error',
-          }
-        );
-
-        return false;
       }
 
       if (!compilerConfig) {

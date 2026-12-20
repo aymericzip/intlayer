@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 9
 title: "TanStack Start i18n z Lingui: Kompletny przewodnik konfiguracji na rok 2026"
 description: "Przetłumacz swoją aplikację TanStack Start za pomocą Lingui: makra, katalogi PO, SSR, routing regionalny, hreflang, sitemap i robots.txt, a także rzeczywiste dane porównawcze rozmiaru pakietu."
@@ -943,22 +943,22 @@ Adapter kompatybilności [`@intlayer/lingui`](https://github.com/aymericzip/intl
 - [`@intlayer/lingui`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/compat/lingui.md)
 
 ```bash packageManager="npm"
-npm install @intlayer/lingui intlayer @intlayer/sync-json-plugin
+npm install @intlayer/lingui intlayer
 npx intlayer init
 ```
 
 ```bash packageManager="pnpm"
-pnpm add @intlayer/lingui intlayer @intlayer/sync-json-plugin
+pnpm add @intlayer/lingui intlayer
 pnpm intlayer init
 ```
 
 ```bash packageManager="yarn"
-yarn add @intlayer/lingui intlayer @intlayer/sync-json-plugin
+yarn add @intlayer/lingui intlayer
 yarn intlayer init
 ```
 
 ```bash packageManager="bun"
-bun add @intlayer/lingui intlayer @intlayer/sync-json-plugin
+bun add @intlayer/lingui intlayer
 bunx intlayer init
 ```
 
@@ -982,10 +982,10 @@ export default defineConfig({
 });
 ```
 
-Katalogi są synchronizowane za pomocą [wtyczki sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/plugins/sync-json.md) (katalogi JSON) lub [wtyczki sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/plugins/sync-po.md) (katalogi PO). Zobacz pełną konfigurację w [przewodniku kompatybilności z Lingui](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/compat/lingui.md) oraz bezpośrednie porównanie w artykule [Lingui kontra @intlayer/lingui](https://github.com/aymericzip/intlayer/blob/main/docs/blog/pl/lingui_vs_intlayer-lingui.md).
+Katalogi są synchronizowane za pomocą [reguł treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/content_rules.md) (katalogi JSON) lub [reguł treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/content_rules.md) (katalogi PO). Pełną konfigurację znajdziesz w [przewodniku kompatybilności z Lingui](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/compat/lingui.md), a porównanie w artykule [Lingui vs @intlayer/lingui](https://github.com/aymericzip/intlayer/blob/main/docs/blog/pl/lingui_vs_intlayer-lingui.md).
 
-- [wtyczki sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/plugins/sync-json.md)
-- [wtyczki sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/plugins/sync-po.md)
+- [Reguły treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/content_rules.md)
+- [Reguły treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/content_rules.md)
 - [przewodniku kompatybilności z Lingui](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/compat/lingui.md)
 - [Lingui kontra @intlayer/lingui](https://github.com/aymericzip/intlayer/blob/main/docs/blog/pl/lingui_vs_intlayer-lingui.md)
 
@@ -995,7 +995,7 @@ Katalogi są synchronizowane za pomocą [wtyczki sync JSON](https://github.com/a
 Lingui ekstrahuje komunikaty, ale ręczne uzupełnianie dziesiątek katalogów zajmuje najwięcej czasu. Intlayer jest **darmowy** i **open source**, a jego narzędzia doskonale współpracują z Lingui:
 
 - **Tłumacz za pomocą AI** przy użyciu własnego klucza API i dostawcy. Zobacz [auto fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/autoFill.md) oraz [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/index.md).
-- **Zachowaj pliki PO** jako pojedyncze źródło prawdy dzięki [wtyczce sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/plugins/sync-po.md).
+- **Zachowaj swoje pliki PO** jako źródło prawdy dzięki [regułom treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/content_rules.md).
 - **Testuj brakujące tłumaczenia** w środowisku CI. Zobacz [testowanie tłumaczeń](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/testing.md).
 - **Przeprowadzaj audyt wdrożonej witryny** pod kątem brakujących tagów `hreflang`, błędnych adresów kanonicznych i wycieków językowych za pomocą [polecenia scan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/scan.md).
 

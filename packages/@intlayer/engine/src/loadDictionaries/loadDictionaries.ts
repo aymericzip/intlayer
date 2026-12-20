@@ -1,6 +1,7 @@
 import { getAppLogger } from '@intlayer/config/logger';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary } from '@intlayer/types/dictionary';
+import { getEnginePlugins } from '../catalog/getEnginePlugins';
 import { filterInvalidDictionaries } from '../filterInvalidDictionaries';
 import { formatDictionaries } from '../formatDictionary';
 import {
@@ -159,7 +160,6 @@ export const loadDictionaries = async (
     pluginDictionaries: number;
   };
 }> => {
-  const { plugins } = configuration;
   const loadDictionariesStartTime = Date.now();
   const appLogger = getAppLogger(configuration);
 
@@ -189,10 +189,10 @@ export const loadDictionaries = async (
   // Awaited later; this keeps an early rejection from being reported as unhandled
   remoteDictionariesPromise.catch(() => undefined);
 
-  // Load additional dictionaries via plugins (e.g., ICU JSON ingestion)
-  const resolvedPlugins = await Promise.all(plugins ?? []);
+  // Message files, adapters and plugins of the configuration
+  const enginePlugins = await getEnginePlugins(configuration);
 
-  const pluginsWithLoadDictionaries = resolvedPlugins.filter(
+  const pluginsWithLoadDictionaries = enginePlugins.filter(
     (plugin) => plugin.loadDictionaries
   );
 

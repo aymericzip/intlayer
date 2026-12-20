@@ -7,17 +7,21 @@ const config: CustomIntlayerConfig = {
     // Empty requires every locale: each error message is translated in all
     requiredLocales: [],
   },
-  // The API declares no content and reads none from the design system
-  content: {
-    contentDir: ['.'],
-    codeDir: ['.'],
-  },
   editor: {
     enabled: false,
   },
   log: {
     mode: 'default',
   },
+  build: {
+    codeDir: ['.'],
+  },
+  // The API declares no content and reads none from the design system
+  content: [
+    {
+      content: '**/*.content.*',
+    },
+  ],
 };
 
 export default config;

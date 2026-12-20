@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-12-09
+updatedAt: 2026-12-19
 priority: 9
 title: "NestJS i18n - מדריך מלא לתרגום האפליקציה שלך"
 description: "הגדירו את Intlayer ב-NestJS: זהו את השפה (locale) לכל בקשה, תרגמו תגובות controllers והודעות אימות, עם טיפוסיות מלאה מקצה לקצה."
@@ -16,6 +16,9 @@ slugs:
   - environment
   - nest
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "שימוש בכללי תוכן במקום `contentDir` ו-`compiler.output`"
   - version: 8.9.0
     date: 2026-05-04
     changes: "עדכון השימוש ב-API של useIntlayer ב-Solid לגישה ישירה למאפיינים"
@@ -158,7 +161,7 @@ const appContent: Dictionary = {
 export default appContent;
 ```
 
-> הצהרות התוכן שלכם יכולות להיות מוגדרות בכל מקום באפליקציה, כל עוד הן נכללות בתיקייה `contentDir` (כברירת מחדל, `./src`) ומתאימות לסיומת קובץ הצהרת התוכן (כברירת מחדל, `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}`).
+> ניתן להגדיר הצהרות תוכן בכל מקום באפליקציה: כל קבצי `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` בפרויקט נקראים. כדי להגביל היכן מחפשים אותם, השתמשו ב[כללי תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md).
 
 > לפרטים נוספים, עיינו ב[תיעוד הצהרת התוכן](/doc/concept/content).
 

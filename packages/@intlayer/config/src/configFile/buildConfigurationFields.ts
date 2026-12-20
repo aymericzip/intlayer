@@ -1,10 +1,7 @@
-import { statSync } from 'node:fs';
-import { dirname, isAbsolute, join } from 'node:path';
 import type {
   AiConfig,
   BuildConfig,
   CompilerConfig,
-  ContentConfig,
   CustomIntlayerConfig,
   DictionaryConfig,
   IntlayerConfig,
@@ -24,21 +21,12 @@ import {
 } from '../defaultValues/build';
 import {
   COMPILER_CACHE,
-  COMPILER_DICTIONARY_KEY_PREFIX,
   COMPILER_ENABLED,
-  COMPILER_NO_METADATA,
   COMPILER_SAVE_COMPONENTS,
 } from '../defaultValues/compiler';
-import {
-  CODE_DIR,
-  CONTENT_DIR,
-  EXCLUDED_PATHS,
-  FILE_EXTENSIONS,
-  WATCH,
-} from '../defaultValues/content';
+import { CODE_DIR, EXCLUDED_PATHS, WATCH } from '../defaultValues/content';
 import {
   CONTENT_AUTO_TRANSFORMATION,
-  FILL,
   IMPORT_MODE,
   LOCATION,
 } from '../defaultValues/dictionary';
@@ -57,7 +45,7 @@ import {
   UNMERGED_DICTIONARIES_DIR,
 } from '../defaultValues/system';
 import { x } from '../logger';
-import { getProjectRequire, isPackageInstalled } from '../utils';
+import { isPackageInstalled, resolveDirectory } from '../utils';
 import {
   bindLogFunction,
   buildAnalyticsFields,
@@ -66,6 +54,7 @@ import {
   buildInternationalizationFields,
   buildLogFields,
 } from './buildBrowserConfiguration';
+import { normalizeContentRules } from './normalizeContentRules';
 import { validateConfiguration } from './validateConfiguration';
 
 export {
@@ -113,43 +102,8 @@ const buildSystemFields = (
 ): SystemConfig => {
   const projectBaseDir = baseDir ?? process.cwd();
 
-  const optionalJoinBaseDir = (pathInput: string) => {
-    let absolutePath: string;
-
-    try {
-      const requireFunction = getProjectRequire(projectBaseDir);
-      try {
-        absolutePath = requireFunction.resolve(pathInput, {
-          paths: [projectBaseDir],
-        });
-      } catch (err) {
-        if (!pathInput.startsWith('.') && !isAbsolute(pathInput)) {
-          absolutePath = requireFunction.resolve(`${pathInput}/package.json`, {
-            paths: [projectBaseDir],
-          });
-        } else {
-          throw err;
-        }
-      }
-    } catch {
-      absolutePath = isAbsolute(pathInput)
-        ? pathInput
-        : join(projectBaseDir, pathInput);
-    }
-
-    try {
-      const stats = statSync(absolutePath);
-      if (stats.isFile()) {
-        return dirname(absolutePath);
-      }
-    } catch {
-      if (/\.[a-z0-9]+$/i.test(absolutePath)) {
-        return dirname(absolutePath);
-      }
-    }
-
-    return absolutePath;
-  };
+  const optionalJoinBaseDir = (pathInput: string): string =>
+    resolveDirectory(pathInput, projectBaseDir);
 
   const dictionariesDir = optionalJoinBaseDir(
     customConfiguration?.dictionariesDir ?? DICTIONARIES_DIR
@@ -181,93 +135,6 @@ const buildSystemFields = (
     cacheDir: optionalJoinBaseDir(customConfiguration?.cacheDir ?? CACHE_DIR),
     tempDir: optionalJoinBaseDir(customConfiguration?.tempDir ?? TEMP_DIR),
     flagsDir: optionalJoinBaseDir(customConfiguration?.flagsDir ?? FLAGS_DIR),
-  };
-};
-
-/**
- * Build the `content` section of the Intlayer configuration.
- *
- * Resolves content and code directories relative to the project base using
- * `require.resolve`, falling back to `path.join`.
- *
- * @param systemConfig - Already-built system configuration (provides `baseDir`).
- * @param customConfiguration - Partial user-supplied content config.
- * @returns A fully-resolved {@link ContentConfig}.
- */
-const buildContentFields = (
-  systemConfig: SystemConfig,
-  customConfiguration?: Partial<ContentConfig>
-): ContentConfig => {
-  const fileExtensions = customConfiguration?.fileExtensions ?? FILE_EXTENSIONS;
-
-  const optionalJoinBaseDir = (pathInput: string) => {
-    let absolutePath: string;
-
-    try {
-      const requireFunction = getProjectRequire(systemConfig.baseDir);
-      try {
-        absolutePath = requireFunction.resolve(pathInput, {
-          paths: [systemConfig.baseDir],
-        });
-      } catch (err) {
-        if (!pathInput.startsWith('.') && !isAbsolute(pathInput)) {
-          absolutePath = requireFunction.resolve(`${pathInput}/package.json`, {
-            paths: [systemConfig.baseDir],
-          });
-        } else {
-          throw err;
-        }
-      }
-    } catch {
-      try {
-        try {
-          absolutePath = require.resolve(pathInput, {
-            paths: [systemConfig.baseDir],
-          });
-        } catch (err) {
-          if (!pathInput.startsWith('.') && !isAbsolute(pathInput)) {
-            absolutePath = require.resolve(`${pathInput}/package.json`, {
-              paths: [systemConfig.baseDir],
-            });
-          } else {
-            throw err;
-          }
-        }
-      } catch {
-        absolutePath = isAbsolute(pathInput)
-          ? pathInput
-          : join(systemConfig.baseDir, pathInput);
-      }
-    }
-
-    try {
-      const stats = statSync(absolutePath);
-      if (stats.isFile()) {
-        return dirname(absolutePath);
-      }
-    } catch {
-      if (/\.[a-z0-9]+$/i.test(absolutePath)) {
-        return dirname(absolutePath);
-      }
-    }
-
-    return absolutePath;
-  };
-
-  const contentDir = (customConfiguration?.contentDir ?? CONTENT_DIR).map(
-    optionalJoinBaseDir
-  );
-  const codeDir = (customConfiguration?.codeDir ?? CODE_DIR).map(
-    optionalJoinBaseDir
-  );
-
-  return {
-    fileExtensions,
-    contentDir,
-    codeDir,
-    excludedPath: customConfiguration?.excludedPath ?? EXCLUDED_PATHS,
-    watch: customConfiguration?.watch ?? WATCH,
-    formatCommand: customConfiguration?.formatCommand,
   };
 };
 
@@ -339,10 +206,12 @@ const buildAiFields = (customConfiguration?: Partial<AiConfig>): AiConfig => ({
 /**
  * Build the `build` section of the Intlayer configuration.
  *
+ * @param systemConfig - Already-built system configuration (provides `baseDir`).
  * @param customConfiguration - Partial user-supplied build config.
  * @returns A fully-defaulted {@link BuildConfig}.
  */
 const buildBuildFields = (
+  systemConfig: SystemConfig,
   customConfiguration?: Partial<BuildConfig>
 ): BuildConfig => ({
   /**
@@ -504,6 +373,32 @@ const buildBuildFields = (
    * Note: This can slow down the build.
    */
   checkTypes: customConfiguration?.checkTypes ?? TYPE_CHECKING,
+
+  /**
+   * Directories of the code to optimize
+   *
+   * Default: ['.']
+   */
+  codeDir: (customConfiguration?.codeDir ?? CODE_DIR).map((directory) =>
+    resolveDirectory(directory, systemConfig.baseDir)
+  ),
+
+  /**
+   * Glob patterns excluded from the lookup of content and components
+   */
+  excludedPath: customConfiguration?.excludedPath ?? EXCLUDED_PATHS,
+
+  /**
+   * Indicates if content changes rebuild the related dictionaries
+   */
+  watch: customConfiguration?.watch ?? WATCH,
+
+  /**
+   * Command formatting the content files Intlayer writes
+   *
+   * Default: the formatter detected in the project
+   */
+  formatCommand: customConfiguration?.formatCommand,
 });
 
 /**
@@ -519,107 +414,6 @@ const buildCompilerFields = (
    * Indicates if the compiler should be enabled
    */
   enabled: customConfiguration?.enabled ?? COMPILER_ENABLED,
-
-  /**
-   * Prefix for the extracted dictionary keys
-   */
-  dictionaryKeyPrefix:
-    customConfiguration?.dictionaryKeyPrefix ?? COMPILER_DICTIONARY_KEY_PREFIX,
-
-  /**
-   * Pattern to traverse the code to optimize.
-   *
-   * @deprecated use `build.traversePattern` instead
-   */
-  transformPattern: customConfiguration?.transformPattern,
-
-  /**
-   * Pattern to exclude from the optimization.
-   *
-   * @deprecated use `build.traversePattern` instead
-   */
-  excludePattern: customConfiguration?.excludePattern,
-
-  /**
-   * Defines the output files path. Replaces `outputDir`.
-   *
-   * - `./` paths are resolved relative to the component directory.
-   * - `/` paths are resolved relative to the project root (`baseDir`).
-   *
-   * - Including the `{{locale}}` variable in the path will trigger the generation of separate dictionaries per locale.
-   *
-   * @example:
-   * ```ts
-   * {
-   *   // Create Multilingual .content.ts files close to the component
-   *   output: ({ fileName, extension }) => `./${fileName}${extension}`,
-   *
-   *   // output: './{{fileName}}{{extension}}', // Equivalent using template string
-   * }
-   * ```
-   *
-   * ```ts
-   * {
-   *   // Create centralize per-locale JSON at the root of the project
-   *   output: ({ key, locale }) => `/locales/${locale}/${key}.content.json`,
-   *
-   *   // output: '/locales/{{locale}}/{{key}}.content.json', // Equivalent using template string
-   * }
-   * ```
-   *
-   * ```ts
-   * {
-   *   // Create per-locale JSON files with locale-specific output paths
-   *   output: {
-   *     en: ({ fileName, locale }) => `${fileName}.${locale}.content.json`,
-   *     fr: '{{fileName}}.{{locale}}.content.json',
-   *     es: false, // skip this locale
-   *   },
-   * }
-   * ```
-   *
-   * Variable list:
-   *   - `fileName`: The name of the file.
-   *   - `key`: The key of the content.
-   *   - `locale`: The locale of the content.
-   *   - `extension`: The extension of the file.
-   *   - `componentFileName`: The name of the component file.
-   *   - `componentExtension`: The extension of the component file.
-   *   - `format`: The format of the dictionary.
-   *   - `componentFormat`: The format of the component dictionary.
-   *   - `componentDirPath`: The directory path of the component.
-   */
-  output: customConfiguration?.output,
-
-  /**
-   * Indicates if the metadata should be saved in the file.
-   *
-   * If true, the compiler will not save the metadata of the dictionaries.
-   *
-   * If `true`:
-   *
-   * ```json
-   * {
-   *   "key": "value"
-   * }
-   * ```
-   *
-   * If `false`:
-   *
-   * ```json
-   * {
-   *   "key": "value",
-   *   "content": {
-   *      "key": "value"
-   *   }
-   * }
-   * ```
-   *
-   * Default: `false`
-   *
-   * Note: Useful if used with loadJSON plugin
-   */
-  noMetadata: customConfiguration?.noMetadata ?? COMPILER_NO_METADATA,
 
   /**
    * Indicates if the components should be saved after being transformed.
@@ -661,64 +455,6 @@ const buildDictionaryFields = (
     CONTENT_AUTO_TRANSFORMATION;
 
   return {
-    /**
-     * Indicate how the dictionary should be filled using AI.
-     *
-     * Default: `true`
-     *
-     * - If `true`, will consider the `compiler.output` field.
-     * - If `false`, will skip the fill process.
-     *
-     * - `./` paths are resolved relative to the component directory.
-     * - `/` paths are resolved relative to the project root (`baseDir`).
-     *
-     * - If includes `{{locale}}` variable in the path, will trigger the generation of separate dictionaries per locale.
-     *
-     * Example:
-     * ```ts
-     * {
-     *   // Create Multilingual .content.ts files close to the component
-     *   fill: ({ fileName, extension }) => `./${fileName}${extension}`,
-     *
-     *   // fill: './{{fileName}}{{extension}}', // Equivalent using template string
-     * }
-     * ```
-     *
-     * ```ts
-     * {
-     *   // Create centralize per-locale JSON at the root of the project
-     *   fill: ({ key, locale }) => `/locales/${locale}/${key}.content.json`,
-     *
-     *   // fill: '/locales/{{locale}}/{{key}}.content.json', // Equivalent using template string
-     * }
-     * ```
-     *
-     * ```ts
-     * {
-     *   // Create custom output based on the locale
-     *   fill: {
-     *     en: ({ key }) => `/locales/en/${key}.content.json`,
-     *     fr: '/locales/fr/{{key}}.content.json',
-     *     es: false,
-     *     de: true,
-     *   },
-     * }
-     * ```
-     *
-     *
-     * Variable list:
-     *   - `fileName`:           The name of the file.
-     *   - `key`:                The key of the content.
-     *   - `locale`:             The locale of the content.
-     *   - `extension`:          The extension of the file.
-     *   - `componentFileName`:  The name of the component file.
-     *   - `componentExtension`: The extension of the component file.
-     *   - `format`:             The format of the dictionary.
-     *   - `componentFormat`:    The format of the component dictionary.
-     *   - `componentDirPath`:   The directory path of the component.
-     */
-    fill: customConfiguration?.fill ?? FILL,
-
     /**
      * Indicates if the content of the dictionary should be automatically transformed.
      *
@@ -880,11 +616,6 @@ export const buildConfigurationFields = (
   // build server-only fields
   const systemConfig = buildSystemFields(baseDir, customConfiguration?.system);
 
-  const contentConfig = buildContentFields(
-    systemConfig,
-    customConfiguration?.content
-  );
-
   storedConfiguration = {
     // Shared browser fields
     routing: browserConfig.routing,
@@ -901,9 +632,9 @@ export const buildConfigurationFields = (
     log: logConfig,
     // Server-only fields
     system: systemConfig,
-    content: contentConfig,
+    content: normalizeContentRules(customConfiguration?.content),
     ai: buildAiFields(customConfiguration?.ai),
-    build: buildBuildFields(customConfiguration?.build),
+    build: buildBuildFields(systemConfig, customConfiguration?.build),
     compiler: buildCompilerFields(customConfiguration?.compiler),
     dictionary: buildDictionaryFields(customConfiguration?.dictionary),
     plugins: customConfiguration?.plugins,

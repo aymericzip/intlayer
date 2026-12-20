@@ -8,9 +8,6 @@ const config: IntlayerConfig = {
     defaultLocale: Locales.ENGLISH,
     strictMode: 'strict',
   },
-  content: {
-    // contentDir: ['./', '../../apps'],
-  },
   auth: {
     applicationURL: 'http://localhost:3000',
     // Same access key as examples/vite-react-app: same CMS project and flags
@@ -83,14 +80,19 @@ const config: IntlayerConfig = {
   },
   compiler: {
     enabled: true,
-
-    output: ({ fileName, extension }) => `./${fileName}${extension}`,
     saveComponents: true,
   },
 
   log: {
     mode: 'verbose',
   },
+  // contentDir: ['./', '../../apps'],
+  content: [
+    {
+      code: '**/*',
+      content: ({ fileName, extension }) => `./${fileName}${extension}`,
+    },
+  ],
 };
 
 export default config;

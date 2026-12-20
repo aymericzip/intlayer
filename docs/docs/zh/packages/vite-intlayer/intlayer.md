@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-12
+updatedAt: 2026-12-19
 priority: 5
 title: intlayer Vite 插件文档 | vite-intlayer
 description: 查看如何在 vite-intlayer 包中使用 intlayer 插件
@@ -18,6 +18,9 @@ slugs:
   - vite-intlayer
   - intlayer
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "编译器不再需要 `compiler.output`"
   - version: 9.12.0
     date: 2026-12-11
     changes: "新增 `navigation` 选项"
@@ -148,7 +151,7 @@ intlayer({ proxy: { ignore: (req) => req.url?.startsWith("/api") } });
 
 ### 5. Bundled compiler (v9+)
 
-当 `compiler.enabled` 为 `true` **且** `compiler.output` 在你的 Intlayer config 中设置时，`intlayer()` 会自动注册 `intlayerCompiler`。编译器提取直接写在组件文件中的内联内容声明，并在转换时将其写入字典。参见 [intlayerCompiler 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/vite-intlayer/intlayerCompiler.md)。
+当 Intlayer 配置中 `compiler.enabled` 为 `true` 时，`intlayer()` 会自动注册 `intlayerCompiler`。编译器提取直接写在组件文件中的内容声明，并写入[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)指定的位置，默认为 `./{{fileName}}.content.ts`。参见 [intlayerCompiler 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/vite-intlayer/intlayerCompiler.md)。
 
 - [intlayerCompiler 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/vite-intlayer/intlayerCompiler.md)
 

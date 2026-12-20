@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-23
-updatedAt: 2026-12-12
+updatedAt: 2026-12-19
 priority: 9
 title: "i18n in Vite + Vanilla JS: guida completa alla traduzione"
 description: "Configura Intlayer in un'app Vite senza framework: traduci il DOM, cambia locale e mantieni contenuti tipizzati in file .content."
@@ -20,6 +20,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-vite-vanilla-template
 applicationShowcase: https://intlayer-vite-vanilla.vercel.app
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Usare le regole di contenuto al posto di `contentDir` e `compiler.output`"
   - version: 9.12.0
     date: 2026-12-12
     changes: "Usare `localize` per i link e la navigazione localizzati"
@@ -361,7 +364,7 @@ export default appContent;
 }
 ```
 
-> Le tue dichiarazioni dei contenuti possono essere definite ovunque nella tua applicazione, purché siano incluse nella directory `contentDir` (per impostazione predefinita, `./src`). E corrispondano all'estensione del file di dichiarazione del contenuto (per impostazione predefinita, `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}`).
+> Le tue dichiarazioni di contenuto possono essere definite ovunque nella tua applicazione: vengono letti tutti i file `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` del progetto. Per limitare dove vengono cercati, usa le [regole di contenuto](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/content_rules.md).
 >
 > Per maggiori dettagli, consulta la [documentazione sulla dichiarazione dei contenuti](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/dictionary/content_file.md).
 
@@ -610,20 +613,10 @@ const config: IntlayerConfig = {
     enabled: true,
 
     /**
-     * Definisce il percorso dei file di output
-     */
-    output: ({ fileName, extension }) => `./${fileName}${extension}`,
-
-    /**
      * Indica se i componenti devono essere salvati dopo essere stati trasformati.
      * In questo modo, il compilatore può essere eseguito solo una volta per trasformare l'app e quindi può essere rimosso.
      */
     saveComponents: false,
-
-    /**
-     * Prefisso della chiave del dizionario
-     */
-    dictionaryKeyPrefix: "",
   },
 };
 

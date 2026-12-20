@@ -12,12 +12,7 @@ export type PackageManager = 'bun' | 'pnpm' | 'yarn' | 'npm';
  * when a compat i18n library is detected.
  */
 export type CompatSyncConfig = {
-  /**
-   * Which sync plugin ingests the catalogs:
-   * - `'json'` → `syncJSON` from `@intlayer/sync-json-plugin` (default).
-   * - `'po'`   → `syncPO` from `@intlayer/sync-po-plugin` (lingui's default
-   *   format).
-   */
+  /** File type of the catalogs: JSON (default), or PO (lingui). */
   plugin?: 'json' | 'po';
   /**
    * JSON message format matching the compat library's conventions (or
@@ -31,15 +26,14 @@ export type CompatSyncConfig = {
    */
   sourceTemplate: string;
   /**
-   * Force `splitKeys: true` in the generated `syncJSON(...)` call so each
-   * top-level key of a single per-locale file becomes its own dictionary.
+   * Whether each top-level key of a single per-locale file is a dictionary,
+   * written as `splitKeys` when the format does not split by default.
    *
    * Set for libraries whose single `messages/${locale}.json` file groups
    * namespaces by its first-level keys (`next-intl` / `use-intl`, where
    * `useTranslations('Hero')` resolves to the `Hero` dictionary). Left
    * undefined for libraries whose top-level keys are plain message keys
-   * (e.g. `i18next`, `react-intl`); for those, syncJSON's auto-detection
-   * (split only when the source has no `${key}` segment) stays in control.
+   * (e.g. `i18next`, `react-intl`).
    *
    * Only meaningful for flat templates (no `${key}` segment); it is dropped
    * automatically when the resolved template addresses one namespace per file.
@@ -851,14 +845,6 @@ export const detectMissingIntlayerPackages = (
         pluginPackageSource: '@intlayer/i18n-js/plugin',
       };
     }
-  }
-
-  if (compatSyncConfig) {
-    addDevIfMissing(
-      compatSyncConfig.plugin === 'po'
-        ? '@intlayer/sync-po-plugin'
-        : '@intlayer/sync-json-plugin'
-    );
   }
 
   return {

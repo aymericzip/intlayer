@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 9
 title: "TanStack Start i18n con Paraglide JS: Guida alla configurazione 2026"
 description: "Traduci la tua app TanStack Start con Paraglide JS: strategia URL, riscrittura del router, middleware SSR, hreflang, sitemap e robots.txt, oltre a dati reali di benchmark."
@@ -858,7 +858,7 @@ Vedi [Intlayer è più leggero di Paraglide?](https://github.com/aymericzip/intl
 Paraglide renderizza le traduzioni, ma non ti aiuta a **produrle**. Intlayer è **gratuito** e **open source**, e i suoi strumenti risultano utili anche in un progetto basato su Paraglide:
 
 - **Traduci con l'IA** usando la tua chiave API e il provider che preferisci. Vedi [auto-riempimento](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/autoFill.md) e la [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/cli/index.md).
-- **Mantieni i tuoi file JSON** come unica fonte di verità con il [plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/plugins/sync-json.md).
+- **Mantieni i tuoi file JSON** come fonte di verità con le [regole di contenuto](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/content_rules.md).
 - **Verifica le traduzioni mancanti** in CI. Vedi [testare le tue traduzioni](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/testing.md).
 - **Analizza il tuo sito distribuito** per individuare tag `hreflang` mancanti, canonical errati e leak di lingua con il [comando scan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/cli/scan.md).
 
@@ -903,9 +903,9 @@ I **messaggi** non utilizzati vengono rimossi quando si usa `outputStructure: "m
 </Question>
 <Question title="È possibile migrare da Paraglide a Intlayer?">
 
-Sì. Entrambe le soluzioni sono basate su compilatore, quindi il modello concettuale è molto simile. Puoi mantenere i tuoi file JSON con il [plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/plugins/sync-json.md), e successivamente sostituire le chiamate `m.key()` con `useIntlayer`, pagina per pagina. Consulta la [guida Intlayer per TanStack Start](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_with_tanstack.md).
+Sì. Entrambi si basano su un compilatore, quindi il modello mentale è simile. Mantieni i tuoi file JSON con le [regole di contenuto](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/content_rules.md), poi sostituisci le chiamate `m.key()` con `useIntlayer`, pagina per pagina. Vedi la [guida Intlayer per TanStack Start](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_with_tanstack.md).
 
-- [plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/plugins/sync-json.md)
+- [Regole di contenuto](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/content_rules.md)
 - [guida Intlayer per TanStack Start](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_with_tanstack.md)
 
 </Question>

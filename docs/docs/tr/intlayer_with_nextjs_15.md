@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-12-12
+updatedAt: 2026-12-19
 priority: 9
 title: "Next.js 15 i18n - Uygulamanızı çevirmek için eksiksiz kılavuz"
 description: "Next.js 15 App Router'da Intlayer kurulumu: yönlendirme middleware'i, asenkron params, Server ve Client Components, yerelleştirilmiş metadata ve sitemap."
@@ -20,6 +20,9 @@ applicationTemplate: https://github.com/aymericzip/intlayer-next-15-template
 applicationShowcase: https://next-15-intlayer-template-xt83.vercel.app
 youtubeVideo: https://www.youtube.com/watch?v=e_PPG7PTqGU
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "`contentDir` ve `compiler.output` yerine içerik kurallarını kullanın"
   - version: 9.12.0
     date: 2026-12-11
     changes: "Yerelleştirilmiş linkler ve navigasyon için `localize` kullanımı"
@@ -435,7 +438,7 @@ export default pageContent;
 }
 ```
 
-> İçerik bildirimleriniz, varsayılan olarak `./src` olan `contentDir` dizinine dahil olduğu sürece uygulamanızın herhangi bir yerinde tanımlanabilir. Ve içerik bildirim dosyası uzantısı (varsayılan olarak `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}`) ile eşleşmelidir.
+> İçerik bildirimleriniz uygulamanızın herhangi bir yerinde tanımlanabilir: projedeki tüm `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` dosyaları okunur. Nerede aranacaklarını sınırlamak için [içerik kurallarını](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) kullanın.
 
 > Daha fazla detay için [içerik bildirim dokümantasyonuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/content_file.md) bakın.
 

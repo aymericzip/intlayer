@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-09
+updatedAt: 2026-12-19
 priority: 7
 title: "הגירה מ-next-intl ל-Intlayer"
 description: "הגרו אפליקציית Next.js מ-next-intl ל-Intlayer שלב אחר שלב, החל ממתאם התאימות @intlayer/next-intl כך ששום דבר לא יישבר."
@@ -18,6 +18,9 @@ slugs:
   - migration
   - next-intl
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "קבצי הודעות נקראים באמצעות כלל תוכן במקום התוסף `syncJSON` / `syncPO`"
   - version: 9.0.0
     date: 2026-06-05
     changes: "אתחול היסטוריה"
@@ -115,9 +118,9 @@ bunx intlayer init --interactive
 
 היא מזהה את `next-intl` ומחברת את Intlayer מאחוריה, בלי לשנות את הקומפוננטות שלכם:
 
-- מתקינה את Intlayer, את המתאם `@intlayer/next-intl` ואת הפלאגין `syncJSON`
+- מתקינה את Intlayer ואת המתאם `@intlayer/next-intl`
 - מעבירה את `next-intl` ל-`devDependencies`, כי המתאם תופס את מקומה ב-bundle
-- יוצרת את `intlayer.config.ts` עם הפלאגין `syncJSON` שמצביע על קובצי ההודעות הקיימים שלכם
+- יוצרת את `intlayer.config.ts` עם [כלל תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md) שמצביע על קבצי ההודעות הקיימים שלכם
 - עוטפת את `next.config.ts` בפלאגין המתאם
 - לא נוגעת ב-routes, ב-providers וב-layouts שלכם
 
@@ -137,19 +140,19 @@ bunx intlayer init --interactive
 התקינו את חבילות הליבה של Intlayer ואת מתאם התאימות `@intlayer/next-intl`:
 
 ```bash packageManager="npm"
-npm install intlayer next-intlayer @intlayer/next-intl @intlayer/sync-json-plugin
+npm install intlayer next-intlayer @intlayer/next-intl
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer next-intlayer @intlayer/next-intl @intlayer/sync-json-plugin
+pnpm add intlayer next-intlayer @intlayer/next-intl
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer next-intlayer @intlayer/next-intl @intlayer/sync-json-plugin
+yarn add intlayer next-intlayer @intlayer/next-intl
 ```
 
 ```bash packageManager="bun"
-bun add intlayer next-intlayer @intlayer/next-intl @intlayer/sync-json-plugin
+bun add intlayer next-intlayer @intlayer/next-intl
 ```
 
 > השאירו את `next-intl` מותקנת. היא עדיין נדרשת עבור **ניתוב כתובות URL** (`createNavigation`, `createMiddleware`, `Link`, `redirect`, `usePathname`, `useRouter`). מתאם התאימות **אינו** מחליף את שכבת הניתוב.
@@ -157,11 +160,10 @@ bun add intlayer next-intlayer @intlayer/next-intl @intlayer/sync-json-plugin
 </Step>
 <Step number={3} title="הגדרת Intlayer">
 
-הפקודה `intlayer init` יוצרת קובץ `intlayer.config.ts` התחלתי. עדכנו אותו כך שיתאים לשפות הקיימות שלכם והפנו את התוסף `syncJSON` לקובצי ההודעות שלכם:
+הפקודה `intlayer init` יוצרת קובץ `intlayer.config.ts` ראשוני. עדכנו אותו כך שיתאים לשפות הקיימות שלכם והפנו כלל תוכן לקבצי ההודעות:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
@@ -173,20 +175,19 @@ const config: IntlayerConfig = {
     ],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncJSON({
+  content: [
+    {
       // 'icu' מתאים לתחביר ה-placeholders של ICU ב-next-intl: {name}, {count, plural, ...}
-      format: "icu",
-      source: ({ locale }) => `./messages/${locale}.json`,
-      location: "messages",
-    }),
+      format: "next-intl",
+      content: ({ locale }) => `./messages/${locale}.json`,
+    },
   ],
 };
 
 export default config;
 ```
 
-> **`source`** ממפה שפה לנתיב קובץ ה-JSON שלה. **`location`** מורה למנגנון המעקב של Intlayer על איזו תיקייה להשגיח לצורך זיהוי שינויים. האפשרות `format: 'icu'` מבטיחה שמשתני ICU כגון `{name}` ו-`{count, plural, one {# item} other {# items}}` ינותחו בצורה נכונה.
+> **`content`** ממפה שפה לנתיב של קובץ ה-JSON שלה משורש הפרויקט. Intlayer עוקב אחר הקבצים האלה בזמן הפיתוח. האפשרות `format: 'next-intl'` מבטיחה שמצייני מקום של ICU כמו `{name}` ו-`{count, plural, one {# item} other {# items}}` יפוענחו נכון.
 
 > לרשימה המלאה של אפשרויות התצורה, ראו את [תיעוד התצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md).
 
@@ -295,25 +296,23 @@ bun x intlayer fill
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncJSON({
-      format: "icu",
-      source: ({ locale }) => `./messages/${locale}.json`,
-      location: "messages",
-    }),
-  ],
   ai: {
     apiKey: process.env.OPENAI_API_KEY,
     // provider: "openai",     // ברירת מחדל
     // model: "gpt-5.6-terra",   // ברירת מחדל
   },
+  content: [
+    {
+      format: "next-intl",
+      content: ({ locale }) => `./messages/${locale}.json`,
+    },
+  ],
 };
 
 export default config;
@@ -335,7 +334,7 @@ export default config;
 | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | `src/i18n.ts` → ייצוא `getRequestConfig`          | Intlayer מהדרת מילונים בזמן build; אין טעינת הודעות לכל בקשה. שמרו את הקובץ רק אם הוא מייצא גם פונקציות ניתוב של `createNavigation`. |
 | קריאת `loadMessages()` / `getMessages()` ב-layout | ה-`NextIntlClientProvider` מ-`@intlayer/next-intl` קורא מהפלט המהודר; אין צורך ב-prop של `messages`.                                 |
-| ייבואי `locales/{locale}/*.json` ב-layout         | חבילות JSON נחוצות רק אם אתם עדיין משתמשים בתוסף `syncJSON`. לאחר שתהגרו לקובצי `.content.ts`, תוכלו למחוק את תיקיית ה-JSON.         |
+| ייבואי `locales/{locale}/*.json` ב-layout         | חבילות ה-JSON נחוצות רק כל עוד כלל התוכן קורא אותן. אחרי המעבר לקבצי `.content.ts`, אפשר למחוק את תיקיית ה-JSON.                     |
 
 כאשר תהיו מוכנים להתקדם עוד יותר, Intlayer **מגלה אוטומטית את כל קובצי `.content.ts` ו-`.content.json` בכל מקום בבסיס הקוד שלכם** (כברירת מחדל, בכל מקום בתוך `./src`). תוכלו למקם קובץ `about.content.ts` ישירות לצד `about/page.tsx` ו-Intlayer תזהה אותו בזמן ה-build ללא הגדרה נוספת, ללא ייבואים, ללא רישום וללא צורך בקובץ אינדקס מרכזי. הדבר הופך את המיקום המשותף של תרגומים עם דפים ורכיבים לחלק לחלוטין.
 

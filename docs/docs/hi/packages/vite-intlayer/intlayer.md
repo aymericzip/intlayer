@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-12
+updatedAt: 2026-12-19
 priority: 5
 title: intlayer Vite प्लगइन दस्तावेज़ीकरण | vite-intlayer
 description: vite-intlayer पैकेज के लिए intlayer प्लगइन का उपयोग कैसे करें देखें
@@ -18,6 +18,9 @@ slugs:
   - vite-intlayer
   - intlayer
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Compiler को अब `compiler.output` की ज़रूरत नहीं"
   - version: 9.12.0
     date: 2026-12-11
     changes: "`navigation` option जोड़ा गया"
@@ -148,7 +151,7 @@ intlayer({ proxy: { ignore: (req) => req.url?.startsWith("/api") } });
 
 ### 5. Bundled compiler (v9+)
 
-जब `compiler.enabled` `true` **और** `compiler.output` आपकी Intlayer कॉन्फ़िग में सेट हो, तो `intlayer()` स्वचालित रूप से `intlayerCompiler` को रजिस्टर करता है। कंपाइलर component फ़ाइलों के अंदर सीधे लिखी गई inline content declarations को निकालता है और transform time पर उन्हें dictionaries में लिखता है। [intlayerCompiler documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/vite-intlayer/intlayerCompiler.md) देखें।
+जब Intlayer configuration में `compiler.enabled` `true` होता है, तो `intlayer()` अपने आप `intlayerCompiler` register करता है। Compiler सीधे component फ़ाइलों में लिखे content declarations को extract करता है और उन्हें वहाँ लिखता है जहाँ [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md) इंगित करते हैं, डिफ़ॉल्ट रूप से `./{{fileName}}.content.ts` में। [intlayerCompiler documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/vite-intlayer/intlayerCompiler.md) देखें।
 
 - [intlayerCompiler documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/packages/vite-intlayer/intlayerCompiler.md)
 

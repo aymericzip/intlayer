@@ -334,7 +334,7 @@ export default {
 };
 ```
 
-Diğer kuralların aksine, bu kural yalnızca önündeki dosyadan karar veremez, bir alan yalnızca tüm projeye göre kullanılmamış sayılır. Bir lint çalıştırmasının ilk içerik bildiriminde Intlayer yapılandırmanızı yükler, bu yapılandırmanın bildirdiği kaynak dosyaları (`build.traversePattern`, `compiler.transformPattern`) tarar ve `@intlayer/lsp` ile VS Code uzantısındaki "kullanılmayan" üstü çizili metni destekleyen aynı kullanım çözümleyicisini çalıştırır. Sonuç `cacheTtl` milisaniye boyunca önbelleğe alınır, böylece tarama dosya başına değil çalıştırma başına bir kez gerçekleşir.
+Diğer kuralların aksine, bu kural yalnızca önündeki dosyadan karar veremez: bir alan yalnızca projenin tamamına göre kullanılmıyor olabilir. Bir lint çalıştırmasındaki ilk içerik bildiriminde Intlayer yapılandırmanızı yükler, bu yapılandırmanın tanımladığı kaynak dosyaları (`build.traversePattern`, içerik kurallarının `code` glob'ları) glob ile toplar ve `@intlayer/lsp` ile VS Code uzantısındaki "unused" üstü çizili gösterimini çalıştıran aynı kullanım analizörünü çalıştırır. Sonuç `cacheTtl` milisaniye boyunca önbelleğe alınır, bu yüzden tarama dosya başına değil, çalıştırma başına bir kez yapılır.
 
 **Seçenekler**
 

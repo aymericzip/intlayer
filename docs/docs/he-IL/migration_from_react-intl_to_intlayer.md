@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-09
+updatedAt: 2026-12-19
 priority: 7
 title: "מעבר מ-react-intl ‏(FormatJS) ל-Intlayer"
 description: "העבירו אפליקציית React מ-react-intl ל-Intlayer שלב אחר שלב. ‏useIntl, ‏FormattedMessage וכל קומפוננטות ה-Formatted* ממשיכים לעבוד עם ה-compat adapter ‏@intlayer/react-intl."
@@ -19,6 +19,9 @@ slugs:
   - migration
   - react-intl
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "קבצי הודעות נקראים באמצעות כלל תוכן במקום התוסף `syncJSON` / `syncPO`"
   - version: 9.8.5
     date: 2026-11-23
     changes: "Init history"
@@ -93,9 +96,9 @@ bunx intlayer init --interactive
 
 היא מזהה את `react-intl` ומחברת את Intlayer מאחוריה, בלי לשנות את הקומפוננטות שלכם:
 
-- מתקינה את Intlayer, את המתאם `@intlayer/react-intl` ואת הפלאגין `syncJSON`
+- מתקינה את Intlayer ואת המתאם `@intlayer/react-intl`
 - מעבירה את `react-intl` ל-`devDependencies`, כי המתאם תופס את מקומה ב-bundle
-- יוצרת את `intlayer.config.ts` עם הפלאגין `syncJSON` שמצביע על קובצי ההודעות הקיימים שלכם
+- יוצרת את `intlayer.config.ts` עם [כלל תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md) שמצביע על קבצי ההודעות הקיימים שלכם
 - מוסיפה את `reactIntlVitePlugin` ל-`vite.config.ts`
 - לא נוגעת ב-routes, ב-providers וב-layouts שלכם
 
@@ -115,19 +118,19 @@ bunx intlayer init --interactive
 התקינו את חבילות Intlayer ואת מתאם התאימות:
 
 ```bash packageManager="npm"
-npm install intlayer react-intlayer @intlayer/react-intl @intlayer/sync-json-plugin
+npm install intlayer react-intlayer @intlayer/react-intl
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer react-intlayer @intlayer/react-intl @intlayer/sync-json-plugin
+pnpm add intlayer react-intlayer @intlayer/react-intl
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer react-intlayer @intlayer/react-intl @intlayer/sync-json-plugin
+yarn add intlayer react-intlayer @intlayer/react-intl
 ```
 
 ```bash packageManager="bun"
-bun add intlayer react-intlayer @intlayer/react-intl @intlayer/sync-json-plugin
+bun add intlayer react-intlayer @intlayer/react-intl
 ```
 
 > השאירו את `react-intl` מותקן: הוא מספק את טיפוסי TypeScript.
@@ -135,7 +138,7 @@ bun add intlayer react-intlayer @intlayer/react-intl @intlayer/sync-json-plugin
 </Step>
 <Step number={3} title="הגדרת Intlayer">
 
-כוונו את התוסף `syncJSON` אל קובצי ההודעות הקיימים. הקטלוגים של react-intl הם maps שטוחים של מזהים עם נקודות:
+הפנו כלל תוכן לקבצי ההודעות הקיימים שלכם. קטלוגי react-intl הם מפות שטוחות עם מזהים מנוקדים:
 
 ```json fileName="src/lang/en.json"
 {
@@ -147,21 +150,18 @@ bun add intlayer react-intlayer @intlayer/react-intl @intlayer/sync-json-plugin
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncJSON({
-      // react-intl uses ICU MessageFormat
-      format: "icu",
-      source: ({ locale }) => `./src/lang/${locale}.json`,
-      // 'home.title' → dictionary `home`, key `title`
-      splitKeys: "key-prefix",
-    }),
+  content: [
+    {
+      // ICU MessageFormat. 'home.title' ← מילון `home`, מפתח `title`
+      format: "react-intl",
+      content: ({ locale }) => `./src/lang/${locale}.json`,
+    },
   ],
 };
 
@@ -330,7 +330,7 @@ bun x intlayer fill
 ## Go Further
 
 - [react-intl compat adapter](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compat/react-intl.md)
-- [תוסף sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-json.md)
+- [כללי תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md)
 - [Intlayer עם Vite ו-React](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_vite+react.md)
 - [מעבר מ-react-i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/migration_from_react-i18next_to_intlayer.md)
 - [העורך הוויזואלי של Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)

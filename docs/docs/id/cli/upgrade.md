@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-23
-updatedAt: 2026-11-13
+updatedAt: 2026-12-19
 priority: 5
 title: CLI - Tingkatkan Paket Intlayer
 description: Pelajari cara menggunakan perintah upgrade Intlayer CLI untuk mencantumkan setiap paket Intlayer dari proyek atau monorepo Anda dan meningkatkannya ke versi terbaru.
@@ -17,6 +17,9 @@ slugs:
   - cli
   - upgrade
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Migrasikan file konfigurasi ke v10"
   - version: 9.8.1
     date: 2026-11-13
     changes: "Memasang dan mendaftarkan plugin lint / Prettier, memperbarui entri server MCP"
@@ -44,12 +47,14 @@ pnpm intlayer upgrade
 bun x intlayer upgrade
 ```
 
-Perintah `upgrade` menampilkan paket Intlayer yang dideklarasikan di setiap `package.json` proyek Anda, termasuk workspace monorepo, lalu memperbaruinya ke versi terbaru yang dipublikasikan: integrasi framework, `eslint-plugin-intlayer`, `prettier-plugin-intlayer`, `intlayer-editor`, `@intlayer/mcp`, dan semua paket `@intlayer/*` lainnya. Setelah itu, perintah ini memperbarui tooling terkait.
+Perintah `upgrade` mendaftar paket Intlayer yang dideklarasikan di setiap `package.json` proyek Anda, termasuk workspace monorepo, dan meng-upgrade-nya ke versi terbaru yang dipublikasikan: integrasi framework, `eslint-plugin-intlayer`, `prettier-plugin-intlayer`, `intlayer-editor`, `@intlayer/mcp`, dan semua paket `@intlayer/*` lainnya. Lalu perintah ini memigrasikan file konfigurasi Anda dan memperbarui tooling di sekitarnya.
+
+> **Upgrade dari v9 ke v10?** Jalankan `npx intlayer@latest upgrade`. Tanpa `@latest`, CLI v9 yang terinstal yang berjalan, dan CLI tersebut tidak memigrasikan konfigurasi. Lihat [catatan migrasi v10](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/releases/v10.md#migrasi-dengan-satu-perintah).
 
 ## Argumen:
 
 - `--project-root [projectRoot]` - Opsional. Direktori root proyek. Secara default, perintah dimulai dari `package.json` terdekat di atas direktori kerja saat ini.
-- `--dry-run` - Opsional. Mencantumkan paket beserta versi targetnya tanpa mengubah file apa pun.
+- `--dry-run` - Opsional. Menampilkan daftar paket beserta versi targetnya, dan kunci konfigurasi yang akan dimigrasikan, tanpa mengubah file apa pun.
 - `--tag <tag>` - Opsional. Dist-tag npm untuk peningkatan (misalnya `canary`). Default adalah `latest`.
 - `--no-eslint` - Opsional. Tidak memasang atau mendaftarkan aturan lint Intlayer.
 - `--no-prettier` - Opsional. Tidak memasang atau mendaftarkan plugin Prettier Intlayer.
@@ -72,8 +77,9 @@ Jika tidak ada file lock, bidang `packageManager` dari `package.json` (misalnya 
 
 Rentang yang tidak mengarah ke registry, seperti `workspace:*`, `file:`, `link:`, `catalog:` atau URL git, tidak pernah diubah.
 
-5. **Plugin lint dan Prettier** - Jika proyek menggunakan ESLint / oxlint atau Prettier, memasang `eslint-plugin-intlayer` / `prettier-plugin-intlayer` yang belum ada dan mendaftarkannya: `...intlayer.configs.recommended` di config flat ESLint, aturan di `.oxlintrc.json`, dan plugin di config Prettier (JSON, YAML, JavaScript, atau TypeScript). Config yang tidak dapat diubah dengan aman akan menampilkan cuplikan untuk ditempel.
-6. **Server MCP** - Mengarahkan entri MCP stdio Intlayer di proyek (`.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`…) ke `@intlayer/mcp@<tag>`, sehingga `npx` menjalankan server yang sudah diperbarui, bukan salinan dari cache.
+5. **File konfigurasi** - Memigrasikan file `intlayer.config.*` atau `.intlayerrc` proyek dan setiap workspace ke kunci saat ini, seperti yang dilakukan [`intlayer config migrate`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/configuration.md#migrasi-konfigurasi).
+6. **Plugin lint dan Prettier** - Saat proyek menggunakan ESLint / oxlint untuk lint atau Prettier untuk format, menginstal `eslint-plugin-intlayer` / `prettier-plugin-intlayer` jika belum ada dan mendaftarkannya: `...intlayer.configs.recommended` di flat config ESLint, aturan di `.oxlintrc.json`, dan plugin di konfigurasi Prettier (JSON, YAML, JavaScript, atau TypeScript). Untuk konfigurasi yang bentuknya tidak dapat diedit dengan aman, snippet untuk ditempel ditampilkan sebagai gantinya.
+7. **Server MCP** - Mengarahkan entri Intlayer MCP stdio di proyek (`.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`…) ke `@intlayer/mcp@<tag>`, sehingga `npx` menjalankan server yang sudah di-upgrade, bukan salinan dari cache.
 
 ## Contoh:
 

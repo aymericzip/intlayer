@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-12
+updatedAt: 2026-12-19
 title: "vinext i18n - Полное руководство по переводу приложения Next.js на Vite"
 description: "Настройте Intlayer с vinext, API Next.js поверх Vite: маршрутизация по локали через proxy.ts, Server и Client Components, локализованные метаданные, sitemap и деплой на Cloudflare Workers."
 keywords:
@@ -17,6 +17,9 @@ slugs:
   - environment
   - vinext
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Правила контента вместо `contentDir` и `compiler.output`"
   - version: 9.12.0
     date: 2026-12-11
     changes: "Использование `localize` для локализованных ссылок и навигации"
@@ -438,7 +441,7 @@ export default pageContent;
 }
 ```
 
-> Объявления контента могут находиться в любом месте каталога `contentDir` (по умолчанию `./src`), если они соответствуют расширению объявлений контента (по умолчанию `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}`).
+> Ваши декларации контента можно определять в любом месте приложения: читаются все файлы `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` проекта. Чтобы ограничить, где они ищутся, используйте [правила контента](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/content_rules.md).
 
 > Подробнее смотрите в [документации по объявлению контента](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/content_file.md).
 
@@ -919,20 +922,10 @@ const config: IntlayerConfig = {
     enabled: true,
 
     /**
-     * Defines the output files path
-     */
-    output: ({ fileName, extension }) => `./${fileName}${extension}`,
-
-    /**
      * If `true`, the compiler rewrites the component files on disk.
      * If `false`, the transformation stays in the build output only.
      */
     saveComponents: false,
-
-    /**
-     * Dictionary key prefix
-     */
-    dictionaryKeyPrefix: "",
   },
 };
 

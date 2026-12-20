@@ -40,19 +40,21 @@ Compat adapters expose the **exact same public API** as an existing i18n library
 
 Migration guides also exist for Nuxt I18n, NGX Translate, Transloco, Svelte I18n, Next Translate, Polyglot.js and i18n-js.
 
-## Keep Existing Catalogs: Sync Plugins
+## Keep Existing Catalogs: Content Rules
 
-To keep the current library **and** its message files, register a sync plugin in the `plugins` of `intlayer.config.ts` instead of (or alongside) an adapter. Intlayer then manages the catalogs (AI fill, CI tests, CMS) without changing the rendering runtime.
+To keep the current library **and** its message files, declare them with a content rule in `intlayer.config.ts`, alongside the adapter. Intlayer then manages the catalogs (AI fill, CI tests, CMS) without changing the rendering runtime. No extra package is needed.
 
-| Catalog format | Package                      | Plugins                |
-| -------------- | ---------------------------- | ---------------------- |
-| JSON           | `@intlayer/sync-json-plugin` | `syncJSON`, `loadJSON` |
-| Gettext PO     | `@intlayer/sync-po-plugin`   | `syncPO`, `loadPO`     |
+```ts
+content: { format: 'next-intl' }, // default path: /messages/{{locale}}.json
+// or a custom path
+content: { format: 'i18next', content: ({ locale, key }) => `/public/locales/${locale}/${key}.json` },
+```
 
-- `sync*` reads **and writes back** the files, keeping them in sync with the dictionaries.
-- `load*` only loads the files into dictionaries (never writes back), e.g. for catalogs fetched from a remote source.
-- `syncJSON` accepts `format: 'intlayer' | 'icu' | 'i18next' | 'vue-i18n'` to match the message syntax of the existing library.
-- Current scope: plain text and translations; insertions, plurals/ICU and the visual editor are not supported yet for synced files.
+- `format`: `next-intl`, `react-intl`, `i18next`, `vue-i18n`, `lingui`, or `icu` / `po`. It sets the message syntax, how a file splits into dictionaries, and a default path.
+- Files are read **and written back** in the library format. Add `readOnly: true` to only read them, and `fill` to write translations elsewhere.
+- Content the library cannot read (a `cond()` in an ICU file…) is an error, not an approximate write.
+- `syncJSON` / `syncPO` / `loadJSON` / `loadPO` plugins are deprecated in v10: `npx intlayer config migrate` converts them.
+- See [Content rules](https://intlayer.org/doc/concept/content-rules.md).
 
 ## After migrating
 

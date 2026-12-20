@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-09-02
+updatedAt: 2026-12-19
 priority: 8
 title: "How to test translations without writing brittle tests"
 description: What is worth testing in an i18n app and what is not. Provider-based rendering tests, pseudolocalisation, RTL and plural coverage, and the snapshot trap.
@@ -29,9 +29,9 @@ Most i18n test suites fail in one of two ways. Either they assert on literal cop
 
 Every pattern below works on any i18n stack. Swap the provider for `I18nextProvider`, `NextIntlClientProvider` or `IntlProvider` and the tests are otherwise identical, because they assert on rendered output rather than on a library API.
 
-The coverage tooling ports too: with the [Sync JSON plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/plugins/sync-json.md) pointed at your existing catalogues, or a [compat adapter](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/compat/index.md) aliasing your current imports, the coverage assertion runs against the JSON you already have.
+The coverage tooling ports too: with [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/content_rules.md) pointed at your existing catalogues, or a [compat adapter](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/compat/index.md) aliasing your current imports, the coverage assertion runs against the JSON you already have.
 
-- [Sync JSON plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/plugins/sync-json.md)
+- [Content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/content_rules.md)
 - [compat adapter](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/compat/index.md)
 
 ## Decide what you are actually testing

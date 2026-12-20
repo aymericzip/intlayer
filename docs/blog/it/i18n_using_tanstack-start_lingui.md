@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 9
 title: "TanStack Start i18n con Lingui: Guida completa alla configurazione 2026"
 description: "Traduci la tua app TanStack Start con Lingui: macro, cataloghi PO, SSR, routing delle lingue, hreflang, sitemap e robots.txt, oltre a dati reali di benchmark sulle dimensioni del bundle."
@@ -943,22 +943,22 @@ L'adattatore di compatibilità [`@intlayer/lingui`](https://github.com/aymericzi
 - [`@intlayer/lingui`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/compat/lingui.md)
 
 ```bash packageManager="npm"
-npm install @intlayer/lingui intlayer @intlayer/sync-json-plugin
+npm install @intlayer/lingui intlayer
 npx intlayer init
 ```
 
 ```bash packageManager="pnpm"
-pnpm add @intlayer/lingui intlayer @intlayer/sync-json-plugin
+pnpm add @intlayer/lingui intlayer
 pnpm intlayer init
 ```
 
 ```bash packageManager="yarn"
-yarn add @intlayer/lingui intlayer @intlayer/sync-json-plugin
+yarn add @intlayer/lingui intlayer
 yarn intlayer init
 ```
 
 ```bash packageManager="bun"
-bun add @intlayer/lingui intlayer @intlayer/sync-json-plugin
+bun add @intlayer/lingui intlayer
 bunx intlayer init
 ```
 
@@ -982,10 +982,10 @@ export default defineConfig({
 });
 ```
 
-I cataloghi vengono sincronizzati con il [plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/plugins/sync-json.md) (cataloghi JSON) o il [plugin sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/plugins/sync-po.md) (cataloghi PO). Consulta la configurazione completa nella [guida alla compatibilità con Lingui](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/compat/lingui.md) e un confronto dettagliato in [Lingui vs @intlayer/lingui](https://github.com/aymericzip/intlayer/blob/main/docs/blog/it/lingui_vs_intlayer-lingui.md).
+I cataloghi sono sincronizzati con le [regole di contenuto](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/content_rules.md) (cataloghi JSON) o le [regole di contenuto](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/content_rules.md) (cataloghi PO). Vedi la configurazione completa nella [guida di compatibilità Lingui](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/compat/lingui.md), e un confronto affiancato in [Lingui vs @intlayer/lingui](https://github.com/aymericzip/intlayer/blob/main/docs/blog/it/lingui_vs_intlayer-lingui.md).
 
-- [plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/plugins/sync-json.md)
-- [plugin sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/plugins/sync-po.md)
+- [Regole di contenuto](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/content_rules.md)
+- [Regole di contenuto](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/content_rules.md)
 - [guida alla compatibilità con Lingui](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/compat/lingui.md)
 - [Lingui vs @intlayer/lingui](https://github.com/aymericzip/intlayer/blob/main/docs/blog/it/lingui_vs_intlayer-lingui.md)
 
@@ -995,7 +995,7 @@ I cataloghi vengono sincronizzati con il [plugin sync JSON](https://github.com/a
 Lingui estrae i messaggi, ma compilare a mano dozzine di cataloghi richiede la maggior parte del tempo. Intlayer è **gratuito** e **open source**, e i suoi strumenti funzionano perfettamente a fianco di Lingui:
 
 - **Traduci con l'AI** usando la tua chiave API e il tuo provider. Consulta [auto fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/autoFill.md) e la [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/cli/index.md).
-- **Mantieni i tuoi file PO** come unica fonte di verità con il [plugin sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/plugins/sync-po.md).
+- **Mantieni i tuoi file PO** come fonte di verità con le [regole di contenuto](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/content_rules.md).
 - **Verifica le traduzioni mancanti** nella CI. Consulta [testare le tue traduzioni](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/testing.md).
 - **Esegui un audit del sito distribuito** per individuare `hreflang` mancanti, canonical errati e perdite di lingue con il [comando scan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/cli/scan.md).
 

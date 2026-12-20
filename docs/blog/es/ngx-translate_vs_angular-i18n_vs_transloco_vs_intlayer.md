@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-24
-updatedAt: 2026-12-11
+updatedAt: 2026-12-19
 priority: 8
 title: "ngx-translate vs Angular i18n vs Transloco vs Intlayer (2026)"
 description: "¿ngx-translate, @angular/localize, Transloco o Intlayer? Compara las librerías i18n de Angular: cambio de idioma en runtime, tipado, lazy loading, plurales y SSR."
@@ -424,17 +424,17 @@ Contenido colocalizado más una CLI que rellena las locales que faltan es el cam
 - **`@angular/localize`**: un build y un despliegue por locale, recarga al cambiar de idioma, IDs con hash que dejan huérfanas las traducciones cuando cambia el texto fuente, y ninguna forma de cargar traducciones desde un CMS después del build sin trucos en el bootstrap.
 - **`ngx-translate`**: claves sin tipar, plurales e ICU mediante un plugin, el archivo de locale completo en cada página, un pipe impuro que se reevalúa en cada detección de cambios, y sin gestión de `LOCALE_ID` para fechas y números.
 - **Transloco**: claves sin tipar, ICU mediante un plugin, y scopes que son una convención y no una garantía. Varios plugins que ensamblar para lo que `@angular/localize` da de forma nativa.
-- **Intlayer**: sus propios builders en `angular.json`, una comunidad de Angular más pequeña que las otras tres, soporte ICU parcial, y contenido repartido por el codebase por diseño, de modo que exportar un solo archivo para un traductor requiere el [plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/plugins/sync-json.md) o la CLI.
+- **Intlayer**: sus propios builders en `angular.json`, una comunidad Angular más pequeña que las otras tres, soporte parcial de ICU y contenido repartido por la codebase por diseño, así que exportar un archivo para un traductor requiere las [reglas de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/content_rules.md) o la CLI.
 
-- [plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/plugins/sync-json.md)
+- [Reglas de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/content_rules.md)
 
 ## Migrar desde ngx-translate
 
-El [adaptador de compatibilidad `@intlayer/ngx-translate`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/compat/ngx-translate.md) mantiene funcionando `TranslateService`, el pipe `translate` y la directiva `[translate]` mientras Intlayer sirve el contenido, de modo que las plantillas se pueden migrar de una en una. La [guía de migración](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/migration_from_ngx-translate_to_intlayer.md) lo explica paso a paso. Para Transloco o `@angular/localize`, el [plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/plugins/sync-json.md) puede mantener los catálogos JSON existentes como fuente de verdad durante la migración.
+El [adaptador de compatibilidad `@intlayer/ngx-translate`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/compat/ngx-translate.md) mantiene en funcionamiento `TranslateService`, el pipe `translate` y la directiva `[translate]` mientras Intlayer sirve el contenido, así que las plantillas se pueden migrar una a una. La [guía de migración](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/migration_from_ngx-translate_to_intlayer.md) lo explica paso a paso. Para Transloco o `@angular/localize`, las [reglas de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/content_rules.md) pueden mantener los catálogos JSON existentes como fuente de verdad durante el cambio.
 
 - [adaptador de compatibilidad `@intlayer/ngx-translate`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/compat/ngx-translate.md)
 - [guía de migración](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/migration_from_ngx-translate_to_intlayer.md)
-- [plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/plugins/sync-json.md)
+- [Reglas de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/content_rules.md)
 
 ## Preguntas frecuentes
 

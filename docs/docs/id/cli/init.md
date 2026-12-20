@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 5
 title: "intlayer init: siapkan Intlayer di proyek Anda"
 description: "Jalankan intlayer init untuk menambahkan Intlayer ke proyek yang sudah ada: perintah ini mendeteksi framework atau library i18n Anda saat ini, memasang paket, menulis konfigurasi, dan menghubungkan bundler Anda."
@@ -15,6 +15,9 @@ slugs:
   - cli
   - init
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Menulis aturan konten sebagai ganti `compiler.output` dan plugin sync"
   - version: 9.12.1
     date: 2026-12-18
     changes: "Menambahkan init editor"
@@ -105,9 +108,9 @@ Konfigurasi yang dihasilkan hanya mendeklarasikan bahasa Inggris. Tambahkan loca
 
 Jika proyek sudah menggunakan library i18n (i18next, react-i18next, next-intl, next-i18next, vue-i18n, `@nuxtjs/i18n`, react-intl, Lingui, svelte-i18n, ngx-translate, …), `init` menghubungkan Intlayer di belakangnya:
 
-- memasang compat adapter `@intlayer/*` yang sesuai dan plugin `syncJSON` (atau `syncPO`)
+- menginstal adapter kompatibilitas `@intlayer/*` yang sesuai
 - memindahkan library asli ke `devDependencies`, karena adapter menggantikan posisinya di bundle
-- membuat `intlayer.config.ts` dengan locale yang ditemukan dan plugin sinkronisasi yang mengarah ke file pesan Anda
+- membuat `intlayer.config.ts` dengan locale yang ditemukan dan [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md) yang mengarah ke file pesan Anda, misalnya `{ format: 'next-intl' }`
 - menambahkan plugin adapter ke `vite.config.ts`, `next.config.ts`, atau `nuxt.config.ts`
 - membiarkan route, provider, dan layout Anda tetap utuh
 
@@ -144,12 +147,12 @@ Pertanyaan tentang routing dan konten dilewati jika library i18n yang sudah ada 
   - `search-params`: `/about?locale=fr`
   - `none`: tanpa proxy dan tanpa segmen locale, Anda mengelola locale sendiri
 - `--content <layout>`: cara Anda mendeklarasikan konten:
-  - `multilingual`: `{fileName}.content.{ts,json}` di samping komponen, semua locale dalam satu file (mengatur `compiler.output`)
-  - `per-locale`: `{fileName}.{locale}.content.{ts,json}` di samping komponen (mengatur `compiler.output` dan `dictionary.locale`)
-  - `centralized`: satu katalog `/locales/{locale}.{json,po}` per locale (menambahkan plugin `syncJSON` / `syncPO`)
-  - `namespaces`: katalog `/locales/{locale}/{namespace}.{json,po}` (menambahkan plugin `syncJSON` / `syncPO`)
+  - `multilingual`: `{fileName}.content.{ts,json}` di sebelah komponen, semua locale dalam satu file (default untuk `ts`, aturan konten untuk `json`)
+  - `per-locale`: `{fileName}.{locale}.content.{ts,json}` di sebelah komponen (menambahkan aturan konten)
+  - `centralized`: satu file `/locales/{locale}.{json,po}` per locale (menambahkan aturan konten)
+  - `namespaces`: file `/locales/{locale}/{namespace}.{json,po}` (menambahkan aturan konten)
 - `--content-format <format>`: dengan `--content`. `ts` atau `json` untuk `multilingual` / `per-locale`, `json` atau `po` untuk `centralized` / `namespaces`. Default-nya yang pertama.
-- `--message-format <format>`: dengan `--content centralized` atau `namespaces` dalam JSON. Sintaks pesan katalog: `icu` (default), `i18next`, `vue-i18n`, atau `intlayer`.
+- `--message-format <format>`: dengan `--content centralized` atau `namespaces` dalam JSON. Sintaks pesan file, ditulis ke `format` aturan: `icu` (default), `i18next`, `vue-i18n`, atau `intlayer`.
 - `--no-gitignore`: jangan tambahkan `.intlayer` ke `.gitignore`.
 - `--no-framework-setup`: hanya memasang paket.
 - `--no-eslint`: jangan aktifkan aturan lint Intlayer.

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 8
 title: "i18next vs @intlayer/i18next: Cùng API, Khác biệt Bundle"
 description: "Ứng dụng React hoặc Next.js giữ nguyên lệnh gọi i18next, được phục vụ qua adapter @intlayer/i18next. Đo JavaScript mỗi trang, kích thước component và rò rỉ."
@@ -48,7 +48,7 @@ Bài viết này đo lường sự thay thế đó trên cùng một ứng dụn
 Các adapter giữ nguyên API và thay thế instance:
 
 1. **Import aliasing.** Hàm `createNextI18nPlugin()` từ `@intlayer/next-i18next/plugin` (hoặc `withI18next`) bọc `withIntlayer` và thêm các alias cho Webpack / Turbopack để `next-i18next`, `react-i18next` và `i18next` tự động phân giải tới các gói tương ứng của `@intlayer/*`. Trên Vite, `reactI18nextVitePlugin()` từ `@intlayer/react-i18next/plugin` cũng thực hiện tương tự. Không có lệnh import nào bị đổi tên.
-2. **JSON làm nguồn chân lý (source of truth).** Plugin `syncJSON` đọc các tệp `locales/{lng}/{ns}.json` hiện có của bạn với `format: "i18next"` (đảm bảo `{{name}}`, lồng `$t()`, hậu tố `_one` / `_other` và ngữ cảnh được phân tích cú pháp chính xác) và ghi lại các bản dịch khi CLI hoặc CMS cập nhật chúng.
+2. **JSON là nguồn sự thật.** Một content rule đọc các file `locales/{lng}/{ns}.json` hiện có với `format: "i18next"` (để `{{name}}`, lồng `$t()`, `_one` / `_other` và các hậu tố ngữ cảnh được parse đúng), và ghi lại bản dịch khi CLI hoặc CMS cập nhật chúng.
 3. **Liên kết điểm gọi (call-site binding).** Quá trình tối ưu hóa của Intlayer viết lại lệnh gọi `useTranslation("about")` thành một lời gọi nhận trực tiếp từ điển `about` theo ngôn ngữ đang hoạt động. Component không còn phải truy cập vào bộ lưu trữ toàn cục.
 
 ```tsx fileName="components/About.tsx"
@@ -198,11 +198,11 @@ Bất cứ thứ gì instance chứa đều được gửi đến mọi trang, v
 
 ![Theoretical content leakage by architecture](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
 
-**Với `@intlayer/next-i18next`**, liên kết hướng tới từ điển. `syncJSON` chuyển đổi từng tệp namespace thành một từ điển; bước tối ưu hóa sẽ cung cấp cho component đúng từ điển mà nó cần, dưới dạng một import mà trình đóng gói có thể theo dõi và chia nhỏ theo từng trang và từng ngôn ngữ.
+**Với `@intlayer/next-i18next`** binding chính là dictionary. Content rule biến mỗi file namespace thành một dictionary; bước optimize đưa cho component dictionary mà nó gọi tên, dưới dạng một import mà bundler có thể theo dõi và tách theo trang và theo locale.
 
 ```bash
 .
-├── intlayer.config.ts                # syncJSON({ format: "i18next", source: ... })
+├── intlayer.config.ts                # content: { format: "i18next" }
 ├── public/locales
 │   ├── en/translation.json           # không đổi, vẫn là nguồn dữ liệu chính
 │   └── fr/translation.json
@@ -235,14 +235,13 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-Lệnh này phát hiện `i18next` / `react-i18next` / `next-i18next`, cài đặt `intlayer`, gói framework tương ứng (`next-intlayer` hoặc `react-intlayer`), adapter `@intlayer/*` thích hợp cùng `@intlayer/sync-json-plugin`, đồng thời tạo sẵn cấu hình trong `intlayer.config.ts`. Hãy giữ lại các gói gốc: chúng đóng vai trò là peer dependencies và cung cấp các type cần thiết.
+Lệnh này phát hiện `i18next` / `react-i18next` / `next-i18next`, cài `intlayer`, package của framework (`next-intlayer` hoặc `react-intlayer`) và adapter `@intlayer/*` tương ứng, rồi điền sẵn `intlayer.config.ts`. Giữ nguyên các package gốc: chúng là peer dependencies và cung cấp types.
 
 </Step>
 <Step number={2} title="Trỏ Intlayer tới các tệp ngôn ngữ của bạn">
 
 ```ts fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
@@ -253,14 +252,13 @@ const config: IntlayerConfig = {
     importMode: "dynamic",
     format: "i18next",
   },
-  plugins: [
-    syncJSON({
+  content: [
+    {
       // Cú pháp i18next: {{name}}, $t(key), key_one / key_other, key_male
       format: "i18next",
       // Một tệp cho mỗi namespace: `useTranslation("about")` → about.json
-      source: ({ locale, key }) => `./public/locales/${locale}/${key}.json`,
-      location: "public/locales",
-    }),
+      content: ({ locale, key }) => `./public/locales/${locale}/${key}.json`,
+    },
   ],
 };
 
@@ -436,7 +434,7 @@ Có, với `components`, thẻ được đánh số `<1>...</1>` và `values`. T
 
 <Question title="Điều gì xảy ra nếu tôi sử dụng một tệp translation.json duy nhất cho mỗi ngôn ngữ?">
 
-Đặt `splitKeys: false` trong plugin `syncJSON`. Toàn bộ tệp vẫn là một từ điển duy nhất và một lệnh gọi `useTranslation()` đơn giản sẽ tiếp tục phân giải theo nó.
+Đặt `splitKeys: false` trên content rule. Toàn bộ file vẫn là một dictionary, và `useTranslation()` không có đối số vẫn resolve từ đó.
 
 </Question>
 
@@ -448,7 +446,7 @@ Không, đây là cầu nối. Adapter giữ nguyên API `i18next` và tốn 9.4
 
 <Question title="Các dịch giả có thể tiếp tục làm việc như hiện nay không?">
 
-Có. `locales/{lng}/{ns}.json` vẫn là nguồn chân lý duy nhất: `syncJSON` đọc nó với cú pháp của i18next và ghi các bản dịch trở lại khi CLI hoặc CMS cập nhật.
+Có. `locales/{lng}/{ns}.json` vẫn là nguồn sự thật: content rule đọc nó theo phương ngữ i18next và ghi lại bản dịch khi CLI hoặc CMS cập nhật chúng.
 
 </Question>
 

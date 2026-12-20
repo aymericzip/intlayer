@@ -27,28 +27,27 @@ Terjemahan manual tidak dapat bertahan dalam ritme rilis modern. Seseorang menam
 
 ## Anda tidak perlu bermigrasi untuk mengotomatiskan
 
-Bentuk pipeline di bawah ini tidak bergantung pada library tertentu, begitu pula peralatannya. Jika pesan Anda berupa katalog JSON untuk i18next, next-intl, react-intl, vue-i18n, atau next-translate, [plugin Sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/plugins/sync-json.md) membaca dan menulis file-file tersebut langsung di tempat:
+Pola pipeline di bawah ini tidak bergantung pada library, begitu juga tooling-nya. Jika pesan Anda berada di katalog JSON untuk i18next, next-intl, react-intl, vue-i18n, atau next-translate, [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md) membaca dan menulis file-file tersebut di tempatnya:
 
 ```ts fileName="intlayer.config.ts"
-import { syncJSON } from "@intlayer/sync-json-plugin";
-
 const config = {
-  plugins: [
-    syncJSON({
-      source: ({ key, locale }) => `./locales/${locale}/${key}.json`,
-      format: "i18next", // atau "icu" untuk next-intl / react-intl
-    }),
+  content: [
+    {
+      content: ({ key, locale }) => `./locales/${locale}/${key}.json`,
+      // atau "icu" untuk next-intl / react-intl
+      format: "i18next",
+    },
   ],
 };
 
 export default config;
 ```
 
-- [plugin Sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/plugins/sync-json.md)
+- [Aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md)
 
-Aplikasi Anda tetap mengimpor file seperti biasa. Tugas CI berikut ini kemudian mengisi dan memverifikasi katalog yang ada, dan perbedaan (diff) yang dilihat oleh reviewer adalah perubahan pada `locales/fr/checkout.json`, bukan migrasi kode besar-besaran. Terdapat juga [plugin Sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/plugins/sync-po.md) untuk alur kerja gettext, dan [adapter kompatibilitas](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compat/index.md) jika Anda ingin API runtime tetap tidak berubah.
+Aplikasi Anda tetap mengimpor apa yang diimpor saat ini. Job CI di bawah mengisi dan memeriksa katalog yang ada, dan diff yang dilihat reviewer adalah perubahan pada `locales/fr/checkout.json`, bukan migrasi. [Aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md) juga mendukung workflow gettext, dan [adapter kompatibilitas](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compat/index.md) menjaga runtime API tetap sama jika Anda juga menginginkannya.
 
-- [plugin Sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/plugins/sync-po.md)
+- [Aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md)
 - [adapter kompatibilitas](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compat/index.md)
 
 ## Pisahkan gerbang pemeriksaan (gate) dari pengisian (fill)

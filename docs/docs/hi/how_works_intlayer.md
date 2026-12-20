@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-12
-updatedAt: 2026-12-16
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer कैसे काम करता है: आर्किटेक्चर का अवलोकन"
 description: जानें कि Intlayer आंतरिक रूप से कैसे काम करता है। समझें कि Intlayer को शक्तिशाली बनाने वाली संरचना और घटक क्या हैं।
@@ -15,6 +15,9 @@ slugs:
   - concept
   - how-works-intlayer
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Message फ़ाइलें content rules से पढ़ी जाती हैं, sync plugins deprecated"
   - version: 9.11.0
     date: 2026-12-12
     changes: "deprecated `getIntlayerAsync` की जगह `await getIntlayer` का उपयोग"
@@ -500,18 +503,7 @@ Intlayer को [Vite बंडलर](https://vite.dev/guide/why.html#why-bundl
 
 प्लगइन्स आपकी कॉन्फ़िगरेशन फ़ाइल के `plugins` फ़ील्ड में जोड़े जाते हैं।
 
-<Tabs group="plugins">
-  <Tab label="@intlayer/sync-json-plugin" value="sync-json-plugin">
-
-`@intlayer/sync-json-plugin` पैकेज आपकी JSON अनुवाद फ़ाइलों को Intlayer डिक्शनरी के साथ सिंक रखता है। [sync JSON प्लगइन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/plugins/sync-json.md) देखें।
-
-  </Tab>
-  <Tab label="@intlayer/sync-po-plugin" value="sync-po-plugin">
-
-`@intlayer/sync-po-plugin` पैकेज gettext `.po` फ़ाइलों के लिए यही काम करता है। [sync PO प्लगइन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/plugins/sync-po.md) देखें।
-
-  </Tab>
-</Tabs>
+Plugins dictionary build में hook करते हैं। JSON या PO message फ़ाइलें (next-intl, i18next, vue-i18n, react-intl, Lingui) पढ़ने के लिए अब किसी plugin की ज़रूरत नहीं: उन्हें [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md) से declare करें। `@intlayer/sync-json-plugin` और `@intlayer/sync-po-plugin` packages v10 में deprecated हैं।
 
 ## हमारी स्मार्ट डाक्यूमेंटेशन के साथ चैट करें
 

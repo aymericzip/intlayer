@@ -10,8 +10,8 @@ import { getReadFieldsByDictionary } from './utils/getReadFields';
 
 const configuration = {
   internationalization: { locales: ['en', 'fr'], defaultLocale: 'en' },
-  compiler: { dictionaryKeyPrefix: '' },
-  content: { fileExtensions: ['.content.ts'], contentDir: ['/project/src'] },
+  compiler: {},
+  content: [],
   system: { baseDir: '/project' },
 } as unknown as IntlayerConfig;
 

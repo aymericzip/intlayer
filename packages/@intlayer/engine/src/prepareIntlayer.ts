@@ -1,4 +1,4 @@
-import { stat } from 'node:fs/promises';
+import { readdir, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import * as ANSIColors from '@intlayer/config/colors';
 import { colorize, getAppLogger } from '@intlayer/config/logger';
@@ -7,11 +7,18 @@ import { cacheDisk } from '@intlayer/config/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import { buildDictionary } from './buildIntlayerDictionary/buildIntlayerDictionary';
 import { writeRemoteDictionary } from './buildIntlayerDictionary/writeRemoteDictionary';
+import { shouldPersistUnmergedDictionaries } from './buildIntlayerDictionary/writeUnmergedDictionary';
+import { catalogPlugin } from './catalog/catalogPlugin';
+import { getEnginePlugins } from './catalog/getEnginePlugins';
+import { listCatalogFiles } from './catalog/listCatalogFiles';
+import { runAfterBuild } from './catalog/runAfterBuild';
 import {
   checkFlagContent,
   formatFlagContentIssue,
 } from './checkFlagContent/checkFlagContent';
 import { cleanOutputDir } from './cleanOutputDir';
+import { getContentRulesFingerprint } from './contentRules/contentRulesFingerprint';
+import { resolveContentRules } from './contentRules/resolveContentRules';
 import { createDictionaryEntryPoint } from './createDictionaryEntryPoint/createDictionaryEntryPoint';
 import { writeFlags } from './createDictionaryEntryPoint/writeFlags';
 import {
@@ -46,6 +53,26 @@ const DEFAULT_PREPARE_INTLAYER_OPTIONS = {
   cacheTimeoutMs: 1000 * 60 * 60, // 1 hour
 } satisfies PrepareIntlayerOptions;
 
+/**
+ * Whether the declarations per key are missing next to the built dictionaries:
+ * a production build does not write them, but the CLI and the editor read them.
+ */
+const isUnmergedStoreMissing = async (
+  configuration: IntlayerConfig,
+  env: 'prod' | 'dev'
+): Promise<boolean> => {
+  if (!shouldPersistUnmergedDictionaries(configuration, env)) return false;
+
+  const { dictionariesDir, unmergedDictionariesDir } = configuration.system;
+  const [dictionaryFiles, unmergedFiles] = await Promise.all(
+    [dictionariesDir, unmergedDictionariesDir].map((directory) =>
+      readdir(directory).catch((): string[] => [])
+    )
+  );
+
+  return dictionaryFiles!.length > 0 && unmergedFiles!.length === 0;
+};
+
 export const prepareIntlayer = async (
   configuration: IntlayerConfig,
   options?: PrepareIntlayerOptions
@@ -72,32 +99,56 @@ export const prepareIntlayer = async (
   // Same for a flag added to `flags`, or a value added to a string flag.
   const isFlagRegistrySimilar = await isFlagRegistryUpToDate(configuration);
 
+  // The rules are not in the built configuration either, and their functions
+  // are lost once serialized.
+  const contentRulesCache = cacheDisk(configuration, ['content-rules']);
+  const contentRulesFingerprint = getContentRulesFingerprint(
+    await resolveContentRules(configuration)
+  );
+  const isContentRulesSimilar =
+    (await contentRulesCache.get()) === contentRulesFingerprint;
+
   // Check if any dictionary has been changed to force a new rebuild
-  const dictionariesWithStats = await listDictionariesWithStats(configuration);
+  const [dictionariesWithStats, catalogFiles, enginePlugins] =
+    await Promise.all([
+      listDictionariesWithStats(configuration),
+      listCatalogFiles(configuration),
+      getEnginePlugins(configuration),
+    ]);
   let isDictionaryChanged = false;
   try {
     // Try catch as sentinel file may not exist yet
     const sentinelStats = await stat(sentinelPath);
-    isDictionaryChanged = dictionariesWithStats.some(
-      (dictionary) =>
-        dictionary.stats.mtime.getTime() > sentinelStats.mtime.getTime()
+    const catalogStats = await Promise.all(
+      catalogFiles.map(({ filePath }) => stat(filePath))
     );
+
+    isDictionaryChanged = [
+      ...dictionariesWithStats.map(({ stats }) => stats),
+      ...catalogStats,
+    ].some(({ mtime }) => mtime.getTime() > sentinelStats.mtime.getTime());
   } catch {}
 
-  const resolvedPlugins = await Promise.all(configuration.plugins ?? []);
-  const hasPluginLoadDictionaries = resolvedPlugins.some((plugin) =>
-    Boolean(plugin.loadDictionaries)
-  ); // Disable cache if any plugin because it can have custom behavior
+  // Disable cache if any plugin because it can have custom behavior. The
+  // message files are compared above.
+  const hasPluginLoadDictionaries = enginePlugins.some(
+    (plugin) => plugin !== catalogPlugin && Boolean(plugin.loadDictionaries)
+  );
 
   const { clean, format, forceRun, onIsCached, cacheTimeoutMs, env } = {
     ...DEFAULT_PREPARE_INTLAYER_OPTIONS,
     forceRun:
       !isCorrectVersion ||
       !isConfigSimilar ||
+      !isContentRulesSimilar ||
       !isDatabaseRegistrySimilar ||
       !isFlagRegistrySimilar ||
       isDictionaryChanged ||
-      hasPluginLoadDictionaries,
+      hasPluginLoadDictionaries ||
+      (await isUnmergedStoreMissing(
+        configuration,
+        options?.env ?? DEFAULT_PREPARE_INTLAYER_OPTIONS.env
+      )),
     ...(options ?? {}),
   };
 
@@ -124,6 +175,7 @@ export const prepareIntlayer = async (
       }
 
       await versionCache.set(packageJson.version);
+      await contentRulesCache.set(contentRulesFingerprint);
 
       const preparationStartMs = Date.now();
 
@@ -269,31 +321,7 @@ export const prepareIntlayer = async (
         }
       );
 
-      // Plugin transformation
-      // Allow plugins to post-process the final build output (e.g., write back ICU JSON)
-      for await (const plugin of configuration.plugins ?? []) {
-        const { unmergedDictionaries, mergedDictionaries } = dictionariesOutput;
-
-        try {
-          await plugin.afterBuild?.({
-            dictionaries: {
-              unmergedDictionaries,
-              mergedDictionaries,
-            },
-            configuration,
-          });
-        } catch (error) {
-          // A failing write-back (e.g. transient network error on a remote
-          // target) must not invalidate the dictionaries already built.
-          appLogger(
-            [
-              `Plugin ${plugin.name} afterBuild failed:`,
-              (error as Error).message,
-            ],
-            { level: 'error' }
-          );
-        }
-      }
+      await runAfterBuild(dictionariesOutput, configuration);
 
       const preparationElapsedMs = Date.now() - preparationStartMs;
       appLogger(

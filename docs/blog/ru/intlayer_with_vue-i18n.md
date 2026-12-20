@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-16
+updatedAt: 2026-12-19
 priority: 8
 title: "Автоматизация JSON-переводов vue-i18n с Intlayer"
 description: Интеграция Intlayer с vue-i18n для комплексного решения интернационализации Vue.js
@@ -90,65 +90,64 @@ bunx intlayer init --interactive
 > Эта команда определит вашу среду и установит необходимые пакеты. Например:
 
 ```bash packageManager="npm"
-npm install intlayer @intlayer/sync-json-plugin --save-dev
+npm install intlayer --save-dev
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer @intlayer/sync-json-plugin --save-dev
+pnpm add intlayer --save-dev
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer @intlayer/sync-json-plugin --dev
+yarn add intlayer --dev
 ```
 
 ```bash packageManager="bun"
-bun add intlayer @intlayer/sync-json-plugin --dev
+bun add intlayer --dev
 ```
 
 **Объяснение пакетов:**
 
 - **intlayer**: Основная библиотека для декларации и управления контентом
-- **@intlayer/sync-json-plugin**: Плагин для синхронизации деклараций контента Intlayer с форматом JSON vue-i18n
 
 </Step>
-<Step number={2} title="Реализация плагина Intlayer для обёртки JSON">
+<Step number={2} title="Направьте Intlayer на ваши JSON-файлы">
 
 Создайте файл конфигурации Intlayer для определения поддерживаемых локалей:
 
-**Если вы также хотите экспортировать JSON-словарь для vue-i18n**, добавьте плагин `syncJSON`:
+Объявите JSON-файлы vue-i18n с помощью [правила контента](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/content_rules.md):
 
 ```typescript fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncJSON({
+  content: [
+    {
       format: "vue-i18n",
-      source: ({ key, locale }) => `./src/locales/${locale}/${key}.json`,
-    }),
+      content: ({ key, locale }) => `./src/locales/${locale}/${key}.json`,
+    },
   ],
 };
 
 export default config;
 ```
 
-Плагин `syncJSON` автоматически обернет JSON. Он будет читать и записывать JSON-файлы без изменения архитектуры содержимого.
+Intlayer читает и записывает эти JSON-файлы в формате библиотеки, не меняя их структуру.
 
 Если вы хотите, чтобы JSON сосуществовал с файлами деклараций контента Intlayer (`.content` файлы), Intlayer будет работать следующим образом:
 
     1. загрузит как JSON, так и файлы деклараций контента и преобразует их в словарь Intlayer.
-    2. если возникнут конфликты между JSON и файлами деклараций контента, Intlayer выполнит слияние всех словарей. В зависимости от приоритета плагинов и файлов деклараций контента (все настраивается).
+
+2. если возникнут конфликты между JSON и файлами деклараций контента, Intlayer объединит все эти словари с учётом `priority` правил и файлов деклараций контента.
 
 Если изменения вносятся с помощью CLI для перевода JSON или через CMS, Intlayer обновит JSON-файл с новыми переводами.
 
-Чтобы узнать больше подробностей о плагине `syncJSON`, пожалуйста, обратитесь к [документации плагина syncJSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/plugins/sync-json.md).
+См. [документацию по правилам контента](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/content_rules.md).
 
-- [документации плагина syncJSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/plugins/sync-json.md)
+- [Документация по правилам контента](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/content_rules.md)
 
 </Step>
 

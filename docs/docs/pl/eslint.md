@@ -334,7 +334,7 @@ export default {
 };
 ```
 
-W przeciwieństwie do innych reguł, ta nie jest w stanie ocenić sytuacji wyłącznie na podstawie sprawdzanego pliku, pole jest nieużywane tylko w kontekście całego projektu. Przy pierwszej deklaracji zawartości podczas działania lintera wczytuje konfigurację Intlayer, skanuje pliki źródłowe wskazane przez tę konfigurację (`build.traversePattern`, `compiler.transformPattern`) i uruchamia ten sam analizator użycia, który zasila `@intlayer/lsp` oraz przekreślenie „nieużywane” w rozszerzeniu VS Code. Wynik jest buforowany przez `cacheTtl` milisekund, więc skanowanie odbywa się raz na uruchomienie, a nie dla każdego pliku.
+W przeciwieństwie do innych reguł ta nie może rozstrzygnąć na podstawie samego bieżącego pliku: pole jest nieużywane tylko względem całego projektu. Przy pierwszej deklaracji treści w przebiegu lint wczytuje konfigurację Intlayer, zbiera globem pliki źródłowe zadeklarowane w tej konfiguracji (`build.traversePattern`, globy `code` reguł treści) i uruchamia ten sam analizator użycia, który stoi za `@intlayer/lsp` i przekreśleniem "unused" w rozszerzeniu VS Code. Wynik jest cache'owany przez `cacheTtl` milisekund, więc skanowanie odbywa się raz na przebieg, a nie dla każdego pliku.
 
 **Opcje**
 

@@ -129,11 +129,7 @@ export const detectExtractableContent = (
     ast,
     fileCode,
     new Set<string>(),
-    extractDictionaryKey(
-      filePath,
-      fileCode,
-      configuration.compiler?.dictionaryKeyPrefix
-    ),
+    extractDictionaryKey(filePath, fileCode, configuration),
     configuration,
     filePath,
     unmergedDictionaries

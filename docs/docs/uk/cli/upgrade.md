@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-23
-updatedAt: 2026-11-13
+updatedAt: 2026-12-19
 priority: 5
 title: CLI - Оновлення пакетів Intlayer
 description: Дізнайтеся, як використовувати команду upgrade в Intlayer CLI, щоб отримати список усіх пакетів Intlayer вашого проєкту або монорепозиторію та оновити їх до останньої версії.
@@ -17,6 +17,9 @@ slugs:
   - cli
   - upgrade
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Міграція файлів конфігурації на v10"
   - version: 9.8.1
     date: 2026-11-13
     changes: "Встановлення та реєстрація плагінів lint / Prettier, оновлення записів MCP-сервера"
@@ -44,12 +47,14 @@ pnpm intlayer upgrade
 bun x intlayer upgrade
 ```
 
-Команда `upgrade` виводить пакети Intlayer, оголошені в кожному `package.json` проєкту, включно з workspaces монорепозиторію, і оновлює їх до останньої опублікованої версії: інтеграції з фреймворками, `eslint-plugin-intlayer`, `prettier-plugin-intlayer`, `intlayer-editor`, `@intlayer/mcp` та всі інші пакети `@intlayer/*`. Потім оновлює пов'язані інструменти.
+Команда `upgrade` знаходить пакети Intlayer, оголошені в кожному `package.json` вашого проєкту, включно з workspaces монорепозиторію, і оновлює їх до останньої опублікованої версії: інтеграції з фреймворками, `eslint-plugin-intlayer`, `prettier-plugin-intlayer`, `intlayer-editor`, `@intlayer/mcp` і всі інші пакети `@intlayer/*`. Потім вона мігрує ваші файли конфігурації та оновлює інструменти довкола них.
+
+> **Переходите з v9 на v10?** Запустіть `npx intlayer@latest upgrade`. Без `@latest` запуститься встановлений CLI v9, а він не мігрує конфігурацію. Див. [нотатки з міграції на v10](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/releases/v10.md#міграція-однією-командою).
 
 ## Аргументи:
 
 - `--project-root [projectRoot]` - Необов'язково. Кореневий каталог проєкту. За замовчуванням команда починає з найближчого `package.json` вище поточного робочого каталогу.
-- `--dry-run` - Необов'язково. Виводить список пакетів та їхніх цільових версій без зміни будь-яких файлів.
+- `--dry-run` - Необов'язково. Виводить пакети з цільовою версією та ключі конфігурації для міграції, не змінюючи жодного файлу.
 - `--tag <tag>` - Необов'язково. npm dist-tag для оновлення (наприклад, `canary`). За замовчуванням `latest`.
 - `--no-eslint` - Необов'язково. Не встановлює й не реєструє правила лінтингу Intlayer.
 - `--no-prettier` - Необов'язково. Не встановлює й не реєструє плагін Prettier від Intlayer.
@@ -72,8 +77,9 @@ bun x intlayer upgrade
 
 Діапазони, які не вказують на реєстр, такі як `workspace:*`, `file:`, `link:`, `catalog:` або URL-адреси git, ніколи не змінюються.
 
-5. **Плагіни лінтингу та Prettier** - Якщо проєкт використовує ESLint / oxlint або Prettier, встановлює відсутні `eslint-plugin-intlayer` / `prettier-plugin-intlayer` і реєструє їх: `...intlayer.configs.recommended` у flat-конфігурації ESLint, правила в `.oxlintrc.json` і плагін у конфігурації Prettier (JSON, YAML, JavaScript або TypeScript). Якщо конфігурацію не можна безпечно змінити, виводиться фрагмент для вставлення.
-6. **MCP-сервер** - Спрямовує stdio-записи MCP Intlayer у проєкті (`.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`…) на `@intlayer/mcp@<tag>`, щоб `npx` запускав оновлений сервер, а не кешовану копію.
+5. **Файли конфігурації** - Мігрує файл `intlayer.config.*` або `.intlayerrc` проєкту та кожного workspace на актуальні ключі, як це робить [`intlayer config migrate`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/configuration.md#міграція-конфігураціі).
+6. **Плагіни lint і Prettier** - Якщо проєкт використовує ESLint / oxlint для lint або Prettier для форматування, встановлює `eslint-plugin-intlayer` / `prettier-plugin-intlayer`, якщо їх немає, і реєструє їх: `...intlayer.configs.recommended` у flat config ESLint, правила в `.oxlintrc.json` і плагін у конфігурації Prettier (JSON, YAML, JavaScript або TypeScript). Для конфігурації, форму якої не можна безпечно змінити, виводиться snippet для вставлення.
+7. **MCP-сервер** - Спрямовує stdio-записи Intlayer MCP у проєкті (`.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`…) на `@intlayer/mcp@<tag>`, щоб `npx` запускав оновлений сервер, а не кешовану копію.
 
 ## Приклади:
 

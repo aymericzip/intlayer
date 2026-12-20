@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 8
 title: "Auto Fill: terjemahkan konten yang hilang otomatis"
 description: "Gunakan auto fill Intlayer untuk membuat terjemahan yang hilang dari locale sumber dan menuliskannya ke file konten yang tepat."
@@ -17,6 +17,9 @@ slugs:
   - concept
   - auto-fill
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "`dictionary.fill` diganti dengan `fill` aturan konten. File pesan (next-intl, i18next…) juga diisi"
   - version: 7.0.0
     date: 2025-10-23
     changes: "Mengganti nama `autoFill` menjadi `fill` dan memperbarui perilaku"
@@ -44,17 +47,17 @@ Perintah `fill` mencakup dua mode:
 - **Review**: Secara otomatis mengisi **semua** konten untuk setiap locale dan menghasilkan untuk file tertentu, atau file lain jika ditentukan.
 
 Perintah will akan memproses semua file deklarasi konten locale Anda. Artinya, tidak akan memproses konten jarak jauh dari CMS. CMS mencakup manajemen terjemahan sendiri.
-Jika Anda menggunakan plugin seperti `@intlayer/sync-json-plugin`, Intlayer akan mengubah file JSON menjadi file deklarasi konten locale. Artinya, file-file tersebut akan diproses oleh perintah `fill`.
+File pesan yang dibaca melalui [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md) (next-intl, i18next, vue-i18n, react-intl, Lingui…) juga diisi, dalam formatnya sendiri.
 
 File yang baru dihasilkan mencakup instruksi `filled` sebagai metadata kamus. Instruksi ini akan digunakan oleh Intlayer untuk mengetahui apakah file telah diisi secara otomatis atau tidak, dan melewati file ini dari penerjemahan lagi jika ada.
 
 Intlayer juga akan mempertimbangkan instruksi berikut untuk pengisian otomatis:
 
 - Dari `.content.{ts|js|json}` Anda → instruksi `fill`
-- Dari file konfigurasi `.intlayer.config.ts` Anda → instruksi `dictionary.fill`
+- Dari file konfigurasi Anda `intlayer.config.ts` → `fill` dari aturan konten file tersebut
 - Akan diatur ke `true` secara default sebaliknya
 
-Untuk file deklarasi konten per-locale, instruksi `true` akan diganti dengan `./{{fileName}}.fill.content.json`. Ini karena file deklarasi konten per-locale tidak dapat menerima konten terlokalisasi tambahan. Jadi akan menghasilkan file baru untuk tidak menimpa file yang ada.
+Untuk file deklarasi konten per locale, setiap locale lain ditulis di sebelahnya: `example.en.content.ts` menghasilkan `example.fr.content.json`, `example.es.content.json`…
 
 ## Perilaku Default
 
@@ -83,18 +86,17 @@ Anda juga dapat menyesuaikan perilaku untuk setiap locale dengan menggunakan seb
 
 ```ts fileName="intlayer.config.ts"
 const config: IntlayerConfig = {
-  content: {
-    internationalization: {
-      locales: [Locales.ENGLISH, Locales.FRENCH, Locales.POLISH],
-      defaultLocale: Locales.ENGLISH,
-      requiredLocales: [Locales.ENGLISH], // Disarankan untuk menghindari Property 'pl' hilang dalam tipe '{ en: string; xxx } pada fungsi t Anda jika
-    },
+  internationalization: {
+    locales: [Locales.ENGLISH, Locales.FRENCH, Locales.POLISH],
+    defaultLocale: Locales.ENGLISH,
+    requiredLocales: [Locales.ENGLISH], // Disarankan untuk menghindari Property 'pl' hilang dalam tipe '{ en: string; xxx } pada fungsi t Anda jika
   },
-  dictionary: {
+  content: {
+    content: "**/*.content.*",
     fill: {
       en: true, // Isi dan edit file saat ini untuk bahasa Inggris
       fr: "./translations/fr.json", // Buat file terpisah untuk bahasa Prancis
-      es: false, // Nonaktifkan isi untuk bahasa Spanyol
+      pl: false, // Nonaktifkan fill untuk bahasa Polandia
     },
   },
 };
@@ -160,7 +162,7 @@ Setelah itu, kedua file deklarasi akan digabungkan menjadi satu kamus, yang dapa
 
 ## Konfigurasi Global
 
-Anda dapat mengonfigurasi konfigurasi auto fill global di file `intlayer.config.ts`.
+Ke mana terjemahan ditulis diatur dengan field `fill` dari [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md) di `intlayer.config.ts`. `fill: true` adalah default, dan `fill: false` menonaktifkan fill.
 
 ```ts fileName="intlayer.config.ts"
 import { type IntlayerConfig, Locales } from "intlayer";
@@ -171,26 +173,33 @@ const config: IntlayerConfig = {
     defaultLocale: Locales.ENGLISH,
     requiredLocales: [Locales.ENGLISH, Locales.FRENCH],
   },
-  dictionary: {
-    // Menghasilkan terjemahan yang hilang secara otomatis untuk semua kamus
-    fill: "./{{fileName}}Filled.content.ts",
-    //
-    // fill: "/messages/{{locale}}/{{key}}/{{fileName}}.content.json",
-    //
-    // fill: true, // menghasilkan terjemahan yang hilang secara otomatis untuk semua kamus seperti menggunakan "./{{fileName}}.content.json"
-    //
-    // fill: {
-    //   en: "./{{fileName}}.en.content.json",
-    //   fr: "./{{fileName}}.fr.content.json",
-    //   es: "./{{fileName}}.es.content.json",
-    // },
-  },
+  content: [
+    {
+      // Semua file .content: terjemahan ditulis ke file lain
+      content: "**/*.content.*",
+      fill: ({ fileName }) => `./${fileName}Filled.content.ts`,
+    },
+    {
+      // File pesan sebuah library: satu file per locale
+      format: "i18next",
+      content: ({ locale, key }) => `/locales/${locale}/${key}.json`,
+    },
+    {
+      // Sumber read-only, terjemahan di folder lain
+      content: ({ key }) => `/vendor/en/${key}.json`,
+      readOnly: true,
+      fill: {
+        fr: ({ key }) => `/locales/fr/${key}.json`,
+        es: false, // Tanpa bahasa Spanyol
+      },
+    },
+  ],
 };
 
 export default config;
 ```
 
-Anda masih dapat menyempurnakan per kamus menggunakan field `fill` di file konten. Intlayer akan terlebih dahulu mempertimbangkan konfigurasi per kamus kemudian menggunakan konfigurasi global sebagai cadangan.
+Terjemahan ditulis, dengan urutan ini, ke `fill` file konten, `fill` aturannya, `content` aturan jika bergantung pada `{{locale}}`, jika tidak ke file yang sama.
 
 ## Format File Autofilled
 

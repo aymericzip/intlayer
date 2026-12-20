@@ -1,17 +1,45 @@
 import { existsSync } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
 import { getAppLogger } from '@intlayer/config/logger';
 import { normalizePath } from '@intlayer/config/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
+import type { Dictionary } from '@intlayer/types/dictionary';
 import { buildDictionary } from './buildIntlayerDictionary/buildIntlayerDictionary';
+import { runAfterBuild } from './catalog/runAfterBuild';
 import { cleanRemovedContentDeclaration } from './cleanRemovedContentDeclaration';
 import { createDictionaryEntryPoint } from './createDictionaryEntryPoint/createDictionaryEntryPoint';
 import { getBuiltDictionariesPath } from './createDictionaryEntryPoint/getBuiltDictionariesPath';
 import { createTypes } from './createType';
 import { createModuleAugmentation } from './createType/createModuleAugmentation';
+import { formatDictionaries } from './formatDictionary';
 import { loadLocalDictionaries } from './loadDictionaries/loadLocalDictionaries';
 import { formatPath } from './utils/formatter';
+import { readDictionariesFromDisk } from './utils/readDictionariesFromDisk';
+
+/**
+ * Whether a dictionary of a message file is the one already built. The file
+ * holds others, whose change does not concern it.
+ */
+const isStoredCatalogDictionary = (
+  dictionary: Dictionary,
+  storedDictionaries: Dictionary[] = []
+): boolean => {
+  if (/\.content\.[^./]+$/.test(dictionary.filePath ?? '')) return false;
+
+  const storedDictionary = storedDictionaries.find(
+    ({ localId }) => localId === dictionary.localId
+  );
+
+  return (
+    storedDictionary !== undefined &&
+    isDeepStrictEqual(
+      JSON.parse(JSON.stringify(dictionary.content)),
+      storedDictionary.content
+    )
+  );
+};
 
 /**
  * Rebuilds the dictionaries declared in a batch of changed content declaration
@@ -34,9 +62,21 @@ export const handleContentDeclarationFilesChange = async (
 
   const allDictionariesPaths: string[] = await getBuiltDictionariesPath(config);
 
-  const localeDictionaries = await loadLocalDictionaries(filePaths, config);
+  const localeDictionaries = await formatDictionaries(
+    await loadLocalDictionaries(filePaths, config)
+  );
 
-  const dictionariesOutput = await buildDictionary(localeDictionaries, config);
+  // Only the dictionaries of a message file that changed are rebuilt, so the
+  // bundler only reloads their components
+  const storedDictionaries = readDictionariesFromDisk<
+    Record<string, Dictionary[]>
+  >(config.system.unmergedDictionariesDir);
+  const changedDictionaries = localeDictionaries.filter(
+    (dictionary) =>
+      !isStoredCatalogDictionary(dictionary, storedDictionaries[dictionary.key])
+  );
+
+  const dictionariesOutput = await buildDictionary(changedDictionaries, config);
   const updatedDictionaries = Object.values(
     dictionariesOutput?.mergedDictionaries ?? {}
   );
@@ -45,6 +85,7 @@ export const handleContentDeclarationFilesChange = async (
   );
 
   const excludeKeys: string[] = [];
+  const keysLosingSource = new Set<string>();
   let hasRebuilt = false;
 
   // Sequential: each cleanup reads and rewrites the shared unmerged dictionaries
@@ -66,7 +107,24 @@ export const handleContentDeclarationFilesChange = async (
     );
 
     excludeKeys.push(...cleanResult.excludeKeys);
+
+    for (const localId of cleanResult.changedDictionariesLocalIds) {
+      keysLosingSource.add(localId.split('::')[0]!);
+    }
     hasRebuilt ||= cleanResult.hasRebuilt;
+  }
+
+  // A key removed from a file, but still declared in others, loses its content
+  if (keysLosingSource.size > 0) {
+    const remainingDictionaries = readDictionariesFromDisk<
+      Record<string, Dictionary[]>
+    >(config.system.unmergedDictionariesDir);
+    const { mergedDictionaries } = await buildDictionary(
+      [...keysLosingSource].flatMap((key) => remainingDictionaries[key] ?? []),
+      config
+    );
+
+    updatedDictionaries.push(...Object.values(mergedDictionaries));
   }
 
   const hasNewDictionaries = updatedDictionariesPaths.some(
@@ -121,19 +179,7 @@ export const handleContentDeclarationFilesChange = async (
     }
   }
 
-  // Plugin transformation
-  // Allow plugins to post-process the final build output (e.g., write back ICU JSON)
-  for await (const plugin of config.plugins ?? []) {
-    const { unmergedDictionaries, mergedDictionaries } = dictionariesOutput;
-
-    await plugin.afterBuild?.({
-      dictionaries: {
-        unmergedDictionaries,
-        mergedDictionaries,
-      },
-      configuration: config,
-    });
-  }
+  await runAfterBuild(dictionariesOutput, config);
 };
 
 /**

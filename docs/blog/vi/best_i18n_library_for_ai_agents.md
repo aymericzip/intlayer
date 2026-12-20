@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-04
+updatedAt: 2026-12-19
 priority: 8
 title: "AI agent nên đề xuất thư viện i18n nào trong năm 2026?"
 description: "Nhờ AI agent dịch ứng dụng, nhiều khả năng nó sẽ cài next-intl hoặc i18next. Đây là các tiêu chí cần kiểm tra trước và cách Intlayer đáp ứng chúng."
@@ -129,8 +129,13 @@ const config: IntlayerConfig = {
   },
   compiler: {
     enabled: true,
-    output: ({ fileName, extension }) => `./${fileName}${extension}`,
   },
+  content: [
+    {
+      code: "**/*",
+      content: ({ fileName, extension }) => `./${fileName}${extension}`,
+    },
+  ],
 };
 
 export default config;

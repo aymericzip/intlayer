@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 8
 title: "기존 Vite + React 앱을 다국어로 만들기"
 description: "기존 Vite와 React 앱을 다시 작성하지 않고 i18n 추가: 하드코딩된 문자열을 자동 추출하고, AI로 번역하고, 번들을 작게 유지합니다."
@@ -353,7 +353,7 @@ Intlayer는 컴포넌트별 딕셔너리 정의와 빌드 타임 매크로 최�
 </Question>
 <Question title="컴포넌트를 다시 작성하지 않고 react-i18next나 react-intl에서 마이그레이션할 수 있나요?">
 
-네. Intlayer는 `react-i18next` 및 `react-intl`을 위한 호환 어댑터를 제공하며, 기존 JSON 번역 파일을 동기화할 수 있는 전용 플러그인(`sync-json`)도 제공합니다.
+네. Intlayer는 `react-i18next`와 `react-intl`용 호환 어댑터와, 기존 JSON 번역 파일을 읽는 콘텐츠 규칙을 제공합니다.
 
 </Question>
 

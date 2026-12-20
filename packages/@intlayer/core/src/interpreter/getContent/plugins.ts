@@ -632,7 +632,20 @@ export const genderPlugin: Plugins =
             result[key] = deepTransformNode(child, childProps);
           }
 
-          return (value: Gender) => getGender(result as any, value);
+          // A compat adapter passes the values of the message
+          return (value: Gender | { gender?: Gender }) => {
+            const isValues = typeof value === 'object' && value !== null;
+            const subResult = getGender(
+              result as any,
+              (isValues ? value.gender : value) as Gender
+            );
+
+            if (isAwaitingValues(subResult) && isValues) {
+              return subResult(value);
+            }
+
+            return subResult;
+          };
         },
       };
 
@@ -690,8 +703,16 @@ export const selectPlugin: Plugins =
             result[key] = deepTransformNode(child, childProps);
           }
 
+          // A select read from a message selects on its variable
+          const variable = (node as { variable?: string }).variable;
+
           return (arg: string | { value: string }) => {
-            const value = typeof arg === 'string' ? arg : arg?.value;
+            const value =
+              typeof arg === 'string'
+                ? arg
+                : ((variable !== undefined
+                    ? (arg as Record<string, string | undefined>)?.[variable]
+                    : undefined) ?? arg?.value);
             const subResult = getSelect(result, value);
 
             if (isAwaitingValues(subResult) && typeof arg === 'object') {

@@ -428,18 +428,18 @@ describe('babel-plugin-intlayer-extract', () => {
     expect(output).not.toContain('.value');
   });
 
-  it('should use custom prefix for the dictionary key if provided', () => {
+  it('should apply the key of the content rule', () => {
     const code = `
       export function MyComponent() {
         return <div>Hello World</div>;
       }
     `;
-    const conf = getConfiguration();
-    const originalPrefix = conf.compiler.dictionaryKeyPrefix;
-    conf.compiler.dictionaryKeyPrefix = 'my-custom-';
-    const output = transform(code, { configuration: conf });
-    // Restore shared config state so subsequent tests are not affected
-    conf.compiler.dictionaryKeyPrefix = originalPrefix;
+    const output = transform(code, {
+      configuration: {
+        ...getConfiguration(),
+        content: [{ code: '**/*', key: ({ key }) => `my-custom-${key}` }],
+      },
+    });
     expect(output).toContain('content.helloWorld');
     expect(output).toContain(
       "const content = useIntlayer('my-custom-my-component');"

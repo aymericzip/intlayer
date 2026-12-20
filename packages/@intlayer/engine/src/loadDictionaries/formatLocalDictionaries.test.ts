@@ -1,6 +1,7 @@
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import { describe, expect, it } from 'vitest';
+import { resolveContentRules } from '../contentRules/resolveContentRules';
 import { formatLocalDictionaries } from './loadContentDeclaration';
 
 const getConfiguration = (format?: Dictionary['format']) =>
@@ -25,6 +26,33 @@ describe('formatLocalDictionaries', () => {
     );
 
     expect(formatted?.format).toBe('icu');
+  });
+
+  it('gives a file the format of its content rule', async () => {
+    const configuration = {
+      ...getConfiguration('i18next'),
+      system: { baseDir: '/project' },
+      internationalization: { locales: ['en'], defaultLocale: 'en' },
+      content: [
+        { content: '/src/**/*.content.json', format: 'next-intl' },
+        { content: '/docs/**/*.content.json' },
+      ],
+    } as unknown as IntlayerConfig;
+    const formattedDictionaries = formatLocalDictionaries(
+      {
+        'src/home.content.json': dictionary,
+        'src/about.content.json': { ...dictionary, format: 'vue-i18n' },
+        'docs/home.content.json': dictionary,
+      },
+      configuration,
+      await resolveContentRules(configuration)
+    );
+
+    expect(formattedDictionaries.map(({ format }) => format)).toEqual([
+      'icu',
+      'vue-i18n',
+      'i18next',
+    ]);
   });
 
   it('leaves the format unset without a project default', () => {

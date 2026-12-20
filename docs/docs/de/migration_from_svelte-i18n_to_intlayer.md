@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-09
+updatedAt: 2026-12-19
 priority: 7
 title: "Von svelte-i18n zu Intlayer migrieren"
 description: "Migriere eine Svelte- oder SvelteKit-App Schritt für Schritt von svelte-i18n zu Intlayer. Die Stores $_, $date und $number funktionieren mit dem Compat Adapter @intlayer/svelte-i18n weiter."
@@ -18,6 +18,9 @@ slugs:
   - migration
   - svelte-i18n
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Die Nachrichtendateien mit einer Inhaltsregel statt mit dem Plugin `syncJSON` / `syncPO` lesen"
   - version: 9.8.5
     date: 2026-11-23
     changes: "Init history"
@@ -92,9 +95,9 @@ bunx intlayer init --interactive
 
 Er erkennt `svelte-i18n` und schaltet Intlayer dahinter, ohne Ihre Komponenten zu ändern:
 
-- installiert Intlayer, den Adapter `@intlayer/svelte-i18n` und das Plugin `syncJSON`
+- installiert Intlayer und den Adapter `@intlayer/svelte-i18n`
 - verschiebt `svelte-i18n` in die `devDependencies`, da der Adapter seinen Platz im Bundle einnimmt
-- erstellt `intlayer.config.ts` mit dem Plugin `syncJSON`, das auf Ihre vorhandenen Nachrichtendateien zeigt
+- erstellt `intlayer.config.ts` mit einer [Inhaltsregel](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/content_rules.md), die auf Ihre vorhandenen Nachrichtendateien zeigt
 - fügt `svelteI18nVitePlugin` zu `vite.config.ts` hinzu
 - lässt Ihre Routen, Provider und Layouts unverändert
 
@@ -114,19 +117,19 @@ Wenn Sie `init` ausgeführt haben, sind die Schritte 2 bis 4 erledigt: Prüfen S
 Installieren Sie die Intlayer-Pakete und den Kompatibilitätsadapter:
 
 ```bash packageManager="npm"
-npm install intlayer @intlayer/svelte-i18n @intlayer/sync-json-plugin
+npm install intlayer @intlayer/svelte-i18n
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer @intlayer/svelte-i18n @intlayer/sync-json-plugin
+pnpm add intlayer @intlayer/svelte-i18n
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer @intlayer/svelte-i18n @intlayer/sync-json-plugin
+yarn add intlayer @intlayer/svelte-i18n
 ```
 
 ```bash packageManager="bun"
-bun add intlayer @intlayer/svelte-i18n @intlayer/sync-json-plugin
+bun add intlayer @intlayer/svelte-i18n
 ```
 
 > Lass `svelte-i18n` installiert: Es liefert die TypeScript-Typen.
@@ -134,24 +137,23 @@ bun add intlayer @intlayer/svelte-i18n @intlayer/sync-json-plugin
 </Step>
 <Step number={3} title="Intlayer konfigurieren">
 
-Richte das `syncJSON`-Plugin auf deine bestehenden Nachrichtendateien aus. Mit einer Datei pro Namespace (`src/locales/en/home.json`) wird jede Datei zu einem Dictionary:
+Verweisen Sie eine Inhaltsregel auf Ihre vorhandenen Übersetzungsdateien. Bei einer Datei pro Namespace (`src/locales/en/home.json`) wird jede Datei zu einem Wörterbuch:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncJSON({
+  content: [
+    {
       // svelte-i18n uses ICU MessageFormat
       format: "icu",
       // ./src/locales/en/home.json → dictionary `home`
-      source: ({ key, locale }) => `./src/locales/${locale}/${key}.json`,
-    }),
+      content: ({ key, locale }) => `./src/locales/${locale}/${key}.json`,
+    },
   ],
 };
 
@@ -312,7 +314,7 @@ Nimm die generierten Typen in deine `tsconfig.json` auf:
 ## Go Further
 
 - [svelte-i18n Compat Adapter](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/compat/svelte-i18n.md)
-- [Sync-JSON-Plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/plugins/sync-json.md)
+- [Inhaltsregeln](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/content_rules.md)
 - [Intlayer mit Vite und Svelte](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_with_vite+svelte.md)
 - [Intlayer mit SvelteKit](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_with_svelte_kit.md)
 - [Intlayer Visual Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_visual_editor.md)

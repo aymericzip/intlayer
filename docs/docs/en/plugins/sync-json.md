@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-20
 priority: 6
 title: "Sync JSON Plugin: Keep Your i18n JSON Files"
 description: "Sync Intlayer dictionaries with i18next, next-intl, react-intl or vue-i18n JSON files, and manage, translate and test them with Intlayer."
@@ -25,6 +25,9 @@ slugs:
   - sync-json
 youtubeVideo: https://www.youtube.com/watch?v=MpGMxniDHNg
 history:
+  - version: 10.0.0
+    date: 2026-12-20
+    changes: "Deprecate the plugin in favor of content rules"
   - version: 9.0.0
     date: 2026-06-21
     changes: "Add splitKeys option (one dictionary per top-level namespace key) for next-intl / react-intl single-file layouts"
@@ -38,6 +41,20 @@ author: aymericzip
 ---
 
 # Sync JSON (i18n bridges) - Sync JSON with ICU / i18next support
+
+> **Deprecated in v10, removed in v11.** Declare your JSON files with a [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md) instead: no extra package, same files. `npx intlayer config migrate` converts your plugins.
+>
+> ```ts
+> // v9
+> plugins: [syncJSON({ format: "i18next", source: ({ locale, key }) => `./locales/${locale}/${key}.json` })],
+>
+> // v10
+> content: { format: "i18next", content: ({ locale, key }) => `/locales/${locale}/${key}.json` },
+> ```
+>
+> `loadJSON` becomes a rule with `readOnly: true`, and the `location` option becomes `name`.
+>
+> The plugin keeps working in v10 as described below, with a warning. Keep it for now if your app reads the JSON files itself and needs the keys declared only in `.content` files: a content rule does not copy them.
 
 <iframe title="How to keep your JSON translations in sync with Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 

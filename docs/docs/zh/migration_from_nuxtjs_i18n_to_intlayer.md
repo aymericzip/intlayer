@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-09
+updatedAt: 2026-12-19
 priority: 7
 title: "从 @nuxtjs/i18n 迁移到 Intlayer"
 description: "逐步将 Nuxt 应用从 @nuxtjs/i18n 迁移到 Intlayer，先使用 @intlayer/vue-i18n 适配器，确保不破坏现有代码。"
@@ -19,6 +19,9 @@ slugs:
   - migration
   - nuxtjs-i18n
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "用内容规则读取消息文件，取代 `syncJSON` / `syncPO` 插件"
   - version: 9.0.0
     date: 2026-06-05
     changes: "Init history"
@@ -118,9 +121,9 @@ bunx intlayer init --interactive
 
 它会检测 `@nuxtjs/i18n`，并在其背后接入 Intlayer，无需修改你的组件：
 
-- 安装 Intlayer、`@intlayer/nuxtjs-i18n` 适配器以及 `syncJSON` 插件
+- 安装 Intlayer 和 `@intlayer/nuxtjs-i18n` 适配器
 - 将 `@nuxtjs/i18n` 移到 `devDependencies`，因为适配器会在 bundle 中取代它
-- 创建 `intlayer.config.ts`，其中的 `syncJSON` 插件指向你现有的消息文件
+- 创建 `intlayer.config.ts`，包含指向你现有消息文件的[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)
 - 将 `@intlayer/nuxtjs-i18n` 模块添加到 `nuxt.config.ts`
 - 不改动你的路由、provider 和 layout
 
@@ -140,19 +143,19 @@ bunx intlayer init --interactive
 安装 Intlayer 核心包和兼容性适配器：
 
 ```bash packageManager="npm"
-npm install intlayer vue-intlayer nuxt-intlayer @intlayer/vue-i18n @intlayer/sync-json-plugin
+npm install intlayer vue-intlayer nuxt-intlayer @intlayer/vue-i18n
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer vue-intlayer nuxt-intlayer @intlayer/vue-i18n @intlayer/sync-json-plugin
+pnpm add intlayer vue-intlayer nuxt-intlayer @intlayer/vue-i18n
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer vue-intlayer nuxt-intlayer @intlayer/vue-i18n @intlayer/sync-json-plugin
+yarn add intlayer vue-intlayer nuxt-intlayer @intlayer/vue-i18n
 ```
 
 ```bash packageManager="bun"
-bun add intlayer vue-intlayer nuxt-intlayer @intlayer/vue-i18n @intlayer/sync-json-plugin
+bun add intlayer vue-intlayer nuxt-intlayer @intlayer/vue-i18n
 ```
 
 > 你可以在迁移期间安全地保持 `@nuxtjs/i18n` 已安装状态，尽管稍后你将从 Nuxt 配置中删除它。
@@ -160,11 +163,10 @@ bun add intlayer vue-intlayer nuxt-intlayer @intlayer/vue-i18n @intlayer/sync-js
 </Step>
 <Step number={3} title="配置 Intlayer">
 
-`intlayer init` 命令创建一个启动 `intlayer.config.ts`。更新它以匹配你现有的语言环境，并将 `syncJSON` 插件指向你的消息文件：
+`intlayer init` 命令会创建一个初始的 `intlayer.config.ts`。更新它以匹配你现有的 locale，并让一条内容规则指向你的消息文件：
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
@@ -176,20 +178,19 @@ const config: IntlayerConfig = {
     ],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncJSON({
+  content: [
+    {
       // 匹配 vue-i18n 占位符语法：{name}
       format: "vue-i18n",
-      source: ({ locale }) => `./locales/${locale}.json`,
-      location: "locales",
-    }),
+      content: ({ locale }) => `./locales/${locale}.json`,
+    },
   ],
 };
 
 export default config;
 ```
 
-> **`source`** 将语言环境映射到其 JSON 文件路径。**`location`** 告诉 Intlayer 观察器监控哪个文件夹以查找更改。`format: 'vue-i18n'` 选项确保占位符被正确解析以供 `vue-i18n` 使用。
+> **`content`** 把一个 locale 映射到其 JSON 文件路径（相对于项目根目录）。Intlayer 会在开发时监听这些文件。`format: 'vue-i18n'` 选项确保 `vue-i18n` 的占位符被正确解析。
 
 </Step>
 <Step number={4} title="更新 Nuxt 配置">
@@ -258,25 +259,23 @@ bun x intlayer fill
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncJSON({
-      format: "vue-i18n",
-      source: ({ locale }) => `./locales/${locale}.json`,
-      location: "locales",
-    }),
-  ],
   ai: {
     apiKey: process.env.OPENAI_API_KEY,
     // provider: "openai",     // 默认值
     // model: "gpt-5.6-terra",   // 默认值
   },
+  content: [
+    {
+      format: "vue-i18n",
+      content: ({ locale }) => `./locales/${locale}.json`,
+    },
+  ],
 };
 
 export default config;
@@ -294,11 +293,11 @@ export default config;
 
 兼容适配器就位后，可以移除以下样板代码：
 
-| 文件 / 模式                        | 为什么不再需要                                                                                 |
-| ---------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `nuxt.config.ts` 中的 `i18n` 配置  | Intlayer 在内部处理路由、字典加载和默认语言环境。                                              |
-| `package.json` 中的 `@nuxtjs/i18n` | 完全被 `nuxt-intlayer` 取代。                                                                  |
-| JSON 语言包（`locales/*.json`）    | JSON 包仅在仍使用 `syncJSON` 插件时才需要。迁移到 `.content.ts` 文件后，可以删除 JSON 文件夹。 |
+| 文件 / 模式                        | 为什么不再需要                                                                                |
+| ---------------------------------- | --------------------------------------------------------------------------------------------- |
+| `nuxt.config.ts` 中的 `i18n` 配置  | Intlayer 在内部处理路由、字典加载和默认语言环境。                                             |
+| `package.json` 中的 `@nuxtjs/i18n` | 完全被 `nuxt-intlayer` 取代。                                                                 |
+| JSON 语言包（`locales/*.json`）    | 只有在内容规则读取它们期间才需要 JSON 包。迁移到 `.content.ts` 文件后，可以删除 JSON 文件夹。 |
 
 当你准备继续深入时，Intlayer **会自动发现代码库中任何位置的所有 `.content.ts` 和 `.content.json` 文件**（默认情况下，在 `./src` 内的任何位置）。你可以将 `my-component.content.ts` 文件放在你的 `MyComponent.vue` 旁边，Intlayer 会在构建时自动获取它，无需任何额外配置，无需导入、无需注册、无需中央索引文件。这使得将翻译与页面和组件共置变得完全无摩擦。
 

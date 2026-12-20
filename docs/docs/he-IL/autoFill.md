@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-11-03
+updatedAt: 2026-12-19
 priority: 8
 title: "מילוי אוטומטי (Auto Fill): תרגום תוכן חסר באופן אוטומטי"
 description: "השתמשו במילוי אוטומטי של Intlayer כדי לייצר תרגומים חסרים מתוך שפת המקור שלכם ולכתוב אותם לקובצי התוכן המתאימים."
@@ -18,6 +18,9 @@ slugs:
   - concept
   - auto-fill
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "החלפת `dictionary.fill` ב-`fill` של כללי התוכן. גם קבצי הודעות (next-intl, i18next…) ממולאים"
   - version: 7.0.0
     date: 2025-10-23
     changes: "שינוי שם `autoFill` ל-`fill` ועדכון ההתנהגות"
@@ -45,17 +48,17 @@ author: aymericzip
 - **Review**: ממלא אוטומטית את **כל** התוכן עבור כל שפה ומייצר עבור קובץ ספציפי, או קובץ אחר אם צוין.
 
 פקודת ה-fill תעבד את כל קובצי הצהרת התוכן המקומיים שלכם. כלומר, היא לא תעבד תוכן מרוחק מה-CMS. ה-CMS כולל מערכת ניהול תרגומים משלו.
-אם אתם משתמשים בתוספים כגון `@intlayer/sync-json-plugin`, ‏Intlayer ימיר את קובצי ה-JSON לקובצי הצהרת תוכן מקומיים, ולכן הם יעובדו על ידי פקודת `fill`.
+קבצי הודעות שנקראים דרך [כללי תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md) (next-intl, i18next, vue-i18n, react-intl, Lingui…) ממולאים גם הם, בפורמט שלהם.
 
 הקבצים החדשים שנוצרו כוללים הוראת `filled` כמטא-דאטה של המילון. הוראה זו תשמש את Intlayer כדי לדעת אם הקובץ מולא אוטומטית או לא, ולדלג על תרגום חוזר של הקובץ אם ההוראה קיימת.
 
 Intlayer יתחשב בנוסף בהנחיות הבאות עבור מילוי אוטומטי:
 
 - מתוך קובץ ה-`.content.{ts|js|json}` שלכם, הוראת `fill`
-- מתוך קובץ ההגדרות שלכם `.intlayer.config.ts`, הוראת `dictionary.fill`
+- מקובץ התצורה `intlayer.config.ts` ← ה-`fill` של כלל התוכן של הקובץ
 - אחרת יוגדר כברירת מחדל כ-`true`
 
-עבור קובצי הצהרת תוכן לפי שפה (per-locale), ההוראה `true` תוחלף ב-`./{{fileName}}.fill.content.json`. זאת משום שקובץ הצהרת תוכן עבור שפה בודדת אינו יכול לקבל תוכן מתורגם של שפות נוספות באותו הקובץ. לכן, ייווצר קובץ חדש כדי לא לדרוס את הקובץ הקיים.
+עבור קובץ הצהרת תוכן לפי שפה, כל שפה אחרת נכתבת לידו: `example.en.content.ts` יוצר את `example.fr.content.json`, `example.es.content.json`…
 
 ## התנהגות ברירת המחדל
 
@@ -86,18 +89,17 @@ Intlayer יתחשב בנוסף בהנחיות הבאות עבור מילוי א�
 
 ```ts fileName="intlayer.config.ts"
 const config: IntlayerConfig = {
-  content: {
-    internationalization: {
-      locales: [Locales.ENGLISH, Locales.FRENCH, Locales.POLISH],
-      defaultLocale: Locales.ENGLISH,
-      requiredLocales: [Locales.ENGLISH], // מומלץ כדי למנוע שגיאות טיפוס בפונקציית ה-t
-    },
+  internationalization: {
+    locales: [Locales.ENGLISH, Locales.FRENCH, Locales.POLISH],
+    defaultLocale: Locales.ENGLISH,
+    requiredLocales: [Locales.ENGLISH], // מומלץ כדי למנוע שגיאות טיפוס בפונקציית ה-t
   },
-  dictionary: {
+  content: {
+    content: "**/*.content.*",
     fill: {
       en: true, // מילוי ועריכת הקובץ הנוכחי עבור אנגלית
       fr: "./translations/fr.json", // יצירת קובץ נפרד עבור צרפתית
-      es: false, // השבתת מילוי עבור ספרדית
+      pl: false, // השבתת fill לפולנית
     },
   },
 };
@@ -163,7 +165,7 @@ bun x intlayer fill --file 'src/components/example/example.content.ts'
 
 ## הגדרות גלובליות
 
-ניתן לקבוע את תצורת המילוי האוטומטי הגלובלית בקובץ `intlayer.config.ts`.
+לאן הולכים התרגומים מוגדר בשדה `fill` של [כללי התוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md) ב-`intlayer.config.ts`. `fill: true` הוא ברירת המחדל, ו-`fill: false` משבית את ה-fill.
 
 ```ts fileName="intlayer.config.ts"
 import { type IntlayerConfig, Locales } from "intlayer";
@@ -174,26 +176,33 @@ const config: IntlayerConfig = {
     defaultLocale: Locales.ENGLISH,
     requiredLocales: [Locales.ENGLISH, Locales.FRENCH],
   },
-  dictionary: {
-    // יצירה אוטומטית של תרגומים חסרים עבור כל המילונים
-    fill: "./{{fileName}}Filled.content.ts",
-    //
-    // fill: "/messages/{{locale}}/{{key}}/{{fileName}}.content.json",
-    //
-    // fill: true, // יצירה אוטומטית של תרגומים חסרים לכל המילונים בדומה לשימוש ב-"./{{fileName}}.content.json"
-    //
-    // fill: {
-    //   en: "./{{fileName}}.en.content.json",
-    //   fr: "./{{fileName}}.fr.content.json",
-    //   es: "./{{fileName}}.es.content.json",
-    // },
-  },
+  content: [
+    {
+      // כל קבצי ה-.content: התרגומים נכתבים לקובץ אחר
+      content: "**/*.content.*",
+      fill: ({ fileName }) => `./${fileName}Filled.content.ts`,
+    },
+    {
+      // קבצי ההודעות של ספרייה: קובץ אחד לכל שפה
+      format: "i18next",
+      content: ({ locale, key }) => `/locales/${locale}/${key}.json`,
+    },
+    {
+      // מקור לקריאה בלבד, התרגומים בתיקייה אחרת
+      content: ({ key }) => `/vendor/en/${key}.json`,
+      readOnly: true,
+      fill: {
+        fr: ({ key }) => `/locales/fr/${key}.json`,
+        es: false, // בלי ספרדית
+      },
+    },
+  ],
 };
 
 export default config;
 ```
 
-תוכלו עדיין לכוונן הגדרות עבור כל מילון בנפרד באמצעות השדה `fill` בקובצי התוכן. Intlayer יתחשב תחילה בהגדרה הספציפית ברמת המילון ורק לאחר מכן ייסוג להגדרה הגלובלית.
+התרגומים נכתבים, בסדר הזה, ל-`fill` של קובץ התוכן, ל-`fill` של הכלל שלו, ל-`content` של הכלל אם הוא תלוי ב-`{{locale}}`, ואחרת לאותו קובץ.
 
 ## פורמט קובץ ממולא אוטומטית
 

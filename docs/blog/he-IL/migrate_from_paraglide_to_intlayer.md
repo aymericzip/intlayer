@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-04
+updatedAt: 2026-12-19
 priority: 8
 title: "GT רכשה את Paraglide: האם כדאי לעבור ל-Intlayer ב-2027?"
 description: "Paraglide JS היא כעת חלק מ-General Translation. אם בחרתם בה בזכות הבאנדלים הקטנים, כך תחזירו את הטקסט לקומפוננטות, תחלצו אותו באמצעות הקומפיילר של Intlayer ותטענו רק את השפה הפעילה."
@@ -196,9 +196,14 @@ const config: IntlayerConfig = {
   },
   compiler: {
     enabled: true,
-    // Write the extracted content next to each component
-    output: ({ fileName, extension }) => `./${fileName}${extension}`,
   },
+  content: [
+    // Write the extracted content next to each component
+    {
+      code: "**/*",
+      content: ({ fileName, extension }) => `./${fileName}${extension}`,
+    },
+  ],
 };
 
 export default config;
@@ -406,9 +411,9 @@ export const Hero = ({ name }: { name: string }) => {
 
 <Question title="האם אפשר לשמור את קובצי messages/*.json בלי להמיר אותם?">
 
-באופן חלקי. [התוסף syncJSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-json.md) עם `format: "icu"` קורא את `messages/{locale}.json` כמילונים של Intlayer. הודעות פשוטות עם `{param}` פועלות כמו שהן. מבנה צורות הרבים ב-Paraglide שונה ויש לכתוב אותן מחדש בעזרת [`plural()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/plurial.md). בנוסף, שמירה על מילון גדול אחד מבטלת את הפיצול לפי עמוד.
+חלקית. [כלל תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md) עם `format: "icu"` קורא את `messages/{locale}.json` כמילוני Intlayer, והודעות `{param}` פשוטות עובדות כמו שהן. וריאנטי הרבים של Paraglide בנויים אחרת וצריך לכתוב אותם מחדש עם [`plural()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/plurial.md). בנוסף, יישאר לכם מילון אחד גדול, ותאבדו את הפיצול לפי עמוד.
 
-- [Sync JSON (גשרי i18n) - סנכרון JSON עם תמיכה ב-ICU / i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-json.md)
+- [כללי תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md)
 - [תוכן רבים / Plural ב-Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/plurial.md)
 
 </Question>

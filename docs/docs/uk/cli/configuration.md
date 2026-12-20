@@ -18,6 +18,9 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-19
+    changes: "Перетворення `content`, `compiler`, `dictionary.fill` і sync-плагінів на правила контенту в `configuration migrate`, додано `configuration explain`"
+  - version: 10.0.0
+    date: 2026-12-19
     changes: "Додано команду `configuration migrate`"
 author: aymericzip
 ---
@@ -96,7 +99,16 @@ bun x intlayer configuration push
 
 ## Міграція конфігурації
 
-Команда `configuration migrate` переносить ключі v9 у файлі конфігурації на їхнє місце у v10: `editor` до `auth`, `cms` і `liveSync`. Вона змінює файл на місці та зберігає кожне значення в записаному вигляді, включно з посиланнями на `process.env`. `npx intlayer upgrade` запускає її за вас.
+Команда `configuration migrate` переносить ключі v9 вашого файлу конфігурації на їхнє місце у v10. Вона редагує файл на місці й зберігає кожне значення так, як воно записане, включно з посиланнями на `process.env` і коментарями. Вона читає файли TypeScript, JavaScript і JSON (`.json`, `.jsonc`, `.json5`, `.intlayerrc`) і також мігрує файли workspaces усередині проєкту.
+
+Під час переходу з v9 запустіть натомість `npx intlayer@latest upgrade`: команда оновить пакети, а потім виконає цю міграцію.
+
+- Ключі `editor` переходять до `auth`, `cms` і `liveSync`.
+- `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix` і `dictionary.fill` стають [правилами контенту](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/content_rules.md). `content.codeDir`, `excludedPath`, `watch` і `formatCommand` переходять до `build`.
+- Плагіни `syncJSON`, `syncPO`, `loadJSON` і `loadPO` стають правилами контенту, їхні import видаляються, а пакети для видалення виводяться списком. `format: 'icu'` перетворюється на `next-intl`, `react-intl` або `lingui`, якщо встановлено лише один із них.
+- Те, що не можна перетворити, наприклад `contentDir`, який обчислюється під час виконання, залишається на місці, а у звіті вказується причина.
+
+Конфігурація без `content` його не отримує: за замовчуванням читаються всі файли `.content.*`. Повторний запуск команди нічого не змінює.
 
 ```bash packageManager="npm"
 npx intlayer configuration migrate
@@ -121,6 +133,45 @@ bun x intlayer configuration migrate
 
 ## Аргументи:
 
-- **`--file`**: Файл конфігурації для міграції відносно базової директорії, наприклад preset (за замовчуванням: `intlayer.config.*`).
-- **`--dry-run`**: Показує ключі для перенесення, не записуючи файл.
+- **`--file`**: Файл конфігурації для міграції, відносно базової директорії, наприклад preset (за замовчуванням: файл конфігурації проєкту та його workspaces).
+- **`--dry-run`**: Виводить список змін, не записуючи файл.
+- **`--base-dir`**: Вказати базовий каталог проекту.
+
+## Пояснення файлу
+
+Команда `configuration explain` показує, яке [правило контенту](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/content_rules.md) застосовується до компонента або файлу контенту, які правила відкинуто і чому, і куди потрапляє його контент. Правила обираються за точністю, а не за порядком: використовуйте команду, коли два правила перетинаються.
+
+```bash packageManager="npm"
+npx intlayer configuration explain src/pages/home/Hero.tsx
+```
+
+```bash packageManager="yarn"
+yarn intlayer configuration explain src/pages/home/Hero.tsx
+```
+
+```bash packageManager="pnpm"
+pnpm intlayer configuration explain src/pages/home/Hero.tsx
+```
+
+```bash packageManager="bun"
+bun x intlayer configuration explain src/pages/home/Hero.tsx
+```
+
+```text
+src/pages/home/Hero.tsx (component)
+Rules:
+  ✓ content[1]: src/pages/home/**/*.tsx
+  - content[0]: src/**/*.tsx (менш точне)
+  - резервне правило: **/* (резервне правило застосовується останнім)
+Dictionary key: hero
+Content written to:
+  locales/en/home.json (en)
+  locales/fr/home.json (fr)
+```
+
+Для файлу повідомлень вона виводить його правило, синтаксис повідомлень і те, чи є кожен ключ верхнього рівня словником.
+
+## Аргументи:
+
+- **`<file>`**: Компонент або файл контенту, відносно базової директорії.
 - **`--base-dir`**: Вказати базовий каталог проекту.

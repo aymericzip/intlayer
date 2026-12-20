@@ -1,3 +1,5 @@
+import { EXCLUDED_DIRECTORIES } from './content';
+
 export const BUILD_MODE = 'auto';
 
 export const OPTIMIZE = undefined;
@@ -7,19 +9,7 @@ export const TRAVERSE_PATTERN = [
   '**/*.{tsx,ts,js,mjs,cjs,jsx,vue,svelte,astro}',
 
   // Excluded paths
-  '!**/node_modules/**',
-  '!**/dist/**',
-  '!**/build/**',
-  '!**/.intlayer/**',
-  '!**/.next/**',
-  '!**/.nuxt/**',
-  '!**/.expo/**',
-  '!**/.vercel/**',
-  '!**/.turbo/**',
-  '!**/.tanstack/**',
-  '!**/.output/**',
-  '!**/.svelte-kit/**',
-  '!**/.angular/**',
+  ...EXCLUDED_DIRECTORIES.map((directory) => `!**/${directory}/**`),
   '!**/*.config.*',
   '!**/*.test.*',
   '!**/*.spec.*',

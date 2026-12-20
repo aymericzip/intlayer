@@ -334,7 +334,7 @@ export default {
 };
 ```
 
-Im Gegensatz zu den anderen Regeln kann diese Regel nicht allein anhand der geprüften Datei entscheiden, ein Feld ist nur relativ zum gesamten Projekt ungenutzt. Bei der ersten Inhaltsdeklaration eines Lint-Laufs lädt sie Ihre Intlayer-Konfiguration, durchsucht die Quelldateien gemäß Konfiguration (`build.traversePattern`, `compiler.transformPattern`) und führt dieselbe Nutzungsanalyse aus, die auch `@intlayer/lsp` und das Durchstreichen von „ungenutzt“ in der VS Code-Erweiterung antreibt. Das Ergebnis wird für `cacheTtl` Millisekunden zwischengespeichert, sodass der Scan einmal pro Durchlauf und nicht für jede Datei ausgeführt wird.
+Anders als die übrigen Regeln kann diese nicht allein anhand der vorliegenden Datei antworten: Ein Feld ist nur im Verhältnis zum gesamten Projekt ungenutzt. Bei der ersten Inhaltsdeklaration eines Lint-Laufs lädt sie Ihre Intlayer-Konfiguration, durchsucht die darin deklarierten Quelldateien (`build.traversePattern`, die `code`-Globs der Inhaltsregeln) und führt denselben Nutzungsanalysator aus, der auch `@intlayer/lsp` und die Durchstreichung "unused" in der VS-Code-Erweiterung antreibt. Das Ergebnis wird für `cacheTtl` Millisekunden gecacht, der Scan läuft also einmal pro Lauf statt einmal pro Datei.
 
 **Optionen**
 

@@ -9,6 +9,7 @@ import {
 } from '../loadExternalFile/loadExternalFile';
 import { colorizePath, logger } from '../logger';
 import { configESMxCJSRequire } from '../utils/ESMxCJSHelpers';
+import { withNormalizedContentRules } from './normalizeContentRules';
 
 type LoadConfigurationFileOptions = Omit<
   LoadExternalFileOptions,
@@ -75,10 +76,13 @@ const loadConfigurationWithPresets = (
   options: LoadConfigurationFileOptions | undefined,
   loadedFilePaths: Set<string>
 ): CustomIntlayerConfig | undefined => {
-  const configuration: CustomIntlayerConfig | undefined = loadExternalFileSync(
-    configFilePath,
-    { ...options, aliases: getAliases(options) }
-  );
+  const configuration: CustomIntlayerConfig | undefined =
+    withNormalizedContentRules(
+      loadExternalFileSync(configFilePath, {
+        ...options,
+        aliases: getAliases(options),
+      })
+    );
 
   if (!configuration?.preset) return configuration;
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-12
-updatedAt: 2026-12-16
+updatedAt: 2026-12-19
 priority: 8
 title: "Cách Intlayer hoạt động: tổng quan kiến trúc"
 description: Tìm hiểu cách Intlayer hoạt động bên trong. Hiểu kiến trúc và các thành phần làm cho Intlayer mạnh mẽ.
@@ -15,6 +15,9 @@ slugs:
   - concept
   - how-works-intlayer
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "File thông điệp được đọc bằng content rules, các plugin sync deprecated"
   - version: 9.11.0
     date: 2026-12-12
     changes: "Dùng `await getIntlayer` thay cho `getIntlayerAsync` đã deprecated"
@@ -496,18 +499,7 @@ Bao gồm các lệnh và plugin `react-scripts-intlayer` để tích hợp Intl
 
 Plugin được thêm vào trường `plugins` trong file cấu hình của bạn.
 
-<Tabs group="plugins">
-  <Tab label="@intlayer/sync-json-plugin" value="sync-json-plugin">
-
-Gói `@intlayer/sync-json-plugin` giữ các file dịch JSON của bạn đồng bộ với các từ điển Intlayer. Xem [plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/plugins/sync-json.md).
-
-  </Tab>
-  <Tab label="@intlayer/sync-po-plugin" value="sync-po-plugin">
-
-Gói `@intlayer/sync-po-plugin` làm điều tương tự cho các file gettext `.po`. Xem [plugin sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/plugins/sync-po.md).
-
-  </Tab>
-</Tabs>
+Plugin gắn vào quá trình build dictionary. Đọc file thông điệp JSON hoặc PO (next-intl, i18next, vue-i18n, react-intl, Lingui) không còn cần plugin: khai báo chúng bằng [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md). Các package `@intlayer/sync-json-plugin` và `@intlayer/sync-po-plugin` đã deprecated trong v10.
 
 ## Trò chuyện với tài liệu thông minh của chúng tôi
 

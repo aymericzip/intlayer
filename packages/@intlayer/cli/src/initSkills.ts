@@ -1,3 +1,4 @@
+import type { Option } from '@clack/prompts';
 import {
   detectPlatform,
   getInitialSkills,
@@ -141,7 +142,7 @@ export const initSkills = async (
   const selectedSkills =
     options.skills ??
     (isInteractive
-      ? await p.multiselect({
+      ? await p.multiselect<Skill>({
           message:
             'Select the documentation skills to provide to your AI (none to skip):',
           initialValues: initialSkills,
@@ -149,7 +150,8 @@ export const initSkills = async (
             value: skill,
             label: skill,
             hint: SKILLS_METADATA[skill],
-          })),
+            // `Option` is one type per skill, which a mapped union cannot match
+          })) as Option<Skill>[],
           required: false,
         })
       : initialSkills);

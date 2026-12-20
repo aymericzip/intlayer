@@ -94,13 +94,16 @@ const omitFields = (
   );
 
 /**
- * Whether a content declaration file can be rewritten from a dictionary.
- * Other extensions (e.g. `.po`) are owned by plugins.
+ * Whether a file is a content declaration, which can be rewritten from its
+ * dictionary alone. Writing a message file (`locales/fr.json`) needs its
+ * content rule as well, see `writeContentDeclaration`.
  */
 export const isRenderableContentDeclarationPath = (
   filePath: string
 ): boolean => {
   const extension = getExtension(filePath);
+
+  if (!/\.content\.[^./\\]+$/.test(filePath)) return false;
 
   return (
     JS_EXTENSIONS.has(extension) ||
@@ -323,27 +326,6 @@ export const renderYamlContentDeclaration = (
   return stringifyYaml(mergedFields);
 };
 
-/**
- * Whether a content declaration source declares only the content (compiler
- * `noMetadata` mode) rather than a `{ key, content }` dictionary.
- */
-const isContentOnlyDeclaration = (
-  fileContent: string,
-  extension: string
-): boolean => {
-  if (JSON_EXTENSIONS.has(extension)) {
-    try {
-      const parsed = JSON.parse(fileContent) as Record<string, unknown>;
-
-      return !('content' in parsed) && !('key' in parsed);
-    } catch {
-      return false;
-    }
-  }
-
-  return !/(^|[\s{,])['"]?content['"]?\s*:/m.test(fileContent);
-};
-
 export type RenderContentDeclarationOptions = {
   /** Path of the content declaration file, used to pick its format. */
   filePath: string;
@@ -352,8 +334,6 @@ export type RenderContentDeclarationOptions = {
   /** Applies the plugins `formatOutput` hooks when provided. */
   configuration?: IntlayerConfig;
   localeList?: LocalesValues[];
-  /** Forces the `noMetadata` mode; detected from the source when omitted. */
-  noMetadata?: boolean;
 };
 
 export type RenderedContentDeclaration = {
@@ -368,7 +348,7 @@ export type RenderedContentDeclaration = {
  * dictionary, without touching the file system. JS/TS and JSON sources are
  * updated through their AST so untouched code keeps its formatting.
  *
- * Returns `undefined` for formats owned by plugins (e.g. `.po`).
+ * Returns `undefined` for the files that are not content declarations.
  */
 export const renderContentDeclaration = async (
   dictionary: Dictionary,
@@ -412,16 +392,9 @@ export const renderContentDeclaration = async (
     };
   }
 
-  const noMetadata =
-    options.noMetadata ?? isContentOnlyDeclaration(fileContent, extension);
-
   if (JSON_EXTENSIONS.has(extension)) {
     return {
-      fileContent: transformJSONFile(
-        fileContent,
-        formattedDictionary,
-        noMetadata
-      ),
+      fileContent: transformJSONFile(fileContent, formattedDictionary),
       externalFiles,
     };
   }
@@ -430,8 +403,7 @@ export const renderContentDeclaration = async (
     fileContent: await transformJSFile(
       fileContent,
       formattedDictionary,
-      dictionary.locale as Locale | undefined,
-      noMetadata
+      dictionary.locale as Locale | undefined
     ),
     externalFiles,
   };

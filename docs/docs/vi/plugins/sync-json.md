@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-20
 priority: 6
 title: "Plugin Sync JSON: giữ nguyên file JSON i18n của bạn"
 description: "Đồng bộ từ điển Intlayer với file JSON của i18next, next-intl, react-intl hoặc vue-i18n, rồi quản lý, dịch và kiểm thử chúng bằng Intlayer."
@@ -25,6 +25,9 @@ slugs:
   - sync-json
 youtubeVideo: https://www.youtube.com/watch?v=MpGMxniDHNg
 history:
+  - version: 10.0.0
+    date: 2026-12-20
+    changes: "Plugin deprecated để dùng content rules"
   - version: 9.0.0
     date: 2026-06-21
     changes: "Thêm tùy chọn splitKeys (một từ điển cho mỗi khóa namespace cấp cao nhất) cho bố cục tệp đơn của next-intl / react-intl"
@@ -38,6 +41,20 @@ author: aymericzip
 ---
 
 # Đồng bộ JSON (cầu nối i18n) - Đồng bộ JSON với hỗ trợ ICU / i18next
+
+> **Deprecated trong v10, sẽ bị xóa trong v11.** Thay vào đó hãy khai báo các file JSON bằng một [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md): không cần package bổ sung, cùng các file. `npx intlayer config migrate` chuyển đổi các plugin của bạn.
+>
+> ```ts
+> // v9
+> plugins: [syncJSON({ format: "i18next", source: ({ locale, key }) => `./locales/${locale}/${key}.json` })],
+>
+> // v10
+> content: { format: "i18next", content: ({ locale, key }) => `/locales/${locale}/${key}.json` },
+> ```
+>
+> `loadJSON` trở thành một rule với `readOnly: true`, và tùy chọn `location` trở thành `name`.
+>
+> Plugin vẫn hoạt động trong v10 như mô tả bên dưới, kèm cảnh báo. Hãy giữ nó lúc này nếu ứng dụng tự đọc các file JSON và cần các key chỉ được khai báo trong file `.content`: content rule không sao chép chúng.
 
 <iframe title="Cách giữ bản dịch JSON của bạn đồng bộ với Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 

@@ -51,13 +51,9 @@ type MessageIds = 'unusedDictionary' | 'unusedField' | 'duplicateDictionary';
  * True for a content declaration file — the only files this rule inspects.
  *
  * @param filename - Absolute path of the linted file.
- * @param contentFileExtensions - Extensions the project declares content with.
  */
-const isContentDeclarationFile = (
-  filename: string,
-  contentFileExtensions: string[]
-): boolean =>
-  contentFileExtensions.some((extension) => filename.endsWith(extension));
+const isContentDeclarationFile = (filename: string): boolean =>
+  FILE_EXTENSIONS.some((extension) => filename.endsWith(extension));
 
 /**
  * True when a shorter prefix of `fieldPath` is already reported, so the nested
@@ -173,13 +169,9 @@ export const noUnusedContent = createRule<
       cacheTtl = DEFAULT_CACHE_TTL_MS,
     } = options;
 
-    const configuration = getProjectConfiguration(baseDir, cacheTtl);
-    const contentFileExtensions =
-      configuration?.content.fileExtensions ?? FILE_EXTENSIONS;
+    if (!isContentDeclarationFile(context.filename)) return {};
 
-    if (!isContentDeclarationFile(context.filename, contentFileExtensions)) {
-      return {};
-    }
+    const configuration = getProjectConfiguration(baseDir, cacheTtl);
 
     const ignorePatterns = compileIgnorePatterns(ignoreFields);
 

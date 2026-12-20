@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-11
+updatedAt: 2026-12-19
 priority: 7
 title: "ngx-translate'den Intlayer'a geçiş"
 description: "Bir Angular uygulamasını adım adım ngx-translate'den Intlayer'a taşıyın. translate pipe'ı, translate direktifi ve TranslateService @intlayer/ngx-translate compat adapter'ı ile çalışmaya devam eder."
@@ -17,6 +17,9 @@ slugs:
   - migration
   - ngx-translate
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Mesaj dosyalarını `syncJSON` / `syncPO` eklentisi yerine bir içerik kuralıyla okuma"
   - version: 9.12.0
     date: 2026-12-11
     changes: "Özel esbuild builder'ı, angular-intlayer builder'larıyla değiştirildi"
@@ -94,9 +97,9 @@ bunx intlayer init --interactive
 
 Komut `@ngx-translate/core` kütüphanesini algılar ve bileşenlerinizi değiştirmeden Intlayer'ı arkasına bağlar:
 
-- Intlayer'ı, `@intlayer/ngx-translate` adaptörünü ve `syncJSON` plugin'ini yükler
+- Intlayer'ı ve `@intlayer/ngx-translate` adaptörünü kurar
 - `@ngx-translate/core` kütüphanesini `devDependencies` içine taşır, çünkü bundle'da onun yerini adaptör alır
-- mevcut mesaj dosyalarınızı gösteren `syncJSON` plugin'i ile `intlayer.config.ts` dosyasını oluşturur
+- mevcut mesaj dosyalarınızı gösteren bir [içerik kuralı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) ile `intlayer.config.ts` oluşturur
 - `angular.json` içindeki `build`, `serve` ve `test` hedeflerini ngx-translate plugin'iyle birlikte Intlayer builder'larına yönlendirir
 - route'larınıza, provider'larınıza ve layout'larınıza dokunmaz
 
@@ -116,19 +119,19 @@ Komut zaten kurulu olanı atlar, bu yüzden güvenle yeniden çalıştırabilirs
 Intlayer paketlerini ve uyumluluk adaptörünü yükleyin:
 
 ```bash packageManager="npm"
-npm install intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
+npm install intlayer angular-intlayer @intlayer/ngx-translate
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
+pnpm add intlayer angular-intlayer @intlayer/ngx-translate
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
+yarn add intlayer angular-intlayer @intlayer/ngx-translate
 ```
 
 ```bash packageManager="bun"
-bun add intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
+bun add intlayer angular-intlayer @intlayer/ngx-translate
 ```
 
 > `@ngx-translate/core` kurulu kalsın: TypeScript tiplerini sağlar. `@ngx-translate/http-loader` kaldırılabilir.
@@ -136,24 +139,23 @@ bun add intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-pl
 </Step>
 <Step number={3} title="Intlayer'ı yapılandırın">
 
-`syncJSON` plugin'ini mevcut çeviri dosyalarınıza yönlendirin. Namespace başına bir dosya ile (`src/i18n/en/home.json`), her dosya bir sözlük olur:
+Bir içerik kuralını mevcut çeviri dosyalarınıza yönlendirin. Namespace başına bir dosya (`src/i18n/en/home.json`) olduğunda her dosya bir sözlük olur:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncJSON({
+  content: [
+    {
       // matches ngx-translate placeholder syntax: {{name}}
       format: "i18next",
       // ./src/i18n/en/home.json → dictionary `home`
-      source: ({ key, locale }) => `./src/i18n/${locale}/${key}.json`,
-    }),
+      content: ({ key, locale }) => `./src/i18n/${locale}/${key}.json`,
+    },
   ],
 };
 
@@ -407,6 +409,6 @@ Doldurulan çeviriler JSON dosyalarınıza geri yazılır. Yapay zeka yapıland�
 ## Go Further
 
 - [ngx-translate compat adapter](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compat/ngx-translate.md)
-- [Sync JSON plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/plugins/sync-json.md)
+- [İçerik kuralları](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md)
 - [Angular ile Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_angular_21.md)
 - [Intlayer görsel editör](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md)

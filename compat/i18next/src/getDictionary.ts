@@ -6,7 +6,7 @@ import type {
   LocalesValues,
 } from '@intlayer/types/module_augmentation';
 import type { TOptions } from 'i18next';
-import { resolveTranslation } from './resolveTranslation';
+import { getMissingKey, resolveTranslation } from './resolveTranslation';
 import type { ScopedTFunction, TypedTFunction } from './typedTranslation';
 
 /**
@@ -59,6 +59,6 @@ export const getDictionary = (<T extends Dictionary>(
       options,
       dictionaryContent,
     });
-    return resolved !== undefined ? resolved : key;
+    return resolved !== undefined ? resolved : getMissingKey(key);
   };
 }) as GetDictionary;

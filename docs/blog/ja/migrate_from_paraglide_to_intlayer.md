@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-04
+updatedAt: 2026-12-19
 priority: 8
 title: "GT が Paraglide を引き継いだ今、2027 年に移行すべきか？"
 description: "Paraglide JS は General Translation に加わりました。バンドルサイズを重視して選んだ方に向けて、メッセージをコンポーネントに戻し、Intlayer のコンパイラで抽出して現在のロケールだけを配信する方法を紹介します。"
@@ -196,9 +196,14 @@ const config: IntlayerConfig = {
   },
   compiler: {
     enabled: true,
-    // Write the extracted content next to each component
-    output: ({ fileName, extension }) => `./${fileName}${extension}`,
   },
+  content: [
+    // Write the extracted content next to each component
+    {
+      code: "**/*",
+      content: ({ fileName, extension }) => `./${fileName}${extension}`,
+    },
+  ],
 };
 
 export default config;
@@ -400,9 +405,9 @@ export const Hero = ({ name }: { name: string }) => {
 
 <Question title="messages/*.json を移行せずに使い続けられますか？">
 
-一部は可能です。[syncJSON プラグイン](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/plugins/sync-json.md)の `format: "icu"` は `messages/{locale}.json` を Intlayer の辞書として読み込みます。単純な `{param}` はそのまま使えますが、Paraglide の複数形バリアントは構造が異なるため [`plural()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/plurial.md) で書き直してください。大きな辞書を一つ残すとページ単位の分割もできなくなります。
+一部は可能です。`format: "icu"` の[コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)は `messages/{locale}.json` を Intlayer の辞書として読み込み、単純な `{param}` メッセージはそのまま動きます。Paraglide の複数形バリアントは形が異なるため、[`plural()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/plurial.md) で書き直す必要があります。また大きな辞書が 1 つ残るため、ページごとの分割は失われます。
 
-- [Sync JSON（i18nブリッジ）- ICU / i18nextサポート付きSync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/plugins/sync-json.md)
+- [コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)
 - [複数形コンテンツ / Intlayerにおける複数形](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/plurial.md)
 
 </Question>

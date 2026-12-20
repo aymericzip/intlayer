@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-11-03
+updatedAt: 2026-12-19
 priority: 8
 title: "vue-i18n מול @intlayer/vue-i18n: אותו API, חבילה שונה לחלוטין"
 description: "אפליקציית Vue 3 שומרת על קריאות ה-vue-i18n שלה, המוגשות דרך מתאם @intlayer/vue-i18n. מדידת גודל JavaScript לכל דף, משקל בזמן ריצה, גודל רכיבים ודליפת מחרוזות."
@@ -49,7 +49,7 @@ author: aymericzip
 `@intlayer/vue-i18n` שומרת על ה-API ומחליפה את העץ:
 
 1. **כינויי ייבוא (Import Aliasing):** הפלאגין `vueI18nVitePlugin()` מתוך `@intlayer/vue-i18n/plugin` עוטף את `vite-intlayer` ומוסיף `resolve.alias` כך שכל ייבוא מ-`vue-i18n` מנותב אל `@intlayer/vue-i18n`. אין צורך לשנות שום ייבוא בקוד.
-2. **JSON כמקור האמת:** הפלאגין `syncJSON` קורא את קובצי `locales/{locale}.json` הקיימים שלכם עם `format: "vue-i18n"` (כך שאינטרפולציית `{name}`, רשימות `{0}` וריבוי באמצעות צינור `"car | cars"` מנותחים בצורה מדויקת) וכותב תרגומים בחזרה כאשר ה-CLI או ה-CMS מעדכנים אותם.
+2. **JSON כמקור האמת.** כלל תוכן קורא את קבצי `locales/{locale}.json` הקיימים עם `format: "vue-i18n"` (כך ש-`{name}`, אינטרפולציית רשימה `{0}` וצורות רבים עם pipe `"car | cars"` מפוענחים נכון), וכותב את התרגומים בחזרה כשה-CLI או ה-CMS מעדכנים אותם.
 3. **קשירה מדויקת באתר הקריאה (Call-site Binding):** שלב האופטימיזציה של Intlayer משכתב את מקומות הקריאה ל-`useI18n()`, כך שהרכיב מקבל רק את המילונים שהמפתחות שלו מזכירים, בשפה הפעילה, כייבוא שה-bundler יכול לעקוב אחריו ולפצל.
 
 ```vue fileName="src/components/Footer.vue"
@@ -170,11 +170,11 @@ style="border:none;"
         └── Footer.vue             # useI18n(); t("footer.github")
 ```
 
-**עם `@intlayer/vue-i18n`**, הקשירה נעשית למילון ספציפי. `syncJSON` הופך כל מפתח עליון ב-`en.json` למילון נפרד; שלב האופטימיזציה מגיש לרכיב בדיוק את המילונים שהמפתחות שלו מציינים, כייבוא שה-bundler מזהה ומפצל לפי דף.
+**עם `@intlayer/vue-i18n`** ה-binding הוא המילון. כלל התוכן הופך כל מפתח על של `en.json` למילון; שלב האופטימיזציה מעביר לרכיב את המילונים שהמפתחות שלו מציינים, כ-imports שה-bundler עוקב אחריהם ומפצל לפי עמוד.
 
 ```bash
 .
-├── intlayer.config.ts             # syncJSON({ format: "vue-i18n", source: ... })
+├── intlayer.config.ts             # content: { format: "vue-i18n" }
 ├── locales
 │   ├── en.json                    # ללא שינוי, עדיין מקור האמת
 │   └── fr.json
@@ -209,14 +209,13 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-הפקודה מזהה את `vue-i18n`, מתקינה את `intlayer`, `vue-intlayer`, `@intlayer/vue-i18n` ו-`@intlayer/sync-json-plugin`, ומאכלסת מראש את `intlayer.config.ts`. השאירו את `vue-i18n` מותקנת: היא משמשת כ-peer dependency ומספקת את הטיפוסים.
+הפקודה מזהה את `vue-i18n`, מתקינה את `intlayer`, `vue-intlayer` ו-`@intlayer/vue-i18n`, וממלאת מראש את `intlayer.config.ts`. השאירו את `vue-i18n` מותקן: הוא peer dependency ומספק את הטיפוסים.
 
 </Step>
 <Step number={2} title="הגדירו ל-Intlayer את מיקום קובצי השפה שלכם">
 
 ```ts fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
@@ -228,13 +227,12 @@ const config: IntlayerConfig = {
     importMode: "dynamic",
     format: "vue-i18n",
   },
-  plugins: [
-    syncJSON({
+  content: [
+    {
       // תחביר vue-i18n: {name}, {0}, "car | cars"
       format: "vue-i18n",
-      source: ({ locale }) => `./locales/${locale}.json`,
-      location: "locales",
-    }),
+      content: ({ locale }) => `./locales/${locale}.json`,
+    },
   ],
 };
 

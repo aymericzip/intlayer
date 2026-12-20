@@ -2,17 +2,22 @@ import { describe, expect, it } from 'bun:test';
 import { getContentLayoutSetup } from './contentLayout';
 
 describe('getContentLayoutSetup', () => {
-  it('should map multilingual layouts to a co-located compiler output', () => {
+  it('should map multilingual JSON to a rule for the components', () => {
     expect(getContentLayoutSetup('multilingual', 'json')).toEqual({
-      compilerOutput: './{{fileName}}.content.json',
-      isPerLocale: false,
+      contentRule: { code: '**/*', content: './{{fileName}}.content.json' },
     });
   });
 
-  it('should map per-locale layouts to a locale output and dictionary.locale', () => {
+  it('should leave multilingual TypeScript to the fallback rule', () => {
+    expect(getContentLayoutSetup('multilingual', 'ts')).toEqual({});
+  });
+
+  it('should map per-locale layouts to a path depending on the locale', () => {
     expect(getContentLayoutSetup('per-locale', 'ts')).toEqual({
-      compilerOutput: './{{fileName}}.{{locale}}.content.ts',
-      isPerLocale: true,
+      contentRule: {
+        code: '**/*',
+        content: './{{fileName}}.{{locale}}.content.ts',
+      },
     });
   });
 
@@ -40,9 +45,7 @@ describe('getContentLayoutSetup', () => {
   });
 
   it('should fall back to the layout default for an unsupported format', () => {
-    expect(getContentLayoutSetup('multilingual', 'po').compilerOutput).toBe(
-      './{{fileName}}.content.ts'
-    );
+    expect(getContentLayoutSetup('multilingual', 'po')).toEqual({});
     expect(
       getContentLayoutSetup('centralized', 'ts').syncConfig?.sourceTemplate
     ).toBe('./locales/${locale}.json');

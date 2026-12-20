@@ -9,7 +9,7 @@ import {
 } from '@intlayer/lsp/utils';
 import { type Position, Range, type TextDocument } from 'vscode';
 import { findProjectRoot } from './findProjectRoot';
-import { getCachedConfig, isContentDeclarationFile } from './intlayerCache';
+import { isContentDeclarationFile } from './intlayerCache';
 
 /** A dictionary key under the cursor, with the project it belongs to. */
 export type DictionaryKeyTarget = {
@@ -68,14 +68,12 @@ export const findDictionaryKeyAtPosition = async (
   let cached = occurrencesCache.get(cacheKey);
 
   if (cached?.version !== document.version) {
-    const configuration = await getCachedConfig(projectDir);
-
     cached = {
       version: document.version,
       occurrences: collectDictionaryKeyOccurrences(
         document.getText(),
         filePath,
-        isContentDeclarationFile(filePath, configuration)
+        isContentDeclarationFile(filePath)
       ),
     };
     occurrencesCache.set(cacheKey, cached);

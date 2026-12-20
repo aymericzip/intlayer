@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 8
 title: "Lingui vs @intlayer/lingui: 同じマクロ、異なるランタイム"
 description: "React アプリが Lingui のマクロをそのまま残し、@intlayer/lingui アダプター経由で配信。コンポーネントサイズ、ハイドレーション、リーク、ページごとの JavaScript を計測。"
@@ -43,7 +43,7 @@ Linguiはコンパイラとランタイムで構成されています。ソー�
 `@intlayer/lingui` はマクロとAPIの使い勝手をそのまま維持し、カタログのルックアップ処理を置き換えます:
 
 1. **インポートのエイリアス化。** `@intlayer/lingui/plugin` の `lingui()` プラグインが `vite-intlayer` をラップし、`resolve.alias` を設定して `@lingui/core` と `@lingui/react` を `@intlayer/lingui` に解決させます。ソース内のインポート文を変更する必要はありません。
-2. **真実の単一ソースとしてのカタログ。** `syncJSON` プラグイン（`.po` ファイル用の `syncPO` も同様）が既存のカタログを読み取ってIntlayerディクショナリに変換し、CLIやCMSで翻訳が更新された際に逆書き込みを行います。`splitKeys: "key-prefix"` を指定することで、ドット区切りのフラットなカタログ（`footer.github`、`hero.title`）を、244 KBの巨大ファイル1つではなく接頭辞ごとの小さなディクショナリ群へと分割します。
+2. **カタログを信頼できる情報源に。** コンテンツルールが既存のカタログを読み込んで Intlayer の辞書に変換し、CLI や CMS が更新したときに翻訳を書き戻します。`splitKeys: "key-prefix"` を使うと、ドット区切り id のフラットなカタログ（`footer.github`、`hero.title`）が、244 KB のファイル 1 つではなく、プレフィックスごとの小さな辞書になります。
 3. **呼び出し箇所ごとのバインディング。** Intlayerの最適化パスが各ファイル内の `_`、`t`、`<Trans>` に渡されたIDを収集し、対応するディクショナリのみをコンポーネントに注入します。`<Trans id="hero.title">` は個別に対象ディクショナリにバインドされ、`useLingui()` はそのファイルで使われているすべての接頭辞にバインドされます。ドットを含まないID（ハッシュ化IDや `mockBanner` など）はLinguiの単一フォールバックディクショナリ `messages` を参照します。
 
 ```tsx fileName="src/components/Hero.tsx"
@@ -97,7 +97,7 @@ const Hero = () => {
 | `i18n.activate(locale)`                                   | ✅ 維持                                                                                                            |
 | `i18n.load(locale, messages)` / `loadAndActivate()`       | ⚠️ **実行時フォールバック**として受容。コンパイル済みディクショナリが優先され、dev警告で削除を推奨                 |
 | `setupI18n({ messages, missing })`                        | ⚠️ `messages` はフォールバックとしてマージされ、`missing` は無視されます                                           |
-| `lingui extract` / `lingui compile`                       | ✅ 既存のワークフローを継続可能。抽出されたカタログに `syncPO` / `syncJSON` を向けてください                       |
+| `lingui extract` / `lingui compile`                       | ✅ ワークフローはそのまま。抽出したカタログにコンテンツルールを向けます                                            |
 | `I18nProvider` の `defaultComponent`                      | ⚠️ コンテキスト内に保持されますが、レンダリング時には適用されません                                                |
 | Next.js                                                   | ❌ 本プラグインは `vite-intlayer` をラップしています。Vite、TanStack Start、React Router のみ対応                  |
 
@@ -164,7 +164,7 @@ Linguiは、全コンパイル済みカタログを最初に一括インポー�
 
 ```bash
 .
-├── intlayer.config.ts                   # syncJSON({ splitKeys: "key-prefix" })
+├── intlayer.config.ts                   # content: { format: "lingui", splitKeys: "key-prefix" }
 ├── .intlayer/                           # 自動生成: 言語ごと・IDプレフィックスごとのディクショナリ
 └── src
     ├── locales
@@ -197,7 +197,7 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-このコマンドはLinguiを自動検出し、`lingui.config.ts` を解析して `syncPO`（`.po` カタログ用）または `syncJSON`（JSONカタログ用）を選択し、`intlayer`、`react-intlayer`、`@intlayer/lingui`、および対応する同期プラグインをインストールします。また、必要に応じて `vite.config.ts` 内の `@lingui/vite-plugin` をアダプタープラグインに置き換えます。`@lingui/core`、`@lingui/react`、マクロプラグインはそのまま残してください。マクロは引き続きコンパイルされ、アダプターはLinguiの型定義を利用します。
+このコマンドは Lingui を検出し、`lingui.config.ts` を読んでコンテンツルールを `.po` または JSON カタログに向け、`intlayer`、`react-intlayer`、`@intlayer/lingui` をインストールし、使っている場合は `vite.config.ts` の `@lingui/vite-plugin` をアダプターのプラグインに置き換えます。`@lingui/core`、`@lingui/react`、マクロのプラグインはインストールしたままにしてください：マクロは引き続きコンパイルされ、アダプターは Lingui の型を使います。
 
 </Step>
 <Step number={2} title="カタログをIntlayerに関連付ける">
@@ -206,7 +206,6 @@ JSONカタログの場合（`lingui.config.ts` で `format: "minimal"` の場合
 
 ```ts fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
@@ -217,22 +216,22 @@ const config: IntlayerConfig = {
     importMode: "dynamic",
     format: "icu",
   },
-  plugins: [
-    syncJSON({
-      format: "icu",
-      source: ({ locale, key }) => `./src/locales/${locale}/${key}.json`,
+  content: [
+    {
+      format: "lingui",
+      content: ({ locale, key }) => `./src/locales/${locale}/${key}.json`,
       // ドット区切りのIDを先頭セグメントでグループ化: `footer.github` → ディクショナリ `footer`
       splitKeys: "key-prefix",
-    }),
+    },
   ],
 };
 
 export default config;
 ```
 
-`.po` カタログの場合は、`syncJSON` を `@intlayer/sync-po-plugin` の `syncPO` に置き換え、拡張子を `.po` にした同様の `source` パターンを指定します。詳細は [Sync POプラグインドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/plugins/sync-po.md) を参照してください。
+`.po` カタログには、拡張子を `.po` にした同じ `content` パターンを使います。[コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)を参照してください。
 
-- [Sync POプラグインドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/plugins/sync-po.md)
+- [コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)
 
 `splitKeys: "key-prefix"` こそがコンポーネントサイズ削減の要です。元のカタログファイルはフラットな構造のまま保持され、分割は自動生成されたディクショナリ内にのみ存在し、逆同期によってキーは自動的に再統合されます。
 

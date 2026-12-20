@@ -4,6 +4,7 @@ import { deepTransformNode } from '../interpreter';
 import { enu, gender, html, insert, plural, select } from '../transpiler';
 import type { GenderContentStates } from '../transpiler/gender/gender';
 import { DEFAULT_PLURAL_VARIABLE } from '../transpiler/plural/plural';
+import { isCompositeMessage } from './compositeMessage';
 
 /**
  * ICU MessageFormat Converter
@@ -70,20 +71,45 @@ const PLURAL_CATEGORY_TO_ENUMERATION_KEY: Record<string, string> = {
   other: 'fallback',
 };
 
+/** Spelling of `<` and `#` as literals, as `intlayerTextToIcu` writes them. */
+const QUOTED_LESS_THAN = "'<'";
+const QUOTED_HASH = "'#'";
+
+/** Stand for the literals while a message is parsed: they are not syntax. */
+const LESS_THAN_PLACEHOLDER = '\uE000';
+const HASH_PLACEHOLDER = '\uE001';
+
+/** Options of `intlayerToICUFormatter`. */
+export type IntlayerToICUOptions = {
+  /**
+   * Whether the plain strings are texts, whose syntax characters are quoted.
+   * By default they may already be ICU messages, and are kept as is.
+   */
+  shouldEscapeText?: boolean;
+  /**
+   * Whether the tags of a text are quoted, for the libraries parsing them.
+   * Default: `false`.
+   */
+  shouldEscapeTags?: boolean;
+};
+
 /**
  * Converts Intlayer text to ICU text:
  * - `{{name}}` → `{name}`
  * - formatted arguments `{value, number, percent}` are kept as is
  * - any other `{` / `}` is a literal and gets quoted (`'{'`)
+ * - so does the `<` of a tag when `shouldEscapeTags` is set
  */
-const intlayerTextToIcu = (text: string): string => {
+const intlayerTextToIcu = (text: string, shouldEscapeTags = false): string => {
   const tokenPattern =
-    /\{\{\s*([^{}\s]+?)\s*\}\}|\{\s*[\w.]+\s*,\s*\w+\s*(?:,[^{}]*)?\}|'(?=[{}])|[{}]/g;
+    /\{\{\s*([^{}\s]+?)\s*\}\}|\{\s*[\w.]+\s*,\s*\w+\s*(?:,[^{}]*)?\}|'(?=[{}<>])|[{}]|<(?=[a-zA-Z/])/g;
 
   return text.replace(tokenPattern, (match, variableName?: string) => {
     if (variableName) return `{${variableName}}`;
-    if (match === "'") return "''"; // keep a literal apostrophe before a quoted brace
+    // keep a literal apostrophe before a syntax character: it would quote it
+    if (match === "'") return "''";
     if (match === '{' || match === '}') return `'${match}'`;
+    if (match === '<' && shouldEscapeTags) return QUOTED_LESS_THAN;
     return match;
   });
 };
@@ -113,6 +139,9 @@ const parseICU = (text: string): ICUNode[] => {
         if (index + 1 < text.length && text[index + 1] === "'") {
           currentText += "'";
           index += 2;
+        } else if (text.startsWith(QUOTED_LESS_THAN, index)) {
+          currentText += LESS_THAN_PLACEHOLDER;
+          index += QUOTED_LESS_THAN.length;
         } else {
           // ICU only opens a quoted literal when the apostrophe precedes a
           // syntax character; any other apostrophe ("It's") is plain text.
@@ -265,19 +294,33 @@ const parseICU = (text: string): ICUNode[] => {
 const hasLiteralBrace = (text: string): boolean =>
   /[{}]/.test(text.replace(/\{\{[^{}]+\}\}/g, ''));
 
+const HTML_TAG_PATTERN = /<[a-zA-Z0-9-]+[^>]*>/;
+
+/** Intlayer content of a text: `html` with tags, `insert` with variables. */
+const textToIntlayer = (text: string, hasVariable = false) => {
+  const literalText = text
+    .replaceAll(LESS_THAN_PLACEHOLDER, '<')
+    .replaceAll(HASH_PLACEHOLDER, '#');
+
+  if (HTML_TAG_PATTERN.test(text)) return html(literalText);
+
+  // A plain string is emitted back verbatim, so literal braces need an
+  // `insert()` node to be re-quoted on the way back to ICU
+  return hasVariable || hasLiteralBrace(literalText)
+    ? insert(literalText)
+    : literalText;
+};
+
+/** Text of a plural case, where `#` stands for the number. */
+const hashToVariable = (text: string, variableName: string): string =>
+  text
+    .replaceAll(QUOTED_HASH, HASH_PLACEHOLDER)
+    .replaceAll('#', `{{${variableName}}}`);
+
 const icuNodesToIntlayer = (nodes: ICUNode[]): any => {
   if (nodes.length === 0) return '';
   if (nodes.length === 1 && typeof nodes[0] === 'string') {
-    const node = nodes[0];
-    if (/<[a-zA-Z0-9-]+[^>]*>/.test(node)) {
-      return html(node);
-    }
-    // A plain string is emitted back verbatim, so literal braces need an
-    // `insert()` node to be re-quoted on the way back to ICU
-    if (hasLiteralBrace(node)) {
-      return insert(node);
-    }
-    return node;
+    return textToIntlayer(nodes[0]);
   }
 
   // Check if we can flatten to a single string (insert)
@@ -301,33 +344,13 @@ const icuNodesToIntlayer = (nodes: ICUNode[]): any => {
         }
       }
     }
-    if (/<[a-zA-Z0-9-]+[^>]*>/.test(str)) {
-      return html(str);
-    }
-    return insert(str);
+    return textToIntlayer(str, true);
   }
 
-  // Mix of string and complex types.
-  // If we have just one complex type and it covers everything?
+  // One complex type covering the whole message
   if (nodes.length === 1) {
-    const node = nodes[0];
+    const node = nodes[0] as Exclude<ICUNode, string> | undefined;
 
-    if (typeof node === 'string') {
-      if (/<[a-zA-Z0-9-]+[^>]*>/.test(node)) {
-        return html(node);
-      }
-      return node;
-    }
-    if (node?.type === 'argument') {
-      if (node.format) {
-        return insert(
-          `{${node.name}, ${node.format.type}${
-            node.format.style ? `, ${node.format.style}` : ''
-          }}`
-        );
-      }
-      return insert(`{{${node.name}}}`);
-    }
     if (node?.type === 'plural') {
       const options: Record<string, any> = {};
       let hasExactMatch = false;
@@ -360,7 +383,7 @@ const icuNodesToIntlayer = (nodes: ICUNode[]): any => {
           // We should replace # with {{n}} in the string parts of val
           const replacedVal = val.map((v) => {
             if (typeof v === 'string') {
-              return v.replace(/#/g, `{{${node.name}}}`);
+              return hashToVariable(v, node.name);
             }
             return v;
           });
@@ -377,7 +400,7 @@ const icuNodesToIntlayer = (nodes: ICUNode[]): any => {
           // Handle # in plural value
           const replacedVal = val?.map((v) => {
             if (typeof v === 'string') {
-              return v.replace(/#/g, `{{${node.name}}}`);
+              return hashToVariable(v, node.name);
             }
             return v;
           });
@@ -436,7 +459,7 @@ const icuNodesToIntlayer = (nodes: ICUNode[]): any => {
 
         const replacedVal = val.map((value) => {
           if (typeof value === 'string') {
-            return value.replace(/#/g, `{{${node.name}}}`);
+            return hashToVariable(value, node.name);
           }
           return value;
         });
@@ -460,7 +483,9 @@ const icuToIntlayerPlugin = {
     typeof node === 'string' &&
     (node.includes('{') ||
       node.includes('}') ||
-      /<[a-zA-Z0-9-]+[^>]*>/.test(node)),
+      node.includes("''") ||
+      node.includes(QUOTED_LESS_THAN) ||
+      HTML_TAG_PATTERN.test(node)),
   transform: (node: any) => {
     try {
       const ast = parseICU(node);
@@ -472,275 +497,277 @@ const icuToIntlayerPlugin = {
   },
 };
 
-const intlayerToIcuPlugin = {
-  canHandle: (node: any) => {
-    if (
-      typeof node === 'string' &&
-      (node.includes('{') || node.includes('}'))
-    ) {
-      return true;
-    }
+/** Text held by a node, of which `#` is a character and not the number. */
+const isTextContent = (node: any): boolean =>
+  typeof node === 'string' ||
+  node?.nodeType === NodeTypes.INSERTION ||
+  node?.nodeType === NodeTypes.HTML ||
+  node?.nodeType === NodeTypes.MARKDOWN;
 
-    if (
-      node &&
-      typeof node === 'object' &&
-      (node.nodeType === NodeTypes.INSERTION ||
-        node.nodeType === NodeTypes.HTML ||
-        node.nodeType === NodeTypes.ENUMERATION ||
-        node.nodeType === NodeTypes.PLURAL ||
-        node.nodeType === NodeTypes.GENDER ||
-        node.nodeType === NodeTypes.SELECT ||
-        node.nodeType === 'composite')
-    ) {
-      return true;
-    }
+const createIntlayerToIcuPlugin = ({
+  shouldEscapeText = false,
+  shouldEscapeTags = false,
+}: IntlayerToICUOptions) => {
+  /** Case of a plural, where the variable is written `#`. */
+  const toPluralCase = (
+    value: unknown,
+    message: string,
+    variableName: string
+  ): string => {
+    const text =
+      shouldEscapeText && isTextContent(value)
+        ? message.replaceAll("'#", "''#").replaceAll('#', QUOTED_HASH)
+        : message;
 
-    if (Array.isArray(node)) {
-      if (node.length === 0) return false;
+    return text.replaceAll(`{${variableName}}`, '#');
+  };
 
-      let hasNode = false;
-      let hasPlainObjectOrArray = false;
+  return {
+    canHandle: (node: any) => {
+      if (typeof node === 'string') {
+        return shouldEscapeText
+          ? /[{}<]/.test(node)
+          : node.includes('{') || node.includes('}');
+      }
 
-      for (const item of node) {
-        if (typeof item === 'string') {
-        } else if (
-          item &&
-          typeof item === 'object' &&
-          (item.nodeType === NodeTypes.INSERTION ||
-            item.nodeType === NodeTypes.HTML ||
-            item.nodeType === NodeTypes.ENUMERATION ||
-            item.nodeType === NodeTypes.PLURAL ||
-            item.nodeType === NodeTypes.GENDER ||
-            item.nodeType === NodeTypes.SELECT ||
-            item.nodeType === 'composite')
-        ) {
-          hasNode = true;
-        } else {
-          hasPlainObjectOrArray = true;
+      if (
+        node &&
+        typeof node === 'object' &&
+        (node.nodeType === NodeTypes.INSERTION ||
+          node.nodeType === NodeTypes.HTML ||
+          node.nodeType === NodeTypes.MARKDOWN ||
+          node.nodeType === NodeTypes.ENUMERATION ||
+          node.nodeType === NodeTypes.PLURAL ||
+          node.nodeType === NodeTypes.GENDER ||
+          node.nodeType === NodeTypes.SELECT ||
+          node.nodeType === 'composite')
+      ) {
+        return true;
+      }
+
+      if (Array.isArray(node)) return isCompositeMessage(node);
+
+      return false;
+    },
+    transform: (node: any, props: any, next: any) => {
+      // Convert Intlayer's double-brace format {{var}} to ICU's single-brace format {var}
+      // Plain strings may already be ICU messages: only unwrap `{{var}}`.
+      // Literal braces are carried by `insert()` nodes, escaped below.
+      if (typeof node === 'string') {
+        return shouldEscapeText
+          ? intlayerTextToIcu(node, shouldEscapeTags)
+          : node.replace(/\{\{([^}]+)\}\}/g, '{$1}');
+      }
+
+      if (node.nodeType === NodeTypes.INSERTION) {
+        return intlayerTextToIcu(node[NodeTypes.INSERTION], shouldEscapeTags);
+      }
+
+      if (node.nodeType === NodeTypes.HTML) {
+        const htmlContent = node[NodeTypes.HTML];
+        return typeof htmlContent === 'string'
+          ? intlayerTextToIcu(htmlContent)
+          : next(htmlContent, props);
+      }
+
+      // ICU has no Markdown type: the source is stored, to render on demand
+      if (node.nodeType === NodeTypes.MARKDOWN) {
+        const markdownContent = node[NodeTypes.MARKDOWN];
+        return typeof markdownContent === 'string'
+          ? intlayerTextToIcu(markdownContent, shouldEscapeTags)
+          : next(markdownContent, props);
+      }
+
+      if (node.nodeType === NodeTypes.PLURAL) {
+        const options = node[NodeTypes.PLURAL];
+
+        const transformedOptions: Record<string, string> = {};
+        for (const [key, val] of Object.entries(options)) {
+          const childVal = next(val, props);
+          transformedOptions[key] =
+            typeof childVal === 'string' ? childVal : JSON.stringify(childVal);
         }
-      }
 
-      // If it contains plain objects or nested arrays, it's a structural array
-      if (hasPlainObjectOrArray) return false;
-      // If it contains ONLY strings, it's a structural array, not a composite string
-      if (!hasNode) return false;
+        // The plural selects on its declared variable, `count` by default.
+        const varName: string = node.variable ?? DEFAULT_PLURAL_VARIABLE;
 
-      return true;
-    }
-
-    return false;
-  },
-  transform: (node: any, props: any, next: any) => {
-    // Convert Intlayer's double-brace format {{var}} to ICU's single-brace format {var}
-    // Plain strings may already be ICU messages: only unwrap `{{var}}`.
-    // Literal braces are carried by `insert()` nodes, escaped below.
-    if (typeof node === 'string') {
-      return node.replace(/\{\{([^}]+)\}\}/g, '{$1}');
-    }
-
-    if (node.nodeType === NodeTypes.INSERTION) {
-      return intlayerTextToIcu(node[NodeTypes.INSERTION]);
-    }
-
-    if (node.nodeType === NodeTypes.HTML) {
-      const htmlContent = node[NodeTypes.HTML];
-      return typeof htmlContent === 'string'
-        ? intlayerTextToIcu(htmlContent)
-        : next(htmlContent, props);
-    }
-
-    if (node.nodeType === NodeTypes.PLURAL) {
-      const options = node[NodeTypes.PLURAL];
-
-      const transformedOptions: Record<string, string> = {};
-      for (const [key, val] of Object.entries(options)) {
-        const childVal = next(val, props);
-        transformedOptions[key] =
-          typeof childVal === 'string' ? childVal : JSON.stringify(childVal);
-      }
-
-      // The plural selects on its declared variable, `count` by default.
-      const varName: string = node.variable ?? DEFAULT_PLURAL_VARIABLE;
-
-      const parts = [];
-
-      for (const [key, val] of Object.entries(transformedOptions)) {
-        let strVal = val;
-        strVal = strVal.replace(new RegExp(`\\{${varName}\\}`, 'g'), '#');
-        parts.push(`${key} {${strVal}}`);
-      }
-      return `{${varName}, plural, ${parts.join(' ')}}`;
-    }
-
-    if (node.nodeType === NodeTypes.ENUMERATION) {
-      const options = node[NodeTypes.ENUMERATION];
-
-      const transformedOptions: Record<string, string> = {};
-      for (const [key, val] of Object.entries(options)) {
-        if (key === '__intlayer_icu_var' || key === '__intlayer_icu_ordinal')
-          continue;
-        const childVal = next(val, props);
-        transformedOptions[key] =
-          typeof childVal === 'string' ? childVal : JSON.stringify(childVal);
-      }
-
-      let varName = options.__intlayer_icu_var || 'n';
-
-      if (!options.__intlayer_icu_var) {
-        const fallbackVal =
-          transformedOptions.fallback ||
-          transformedOptions.other ||
-          Object.values(transformedOptions)[0];
-        const match = fallbackVal?.match(/\{([a-zA-Z0-9_]+)\}(?!,)/);
-        if (match?.[1]) {
-          varName = match[1];
-        }
-      }
-
-      // Ordinal enumerations round-trip back to `selectordinal`
-      if (options.__intlayer_icu_ordinal === true) {
-        const ordinalParts = [];
+        const parts = [];
 
         for (const [key, val] of Object.entries(transformedOptions)) {
-          let icuKey = key;
-          if (key === 'fallback') icuKey = 'other';
-          else if (/^\d+$/.test(key)) icuKey = `=${key}`;
-
-          let strVal = val;
-          strVal = strVal.replace(new RegExp(`\\{${varName}\\}`, 'g'), '#');
-          ordinalParts.push(`${icuKey} {${strVal}}`);
-        }
-
-        return `{${varName}, selectordinal, ${ordinalParts.join(' ')}}`;
-      }
-
-      const keys = Object.keys(transformedOptions);
-      const pluralKeys = [
-        '1',
-        '2',
-        '<=3',
-        '>=4',
-        'fallback',
-        'other',
-        'zero',
-        'one',
-        'two',
-        'few',
-        'many',
-      ];
-
-      const isPlural = keys.every(
-        (k) => pluralKeys.includes(k) || /^[<>=]?\d+(\.\d+)?$/.test(k)
-      );
-
-      const parts = [];
-
-      if (isPlural) {
-        for (const [key, val] of Object.entries(transformedOptions)) {
-          let icuKey = key;
-          if (key === 'fallback') icuKey = 'other';
-          else if (key === '<=3') icuKey = 'few';
-          else if (key === '>=4') icuKey = 'many';
-          else if (/^\d+$/.test(key)) icuKey = `=${key}`;
-          else if (['zero', 'one', 'two', 'few', 'many'].includes(key))
-            icuKey = key;
-          else icuKey = 'other';
-
-          let strVal = val;
-          strVal = strVal.replace(new RegExp(`\\{${varName}\\}`, 'g'), '#');
-          parts.push(`${icuKey} {${strVal}}`);
+          parts.push(`${key} {${toPluralCase(options[key], val, varName)}}`);
         }
         return `{${varName}, plural, ${parts.join(' ')}}`;
-      } else {
-        const entries = Object.entries(transformedOptions).sort(
-          ([keyA], [keyB]) => {
-            if (keyA === 'fallback' || keyA === 'other') return 1;
-            if (keyB === 'fallback' || keyB === 'other') return -1;
-            return 0;
+      }
+
+      if (node.nodeType === NodeTypes.ENUMERATION) {
+        const options = node[NodeTypes.ENUMERATION];
+
+        const transformedOptions: Record<string, string> = {};
+        for (const [key, val] of Object.entries(options)) {
+          if (key === '__intlayer_icu_var' || key === '__intlayer_icu_ordinal')
+            continue;
+          const childVal = next(val, props);
+          transformedOptions[key] =
+            typeof childVal === 'string' ? childVal : JSON.stringify(childVal);
+        }
+
+        let varName = options.__intlayer_icu_var || 'n';
+
+        if (!options.__intlayer_icu_var) {
+          const fallbackVal =
+            transformedOptions.fallback ||
+            transformedOptions.other ||
+            Object.values(transformedOptions)[0];
+          const match = fallbackVal?.match(/\{([a-zA-Z0-9_]+)\}(?!,)/);
+          if (match?.[1]) {
+            varName = match[1];
           }
+        }
+
+        // Ordinal enumerations round-trip back to `selectordinal`
+        if (options.__intlayer_icu_ordinal === true) {
+          const ordinalParts = [];
+
+          for (const [key, val] of Object.entries(transformedOptions)) {
+            let icuKey = key;
+            if (key === 'fallback') icuKey = 'other';
+            else if (/^\d+$/.test(key)) icuKey = `=${key}`;
+
+            const strVal = toPluralCase(options[key], val, varName);
+            ordinalParts.push(`${icuKey} {${strVal}}`);
+          }
+
+          return `{${varName}, selectordinal, ${ordinalParts.join(' ')}}`;
+        }
+
+        const keys = Object.keys(transformedOptions);
+        const pluralKeys = [
+          '1',
+          '2',
+          '<=3',
+          '>=4',
+          'fallback',
+          'other',
+          'zero',
+          'one',
+          'two',
+          'few',
+          'many',
+        ];
+
+        const isPlural = keys.every(
+          (k) => pluralKeys.includes(k) || /^[<>=]?\d+(\.\d+)?$/.test(k)
         );
 
+        const parts = [];
+
+        if (isPlural) {
+          for (const [key, val] of Object.entries(transformedOptions)) {
+            let icuKey = key;
+            if (key === 'fallback') icuKey = 'other';
+            else if (key === '<=3') icuKey = 'few';
+            else if (key === '>=4') icuKey = 'many';
+            else if (/^\d+$/.test(key)) icuKey = `=${key}`;
+            else if (['zero', 'one', 'two', 'few', 'many'].includes(key))
+              icuKey = key;
+            else icuKey = 'other';
+
+            const strVal = toPluralCase(options[key], val, varName);
+            parts.push(`${icuKey} {${strVal}}`);
+          }
+          return `{${varName}, plural, ${parts.join(' ')}}`;
+        } else {
+          const entries = Object.entries(transformedOptions).sort(
+            ([keyA], [keyB]) => {
+              if (keyA === 'fallback' || keyA === 'other') return 1;
+              if (keyB === 'fallback' || keyB === 'other') return -1;
+              return 0;
+            }
+          );
+
+          for (const [key, val] of entries) {
+            let icuKey = key;
+            if (key === 'fallback') icuKey = 'other';
+            parts.push(`${icuKey} {${val}}`);
+          }
+          return `{${varName}, select, ${parts.join(' ')}}`;
+        }
+      }
+
+      if (node.nodeType === NodeTypes.GENDER) {
+        const options = node[NodeTypes.GENDER];
+        const varName = 'gender';
+        const parts = [];
+
+        const entries = Object.entries(options).sort(([keyA], [keyB]) => {
+          if (keyA === 'fallback') return 1;
+          if (keyB === 'fallback') return -1;
+          return 0;
+        });
+
         for (const [key, val] of entries) {
+          // Branches absent from the source message are not emitted
+          if (val === undefined) continue;
+
           let icuKey = key;
           if (key === 'fallback') icuKey = 'other';
-          parts.push(`${icuKey} {${val}}`);
+
+          const childVal = next(val, props);
+          const strVal =
+            typeof childVal === 'string' ? childVal : JSON.stringify(childVal);
+
+          parts.push(`${icuKey} {${strVal}}`);
         }
         return `{${varName}, select, ${parts.join(' ')}}`;
       }
-    }
 
-    if (node.nodeType === NodeTypes.GENDER) {
-      const options = node[NodeTypes.GENDER];
-      const varName = 'gender';
-      const parts = [];
+      if (node.nodeType === NodeTypes.SELECT) {
+        const options = node[NodeTypes.SELECT];
+        const varName = node.variable || 'value';
+        const parts = [];
 
-      const entries = Object.entries(options).sort(([keyA], [keyB]) => {
-        if (keyA === 'fallback') return 1;
-        if (keyB === 'fallback') return -1;
-        return 0;
-      });
+        // ICU requires the `other` case to come last.
+        const entries = Object.entries(options).sort(([keyA], [keyB]) => {
+          if (keyA === 'fallback') return 1;
+          if (keyB === 'fallback') return -1;
+          return 0;
+        });
 
-      for (const [key, val] of entries) {
-        // Branches absent from the source message are not emitted
-        if (val === undefined) continue;
+        for (const [key, val] of entries) {
+          const icuKey = key === 'fallback' ? 'other' : key;
 
-        let icuKey = key;
-        if (key === 'fallback') icuKey = 'other';
+          const childVal = next(val, props);
+          const strVal =
+            typeof childVal === 'string' ? childVal : JSON.stringify(childVal);
 
-        const childVal = next(val, props);
-        const strVal =
-          typeof childVal === 'string' ? childVal : JSON.stringify(childVal);
-
-        parts.push(`${icuKey} {${strVal}}`);
+          parts.push(`${icuKey} {${strVal}}`);
+        }
+        return `{${varName}, select, ${parts.join(' ')}}`;
       }
-      return `{${varName}, select, ${parts.join(' ')}}`;
-    }
 
-    if (node.nodeType === NodeTypes.SELECT) {
-      const options = node[NodeTypes.SELECT];
-      const varName = node.variable || 'value';
-      const parts = [];
-
-      // ICU requires the `other` case to come last.
-      const entries = Object.entries(options).sort(([keyA], [keyB]) => {
-        if (keyA === 'fallback') return 1;
-        if (keyB === 'fallback') return -1;
-        return 0;
-      });
-
-      for (const [key, val] of entries) {
-        const icuKey = key === 'fallback' ? 'other' : key;
-
-        const childVal = next(val, props);
-        const strVal =
-          typeof childVal === 'string' ? childVal : JSON.stringify(childVal);
-
-        parts.push(`${icuKey} {${strVal}}`);
+      if (
+        Array.isArray(node) ||
+        (node.nodeType === 'composite' && Array.isArray(node.composite))
+      ) {
+        // handle array/composite strings that passed canHandle
+        const arr = Array.isArray(node) ? node : node.composite;
+        const items = arr.map((item: any) => next(item, props));
+        return items.join('');
       }
-      return `{${varName}, select, ${parts.join(' ')}}`;
-    }
 
-    if (
-      Array.isArray(node) ||
-      (node.nodeType === 'composite' && Array.isArray(node.composite))
-    ) {
-      // handle array/composite strings that passed canHandle
-      const arr = Array.isArray(node) ? node : node.composite;
-      const items = arr.map((item: any) => next(item, props));
-      return items.join('');
-    }
-
-    return next(node, props);
-  },
+      return next(node, props);
+    },
+  };
 };
 
 export const intlayerToICUFormatter = (
-  message: Dictionary['content']
+  message: Dictionary['content'],
+  options: IntlayerToICUOptions = {}
 ): JsonValue => {
   return deepTransformNode(message, {
     dictionaryKey: 'icu',
     keyPath: [],
-    plugins: [{ id: 'icu', ...intlayerToIcuPlugin }],
+    plugins: [{ id: 'icu', ...createIntlayerToIcuPlugin(options) }],
   });
 };
 

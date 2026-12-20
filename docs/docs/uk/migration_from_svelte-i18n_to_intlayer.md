@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-09
+updatedAt: 2026-12-19
 priority: 7
 title: "Міграція з svelte-i18n на Intlayer"
 description: "Покроково перенесіть застосунок Svelte або SvelteKit з svelte-i18n на Intlayer. Stores $_, $date і $number продовжують працювати з compat adapter @intlayer/svelte-i18n."
@@ -18,9 +18,9 @@ slugs:
   - migration
   - svelte-i18n
 history:
-  - version: 9.11.0
-    date: 2026-12-09
-    changes: "Налаштування розділено на швидкий крок з `intlayer init` і крок ручного встановлення"
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Файли повідомлень читаються правилом контенту замість плагіна `syncJSON` / `syncPO`"
   - version: 9.8.5
     date: 2026-11-23
     changes: "Init history"
@@ -95,9 +95,9 @@ bunx intlayer init --interactive
 
 Вона знаходить `svelte-i18n` і підключає Intlayer за нею, не змінюючи ваші компоненти:
 
-- встановлює Intlayer, адаптер `@intlayer/svelte-i18n` і плагін `syncJSON`
+- встановлює Intlayer і адаптер `@intlayer/svelte-i18n`
 - переносить `svelte-i18n` до `devDependencies`, бо адаптер займає її місце в бандлі
-- створює `intlayer.config.ts` з плагіном `syncJSON`, що вказує на ваші наявні файли повідомлень
+- створює `intlayer.config.ts` з [правилом контенту](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/content_rules.md), що вказує на ваші наявні файли повідомлень
 - додає `svelteI18nVitePlugin` до `vite.config.ts`
 - не чіпає ваші маршрути, провайдери та layouts
 
@@ -117,19 +117,19 @@ bunx intlayer init --interactive
 Встановіть пакети Intlayer та адаптер сумісності:
 
 ```bash packageManager="npm"
-npm install intlayer @intlayer/svelte-i18n @intlayer/sync-json-plugin
+npm install intlayer @intlayer/svelte-i18n
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer @intlayer/svelte-i18n @intlayer/sync-json-plugin
+pnpm add intlayer @intlayer/svelte-i18n
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer @intlayer/svelte-i18n @intlayer/sync-json-plugin
+yarn add intlayer @intlayer/svelte-i18n
 ```
 
 ```bash packageManager="bun"
-bun add intlayer @intlayer/svelte-i18n @intlayer/sync-json-plugin
+bun add intlayer @intlayer/svelte-i18n
 ```
 
 > Залиште `svelte-i18n` встановленим: він надає типи TypeScript.
@@ -137,24 +137,23 @@ bun add intlayer @intlayer/svelte-i18n @intlayer/sync-json-plugin
 </Step>
 <Step number={3} title="Налаштування Intlayer">
 
-Вкажіть плагіну `syncJSON` ваші наявні файли повідомлень. За одного файлу на namespace (`src/locales/en/home.json`) кожен файл стає словником:
+Спрямуйте правило контенту на ваші наявні файли перекладів. За одного файлу на namespace (`src/locales/en/home.json`) кожен файл стає словником:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncJSON({
+  content: [
+    {
       // svelte-i18n uses ICU MessageFormat
       format: "icu",
       // ./src/locales/en/home.json → dictionary `home`
-      source: ({ key, locale }) => `./src/locales/${locale}/${key}.json`,
-    }),
+      content: ({ key, locale }) => `./src/locales/${locale}/${key}.json`,
+    },
   ],
 };
 
@@ -315,7 +314,7 @@ bun x intlayer fill
 ## Go Further
 
 - [Compat adapter для svelte-i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/compat/svelte-i18n.md)
-- [Плагін sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/plugins/sync-json.md)
+- [Правила контенту](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/content_rules.md)
 - [Intlayer з Vite та Svelte](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_with_vite+svelte.md)
 - [Intlayer з SvelteKit](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_with_svelte_kit.md)
 - [Візуальний редактор Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_visual_editor.md)

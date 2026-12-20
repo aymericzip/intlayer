@@ -38,13 +38,13 @@ describe('PO Formatter', () => {
       });
     });
 
-    it('should process composite arrays into unified strings', () => {
-      const input = ['Hello ', insert('{{name}}')];
+    it('should keep the items of an array holding variables apart', () => {
+      const input = ['First', insert('Hello {{name}}')];
       const result = intlayerToPortableObjectFormatter(input as any);
-      expect(result).toEqual({
-        msgid: 'Hello %(name)s',
-        msgstr: ['Hello %(name)s'],
-      });
+      expect(result).toEqual([
+        { msgid: 'First', msgstr: ['First'] },
+        { msgid: 'Hello %(name)s', msgstr: ['Hello %(name)s'] },
+      ]);
     });
   });
 

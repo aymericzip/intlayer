@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-24
-updatedAt: 2026-12-11
+updatedAt: 2026-12-19
 priority: 8
 title: "So sánh ngx-translate, Angular i18n, Transloco và Intlayer (2026)"
 description: "Chọn ngx-translate, @angular/localize, Transloco hay Intlayer? So sánh thư viện Angular i18n về đổi ngôn ngữ khi chạy, an toàn kiểu, tải lười, số nhiều và SSR."
@@ -422,17 +422,17 @@ Nội dung cạnh component cùng CLI điền locale thiếu là đường ngắ
 - **`@angular/localize`**: build và triển khai riêng theo locale, tải lại khi đổi ngôn ngữ, ID hash khiến bản dịch mất liên kết khi nguyên bản thay đổi. Muốn tải bản dịch từ CMS sau build phải can thiệp bootstrap.
 - **`ngx-translate`**: khóa không có kiểu, số nhiều và ICU qua plugin, tải cả tệp locale trên mỗi trang, pipe không thuần đánh giá lại ở mỗi chu kỳ change detection, không xử lý `LOCALE_ID` cho ngày và số.
 - **Transloco**: khóa không có kiểu, ICU qua plugin, scope là quy ước chứ không bảo đảm. Cần ghép nhiều plugin để có tính năng mà `@angular/localize` cung cấp sẵn.
-- **Intlayer**: cần builder riêng trong `angular.json`, cộng đồng Angular nhỏ hơn ba lựa chọn kia, hỗ trợ ICU một phần. Nội dung cố ý phân tán trong codebase, nên xuất một tệp cho người dịch cần [plugin đồng bộ JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/plugins/sync-json.md) hoặc CLI.
+- **Intlayer**: builder riêng trong `angular.json`, cộng đồng Angular nhỏ hơn ba thư viện còn lại, hỗ trợ ICU một phần, và nội dung được phân tán khắp codebase theo thiết kế, nên để xuất một file cho người dịch cần [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md) hoặc CLI.
 
-- [Plugin đồng bộ JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/plugins/sync-json.md)
+- [Content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md)
 
 ## Chuyển từ ngx-translate
 
-[Adapter tương thích `@intlayer/ngx-translate`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compat/ngx-translate.md) giữ `TranslateService`, pipe `translate` và directive `[translate]` hoạt động trong khi Intlayer cung cấp nội dung, cho phép chuyển từng template. Xem [hướng dẫn di chuyển](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/migration_from_ngx-translate_to_intlayer.md). Với Transloco hoặc `@angular/localize`, [plugin đồng bộ JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/plugins/sync-json.md) giữ catalog JSON hiện tại làm nguồn dữ liệu chuẩn trong quá trình chuyển đổi.
+[Compat adapter `@intlayer/ngx-translate`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compat/ngx-translate.md) giữ cho `TranslateService`, pipe `translate` và directive `[translate]` tiếp tục chạy trong khi Intlayer cung cấp nội dung, nên các template có thể được migrate từng cái một. [Hướng dẫn migration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/migration_from_ngx-translate_to_intlayer.md) mô tả quy trình. Với Transloco hoặc `@angular/localize`, [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md) giữ các catalog JSON hiện có làm nguồn sự thật trong suốt quá trình chuyển đổi.
 
 - [Adapter tương thích `@intlayer/ngx-translate`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compat/ngx-translate.md)
 - [Hướng dẫn di chuyển](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/migration_from_ngx-translate_to_intlayer.md)
-- [Plugin đồng bộ JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/plugins/sync-json.md)
+- [Content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md)
 
 ## Câu hỏi thường gặp
 

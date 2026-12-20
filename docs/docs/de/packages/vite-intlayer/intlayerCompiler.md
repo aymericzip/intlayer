@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-06-25
+updatedAt: 2026-12-19
 priority: 5
 title: intlayerCompiler Vite-Plugin-Dokumentation | vite-intlayer
 description: Vite-Plugin, das Inline-Intlayer-Inhaltsdeklarationen aus Komponentendateien extrahiert und sie während der Build-/Transformationszeit in Wörterbuch-JSON-Dateien schreibt.
@@ -19,6 +19,12 @@ slugs:
   - vite-intlayer
   - intlayerCompiler
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Extrahierte Inhalte dorthin schreiben, wo es die Inhaltsregeln vorgeben"
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Inhaltsregeln statt `contentDir` und `compiler.output` verwenden"
   - version: 9.0.0
     date: 2026-06-25
     changes: "In intlayer() integriert; Dokumentation initialisiert"
@@ -29,7 +35,7 @@ author: aymericzip
 
 `intlayerCompiler` ist ein Vite-Plugin, das Komponenten-Quelldateien nach **Inline-Intlayer-Inhaltsdeklarationen** scannt (also Inhalten, die direkt in einer Komponente statt in einer separaten `.content.ts`-Datei definiert sind) und diese während der Transformationsphase in Wörterbuch-JSON-Dateien schreibt.
 
-> **Seit Intlayer v9** ist `intlayerCompiler` automatisch im Hauptplugin [`intlayer()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/packages/vite-intlayer/intlayer.md) enthalten, wenn sowohl `compiler.enabled` auf `true` gesetzt als auch `compiler.output` in Ihrer Intlayer-Konfiguration konfiguriert ist. Sie müssen es nur dann separat registrieren, wenn Sie die volle Kontrolle über die Compiler-spezifische Konfiguration wünschen.
+> **Seit Intlayer v9** ist `intlayerCompiler` automatisch im Haupt-Plugin [`intlayer()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/packages/vite-intlayer/intlayer.md) enthalten, wenn `compiler.enabled` in Ihrer Intlayer-Konfiguration `true` ist. Sie müssen ihn nur separat registrieren, wenn Sie volle Kontrolle über die compilerspezifische Konfiguration wünschen.
 
 - [`intlayer()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/packages/vite-intlayer/intlayer.md)
 
@@ -45,7 +51,6 @@ import { defineConfig } from "intlayer";
 export default defineConfig({
   compiler: {
     enabled: true,
-    output: "./src/dictionaries", // Ort, an den extrahierte Wörterbücher geschrieben werden
   },
 });
 ```
@@ -99,7 +104,7 @@ intlayerCompiler({
 Für jede Quelldatei, die auf `compiler.filesList` passt, führt das Compiler-Plugin folgende Schritte aus:
 
 1. Übergibt den Dateiinhalt an `extractContent` aus `@intlayer/babel`.
-2. Ruft für jede gefundene Deklaration `onExtract` auf, wodurch die resultierende Wörterbuch-JSON-Datei in `compiler.output` geschrieben wird.
+2. Ruft `onExtract` für jede gefundene Deklaration auf, was den Inhalt in die Datei schreibt, die die [Inhaltsregeln](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/content_rules.md) der Komponente bestimmen.
 3. Gibt den transformierten Quellcode zurück, bei dem Inline-Deklarationen durch Standardaufrufe von `useIntlayer('key')` / `getIntlayer('key')` ersetzt wurden.
 
 Unterstützte Dateitypen: `.ts`, `.tsx`, `.js`, `.jsx`, `.vue`, `.svelte`, `.astro`.

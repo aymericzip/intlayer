@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-10-08
+updatedAt: 2026-12-19
 priority: 5
 title: intlayerCompiler Vite 插件文档 | vite-intlayer
 description: Vite 插件，用于在构建/转换时从组件文件中提取内联 Intlayer 内容声明并将其写入字典 JSON 文件。
@@ -19,6 +19,12 @@ slugs:
   - vite-intlayer
   - intlayerCompiler
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "把提取的内容写入内容规则指定的位置"
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "使用内容规则取代 `contentDir` 和 `compiler.output`"
   - version: 9.0.0
     date: 2026-06-25
     changes: "集成到 intlayer() 中；初始化文档"
@@ -29,7 +35,7 @@ author: aymericzip
 
 `intlayerCompiler` 是一个 Vite 插件，它扫描组件源文件以查找**内联 Intlayer 内容声明**（即直接在组件内部定义的内容，而不是在单独的 `.content.ts` 文件中），并在转换（transform）阶段将它们写入字典 JSON 文件中。
 
-> **自 Intlayer v9 起**，当您的 Intlayer 配置中同时设置了 `compiler.enabled` 为 `true` 且设置了 `compiler.output` 时，`intlayerCompiler` 会自动包含在主 [`intlayer()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/vite-intlayer/intlayer.md) 插件中。只有当您希望完全控制编译器特定配置时，才需要单独注册它。
+> **自 Intlayer v9 起**，当 Intlayer 配置中 `compiler.enabled` 为 `true` 时，`intlayerCompiler` 会自动包含在主插件 [`intlayer()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/vite-intlayer/intlayer.md) 中。只有在你想完全控制编译器专属配置时，才需要单独注册它。
 
 - [`intlayer()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/vite-intlayer/intlayer.md)
 
@@ -45,7 +51,6 @@ import { defineConfig } from "intlayer";
 export default defineConfig({
   compiler: {
     enabled: true,
-    output: "./src/dictionaries", // 提取的字典写入的位置
   },
 });
 ```
@@ -99,7 +104,7 @@ intlayerCompiler({
 对于每个与 `compiler.filesList` 匹配的源文件，编译器插件执行以下操作：
 
 1. 将文件内容传递给 `@intlayer/babel` 中的 `extractContent`。
-2. 对找到的每个声明调用 `onExtract`，这会将生成的字典 JSON 写入 `compiler.output`。
+2. 对找到的每个声明调用 `onExtract`，把内容写入组件的[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)所选择的文件。
 3. 返回转换后的源代码，内联声明已替换为标准的 `useIntlayer('key')` / `getIntlayer('key')` 调用。
 
 支持的文件类型：`.ts`, `.tsx`, `.js`, `.jsx`, `.vue`, `.svelte`, `.astro`。

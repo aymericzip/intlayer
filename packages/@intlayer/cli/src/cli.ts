@@ -691,10 +691,13 @@ export const createProgram = (): Command => {
   program
     .command('upgrade')
     .description(
-      'Upgrade every Intlayer package (plugins, editor, MCP included) to the latest version, then install and register the lint / Prettier plugins and refresh the MCP server entries'
+      'Upgrade every Intlayer package (plugins, editor, MCP included) to the latest version, migrate the configuration files, then install and register the lint / Prettier plugins and refresh the MCP server entries'
     )
     .option('--project-root [projectRoot]', 'Project root directory')
-    .option('--dry-run', 'List the packages and their target version only')
+    .option(
+      '--dry-run',
+      'List the packages to upgrade and the configuration keys to migrate, without writing any file'
+    )
     .option('--tag <tag>', 'npm dist-tag to upgrade to (e.g. canary)', 'latest')
     .option('--no-eslint', 'Do not install or register the Intlayer lint rules')
     .option(
@@ -970,11 +973,11 @@ export const createProgram = (): Command => {
   const configMigrateCmd = configurationProgram
     .command('migrate')
     .description(
-      'Move the v9 keys of the configuration file to their v10 place (editor → auth, cms, liveSync)'
+      'Move the v9 keys of the configuration file to their v10 place (editor, content, compiler, sync plugins)'
     )
     .option(
       '--file <file>',
-      'Configuration file to migrate, such as a preset (default: intlayer.config.*)'
+      'Configuration file to migrate, such as a preset (default: the configuration file of the project and of its workspaces)'
     )
     .option('--dry-run', 'List the keys to move without writing the file');
 
@@ -984,6 +987,21 @@ export const createProgram = (): Command => {
     return migrateConfig({
       file: options.file,
       dryRun: options.dryRun === true,
+      configOptions: extractConfigOptions(options),
+    });
+  });
+
+  const configExplainCmd = configurationProgram
+    .command('explain')
+    .argument('<file>', 'Component or content file, from the project root')
+    .description(
+      'Show the content rule applied to a file, the rules set aside and why, and where its content goes'
+    );
+
+  applyConfigOptions(configExplainCmd);
+  configExplainCmd.action(async (file: string, options) => {
+    const { explainConfig } = await import('./explainConfig');
+    return explainConfig(file, {
       configOptions: extractConfigOptions(options),
     });
   });

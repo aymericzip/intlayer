@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-12-12
+updatedAt: 2026-12-19
 priority: 10
 title: "בינאום TanStack Start (i18n) - מדריך שלם לתרגום האפליקציה שלך"
 description: "הגדר את Intlayer ב-TanStack Start: פרמטרי ניתוב שפה (locale), תוכן מתורגם בטוח ל-SSR, מטא-נתונים מותאמים אישית ב-head, hreflang ומפת אתר (sitemap)."
@@ -22,6 +22,9 @@ applicationTemplate: https://github.com/aymericzip/intlayer-tanstack-start-templ
 applicationShowcase: https://intlayer-tanstack-start-template.vercel.app
 youtubeVideo: https://www.youtube.com/watch?v=_XTdKVWaeqg
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "שימוש בכללי תוכן במקום `contentDir` ו-`compiler.output`"
   - version: 9.12.0
     date: 2026-12-12
     changes: "קריאת מטא-דאטה עם `await getIntlayer`, שמחליף את `getIntlayerAsync` שהוצא משימוש"
@@ -464,7 +467,7 @@ const appContent = {
 export default appContent;
 ```
 
-> ניתן להגדיר את הצהרות התוכן שלך בכל מקום באפליקציה כל עוד הן נכללות בספריית `contentDir` (כברירת מחדל, `['.']`), ותואמות לסיומת קובץ הצהרת התוכן (כברירת מחדל, `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}`).
+> ניתן להגדיר הצהרות תוכן בכל מקום באפליקציה: כל קבצי `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` בפרויקט נקראים. כדי להגביל היכן מחפשים אותם, השתמשו ב[כללי תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md).
 
 > לפרטים נוספים, עיין ב-[תיעוד הצהרת תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/content_file.md).
 
@@ -1065,11 +1068,6 @@ const config: IntlayerConfig = {
     enabled: true,
 
     /**
-     * מגדיר את נתיב קובצי הפלט
-     */
-    output: ({ fileName, extension }) => `./${fileName}${extension}`,
-
-    /**
      * מציין אם יש לשמור את הרכיבים לאחר המרתם.
      *
      * - אם `true`, המהדר יכתוב מחדש את קובץ הרכיב בדיסק. כך שההמרה תהיה קבועה, והמהדר ידלג על ההמרה בתהליך הבא. בדרך זו, המהדר יכול להמיר את האפליקציה, ולאחר מכן ניתן להסירו.
@@ -1077,11 +1075,6 @@ const config: IntlayerConfig = {
      * - אם `false`, המהדר יזריק את קריאת הפונקציה `useIntlayer()` לקוד בפלט הבנייה בלבד, וישמור על בסיס הקוד הבסיסי ללא שינוי. ההמרה תתבצע רק בזיכרון.
      */
     saveComponents: false,
-
-    /**
-     * קידומת מפתח מילון
-     */
-    dictionaryKeyPrefix: "",
   },
 };
 

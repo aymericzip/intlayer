@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-09
+updatedAt: 2026-12-19
 priority: 7
 title: "从 i18next 迁移到 Intlayer"
 description: "逐步将 JavaScript 或 TypeScript 应用从 i18next 迁移到 Intlayer，先使用 @intlayer/i18next 适配器，确保不破坏现有代码。"
@@ -17,6 +17,9 @@ slugs:
   - migration
   - i18next
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "用内容规则读取消息文件，取代 `syncJSON` / `syncPO` 插件"
   - version: 9.0.0
     date: 2026-06-05
     changes: "Init history"
@@ -116,9 +119,9 @@ bunx intlayer init --interactive
 
 它会检测 `i18next`，并在其背后接入 Intlayer，无需修改你的组件：
 
-- 安装 Intlayer、`@intlayer/i18next` 适配器以及 `syncJSON` 插件
+- 安装 Intlayer 和 `@intlayer/i18next` 适配器
 - 将 `i18next` 移到 `devDependencies`，因为适配器会在 bundle 中取代它
-- 创建 `intlayer.config.ts`，其中的 `syncJSON` 插件指向你现有的消息文件
+- 创建 `intlayer.config.ts`，包含指向你现有消息文件的[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)
 - 将 `i18nextVitePlugin` 添加到 `vite.config.ts`
 - 不改动你的路由、provider 和 layout
 
@@ -138,19 +141,19 @@ bunx intlayer init --interactive
 安装 Intlayer 核心包和兼容性适配器：
 
 ```bash packageManager="npm"
-npm install intlayer @intlayer/i18next @intlayer/sync-json-plugin
+npm install intlayer @intlayer/i18next
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer @intlayer/i18next @intlayer/sync-json-plugin
+pnpm add intlayer @intlayer/i18next
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer @intlayer/i18next @intlayer/sync-json-plugin
+yarn add intlayer @intlayer/i18next
 ```
 
 ```bash packageManager="bun"
-bun add intlayer @intlayer/i18next @intlayer/sync-json-plugin
+bun add intlayer @intlayer/i18next
 ```
 
 > 你可以保持 `i18next` 的安装，兼容性适配器将其用作 `devDependency` / `peerDependency` 来获取 TypeScript 类型。
@@ -158,11 +161,10 @@ bun add intlayer @intlayer/i18next @intlayer/sync-json-plugin
 </Step>
 <Step number={3} title="配置 Intlayer">
 
-`intlayer init` 命令创建一个起始的 `intlayer.config.ts`。更新它以匹配你现有的语言环境并将 `syncJSON` 插件指向你的消息文件：
+`intlayer init` 命令会创建一个初始的 `intlayer.config.ts`。更新它以匹配你现有的 locale，并让一条内容规则指向你的消息文件：
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
@@ -174,20 +176,20 @@ const config: IntlayerConfig = {
     ],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncJSON({
+  content: [
+    {
       // 匹配 i18next 占位符语法：{{name}}
       format: "i18next",
-      source: ({ locale }) => `./src/locales/${locale}.json`,
-      location: "src/locales",
-    }),
+      content: ({ locale }) => `./src/locales/${locale}.json`,
+      splitKeys: true,
+    },
   ],
 };
 
 export default config;
 ```
 
-> **`source`** 将语言环境映射到其 JSON 文件路径。**`location`** 告诉 Intlayer 监听器应监控哪个文件夹以获取更改。`format: 'i18next'` 选项确保正确解析占位符，如 `{{name}}`。
+> **`content`** 把一个 locale 映射到其 JSON 文件路径（相对于项目根目录）。Intlayer 会在开发时监听这些文件。`format: 'i18next'` 选项确保 `{{name}}` 等占位符被正确解析。
 
 </Step>
 <Step number={4} title="更新 Bundler 别名（可选）">
@@ -262,25 +264,24 @@ bun x intlayer fill
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncJSON({
-      format: "i18next",
-      source: ({ locale }) => `./src/locales/${locale}.json`,
-      location: "src/locales",
-    }),
-  ],
   ai: {
     apiKey: process.env.OPENAI_API_KEY,
     // provider: "openai",     // 默认值
     // model: "gpt-5.6-terra",   // 默认值
   },
+  content: [
+    {
+      format: "i18next",
+      content: ({ locale }) => `./src/locales/${locale}.json`,
+      splitKeys: true,
+    },
+  ],
 };
 
 export default config;
@@ -298,11 +299,11 @@ export default config;
 
 一旦 compat adapter 就位，以下 `i18next` 样板代码可以删除：
 
-| 文件 / 模式                    | 为什么不再需要                                                                                       |
-| ------------------------------ | ---------------------------------------------------------------------------------------------------- |
-| `i18next.init()` 调用          | Intlayer 自动初始化所有内容；没有运行时加载步骤。                                                    |
-| `i18next.use(...)`             | Intlayer 不使用 i18next 插件、后端或语言检测器。                                                     |
-| JSON 语言包 (`locales/*.json`) | JSON 包仅在您仍然使用 `syncJSON` 插件时才需要。迁移到 `.content.ts` 文件后，您可以删除 JSON 文件夹。 |
+| 文件 / 模式                    | 为什么不再需要                                                                                |
+| ------------------------------ | --------------------------------------------------------------------------------------------- |
+| `i18next.init()` 调用          | Intlayer 自动初始化所有内容；没有运行时加载步骤。                                             |
+| `i18next.use(...)`             | Intlayer 不使用 i18next 插件、后端或语言检测器。                                              |
+| JSON 语言包 (`locales/*.json`) | 只有在内容规则读取它们期间才需要 JSON 包。迁移到 `.content.ts` 文件后，可以删除 JSON 文件夹。 |
 
 当您准备进一步操作时，Intlayer **自动发现您的 codebase 中任何地方的所有 `.content.ts` 和 `.content.json` 文件**（默认情况下，在 `./src` 内的任何地方）。您可以将 `my-component.content.ts` 文件放在逻辑代码的旁边，Intlayer 将在构建时自动发现它，无需任何额外配置，无需导入、无需注册、无需集中索引文件。这使得共置翻译完全无摩擦。
 

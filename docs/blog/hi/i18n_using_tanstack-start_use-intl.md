@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 9
 title: "use-intl के साथ TanStack Start i18n: 2026 की संपूर्ण सेटअप गाइड"
 description: "use-intl के साथ अपने TanStack Start ऐप का अनुवाद करें: लोकेल रूटिंग, टाइप्ड मैसेजेस, SSR, hreflang, साइटमैप और robots.txt, साथ ही वास्तविक बंडल-साइज़ बेंचमार्क डेटा।"
@@ -66,11 +66,11 @@ TanStack Start में कोई अंतर्निहित i18n लेय
 `use-intl@4.14.2` के लिए मुख्य आंकड़े, 2026-09-26 को मापे गए (gzip):
 
 | सेटअप                           | लाइब्रेरी साइज़ | प्रति पेज JS | अन्य-लोकेल लीक | अन्य-पेज लीक |
-| :------------------------------ | --------------: | -----------: | -------------: | -----------: |
-| कोई i18n नहीं (बेस ऐप)          |               - |     111.0 KB |             0% |           0% |
-| `use-intl` (इस गाइड का सेटअप)   |         75.9 KB |     128.7 KB |             0% |           0% |
-| `@intlayer/use-intl` (कम्पैट)   |          6.7 KB |     129.4 KB |             0% |           0% |
-| `react-intlayer` (मूल Intlayer) |          4.5 KB |     126.8 KB |             0% |           0% |
+| :----------------------------- | -----------: | ---------: | -----------: | ---------: |
+| कोई i18n नहीं (बेस ऐप)           |            - |   111.0 KB |           0% |         0% |
+| `use-intl` (इस गाइड का सेटअप)   |      75.9 KB |   128.7 KB |           0% |         0% |
+| `@intlayer/use-intl` (कम्पैट)    |       6.7 KB |   129.4 KB |           0% |         0% |
+| `react-intlayer` (मूल Intlayer) |       4.5 KB |   126.8 KB |           0% |         0% |
 
 मुख्य निष्कर्ष:
 
@@ -85,23 +85,23 @@ TanStack Start में कोई अंतर्निहित i18n लेय
 
 TanStack Start पर आमतौर पर उपयोग की जाने वाली अन्य लाइब्रेरियों के साथ `use-intl` की तुलना:
 
-| फ़ीचर                                    | `react-intlayer` (Intlayer)          | `use-intl`                   | Paraglide JS                      | Lingui                          |
-| ---------------------------------------- | ------------------------------------ | ---------------------------- | --------------------------------- | ------------------------------- |
-| **कंपोनेंट्स के पास अनुवाद**             | ✅ सह-स्थित (Co-located)             | ❌ केंद्रीकृत JSON           | ❌ प्रति लोकेल एक JSON फ़ाइल      | ⚠️ कंपोनेंट्स में सोर्स टेक्स्ट |
-| **TypeScript एकीकरण**                    | ✅ ऑटो-जेनरेटेड प्रकार               | ✅ `AppConfig` के माध्यम से  | ✅ टाइप्ड मैसेज फ़ंक्शंस          | ⚠️ केवल मैक्रोज़                |
-| **गायब अनुवाद डिटेक्शन**                 | ✅ टाइप एरर और बिल्ड चेतावनियाँ      | ⚠️ रनटाइम फ़ॉलबैक            | ⚠️ बेस लोकेल पर फ़ॉलबैक           | ⚠️ सोर्स टेक्स्ट पर फ़ॉलबैक     |
-| **रिच कंटेंट (JSX, Markdown)**           | ✅ सीधा समर्थन                       | ⚠️ `t.rich` के माध्यम से टैग | ⚠️ स्ट्रिंग्स                     | ✅ `<Trans>` के अंदर JSX        |
-| **स्थानीयकृत रूटिंग**                    | ✅ अंतर्निहित                        | ❌ मैन्युअल `{-$locale}`     | ✅ `urlPatterns` + राउटर रीराइट   | ❌ मैन्युअल `{-$locale}`        |
-| **बिना रीलोड के लोकेल स्विच**            | ✅ हाँ                               | ✅ हाँ                       | ❌ पूर्ण पेज रीलोड                | ✅ हाँ                          |
-| **बहुवचन (Pluralization)**               | ✅ गणना-आधारित                       | ✅ ICU                       | ✅ वेरिएंट्स                      | ✅ ICU                          |
-| **ICU MessageFormat**                    | ✅ `format: "icu"` के माध्यम से      | ✅ नेटिव                     | ⚠️ एक inlang प्लगइन के माध्यम से  | ✅ नेटिव                        |
-| **सामग्री प्रारूप**                      | ✅ `.ts`, `.json`, `.md`, `.yaml`... | ⚠️ `.json`                   | ⚠️ inlang JSON                    | ✅ PO, JSON, CSV                |
-| **AI अनुवाद**                            | ✅ आपका अपना प्रदाता और की (key)     | ❌ नहीं                      | ❌ नहीं                           | ❌ नहीं                         |
-| **विजुअल एडिटर / CMS**                   | ✅ स्थानीय एडिटर + वैकल्पिक CMS      | ❌ बाहरी प्लेटफ़ॉर्म         | ⚠️ inlang इकोसिस्टम ऐप्स          | ❌ बाहरी प्लेटफ़ॉर्म            |
-| **SEO हेल्पर्स (hreflang, sitemap)**     | ✅ अंतर्निहित                        | ❌ मैन्युअल                  | ⚠️ स्थानीयकृत URLs, बाकी मैन्युअल | ❌ मैन्युअल                     |
-| **रनटाइम साइज़ (gzip, बेंचमार्क)**       | 4.5 KB                               | 75.9 KB                      | 1.8 KB                            | 56.7 KB                         |
-| **लीक, सर्वश्रेष्ठ सेटअप (लोकेल / पेज)** | 0% / 0%                              | 0% / 0%                      | 49.7% / 0%                        | 8.6% / 0%                       |
-| **CI में गायब अनुवाद**                   | ✅ `npx intlayer test`               | ⚠️ अंतर्निहित नहीं           | ⚠️ अंतर्निहित नहीं                | ✅ `lingui compile --strict`    |
+| फ़ीचर                              | `react-intlayer` (Intlayer)          | `use-intl`               | Paraglide JS                    | Lingui                       |
+| --------------------------------- | ------------------------------------ | ------------------------ | ------------------------------- | ---------------------------- |
+| **कंपोनेंट्स के पास अनुवाद**            | ✅ सह-स्थित (Co-located)              | ❌ केंद्रीकृत JSON           | ❌ प्रति लोकेल एक JSON फ़ाइल       | ⚠️ कंपोनेंट्स में सोर्स टेक्स्ट        |
+| **TypeScript एकीकरण**             | ✅ ऑटो-जेनरेटेड प्रकार                   | ✅ `AppConfig` के माध्यम से | ✅ टाइप्ड मैसेज फ़ंक्शंस               | ⚠️ केवल मैक्रोज़                 |
+| **गायब अनुवाद डिटेक्शन**             | ✅ टाइप एरर और बिल्ड चेतावनियाँ         | ⚠️ रनटाइम फ़ॉलबैक          | ⚠️ बेस लोकेल पर फ़ॉलबैक             | ⚠️ सोर्स टेक्स्ट पर फ़ॉलबैक        |
+| **रिच कंटेंट (JSX, Markdown)**       | ✅ सीधा समर्थन                        | ⚠️ `t.rich` के माध्यम से टैग | ⚠️ स्ट्रिंग्स                       | ✅ `<Trans>` के अंदर JSX       |
+| **स्थानीयकृत रूटिंग**                 | ✅ अंतर्निहित                          | ❌ मैन्युअल `{-$locale}`    | ✅ `urlPatterns` + राउटर रीराइट | ❌ मैन्युअल `{-$locale}`        |
+| **बिना रीलोड के लोकेल स्विच**        | ✅ हाँ                                | ✅ हाँ                    | ❌ पूर्ण पेज रीलोड                 | ✅ हाँ                        |
+| **बहुवचन (Pluralization)**         | ✅ गणना-आधारित                       | ✅ ICU                   | ✅ वेरिएंट्स                       | ✅ ICU                       |
+| **ICU MessageFormat**             | ✅ `format: "icu"` के माध्यम से         | ✅ नेटिव                  | ⚠️ एक inlang प्लगइन के माध्यम से    | ✅ नेटिव                      |
+| **सामग्री प्रारूप**                  | ✅ `.ts`, `.json`, `.md`, `.yaml`... | ⚠️ `.json`               | ⚠️ inlang JSON                  | ✅ PO, JSON, CSV             |
+| **AI अनुवाद**                      | ✅ आपका अपना प्रदाता और की (key)      | ❌ नहीं                   | ❌ नहीं                          | ❌ नहीं                       |
+| **विजुअल एडिटर / CMS**             | ✅ स्थानीय एडिटर + वैकल्पिक CMS         | ❌ बाहरी प्लेटफ़ॉर्म         | ⚠️ inlang इकोसिस्टम ऐप्स          | ❌ बाहरी प्लेटफ़ॉर्म             |
+| **SEO हेल्पर्स (hreflang, sitemap)** | ✅ अंतर्निहित                          | ❌ मैन्युअल                 | ⚠️ स्थानीयकृत URLs, बाकी मैन्युअल    | ❌ मैन्युअल                     |
+| **रनटाइम साइज़ (gzip, बेंचमार्क)**    | 4.5 KB                               | 75.9 KB                  | 1.8 KB                          | 56.7 KB                      |
+| **लीक, सर्वश्रेष्ठ सेटअप (लोकेल / पेज)** | 0% / 0%                              | 0% / 0%                  | 49.7% / 0%                      | 8.6% / 0%                    |
+| **CI में गायब अनुवाद**               | ✅ `npx intlayer test`               | ⚠️ अंतर्निहित नहीं          | ⚠️ अंतर्निहित नहीं                 | ✅ `lingui compile --strict` |
 
 > रनटाइम साइज़ और लीक के आंकड़े [TanStack Start बेंचमार्क](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/benchmark/tanstack.md) से लिए गए हैं। लीक प्रत्येक लाइब्रेरी के सर्वश्रेष्ठ सेटअप पर मापा जाता है।
 
@@ -985,22 +985,22 @@ export const startInstance = createStart(() => ({
 - [`@intlayer/use-intl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compat/index.md)
 
 ```bash packageManager="npm"
-npm install @intlayer/use-intl intlayer @intlayer/sync-json-plugin
+npm install @intlayer/use-intl intlayer
 npx intlayer init
 ```
 
 ```bash packageManager="pnpm"
-pnpm add @intlayer/use-intl intlayer @intlayer/sync-json-plugin
+pnpm add @intlayer/use-intl intlayer
 pnpm intlayer init
 ```
 
 ```bash packageManager="yarn"
-yarn add @intlayer/use-intl intlayer @intlayer/sync-json-plugin
+yarn add @intlayer/use-intl intlayer
 yarn intlayer init
 ```
 
 ```bash packageManager="bun"
-bun add @intlayer/use-intl intlayer @intlayer/sync-json-plugin
+bun add @intlayer/use-intl intlayer
 bunx intlayer init
 ```
 
@@ -1017,10 +1017,9 @@ export default defineConfig({
 });
 ```
 
-आपकी JSON फ़ाइलें [sync JSON प्लगइन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/plugins/sync-json.md) की बदौलत सिंगल सोर्स ऑफ ट्रुथ बनी रहती हैं:
+[content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md) की बदौलत आपकी JSON फ़ाइलें source of truth बनी रहती हैं:
 
 ```ts fileName="intlayer.config.ts"
-import { syncJSON } from "@intlayer/sync-json-plugin";
 import { type IntlayerConfig, Locales } from "intlayer";
 
 const config: IntlayerConfig = {
@@ -1033,18 +1032,18 @@ const config: IntlayerConfig = {
     importMode: "dynamic",
     format: "icu",
   },
-  plugins: [
-    syncJSON({
-      format: "icu",
-      source: ({ locale, key }) => `./messages/${locale}/${key}.json`,
-    }),
+  content: [
+    {
+      format: "next-intl",
+      content: ({ locale, key }) => `./messages/${locale}/${key}.json`,
+    },
   ],
 };
 
 export default config;
 ```
 
-- [sync JSON प्लगइन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/plugins/sync-json.md)
+- [Content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md)
 
 > यह एडेप्टर एक आसान माइग्रेशन मार्ग भी है: एक बार जब यह चलने लगे, तो आप कंपोनेंट्स को एक-एक करके मूल `useIntlayer` API में ले जा सकते हैं। [Intlayer TanStack Start गाइड](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_with_tanstack.md) देखें।
 
@@ -1149,7 +1148,7 @@ use-intl अनुवाद रेंडर करता है, लेकिन
 
 - CI या यूनिट परीक्षणों में **गायब अनुवादों का परीक्षण करें**। [अपने अनुवादों का परीक्षण करना](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/testing.md) देखें।
 - अपनी खुद की API की और प्रदाता का उपयोग करके **AI के साथ अनुवाद करें**: `npx intlayer fill` आपके ऐप के संदर्भ के साथ गायब कीज़ का अनुवाद करता है। [ऑटो फिल](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/autoFill.md) और [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/index.md) देखें।
-- [sync JSON प्लगइन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/plugins/sync-json.md) के साथ अपनी JSON फ़ाइलों को सिंगल सोर्स ऑफ ट्रुथ के रूप में रखें।
+- [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md) के ज़रिए **अपनी JSON फ़ाइलों को source of truth के रूप में रखें**।
 - [विजुअल एडिटर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md) और [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_CMS.md) के साथ सामग्री को विजुअल रूप से संपादित करें, ताकि गैर-डेवलपर्स भी अनुवाद अपडेट कर सकें।
 - [MCP सर्वर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/mcp_server.md) और [एजेंट स्किल्स](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/agent_skills.md) के साथ अपने AI एजेंट को संदर्भ दें।
 - [स्कैन कमांड](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/scan.md) के साथ गायब `hreflang`, गलत कैनोनिकल और लोकेल लीक के लिए अपनी तैनात साइट को स्कैन करें।

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-10-08
+updatedAt: 2026-12-19
 priority: 8
 title: "next-intl vs @intlayer/next-intl: Один API, різні Bundle"
 description: "Застосунок Next.js зберігає імпорти next-intl, які обслуговує адаптер @intlayer/next-intl. Виміряно розмір бандла, витоки, розмір компонентів і гідратацію."
@@ -48,7 +48,7 @@ author: aymericzip
 Три механізми роблять це можливим:
 
 1. **Import aliasing.** `createNextIntlPlugin()` з `@intlayer/next-intl/plugin` обертає `withIntlayer` і додає aliases у Webpack / Turbopack, щоб `next-intl`, `next-intl/server`, `next-intl/navigation` та `next-intl/middleware` були перенаправлені на `@intlayer/next-intl`. Жоден import у вашій codebase не перейменовується.
-2. **JSON як єдине джерело істини.** Плагін `syncJSON` читає ваш існуючий `messages/{locale}.json`, ділить його кореневі ключі на окремий словник для кожного простору імен (namespace), і записує переклади назад у ті самі файли, коли CLI або CMS оновлює їх. Робочий процес ваших перекладачів залишається незмінним.
+2. **JSON як джерело істини.** Правило контенту читає наявні `messages/{locale}.json`, розбиває ключі верхнього рівня на словники за namespace і записує переклади назад у ті самі файли, коли їх оновлює CLI або CMS. Workflow ваших перекладачів не змінюється.
 3. **Прив'язка за місцем виклику (Call-site binding).** Етап оптимізації Intlayer (Babel або SWC) переписує `useTranslations("about")` у виклик, який отримує словник `about` безпосередньо. Компонент більше не звертається до глобального дерева повідомлень; він отримує лише власний контент.
 
 ```tsx fileName="app/[locale]/about/page.tsx"
@@ -206,11 +206,11 @@ style="border:none;"
         └── about/page.tsx            # useTranslations("about")
 ```
 
-**З `@intlayer/next-intl`**, привʼязка - це словник. `syncJSON` перетворює `messages/en.json` на один словник для кожного ключа верхнього рівня; компілятор визначає, який компонент викликає `useTranslations("about")`, і передає йому `about` безпосередньо, активною мовою, як імпорт, який bundler може розпізнати та розділити.
+**З `@intlayer/next-intl`** binding це словник. Правило контенту перетворює `messages/en.json` на словник для кожного ключа верхнього рівня; компілятор визначає, який компонент викликає `useTranslations("about")`, і передає йому `about` напряму, в активній локалі, у вигляді import, який bundler може відстежити й розбити.
 
 ```bash
 .
-├── intlayer.config.ts                # syncJSON({ source: ({ locale }) => `./messages/${locale}.json` })
+├── intlayer.config.ts                # content: { format: "next-intl" }
 ├── messages
 │   ├── en.json                       # unchanged, still the source of truth
 │   └── fr.json
@@ -245,14 +245,13 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-Команда виявляє `next-intl` і встановлює `intlayer`, `next-intlayer`, `@intlayer/next-intl` та `@intlayer/sync-json-plugin`. Тримайте `next-intl` встановленим: це peer dependency адаптера і надає типи.
+Команда виявляє `next-intl` і встановлює `intlayer`, `next-intlayer` і `@intlayer/next-intl`. Залиште `next-intl` встановленим: це peer dependency адаптера, і він надає типи.
 
 </Step>
 <Step number={2} title="Вкажіть Intlayer на ваші повідомлення">
 
 ```ts fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
@@ -263,13 +262,12 @@ const config: IntlayerConfig = {
     // "static" об'єднує кожну локаль; "dynamic" завантажує активну на вимогу
     importMode: "dynamic",
   },
-  plugins: [
-    syncJSON({
+  content: [
+    {
       // ICU placeholders: {name}, {count, plural, one {# item} other {# items}}
-      format: "icu",
-      source: ({ locale }) => `./messages/${locale}.json`,
-      location: "messages",
-    }),
+      format: "next-intl",
+      content: ({ locale }) => `./messages/${locale}.json`,
+    },
   ],
 };
 

@@ -370,6 +370,41 @@ export type ResolveTranslationParams = {
   dictionaryContent?: unknown;
 };
 
+/** i18next options deciding how a key without message is displayed. */
+export type MissingKeyOptions = {
+  nsSeparator?: string | false | null;
+  appendNamespaceToMissingKey?: boolean;
+};
+
+/** Characters telling a sentence used as a key from the path of a message. */
+const NATURAL_LANGUAGE_EXPRESSION = /[ ,?!;]/;
+
+/**
+ * What i18next displays for a key without message: the key, without the
+ * namespace it starts with. A sentence used as a key is kept whole.
+ *
+ * @example
+ * getMissingKey('cart:total'); // 'total'
+ * getMissingKey('Note: read this'); // 'Note: read this'
+ */
+export const getMissingKey = (
+  key: string,
+  { nsSeparator, appendNamespaceToMissingKey }: MissingKeyOptions = {}
+): string => {
+  const separator = nsSeparator ?? ':';
+
+  if (
+    !separator ||
+    appendNamespaceToMissingKey ||
+    !key.includes(separator) ||
+    NATURAL_LANGUAGE_EXPRESSION.test(key.split('.', 1)[0] as string)
+  ) {
+    return key;
+  }
+
+  return key.slice(key.indexOf(separator) + separator.length);
+};
+
 /**
  * Resolves a single translation key the i18next way against intlayer
  * dictionaries.

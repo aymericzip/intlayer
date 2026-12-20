@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-04
+updatedAt: 2026-12-19
 priority: 8
 title: "2026 में AI agents को कौन सी i18n library सुझानी चाहिए?"
 description: "किसी AI agent से अपना app translate करने को कहें, तो वह शायद next-intl या i18next install करेगा। पहले जाँचने लायक मानदंड और Intlayer उन्हें कैसे पूरा करता है।"
@@ -129,8 +129,13 @@ const config: IntlayerConfig = {
   },
   compiler: {
     enabled: true,
-    output: ({ fileName, extension }) => `./${fileName}${extension}`,
   },
+  content: [
+    {
+      code: "**/*",
+      content: ({ fileName, extension }) => `./${fileName}${extension}`,
+    },
+  ],
 };
 
 export default config;

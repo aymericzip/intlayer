@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 8
 title: "i18next vs @intlayer/i18next: Aynı API, Farklı Paket Boyutu"
 description: "Bir React veya Next.js uygulaması i18next çağrılarını korur, @intlayer/i18next adaptörleriyle sunulur. Sayfa başına JavaScript, bileşen boyutu ve sızıntı ölçüldü."
@@ -48,7 +48,7 @@ Bu makale, biri `next-i18next` ve diğeri `@intlayer/next-i18next` ile oluşturu
 Bağdaştırıcılar API'yi korur ve genel örneğin yerini alır:
 
 1. **İçe aktarma takma adları (Import aliasing).** `@intlayer/next-i18next/plugin` paketindeki `createNextI18nPlugin()` (veya `withI18next`), `withIntlayer`'ı sarar ve Webpack / Turbopack takma adları ekleyerek `next-i18next`, `react-i18next` ve `i18next` çağrılarının `@intlayer/*` karşılıklarına yönlendirilmesini sağlar. Vite üzerinde `@intlayer/react-i18next/plugin` içindeki `reactI18nextVitePlugin()` aynı görevi üstlenir. Hiçbir import ifadesini yeniden adlandırmanız gerekmez.
-2. **Tek doğruluk kaynağı olarak JSON.** `syncJSON` eklentisi mevcut `locales/{lng}/{ns}.json` dosyalarınızı `format: "i18next"` ayarıyla okur (`{{name}}`, `$t()` iç içe geçmesi, `_one` / `_other` ve bağlam sonekleri sorunsuz çözümlenir) ve CLI ya da CMS güncelleme yaptığında çevirileri dosyalara geri yazar.
+2. **Doğruluk kaynağı olarak JSON.** Bir içerik kuralı mevcut `locales/{lng}/{ns}.json` dosyalarınızı `format: "i18next"` ile okur (böylece `{{name}}`, `$t()` iç içe kullanımı, `_one` / `_other` ve bağlam sonekleri doğru ayrıştırılır) ve CLI ya da CMS çevirileri güncellediğinde bunları geri yazar.
 3. **Çağrı yerinde bağlama.** Intlayer optimizasyon adımı, `useTranslation("about")` çağrısını doğrudan etkin dildeki `about` sözlüğünü alan bir çağrıya dönüştürür. Bileşen artık genel depoya (global store) erişmeyi bırakır.
 
 ```tsx fileName="components/About.tsx"
@@ -198,11 +198,11 @@ style="border:none;"
 
 ![Theoretical content leakage by architecture](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
 
-**`@intlayer/next-i18next` ile**, bağlama doğrudan sözlüğe yapılır. `syncJSON` her ad alanı dosyasını bir sözlüğe dönüştürür; optimizasyon adımı ise bileşene yalnızca bildirdiği sözlüğü verir. Bu içe aktarım paketleyici tarafından kolayca izlenebilir, sayfa ve dil bazında eksiksiz olarak bölünebilir.
+**`@intlayer/next-i18next` ile** binding sözlüğün kendisidir. İçerik kuralı her namespace dosyasını bir sözlüğe dönüştürür; optimizasyon adımı bileşene, adını verdiği sözlüğü bundler'ın izleyip sayfa ve locale bazında bölebileceği bir import olarak verir.
 
 ```bash
 .
-├── intlayer.config.ts                # syncJSON({ format: "i18next", source: ... })
+├── intlayer.config.ts                # content: { format: "i18next" }
 ├── public/locales
 │   ├── en/translation.json           # değişmedi, tek gerçeklik kaynağı olmaya devam ediyor
 │   └── fr/translation.json
@@ -235,14 +235,13 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-Komut projedeki `i18next` / `react-i18next` / `next-i18next` varlığını tespit eder, `intlayer`, ilgili framework paketi (`next-intlayer` veya `react-intlayer`), uygun `@intlayer/*` bağdaştırıcısı ve `@intlayer/sync-json-plugin` paketlerini yükleyip `intlayer.config.ts` dosyasını yapılandırır. Orijinal paketleri projede tutun: bunlar eş bağımlılık (peer dependency) olarak işlev görür ve tipleri sağlar.
+Komut `i18next` / `react-i18next` / `next-i18next`'i algılar, `intlayer`'ı, framework paketini (`next-intlayer` veya `react-intlayer`) ve eşleşen `@intlayer/*` adaptörünü kurar ve `intlayer.config.ts` dosyasını önceden doldurur. Orijinal paketleri kurulu bırakın: peer dependencies'tirler ve tipleri sağlarlar.
 
 </Step>
 <Step number={2} title="Intlayer'ı dil dosyalarınıza yönlendirin">
 
 ```ts fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
@@ -253,14 +252,13 @@ const config: IntlayerConfig = {
     importMode: "dynamic",
     format: "i18next",
   },
-  plugins: [
-    syncJSON({
+  content: [
+    {
       // i18next sözdizimi: {{name}}, $t(key), key_one / key_other, key_male
       format: "i18next",
       // Ad alanı başına bir dosya: `useTranslation("about")` → about.json
-      source: ({ locale, key }) => `./public/locales/${locale}/${key}.json`,
-      location: "public/locales",
-    }),
+      content: ({ locale, key }) => `./public/locales/${locale}/${key}.json`,
+    },
   ],
 };
 
@@ -436,7 +434,7 @@ Evet, `components`, numaralandırılmış `<1>...</1>` etiketleri ve `values` il
 
 <Question title="Dil başına tek bir translation.json kullanırsam ne olur?">
 
-`syncJSON` eklentisinde `splitKeys: false` olarak ayarlayın. Dosyanın tamamı tek bir sözlük olarak kalır ve yalın bir `useTranslation()` çağrısı ona göre çözümlenmeye devam eder.
+İçerik kuralında `splitKeys: false` ayarlayın. Dosyanın tamamı tek bir sözlük olarak kalır ve argümansız `useTranslation()` ondan çözümlenmeye devam eder.
 
 </Question>
 
@@ -448,7 +446,7 @@ Hayır, bu bir köprüdür. Adaptör `i18next` API'sini korur ve 9.4 KB çalış
 
 <Question title="Çevirmenler bugün çalıştıkları gibi çalışmaya devam edebilir mi?">
 
-Evet. `locales/{lng}/{ns}.json` referans kaynağı olarak kalır: `syncJSON` dosyayı i18next sözdizimiyle okur ve CLI veya CMS güncellediğinde çevirileri geri yazar.
+Evet. `locales/{lng}/{ns}.json` doğruluk kaynağı olarak kalır: içerik kuralı onu i18next lehçesinde okur ve CLI ya da CMS çevirileri güncellediğinde bunları geri yazar.
 
 </Question>
 

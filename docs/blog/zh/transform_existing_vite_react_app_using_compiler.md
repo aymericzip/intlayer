@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-10-08
+updatedAt: 2026-12-19
 priority: 8
 title: "让现有 Vite + React 应用支持多语言"
 description: "无需重写即可为现有 Vite 和 React 应用添加 i18n：自动提取硬编码文本，用 AI 翻译，并保持包体积小巧。"
@@ -358,7 +358,7 @@ Intlayer 采用单组件字典声明并在构建期进行宏优化。打包产�
 </Question>
 <Question title="是否可以在不重写组件代码的前提下从 react-i18next 或 react-intl 迁移？">
 
-可以。Intlayer 提供了面向 `react-i18next` 和 `react-intl` 的兼容适配器，并提供用于双向同步既有 JSON 翻译文件的插件 (`sync-json`)。
+是的。Intlayer 为 `react-i18next` 和 `react-intl` 提供兼容适配器，还提供可以读取你现有 JSON 翻译文件的内容规则。
 
 </Question>
 

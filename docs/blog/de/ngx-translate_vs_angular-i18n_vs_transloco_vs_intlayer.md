@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-24
-updatedAt: 2026-12-11
+updatedAt: 2026-12-19
 priority: 8
 title: "ngx-translate vs Angular i18n vs Transloco vs Intlayer (2026)"
 description: "ngx-translate, @angular/localize, Transloco oder Intlayer? Angular-i18n-Bibliotheken im Vergleich: Sprachwechsel zur Laufzeit, Typsicherheit, Lazy Loading, Plurale und SSR."
@@ -424,17 +424,17 @@ Kolokalisierter Inhalt plus eine CLI, die fehlende Locales füllt, ist der kürz
 - **`@angular/localize`**: ein Build und ein Deployment pro Locale, Reload beim Sprachwechsel, gehashte IDs, die Übersetzungen zu Waisen machen, wenn sich der Quelltext ändert, und keine Möglichkeit, Übersetzungen nach dem Build aus einem CMS zu laden, ohne Tricks beim Bootstrap.
 - **`ngx-translate`**: untypisierte Keys, Plurale und ICU über ein Plugin, die komplette Locale-Datei auf jeder Seite, eine unreine Pipe, die bei jeder Change Detection neu ausgewertet wird, und keine `LOCALE_ID`-Behandlung für Datum und Zahlen.
 - **Transloco**: untypisierte Keys, ICU über ein Plugin und Scopes, die eine Konvention statt einer Garantie sind. Mehrere Plugins sind zusammenzusetzen für das, was `@angular/localize` nativ liefert.
-- **Intlayer**: eigene Builder in `angular.json`, eine kleinere Angular-Community als bei den anderen drei, teilweise ICU-Unterstützung und Inhalte, die bewusst im Codebase verteilt liegen, sodass der Export einer einzelnen Datei für Übersetzer das [Sync-JSON-Plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/plugins/sync-json.md) oder die CLI braucht.
+- **Intlayer**: eigene Builder in `angular.json`, eine kleinere Angular-Community als die drei anderen, teilweise ICU-Unterstützung und bewusst über die Codebase verteilte Inhalte. Um eine Datei für Übersetzer zu exportieren, brauchen Sie also die [Inhaltsregeln](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/content_rules.md) oder die CLI.
 
-- [Sync-JSON-Plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/plugins/sync-json.md)
+- [Inhaltsregeln](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/content_rules.md)
 
 ## Migration von ngx-translate
 
-Der [Kompatibilitätsadapter `@intlayer/ngx-translate`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/compat/ngx-translate.md) hält `TranslateService`, die `translate`-Pipe und die `[translate]`-Direktive funktionsfähig, während Intlayer die Inhalte liefert, sodass Templates einzeln umgestellt werden können. Die [Migrationsanleitung](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/migration_from_ngx-translate_to_intlayer.md) führt Schritt für Schritt durch. Für Transloco oder `@angular/localize` kann das [Sync-JSON-Plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/plugins/sync-json.md) die bestehenden JSON-Kataloge während der Umstellung als Quelle der Wahrheit behalten.
+Der [`@intlayer/ngx-translate`-Kompatibilitätsadapter](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/compat/ngx-translate.md) hält `TranslateService`, die `translate`-Pipe und die `[translate]`-Direktive funktionsfähig, während Intlayer die Inhalte liefert, sodass Templates einzeln umgestellt werden können. Der [Migrationsleitfaden](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/migration_from_ngx-translate_to_intlayer.md) führt Schritt für Schritt hindurch. Bei Transloco oder `@angular/localize` können die [Inhaltsregeln](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/content_rules.md) vorhandene JSON-Kataloge während der Umstellung als Source of Truth behalten.
 
 - [Kompatibilitätsadapter `@intlayer/ngx-translate`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/compat/ngx-translate.md)
 - [Migrationsanleitung](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/migration_from_ngx-translate_to_intlayer.md)
-- [Sync-JSON-Plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/plugins/sync-json.md)
+- [Inhaltsregeln](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/content_rules.md)
 
 ## Häufig gestellte Fragen
 

@@ -19,6 +19,8 @@ import type { TypedGetFixedT } from './typedTranslation';
 export { getDictionary } from './getDictionary';
 export { getDictionaryDynamic } from './getDictionaryDynamic';
 export {
+  getMissingKey,
+  type MissingKeyOptions,
   getInterpolationValues,
   type ResolveTranslationParams,
   resolveTranslation,

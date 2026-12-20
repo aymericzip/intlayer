@@ -1,4 +1,5 @@
 import { resolve as pathResolve } from 'node:path';
+import { FILE_EXTENSIONS } from '@intlayer/config/defaultValues';
 import {
   ensureNavigationAliasModule,
   expoRouterNavigation,
@@ -249,7 +250,7 @@ export const configMetroIntlayerSync = (
       },
       blockList: [
         ...existingPatterns,
-        ...configuration.content.fileExtensions.map(
+        ...FILE_EXTENSIONS.map(
           (ext) => new RegExp(`.*${ext.replace(/\./g, '\\.')}$`)
         ),
       ],

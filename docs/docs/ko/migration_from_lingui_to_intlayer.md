@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-09
+updatedAt: 2026-12-20
 priority: 7
 title: "Lingui에서 Intlayer로 마이그레이션"
 description: "React 앱을 Lingui에서 Intlayer로 단계별로 마이그레이션하세요. compat adapter @intlayer/lingui로 Lingui 매크로, useLingui, <Trans>가 그대로 동작합니다."
@@ -19,6 +19,12 @@ slugs:
   - migration
   - lingui
 history:
+  - version: 10.0.0
+    date: 2026-12-20
+    changes: "`@vitejs/plugin-react` 6용 `@rolldown/plugin-babel`로 매크로 설정"
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "`syncJSON` / `syncPO` 플러그인 대신 콘텐츠 규칙으로 메시지 파일 읽기"
   - version: 9.8.5
     date: 2026-11-23
     changes: "Init history"
@@ -93,9 +99,9 @@ bunx intlayer init --interactive
 
 Lingui를 감지하고, 컴포넌트를 변경하지 않은 채 그 뒤에 Intlayer를 연결합니다:
 
-- Intlayer, `@intlayer/lingui` 어댑터, `syncPO`(또는 `syncJSON`) 플러그인을 설치합니다
+- Intlayer와 `@intlayer/lingui` 어댑터를 설치합니다
 - 번들에서 어댑터가 그 자리를 대신하므로 Lingui를 `devDependencies`로 옮깁니다
-- 기존 메시지 파일을 가리키는 `syncPO`(또는 `syncJSON`) 플러그인과 함께 `intlayer.config.ts`를 생성합니다
+- 기존 메시지 파일을 가리키는 [콘텐츠 규칙](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)으로 `intlayer.config.ts`를 생성합니다
 - Lingui Vite 플러그인의 import 경로를 `@intlayer/lingui/plugin`으로 바꿉니다
 - 라우트, provider, 레이아웃은 그대로 둡니다
 
@@ -115,19 +121,19 @@ Lingui를 감지하고, 컴포넌트를 변경하지 않은 채 그 뒤에 Intla
 Intlayer 패키지와 호환 어댑터를 설치합니다:
 
 ```bash packageManager="npm"
-npm install intlayer react-intlayer @intlayer/lingui @intlayer/sync-po-plugin
+npm install intlayer react-intlayer @intlayer/lingui
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer react-intlayer @intlayer/lingui @intlayer/sync-po-plugin
+pnpm add intlayer react-intlayer @intlayer/lingui
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer react-intlayer @intlayer/lingui @intlayer/sync-po-plugin
+yarn add intlayer react-intlayer @intlayer/lingui
 ```
 
 ```bash packageManager="bun"
-bun add intlayer react-intlayer @intlayer/lingui @intlayer/sync-po-plugin
+bun add intlayer react-intlayer @intlayer/lingui
 ```
 
 > `@lingui/core`, `@lingui/react`, 매크로 플러그인(`@lingui/babel-plugin-lingui-macro` 또는 `@lingui/swc-plugin`)은 설치된 상태로 두세요. 매크로는 계속 실행되며 Lingui package가 TypeScript 타입을 제공합니다.
@@ -135,22 +141,22 @@ bun add intlayer react-intlayer @intlayer/lingui @intlayer/sync-po-plugin
 </Step>
 <Step number={3} title="Intlayer 설정">
 
-Intlayer는 Lingui 카탈로그를 단일 진실 공급원으로 읽습니다. Lingui 기본 구조(`src/locales/{locale}/messages.po`)라면 `syncPO` 플러그인이 해당 파일을 가리키도록 설정하세요.
+Intlayer는 Lingui 카탈로그를 신뢰할 수 있는 소스로 읽습니다. Lingui의 기본 구조(`src/locales/{locale}/messages.po`)라면 콘텐츠 규칙이 그것을 가리키게 하세요:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncPO } from "@intlayer/sync-po-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncPO({
+  content: [
+    {
+      format: "lingui",
       // ./src/locales/en/messages.po → dictionary `messages`
-      source: ({ key, locale }) => `./src/locales/${locale}/${key}.po`,
-    }),
+      content: ({ key, locale }) => `./src/locales/${locale}/${key}.po`,
+    },
   ],
 };
 
@@ -159,18 +165,14 @@ export default config;
 
 <Accordion header="JSON 카탈로그 사용">
 
-`@lingui/format-json`을 사용한다면 ICU 형식으로 `syncJSON`을 사용하세요.
+`@lingui/format-json`을 쓴다면 규칙이 JSON 파일을 가리키게 하세요:
 
 ```typescript fileName="intlayer.config.ts"
-import { syncJSON } from "@intlayer/sync-json-plugin";
-
 // ...
-plugins: [
-  syncJSON({
-    format: "icu",
-    source: ({ key, locale }) => `./src/locales/${locale}/${key}.json`,
-  }),
-],
+content: {
+  format: "lingui",
+  content: ({ key, locale }) => `./src/locales/${locale}/${key}.json`,
+},
 ```
 
 </Accordion>
@@ -198,6 +200,25 @@ export default defineConfig({
 ```
 
 > 매크로 플러그인은 React 플러그인(Babel 또는 `@lingui/swc-plugin`)에 그대로 두세요. 그래야 Intlayer가 처리하기 전에 매크로가 `i18n._()` 호출로 컴파일됩니다.
+
+`@vitejs/plugin-react` 6(Vite 8)에는 `babel` 옵션이 없습니다. 대신 매크로 플러그인을 `@rolldown/plugin-babel`을 통해 실행하세요:
+
+```typescript fileName="vite.config.ts"
+import babel from "@rolldown/plugin-babel";
+import react from "@vitejs/plugin-react";
+import { defineConfig } from "vite";
+import { lingui } from "@intlayer/lingui/plugin";
+
+export default defineConfig({
+  plugins: [
+    react(),
+    babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] }),
+    lingui(),
+  ],
+});
+```
+
+> 매크로 플러그인은 `lingui.config.js`를 읽으며 이 파일이 없으면 실패합니다: `lingui extract`와 `lingui compile`이 더 이상 필요 없더라도 이 파일은 유지하세요.
 
 </Step>
 </Steps>
@@ -330,7 +351,7 @@ bun x intlayer fill
 ## Go Further
 
 - [Lingui compat adapter](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/compat/lingui.md)
-- [sync PO 플러그인](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/plugins/sync-po.md)
+- [콘텐츠 규칙](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)
 - [Vite, React와 Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_with_vite+react.md)
 - [Intlayer 비주얼 에디터](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_visual_editor.md)
 - [Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/index.md)

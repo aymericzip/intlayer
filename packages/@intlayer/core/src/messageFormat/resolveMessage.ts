@@ -270,6 +270,22 @@ export const resolveMessageNode = (
 
   const typedNode = node as Record<string, unknown> & { nodeType?: string };
 
+  // A framework node (`IntlayerNode`, boxed string) standing for a string:
+  // interpolated as that string
+  if (typedNode.nodeType === undefined) {
+    const primitiveValue = (node as { valueOf: () => unknown }).valueOf();
+
+    if (typeof primitiveValue === 'string') {
+      return interpolateMessage(
+        primitiveValue,
+        values,
+        locale,
+        formatters,
+        interpolation
+      );
+    }
+  }
+
   if (typedNode.nodeType === NodeTypes.INSERTION) {
     return resolveMessageNode(
       typedNode[NodeTypes.INSERTION],

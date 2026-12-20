@@ -20,3 +20,21 @@ if (typeof Blob.prototype.stream !== 'function') {
     }) as ReturnType<Blob['stream']>;
   };
 }
+
+// Bundlers replace this module with the configuration of the app. Its Node
+// fallback loads the configuration file through esbuild, which jsdom breaks.
+vi.mock('@intlayer/config/built', () => {
+  const configuration = {
+    internationalization: { locales: ['en'], defaultLocale: 'en' },
+    routing: { mode: 'prefix-no-default', storage: {} },
+    editor: { enabled: false },
+    cms: {},
+    auth: {},
+    liveSync: { enabled: false },
+    analytics: { enabled: false },
+    dictionary: {},
+    log: { mode: 'disabled' },
+  };
+
+  return { ...configuration, default: configuration };
+});

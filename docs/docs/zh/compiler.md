@@ -23,6 +23,9 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-19
+    changes: "用内容规则选择提取内容的去向。`compiler.output`、`compiler.noMetadata` 和 `compiler.dictionaryKeyPrefix` 被取代。提取无需输出路径即可工作，也可以写入 next-intl、i18next、vue-i18n、react-intl 或 Lingui 的消息文件"
+  - version: 10.0.0
+    date: 2026-12-19
     changes: '支持提取 Angular 模板和 Vue 的 Pug 模板，跳过 `translate="no"`，解析 Flow 文件，新增 `intlayer extract --check`'
   - version: 9.11.0
     date: 2026-12-09
@@ -91,7 +94,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1230s
 
 ## 使用方法
 
-> 接入编译器最快的方式是 `npx intlayer init --interactive`：当它询问你如何声明内容时，选择使用 `.content` 文件的布局（多语言或按 locale 拆分），它就会为你设置 `compiler.output`。请参阅 [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)。在 Next.js 和 Vite 中，只要设置了 `compiler.enabled` 并配置了 `compiler.output` 路径，编译器就会自动启用。
+> 接入编译器最快的方式是 `npx intlayer init --interactive`：当它询问你如何声明内容时，选择一种布局，它就会写入对应的内容规则。参见 [`init` 命令参考](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/init.md)。在 Next.js 和 Vite 中，设置 `compiler.enabled` 后编译器即生效。没有任何规则时，提取的内容写入每个组件旁的 `./{{fileName}}.content.ts`。
 
 <Tabs>
  <Tab value='vite'>
@@ -108,7 +111,7 @@ npm install vite-intlayer
 
 #### 配置
 
-更新你的 `vite.config.ts`，以包含 `intlayerCompiler` 插件：
+`intlayer()` 插件已经包含编译器。在 `intlayer.config.ts` 中设置 `compiler.enabled` 后即生效（参见下文[自定义配置](#自定义配置)）：
 
 ```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
@@ -208,58 +211,34 @@ module.exports = {
 
 ### 自定义配置
 
-要自定义编译器的行为，您可以更新项目根目录中的 `intlayer.config.ts` 文件。
+要自定义编译器行为，请修改项目根目录下的 `intlayer.config.ts` 文件。每个组件内容的去向、字典键和目标格式都由[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)设置。运行 `npx intlayer config explain <component>` 查看应用于某个组件的规则。
 
-````ts fileName="intlayer.config.ts"
+```ts fileName="intlayer.config.ts"
 import { type IntlayerConfig, Locales } from "intlayer";
 
 const config: IntlayerConfig = {
+  /**
+   * 提取内容的写入位置：最精确的 `code` glob 优先。
+   * 没有规则时，写入每个组件旁的 `./{{fileName}}.content.ts`。
+   */
+  content: [
+    {
+      code: "src/**/*.tsx",
+      content: ({ fileName }) => `./${fileName}.content.ts`,
+    },
+    {
+      // 页面写入 next-intl 消息文件，每个组件一个键
+      code: "src/app/**/*.tsx",
+      format: "next-intl",
+    },
+  ],
+
   compiler: {
     /**
      * 指示是否应启用编译器。
      * 设置为 “build-only” 以在开发期间跳过编译器并加快启动速度。
      */
     enabled: true,
-
-    /**
-     * 定义输出文件路径。替换 `outputDir`。
-     *
-     * - 以 `./` 开头的路径相对于组件目录解析。
-     * - 以 `/` 开头的路径相对于项目根目录 (`baseDir`) 解析。
-     *
-     * - 在路径中包含 `{{locale}}` 变量将启用按语言分离开的字典生成。
-     *
-     * 示例：
-     * ```ts
-     * {
-     *   // 在组件旁边创建多语言 .content.ts 文件
-     *   output: ({ fileName, extension }) => `./${fileName}${extension}`,
-     *
-     *   // output: './{{fileName}}{{extension}}', // 使用字符串模板的等效写法
-     * }
-     * ```
-     *
-     * ```ts
-     * {
-     *   // 在项目根目录下创建按语言集中的 JSON 文件
-     *   output: ({ key, locale }) => `/locales/${locale}/${key}.content.json`,
-     *
-     *   // output: '/locales/{{locale}}/{{key}}.content.json', // 使用字符串模板的等效写法
-     * }
-     * ```
-     *
-     * 变量列表：
-     *   - `fileName`: 文件名。
-     *   - `key`: 内容键。
-     *   - `locale`: 内容语言。
-     *   - `extension`: 文件扩展名。
-     *   - `componentFileName`: 组件文件名。
-     *   - `componentExtension`: 组件文件扩展名。
-     *   - `format`: 字典格式。
-     *   - `componentFormat`: 组件字典格式。
-     *   - `componentDirPath`: 组件目录路径。
-     */
-    output: ({ fileName, extension }) => `./${fileName}${extension}`,
 
     /**
      * 指示在转换后是否应保存组件。
@@ -269,18 +248,6 @@ const config: IntlayerConfig = {
      * - 如果为 `false`，编译器仅在构建输出中将 `useIntlayer()` 函数调用注入代码中，并保持基础代码库不变。转换将仅在内存中进行。
      */
     saveComponents: false,
-
-    /**
-     * 仅在生成的文件中插入内容。对于每种语言的 i18next 或 ICU MessageFormat JSON 输出非常有用。
-     *
-     * - `output: ({ locale, key }) => `./locale/${locale}/${key}.json`,`
-     */
-    noMetadata: false,
-
-    /**
-     * 字典键前缀
-     */
-    dictionaryKeyPrefix: "", // 为提取的字典键添加可选前缀
 
     /**
      * 除内置的 `title`、`description`、`placeholder`、`alt`、`aria-label` 和 `label` 外，
@@ -302,7 +269,7 @@ const config: IntlayerConfig = {
 };
 
 export default config;
-````
+```
 
 ### 编译器配置参考
 
@@ -312,51 +279,6 @@ export default config;
   - _类型_: `boolean | 'build-only'`
   - _默认值_: `true`
   - _描述_: 指示是否应启用编译器。
-
-- **dictionaryKeyPrefix**:
-  - _类型_: `string`
-  - _默认值_: `''`
-  - _描述_: 提取的字典键的前缀。
-
-- **transformPattern**:
-  - _类型_: `string | string[]`
-  - _默认值_: `['**/*.{js,ts,mjs,cjs,jsx,tsx,vue,svelte}', '!**/node_modules/**']`
-  - _描述_: (已弃用：请改为使用 `build.traversePattern`) 遍历代码进行优化的模式。
-
-- **excludePattern**:
-  - _类型_: `string | string[]`
-  - _默认值_: `['**/node_modules/**']`
-  - _描述_: (已弃用：请改为使用 `build.traversePattern`) 优化中排除的模式。
-
-- **output**:
-  - _类型_: `FilePathPattern`
-  - _默认值_: `({ key }) => 'compiler/${key}.content.json'`
-  - _描述_: 定义输出文件路径。替换 `outputDir`。处理动态变量，如 `{{locale}}`、`{{key}}`、`{{fileName}}`、`{{extension}}`、`{{format}}`、`{{dirPath}}`、`{{componentFileName}}`、`{{componentExtension}}`、`{{componentFormat}}`。可以设置为字符串（使用 `'my/{{var}}/path'` 格式）或函数。
-  - _注意_: `./**/*` 路径相对于组件解析。`/**/*` 路径相对于 Intlayer 的 `baseDir` 解析。
-  - _注意_: 如果路径中定义了语言，字典将按语言生成。
-  - _示例_: `output: ({ locale, key }) => 'compiler/${locale}/${key}.json'`
-
-- **noMetadata**:
-  - _类型_: `boolean`
-  - _默认值_: `false`
-  - _描述_: 指示是否应在文件中保存元数据。如果为 true，编译器将不会保存字典的元数据（键、内容包装器）。
-  - _注意_: 如果与 `loadJSON` 插件一起使用，则非常有用。
-  - _示例_:
-    如果为 `true`：
-    ```json
-    {
-      "key": "value"
-    }
-    ```
-    如果为 `false`：
-    ```json
-    {
-      "key": "value",
-      "content": {
-        "key": "value"
-      }
-    }
-    ```
 
 - **saveComponents**:
   - _类型_: `boolean`

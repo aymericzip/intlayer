@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 8
 title: "تحويل تطبيق Vite + React موجود إلى تطبيق متعدد اللغات"
 description: "أضف i18n إلى تطبيق Vite وReact موجود دون إعادة كتابته: استخرج النصوص الثابتة تلقائيًا، وترجمها بالذكاء الاصطناعي، وحافظ على صغر الحزم."
@@ -352,7 +352,7 @@ console.log("تم إنشاء ملفات SEO بنجاح.");
 </Question>
 <Question title="هل يمكنني الترحيل من react-i18next أو react-intl دون إعادة كتابة المكونات؟">
 
-نعم. يوفر Intlayer محولات توافق لـ `react-i18next` و `react-intl`، بالإضافة إلى إضافات لمزامنة ملفات ترجمة JSON الحالية في الاتجاهين (`sync-json`).
+نعم. يوفّر Intlayer محوّلات توافق لـ `react-i18next` و`react-intl`، وقواعد محتوى تقرأ ملفات ترجمة JSON الحالية.
 
 </Question>
 

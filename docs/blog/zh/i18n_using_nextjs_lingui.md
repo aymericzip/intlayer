@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 9
 title: "Next.js 16 i18n 与 Lingui：App Router 配置指南"
 description: "在 Next.js 16 App Router 中配置 Lingui：Server Components、SWC 宏、proxy 路由、generateMetadata、hreflang、sitemap 和 robots.txt，附带基准测试数据。"
@@ -1066,7 +1066,7 @@ export const sendContactMessage = async (formData: FormData) => {
 Lingui 可以提取消息，但手动填充数十个语言目录往往耗费大量时间。Intlayer 是**免费**且**开源**的，其工具链可以与 Lingui 协同工作：
 
 - **通过 AI 翻译**：使用你自己的 API Key 和服务商。请参阅[自动填充](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/autoFill.md)和 [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/index.md)。
-- **保留 PO 文件**作为单一数据源：使用 [PO 文件同步插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-po.md)。
+- 通过[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)**保留你的 PO 文件作为唯一可信源**。
 - **在 CI 中检测缺失翻译**：请参阅[测试翻译](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/testing.md)。
 - **审计线上站点**：使用 [scan 命令](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/scan.md)检查缺失的 `hreflang`、错误的 canonical 链接以及语言泄露问题。
 

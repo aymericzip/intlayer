@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 8
 title: "Lingui vs @intlayer/lingui: Stesse Macro, Runtime Diverso"
 description: "Un'app React mantiene le macro di Lingui, servite dall'adattatore @intlayer/lingui. Dimensione dei componenti, hydration, leakage e JavaScript per pagina misurati."
@@ -43,7 +43,7 @@ Lingui è un compilatore unito a un runtime. Le macro nel codice sorgente vengon
 `@intlayer/lingui` mantiene le macro e l'API e sostituisce la ricerca nel catalogo:
 
 1. **Alias di importazione.** Il plugin `lingui()` di `@intlayer/lingui/plugin` avvolge `vite-intlayer` e aggiunge voci in `resolve.alias` in modo che `@lingui/core` e `@lingui/react` puntino a `@intlayer/lingui`. I tuoi import non cambiano.
-2. **Cataloghi come fonte di verità.** Il plugin `syncJSON` (o `syncPO` per i file `.po`) legge i tuoi cataloghi esistenti e li trasforma in dizionari Intlayer, riscrivendo le traduzioni quando la CLI o il CMS li aggiornano. Con `splitKeys: "key-prefix"`, un catalogo piatto di ID con punti (`footer.github`, `hero.title`) diventa un insieme di piccoli dizionari suddivisi per prefisso invece di un singolo file da 244 KB.
+2. **I cataloghi come fonte di verità.** Una regola di contenuto legge i cataloghi esistenti e li trasforma in dizionari Intlayer, riscrivendo le traduzioni quando la CLI o il CMS le aggiornano. Con `splitKeys: "key-prefix"`, un catalogo piatto di id con punti (`footer.github`, `hero.title`) diventa un piccolo dizionario per prefisso invece di un unico file da 244 KB.
 3. **Collegamento al punto di chiamata.** Il passaggio di ottimizzazione di Intlayer raccoglie gli ID passati a `_`, `t` e `<Trans>` in ogni file e fornisce al componente solo i dizionari corrispondenti. `<Trans id="hero.title">` si collega autonomamente; `useLingui()` si collega a ogni prefisso utilizzato nel file. Gli ID privi di punto (ID con hash, `mockBanner`) ripiegano sul dizionario `messages` unico di Lingui.
 
 ```tsx fileName="src/components/Hero.tsx"
@@ -97,7 +97,7 @@ Il componente non accede più all'istanza globale né al catalogo monolitico sot
 | `i18n.activate(locale)`                                  | ✅ Mantenuto                                                                                                      |
 | `i18n.load(locale, messages)` / `loadAndActivate()`      | ⚠️ Accettato come **fallback a runtime**. I dizionari compilati hanno priorità; un avviso suggerisce la rimozione |
 | `setupI18n({ messages, missing })`                       | ⚠️ `messages` uniti come fallback a runtime; `missing` viene ignorato                                             |
-| `lingui extract` / `lingui compile`                      | ✅ Il tuo workflow rimane invariato. Punta `syncPO` / `syncJSON` sui cataloghi estratti                           |
+| `lingui extract` / `lingui compile`                      | ✅ Resta il tuo workflow. Punta una regola di contenuto ai cataloghi estratti                                     |
 | `defaultComponent` su `I18nProvider`                     | ⚠️ Memorizzato nel contesto, non applicato durante il rendering                                                   |
 | Next.js                                                  | ❌ Il plugin avvolge `vite-intlayer`. Solo Vite, TanStack Start e React Router                                    |
 
@@ -164,7 +164,7 @@ Due fattori determinano queste colonne: **a cosa è collegato un componente** e 
 
 ```bash
 .
-├── intlayer.config.ts                   # syncJSON({ splitKeys: "key-prefix" })
+├── intlayer.config.ts                   # content: { format: "lingui", splitKeys: "key-prefix" }
 ├── .intlayer/                           # generato: un dizionario per prefisso id, per lingua
 └── src
     ├── locales
@@ -197,7 +197,7 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-Il comando rileva Lingui, legge `lingui.config.ts` per scegliere `syncPO` (cataloghi `.po`) o `syncJSON` (cataloghi JSON), installa `intlayer`, `react-intlayer`, `@intlayer/lingui` e il plugin di sincronizzazione corrispondente, e sostituisce `@lingui/vite-plugin` con il plugin dell'adattatore in `vite.config.ts`. Mantieni installati `@lingui/core`, `@lingui/react` e il tuo plugin di macro: le macro continuano a compilare e l'adattatore sfrutta i tipi di Lingui.
+Il comando rileva Lingui, legge `lingui.config.ts` per puntare una regola di contenuto ai tuoi cataloghi `.po` o JSON, installa `intlayer`, `react-intlayer` e `@intlayer/lingui`, e sostituisce `@lingui/vite-plugin` con il plugin dell'adapter in `vite.config.ts` se lo usi. Mantieni installati `@lingui/core`, `@lingui/react` e il tuo plugin per le macro: le macro si compilano ancora e l'adapter usa i tipi di Lingui.
 
 </Step>
 <Step number={2} title="Collegare Intlayer ai tuoi cataloghi">
@@ -206,7 +206,6 @@ Per cataloghi JSON (`format: "minimal"` in `lingui.config.ts`):
 
 ```ts fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
@@ -217,22 +216,22 @@ const config: IntlayerConfig = {
     importMode: "dynamic",
     format: "icu",
   },
-  plugins: [
-    syncJSON({
-      format: "icu",
-      source: ({ locale, key }) => `./src/locales/${locale}/${key}.json`,
+  content: [
+    {
+      format: "lingui",
+      content: ({ locale, key }) => `./src/locales/${locale}/${key}.json`,
       // Raggruppa gli ID puntati dal loro primo segmento: `footer.github` → dizionario `footer`
       splitKeys: "key-prefix",
-    }),
+    },
   ],
 };
 
 export default config;
 ```
 
-Per i cataloghi `.po`, sostituisci `syncJSON` con `syncPO` da `@intlayer/sync-po-plugin` con il medesimo pattern `source` e l'estensione `.po`. Consulta la [documentazione del plugin Sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/plugins/sync-po.md).
+Per i cataloghi `.po`, usa lo stesso pattern `content` con estensione `.po`. Vedi le [regole di contenuto](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/content_rules.md).
 
-- [documentazione del plugin Sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/plugins/sync-po.md)
+- [Regole di contenuto](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/content_rules.md)
 
 `splitKeys: "key-prefix"` è ciò che rende possibile la drastica riduzione delle dimensioni dei componenti. Il file di catalogo mantiene la sua struttura lineare; la suddivisione esiste unicamente nei dizionari compilati, e la riscrittura ricompone automaticamente le chiavi.
 

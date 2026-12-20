@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 8
 title: "Lingui vs @intlayer/lingui: Makro Sama, Runtime Berbeda"
 description: "Aplikasi React tetap memakai makro Lingui yang dilayani adaptor @intlayer/lingui. Ukuran komponen, hidrasi, kebocoran, dan JavaScript per halaman diukur."
@@ -43,7 +43,7 @@ Lingui terdiri dari kompilator dan runtime. Makro dalam kode sumber diekstrak ke
 `@intlayer/lingui` mempertahankan makro serta API dan menggantikan mekanisme pencarian katalog:
 
 1. **Aliasing impor.** Plugin `lingui()` dari paket `@intlayer/lingui/plugin` membungkus `vite-intlayer` dan menambahkan entri `resolve.alias` sehingga `@lingui/core` dan `@lingui/react` dialihkan ke `@intlayer/lingui`. Impor kode Anda tidak perlu diubah.
-2. **Katalog sebagai sumber kebenaran tunggal.** Plugin `syncJSON` (atau `syncPO` untuk berkas `.po`) membaca katalog yang ada dan mengubahnya menjadi kamus Intlayer, menulis balik terjemahan ketika CLI atau CMS melakukan pembaruan. Dengan opsi `splitKeys: "key-prefix"`, katalog datar ber-ID titik (`footer.github`, `hero.title`) diubah menjadi kamus-kamus kecil per awalan, alih-alih satu berkas besar berukuran 244 KB.
+2. **Katalog sebagai sumber kebenaran.** Sebuah aturan konten membaca katalog Anda yang sudah ada dan mengubahnya menjadi kamus Intlayer, menulis kembali terjemahan saat CLI atau CMS memperbaruinya. Dengan `splitKeys: "key-prefix"`, katalog datar dengan id bertitik (`footer.github`, `hero.title`) menjadi satu kamus kecil per prefiks, bukan satu file 244 KB.
 3. **Pengikatan lokasi pemanggilan (Call-site binding).** Langkah optimasi Intlayer mengumpulkan ID yang diteruskan ke `_`, `t`, dan `<Trans>` dalam setiap berkas, dan menyerahkan kamus yang cocok saja ke komponen. `<Trans id="hero.title">` terikat secara mandiri; `useLingui()` terikat ke semua awalan yang digunakan dalam berkas tersebut. ID tanpa titik (ID ber-hash, `mockBanner`) dialihkan ke kamus fallback tunggal `messages` milik Lingui.
 
 ```tsx fileName="src/components/Hero.tsx"
@@ -97,7 +97,7 @@ Komponen tidak lagi mengakses instans global beserta katalog monolitik di belaka
 | `i18n.activate(locale)`                                  | ✅ Dipertahankan                                                                                                   |
 | `i18n.load(locale, messages)` / `loadAndActivate()`      | ⚠️ Diterima sebagai **fallback runtime**. Kamus kompilasi diutamakan; peringatan dev menyarankan penghapusan       |
 | `setupI18n({ messages, missing })`                       | ⚠️ `messages` digabungkan sebagai fallback; `missing` diabaikan                                                    |
-| `lingui extract` / `lingui compile`                      | ✅ Alur kerja reguler Anda tetap sama. Arahkan `syncPO` / `syncJSON` ke katalog hasil ekstraksi                    |
+| `lingui extract` / `lingui compile`                      | ✅ Workflow Anda tidak berubah. Arahkan aturan konten ke katalog hasil ekstraksi                                   |
 | `defaultComponent` pada `I18nProvider`                   | ⚠️ Disimpan dalam konteks, tidak diterapkan saat rendering                                                         |
 | Next.js                                                  | ❌ Plugin membungkus `vite-intlayer`. Hanya mendukung Vite, TanStack Start, dan React Router                       |
 
@@ -164,7 +164,7 @@ Dua faktor yang menentukan hasil ini: **ke mana komponen diikat**, dan **dalam f
 
 ```bash
 .
-├── intlayer.config.ts                   # syncJSON({ splitKeys: "key-prefix" })
+├── intlayer.config.ts                   # content: { format: "lingui", splitKeys: "key-prefix" }
 ├── .intlayer/                           # dihasilkan: satu kamus per awalan ID, per bahasa
 └── src
     ├── locales
@@ -197,7 +197,7 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-Perintah ini akan mendeteksi Lingui, membaca `lingui.config.ts` untuk memilih `syncPO` (katalog `.po`) atau `syncJSON` (katalog JSON), menginstal `intlayer`, `react-intlayer`, `@intlayer/lingui` dan plugin sinkronisasi yang sesuai, serta mengganti `@lingui/vite-plugin` dengan plugin adaptor di `vite.config.ts`. Pertahankan `@lingui/core`, `@lingui/react`, dan plugin makro Anda: makro tetap terkompilasi normal dan adaptor memanfaatkan tipe milik Lingui.
+Perintah ini mendeteksi Lingui, membaca `lingui.config.ts` untuk mengarahkan aturan konten ke katalog `.po` atau JSON Anda, menginstal `intlayer`, `react-intlayer`, dan `@intlayer/lingui`, serta mengganti `@lingui/vite-plugin` dengan plugin adapter di `vite.config.ts` jika Anda menggunakannya. Biarkan `@lingui/core`, `@lingui/react`, dan plugin macro tetap terinstal: macro tetap dikompilasi, dan adapter menggunakan types Lingui.
 
 </Step>
 <Step number={2} title="Hubungkan Intlayer ke katalog Anda">
@@ -206,7 +206,6 @@ Untuk katalog JSON (ketika `format: "minimal"` di `lingui.config.ts`):
 
 ```ts fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
@@ -217,22 +216,22 @@ const config: IntlayerConfig = {
     importMode: "dynamic",
     format: "icu",
   },
-  plugins: [
-    syncJSON({
-      format: "icu",
-      source: ({ locale, key }) => `./src/locales/${locale}/${key}.json`,
+  content: [
+    {
+      format: "lingui",
+      content: ({ locale, key }) => `./src/locales/${locale}/${key}.json`,
       // Kelompokkan ID ber-titik berdasarkan segmen pertamanya: `footer.github` → kamus `footer`
       splitKeys: "key-prefix",
-    }),
+    },
   ],
 };
 
 export default config;
 ```
 
-Untuk katalog `.po`, ganti `syncJSON` dengan `syncPO` dari `@intlayer/sync-po-plugin` dengan pola `source` yang sama menggunakan ekstensi `.po`. Lihat [dokumentasi plugin Sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/plugins/sync-po.md).
+Untuk katalog `.po`, gunakan pola `content` yang sama dengan ekstensi `.po`. Lihat [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md).
 
-- [dokumentasi plugin Sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/plugins/sync-po.md)
+- [Aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md)
 
 `splitKeys: "key-prefix"` adalah kunci utama pengurangan ukuran komponen secara drastis. Berkas katalog tetap mempertahankan format datarnya; pemisahan hanya terjadi pada kamus yang dihasilkan, dan sinkronisasi balik menyatukan kembali kunci-kunci tersebut secara otomatis.
 

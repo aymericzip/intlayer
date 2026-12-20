@@ -27,28 +27,27 @@ Manuel çeviri, hızlı sürüm döngülerine ayak uyduramaz. Biri Cuma günü y
 
 ## Otomatikleştirmek için geçiş (migrasyon) yapmanıza gerek yok
 
-Aşağıdaki ardışık düzen yapıları kütüphaneden bağımsızdır, araçlar da öyledir. Mesajlarınız i18next, next-intl, react-intl, vue-i18n veya next-translate için JSON kataloglarıysa, [Sync JSON eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/plugins/sync-json.md) bu dosyaları doğrudan yerinde okur ve yazar:
+Aşağıdaki pipeline kalıpları kütüphaneden bağımsızdır, araçlar da öyle. Mesajlarınız i18next, next-intl, react-intl, vue-i18n veya next-translate için JSON kataloglarındaysa, [içerik kuralları](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) bu dosyaları yerinde okur ve yazar:
 
 ```ts fileName="intlayer.config.ts"
-import { syncJSON } from "@intlayer/sync-json-plugin";
-
 const config = {
-  plugins: [
-    syncJSON({
-      source: ({ key, locale }) => `./locales/${locale}/${key}.json`,
-      format: "i18next", // veya next-intl / react-intl için "icu"
-    }),
+  content: [
+    {
+      content: ({ key, locale }) => `./locales/${locale}/${key}.json`,
+      // veya next-intl / react-intl için "icu"
+      format: "i18next",
+    },
   ],
 };
 
 export default config;
 ```
 
-- [Sync JSON eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/plugins/sync-json.md)
+- [İçerik kuralları](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md)
 
-Uygulamanız her zamanki gibi içe aktarmaya devam eder. Aşağıdaki CI işleri mevcut kataloglarınızı doldurur ve denetler; incelemecinin gördüğü fark, büyük bir kod taşıma işlemi değil, `locales/fr/checkout.json` dosyasındaki bir değişikliktir. gettext iş akışları için bir [Sync PO eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/plugins/sync-po.md) ve çalışma zamanı API'nizin değişmeden kalmasını istiyorsanız [uyumluluk adaptörleri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compat/index.md) de mevcuttur.
+Uygulamanız bugün import ettiği şeyi import etmeye devam eder. Aşağıdaki CI işleri mevcut katalogları doldurur ve denetler; reviewer'ın gördüğü diff bir migration değil, `locales/fr/checkout.json` dosyasındaki bir değişikliktir. [İçerik kuralları](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) gettext workflow'larını da destekler ve isterseniz [uyumluluk adaptörleri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compat/index.md) runtime API'yi de değiştirmeden bırakır.
 
-- [Sync PO eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/plugins/sync-po.md)
+- [İçerik kuralları](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md)
 - [uyumluluk adaptörleri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compat/index.md)
 
 ## Kapıyı (Gate) doldurmadan (Fill) ayırın

@@ -14,8 +14,6 @@ export const packageBuildOrder = [
   'packages/@intlayer/babel',
   'packages/@intlayer/swc',
   'packages/@intlayer/ai',
-  'packages/@intlayer/vue-compiler',
-  'packages/@intlayer/svelte-compiler',
   'packages/intlayer',
   'packages/@intlayer/mcp',
   'packages/@intlayer/lsp',

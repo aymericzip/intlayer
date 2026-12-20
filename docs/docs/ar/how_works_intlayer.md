@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-12
-updatedAt: 2026-12-16
+updatedAt: 2026-12-19
 priority: 8
 title: "كيف يعمل Intlayer: نظرة عامة على البنية"
 description: تعلم كيف يعمل Intlayer داخليًا. افهم البنية والمكونات التي تجعل Intlayer قويًا.
@@ -15,6 +15,9 @@ slugs:
   - concept
   - how-works-intlayer
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "ملفات الرسائل تُقرأ عبر قواعد المحتوى، وإضافات sync مهملة"
   - version: 9.11.0
     date: 2026-12-12
     changes: "استخدام `await getIntlayer` بدلًا من `getIntlayerAsync` المُهمَل"
@@ -500,18 +503,7 @@ const MyComponent = () => {
 
 تُضاف الإضافات إلى الحقل `plugins` في ملف الإعدادات.
 
-<Tabs group="plugins">
-  <Tab label="@intlayer/sync-json-plugin" value="sync-json-plugin">
-
-تُبقي حزمة `@intlayer/sync-json-plugin` ملفات الترجمة JSON متزامنة مع قواميس Intlayer. راجع [إضافة sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/plugins/sync-json.md).
-
-  </Tab>
-  <Tab label="@intlayer/sync-po-plugin" value="sync-po-plugin">
-
-تقوم حزمة `@intlayer/sync-po-plugin` بالأمر نفسه لملفات gettext `.po`. راجع [إضافة sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/plugins/sync-po.md).
-
-  </Tab>
-</Tabs>
+ترتبط الإضافات ببناء القواميس. لم تعد هناك حاجة إلى إضافة لقراءة ملفات رسائل JSON أو PO (next-intl، i18next، vue-i18n، react-intl، Lingui): صرّح بها عبر [قواعد المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md). الحزمتان `@intlayer/sync-json-plugin` و`@intlayer/sync-po-plugin` مهملتان في v10.
 
 ## تحدث مع وثائقنا الذكية
 

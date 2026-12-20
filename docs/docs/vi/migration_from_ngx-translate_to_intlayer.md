@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-11
+updatedAt: 2026-12-19
 priority: 7
 title: "Di chuyển từ ngx-translate sang Intlayer"
 description: "Di chuyển ứng dụng Angular từ ngx-translate sang Intlayer từng bước. Giữ cho pipe translate, directive translate và TranslateService tiếp tục hoạt động với compat adapter @intlayer/ngx-translate."
@@ -17,6 +17,9 @@ slugs:
   - migration
   - ngx-translate
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Đọc file thông điệp bằng content rule thay vì plugin `syncJSON` / `syncPO`"
   - version: 9.12.0
     date: 2026-12-11
     changes: "Thay builder esbuild tùy chỉnh bằng các builder của angular-intlayer"
@@ -94,9 +97,9 @@ bunx intlayer init --interactive
 
 Lệnh này phát hiện `@ngx-translate/core` và kết nối Intlayer phía sau nó, không thay đổi các component của bạn:
 
-- cài đặt Intlayer, adapter `@intlayer/ngx-translate` và plugin `syncJSON`
+- cài Intlayer và adapter `@intlayer/ngx-translate`
 - chuyển `@ngx-translate/core` vào `devDependencies`, vì adapter sẽ thay thế nó trong bundle
-- tạo `intlayer.config.ts` với plugin `syncJSON` trỏ tới các tệp thông điệp hiện có của bạn
+- tạo `intlayer.config.ts` với một [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md) trỏ đến các file thông điệp hiện có của bạn
 - trỏ các target `build`, `serve` và `test` trong `angular.json` sang các builder của Intlayer, kèm plugin ngx-translate
 - giữ nguyên các route, provider và layout của bạn
 
@@ -116,19 +119,19 @@ Nếu bạn đã chạy `init`, các bước 2 đến 4 đã hoàn tất: hãy k
 Cài đặt các gói Intlayer và adapter tương thích:
 
 ```bash packageManager="npm"
-npm install intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
+npm install intlayer angular-intlayer @intlayer/ngx-translate
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
+pnpm add intlayer angular-intlayer @intlayer/ngx-translate
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
+yarn add intlayer angular-intlayer @intlayer/ngx-translate
 ```
 
 ```bash packageManager="bun"
-bun add intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
+bun add intlayer angular-intlayer @intlayer/ngx-translate
 ```
 
 > Giữ `@ngx-translate/core` đã cài: nó cung cấp kiểu TypeScript. Có thể gỡ `@ngx-translate/http-loader`.
@@ -136,24 +139,23 @@ bun add intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-pl
 </Step>
 <Step number={3} title="Cấu hình Intlayer">
 
-Trỏ plugin `syncJSON` tới các file bản dịch hiện có. Với một file cho mỗi namespace (`src/i18n/en/home.json`), mỗi file trở thành một từ điển:
+Trỏ một content rule đến các file dịch hiện có. Với một file cho mỗi namespace (`src/i18n/en/home.json`), mỗi file trở thành một dictionary:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncJSON({
+  content: [
+    {
       // matches ngx-translate placeholder syntax: {{name}}
       format: "i18next",
       // ./src/i18n/en/home.json → dictionary `home`
-      source: ({ key, locale }) => `./src/i18n/${locale}/${key}.json`,
-    }),
+      content: ({ key, locale }) => `./src/i18n/${locale}/${key}.json`,
+    },
   ],
 };
 
@@ -407,6 +409,6 @@ Thêm các kiểu được sinh ra vào `tsconfig.json`:
 ## Go Further
 
 - [Compat adapter ngx-translate](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compat/ngx-translate.md)
-- [Plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/plugins/sync-json.md)
+- [Content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md)
 - [Intlayer với Angular](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_with_angular_21.md)
 - [Trình chỉnh sửa trực quan Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md)

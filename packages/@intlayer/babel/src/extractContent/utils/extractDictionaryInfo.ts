@@ -1,108 +1,40 @@
-import { basename, dirname, extname, relative, resolve } from 'node:path';
-import * as ANSIColors from '@intlayer/config/colors';
-import { colorize } from '@intlayer/config/logger';
-import { assertPathWithin, parseStringPattern } from '@intlayer/config/utils';
+import { existsSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
+import { extname, relative, resolve } from 'node:path';
+import { assertPathWithin, normalizePath } from '@intlayer/config/utils';
+import { getCatalogFile } from '@intlayer/engine/catalog';
 import {
-  type Format,
-  getExtensionFromFormat,
-  getFormatFromExtension,
-  resolveRelativePath,
-} from '@intlayer/engine/utils';
+  findRuleForContentFile,
+  getComponentContentLocation,
+  resolveContentRules,
+} from '@intlayer/engine/contentRules';
+import { type Format, getFormatFromExtension } from '@intlayer/engine/utils';
 import { getUnmergedDictionaries } from '@intlayer/entry/unmerged';
 import type { Locale } from '@intlayer/types/allLocales';
 import type { IntlayerConfig } from '@intlayer/types/config';
-import type { Dictionary, Fill } from '@intlayer/types/dictionary';
-import type {
-  FilePathPattern,
-  FilePathPatternContext,
-  FilePathPatternFunction,
-} from '@intlayer/types/filePathPattern';
-import { extractDictionaryKey } from './extractDictionaryKey';
+import type { Dictionary, DictionaryFormat } from '@intlayer/types/dictionary';
 import {
-  getModuleScopeBaseKey,
-  isModuleScopeDictionaryKey,
-  MODULE_SCOPE_FILE_SUFFIX,
-} from './moduleScopeKey';
-
-export const getOutput = (
-  configuration: IntlayerConfig,
-  locale?: Locale
-): FilePathPatternFunction | false => {
-  const output = configuration.compiler?.output as Fill | undefined;
-
-  if (output === undefined || output === null) {
-    throw new Error(
-      `No output configuration found. Add a ${colorize('compiler.output', ANSIColors.BLUE)} in your configuration.`
-    );
-  }
-
-  if (output === false) return false;
-
-  // Object per-locale record: look up the entry for the given locale
-  if (typeof output === 'object' && typeof output !== 'function') {
-    const entry = locale
-      ? (output as Record<string, boolean | FilePathPattern>)[locale]
-      : undefined;
-    if (entry === false) return false;
-    if (entry === undefined || entry === true) {
-      throw new Error(
-        `No output pattern configured for locale "${locale}" in compiler.output.`
-      );
-    }
-    return typeof entry === 'string'
-      ? (context: FilePathPatternContext) =>
-          parseStringPattern(entry as string, context)
-      : (entry as FilePathPatternFunction);
-  }
-
-  if (typeof output === 'string') {
-    return (context: FilePathPatternContext) =>
-      parseStringPattern(output, context);
-  }
-
-  if (typeof output === 'function') {
-    return output as FilePathPatternFunction;
-  }
-
-  throw new Error(
-    `No output configuration found. Add a ${colorize('compiler.output', ANSIColors.BLUE)} in your configuration.`
-  );
-};
-
-/**
- * Gives a module-scope dictionary its own file name when the output pattern
- * would place it in the same file as the component dictionary it pairs with
- * (a pattern built from `fileName` rather than `key`).
- */
-const separateModuleScopeFile = async (
-  pattern: FilePathPatternFunction,
-  context: FilePathPatternContext
-): Promise<FilePathPatternContext> => {
-  if (!isModuleScopeDictionaryKey(context.key)) return context;
-
-  const [moduleScopePath, componentPath] = await Promise.all([
-    pattern(context),
-    pattern({ ...context, key: getModuleScopeBaseKey(context.key) }),
-  ]);
-
-  if (moduleScopePath !== componentPath) return context;
-
-  return {
-    ...context,
-    fileName: `${context.fileName}${MODULE_SCOPE_FILE_SUFFIX}`,
-    componentFileName: `${context.componentFileName}${MODULE_SCOPE_FILE_SUFFIX}`,
-  };
-};
+  extractComponentName,
+  extractDictionaryKey,
+} from './extractDictionaryKey';
 
 export type ResolveContentFilePaths = {
   absolutePath: string;
   relativePath: string;
+  /** Whether the file holds a single locale. */
   isPerLocale: boolean;
+  /** Whether the file holds messages only, without metadata. */
+  isCatalog: boolean;
+  /** Syntax of the messages, as the content rule of the file sets it. */
+  syntax: DictionaryFormat;
 };
 
 /**
- * Resolves the paths for the content files associated with a component.
- * Checks for existing dictionaries first.
+ * Resolves the paths for the content files associated with a component: the
+ * file that already declares the dictionary, else the one its content rule
+ * gives.
+ *
+ * @throws When the rule cannot receive the dictionary, with the way to fix it.
  */
 export const resolveContentFilePaths = async (
   filePath: string,
@@ -111,141 +43,71 @@ export const resolveContentFilePaths = async (
   locale?: Locale,
   format?: Format,
   /** Already loaded unmerged dictionaries, read from disk when omitted. */
-  loadedUnmergedDictionaries?: Record<string, Dictionary[]>
+  loadedUnmergedDictionaries?: Record<string, Dictionary[]>,
+  /** Source of the component, read from disk when omitted. */
+  fileText?: string
 ): Promise<ResolveContentFilePaths> => {
   const { baseDir } = configuration.system;
-  const { defaultLocale } = configuration.internationalization;
+  const targetLocale =
+    locale ?? configuration.internationalization.defaultLocale;
 
   const unmergedDictionaries: Record<string, Dictionary[] | undefined> =
     loadedUnmergedDictionaries ?? getUnmergedDictionaries(configuration) ?? {};
-  const existingDicts = unmergedDictionaries[componentKey]
-    ?.filter(
-      (dictionary) =>
-        // Remove remote dictionaries (Fix: Check for !== instead of ===)
-        dictionary.location !== 'remote'
-    )
-    .filter(
-      (dictionary) =>
-        // Check for first locale dictionary sorted by priority that include the targeted locale
-        dictionary.locale === undefined ||
-        dictionary.locale === (locale ?? defaultLocale)
-    );
+  const rules = await resolveContentRules(configuration);
 
-  const matchingExistingDict = format
-    ? existingDicts?.find(
-        (d) =>
-          d.filePath && getFormatFromExtension(extname(d.filePath)) === format
-      )
-    : existingDicts?.[0];
+  for (const dictionary of unmergedDictionaries[componentKey] ?? []) {
+    const isCandidate =
+      dictionary.filePath &&
+      dictionary.location !== 'remote' &&
+      // First locale dictionary sorted by priority that include the locale
+      (dictionary.locale === undefined || dictionary.locale === targetLocale) &&
+      (!format ||
+        getFormatFromExtension(extname(dictionary.filePath)) === format);
 
-  if (matchingExistingDict?.filePath) {
-    const existingPath = matchingExistingDict.filePath;
-    const resolvedAbsolutePath = resolve(baseDir, existingPath);
+    if (!isCandidate) continue;
 
-    assertPathWithin(resolvedAbsolutePath, baseDir);
+    const absolutePath = resolve(baseDir, dictionary.filePath!);
 
-    return {
-      absolutePath: resolvedAbsolutePath,
-      relativePath: relative(baseDir, resolvedAbsolutePath),
-      // An existing per-locale file must keep merging as per-locale
-      isPerLocale: typeof matchingExistingDict.locale === 'string',
-    };
-  }
+    // Deleted since the last build: the content rule decides again
+    if (!existsSync(absolutePath)) continue;
 
-  const output = configuration.compiler?.output as Fill | undefined;
-  const isObjectOutput =
-    typeof output === 'object' &&
-    output !== null &&
-    typeof output !== 'function';
+    const match = findRuleForContentFile(absolutePath, rules, baseDir);
 
-  // Build shared context (used for both object and scalar output paths)
-  const extension = extname(
-    filePath
-  ) as FilePathPatternContext['componentExtension'];
-  const componentName = basename(filePath, extension);
-  const uncapitalizedName =
-    componentName.charAt(0).toLowerCase() + componentName.slice(1);
-  const componentFormat = getFormatFromExtension(
-    extension!
-  ) as FilePathPatternContext['componentFormat'];
+    // Nothing can be added to a read-only source
+    if (match?.rule.isReadOnly) continue;
 
-  const targetLocale = (locale ?? defaultLocale) as Locale;
-  const targetFormatExtension = format
-    ? getExtensionFromFormat(format)
-    : undefined;
-  const targetExtension = targetFormatExtension
-    ? (configuration.content?.fileExtensions?.find((ext) =>
-        ext.endsWith(targetFormatExtension)
-      ) ?? targetFormatExtension)
-    : (configuration.content?.fileExtensions?.[0] ?? '.ts');
+    assertPathWithin(absolutePath, baseDir);
 
-  const context: FilePathPatternContext = {
-    key: componentKey,
-    componentDirPath: relative(baseDir, dirname(filePath)),
-    componentFileName: componentName,
-    fileName: uncapitalizedName,
-    componentFormat,
-    componentExtension: extension,
-    format: format ?? componentFormat!,
-    locale: targetLocale,
-    extension: targetExtension,
-  };
-
-  // Object output: each locale has its own pattern → always per-locale
-  if (isObjectOutput) {
-    const pattern = getOutput(configuration, targetLocale);
-    if (pattern === false) {
-      throw new Error(
-        `compiler.output is disabled for locale "${targetLocale}".`
-      );
-    }
-    const rawAbsolutePath = await pattern(
-      await separateModuleScopeFile(pattern, context)
-    );
-    const absolutePath = resolveRelativePath(
-      rawAbsolutePath,
-      filePath,
-      baseDir
-    );
     return {
       absolutePath,
       relativePath: relative(baseDir, absolutePath),
-      isPerLocale: true,
+      // An existing per-locale file must keep merging as per-locale
+      isPerLocale: typeof dictionary.locale === 'string',
+      isCatalog:
+        getCatalogFile(absolutePath, rules, configuration) !== undefined,
+      syntax: match?.contentPath.syntax ?? 'intlayer',
     };
   }
 
-  // Scalar string/function output: detect per-locale via dummy locale probe
-  const pattern = getOutput(configuration);
-  if (pattern === false) {
-    throw new Error(
-      `No output configuration found. Add a ${colorize('compiler.output', ANSIColors.BLUE)} in your configuration.`
+  const source =
+    fileText ?? (await readFile(filePath, 'utf-8').catch(() => ''));
+  const { filePath: absolutePath, ...location } =
+    await getComponentContentLocation(
+      {
+        componentPath: filePath,
+        componentName: extractComponentName(filePath, source),
+        key: componentKey,
+        locale: targetLocale,
+        format,
+      },
+      configuration
     );
-  }
-
-  const outputContext = await separateModuleScopeFile(pattern, context);
-
-  const rawAbsolutePath = await pattern(outputContext);
-
-  // Apply the resolution rules
-  const absolutePath = resolveRelativePath(rawAbsolutePath, filePath, baseDir);
-
-  const localeIdentifier = '###########locale###########' as Locale;
-
-  const rawPerLocalePath = await pattern({
-    ...outputContext,
-    locale: localeIdentifier,
-  });
-  const isPerLocale = rawPerLocalePath.includes(localeIdentifier);
 
   return {
     absolutePath,
-    relativePath: relative(baseDir, absolutePath),
-    isPerLocale,
+    relativePath: normalizePath(relative(baseDir, absolutePath)),
+    ...location,
   };
-};
-
-export type ExtractDictionaryInfoOptions = {
-  configuration?: IntlayerConfig;
 };
 
 /**
@@ -261,14 +123,16 @@ export const extractDictionaryInfo = async (
     dictionaryKey: string;
   } & ResolveContentFilePaths
 > => {
-  const dictionaryKey = extractDictionaryKey(filePath, fileText);
+  const dictionaryKey = extractDictionaryKey(filePath, fileText, configuration);
 
   const resolvedPaths = await resolveContentFilePaths(
     filePath,
     dictionaryKey,
     configuration,
     undefined,
-    format
+    format,
+    undefined,
+    fileText
   );
 
   return {

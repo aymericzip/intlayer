@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 8
 title: "Auto Fill：不足しているコンテンツを自動翻訳"
 description: "Intlayer の auto fill で、ソースロケールから不足している翻訳を生成し、適切なコンテンツファイルに書き込みます。"
@@ -17,6 +17,9 @@ slugs:
   - concept
   - auto-fill
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "`dictionary.fill` をコンテンツルールの `fill` に置き換え。メッセージファイル（next-intl、i18next…）も fill されます"
   - version: 6.0.0
     date: 2025-09-20
     changes: "グローバル設定の追加"
@@ -41,17 +44,17 @@ author: aymericzip
 - **Review**: 各ロケールのすべてのコンテンツを自動的に入力し、特定のファイルまたは指定された別のファイルを生成します。
 
 `fill` コマンドはすべてのロケールコンテンツ宣言ファイルを処理します。つまり、CMSからのリモートコンテンツは処理しません。CMSは独自の翻訳管理を含んでいます。
-`@intlayer/sync-json-plugin` などのプラグインを使用する場合、Intlayerはこれらのファイルをロケールコンテンツ宣言ファイルに変換します。つまり、これらのファイルは `fill` コマンドによって処理されます。
+[コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)で読み込んだメッセージファイル（next-intl、i18next、vue-i18n、react-intl、Lingui…）も、それぞれの形式で fill されます。
 
 新しく生成されたファイルには、辞書メタデータとして `filled` 命令が含まれています。この命令は、Intlayerがファイルが自動入力されたかどうかを判定し、存在する場合はこのファイルを再度翻訳の対象からスキップするために使用されます。
 
 Intlayerは自動入力に関して以下の命令を考慮します：
 
 - `.content.{ts|js|json}` ファイルから → `fill` 命令
-- 設定ファイル `.intlayer.config.ts` から → `dictionary.fill` 命令
+- 設定ファイル `intlayer.config.ts` から → ファイルのコンテンツルールの `fill`
 - それ以外の場合はデフォルトで `true` に設定されます
 
-ロケール固有のコンテンツ宣言ファイルの場合、`true` 命令は `./{{fileName}}.fill.content.json` に置き換えられます。これは、ロケール固有のコンテンツ宣言ファイルが追加のローカライズされたコンテンツを受け取ることができないためです。そのため、既存のファイルを上書きしないために新しいファイルを生成します。
+ロケールごとのコンテンツ宣言ファイルの場合、他の各ロケールはその隣に書き込まれます：`example.en.content.ts` から `example.fr.content.json`、`example.es.content.json`… が作られます。
 
 ## デフォルト動作
 
@@ -82,18 +85,17 @@ v7 では、`fill` コマンドの動作が更新されました：
 
 ```ts fileName="intlayer.config.ts"
 const config: IntlayerConfig = {
-  content: {
-    internationalization: {
-      locales: [Locales.ENGLISH, Locales.FRENCH, Locales.POLISH],
-      defaultLocale: Locales.ENGLISH,
-      requiredLocales: [Locales.ENGLISH], // Property 'pl' is missing in type '{ en: string; xxx } on your t function if を回避することをお勧めします
-    },
+  internationalization: {
+    locales: [Locales.ENGLISH, Locales.FRENCH, Locales.POLISH],
+    defaultLocale: Locales.ENGLISH,
+    requiredLocales: [Locales.ENGLISH], // Property 'pl' is missing in type '{ en: string; xxx } on your t function if を回避することをお勧めします
   },
-  dictionary: {
+  content: {
+    content: "**/*.content.*",
     fill: {
       en: true, // 英語の現在のファイルを埋める・編集する
       fr: "./translations/fr.json", // フランス語用に別ファイルを作成
-      es: false, // スペイン語の埋めを無効にする
+      pl: false, // ポーランド語の fill を無効化
     },
   },
 };
@@ -159,7 +161,7 @@ Intlayerは `src/components/example/example.content.json` に派生宣言ファ�
 
 ## グローバル設定
 
-`intlayer.config.ts` ファイルでグローバル自動入力設定を構成できます。
+翻訳の書き込み先は、`intlayer.config.ts` の[コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)の `fill` フィールドで設定します。`fill: true` がデフォルトで、`fill: false` で fill を無効にします。
 
 ```ts fileName="intlayer.config.ts"
 import { type IntlayerConfig, Locales } from "intlayer";
@@ -170,26 +172,33 @@ const config: IntlayerConfig = {
     defaultLocale: Locales.ENGLISH,
     requiredLocales: [Locales.ENGLISH, Locales.FRENCH],
   },
-  dictionary: {
-    // すべての辞書に対して欠落している翻訳を自動生成します
-    fill: "./{{fileName}}Filled.content.ts",
-    //
-    // fill: "/messages/{{locale}}/{{key}}/{{fileName}}.content.json",
-    //
-    // fill: true, // "./{{fileName}}.content.json" を使用しているようなすべての辞書に対して欠落している翻訳を自動生成します
-    //
-    // fill: {
-    //   en: "./{{fileName}}.en.content.json",
-    //   fr: "./{{fileName}}.fr.content.json",
-    //   es: "./{{fileName}}.es.content.json",
-    // },
-  },
+  content: [
+    {
+      // すべての .content ファイル：翻訳を別ファイルに書き込む
+      content: "**/*.content.*",
+      fill: ({ fileName }) => `./${fileName}Filled.content.ts`,
+    },
+    {
+      // ライブラリのメッセージファイル：ロケールごとに 1 ファイル
+      format: "i18next",
+      content: ({ locale, key }) => `/locales/${locale}/${key}.json`,
+    },
+    {
+      // 読み取り専用のソース、翻訳は別フォルダーに
+      content: ({ key }) => `/vendor/en/${key}.json`,
+      readOnly: true,
+      fill: {
+        fr: ({ key }) => `/locales/fr/${key}.json`,
+        es: false, // スペイン語なし
+      },
+    },
+  ],
 };
 
 export default config;
 ```
 
-コンテンツファイルの `fill` フィールドを使用して、辞書ごとに細かく調整することもできます。Intlayer は最初に辞書ごとの設定を検討し、その後グローバル設定にフォールバックします。
+翻訳は次の順で書き込まれます：コンテンツファイルの `fill`、そのルールの `fill`、`{{locale}}` に依存する場合はルールの `content`、それ以外は同じファイル。
 
 ## 自動補完されたファイル形式
 

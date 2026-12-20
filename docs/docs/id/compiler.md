@@ -23,6 +23,9 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-19
+    changes: "Memilih ke mana konten hasil ekstraksi pergi dengan aturan konten. `compiler.output`, `compiler.noMetadata`, dan `compiler.dictionaryKeyPrefix` digantikan. Ekstraksi berjalan tanpa path output, dan juga ke file pesan next-intl, i18next, vue-i18n, react-intl, atau Lingui"
+  - version: 10.0.0
+    date: 2026-12-19
     changes: 'Ekstraksi template Angular dan template Pug Vue, `translate="no"` dilewati, parsing file Flow, tambah `intlayer extract --check`'
   - version: 9.11.0
     date: 2026-12-09
@@ -91,7 +94,7 @@ Sebagai alternatif, untuk mengotomatisasi proses i18n Anda sambil mempertahankan
 
 ## Penggunaan
 
-> Cara tercepat untuk memasang compiler adalah `npx intlayer init --interactive`: saat ditanya bagaimana Anda mendeklarasikan konten, pilih tata letak dengan file `.content` (multibahasa atau per locale) dan perintah ini akan mengatur `compiler.output` untuk Anda. Lihat [referensi perintah `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/init.md). Di Next.js dan Vite, compiler aktif otomatis begitu `compiler.enabled` diatur dan path `compiler.output` dikonfigurasi.
+> Cara tercepat memasang compiler adalah `npx intlayer init --interactive`: saat ditanya bagaimana Anda mendeklarasikan konten, pilih sebuah layout dan perintah ini akan menulis aturan konten yang sesuai. Lihat [referensi perintah `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/init.md). Di Next.js dan Vite, compiler aktif begitu `compiler.enabled` diatur. Tanpa aturan, konten hasil ekstraksi ditulis ke `./{{fileName}}.content.ts` di sebelah setiap komponen.
 
 <Tabs>
  <Tab value='vite'>
@@ -108,7 +111,7 @@ npm install vite-intlayer
 
 #### Konfigurasi
 
-Perbarui `vite.config.ts` Anda untuk menyertakan plugin `intlayerCompiler`:
+Plugin `intlayer()` sudah menyertakan compiler. Compiler aktif begitu `compiler.enabled` diatur di `intlayer.config.ts` (lihat [Konfigurasi kustom](#konfigurasi-kustom) di bawah):
 
 ```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
@@ -208,12 +211,28 @@ Konfigurasi ini memastikan bahwa konten yang dideklarasikan dalam komponen Anda 
 
 ### Konfigurasi kustom
 
-Untuk menyesuaikan perilaku compiler, Anda dapat memperbarui file `intlayer.config.ts` di root proyek Anda.
+Untuk menyesuaikan perilaku compiler, perbarui file `intlayer.config.ts` di root proyek Anda. Ke mana konten setiap komponen pergi, kunci kamusnya, dan format targetnya diatur dengan [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md). Jalankan `npx intlayer config explain <component>` untuk melihat aturan yang diterapkan pada sebuah komponen.
 
-````ts fileName="intlayer.config.ts"
+```ts fileName="intlayer.config.ts"
 import { type IntlayerConfig, Locales } from "intlayer";
 
 const config: IntlayerConfig = {
+  /**
+   * Ke mana konten hasil ekstraksi ditulis: glob `code` yang paling presisi yang menang.
+   * Tanpa aturan: `./{{fileName}}.content.ts` di sebelah setiap komponen.
+   */
+  content: [
+    {
+      code: "src/**/*.tsx",
+      content: ({ fileName }) => `./${fileName}.content.ts`,
+    },
+    {
+      // Halaman ditulis ke file pesan next-intl, satu kunci per komponen
+      code: "src/app/**/*.tsx",
+      format: "next-intl",
+    },
+  ],
+
   compiler: {
     /**
      * Menunjukkan apakah kompiler harus diaktifkan.
@@ -222,62 +241,10 @@ const config: IntlayerConfig = {
     enabled: true,
 
     /**
-     * Mendefinisikan jalur file output. Menggantikan `outputDir`.
-     *
-     * - Jalur yang dimulai dengan `./` diselesaikan relatif terhadap direktori komponen.
-     * - Jalur yang dimulai dengan `/` diselesaikan relatif terhadap root proyek (`baseDir`).
-     *
-     * - Menyertakan variabel `{{locale}}` dalam jalur akan mengaktifkan pembuatan kamus yang dipisahkan berdasarkan bahasa.
-     *
-     * Contoh:
-     * ```ts
-     * {
-     *   // Buat file .content.ts multi-bahasa di sebelah komponen
-     *   output: ({ fileName, extension }) => `./${fileName}${extension}`,
-     *
-     *   // output: './{{fileName}}{{extension}}', // Padanan menggunakan string template
-     * }
-     * ```
-     *
-     * ```ts
-     * {
-     *   // Buat file JSON terpusat berdasarkan bahasa di root proyek
-     *   output: ({ key, locale }) => `/locales/${locale}/${key}.content.json`,
-     *
-     *   // output: '/locales/{{locale}}/{{key}}.content.json', // Padanan menggunakan string template
-     * }
-     * ```
-     *
-     * Daftar variabel:
-     *   - `fileName`: Nama file.
-     *   - `key`: Kunci konten.
-     *   - `locale`: Bahasa konten.
-     *   - `extension`: Ekstensi file.
-     *   - `componentFileName`: Nama file komponen.
-     *   - `componentExtension`: Ekstensi file komponen.
-     *   - `format`: Format kamus.
-     *   - `componentFormat`: Format kamus komponen.
-     *   - `componentDirPath`: Jalur direktori komponen.
-     */
-    output: ({ fileName, extension }) => `./${fileName}${extension}`,
-
-    /**
      * Menunjukkan apakah komponen harus disimpan setelah ditransformasi.
      * Dengan begitu, kompiler hanya perlu dijalankan sekali untuk mentransformasi aplikasi, lalu dapat dihapus.
      */
     saveComponents: false,
-
-    /**
-     * Masukkan konten saja dalam file yang dihasilkan. Berguna untuk output JSON i18next atau ICU MessageFormat per bahasa.
-     *
-     * - `output: ({ locale, key }) => `./locale/${locale}/${key}.json`,`
-     */
-    noMetadata: false,
-
-    /**
-     * Awalan kunci kamus
-     */
-    dictionaryKeyPrefix: "", // Tambahkan awalan opsional untuk kunci kamus yang diekstrak
 
     /**
      * Atribut yang diekstrak pada setiap elemen, selain atribut bawaan
@@ -297,7 +264,7 @@ const config: IntlayerConfig = {
     cache: true,
   },
 };
-````
+```
 
 ### Referensi Konfigurasi Kompiler
 
@@ -307,51 +274,6 @@ Properti berikut dapat dikonfigurasi dalam blok `compiler` pada file `intlayer.c
   - _Tipe_: `boolean | 'build-only'`
   - _Default_: `true`
   - _Deskripsi_: Menunjukkan apakah kompiler harus diaktifkan.
-
-- **dictionaryKeyPrefix**:
-  - _Tipe_: `string`
-  - _Default_: `''`
-  - _Deskripsi_: Awalan untuk kunci kamus yang diekstrak.
-
-- **transformPattern**:
-  - _Tipe_: `string | string[]`
-  - _Default_: `['**/*.{js,ts,mjs,cjs,jsx,tsx,vue,svelte}', '!**/node_modules/**']`
-  - _Deskripsi_: (Sudah tidak digunakan: gunakan `build.traversePattern` sebagai gantinya) Pola untuk menelusuri kode yang ingin dioptimalkan.
-
-- **excludePattern**:
-  - _Tipe_: `string | string[]`
-  - _Default_: `['**/node_modules/**']`
-  - _Deskripsi_: (Sudah tidak digunakan: gunakan `build.traversePattern` sebagai gantinya) Pola yang harus dikecualikan dari optimasi.
-
-- **output**:
-  - _Tipe_: `FilePathPattern`
-  - _Default_: `({ key }) => 'compiler/${key}.content.json'`
-  - _Deskripsi_: Mendefinisikan jalur file output. Menggantikan `outputDir`. Menangani variabel dinamis seperti `{{locale}}`, `{{key}}`, `{{fileName}}`, `{{extension}}`, `{{format}}`, `{{dirPath}}`, `{{componentFileName}}`, `{{componentExtension}}`, dan `{{componentFormat}}`. Dapat diatur sebagai string menggunakan format `'my/{{var}}/path'`, atau sebagai fungsi.
-  - _Catatan_: Jalur `./**/*` diselesaikan relatif terhadap komponen. Jalur `/**/*` diselesaikan relatif terhadap `baseDir` Intlayer.
-  - _Catatan_: Jika bahasa didefinisikan dalam jalur, kamus akan dihasilkan per bahasa.
-  - _Contoh_: `output: ({ locale, key }) => 'compiler/${locale}/${key}.json'`
-
-- **noMetadata**:
-  - _Tipe_: `boolean`
-  - _Default_: `false`
-  - _Deskripsi_: Menunjukkan apakah metadata harus disimpan dalam file. Jika benar, kompiler tidak akan menyimpan metadata kamus (kunci, pembungkus konten).
-  - _Catatan_: Berguna jika digunakan dengan plugin `loadJSON`. Berguna untuk output JSON i18next atau ICU MessageFormat per bahasa.
-  - _Contoh_:
-    Jika `true`:
-    ```json
-    {
-      "key": "value"
-    }
-    ```
-    Jika `false`:
-    ```json
-    {
-      "key": "value",
-      "content": {
-        "key": "value"
-      }
-    }
-    ```
 
 - **saveComponents**:
   - _Tipe_: `boolean`

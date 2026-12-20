@@ -21,6 +21,8 @@ import { type SelectorOptions, toTranslationKey } from './keyFromSelector';
 import { type ConcreteLogger, createLogger } from './logger';
 import {
   getInterpolationValues,
+  getMissingKey,
+  type MissingKeyOptions,
   type ResolveTranslationParams,
   resolveTranslation,
   toNamespaceList,
@@ -171,7 +173,7 @@ export const createInstance: typeof _createInstance = (
       );
     }
 
-    return key;
+    return getMissingKey(key, currentOptions as MissingKeyOptions);
   };
 
   const instance = {
@@ -271,7 +273,13 @@ export const createInstance: typeof _createInstance = (
         );
       }
 
-      return defaultValue ?? keys[keys.length - 1];
+      return (
+        defaultValue ??
+        getMissingKey(
+          keys[keys.length - 1] ?? '',
+          currentOptions as MissingKeyOptions
+        )
+      );
     },
 
     async changeLanguage(language?: string, cb?: unknown) {

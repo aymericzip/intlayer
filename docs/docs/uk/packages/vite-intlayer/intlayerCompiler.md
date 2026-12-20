@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-06-25
+updatedAt: 2026-12-19
 priority: 5
 title: Документація плагина Vite intlayerCompiler | vite-intlayer
 description: Плагін Vite, який витягує вбудовані оголошення контенту Intlayer з файлів компонентів і записує їх у файли JSON словника під час збірки/трансформації.
@@ -19,6 +19,12 @@ slugs:
   - vite-intlayer
   - intlayerCompiler
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Витягнутий контент записується туди, куди вказують правила контенту"
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Правила контенту замість `contentDir` і `compiler.output`"
   - version: 9.0.0
     date: 2026-06-25
     changes: "Інтегровано в intlayer(); ініціалізація доки"
@@ -29,7 +35,7 @@ author: aymericzip
 
 `intlayerCompiler`: це плагін Vite, який сканує вихідні файли компонентів на наявність **вбудованих оголошень контенту Intlayer** (inline declarations) (контенту, визначеного безпосередньо всередині компонента, а не в окремому файлі `.content.ts`,) і записує їх у файли JSON словника під час фази трансформації.
 
-> **Починаючи з Intlayer v9**, `intlayerCompiler` автоматично включається в основний плагін [`intlayer()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/vite-intlayer/intlayer.md), якщо в конфігурації Intlayer увімкнено компілятор (`compiler.enabled: true`) і вказано шлях виводу (`compiler.output`). Вам потрібно реєструвати його окремо лише в тому випадку, якщо ви хочете повністю контролювати конфігурацію компілятора.
+> **Починаючи з Intlayer v9** `intlayerCompiler` автоматично входить до основного плагіна [`intlayer()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/vite-intlayer/intlayer.md), коли в конфігурації Intlayer `compiler.enabled` дорівнює `true`. Реєструвати його окремо потрібно, лише якщо вам потрібен повний контроль над налаштуваннями компілятора.
 
 - [`intlayer()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/vite-intlayer/intlayer.md)
 
@@ -45,7 +51,6 @@ import { defineConfig } from "intlayer";
 export default defineConfig({
   compiler: {
     enabled: true,
-    output: "./src/dictionaries", // куди записуються витягнуті словники
   },
 });
 ```
@@ -99,7 +104,7 @@ intlayerCompiler({
 Для кожного вихідного файлу, що відповідає `compiler.filesList`, плагін компілятора:
 
 1. Пропускає вміст файлу через `extractContent` із `@intlayer/babel`.
-2. Викликає `onExtract` для кожного знайденого оголошення, записуючи результуючий JSON словника в `compiler.output`.
+2. Викликає `onExtract` для кожної знайденої декларації, що записує контент у файл, обраний [правилами контенту](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/content_rules.md) компонента.
 3. Повертає трансформований вихідний код із вбудованими оголошеннями, заміненими стандартними викликами `useIntlayer('key')` / `getIntlayer('key')`.
 
 Підтримувані типи файлів: `.ts`, `.tsx`, `.js`, `.jsx`, `.vue`, `.svelte`, `.astro`.

@@ -8,8 +8,8 @@ const BASE_DIR = '/project';
 
 const configuration = {
   system: { baseDir: BASE_DIR },
-  content: { fileExtensions: ['.content.ts'] },
-  compiler: { dictionaryKeyPrefix: '' },
+  content: [],
+  compiler: {},
 } as unknown as IntlayerConfig;
 
 type TransformResult = {

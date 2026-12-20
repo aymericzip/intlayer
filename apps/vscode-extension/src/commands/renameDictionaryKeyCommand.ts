@@ -107,7 +107,7 @@ const getDeclaringFilePaths = async (
   const isActiveDeclaringFile =
     activeDocument &&
     activeFilePath &&
-    isContentDeclarationFile(activeFilePath, configuration) &&
+    isContentDeclarationFile(activeFilePath) &&
     findDictionaryKeyDeclaration(activeDocument.getText(), activeFilePath)
       ?.dictionaryKey === dictionaryKey;
 

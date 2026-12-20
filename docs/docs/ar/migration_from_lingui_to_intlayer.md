@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-09
+updatedAt: 2026-12-20
 priority: 7
 title: "الترحيل من Lingui إلى Intlayer"
 description: "رحّل تطبيق React من Lingui إلى Intlayer خطوة بخطوة. تستمر ماكروهات Lingui وuseLingui و<Trans> في العمل مع compat adapter ‏@intlayer/lingui."
@@ -19,6 +19,12 @@ slugs:
   - migration
   - lingui
 history:
+  - version: 10.0.0
+    date: 2026-12-20
+    changes: "إعداد الماكرو عبر `@rolldown/plugin-babel` لـ `@vitejs/plugin-react` 6"
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "قراءة ملفات الرسائل عبر قاعدة محتوى بدلًا من إضافة `syncJSON` / `syncPO`"
   - version: 9.8.5
     date: 2026-11-23
     changes: "Init history"
@@ -93,9 +99,9 @@ bunx intlayer init --interactive
 
 يكتشف الأمر Lingui ويربط Intlayer خلفها، دون تغيير مكوناتك:
 
-- يثبّت Intlayer والمحول `@intlayer/lingui` وإضافة `syncPO` (أو `syncJSON`)
+- يثبّت Intlayer ومحوّل `@intlayer/lingui`
 - ينقل Lingui إلى `devDependencies`، لأن المحول يأخذ مكانها في الـ bundle
-- ينشئ `intlayer.config.ts` مع إضافة `syncPO` (أو `syncJSON`) التي تشير إلى ملفات الرسائل الموجودة لديك
+- ينشئ `intlayer.config.ts` مع [قاعدة محتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md) تشير إلى ملفات رسائلك الحالية
 - يوجّه استيراد إضافة Vite الخاصة بـ Lingui إلى `@intlayer/lingui/plugin`
 - لا يغيّر مساراتك ولا الـ providers ولا الـ layouts
 
@@ -115,19 +121,19 @@ bunx intlayer init --interactive
 ثبّت حزم Intlayer ومحول التوافق:
 
 ```bash packageManager="npm"
-npm install intlayer react-intlayer @intlayer/lingui @intlayer/sync-po-plugin
+npm install intlayer react-intlayer @intlayer/lingui
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer react-intlayer @intlayer/lingui @intlayer/sync-po-plugin
+pnpm add intlayer react-intlayer @intlayer/lingui
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer react-intlayer @intlayer/lingui @intlayer/sync-po-plugin
+yarn add intlayer react-intlayer @intlayer/lingui
 ```
 
 ```bash packageManager="bun"
-bun add intlayer react-intlayer @intlayer/lingui @intlayer/sync-po-plugin
+bun add intlayer react-intlayer @intlayer/lingui
 ```
 
 > أبقِ `@lingui/core` و`@lingui/react` وإضافة الماكرو (`@lingui/babel-plugin-lingui-macro` أو `@lingui/swc-plugin`) مثبّتة. تستمر الماكروهات في العمل، وتوفر حزم Lingui أنواع TypeScript.
@@ -135,22 +141,22 @@ bun add intlayer react-intlayer @intlayer/lingui @intlayer/sync-po-plugin
 </Step>
 <Step number={3} title="إعداد Intlayer">
 
-يقرأ Intlayer كتالوجات Lingui بوصفها مصدر الحقيقة. مع البنية الافتراضية لـ Lingui (`src/locales/{locale}/messages.po`)، وجّه إضافة `syncPO` إليها:
+يقرأ Intlayer كتالوجات Lingui كمصدر للحقيقة. مع التخطيط الافتراضي لـ Lingui (`src/locales/{locale}/messages.po`)، وجّه قاعدة محتوى إليها:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncPO } from "@intlayer/sync-po-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncPO({
+  content: [
+    {
+      format: "lingui",
       // ./src/locales/en/messages.po → dictionary `messages`
-      source: ({ key, locale }) => `./src/locales/${locale}/${key}.po`,
-    }),
+      content: ({ key, locale }) => `./src/locales/${locale}/${key}.po`,
+    },
   ],
 };
 
@@ -159,18 +165,14 @@ export default config;
 
 <Accordion header="استخدام كتالوجات JSON">
 
-مع `@lingui/format-json`، استخدم `syncJSON` بتنسيق ICU:
+مع `@lingui/format-json`، وجّه القاعدة إلى ملفات JSON:
 
 ```typescript fileName="intlayer.config.ts"
-import { syncJSON } from "@intlayer/sync-json-plugin";
-
 // ...
-plugins: [
-  syncJSON({
-    format: "icu",
-    source: ({ key, locale }) => `./src/locales/${locale}/${key}.json`,
-  }),
-],
+content: {
+  format: "lingui",
+  content: ({ key, locale }) => `./src/locales/${locale}/${key}.json`,
+},
 ```
 
 </Accordion>
@@ -198,6 +200,25 @@ export default defineConfig({
 ```
 
 > أبقِ إضافة الماكرو داخل إضافة React (Babel أو `@lingui/swc-plugin`)، حتى تُصرَّف الماكروهات إلى استدعاءات `i18n._()` قبل أن يحلّها Intlayer.
+
+لا يحتوي `@vitejs/plugin-react` 6 (Vite 8) على خيار `babel`. شغّل إضافة الماكرو عبر `@rolldown/plugin-babel` بدلًا من ذلك:
+
+```typescript fileName="vite.config.ts"
+import babel from "@rolldown/plugin-babel";
+import react from "@vitejs/plugin-react";
+import { defineConfig } from "vite";
+import { lingui } from "@intlayer/lingui/plugin";
+
+export default defineConfig({
+  plugins: [
+    react(),
+    babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] }),
+    lingui(),
+  ],
+});
+```
+
+> تقرأ إضافة الماكرو الملف `lingui.config.js` وتفشل بدونه: احتفظ بهذا الملف، حتى لو لم تعد بحاجة إلى `lingui extract` و`lingui compile`.
 
 </Step>
 </Steps>
@@ -330,7 +351,7 @@ bun x intlayer fill
 ## Go Further
 
 - [Lingui compat adapter](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compat/lingui.md)
-- [إضافة sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/plugins/sync-po.md)
+- [قواعد المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md)
 - [Intlayer مع Vite وReact](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_vite+react.md)
 - [المحرر المرئي لـ Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md)
 - [Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/index.md)

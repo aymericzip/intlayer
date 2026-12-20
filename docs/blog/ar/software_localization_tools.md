@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-10
-updatedAt: 2026-12-10
+updatedAt: 2026-12-19
 priority: 8
 title: "أدوات توطين البرمجيات لتطبيقات JavaScript ‏(2027)"
 description: "أدوات التوطين التي يحتاجها تطبيق JavaScript: مكتبة i18n، واستخراج الـ strings، والترجمة بالذكاء الاصطناعي أو الآلية، وTMS أو CMS، وفحوصات CI، وتدقيق SEO."
@@ -136,7 +136,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1230s
 يخفّض فاتورة الكلمات على strings التطبيق دون إعادة كتابة.
 
 - [محوّلات التوافق](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compat/index.md)
-- [إضافة sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/plugins/sync-json.md)
+- [قواعد المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md)
 
   </Tab>
 

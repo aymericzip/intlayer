@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 9
 title: "i18n Next.js 16 dengan Lingui: Panduan Pengaturan App Router"
 description: "Siapkan Lingui di App Router Next.js 16: Server Components, makro SWC, perutean proxy, generateMetadata, hreflang, sitemap, dan robots.txt, lengkap dengan data tolok ukur (benchmark)."
@@ -1066,7 +1066,7 @@ Seperti yang ditunjukkan tabel tolok ukur, adaptor ini mengurangi ukuran runtime
 Lingui mengekstrak pesan, tetapi mengisi puluhan katalog secara manual adalah proses yang paling memakan waktu. Intlayer bersifat **gratis** dan **sumber terbuka (open source)**, dan perkakasnya bekerja berdampingan dengan Lingui:
 
 - **Terjemahkan dengan AI** menggunakan kunci API dan penyedia Anda sendiri. Lihat [pengisian otomatis (auto fill)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/autoFill.md) dan [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/index.md).
-- **Pertahankan file PO Anda** sebagai sumber kebenaran tunggal dengan [plugin sinkronisasi PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/plugins/sync-po.md).
+- **Pertahankan file PO Anda** sebagai sumber kebenaran melalui [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md).
 - **Uji terjemahan yang hilang** di CI. Lihat [menguji terjemahan Anda](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/testing.md).
 - **Audit situs Anda yang telah di-deploy** untuk memeriksa `hreflang` yang hilang, canonical yang salah, dan kebocoran lokal dengan [perintah scan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/scan.md).
 

@@ -124,7 +124,7 @@ export const updateFlagRules = async (
       await flagService.updateFlagRules(
         context.scope,
         request.params.flagKey,
-        request.body.rules,
+        request.body.rules as flagService.FlagRuleInput[],
         context.session.user.id
       )
     );

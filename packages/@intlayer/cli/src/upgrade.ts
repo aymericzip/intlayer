@@ -3,7 +3,7 @@ import * as ANSIColors from '@intlayer/config/colors';
 import { colorizePath, logger, v } from '@intlayer/config/logger';
 import {
   initIntlayer,
-  migrateConfigFile,
+  migrateConfigFiles,
   type UpgradeIntlayerPackagesOptions,
   upgradeIntlayerPackages,
   upgradeMCPConfigs,
@@ -21,8 +21,8 @@ export type UpgradeOptions = UpgradeIntlayerPackagesOptions & {
  * Upgrades every Intlayer package of the project (framework integrations,
  * `eslint-plugin-intlayer`, `prettier-plugin-intlayer`, `intlayer-editor`,
  * `@intlayer/mcp`…) to the given dist-tag, then brings the tooling around
- * them up to date: configuration file migrated to the current keys, lint /
- * Prettier plugins installed and registered when the project lints or formats,
+ * them up to date: configuration files migrated to the current keys (every
+ * workspace of a monorepo included), lint / Prettier plugins installed and registered when the project lints or formats,
  * and MCP entries pointed at the same dist-tag.
  */
 export const upgrade = async (
@@ -36,9 +36,9 @@ export const upgrade = async (
 
   await upgradeIntlayerPackages(root, options);
 
-  if (options?.dryRun) return;
+  await migrateConfigFiles(root, { dryRun: options?.dryRun });
 
-  await migrateConfigFile(root);
+  if (options?.dryRun) return;
 
   const toolingSteps: InitStep[] = [
     ...(options?.noEslint ? [] : (['eslint'] as const)),

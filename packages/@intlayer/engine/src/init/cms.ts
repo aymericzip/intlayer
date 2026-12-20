@@ -6,12 +6,14 @@ import {
   type IntlayerConfigAiSettings,
   type RoutingMode,
   setIntlayerConfigAi,
-  setIntlayerConfigCompilerOutput,
-  setIntlayerConfigDictionaryLocale,
   setIntlayerConfigEnableProxy,
   setIntlayerConfigRoutingMode,
   setIntlayerConfigRoutingStorageOnly,
 } from './utils/configManipulation';
+import {
+  addIntlayerConfigContentRule,
+  type InitContentRule,
+} from './utils/contentRuleConfig';
 import { exists, readFileFromRoot, writeFileToRoot } from './utils/fileSystem';
 
 /**
@@ -351,13 +353,12 @@ export const setRoutingStorageOnlyInConfig = async (
 };
 
 /**
- * Sets `compiler.output` in the project's Intlayer configuration file to the
- * given `{{variable}}` path template. Returns the config file that was updated,
- * or `undefined` when none was found.
+ * Adds a content rule to the project's Intlayer configuration file. Returns
+ * the config file, or `undefined` when none was found.
  */
-export const setCompilerOutputInConfig = async (
+export const addContentRuleInConfig = async (
   rootDir: string,
-  outputTemplate: string
+  rule: InitContentRule
 ): Promise<string | undefined> => {
   const configFile = await findIntlayerConfigFile(rootDir);
 
@@ -365,43 +366,15 @@ export const setCompilerOutputInConfig = async (
 
   const extension = configFile.split('.').pop()!;
   const content = await readFileFromRoot(rootDir, configFile);
-  const updatedContent = setIntlayerConfigCompilerOutput(
-    content,
-    extension,
-    outputTemplate
-  );
+  const updatedContent = addIntlayerConfigContentRule(content, extension, rule);
 
   if (updatedContent !== content) {
     await writeFileToRoot(rootDir, configFile, updatedContent);
     logger(
-      `${v} Set ${colorize(`compiler.output = '${outputTemplate}'`, ANSIColors.GREY_LIGHT)} in ${colorizePath(configFile)}`
+      `${v} Added the content rule ${colorize(JSON.stringify(rule), ANSIColors.GREY_LIGHT)} to ${colorizePath(configFile)}`
     );
-  }
-
-  return configFile;
-};
-
-/**
- * Sets `dictionary.locale` to the default locale in the project's Intlayer
- * configuration file. Returns the config file that was updated, or `undefined`
- * when none was found.
- */
-export const setDictionaryLocaleInConfig = async (
-  rootDir: string
-): Promise<string | undefined> => {
-  const configFile = await findIntlayerConfigFile(rootDir);
-
-  if (!configFile) return undefined;
-
-  const extension = configFile.split('.').pop()!;
-  const content = await readFileFromRoot(rootDir, configFile);
-  const updatedContent = setIntlayerConfigDictionaryLocale(content, extension);
-
-  if (updatedContent !== content) {
-    await writeFileToRoot(rootDir, configFile, updatedContent);
-    logger(
-      `${v} Set ${colorize('dictionary.locale', ANSIColors.GREY_LIGHT)} to the default locale in ${colorizePath(configFile)}`
-    );
+  } else {
+    logger(`${v} ${colorizePath(configFile)} already has this content rule`);
   }
 
   return configFile;

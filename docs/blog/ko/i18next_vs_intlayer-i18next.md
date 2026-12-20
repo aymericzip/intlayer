@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 8
 title: "i18next vs @intlayer/i18next: 동일한 API, 완전히 다른 번들 크기"
 description: "React 또는 Next.js 앱이 i18next 호출을 유지한 채 @intlayer/i18next 어댑터로 제공됩니다. 페이지별 JavaScript, 컴포넌트 크기, 누출을 측정했습니다."
@@ -48,7 +48,7 @@ author: aymericzip
 어댑터는 기존 API를 그대로 보존하면서 전역 인스턴스 구조를 제거합니다.
 
 1. **임포트 별칭(Aliasing).** `@intlayer/next-i18next/plugin`의 `createNextI18nPlugin()`(또는 `withI18next`)이 `withIntlayer`를 감싸고 Webpack / Turbopack 별칭을 추가하여, `next-i18next`, `react-i18next`, `i18next`가 각각의 `@intlayer/*` 패키지로 해석되도록 합니다. Vite 환경에서는 `@intlayer/react-i18next/plugin`의 `reactI18nextVitePlugin()`이 같은 역할을 담당합니다. 임포트 경로를 수정할 필요가 없습니다.
-2. **단일 진실 공급원(SSOT)으로서의 JSON.** `syncJSON` 플러그인이 기존의 `locales/{lng}/{ns}.json` 파일을 `format: "i18next"`로 읽어 들이고(`{{name}}`, `$t()` 중첩, `_one` / `_other`, 컨텍스트 접미사 정상 파싱), CLI나 CMS가 업데이트할 때 번역을 다시 기록합니다.
+2. **JSON을 신뢰할 수 있는 소스로.** 콘텐츠 규칙이 기존 `locales/{lng}/{ns}.json`을 `format: "i18next"`로 읽고(`{{name}}`, `$t()` 중첩, `_one` / `_other`, 컨텍스트 접미사가 올바르게 파싱됩니다), CLI나 CMS가 번역을 업데이트하면 다시 씁니다.
 3. **호출 위치 바인딩.** Intlayer 최적화 단계가 `useTranslation("about")`을 재작성하여, 활성 로케일의 `about` 딕셔너리를 직접 전달받는 호출로 변환합니다. 컴포넌트는 전역 스토어에 접근하지 않게 됩니다.
 
 ```tsx fileName="components/About.tsx"
@@ -198,11 +198,11 @@ style="border:none;"
 
 ![Theoretical content leakage by architecture](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
 
-**`@intlayer/next-i18next`의 경우**, 바인딩 대상은 딕셔너리 그 자체입니다. `syncJSON`이 각 네임스페이스 파일을 딕셔너리로 변환하고, 최적화 단계가 컴포넌트에 해당 딕셔너리만을 직결 임포트로 넘겨주므로, 번들러가 페이지별, 로케일별로 안전하게 코드를 분할할 수 있습니다.
+**`@intlayer/next-i18next`에서는** 바인딩이 곧 딕셔너리입니다. 콘텐츠 규칙이 각 namespace 파일을 딕셔너리로 바꾸고, 최적화 단계가 컴포넌트가 지정한 딕셔너리를 bundler가 추적해 페이지와 로케일별로 나눌 수 있는 import로 전달합니다.
 
 ```bash
 .
-├── intlayer.config.ts                # syncJSON({ format: "i18next", source: ... })
+├── intlayer.config.ts                # content: { format: "i18next" }
 ├── public/locales
 │   ├── en/translation.json           # 변경 없음, 여전히 원본 소스 역할
 │   └── fr/translation.json
@@ -235,14 +235,13 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-명령어가 `i18next` / `react-i18next` / `next-i18next`를 감지하여 `intlayer`, 프레임워크 패키지(`next-intlayer` 또는 `react-intlayer`), 대응하는 `@intlayer/*` 어댑터 및 `@intlayer/sync-json-plugin`을 설치하고 `intlayer.config.ts`를 기본 구성합니다. 기존 패키지는 피어 의존성 및 타입 공급을 위해 그대로 설치해 두어야 합니다.
+이 명령은 `i18next` / `react-i18next` / `next-i18next`를 감지하고 `intlayer`, 프레임워크 패키지(`next-intlayer` 또는 `react-intlayer`), 해당 `@intlayer/*` 어댑터를 설치한 뒤 `intlayer.config.ts`를 미리 채웁니다. 원래 패키지는 설치된 상태로 두세요: peer dependency이며 타입을 제공합니다.
 
 </Step>
 <Step number={2} title="로케일 파일 경로 연결">
 
 ```ts fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
@@ -253,14 +252,13 @@ const config: IntlayerConfig = {
     importMode: "dynamic",
     format: "i18next",
   },
-  plugins: [
-    syncJSON({
+  content: [
+    {
       // i18next 문법: {{name}}, $t(key), key_one / key_other, key_male
       format: "i18next",
       // 네임스페이스별 파일 구조: `useTranslation("about")` → about.json
-      source: ({ locale, key }) => `./public/locales/${locale}/${key}.json`,
-      location: "public/locales",
-    }),
+      content: ({ locale, key }) => `./public/locales/${locale}/${key}.json`,
+    },
   ],
 };
 
@@ -436,7 +434,7 @@ export default defineConfig({
 
 <Question title="로케일당 단일 translation.json을 사용하는 경우는 어떻게 되나요?">
 
-`syncJSON` 플러그인에서 `splitKeys: false`로 설정하세요. 전체 파일이 하나의 사전으로 유지되며 기본 `useTranslation()` 호출이 이에 대해 계속 확인됩니다.
+콘텐츠 규칙에 `splitKeys: false`를 설정하세요. 파일 전체가 하나의 딕셔너리로 유지되고, 인자 없는 `useTranslation()`도 계속 그 딕셔너리에서 해석됩니다.
 
 </Question>
 
@@ -448,7 +446,7 @@ export default defineConfig({
 
 <Question title="번역가가 현재 작업 방식을 유지할 수 있나요?">
 
-네. `locales/{lng}/{ns}.json`이 단일 진실 공급원으로 유지됩니다. `syncJSON`이 i18next 문법으로 이를 읽고 CLI 또는 CMS가 업데이트할 때 번역을 다시 기록합니다.
+네. `locales/{lng}/{ns}.json`은 계속 신뢰할 수 있는 소스입니다: 콘텐츠 규칙이 i18next 방언으로 읽고, CLI나 CMS가 번역을 업데이트하면 다시 씁니다.
 
 </Question>
 

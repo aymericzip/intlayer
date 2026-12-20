@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-09-22
+updatedAt: 2026-12-19
 priority: 8
 title: "vue-i18n vs @intlayer/vue-i18n: API yang Sama, Bundle Berbeda"
 description: "Aplikasi Vue 3 tetap memakai panggilan vue-i18n yang dilayani adaptor @intlayer/vue-i18n. JavaScript per halaman, ukuran runtime dan komponen, serta kebocoran diukur."
@@ -43,7 +43,7 @@ Artikel ini mengukur pertukaran tersebut pada aplikasi Vite + Vue 3 yang sama, d
 `@intlayer/vue-i18n` mempertahankan API dan mengganti hierarki tersebut:
 
 1. **Import aliasing.** `vueI18nVitePlugin()` dari `@intlayer/vue-i18n/plugin` membungkus `vite-intlayer` dan menambahkan `resolve.alias` sehingga `vue-i18n` diselesaikan ke `@intlayer/vue-i18n`. Tidak ada impor yang diganti namanya.
-2. **JSON sebagai sumber kebenaran.** Plugin `syncJSON` membaca `locales/{locale}.json` Anda yang sudah ada dengan `format: "vue-i18n"` (sehingga interpolasi daftar `{name}`, `{0}` dan bentuk jamak `"car | cars"` diurai dengan benar) dan menulis kembali terjemahan saat CLI atau CMS memperbaruinya.
+2. **JSON sebagai sumber kebenaran.** Sebuah aturan konten membaca `locales/{locale}.json` yang sudah ada dengan `format: "vue-i18n"` (sehingga `{name}`, interpolasi list `{0}`, dan plural pipe `"car | cars"` di-parse dengan benar), dan menulis kembali terjemahan saat CLI atau CMS memperbaruinya.
 3. **Pengikatan call-site.** Tahap optimalisasi Intlayer menulis ulang lokasi pemanggilan `useI18n()` sehingga komponen menerima kamus yang disebutkan oleh kuncinya, dalam lokal aktif, sebagai impor yang dapat dilacak dan dipecah oleh bundler.
 
 ```vue fileName="src/components/Footer.vue"
@@ -164,11 +164,11 @@ Tidak ada apa pun di `src/components/` yang berubah, jadi keuntungan berasal dar
         └── Footer.vue             # useI18n(); t("footer.github")
 ```
 
-**Dengan `@intlayer/vue-i18n`**, pengikatannya adalah kamus. `syncJSON` mengubah setiap kunci tingkat atas `en.json` menjadi kamus; tahap pengoptimalan memberikan komponen kamus yang disebutkan kuncinya, sebagai impor yang dilacak dan dipecah bundler per halaman.
+**Dengan `@intlayer/vue-i18n`** binding-nya adalah kamus. Aturan konten mengubah setiap kunci tingkat atas `en.json` menjadi kamus; langkah optimisasi memberikan kepada komponen kamus-kamus yang disebut oleh kuncinya, sebagai import yang ditelusuri dan dipecah oleh bundler per halaman.
 
 ```bash
 .
-├── intlayer.config.ts             # syncJSON({ format: "vue-i18n", source: ... })
+├── intlayer.config.ts             # content: { format: "vue-i18n" }
 ├── locales
 │   ├── en.json                    # tidak berubah, tetap menjadi sumber kebenaran
 │   └── fr.json
@@ -203,14 +203,13 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-Perintah ini mendeteksi `vue-i18n`, memasang `intlayer`, `vue-intlayer`, `@intlayer/vue-i18n`, dan `@intlayer/sync-json-plugin`, serta mengisi `intlayer.config.ts`. Tetap pasang `vue-i18n`: ini adalah dependensi sejawat dan menyediakan tipenya.
+Perintah ini mendeteksi `vue-i18n`, menginstal `intlayer`, `vue-intlayer`, dan `@intlayer/vue-i18n`, lalu mengisi `intlayer.config.ts` terlebih dahulu. Biarkan `vue-i18n` tetap terinstal: ini adalah peer dependency dan menyediakan types.
 
 </Step>
 <Step number={2} title="Arahkan Intlayer ke berkas lokal Anda">
 
 ```ts fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
@@ -222,13 +221,12 @@ const config: IntlayerConfig = {
     importMode: "dynamic",
     format: "vue-i18n",
   },
-  plugins: [
-    syncJSON({
+  content: [
+    {
       // dialek vue-i18n: {name}, {0}, "car | cars"
       format: "vue-i18n",
-      source: ({ locale }) => `./locales/${locale}.json`,
-      location: "locales",
-    }),
+      content: ({ locale }) => `./locales/${locale}.json`,
+    },
   ],
 };
 

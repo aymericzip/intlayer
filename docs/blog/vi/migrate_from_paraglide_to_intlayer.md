@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-04
+updatedAt: 2026-12-19
 priority: 8
 title: "GT tiếp quản Paraglide: có nên chuyển sang Intlayer vào năm 2027?"
 description: "Paraglide JS đã về với General Translation. Nếu bạn chọn Paraglide vì bundle nhỏ, hãy xem cách đưa thông báo trở lại component, để trình biên dịch Intlayer trích xuất nội dung và chỉ tải ngôn ngữ hiện tại."
@@ -196,9 +196,14 @@ const config: IntlayerConfig = {
   },
   compiler: {
     enabled: true,
-    // Ghi nội dung trích xuất bên cạnh từng component
-    output: ({ fileName, extension }) => `./${fileName}${extension}`,
   },
+  content: [
+    // Ghi nội dung trích xuất bên cạnh từng component
+    {
+      code: "**/*",
+      content: ({ fileName, extension }) => `./${fileName}${extension}`,
+    },
+  ],
 };
 
 export default config;
@@ -408,9 +413,9 @@ Có. General Translation cho biết Paraglide vẫn miễn phí theo giấy phé
 
 <Question title="Tôi có thể giữ nguyên các tệp messages/*.json không?">
 
-Một phần. [Plugin syncJSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/plugins/sync-json.md) với `format: "icu"` có thể đọc `messages/{locale}.json` như từ điển Intlayer. Các thông báo đơn giản có `{param}` dùng được ngay. Biến thể số nhiều của Paraglide có cấu trúc khác nên phải viết lại bằng [`plural()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/plurial.md). Việc giữ một từ điển lớn cũng làm mất khả năng chia nội dung theo trang.
+Một phần. Một [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md) với `format: "icu"` đọc `messages/{locale}.json` thành dictionary Intlayer, và các thông điệp `{param}` đơn giản hoạt động nguyên trạng. Các biến thể số nhiều của Paraglide có cấu trúc khác và cần được viết lại bằng [`plural()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/plurial.md). Bạn cũng sẽ giữ một dictionary lớn, nên mất khả năng tách theo trang.
 
-- [Đồng bộ JSON (cầu nối i18n) - Đồng bộ JSON với hỗ trợ ICU / i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/plugins/sync-json.md)
+- [Content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md)
 - [Nội dung số nhiều / Số nhiều trong Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/plurial.md)
 
 </Question>

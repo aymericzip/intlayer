@@ -51,11 +51,9 @@ const componentPath = join(baseDir, 'src', 'Home.tsx');
 
 const configuration = {
   internationalization: { locales: ['en', 'fr'], defaultLocale: 'en' },
-  content: { fileExtensions: ['.content.json'] },
-  compiler: {
-    output: ({ fileName }: { fileName: string }) =>
-      `./${fileName}.content.json`,
-  },
+  content: [{ code: 'src/**', content: './{{fileName}}.content.json' }],
+  build: { excludedPath: [] },
+  log: { mode: 'disabled' },
   system: {
     baseDir,
     dictionariesDir,
@@ -185,10 +183,12 @@ describe('writeExtractedContent', () => {
 describe('writeExtractedContent with a per-locale output', () => {
   const perLocaleConfiguration = {
     ...configuration,
-    compiler: {
-      output: ({ fileName, locale }: { fileName: string; locale: string }) =>
-        `/locales/${locale}/${fileName}.content.json`,
-    },
+    content: [
+      {
+        code: 'src/**',
+        content: '/locales/{{locale}}/{{fileName}}.content.json',
+      },
+    ],
   } as unknown as IntlayerConfig;
 
   const englishPath = join(baseDir, 'locales', 'en', 'home.content.json');
@@ -283,16 +283,16 @@ describe('writeExtractedContent with a per-locale output', () => {
 });
 
 describe('writeExtractedContent in a message format', () => {
-  const englishPath = join(baseDir, 'locales', 'en', 'home.json');
-  const messageConfiguration = (overrides: object = {}) =>
-    ({
-      ...configuration,
-      dictionary: { format: 'i18next' },
-      compiler: {
-        output: '/locales/{{locale}}/{{fileName}}.json',
-        ...overrides,
+  const messageConfiguration = {
+    ...configuration,
+    content: [
+      {
+        code: 'src/**',
+        content: '/locales/{{locale}}/{{fileName}}.content.json',
+        format: 'i18next',
       },
-    }) as unknown as IntlayerConfig;
+    ],
+  } as unknown as IntlayerConfig;
 
   beforeEach(() => {
     mkdirSync(join(baseDir, 'src'), { recursive: true });
@@ -320,7 +320,7 @@ describe('writeExtractedContent in a message format', () => {
       { title: 'Hello', greeting: 'Hi {{name}}' },
       'home',
       componentPath,
-      messageConfiguration()
+      messageConfiguration
     );
 
     expect(writeContentDeclarationMock.mock.calls[0]?.[0]).toMatchObject({
@@ -334,31 +334,6 @@ describe('writeExtractedContent in a message format', () => {
         greeting: { nodeType: 'insertion', insertion: 'Hi {{name}}' },
       },
     });
-  });
-
-  it('keeps the translations a file already holds', async () => {
-    mkdirSync(join(englishPath, '..'), { recursive: true });
-    writeFileSync(englishPath, '{}');
-    // No metadata: the file is the content, in the format of the project
-    loadContentDeclarationMock.mockResolvedValue({
-      title: 'Hello',
-      greeting: 'Hi {{name}}',
-    });
-
-    const { dictionaryToBuild } = await writeExtractedContent(
-      { farewell: 'Bye' },
-      'home',
-      componentPath,
-      messageConfiguration({ noMetadata: true }),
-      { prune: false }
-    );
-
-    expect(writeContentDeclarationMock.mock.calls[0]?.[0]).toMatchObject({
-      content: { title: 'Hello', greeting: 'Hi {{name}}', farewell: 'Bye' },
-    });
-    // Nothing leaks next to `content`
-    expect(dictionaryToBuild).not.toHaveProperty('title');
-    expect(dictionaryToBuild?.key).toBe('home');
   });
 });
 

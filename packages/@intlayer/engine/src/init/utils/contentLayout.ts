@@ -1,3 +1,4 @@
+import type { InitContentRule } from './contentRuleConfig';
 import type { CompatSyncConfig } from './packageManager';
 
 /**
@@ -6,10 +7,8 @@ import type { CompatSyncConfig } from './packageManager';
  *   every locale in the same file.
  * - `per-locale` — `./{fileName}.{locale}.content.{ts,json}` next to the
  *   component, one file per locale.
- * - `centralized` — a single `/locales/{locale}.{json,po}` catalog per locale,
- *   synced through a sync plugin.
- * - `namespaces` — `/locales/{locale}/{namespace}.{json,po}` catalogs, synced
- *   through a sync plugin.
+ * - `centralized` — a single `/locales/{locale}.{json,po}` catalog per locale.
+ * - `namespaces` — `/locales/{locale}/{namespace}.{json,po}` catalogs.
  */
 export type ContentLayout =
   | 'multilingual'
@@ -22,7 +21,7 @@ export type ContentFormat = 'ts' | 'json' | 'po';
 
 /**
  * Message syntax of a JSON catalog (plurals, interpolation…), written to the
- * syncJSON `format` option. Ordered as offered, the first one being the default.
+ * `format` of the content rule. Ordered as offered, the first one being the default.
  */
 export const CATALOG_MESSAGE_FORMATS = [
   'icu',
@@ -47,11 +46,12 @@ export const CONTENT_FORMATS_BY_LAYOUT: Record<
 
 /** Configuration changes implied by a content layout. */
 export type ContentLayoutSetup = {
-  /** `compiler.output` template, for layouts based on `.content` files. */
-  compilerOutput?: string;
-  /** Whether `dictionary.locale` must be set (per-locale declarations). */
-  isPerLocale: boolean;
-  /** Sync plugin to register, for layouts based on plain catalogs. */
+  /**
+   * Content rule of the components, for layouts based on `.content` files.
+   * Absent when the fallback rule already writes there.
+   */
+  contentRule?: InitContentRule;
+  /** Catalogs to read, for layouts based on plain catalogs. */
   syncConfig?: CompatSyncConfig;
 };
 
@@ -71,18 +71,24 @@ export const getContentLayoutSetup = (
 
   switch (layout) {
     case 'multilingual':
-      return {
-        compilerOutput: `./{{fileName}}.content.${resolvedFormat}`,
-        isPerLocale: false,
-      };
+      // The fallback rule writes `.content.ts` in a TypeScript project
+      return resolvedFormat === 'ts'
+        ? {}
+        : {
+            contentRule: {
+              code: '**/*',
+              content: `./{{fileName}}.content.${resolvedFormat}`,
+            },
+          };
     case 'per-locale':
       return {
-        compilerOutput: `./{{fileName}}.{{locale}}.content.${resolvedFormat}`,
-        isPerLocale: true,
+        contentRule: {
+          code: '**/*',
+          content: `./{{fileName}}.{{locale}}.content.${resolvedFormat}`,
+        },
       };
     case 'centralized':
       return {
-        isPerLocale: false,
         syncConfig: {
           plugin: resolvedFormat === 'po' ? 'po' : 'json',
           format: messageFormat,
@@ -93,7 +99,6 @@ export const getContentLayoutSetup = (
       };
     case 'namespaces':
       return {
-        isPerLocale: false,
         syncConfig: {
           plugin: resolvedFormat === 'po' ? 'po' : 'json',
           format: messageFormat,

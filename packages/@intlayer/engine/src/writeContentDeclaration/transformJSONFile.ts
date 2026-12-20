@@ -164,8 +164,7 @@ const updateObjectLiteral = (node: any, data: Record<string, any>) => {
 
 export const transformJSONFile = (
   fileContent: string,
-  dictionary: Dictionary,
-  noMetadata?: boolean
+  dictionary: Dictionary
 ): string => {
   // Wrap content to create valid syntax for the parser
   const wrappedContent = `const _config = ${fileContent.trim() || '{}'};`;
@@ -175,11 +174,7 @@ export const transformJSONFile = (
     ast = recast.parse(wrappedContent);
   } catch {
     // Fallback if parsing failed
-    return JSON.stringify(
-      noMetadata ? dictionary.content : dictionary,
-      null,
-      2
-    );
+    return JSON.stringify(dictionary, null, 2);
   }
 
   // Navigate the AST to locate the object literal initialized to `_config`
@@ -195,47 +190,12 @@ export const transformJSONFile = (
     objectLiteral = declaration.declarations[0].init;
   }
 
-  if (noMetadata) {
-    const metadataProperties = [
-      'id',
-      'locale',
-      'filled',
-      'fill',
-      'title',
-      'description',
-      'tags',
-      'version',
-      'priority',
-      'contentAutoTransformation',
-      'componentFilePath',
-      '$schema',
-    ];
-
-    // Mutate the array backwards instead of using .filter() to prevent layout invalidation
-    for (let i = objectLiteral.properties.length - 1; i >= 0; i--) {
-      const prop = objectLiteral.properties[i];
-      if (n.Property.check(prop) || n.ObjectProperty.check(prop)) {
-        let propName = '';
-        if (n.Identifier.check(prop.key)) propName = prop.key.name;
-        else if (n.StringLiteral.check(prop.key)) propName = prop.key.value;
-        else if (n.Literal.check(prop.key)) propName = String(prop.key.value);
-
-        if (['key', 'content', ...metadataProperties].includes(propName)) {
-          objectLiteral.properties.splice(i, 1);
-        }
-      }
-    }
-  }
-
   const content = restoreHTMLEntities(dictionary.content, ast);
 
   // Update the AST in place
-  updateObjectLiteral(
-    objectLiteral,
-    noMetadata ? (content as Record<string, any>) : { ...dictionary, content }
-  );
+  updateObjectLiteral(objectLiteral, { ...dictionary, content });
 
-  if (!noMetadata && dictionary.metadata !== undefined) {
+  if (dictionary.metadata !== undefined) {
     removeMissingProperties(
       getMatchingProperty(objectLiteral, 'metadata')?.value,
       dictionary.metadata

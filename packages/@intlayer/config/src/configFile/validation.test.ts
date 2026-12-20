@@ -207,4 +207,85 @@ describe('Configuration Validation', () => {
     ]);
     expect(issues[0]?.message).toContain('npx intlayer config migrate');
   });
+
+  describe('content rules', () => {
+    it('should accept one rule or a list of rules', async () => {
+      expect(
+        await validateConfiguration({ content: { format: 'next-intl' } })
+      ).toEqual([]);
+      expect(
+        await validateConfiguration({
+          content: [
+            {},
+            {
+              code: ['src/**/*.tsx', '!src/admin/**'],
+              content: ({ fileName }: { fileName: string }) =>
+                `./${fileName}.content.ts`,
+              fill: { en: false, fr: './{{fileName}}.fr.content.ts' },
+              key: 'shop-{{key}}',
+              priority: 1,
+              readOnly: true,
+            },
+            { content: '/src/**/*.content.*' },
+            {
+              content: {
+                list: async () => [],
+                read: async () => undefined,
+                write: async () => {},
+              },
+            },
+          ],
+        })
+      ).toEqual([]);
+    });
+
+    it('should name the unknown fields and formats', async () => {
+      const issues = await validateConfiguration({
+        content: [{ output: './x.json' }, { format: 'gettext' }],
+      });
+
+      expect(issues.map(({ path }) => path)).toEqual([
+        'content.0.output',
+        'content.1.format',
+      ]);
+      expect(JSON.stringify(issues)).toContain('fields of a content rule');
+      expect(JSON.stringify(issues)).toContain('next-intl');
+    });
+
+    it('should require a path for a format naming a syntax only', async () => {
+      const [issue] = await validateConfiguration({
+        content: [{ format: 'icu' }],
+      });
+
+      expect(issue?.message).toContain('has no default path');
+    });
+
+    it('should refuse a glob as a destination', async () => {
+      const [issue] = await validateConfiguration({
+        content: [{ code: 'src/**', content: '/src/**/*.content.ts' }],
+      });
+
+      expect(issue?.message).toContain('cannot be a destination');
+    });
+
+    it('should tell what replaces each v9 option', async () => {
+      const issues = await validateConfiguration({
+        content: { contentDir: ['src'], codeDir: ['src'], watch: false },
+        compiler: { output: './x.ts', noMetadata: true },
+        dictionary: { fill: false },
+      });
+
+      expect(issues.map(({ path }) => path).toSorted()).toEqual([
+        'compiler.noMetadata',
+        'compiler.output',
+        'content.0.codeDir',
+        'content.0.contentDir',
+        'content.0.watch',
+        'dictionary.fill',
+      ]);
+      for (const { message } of issues) {
+        expect(message).toContain('npx intlayer config migrate');
+      }
+    });
+  });
 });

@@ -23,6 +23,9 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-19
+    changes: "Choose where extracted content goes with content rules. `compiler.output`, `compiler.noMetadata` and `compiler.dictionaryKeyPrefix` are replaced. Extraction works without an output path, and into next-intl, i18next, vue-i18n, react-intl or Lingui message files"
+  - version: 10.0.0
+    date: 2026-12-19
     changes: 'Extract Angular templates and Vue Pug templates, skip `translate="no"`, parse Flow files, add `intlayer extract --check`'
   - version: 9.11.0
     date: 2026-12-09
@@ -90,7 +93,7 @@ As an alternative, to automate your i18n process while keeping full control of y
 
 ## Usage
 
-> The quickest way to wire the compiler in is `npx intlayer init --interactive`: when it asks how you declare your content, pick a `.content` file layout (multilingual or per-locale) and it sets `compiler.output` for you. See the [`init` command reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/init.md). On Next.js and Vite, the compiler activates automatically once `compiler.enabled` is set and a `compiler.output` path is configured.
+> The quickest way to wire the compiler in is `npx intlayer init --interactive`: when it asks how you declare your content, pick a layout and it writes the matching content rule. See the [`init` command reference](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/init.md). On Next.js and Vite, the compiler activates once `compiler.enabled` is set. Without any rule, extracted content goes to `./{{fileName}}.content.ts` next to each component.
 
 <Tabs>
  <Tab value='vite'>
@@ -107,7 +110,7 @@ npm install vite-intlayer
 
 #### Configuration
 
-The `intlayer()` plugin already includes the compiler. It activates automatically once `compiler.enabled` is set and a `compiler.output` path is configured in your `intlayer.config.ts` (see [Custom config](#custom-config) below):
+The `intlayer()` plugin already includes the compiler. It activates once `compiler.enabled` is set in your `intlayer.config.ts` (see [Custom config](#custom-config) below):
 
 ```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
@@ -207,58 +210,34 @@ This configuration ensures that content declared in your components is automatic
 
 ### Custom config
 
-To customize the compiler behavior, you can update the `intlayer.config.ts` file in the root of your project.
+To customize the compiler behavior, update the `intlayer.config.ts` file at the root of your project. Where the content of each component goes, its dictionary key and the target format are set by [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md). Run `npx intlayer config explain <component>` to see the rule applied to a component.
 
-````ts fileName="intlayer.config.ts"
+```ts fileName="intlayer.config.ts"
 import { type IntlayerConfig, Locales } from "intlayer";
 
 const config: IntlayerConfig = {
+  /**
+   * Where extracted content is written: the most precise `code` glob wins.
+   * Without a rule, `./{{fileName}}.content.ts` next to each component.
+   */
+  content: [
+    {
+      code: "src/**/*.tsx",
+      content: ({ fileName }) => `./${fileName}.content.ts`,
+    },
+    {
+      // Pages go to next-intl message files, one key per component
+      code: "src/app/**/*.tsx",
+      format: "next-intl",
+    },
+  ],
+
   compiler: {
     /**
      * Indicates if the compiler should be enabled.
      * Set to 'build-only' to skip the compiler during development and speed up start times.
      */
     enabled: true,
-
-    /**
-     * Defines the output files path. Replaces `outputDir`.
-     *
-     * - `./` paths are resolved relative to the component directory.
-     * - `/` paths are resolved relative to the project root (`baseDir`).
-     *
-     * - Including the `{{locale}}` variable in the path will trigger the generation of separate dictionaries per locale.
-     *
-     * Example:
-     * ```ts
-     * {
-     *   // Create Multilingual .content.ts files close to the component
-     *   output: ({ fileName, extension }) => `./${fileName}${extension}`,
-     *
-     *   // output: './{{fileName}}{{extension}}', // Equivalent using template string
-     * }
-     * ```
-     *
-     * ```ts
-     * {
-     *   // Create centralize per-locale JSON at the root of the project
-     *   output: ({ key, locale }) => `/locales/${locale}/${key}.content.json`,
-     *
-     *   // output: '/locales/{{locale}}/{{key}}.content.json', // Equivalent using template string
-     * }
-     * ```
-     *
-     * Variable list:
-     *   - `fileName`: The name of the file.
-     *   - `key`: The key of the content.
-     *   - `locale`: The locale of the content.
-     *   - `extension`: The extension of the file.
-     *   - `componentFileName`: The name of the component file.
-     *   - `componentExtension`: The extension of the component file.
-     *   - `format`: The format of the dictionary.
-     *   - `componentFormat`: The format of the component dictionary.
-     *   - `componentDirPath`: The directory path of the component.
-     */
-    output: ({ fileName, extension }) => `./${fileName}${extension}`,
 
     /**
      * Indicates if the components should be saved after being transformed.
@@ -268,18 +247,6 @@ const config: IntlayerConfig = {
      * - If `false`, the compiler will inject the `useIntlayer()` function call into the code in the build output only, and keep the base codebase intact. The transformation will be done only in memory.
      */
     saveComponents: false,
-
-    /**
-     * Inset only content into the generated file. Useful for per-locale i18next or ICU MessageFormat JSON outputs.
-     *
-     * - `output: ({ locale, key }) => `./locale/${locale}/${key}.json`,`
-     */
-    noMetadata: false,
-
-    /**
-     * Dictionary key prefix
-     */
-    dictionaryKeyPrefix: "", // Add an optional prefix for the extracted dictionary keys
 
     /**
      * Attributes extracted on every element, on top of the built-in
@@ -301,7 +268,7 @@ const config: IntlayerConfig = {
 };
 
 export default config;
-````
+```
 
 ### Compiler Configuration Reference
 
@@ -311,51 +278,6 @@ The following properties can be configured in the `compiler` block of your `intl
   - _Type_: `boolean | 'build-only'`
   - _Default_: `true`
   - _Description_: Indicates if the compiler should be enabled.
-
-- **dictionaryKeyPrefix**:
-  - _Type_: `string`
-  - _Default_: `''`
-  - _Description_: Prefix for the extracted dictionary keys.
-
-- **transformPattern**:
-  - _Type_: `string | string[]`
-  - _Default_: `['**/*.{js,ts,mjs,cjs,jsx,tsx,vue,svelte}', '!**/node_modules/**']`
-  - _Description_: (Deprecated: use `build.traversePattern` instead) Patterns to traverse the code to optimize.
-
-- **excludePattern**:
-  - _Type_: `string | string[]`
-  - _Default_: `['**/node_modules/**']`
-  - _Description_: (Deprecated: use `build.traversePattern` instead) Patterns to exclude from the optimization.
-
-- **output**:
-  - _Type_: `FilePathPattern`
-  - _Default_: `({ key }) => 'compiler/${key}.content.json'`
-  - _Description_: Defines the output files path. Replaces `outputDir`. Handles dynamic variables like `{{locale}}`, `{{key}}`, `{{fileName}}`, `{{extension}}`, `{{format}}`, `{{dirPath}}`, `{{componentFileName}}`, `{{componentExtension}}`, `{{componentFormat}}`. Can be set as a string using `'my/{{var}}/path'` format, or as a function.
-  - _Note_: `./**/*` Path are resolved relatively to the component. `/**/*` path are resolved relatively to the Intlayer `baseDir`.
-  - _Note_: If locale is set in the path, it will generate per-locale dictionaries.
-  - _Example_: `output: ({ locale, key }) => 'compiler/${locale}/${key}.json'`
-
-- **noMetadata**:
-  - _Type_: `boolean`
-  - _Default_: `false`
-  - _Description_: Indicates if the metadata should be saved in the file. If true, the compiler will not save the metadata of the dictionaries (key, content wrapper). Useful for per-locale i18next or ICU MessageFormat JSON outputs.
-  - _Note_: Useful if used with `loadJSON` plugin.
-  - _Example_:
-    If `true`:
-    ```json
-    {
-      "key": "value"
-    }
-    ```
-    If `false`:
-    ```json
-    {
-      "key": "value",
-      "content": {
-        "key": "value"
-      }
-    }
-    ```
 
 - **saveComponents**:
   - _Type_: `boolean`

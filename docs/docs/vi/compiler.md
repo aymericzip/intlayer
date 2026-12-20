@@ -23,6 +23,9 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-19
+    changes: "Chọn nơi chứa nội dung trích xuất bằng content rules. `compiler.output`, `compiler.noMetadata` và `compiler.dictionaryKeyPrefix` đã được thay thế. Việc trích xuất hoạt động không cần output path, và cả vào các file thông điệp next-intl, i18next, vue-i18n, react-intl hoặc Lingui"
+  - version: 10.0.0
+    date: 2026-12-19
     changes: 'Trích xuất template Angular và template Pug của Vue, bỏ qua `translate="no"`, phân tích file Flow, thêm `intlayer extract --check`'
   - version: 9.11.0
     date: 2026-12-09
@@ -91,7 +94,7 @@ Như một giải pháp thay thế, để tự động hóa quy trình i18n củ
 
 ## Cách sử dụng
 
-> Cách nhanh nhất để kết nối compiler là `npx intlayer init --interactive`: khi lệnh hỏi bạn khai báo nội dung ra sao, hãy chọn cách tổ chức với các tệp `.content` (đa ngôn ngữ hoặc theo từng locale) và lệnh sẽ thiết lập `compiler.output` cho bạn. Xem [tài liệu tham khảo lệnh `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/init.md). Trên Next.js và Vite, compiler tự động bật khi `compiler.enabled` được đặt và đường dẫn `compiler.output` được cấu hình.
+> Cách nhanh nhất để kết nối compiler là `npx intlayer init --interactive`: khi được hỏi bạn khai báo nội dung như thế nào, hãy chọn một layout và lệnh sẽ ghi content rule tương ứng. Xem [tài liệu tham khảo lệnh `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/init.md). Trong Next.js và Vite, compiler hoạt động ngay khi `compiler.enabled` được đặt. Khi không có rule, nội dung trích xuất được ghi vào `./{{fileName}}.content.ts` cạnh mỗi component.
 
 <Tabs>
  <Tab value='vite'>
@@ -108,7 +111,7 @@ npm install vite-intlayer
 
 #### Cấu hình
 
-Cập nhật file `vite.config.ts` của bạn để bao gồm plugin `intlayerCompiler`:
+Plugin `intlayer()` đã bao gồm compiler. Compiler hoạt động ngay khi `compiler.enabled` được đặt trong `intlayer.config.ts` (xem [Cấu hình tùy chỉnh](#cau-hinh-tuy-chinh) bên dưới):
 
 ```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
@@ -208,12 +211,28 @@ Cấu hình này đảm bảo rằng nội dung được khai báo trong các co
 
 ### Cấu hình tùy chỉnh
 
-Để tùy chỉnh hành vi của trình biên dịch, bạn có thể cập nhật tệp `intlayer.config.ts` trong thư mục gốc của dự án.
+Để tùy chỉnh hành vi của compiler, cập nhật file `intlayer.config.ts` ở thư mục gốc dự án. Nơi nội dung của mỗi component được ghi, dictionary key của nó và định dạng đích được đặt bằng [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md). Chạy `npx intlayer config explain <component>` để xem rule áp dụng cho một component.
 
-````ts fileName="intlayer.config.ts"
+```ts fileName="intlayer.config.ts"
 import { type IntlayerConfig, Locales } from "intlayer";
 
 const config: IntlayerConfig = {
+  /**
+   * Nơi ghi nội dung trích xuất: glob `code` chính xác nhất sẽ thắng.
+   * Không có rule: `./{{fileName}}.content.ts` cạnh mỗi component.
+   */
+  content: [
+    {
+      code: "src/**/*.tsx",
+      content: ({ fileName }) => `./${fileName}.content.ts`,
+    },
+    {
+      // Các trang được ghi vào file thông điệp next-intl, một key cho mỗi component
+      code: "src/app/**/*.tsx",
+      format: "next-intl",
+    },
+  ],
+
   compiler: {
     /**
      * Cho biết trình biên dịch có nên được bật hay không.
@@ -222,62 +241,10 @@ const config: IntlayerConfig = {
     enabled: true,
 
     /**
-     * Xác định đường dẫn tệp đầu ra. Thay thế `outputDir`.
-     *
-     * - Các đường dẫn bắt đầu bằng `./` được giải quyết tương đối so với thư mục component.
-     * - Các đường dẫn bắt đầu bằng `/` được giải quyết tương đối so với thư mục gốc của dự án (`baseDir`).
-     *
-     * - Việc bao gồm biến `{{locale}}` trong đường dẫn sẽ cho phép tạo các từ điển được tách biệt theo ngôn ngữ.
-     *
-     * Ví dụ:
-     * ```ts
-     * {
-     *   // Tạo tệp .content.ts đa ngôn ngữ bên cạnh component
-     *   output: ({ fileName, extension }) => `./${fileName}${extension}`,
-     *
-     *   // output: './{{fileName}}{{extension}}', // Cách viết tương đương bằng template string
-     * }
-     * ```
-     *
-     * ```ts
-     * {
-     *   // Tạo tệp JSON tập trung theo ngôn ngữ trong thư mục gốc của dự án
-     *   output: ({ key, locale }) => `/locales/${locale}/${key}.content.json`,
-     *
-     *   // output: '/locales/{{locale}}/{{key}}.content.json', // Cách viết tương đương bằng template string
-     * }
-     * ```
-     *
-     * Danh sách biến:
-     *   - `fileName`: Tên tệp.
-     *   - `key`: Khóa nội dung.
-     *   - `locale`: Ngôn ngữ nội dung.
-     *   - `extension`: Phần mở rộng tệp.
-     *   - `componentFileName`: Tên tệp component.
-     *   - `componentExtension`: Phần mở rộng tệp component.
-     *   - `format`: Định dạng từ điển.
-     *   - `componentFormat`: Định dạng từ điển component.
-     *   - `componentDirPath`: Đường dẫn thư mục component.
-     */
-    output: ({ fileName, extension }) => `./${fileName}${extension}`,
-
-    /**
      * Cho biết liệu các component có nên được lưu sau khi được chuyển đổi hay không.
      * Bằng cách đó, trình biên dịch có thể được chạy một lần duy nhất để chuyển đổi ứng dụng, và sau đó nó có thể được gỡ bỏ.
      */
     saveComponents: false,
-
-    /**
-     * Chỉ chèn nội dung vào tệp đã tạo. Hữu ích cho đầu ra JSON i18next hoặc ICU MessageFormat cho mỗi ngôn ngữ.
-     *
-     * - `output: ({ locale, key }) => `./locale/${locale}/${key}.json`,`
-     */
-    noMetadata: false,
-
-    /**
-     * Tiền tố khóa từ điển
-     */
-    dictionaryKeyPrefix: "", // Thêm một tiền tố tùy chọn cho các khóa từ điển được trích xuất
 
     /**
      * Các thuộc tính được trích xuất trên mọi phần tử, ngoài các thuộc tính có sẵn
@@ -299,7 +266,7 @@ const config: IntlayerConfig = {
 };
 
 export default config;
-````
+```
 
 ### Tham khảo cấu hình trình biên dịch
 
@@ -309,51 +276,6 @@ Các thuộc tính sau có thể được cấu hình trong khối `compiler` c�
   - _Loại_: `boolean | 'build-only'`
   - _Mặc định_: `true`
   - _Mô tả_: Cho biết trình biên dịch có nên được bật hay không.
-
-- **dictionaryKeyPrefix**:
-  - _Loại_: `string`
-  - _Mặc định_: `''`
-  - _Mô tả_: Tiền tố cho các khóa từ điển được trích xuất.
-
-- **transformPattern**:
-  - _Loại_: `string | string[]`
-  - _Mặc định_: `['**/*.{js,ts,mjs,cjs,jsx,tsx,vue,svelte}', '!**/node_modules/**']`
-  - _Mô tả_: (Đã lỗi thời: hãy sử dụng `build.traversePattern` thay thế) Các mẫu để duyệt mã để tối ưu hóa.
-
-- **excludePattern**:
-  - _Loại_: `string | string[]`
-  - _Mặc định_: `['**/node_modules/**']`
-  - _Mô tả_: (Đã lỗi thời: hãy sử dụng `build.traversePattern` thay thế) Các mẫu để loại trừ khỏi quá trình tối ưu hóa.
-
-- **output**:
-  - _Loại_: `FilePathPattern`
-  - _Mặc định_: `({ key }) => 'compiler/${key}.content.json'`
-  - _Mô tả_: Xác định đường dẫn tệp đầu ra. Thay thế `outputDir`. Xử lý các biến động như `{{locale}}`, `{{key}}`, `{{fileName}}`, `{{extension}}`, `{{format}}`, `{{dirPath}}`, `{{componentFileName}}`, `{{componentExtension}}` và `{{componentFormat}}`. Có thể được đặt dưới dạng chuỗi bằng định dạng `'my/{{var}}/path'` hoặc dưới dạng hàm.
-  - _Ghi chú_: Các đường dẫn `./**/*` được giải quyết tương đối so với component. Các đường dẫn `/**/*` được giải quyết tương đối so với `baseDir` của Intlayer.
-  - _Ghi chú_: Nếu ngôn ngữ được xác định trong đường dẫn, các từ điển sẽ được tạo cho mỗi ngôn ngữ.
-  - _Ví dụ_: `output: ({ locale, key }) => 'compiler/${locale}/${key}.json'`
-
-- **noMetadata**:
-  - _Loại_: `boolean`
-  - _Mặc định_: `false`
-  - _Mô tả_: Cho biết liệu siêu dữ liệu có nên được lưu trong tệp hay không. Nếu true, trình biên dịch sẽ không lưu siêu dữ liệu của từ điển (khóa, trình bao bọc nội dung). Hữu ích cho đầu ra JSON i18next hoặc ICU MessageFormat cho mỗi ngôn ngữ.
-  - _Ghi chú_: Hữu ích nếu được sử dụng với plugin `loadJSON`.
-  - _Ví dụ_:
-    Nếu `true`:
-    ```json
-    {
-      "key": "value"
-    }
-    ```
-    Nếu `false`:
-    ```json
-    {
-      "key": "value",
-      "content": {
-        "key": "value"
-      }
-    }
-    ```
 
 - **saveComponents**:
   - _Loại_: `boolean`

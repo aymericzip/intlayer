@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 9
 title: "Lingui ile Next.js 16 i18n: App Router Kurulum Kılavuzu"
 description: "Next.js 16 App Router'da Lingui kurulumu: Server Components, SWC makroları, proxy yönlendirme, generateMetadata, hreflang, sitemap ve robots.txt, benchmark verileriyle."
@@ -1063,7 +1063,7 @@ Benchmark tablosunun gösterdiği gibi, bağdaştırıcı çalışma zamanını 
 Lingui mesajları çıkarır, ancak düzinelerce kataloğu elle doldurmak en çok zaman alan kısımdır. Intlayer **ücretsiz** ve **açık kaynaklıdır**, araçları Lingui ile birlikte sorunsuz çalışır:
 
 - Kendi API anahtarınızı ve sağlayıcınızı kullanarak **yapay zeka ile çeviri yapın**. [Otomatik doldurma (auto fill)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/autoFill.md) ve [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/index.md) belgelerine bakın.
-- [PO senkronizasyon eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/plugins/sync-po.md) ile **PO dosyalarınızı** tek doğruluk kaynağı olarak koruyun.
+- [İçerik kuralları](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) ile **PO dosyalarınızı doğruluk kaynağı olarak tutun**.
 - CI ortamında **eksik çevirileri test edin**. [Çevirilerinizi test etme](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/testing.md) sayfasına bakın.
 - [Scan komutu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/scan.md) ile yayındaki sitenizi eksik `hreflang`, hatalı canonical bağlantıları ve yerel ayar sızıntıları açısından **denetleyin**.
 

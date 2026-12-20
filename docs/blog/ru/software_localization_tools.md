@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-10
-updatedAt: 2026-12-10
+updatedAt: 2026-12-19
 priority: 8
 title: "Инструменты локализации ПО для JavaScript-приложений (2027)"
 description: "Инструменты локализации, которые нужны JavaScript-приложению: i18n-библиотека, извлечение строк, перевод ИИ или машинный перевод, TMS или CMS, проверки в CI и SEO-аудит."
@@ -136,7 +136,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1230s
 Так счёт за слова по строкам приложения уменьшается без переписывания кода.
 
 - [compat-адаптеры](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/compat/index.md)
-- [плагин sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/plugins/sync-json.md)
+- [Правила контента](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/content_rules.md)
 
   </Tab>
 

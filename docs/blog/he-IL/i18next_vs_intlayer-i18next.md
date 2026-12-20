@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-11-03
+updatedAt: 2026-12-19
 priority: 8
 title: "i18next מול @intlayer/i18next: אותו API, Bundle שונה"
 description: "אפליקציית React או Next.js שומרת על קריאות ה-i18next שלה, המוגשות דרך מתאמי @intlayer/i18next. מדידת JavaScript לכל עמוד, גודל קומפוננטות וזליגת תוכן."
@@ -48,7 +48,7 @@ author: aymericzip
 מתאמי התאימות משמרים את ה-API ומחליפים את המופע:
 
 1. **הגדרת Aliases לייבוא (Import aliasing).** הפונקציה `createNextI18nPlugin()` מתוך `@intlayer/next-i18next/plugin` (או `withI18next`) עוטפת את `withIntlayer` ומוסיפה aliases ב-Webpack וב-Turbopack, כך ש-`next-i18next`, `react-i18next` ו-`i18next` מנותבים אל המקבילים שלהם תחת `@intlayer/*`. ב-Vite, הפונקציה `reactI18nextVitePlugin()` מתוך `@intlayer/react-i18next/plugin` מבצעת את אותה פעולה. אין צורך לשנות אף פקודת ייבוא בקוד.
-2. **קובצי JSON כמקור האמת.** התוסף `syncJSON` קורא את קובצי ה-`locales/{lng}/{ns}.json` הקיימים שלכם עם `format: "i18next"` (כך ש-`{{name}}`, קינון `$t()`, סיומות `_one` / `_other` וסיומות הקשר מנותחים כהלכה) וכותב תרגומים בחזרה כשה-CLI או ה-CMS מעדכנים אותם.
+2. **JSON כמקור האמת.** כלל תוכן קורא את קבצי `locales/{lng}/{ns}.json` הקיימים עם `format: "i18next"` (כך ש-`{{name}}`, קינון `$t()`, `_one` / `_other` וסיומות הקשר מפוענחים נכון), וכותב את התרגומים בחזרה כשה-CLI או ה-CMS מעדכנים אותם.
 3. **חיבור ישיר בנקודת הקריאה (Call-site binding).** שלב האופטימיזציה של Intlayer משכתב את הקריאה `useTranslation("about")` לקריאה המקבלת ישירות את מילון `about` בשפה הפעילה. הקומפוננטה מפסיקה לגשת ל-store הגלובלי.
 
 ```tsx fileName="components/About.tsx"
@@ -198,11 +198,11 @@ style="border:none;"
 
 ![זליגת תוכן תיאורטית לפי ארכיטקטורה](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
 
-**עם `@intlayer/next-i18next`**, הקישור מתבצע מול המילון עצמו. התוסף `syncJSON` הופך כל קובץ namespace למילון; שלב האופטימיזציה מעביר לקומפוננטה ישירות את המילון שהיא ציינה, כייבוא שה-bundler יכול לעקוב אחריו ולפצל אותו לכל דף ולכל שפה.
+**עם `@intlayer/next-i18next`** ה-binding הוא המילון. כלל התוכן הופך כל קובץ namespace למילון; שלב האופטימיזציה מעביר לרכיב את המילון שהוא מציין, כ-import שה-bundler יכול לעקוב אחריו ולפצל לפי עמוד ולפי שפה.
 
 ```bash
 .
-├── intlayer.config.ts                # syncJSON({ format: "i18next", source: ... })
+├── intlayer.config.ts                # content: { format: "i18next" }
 ├── public/locales
 │   ├── en/translation.json           # ללא שינוי, עדיין מקור האמת
 │   └── fr/translation.json
@@ -235,14 +235,13 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-הפקודה מזהה את `i18next` / `react-i18next` / `next-i18next`, מתקינה את `intlayer`, את חבילת הפריימוורק המתאימה (`next-intlayer` או `react-intlayer`), את מתאם ה-`@intlayer/*` המתאים ואת `@intlayer/sync-json-plugin`, ומכינה מראש את `intlayer.config.ts`. השאירו את החבילות המקוריות מותקנות: הן peer dependencies ומספקות את הגדרות הטיפוסים.
+הפקודה מזהה את `i18next` / `react-i18next` / `next-i18next`, מתקינה את `intlayer`, את חבילת ה-framework (`next-intlayer` או `react-intlayer`) ואת מתאם `@intlayer/*` המתאים, וממלאת מראש את `intlayer.config.ts`. השאירו את החבילות המקוריות מותקנות: הן peer dependencies ומספקות את הטיפוסים.
 
 </Step>
 <Step number={2} title="כיוון Intlayer לקובצי השפה שלכם">
 
 ```ts fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
@@ -253,14 +252,13 @@ const config: IntlayerConfig = {
     importMode: "dynamic",
     format: "i18next",
   },
-  plugins: [
-    syncJSON({
+  content: [
+    {
       // דיאלקט i18next: {{name}}, $t(key), key_one / key_other, key_male
       format: "i18next",
       // קובץ אחד לכל namespace: `useTranslation("about")` → about.json
-      source: ({ locale, key }) => `./public/locales/${locale}/${key}.json`,
-      location: "public/locales",
-    }),
+      content: ({ locale, key }) => `./public/locales/${locale}/${key}.json`,
+    },
   ],
 };
 
@@ -436,7 +434,7 @@ export default defineConfig({
 
 <Question title="מה אם אני משתמש בקובץ translation.json יחיד לכל שפה?">
 
-הגדירו `splitKeys: false` בתוסף `syncJSON`. הקובץ כולו יישאר מילון יחיד וקריאה פשוטה ל-`useTranslation()` תמשיך להיפתר מתוכו.
+הגדירו `splitKeys: false` בכלל התוכן. הקובץ כולו נשאר מילון אחד, ו-`useTranslation()` ללא ארגומנט ממשיך להיפתר ממנו.
 
 </Question>
 
@@ -448,7 +446,7 @@ export default defineConfig({
 
 <Question title="האם מתרגמים יכולים להמשיך לעבוד באותו אופן?">
 
-כן. הקבצים `locales/{lng}/{ns}.json` נשארים מקור האמת: `syncJSON` קורא אותם לפי דיאלקט i18next וכותב תרגומים בחזרה כאשר ה-CLI או ה-CMS מעדכנים אותם.
+כן. `locales/{lng}/{ns}.json` נשאר מקור האמת: כלל התוכן קורא אותו בניב של i18next וכותב את התרגומים בחזרה כשה-CLI או ה-CMS מעדכנים אותם.
 
 </Question>
 
