@@ -35,6 +35,7 @@ import {
   extractTranslatableContent,
   reinsertTranslatedContent,
 } from './extractTranslatableContent';
+import { applyChanges, existingChanges } from './fillJournal';
 import { getCompilerOutputFill } from './getCompilerOutputFill';
 import { getComponentContext } from './getComponentContext';
 import type { TranslationTask } from './listTranslationsTasks';
@@ -324,8 +325,18 @@ export const translateDictionary = async (
             }
           );
 
+          const changes = existingChanges(
+            task.changes?.[targetLocale] ?? [],
+            targetLocaleDictionary.content
+          );
+          const content = changes.length
+            ? {
+                missing: dictionaryToProcess.content,
+                changes: changes.map((change) => change.value),
+              }
+            : dictionaryToProcess.content;
           const chunkedJsonContent: JsonChunk[] = chunkJSON(
-            dictionaryToProcess.content as unknown as Record<string, any>,
+            content as unknown as Record<string, any>,
             CHUNK_SIZE
           );
 
@@ -469,10 +480,12 @@ export const translateDictionary = async (
           // Merge translated chunk contents back into a single content object
           const reinsertedContent = mergeChunks(chunkResult);
 
-          const merged = {
-            ...dictionaryToProcess,
-            content: reinsertedContent,
-          };
+          const updates = changes.length
+            ? (reinsertedContent as unknown as {
+                missing: Dictionary['content'];
+                changes: string[];
+              })
+            : undefined;
 
           // Merge newly translated content (including explicit null fallbacks) back
           // into the existing target locale content. Applies to both per-locale and
@@ -480,10 +493,15 @@ export const translateDictionary = async (
           // fields and receives null markers where the source has no translation.
           const finalContent = deepMergeContent(
             targetLocaleDictionary.content ?? {},
-            merged.content
+            updates ? updates.missing : reinsertedContent
           );
 
-          return [targetLocale, finalContent] as const;
+          return [
+            targetLocale,
+            updates
+              ? applyChanges(finalContent, changes, updates.changes)
+              : finalContent,
+          ] as const;
         })
       );
 

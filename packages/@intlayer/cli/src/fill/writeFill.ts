@@ -74,6 +74,7 @@ export const writeFill = async (
     configuration
   );
 
+  const writtenLocales: Locale[] = [];
   for await (const output of fillData) {
     if (!output.filePath) {
       appLogger(
@@ -106,6 +107,7 @@ export const writeFill = async (
       }
     );
 
+    writtenLocales.push(...output.localeList);
     if (output.isPerLocale) {
       appLogger(
         `Auto filled per-locale content declaration for '${colorizeKey(fullDictionary.key)}' written to ${formatPath(output.filePath)} for locale ${formatLocale(output.localeList[0]!)}`,
@@ -118,4 +120,5 @@ export const writeFill = async (
       );
     }
   }
+  return writtenLocales;
 };

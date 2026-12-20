@@ -118,6 +118,7 @@ Affected dictionary keys for processing: app, comp-test, hello-world, lang-switc
 
 - **`--output-locales [outputLocales...]`**: Target locales to translate to. If not specified, all locales from your configuration will be used except the source locale.
 
+- **`--track-changes`**: Record source string hashes in `intlayer.journal.json` in the project root. Run `npx intlayer fill --track-changes` before editing to establish a baseline. The first run fills missing translations as usual. Repeat the command after editing to refresh only changed strings and fill missing translations in the selected locales. A changed source can overwrite its manual translations. Commit the journal alongside the translations to share the baseline across machines and CI. Without the flag, `fill` ignores the journal.
 - **`--mode [mode]`**: Translation mode: `complete`, `review`. Default is `complete`. `complete` will fill all missing content, `review` will fill missing content and review existing keys.
 
 **Git options:**

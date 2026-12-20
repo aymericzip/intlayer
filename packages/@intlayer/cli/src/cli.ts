@@ -1083,6 +1083,10 @@ export const setAPI = (): Command => {
       'Build the dictionaries before filling to ensure the content is up to date. True will force the build, false will skip the build, undefined will allow using the cache of the build'
     )
     .option(
+      '--track-changes',
+      'Refresh translations when source strings change using intlayer.journal.json'
+    )
+    .option(
       '--skip-metadata',
       'Skip filling missing metadata (description, title, tags) for dictionaries'
     )
