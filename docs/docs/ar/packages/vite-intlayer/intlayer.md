@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-12
+updatedAt: 2026-12-19
 priority: 5
 title: توثيق مكوّن Vite الخاص بـ intlayer | vite-intlayer
 description: اطلع على كيفية استخدام مكوّن intlayer لحزمة vite-intlayer
@@ -18,6 +18,9 @@ slugs:
   - vite-intlayer
   - intlayer
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "لم يعد المترجم يحتاج إلى `compiler.output`"
   - version: 9.12.0
     date: 2026-12-11
     changes: "إضافة الخيار `navigation`"
@@ -149,7 +152,7 @@ intlayer({ proxy: { ignore: (req) => req.url?.startsWith("/api") } });
 
 ### 5. مجمِّع مرفق (v9+)
 
-عندما يكون `compiler.enabled` هو `true` **و** يتم تعيين `compiler.output` في إعدادات Intlayer الخاصة بك، يسجل `intlayer()` `intlayerCompiler` تلقائياً. يستخرج المجمِّع إعلانات المحتوى المضمنة المكتوبة مباشرة داخل ملفات المكونات ويكتبها إلى القواميس في وقت التحويل. انظر [وثائق intlayerCompiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/vite-intlayer/intlayerCompiler.md).
+يسجّل `intlayer()` تلقائيًا `intlayerCompiler` عندما تكون قيمة `compiler.enabled` في إعداد Intlayer هي `true`. يستخرج المترجم إعلانات المحتوى المكتوبة مباشرة في ملفات المكوّنات ويكتبها حيث تشير [قواعد المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md)، وافتراضيًا في `./{{fileName}}.content.ts`. راجع [وثائق intlayerCompiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/vite-intlayer/intlayerCompiler.md).
 
 - [وثائق intlayerCompiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/vite-intlayer/intlayerCompiler.md)
 

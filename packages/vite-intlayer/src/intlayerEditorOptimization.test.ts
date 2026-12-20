@@ -145,4 +145,21 @@ describe('dictionary optimization with the visual editor enabled', () => {
       },
     });
   });
+
+  it('keeps the live sync revision while stripping the other metadata', async () => {
+    const minifyPlugin = firstPluginOf(
+      intlayerMinify(createConfig(true), createContextWithFieldRename())
+    );
+
+    const minifiedDictionary = JSON.parse(
+      await runTransform(
+        minifyPlugin,
+        JSON.stringify({ ...compiledDictionary, revision: 'abc123' })
+      )
+    );
+
+    // Without it, every dictionary would look changed and load from live sync
+    expect(minifiedDictionary.revision).toBe('abc123');
+    expect(minifiedDictionary.localIds).toBeUndefined();
+  });
 });

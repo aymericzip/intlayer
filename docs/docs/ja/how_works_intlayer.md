@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-12
-updatedAt: 2026-12-12
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer の仕組み：アーキテクチャ概要"
 description: Intlayerが内部でどのように機能するかを学びます。Intlayerを強力にするアーキテクチャとコンポーネントを理解しましょう。
@@ -15,6 +15,9 @@ slugs:
   - concept
   - how-works-intlayer
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "メッセージファイルはコンテンツルールで読み込み、sync プラグインは非推奨に"
   - version: 9.11.0
     date: 2026-12-12
     changes: "非推奨の `getIntlayerAsync` の代わりに `await getIntlayer` を使用"
@@ -363,19 +366,14 @@ Intlayerは、翻訳プロセスにおいて特定の役割を持つ複数のパ
 `@intlayer/core`パッケージは、Intlayerの主要なパッケージです。翻訳および辞書管理機能が含まれています。`@intlayer/core`はマルチプラットフォームであり、他のパッケージによって辞書の解釈を実行するために使用されます。
 
   </Tab>
-  <Tab label="@intlayer/cli" value="cli">
-
-`@intlayer/cli`パッケージは、Intlayerコマンドラインインターフェースに関連するスクリプトを宣言するために使用されるNPMパッケージです。すべてのIntlayer CLIコマンドの一貫性を確保します。このパッケージは特に、[intlayer-cli](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/intlayer-cli/exports.md)や[intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/intlayer/exports.md)パッケージによって使用されます。
-
-  </Tab>
   <Tab label="@intlayer/engine" value="engine">
 
 `@intlayer/engine`パッケージは、コンテンツファイルを監視し、変更があるたびに修正された辞書を再生成するために使用されます。
 
   </Tab>
-  <Tab label="@intlayer/dictionaries-entry" value="dictionaries-entry">
+  <Tab label="@intlayer/entry" value="entry">
 
-`@intlayer/dictionaries-entry`パッケージは、Intlayer辞書のエントリパスを返します。ルートからのマージされた辞書、および`/unmerged`、`/remote`、`/dynamic`、`/fetch`サブパスからの未マージ、リモート、動的、fetchの辞書です。ブラウザからファイルシステムを検索することは不可能なため、WebpackやRollupのようなバンドラーを使用して辞書のエントリパスを取得することはできません。このパッケージとそのサブパスはエイリアスとして設計されており、Vite、Webpack、Turbopackなどのさまざまなバンドラーでのバンドル最適化を可能にします。
+`@intlayer/entry`パッケージは、Intlayer辞書のエントリパスを返します。ルートからのマージされた辞書、および`/unmerged`、`/remote`、`/dynamic`、`/fetch`サブパスからの未マージ、リモート、動的、fetchの辞書です。ブラウザからファイルシステムを検索することは不可能なため、WebpackやRollupのようなバンドラーを使用して辞書のエントリパスを取得することはできません。このパッケージとそのサブパスはエイリアスとして設計されており、Vite、Webpack、Turbopackなどのさまざまなバンドラーでのバンドル最適化を可能にします。
 
   </Tab>
   <Tab label="@intlayer/config" value="config">
@@ -415,9 +413,9 @@ Intlayerは、翻訳プロセスにおいて特定の役割を持つ複数のパ
 ターミナル、コードエディター、リンター、AIエージェント向けのツールです。
 
 <Tabs group="devtools">
-  <Tab label="intlayer-cli" value="intlayer-cli">
+  <Tab label="@intlayer/cli" value="cli">
 
-`intlayer-cli`パッケージは、`npx intlayer dictionaries build`コマンドを使用して辞書を生成するために使用できます。`intlayer`がすでにインストールされている場合、CLIは自動的にインストールされ、このパッケージは必要ありません。
+`@intlayer/cli`パッケージは、`npx intlayer dictionaries build`コマンドを使用して辞書を生成するために使用できます。`intlayer`がすでにインストールされている場合、CLIは自動的にインストールされ、このパッケージは必要ありません。
 
   </Tab>
   <Tab label="@intlayer/mcp" value="mcp">
@@ -478,16 +476,6 @@ Expressに基づいたサーバーは、ビジュアルエディターのリク�
 `@intlayer/swc`パッケージは、Next.jsアプリケーション向けに辞書のバンドルを最適化するツールを提供します。
 
   </Tab>
-  <Tab label="@intlayer/vue-compiler" value="vue-compiler">
-
-`@intlayer/vue-compiler`パッケージにより、Intlayerコンパイラーと`extract`コマンドでVueファイルを処理できます。
-
-  </Tab>
-  <Tab label="@intlayer/svelte-compiler" value="svelte-compiler">
-
-`@intlayer/svelte-compiler`パッケージにより、Intlayerコンパイラーと`extract`コマンドでSvelteファイルを処理できます。
-
-  </Tab>
 </Tabs>
 
 ### フレームワーク互換パッケージ
@@ -516,18 +504,7 @@ Viteバンドラー([Vite](https://vite.dev/guide/why.html#why-bundle-for-produc
 
 プラグインは、設定ファイルの`plugins`フィールドに追加します。
 
-<Tabs group="plugins">
-  <Tab label="@intlayer/sync-json-plugin" value="sync-json-plugin">
-
-`@intlayer/sync-json-plugin`パッケージは、JSON翻訳ファイルをIntlayerの辞書と同期します。[sync JSONプラグイン](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/plugins/sync-json.md)を参照してください。
-
-  </Tab>
-  <Tab label="@intlayer/sync-po-plugin" value="sync-po-plugin">
-
-`@intlayer/sync-po-plugin`パッケージは、gettextの`.po`ファイルに対して同じことを行います。[sync POプラグイン](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/plugins/sync-po.md)を参照してください。
-
-  </Tab>
-</Tabs>
+プラグインは辞書のビルドにフックします。JSON や PO のメッセージファイル（next-intl、i18next、vue-i18n、react-intl、Lingui）を読み込むのに、もうプラグインは不要です：[コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)で宣言してください。`@intlayer/sync-json-plugin` と `@intlayer/sync-po-plugin` パッケージは v10 で非推奨です。
 
 ## スマートドキュメントとチャットする
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-18
-updatedAt: 2026-12-12
+updatedAt: 2026-12-19
 priority: 9
 title: "Nuxt i18n - 翻译你的应用的完整指南"
 description: "在 Nuxt 中配置 Intlayer：按组件的类型化内容、语言路由与检测、本地化 SEO 元标签和多语言站点地图。"
@@ -19,6 +19,9 @@ applicationTemplate: https://github.com/aymericzip/intlayer-nuxt-4-template
 applicationShowcase: https://intlayer-nuxt-4-template.vercel.app
 youtubeVideo: https://www.youtube.com/watch?v=nhUcUAVQ6eQ
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "使用内容规则取代 `contentDir` 和 `compiler.output`"
   - version: 9.12.0
     date: 2026-12-11
     changes: "使用 `localize` 实现本地化链接和导航"
@@ -305,7 +308,7 @@ const content = {
 export default content;
 ```
 
-> 您的内容声明可以定义在应用程序中的任何位置，只要它们包含在 `contentDir` 目录中（默认情况下为 `./src`）。并匹配内容声明文件扩展名（默认情况下为 `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}`）。
+> 你的内容声明可以定义在应用的任何位置：项目中所有 `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` 文件都会被读取。如需限制搜索范围，请使用[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)。
 
 > 有关更多详细信息，请参阅[内容声明文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md)。
 

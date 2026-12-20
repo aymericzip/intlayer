@@ -124,11 +124,11 @@ const updateUnusedDecorations = async (editor: TextEditor) => {
 
   const configuration = await getCachedConfig(projectDir);
 
-  if (!isContentDeclarationFile(filePath, configuration)) return;
+  if (!isContentDeclarationFile(filePath)) return;
 
   // Compiler content without saveComponents: the components keep their raw
   // strings, traceable only through the `componentFilePath` of the built
-  // dictionary. Without it (e.g. `compiler.noMetadata`), nothing to judge.
+  // dictionary. Without it (e.g. message files), nothing to judge.
   if (
     configuration.compiler?.enabled &&
     !configuration.compiler?.saveComponents

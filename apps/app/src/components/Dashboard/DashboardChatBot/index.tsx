@@ -1,10 +1,11 @@
-import { useChat } from '@intlayer/design-system/api';
+import type { ChangeApproval } from '@intlayer/backend-contract/ai';
+import { useChat, useSession } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { usePersistedStore } from '@intlayer/design-system/hooks';
 import { PopoverStatic } from '@intlayer/design-system/popover';
 import { useQueryClient } from '@tanstack/react-query';
 import { MessageSquare } from 'lucide-react';
-import { type FC, useCallback, useEffect, useRef, useState } from 'react';
+import { type FC, useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useIntlayer } from 'react-intlayer';
 import { FormSection } from '#components/ChatBot/FormSection';
@@ -19,6 +20,7 @@ import {
   useRegisterDashboardRightPanel,
 } from '#hooks/useDashboardRightPanel';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate';
+import { ChangeApprovalModal } from './ChangeApprovalModal';
 
 const uuid = () => Math.random().toString(36).slice(2);
 
@@ -39,15 +41,20 @@ export const DashboardChatBot: FC = () => {
     firstMessage: firstMessageContent,
     openAiAssistant,
     aiAssistant,
+    changeApproved,
+    changeDeclined,
   } = useIntlayer('dashboard-chat-bot');
+  const { session } = useSession();
   const { mutate: sendChat, isPending } = useChat();
   const { toggle: togglePanel, isOpen: checkIsOpen } = useDashboardRightPanel();
   useRegisterDashboardRightPanel(DRAWER_ID);
   const isOpen = checkIsOpen(DRAWER_ID);
   const portalTarget = useDashboardRightPanelContainer();
-  const isFirstRender = useRef(true);
 
   const [currentResponse, setCurrentResponse] = useState('');
+  const [pendingApproval, setPendingApproval] = useState<ChangeApproval | null>(
+    null
+  );
   const navigate = useLocalizedNavigate();
   const queryClient = useQueryClient();
 
@@ -56,23 +63,31 @@ export const DashboardChatBot: FC = () => {
     content: firstMessageContent.value,
   };
 
-  const [discussion, setDiscussion, loadDiscussion] = usePersistedStore<
+  // One discussion per account: several can sign in on the same browser
+  const [discussion, setDiscussion] = usePersistedStore<
     DiscussionStore | undefined
-  >(STORE_KEY);
+  >(`${STORE_KEY}:${session?.user?.id ?? 'anonymous'}`);
+  const [, , , clearSharedDiscussion] = usePersistedStore(STORE_KEY);
 
   const handleAction = useCallback(
-    (action: { type: string; path?: string }) => {
+    (action: { type: string; path?: string; approval?: ChangeApproval }) => {
       if (action.type === 'navigate' && action.path) {
         navigate({ to: action.path as any });
       } else if (action.type === 'invalidate_queries') {
         queryClient.invalidateQueries();
+      } else if (action.type === 'request_approval' && action.approval) {
+        setPendingApproval(action.approval);
       }
     },
     [navigate, queryClient]
   );
 
-  const handleAskNewQuestion = (newQuestion: string) => {
+  const handleAskNewQuestion = (
+    newQuestion: string,
+    approval?: ChangeApproval
+  ) => {
     setCurrentResponse('');
+    setPendingApproval(null);
 
     const newDiscussionId = discussion?.discussionId ?? uuid();
     const currentStoredPrompt = discussion?.storedPrompt ?? [];
@@ -105,6 +120,13 @@ export const DashboardChatBot: FC = () => {
       {
         messages: newMessages,
         discussionId: newDiscussionId,
+        ...(approval && {
+          approvedChange: {
+            tool: approval.tool,
+            input: approval.input,
+            scope: approval.scope,
+          },
+        }),
         onMessage: (chunk: string) =>
           setCurrentResponse((prev) => prev + chunk),
         onAction: handleAction,
@@ -129,12 +151,30 @@ export const DashboardChatBot: FC = () => {
       {
         onError: () => {
           setCurrentResponse('');
+          setPendingApproval(null);
         },
       }
     );
   };
 
+  /** Recorded in the discussion only: the model reads it with the next question. */
+  const handleDecline = () => {
+    setPendingApproval(null);
+    setDiscussion((prevDiscussion) => ({
+      discussionId: prevDiscussion?.discussionId ?? uuid(),
+      storedPrompt: [
+        ...(prevDiscussion?.storedPrompt ?? []),
+        {
+          role: 'user' as const,
+          content: changeDeclined.value,
+          timestamp: new Date(),
+        },
+      ],
+    }));
+  };
+
   const handleClear = () => {
+    setPendingApproval(null);
     setDiscussion(() => ({
       discussionId: uuid(),
       storedPrompt: [],
@@ -142,12 +182,8 @@ export const DashboardChatBot: FC = () => {
     setCurrentResponse('');
   };
 
-  useEffect(() => {
-    if (isFirstRender.current) {
-      isFirstRender.current = false;
-      loadDiscussion();
-    }
-  }, []);
+  // Drops the discussion stored before it was tied to an account
+  useEffect(() => clearSharedDiscussion(), [clearSharedDiscussion]);
 
   return (
     <>
@@ -167,6 +203,16 @@ export const DashboardChatBot: FC = () => {
           </span>
         </PopoverStatic.Detail>
       </PopoverStatic>
+
+      <ChangeApprovalModal
+        // The assistant finishes its answer before the user decides
+        approval={isPending ? null : pendingApproval}
+        onApprove={() => {
+          if (!pendingApproval) return;
+          handleAskNewQuestion(changeApproved.value, pendingApproval);
+        }}
+        onDecline={handleDecline}
+      />
 
       {isOpen &&
         portalTarget &&
@@ -193,7 +239,7 @@ export const DashboardChatBot: FC = () => {
             </div>
             <div className="w-full flex-1">
               <FormSection
-                askNewQuestion={handleAskNewQuestion}
+                askNewQuestion={(question) => handleAskNewQuestion(question)}
                 clear={handleClear}
                 nbMessages={(discussion?.storedPrompt ?? []).length}
                 userMessages={(discussion?.storedPrompt ?? [])

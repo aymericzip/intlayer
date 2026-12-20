@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-10-08
+updatedAt: 2026-12-19
 priority: 8
 title: "Візуальний редактор Intlayer: редагування контенту в контексті"
 description: Дізнайтеся, як використовувати Intlayer Editor для керування вашим багатомовним вебсайтом. Дотримуйтеся кроків цієї онлайн-документації, щоб налаштувати проєкт за кілька хвилин.
@@ -18,6 +18,9 @@ slugs:
   - editor
 youtubeVideo: https://www.youtube.com/watch?v=UDDTnirwi_4
 history:
+  - version: 9.12.1
+    date: 2026-12-18
+    changes: "Додано init editor"
   - version: 6.1.0
     date: 2025-09-23
     changes: "Додано опцію 'with' у CLI"
@@ -85,7 +88,9 @@ Intlayer Visual editor, це інструмент, який дозволяє к�
 
 ## Встановлення
 
-Після того як Intlayer налаштовано у вашому проєкті, просто встановіть `intlayer-editor` як залежність для розробки:
+Після того як Intlayer налаштовано у вашому проєкті, виконайте `npx intlayer init editor`, щоб встановити `intlayer-editor` і ввімкнути редактор у конфігурації.
+
+Або встановіть `intlayer-editor` вручну як залежність для розробки:
 
 ```bash packageManager="npm"
 npm install intlayer-editor --save-dev
@@ -122,7 +127,7 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   // ... інші параметри конфігурації
-  editor: {
+  auth: {
     /**
      * Обов'язково
      * URL додатка.
@@ -130,6 +135,8 @@ const config: IntlayerConfig = {
      * Приклад: 'http://localhost:3000'
      */
     applicationURL: process.env.INTLAYER_APPLICATION_URL,
+  },
+  editor: {
     /**
      * Необов'язково
      * За замовчуванням `true`. Якщо `false`, редактор неактивний і до нього неможливо отримати доступ.
@@ -147,7 +154,7 @@ const config: IntlayerConfig = {
      * За замовчуванням "http://localhost:8000"
      * URL сервера редактора.
      */
-    editorURL: process.env.INTLAYER_EDITOR_URL,
+    url: process.env.INTLAYER_EDITOR_URL,
   },
 };
 
@@ -174,7 +181,7 @@ export default config;
    pnpm intlayer-editor start
    ```
 
-   > **Примітка: потрібно запускати ваш додаток паралельно.** URL додатку має відповідати тому, який ви вказали в конфігурації редактора (`applicationURL`).
+   > **Примітка: потрібно запускати ваш додаток паралельно.** URL додатку має відповідати тому, який ви вказали в конфігурації (`auth.applicationURL`).
 
    > **Зверніть увагу, що команда реекспортується пакетом `intlayer`. Ви можете використовувати `npx intlayer editor start` натомість.**
 
@@ -228,7 +235,7 @@ pnpm intlayer-editor start -e development
 
 - Налаштування [`editor`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/configuration.md#editor-configuration) правильно вказані у вашому конфігураційному файлі Intlayer.
   - Обов'язкові поля:
-    - URL застосунку має відповідати тому, який ви вказали в конфігурації редактора (`applicationURL`).
+    - URL застосунку має відповідати тому, який ви вказали в конфігурації (`auth.applicationURL`).
 
 - Візуальний редактор використовує iframe для відображення вашого сайту. Переконайтесь, що Content Security Policy (CSP) вашого сайту дозволяє URL CMS як значення `frame-ancestors` (`http://localhost:8000` за замовчуванням). Перевірте консоль редактора на наявність помилок.
 
@@ -310,6 +317,8 @@ pnpm intlayer-editor start -e development
 <Question title="Редактор показує порожню сторінку або відмовляється завантажувати сайт. Що перевірити?">
 
 Редактор відображає додаток в iframe, тому ваша політика Content Security Policy (CSP) повинна дозволяти адресу редактора в директиві `frame-ancestors`. Також перевірте, чи запущені обидва сервери.
+
+Вашому застосунку також потрібен пакет `@intlayer/editor` для зв'язку з редактором. Це необов'язкова залежність пакетів для фреймворків (`react-intlayer`, `vue-intlayer`…), яка встановлюється за замовчуванням. Якщо ви встановлюєте пакети без необов'язкових залежностей (наприклад, `npm install --omit=optional`), додайте його самостійно: `npm install @intlayer/editor`.
 
 </Question>
 <Question title="Чи можна використовувати візуальний редактор у продакшні?">

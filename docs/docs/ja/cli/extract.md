@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 5
 title: "intlayer extract：コンポーネントから文字列を抽出"
 description: コンポーネントの近くに .content ファイルを作成して、コンポーネントから文字列を抽出する方法を学びます。
@@ -58,6 +58,10 @@ bun x intlayer extract
 
   > 例: `npx intlayer extract --declaration-only`
 
+- **`--check`**: 何も書き込まず、テキストが辞書にない場合、または `compiler.saveComponents` でコンポーネントに残っている場合に終了コード 1 で終了します。CI 向けです。
+
+  > 例: `npx intlayer extract --check`
+
 **設定オプション:**
 
 - **`--base-dir`**: プロジェクトのベースディレクトリを指定します。
@@ -65,10 +69,3 @@ bun x intlayer extract
 - **`--env-file`**: カスタムの環境ファイルを指定します。
 - **`--verbose`**: 詳細なログ出力を有効にします。
 - **`--ci`**: モノレポ内のすべての Intlayer プロジェクトでコマンドを実行します（プロジェクトディレクトリ内から実行した場合はそのプロジェクトのみ）。プロジェクトごとの資格情報は、プロジェクトパスを `{ "clientId", "clientSecret" }` に対応付ける JSON オブジェクト `INTLAYER_PROJECT_CREDENTIALS` から挿入できます。
-
-**必須プラグイン:**
-
-extract コマンドは TypeScript / JSX ファイルでは追加のプラグインなしで動作します。ただし、Vue および Svelte プロジェクトでは以下のプラグインのインストールが必要です:
-
-- **`@intlayer/vue-compiler`**: Vue ファイル用。
-- **`@intlayer/svelte-compiler`**: Svelte ファイル用。

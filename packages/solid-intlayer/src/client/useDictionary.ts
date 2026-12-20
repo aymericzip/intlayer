@@ -4,6 +4,7 @@ import {
   deleteTransformCacheWrites,
   type Plugins,
 } from '@intlayer/core/interpreter';
+import { readForRender } from '@intlayer/core/live';
 import type {
   Dictionary,
   DictionarySelectorForGroup,
@@ -20,6 +21,8 @@ import { getDictionary } from '../getDictionary';
 import { type DeepTransformContent, getPlugins } from '../plugins';
 import { createContentProxy } from './contentProxy';
 import { IntlayerClientContext, type IntlayerValue } from './IntlayerProvider';
+import { useDictionaryFlagVariant } from './useDictionaryFlagVariant';
+import { useLiveVersion } from './useLiveVersion';
 import { unwrapLoadable } from './useLoadDynamic';
 
 /**
@@ -64,6 +67,14 @@ export const useDictionary = <
     return ownPlugins;
   };
 
+  // Variant chosen by the feature flag driving this dictionary, if any
+  const flagVariant = useDictionaryFlagVariant(
+    () => (unwrapLoadable(dictionary) ?? dictionary).key,
+    () => context?.locale?.(),
+    // A dictionary still loading is a callable proxy: its key is unknown here
+    typeof dictionary === 'function' ? undefined : dictionary.key
+  );
+
   const interpret = () => {
     const currentLocale = context?.locale?.();
 
@@ -84,6 +95,7 @@ export const useDictionary = <
           localeOrSelector,
           contextLocale: currentLocale,
           contextVariant: context?.variant?.(),
+          flagVariant: flagVariant(),
           dictionaryKey: dictionary.key,
         }) as A,
         getInstancePlugins
@@ -95,8 +107,16 @@ export const useDictionary = <
     return getDictionary<T, A>(source, localeTarget, getInstancePlugins);
   };
 
+  // Read in the tracked part of an effect: a dynamic chunk may still load
+  const liveVersion = useLiveVersion(
+    () => (unwrapLoadable(dictionary) ?? dictionary).key
+  );
+
   const accessor = createMemo(() => {
-    const { result, writes } = collectTransformCacheWrites(interpret);
+    const currentLiveVersion = liveVersion();
+    const { result, writes } = collectTransformCacheWrites(() =>
+      readForRender(interpret, currentLiveVersion)
+    );
 
     // The elements this run built belong to this memo and die with it: forget
     // their cache entries then, so they never outlive their owner (and the

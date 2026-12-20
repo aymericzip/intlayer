@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-06-29
+updatedAt: 2026-12-19
 priority: 8
 title: Intlayer CMS | আপনার কন্টেন্ট Intlayer CMS-এ এক্সটার্নালাইজ করুন
 description: আপনার টিমের কাছে কন্টেন্ট ম্যানেজমেন্ট অর্পণ করতে Intlayer CMS-এ আপনার কন্টেন্ট এক্সটার্নালাইজ করুন।
@@ -89,6 +89,36 @@ Vite + React-এর সাথে ইন্টিগ্রেশনের জন�
 
 - [Vite + React i18n - Complete guide to translate your app](https://github.com/aymericzip/intlayer/blob/main/docs/docs/bn/intlayer_with_vite+react.md)
 
+## এডিটর ও অ্যানালিটিক্স প্যাকেজ ইনস্টল করুন
+
+CMS পুরোপুরি কাজ করার জন্য আপনার অ্যাপ্লিকেশনে দুটি প্যাকেজ দরকার:
+
+- **`@intlayer/editor`** CMS-কে তার ভিজ্যুয়াল এডিটরে আপনার অ্যাপ্লিকেশন খুলতে দেয়, যাতে আপনি সরাসরি আপনার পেজে কন্টেন্ট এডিট করতে পারেন।
+- **`@intlayer/analytics`** রেকর্ড করে আপনার ভিজিটররা কোন কন্টেন্ট ও কোন ভ্যারিয়েন্ট দেখেন। এই ডেটা CMS-এর অডিয়েন্স রিপোর্ট ও A/B পরীক্ষায় ব্যবহৃত হয়।
+
+দুটিই ফ্রেমওয়ার্ক প্যাকেজগুলোর (`react-intlayer`, `vue-intlayer`…) ঐচ্ছিক ডিপেনডেন্সি, তাই প্রায়ই আগে থেকেই ইনস্টল থাকে। আপনার প্যাকেজ ম্যানেজার ঐচ্ছিক ডিপেনডেন্সি বাদ দিলে (যেমন `npm install --omit=optional`), এগুলো সরাসরি ইনস্টল করুন:
+
+```bash packageManager="npm"
+npm install @intlayer/editor @intlayer/analytics
+```
+
+```bash packageManager="yarn"
+yarn add @intlayer/editor @intlayer/analytics
+```
+
+```bash packageManager="pnpm"
+pnpm add @intlayer/editor @intlayer/analytics
+```
+
+```bash packageManager="bun"
+bun add @intlayer/editor @intlayer/analytics
+```
+
+তারপর নিচে দেখানো অনুযায়ী আপনার কনফিগারেশনে `editor.enabled`-কে `true` করুন। প্যাকেজ ইনস্টল হলে এবং `auth.clientId` সেট থাকলে অ্যানালিটিক্স নিজে থেকেই চালু হয়।
+
+- [Intlayer Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/analytics.md)
+- [A/B পরীক্ষা](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/ab_testing.md)
+
 ## কনফিগারেশন
 
 Intlayer CMS-এ লগইন করতে নিম্নলিখিত কমান্ড চালান:
@@ -118,7 +148,7 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   // ... অন্যান্য কনফিগারেশন সেটিংস
-  editor: {
+  auth: {
     /**
      * প্রয়োজনীয়
      *
@@ -138,7 +168,17 @@ const config: IntlayerConfig = {
      */
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
-
+  },
+  editor: {
+    /**
+     * CMS থেকে আপনার অ্যাপ্লিকেশন এডিট করতে আবশ্যক
+     *
+     * CMS ভিজ্যুয়াল এডিটরকে আপনার অ্যাপ্লিকেশনের সাথে যোগাযোগ করতে দেয়।
+     * ডিফল্ট: `false`।
+     */
+    enabled: true,
+  },
+  cms: {
     /**
      * ঐচ্ছিক
      *
@@ -147,7 +187,7 @@ const config: IntlayerConfig = {
      * Intlayer CMS-এর URL।
      * ডিফল্টরূপে, এটি https://intlayer.org-এ সেট করা হয়
      */
-    cmsURL: process.env.INTLAYER_CMS_URL,
+    url: process.env.INTLAYER_CMS_URL,
 
     /**
      * ঐচ্ছিক
@@ -307,9 +347,11 @@ export const cmsAuthenticator = createIntlayerCMS();
 import { createIntlayerCMS } from "@intlayer/api";
 
 export const cmsAuthenticator = createIntlayerCMS({
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+  },
+  cms: {
     // ঐচ্ছিক, সেলফ-হোস্টেড ব্যাকএন্ডের জন্য:
     // backendURL: process.env.INTLAYER_BACKEND_URL,
   },
@@ -419,7 +461,7 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   // ... অন্যান্য কনফিগারেশন সেটিংস
-  editor: {
+  liveSync: {
     /**
      * পরিবর্তন সনাক্ত হলে লোকেল কনফিগারেশনের হট রিলোডিং সক্রিয় করে।
      * উদাহরণস্বরূপ, যখন একটি ডিকশনারি যোগ বা আপডেট করা হয়, অ্যাপ্লিকেশনটি
@@ -430,7 +472,7 @@ const config: IntlayerConfig = {
      *
      * ডিফল্ট: false
      */
-    liveSync: true,
+    enabled: true,
   },
   dictionary: {
     /**
@@ -525,10 +567,12 @@ CMS থেকে পরিবর্তন বিজ্ঞপ্তি পেত�
 import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
-  editor: {
+  auth: {
     applicationURL: "http://localhost:5173",
-    liveSyncURL: "http://localhost:4000",
-    liveSync: true,
+  },
+  liveSync: {
+    url: "http://localhost:4000",
+    enabled: true,
   },
   dictionary: {
     importMode: "fetch",
@@ -569,11 +613,13 @@ CMS-এর সাথে কোনো সমস্যা হলে, নিম্�
 
 - অ্যাপ্লিকেশনটি চলছে।
 
-- আপনার Intlayer কনফিগারেশন ফাইলে [`editor`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/bn/configuration.md#editor-configuration) কনফিগারেশন সঠিকভাবে সেট করা আছে।
+- আপনার Intlayer কনফিগারেশন ফাইলে [`auth`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/bn/configuration.md#auth-configuration) কনফিগারেশন সঠিকভাবে সেট করা আছে।
   - প্রয়োজনীয় ফিল্ড:
-    - অ্যাপ্লিকেশন URL এডিটর কনফিগারেশনে আপনি যেটি সেট করেছেন তার সাথে মেলে কিনা (`applicationURL`)।
+    - অ্যাপ্লিকেশন URL কনফিগারেশনে আপনি যেটি সেট করেছেন তার সাথে মেলে কিনা (`auth.applicationURL`)।
     - CMS URL
 
 - নিশ্চিত করুন যে প্রজেক্ট কনফিগারেশন Intlayer CMS-এ পুশ করা হয়েছে।
+
+- আপনার অ্যাপ্লিকেশনে `@intlayer/editor` প্যাকেজ ইনস্টল আছে এবং `editor.enabled` এর মান `true`।
 
 - ভিজ্যুয়াল এডিটর আপনার ওয়েবসাইট প্রদর্শন করতে একটি iframe ব্যবহার করে। নিশ্চিত করুন যে আপনার ওয়েবসাইটের Content Security Policy (CSP) CMS url কে `frame-ancestors` হিসেবে অনুমতি দেয় (ডিফল্টরূপে 'https://app.intlayer.org')। কোনো ত্রুটির জন্য এডিটর কনসোল চেক করুন।

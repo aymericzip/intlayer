@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-12
+updatedAt: 2026-12-19
 priority: 9
 title: "Vite + Solid (1 & 2) i18n - अपने ऐप को अनुवाद करने का पूर्ण गाइड"
 description: "Vite और Solid ऐप में Intlayer सेट करें: रिएक्टिव अनुवादित कंटेंट, भाषा स्विचर, स्थानीयकृत रूट और टाइप्ड डिक्शनरी।"
@@ -17,6 +17,9 @@ slugs:
   - vite-and-solid
 applicationTemplate: https://github.com/aymericzip/intlayer-vite-solid-template
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "`contentDir` और `compiler.output` के बजाय content rules का उपयोग करें"
   - version: 9.12.0
     date: 2026-12-11
     changes: "स्थानीयकृत लिंक और नेविगेशन के लिए `localize` का उपयोग"
@@ -798,19 +801,9 @@ const config: IntlayerConfig = {
     enabled: true,
 
     /**
-     * आउटपुट फ़ाइलों का पथ परिभाषित करता है
-     */
-    output: ({ fileName, extension }) => `./${fileName}${extension}`,
-
-    /**
      * इंगित करता है कि क्या घटकों को बदलने के बाद सहेजा जाना चाहिए। उस तरह से, कंपाइलर को ऐप बदलने के लिए केवल एक बार चलाया जा सकता है, और फिर इसे हटाया जा सकता है।
      */
     saveComponents: false,
-
-    /**
-     * शब्दकोश कुंजी उपसर्ग
-     */
-    dictionaryKeyPrefix: "",
   },
 };
 

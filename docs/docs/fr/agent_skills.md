@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-02-09
-updatedAt: 2026-09-27
+updatedAt: 2026-12-18
 priority: 6
 title: "Agent Skills Intlayer pour les agents de code IA"
 description: "Donnez à votre agent de code IA les skills Intlayer : des guides de mise en place pour le contenu, les métadonnées, les sitemaps et les server actions."
@@ -116,6 +116,14 @@ npx skills add aymericzip/intlayer-skills
 
 - Simplifie le flux de travail de l'agent en permettant l'extraction automatique du contenu, lui permettant d'écrire des chaînes traduisibles directement dans votre code sans fichiers de dictionnaire manuels.
 
+**intlayer-bundle-optimization**
+
+- Montre à l'agent comment réduire la taille du bundle en supprimant les champs inutilisés des dictionnaires avec `build.purge`, en raccourcissant les clés avec `build.minify` et en choisissant le mode de chargement des dictionnaires avec `importMode`.
+
+**intlayer-dynamic-dictionaries**
+
+- Montre à l'agent comment regrouper plusieurs fichiers de contenu sous une même clé de dictionnaire et utiliser `useIntlayer` pour sélectionner un élément de collection avec `item` ou une variante du contenu avec `variant`.
+
 **intlayer-lit**
 
 - Enseigne à l'agent à traduire des web components Lit avec les ReactiveControllers `useIntlayer` et `useLocale`.
@@ -143,3 +151,15 @@ npx skills add aymericzip/intlayer-skills
 **intlayer-compat**
 
 - Guide l'agent dans la migration depuis i18next, react-i18next, next-intl, next-i18next, react-intl, vue-i18n ou Lingui grâce à des adaptateurs de compatibilité qui conservent l'API d'origine, sans avoir à réécrire les appels de traduction.
+
+**intlayer-database**
+
+- Montre à l'agent comment déclarer des tables multilingues avec Zod, lire et écrire des données avec `@intlayer/db`, faire traduire les champs par Auto Fill et permettre aux utilisateurs de modifier leurs propres enregistrements depuis le navigateur.
+
+**intlayer-analytics**
+
+- Montre à l'agent comment mesurer les pages vues et les contenus affichés avec `@intlayer/analytics`, lancer des tests A/B sur des variantes de contenu avec `useTracker`, puis lire les résultats par variante.
+
+**intlayer-feature-flags**
+
+- Montre à l'agent comment déclarer des feature flags typés dans `intlayer.config.ts`, lire leur valeur avec `useFlag` ou `getFlag` dans chaque framework et la modifier depuis le CMS via Live Sync sans relancer le build.

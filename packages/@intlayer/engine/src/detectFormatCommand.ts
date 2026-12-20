@@ -9,7 +9,7 @@ import type { IntlayerConfig } from '@intlayer/types/config';
  */
 export type FormatCommandConfiguration = {
   system: Pick<IntlayerConfig['system'], 'baseDir'>;
-  content: Pick<IntlayerConfig['content'], 'formatCommand'>;
+  build?: Pick<IntlayerConfig['build'], 'formatCommand'>;
   log: IntlayerConfig['log'];
 };
 
@@ -225,7 +225,7 @@ export const detectProjectFormatter = (
 };
 
 /**
- * Resolves the formatter to run: the configured `content.formatCommand`
+ * Resolves the formatter to run: the configured `build.formatCommand`
  * (never cached, the configuration can change during the session), or else
  * the auto-detected project formatter.
  */
@@ -233,7 +233,7 @@ const resolveFormatter = (
   configuration: FormatCommandConfiguration
 ): DetectedFormatter | undefined => {
   const { baseDir } = configuration.system;
-  const { formatCommand } = configuration.content;
+  const formatCommand = configuration.build?.formatCommand;
 
   if (formatCommand) {
     return { command: formatCommand, workingDirectory: baseDir };
@@ -248,7 +248,7 @@ const resolveFormatter = (
 
 /**
  * Returns the command template used to format written files: the configured
- * `content.formatCommand`, or else the auto-detected project formatter.
+ * `build.formatCommand`, or else the auto-detected project formatter.
  */
 export const detectFormatCommand = (
   configuration: FormatCommandConfiguration

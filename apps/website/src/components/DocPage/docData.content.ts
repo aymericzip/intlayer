@@ -456,6 +456,30 @@ const docDataContent: Dictionary = {
           }),
           default: getDocMetadata('./docs/en/configuration.md'),
         },
+        'content-rules': {
+          title: t({
+            en: 'Content rules',
+            'en-GB': 'Content rules',
+            fr: 'Règles de contenu',
+            es: 'Reglas de contenido',
+            de: 'Inhaltsregeln',
+            it: 'Regole dei contenuti',
+            ja: 'コンテンツルール',
+            ko: '콘텐츠 규칙',
+            zh: '内容规则',
+            pt: 'Regras de conteúdo',
+            hi: 'कंटेंट नियम',
+            ar: 'قواعد المحتوى',
+            'he-IL': 'כללי תוכן',
+            uk: 'Правила контенту',
+            ru: 'Правила контента',
+            tr: 'İçerik kuralları',
+            pl: 'Reguły treści',
+            id: 'Aturan konten',
+            vi: 'Quy tắc nội dung',
+          }),
+          default: getDocMetadata('./docs/en/content_rules.md'),
+        },
         'content-functions': {
           title: t({
             en: 'Content Functions',
@@ -811,10 +835,6 @@ const docDataContent: Dictionary = {
             live: {
               title: 'Live',
               default: getDocMetadata('./docs/en/cli/live.md'),
-            },
-            debug: {
-              title: 'Debug',
-              default: getDocMetadata('./docs/en/cli/debug.md'),
             },
             'doc-review': {
               title: 'Doc Review',
@@ -1411,10 +1431,10 @@ const docDataContent: Dictionary = {
                 },
               },
             },
-            'intlayer-cli': {
-              title: 'intlayer-cli',
+            '@intlayer/cli': {
+              title: '@intlayer/cli',
               default: getDocMetadata(
-                './docs/en/packages/intlayer-cli/exports.md'
+                './docs/en/packages/@intlayer_cli/exports.md'
               ),
               frameworks: ['all', 'js'],
             },
@@ -1553,6 +1573,14 @@ const docDataContent: Dictionary = {
             analytics: {
               title: 'Analytics',
               default: getDocMetadata('./docs/en/analytics.md'),
+            },
+            'feature-flags': {
+              title: 'Feature flags',
+              default: getDocMetadata('./docs/en/feature_flags.md'),
+            },
+            'ab-testing': {
+              title: 'A/B testing',
+              default: getDocMetadata('./docs/en/ab_testing.md'),
             },
           },
         },

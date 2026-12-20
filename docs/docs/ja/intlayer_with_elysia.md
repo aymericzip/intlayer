@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-23
-updatedAt: 2026-12-09
+updatedAt: 2026-12-19
 priority: 9
 title: "Elysia i18n - アプリを翻訳するための完全ガイド"
 description: "Elysia に Intlayer を導入：プラグインでリクエストごとにロケールを検出し、API レスポンスを翻訳、Bun 上でコンテンツを型付きで管理。"
@@ -17,6 +17,9 @@ slugs:
   - elysia
 applicationTemplate: https://github.com/aymericzip/intlayer-elysia-template
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "`contentDir` と `compiler.output` の代わりにコンテンツルールを使用"
   - version: 9.4.0
     date: 2026-08-24
     changes: "ガイドを Elysia テンプレートに合わせて更新（コンテキストの型付け、Bun のセットアップ、スクリプト）"
@@ -172,7 +175,7 @@ export default indexContent;
 }
 ```
 
-> コンテンツ宣言は、`contentDir`ディレクトリ（デフォルトでは`./src`）に含まれている限り、アプリケーション内のどこでも定義できます。そして、コンテンツ宣言ファイルの拡張子（デフォルトでは`.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}`）に一致している必要があります。
+> コンテンツ宣言はアプリケーションのどこにでも定義できます：プロジェクト内のすべての `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` ファイルが読み込まれます。検索する場所を制限するには、[コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)を使ってください。
 
 > 詳細については、[コンテンツ宣言のドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/content_file.md)を参照してください。
 

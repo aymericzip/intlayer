@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-02-09
-updatedAt: 2026-09-27
+updatedAt: 2026-12-18
 priority: 6
 title: "Intlayer Agent Skills cho agent lập trình AI"
 description: "Trang bị kỹ năng Intlayer cho agent lập trình AI của bạn: hướng dẫn thiết lập nội dung, metadata, sitemap và server actions."
@@ -116,6 +116,14 @@ npx skills add aymericzip/intlayer-skills
 
 - Đơn giản hóa quy trình làm việc của agent bằng cách cho phép trích xuất nội dung tự động, cho phép nó viết các chuỗi có thể dịch trực tiếp trong mã của bạn mà không cần các tệp từ điển thủ công.
 
+**intlayer-bundle-optimization**
+
+- Hướng dẫn agent giảm kích thước bundle bằng cách loại bỏ các trường không dùng trong từ điển với `build.purge`, rút ngắn tên khóa với `build.minify` và chọn cách tải từ điển với `importMode`.
+
+**intlayer-dynamic-dictionaries**
+
+- Hướng dẫn agent nhóm nhiều tệp nội dung dưới cùng một khóa từ điển và dùng `useIntlayer` để chọn một phần tử trong bộ sưu tập bằng `item` hoặc một biến thể nội dung bằng `variant`.
+
 **intlayer-lit**
 
 - Hướng dẫn agent dịch các web component Lit bằng các ReactiveController `useIntlayer` và `useLocale`.
@@ -143,3 +151,15 @@ npx skills add aymericzip/intlayer-skills
 **intlayer-compat**
 
 - Hướng dẫn agent di chuyển từ i18next, react-i18next, next-intl, next-i18next, react-intl, vue-i18n hoặc Lingui bằng các adapter tương thích giữ nguyên API gốc, để không cần viết lại các lời gọi dịch.
+
+**intlayer-database**
+
+- Hướng dẫn agent khai báo bảng đa ngôn ngữ bằng Zod, đọc và ghi dữ liệu bằng `@intlayer/db`, dùng Auto Fill để dịch các trường đa ngôn ngữ và cho phép người dùng chỉnh sửa bản ghi của mình trên trình duyệt.
+
+**intlayer-analytics**
+
+- Hướng dẫn agent đo lượt xem trang và nội dung được hiển thị bằng `@intlayer/analytics`, chạy A/B test trên các biến thể nội dung với `useTracker`, rồi đọc kết quả theo từng biến thể.
+
+**intlayer-feature-flags**
+
+- Hướng dẫn agent khai báo feature flag có kiểu dữ liệu trong `intlayer.config.ts`, đọc giá trị bằng `useFlag` hoặc `getFlag` trong mọi framework và thay đổi giá trị từ CMS qua Live Sync mà không cần build lại.

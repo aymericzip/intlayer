@@ -112,8 +112,8 @@ describe('createTextEditsSourceMap', () => {
 describe('processTsxFile source map', () => {
   const configuration = {
     internationalization: { locales: ['en'], defaultLocale: 'en' },
-    content: { fileExtensions: ['.content.ts', '.content.json'] },
-    compiler: { dictionaryKeyPrefix: '' },
+    content: [],
+    compiler: {},
     editor: { enabled: false },
     system: { baseDir: '/app' },
   } as unknown as IntlayerConfig;

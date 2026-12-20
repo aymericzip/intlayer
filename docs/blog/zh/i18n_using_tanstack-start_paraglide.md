@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 9
 title: "TanStack Start 使用 Paraglide JS 实现 i18n：2026 完整配置指南"
 description: "使用 Paraglide JS 为你的 TanStack Start 应用实现国际化：URL 策略、路由重写、SSR 中间件、hreflang、sitemap 和 robots.txt，以及真实的基准测试数据。"
@@ -858,7 +858,7 @@ export const sendWelcomeEmail = createServerFn({ method: "POST" })
 Paraglide 负责渲染翻译，但它无法帮助你**生成**翻译内容。Intlayer 是**免费**且**开源**的，其配套工具即使在 Paraglide 项目中也能提供极大帮助：
 
 - **使用 AI 进行翻译**：使用你自己的 API Key 和提供商。请参阅[自动填充（auto fill）](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/autoFill.md)与 [CLI 工具](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/index.md)。
-- **保留你的 JSON 文件作为唯一可信源**：通过 [JSON 同步插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-json.md) 实现。
+- 通过[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)**保留你的 JSON 文件作为唯一可信源**。
 - **在 CI 中检测缺失的翻译**：请参阅[测试你的翻译](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/testing.md)。
 - **扫描已部署的站点**：使用 [scan 命令](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/scan.md) 检查缺失的 `hreflang`、错误的 canonical 规范链接以及语言包泄露。
 
@@ -903,9 +903,9 @@ Paraglide 负责渲染翻译，但它无法帮助你**生成**翻译内容。Int
 </Question>
 <Question title="我可以从 Paraglide 迁移到 Intlayer 吗？">
 
-可以。两者都是基于编译器的方案，因此心智模型非常接近。使用 [JSON 同步插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-json.md) 保留现有的 JSON 文件，然后逐个页面将 `m.key()` 调用替换为 `useIntlayer` 即可。详情请参阅 [Intlayer TanStack Start 配置指南](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_with_tanstack.md)。
+可以。两者都基于编译器，思路相近。用[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)保留你的 JSON 文件，然后逐页将 `m.key()` 调用替换为 `useIntlayer`。参见 [Intlayer TanStack Start 指南](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_with_tanstack.md)。
 
-- [JSON 同步插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-json.md)
+- [内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)
 - [Intlayer TanStack Start 配置指南](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_with_tanstack.md)
 
 </Question>

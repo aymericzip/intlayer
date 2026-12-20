@@ -1,0 +1,319 @@
+---
+createdAt: 2026-12-19
+updatedAt: 2026-12-19
+priority: 8
+title: "콘텐츠 규칙: Intlayer가 번역을 읽고 쓰는 위치"
+description: "콘텐츠 규칙으로 콘텐츠 위치를 설정하세요: .content 파일, next-intl, i18next, vue-i18n, react-intl, Lingui 메시지 파일, 추출 대상, AI fill 대상."
+keywords:
+  - 콘텐츠 규칙
+  - 설정
+  - 메시지 파일
+  - next-intl
+  - i18next
+  - Lingui
+  - 컴파일러
+  - Fill
+slugs:
+  - doc
+  - concept
+  - content-rules
+history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "`content.contentDir`, `compiler.output`, `dictionary.fill`, sync 플러그인을 대체하는 콘텐츠 규칙 추가"
+author: aymericzip
+---
+
+# 콘텐츠 규칙
+
+`intlayer.config.ts`의 `content` 필드는 콘텐츠가 어디 있는지 Intlayer에 알려줍니다. v9의 `content.contentDir`, `compiler.output`, `dictionary.fill`, `syncJSON` / `syncPO` 플러그인을 대체합니다.
+
+각 규칙은 최대 세 가지 질문에 답합니다:
+
+- **`code`**: [컴파일러](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/compiler.md)나 `intlayer extract`가 문자열을 추출할 때 어떤 컴포넌트에 적용되나요?
+- **`content`**: 그 컴포넌트의 콘텐츠는 어디에 있나요, 또는 어떤 파일을 읽어야 하나요?
+- **`fill`**: AI 번역은 어디로 가나요?
+
+```ts fileName="intlayer.config.ts"
+import type { IntlayerConfig } from "intlayer";
+
+const config: IntlayerConfig = {
+  content: [
+    {
+      code: "src/**/*.tsx",
+      content: ({ componentName }) => `./${componentName}.content.ts`,
+    },
+    {
+      code: "src/pages/**/*.tsx",
+      format: "i18next",
+      content: ({ locale, key }) => `/public/locales/${locale}/${key}.json`,
+    },
+  ],
+};
+
+export default config;
+```
+
+## 목차
+
+<TOC/>
+
+## 규칙이 필요 없을 수도 있습니다
+
+`content`가 없으면 Intlayer는 프로젝트의 모든 `.content.*` 파일(`.ts`, `.tsx`, `.js`, `.json`, `.jsonc`, `.json5`, `.md`, `.mdx`, `.yaml`…)을 읽고, 컴파일러는 각 컴포넌트 옆에 `./{{fileName}}.content.ts`를 작성합니다(TypeScript가 없는 프로젝트에서는 `.content.js`).
+
+`.content.*` 파일은 어떤 규칙을 추가하든 항상 읽힙니다.
+
+## 허용되는 형태
+
+| 작성하는 내용             | Intlayer가 읽는 것  |
+| ------------------------- | ------------------- |
+| 없음                      | 기본 동작           |
+| `{ format: 'next-intl' }` | 규칙 하나           |
+| `[{ … }, { … }]`          | 여러 규칙           |
+| `[]`                      | `.content.*` 파일만 |
+
+프로젝트의 `content`는 [preset](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md)의 것을 대체합니다. 확장하려면 preset을 import하고 그 배열을 spread하세요.
+
+## 규칙 필드
+
+| 필드        | 설명                                                                                                                | 기본값                   |
+| ----------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------ |
+| `code`      | 추출된 콘텐츠가 이 규칙을 따르는 컴포넌트의 glob(또는 glob 목록).                                                   | 없음: 규칙은 읽기만 함   |
+| `content`   | 콘텐츠의 경로 또는 glob.                                                                                            | `format`의 관례          |
+| `fill`      | AI 번역이 갈 위치. `false`는 규칙 전체 또는 특정 로케일의 fill을 끕니다.                                            | `content` 또는 같은 파일 |
+| `key`       | 딕셔너리 키. 예: `` ({ key }) => `shop-${key}` `` 또는 `'common'`.                                                  | 컴포넌트 이름을 따름     |
+| `format`    | 파일을 작성할 대상 라이브러리: `next-intl`, `react-intl`, `i18next`, `vue-i18n`, `lingui`, `icu`, `po`, `intlayer`. | `intlayer`               |
+| `locale`    | 경로에 `{{locale}}`이 없는 파일의 로케일.                                                                           | `defaultLocale`          |
+| `readOnly`  | 이 파일을 절대 다시 쓰지 않음. 이 경우 번역에는 `fill` 경로가 필요합니다.                                           | `false`                  |
+| `priority`  | 여러 소스가 같은 키를 선언할 때의 병합 순서.                                                                        | `0`                      |
+| `name`      | 로그와 CMS에 표시되는 소스 이름.                                                                                    | 경로에서 파생            |
+| `splitKeys` | 파일의 각 최상위 키를 별도 딕셔너리로 할지 여부. `'key-prefix'`는 Lingui id를 첫 번째 세그먼트로 나눕니다.          | `format`의 관례          |
+
+## 경로와 변수
+
+경로는 함수 또는 `{{variable}}` 템플릿입니다. 둘은 동등합니다. TypeScript에서는 함수를 권장합니다: 변수에 타입이 있습니다.
+
+<Tabs>
+  <Tab label="함수(TypeScript)">
+
+```ts
+content: ({ locale, key }) => `/locales/${locale}/${key}.json`,
+```
+
+  </Tab>
+  <Tab label="템플릿(JSON, JavaScript)">
+
+```json
+"content": "/locales/{{locale}}/{{key}}.json"
+```
+
+  </Tab>
+</Tabs>
+
+`src/pages/home/HeroBanner.tsx`의 값:
+
+| 변수                 | 값               | `key`에서 |
+| -------------------- | ---------------- | --------- |
+| `componentName`      | `HeroBanner`     | 예        |
+| `fileName`           | `heroBanner`     | 예        |
+| `key`                | `hero-banner`    | 예        |
+| `componentDirPath`   | `src/pages/home` | 예        |
+| `componentFileName`  | `HeroBanner`     | 예        |
+| `componentExtension` | `.tsx`           | 예        |
+| `locale`             | `fr`             | 아니요    |
+| `extension`          | `.content.ts`    | 아니요    |
+| `format`             | `ts`             | 아니요    |
+
+`format: 'i18next'`에서는 템플릿이 `{{lng}}`와 `{{ns}}`도 받습니다.
+
+경로의 시작점:
+
+| 경로의 시작   | `code`가 있는 규칙 | `code`가 없는 규칙 |
+| ------------- | ------------------ | ------------------ |
+| `./`, `../`   | 컴포넌트 폴더      | 프로젝트 루트      |
+| `/` 또는 없음 | 프로젝트 루트      | 프로젝트 루트      |
+
+메시지 파일의 경로 함수는 변수만 보간해야 합니다: Intlayer는 파일 경로에서 키를 거꾸로 읽어냅니다.
+
+## 규칙이 겹칠 때
+
+규칙의 순서는 상관없습니다: 가장 정밀한 규칙이 적용됩니다. Intlayer는 리터럴 세그먼트 수, 리터럴 문자 수, 그다음 `**`와 와일드카드가 적은 순으로 비교합니다.
+
+| 파일                      | 규칙                                                  | 적용됨                    |
+| ------------------------- | ----------------------------------------------------- | ------------------------- |
+| `src/pages/home/Hero.tsx` | `src/**/*.tsx`, `src/pages/home/**/*.tsx`             | `src/pages/home/**/*.tsx` |
+| `src/components/Hero.tsx` | `src/components/**/*.tsx`, `src/components/Hero.tsx`  | `src/components/Hero.tsx` |
+| `locales/fr/home.json`    | `…/{{locale}}/{{key}}.json`, `…/{{locale}}/home.json` | `…/{{locale}}/home.json`  |
+
+두 규칙의 정밀도가 정확히 같으면 마지막 규칙이 적용되고 Intlayer가 경고합니다. 파일에 어떤 규칙이 적용되는지와 그 이유를 보려면:
+
+```bash
+npx intlayer config explain src/pages/home/Hero.tsx
+```
+
+## 형식
+
+`format`은 메시지 구문, 파일을 딕셔너리로 나누는 방식, 기본 경로를 정합니다:
+
+| `format`                 | 구문             | 딕셔너리 하나의 단위                                                  | `content` 기본값                       |
+| ------------------------ | ---------------- | --------------------------------------------------------------------- | -------------------------------------- |
+| 없음, `.content.*`       | intlayer         | 파일 하나                                                             | `./{{fileName}}.content.ts`            |
+| `next-intl`(및 use-intl) | ICU              | 최상위 키                                                             | `/messages/{{locale}}.json`            |
+| `react-intl`             | ICU              | id의 첫 번째 세그먼트                                                 | `/src/i18n/{{locale}}.json`            |
+| `i18next`(react-, next-) | i18next          | 파일 하나(namespace)                                                  | `/src/locales/{{locale}}/{{key}}.json` |
+| `vue-i18n`(및 Nuxt)      | vue-i18n         | `{{key}}`가 있으면 파일 하나, 없으면 최상위 키                        | `/locales/{{locale}}/{{key}}.json`     |
+| `lingui`                 | ICU 또는 gettext | 카탈로그 전체                                                         | `/src/locales/{{locale}}/{{key}}.po`   |
+| `icu`, `po`              | ICU, gettext     | `{{key}}`가 있으면 파일 하나, 없으면 최상위 키(`icu`) 또는 파일(`po`) | 없음: `content`를 설정하세요           |
+
+라이브러리 이름을 딴 형식은 약속입니다: Intlayer가 쓴 파일을 라이브러리가 Intlayer 없이 읽고, 빠진 번역은 빠진 채로 두어 라이브러리의 fallback이 적용되며, Intlayer 메타데이터는 추가되지 않습니다.
+
+라이브러리가 읽을 수 없는 콘텐츠는 대략적으로 쓰지 않고 오류가 됩니다. Intlayer는 딕셔너리, 필드, 대안을 알려줍니다. 각 라이브러리로 직접 검증했습니다:
+
+| 콘텐츠                          | ICU (next-intl, react-intl) | Lingui                       | vue-i18n | i18next |
+| ------------------------------- | --------------------------- | ---------------------------- | -------- | ------- |
+| 텍스트, `insert()`, `md()`      | 예                          | 예                           | 예       | 예      |
+| 태그가 있는 `html()`            | 예(rich text)               | 예(원문 그대로, `<Trans>`용) | 예       | 예      |
+| 속성이 있는 `html()`            | 아니요                      | 예                           | 예       | 예      |
+| `count`에 대한 `plural()`       | 예                          | 예                           | 예       | 예      |
+| 리터럴 `#`가 있는 `plural()`    | 예                          | 아니요                       | 예       | 예      |
+| 다른 변수에 대한 `plural()`     | 예                          | 예                           | 예       | 아니요  |
+| 정확한 숫자의 `enu()`           | 예                          | 예                           | 예       | 아니요  |
+| 범위(`<=3`)의 `enu()`, `cond()` | 아니요                      | 아니요                       | 아니요   | 아니요  |
+| `gender()`, `select()`          | 예                          | 예                           | 아니요   | 예      |
+| 필드의 `nest()`                 | 아니요                      | 아니요                       | 아니요   | 예      |
+| `plural()` 주변의 텍스트(배열)  | 예                          | 예                           | 아니요   | 아니요  |
+| 숫자, 불리언                    | 아니요                      | 아니요                       | 아니요   | 예      |
+
+추출된 텍스트는 대상 구문에 맞게 escape됩니다(ICU에서는 `{`, `}`, `'`, `<`, vue-i18n에서는 `{`, `}`, `@`, `|`). i18next에는 `{{`와 `$t(`에 대한 escape가 없어서, 추출은 거기서 멈추고 `intlayer-ignore-next-line` 주석을 제안합니다.
+
+## 레시피
+
+<Tabs>
+  <Tab label="기존 라이브러리">
+
+라이브러리의 메시지 파일은 그대로 두세요. 형식의 기본 경로가 적용됩니다:
+
+```ts
+content: { format: "next-intl" },
+```
+
+  </Tab>
+  <Tab label="사용자 정의 경로">
+
+```ts
+content: {
+  format: "i18next",
+  content: ({ locale, key }) => `/public/locales/${locale}/${key}.json`,
+},
+```
+
+i18next의 `loadPath`는 URL입니다: `/locales/…`는 대개 파일 `/public/locales/…`입니다.
+
+  </Tab>
+  <Tab label="점진적 마이그레이션">
+
+기존 파일은 그대로 두고, 새 코드는 `.content` 파일로 옮깁니다:
+
+```ts
+content: [
+  { format: "i18next" },
+  {
+    code: "src/features/**/*.tsx",
+    content: ({ fileName }) => `./${fileName}.content.ts`,
+  },
+],
+```
+
+  </Tab>
+  <Tab label="next-intl로 추출">
+
+컴파일러는 각 컴포넌트를 `messages/{{locale}}.json`의 키로 작성합니다:
+
+```ts
+content: { code: "src/**/*.tsx", format: "next-intl" },
+```
+
+  </Tab>
+</Tabs>
+
+더 많은 사례:
+
+```ts
+// 영역마다 JSON 하나, bundle에서는 여전히 컴포넌트마다 딕셔너리 하나
+content: [
+  {
+    code: "src/components/**/*.tsx",
+    content: ({ locale }) => `/locales/${locale}/common.json`,
+  },
+  {
+    code: "src/pages/home/**/*.tsx",
+    content: ({ locale }) => `/locales/${locale}/home.json`,
+  },
+],
+
+// 추출을 쓰는 Lingui, id의 첫 번째 세그먼트로 분할
+content: { code: "src/**/*.tsx", format: "lingui", splitKeys: "key-prefix" },
+
+// 각 컴포넌트 옆에 로케일마다 JSON 하나
+content: {
+  code: "src/**/*.tsx",
+  content: ({ locale, componentName }) => `./${locale}/${componentName}.json`,
+},
+
+// 읽기 전용 소스, 번역은 다른 곳에 작성
+content: {
+  content: ({ key }) => `/vendor/en/${key}.json`,
+  readOnly: true,
+  fill: ({ locale, key }) => `/locales/${locale}/${key}.json`,
+},
+
+// .content 파일을 검색할 위치 제한(v9의 `contentDir`)
+content: [
+  { content: "/src/**/*.content.*" },
+  { content: "@my-company/design-system/**/*.content.*" },
+],
+```
+
+## 콘텐츠가 작성되는 위치
+
+작성하는 모든 도구(컴파일러, `intlayer extract`, `intlayer fill`, `intlayer pull`, 비주얼 에디터, VS Code 확장)는 같은 규칙을 따릅니다:
+
+- 기존 키는 그 키를 선언한 파일에 다시 작성됩니다.
+- 컴포넌트에서 추출된 새 키는 가장 정밀한 규칙의 `content`로 갑니다.
+- 번역은 `.content` 파일의 `fill`, 그다음 규칙의 `fill`, `{{locale}}`에 의존하면 `content`, 그 외에는 같은 파일로 갑니다.
+
+파일은 키 순서, 평면 또는 중첩 형태, 들여쓰기, `$schema`, 주석을 유지합니다. 공유 파일에서는 바뀐 키만 다시 작성됩니다.
+
+## v9에서 마이그레이션
+
+TypeScript, JavaScript, JSON 설정을 명령 하나로 패키지 업그레이드와 함께 마이그레이션하세요:
+
+```bash
+npx intlayer@latest upgrade
+```
+
+패키지가 이미 v10이라면 `npx intlayer config migrate`는 설정만 마이그레이션합니다. `content`가 없는 설정에는 규칙이 필요 없습니다: 기본적으로 모든 `.content.*` 파일을 읽습니다.
+
+| v9                                                          | v10                                       |
+| ----------------------------------------------------------- | ----------------------------------------- |
+| `content.contentDir`                                        | `code` 없이 glob을 쓴 규칙                |
+| `content.fileExtensions`                                    | 제거됨: 모든 확장자를 읽음                |
+| `content.codeDir`, `excludedPath`, `watch`, `formatCommand` | `build.codeDir`, `build.excludedPath`…    |
+| `compiler.output`                                           | `{ code: '**/*', content }`               |
+| `compiler.dictionaryKeyPrefix`                              | `` key: ({ key }) => `prefix-${key}` ``   |
+| `compiler.noMetadata`                                       | 제거됨: 메시지 파일에는 메타데이터가 없음 |
+| `dictionary.fill`                                           | 규칙의 `fill`                             |
+| `syncJSON({ source, format })`                              | `{ content, format }`                     |
+| `syncPO({ source })`                                        | `.po` 경로를 쓴 `{ content }`             |
+| `loadJSON`, `loadPO`                                        | `{ content, readOnly: true }`             |
+| 플러그인의 `location`                                       | `name`                                    |
+
+sync 플러그인은 v10에서도 경고와 함께 동작하며, v11에서 제거됩니다. [v10 릴리스 노트](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/releases/v10.md)를 참고하세요.
+
+## 관련 문서
+
+- [설정](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md)
+- [컴파일러](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/compiler.md)
+- [자동 fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/autoFill.md)
+- [호환 어댑터](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/compat)

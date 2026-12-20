@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-23
-updatedAt: 2026-12-12
+updatedAt: 2026-12-19
 priority: 9
 title: "Vite + Lit i18n - 翻译你的应用的完整指南"
 description: "在 Vite 和 Lit 应用中配置 Intlayer：通过响应式控制器翻译 Web Components，语言切换器和类型化内容。"
@@ -19,6 +19,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-vite-lit-template
 applicationShowcase: https://intlayer-vite-lit-template.vercel.app
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "使用内容规则取代 `contentDir` 和 `compiler.output`"
   - version: 9.12.0
     date: 2026-12-12
     changes: "使用 `localize` 实现本地化链接和导航"
@@ -379,7 +382,7 @@ export default appContent;
 }
 ```
 
-> 你的内容声明可以定义在应用的任何地方，只要它们包含在 `contentDir` 目录中（默认为 `./src`）。并匹配内容声明文件扩展名（默认为 `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}`）。
+> 你的内容声明可以定义在应用的任何位置：项目中所有 `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` 文件都会被读取。如需限制搜索范围，请使用[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)。
 >
 > 有关更多详细信息，请参阅[内容声明文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md)。
 
@@ -636,11 +639,6 @@ const config: IntlayerConfig = {
     enabled: true,
 
     /**
-     * 定义输出文件路径
-     */
-    output: ({ fileName, extension }) => `./${fileName}${extension}`,
-
-    /**
      * 指示组件在转换后是否应保存。
      *
      * - 如果 `true`，编译器将在磁盘中重写组件文件。所以转换将是永久的，编译器将跳过下一个过程的转换。这样，编译器可以转换应用，然后可以将其删除。
@@ -648,11 +646,6 @@ const config: IntlayerConfig = {
      * - 如果 `false`，编译器将仅在构建输出中将 `useIntlayer()` 函数调用注入到代码中，并保持基础 codebase 完整。转换将仅在内存中进行。
      */
     saveComponents: false,
-
-    /**
-     * 字典关键前缀
-     */
-    dictionaryKeyPrefix: "",
   },
 };
 

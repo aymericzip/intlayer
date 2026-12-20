@@ -1,4 +1,4 @@
-import { editor } from '@intlayer/config/built';
+import { auth, cms, editor } from '@intlayer/config/built';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import { defu } from 'defu';
 import type { FetcherOptions } from '../fetcher';
@@ -9,9 +9,12 @@ import { getAuditAPI } from './audit';
 import { getBitbucketAPI } from './bitbucket';
 import { getBlogCommentAPI } from './blogComment';
 import { getCodebergAPI } from './codeberg';
+import { getDatabaseAPI } from './database';
 import { getDictionaryAPI } from './dictionary';
 import { getEditorAPI } from './editor';
 import { getEnvironmentAPI } from './environment';
+import { getExperimentAPI } from './experiment';
+import { getFlagAPI } from './flag';
 import { getGiteeAPI } from './gitee';
 import { getGithubAPI } from './github';
 import { getGitlabAPI } from './gitlab';
@@ -42,6 +45,9 @@ interface IntlayerAPIReturn {
   audit: ReturnType<typeof getAuditAPI>;
   blogComment: ReturnType<typeof getBlogCommentAPI>;
   tag: ReturnType<typeof getTagAPI>;
+  experiment: ReturnType<typeof getExperimentAPI>;
+  flag: ReturnType<typeof getFlagAPI>;
+  database: ReturnType<typeof getDatabaseAPI>;
   search: ReturnType<typeof getSearchAPI>;
   editor: ReturnType<typeof getEditorAPI>;
   newsletter: ReturnType<typeof getNewsletterAPI>;
@@ -58,11 +64,13 @@ interface IntlayerAPIReturn {
 
 export const getIntlayerAPI = (
   authAPIOptions: FetcherOptions = {},
-  intlayerConfig?: Pick<IntlayerConfig, 'editor'>
+  intlayerConfig?: Partial<Pick<IntlayerConfig, 'auth' | 'cms' | 'editor'>>
 ): IntlayerAPIReturn => {
   const resolvedConfig = defu(intlayerConfig ?? {}, {
+    auth,
+    cms,
     editor,
-  }) as IntlayerConfig;
+  }) as unknown as IntlayerConfig;
 
   return {
     asset: getAssetAPI(authAPIOptions, resolvedConfig),
@@ -78,6 +86,9 @@ export const getIntlayerAPI = (
     audit: getAuditAPI(authAPIOptions, resolvedConfig),
     blogComment: getBlogCommentAPI(authAPIOptions, resolvedConfig),
     tag: getTagAPI(authAPIOptions, resolvedConfig),
+    experiment: getExperimentAPI(authAPIOptions, resolvedConfig),
+    flag: getFlagAPI(authAPIOptions, resolvedConfig),
+    database: getDatabaseAPI(authAPIOptions, resolvedConfig),
     search: getSearchAPI(authAPIOptions, resolvedConfig),
     editor: getEditorAPI(authAPIOptions, resolvedConfig),
     newsletter: getNewsletterAPI(authAPIOptions, resolvedConfig),

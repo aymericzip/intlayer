@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-11-22
+updatedAt: 2026-12-19
 priority: 6
 title: ESLint 插件 | Intlayer 的 Lint 规则
 description: "使用 eslint-plugin-intlayer 发现硬编码文本、Intlayer 编译器无法优化的动态调用以及未使用的内容，支持 ESLint 和 oxlint。"
@@ -8,6 +8,7 @@ keywords:
   - Intlayer
   - ESLint
   - oxlint
+  - bun lint
   - 代码检查
   - i18n
   - 国际化
@@ -23,6 +24,9 @@ slugs:
   - doc
   - eslint
 history:
+  - version: 10.0.0
+    date: 2026-12-18
+    changes: "no-dynamic-field-access 会报告嵌套字段并建议使用 select()"
   - version: 9.8.5
     date: 2026-11-22
     changes: "新增 no-node-as-string 规则"
@@ -61,11 +65,11 @@ yarn add --dev eslint-plugin-intlayer
 bun add --dev eslint-plugin-intlayer
 ```
 
-需要 ESLint 9 或更高版本（Flat config）。支持 ESLint 10。
+需要 ESLint 9 或更高版本（Flat config）。支持 ESLint 10。 `bun lint` 需要 Bun 1.5 或更高版本。
 
 ## 使用方法
 
-该插件可在 ESLint 和 [oxlint](https://oxc.rs) 中运行，拥有相同的规则和配置选项。
+该插件可在 ESLint、[oxlint](https://oxc.rs) 和 [`bun lint`](https://bun.com/docs/lint) 中运行，拥有相同的规则和配置选项。
 
 <Tabs defaultTab="eslint">
   <Tab label="ESLint" value="eslint">
@@ -113,7 +117,35 @@ export default [
 
 两点注意事项：oxlint 对 JS 插件的支持仍处于 Alpha 阶段，且 oxlint 不支持自定义解析器，因此 `.vue`、`.svelte`、`.astro` 和 Angular 模板无法在此处进行 lint。请在 JS/TS/JSX 文件上运行 oxlint，其余文件保留使用 ESLint。
 
-上面特意排除了 `no-unused-content`：它需要从规则上下文中获取工作目录和被检查文件的路径，而 Alpha 阶段的 JS 插件桥接层无法保证提供这些信息。请在 ESLint 下运行该规则。
+上面特意排除了 `no-unused-content`：它需要从规则上下文中获取工作目录和被检查文件的路径，而 Alpha 阶段的 JS 插件桥接层无法保证提供这些信息。请在 ESLint 或 `bun lint` 下运行该规则。
+
+  </Tab>
+  <Tab label="bun lint" value="bun">
+
+`bun lint` 读取与 oxlint 相同的 `.oxlintrc.json`。所有规则都在其中运行，包括 `no-unused-content`：
+
+```json fileName=".oxlintrc.json"
+{
+  "jsPlugins": ["eslint-plugin-intlayer"],
+  "rules": {
+    "intlayer/no-raw-text": "warn",
+    "intlayer/static-dictionary-key": "error",
+    "intlayer/no-dynamic-field-access": "error",
+    "intlayer/enforce-adapter-import": "warn",
+    "intlayer/no-node-as-string": "warn",
+    "intlayer/no-unused-content": "warn"
+  }
+}
+```
+
+```bash
+bun lint
+bun lint --fix
+```
+
+如果你的项目已经有 `eslint.config.mjs`，`bun lint` 会原样运行它，包括其中的 parser，因此由自定义 parser 读取的文件（例如使用 `vue-eslint-parser` 的 `.vue`）也会被检查。参见[框架支持](#框架支持)。两个文件同时存在时，用 `--flavor=eslint` 或 `--flavor=oxlint` 选择其一。
+
+如果 `package.json` 中有 `lint` 脚本，`bun lint` 会改为运行该脚本。把脚本改成 `bun lint`，或传入 `--no-script`。
 
   </Tab>
 </Tabs>
@@ -204,12 +236,16 @@ getTranslations({ namespace: "home" });
 
 要求从字典中读取的字段必须是静态已知的。
 
-编译器会移除它未检测到使用的字段。动态计算访问对其不可见，因此该读取在运行时可能会返回 `undefined`。
+编译器无法判断动态计算访问读取的是哪个键，因此会将整个分支保留在 bundle 中，且不会压缩其中的键。无论嵌套多深，此类访问都会被报告。
 
 ```typescript
 // ✗ 报告错误
 const content = useIntlayer("home");
 content[fieldName];
+content.actions[transition].value;
+
+const { actions } = useIntlayer("home");
+actions[transition].value;
 
 const t = useTranslations("home");
 t(messageKey);
@@ -218,7 +254,26 @@ t(messageKey);
 content.title;
 content["title"];
 content.items[0];
+actions(transition).value; // `actions` 使用 select() 声明
 t("hero.title");
+```
+
+要根据运行时的值读取内容，请使用 [`select()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/select.md) 声明该字段，然后调用它：
+
+```typescript fileName="home.content.ts"
+import { select, t, type Dictionary } from "intlayer";
+
+const homeContent = {
+  key: "home",
+  content: {
+    actions: select({
+      start: t({ en: "Start", fr: "Lancer" }),
+      pause: t({ en: "Pause", fr: "Mettre en pause" }),
+    }),
+  },
+} satisfies Dictionary;
+
+export default homeContent;
 ```
 
 ### `no-node-as-string`
@@ -279,7 +334,7 @@ export default {
 };
 ```
 
-与其他规则不同，此规则无法仅凭眼前的文件给出判断，字段是否未使用仅相对于整个项目而言。在一次 lint 运行的首次内容声明时，它会加载你的 Intlayer 配置，匹配该配置声明的源文件（`build.traversePattern`、`compiler.transformPattern`），并运行驱动 `@intlayer/lsp` 和 VS Code 扩展中“未使用”删除线的同一套使用情况分析器。结果会缓存 `cacheTtl` 毫秒，因此每次运行只会扫描一次，而不是每个文件扫描一次。
+与其他规则不同，这条规则无法仅凭眼前的文件给出结论：一个字段是否未被使用，只能相对于整个项目来判断。在一次 lint 运行的第一个内容声明处，它会加载你的 Intlayer 配置，用 glob 收集该配置声明的源文件（`build.traversePattern`、内容规则的 `code` glob），并运行与 `@intlayer/lsp` 以及 VS Code 扩展中 "unused" 删除线相同的使用分析器。结果会缓存 `cacheTtl` 毫秒，因此扫描每次运行只进行一次，而不是每个文件一次。
 
 **配置选项**
 

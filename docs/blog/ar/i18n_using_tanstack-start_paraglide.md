@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 9
 title: "تدويل TanStack Start مع Paraglide JS: دليل الإعداد لعام 2026"
 description: "قم بترجمة تطبيق TanStack Start الخاص بك باستخدام Paraglide JS: استراتيجية URL، إعادة كتابة الموجه (router rewrite)، برمجيات SSR الوسيطة، hreflang، ملف sitemap و robots.txt، بالإضافة إلى بيانات مقارنة الأداء الحقيقية."
@@ -68,12 +68,12 @@ author: aymericzip
 الأرقام الرئيسية لـ `@inlang/paraglide-js@2.15.1`، تم قياسها في 2026-09-26 (gzip):
 
 | الإعداد                      | حجم المكتبة | JS لكل صفحة | تسرب اللغات الأخرى | تسرب الصفحات الأخرى | تحميل الصفحة |
-| :--------------------------- | ----------: | ----------: | -----------------: | ------------------: | -----------: |
-| بدون تدويل (التطبيق الأساسي) |           - |    111.0 KB |                 0% |                  0% |      15.7 ms |
-| Paraglide JS                 |      1.8 KB |    125.1 KB |              49.7% |                  0% |      22.1 ms |
-| `react-intlayer`             |      4.5 KB |    126.8 KB |                 0% |                  0% |      14.8 ms |
-| `use-intl`                   |     75.9 KB |    128.7 KB |                 0% |                  0% |      17.4 ms |
-| Lingui                       |     56.7 KB |    120.2 KB |               8.6% |                  0% |      21.9 ms |
+| :-------------------------- | ----------: | ----------: | ----------------: | -----------------: | -----------: |
+| بدون تدويل (التطبيق الأساسي) |           - |    111.0 KB |                0% |                 0% |      15.7 ms |
+| Paraglide JS                |      1.8 KB |    125.1 KB |             49.7% |                 0% |      22.1 ms |
+| `react-intlayer`            |      4.5 KB |    126.8 KB |                0% |                 0% |      14.8 ms |
+| `use-intl`                  |     75.9 KB |    128.7 KB |                0% |                 0% |      17.4 ms |
+| Lingui                      |     56.7 KB |    120.2 KB |              8.6% |                 0% |      21.9 ms |
 
 النقاط المستفادة:
 
@@ -93,14 +93,14 @@ author: aymericzip
 | ------------------------------------- | ------------------------------------ | --------------------- | ------------------------------------- | ---------------------------- |
 | **الترجمات بجانب المكونات**           | ✅ في نفس المكان (Co-located)        | ❌ ملف JSON مركزي     | ❌ ملف JSON واحد لكل لغة              | ⚠️ النص المصدر داخل المكونات |
 | **تكامل TypeScript**                  | ✅ أنواع منشأة تلقائيا               | ✅ عبر `AppConfig`    | ✅ دوال رسائل ذات أنواع محددة         | ⚠️ ماكرو فقط                 |
-| **اكتشاف الترجمات المفقودة**          | ✅ أخطاء في الأنواع وتحذيرات بناء    | ⚠️ بديل أثناء التشغيل | ⚠️ الرجوع للغة الأساسية               | ⚠️ الرجوع للنص المصدر        |
+| **اكتشاف الترجمات المفقودة**          | ✅ أخطاء في الأنواع وتحذيرات بناء     | ⚠️ بديل أثناء التشغيل | ⚠️ الرجوع للغة الأساسية                | ⚠️ الرجوع للنص المصدر        |
 | **المحتوى الغني (JSX، Markdown)**     | ✅ دعم مباشر                         | ⚠️ وسوم عبر `t.rich`  | ⚠️ نصوص فقط                           | ✅ JSX داخل `<Trans>`        |
 | **توجيه مترجم (Localized routing)**   | ✅ مدمج                              | ❌ يدوي `{-$locale}`  | ✅ `urlPatterns` + إعادة كتابة الموجه | ❌ يدوي `{-$locale}`         |
 | **تبديل اللغة بدون إعادة تحميل**      | ✅ نعم                               | ✅ نعم                | ❌ إعادة تحميل كاملة للصفحة           | ✅ نعم                       |
 | **صيغ الجمع (Pluralization)**         | ✅ معتمد على التعداد                 | ✅ ICU                | ✅ متغيرات (Variants)                 | ✅ ICU                       |
 | **ICU MessageFormat**                 | ✅ عبر `format: "icu"`               | ✅ أصلي               | ⚠️ عبر إضافة inlang                   | ✅ أصلي                      |
 | **صيغ المحتوى**                       | ✅ `.ts`، `.json`، `.md`، `.yaml`... | ⚠️ `.json`            | ⚠️ inlang JSON                        | ✅ PO، JSON، CSV             |
-| **الترجمة بالذكاء الاصطناعي**         | ✅ المزود والمفتاح الخاص بك          | ❌ لا                 | ❌ لا                                 | ❌ لا                        |
+| **الترجمة بالذكاء الاصطناعي**          | ✅ المزود والمفتاح الخاص بك          | ❌ لا                  | ❌ لا                                  | ❌ لا                         |
 | **محرر مرئي / CMS**                   | ✅ محرر محلي + CMS اختياري           | ❌ منصات خارجية       | ⚠️ تطبيقات منظومة inlang              | ❌ منصات خارجية              |
 | **مساعدات SEO (hreflang، sitemap)**   | ✅ مدمجة                             | ❌ يدوي               | ⚠️ عناوين URL مترجمة، والباقي يدوي    | ❌ يدوي                      |
 | **حجم وقت التشغيل (gzip، benchmark)** | 4.5 KB                               | 75.9 KB               | 1.8 KB                                | 56.7 KB                      |
@@ -858,7 +858,7 @@ export const sendWelcomeEmail = createServerFn({ method: "POST" })
 تعرض Paraglide الترجمات، لكنها لا تساعدك في **إنشائها**. Intlayer **مجاني** و **مفتوح المصدر**، وتساعد أدواته حتى في مشروع يستخدم Paraglide:
 
 - **الترجمة بالذكاء الاصطناعي** باستخدام مفتاح API والمزود الخاصين بك. راجع [الملء التلقائي](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/autoFill.md) و [واجهة سطر الأوامر (CLI)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/index.md).
-- **الحفاظ على ملفات JSON الخاصة بك** كمصدر للحقيقة باستخدام [إضافة مزامنة JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/plugins/sync-json.md).
+- **احتفظ بملفات JSON** كمصدر للحقيقة عبر [قواعد المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md).
 - **اختبار الترجمات المفقودة** في CI. راجع [اختبار ترجماتك](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/testing.md).
 - **فحص موقعك المنشور** للبحث عن وسوم `hreflang` المفقودة والروابط الأساسية الخاطئة وتسرب اللغات باستخدام [أمر scan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/scan.md).
 
@@ -903,9 +903,9 @@ export const sendWelcomeEmail = createServerFn({ method: "POST" })
 </Question>
 <Question title="هل يمكنني الانتقال من Paraglide إلى Intlayer؟">
 
-نعم. كلاهما يعتمد على المترجم، لذا فإن النموذج الذهني متقارب جدا. احتفظ بملفات JSON الخاصة بك باستخدام [إضافة مزامنة JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/plugins/sync-json.md)، ثم استبدل استدعاءات `m.key()` بـ `useIntlayer`، صفحة تلو الأخرى. راجع [دليل Intlayer مع TanStack Start](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_tanstack.md).
+نعم. كلاهما يعتمد على المترجم (compiler)، لذا فالنموذج الذهني متشابه. احتفظ بملفات JSON عبر [قواعد المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md)، ثم استبدل استدعاءات `m.key()` بـ `useIntlayer` صفحةً تلو الأخرى. راجع [دليل Intlayer لـ TanStack Start](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_tanstack.md).
 
-- [إضافة مزامنة JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/plugins/sync-json.md)
+- [قواعد المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md)
 - [دليل Intlayer مع TanStack Start](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_tanstack.md)
 
 </Question>

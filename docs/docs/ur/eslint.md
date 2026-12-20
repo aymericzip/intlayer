@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-11-22
+updatedAt: 2026-12-19
 priority: 6
 title: ESLint پلگ ان | Intlayer کے لیے لنٹ قواعد
 description: eslint-plugin-intlayer کے ذریعے ہارڈ کوڈ شدہ سٹرنگز، ایسی ڈائنامک کالز جنہیں Intlayer کمپائلر بہتر نہیں بنا سکتا، اور غیر استعمال شدہ ڈکشنری مواد کو پکڑیں۔ React، Vue، Svelte، Angular اور Astro میں ESLint اور oxlint کے ساتھ کام کرتا ہے۔
@@ -8,6 +8,7 @@ keywords:
   - Intlayer
   - ESLint
   - oxlint
+  - bun lint
   - لنٹنگ
   - i18n
   - بین الاقوامیت
@@ -23,6 +24,9 @@ slugs:
   - doc
   - eslint
 history:
+  - version: 10.0.0
+    date: 2026-12-18
+    changes: "no-dynamic-field-access اب نیسٹڈ فیلڈز کی بھی رپورٹ کرتا ہے اور select() تجویز کرتا ہے"
   - version: 9.8.5
     date: 2026-11-22
     changes: "no-node-as-string رول شامل کیا گیا"
@@ -61,11 +65,11 @@ yarn add --dev eslint-plugin-intlayer
 bun add --dev eslint-plugin-intlayer
 ```
 
-ESLint 9 یا اس سے نیا ورژن (flat config) درکار ہے۔ ESLint 10 معاون ہے۔
+ESLint 9 یا اس سے نیا ورژن (flat config) درکار ہے۔ ESLint 10 معاون ہے۔ `bun lint` کے لیے Bun 1.5 یا اس سے نیا ورژن درکار ہے۔
 
 ## استعمال
 
-یہ پلگ ان ESLint اور [oxlint](https://oxc.rs) دونوں میں یکساں قواعد اور اختیارات کے ساتھ کام کرتا ہے۔
+یہ پلگ ان ESLint، [oxlint](https://oxc.rs) اور [`bun lint`](https://bun.com/docs/lint) میں یکساں قواعد اور اختیارات کے ساتھ کام کرتا ہے۔
 
 <Tabs defaultTab="eslint">
   <Tab label="ESLint" value="eslint">
@@ -113,7 +117,35 @@ export default [
 
 دو اہم باتیں: oxlint کی JS پلگ ان سپورٹ ابھی الفا مرحلے میں ہے، اور oxlint کسٹم پارسرز کو سپورٹ نہیں کرتا، لہذا `.vue`، `.svelte`، `.astro` اور Angular ٹیمپلیٹس وہاں لنٹ نہیں ہوتے۔ اپنی JS/TS/JSX فائلوں پر oxlint چلائیں اور باقی کے لیے ESLint برقرار رکھیں۔
 
-`no-unused-content` کو اوپر جان بوجھ کر چھوڑ دیا گیا ہے: اسے رول سیاق و سباق سے ورکنگ ڈائرکٹری اور لنٹ شدہ فائل پاتھ کی ضرورت ہوتی ہے، جس کی الفا JS پلگ ان برج ضمانت نہیں دیتا۔ اسے ESLint کے تحت چلائیں۔
+`no-unused-content` کو اوپر جان بوجھ کر چھوڑ دیا گیا ہے: اسے رول سیاق و سباق سے ورکنگ ڈائرکٹری اور لنٹ شدہ فائل پاتھ کی ضرورت ہوتی ہے، جس کی الفا JS پلگ ان برج ضمانت نہیں دیتا۔ اسے ESLint یا `bun lint` کے تحت چلائیں۔
+
+  </Tab>
+  <Tab label="bun lint" value="bun">
+
+`bun lint` وہی `.oxlintrc.json` پڑھتا ہے جو oxlint پڑھتا ہے۔ `no-unused-content` سمیت تمام قواعد وہاں چلتے ہیں:
+
+```json fileName=".oxlintrc.json"
+{
+  "jsPlugins": ["eslint-plugin-intlayer"],
+  "rules": {
+    "intlayer/no-raw-text": "warn",
+    "intlayer/static-dictionary-key": "error",
+    "intlayer/no-dynamic-field-access": "error",
+    "intlayer/enforce-adapter-import": "warn",
+    "intlayer/no-node-as-string": "warn",
+    "intlayer/no-unused-content": "warn"
+  }
+}
+```
+
+```bash
+bun lint
+bun lint --fix
+```
+
+اگر آپ کے پروجیکٹ میں پہلے سے `eslint.config.mjs` موجود ہے تو `bun lint` اسے جوں کا توں چلاتا ہے، parsers سمیت، اس لیے کسٹم parser سے پڑھی جانے والی فائلیں (`.vue` کے لیے `vue-eslint-parser`، …) بھی لنٹ ہوتی ہیں۔ [فریم ورکس](#فریم-ورکس) دیکھیں۔ اگر دونوں فائلیں موجود ہوں تو `--flavor=eslint` یا `--flavor=oxlint` سے ایک چنیں۔
+
+اگر `package.json` میں `lint` script موجود ہو تو `bun lint` اس کی جگہ وہی script چلاتا ہے۔ script کو `bun lint` پر سیٹ کریں، یا `--no-script` دیں۔
 
   </Tab>
 </Tabs>
@@ -204,12 +236,16 @@ getTranslations({ namespace: "home" });
 
 ڈکشنری سے پڑھی جانے والی فیلڈ کے جامد طور پر معلوم ہونے کا تقاضا کرتا ہے۔
 
-کمپائلر ان فیلڈز کو ہٹا دیتا ہے جنہیں وہ استعمال ہوتے ہوئے نہیں دیکھتا۔ ایک حسابی رسائی اس کے لیے غیر مرئی ہوتی ہے، اس لیے رن ٹائم پر پڑھنا `undefined` واپس کر سکتا ہے۔
+کمپائلر یہ نہیں جان سکتا کہ حسابی رسائی کون سی key پڑھتی ہے، اس لیے وہ پوری برانچ کو بنڈل میں رکھتا ہے اور اس کی keys کو minify نہیں کرتا۔ یہ رسائی کسی بھی گہرائی پر ہو، رپورٹ کی جاتی ہے۔
 
 ```typescript
 // ✗ رپورٹ کیا گیا
 const content = useIntlayer("home");
 content[fieldName];
+content.actions[transition].value;
+
+const { actions } = useIntlayer("home");
+actions[transition].value;
 
 const t = useTranslations("home");
 t(messageKey);
@@ -218,7 +254,26 @@ t(messageKey);
 content.title;
 content["title"];
 content.items[0];
+actions(transition).value; // `actions` کو select() سے ڈیکلیئر کیا گیا ہے
 t("hero.title");
+```
+
+رن ٹائم ویلیو کی بنیاد پر مواد پڑھنے کے لیے، فیلڈ کو [`select()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/select.md) سے ڈیکلیئر کریں اور اسے کال کریں:
+
+```typescript fileName="home.content.ts"
+import { select, t, type Dictionary } from "intlayer";
+
+const homeContent = {
+  key: "home",
+  content: {
+    actions: select({
+      start: t({ en: "Start", fr: "Lancer" }),
+      pause: t({ en: "Pause", fr: "Mettre en pause" }),
+    }),
+  },
+} satisfies Dictionary;
+
+export default homeContent;
 ```
 
 ### `no-node-as-string`

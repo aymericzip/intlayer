@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-06-25
+updatedAt: 2026-12-19
 priority: 5
 title: توثيق إضافي لـ intlayerCompiler Vite | vite-intlayer
 description: إضافة Vite التي تستخرج إعلانات محتوى Intlayer المضمنة من ملفات المكونات وتكتبها في ملفات JSON للقاموس في وقت البناء/التحويل.
@@ -19,6 +19,12 @@ slugs:
   - vite-intlayer
   - intlayerCompiler
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "كتابة المحتوى المستخرج حيث تشير قواعد المحتوى"
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "استخدام قواعد المحتوى بدلًا من `contentDir` و`compiler.output`"
   - version: 9.0.0
     date: 2026-06-25
     changes: "مدمج في intlayer()؛ بدء التوثيق"
@@ -29,7 +35,7 @@ author: aymericzip
 
 `intlayerCompiler` هو عبارة عن إضافة لـ Vite يقوم بفحص ملفات المكونات البرمجية بحثًا عن **إعلانات محتوى Intlayer المضمنة**، وهو المحتوى المعرف مباشرة داخل المكون بدلاً من ملف منفصل `.content.ts`، ويكتبها في ملفات قاموس JSON خلال مرحلة التحويل (transform).
 
-> **بدءاً من إطلاق Intlayer v9** يتم تضمين `intlayerCompiler` تلقائيًا داخل الإضافة الأساسية [`intlayer()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/vite-intlayer/intlayer.md) عندما يكون كل من `compiler.enabled` هو `true` وتحديد مسار المخرجات `compiler.output` في إعدادات Intlayer الخاصة بك. تحتاج فقط إلى تسجيلها بشكل منفصل إذا كنت تريد التحكم الكامل في إعدادات المترجم المحددة.
+> **منذ Intlayer v9**، يُضمَّن `intlayerCompiler` تلقائيًا في الإضافة الرئيسية [`intlayer()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/vite-intlayer/intlayer.md) عندما تكون قيمة `compiler.enabled` في إعداد Intlayer هي `true`. لا تحتاج إلى تسجيله بشكل منفصل إلا إذا أردت تحكمًا كاملًا في الإعدادات الخاصة بالمترجم.
 
 - [`intlayer()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/vite-intlayer/intlayer.md)
 
@@ -45,7 +51,6 @@ import { defineConfig } from "intlayer";
 export default defineConfig({
   compiler: {
     enabled: true,
-    output: "./src/dictionaries", // أين يتم كتابة القواميس المستخرجة
   },
 });
 ```
@@ -99,7 +104,7 @@ intlayerCompiler({
 لكل ملف مصدر يطابق `compiler.filesList` ، تقوم إضافة المترجم بـ:
 
 1. تمرير محتوى الملف عبر دالة `extractContent` من الحزمة `@intlayer/babel`.
-2. استدعاء `onExtract` لكل إعلان يتم العثور عليه، والذي يقوم بكتابة قاموس JSON الناتج إلى `compiler.output`.
+2. يستدعي `onExtract` لكل إعلان يُعثر عليه، فيكتب المحتوى في الملف الذي تختاره [قواعد المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md) الخاصة بالمكوّن.
 3. إرجاع الكود المصدري المحول مع استبدال الإعلانات المضمنة باستدعاءات قياسية مثل `useIntlayer('key')` / `getIntlayer('key')`.
 
 أنواع الملفات المدعومة: `.ts`, `.tsx`, `.js`, `.jsx`, `.vue`, `.svelte`, `.astro`.

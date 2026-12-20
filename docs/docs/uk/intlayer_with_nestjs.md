@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-12-09
+updatedAt: 2026-12-19
 priority: 9
 title: "NestJS i18n - Повний посібник з перекладу вашого застосунку"
 description: "Налаштування Intlayer у NestJS: визначення локалі для кожного запиту, переклад відповідей контролерів і повідомлень валідації з типізацією."
@@ -17,6 +17,9 @@ slugs:
   - nest
 applicationTemplate: https://github.com/AydinTheFirst/nestjs-intlayer
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Правила контенту замість `contentDir` і `compiler.output`"
   - version: 8.9.0
     date: 2026-05-04
     changes: "Оновлення використання API useIntlayer у Solid для прямого доступу до властивостей"
@@ -160,7 +163,7 @@ const appContent: Dictionary = {
 export default appContent;
 ```
 
-> Оголошення вашого вмісту можна розміщувати будь-де у вашому додатку, якщо вони включені в директорію `contentDir` (за замовчуванням `./src`). І відповідають розширенню файлу декларації вмісту (за замовчуванням `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}`).
+> Ваші декларації контенту можна визначати в будь-якому місці застосунку: читаються всі файли `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` проєкту. Щоб обмежити, де вони шукаються, використовуйте [правила контенту](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/content_rules.md).
 
 > Для отримання додаткових відомостей зверніться до [документації щодо оголошень контенту](/doc/concept/content).
 

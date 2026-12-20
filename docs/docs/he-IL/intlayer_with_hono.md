@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-09
+updatedAt: 2026-12-19
 priority: 9
 title: "בינאום Hono (i18n), מדריך מלא לתרגום האפליקציה שלך"
 description: "הגדרת Intlayer ב-Hono: זיהוי השפה לפי בקשה באמצעות middleware, תרגום תגובות API והרצה על גבי Node, Bun או סביבות edge."
@@ -17,6 +17,9 @@ slugs:
   - hono
 applicationTemplate: https://github.com/aymericzip/intlayer-hono-template
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "שימוש בכללי תוכן במקום `contentDir` ו-`compiler.output`"
   - version: 8.9.0
     date: 2026-05-04
     changes: "עדכון השימוש ב-API של useIntlayer ב-Solid לגישה ישירה למאפיינים"
@@ -198,7 +201,7 @@ module.exports = indexContent;
 }
 ```
 
-> ניתן להגדיר את הצהרות התוכן שלכם בכל מקום באפליקציה, כל עוד הן נכללות בספריית `contentDir` (כברירת מחדל, `./src`) ותואמות לסיומת קובץ הצהרת התוכן (כברירת מחדל, `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}`).
+> ניתן להגדיר הצהרות תוכן בכל מקום באפליקציה: כל קבצי `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` בפרויקט נקראים. כדי להגביל היכן מחפשים אותם, השתמשו ב[כללי תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md).
 
 > לפרטים נוספים, עיינו ב-[תיעוד הצהרת תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/content_file.md).
 

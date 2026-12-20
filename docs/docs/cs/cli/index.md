@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-12
+updatedAt: 2026-12-18
 priority: 8
 title: CLI - Všechny příkazy Intlayer CLI pro váš vícejazyčný web
 description: Naučte se používat Intlayer CLI pro správu vašeho vícejazyčného webu. Postupujte podle kroků v této online dokumentaci a nastavte svůj projekt během několika minut.
@@ -18,6 +18,9 @@ slugs:
   - concept
   - cli
 history:
+  - version: 10.0.0
+    date: 2026-12-16
+    changes: "Odstraněn `intlayer-cli`, CLI instalujte přes `@intlayer/cli`"
   - version: 9.5.2
     date: 2026-09-12
     changes: "Nahrazení příkazu `ci` příznakem `--ci`"
@@ -83,26 +86,26 @@ author: aymericzip
 Nainstalujte potřebné balíčky pomocí npm:
 
 ```bash packageManager="npm"
-npm install intlayer-cli -g
+npm install @intlayer/cli -g
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer-cli -g
+yarn add @intlayer/cli -g
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer-cli -g
+pnpm add @intlayer/cli -g
 ```
 
 ```bash packageManager="bun"
-bun add intlayer-cli -g
+bun add @intlayer/cli -g
 ```
 
 > Pokud je balíček `intlayer` již nainstalován, CLI se nainstaluje automaticky. Tento krok můžete přeskočit.
 
-## Balíček intlayer-cli
+## Balíček @intlayer/cli
 
-Balíček `intlayer-cli` je navržen k transpilaci vašich [deklarací intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/cs/dictionary/content_file.md) do slovníků.
+Balíček `@intlayer/cli` je navržen k transpilaci vašich [deklarací intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/cs/dictionary/content_file.md) do slovníků.
 
 - [deklarací intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/cs/dictionary/content_file.md)
 
@@ -173,7 +176,6 @@ Chcete-li se dozvědět, jak nakonfigurovat dostupné jazyky nebo jiné parametr
 ### Vývojářské nástroje
 
 - [CLI SDK](https://github.com/aymericzip/intlayer/blob/main/docs/docs/cs/cli/sdk.md)
-- [Debug Intlayer Command](https://github.com/aymericzip/intlayer/blob/main/docs/docs/cs/cli/debug.md)
 
 ## Používejte příkazy intlayer ve svém souboru `package.json`
 

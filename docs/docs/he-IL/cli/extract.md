@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-11-03
+updatedAt: 2026-12-19
 priority: 5
 title: "intlayer extract: חילוץ מחרוזות מתוך רכיבים"
 description: למד כיצד לחלץ מחרוזות מתוך הרכיבים שלך לקובץ .content סמוך לרכיב.
@@ -61,6 +61,10 @@ bun x intlayer extract
 
   > דוגמה: `npx intlayer extract --declaration-only`
 
+- **`--check`**: אינו כותב דבר, ומסתיים בקוד 1 כשטקסט חסר במילון שלו, או נשאר בקומפוננטה עם `compiler.saveComponents`. מיועד ל-CI.
+
+  > דוגמה: `npx intlayer extract --check`
+
 **אפשרויות תצורה:**
 
 - **`--base-dir`**: ציון ספריית הבסיס של הפרויקט.
@@ -68,10 +72,3 @@ bun x intlayer extract
 - **`--env-file`**: קובץ סביבה מותאם אישית.
 - **`--verbose`**: הפעלת לוגים מפורטים (verbose logging).
 - **`--ci`**: הרצת הפקודה בכל פרויקט Intlayer במונוריפו (או רק בנוכחי בהרצה מתוך תיקיית פרויקט). ניתן להזריק אישורים דרך `INTLAYER_PROJECT_CREDENTIALS`, מפת JSON של נתיב פרויקט ל-`{ "clientId", "clientSecret" }`.
-
-**תוספים נדרשים (Required plugins):**
-
-פקודת ה-extract עובדת ללא תוספים נוספים על קובצי TypeScript / JSX. עם זאת, היא דורשת את התקנת התוספים הבאים עבור פרויקטים ב-Vue ו-Svelte:
-
-- **`@intlayer/vue-compiler`**: עבור קובצי Vue.
-- **`@intlayer/svelte-compiler`**: עבור קובצי Svelte.

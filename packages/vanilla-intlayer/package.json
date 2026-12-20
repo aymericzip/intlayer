@@ -58,6 +58,9 @@
       "navigation": [
         "./dist/types/navigation/index.d.ts"
       ],
+      "flags": [
+        "./dist/types/flags/index.d.ts"
+      ],
       "package.json": [
         "./package.json"
       ]
@@ -89,6 +92,11 @@
       "require": "./dist/cjs/navigation/index.cjs",
       "import": "./dist/esm/navigation/index.mjs"
     },
+    "./flags": {
+      "types": "./dist/types/flags/index.d.ts",
+      "require": "./dist/cjs/flags/index.cjs",
+      "import": "./dist/esm/flags/index.mjs"
+    },
     "./package.json": "./package.json"
   },
   "scripts": {
@@ -105,7 +113,7 @@
     "publish:canary": "bun publish --access public --tag canary || true",
     "publish:ci": "bun ../../scripts/publish-package.ts",
     "publish:latest": "bun publish --access public --tag latest || true",
-    "test": "bun test --isolate",
+    "test": "bun exec 'bun check --no-follow-imports test-d/*.test-d.ts' && bun test --isolate",
     "test:watch": "bun test --isolate --watch",
     "typecheck": "bun check --noEmit --project tsconfig.types.json"
   },
@@ -113,7 +121,6 @@
     "@intlayer/api": "workspace:*",
     "@intlayer/config": "workspace:*",
     "@intlayer/core": "workspace:*",
-    "@intlayer/editor": "workspace:*",
     "@intlayer/types": "workspace:*"
   },
   "devDependencies": {
@@ -132,6 +139,9 @@
     "intlayer": {
       "optional": true
     }
+  },
+  "optionalDependencies": {
+    "@intlayer/editor": "workspace:*"
   },
   "engines": {
     "node": ">=14.18"

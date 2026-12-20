@@ -2,7 +2,7 @@
   "name": "@intlayer/cli",
   "version": "9.13.0-canary.0",
   "private": false,
-  "description": "Provides uniform command-line interface scripts for Intlayer, used in packages like intlayer-cli and intlayer.",
+  "description": "Intlayer command-line interface: build, audit, fill, push and pull dictionaries. Also bundled with the intlayer package.",
   "keywords": [
     "cli",
     "command",
@@ -31,7 +31,44 @@
     "type": "git",
     "url": "git+https://github.com/aymericzip/intlayer.git"
   },
-  "man": "./man/intlayer.1",
+  "man": [
+    "./dist/man/intlayer-build.1",
+    "./dist/man/intlayer-conf.1",
+    "./dist/man/intlayer-config.1",
+    "./dist/man/intlayer-configuration.1",
+    "./dist/man/intlayer-content.1",
+    "./dist/man/intlayer-database.1",
+    "./dist/man/intlayer-db.1",
+    "./dist/man/intlayer-dic.1",
+    "./dist/man/intlayer-dictionaries.1",
+    "./dist/man/intlayer-dictionary.1",
+    "./dist/man/intlayer-doc.1",
+    "./dist/man/intlayer-editor.1",
+    "./dist/man/intlayer-ext.1",
+    "./dist/man/intlayer-extract.1",
+    "./dist/man/intlayer-fill.1",
+    "./dist/man/intlayer-init.1",
+    "./dist/man/intlayer-list.1",
+    "./dist/man/intlayer-live.1",
+    "./dist/man/intlayer-login.1",
+    "./dist/man/intlayer-man.1",
+    "./dist/man/intlayer-pl.1",
+    "./dist/man/intlayer-project.1",
+    "./dist/man/intlayer-projects-list.1",
+    "./dist/man/intlayer-projects.1",
+    "./dist/man/intlayer-pull.1",
+    "./dist/man/intlayer-push.1",
+    "./dist/man/intlayer-scan.1",
+    "./dist/man/intlayer-standalone.1",
+    "./dist/man/intlayer-test.1",
+    "./dist/man/intlayer-upgrade.1",
+    "./dist/man/intlayer-version.1",
+    "./dist/man/intlayer-watch.1",
+    "./dist/man/intlayer.1"
+  ],
+  "bin": {
+    "intlayer": "./dist/cjs/script.cjs"
+  },
   "files": [
     "./dist",
     "./package.json"
@@ -54,8 +91,8 @@
     "./package.json": "./package.json"
   },
   "scripts": {
-    "build": "bun --bun tsdown --config tsdown.config.ts",
-    "build:ci": "bun --bun tsdown --config tsdown.config.ts",
+    "build": "bun --bun tsdown --config tsdown.config.ts && bun scripts/generateManPages.ts",
+    "build:ci": "bun --bun tsdown --config tsdown.config.ts && bun scripts/generateManPages.ts",
     "clean": "bun --bun rimraf ./dist .turbo",
     "dev": "bun --bun tsdown --config tsdown.config.ts --watch",
     "format": "bun fmt --check",
@@ -77,8 +114,8 @@
     "@intlayer/babel": "workspace:*",
     "@intlayer/config": "workspace:*",
     "@intlayer/core": "workspace:*",
-    "@intlayer/dictionaries-entry": "workspace:*",
     "@intlayer/engine": "workspace:*",
+    "@intlayer/entry": "workspace:*",
     "@intlayer/types": "workspace:*",
     "commander": "15.1.0",
     "enquirer": "2.4.1",
@@ -87,6 +124,7 @@
   },
   "devDependencies": {
     "@intlayer/ai": "workspace:*",
+    "@intlayer/db": "workspace:*",
     "@types/node": "^26",
     "@utils/ts-config": "workspace:*",
     "@utils/ts-config-types": "workspace:*",
@@ -96,10 +134,14 @@
     "typescript": "7.1.2"
   },
   "peerDependencies": {
-    "@intlayer/ai": "workspace:*"
+    "@intlayer/ai": "workspace:*",
+    "@intlayer/db": "workspace:*"
   },
   "peerDependenciesMeta": {
     "@intlayer/ai": {
+      "optional": true
+    },
+    "@intlayer/db": {
       "optional": true
     }
   },

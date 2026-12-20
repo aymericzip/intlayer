@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-04
-updatedAt: 2026-12-12
+updatedAt: 2026-12-19
 priority: 10
 title: "בינאום (i18n) ב-React Router v7 - מדריך מלא לתרגום האפליקציה שלך"
 description: "הגדרת Intlayer ב-React Router v7: מקטעי נתיבים מותאמי שפה, loaders ורכיבים מתורגמים, hreflang ו-sitemap רב-לשוני."
@@ -22,6 +22,9 @@ applicationTemplate: https://github.com/aymericzip/intlayer-react-router-v7-temp
 applicationShowcase: https://intlayer-react-router-v7.vercel.app
 youtubeVideo: https://www.youtube.com/watch?v=dS9L7uJeak4
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "שימוש בכללי תוכן במקום `contentDir` ו-`compiler.output`"
   - version: 9.12.0
     date: 2026-12-11
     changes: "שימוש ב-`localize` עבור קישורים וניווט מותאמים לשפה"
@@ -379,13 +382,10 @@ export default [
 ```typescript fileName="app/routes.ts"
 import type { RouteConfig } from "@react-router/dev/routes";
 import { flatRoutes } from "@react-router/fs-routes";
-import { configuration } from "intlayer";
 
 const routes: RouteConfig = flatRoutes({
   // התעלמות מקובצי הצהרת תוכן כדי שלא יטופלו כנתיבים
-  ignoredRouteFiles: configuration.content.fileExtensions.map(
-    (fileExtension) => `**/*${fileExtension}`
-  ),
+  ignoredRouteFiles: ["**/*.content.*"],
 });
 
 export default routes;
@@ -492,7 +492,7 @@ const pageContent = {
 export default pageContent;
 ```
 
-> הצהרות התוכן שלכם יכולות להיות מוגדרות בכל מקום באפליקציה, כל עוד הן כלולות בספריית `contentDir` (כברירת מחדל, `./app`) ותואמות לסיומת קובץ הצהרת התוכן (כברירת מחדל, `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}`).
+> ניתן להגדיר הצהרות תוכן בכל מקום באפליקציה: כל קבצי `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` בפרויקט נקראים. כדי להגביל היכן מחפשים אותם, השתמשו ב[כללי תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md).
 
 > במקרה של שימוש בניתוב מבוסס מערכת קבצים, ניתן למקם את הקובץ ב-`app/routes/($locale)._index.content.ts`.
 
@@ -919,11 +919,6 @@ const config: IntlayerConfig = {
     enabled: true,
 
     /**
-     * מגדיר את נתיב קובצי הפלט
-     */
-    output: ({ fileName, extension }) => `./${fileName}${extension}`,
-
-    /**
      * מציין אם לשמור את הרכיבים לאחר המרתם.
      *
      * - אם `true`, המהדר ישכתב את קובץ הרכיב בדיסק. כך ההמרה תהיה קבועה, והמהדר ידלג על ההמרה בתהליך הבא. בדרך זו, המהדר יכול להמיר את האפליקציה ולאחר מכן ניתן להסירו.
@@ -931,11 +926,6 @@ const config: IntlayerConfig = {
      * - אם `false`, המהדר יזריק את קריאת הפונקציה `useIntlayer()` לקוד בפלט הבנייה בלבד, וישמור על בסיס הקוד המקורי ללא שינוי. ההמרה תתבצע בזיכרון בלבד.
      */
     saveComponents: false,
-
-    /**
-     * קידומת מפתח מילון
-     */
-    dictionaryKeyPrefix: "",
   },
 };
 

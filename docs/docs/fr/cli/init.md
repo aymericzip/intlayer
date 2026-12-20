@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-09
+updatedAt: 2026-12-19
 priority: 5
 title: "intlayer init : installer Intlayer dans votre projet"
 description: "Lancez intlayer init pour ajouter Intlayer à un projet existant : la commande détecte votre framework ou votre bibliothèque i18n actuelle, installe les packages, écrit la configuration et branche votre bundler."
@@ -15,6 +15,18 @@ slugs:
   - cli
   - init
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Écrire des règles de contenu à la place de `compiler.output` et des plugins sync"
+  - version: 9.12.1
+    date: 2026-12-18
+    changes: "Ajout de la commande init editor"
+  - version: 9.12.1
+    date: 2026-12-14
+    changes: "Ajout de la commande init database"
+  - version: 9.12.1
+    date: 2026-12-13
+    changes: "Ajout de init analytics"
   - version: 9.11.0
     date: 2026-12-09
     changes: "Documentation de la configuration des frameworks, de la détection des bibliothèques i18n, des questions interactives et de init repository"
@@ -56,7 +68,7 @@ bunx intlayer init
 
 `intlayer init` ajoute Intlayer à un projet existant. La commande détecte votre framework, votre gestionnaire de paquets et la bibliothèque i18n que vous utilisez déjà, puis installe les packages et écrit la configuration pour vous. Une fois terminée, suivez le guide de votre framework pour déclarer votre contenu.
 
-Tout le reste (traduction par IA, workflows de CI, skills pour agents, serveur MCP, outils d'éditeur, CMS, infrastructure) est optionnel : choisissez-le dans la [checklist de `--interactive`](#mode-interactif), ou lancez sa [sous-commande dédiée](#configurer-une-etape-a-la-fois).
+Tout le reste (traduction par IA, workflows de CI, skills pour agents, serveur MCP, outils d'éditeur, CMS, éditeur visuel, analytics, base de données, infrastructure) est optionnel : choisissez-le dans la [checklist de `--interactive`](#mode-interactif), ou lancez sa [sous-commande dédiée](#configurer-une-etape-a-la-fois).
 
 ## Table des matières
 
@@ -96,9 +108,9 @@ La configuration générée ne déclare que l'anglais. Ajoutez vos locales dans 
 
 Si le projet utilise déjà une bibliothèque i18n (i18next, react-i18next, next-intl, next-i18next, vue-i18n, `@nuxtjs/i18n`, react-intl, Lingui, svelte-i18n, ngx-translate, …), `init` branche plutôt Intlayer derrière elle :
 
-- installe l'adaptateur de compatibilité `@intlayer/*` correspondant et le plugin `syncJSON` (ou `syncPO`)
+- installe l'adaptateur de compatibilité `@intlayer/*` correspondant
 - déplace la bibliothèque d'origine dans les `devDependencies`, car l'adaptateur prend sa place dans le bundle
-- crée `intlayer.config.ts` avec les locales trouvées et le plugin de synchronisation pointant vers vos fichiers de messages
+- crée `intlayer.config.ts` avec les locales trouvées et une [règle de contenu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/content_rules.md) pointant vers vos fichiers de messages, par exemple `{ format: 'next-intl' }`
 - ajoute le plugin de l'adaptateur à `vite.config.ts`, `next.config.ts` ou `nuxt.config.ts`
 - laisse vos routes, providers et layouts intacts
 
@@ -112,11 +124,11 @@ npx intlayer init --interactive
 
 `--interactive` (`-i`) vous laisse choisir ce qu'il faut configurer :
 
-1. **Une checklist des étapes de configuration**, toutes présélectionnées sauf l'extension Chrome et l'infrastructure (lint et Prettier seulement si le projet les utilise déjà) :
+1. **Une checklist des étapes de configuration**, toutes présélectionnées sauf l'extension Chrome, l'éditeur visuel, les analytics, la base de données et l'infrastructure (lint et Prettier seulement si le projet les utilise déjà) :
    - **Codebase** : packages, configuration du projet, traduction par IA, workflows GitHub Actions
    - **DevTools** : extension VS Code, règles de lint, plugin Prettier, extension Chrome
    - **Assistant de code** : skills IA, serveur MCP, LSP de l'éditeur
-   - **CMS** : connexion au CMS, dépôt git, infrastructure (application de bureau ou auto-hébergement)
+   - **CMS** : connexion au CMS, éditeur visuel local, analytics, base de données, dépôt git, infrastructure (application de bureau ou auto-hébergement)
 2. **Le routing par locale** des applications web, comme avec `--routing`.
 3. **La façon dont vous déclarez votre contenu**, comme avec `--content` : l'organisation, son format et, pour les catalogues JSON, la syntaxe des messages.
 
@@ -135,12 +147,12 @@ Les questions sur le routing et le contenu sont ignorées quand une bibliothèqu
   - `search-params`: `/about?locale=fr`
   - `none`: ni proxy ni segment de locale, vous gérez la locale vous-même
 - `--content <layout>`: comment vous déclarez votre contenu :
-  - `multilingual`: `{fileName}.content.{ts,json}` à côté du composant, toutes les locales dans un seul fichier (définit `compiler.output`)
-  - `per-locale`: `{fileName}.{locale}.content.{ts,json}` à côté du composant (définit `compiler.output` et `dictionary.locale`)
-  - `centralized`: un catalogue `/locales/{locale}.{json,po}` par locale (ajoute le plugin `syncJSON` / `syncPO`)
-  - `namespaces`: des catalogues `/locales/{locale}/{namespace}.{json,po}` (ajoute le plugin `syncJSON` / `syncPO`)
+  - `multilingual` : `{fileName}.content.{ts,json}` à côté du composant, toutes les locales dans un seul fichier (par défaut pour `ts`, une règle de contenu pour `json`)
+  - `per-locale` : `{fileName}.{locale}.content.{ts,json}` à côté du composant (ajoute une règle de contenu)
+  - `centralized` : un fichier `/locales/{locale}.{json,po}` par locale (ajoute une règle de contenu)
+  - `namespaces` : fichiers `/locales/{locale}/{namespace}.{json,po}` (ajoute une règle de contenu)
 - `--content-format <format>`: avec `--content`. `ts` ou `json` pour `multilingual` / `per-locale`, `json` ou `po` pour `centralized` / `namespaces`. Par défaut, le premier.
-- `--message-format <format>`: avec `--content centralized` ou `namespaces` en JSON. La syntaxe des messages des catalogues : `icu` (par défaut), `i18next`, `vue-i18n` ou `intlayer`.
+- `--message-format <format>` : avec `--content centralized` ou `namespaces` en JSON. La syntaxe de messages des fichiers, écrite dans le `format` de la règle : `icu` (par défaut), `i18next`, `vue-i18n` ou `intlayer`.
 - `--no-gitignore`: ne pas ajouter `.intlayer` au `.gitignore`.
 - `--no-framework-setup`: installer uniquement les packages.
 - `--no-eslint`: ne pas activer les règles de lint Intlayer.
@@ -165,6 +177,9 @@ Chaque étape de la checklist `--interactive` a sa propre sous-commande. Elles n
 | `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]`          | Le serveur MCP d'Intlayer                                                                                          |
 | `intlayer init extension [--browser <chrome/firefox>]`                         | Ouvre la page du store de l'extension de navigateur Intlayer                                                       |
 | `intlayer init cms`                                                            | Vous connecte au CMS Intlayer via votre navigateur et enregistre les identifiants dans `.env`                      |
+| `intlayer init editor`                                                         | Installe `intlayer-editor` en dépendance de développement et active l'éditeur dans votre configuration             |
+| `intlayer init analytics`                                                      | Installe `@intlayer/analytics` pour suivre le contenu affiché et lancer des tests A/B dessus                       |
+| `intlayer init database`                                                       | Installe `@intlayer/db` et `zod` pour stocker les données de l'application dans des tables multilingues            |
 | `intlayer init repository`                                                     | Connecte votre dépôt git au projet du CMS et définit ses paramètres de build, via votre navigateur                 |
 | `intlayer init infra --mode <desktop/docker/compose>`                          | L'application de bureau ou une stack auto-hébergée                                                                 |
 

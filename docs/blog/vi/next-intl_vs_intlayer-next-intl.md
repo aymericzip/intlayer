@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-09-22
+updatedAt: 2026-12-19
 priority: 8
 title: "next-intl vs @intlayer/next-intl: Cùng API, Bundle Khác Nhau"
 description: "Ứng dụng Next.js giữ nguyên import next-intl, được phục vụ qua adapter @intlayer/next-intl. Đo kích thước bundle, rò rỉ, kích thước component và hydration."
@@ -48,7 +48,7 @@ Bài viết này so sánh hai cái trên cùng một ứng dụng Next.js, đư�
 Ba cơ chế làm cho nó hoạt động:
 
 1. **Import aliasing.** `createNextIntlPlugin()` từ `@intlayer/next-intl/plugin` bao bọc `withIntlayer` và thêm các alias Webpack / Turbopack để `next-intl`, `next-intl/server`, `next-intl/navigation` và `next-intl/middleware` được phân giải thành `@intlayer/next-intl`. Không có import nào trong codebase của bạn bị đổi tên.
-2. **JSON as source of truth.** Plugin `syncJSON` đọc `messages/{locale}.json` hiện tại của bạn, tách các khóa cấp cao nhất thành một dictionary cho mỗi namespace, và ghi lại các bản dịch vào cùng các tệp khi CLI hoặc CMS cập nhật chúng. Quy trình làm việc của các dịch giả của bạn không bị thay đổi.
+2. **JSON là nguồn sự thật.** Một content rule đọc các file `messages/{locale}.json` hiện có, tách các key cấp cao nhất thành dictionary theo từng namespace, và ghi lại bản dịch vào cùng các file đó khi CLI hoặc CMS cập nhật chúng. Workflow của người dịch không thay đổi.
 3. **Call-site binding.** Lần pass tối ưu hóa Intlayer (Babel hoặc SWC) viết lại `useTranslations("about")` thành một lệnh gọi nhận trực tiếp dictionary `about`. Component không còn tiếp cận một cây message toàn cục; nó tiếp cận nội dung của riêng nó.
 
 ```tsx fileName="app/[locale]/about/page.tsx"
@@ -206,11 +206,11 @@ Không có gì trong component thay đổi, vì vậy các lợi ích đều đ�
         └── about/page.tsx            # useTranslations("about")
 ```
 
-**Với `@intlayer/next-intl`**, binding là dictionary. `syncJSON` chuyển `messages/en.json` thành một dictionary cho mỗi key cấp cao; compiler giải quyết component nào gọi `useTranslations("about")` và gửi nó `about` trực tiếp, trong locale hiện hoạt, dưới dạng một import mà bundler có thể trace và split.
+**Với `@intlayer/next-intl`** binding chính là dictionary. Content rule biến `messages/en.json` thành một dictionary cho mỗi key cấp cao nhất; compiler xác định component nào gọi `useTranslations("about")` và đưa `about` trực tiếp cho nó, ở locale đang hoạt động, dưới dạng một import mà bundler có thể theo dõi và tách.
 
 ```bash
 .
-├── intlayer.config.ts                # syncJSON({ source: ({ locale }) => `./messages/${locale}.json` })
+├── intlayer.config.ts                # content: { format: "next-intl" }
 ├── messages
 │   ├── en.json                       # unchanged, still the source of truth
 │   └── fr.json
@@ -245,14 +245,13 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-Lệnh phát hiện `next-intl` và cài đặt `intlayer`, `next-intlayer`, `@intlayer/next-intl` và `@intlayer/sync-json-plugin`. Giữ `next-intl` được cài đặt: nó là một peer dependency của adapter và cung cấp các types.
+Lệnh này phát hiện `next-intl` và cài `intlayer`, `next-intlayer` và `@intlayer/next-intl`. Giữ nguyên `next-intl`: nó là peer dependency của adapter và cung cấp types.
 
 </Step>
 <Step number={2} title="Chỉ định Intlayer đến messages của bạn">
 
 ```ts fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
@@ -263,13 +262,12 @@ const config: IntlayerConfig = {
     // "static" đóng gói mọi locale; "dynamic" tải locale hoạt động theo yêu cầu
     importMode: "dynamic",
   },
-  plugins: [
-    syncJSON({
+  content: [
+    {
       // ICU placeholders: {name}, {count, plural, one {# item} other {# items}}
-      format: "icu",
-      source: ({ locale }) => `./messages/${locale}.json`,
-      location: "messages",
-    }),
+      format: "next-intl",
+      content: ({ locale }) => `./messages/${locale}.json`,
+    },
   ],
 };
 

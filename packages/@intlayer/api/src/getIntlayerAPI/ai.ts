@@ -12,6 +12,8 @@ import type {
   AuditTagResult,
   AutocompleteResponse,
   aiContract,
+  ApprovedChange,
+  ChangeApproval,
   ChatCompletionRequestMessage,
   ChatResult,
   CustomQueryBody,
@@ -27,7 +29,7 @@ import type {
 } from '@intlayer/backend-contract/ai';
 import type { RouteEndpoints } from '@intlayer/backend-contract/defineRoute';
 import { buildRouteURL } from '@intlayer/backend-contract/defineRoute';
-import { editor } from '@intlayer/config/built';
+import { cms } from '@intlayer/config/built';
 import { BACKEND_URL } from '@intlayer/config/defaultValues';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import { createEndpoint } from '../cms/createIntlayerCMS';
@@ -53,11 +55,14 @@ export type AskDocQuestionBody = {
 
 export type ClientAction =
   | { type: 'navigate'; path: string }
-  | { type: 'invalidate_queries' };
+  | { type: 'invalidate_queries' }
+  | { type: 'request_approval'; approval: ChangeApproval };
 
 export type ChatBody = {
   messages: ChatCompletionRequestMessage[];
   discussionId: string;
+  /** Change the user approved: applied first, then the assistant goes on. */
+  approvedChange?: ApprovedChange;
   onMessage?: (chunk: string) => void;
   onDone?: (response: ChatResult) => void;
   onAction?: (action: ClientAction) => void;
@@ -117,7 +122,7 @@ export const getAiAPI = (
   intlayerConfig?: IntlayerConfig
 ) => {
   const backendURL =
-    intlayerConfig?.editor?.backendURL ?? editor.backendURL ?? BACKEND_URL;
+    intlayerConfig?.cms?.backendURL ?? cms.backendURL ?? BACKEND_URL;
 
   /**
    * Custom query

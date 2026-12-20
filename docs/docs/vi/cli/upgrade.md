@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-23
-updatedAt: 2026-11-13
+updatedAt: 2026-12-19
 priority: 5
 title: CLI - Nâng cấp các gói Intlayer
 description: Tìm hiểu cách sử dụng lệnh upgrade của Intlayer CLI để liệt kê từng gói Intlayer trong dự án hoặc monorepo của bạn và nâng cấp chúng lên phiên bản mới nhất.
@@ -17,6 +17,9 @@ slugs:
   - cli
   - upgrade
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Migrate các file cấu hình sang v10"
   - version: 9.8.1
     date: 2026-11-13
     changes: "Cài và đăng ký plugin lint / Prettier, cập nhật các mục máy chủ MCP"
@@ -44,12 +47,14 @@ pnpm intlayer upgrade
 bun x intlayer upgrade
 ```
 
-Lệnh `upgrade` liệt kê các gói Intlayer được khai báo trong mọi `package.json` của dự án, kể cả các workspace trong monorepo, và nâng cấp chúng lên phiên bản mới nhất đã phát hành: các tích hợp framework, `eslint-plugin-intlayer`, `prettier-plugin-intlayer`, `intlayer-editor`, `@intlayer/mcp` và mọi gói `@intlayer/*` khác. Sau đó, lệnh cập nhật các công cụ liên quan.
+Lệnh `upgrade` liệt kê các package Intlayer được khai báo trong mọi `package.json` của dự án, bao gồm các workspace của monorepo, và nâng cấp chúng lên phiên bản mới nhất đã phát hành: các tích hợp framework, `eslint-plugin-intlayer`, `prettier-plugin-intlayer`, `intlayer-editor`, `@intlayer/mcp` và mọi package `@intlayer/*` khác. Sau đó lệnh migrate các file cấu hình của bạn và cập nhật các công cụ xung quanh.
+
+> **Nâng cấp từ v9 lên v10?** Chạy `npx intlayer@latest upgrade`. Không có `@latest`, CLI v9 đã cài sẽ chạy, và nó không migrate cấu hình. Xem [ghi chú migration v10](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/releases/v10.md#migrate-bang-mot-lenh).
 
 ## Đối số:
 
 - `--project-root [projectRoot]` - Tùy chọn. Thư mục gốc của dự án. Theo mặc định, lệnh bắt đầu từ `package.json` gần nhất phía trên thư mục làm việc hiện tại.
-- `--dry-run` - Tùy chọn. Liệt kê các gói và phiên bản mục tiêu của chúng mà không sửa đổi bất kỳ tệp nào.
+- `--dry-run` - Tùy chọn. Liệt kê các package cùng phiên bản đích, và các key cấu hình cần migrate, mà không sửa file nào.
 - `--tag <tag>` - Tùy chọn. npm dist-tag cần nâng cấp lên (ví dụ `canary`). Mặc định là `latest`.
 - `--no-eslint` - Tùy chọn. Không cài hoặc đăng ký các quy tắc lint của Intlayer.
 - `--no-prettier` - Tùy chọn. Không cài hoặc đăng ký plugin Prettier của Intlayer.
@@ -72,8 +77,9 @@ Nếu không có tệp khóa, trường `packageManager` của `package.json` (v
 
 Các dải phiên bản không trỏ đến registry, chẳng hạn như `workspace:*`, `file:`, `link:`, `catalog:` hoặc URL git, sẽ không bao giờ bị sửa đổi.
 
-5. **Plugin lint và Prettier** - Khi dự án dùng ESLint / oxlint hoặc Prettier, cài `eslint-plugin-intlayer` / `prettier-plugin-intlayer` nếu còn thiếu và đăng ký chúng: `...intlayer.configs.recommended` trong flat config ESLint, các quy tắc trong `.oxlintrc.json` và plugin trong config Prettier (JSON, YAML, JavaScript hoặc TypeScript). Config không thể chỉnh sửa an toàn sẽ nhận đoạn mã để dán thủ công.
-6. **Máy chủ MCP** - Trỏ các mục MCP stdio của Intlayer trong dự án (`.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`…) tới `@intlayer/mcp@<tag>`, để `npx` khởi chạy máy chủ đã nâng cấp thay vì bản sao trong cache.
+5. **File cấu hình** - Migrate file `intlayer.config.*` hoặc `.intlayerrc` của dự án và của mỗi workspace sang các key hiện tại, giống như [`intlayer config migrate`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/configuration.md#migrate-cau-hinh).
+6. **Plugin lint và Prettier** - Khi dự án dùng ESLint / oxlint để lint hoặc Prettier để format, cài `eslint-plugin-intlayer` / `prettier-plugin-intlayer` nếu chưa có và đăng ký chúng: `...intlayer.configs.recommended` trong flat config của ESLint, các rule trong `.oxlintrc.json`, và plugin trong cấu hình Prettier (JSON, YAML, JavaScript hoặc TypeScript). Với cấu hình có dạng không thể chỉnh sửa an toàn, lệnh hiển thị một snippet để dán.
+7. **MCP server** - Trỏ các mục Intlayer MCP dạng stdio của dự án (`.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`…) đến `@intlayer/mcp@<tag>`, để `npx` khởi động server đã nâng cấp thay vì bản sao trong cache.
 
 ## Ví dụ:
 

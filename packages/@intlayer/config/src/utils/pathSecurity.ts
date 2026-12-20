@@ -12,9 +12,14 @@ export const assertPathWithin = (
 ): void => {
   const normalizedBase = resolve(baseDir);
   const normalizedPath = resolve(resolvedPath);
+  // A root (`/`, `C:\`) already ends with a separator
+  const basePrefix = normalizedBase.endsWith(sep)
+    ? normalizedBase
+    : normalizedBase + sep;
+
   if (
     normalizedPath !== normalizedBase &&
-    !normalizedPath.startsWith(normalizedBase + sep)
+    !normalizedPath.startsWith(basePrefix)
   ) {
     throw new Error(
       `Path traversal detected: "${resolvedPath}" escapes the base directory "${baseDir}"`

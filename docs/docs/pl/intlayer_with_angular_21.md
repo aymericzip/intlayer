@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-12
+updatedAt: 2026-12-19
 priority: 9
 title: "Angular 22 i18n - Kompletny przewodnik po tłumaczeniu swojej aplikacji"
 description: "Konfiguracja Intlayer w Angular 22 z Vite: typowana treść obok komponentów, zmiana locale bez osobnego builda na język, oraz SEO."
@@ -17,6 +17,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-angular-22-template
 applicationShowcase: https://intlayer-angular-22-template.vercel.app/
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Reguły treści zamiast `contentDir` i `compiler.output`"
   - version: 9.12.0
     date: 2026-12-12
     changes: "Dodano zlokalizowane trasy i linki: `localeMap`, `localizeHref` i `localize`"
@@ -386,7 +389,7 @@ const appContent = {
 export default appContent;
 ```
 
-> Twoje deklaracje treści mogą być zdefiniowane w dowolnym miejscu aplikacji, jeśli są dołączone do katalogu `contentDir` (domyślnie `./src`). Zwróć też uwagę na to, by były zgodne z rozszerzeniami plików z deklaracją treści (domyślnie `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}`).
+> Deklaracje treści można definiować w dowolnym miejscu aplikacji: odczytywane są wszystkie pliki `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` projektu. Aby ograniczyć miejsca wyszukiwania, użyj [reguł treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/content_rules.md).
 
 > Po więcej szczegółów zapoznaj się z [dokumentacją deklaracji treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dictionary/content_file.md).
 

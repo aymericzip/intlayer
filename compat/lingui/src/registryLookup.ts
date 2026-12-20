@@ -1,5 +1,5 @@
 import { getIntlayer } from '@intlayer/core/interpreter';
-import { getDictionaries } from '@intlayer/dictionaries-entry';
+import { getDictionaries } from '@intlayer/entry';
 import type {
   DictionaryKeys,
   LocalesValues,
@@ -12,7 +12,7 @@ import { navigateLinguiCatalog, unwrapLinguiCatalog } from './linguiCatalog';
  * **not** rewritten by the build-time optimize pass.
  *
  * This module is deliberately the *only* one that touches
- * `@intlayer/dictionaries-entry`, which statically imports every dictionary in
+ * `@intlayer/entry`, which statically imports every dictionary in
  * the project. `I18nClass` must not import it: an optimized call site
  * (`useDictionary(fooDictionary)`) already carries its content, and a static
  * edge to the registry would pull every other dictionary into that chunk,
@@ -26,7 +26,7 @@ import { navigateLinguiCatalog, unwrapLinguiCatalog } from './linguiCatalog';
 /**
  * Keys of every intlayer dictionary available at runtime (the namespaces).
  *
- * Outside a bundle (e.g. unit tests) `@intlayer/dictionaries-entry` resolves to
+ * Outside a bundle (e.g. unit tests) `@intlayer/entry` resolves to
  * an empty map, in which case resolution falls back to the runtime catalogs
  * loaded via `load()`.
  */

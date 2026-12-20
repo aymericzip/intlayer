@@ -27,7 +27,6 @@
     "@angular/build": "22.3.2",
     "@angular/cli": "22.3.2",
     "@angular/compiler-cli": "22.3.4",
-    "@intlayer/sync-json-plugin": "workspace:*",
     "@tailwindcss/postcss": "4.3.5",
     "jsdom": "31.3.0",
     "postcss": "8.5.35",

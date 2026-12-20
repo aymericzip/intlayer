@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-16
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 5
 title: "intlayer login：CMS に認証する"
 description: Intlayer CLI の login コマンドを使用して Intlayer CMS に認証し、アクセス認証情報を取得する方法を学びます。
@@ -109,10 +109,12 @@ INTLAYER_CLIENT_SECRET=your_client_secret
 
 ```typescript
 {
-  editor: {
-    cmsURL: 'https://intlayer.org',
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+  },
+  cms: {
+    url: 'https://intlayer.org',
   },
 }
 ```
@@ -125,7 +127,7 @@ INTLAYER_CLIENT_SECRET=your_client_secret
 import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
@@ -139,7 +141,7 @@ export default config;
 Intlayer はこれを単にドキュメント化するのではなく、強制します:
 
 - `clientSecret` はバンドラーがインラインする設定から **削除される** ため、使用するフレームワーク統合に関わらず、ブラウザバンドルに到達することはできません。サーバー側でのみ、ランタイムで環境から読み込まれます。
-- `clientId` は異なります: これは **公開** プロジェクトキーで、安全に配布でき、[`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/analytics.md#how-events-are-authenticated) で短時間有効な取り込み専用トークンを取得するために使用されます。
+- `clientId` は異なります: これは **公開** プロジェクトキーで、安全に配布でき、[`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/analytics.md#configuration) で短時間有効な取り込み専用トークンを取得するために使用されます。
 
 `clientId` をコメントアウトするだけで、環境変数がまだ定義されていても、すべての認証済み動作（リモート辞書フェッチ、CMS アクセス、analytics）を無効にするのに十分です。
 

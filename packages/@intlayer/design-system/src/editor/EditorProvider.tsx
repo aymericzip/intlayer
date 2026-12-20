@@ -11,7 +11,10 @@ import { type FC, type PropsWithChildren, useEffect, useRef } from 'react';
 import { EditorStateProvider } from './EditorStateContext';
 
 export type EditorProviderProps = {
-  configuration: Pick<IntlayerConfig, 'editor' | 'internationalization'>;
+  configuration: Pick<
+    IntlayerConfig,
+    'auth' | 'cms' | 'editor' | 'internationalization'
+  >;
   postMessage: (data: any) => void;
   allowedOrigins: string[];
 };

@@ -9,7 +9,6 @@ declare module '@intlayer/core/interpreter' {
   > extends IInterpreterPluginAngular<T, S, L> {}
 }
 
-export * from './analytics';
 export * from './client';
 export * from './getDictionary';
 export * from './getDictionaryAsync';

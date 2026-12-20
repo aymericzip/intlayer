@@ -1,8 +1,14 @@
-import { useGetProjects, useSelectProject } from '@intlayer/design-system/api';
+import {
+  useGetProjects,
+  useSelectProject,
+  useSession,
+} from '@intlayer/design-system/api';
 import { Loader } from '@intlayer/design-system/loader';
+import { FolderOpen } from 'lucide-react';
 import { useEffect } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { ProjectForm } from '#components/Dashboard/ProjectForm';
+import { EmptyState } from '#components/EmptyState/EmptyState';
 
 export const ProjectAdminDetailPage = ({
   projectId,
@@ -15,25 +21,28 @@ export const ProjectAdminDetailPage = ({
   });
   const { mutate: selectProject, isPending } = useSelectProject();
   const { noProjectFound } = useIntlayer('project-admin-page');
+  const { session } = useSession();
+  const selectedProjectId = session?.project?.id;
 
   const project = (data?.data ?? [])[0];
+  const targetProjectId = project?.id;
 
+  // Only switch when the admin opens another project than the active one
   useEffect(() => {
-    if (project) {
-      selectProject(project.id);
+    if (
+      targetProjectId &&
+      String(targetProjectId) !== String(selectedProjectId)
+    ) {
+      selectProject(targetProjectId);
     }
-  }, [project, selectProject]);
+  }, [targetProjectId, selectedProjectId, selectProject]);
 
   return (
     <Loader isLoading={isLoading || isPending}>
       {project ? (
         <ProjectForm />
       ) : (
-        <div className="m-auto py-12 text-center">
-          <p className="text-neutral-500 dark:text-neutral-400">
-            {noProjectFound}
-          </p>
-        </div>
+        <EmptyState Icon={FolderOpen} title={noProjectFound} />
       )}
     </Loader>
   );

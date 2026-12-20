@@ -9,14 +9,11 @@ import { useSearch } from '@intlayer/design-system/hooks';
 import { Checkbox, SearchInput } from '@intlayer/design-system/input';
 import { Loader } from '@intlayer/design-system/loader';
 import { Modal } from '@intlayer/design-system/modal';
-import {
-  Pagination,
-  ShowingResultsNumberItems,
-} from '@intlayer/design-system/pagination';
 import { App_Dashboard_Projects_Path } from '@intlayer/design-system/routes';
 import { Plus } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { ListPagination } from '#components/ListPagination/ListPagination';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';
 import { NoOrganizationView } from './NoOrganizationView';
 import { OrganizationCreationForm } from './OrganizationCreationForm';
@@ -37,15 +34,12 @@ export const OrganizationList: FC<OrganizationListProps> = ({
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
 
-  const {
-    data: organizationsResponse,
-    isPending: isLoadingOrganizations,
-    refetch,
-  } = useGetOrganizations({
-    search,
-    page: currentPage.toString(),
-    pageSize: itemsPerPage.toString(),
-  });
+  const { data: organizationsResponse, isPending: isLoadingOrganizations } =
+    useGetOrganizations({
+      search,
+      page: currentPage.toString(),
+      pageSize: itemsPerPage.toString(),
+    });
 
   const organizations = organizationsResponse?.data ?? [];
   const totalPages = organizationsResponse?.total_pages ?? 1;
@@ -165,26 +159,13 @@ export const OrganizationList: FC<OrganizationListProps> = ({
         {addOrganizationButton.text}
       </Button>
 
-      <div className="flex flex-col items-end gap-4">
-        <ShowingResultsNumberItems
-          currentPage={currentPage}
-          pageSize={itemsPerPage}
-          totalItems={totalItems}
-        />
-
-        <Pagination
-          currentPage={currentPage}
-          totalPages={totalPages}
-          onPageChange={(page) => {
-            setCurrentPage(page);
-            refetch();
-          }}
-          showFirstLast={true}
-          showPrevNext={true}
-          maxVisiblePages={5}
-          color="text"
-        />
-      </div>
+      <ListPagination
+        page={currentPage}
+        pageSize={itemsPerPage}
+        totalItems={totalItems}
+        totalPages={totalPages}
+        onPageChange={setCurrentPage}
+      />
 
       <Modal
         isOpen={isCreationModalOpen}
@@ -193,6 +174,7 @@ export const OrganizationList: FC<OrganizationListProps> = ({
         padding="md"
         border
         borderColor="neutral"
+        roundedSize="2xl"
       >
         <OrganizationCreationForm />
       </Modal>

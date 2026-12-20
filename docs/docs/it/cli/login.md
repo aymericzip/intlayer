@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-16
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 5
 title: "intlayer login: autenticarsi al CMS"
 description: Scopri come utilizzare il comando login della CLI di Intlayer per autenticarti con il CMS di Intlayer e ottenere le credenziali di accesso.
@@ -109,10 +109,12 @@ INTLAYER_CLIENT_SECRET=your_client_secret
 
 ```typescript
 {
-  editor: {
-    cmsURL: 'https://intlayer.org',
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+  },
+  cms: {
+    url: 'https://intlayer.org',
   },
 }
 ```
@@ -125,7 +127,7 @@ INTLAYER_CLIENT_SECRET=your_client_secret
 import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
@@ -139,7 +141,7 @@ export default config;
 Intlayer lo applica piuttosto che solo documentarlo:
 
 - `clientSecret` è **rimossa dalla configurazione che il tuo bundler incorpora**, quindi non può raggiungere un bundle del browser indipendentemente dall'integrazione del framework che utilizzi. Viene letta solo lato server, a runtime, dall'ambiente.
-- `clientId` è diverso: è la **chiave pubblica** del progetto, sicura da distribuire, ed è utilizzato da [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/analytics.md#how-events-are-authenticated) per ottenere un token di breve durata, solo per l'inserimento.
+- `clientId` è diverso: è la **chiave pubblica** del progetto, sicura da distribuire, ed è utilizzato da [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/analytics.md#configuration) per ottenere un token di breve durata, solo per l'inserimento.
 
 Commentare `clientId` è sufficiente per disabilitare ogni comportamento autenticato (recupero di dizionari remoti, accesso CMS, analytics) anche quando le variabili di ambiente sono ancora definite.
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-12
+updatedAt: 2026-12-19
 title: "vinext i18n - Complete guide to translate your Next.js app on Vite"
 description: "Set up Intlayer with vinext, the Next.js API on Vite: locale routing with proxy.ts, Server and Client Components, localised metadata, sitemap and Cloudflare Workers deployment."
 keywords:
@@ -17,6 +17,9 @@ slugs:
   - environment
   - vinext
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Use content rules instead of `contentDir` and `compiler.output`"
   - version: 9.12.0
     date: 2026-12-11
     changes: "Use `localize` for localised links and navigation"
@@ -438,7 +441,7 @@ export default pageContent;
 }
 ```
 
-> Content declarations can live anywhere under the `contentDir` directory (by default, `./src`), as long as they match the content declaration extension (by default, `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}`).
+> Content declarations can live anywhere in your application: every `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` file of the project is read. To restrict where they are searched, use [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/content_rules.md).
 
 > For more details, refer to the [content declaration documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/dictionary/content_file.md).
 
@@ -919,20 +922,10 @@ const config: IntlayerConfig = {
     enabled: true,
 
     /**
-     * Defines the output files path
-     */
-    output: ({ fileName, extension }) => `./${fileName}${extension}`,
-
-    /**
      * If `true`, the compiler rewrites the component files on disk.
      * If `false`, the transformation stays in the build output only.
      */
     saveComponents: false,
-
-    /**
-     * Dictionary key prefix
-     */
-    dictionaryKeyPrefix: "",
   },
 };
 

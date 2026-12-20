@@ -4,12 +4,38 @@
  *
  * Kept in `@intlayer/config` (rather than in a compiler package) because both
  * sides of the extraction story need them without pulling in Babel:
- * - `@intlayer/babel` / `@intlayer/vue-compiler` / `@intlayer/svelte-compiler`
+ * - `@intlayer/babel` / `vue-intlayer/compiler` / `svelte-intlayer/compiler`
  *   use them to decide what `intlayer extract` rewrites.
  * - `eslint-plugin-intlayer` uses the very same predicate for `no-raw-text`, so
  *   what the linter reports is exactly what the extractor would take.
  */
+export {
+  applySourceEdits,
+  type ComponentExtraction,
+  type ContentAccess,
+  type FoundText,
+  collectVariableNames,
+  createComponentExtraction,
+  createContentReader,
+  type ExistingContentCall,
+  findExistingContentCall,
+  getReadFieldNames,
+  isImported,
+  type SourceEdit,
+  type TextPart,
+  type SourceSpan,
+  type TextResolution,
+} from './componentExtraction';
 export { ATTRIBUTES_TO_EXTRACT } from './constants';
+export {
+  getDestructuredLocalName,
+  getDestructuredLocalNames,
+  getDestructuringInsertion,
+} from './destructuredFields';
+export {
+  collapseHtmlWhitespace,
+  trimHtmlWhitespaceSpan,
+} from './htmlWhitespace';
 export {
   type ExtractionIgnoreDirectives,
   getExtractionIgnoreDirectives,
@@ -17,7 +43,24 @@ export {
   IGNORE_LINE_DIRECTIVE,
   IGNORE_NEXT_LINE_DIRECTIVE,
 } from './ignoreDirectives';
+export {
+  createInsertionVariableNamer,
+  getExpressionVariableName,
+} from './insertionVariables';
 export { isCssClassList } from './isCssClassList';
+export { isTechnicalString, TECHNICAL_KEYS } from './isTechnicalString';
+export {
+  getCalleeName,
+  getChild,
+  getChildren,
+  getField,
+  getIdentifierName,
+  getStringValue,
+  isScriptNode,
+  type ScriptAncestors,
+  type ScriptNode,
+  walkScript,
+} from './scriptAst';
 export {
   isTranslatableAttribute,
   type TranslatableAttributeOptions,

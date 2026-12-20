@@ -104,17 +104,55 @@ describe('createAnalyticsClient', () => {
     }
   });
 
-  it('flushes conversions immediately', () => {
-    const client = createAnalyticsClient(config);
-
-    client.trackConversion({
-      experimentKey: 'hero-test',
-      variant: 'a',
-      goal: 'cta_click',
+  it('sends a goal at once, with the visitor id for attribution', () => {
+    const client = createAnalyticsClient({
+      ...config,
+      getExperiments: () => [{ experimentKey: 'hero-test', variant: 'b' }],
+      getVisitorId: () => 'visitor-1',
     });
 
+    client.track('cta_click', { value: 12 });
+
     expect(sendEventsMock).toHaveBeenCalledTimes(1);
-    expect(sentEvents()[0].type).toBe('conversion');
+    expect(sentEvents()).toEqual([
+      expect.objectContaining({
+        type: 'conversion',
+        goal: 'cta_click',
+        value: 12,
+      }),
+    ]);
+    expect(sentEvents()[0]).not.toHaveProperty('experimentKey');
+    expect(sendEventsMock.mock.calls[0]?.[1].visitorId).toBe('visitor-1');
+  });
+
+  it('keeps the visitor id off batches without experiment activity', () => {
+    const client = createAnalyticsClient({
+      ...config,
+      getVisitorId: () => 'visitor-1',
+    });
+
+    client.trackPageView({ url: '/pricing' });
+    client.flush();
+
+    expect(sendEventsMock.mock.calls[0]?.[1].visitorId).toBeUndefined();
+  });
+
+  it('records the arm of each experiment on every page view', () => {
+    const client = createAnalyticsClient({
+      ...config,
+      sampleRate: 0,
+      getExperiments: () => [{ experimentKey: 'hero-test', variant: 'a' }],
+    });
+
+    client.trackPageView({ url: '/pricing' });
+    client.trackPageView({ url: '/docs', reason: 'route_change' });
+    client.flush();
+
+    // Kept out of sampling, like goals: the rate needs both sides
+    expect(sentEvents()).toMatchObject([
+      { type: 'content_exposure', experimentKey: 'hero-test', variant: 'a' },
+      { type: 'content_exposure', experimentKey: 'hero-test', variant: 'a' },
+    ]);
   });
 
   it('ignores a route change that lands on the page already recorded', () => {
@@ -174,11 +212,7 @@ describe('createAnalyticsClient', () => {
 
     client.trackPageView({ url: '/pricing' });
     client.trackContentExposure(exposure());
-    client.trackConversion({
-      experimentKey: 'hero-copy',
-      variant: 'a',
-      goal: 'signup',
-    });
+    client.track('signup');
     client.flush();
 
     expect(sendEventsMock).not.toHaveBeenCalled();

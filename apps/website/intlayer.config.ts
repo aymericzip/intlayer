@@ -85,14 +85,18 @@ const config: CustomIntlayerConfig = {
     //   zh: 'intlayer.cn',
     // },
   },
-  editor: {
-    enabled: true,
+  auth: {
     applicationURL: import.meta.env.VITE_URL,
-    editorURL: import.meta.env.VITE_EDITOR_URL,
-    cmsURL: import.meta.env.VITE_CMS_URL,
-    backendURL: import.meta.env.VITE_BACKEND_URL,
     clientId: import.meta.env.INTLAYER_CLIENT_ID,
     clientSecret: import.meta.env.INTLAYER_CLIENT_SECRET,
+  },
+  editor: {
+    enabled: true,
+    url: import.meta.env.VITE_EDITOR_URL,
+  },
+  cms: {
+    url: import.meta.env.VITE_CMS_URL,
+    backendURL: import.meta.env.VITE_BACKEND_URL,
   },
   // ai: {
   //   provider: 'openai',

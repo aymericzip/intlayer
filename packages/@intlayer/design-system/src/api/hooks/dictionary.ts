@@ -2,6 +2,7 @@
 
 import type {
   AddDictionaryBody,
+  DeleteDictionariesBody,
   DeleteDictionaryParam,
   GetDictionariesParams,
   GetDictionaryParams,
@@ -168,6 +169,27 @@ export const useDeleteDictionary = () => {
     mutationKey: ['dictionaries'],
     mutationFn: (args: DeleteDictionaryParam) =>
       dictionaryAPI.deleteDictionary(args.dictionaryId),
+    meta: {
+      invalidateQueries: [
+        ['dictionaries'],
+        ['dictionary'],
+        ['dictionariesKeys'],
+      ],
+    },
+  });
+};
+
+/**
+ * Deletes several dictionaries in one request: one response, one toast and
+ * one refresh of the lists, whatever the number of dictionaries.
+ */
+export const useDeleteDictionaries = () => {
+  const dictionaryAPI = useDictionaryAPI();
+
+  return useMutation({
+    mutationKey: ['dictionaries'],
+    mutationFn: (args: DeleteDictionariesBody) =>
+      dictionaryAPI.deleteDictionaries(args),
     meta: {
       invalidateQueries: [
         ['dictionaries'],

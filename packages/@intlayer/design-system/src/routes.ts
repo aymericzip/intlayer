@@ -60,6 +60,13 @@ export const App_Dashboard_Collections_Path = '/collection' as const;
 export const App_Dashboard_Variants_Path = '/variants' as const;
 export const App_Dashboard_Projects_Path = '/projects' as const;
 export const App_Dashboard_Tags_Path = '/tags' as const;
+export const App_Dashboard_Flags_Path = '/flags' as const;
+export const App_Dashboard_Experiments_Path = '/experiments' as const;
+export const App_Dashboard_Experiments_New_Path = '/experiments/new' as const;
+export const App_Dashboard_Experiment_Path =
+  '/experiments/$experimentKey' as const;
+export const App_Dashboard_Experiment_Setup_Path =
+  '/experiments/$experimentKey/setup' as const;
 export const App_Dashboard_Organization_Path = '/organization' as const;
 export const App_Dashboard_Profile_Path = '/profile' as const;
 export const App_Dashboard_IDE_Path = '/ide' as const;
@@ -67,6 +74,7 @@ export const App_Dashboard_Scanner_Path = '/scanner' as const;
 export const App_Dashboard_Assets_Path = '/assets' as const;
 export const App_Dashboard_Analytics_Path = '/analytics' as const;
 export const App_Dashboard_AI_Usage_Path = '/ai-usage' as const;
+export const App_Dashboard_Database_Path = '/database' as const;
 
 export const App_Pricing_Path = '/pricing' as const;
 export const App_Affiliation_Path = '/affiliation' as const;
@@ -123,6 +131,29 @@ export const getAppAdminOrganizationRoute = (id: string) =>
   `${App_Admin_Organizations_Path}/${id}` as const;
 export const getAppAdminProjectRoute = (id: string) =>
   `${App_Admin_Projects_Path}/${id}` as const;
+/** Variants of a dictionary. */
+export const getAppVariantRoute = (dictionaryKey: string) =>
+  `${App_Dashboard_Variants_Path}/${encodeURIComponent(dictionaryKey)}` as const;
+/** Experiment of the dashboard, on one of its tabs (results by default). */
+export const getAppExperimentRoute = (
+  experimentKey: string,
+  tab: 'results' | 'setup' | 'content' | 'history' = 'results'
+) =>
+  `${App_Dashboard_Experiments_Path}/${encodeURIComponent(experimentKey)}${
+    tab === 'results' ? '' : `/${tab}`
+  }` as const;
+/** Records of a table. */
+export const getAppDatabaseTableRoute = (table: string) =>
+  `${App_Dashboard_Database_Path}/${encodeURIComponent(table)}` as const;
+/** Form of a record; `new` creates one. */
+export const getAppDatabaseRecordRoute = (table: string, recordId: string) =>
+  `${getAppDatabaseTableRoute(table)}/${encodeURIComponent(recordId)}` as const;
+/** Schema and versions of a table. */
+export const getAppDatabaseTableSchemaRoute = (table: string) =>
+  `${getAppDatabaseTableRoute(table)}/schema` as const;
+/** Settings of a table. */
+export const getAppDatabaseTableSettingsRoute = (table: string) =>
+  `${getAppDatabaseTableRoute(table)}/settings` as const;
 export const getAppOnboardingFlowRoute = (step: string) =>
   `${App_Onboarding_Path}/${step}` as const;
 
@@ -144,6 +175,12 @@ export const App_Dashboard_Projects =
   `${App_Origin}${App_Dashboard_Projects_Path}` as const;
 export const App_Dashboard_Tags =
   `${App_Origin}${App_Dashboard_Tags_Path}` as const;
+export const App_Dashboard_Flags =
+  `${App_Origin}${App_Dashboard_Flags_Path}` as const;
+export const App_Dashboard_Experiments =
+  `${App_Origin}${App_Dashboard_Experiments_Path}` as const;
+export const App_Dashboard_Experiments_New =
+  `${App_Origin}${App_Dashboard_Experiments_New_Path}` as const;
 export const App_Dashboard_Organization =
   `${App_Origin}${App_Dashboard_Organization_Path}` as const;
 export const App_Dashboard_Profile =
@@ -156,6 +193,8 @@ export const App_Dashboard_Analytics =
   `${App_Origin}${App_Dashboard_Analytics_Path}` as const;
 export const App_Dashboard_AI_Usage =
   `${App_Origin}${App_Dashboard_AI_Usage_Path}` as const;
+export const App_Dashboard_Database =
+  `${App_Origin}${App_Dashboard_Database_Path}` as const;
 
 export const App_Pricing = `${App_Origin}${App_Pricing_Path}` as const;
 export const App_Affiliation = `${App_Origin}${App_Affiliation_Path}` as const;
@@ -223,6 +262,9 @@ export const Website_TMS_Path = '/tms' as const;
 export const Website_Translate_Path = '/translate' as const;
 export const Website_Markdown_Path = '/markdown' as const;
 export const Website_Analytics_Path = '/analytics' as const;
+export const Website_ABTesting_Path = '/ab-testing' as const;
+export const Website_FeatureFlags_Path = '/feature-flags' as const;
+export const Website_Database_Path = '/database' as const;
 export const Website_Demo_Path = '/demo' as const;
 export const Website_Playground_Path = '/playground' as const;
 export const Website_NotFound_Path = '/404' as const;
@@ -247,6 +289,11 @@ export const Website_Doc_IntlayerVisualEditor_Path =
   '/doc/concept/editor' as const;
 export const Website_Doc_IntlayerCMS_Path = '/doc/concept/cms' as const;
 export const Website_Doc_SelfHosting_Path = '/doc/self-hosting' as const;
+export const Website_Doc_Database_Path = '/doc/concept/database' as const;
+export const Website_Doc_Analytics_Path = '/doc/concept/analytics' as const;
+export const Website_Doc_Variants_Path = '/doc/concept/variants' as const;
+export const Website_Doc_FeatureFlags_Path =
+  '/doc/concept/feature-flags' as const;
 export const Website_Doc_Markdown_Path =
   '/doc/concept/content/markdown' as const;
 export const Website_Doc_HTML_Path = '/doc/concept/content/html' as const;
@@ -351,6 +398,12 @@ export const Website_Markdown =
   `${Website_Origin}${Website_Markdown_Path}` as const;
 export const Website_Analytics =
   `${Website_Origin}${Website_Analytics_Path}` as const;
+export const Website_ABTesting =
+  `${Website_Origin}${Website_ABTesting_Path}` as const;
+export const Website_FeatureFlags =
+  `${Website_Origin}${Website_FeatureFlags_Path}` as const;
+export const Website_Database =
+  `${Website_Origin}${Website_Database_Path}` as const;
 export const Website_Demo = `${Website_Origin}${Website_Demo_Path}` as const;
 export const Website_Playground =
   `${Website_Origin}${Website_Playground_Path}` as const;

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-30
-updatedAt: 2026-12-11
+updatedAt: 2026-12-19
 priority: 8
 title: "Tự host Intlayer bằng Docker"
 description: "Chạy Intlayer trên hạ tầng của bạn: ứng dụng desktop, container Docker all-in-one hoặc stack Docker Compose, không cần tài khoản cloud."
@@ -548,15 +548,16 @@ Sau khi stack đang chạy, hãy cấu hình dự án của bạn để trỏ đ
 import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
-
+  },
+  cms: {
     /**
      * URL of the self-hosted CMS dashboard.
      * Default: https://app.intlayer.org
      */
-    cmsURL: process.env.INTLAYER_CMS_URL, // e.g. http://localhost:3000
+    url: process.env.INTLAYER_CMS_URL, // e.g. http://localhost:3000
 
     /**
      * URL of the self-hosted backend API.
@@ -589,9 +590,11 @@ import { createIntlayerCMS } from "@intlayer/api";
 import { dictionaryEndpoint } from "@intlayer/api/dictionary";
 
 const cms = createIntlayerCMS({
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+  },
+  cms: {
     backendURL: process.env.INTLAYER_BACKEND_URL, // http://localhost:3100
   },
 });

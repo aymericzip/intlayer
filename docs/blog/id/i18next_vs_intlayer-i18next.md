@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 8
 title: "i18next vs @intlayer/i18next: API yang Sama, Bundle Berbeda"
 description: "Aplikasi React atau Next.js tetap memakai panggilan i18next yang dilayani adaptor @intlayer/i18next. JavaScript per halaman, ukuran komponen, dan kebocoran diukur."
@@ -48,7 +48,7 @@ Artikel ini mengukur pertukaran tersebut pada aplikasi Next.js yang sama, dibang
 Adapter mempertahankan API dan mengganti instance:
 
 1. **Import aliasing.** `createNextI18nPlugin()` dari `@intlayer/next-i18next/plugin` (atau `withI18next`) membungkus `withIntlayer` dan menambahkan alias Webpack / Turbopack sehingga `next-i18next`, `react-i18next`, dan `i18next` mengarah ke padanan `@intlayer/*` mereka. Pada Vite, `reactI18nextVitePlugin()` dari `@intlayer/react-i18next/plugin` melakukan hal yang sama. Tidak ada import yang diganti namanya.
-2. **JSON sebagai sumber kebenaran (source of truth).** Plugin `syncJSON` membaca file `locales/{lng}/{ns}.json` Anda yang ada dengan `format: "i18next"` (sehingga `{{name}}`, penumpukan `$t()`, sufiks `_one` / `_other`, dan konteks diparsing dengan benar) dan menulis kembali terjemahan saat CLI atau CMS memperbaruinya.
+2. **JSON sebagai sumber kebenaran.** Sebuah aturan konten membaca `locales/{lng}/{ns}.json` yang sudah ada dengan `format: "i18next"` (sehingga `{{name}}`, nesting `$t()`, `_one` / `_other`, dan sufiks konteks di-parse dengan benar), dan menulis kembali terjemahan saat CLI atau CMS memperbaruinya.
 3. **Pengikatan titik panggilan (call-site binding).** Tahap optimasi Intlayer menulis ulang `useTranslation("about")` menjadi panggilan yang menerima kamus `about` secara langsung, dalam locale yang aktif. Komponen tidak lagi mengakses store global.
 
 ```tsx fileName="components/About.tsx"
@@ -198,11 +198,11 @@ Apa pun yang ditampung instans dikirim ke setiap halaman, dan pemborosan bertamb
 
 ![Theoretical content leakage by architecture](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
 
-**Dengan `@intlayer/next-i18next`**, pengikatan dilakukan ke kamus. `syncJSON` mengubah setiap file namespace menjadi kamus; tahap optimasi memberikan kamus yang dibutuhkan langsung ke komponen, sebagai modul import yang dapat dilacak dan dipecah oleh bundler per halaman dan per locale.
+**Dengan `@intlayer/next-i18next`** binding-nya adalah kamus. Aturan konten mengubah setiap file namespace menjadi kamus; langkah optimisasi memberikan kepada komponen kamus yang disebutnya, sebagai import yang dapat ditelusuri dan dipecah oleh bundler per halaman dan per locale.
 
 ```bash
 .
-├── intlayer.config.ts                # syncJSON({ format: "i18next", source: ... })
+├── intlayer.config.ts                # content: { format: "i18next" }
 ├── public/locales
 │   ├── en/translation.json           # tidak berubah, tetap menjadi sumber kebenaran
 │   └── fr/translation.json
@@ -235,14 +235,13 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-Perintah ini mendeteksi `i18next` / `react-i18next` / `next-i18next`, menginstal `intlayer`, paket framework (`next-intlayer` atau `react-intlayer`), adapter `@intlayer/*` yang sesuai, dan `@intlayer/sync-json-plugin`, serta mengisi `intlayer.config.ts`. Pertahankan paket asli tetap terinstal: mereka adalah peer dependencies dan menyediakan tipe data TypeScript.
+Perintah ini mendeteksi `i18next` / `react-i18next` / `next-i18next`, menginstal `intlayer`, paket framework (`next-intlayer` atau `react-intlayer`) dan adapter `@intlayer/*` yang sesuai, lalu mengisi `intlayer.config.ts` terlebih dahulu. Biarkan paket asli tetap terinstal: paket tersebut adalah peer dependencies dan menyediakan types.
 
 </Step>
 <Step number={2} title="Arahkan Intlayer ke file locale Anda">
 
 ```ts fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
@@ -253,14 +252,13 @@ const config: IntlayerConfig = {
     importMode: "dynamic",
     format: "i18next",
   },
-  plugins: [
-    syncJSON({
+  content: [
+    {
       // Dialek i18next: {{name}}, $t(key), key_one / key_other, key_male
       format: "i18next",
       // Satu file per namespace: `useTranslation("about")` → about.json
-      source: ({ locale, key }) => `./public/locales/${locale}/${key}.json`,
-      location: "public/locales",
-    }),
+      content: ({ locale, key }) => `./public/locales/${locale}/${key}.json`,
+    },
   ],
 };
 
@@ -436,7 +434,7 @@ Ya, dengan `components`, tag bernomor `<1>...</1>` dan `values`. Begitu pula den
 
 <Question title="Bagaimana jika saya menggunakan satu berkas translation.json per bahasa?">
 
-Atur `splitKeys: false` di plugin `syncJSON`. Seluruh berkas tetap menjadi satu kamus dan panggilan sederhana `useTranslation()` akan terus menyelesaikan terhadapnya.
+Atur `splitKeys: false` pada aturan konten. Seluruh file tetap menjadi satu kamus, dan `useTranslation()` tanpa argumen tetap me-resolve dari kamus tersebut.
 
 </Question>
 
@@ -448,7 +446,7 @@ Tidak, ini adalah jembatan. Adaptor mempertahankan API `i18next` dan berbiaya ru
 
 <Question title="Bisakah penerjemah tetap bekerja seperti yang mereka lakukan saat ini?">
 
-Ya. `locales/{lng}/{ns}.json` tetap menjadi sumber kebenaran: `syncJSON` membacanya dengan dialek i18next dan menulis kembali terjemahan saat CLI atau CMS memperbaruinya.
+Ya. `locales/{lng}/{ns}.json` tetap menjadi sumber kebenaran: aturan konten membacanya dalam dialek i18next dan menulis kembali terjemahan saat CLI atau CMS memperbaruinya.
 
 </Question>
 

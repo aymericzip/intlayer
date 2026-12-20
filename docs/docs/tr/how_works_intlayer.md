@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-12-12
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer nasıl çalışır: mimari genel bakış"
 description: Intlayer'ın dahili olarak nasıl çalıştığını öğrenin. Intlayer'ı güçlü kılan mimari ve bileşenleri anlayın.
@@ -15,6 +15,9 @@ slugs:
   - concept
   - how-works-intlayer
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Mesaj dosyaları içerik kurallarıyla okunur, sync eklentileri kullanımdan kaldırıldı"
   - version: 9.11.0
     date: 2026-12-12
     changes: "Kullanımdan kaldırılan `getIntlayerAsync` yerine `await getIntlayer` kullan"
@@ -359,19 +362,14 @@ Bu paketler diğer Intlayer paketlerini çalıştırır. Genellikle bunları ken
 `@intlayer/core` paketi, ana Intlayer paketidir. Çeviri ve sözlük yönetimi fonksiyonlarını içerir. `@intlayer/core` çok platformludur ve diğer paketler tarafından sözlüklerin yorumlanmasını gerçekleştirmek için kullanılır.
 
   </Tab>
-  <Tab label="@intlayer/cli" value="cli">
-
-`@intlayer/cli` paketi, Intlayer komut satırı arayüzleriyle ilgili komut dosyalarını bildirmek için kullanılan bir NPM paketidir. Tüm Intlayer CLI komutlarının tekdüzeliğini sağlar. Bu paket özellikle [intlayer-cli](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/intlayer-cli/exports.md) ve [intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/intlayer/exports.md) paketleri tarafından tüketilir.
-
-  </Tab>
   <Tab label="@intlayer/engine" value="engine">
 
 `@intlayer/engine` paketi, içerik dosyalarını izlemek ve her değişiklikte değiştirilen sözlüğü yeniden oluşturmak için kullanılır.
 
   </Tab>
-  <Tab label="@intlayer/dictionaries-entry" value="dictionaries-entry">
+  <Tab label="@intlayer/entry" value="entry">
 
-`@intlayer/dictionaries-entry` paketi, Intlayer sözlüklerinin giriş yolunu döndürür: kökünden birleştirilmiş sözlükleri ve `/unmerged`, `/remote`, `/dynamic` ve `/fetch` alt yollarından birleştirilmemiş, uzak, dinamik ve fetch sözlüklerini. Tarayıcıdan dosya sistemini aramak imkansız olduğu için, Webpack veya Rollup gibi paketleyicileri kullanarak sözlüklerin giriş yolunu almak mümkün değildir. Paket ve alt yolları, Vite, Webpack ve Turbopack gibi çeşitli paketleyicilerde paketleme optimizasyonuna izin vermek için takma adlandırılmak üzere tasarlanmıştır.
+`@intlayer/entry` paketi, Intlayer sözlüklerinin giriş yolunu döndürür: kökünden birleştirilmiş sözlükleri ve `/unmerged`, `/remote`, `/dynamic` ve `/fetch` alt yollarından birleştirilmemiş, uzak, dinamik ve fetch sözlüklerini. Tarayıcıdan dosya sistemini aramak imkansız olduğu için, Webpack veya Rollup gibi paketleyicileri kullanarak sözlüklerin giriş yolunu almak mümkün değildir. Paket ve alt yolları, Vite, Webpack ve Turbopack gibi çeşitli paketleyicilerde paketleme optimizasyonuna izin vermek için takma adlandırılmak üzere tasarlanmıştır.
 
   </Tab>
   <Tab label="@intlayer/config" value="config">
@@ -411,9 +409,9 @@ Bu paketler diğer Intlayer paketlerini çalıştırır. Genellikle bunları ken
 Terminaliniz, kod düzenleyiciniz, linter'ınız ve yapay zekâ ajanlarınız için araçlar.
 
 <Tabs group="devtools">
-  <Tab label="intlayer-cli" value="intlayer-cli">
+  <Tab label="@intlayer/cli" value="cli">
 
-`intlayer-cli` paketi, `npx intlayer dictionaries build` komutu kullanarak sözlükler oluşturmak için kullanılabilir. `intlayer` zaten yüklüyse, CLI otomatik olarak yüklenir ve bu paket gerekli değildir.
+`@intlayer/cli` paketi, `npx intlayer dictionaries build` komutu kullanarak sözlükler oluşturmak için kullanılabilir. `intlayer` zaten yüklüyse, CLI otomatik olarak yüklenir ve bu paket gerekli değildir.
 
   </Tab>
   <Tab label="@intlayer/mcp" value="mcp">
@@ -473,16 +471,6 @@ Sunucu, Express tabanlıdır ve görsel düzenleyici isteklerini almak ve içeri
 `@intlayer/swc` paketi, Next.js uygulamaları için sözlüklerin paketlenmesini optimize eden araçlar sağlar.
 
   </Tab>
-  <Tab label="@intlayer/vue-compiler" value="vue-compiler">
-
-`@intlayer/vue-compiler` paketi, Intlayer derleyicisinin ve `extract` komutunun Vue dosyalarını işlemesini sağlar.
-
-  </Tab>
-  <Tab label="@intlayer/svelte-compiler" value="svelte-compiler">
-
-`@intlayer/svelte-compiler` paketi, Intlayer derleyicisinin ve `extract` komutunun Svelte dosyalarını işlemesini sağlar.
-
-  </Tab>
 </Tabs>
 
 ### Framework Uyumluluk Paketleri
@@ -511,18 +499,7 @@ Create React App tabanlı uygulama ile Intlayer'ı entegre etmek için `react-sc
 
 Eklentiler, yapılandırma dosyanızın `plugins` alanına eklenir.
 
-<Tabs group="plugins">
-  <Tab label="@intlayer/sync-json-plugin" value="sync-json-plugin">
-
-`@intlayer/sync-json-plugin` paketi, JSON çeviri dosyalarınızı Intlayer sözlükleriyle senkronize tutar. [sync JSON eklentisine](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/plugins/sync-json.md) bakın.
-
-  </Tab>
-  <Tab label="@intlayer/sync-po-plugin" value="sync-po-plugin">
-
-`@intlayer/sync-po-plugin` paketi aynısını gettext `.po` dosyaları için yapar. [sync PO eklentisine](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/plugins/sync-po.md) bakın.
-
-  </Tab>
-</Tabs>
+Eklentiler sözlük build'ine bağlanır. JSON veya PO mesaj dosyalarını (next-intl, i18next, vue-i18n, react-intl, Lingui) okumak artık eklenti gerektirmez: bunları [içerik kurallarıyla](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) tanımlayın. `@intlayer/sync-json-plugin` ve `@intlayer/sync-po-plugin` paketleri v10'da kullanımdan kaldırıldı.
 
 ## Akıllı dokümantasyonumuzla sohbet edin
 

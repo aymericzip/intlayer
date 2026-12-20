@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-16
 priority: 4
 title: Tôi nhận được lỗi liên quan đến các gói con @intlayer/*
 description: "Sửa lỗi do lệch phiên bản giữa các gói con @intlayer/*: đưa mọi gói Intlayer về cùng phiên bản và xóa bộ nhớ đệm."
@@ -81,7 +81,7 @@ npm install
 
 3. Kiểm tra cài đặt toàn cục (global)
 
-Chúng tôi khuyến nghị cài đặt `intlayer` hoặc `intlayer-cli` ở mức toàn cục để truy cập các lệnh CLI. Nếu phiên bản toàn cục không giống với phiên bản cục bộ, trình quản lý gói có thể sử dụng phiên bản sai.
+Chúng tôi khuyến nghị cài đặt `intlayer` hoặc `@intlayer/cli` ở mức toàn cục để truy cập các lệnh CLI. Nếu phiên bản toàn cục không giống với phiên bản cục bộ, trình quản lý gói có thể sử dụng phiên bản sai.
 
 **Kiểm tra xem một gói có được cài đặt toàn cục không**
 
@@ -104,15 +104,15 @@ pnpm list -g --depth=0
 **Khắc phục xung đột phụ thuộc toàn cục tiềm ẩn**
 
 ```bash
-npm uninstall -g intlayer intlayer-cli
+npm uninstall -g intlayer @intlayer/cli
 ```
 
 ```bash
-yarn global remove intlayer intlayer-cli
+yarn global remove intlayer @intlayer/cli
 ```
 
 ```bash
-pnpm remove -g intlayer intlayer-cli
+pnpm remove -g intlayer @intlayer/cli
 ```
 
 5. Thử làm sạch bộ nhớ đệm

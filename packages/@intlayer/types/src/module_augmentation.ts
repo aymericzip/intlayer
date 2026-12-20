@@ -1,7 +1,10 @@
 import type {
+  __DatabaseFunctionsRegistry,
+  __DatabaseRegistry,
   __DeclaredLocalesRegistry,
   __DictionaryRegistry,
   __EditorRegistry,
+  __FlagRegistry,
   __RequiredLocalesRegistry,
   __RoutingRegistry,
   __SchemaRegistry,
@@ -17,6 +20,7 @@ import type {
   ProviderVariantBase,
   ResolveQualifiedDictionaryContent,
 } from './dictionary';
+import type { FlagValue, FlagValues } from './flag';
 
 export type SchemaKeys = [keyof __SchemaRegistry] extends [never]
   ? string
@@ -27,6 +31,56 @@ export type Schema<T extends SchemaKeys> = [string] extends [T]
   : T extends keyof __SchemaRegistry
     ? __SchemaRegistry[T]
     : any;
+
+/**
+ * Relation of a table, as generated in `__DatabaseRegistry` from
+ * `database.tables.<table>.relations`.
+ */
+export type DatabaseRelationDescriptor = {
+  /** Table of the related records. */
+  table: string;
+  /** Reference field carrying the relation. */
+  field: string;
+  /** `true` when `field` belongs to the related table (1:N). */
+  inverse: boolean;
+  /** `true` for a list of related records (array of ids, or inverse). */
+  many: boolean;
+};
+
+/**
+ * Table of Intlayer Database, as generated in `__DatabaseRegistry` from
+ * `schemas` and `database.tables`.
+ */
+export type DatabaseTableDescriptor = {
+  /** Shape of the schema (references typed as strings). */
+  fields: Record<string, unknown>;
+  /** Union of the translatable top-level fields. */
+  translatable: string;
+  /** Target table of each reference field. */
+  references: Record<string, string>;
+  /** Named relations available to `include`. */
+  relations: Record<string, DatabaseRelationDescriptor>;
+};
+
+/** Tables of the project, or any table when the types were not generated. */
+export type DatabaseRegistry = [keyof __DatabaseRegistry] extends [never]
+  ? Record<string, DatabaseTableDescriptor>
+  : __DatabaseRegistry;
+
+/**
+ * Module of `database.functions` (its `query` and `mutation` exports), or any
+ * module when the types were not generated.
+ */
+export type DatabaseFunctionsModule = __DatabaseFunctionsRegistry extends {
+  module: infer FunctionsModule;
+}
+  ? FunctionsModule
+  : Record<string, unknown>;
+
+/** Name of a table of the project. */
+export type DatabaseTableName = [keyof __DatabaseRegistry] extends [never]
+  ? string
+  : keyof __DatabaseRegistry & string;
 
 export type DictionaryKeys = [keyof __DictionaryRegistry] extends [never]
   ? string
@@ -670,3 +724,18 @@ export type LocalizedPath<
           ? Path
           : Extract<Localized, string>
         : never;
+
+/** Key of a feature flag: one of `__FlagRegistry`, or any string when the types were not generated. */
+export type FlagKey = [keyof __FlagRegistry] extends [never]
+  ? string
+  : keyof __FlagRegistry & string;
+
+/** Value type of the feature flag `Key`, as declared in `intlayer.config.ts`. */
+export type FlagValueOf<Key extends FlagKey> = Key extends keyof __FlagRegistry
+  ? __FlagRegistry[Key]
+  : FlagValue;
+
+/** Values of every feature flag, typed by `__FlagRegistry` when generated. */
+export type FlagRegistryValues = [keyof __FlagRegistry] extends [never]
+  ? FlagValues
+  : { [Key in keyof __FlagRegistry]: __FlagRegistry[Key] };

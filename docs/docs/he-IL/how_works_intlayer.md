@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-12
-updatedAt: 2026-12-12
+updatedAt: 2026-12-19
 priority: 8
 title: "כיצד Intlayer פועל: סקירת ארכיטקטורה"
 description: למדו כיצד Intlayer פועל מבפנים. הבינו את הארכיטקטורה והרכיבים שהופכים את Intlayer לחזק ועוצמתי.
@@ -15,6 +15,9 @@ slugs:
   - concept
   - how-works-intlayer
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "קבצי הודעות נקראים באמצעות כללי תוכן, ותוספי sync הוצאו משימוש"
   - version: 9.11.0
     date: 2026-12-12
     changes: "שימוש ב-`await getIntlayer` במקום `getIntlayerAsync` שהוצא משימוש"
@@ -358,19 +361,14 @@ Intlayer מורכב ממספר חבילות, שלכל אחת מהן תפקיד �
 חבילת `@intlayer/core` היא חבילת הליבה הראשית של Intlayer. היא מכילה פונקציות תרגום וניהול מילונים. החבילה פועלת בכל הפלטפורמות ומשמשת חבילות אחרות לביצוע פענוח של מילונים.
 
   </Tab>
-  <Tab label="@intlayer/cli" value="cli">
-
-חבילת `@intlayer/cli` היא חבילת NPM המשמשת להצהרת הסקריפטים הקשורים לממשק שורת הפקודה של Intlayer. היא מבטיחה אחידות של כל פקודות ה-CLI של Intlayer. חבילה זו נצרכת במיוחד על ידי חבילות [intlayer-cli](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer-cli/exports.md) ו-[intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/exports.md).
-
-  </Tab>
   <Tab label="@intlayer/engine" value="engine">
 
 חבילת `@intlayer/engine` משמשת לניטור קובצי תוכן ובנייה מחדש של המילון שהשתנה בכל שינוי.
 
   </Tab>
-  <Tab label="@intlayer/dictionaries-entry" value="dictionaries-entry">
+  <Tab label="@intlayer/entry" value="entry">
 
-חבילת `@intlayer/dictionaries-entry` מחזירה את נתיב הכניסה של מילוני Intlayer: המילונים הממוזגים מהשורש שלו, והמילונים הלא ממוזגים, המרוחקים, הדינמיים והנשלפים מנתיבי המשנה `/unmerged`,‏ `/remote`,‏ `/dynamic` ו-`/fetch`. מאחר שחיפוש במערכת הקבצים מתוך הדפדפן אינו אפשרי, שימוש ב-bundlers כמו Webpack או Rollup לאחזור נתיב הכניסה של המילונים אינו ישים ישירות. החבילה ונתיבי המשנה שלה תוכננו להיות מוגדרים ככינויים (aliased), מה שמאפשר אופטימיזציית bundling לאורך מגוון כלי בנייה כגון Vite, Webpack ו-Turbopack.
+חבילת `@intlayer/entry` מחזירה את נתיב הכניסה של מילוני Intlayer: המילונים הממוזגים מהשורש שלו, והמילונים הלא ממוזגים, המרוחקים, הדינמיים והנשלפים מנתיבי המשנה `/unmerged`,‏ `/remote`,‏ `/dynamic` ו-`/fetch`. מאחר שחיפוש במערכת הקבצים מתוך הדפדפן אינו אפשרי, שימוש ב-bundlers כמו Webpack או Rollup לאחזור נתיב הכניסה של המילונים אינו ישים ישירות. החבילה ונתיבי המשנה שלה תוכננו להיות מוגדרים ככינויים (aliased), מה שמאפשר אופטימיזציית bundling לאורך מגוון כלי בנייה כגון Vite, Webpack ו-Turbopack.
 
   </Tab>
   <Tab label="@intlayer/config" value="config">
@@ -410,9 +408,9 @@ Intlayer מורכב ממספר חבילות, שלכל אחת מהן תפקיד �
 כלים לטרמינל, לעורך הקוד, ל-linter ולסוכני AI.
 
 <Tabs group="devtools">
-  <Tab label="intlayer-cli" value="intlayer-cli">
+  <Tab label="@intlayer/cli" value="cli">
 
-ניתן להשתמש בחבילת `intlayer-cli` לבניית מילונים באמצעות הפקודה `npx intlayer dictionaries build`. אם `intlayer` כבר מותקן, ה-CLI מותקן אוטומטית ואין צורך בחבילה נפרדת זו.
+ניתן להשתמש בחבילת `@intlayer/cli` לבניית מילונים באמצעות הפקודה `npx intlayer dictionaries build`. אם `intlayer` כבר מותקן, ה-CLI מותקן אוטומטית ואין צורך בחבילה נפרדת זו.
 
   </Tab>
   <Tab label="@intlayer/mcp" value="mcp">
@@ -472,16 +470,6 @@ Intlayer מורכב ממספר חבילות, שלכל אחת מהן תפקיד �
 חבילת `@intlayer/swc` מספקת כלים המייעלים את אריזת ה-bundle של מילונים עבור אפליקציות Next.js.
 
   </Tab>
-  <Tab label="@intlayer/vue-compiler" value="vue-compiler">
-
-חבילת `@intlayer/vue-compiler` מאפשרת לקומפיילר של Intlayer ולפקודה `extract` לעבד קבצי Vue.
-
-  </Tab>
-  <Tab label="@intlayer/svelte-compiler" value="svelte-compiler">
-
-חבילת `@intlayer/svelte-compiler` מאפשרת לקומפיילר של Intlayer ולפקודה `extract` לעבד קבצי Svelte.
-
-  </Tab>
 </Tabs>
 
 ### חבילות תאימות לפריימוורקים
@@ -510,18 +498,7 @@ Intlayer מורכב ממספר חבילות, שלכל אחת מהן תפקיד �
 
 תוספים מתווספים לשדה `plugins` בקובץ הקונפיגורציה שלכם.
 
-<Tabs group="plugins">
-  <Tab label="@intlayer/sync-json-plugin" value="sync-json-plugin">
-
-חבילת `@intlayer/sync-json-plugin` שומרת על סנכרון בין קבצי התרגום JSON שלכם למילוני Intlayer. ראו את [תוסף sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-json.md).
-
-  </Tab>
-  <Tab label="@intlayer/sync-po-plugin" value="sync-po-plugin">
-
-חבילת `@intlayer/sync-po-plugin` עושה את אותו הדבר עבור קבצי gettext `.po`. ראו את [תוסף sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-po.md).
-
-  </Tab>
-</Tabs>
+תוספים מתחברים ל-build של המילונים. כבר אין צורך בתוסף כדי לקרוא קבצי הודעות JSON או PO (next-intl, i18next, vue-i18n, react-intl, Lingui): הצהירו עליהם באמצעות [כללי תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md). החבילות `@intlayer/sync-json-plugin` ו-`@intlayer/sync-po-plugin` הוצאו משימוש ב-v10.
 
 ## שיחה עם התיעוד החכם שלנו
 

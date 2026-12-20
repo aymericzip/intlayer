@@ -82,6 +82,12 @@ export type PurgePluginOptions = {
   editorEnabled: boolean;
 
   /**
+   * When `true`, field renaming is skipped: content served by `intlayer live`
+   * keeps the original field names.  Mirrors `liveSync.enabled`.
+   */
+  liveSyncEnabled?: boolean;
+
+  /**
    * Absolute path to the compiled static dictionaries directory
    * (`.intlayer/dictionaries/` by default).
    */
@@ -796,6 +802,10 @@ const processDictionaryFile = (
           metadata: parsedDict.metadata,
         }),
         ...(dictionaryKind === 'dynamic' && { locale: parsedDict.locale }),
+        // Compared with the live revision to load only changed dictionaries
+        ...(parsedDict.revision !== undefined && {
+          revision: parsedDict.revision,
+        }),
       }
     : parsedDict;
 
@@ -891,39 +901,47 @@ const processAllDictionaryFiles = (
  * fields would break the `keyPath` the editor resolves its edits with. Purge
  * and the rest of the minification still run.
  */
-const logFieldRenameDisabledByEditor = (logger: PurgeLogger): void =>
+const logFieldRenameDisabled = (
+  logger: PurgeLogger,
+  reason: 'editor.enabled' | 'liveSync.enabled'
+): void =>
   logger([
     'Dictionary field renaming is',
     colorize('disabled', ANSIColors.GREY_DARK),
     'because',
-    colorize('editor.enabled', ANSIColors.BLUE),
+    colorize(reason, ANSIColors.BLUE),
     'is',
     colorize('true', ANSIColors.GREY_DARK),
-    colorize('— the editor needs complete keys', ANSIColors.GREY),
+    colorize(
+      reason === 'editor.enabled'
+        ? '— the editor needs complete keys'
+        : '— live content keeps its field names',
+      ANSIColors.GREY
+    ),
   ]);
 
 /**
  * Reports the dictionaries whose consumption could not be tracked statically,
  * with the source files responsible — those keep their full content.
  */
-const logUntrackedBindings = (
+export const logUntrackedBindings = (
   logger: PurgeLogger,
-  pruneContext: PruneContext
+  pruneContext: PruneContext,
+  dictionaryFieldNames?: DictionaryFieldNames
 ): void => {
   for (const [
     dictionaryKey,
     sourceFilePaths,
   ] of pruneContext.dictionaryKeysWithUntrackedBindings) {
+    // Reading the entire value is expected when there are no fields to prune.
+    if (dictionaryFieldNames?.get(dictionaryKey)?.size === 0) continue;
+
     logger(
       [
         `Dictionary`,
         colorizeKey(dictionaryKey),
         `cannot be purged or minified.`,
-        `\n    Reason: the result of`,
-        `${colorize(`useIntlayer(`, ANSIColors.GREY_LIGHT)}${colorizeKey(
-          `'${dictionaryKey}'`
-        )}${colorize(`)`, ANSIColors.GREY_LIGHT)}`,
-        `is assigned to a plain variable in:`,
+        `\n    Static analysis could not determine which fields these files use.`,
         ...sourceFilePaths.map(
           (filePath) => `\n      - ${formatPath(filePath)}`
         ),
@@ -961,6 +979,7 @@ export const runIntlayerPurgePipeline = (
     minify,
     optimize,
     editorEnabled,
+    liveSyncEnabled,
     dictionariesDir,
     dynamicDictionariesDir,
     componentFilesList,
@@ -987,10 +1006,15 @@ export const runIntlayerPurgePipeline = (
   // `keyPath` reported to the visual editor would no longer resolve against
   // the unmerged dictionaries it edits. Purging is keyPath-neutral: a purged
   // field is one no source file reads, so it is never rendered either.
-  const isFieldRenameEnabled = shouldMinify && !editorEnabled;
+  // Live sync serves content with the original field names.
+  const isFieldRenameEnabled =
+    shouldMinify && !editorEnabled && !liveSyncEnabled;
 
-  if (editorEnabled && minify) {
-    logFieldRenameDisabledByEditor(logger);
+  if (minify && (editorEnabled || liveSyncEnabled)) {
+    logFieldRenameDisabled(
+      logger,
+      editorEnabled ? 'editor.enabled' : 'liveSync.enabled'
+    );
   }
 
   if ((!shouldPurge && !shouldMinify) || optimize === false)
@@ -1020,7 +1044,7 @@ export const runIntlayerPurgePipeline = (
   }
 
   // Phase 1.6: Warn about the dictionaries the analysis could not follow.
-  logUntrackedBindings(logger, pruneContext);
+  logUntrackedBindings(logger, pruneContext, dictionaryFieldNames);
 
   // Phase 2: Build field-rename maps (minify only, editor disabled only).
   if (isFieldRenameEnabled) {

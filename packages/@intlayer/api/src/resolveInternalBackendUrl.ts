@@ -1,4 +1,4 @@
-import { editor } from '@intlayer/config/built';
+import { cms } from '@intlayer/config/built';
 
 /**
  * Server-only override for the backend origin.
@@ -31,12 +31,12 @@ const getInternalBackendOrigin = (): string | undefined =>
  *
  * @param url - The absolute request URL.
  * @param publicBackendUrl - The browser-facing backend URL the bundle was built
- *   with. Defaults to the compiled `editor.backendURL`.
+ *   with. Defaults to the compiled `cms.backendURL`.
  * @returns The URL to fetch.
  */
 export const resolveInternalBackendUrl = (
   url: string,
-  publicBackendUrl: string | undefined = editor.backendURL
+  publicBackendUrl: string | undefined = cms.backendURL
 ): string => {
   const internalOrigin = getInternalBackendOrigin();
 

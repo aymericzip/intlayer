@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-01-02
-updatedAt: 2026-12-10
+updatedAt: 2026-12-19
 priority: 8
 title: "Автоматизація JSON-перекладів next-intl з Intlayer"
 description: Автоматизуйте ваші JSON-переклади за допомогою Intlayer і next-intl для покращеної інтернаціоналізації у застосунках Next.js.
@@ -92,70 +92,69 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> прапорець `--interactive` не є обов'язковим. Використовуйте `intlayer-cli init`, якщо ви є ШІ-агентом.
+> прапорець `--interactive` не є обов'язковим. Використовуйте `npx intlayer init`, якщо ви є ШІ-агентом.
 
 > Ця команда виявить ваше середовище та встановить необхідні пакети. Наприклад:
 
 ```bash packageManager="npm"
-npm install intlayer @intlayer/sync-json-plugin --save-dev
+npm install intlayer --save-dev
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer @intlayer/sync-json-plugin --save-dev
+pnpm add intlayer --save-dev
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer @intlayer/sync-json-plugin --dev
+yarn add intlayer --dev
 ```
 
 ```bash packageManager="bun"
-bun add intlayer @intlayer/sync-json-plugin --dev
+bun add intlayer --dev
 ```
 
 **Опис пакетів:**
 
 - **intlayer**: Основна бібліотека для управління інтернаціоналізацією, декларації контенту та побудови
-- **@intlayer/sync-json-plugin**: Плагін для експорту декларацій контенту Intlayer у JSON-формат, сумісний з next-intl
 
 </Step>
-<Step number={2} title="Реалізуйте плагін Intlayer для обгортання JSON">
+<Step number={2} title="Спрямуйте Intlayer на ваші JSON-файли">
 
 Створіть конфігураційний файл Intlayer, щоб визначити ваші підтримувані локалі:
 
-**Якщо ви також хочете експортувати JSON-словники для next-intl**, додайте плагін `syncJSON`:
+Оголосіть JSON-файли next-intl за допомогою [правила контенту](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/content_rules.md):
 
 ```typescript fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncJSON({
-      format: "icu",
-      source: ({ key, locale }) => `./messages/${locale}/${key}.json`,
-    }),
+  content: [
+    {
+      format: "next-intl",
+      content: ({ key, locale }) => `./messages/${locale}/${key}.json`,
+    },
   ],
 };
 
 export default config;
 ```
 
-Плагін `syncJSON` автоматично обгортає JSON. Він читатиме та записуватиме JSON-файли, не змінюючи архітектуру вмісту.
+Intlayer читає та записує ці JSON-файли у форматі бібліотеки, не змінюючи їхньої структури.
 
 Якщо ви хочете співіснування цих JSON разом із файлами декларації вмісту Intlayer (`.content` файли), Intlayer працюватиме таким чином:
 
     1. завантажити як JSON, так і файли декларації вмісту та перетворити їх на словник Intlayer.
-    2. якщо існують конфлікти між JSON і файлами декларації вмісту, Intlayer виконає злиття всіх цих словників. Це залежатиме від пріоритету плагінів і пріоритету файлу декларації вмісту (усе можна налаштувати).
+
+2. якщо виникнуть конфлікти між JSON і файлами декларацій контенту, Intlayer об'єднає всі ці словники з урахуванням `priority` правил і файлів декларацій контенту.
 
 Якщо зміни внесені через CLI для перекладу JSON або через CMS, Intlayer оновить JSON-файл новими перекладами.
 
-Щоб дізнатися більше про плагін `syncJSON`, будь ласка, зверніться до [документації плагіна syncJSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/plugins/sync-json.md).
+Див. [документацію з правил контенту](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/content_rules.md).
 
-- [документації плагіна syncJSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/plugins/sync-json.md)
+- [Документація з правил контенту](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/content_rules.md)
 
 </Step>
 <Step number={3} title="Налаштування AI-провайдера">
@@ -174,7 +173,6 @@ Intlayer відкриває набір розширених автоматиза
 
 ```ts fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-import { loadJSON, syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
@@ -186,11 +184,11 @@ const config: IntlayerConfig = {
     model: "gpt-5.6-terra",
     apiKey: process.env.OPENAI_API_KEY,
   },
-  plugins: [
-    syncJSON({
-      format: "icu",
-      source: ({ key, locale }) => `./messages/${locale}/${key}.json`,
-    }),
+  content: [
+    {
+      format: "next-intl",
+      content: ({ key, locale }) => `./messages/${locale}/${key}.json`,
+    },
   ],
 };
 

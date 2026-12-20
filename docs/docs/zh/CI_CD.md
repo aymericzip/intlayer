@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-10-08
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer 翻译的 CI/CD 集成"
 description: 了解如何将 Intlayer 集成到您的 CI/CD 流水线中，实现内容管理和部署的自动化。
@@ -46,13 +46,14 @@ const config: IntlayerConfig = {
     requiredLocales: [Locales.ENGLISH], // 可选语言环境将由远程管理
     defaultLocale: Locales.ENGLISH,
   },
-  editor: {
-    dictionaryPriorityStrategy: "distant_first", // 远程内容优先
-
+  auth: {
     applicationURL: process.env.APPLICATION_URL, // CMS 使用的应用程序 URL
 
     clientId: process.env.INTLAYER_CLIENT_ID, // CMS 凭证
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+  },
+  cms: {
+    dictionaryPriorityStrategy: "distant_first", // 远程内容优先
   },
   ai: {
     applicationContext: "这是一个测试应用程序", // 有助于确保一致的翻译生成
@@ -81,7 +82,7 @@ const config: IntlayerConfig = {
     requiredLocales: [Locales.ENGLISH], // 可选语言由远程处理
     defaultLocale: Locales.ENGLISH,
   },
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
@@ -166,7 +167,7 @@ jobs:
 
       # 步骤 4：全局安装 Intlayer CLI 以管理翻译
       - name: 📦 安装 Intlayer
-        run: npm install -g intlayer-cli
+        run: npm install -g @intlayer/cli
 
       # 步骤 5：构建 Intlayer 项目以生成翻译文件
       - name: ⚙️ 构建 Intlayer 项目

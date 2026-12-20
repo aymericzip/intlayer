@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer CI/CD-Integration für Übersetzungen"
 description: Erfahren Sie, wie Sie Intlayer in Ihre CI/CD-Pipeline für automatisiertes Content-Management und Deployment integrieren.
@@ -46,13 +46,14 @@ const config: IntlayerConfig = {
     requiredLocales: [Locales.ENGLISH], // Optionale Locales werden remote verwaltet
     defaultLocale: Locales.ENGLISH,
   },
-  editor: {
-    dictionaryPriorityStrategy: "distant_first", // Remote-Inhalte haben Vorrang
-
+  auth: {
     applicationURL: process.env.APPLICATION_URL, // Anwendungs-URL, die vom CMS verwendet wird
 
     clientId: process.env.INTLAYER_CLIENT_ID, // CMS-Zugangsdaten
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+  },
+  cms: {
+    dictionaryPriorityStrategy: "distant_first", // Remote-Inhalte haben Vorrang
   },
   ai: {
     applicationContext: "Dies ist eine Testanwendung", // Hilft, eine konsistente Übersetzungserstellung sicherzustellen
@@ -81,7 +82,7 @@ const config: IntlayerConfig = {
     requiredLocales: [Locales.ENGLISH], // Optionale Sprachen werden remote verwaltet
     defaultLocale: Locales.ENGLISH,
   },
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
@@ -166,7 +167,7 @@ jobs:
 
       # Schritt 4: Intlayer CLI global für Übersetzungsmanagement installieren
       - name: 📦 Intlayer installieren
-        run: npm install -g intlayer-cli
+        run: npm install -g @intlayer/cli
 
       # Schritt 5: Intlayer-Projekt bauen, um Übersetzungsdateien zu generieren
       - name: ⚙️ Intlayer-Projekt bauen

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 5
 title: "intlayer extract: ekstrak teks dari komponen"
 description: Pelajari cara mengekstrak string dari komponen Anda ke file .content yang berada dekat dengan komponen.
@@ -58,6 +58,10 @@ Perintah ini menganalisis berkas kode Anda untuk mengekstrak string dari kompone
 
   > Contoh: `npx intlayer extract --declaration-only`
 
+- **`--check`**: Tidak menulis apa pun, dan keluar dengan kode 1 jika sebuah teks tidak ada di dictionary-nya, atau tertinggal di komponen dengan `compiler.saveComponents`. Dibuat untuk CI.
+
+  > Contoh: `npx intlayer extract --check`
+
 **Opsi konfigurasi:**
 
 - **`--base-dir`**: Tentukan direktori dasar untuk proyek.
@@ -65,10 +69,3 @@ Perintah ini menganalisis berkas kode Anda untuk mengekstrak string dari kompone
 - **`--env-file`**: Sediakan berkas environment kustom.
 - **`--verbose`**: Aktifkan verbose logging.
 - **`--ci`**: Menjalankan perintah di setiap proyek Intlayer dalam monorepo (atau hanya proyek saat ini jika dijalankan dari direktori proyek). Kredensial per proyek dapat disuntikkan melalui `INTLAYER_PROJECT_CREDENTIALS`, sebuah objek JSON yang memetakan path proyek ke `{ "clientId", "clientSecret" }`.
-
-**Plugin yang Diperlukan:**
-
-Perintah extract bekerja tanpa plugin tambahan pada berkas TypeScript / JSX. Namun, ia memerlukan plugin berikut untuk diinstal pada proyek Vue dan Svelte:
-
-- **`@intlayer/vue-compiler`**: Untuk berkas Vue.
-- **`@intlayer/svelte-compiler`**: Untuk berkas Svelte.

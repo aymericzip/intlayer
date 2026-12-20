@@ -79,6 +79,12 @@
       "contentDeclaration": [
         "./dist/types/writeContentDeclaration/renderContentDeclaration.d.ts"
       ],
+      "contentRules": [
+        "./dist/types/contentRules/index.d.ts"
+      ],
+      "catalog": [
+        "./dist/types/catalog/index.d.ts"
+      ],
       "package.json": [
         "./package.json"
       ]
@@ -145,6 +151,16 @@
       "require": "./dist/cjs/writeContentDeclaration/renderContentDeclaration.cjs",
       "import": "./dist/esm/writeContentDeclaration/renderContentDeclaration.mjs"
     },
+    "./contentRules": {
+      "types": "./dist/types/contentRules/index.d.ts",
+      "require": "./dist/cjs/contentRules/index.cjs",
+      "import": "./dist/esm/contentRules/index.mjs"
+    },
+    "./catalog": {
+      "types": "./dist/types/catalog/index.d.ts",
+      "require": "./dist/cjs/catalog/index.cjs",
+      "import": "./dist/esm/catalog/index.mjs"
+    },
     "./package.json": "./package.json"
   },
   "scripts": {
@@ -169,7 +185,7 @@
     "@intlayer/api": "workspace:*",
     "@intlayer/config": "workspace:*",
     "@intlayer/core": "workspace:*",
-    "@intlayer/dictionaries-entry": "workspace:*",
+    "@intlayer/entry": "workspace:*",
     "@intlayer/types": "workspace:*",
     "@parcel/watcher": "2.6.0",
     "defu": "6.1.7",

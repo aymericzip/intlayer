@@ -4,11 +4,13 @@ import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { DropDown } from '@intlayer/design-system/drop-down';
 import type { FC } from 'react';
+import { useIntlayer } from 'react-intlayer';
 
 const DROPDOWN_IDENTIFIER = 'profile';
 
 export const ProfileDropDown: FC = () => {
   const { isAuthenticated, user, logout } = useUser();
+  const { logout: logoutContent } = useIntlayer('navbar');
 
   if (!isAuthenticated) return null;
 
@@ -54,9 +56,9 @@ export const ProfileDropDown: FC = () => {
               variant="outline"
               color="text"
               onClick={logout}
-              label="Logout"
+              label={logoutContent.label.value}
             >
-              Logout
+              {logoutContent.title}
             </Button>
           </div>
         </Container>

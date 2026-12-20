@@ -42,18 +42,15 @@ const preset: IntlayerConfig = {
   routing: {
     mode: 'prefix-no-default',
   },
-  content: {
-    // The design system's dictionaries, and its code for purge to see the
-    // fields it reads (hooks and providers too, not only components)
-    contentDir: ['./src', '@intlayer/design-system'],
-    codeDir: ['./src', '../../packages/@intlayer/design-system/dist'],
-    formatCommand: 'bun fmt "{{file}}"',
-  },
   editor: {
     enabled: process.env.NODE_ENV === 'development',
-    liveSync: false,
+  },
+  cms: {
     dictionaryPriorityStrategy: 'local_first',
     backendURL: process.env.VITE_BACKEND_URL,
+  },
+  liveSync: {
+    enabled: false,
   },
   dictionary: {
     // 'dynamic' so a page ships only the locale it renders — 18 locales are far
@@ -68,13 +65,26 @@ const preset: IntlayerConfig = {
   build: {
     minify: true,
     purge: true,
-  },
-  compiler: {
-    output: ({ fileName }) => `./${fileName}.content.ts`,
+    codeDir: ['./src', '../../packages/@intlayer/design-system/dist'],
+    formatCommand: 'bun fmt "{{file}}"',
   },
   log: {
     mode: 'verbose',
   },
+  content: [
+    // The design system's dictionaries, and its code for purge to see the
+    // fields it reads (hooks and providers too, not only components)
+    {
+      content: '/src/**/*.content.*',
+    },
+    {
+      content: '@intlayer/design-system/**/*.content.*',
+    },
+    {
+      code: '**/*',
+      content: ({ fileName }) => `./${fileName}.content.ts`,
+    },
+  ],
 };
 
 export default preset;

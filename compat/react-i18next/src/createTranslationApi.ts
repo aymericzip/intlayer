@@ -2,6 +2,8 @@ import { getHTMLTextDir } from '@intlayer/core/localization';
 import { resolveMessageNodeToString } from '@intlayer/core/messageFormat';
 import {
   getInterpolationValues,
+  getMissingKey,
+  type MissingKeyOptions,
   resolveTranslation,
   type SelectorOptions,
   type TypedTFunction,
@@ -118,6 +120,8 @@ export const createTranslationApi = ({
       ns: namespace,
       ...(options as SelectorOptions | undefined),
     });
+  const toMissingKey = (key: string): string =>
+    getMissingKey(key, instanceOptions as MissingKeyOptions | undefined);
   const resolvedKeyPrefix =
     keyPrefix === undefined || keyPrefix === '' ? undefined : toKey(keyPrefix);
 
@@ -164,7 +168,7 @@ export const createTranslationApi = ({
       );
     }
 
-    return keys[keys.length - 1] as string;
+    return toMissingKey(keys[keys.length - 1] as string);
   };
 
   const i18n: I18nFacade = {
@@ -211,7 +215,9 @@ export const createTranslationApi = ({
               ? dictionaryContent
               : undefined,
         });
-        return resolved !== undefined ? (resolved as string) : resolvedKey;
+        return resolved !== undefined
+          ? (resolved as string)
+          : toMissingKey(resolvedKey);
       },
   };
 

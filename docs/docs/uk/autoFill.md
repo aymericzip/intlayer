@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 8
 title: "Auto Fill: автоматичний переклад відсутнього контенту"
 description: "Використовуйте auto fill в Intlayer, щоб згенерувати відсутні переклади з вихідної локалі та записати їх у потрібні файли контенту."
@@ -17,6 +17,9 @@ slugs:
   - concept
   - auto-fill
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "`dictionary.fill` замінено на `fill` правил контенту. Файли повідомлень (next-intl, i18next…) теж заповнюються"
   - version: 7.0.0
     date: 2025-10-23
     changes: "Перейменовано `autoFill` на `fill` та оновлено поведінку"
@@ -44,17 +47,17 @@ author: aymericzip
 - **Review**: Автоматично заповнює **весь** контент для кожної локалі та генерує файл для поточного або вказаного іншого файлу.
 
 Команда `fill` обробляє лише ваші локальні файли декларації контенту. Тобто вона не обробляє віддалений контент із CMS. CMS має власну систему керування перекладами.
-Якщо ви використовуєте плагіни, такі як `@intlayer/sync-json-plugin`, Intlayer перетворить JSON-файли на файли декларацій локалізованого контенту. Тобто вони будуть оброблятися командою `fill`.
+Файли повідомлень, які читаються через [правила контенту](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/content_rules.md) (next-intl, i18next, vue-i18n, react-intl, Lingui…), теж заповнюються, у власному форматі.
 
 У новостворених файлах міститься інструкція `filled` як метадані словника. Ця інструкція використовується Intlayer, щоб визначити, чи файл був автозаповнений, і, якщо так, пропустити цей файл при наступному перекладі.
 
 Intlayer також враховуватиме такі інструкції для автозаповнення:
 
 - Із вашого файлу `.content.{ts|js|json}` → інструкція `fill`
-- Із конфігураційного файлу `.intlayer.config.ts` → інструкція `dictionary.fill`
+- З вашого файлу конфігурації `intlayer.config.ts` → `fill` правила контенту для цього файлу
 - Якщо ніде не вказано, за замовчуванням буде встановлено `true`
 
-Для деклараційних файлів вмісту, що призначені для окремої локалі (per-locale), інструкція `true` буде замінена на `./{{fileName}}.fill.content.json`. Це відбувається тому, що такий per-locale деклараційний файл вмісту не може отримувати додатковий локалізований вміст. Отже, буде згенеровано новий файл, щоб не перезаписувати існуючий файл.
+Для файлу декларації контенту на одну локаль кожна інша локаль записується поруч із ним: з `example.en.content.ts` утворюються `example.fr.content.json`, `example.es.content.json`…
 
 ## Поведінка за замовчуванням
 
@@ -85,18 +88,17 @@ Intlayer також враховуватиме такі інструкції д�
 
 ```ts fileName="intlayer.config.ts"
 const config: IntlayerConfig = {
-  content: {
-    internationalization: {
-      locales: [Locales.ENGLISH, Locales.FRENCH, Locales.POLISH],
-      defaultLocale: Locales.ENGLISH,
-      requiredLocales: [Locales.ENGLISH], // Рекомендовано, щоб уникнути помилки Property 'pl' is missing in type '{ en: string; xxx } on your t function if
-    },
+  internationalization: {
+    locales: [Locales.ENGLISH, Locales.FRENCH, Locales.POLISH],
+    defaultLocale: Locales.ENGLISH,
+    requiredLocales: [Locales.ENGLISH], // Рекомендовано, щоб уникнути помилки Property 'pl' is missing in type '{ en: string; xxx } on your t function if
   },
-  dictionary: {
+  content: {
+    content: "**/*.content.*",
     fill: {
       en: true, // Заповнює та редагує поточний файл для англійської
       fr: "./translations/fr.json", // Створює окремий файл для французької
-      es: false, // Вимикає заповнення для іспанської
+      pl: false, // Вимкнути fill для польської
     },
   },
 };
@@ -163,7 +165,7 @@ Intlayer автоматично згенерує похідний файл де�
 
 ## Глобальна конфігурація
 
-Ви можете налаштувати глобальну конфігурацію автоматичного заповнення у файлі `intlayer.config.ts`.
+Куди потрапляють переклади, задається полем `fill` [правил контенту](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/content_rules.md) в `intlayer.config.ts`. `fill: true` використовується за замовчуванням, `fill: false` вимикає fill.
 
 ```ts fileName="intlayer.config.ts"
 import { type IntlayerConfig, Locales } from "intlayer";
@@ -174,26 +176,33 @@ const config: IntlayerConfig = {
     defaultLocale: Locales.ENGLISH,
     requiredLocales: [Locales.ENGLISH, Locales.FRENCH],
   },
-  dictionary: {
-    // Автоматично згенерувати відсутні переклади для всіх словників
-    fill: "./{{fileName}}Filled.content.ts",
-    //
-    // fill: "/messages/{{locale}}/{{key}}/{{fileName}}.content.json",
-    //
-    // fill: true, // автоматично згенерувати відсутні переклади для всіх словників, як при використанні "./{{fileName}}.content.json"
-    //
-    // fill: {
-    //   en: "./{{fileName}}.en.content.json",
-    //   fr: "./{{fileName}}.fr.content.json",
-    //   es: "./{{fileName}}.es.content.json",
-    // },
-  },
+  content: [
+    {
+      // Усі файли .content: переклади записуються в інший файл
+      content: "**/*.content.*",
+      fill: ({ fileName }) => `./${fileName}Filled.content.ts`,
+    },
+    {
+      // Файли повідомлень бібліотеки: один файл на локаль
+      format: "i18next",
+      content: ({ locale, key }) => `/locales/${locale}/${key}.json`,
+    },
+    {
+      // Джерело лише для читання, переклади в іншій папці
+      content: ({ key }) => `/vendor/en/${key}.json`,
+      readOnly: true,
+      fill: {
+        fr: ({ key }) => `/locales/fr/${key}.json`,
+        es: false, // Без іспанської
+      },
+    },
+  ],
 };
 
 export default config;
 ```
 
-Ви все ще можете тонко налаштувати для кожного словника, використовуючи поле `fill` у файлах контенту. Intlayer спочатку врахує конфігурацію для конкретного словника, а потім відкотиться до глобальної конфігурації.
+Переклади потрапляють, у такому порядку, у `fill` файлу контенту, `fill` його правила, `content` правила, якщо він залежить від `{{locale}}`, інакше в той самий файл.
 
 ## Формат автозаповнених файлів
 

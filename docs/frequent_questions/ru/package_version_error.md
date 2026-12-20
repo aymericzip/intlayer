@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-16
 priority: 4
 title: Я получаю ошибку, связанную с суб-пакетами `@intlayer/*`
 description: "Исправьте ошибки из-за разных версий подпакетов @intlayer/*: приведите все пакеты Intlayer к одной версии и очистите кэш."
@@ -81,7 +81,7 @@ npm install
 
 3. Проверьте глобальную установку
 
-Рекомендуется устанавливать `intlayer` или `intlayer-cli` глобально для доступа к CLI-командам. Если глобальная версия отличается от локальной, менеджер пакетов может использовать неправильную версию.
+Рекомендуется устанавливать `intlayer` или `@intlayer/cli` глобально для доступа к CLI-командам. Если глобальная версия отличается от локальной, менеджер пакетов может использовать неправильную версию.
 
 **Проверка, установлен ли пакет глобально**
 
@@ -104,15 +104,15 @@ pnpm list -g --depth=0
 **Исправление возможных конфликтов глобальных зависимостей**
 
 ```bash
-npm uninstall -g intlayer intlayer-cli
+npm uninstall -g intlayer @intlayer/cli
 ```
 
 ```bash
-yarn global remove intlayer intlayer-cli
+yarn global remove intlayer @intlayer/cli
 ```
 
 ```bash
-pnpm remove -g intlayer intlayer-cli
+pnpm remove -g intlayer @intlayer/cli
 ```
 
 5. Попробуйте очистить кэш

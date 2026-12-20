@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-12
-updatedAt: 2026-12-12
+updatedAt: 2026-12-19
 priority: 8
 title: "Як працює Intlayer: огляд архітектури"
 description: Дізнайтеся, як Intlayer працює всередині. Зрозумійте архітектуру та компоненти, що роблять Intlayer потужним.
@@ -15,6 +15,9 @@ slugs:
   - concept
   - how-works-intlayer
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Файли повідомлень читаються за допомогою правил контенту, sync-плагіни застаріли"
   - version: 9.11.0
     date: 2026-12-12
     changes: "Використовувати `await getIntlayer` замість застарілого `getIntlayerAsync`"
@@ -361,19 +364,14 @@ Intlayer складається з кількох пакетів, кожен і�
 Пакет `@intlayer/core` є основним пакетом Intlayer. Він містить функції перекладу та керування словниками. `@intlayer/core` є багатоплатформним і використовується іншими пакетами для виконання інтерпретації словників.
 
   </Tab>
-  <Tab label="@intlayer/cli" value="cli">
-
-Пакет `@intlayer/cli` є NPM-пакетом, який використовується для оголошення скриптів, пов’язаних із командними інтерфейсами Intlayer. Він забезпечує узгодженість усіх CLI-команд Intlayer. Цей пакет, зокрема, використовується пакетами [intlayer-cli](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/intlayer-cli/exports.md) та [intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/intlayer/exports.md).
-
-  </Tab>
   <Tab label="@intlayer/engine" value="engine">
 
 Пакет `@intlayer/engine` використовується для моніторингу файлів контенту та перегенерації зміненого словника при кожній модифікації.
 
   </Tab>
-  <Tab label="@intlayer/dictionaries-entry" value="dictionaries-entry">
+  <Tab label="@intlayer/entry" value="entry">
 
-Пакет `@intlayer/dictionaries-entry` повертає шлях entry словників Intlayer: об'єднані словники з кореня, а також необ'єднані, віддалені, динамічні та fetch-словники з підшляхів `/unmerged`, `/remote`, `/dynamic` та `/fetch`. Оскільки з браузера неможливо виконувати пошук по файловій системі, використання bundler-ів, таких як Webpack або Rollup, для отримання шляху entry словників неможливе. Пакет та його підшляхи розроблені для того, щоб їх можна було alias-ити, що дозволяє оптимізувати bundling для різних збирачів, таких як Vite, Webpack та Turbopack.
+Пакет `@intlayer/entry` повертає шлях entry словників Intlayer: об'єднані словники з кореня, а також необ'єднані, віддалені, динамічні та fetch-словники з підшляхів `/unmerged`, `/remote`, `/dynamic` та `/fetch`. Оскільки з браузера неможливо виконувати пошук по файловій системі, використання bundler-ів, таких як Webpack або Rollup, для отримання шляху entry словників неможливе. Пакет та його підшляхи розроблені для того, щоб їх можна було alias-ити, що дозволяє оптимізувати bundling для різних збирачів, таких як Vite, Webpack та Turbopack.
 
   </Tab>
   <Tab label="@intlayer/config" value="config">
@@ -413,9 +411,9 @@ Intlayer складається з кількох пакетів, кожен і�
 Інструменти для терміналу, редактора коду, лінтера й AI-агентів.
 
 <Tabs group="devtools">
-  <Tab label="intlayer-cli" value="intlayer-cli">
+  <Tab label="@intlayer/cli" value="cli">
 
-Пакет `intlayer-cli` можна використовувати для генерації словників за допомогою команди `npx intlayer dictionaries build`. Якщо `intlayer` вже встановлено, CLI встановлюється автоматично і цей пакет не є необхідним.
+Пакет `@intlayer/cli` можна використовувати для генерації словників за допомогою команди `npx intlayer dictionaries build`. Якщо `intlayer` вже встановлено, CLI встановлюється автоматично і цей пакет не є необхідним.
 
   </Tab>
   <Tab label="@intlayer/mcp" value="mcp">
@@ -475,16 +473,6 @@ Intlayer складається з кількох пакетів, кожен і�
 Пакет `@intlayer/swc` надає інструменти, що оптимізують bundling словників для застосунків Next.js.
 
   </Tab>
-  <Tab label="@intlayer/vue-compiler" value="vue-compiler">
-
-Пакет `@intlayer/vue-compiler` дає змогу компілятору Intlayer і команді `extract` обробляти файли Vue.
-
-  </Tab>
-  <Tab label="@intlayer/svelte-compiler" value="svelte-compiler">
-
-Пакет `@intlayer/svelte-compiler` дає змогу компілятору Intlayer і команді `extract` обробляти файли Svelte.
-
-  </Tab>
 </Tabs>
 
 ### Пакети сумісності з фреймворками
@@ -513,18 +501,7 @@ Intlayer складається з кількох пакетів, кожен і�
 
 Плагіни додаються в поле `plugins` вашого файлу конфігурації.
 
-<Tabs group="plugins">
-  <Tab label="@intlayer/sync-json-plugin" value="sync-json-plugin">
-
-Пакет `@intlayer/sync-json-plugin` синхронізує ваші JSON-файли перекладів зі словниками Intlayer. Див. [плагін sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/plugins/sync-json.md).
-
-  </Tab>
-  <Tab label="@intlayer/sync-po-plugin" value="sync-po-plugin">
-
-Пакет `@intlayer/sync-po-plugin` робить те саме для файлів gettext `.po`. Див. [плагін sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/plugins/sync-po.md).
-
-  </Tab>
-</Tabs>
+Плагіни вбудовуються в build словників. Щоб читати файли повідомлень JSON або PO (next-intl, i18next, vue-i18n, react-intl, Lingui), плагін більше не потрібен: оголосіть їх за допомогою [правил контенту](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/content_rules.md). Пакети `@intlayer/sync-json-plugin` і `@intlayer/sync-po-plugin` застаріли у v10.
 
 ## Чат з нашою розумною документацією
 

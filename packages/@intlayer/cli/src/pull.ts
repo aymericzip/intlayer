@@ -7,12 +7,14 @@ import {
   getConfiguration,
 } from '@intlayer/config/node';
 import { getProjectRequire, parallelize } from '@intlayer/config/utils';
-import { getUnmergedDictionaries } from '@intlayer/dictionaries-entry/unmerged';
+import { getPerLocaleDictionary } from '@intlayer/core/plugins';
 import {
   type DictionaryStatus,
   writeContentDeclaration,
 } from '@intlayer/engine/build';
 import { logConfigDetails } from '@intlayer/engine/cli';
+import { getUnmergedDictionaries } from '@intlayer/entry/unmerged';
+import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import { PullLogger, type PullStatus } from './push/pullLog';
 import { checkCMSAuth, getAuthenticatedAPI } from './utils/checkAccess';
@@ -38,6 +40,60 @@ export type PulledDictionary = Pick<
   DictionariesStatus,
   'dictionaryKey' | 'status' | 'filePath'
 >;
+
+/**
+ * Writes the CMS content of a dictionary to the files that declare it: each
+ * one in its own format, with its own locale.
+ */
+const writePulledDictionary = async (
+  distantDictionary: Dictionary,
+  localDictionaries: Dictionary[] | undefined,
+  configuration: IntlayerConfig,
+  options: PullOptions | undefined
+): Promise<{ status: DictionaryStatus; path: string }> => {
+  const hybridDictionaries = (localDictionaries ?? []).filter(
+    ({ location }) => location === 'hybrid'
+  );
+  const [mainDictionary] = hybridDictionaries;
+
+  if (!mainDictionary) {
+    return await writeContentDeclaration(
+      distantDictionary,
+      configuration,
+      options
+    );
+  }
+
+  const writeTo = ({ filePath, localId, locale }: Dictionary) =>
+    writeContentDeclaration(
+      {
+        // The local properties are kept, with the remote content
+        ...(locale && !distantDictionary.locale
+          ? getPerLocaleDictionary(distantDictionary, locale)
+          : distantDictionary),
+        location: 'hybrid',
+        filePath,
+        localId,
+      },
+      configuration,
+      options
+    );
+
+  if (!mainDictionary.locale) return await writeTo(mainDictionary);
+
+  const isMessageFile = !mainDictionary.filePath?.includes('.content.');
+  const results = [
+    // Written with every locale, as one may not have its file yet
+    ...(isMessageFile
+      ? [await writeTo({ ...mainDictionary, locale: undefined })]
+      : []),
+    ...(await Promise.all(
+      hybridDictionaries.filter(({ locale }) => locale).map(writeTo)
+    )),
+  ];
+
+  return results.find(({ status }) => status !== 'up-to-date') ?? results[0]!;
+};
 
 /**
  * Fetch distant dictionaries and write them locally,
@@ -88,17 +144,14 @@ export const pull = async (
       );
     }
 
-    // Filter by location
+    // Only `hybrid` dictionaries declared locally receive the CMS content:
+    // remote ones live in the CMS only and are never written to disk
     distantDictionariesUpdateTimeStamp = Object.fromEntries(
-      Object.entries(distantDictionariesUpdateTimeStamp).filter(([key]) => {
-        const localDictionaries = unmergedDictionariesRecord[key];
-        const location =
-          localDictionaries?.[0]?.location ??
-          config.dictionary?.location ??
-          'remote';
-
-        return location === 'remote' || location === 'hybrid';
-      })
+      Object.entries(distantDictionariesUpdateTimeStamp).filter(([key]) =>
+        unmergedDictionariesRecord[key]?.some(
+          ({ location }) => location === 'hybrid'
+        )
+      )
     );
 
     // Load local cached remote dictionaries (if any)
@@ -236,26 +289,9 @@ export const pull = async (
           );
         }
 
-        // Check if there is a local version of this dictionary that is hybrid
-        const localDictionaries =
-          unmergedDictionariesRecord[statusObj.dictionaryKey];
-        const localAndRemoteDictionary = localDictionaries?.find(
-          (d) => d.location === 'hybrid'
-        );
-
-        if (localAndRemoteDictionary) {
-          // We want to preserve the local properties but use the remote content
-          sourceDictionary = {
-            ...sourceDictionary,
-            location: 'hybrid',
-            filePath: localAndRemoteDictionary.filePath,
-            localId: localAndRemoteDictionary.localId,
-          };
-        }
-
-        // Now, write the dictionary to local file
-        const { status, path } = await writeContentDeclaration(
+        const { status, path } = await writePulledDictionary(
           sourceDictionary,
+          unmergedDictionariesRecord[statusObj.dictionaryKey],
           config,
           options
         );

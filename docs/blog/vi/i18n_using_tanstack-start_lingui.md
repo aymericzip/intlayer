@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 9
 title: "TanStack Start i18n với Lingui: Hướng dẫn thiết lập toàn diện 2026"
 description: "Dịch ứng dụng TanStack Start của bạn với Lingui: macro, catalog PO, SSR, định tuyến ngôn ngữ, hreflang, sitemap và robots.txt, cùng dữ liệu benchmark kích thước bundle thực tế."
@@ -943,22 +943,22 @@ Adapter tương thích [`@intlayer/lingui`](https://github.com/aymericzip/intlay
 - [`@intlayer/lingui`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compat/lingui.md)
 
 ```bash packageManager="npm"
-npm install @intlayer/lingui intlayer @intlayer/sync-json-plugin
+npm install @intlayer/lingui intlayer
 npx intlayer init
 ```
 
 ```bash packageManager="pnpm"
-pnpm add @intlayer/lingui intlayer @intlayer/sync-json-plugin
+pnpm add @intlayer/lingui intlayer
 pnpm intlayer init
 ```
 
 ```bash packageManager="yarn"
-yarn add @intlayer/lingui intlayer @intlayer/sync-json-plugin
+yarn add @intlayer/lingui intlayer
 yarn intlayer init
 ```
 
 ```bash packageManager="bun"
-bun add @intlayer/lingui intlayer @intlayer/sync-json-plugin
+bun add @intlayer/lingui intlayer
 bunx intlayer init
 ```
 
@@ -982,10 +982,10 @@ export default defineConfig({
 });
 ```
 
-Các catalog được đồng bộ hóa với [plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/plugins/sync-json.md) (cho catalog JSON) hoặc [plugin sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/plugins/sync-po.md) (cho catalog PO). Xem toàn bộ cấu hình trong [hướng dẫn tương thích Lingui](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compat/lingui.md), và xem so sánh chi tiết trong bài viết [Lingui vs @intlayer/lingui](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/lingui_vs_intlayer-lingui.md).
+Các catalog được đồng bộ qua [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md) (catalog JSON) hoặc [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md) (catalog PO). Xem [hướng dẫn tương thích Lingui](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compat/lingui.md) để thiết lập đầy đủ và [Lingui vs @intlayer/lingui](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/lingui_vs_intlayer-lingui.md) để so sánh song song.
 
-- [plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/plugins/sync-json.md)
-- [plugin sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/plugins/sync-po.md)
+- [Content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md)
+- [Content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md)
 - [hướng dẫn tương thích Lingui](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compat/lingui.md)
 - [Lingui vs @intlayer/lingui](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/lingui_vs_intlayer-lingui.md)
 
@@ -995,7 +995,7 @@ Các catalog được đồng bộ hóa với [plugin sync JSON](https://github.
 Lingui giúp trích xuất thông điệp, nhưng việc điền hàng chục catalog bằng tay là công đoạn tốn nhiều thời gian nhất. Intlayer là công cụ **miễn phí** và **mã nguồn mở**, hoạt động song song cùng Lingui:
 
 - **Dịch tự động bằng AI** sử dụng API key và nhà cung cấp của riêng bạn. Xem [tự động điền bản dịch](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/autoFill.md) và [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/index.md).
-- **Giữ các tệp PO của bạn** làm nguồn chân lý duy nhất với [plugin sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/plugins/sync-po.md).
+- **Giữ các file PO của bạn** làm nguồn sự thật thông qua [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md).
 - **Kiểm tra thiếu bản dịch** trong CI. Xem [kiểm thử bản dịch](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/testing.md).
 - **Kiểm tra website đã triển khai** để phát hiện thiếu `hreflang`, canonical sai và rò rỉ ngôn ngữ với [lệnh scan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/scan.md).
 

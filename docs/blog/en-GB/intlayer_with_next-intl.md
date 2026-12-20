@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-01-02
-updatedAt: 2026-12-10
+updatedAt: 2026-12-19
 priority: 8
 title: "Automate next-intl JSON Translations with Intlayer"
 description: Automate your JSON translations with Intlayer and next-intl for enhanced internationalisation in Next.js applications.
@@ -91,71 +91,69 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-> the `--interactive` flag is optional. Use `intlayer-cli init` if you're an AI agent.
+> the `--interactive` flag is optional. Use `npx intlayer init` if you're an AI agent.
 
 > This command will detect your environment and install the required packages. For example:
 
 ```bash packageManager="npm"
-npm install intlayer @intlayer/sync-json-plugin --save-dev
+npm install intlayer --save-dev
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer @intlayer/sync-json-plugin --save-dev
+pnpm add intlayer --save-dev
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer @intlayer/sync-json-plugin --dev
+yarn add intlayer --dev
 ```
 
 ```bash packageManager="bun"
-bun add intlayer @intlayer/sync-json-plugin --dev
+bun add intlayer --dev
 ```
 
 **Package descriptions:**
 
 - **intlayer**: Core library for internationalisation management, content declaration, and building
-- **@intlayer/sync-json-plugin**: Plugin to export Intlayer content declarations to next-intl compatible JSON format
 
 </Step>
-<Step number={2} title="Implement the Intlayer plugin to wrap the JSON">
+<Step number={2} title="Point Intlayer at your JSON files">
 
 Create an Intlayer configuration file to define your supported locales:
 
-**If you also want to export JSON dictionaries for next-intl**, add the `syncJSON` plugin:
+Declare your next-intl JSON files with a [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/content_rules.md):
 
 ```typescript fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalisation: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncJSON({
-      format: "icu",
-      source: ({ key, locale }) => `./messages/${locale}/${key}.json`,
-    }),
+  content: [
+    {
+      format: "next-intl",
+      content: ({ key, locale }) => `./messages/${locale}/${key}.json`,
+    },
   ],
 };
 
 export default config;
 ```
 
-The `syncJSON` plugin will automatically wrap the JSON. It will read and write the JSON files without changing the content architecture.
+Intlayer reads and writes these JSON files in the format of the library, without changing their structure.
 
 If you want to make that JSON coexist with intlayer content declaration files (`.content` files), Intlayer will proceed as follows:
 
     1. load both JSON and content declaration files and transform them into an intlayer dictionary.
 
-    2. if there are conflicts between the JSON and the content declaration files, Intlayer will proceed to merge all those dictionaries. This depends on the priority of the plugins, and that of the content declaration file (all are configurable).
+2. if there are conflicts between the JSON and the content declaration files, Intlayer will merge all those dictionaries, depending on the `priority` of the rules and of the content declaration files.
 
 If changes are made using the CLI to translate the JSON, or using the CMS, Intlayer will update the JSON file with the new translations.
 
-For more details about the `syncJSON` plugin, please refer to the [syncJSON plugin documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/plugins/sync-json.md).
+See the [content rules documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/content_rules.md).
 
-- [syncJSON plugin documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/plugins/sync-json.md)
+- [Content rules documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/content_rules.md)
 
 </Step>
 

@@ -808,8 +808,7 @@ const addImports = (ast: any, requiredImports: Set<string>, isESM: boolean) => {
 export const transformJSFile = async (
   fileContent: string,
   dictionary: Dictionary,
-  fallbackLocale?: Locale,
-  noMetadata?: boolean
+  fallbackLocale?: Locale
 ): Promise<string> => {
   if (!dictionary || typeof dictionary !== 'object') return fileContent;
 
@@ -936,64 +935,28 @@ export const transformJSFile = async (
     'componentFilePath',
   ];
 
-  if (noMetadata) {
-    // Remove key, content and metadata properties if they exist
-    rootObject.properties = rootObject.properties.filter((prop: any) => {
-      if (n.Property.check(prop) || n.ObjectProperty.check(prop)) {
-        let propName = '';
-        if (n.Identifier.check(prop.key)) propName = prop.key.name;
-        else if (n.StringLiteral.check(prop.key)) propName = prop.key.value;
-        else if (n.Literal.check(prop.key)) propName = String(prop.key.value);
-
-        return !['key', 'content', ...metadataProperties].includes(propName);
-      }
-      return true;
-    });
-
-    // Update satisfies type if exists
-    recast.visit(ast, {
-      visitNode(path) {
-        const node = path.node;
-        if (
-          (n.TSSatisfiesExpression?.check(node) ||
-            node.type === 'TSSatisfiesExpression') &&
-          (node as any).typeAnnotation &&
-          n.TSTypeReference.check((node as any).typeAnnotation) &&
-          n.Identifier.check((node as any).typeAnnotation.typeName) &&
-          (node as any).typeAnnotation.typeName.name === 'Dictionary'
-        ) {
-          (node as any).typeAnnotation = b.tsIndexedAccessType(
-            b.tsTypeReference(b.identifier('Dictionary')),
-            b.tsLiteralType(b.stringLiteral('content'))
-          );
-        }
-        this.traverse(path);
-      },
-    });
-  } else {
-    for (const prop of metadataProperties) {
-      if ((dictionary as any)[prop] !== undefined) {
-        updateObjectLiteral(
-          rootObject,
-          { [prop]: (dictionary as any)[prop] },
-          undefined,
-          requiredImports
-        );
-      }
-    }
-
-    if (dictionary.metadata !== undefined) {
+  for (const prop of metadataProperties) {
+    if ((dictionary as any)[prop] !== undefined) {
       updateObjectLiteral(
         rootObject,
-        { metadata: dictionary.metadata },
+        { [prop]: (dictionary as any)[prop] },
         undefined,
         requiredImports
       );
-      removeMissingProperties(
-        getMatchingProperty(rootObject, 'metadata')?.value,
-        dictionary.metadata
-      );
     }
+  }
+
+  if (dictionary.metadata !== undefined) {
+    updateObjectLiteral(
+      rootObject,
+      { metadata: dictionary.metadata },
+      undefined,
+      requiredImports
+    );
+    removeMissingProperties(
+      getMatchingProperty(rootObject, 'metadata')?.value,
+      dictionary.metadata
+    );
   }
 
   if (dictionary.content !== undefined) {
@@ -1001,7 +964,7 @@ export const transformJSFile = async (
 
     updateObjectLiteral(
       rootObject,
-      noMetadata ? (content as Record<string, any>) : { content },
+      { content },
       effectiveFallbackLocale,
       requiredImports
     );

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-11-03
+updatedAt: 2026-12-20
 priority: 6
 title: "תוסף Sync JSON: שמירה על קובצי ה-JSON של ה-i18n שלכם"
 description: "סנכרנו מילוני Intlayer עם קובצי JSON של i18next, next-intl, react-intl או vue-i18n, ונהלו, תרגמו ובדקו אותם באמצעות Intlayer."
@@ -26,6 +26,9 @@ slugs:
   - sync-json
 youtubeVideo: https://www.youtube.com/watch?v=MpGMxniDHNg
 history:
+  - version: 10.0.0
+    date: 2026-12-20
+    changes: "הוצאת התוסף משימוש לטובת כללי תוכן"
   - version: 9.0.0
     date: 2026-06-21
     changes: "הוספת אפשרות splitKeys (מילון אחד לכל מפתח namespace ברמה העליונה) עבור מבנה קובץ יחיד ב-next-intl / react-intl"
@@ -39,6 +42,20 @@ author: aymericzip
 ---
 
 # Sync JSON (גשרי i18n) - סנכרון JSON עם תמיכה ב-ICU / i18next
+
+> **הוצא משימוש ב-v10, יוסר ב-v11.** הצהירו על קבצי ה-JSON שלכם באמצעות [כלל תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md) במקום: בלי חבילה נוספת, אותם קבצים. `npx intlayer config migrate` ממיר את התוספים שלכם.
+>
+> ```ts
+> // v9
+> plugins: [syncJSON({ format: "i18next", source: ({ locale, key }) => `./locales/${locale}/${key}.json` })],
+>
+> // v10
+> content: { format: "i18next", content: ({ locale, key }) => `/locales/${locale}/${key}.json` },
+> ```
+>
+> `loadJSON` הופך לכלל עם `readOnly: true`, והאפשרות `location` הופכת ל-`name`.
+>
+> התוסף ממשיך לעבוד ב-v10 כפי שמתואר להלן, עם אזהרה. השאירו אותו בינתיים אם האפליקציה שלכם קוראת את קבצי ה-JSON בעצמה וזקוקה למפתחות שהוצהרו רק בקבצי `.content`: כלל תוכן לא מעתיק אותם.
 
 <iframe title="How to keep your JSON translations in sync with Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 

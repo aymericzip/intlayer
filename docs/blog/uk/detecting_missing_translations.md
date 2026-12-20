@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-10-08
+updatedAt: 2026-12-19
 priority: 8
 title: "Як виявляти відсутні переклади раніше, ніж це зроблять ваші користувачі"
 description: Відсутні переклади викликають збої без жодних повідомлень. Чому фолбек приховує їх, які чотири рівні виявлення дійсно працюють і як ламати збірку на неперекладених ключах.
@@ -29,24 +29,23 @@ author: aymericzip
 
 Жодна порада тут не прив'язана до одного конкретного стеку. Описані нижче рівні виявлення функціонують однаково в i18next, react-i18next, next-intl, react-intl, vue-i18n, next-translate або Lingui, оскільки всі вони розв'язують ключі за однаковим принципом і зазнають збоїв аналогічно.
 
-Інструменти також портативні. Якщо ваші тексти зараз зберігаються в каталогах JSON, [плагін Sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/plugins/sync-json.md) підключає Intlayer до цих файлів, надаючи команди аудиту, заповнення та тестування без переміщення контенту і без зміни жодного імпорту:
+Інструменти теж переносні. Якщо ваші повідомлення зараз лежать у JSON-каталогах, [правила контенту](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/content_rules.md) спрямовують Intlayer на ці файли, і ви отримуєте команди audit, fill і test, не переносячи контент і не змінюючи жодного import:
 
 ```ts fileName="intlayer.config.ts"
-import { syncJSON } from "@intlayer/sync-json-plugin";
-
 const config = {
-  plugins: [
-    syncJSON({
-      source: ({ key, locale }) => `./locales/${locale}/${key}.json`,
-      format: "i18next", // або "icu" для next-intl / react-intl
-    }),
+  content: [
+    {
+      content: ({ key, locale }) => `./locales/${locale}/${key}.json`,
+      // або "icu" для next-intl / react-intl
+      format: "i18next",
+    },
   ],
 };
 
 export default config;
 ```
 
-- [плагін Sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/plugins/sync-json.md)
+- [Правила контенту](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/content_rules.md)
 
 Якщо ви бажаєте зберегти runtime API незмінним, [адаптери сумісності](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/compat/index.md) створюють аліаси для `useTranslation`, `$t` тощо на рівні збирача пакетів. У будь-якому разі сприймайте наведені нижче команди як конкретну реалізацію ідеї, а не як непохитну вимогу.
 

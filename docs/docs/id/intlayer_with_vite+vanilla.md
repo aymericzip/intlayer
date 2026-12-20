@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-23
-updatedAt: 2026-12-12
+updatedAt: 2026-12-19
 priority: 9
 title: "i18n Vite + Vanilla JS: panduan terjemahan lengkap"
 description: "Siapkan Intlayer di aplikasi Vite tanpa framework: terjemahkan DOM, ganti locale, dan simpan konten bertipe di file .content."
@@ -20,6 +20,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-vite-vanilla-template
 applicationShowcase: https://intlayer-vite-vanilla.vercel.app
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Gunakan aturan konten sebagai ganti `contentDir` dan `compiler.output`"
   - version: 9.12.0
     date: 2026-12-12
     changes: "Gunakan `localize` untuk link dan navigasi yang dilokalkan"
@@ -361,7 +364,7 @@ export default appContent;
 }
 ```
 
-> Deklarasi konten Anda dapat ditentukan di mana saja di aplikasi Anda selama mereka termasuk dalam direktori `contentDir` (secara default `./src`). Dan cocok dengan ekstensi file deklarasi konten (secara default `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}`).
+> Deklarasi konten Anda dapat didefinisikan di mana saja dalam aplikasi: semua file `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` proyek dibaca. Untuk membatasi di mana file tersebut dicari, gunakan [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md).
 >
 > Untuk detail lebih lanjut, lihat [dokumentasi deklarasi konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/content_file.md).
 
@@ -610,20 +613,10 @@ const config: IntlayerConfig = {
     enabled: true,
 
     /**
-     * Mendefinisikan jalur file keluaran
-     */
-    output: ({ fileName, extension }) => `./${fileName}${extension}`,
-
-    /**
      * Menunjukkan apakah komponen harus disimpan setelah ditransformasi.
      * Dengan begitu, kompilator hanya dapat dijalankan sekali untuk mengubah aplikasi, dan kemudian dapat dihapus.
      */
     saveComponents: false,
-
-    /**
-     * Awalan kunci kamus
-     */
-    dictionaryKeyPrefix: "",
   },
 };
 

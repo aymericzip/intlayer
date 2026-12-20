@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-02-09
-updatedAt: 2026-09-27
+updatedAt: 2026-12-18
 priority: 6
 title: "AI कोडिंग एजेंट के लिए Intlayer Agent Skills"
 description: "अपने AI कोडिंग एजेंट को Intlayer skills दें: कंटेंट, मेटाडेटा, साइटमैप और server actions के लिए सेटअप गाइड।"
@@ -116,6 +116,14 @@ npx skills add aymericzip/intlayer-skills
 
 - स्वचालित सामग्री निष्कर्षण को सक्षम करके एजेंट के वर्कफ़्लो को सरल बनाता है, जिससे वह मैन्युअल शब्दकोश फ़ाइलों के बिना सीधे आपके कोड में अनुवाद योग्य स्ट्रिंग लिख सके।
 
+**intlayer-bundle-optimization**
+
+- एजेंट को `build.purge` से डिक्शनरी के इस्तेमाल न होने वाले फ़ील्ड हटाकर, `build.minify` से कुंजियाँ छोटी करके और `importMode` से डिक्शनरी लोड करने का तरीका चुनकर बंडल का आकार घटाना सिखाता है।
+
+**intlayer-dynamic-dictionaries**
+
+- एजेंट को कई कंटेंट फ़ाइलों को एक ही डिक्शनरी कुंजी के तहत रखना और `useIntlayer` में `item` से कलेक्शन का कोई आइटम या `variant` से कंटेंट का कोई वेरिएंट चुनना सिखाता है।
+
 **intlayer-lit**
 
 - एजेंट को `useIntlayer` और `useLocale` ReactiveControllers के साथ Lit वेब कंपोनेंट्स का अनुवाद करना सिखाता है।
@@ -143,3 +151,15 @@ npx skills add aymericzip/intlayer-skills
 **intlayer-compat**
 
 - एजेंट को मूल API बनाए रखने वाले compat एडेप्टर्स के साथ i18next, react-i18next, next-intl, next-i18next, react-intl, vue-i18n या Lingui से माइग्रेट करने में मार्गदर्शन करता है, ताकि अनुवाद कॉल्स को दोबारा लिखने की आवश्यकता न हो।
+
+**intlayer-database**
+
+- एजेंट को Zod में बहुभाषी टेबल परिभाषित करना, `@intlayer/db` से डेटा पढ़ना और लिखना, Auto Fill से अनुवाद कराना और उपयोगकर्ताओं को ब्राउज़र से अपने रिकॉर्ड बदलने की सुविधा देना सिखाता है।
+
+**intlayer-analytics**
+
+- एजेंट को `@intlayer/analytics` से पेज व्यू और दिखाए गए कंटेंट को मापना, `useTracker` से कंटेंट वेरिएंट पर A/B टेस्ट चलाना और हर वेरिएंट के नतीजे पढ़ना सिखाता है।
+
+**intlayer-feature-flags**
+
+- एजेंट को `intlayer.config.ts` में टाइप के साथ फ़ीचर फ़्लैग घोषित करना, हर फ़्रेमवर्क में `useFlag` या `getFlag` से उनकी वैल्यू पढ़ना और दोबारा बिल्ड किए बिना Live Sync के ज़रिए CMS से उनकी वैल्यू बदलना सिखाता है।

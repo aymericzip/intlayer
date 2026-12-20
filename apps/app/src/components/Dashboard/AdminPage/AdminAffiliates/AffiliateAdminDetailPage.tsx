@@ -16,9 +16,11 @@ import { CopyToClipboard } from '@intlayer/design-system/copy-to-clipboard';
 import { Loader } from '@intlayer/design-system/loader';
 import { getAppAdminUserRoute } from '@intlayer/design-system/routes';
 import { Select } from '@intlayer/design-system/select';
-import { Unlink } from 'lucide-react';
+import { Handshake, Unlink } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { useDate } from 'react-intlayer/format';
+import { EmptyState } from '#components/EmptyState/EmptyState';
 import { Link } from '#components/Link/Link';
 
 const STATUS_COLOR: Record<AffiliateAPI['status'], BadgeColor> = {
@@ -30,10 +32,11 @@ const STATUS_COLOR: Record<AffiliateAPI['status'], BadgeColor> = {
 
 const UserField: FC<{ userId: string }> = ({ userId }) => {
   const { data } = useGetUserById(userId);
+  const { user: userLabel } = useIntlayer('affiliate-admin-detail-page');
   const user = data?.data;
   if (!user) return null;
   return (
-    <Field label="User">
+    <Field label={userLabel.value}>
       <Link
         to={getAppAdminUserRoute(userId)}
         label={user.name ?? user.email}
@@ -61,6 +64,7 @@ const Field: FC<{ label: string; children: React.ReactNode }> = ({
 export const AffiliateAdminDetailPage: FC<{ affiliateId: string }> = ({
   affiliateId,
 }) => {
+  const formatDate = useDate();
   const { data, isLoading } = useGetAffiliateById(affiliateId);
   const affiliate = (data?.data as AffiliateAPI | undefined) ?? null;
   const { mutate: updateStatus, isPending: isUpdatingStatus } =
@@ -103,9 +107,11 @@ export const AffiliateAdminDetailPage: FC<{ affiliateId: string }> = ({
 
   if (!affiliate) {
     return (
-      <div className="flex flex-1 items-center justify-center p-10 text-center">
-        <p className="text-sm text-neutral/60">{affiliateNotFound}</p>
-      </div>
+      <EmptyState
+        Icon={Handshake}
+        title={affiliateNotFound}
+        className="flex-1"
+      />
     );
   }
 
@@ -173,15 +179,11 @@ export const AffiliateAdminDetailPage: FC<{ affiliateId: string }> = ({
           )}
 
           <Field label={created.value}>
-            {affiliate.createdAt
-              ? new Date(affiliate.createdAt).toLocaleDateString()
-              : '—'}
+            {affiliate.createdAt ? formatDate(affiliate.createdAt) : '—'}
           </Field>
 
           <Field label={updated.value}>
-            {affiliate.updatedAt
-              ? new Date(affiliate.updatedAt).toLocaleDateString()
-              : '—'}
+            {affiliate.updatedAt ? formatDate(affiliate.updatedAt) : '—'}
           </Field>
         </div>
       </Container>
@@ -260,7 +262,7 @@ export const AffiliateAdminDetailPage: FC<{ affiliateId: string }> = ({
                         ? `${promo.discountValue}%`
                         : `$${promo.discountValue}`}
                       {promo.expiresAt &&
-                        ` · exp ${new Date(promo.expiresAt).toLocaleDateString()}`}
+                        ` · exp ${formatDate(promo.expiresAt)}`}
                     </span>
                   </Select.Item>
                 ))
@@ -294,7 +296,7 @@ export const AffiliateAdminDetailPage: FC<{ affiliateId: string }> = ({
                     </Badge>
                     {promo.expiresAt && (
                       <span className="text-xs text-neutral/60">
-                        exp {new Date(promo.expiresAt).toLocaleDateString()}
+                        exp {formatDate(promo.expiresAt)}
                       </span>
                     )}
                   </div>

@@ -1,4 +1,6 @@
 import { resolveDictionaryArgument } from '@intlayer/core/dictionaryManipulator';
+import { readDictionaryFlagVariant } from '@intlayer/core/flags';
+import { readForRender } from '@intlayer/core/live';
 import type {
   Dictionary,
   DictionarySelectorForGroup,
@@ -13,8 +15,13 @@ import type {
 import { derived, type Readable } from 'svelte/store';
 import { getDictionary } from '../getDictionary';
 import type { DeepTransformContent } from '../plugins';
+import {
+  createFlagVariantVersionStore,
+  FLAG_HYDRATION_VERSION,
+} from './flagVariantStore';
 import { getIntlayerContext } from './intlayerContext';
 import { intlayerStore } from './intlayerStore';
+import { createLiveVersionStore } from './liveVersionStore';
 
 /**
  * Svelte hook that transforms a dictionary (or qualified dictionary group) and
@@ -40,24 +47,44 @@ export const useDictionary = <
   const context = getIntlayerContext();
 
   // Create a derived store that reactively updates when locale changes
-  return derived([intlayerStore], ([$store]) => {
-    const contextLocale = context?.locale ?? $store.locale;
+  return derived(
+    [
+      intlayerStore,
+      createLiveVersionStore(dictionary.key),
+      createFlagVariantVersionStore(dictionary.key),
+    ],
+    ([$store, $liveVersion, $flagVersion]) =>
+      readForRender(() => {
+        const contextLocale = context?.locale ?? $store.locale;
 
-    if (process.env.INTLAYER_DICTIONARY_SELECTOR !== 'false') {
-      // Layers the provider's locale and variant under the call-site argument.
-      // This is also the seam the build-time optimize transform lands on, which
-      // rewrites `useIntlayer('key', selector)` into `useDictionary(dict, …)`.
-      return getDictionary(
-        dictionary,
-        resolveDictionaryArgument({
-          localeOrSelector,
-          contextLocale,
-          contextVariant: context?.variant,
-          dictionaryKey: dictionary.key,
-        }) as A
-      );
-    }
+        if (process.env.INTLAYER_DICTIONARY_SELECTOR !== 'false') {
+          // Layers the provider's locale and variant under the call-site argument.
+          // This is also the seam the build-time optimize transform lands on, which
+          // rewrites `useIntlayer('key', selector)` into `useDictionary(dict, …)`.
+          return getDictionary(
+            dictionary,
+            resolveDictionaryArgument({
+              localeOrSelector,
+              contextLocale,
+              contextVariant: context?.variant,
+              // Variant chosen by the feature flag driving it, if any
+              flagVariant:
+                process.env.INTLAYER_FLAG_CONTENT === 'false'
+                  ? undefined
+                  : readDictionaryFlagVariant(
+                      dictionary.key,
+                      $flagVersion !== FLAG_HYDRATION_VERSION,
+                      contextLocale as string | undefined
+                    ),
+              dictionaryKey: dictionary.key,
+            }) as A
+          );
+        }
 
-    return getDictionary(dictionary, (localeOrSelector ?? contextLocale) as A);
-  });
+        return getDictionary(
+          dictionary,
+          (localeOrSelector ?? contextLocale) as A
+        );
+      }, $liveVersion)
+  );
 };

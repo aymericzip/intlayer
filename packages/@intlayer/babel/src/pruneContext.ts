@@ -72,9 +72,8 @@ export type PruneContext = {
   hasUnparsableSourceFiles: boolean;
 
   /**
-   * Maps dictionary keys to the source file paths where the result of
-   * `useIntlayer` / `getIntlayer` was assigned to a plain variable, making
-   * static field analysis impossible.
+   * Maps dictionary keys to source files where a content reference escapes
+   * static field analysis.
    */
   dictionaryKeysWithUntrackedBindings: Map<string, string[]>;
 
@@ -105,7 +104,8 @@ export type PruneContext = {
    * Dictionary keys for which field-key renaming must be skipped even if a
    * finite field-usage set was determined.
    *
-   * Populated for dictionaries whose plain-variable bindings were resolved by
+   * Includes dictionaries read through a shared array callback, where
+   * entries may have different aliases, and bindings resolved by
    * the framework-specific extractor (Vue / Svelte SFCs), because the Babel
    * rename plugin cannot update the source-code property accesses for those
    * indirect patterns (Vue `.value.field` / Svelte `$store.field`).
@@ -393,6 +393,9 @@ export const preserveNestedDictionaryFields = (
 /** Top-level field names per dictionary key, `null` for an unrecognised shape. */
 export type DictionaryFieldNames = Map<string, ReadonlySet<string> | null>;
 
+/** Separator of i18next's plural and context suffixes (`clicks_one`). */
+const I18NEXT_SUFFIX_SEPARATOR = '_';
+
 /** Separator of i18next's namespace-qualified keys (`common:actions.save`). */
 const NAMESPACE_SEPARATOR = ':';
 
@@ -410,13 +413,18 @@ export const readTopLevelFieldNames = (content: unknown): string[] | null => {
   if (content.nodeType === 'translation') {
     if (!isPlainRecord(content.translation)) return null;
 
-    const firstLocaleValue = Object.values(content.translation)[0];
-    return isPlainRecord(firstLocaleValue)
-      ? Object.keys(firstLocaleValue)
-      : null;
+    const fieldNames = new Set<string>();
+    for (const localeContent of Object.values(content.translation)) {
+      const localeFields = readTopLevelFieldNames(localeContent);
+      if (!localeFields) return null;
+      for (const fieldName of localeFields) fieldNames.add(fieldName);
+    }
+    return [...fieldNames];
   }
 
-  return Object.keys(content);
+  // Runtime nodes such as Markdown render as one value. Their internal
+  // properties are not user-defined fields.
+  return typeof content.nodeType === 'string' ? [] : Object.keys(content);
 };
 
 /**
@@ -524,7 +532,8 @@ export const preserveCollectionListReads = (
  * against is therefore an orphan: it is added to the usage of every
  * dictionary declaring it, so purge keeps it wherever the runtime may look.
  * Those dictionaries also skip field renaming, since the runtime reads them
- * through string paths.
+ * through string paths. A field also keeps its i18next plural and context
+ * variants (`clicks` → `clicks_one`, `clicks_other`).
  *
  * @param pruneContext - Shared analysis state to update in place.
  * @param dictionaryFieldNames - Top-level field names of every dictionary,
@@ -546,6 +555,17 @@ export const preserveFallbackNamespaceFields = (
 
     // Unrecognised shape: the analysis cannot tell what the dictionary holds.
     if (ownFieldNames === null) continue;
+
+    // i18next suffixes plurals and contexts: `clicks` reads `clicks_one`…
+    const suffixedFieldNames = [...(ownFieldNames ?? [])].filter(
+      (ownFieldName) =>
+        [...fieldUsage].some((fieldName) =>
+          ownFieldName.startsWith(`${fieldName}${I18NEXT_SUFFIX_SEPARATOR}`)
+        )
+    );
+    for (const suffixedFieldName of suffixedFieldNames) {
+      fieldUsage.add(suffixedFieldName);
+    }
 
     for (const fieldName of fieldUsage) {
       if (ownFieldNames?.has(fieldName)) continue;

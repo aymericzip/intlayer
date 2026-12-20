@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-12
+updatedAt: 2026-12-19
 priority: 5
 title: Dokumentasi Plugin Vite intlayer | vite-intlayer
 description: Pelajari cara menggunakan plugin intlayer untuk paket vite-intlayer
@@ -18,6 +18,9 @@ slugs:
   - vite-intlayer
   - intlayer
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Compiler tidak lagi memerlukan `compiler.output`"
   - version: 9.12.0
     date: 2026-12-11
     changes: "Menambahkan opsi `navigation`"
@@ -148,7 +151,7 @@ Lihat [dokumentasi intlayerProxy](https://github.com/aymericzip/intlayer/blob/ma
 
 ### 5. Bundled compiler (v9+)
 
-Ketika `compiler.enabled` adalah `true` **dan** `compiler.output` diatur dalam konfigurasi Intlayer Anda, `intlayer()` mendaftarkan `intlayerCompiler` secara otomatis. Compiler mengekstrak deklarasi konten inline yang ditulis langsung di dalam file komponen dan menulis konten tersebut ke dalam kamus saat transform time. Lihat [dokumentasi intlayerCompiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/vite-intlayer/intlayerCompiler.md).
+`intlayer()` secara otomatis mendaftarkan `intlayerCompiler` saat `compiler.enabled` bernilai `true` dalam konfigurasi Intlayer. Compiler mengekstrak deklarasi konten yang ditulis langsung di file komponen dan menuliskannya ke tempat yang ditunjuk [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md), secara default `./{{fileName}}.content.ts`. Lihat [dokumentasi intlayerCompiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/vite-intlayer/intlayerCompiler.md).
 
 - [dokumentasi intlayerCompiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/vite-intlayer/intlayerCompiler.md)
 

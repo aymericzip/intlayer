@@ -32,7 +32,7 @@ export type InitConfigOptions = {
   locales?: string[];
   /**
    * Dev-server URL of the detected framework, inserted as
-   * `editor.applicationURL` (the template defaults to `http://localhost:3000`).
+   * `auth.applicationURL` (the template defaults to `http://localhost:3000`).
    */
   applicationURL?: string;
 };

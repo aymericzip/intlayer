@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-11-22
+updatedAt: 2026-12-19
 priority: 6
 title: Wtyczka ESLint | Reguły lintera dla Intlayer
 description: "Wykrywaj zakodowane teksty, dynamiczne wywołania, których kompilator Intlayer nie może zoptymalizować, i nieużywaną treść za pomocą eslint-plugin-intlayer dla ESLint i oxlint."
@@ -8,6 +8,7 @@ keywords:
   - Intlayer
   - ESLint
   - oxlint
+  - bun lint
   - Linting
   - i18n
   - Internacjonalizacja
@@ -23,6 +24,9 @@ slugs:
   - doc
   - eslint
 history:
+  - version: 10.0.0
+    date: 2026-12-18
+    changes: "no-dynamic-field-access zgłasza zagnieżdżone pola i sugeruje select()"
   - version: 9.8.5
     date: 2026-11-22
     changes: "Dodano regułę no-node-as-string"
@@ -61,11 +65,11 @@ yarn add --dev eslint-plugin-intlayer
 bun add --dev eslint-plugin-intlayer
 ```
 
-Wymaga ESLint w wersji 9 lub nowszej (flat config). ESLint 10 jest wspierany.
+Wymaga ESLint w wersji 9 lub nowszej (flat config). ESLint 10 jest wspierany. `bun lint` wymaga Buna 1.5 lub nowszego.
 
 ## Użycie
 
-Wtyczka działa zarówno w ESLint, jak i [oxlint](https://oxc.rs), te same reguły, te same opcje.
+Wtyczka działa w ESLint, [oxlint](https://oxc.rs) i [`bun lint`](https://bun.com/docs/lint), te same reguły, te same opcje.
 
 <Tabs defaultTab="eslint">
   <Tab label="ESLint" value="eslint">
@@ -113,7 +117,35 @@ export default [
 
 Dwa zastrzeżenia: obsługa wtyczek JS w oxlint jest w fazie alfa, a oxlint nie obsługuje niestandardowych parserów, pliki `.vue`, `.svelte`, `.astro` oraz szablony Angular nie są tam sprawdzane. Uruchamiaj oxlint na plikach JS/TS/JSX, a ESLint pozostaw dla reszty.
 
-Reguła `no-unused-content` została celowo pominięta powyżej: wymaga ona katalogu roboczego i ścieżki do sprawdzanego pliku z kontekstu reguły, czego mostek wtyczek JS w fazie alfa nie gwarantuje. Uruchamiaj ją pod ESLintem.
+Reguła `no-unused-content` została celowo pominięta powyżej: wymaga ona katalogu roboczego i ścieżki do sprawdzanego pliku z kontekstu reguły, czego mostek wtyczek JS w fazie alfa nie gwarantuje. Uruchamiaj ją pod ESLint lub `bun lint`em.
+
+  </Tab>
+  <Tab label="bun lint" value="bun">
+
+`bun lint` czyta ten sam `.oxlintrc.json` co oxlint. Działają w nim wszystkie reguły, także `no-unused-content`:
+
+```json fileName=".oxlintrc.json"
+{
+  "jsPlugins": ["eslint-plugin-intlayer"],
+  "rules": {
+    "intlayer/no-raw-text": "warn",
+    "intlayer/static-dictionary-key": "error",
+    "intlayer/no-dynamic-field-access": "error",
+    "intlayer/enforce-adapter-import": "warn",
+    "intlayer/no-node-as-string": "warn",
+    "intlayer/no-unused-content": "warn"
+  }
+}
+```
+
+```bash
+bun lint
+bun lint --fix
+```
+
+Jeśli Twój projekt ma już `eslint.config.mjs`, `bun lint` uruchamia go bez zmian, razem z parserami, więc pliki czytane przez własny parser (`.vue` z `vue-eslint-parser`, …) są również lintowane. Zobacz [Frameworki](#frameworki). Gdy istnieją oba pliki, wybierz jeden za pomocą `--flavor=eslint` lub `--flavor=oxlint`.
+
+Jeśli `package.json` ma skrypt `lint`, `bun lint` uruchamia ten skrypt zamiast siebie. Ustaw skrypt na `bun lint` albo przekaż `--no-script`.
 
   </Tab>
 </Tabs>
@@ -204,12 +236,16 @@ Dotyczy to `useIntlayer`, `getIntlayer` oraz każdego adaptera kompatybilności 
 
 Wymaga, aby pole odczytywane ze słownika było znane statycznie.
 
-Kompilator usuwa pola, których użycia nie zarejestruje. Dostęp dynamiczny jest dla niego niewidoczny, więc odczyt może zwrócić `undefined` w czasie wykonywania.
+Kompilator nie może ustalić, który klucz odczytuje dostęp dynamiczny, dlatego zachowuje całą gałąź w bundle'u i nie minifikuje jej kluczy. Dostęp jest zgłaszany na dowolnej głębokości.
 
 ```typescript
 // ✗ Zgłoszone
 const content = useIntlayer("home");
 content[fieldName];
+content.actions[transition].value;
+
+const { actions } = useIntlayer("home");
+actions[transition].value;
 
 const t = useTranslations("home");
 t(messageKey);
@@ -218,7 +254,26 @@ t(messageKey);
 content.title;
 content["title"];
 content.items[0];
+actions(transition).value; // `actions` zadeklarowane za pomocą select()
 t("hero.title");
+```
+
+Aby odczytać treść na podstawie wartości znanej dopiero w runtime, zadeklaruj pole za pomocą [`select()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dictionary/select.md) i wywołaj je:
+
+```typescript fileName="home.content.ts"
+import { select, t, type Dictionary } from "intlayer";
+
+const homeContent = {
+  key: "home",
+  content: {
+    actions: select({
+      start: t({ en: "Start", fr: "Lancer" }),
+      pause: t({ en: "Pause", fr: "Mettre en pause" }),
+    }),
+  },
+} satisfies Dictionary;
+
+export default homeContent;
 ```
 
 ### `no-node-as-string`
@@ -279,7 +334,7 @@ export default {
 };
 ```
 
-W przeciwieństwie do innych reguł, ta nie jest w stanie ocenić sytuacji wyłącznie na podstawie sprawdzanego pliku, pole jest nieużywane tylko w kontekście całego projektu. Przy pierwszej deklaracji zawartości podczas działania lintera wczytuje konfigurację Intlayer, skanuje pliki źródłowe wskazane przez tę konfigurację (`build.traversePattern`, `compiler.transformPattern`) i uruchamia ten sam analizator użycia, który zasila `@intlayer/lsp` oraz przekreślenie „nieużywane” w rozszerzeniu VS Code. Wynik jest buforowany przez `cacheTtl` milisekund, więc skanowanie odbywa się raz na uruchomienie, a nie dla każdego pliku.
+W przeciwieństwie do innych reguł ta nie może rozstrzygnąć na podstawie samego bieżącego pliku: pole jest nieużywane tylko względem całego projektu. Przy pierwszej deklaracji treści w przebiegu lint wczytuje konfigurację Intlayer, zbiera globem pliki źródłowe zadeklarowane w tej konfiguracji (`build.traversePattern`, globy `code` reguł treści) i uruchamia ten sam analizator użycia, który stoi za `@intlayer/lsp` i przekreśleniem "unused" w rozszerzeniu VS Code. Wynik jest cache'owany przez `cacheTtl` milisekund, więc skanowanie odbywa się raz na przebieg, a nie dla każdego pliku.
 
 **Opcje**
 

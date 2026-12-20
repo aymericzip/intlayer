@@ -19,7 +19,7 @@ const getDictionaryTreeShakingDefines = async (
   const { getConfiguration } = await import('@intlayer/config/node');
   const { getHasDictionarySelector, getUnusedNodeTypesAsync } =
     await import('@intlayer/config/utils');
-  const { getDictionaries } = await import('@intlayer/dictionaries-entry');
+  const { getDictionaries } = await import('@intlayer/entry');
 
   const configuration = getConfiguration(options.configOptions);
   const dictionaries = getDictionaries(configuration);

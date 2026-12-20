@@ -26,7 +26,10 @@ import { Link } from '~/components/Link/Link';
 import { TableOfContents } from '~/components/TableOfContents';
 import { getNodeText } from '~/utils/getNodeText';
 import { getDocImageProps } from '~/utils/localDocAsset';
-import type { NpmDownloadPeriod } from '~/utils/repositoryStatsCounts';
+import {
+  type NpmDownloadPeriod,
+  splitCommaList,
+} from '~/utils/repositoryStatsCounts';
 import { Accordion, AccordionGroup } from './AccordionGroup';
 import { ClickToOpenIframe } from './ClickToOpenIframe';
 import { DocHeader, type DocHeaderProps } from './DocHeader/DocHeader';
@@ -62,13 +65,6 @@ const AUTHORED_WEBSITE_ORIGIN_PATTERN =
  */
 const toDeploymentOrigin = (src: string | undefined): string | undefined =>
   src?.replace(AUTHORED_WEBSITE_ORIGIN_PATTERN, Website_Origin);
-
-/** Splits a comma separated markdown attribute into trimmed, non-empty items. */
-const splitCommaList = (value: string | undefined): string[] =>
-  (value ?? '')
-    .split(',')
-    .map((item) => item.trim())
-    .filter(Boolean);
 
 type DocumentationRenderProps = {
   /** Article metadata shown above the first top-level Markdown title. */

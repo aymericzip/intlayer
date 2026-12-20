@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 5
 title: "intlayer extract: extraer textos de componentes"
 description: Aprende cómo extraer cadenas de tus componentes a un archivo .content ubicado cerca del componente.
@@ -58,6 +58,10 @@ Este comando analiza tus archivos de código para extraer cadenas de los compone
 
   > Ejemplo: `npx intlayer extract --declaration-only`
 
+- **`--check`**: No escribe nada y termina con código 1 cuando falta un texto en su diccionario, o queda en un componente con `compiler.saveComponents`. Pensado para CI.
+
+  > Ejemplo: `npx intlayer extract --check`
+
 **Opciones de configuración:**
 
 - **`--base-dir`**: Especificar el directorio base del proyecto.
@@ -65,10 +69,3 @@ Este comando analiza tus archivos de código para extraer cadenas de los compone
 - **`--env-file`**: Proporcionar un archivo de entorno personalizado.
 - **`--verbose`**: Habilitar el registro detallado.
 - **`--ci`**: Ejecuta el comando en cada proyecto Intlayer del monorepo (o solo en el actual si se ejecuta desde un directorio de proyecto). Se pueden inyectar credenciales por proyecto mediante `INTLAYER_PROJECT_CREDENTIALS`, un objeto JSON que asocia cada ruta de proyecto a `{ "clientId", "clientSecret" }`.
-
-**Plugins requeridos:**
-
-El comando `extract` funciona sin plugins adicionales en archivos TypeScript / JSX. Sin embargo, requiere que se instalen los siguientes plugins para proyectos Vue y Svelte:
-
-- **`@intlayer/vue-compiler`**: Para archivos Vue.
-- **`@intlayer/svelte-compiler`**: Para archivos Svelte.

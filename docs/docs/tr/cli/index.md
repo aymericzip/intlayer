@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-18
 priority: 8
 title: "Intlayer CLI: çok dilli uygulamalar için tüm komutlar"
 description: Çok dilli web sitenizi yönetmek için Intlayer CLI'yı nasıl kullanacağınızı keşfedin. Projenizi birkaç dakika içinde kurmak için bu çevrimiçi belgelerdeki adımları izleyin.
@@ -18,6 +18,9 @@ slugs:
   - concept
   - cli
 history:
+  - version: 10.0.0
+    date: 2026-12-16
+    changes: "`intlayer-cli` kaldırıldı, CLI için `@intlayer/cli` yükleyin"
   - version: 9.5.8
     date: 2026-09-23
     changes: "upgrade komutunu ekle"
@@ -89,26 +92,26 @@ author: aymericzip
 Gerekli paketleri npm kullanarak yükleyin:
 
 ```bash packageManager="npm"
-npm install intlayer-cli -g
+npm install @intlayer/cli -g
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer-cli -g
+yarn add @intlayer/cli -g
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer-cli -g
+pnpm add @intlayer/cli -g
 ```
 
 ```bash packageManager="bun"
-bun add intlayer-cli -g
+bun add @intlayer/cli -g
 ```
 
 > `intlayer` paketi zaten yüklüyse, CLI otomatik olarak yüklenir. Bu adımı atlayabilirsiniz.
 
-## intlayer-cli paketi
+## @intlayer/cli paketi
 
-`intlayer-cli` paketi, [intlayer bildirimlerinizi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/content_file.md) sözlüklere dönüştürmek (transpile) için tasarlanmıştır.
+`@intlayer/cli` paketi, [intlayer bildirimlerinizi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/content_file.md) sözlüklere dönüştürmek (transpile) için tasarlanmıştır.
 
 - [intlayer bildirimlerinizi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/content_file.md)
 
@@ -185,7 +188,6 @@ Mevcut dillerin veya diğer parametrelerin nasıl yapılandırılacağını öğ
 ### Geliştirici Araçları
 
 - [CLI SDK](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/sdk.md)
-- [Debug Intlayer Command](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/debug.md)
 
 ## `package.json` dosyanızda intlayer komutlarını kullanın
 

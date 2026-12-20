@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer CMS: 다국어 콘텐츠 외부화"
 description: 콘텐츠 관리를 팀에 위임하기 위해 Intlayer CMS에 콘텐츠를 외부화하세요.
@@ -92,6 +92,36 @@ Vite + React와 통합하려면 [설치 가이드](https://github.com/aymericzip
 
 - [Vite + React i18n - 앱을 번역하는 완전 가이드](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_with_vite+react.md)
 
+## 에디터 및 애널리틱스 패키지 설치
+
+CMS의 모든 기능을 사용하려면 애플리케이션에 두 패키지가 필요합니다:
+
+- **`@intlayer/editor`**는 CMS가 비주얼 에디터에서 애플리케이션을 열 수 있게 해 주므로, 페이지에서 바로 콘텐츠를 편집할 수 있습니다.
+- **`@intlayer/analytics`**는 방문자가 어떤 콘텐츠와 어떤 변형을 보는지 기록합니다. 이 데이터는 CMS의 오디언스 리포트와 A/B 테스트에 사용됩니다.
+
+두 패키지 모두 프레임워크 패키지(`react-intlayer`, `vue-intlayer`…)의 선택적 의존성이므로 이미 설치되어 있는 경우가 많습니다. 패키지 매니저가 선택적 의존성을 건너뛴다면(예: `npm install --omit=optional`) 직접 설치하세요:
+
+```bash packageManager="npm"
+npm install @intlayer/editor @intlayer/analytics
+```
+
+```bash packageManager="yarn"
+yarn add @intlayer/editor @intlayer/analytics
+```
+
+```bash packageManager="pnpm"
+pnpm add @intlayer/editor @intlayer/analytics
+```
+
+```bash packageManager="bun"
+bun add @intlayer/editor @intlayer/analytics
+```
+
+그런 다음 아래와 같이 설정에서 `editor.enabled`를 `true`로 지정하세요. 애널리틱스는 패키지가 설치되고 `auth.clientId`가 설정되면 자동으로 시작됩니다.
+
+- [Intlayer Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/analytics.md)
+- [A/B 테스트](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/ab_testing.md)
+
 ## 구성
 
 Intlayer CMS에 로그인하려면 다음 명령을 실행하세요:
@@ -121,7 +151,7 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   // ... 기타 구성 설정
-  editor: {
+  auth: {
     /**
      * 필수
      *
@@ -141,7 +171,17 @@ const config: IntlayerConfig = {
      */
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
-
+  },
+  editor: {
+    /**
+     * CMS에서 애플리케이션을 편집하려면 필수
+     *
+     * CMS 비주얼 에디터가 애플리케이션과 상호 작용할 수 있게 합니다.
+     * 기본값: `false`.
+     */
+    enabled: true,
+  },
+  cms: {
     /**
      * 선택 사항
      *
@@ -150,7 +190,7 @@ const config: IntlayerConfig = {
      * Intlayer CMS의 URL입니다.
      * 기본값은 https://intlayer.org 로 설정되어 있습니다.
      */
-    cmsURL: process.env.INTLAYER_CMS_URL,
+    url: process.env.INTLAYER_CMS_URL,
 
     /**
      * 선택 사항
@@ -310,9 +350,11 @@ export const cmsAuthenticator = createIntlayerCMS();
 import { createIntlayerCMS } from "@intlayer/api";
 
 export const cmsAuthenticator = createIntlayerCMS({
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+  },
+  cms: {
     // 선택 사항, 자체 호스팅 백엔드의 경우:
     // backendURL: process.env.INTLAYER_BACKEND_URL,
   },
@@ -437,12 +479,14 @@ CMS에서 문제가 발생하면 다음을 확인하세요:
 
 - 애플리케이션이 실행 중인지 확인하세요.
 
-- [`editor`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md#editor-configuration) 설정이 Intlayer 구성 파일에 올바르게 설정되어 있는지 확인하세요.
+- [`auth`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md#auth-configuration) 설정이 Intlayer 구성 파일에 올바르게 설정되어 있는지 확인하세요.
   - 필수 필드:
-- 애플리케이션 URL은 에디터 구성(`applicationURL`)에 설정한 값과 일치해야 합니다.
+- 애플리케이션 URL은 구성(`auth.applicationURL`)에 설정한 값과 일치해야 합니다.
 - CMS URL
 
 - 프로젝트 구성이 Intlayer CMS에 푸시되었는지 확인하세요.
+
+- 애플리케이션에 `@intlayer/editor` 패키지가 설치되어 있고 `editor.enabled`가 `true`인지 확인하세요.
 
 - 비주얼 에디터는 iframe을 사용하여 웹사이트를 표시합니다. 웹사이트의 콘텐츠 보안 정책(CSP)이 CMS URL을 `frame-ancestors`로 허용하는지 확인하세요(기본값은 'https://app.intlayer.org'). 에디터 콘솔에서 오류가 있는지 확인하세요.
 

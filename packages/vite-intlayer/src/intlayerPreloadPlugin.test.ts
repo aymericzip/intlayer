@@ -12,6 +12,7 @@ import { intlayerPreload } from './intlayerPreloadPlugin';
 // cover what the Vite plugin adds on top: activation and module targeting.
 
 const DYNAMIC_DIR = '/app/.intlayer/dynamic_dictionary';
+const FETCH_DIR = '/app/.intlayer/fetch_dictionary';
 
 const createConfig = (
   importMode: 'static' | 'dynamic' | 'fetch',
@@ -20,7 +21,10 @@ const createConfig = (
   ({
     build: { importMode, dictionariesPreload },
     dictionary: { importMode },
-    system: { dynamicDictionariesDir: DYNAMIC_DIR },
+    system: {
+      dynamicDictionariesDir: DYNAMIC_DIR,
+      fetchDictionariesDir: FETCH_DIR,
+    },
     log: { mode: 'disabled' },
   }) as unknown as IntlayerConfig;
 
@@ -71,6 +75,18 @@ describe('intlayerPreload', () => {
     );
 
     expect(result?.code).toMatch(/__intlayerLoader\(\)\s*\.then\(/);
+  });
+
+  it('preloads a fetch entry point so its live requests start in parallel', () => {
+    const plugin = intlayerPreload(createConfig('fetch'));
+
+    const result = transform(
+      plugin,
+      generatedEntry,
+      `${FETCH_DIR}/landing.mjs`
+    );
+
+    expect(result?.code).toContain('__intlayerGetPreloadLocale');
   });
 
   it('applies the shared preload transform to a generated entry point', () => {

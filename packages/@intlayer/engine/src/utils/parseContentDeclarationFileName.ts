@@ -1,4 +1,5 @@
 import { basename } from 'node:path';
+import { FILE_EXTENSIONS } from '@intlayer/config/defaultValues';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { LocalesValues } from '@intlayer/types/module_augmentation';
 
@@ -30,9 +31,9 @@ export const parseContentDeclarationFileName = (
   const fileName = basename(filePath);
 
   // Longest match first so `.content.mdx` wins over a hypothetical `.mdx`
-  const matchedExtension = configuration.content.fileExtensions
-    .filter((extension) => fileName.endsWith(extension))
-    .sort((a, b) => b.length - a.length)[0];
+  const matchedExtension = FILE_EXTENSIONS.filter((extension) =>
+    fileName.endsWith(extension)
+  ).sort((a, b) => b.length - a.length)[0];
 
   const nameWithoutExtension = matchedExtension
     ? fileName.slice(0, -matchedExtension.length)

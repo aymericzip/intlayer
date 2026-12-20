@@ -16,6 +16,7 @@ import {
   parseDictionarySelector,
   resolveQualifiedDictionary,
 } from '../dictionaryManipulator/qualifiedDictionary';
+import { resolveLiveDictionary } from '../live/resolveLiveDictionary';
 import {
   getDictionaryTransformCacheKey,
   readTransformCache,
@@ -69,6 +70,14 @@ export const getDictionary = <
         };
   const locale = resolveInterpreterLocale(requestedLocale);
 
+  // Content changed in the CMS since the build, served by `intlayer live`.
+  // Inline flag check, so bundlers drop live sync when it is off.
+  const source = (
+    process.env.INTLAYER_LIVE_SYNC !== 'false'
+      ? resolveLiveDictionary(dictionary, locale)
+      : dictionary
+  ) as T;
+
   // Entries are scoped by plugin array inside the cache, so the key only
   // carries the locale and the selector.
   const cacheKey = getDictionaryTransformCacheKey(
@@ -78,15 +87,15 @@ export const getDictionary = <
       : ''
   );
 
-  const cached = readTransformCache<any>(dictionary, cacheKey, plugins);
+  const cached = readTransformCache<any>(source, cacheKey, plugins);
   if (cached.hit) return cached.content;
 
   const appliedPlugins = plugins ?? getBasePlugins(locale);
 
   const resolved =
     process.env.INTLAYER_DICTIONARY_SELECTOR !== 'false'
-      ? resolveQualifiedDictionary(dictionary, selector)
-      : (dictionary as Dictionary);
+      ? resolveQualifiedDictionary(source, selector)
+      : (source as Dictionary);
 
   const transformDictionary = (resolvedDictionary: Dictionary) => {
     // Metadata is plain data: read for the locale, never interpreted. Inline
@@ -124,11 +133,11 @@ export const getDictionary = <
   };
 
   if (resolved === null)
-    return writeTransformCache(dictionary, cacheKey, null, plugins)!;
+    return writeTransformCache(source, cacheKey, null, plugins)!;
 
   if (Array.isArray(resolved)) {
     return writeTransformCache(
-      dictionary,
+      source,
       cacheKey,
       resolved.map(transformDictionary),
       plugins
@@ -136,7 +145,7 @@ export const getDictionary = <
   }
 
   return writeTransformCache(
-    dictionary,
+    source,
     cacheKey,
     transformDictionary(resolved),
     plugins

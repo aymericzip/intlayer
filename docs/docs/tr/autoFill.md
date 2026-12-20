@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 8
 title: "Auto Fill: eksik içeriği otomatik çevirin"
 description: "Intlayer auto fill ile kaynak locale'den eksik çevirileri oluşturun ve doğru içerik dosyalarına yazın."
@@ -17,6 +17,9 @@ slugs:
   - concept
   - auto-fill
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "`dictionary.fill`, içerik kurallarının `fill` alanıyla değiştirildi. Mesaj dosyaları (next-intl, i18next…) da doldurulur"
   - version: 6.0.0
     date: 2025-09-20
     changes: "Küresel yapılandırma eklendi"
@@ -41,17 +44,17 @@ author: aymericzip
 - **Review**: Her yerel ayar için **tüm** içeriği otomatik olarak doldurur ve belirli bir dosya için veya belirtilmişse başka bir dosya için oluşturur.
 
 `fill` komutu tüm yerel ayar içeriği bildirimi dosyalarınızı işleyecektir. Yani, CMS'den uzak içeriğinizi işlemeyecektir. CMS'nin kendi çevirileri yönetimi vardır.
-`@intlayer/sync-json-plugin` gibi eklentileri kullanıyorsanız, Intlayer JSON dosyalarını yerel ayar içeriği bildirimi dosyalarına dönüştürecektir. Yani, `fill` komutu tarafından işleneceklerdir.
+[İçerik kuralları](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) ile okunan mesaj dosyaları (next-intl, i18next, vue-i18n, react-intl, Lingui…) da kendi formatlarında doldurulur.
 
 Yeni oluşturulan dosyalar, sözlük metaverisi olarak `filled` talimatını içerir. Bu talimat, Intlayer tarafından dosyanın otomatik olarak doldurulup doldurulmadığını bilmek için kullanılır ve varsa bu dosyayı tekrar çevirilmekten atlar.
 
 Intlayer ayrıca otomatik doldurma için aşağıdaki talimatı dikkate alacaktır:
 
 - `.content.{ts|js|json}` dosyanızdan → `fill` talimatı
-- `.intlayer.config.ts` yapılandırma dosyanızdan → `dictionary.fill` talimatı
+- `intlayer.config.ts` yapılandırma dosyanızdan → dosyanın içerik kuralının `fill` alanı
 - Aksi takdirde varsayılan olarak `true` olarak ayarlanır
 
-Yerel ayara özgü içerik bildirimi dosyaları için, `true` talimatı `./{{fileName}}.fill.content.json` ile değiştirilecektir. Bunun nedeni, yerel ayara özgü bir içerik bildirimi dosyasının ek yerelleştirilmiş içerik alamamasıdır. Yani, mevcut dosyayı üzerine yazmamak için yeni bir dosya oluşturacaktır.
+Locale başına bir içerik bildirim dosyası için diğer her locale yanına yazılır: `example.en.content.ts`, `example.fr.content.json`, `example.es.content.json`… dosyalarını üretir.
 
 ## Varsayılan Davranış
 
@@ -82,18 +85,17 @@ Bir nesne kullanarak her locale için davranışı özelleştirebilirsiniz:
 
 ```ts fileName="intlayer.config.ts"
 const config: IntlayerConfig = {
-  content: {
-    internationalization: {
-      locales: [Locales.ENGLISH, Locales.FRENCH, Locales.POLISH],
-      defaultLocale: Locales.ENGLISH,
-      requiredLocales: [Locales.ENGLISH], // İngilizce için mevcut dosyayı doldur ve düzenle, Fransızca için ayrı dosya oluştur, İspanyolca için doldurmayı devre dışı bırak önerilir - t fonksiyonunuzda '{ en: string; xxx }' türünde 'pl' özelliğinin eksik olmasını önlemek için
-    },
+  internationalization: {
+    locales: [Locales.ENGLISH, Locales.FRENCH, Locales.POLISH],
+    defaultLocale: Locales.ENGLISH,
+    requiredLocales: [Locales.ENGLISH], // İngilizce için mevcut dosyayı doldur ve düzenle, Fransızca için ayrı dosya oluştur, İspanyolca için doldurmayı devre dışı bırak önerilir - t fonksiyonunuzda '{ en: string; xxx }' türünde 'pl' özelliğinin eksik olmasını önlemek için
   },
-  dictionary: {
+  content: {
+    content: "**/*.content.*",
     fill: {
       en: true, // İngilizce için mevcut dosyayı doldur ve düzenle
       fr: "./translations/fr.json", // Fransızca için ayrı dosya oluştur
-      es: false, // İspanyolca için doldurmayı devre dışı bırak
+      pl: false, // Lehçe için fill'i devre dışı bırak
     },
   },
 };
@@ -159,7 +161,7 @@ Bundan sonra, her iki bildirim dosyası da standart `useIntlayer("example")` hoo
 
 ## Genel Konfigürasyon
 
-`intlayer.config.ts` dosyasında genel otomatik doldurma konfigürasyonunu yapılandırabilirsiniz.
+Çevirilerin nereye gideceği, `intlayer.config.ts` içindeki [içerik kurallarının](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) `fill` alanıyla ayarlanır. `fill: true` varsayılandır ve `fill: false` fill'i devre dışı bırakır.
 
 ```ts fileName="intlayer.config.ts"
 import { type IntlayerConfig, Locales } from "intlayer";
@@ -170,26 +172,33 @@ const config: IntlayerConfig = {
     defaultLocale: Locales.ENGLISH,
     requiredLocales: [Locales.ENGLISH, Locales.FRENCH],
   },
-  dictionary: {
-    // Tüm sözlükler için eksik çevirileri otomatik oluştur
-    fill: "./{{fileName}}Filled.content.ts",
-    //
-    // fill: "/messages/{{locale}}/{{key}}/{{fileName}}.content.json",
-    //
-    // fill: true, // "./{{fileName}}.content.json" kullanarak tüm sözlükler için eksik çevirileri otomatik oluştur
-    //
-    // fill: {
-    //   en: "./{{fileName}}.en.content.json",
-    //   fr: "./{{fileName}}.fr.content.json",
-    //   es: "./{{fileName}}.es.content.json",
-    // },
-  },
+  content: [
+    {
+      // Tüm .content dosyaları: çeviriler başka bir dosyaya yazılır
+      content: "**/*.content.*",
+      fill: ({ fileName }) => `./${fileName}Filled.content.ts`,
+    },
+    {
+      // Bir kütüphanenin mesaj dosyaları: locale başına bir dosya
+      format: "i18next",
+      content: ({ locale, key }) => `/locales/${locale}/${key}.json`,
+    },
+    {
+      // Salt okunur kaynak, çeviriler başka bir klasörde
+      content: ({ key }) => `/vendor/en/${key}.json`,
+      readOnly: true,
+      fill: {
+        fr: ({ key }) => `/locales/fr/${key}.json`,
+        es: false, // İspanyolca hariç
+      },
+    },
+  ],
 };
 
 export default config;
 ```
 
-İçerik dosyalarında `fill` alanını kullanarak her sözlük için ince ayar yapabilirsiniz. Intlayer önce sözlük başına konfigürasyonu dikkate alır, ardından genel konfigürasyona geri döner.
+Çeviriler şu sırayla yazılır: içerik dosyasının `fill` alanı, kuralının `fill` alanı, `{{locale}}`'e bağlıysa kuralın `content` alanı, aksi halde aynı dosya.
 
 ## Otomatik Doldurulmuş Dosya Formatı
 

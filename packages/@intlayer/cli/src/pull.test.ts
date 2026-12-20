@@ -1,0 +1,152 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import type { IntlayerConfig } from '@intlayer/types/config';
+import type { Dictionary } from '@intlayer/types/dictionary';
+
+const { state } = vi.hoisted(() => ({
+  state: {
+    configuration: undefined as unknown,
+    localDictionaries: {} as Record<string, unknown[]>,
+    distantDictionary: undefined as unknown,
+  },
+}));
+
+vi.mock('@intlayer/config/node', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@intlayer/config/node')>()),
+  getConfiguration: () => state.configuration,
+}));
+vi.mock('@intlayer/engine/cli', () => ({ logConfigDetails: () => {} }));
+vi.mock('@intlayer/entry/unmerged', () => ({
+  getUnmergedDictionaries: () => state.localDictionaries,
+}));
+vi.mock('./utils/selectCmsEnvironment', () => ({
+  selectCmsEnvironment: async () => {},
+}));
+vi.mock('./utils/checkAccess', () => ({
+  checkCMSAuth: async () => true,
+  getAuthenticatedAPI: async () => ({
+    dictionary: {
+      getDictionariesUpdateTimestamp: async () => ({
+        data: { hero: { updatedAt: Date.now() } },
+      }),
+      getDictionary: async () => ({ data: state.distantDictionary }),
+    },
+  }),
+}));
+
+const { pull } = await import('./pull');
+
+let baseDir: string;
+
+const readJSON = (filePath: string) =>
+  JSON.parse(readFileSync(join(baseDir, filePath), 'utf8'));
+
+const write = (filePath: string, content: unknown) => {
+  mkdirSync(dirname(join(baseDir, filePath)), { recursive: true });
+  writeFileSync(join(baseDir, filePath), JSON.stringify(content));
+};
+
+const createLocal = (
+  filePath: string,
+  locale: string
+): Partial<Dictionary> => ({
+  key: 'hero',
+  location: 'hybrid',
+  localId: `hero::local::${filePath}`,
+  filePath,
+  locale: locale as Dictionary['locale'],
+});
+
+beforeEach(() => {
+  baseDir = mkdtempSync(join(tmpdir(), 'pull-'));
+  state.configuration = {
+    system: {
+      baseDir,
+      mainDir: join(baseDir, '.intlayer/main'),
+      tempDir: join(baseDir, '.intlayer/tmp'),
+      cacheDir: join(baseDir, '.intlayer/cache'),
+      unmergedDictionariesDir: join(baseDir, '.intlayer/unmerged'),
+    },
+    internationalization: { locales: ['en', 'fr', 'de'], defaultLocale: 'en' },
+    content: [{ format: 'next-intl' }],
+    build: { excludedPath: [], formatCommand: 'true' },
+    dictionary: {},
+    log: { mode: 'disabled' },
+  } as unknown as IntlayerConfig;
+  state.distantDictionary = {
+    key: 'hero',
+    content: {
+      title: {
+        nodeType: 'translation',
+        translation: {
+          en: {
+            nodeType: 'insertion',
+            insertion: 'Hello {{name}}',
+            fields: ['name'],
+          },
+          fr: 'Bonjour',
+          de: 'Hallo',
+        },
+      },
+    },
+  };
+});
+
+afterEach(() => {
+  rmSync(baseDir, { recursive: true, force: true });
+});
+
+describe('pull', () => {
+  it('writes the CMS content to each message file, in its format', async () => {
+    write('messages/en.json', { hero: { title: 'Hi' }, nav: { home: 'Home' } });
+    write('messages/fr.json', { hero: { title: 'Salut' } });
+    state.localDictionaries = {
+      hero: [
+        createLocal('messages/en.json', 'en'),
+        createLocal('messages/fr.json', 'fr'),
+      ],
+    };
+
+    expect(await pull()).toEqual([
+      expect.objectContaining({
+        status: 'created',
+        filePath: join(baseDir, 'messages/en.json'),
+      }),
+    ]);
+    expect(readJSON('messages/en.json')).toEqual({
+      hero: { title: 'Hello {name}' },
+      nav: { home: 'Home' },
+    });
+    expect(readJSON('messages/fr.json')).toEqual({
+      hero: { title: 'Bonjour' },
+    });
+    // A locale the CMS added
+    expect(readJSON('messages/de.json')).toEqual({ hero: { title: 'Hallo' } });
+  });
+
+  it('writes one locale to each per-locale declaration', async () => {
+    const files = ['src/hero.en.content.json', 'src/hero.fr.content.json'];
+    state.localDictionaries = {
+      hero: [createLocal(files[0]!, 'en'), createLocal(files[1]!, 'fr')],
+    };
+    for (const [index, locale] of ['en', 'fr'].entries()) {
+      write(files[index]!, { key: 'hero', locale, content: { title: 'Old' } });
+    }
+
+    await pull();
+
+    expect(readJSON(files[1]!)).toMatchObject({
+      key: 'hero',
+      locale: 'fr',
+      content: { title: 'Bonjour' },
+    });
+  });
+});

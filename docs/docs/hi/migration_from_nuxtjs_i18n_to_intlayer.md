@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-09
+updatedAt: 2026-12-19
 priority: 7
 title: "@nuxtjs/i18n से Intlayer पर माइग्रेट करें"
 description: "Nuxt ऐप को चरण-दर-चरण @nuxtjs/i18n से Intlayer पर ले जाएँ, @intlayer/vue-i18n एडैप्टर से शुरुआत करें ताकि कुछ न टूटे।"
@@ -19,6 +19,9 @@ slugs:
   - migration
   - nuxtjs-i18n
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "`syncJSON` / `syncPO` plugin के बजाय content rule से message फ़ाइलें पढ़ें"
   - version: 9.0.0
     date: 2026-06-05
     changes: "प्रारंभिक इतिहास"
@@ -118,9 +121,9 @@ bunx intlayer init --interactive
 
 यह `@nuxtjs/i18n` को पहचानता है और आपके कंपोनेंट्स बदले बिना Intlayer को उसके पीछे जोड़ देता है:
 
-- Intlayer, `@intlayer/nuxtjs-i18n` adapter और `syncJSON` प्लगइन इंस्टॉल करता है
+- Intlayer और `@intlayer/nuxtjs-i18n` adapter इंस्टॉल करता है
 - `@nuxtjs/i18n` को `devDependencies` में ले जाता है, क्योंकि bundle में उसकी जगह adapter ले लेता है
-- `intlayer.config.ts` बनाता है, जिसमें `syncJSON` प्लगइन आपकी मौजूदा मैसेज फ़ाइलों की ओर इशारा करता है
+- आपकी मौजूदा message फ़ाइलों की ओर इंगित करने वाले [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md) के साथ `intlayer.config.ts` बनाता है
 - `nuxt.config.ts` में `@intlayer/nuxtjs-i18n` मॉड्यूल जोड़ता है
 - आपके routes, providers और layouts को नहीं छूता
 
@@ -140,19 +143,19 @@ bunx intlayer init --interactive
 Intlayer मुख्य पैकेज और compat एडॉप्टर स्थापित करें:
 
 ```bash packageManager="npm"
-npm install intlayer vue-intlayer nuxt-intlayer @intlayer/vue-i18n @intlayer/sync-json-plugin
+npm install intlayer vue-intlayer nuxt-intlayer @intlayer/vue-i18n
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer vue-intlayer nuxt-intlayer @intlayer/vue-i18n @intlayer/sync-json-plugin
+pnpm add intlayer vue-intlayer nuxt-intlayer @intlayer/vue-i18n
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer vue-intlayer nuxt-intlayer @intlayer/vue-i18n @intlayer/sync-json-plugin
+yarn add intlayer vue-intlayer nuxt-intlayer @intlayer/vue-i18n
 ```
 
 ```bash packageManager="bun"
-bun add intlayer vue-intlayer nuxt-intlayer @intlayer/vue-i18n @intlayer/sync-json-plugin
+bun add intlayer vue-intlayer nuxt-intlayer @intlayer/vue-i18n
 ```
 
 > माइग्रेशन के दौरान आप `@nuxtjs/i18n` को सुरक्षित रूप से स्थापित रख सकते हैं, हालांकि आप इसे अपने Nuxt config से शीघ्र ही हटा देंगे।
@@ -160,11 +163,10 @@ bun add intlayer vue-intlayer nuxt-intlayer @intlayer/vue-i18n @intlayer/sync-js
 </Step>
 <Step number={3} title="Intlayer को कॉन्फ़िगर करें">
 
-`intlayer init` कमांड एक स्टार्टर `intlayer.config.ts` बनाता है। अपने मौजूदा locales से मेल खाने के लिए इसे अपडेट करें और `syncJSON` प्लग-इन को अपनी संदेश फाइलों पर इंगित करें:
+`intlayer init` command एक शुरुआती `intlayer.config.ts` बनाता है। इसे अपने मौजूदा locales से मेल खाने के लिए अपडेट करें और एक content rule को अपनी message फ़ाइलों की ओर इंगित करें:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
@@ -176,20 +178,19 @@ const config: IntlayerConfig = {
     ],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncJSON({
+  content: [
+    {
       // vue-i18n प्लेसहोल्डर सिंटैक्स से मेल खाता है: {name}
       format: "vue-i18n",
-      source: ({ locale }) => `./locales/${locale}.json`,
-      location: "locales",
-    }),
+      content: ({ locale }) => `./locales/${locale}.json`,
+    },
   ],
 };
 
 export default config;
 ```
 
-> **`source`** एक locale को इसकी JSON फाइल पथ पर मैप करता है। **`location`** Intlayer को बताता है कि परिवर्तनों की निगरानी के लिए कौन सा फोल्डर देखना चाहिए। `format: 'vue-i18n'` विकल्प सुनिश्चित करता है कि placeholders को `vue-i18n` के लिए सही ढंग से पार्स किया जाता है।
+> **`content`** प्रोजेक्ट root से किसी locale को उसकी JSON फ़ाइल के path से map करता है। Intlayer development के दौरान इन फ़ाइलों पर नज़र रखता है। `format: 'vue-i18n'` option सुनिश्चित करता है कि `vue-i18n` के placeholders सही तरह parse हों।
 
 </Step>
 <Step number={4} title="Nuxt कॉन्फ़िगरेशन को अपडेट करें">
@@ -258,25 +259,23 @@ bun x intlayer fill
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncJSON({
-      format: "vue-i18n",
-      source: ({ locale }) => `./locales/${locale}.json`,
-      location: "locales",
-    }),
-  ],
   ai: {
     apiKey: process.env.OPENAI_API_KEY,
     // provider: "openai",     // default
     // model: "gpt-5.6-terra",   // default
   },
+  content: [
+    {
+      format: "vue-i18n",
+      content: ({ locale }) => `./locales/${locale}.json`,
+    },
+  ],
 };
 
 export default config;
@@ -294,11 +293,11 @@ export default config;
 
 एक बार compat एडॉप्टर मौजूद होने के बाद, निम्नलिखित boilerplate को हटाया जा सकता है:
 
-| फाइल / पैटर्न                               | यह अब आवश्यक क्यों नहीं है                                                                                                                                 |
-| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `i18n` configurations in `nuxt.config.ts` | Intlayer routing, dictionary loading, और default locales को internally हैंडल करता है।                                                                    |
-| `@nuxtjs/i18n` from `package.json`        | पूरी तरह से `nuxt-intlayer` द्वारा replaced है।                                                                                                           |
-| JSON language bundles (`locales/*.json`)  | JSON bundles केवल तभी आवश्यक हैं जब आप अभी भी `syncJSON` प्लग-इन का उपयोग करते हैं। एक बार `.content.ts` फाइलों में माइग्रेट करने के बाद आप JSON फोल्डर को हटा सकते हैं। |
+| फाइल / पैटर्न                               | यह अब आवश्यक क्यों नहीं है                                                                                                           |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `i18n` configurations in `nuxt.config.ts` | Intlayer routing, dictionary loading, और default locales को internally हैंडल करता है।                                              |
+| `@nuxtjs/i18n` from `package.json`        | पूरी तरह से `nuxt-intlayer` द्वारा replaced है।                                                                                     |
+| JSON language bundles (`locales/*.json`)  | JSON bundles की ज़रूरत तभी तक है जब तक content rule उन्हें पढ़ता है। `.content.ts` फ़ाइलों पर migrate करने के बाद, आप JSON फ़ोल्डर हटा सकते हैं। |
 
 जब आप आगे बढ़ने के लिए तैयार हों, Intlayer **स्वचालित रूप से आपके कोडबेस में कहीं भी सभी `.content.ts` और `.content.json` फाइलों को खोजता है** (डिफ़ॉल्ट रूप से, `./src` के अंदर कहीं भी)। आप एक `my-component.content.ts` फाइल को अपने `MyComponent.vue` के बगल में रख सकते हैं और Intlayer इसे बिल्ड समय पर किसी अतिरिक्त कॉन्फ़िगरेशन के बिना उठाएगा, कोई imports, कोई पंजीकरण, कोई केंद्रीकृत index फाइल आवश्यक नहीं है। यह अनुवाद को पेजों और घटकों के साथ सह-स्थित करना पूरी तरह से घर्षण रहित बनाता है।
 

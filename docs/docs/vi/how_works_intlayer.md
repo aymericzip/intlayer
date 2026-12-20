@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-12
-updatedAt: 2026-12-12
+updatedAt: 2026-12-19
 priority: 8
 title: "Cách Intlayer hoạt động: tổng quan kiến trúc"
 description: Tìm hiểu cách Intlayer hoạt động bên trong. Hiểu kiến trúc và các thành phần làm cho Intlayer mạnh mẽ.
@@ -15,6 +15,9 @@ slugs:
   - concept
   - how-works-intlayer
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "File thông điệp được đọc bằng content rules, các plugin sync deprecated"
   - version: 9.11.0
     date: 2026-12-12
     changes: "Dùng `await getIntlayer` thay cho `getIntlayerAsync` đã deprecated"
@@ -359,19 +362,14 @@ Các gói này vận hành các gói Intlayer khác. Thông thường bạn khô
 Gói `@intlayer/core` là gói chính của Intlayer. Nó chứa các chức năng quản lý dịch thuật và từ điển. `@intlayer/core` đa nền tảng và được các gói khác sử dụng để thực hiện việc diễn giải từ điển.
 
   </Tab>
-  <Tab label="@intlayer/cli" value="cli">
-
-Gói `@intlayer/cli` là một gói NPM được sử dụng để khai báo các script liên quan đến giao diện dòng lệnh Intlayer. Nó đảm bảo tính đồng nhất của tất cả các lệnh CLI của Intlayer. Gói này đặc biệt được sử dụng bởi các gói [intlayer-cli](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/intlayer-cli/exports.md) và [intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/intlayer/exports.md).
-
-  </Tab>
   <Tab label="@intlayer/engine" value="engine">
 
 Gói `@intlayer/engine` được sử dụng để giám sát các tập tin nội dung và tái tạo lại từ điển đã chỉnh sửa mỗi khi có thay đổi.
 
   </Tab>
-  <Tab label="@intlayer/dictionaries-entry" value="dictionaries-entry">
+  <Tab label="@intlayer/entry" value="entry">
 
-Gói `@intlayer/dictionaries-entry` trả về đường dẫn entry của các từ điển Intlayer: các từ điển đã hợp nhất từ thư mục gốc, và các từ điển chưa hợp nhất, từ xa (remote), động (dynamic) và fetch từ các đường dẫn con `/unmerged`, `/remote`, `/dynamic` và `/fetch`. Vì việc tìm kiếm hệ thống tập tin từ trình duyệt là không thể, nên việc sử dụng các bundler như Webpack hoặc Rollup để lấy đường dẫn entry của các từ điển cũng không khả thi. Gói này và các đường dẫn con của nó được thiết kế để được alias, cho phép tối ưu hóa bundling trên nhiều bundler khác nhau như Vite, Webpack và Turbopack.
+Gói `@intlayer/entry` trả về đường dẫn entry của các từ điển Intlayer: các từ điển đã hợp nhất từ thư mục gốc, và các từ điển chưa hợp nhất, từ xa (remote), động (dynamic) và fetch từ các đường dẫn con `/unmerged`, `/remote`, `/dynamic` và `/fetch`. Vì việc tìm kiếm hệ thống tập tin từ trình duyệt là không thể, nên việc sử dụng các bundler như Webpack hoặc Rollup để lấy đường dẫn entry của các từ điển cũng không khả thi. Gói này và các đường dẫn con của nó được thiết kế để được alias, cho phép tối ưu hóa bundling trên nhiều bundler khác nhau như Vite, Webpack và Turbopack.
 
   </Tab>
   <Tab label="@intlayer/config" value="config">
@@ -411,9 +409,9 @@ Gói `@intlayer/design-system` chia sẻ các component UI giữa CMS và trình
 Công cụ cho terminal, trình soạn thảo code, linter và các AI agent của bạn.
 
 <Tabs group="devtools">
-  <Tab label="intlayer-cli" value="intlayer-cli">
+  <Tab label="@intlayer/cli" value="cli">
 
-Gói `intlayer-cli` có thể được sử dụng để tạo từ điển bằng lệnh `npx intlayer dictionaries build`. Nếu `intlayer` đã được cài đặt, CLI sẽ tự động được cài đặt và gói này không cần thiết.
+Gói `@intlayer/cli` có thể được sử dụng để tạo từ điển bằng lệnh `npx intlayer dictionaries build`. Nếu `intlayer` đã được cài đặt, CLI sẽ tự động được cài đặt và gói này không cần thiết.
 
   </Tab>
   <Tab label="@intlayer/mcp" value="mcp">
@@ -473,16 +471,6 @@ Gói `@intlayer/babel` cung cấp các công cụ tối ưu hóa việc bundling
 Gói `@intlayer/swc` cung cấp các công cụ tối ưu hóa việc bundling các từ điển cho các ứng dụng Next.js.
 
   </Tab>
-  <Tab label="@intlayer/vue-compiler" value="vue-compiler">
-
-Gói `@intlayer/vue-compiler` cho phép compiler Intlayer và lệnh `extract` xử lý các file Vue.
-
-  </Tab>
-  <Tab label="@intlayer/svelte-compiler" value="svelte-compiler">
-
-Gói `@intlayer/svelte-compiler` cho phép compiler Intlayer và lệnh `extract` xử lý các file Svelte.
-
-  </Tab>
 </Tabs>
 
 ### Gói tương thích framework
@@ -511,18 +499,7 @@ Bao gồm các lệnh và plugin `react-scripts-intlayer` để tích hợp Intl
 
 Plugin được thêm vào trường `plugins` trong file cấu hình của bạn.
 
-<Tabs group="plugins">
-  <Tab label="@intlayer/sync-json-plugin" value="sync-json-plugin">
-
-Gói `@intlayer/sync-json-plugin` giữ các file dịch JSON của bạn đồng bộ với các từ điển Intlayer. Xem [plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/plugins/sync-json.md).
-
-  </Tab>
-  <Tab label="@intlayer/sync-po-plugin" value="sync-po-plugin">
-
-Gói `@intlayer/sync-po-plugin` làm điều tương tự cho các file gettext `.po`. Xem [plugin sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/plugins/sync-po.md).
-
-  </Tab>
-</Tabs>
+Plugin gắn vào quá trình build dictionary. Đọc file thông điệp JSON hoặc PO (next-intl, i18next, vue-i18n, react-intl, Lingui) không còn cần plugin: khai báo chúng bằng [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md). Các package `@intlayer/sync-json-plugin` và `@intlayer/sync-po-plugin` đã deprecated trong v10.
 
 ## Trò chuyện với tài liệu thông minh của chúng tôi
 

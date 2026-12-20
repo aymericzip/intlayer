@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-11-22
+updatedAt: 2026-12-19
 priority: 6
 title: ESLint প্লাগইন | Intlayer এর জন্য লিন্ট নিয়ম
 description: eslint-plugin-intlayer ব্যবহার করে হার্ডকোডেড স্ট্রিং, ডাইনামিক কল যা Intlayer কম্পাইলার অপ্টিমাইজ করতে পারে না এবং অব্যবহৃত ডিকশনারি সামগ্রী শনাক্ত করুন। React, Vue, Svelte, Angular এবং Astro জুড়ে ESLint এবং oxlint এর সাথে কাজ করে।
@@ -8,6 +8,7 @@ keywords:
   - Intlayer
   - ESLint
   - oxlint
+  - bun lint
   - লিন্টিং
   - i18n
   - আন্তর্জাতিকীকরণ
@@ -23,6 +24,9 @@ slugs:
   - doc
   - eslint
 history:
+  - version: 10.0.0
+    date: 2026-12-18
+    changes: "no-dynamic-field-access এখন নেস্টেড ফিল্ড রিপোর্ট করে এবং select() সাজেস্ট করে"
   - version: 9.8.5
     date: 2026-11-22
     changes: "no-node-as-string নিয়ম যোগ করা হয়েছে"
@@ -61,11 +65,11 @@ yarn add --dev eslint-plugin-intlayer
 bun add --dev eslint-plugin-intlayer
 ```
 
-ESLint 9 বা পরবর্তী সংস্করণ (flat config) প্রয়োজন। ESLint 10 সমর্থিত।
+ESLint 9 বা পরবর্তী সংস্করণ (flat config) প্রয়োজন। ESLint 10 সমর্থিত। `bun lint`-এর জন্য Bun 1.5 বা পরবর্তী সংস্করণ প্রয়োজন।
 
 ## ব্যবহার
 
-প্লাগইনটি ESLint এবং [oxlint](https://oxc.rs) উভয় পরিবেশেই একই নিয়ম ও একই বিকল্প সহ কাজ করে।
+প্লাগইনটি ESLint, [oxlint](https://oxc.rs) এবং [`bun lint`](https://bun.com/docs/lint)-এ একই নিয়ম ও একই বিকল্প সহ কাজ করে।
 
 <Tabs defaultTab="eslint">
   <Tab label="ESLint" value="eslint">
@@ -113,7 +117,35 @@ export default [
 
 দুটি বিষয় মনে রাখবেন: oxlint এর JS প্লাগইন সমর্থন এখনও আলফা পর্যায়ে রয়েছে এবং oxlint কাস্টম পার্সার সমর্থন করে না, তাই `.vue`, `.svelte`, `.astro` এবং Angular টেমপ্লেট সেখানে লিন্ট করা হয় না। আপনার JS/TS/JSX ফাইলগুলোর জন্য oxlint চালান এবং বাকিগুলোর জন্য ESLint ব্যবহার করুন।
 
-উপরে `no-unused-content` ইচ্ছাকৃতভাবে বাদ দেওয়া হয়েছে: এটির রুল কনটেক্সট থেকে ওয়ার্কিং ডিরেক্টরি এবং লিন্ট করা ফাইল পাথ প্রয়োজন, যা আলফা JS প্লাগইন ব্রিজ নিশ্চিত করে না। এটি ESLint এর অধীনে চালান।
+উপরে `no-unused-content` ইচ্ছাকৃতভাবে বাদ দেওয়া হয়েছে: এটির রুল কনটেক্সট থেকে ওয়ার্কিং ডিরেক্টরি এবং লিন্ট করা ফাইল পাথ প্রয়োজন, যা আলফা JS প্লাগইন ব্রিজ নিশ্চিত করে না। এটি ESLint বা `bun lint` এর অধীনে চালান।
+
+  </Tab>
+  <Tab label="bun lint" value="bun">
+
+`bun lint` oxlint-এর মতোই `.oxlintrc.json` পড়ে। `no-unused-content` সহ সব নিয়মই সেখানে চলে:
+
+```json fileName=".oxlintrc.json"
+{
+  "jsPlugins": ["eslint-plugin-intlayer"],
+  "rules": {
+    "intlayer/no-raw-text": "warn",
+    "intlayer/static-dictionary-key": "error",
+    "intlayer/no-dynamic-field-access": "error",
+    "intlayer/enforce-adapter-import": "warn",
+    "intlayer/no-node-as-string": "warn",
+    "intlayer/no-unused-content": "warn"
+  }
+}
+```
+
+```bash
+bun lint
+bun lint --fix
+```
+
+আপনার প্রজেক্টে আগে থেকেই `eslint.config.mjs` থাকলে `bun lint` সেটি যেমন আছে তেমনই চালায়, parser সহ, তাই কাস্টম parser দিয়ে পড়া ফাইলও (`.vue` ফাইলে `vue-eslint-parser`, …) লিন্ট হয়। দেখুন [ফ্রেমওয়ার্কসমূহ](#ফ্রেমওয়ার্কসমূহ)। দুটি ফাইলই থাকলে `--flavor=eslint` বা `--flavor=oxlint` দিয়ে একটি বেছে নিন।
+
+`package.json`-এ `lint` script থাকলে `bun lint` তার বদলে সেই script চালায়। script-টিকে `bun lint` করুন, অথবা `--no-script` দিন।
 
   </Tab>
 </Tabs>
@@ -204,12 +236,16 @@ getTranslations({ namespace: "home" });
 
 ডিকশনারি থেকে যে ফিল্ডটি আপনি পড়েন তা স্ট্যাটিকভাবে জানা থাকা প্রয়োজন।
 
-কম্পাইলার সেই ফিল্ডগুলো সরিয়ে দেয় যেগুলোর ব্যবহার সে দেখতে পায় না। একটি কম্পিউটেড অ্যাক্সেস কম্পাইলারের কাছে অদৃশ্য থাকে, তাই রানটাইমে রিড `undefined` রিটার্ন করতে পারে।
+একটি কম্পিউটেড অ্যাক্সেস কোন কী পড়ছে তা কম্পাইলার জানতে পারে না, তাই সে পুরো ব্রাঞ্চটি বান্ডেলে রেখে দেয় এবং এর কীগুলো মিনিফাই করে না। অ্যাক্সেসটি যত গভীরেই থাকুক, রিপোর্ট করা হয়।
 
 ```typescript
 // ✗ রিপোর্ট করা হয়েছে
 const content = useIntlayer("home");
 content[fieldName];
+content.actions[transition].value;
+
+const { actions } = useIntlayer("home");
+actions[transition].value;
 
 const t = useTranslations("home");
 t(messageKey);
@@ -218,7 +254,26 @@ t(messageKey);
 content.title;
 content["title"];
 content.items[0];
+actions(transition).value; // `actions` select() দিয়ে ডিক্লেয়ার করা
 t("hero.title");
+```
+
+রানটাইমের কোনো ভ্যালু দিয়ে কন্টেন্ট পড়তে, ফিল্ডটি [`select()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/select.md) দিয়ে ডিক্লেয়ার করুন এবং সেটিকে কল করুন:
+
+```typescript fileName="home.content.ts"
+import { select, t, type Dictionary } from "intlayer";
+
+const homeContent = {
+  key: "home",
+  content: {
+    actions: select({
+      start: t({ en: "Start", fr: "Lancer" }),
+      pause: t({ en: "Pause", fr: "Mettre en pause" }),
+    }),
+  },
+} satisfies Dictionary;
+
+export default homeContent;
 ```
 
 ### `no-node-as-string`

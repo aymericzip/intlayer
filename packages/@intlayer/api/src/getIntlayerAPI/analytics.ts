@@ -8,7 +8,6 @@ import type {
   GetAnalyticsSchemaResult,
   GetAudienceResult,
   GetContentStatsResult,
-  GetExperimentResultsResult,
   GetLiveVisitorFlowResult,
   GetPageFlowResult,
   GetPageMetadataResult,
@@ -20,7 +19,7 @@ import type {
 } from '@intlayer/backend-contract/analytics';
 import type { RouteEndpoints } from '@intlayer/backend-contract/defineRoute';
 import { buildRouteURL } from '@intlayer/backend-contract/defineRoute';
-import { editor } from '@intlayer/config/built';
+import { cms } from '@intlayer/config/built';
 import { BACKEND_URL } from '@intlayer/config/defaultValues';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import { createEndpoint } from '../cms/createIntlayerCMS';
@@ -45,7 +44,6 @@ const analyticsEndpoints = {
     path: '/audience/live/visitors/:visitorId',
   },
   getContentStats: { method: 'GET', path: '/content-stats' },
-  getExperimentResults: { method: 'GET', path: '/experiments/:experimentKey' },
   getPageMetadata: { method: 'GET', path: '/page-metadata' },
   getAnalyticsSchema: { method: 'GET', path: '/schema' },
   runAnalyticsReport: { method: 'POST', path: '/report' },
@@ -58,7 +56,7 @@ export const getAnalyticsAPI = (
   intlayerConfig?: IntlayerConfig
 ) => {
   const backendURL =
-    intlayerConfig?.editor?.backendURL ?? editor.backendURL ?? BACKEND_URL;
+    intlayerConfig?.cms?.backendURL ?? cms.backendURL ?? BACKEND_URL;
 
   /**
    * Ingest a batch of analytics events. Public — attribution is by the
@@ -139,27 +137,6 @@ export const getAnalyticsAPI = (
       authAPIOptions,
       otherOptions,
       { method: analyticsEndpoints.getContentStats.method }
-    );
-
-  /**
-   * A/B experiment results with per-variant conversion rates and significance.
-   * @param experimentKey - The experiment to evaluate.
-   * @returns The experiment result set.
-   */
-  const getExperimentResults = async (
-    experimentKey: string,
-    otherOptions: FetcherOptions = {}
-  ) =>
-    await fetcher<GetExperimentResultsResult>(
-      buildRouteURL(
-        backendURL,
-        analyticsGroup,
-        analyticsEndpoints.getExperimentResults,
-        { experimentKey }
-      ),
-      authAPIOptions,
-      otherOptions,
-      { method: analyticsEndpoints.getExperimentResults.method }
     );
 
   /**
@@ -324,7 +301,6 @@ export const getAnalyticsAPI = (
     getLiveVisitorFlow,
     getPageFlow,
     getContentStats,
-    getExperimentResults,
     getPageMetadata,
   };
 };

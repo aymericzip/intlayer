@@ -1,5 +1,6 @@
 import { defineRoute, defineRouteGroup } from './defineRoute';
 import type { DictionaryAPI } from './dictionary';
+import type { FlagAPI } from './flag';
 
 /** Live dictionary change stream (server-sent events). */
 export const eventListenerContract = defineRouteGroup({
@@ -9,7 +10,8 @@ export const eventListenerContract = defineRouteGroup({
     checkDictionaryChangeSSE: defineRoute({
       method: 'GET',
       path: '/',
-      summary: 'Stream dictionary changes of the project (server-sent events)',
+      summary:
+        'Stream dictionary and feature flag changes of the project (server-sent events)',
       schemas: {},
     }),
   },
@@ -18,9 +20,15 @@ export const eventListenerContract = defineRouteGroup({
 /** Route definitions of the event listener group, by name. */
 export type EventListenerRoutes = (typeof eventListenerContract)['routes'];
 
-/** Message pushed on the dictionary change stream. */
-export type MessageEventData = {
-  object: 'DICTIONARY';
-  status: 'ADDED' | 'UPDATED' | 'DELETED' | 'CREATED';
-  data: DictionaryAPI;
-};
+/** Message pushed on the change stream: a dictionary or a feature flag. */
+export type MessageEventData =
+  | {
+      object: 'DICTIONARY';
+      status: 'ADDED' | 'UPDATED' | 'DELETED' | 'CREATED';
+      data: DictionaryAPI;
+    }
+  | {
+      object: 'FLAG';
+      status: 'UPDATED' | 'DELETED';
+      data: FlagAPI;
+    };

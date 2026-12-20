@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-18
 priority: 8
 title: "CLI Intlayer : toutes les commandes pour vos apps multilingues"
 description: Découvrez comment utiliser le CLI Intlayer pour gérer votre site multilingue. Suivez les étapes de cette documentation en ligne pour configurer votre projet en quelques minutes.
@@ -18,6 +18,9 @@ slugs:
   - concept
   - cli
 history:
+  - version: 10.0.0
+    date: 2026-12-16
+    changes: "`intlayer-cli` supprimé, installez le CLI avec `@intlayer/cli`"
   - version: 9.5.8
     date: 2026-09-23
     changes: "Ajouter la commande upgrade"
@@ -89,26 +92,26 @@ author: aymericzip
 Installez les paquets nécessaires avec npm :
 
 ```bash packageManager="npm"
-npm install intlayer-cli -g
+npm install @intlayer/cli -g
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer-cli -g
+yarn add @intlayer/cli -g
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer-cli -g
+pnpm add @intlayer/cli -g
 ```
 
 ```bash packageManager="bun"
-bun add intlayer-cli -g
+bun add @intlayer/cli -g
 ```
 
 > Si le paquet `intlayer` est déjà installé, le CLI est automatiquement installé. Vous pouvez ignorer cette étape.
 
-## paquet intlayer-cli
+## paquet @intlayer/cli
 
-Le paquet `intlayer-cli` est destiné à transpiler vos [déclarations intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/dictionary/content_file.md) en dictionnaires.
+Le paquet `@intlayer/cli` est destiné à transpiler vos [déclarations intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/dictionary/content_file.md) en dictionnaires.
 
 - [déclarations intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/dictionary/content_file.md)
 
@@ -185,7 +188,6 @@ Pour voir comment configurer les locales disponibles ou d'autres paramètres, re
 ### Outils de développement
 
 - [SDK CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/cli/sdk.md)
-- [Déboguer la commande Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/cli/debug.md)
 
 ## Utiliser les commandes intlayer dans votre `package.json`
 

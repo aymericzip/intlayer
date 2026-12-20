@@ -22,7 +22,9 @@ import { dictionaryEditionDrawerIdentifier } from '../DictionaryEditionDrawer/us
 import { dictionaryListDrawerIdentifier } from './dictionaryListDrawerIdentifier';
 
 export const DictionaryListDrawer: FC = () => {
-  const { drawerTitle, buttonLabel } = useIntlayer('dictionary-list-drawer');
+  const { drawerTitle, buttonLabel, searchPlaceholder } = useIntlayer(
+    'dictionary-list-drawer'
+  );
 
   const { open: openPanel, isOpen: checkIsOpen } = useDashboardRightPanel();
 
@@ -87,7 +89,7 @@ export const DictionaryListDrawer: FC = () => {
           {drawerTitle.label.value}
         </h3>
         <SearchInput
-          placeholder="Search dictionaries"
+          placeholder={searchPlaceholder.value}
           onChange={(e) => setSearch(e.target.value)}
           type="search"
         />

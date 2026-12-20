@@ -16,7 +16,7 @@ import type {
   UpdateShowcaseProjectBody,
   UpdateShowcaseProjectResult,
 } from '@intlayer/backend-contract/showcaseProject';
-import { editor } from '@intlayer/config/built';
+import { cms } from '@intlayer/config/built';
 import { BACKEND_URL } from '@intlayer/config/defaultValues';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import { createEndpoint } from '../cms/createIntlayerCMS';
@@ -63,7 +63,7 @@ export const getShowcaseProjectAPI = (
   intlayerConfig?: IntlayerConfig
 ) => {
   const backendURL =
-    intlayerConfig?.editor?.backendURL ?? editor.backendURL ?? BACKEND_URL;
+    intlayerConfig?.cms?.backendURL ?? cms.backendURL ?? BACKEND_URL;
 
   const getShowcaseProjects = async (
     query?: ShowcaseProjectsQuery,

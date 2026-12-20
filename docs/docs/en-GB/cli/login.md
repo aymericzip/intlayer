@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-16
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 5
 title: "intlayer login: Authenticate with the CMS"
 description: Learn how to use the Intlayer CLI login command to authenticate with the Intlayer CMS and obtain access credentials.
@@ -109,10 +109,12 @@ INTLAYER_CLIENT_SECRET=your_client_secret
 
 ```typescript
 {
-  editor: {
-    cmsURL: 'https://intlayer.org',
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+  },
+  cms: {
+    url: 'https://intlayer.org',
   },
 }
 ```
@@ -125,7 +127,7 @@ INTLAYER_CLIENT_SECRET=your_client_secret
 import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
@@ -139,7 +141,7 @@ export default config;
 Intlayer enforces this rather than only documenting it:
 
 - `clientSecret` is **stripped from the configuration your bundler inlines**, so it cannot reach a browser bundle whatever framework integration you use. It is only ever read server-side, at runtime, from the environment.
-- `clientId` is different: it is the **public** project key, safe to ship, and used by [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/analytics.md#how-events-are-authenticated) to obtain a short-lived, ingest-only token.
+- `clientId` is different: it is the **public** project key, safe to ship, and used by [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/analytics.md#configuration) to obtain a short-lived, ingest-only token.
 
 Commenting `clientId` out is enough to disable every credentialed behaviour (remote dictionary fetching, CMS access, analytics) even when the environment variables are still defined.
 

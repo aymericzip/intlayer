@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 5
 title: "intlayer extract: trích xuất chuỗi từ component"
 description: Tìm hiểu cách trích xuất chuỗi từ các component của bạn vào một tệp .content nằm gần component.
@@ -58,6 +58,10 @@ Lệnh này phân tích các tệp mã của bạn để trích xuất chuỗi t
 
   > Ví dụ: `npx intlayer extract --declaration-only`
 
+- **`--check`**: Không ghi gì, và thoát với mã 1 khi một văn bản thiếu trong dictionary của nó, hoặc còn lại trong component với `compiler.saveComponents`. Dành cho CI.
+
+  > Ví dụ: `npx intlayer extract --check`
+
 **Tùy chọn cấu hình:**
 
 - **`--base-dir`**: Chỉ định thư mục gốc của dự án.
@@ -65,10 +69,3 @@ Lệnh này phân tích các tệp mã của bạn để trích xuất chuỗi t
 - **`--env-file`**: Cung cấp tệp môi trường tùy chỉnh.
 - **`--verbose`**: Bật ghi nhật ký chi tiết.
 - **`--ci`**: Chạy lệnh trong mọi dự án Intlayer của monorepo (hoặc chỉ dự án hiện tại khi chạy từ thư mục dự án). Thông tin xác thực theo từng dự án có thể được đưa vào qua `INTLAYER_PROJECT_CREDENTIALS`, một đối tượng JSON ánh xạ đường dẫn dự án tới `{ "clientId", "clientSecret" }`.
-
-**Các plugin bắt buộc:**
-
-Lệnh extract hoạt động mà không cần plugin bổ sung đối với các tệp TypeScript / JSX. Tuy nhiên, nó yêu cầu các plugin sau phải được cài đặt cho các dự án Vue và Svelte:
-
-- **`@intlayer/vue-compiler`**: Cho các tệp Vue.
-- **`@intlayer/svelte-compiler`**: Cho các tệp Svelte.

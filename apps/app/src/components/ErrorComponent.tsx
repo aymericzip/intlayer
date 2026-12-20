@@ -1,54 +1,38 @@
 import { Button } from '@intlayer/design-system/button';
-import { Container } from '@intlayer/design-system/container';
-import { Showcase_Root_Path } from '@intlayer/design-system/routes';
+import { App_Home_Path } from '@intlayer/design-system/routes';
 import type { ErrorComponentProps } from '@tanstack/react-router';
+import { TriangleAlert } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { Link } from '#components/Link/Link';
 
-export const ErrorComponent = ({ error, reset }: ErrorComponentProps) => {
-  const content = useIntlayer('error-component', 'en');
-  const errorInstance = error instanceof Error ? error : undefined;
+/** Recover from a route error without displaying technical details. */
+export const ErrorComponent = ({
+  reset,
+  title,
+}: ErrorComponentProps & { title?: ReactNode }) => {
+  const content = useIntlayer('error-component');
 
   return (
-    <main className="page-wrap relative flex min-h-[60vh] flex-1 flex-col items-center justify-center overflow-hidden px-4 py-12 text-center">
-      <p className="text-350px pointer-events-none absolute top-1/4 left-1/2 -z-10 -translate-x-1/2 -translate-y-1/2 font-bold text-text/10">
-        Error
-      </p>
-
-      <h1 className="display-title mb-4 text-6xl font-bold text-text">
-        {content.somethingWentWrong}
+    <main className="flex min-h-[60vh] flex-1 flex-col items-center justify-center gap-6 px-6 py-12 text-center">
+      <TriangleAlert className="size-9 text-error" aria-hidden />
+      <h1 className="text-2xl font-semibold text-text" role="alert">
+        {title ?? content.somethingWentWrong}
       </h1>
-      <Container
-        padding="lg"
-        roundedSize="2xl"
-        className="my-10 max-w-xl gap-4 text-start"
-      >
-        <p className="text-lg font-bold">
-          {errorInstance?.message || content.unexpectedError}
-        </p>
-        <p className="text-sm text-neutral">{errorInstance?.stack}</p>
-      </Container>
-      <div className="flex gap-4">
+      <div className="flex flex-wrap justify-center gap-3">
         <Button
-          onClick={() => reset()}
+          onClick={reset}
           type="button"
           color="text"
-          variant="outline"
           label={content.tryAgainLabel.value}
-          size="xl"
         >
           {content.tryAgain}
         </Button>
         <Link
-          to={Showcase_Root_Path}
-          onClick={() => {
-            reset();
-            window.location.href = '/';
-          }}
-          label={content.backToHome}
+          to={App_Home_Path}
+          label={content.backToHome.value}
           variant="button"
           color="text"
-          size="xl"
         >
           {content.backToHome}
         </Link>

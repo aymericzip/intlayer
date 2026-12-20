@@ -32,6 +32,41 @@
     "type": "git",
     "url": "git+https://github.com/aymericzip/intlayer.git"
   },
+  "man": [
+    "./dist/man/intlayer-build.1",
+    "./dist/man/intlayer-conf.1",
+    "./dist/man/intlayer-config.1",
+    "./dist/man/intlayer-configuration.1",
+    "./dist/man/intlayer-content.1",
+    "./dist/man/intlayer-database.1",
+    "./dist/man/intlayer-db.1",
+    "./dist/man/intlayer-dic.1",
+    "./dist/man/intlayer-dictionaries.1",
+    "./dist/man/intlayer-dictionary.1",
+    "./dist/man/intlayer-doc.1",
+    "./dist/man/intlayer-editor.1",
+    "./dist/man/intlayer-ext.1",
+    "./dist/man/intlayer-extract.1",
+    "./dist/man/intlayer-fill.1",
+    "./dist/man/intlayer-init.1",
+    "./dist/man/intlayer-list.1",
+    "./dist/man/intlayer-live.1",
+    "./dist/man/intlayer-login.1",
+    "./dist/man/intlayer-man.1",
+    "./dist/man/intlayer-pl.1",
+    "./dist/man/intlayer-project.1",
+    "./dist/man/intlayer-projects-list.1",
+    "./dist/man/intlayer-projects.1",
+    "./dist/man/intlayer-pull.1",
+    "./dist/man/intlayer-push.1",
+    "./dist/man/intlayer-scan.1",
+    "./dist/man/intlayer-standalone.1",
+    "./dist/man/intlayer-test.1",
+    "./dist/man/intlayer-upgrade.1",
+    "./dist/man/intlayer-version.1",
+    "./dist/man/intlayer-watch.1",
+    "./dist/man/intlayer.1"
+  ],
   "bin": {
     "intlayer": "./dist/cjs/cli/script.cjs"
   },
@@ -54,6 +89,9 @@
       "routing": [
         "./dist/types/routing/index.d.ts"
       ],
+      "flags": [
+        "./dist/types/flags/index.d.ts"
+      ],
       "package.json": [
         "./package.json"
       ]
@@ -75,11 +113,16 @@
       "require": "./dist/cjs/routing/index.cjs",
       "import": "./dist/esm/routing/index.mjs"
     },
+    "./flags": {
+      "types": "./dist/types/flags/index.d.ts",
+      "require": "./dist/cjs/flags/index.cjs",
+      "import": "./dist/esm/flags/index.mjs"
+    },
     "./package.json": "./package.json"
   },
   "scripts": {
-    "build": "bun --bun tsdown --config tsdown.config.ts",
-    "build:ci": "bun --bun tsdown --config tsdown.config.ts",
+    "build": "bun --bun tsdown --config tsdown.config.ts && bun scripts/copyManPages.ts",
+    "build:ci": "bun --bun tsdown --config tsdown.config.ts && bun scripts/copyManPages.ts",
     "clean": "bun --bun rimraf ./dist .turbo",
     "dev": "bun --bun tsdown --config tsdown.config.ts --watch",
     "format": "bun fmt --check",

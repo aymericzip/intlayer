@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 5
 title: "intlayer configuration : lire et pousser la config"
 description: "Utilisez la CLI Intlayer pour afficher votre configuration résolue et la pousser vers le CMS Intlayer, afin que le dashboard et votre projet restent synchronisés."
@@ -15,6 +15,13 @@ slugs:
   - concept
   - cli
   - configuration
+history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Convertir `content`, `compiler`, `dictionary.fill` et les plugins sync en règles de contenu dans `configuration migrate`, et ajouter `configuration explain`"
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Ajout de la commande `configuration migrate`"
 author: aymericzip
 ---
 
@@ -89,3 +96,82 @@ bun x intlayer configuration push
 - **`--ci`** : Exécute la commande dans chaque projet Intlayer du monorepo (ou uniquement le projet courant si lancée depuis son répertoire). Des identifiants par projet peuvent être injectés via `INTLAYER_PROJECT_CREDENTIALS`, un objet JSON associant chaque chemin de projet à `{ "clientId", "clientSecret" }`.
 
 En poussant la configuration, votre projet est entièrement intégré au CMS Intlayer, permettant une gestion fluide des dictionnaires entre les équipes.
+
+## Migrer la Configuration
+
+La commande `configuration migrate` déplace les clés v9 de votre fichier de configuration vers leur place en v10. Elle modifie le fichier sur place et garde chaque valeur telle qu'écrite, références `process.env` et commentaires compris. Elle lit les fichiers TypeScript, JavaScript et JSON (`.json`, `.jsonc`, `.json5`, `.intlayerrc`), et migre aussi ceux des workspaces situés sous le projet.
+
+Depuis la v9, lancez plutôt `npx intlayer@latest upgrade` : la commande met à jour les packages, puis lance cette migration.
+
+- Les clés de `editor` passent dans `auth`, `cms` et `liveSync`.
+- `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix` et `dictionary.fill` deviennent des [règles de contenu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/content_rules.md). `content.codeDir`, `excludedPath`, `watch` et `formatCommand` passent dans `build`.
+- Les plugins `syncJSON`, `syncPO`, `loadJSON` et `loadPO` deviennent des règles de contenu, leurs imports sont supprimés et les packages à désinstaller sont listés. `format: 'icu'` devient `next-intl`, `react-intl` ou `lingui` quand un seul d'entre eux est installé.
+- Ce qui ne peut pas être converti, comme un `contentDir` calculé au runtime, est laissé en place et signalé avec la raison.
+
+Une configuration sans `content` n'en reçoit pas : tous les fichiers `.content.*` sont lus par défaut. Relancer la commande ne change rien.
+
+```bash packageManager="npm"
+npx intlayer configuration migrate
+```
+
+```bash packageManager="yarn"
+yarn intlayer configuration migrate
+```
+
+```bash packageManager="pnpm"
+pnpm intlayer configuration migrate
+```
+
+```bash packageManager="bun"
+bun x intlayer configuration migrate
+```
+
+## Alias :
+
+- `npx intlayer config migrate`
+- `npx intlayer conf migrate`
+
+## Arguments :
+
+- **`--file`** : Fichier de configuration à migrer, relatif au répertoire de base, par exemple un preset (par défaut : le fichier de configuration du projet et ceux de ses workspaces).
+- **`--dry-run`** : Liste les changements sans écrire le fichier.
+- **`--base-dir`** : Spécifie le répertoire de base pour le projet.
+
+## Expliquer un Fichier
+
+La commande `configuration explain` montre quelle [règle de contenu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/content_rules.md) s'applique à un composant ou à un fichier de contenu, les règles écartées et pourquoi, et où va son contenu. Les règles sont choisies par précision, pas par ordre : utilisez-la quand deux règles se chevauchent.
+
+```bash packageManager="npm"
+npx intlayer configuration explain src/pages/home/Hero.tsx
+```
+
+```bash packageManager="yarn"
+yarn intlayer configuration explain src/pages/home/Hero.tsx
+```
+
+```bash packageManager="pnpm"
+pnpm intlayer configuration explain src/pages/home/Hero.tsx
+```
+
+```bash packageManager="bun"
+bun x intlayer configuration explain src/pages/home/Hero.tsx
+```
+
+```text
+src/pages/home/Hero.tsx (component)
+Rules:
+  ✓ content[1]: src/pages/home/**/*.tsx
+  - content[0]: src/**/*.tsx (moins précise)
+  - règle de repli : **/* (la règle de repli s'applique en dernier)
+Dictionary key: hero
+Content written to:
+  locales/en/home.json (en)
+  locales/fr/home.json (fr)
+```
+
+Pour un fichier de messages, elle affiche sa règle, sa syntaxe de messages et si chaque clé de premier niveau est un dictionnaire.
+
+## Arguments :
+
+- **`<file>`** : Composant ou fichier de contenu, relatif au répertoire de base.
+- **`--base-dir`** : Spécifie le répertoire de base pour le projet.

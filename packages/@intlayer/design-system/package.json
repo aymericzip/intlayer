@@ -341,6 +341,11 @@
       "import": "./dist/esm/components/MarkdownEditor/index.mjs",
       "default": "./dist/esm/components/MarkdownEditor/index.mjs"
     },
+    "./markdown-field": {
+      "types": "./dist/types/components/MarkdownField/index.d.ts",
+      "import": "./dist/esm/components/MarkdownField/index.mjs",
+      "default": "./dist/esm/components/MarkdownField/index.mjs"
+    },
     "./max-height-smoother": {
       "types": "./dist/types/components/MaxHeightSmoother/index.d.ts",
       "import": "./dist/esm/components/MaxHeightSmoother/index.mjs",
@@ -385,6 +390,11 @@
       "types": "./dist/types/components/RightDrawer/index.d.ts",
       "import": "./dist/esm/components/RightDrawer/index.mjs",
       "default": "./dist/esm/components/RightDrawer/index.mjs"
+    },
+    "./scroll-fade": {
+      "types": "./dist/types/components/ScrollFade/index.d.ts",
+      "import": "./dist/esm/components/ScrollFade/index.mjs",
+      "default": "./dist/esm/components/ScrollFade/index.mjs"
     },
     "./select": {
       "types": "./dist/types/components/Select/index.d.ts",
@@ -511,9 +521,9 @@
     "@intlayer/backend-contract": "workspace:*",
     "@intlayer/config": "workspace:*",
     "@intlayer/core": "workspace:*",
-    "@intlayer/dictionaries-entry": "workspace:*",
     "@intlayer/editor": "workspace:*",
     "@intlayer/engine": "workspace:*",
+    "@intlayer/entry": "workspace:*",
     "@intlayer/types": "workspace:*",
     "@tailwindcss/aspect-ratio": "0.4.2",
     "@tanstack/react-virtual": "3.15.4",

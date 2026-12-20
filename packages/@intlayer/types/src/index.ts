@@ -6,8 +6,10 @@
 
 export * from './allLocales';
 export * from './config';
+export * from './contentRule';
 export * from './dictionary';
 export * from './filePathPattern';
+export * from './flag';
 export * from './keyPath';
 export * as Locales from './locales';
 export * from './module_augmentation';

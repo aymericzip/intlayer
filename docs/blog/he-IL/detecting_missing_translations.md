@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-11-03
+updatedAt: 2026-12-19
 priority: 8
 title: "כיצד לזהות תרגומים חסרים לפני שהמשתמשים שלכם יגלו אותם"
 description: תרגומים חסרים נכשלים בשקט. מדוע מנגנון fallback מסתיר אותם, ארבע שכבות הזיהוי שבאמת עובדות, וכיצד להכשיל build בגלל מפתח לא מתורגם.
@@ -29,24 +29,23 @@ author: aymericzip
 
 שום דבר כאן אינו ייחודי למחסנית טכנולוגית (stack) אחת. שכבות הזיהוי המפורטות להלן עובדות באותו האופן ב-i18next, react-i18next, next-intl, react-intl, vue-i18n, next-translate או Lingui, מכיוון שכולן פותרות מפתחות באותה צורה וכולן נכשלות באותה דרך.
 
-גם כלי העבודה ניידים. אם ההודעות שלכם שמורות כיום בקטלוגי JSON, [תוסף Sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-json.md) מחבר את Intlayer לקבצים אלה, כך שתקבלו את פקודות הביקורת (audit), המילוי (fill) והבדיקות מבלי להעביר את התוכן שלכם ומבלי לשנות שורת ייבוא (import) אחת:
+גם הכלים ניידים. אם ההודעות שלכם נמצאות כיום בקטלוגי JSON, [כללי תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md) מפנים את Intlayer לקבצים האלה, ואתם מקבלים את פקודות ה-audit, ה-fill וה-test בלי להעביר תוכן ובלי לשנות אף import:
 
 ```ts fileName="intlayer.config.ts"
-import { syncJSON } from "@intlayer/sync-json-plugin";
-
 const config = {
-  plugins: [
-    syncJSON({
-      source: ({ key, locale }) => `./locales/${locale}/${key}.json`,
-      format: "i18next", // או "icu" עבור next-intl / react-intl
-    }),
+  content: [
+    {
+      content: ({ key, locale }) => `./locales/${locale}/${key}.json`,
+      // או "icu" עבור next-intl / react-intl
+      format: "i18next",
+    },
   ],
 };
 
 export default config;
 ```
 
-- [תוסף Sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-json.md)
+- [כללי תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md)
 
 אם תרצו שגם ה-API בזמן ריצה יישאר זהה לחלוטין, [מתאמי התאימות (compat adapters)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compat/index.md) מספקים כינויים (aliasing) ל-`useTranslation`, `$t` ודומיהם ברמת ה-bundler. בכל מקרה, התייחסו לפקודות שלהלן כאל מימוש אפשרי אחד של הרעיון, ולא כדרישת חובה.
 

@@ -1,4 +1,5 @@
 import { getAppLogger } from '@intlayer/config/logger';
+import type { GetConfigurationOptions } from '@intlayer/config/node';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import {
   acquireContentWatcherLock,
@@ -25,6 +26,11 @@ export type StartContentWatcherOptions = {
    * attempt (e.g. a helper process that outlives the dev server).
    */
   getShouldSkip?: () => boolean;
+  /**
+   * Options the configuration was loaded with (`override`, `env`…), kept when
+   * the configuration file changes and is read again.
+   */
+  configOptions?: GetConfigurationOptions;
 };
 
 type ContentWatcherState = {
@@ -99,7 +105,7 @@ const claimAndWatch = async (
     // with no business being loaded during a production build.
     const { watch } = await import('../watcher');
 
-    await watch({ configuration });
+    await watch({ configuration, configOptions: options.configOptions });
   } catch (error) {
     state.isWatching = false;
 
@@ -140,7 +146,7 @@ export const startContentWatcher = (
   const state = getContentWatcherState();
 
   if (state.isWatching || state.isClaimInFlight) return;
-  if (!configuration.content.watch) return;
+  if (!configuration.build.watch) return;
   if (options.getShouldSkip?.()) return;
 
   // Spawned by `intlayer watch --with`: the CLI watcher covers the project, and

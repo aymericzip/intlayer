@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-09-02
+updatedAt: 2026-12-19
 priority: 8
 title: "Automatiser les traductions dans la CI/CD sans livrer de mauvais textes"
 description: Trois points d'automatisation i18n, pre-push, pull request et runtime. Comment bloquer un build sur la couverture, auto-compléter en sécurité et éviter la boucle infinie de commits.
@@ -27,28 +27,27 @@ La traduction manuelle ne résiste pas au rythme des déploiements modernes. Un 
 
 ## Nul besoin de migrer pour automatiser
 
-Les pipelines décrits ci-dessous sont indépendants de la bibliothèque utilisée, tout comme l'outillage. Si vos textes sont des catalogues JSON pour i18next, next-intl, react-intl, vue-i18n ou next-translate, le [plugin Sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/plugins/sync-json.md) lit et écrit ces fichiers directement sur place :
+Les formes de pipeline ci-dessous ne dépendent d'aucune bibliothèque, et l'outillage non plus. Si vos messages sont des catalogues JSON pour i18next, next-intl, react-intl, vue-i18n ou next-translate, les [règles de contenu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/content_rules.md) lisent et écrivent ces fichiers sur place :
 
 ```ts fileName="intlayer.config.ts"
-import { syncJSON } from "@intlayer/sync-json-plugin";
-
 const config = {
-  plugins: [
-    syncJSON({
-      source: ({ key, locale }) => `./locales/${locale}/${key}.json`,
-      format: "i18next", // ou "icu" pour next-intl / react-intl
-    }),
+  content: [
+    {
+      content: ({ key, locale }) => `./locales/${locale}/${key}.json`,
+      // ou "icu" pour next-intl / react-intl
+      format: "i18next",
+    },
   ],
 };
 
 export default config;
 ```
 
-- [plugin Sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/plugins/sync-json.md)
+- [Règles de contenu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/content_rules.md)
 
-Votre application continue d'importer ce qu'elle importe déjà. Les jobs CI complètent et valident alors vos catalogues existants, et le diff affiché au relecteur est simplement une mise à jour de `locales/fr/checkout.json`, et non une migration d'architecture. Il existe aussi un [plugin Sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/plugins/sync-po.md) pour les flux gettext, ainsi que des [adaptateurs de compatibilité](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/compat/index.md) pour conserver votre API runtime actuelle.
+Votre application continue d'importer ce qu'elle importe. Les jobs de CI ci-dessous remplissent et contrôlent alors vos catalogues existants, et le diff que voit le reviewer est une modification de `locales/fr/checkout.json`, pas une migration. Les [règles de contenu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/content_rules.md) couvrent aussi les workflows gettext, et les [adaptateurs de compatibilité](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/compat/index.md) gardent l'API runtime inchangée si vous le souhaitez.
 
-- [plugin Sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/plugins/sync-po.md)
+- [Règles de contenu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/content_rules.md)
 - [adaptateurs de compatibilité](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/compat/index.md)
 
 ## Séparer le contrôle de garde (gate) du remplissage (fill)
@@ -205,10 +204,12 @@ const config: IntlayerConfig = {
     requiredLocales: [Locales.ENGLISH],
     defaultLocale: Locales.ENGLISH,
   },
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
-    liveSync: true,
+  },
+  liveSync: {
+    enabled: true,
   },
 };
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-09-22
+updatedAt: 2026-12-19
 priority: 8
 title: "vue-i18n vs @intlayer/vue-i18n: 동일한 API, 다른 Bundle"
 description: "Vue 3 앱이 vue-i18n 호출을 유지한 채 @intlayer/vue-i18n 어댑터로 제공됩니다. 페이지별 JavaScript, 런타임과 컴포넌트 크기, 누출을 측정했습니다."
@@ -43,7 +43,7 @@ author: aymericzip
 `@intlayer/vue-i18n`는 API를 유지하고 트리를 대체합니다:
 
 1. **Import aliasing.** `@intlayer/vue-i18n/plugin`의 `vueI18nVitePlugin()`은 `vite-intlayer`를 래핑하고 `vue-i18n`이 `@intlayer/vue-i18n`으로 해석되도록 하는 `resolve.alias`를 추가합니다. import는 이름이 바뀌지 않습니다.
-2. **JSON as source of truth.** `syncJSON` plugin는 기존 `locales/{locale}.json`을 `format: "vue-i18n"`으로 읽으며 (`{name}`, `{0}` list interpolation과 `"car | cars"` pipe plurals이 올바르게 파싱됨), CLI 또는 CMS가 이들을 업데이트할 때 번역을 다시 작성합니다.
+2. **JSON을 신뢰할 수 있는 소스로.** 콘텐츠 규칙이 기존 `locales/{locale}.json`을 `format: "vue-i18n"`으로 읽고(`{name}`, `{0}` 리스트 보간, `"car | cars"` 파이프 복수형이 올바르게 파싱됩니다), CLI나 CMS가 번역을 업데이트하면 다시 씁니다.
 3. **Call-site binding.** Intlayer optimize pass는 `useI18n()` call sites를 다시 작성하여 component가 활성 locale에서 키 이름의 dictionaries를 받고, bundler가 추적하고 분할할 수 있는 imports를 받습니다.
 
 ```vue fileName="src/components/Footer.vue"
@@ -164,11 +164,11 @@ style="border:none;"
         └── Footer.vue             # useI18n(); t("footer.github")
 ```
 
-**`@intlayer/vue-i18n`을 사용할 때**, 바인딩은 dictionary입니다. `syncJSON`은 `en.json`의 각 top-level 키를 dictionary로 변환합니다. optimize pass는 component에 해당 키의 항목들을 제공하고, bundler가 추적하여 페이지별로 split합니다.
+**`@intlayer/vue-i18n`에서는** 바인딩이 곧 딕셔너리입니다. 콘텐츠 규칙이 `en.json`의 각 최상위 키를 딕셔너리로 바꾸고, 최적화 단계가 컴포넌트의 키가 가리키는 딕셔너리를 bundler가 추적해 페이지별로 나누는 import로 전달합니다.
 
 ```bash
 .
-├── intlayer.config.ts             # syncJSON({ format: "vue-i18n", source: ... })
+├── intlayer.config.ts             # content: { format: "vue-i18n" }
 ├── locales
 │   ├── en.json                    # unchanged, still the source of truth
 │   └── fr.json
@@ -203,14 +203,13 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-명령어는 `vue-i18n`을 감지하고, `intlayer`, `vue-intlayer`, `@intlayer/vue-i18n` 및 `@intlayer/sync-json-plugin`을 설치하며, `intlayer.config.ts`를 미리 채웁니다. `vue-i18n`을 설치된 상태로 유지하세요: 이는 peer dependency이며 타입을 제공합니다.
+이 명령은 `vue-i18n`을 감지하고 `intlayer`, `vue-intlayer`, `@intlayer/vue-i18n`을 설치한 뒤 `intlayer.config.ts`를 미리 채웁니다. `vue-i18n`은 설치된 상태로 두세요: peer dependency이며 타입을 제공합니다.
 
 </Step>
 <Step number={2} title="Intlayer를 locale 파일로 지정">
 
 ```ts fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
@@ -222,13 +221,12 @@ const config: IntlayerConfig = {
     importMode: "dynamic",
     format: "vue-i18n",
   },
-  plugins: [
-    syncJSON({
+  content: [
+    {
       // vue-i18n 방언: {name}, {0}, "car | cars"
       format: "vue-i18n",
-      source: ({ locale }) => `./locales/${locale}.json`,
-      location: "locales",
-    }),
+      content: ({ locale }) => `./locales/${locale}.json`,
+    },
   ],
 };
 

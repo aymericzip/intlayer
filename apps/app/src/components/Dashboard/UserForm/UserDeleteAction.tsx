@@ -1,34 +1,37 @@
-import type { UserAPI } from '@intlayer/backend-contract/user';
 import { useDeleteUser, useGetUserById } from '@intlayer/design-system/api';
-import { Container } from '@intlayer/design-system/container';
-import { FormButton } from '@intlayer/design-system/form';
 import { Loader } from '@intlayer/design-system/loader';
-import { Modal } from '@intlayer/design-system/modal';
 import { App_Admin_Users_Path } from '@intlayer/design-system/routes';
 import { toast } from '@intlayer/design-system/toaster';
-import { Trash2, TriangleAlert } from 'lucide-react';
+import { UserX } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { ConfirmModal } from '#components/ConfirmModal/ConfirmModal';
+import { DangerZoneCard } from '#components/Dashboard/SettingsSectionLayout/SettingsCard';
+import { EmptyState } from '#components/EmptyState/EmptyState';
+import { PageError } from '#components/PageStates/PageStates';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate.ts';
 
+/** Danger zone of the admin user page: deletes the user after confirmation. */
 export const UserDeleteAction: FC<{ userId: string }> = ({ userId }) => {
   const navigate = useLocalizedNavigate();
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-
-  const { data: userResponse, isLoading, error } = useGetUserById(userId);
-
-  const deleteUserMutation = useDeleteUser();
-
-  const { errorMessages, deleteSection, successMessages } =
+  const {
+    data: userResponse,
+    isLoading,
+    error,
+    refetch,
+  } = useGetUserById(userId);
+  const { mutateAsync: deleteUser, isPending: isDeleting } = useDeleteUser();
+  const { errorMessages, deleteSection, successMessages, userNotFound } =
     useIntlayer('user-delete-action');
 
-  const user: UserAPI | undefined = userResponse?.data ?? undefined;
+  const user = userResponse?.data;
 
   const handleDeleteUser = async () => {
     if (!user) return;
 
     try {
-      await deleteUserMutation.mutateAsync(user.id);
+      await deleteUser(user.id);
 
       toast({
         title: successMessages.userDeleted.value,
@@ -36,10 +39,10 @@ export const UserDeleteAction: FC<{ userId: string }> = ({ userId }) => {
       });
 
       navigate({ to: App_Admin_Users_Path });
-    } catch (error) {
+    } catch (deletionError) {
       toast({
         title: errorMessages.deleteError.value,
-        description: (error as Error).message,
+        description: (deletionError as Error).message,
         variant: 'error',
       });
     } finally {
@@ -49,102 +52,39 @@ export const UserDeleteAction: FC<{ userId: string }> = ({ userId }) => {
 
   if (error) {
     return (
-      <div className="p-6 text-error">
-        {errorMessages.loadingError}:{' '}
-        {(error as Error)?.message ?? 'Unknown error'}
-      </div>
+      <PageError title={errorMessages.loadingError} onRetry={() => refetch()} />
     );
   }
 
   return (
-    <>
-      <Loader isLoading={isLoading}>
-        {user ? (
-          <Container
-            roundedSize="3xl"
-            padding="lg"
-            border
-            borderColor="error"
-            className="w-full"
+    <Loader isLoading={isLoading}>
+      {user ? (
+        <DangerZoneCard
+          title={deleteSection.title}
+          description={deleteSection.description}
+          buttonLabel={deleteSection.button.value}
+          buttonText={deleteSection.button}
+          onDelete={() => setIsDeleteModalOpen(true)}
+        >
+          <ConfirmModal
+            isOpen={isDeleteModalOpen}
+            onClose={() => setIsDeleteModalOpen(false)}
+            onConfirm={handleDeleteUser}
+            title={deleteSection.modalTitle}
+            description={deleteSection.modalDescription}
+            confirmLabel={deleteSection.confirmButton.value}
+            isDestructive
+            isLoading={isDeleting}
           >
-            <div className="flex items-start gap-6 px-4">
-              <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-error/10">
-                <TriangleAlert className="size-5 text-error" />
-              </div>
-              <div className="flex-1">
-                <h3 className="text-base font-medium text-error">
-                  {deleteSection.title}
-                </h3>
-                <p className="mt-1 text-sm text-neutral">
-                  {deleteSection.description}
-                </p>
-                <FormButton
-                  label={deleteSection.button.value}
-                  onClick={() => setIsDeleteModalOpen(true)}
-                  disabled={deleteUserMutation.isPending}
-                  Icon={Trash2}
-                  variant="outline"
-                  color="error"
-                  className="mt-4"
-                >
-                  {deleteSection.button}
-                </FormButton>
-              </div>
-            </div>
-          </Container>
-        ) : (
-          <div className="py-12 text-center">
-            <p className="text-neutral-500 dark:text-neutral-400">
-              User not found
+            <p className="text-sm">
+              {deleteSection.userToDelete}{' '}
+              <span className="font-semibold">{user.name}</span> ({user.email})
             </p>
-          </div>
-        )}
-      </Loader>
-
-      <Modal
-        isOpen={isDeleteModalOpen}
-        onClose={() => setIsDeleteModalOpen(false)}
-        title={deleteSection.modalTitle.value}
-        hasCloseButton
-        padding="md"
-        border
-        borderColor="neutral"
-      >
-        <div className="flex flex-col gap-8 px-3 pt-4">
-          <div className="flex items-start gap-3 rounded-lg px-4">
-            <TriangleAlert className="mt-0.5 size-5 shrink-0 text-red-600 dark:text-red-400" />
-            <div className="flex-1">
-              <p className="text-sm font-medium text-red-900 dark:text-red-100">
-                {deleteSection.modalWarning}
-              </p>
-              <p className="mt-1 text-sm text-red-700 dark:text-red-300">
-                {deleteSection.modalDescription}
-              </p>
-            </div>
-          </div>
-          <div className="flex justify-end gap-3">
-            <FormButton
-              label={deleteSection.cancelButton.value}
-              onClick={() => setIsDeleteModalOpen(false)}
-              disabled={deleteUserMutation.isPending}
-              variant="outline"
-              color="text"
-            >
-              {deleteSection.cancelButton}
-            </FormButton>
-            <FormButton
-              label={deleteSection.confirmButton.value}
-              onClick={handleDeleteUser}
-              isLoading={deleteUserMutation.isPending}
-              Icon={Trash2}
-              variant="outline"
-              color="error"
-            >
-              {deleteSection.confirmButton}
-            </FormButton>
-          </div>
-        </div>
-      </Modal>
-    </>
+          </ConfirmModal>
+        </DangerZoneCard>
+      ) : (
+        <EmptyState Icon={UserX} title={userNotFound} />
+      )}
+    </Loader>
   );
 };

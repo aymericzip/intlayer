@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-04
-updatedAt: 2026-12-12
+updatedAt: 2026-12-19
 priority: 10
 title: "React Router v7 i18n - Hướng dẫn đầy đủ để dịch ứng dụng của bạn"
 description: "Thiết lập Intlayer trong React Router v7: phân đoạn route bản địa hóa, loader và component đã dịch, hreflang và sitemap đa ngôn ngữ."
@@ -22,6 +22,9 @@ applicationTemplate: https://github.com/aymericzip/intlayer-react-router-v7-temp
 applicationShowcase: https://intlayer-react-router-v7.vercel.app
 youtubeVideo: https://www.youtube.com/watch?v=dS9L7uJeak4
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Dùng content rules thay vì `contentDir` và `compiler.output`"
   - version: 9.12.0
     date: 2026-12-11
     changes: "Dùng `localize` cho link và điều hướng đã bản địa hóa"
@@ -377,13 +380,10 @@ Thiết lập cấu hình định tuyến của bạn để sử dụng các tuy
 ```typescript fileName="app/routes.ts"
 import type { RouteConfig } from "@react-router/dev/routes";
 import { flatRoutes } from "@react-router/fs-routes";
-import { configuration } from "intlayer";
 
 const routes: RouteConfig = flatRoutes({
   // Bỏ qua các tệp khai báo nội dung để không bị coi là các tuyến đường
-  ignoredRouteFiles: configuration.content.fileExtensions.map(
-    (fileExtension) => `**/*${fileExtension}`
-  ),
+  ignoredRouteFiles: ["**/*.content.*"],
 });
 
 export default routes;
@@ -490,7 +490,7 @@ const pageContent = {
 export default pageContent;
 ```
 
-> Các khai báo nội dung của bạn có thể được định nghĩa ở bất kỳ đâu trong ứng dụng của bạn miễn là chúng được bao gồm trong thư mục `contentDir` (mặc định là `./app`). Và phải phù hợp với phần mở rộng của tệp khai báo nội dung (mặc định là `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}`).
+> Khai báo nội dung có thể được định nghĩa ở bất kỳ đâu trong ứng dụng: tất cả file `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` của dự án đều được đọc. Để giới hạn nơi tìm kiếm, hãy dùng [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md).
 
 > Có thể được đặt trong `app/routes/($locale)._index.content.ts` trong trường hợp sử dụng định tuyến dựa trên hệ thống tệp.
 
@@ -917,19 +917,9 @@ const config: IntlayerConfig = {
     enabled: true,
 
     /**
-     * Xác định đường dẫn các tệp đầu ra
-     */
-    output: ({ fileName, extension }) => `./${fileName}${extension}`,
-
-    /**
      * Cho biết các thành phần có nên được lưu sau khi chuyển đổi hay không. Bằng cách đó, trình biên dịch có thể được chạy chỉ một lần để chuyển đổi ứng dụng, sau đó có thể được gỡ bỏ.
      */
     saveComponents: false,
-
-    /**
-     * Tiền tố khóa từ điển
-     */
-    dictionaryKeyPrefix: "",
   },
 };
 

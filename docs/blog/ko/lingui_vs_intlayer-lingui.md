@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 8
 title: "Lingui vs @intlayer/lingui: 동일한 매크로, 다른 런타임"
 description: "React 앱이 Lingui 매크로를 유지한 채 @intlayer/lingui 어댑터로 제공됩니다. 컴포넌트 크기, 하이드레이션, 누출, 페이지별 JavaScript를 측정했습니다."
@@ -43,7 +43,7 @@ Lingui는 컴파일러와 런타임으로 구성됩니다. 소스 코드의 매�
 `@intlayer/lingui`는 매크로와 API 구조를 그대로 유지하면서 카탈로그 검색 과정을 대체합니다:
 
 1. **임포트 별칭 지정(Import Aliasing).** `@intlayer/lingui/plugin`의 `lingui()` 플러그인은 `vite-intlayer`를 래핑하고 `resolve.alias`를 추가하여 `@lingui/core` 및 `@lingui/react`가 `@intlayer/lingui`로 해석되도록 합니다. 기존 코드의 import 문은 수정할 필요가 없습니다.
-2. **단일 진실 공급원으로서의 카탈로그.** `syncJSON` 플러그인(`.po` 파일용 `syncPO` 포함)은 기존 카탈로그를 읽어 Intlayer 딕셔너리로 변환하며, CLI나 CMS에서 번역이 업데이트되면 다시 파일에 역반영합니다. `splitKeys: "key-prefix"` 설정을 통해 점으로 구분된 플랫 카탈로그(`footer.github`, `hero.title`)가 단일 244 KB 파일 대신 접두사별 소형 딕셔너리들로 분할됩니다.
+2. **카탈로그를 신뢰할 수 있는 소스로.** 콘텐츠 규칙이 기존 카탈로그를 읽어 Intlayer 딕셔너리로 바꾸고, CLI나 CMS가 번역을 업데이트하면 다시 씁니다. `splitKeys: "key-prefix"`를 쓰면 점으로 구분된 id의 평면 카탈로그(`footer.github`, `hero.title`)가 244 KB 파일 하나 대신 접두사별 작은 딕셔너리가 됩니다.
 3. **호출 위치별 바인딩.** Intlayer 최적화 패스는 각 파일에서 `_`, `t`, `<Trans>`에 전달된 ID들을 수집하여 해당 컴포넌트에 일치하는 딕셔너리만 전달합니다. `<Trans id="hero.title">`은 독립적으로 바인딩되며, `useLingui()`는 파일 내에서 사용된 모든 접두사에 바인딩됩니다. 점이 없는 ID(해시된 ID, `mockBanner` 등)는 Lingui의 단일 `messages` 폴백 딕셔너리를 참조합니다.
 
 ```tsx fileName="src/components/Hero.tsx"
@@ -97,7 +97,7 @@ const Hero = () => {
 | `i18n.activate(locale)`                                   | ✅ 유지                                                                                                         |
 | `i18n.load(locale, messages)` / `loadAndActivate()`       | ⚠️ **런타임 폴백**으로 수용. 컴파일된 딕셔너리가 우선하며 개발 경고로 코드 제거 권장                            |
 | `setupI18n({ messages, missing })`                        | ⚠️ `messages`는 폴백으로 병합되며 `missing`은 무시됨                                                            |
-| `lingui extract` / `lingui compile`                       | ✅ 기존 워크플로우 유지. 추출된 카탈로그를 `syncPO` / `syncJSON`에 연결                                         |
+| `lingui extract` / `lingui compile`                       | ✅ 워크플로는 그대로입니다. 추출된 카탈로그에 콘텐츠 규칙을 연결하세요                                          |
 | `I18nProvider`의 `defaultComponent`                       | ⚠️ 컨텍스트에 저장되나 렌더링 시 적용되지 않음                                                                  |
 | Next.js                                                   | ❌ 본 플러그인은 `vite-intlayer`를 래핑함. Vite, TanStack Start 및 React Router 전용                            |
 
@@ -164,7 +164,7 @@ Lingui는 컴파일된 모든 카탈로그를 초기에 가져오는 정적 구�
 
 ```bash
 .
-├── intlayer.config.ts                   # syncJSON({ splitKeys: "key-prefix" })
+├── intlayer.config.ts                   # content: { format: "lingui", splitKeys: "key-prefix" }
 ├── .intlayer/                           # 생성됨: 언어별, ID 접두사별 딕셔너리
 └── src
     ├── locales
@@ -197,7 +197,7 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-이 명령어는 Lingui를 감지하고 `lingui.config.ts`를 분석하여 `syncPO`(`.po` 카탈로그) 또는 `syncJSON`(JSON 카탈로그)을 선택하며, `intlayer`, `react-intlayer`, `@intlayer/lingui` 및 해당 동기화 플러그인을 설치합니다. 또한 `vite.config.ts`의 `@lingui/vite-plugin`을 어댑터 플러그인으로 자동 교체합니다. `@lingui/core`, `@lingui/react` 및 매크로 플러그인은 그대로 유지하십시오. 매크로는 계속 컴파일되며 어댑터는 Lingui의 타입을 재활용합니다.
+이 명령은 Lingui를 감지하고, `lingui.config.ts`를 읽어 콘텐츠 규칙이 `.po` 또는 JSON 카탈로그를 가리키게 하며, `intlayer`, `react-intlayer`, `@intlayer/lingui`를 설치하고, 사용 중이라면 `vite.config.ts`의 `@lingui/vite-plugin`을 어댑터 플러그인으로 교체합니다. `@lingui/core`, `@lingui/react`와 매크로 플러그인은 설치된 상태로 두세요: 매크로는 계속 컴파일되고, 어댑터는 Lingui의 타입을 사용합니다.
 
 </Step>
 <Step number={2} title="카탈로그와 Intlayer 연결">
@@ -206,7 +206,6 @@ JSON 카탈로그의 경우 (`lingui.config.ts`에서 `format: "minimal"`):
 
 ```ts fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
@@ -217,22 +216,22 @@ const config: IntlayerConfig = {
     importMode: "dynamic",
     format: "icu",
   },
-  plugins: [
-    syncJSON({
-      format: "icu",
-      source: ({ locale, key }) => `./src/locales/${locale}/${key}.json`,
+  content: [
+    {
+      format: "lingui",
+      content: ({ locale, key }) => `./src/locales/${locale}/${key}.json`,
       // 점으로 구분된 ID를 첫 번째 세그먼트별로 그룹화: `footer.github` → 딕셔너리 `footer`
       splitKeys: "key-prefix",
-    }),
+    },
   ],
 };
 
 export default config;
 ```
 
-`.po` 카탈로그의 경우, `syncJSON` 대신 `@intlayer/sync-po-plugin`의 `syncPO`를 사용하고 `.po` 확장자가 포함된 동일한 `source` 패턴을 지정합니다. 자세한 내용은 [Sync PO 플러그인 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/plugins/sync-po.md)를 참조하십시오.
+`.po` 카탈로그에는 확장자만 `.po`로 바꾼 같은 `content` 패턴을 쓰세요. [콘텐츠 규칙](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)을 참고하세요.
 
-- [Sync PO 플러그인 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/plugins/sync-po.md)
+- [콘텐츠 규칙](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)
 
 `splitKeys: "key-prefix"` 설정이 바로 컴포넌트 크기를 획기적으로 줄여주는 핵심 요소입니다. 카탈로그 원본 파일은 플랫 구조를 유지하며, 분할은 자동 생성된 딕셔너리에만 적용되고, 역방향 동기화를 통해 키들이 안전하게 다시 통합됩니다.
 

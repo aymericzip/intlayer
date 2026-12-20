@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-11
+updatedAt: 2026-12-19
 priority: 7
 title: "الترحيل من ngx-translate إلى Intlayer"
 description: "رحّل تطبيق Angular من ngx-translate إلى Intlayer خطوة بخطوة. تستمر أنبوب translate وتوجيه translate وTranslateService في العمل مع compat adapter ‏@intlayer/ngx-translate."
@@ -17,6 +17,9 @@ slugs:
   - migration
   - ngx-translate
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "قراءة ملفات الرسائل عبر قاعدة محتوى بدلًا من إضافة `syncJSON` / `syncPO`"
   - version: 9.12.0
     date: 2026-12-11
     changes: "استبدال أداة البناء esbuild المخصصة بأدوات البناء angular-intlayer"
@@ -94,9 +97,9 @@ bunx intlayer init --interactive
 
 يكتشف الأمر `@ngx-translate/core` ويربط Intlayer خلفها، دون تغيير مكوناتك:
 
-- يثبّت Intlayer والمحول `@intlayer/ngx-translate` وإضافة `syncJSON`
+- يثبّت Intlayer ومحوّل `@intlayer/ngx-translate`
 - ينقل `@ngx-translate/core` إلى `devDependencies`، لأن المحول يأخذ مكانها في الـ bundle
-- ينشئ `intlayer.config.ts` مع إضافة `syncJSON` التي تشير إلى ملفات الرسائل الموجودة لديك
+- ينشئ `intlayer.config.ts` مع [قاعدة محتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md) تشير إلى ملفات رسائلك الحالية
 - يوجّه الأهداف `build` و`serve` و`test` في `angular.json` إلى أدوات البناء الخاصة بـ Intlayer، مع إضافة ngx-translate
 - لا يغيّر مساراتك ولا الـ providers ولا الـ layouts
 
@@ -116,19 +119,19 @@ bunx intlayer init --interactive
 ثبّت حزم Intlayer ومحول التوافق:
 
 ```bash packageManager="npm"
-npm install intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
+npm install intlayer angular-intlayer @intlayer/ngx-translate
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
+pnpm add intlayer angular-intlayer @intlayer/ngx-translate
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
+yarn add intlayer angular-intlayer @intlayer/ngx-translate
 ```
 
 ```bash packageManager="bun"
-bun add intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
+bun add intlayer angular-intlayer @intlayer/ngx-translate
 ```
 
 > أبقِ `@ngx-translate/core` مثبّتًا: فهو يوفر أنواع TypeScript. يمكن إزالة `@ngx-translate/http-loader`.
@@ -136,24 +139,23 @@ bun add intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-pl
 </Step>
 <Step number={3} title="إعداد Intlayer">
 
-وجّه إضافة `syncJSON` إلى ملفات الترجمة الحالية. مع ملف واحد لكل namespace ‏(`src/i18n/en/home.json`)، يصبح كل ملف قاموسًا:
+وجّه قاعدة محتوى إلى ملفات الترجمة الحالية. مع ملف واحد لكل namespace (`src/i18n/en/home.json`)، يصبح كل ملف قاموسًا:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncJSON({
+  content: [
+    {
       // matches ngx-translate placeholder syntax: {{name}}
       format: "i18next",
       // ./src/i18n/en/home.json → dictionary `home`
-      source: ({ key, locale }) => `./src/i18n/${locale}/${key}.json`,
-    }),
+      content: ({ key, locale }) => `./src/i18n/${locale}/${key}.json`,
+    },
   ],
 };
 
@@ -407,6 +409,6 @@ bun x intlayer fill
 ## Go Further
 
 - [ngx-translate compat adapter](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compat/ngx-translate.md)
-- [إضافة sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/plugins/sync-json.md)
+- [قواعد المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md)
 - [Intlayer مع Angular](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_angular_21.md)
 - [المحرر المرئي لـ Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md)

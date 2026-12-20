@@ -17,7 +17,7 @@ import type { IntlayerConfig } from '@intlayer/types/config';
 /**
  * Options the loader accepts. Turbopack serialises loader options to JSON, so
  * every field has to stay a plain JSON value — the Intlayer configuration
- * itself (which carries functions, e.g. `compiler.output`) is therefore loaded
+ * itself (which carries functions, e.g. the `content` rules) is therefore loaded
  * by the loader rather than handed to it.
  */
 export type IntlayerExtractorLoaderOptions = {

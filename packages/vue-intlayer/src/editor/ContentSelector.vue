@@ -1,5 +1,5 @@
 <script lang="ts">
-import { isEnabled } from '@intlayer/editor/isEnabled';
+import { isEnabled } from '@intlayer/core/editor';
 import { defineComponent, h } from 'vue';
 
 export default defineComponent({

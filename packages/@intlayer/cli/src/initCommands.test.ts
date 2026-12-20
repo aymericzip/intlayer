@@ -10,6 +10,9 @@ const initSkillsMock = vi.hoisted(() => vi.fn());
 const initMCPMock = vi.hoisted(() => vi.fn());
 const initInfraMock = vi.hoisted(() => vi.fn());
 const initChromeExtensionMock = vi.hoisted(() => vi.fn());
+const initAnalyticsMock = vi.hoisted(() => vi.fn());
+const initEditorMock = vi.hoisted(() => vi.fn());
+const initDatabaseMock = vi.hoisted(() => vi.fn());
 
 vi.mock('./init', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./init')>()),
@@ -39,6 +42,21 @@ vi.mock('./initChromeExtension', async (importOriginal) => ({
   initChromeExtension: initChromeExtensionMock,
 }));
 
+vi.mock('./initAnalytics', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./initAnalytics')>()),
+  initAnalytics: initAnalyticsMock,
+}));
+
+vi.mock('./initEditor', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./initEditor')>()),
+  initEditor: initEditorMock,
+}));
+
+vi.mock('./initDatabase', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./initDatabase')>()),
+  initDatabase: initDatabaseMock,
+}));
+
 const ORIGINAL_ARGV = [...process.argv];
 
 /** Runs the CLI with the given arguments and waits for the async action. */
@@ -56,6 +74,9 @@ const runCli = async (args: string[]): Promise<Command> => {
       initMCPMock,
       initInfraMock,
       initChromeExtensionMock,
+      initAnalyticsMock,
+      initEditorMock,
+      initDatabaseMock,
     ].flatMap((mock) => mock.mock.calls);
     expect(calls.length).toBeGreaterThan(0);
   });
@@ -160,6 +181,30 @@ describe('intlayer init subcommands', () => {
     await runCli(['init', 'cms']);
 
     expect(initCmsMock).toHaveBeenCalledOnce();
+  });
+
+  it('installs the analytics package at the CLI version', async () => {
+    await runCli(['init', 'analytics', '--project-root', 'app']);
+
+    expect(initAnalyticsMock).toHaveBeenCalledWith('app', {
+      intlayerVersion: expect.any(String),
+    });
+  });
+
+  it('sets up the visual editor at the CLI version', async () => {
+    await runCli(['init', 'editor', '--project-root', 'app']);
+
+    expect(initEditorMock).toHaveBeenCalledWith('app', {
+      intlayerVersion: expect.any(String),
+    });
+  });
+
+  it('installs the database packages at the CLI version', async () => {
+    await runCli(['init', 'database', '--project-root', 'app']);
+
+    expect(initDatabaseMock).toHaveBeenCalledWith('app', {
+      intlayerVersion: expect.any(String),
+    });
   });
 
   it('runs the repository setup', async () => {

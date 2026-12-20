@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-10-08
+updatedAt: 2026-12-19
 priority: 5
 title: "intlayer extract：从组件中提取文本"
 description: 了解如何将组件中的字符串提取到靠近组件的 .content 文件中。
@@ -58,6 +58,10 @@ bun x intlayer extract
 
   > 示例：`npx intlayer extract --declaration-only`
 
+- **`--check`**：不写入任何内容；当文本在其字典中缺失，或在 `compiler.saveComponents` 下仍留在组件中时，以退出码 1 结束。适用于 CI。
+
+  > 示例：`npx intlayer extract --check`
+
 **配置选项：**
 
 - **`--base-dir`**：指定项目的基目录。
@@ -65,10 +69,3 @@ bun x intlayer extract
 - **`--env-file`**：提供自定义的环境文件。
 - **`--verbose`**：启用详细日志。
 - **`--ci`**：在 monorepo 的每个 Intlayer 项目中执行该命令（在项目目录内运行时仅处理当前项目）。可通过 `INTLAYER_PROJECT_CREDENTIALS`（将项目路径映射到 `{ "clientId", "clientSecret" }` 的 JSON 对象）为每个项目注入凭据。
-
-**必需的插件：**
-
-extract 命令在 TypeScript / JSX 文件上无需额外插件即可运行。但是，对于 Vue 和 Svelte 项目，需要安装以下插件：
-
-- **`@intlayer/vue-compiler`**：用于 Vue 文件。
-- **`@intlayer/svelte-compiler`**：用于 Svelte 文件。

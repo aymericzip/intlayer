@@ -73,6 +73,10 @@ const MOVED_PATHS = new Map<string, string>([
     '/doc/environment/nextjs/next-with-Page-Router',
     '/doc/environment/nextjs/next-with-page-router',
   ],
+  ['/doc/concept/cli/debug', '/frequent-questions/unknown-command'],
+  // The `intlayer-cli` wrapper package was removed in favour of `@intlayer/cli`.
+  ['/doc/packages/intlayer-cli', '/doc/packages/@intlayer/cli/exports'],
+  ['/doc/packages/intlayer-cli/exports', '/doc/packages/@intlayer/cli/exports'],
   ['/blog/i18n-meaning', '/blog/what-is-internationalization'],
   // Same intent as the blog guides: Intlayer layered on top of the library.
   ['/doc/next-intl', '/blog/intlayer-with-next-intl'],

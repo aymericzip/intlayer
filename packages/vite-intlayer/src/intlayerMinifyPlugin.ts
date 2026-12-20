@@ -347,6 +347,11 @@ export const intlayerMinify = (
           content: parsedDict.content,
           // Kept for `{ metadataOnly: true }` reads.
           ...(metadata !== undefined && { metadata }),
+          // Written under `liveSync.enabled` only: compared with the live
+          // revision so that only the dictionaries changed since the build load
+          ...(typeof parsedDict.revision === 'string' && {
+            revision: parsedDict.revision,
+          }),
         }),
         map: null,
       };

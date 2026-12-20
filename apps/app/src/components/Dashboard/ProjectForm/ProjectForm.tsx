@@ -1,6 +1,4 @@
-import type { GetUsersResult } from '@intlayer/backend-contract/user';
-import { useGetUsers, useSession } from '@intlayer/design-system/api';
-import { Avatar } from '@intlayer/design-system/avatar';
+import { useSession } from '@intlayer/design-system/api';
 import { Container } from '@intlayer/design-system/container';
 import {
   GitBranch,
@@ -13,6 +11,7 @@ import {
 } from 'lucide-react';
 import { type FC, Suspense, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { MemberAvatars } from '../Members/MemberAvatars';
 import {
   DangerZoneCard,
   type SettingsSection,
@@ -63,44 +62,12 @@ export const ProjectFormContent: FC = () => {
   } = useIntlayer('project-form');
   const { sections: sectionLabels } = useIntlayer('settings-section-layout');
 
-  const { data: usersData, isPending: isLoadingUsers } = useGetUsers(
-    {
-      ids: session?.project?.membersIds.map(String) ?? [],
-    },
-    {
-      enabled: !!session?.project?.membersIds.length,
-    }
-  );
-
-  const users = (usersData as GetUsersResult | undefined)?.data ?? [];
-  const displayedUsers = users.slice(0, 5);
-  const remainingCount = users.length - displayedUsers.length;
-
   if (project) {
     const nameAndUsers = (
       <div className="flex flex-col gap-3">
         <h3 className="text-2xl font-bold">{project.name}</h3>
 
-        {project.membersIds.length > 0 && (
-          <div className="flex flex-row items-center gap-1">
-            <div className="flex flex-row -space-x-2">
-              {displayedUsers.map((user) => (
-                <Avatar
-                  key={String(user.id)}
-                  src={user.image ?? undefined}
-                  fullname={user.name}
-                  size="sm"
-                  isLoading={isLoadingUsers}
-                />
-              ))}
-            </div>
-            {remainingCount > 0 && (
-              <span className="ms-1 text-xs text-neutral">
-                +{remainingCount}
-              </span>
-            )}
-          </div>
-        )}
+        <MemberAvatars membersIds={project.membersIds} />
       </div>
     );
 
@@ -209,7 +176,7 @@ export const ProjectFormContent: FC = () => {
           <>
             {isProjectAdmin && !project.repository && (
               <SettingsCard>
-                <GitImportPrompt mode="connect" />
+                <GitImportPrompt />
               </SettingsCard>
             )}
             <SettingsCard>

@@ -20,9 +20,10 @@ const traverse = (
 
 /**
  * Comment syntax valid on a line: `{/* … *\/}` among JSX children, `// …`
- * anywhere else (statements, expressions, between JSX attributes).
+ * in scripts (statements, expressions, between JSX attributes), `<!-- … -->`
+ * in markup, `/* … *\/` inside a template expression, `//- …` in Pug.
  */
-export type CommentStyle = 'jsx' | 'js';
+export type CommentStyle = 'jsx' | 'js' | 'html' | 'block' | 'pug';
 
 /** A hardcoded string the extractor would move to a dictionary. */
 export type ExtractableContent = {
@@ -117,7 +118,7 @@ export const detectExtractableContent = (
   try {
     ast = parse(fileCode, {
       sourceType: 'module',
-      plugins: getParserPlugins(filePath),
+      plugins: getParserPlugins(filePath, fileCode),
       errorRecovery: true,
     });
   } catch {
@@ -128,11 +129,7 @@ export const detectExtractableContent = (
     ast,
     fileCode,
     new Set<string>(),
-    extractDictionaryKey(
-      filePath,
-      fileCode,
-      configuration.compiler?.dictionaryKeyPrefix
-    ),
+    extractDictionaryKey(filePath, fileCode, configuration),
     configuration,
     filePath,
     unmergedDictionaries

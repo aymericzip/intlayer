@@ -22,7 +22,6 @@ import type {
   AudienceRange,
   AudienceStats,
   ContentStatRow,
-  ExperimentResult,
   LiveVisitorFlow,
   PageFlow,
   IncomingAnalyticsEvent,
@@ -58,6 +57,8 @@ export type IngestAnalyticsBody = {
    */
   clientId?: string;
   sessionId: string;
+  /** Flag visitor id, sent with experiment activity. */
+  visitorId?: string;
   sdkVersion: string;
   events: IncomingAnalyticsEvent[];
 };
@@ -65,7 +66,6 @@ export type IngestAnalyticsResult = ResponseData<{ accepted: number }>;
 
 export type GetAnalyticsOverviewResult = ResponseData<AnalyticsOverviewRow[]>;
 export type GetContentStatsResult = ResponseData<ContentStatRow[]>;
-export type GetExperimentResultsResult = ResponseData<ExperimentResult>;
 export type GetAudienceResult = ResponseData<AudienceStats>;
 export type GetPageMetadataResult = ResponseData<PageMetadata>;
 
@@ -89,7 +89,7 @@ export const ingestAnalyticsEvents = async (
   request: FastifyRequest<{ Body: IngestAnalyticsBody }>,
   reply: FastifyReply
 ): Promise<void> => {
-  const { token, clientId, sessionId, events } = request.body ?? {};
+  const { token, clientId, sessionId, visitorId, events } = request.body ?? {};
 
   if (isBotRequest(request)) {
     // Silently accept — never tell a crawler its events were discarded.
@@ -132,6 +132,7 @@ export const ingestAnalyticsEvents = async (
     const boundedEvents = events.slice(0, MAX_EVENTS_PER_BATCH);
     await analyticsService.ingestEvents(projectId, boundedEvents, {
       sessionId,
+      visitorId,
       ...resolveRequestGeo(request),
     });
 
@@ -196,35 +197,6 @@ export const getContentStats = async (
       new Types.ObjectId(String(project.id))
     );
     return reply.status(200).send(formatResponse<ContentStatRow[]>({ data }));
-  } catch (error) {
-    return ErrorHandler.handleAppErrorResponse(reply, error as AppError);
-  }
-};
-
-/**
- * Authenticated — A/B experiment results for the active project.
- */
-export const getExperimentResults = async (
-  request: FastifyRequest<{ Params: { experimentKey: string } }>,
-  reply: FastifyReply
-): Promise<void> => {
-  const { project } = request.session ?? {};
-  const { experimentKey } = request.params;
-
-  if (!project) {
-    return ErrorHandler.handleGenericErrorResponse(reply, 'PROJECT_NOT_FOUND');
-  }
-
-  if (!canReadAnalytics(request)) {
-    return ErrorHandler.handleGenericErrorResponse(reply, 'PERMISSION_DENIED');
-  }
-
-  try {
-    const data = await analyticsService.getExperimentResults(
-      new Types.ObjectId(String(project.id)),
-      experimentKey
-    );
-    return reply.status(200).send(formatResponse<ExperimentResult>({ data }));
   } catch (error) {
     return ErrorHandler.handleAppErrorResponse(reply, error as AppError);
   }

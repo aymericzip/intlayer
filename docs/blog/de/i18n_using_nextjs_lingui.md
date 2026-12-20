@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 9
 title: "Next.js 16 i18n mit Lingui: App Router Setup-Anleitung"
 description: "Richten Sie Lingui im Next.js 16 App Router ein: Server Components, SWC-Makros, Proxy-Routing, generateMetadata, hreflang, Sitemap und robots.txt mit Benchmark-Daten."
@@ -1066,7 +1066,7 @@ Wie die Benchmark-Tabelle zeigt, reduziert der Adapter die Runtime, aber unter N
 Lingui extrahiert Nachrichten, aber das manuelle Ausfüllen von Dutzenden von Katalogen nimmt die meiste Zeit in Anspruch. Intlayer ist **kostenlos** und **Open Source**, und seine Tools arbeiten Hand in Hand mit Lingui:
 
 - **Übersetzen mit KI** unter Verwendung Ihres eigenen API-Schlüssels und Anbieters. Siehe [Auto-Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/autoFill.md) und das [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/cli/index.md).
-- **Behalten Sie Ihre PO-Dateien** als zentrale Quelle mit dem [Sync PO Plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/plugins/sync-po.md).
+- **Behalten Sie Ihre PO-Dateien** als Source of Truth mit den [Inhaltsregeln](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/content_rules.md).
 - **Testen Sie fehlende Übersetzungen** in CI. Siehe [Übersetzungen testen](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/testing.md).
 - **Auditieren Sie Ihre bereitgestellte Website** auf fehlende `hreflang`-Tags, falsche Canonicals und Locale-Leaks mit dem [Scan-Befehl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/cli/scan.md).
 

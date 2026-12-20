@@ -14,7 +14,7 @@ const diskState = vi.hoisted(() => ({
   dictionaries: {} as Record<string, Dictionary>,
 }));
 
-vi.mock('@intlayer/dictionaries-entry', () => ({
+vi.mock('@intlayer/entry', () => ({
   getDictionaries: () => diskState.dictionaries,
 }));
 
@@ -27,6 +27,7 @@ const config = {
   build: { optimize: true, purge: false, minify: false, importMode: 'dynamic' },
   dictionary: {},
   editor: { enabled: false },
+  liveSync: { enabled: false },
   log: { mode: 'disabled' },
   system: {
     baseDir: BASE_DIR,

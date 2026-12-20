@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-02-09
-updatedAt: 2026-11-03
+updatedAt: 2026-12-18
 priority: 6
 title: "כישורי סוכן Intlayer עבור סוכני קידוד AI (Agent Skills)"
 description: "העניקו לסוכן הקידוד שלכם מבוסס AI כישורי Intlayer: מדריכי הגדרה לתוכן, מטא-דאטה, מפות אתר ו-server actions שהוא יכול לבצע בפרויקט שלכם."
@@ -116,6 +116,14 @@ npx skills add aymericzip/intlayer-skills
 
 - מפשט את תהליך העבודה של הסוכן על ידי הפעלת חילוץ תוכן אוטומטי, ומאפשר לו לכתוב מחרוזות הניתנות לתרגום ישירות בקוד שלכם ללא צורך בקובצי מילון ידניים.
 
+**intlayer-bundle-optimization**
+
+- מלמד את הסוכן להקטין את גודל הבאנדל על ידי הסרת שדות שאינם בשימוש מהמילונים באמצעות `build.purge`, קיצור המפתחות באמצעות `build.minify` ובחירת אופן טעינת המילונים באמצעות `importMode`.
+
+**intlayer-dynamic-dictionaries**
+
+- מלמד את הסוכן לקבץ כמה קובצי תוכן תחת מפתח מילון אחד ולהשתמש ב־`useIntlayer` כדי לבחור פריט מאוסף באמצעות `item` או וריאנט של התוכן באמצעות `variant`.
+
 **intlayer-lit**
 
 - מלמד את הסוכן לתרגם רכיבי אינטרנט של Lit באמצעות ה-ReactiveControllers מסוג `useIntlayer` ו-`useLocale`.
@@ -143,3 +151,15 @@ npx skills add aymericzip/intlayer-skills
 **intlayer-compat**
 
 - מנחה את הסוכן בתהליך הגירה מ-i18next, react-i18next, next-intl, next-i18next, react-intl, vue-i18n או Lingui באמצעות מתאמי תאימות (compat adapters) ששומרים על ה-API המקורי, כך שאין צורך לשכתב קריאות תרגום.
+
+**intlayer-database**
+
+- מלמד את הסוכן להגדיר טבלאות רב־לשוניות באמצעות Zod, לקרוא ולכתוב נתונים באמצעות `@intlayer/db`, לתרגם אותם בעזרת Auto Fill ולאפשר למשתמשים לערוך את הרשומות שלהם בדפדפן.
+
+**intlayer-analytics**
+
+- מלמד את הסוכן למדוד צפיות בדפים ואת התוכן המוצג באמצעות `@intlayer/analytics`, להריץ מבחני A/B על וריאנטים של תוכן עם `useTracker` ולקרוא את התוצאות לכל וריאנט.
+
+**intlayer-feature-flags**
+
+- מלמד את הסוכן להגדיר דגלי תכונות עם טיפוסים ב־`intlayer.config.ts`, לקרוא את הערכים שלהם בכל פריימוורק באמצעות `useFlag` או `getFlag` ולשנות אותם מה־CMS דרך Live Sync בלי להריץ שוב את ה־build.

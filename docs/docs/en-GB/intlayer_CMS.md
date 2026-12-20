@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer CMS: Externalise Your Multilingual Content"
 description: Externalise your content into the Intlayer CMS to delegate the management of your content to your team.
@@ -89,6 +89,36 @@ For integration with Vite + React, refer to the [setup guide](https://github.com
 
 - [Vite + React i18n - Complete guide to translate your app](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_with_vite+react.md)
 
+## Install the editor and analytics packages
+
+The CMS needs two packages in your application to work fully:
+
+- **`@intlayer/editor`** lets the CMS open your application in its visual editor, so you edit the content directly on your pages.
+- **`@intlayer/analytics`** records which content and which variant your visitors see. It feeds the audience reports and the A/B tests of the CMS.
+
+Both are optional dependencies of the framework packages (`react-intlayer`, `vue-intlayer`…), so they are often already installed. Install them explicitly if your package manager skips optional dependencies (`npm install --omit=optional`, for example):
+
+```bash packageManager="npm"
+npm install @intlayer/editor @intlayer/analytics
+```
+
+```bash packageManager="yarn"
+yarn add @intlayer/editor @intlayer/analytics
+```
+
+```bash packageManager="pnpm"
+pnpm add @intlayer/editor @intlayer/analytics
+```
+
+```bash packageManager="bun"
+bun add @intlayer/editor @intlayer/analytics
+```
+
+Then set `editor.enabled` to `true` in your configuration, as shown below. Analytics starts on its own once the package is installed and `auth.clientId` is set.
+
+- [Intlayer Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/analytics.md)
+- [A/B Testing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/ab_testing.md)
+
 ## Configuration
 
 Run the following command to login to the Intlayer CMS:
@@ -118,7 +148,7 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   // ... other configuration settings
-  editor: {
+  auth: {
     /**
      * Required
      *
@@ -138,7 +168,17 @@ const config: IntlayerConfig = {
      */
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
-
+  },
+  editor: {
+    /**
+     * Required to edit your application from the CMS
+     *
+     * Lets the CMS visual editor interact with your application.
+     * Default: `false`.
+     */
+    enabled: true,
+  },
+  cms: {
     /**
      * Optional
      *
@@ -147,7 +187,7 @@ const config: IntlayerConfig = {
      * The URL of the Intlayer CMS.
      * By default, it is set to https://intlayer.org
      */
-    cmsURL: process.env.INTLAYER_CMS_URL,
+    url: process.env.INTLAYER_CMS_URL,
 
     /**
      * Optional
@@ -307,9 +347,11 @@ If you prefer not to rely on the build-time configuration, pass the credentials 
 import { createIntlayerCMS } from "@intlayer/api";
 
 export const cmsAuthenticator = createIntlayerCMS({
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+  },
+  cms: {
     // Optional, for self-hosted backends:
     // backendURL: process.env.INTLAYER_BACKEND_URL,
   },
@@ -434,12 +476,14 @@ If you encounter any issues with the CMS, check the following:
 
 - The application is running.
 
-- The [`editor`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/configuration.md#editor-configuration) configuration is correctly set in your Intlayer configuration file.
+- The [`auth`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/configuration.md#auth-configuration) configuration is correctly set in your Intlayer configuration file.
   - Required fields:
-    - The application URL should match the one you set in the editor configuration (`applicationURL`).
+    - The application URL should match the one you set in the configuration (`auth.applicationURL`).
     - The CMS URL
 
 - Ensure that the project configuration was pushed to the Intlayer CMS.
+
+- The `@intlayer/editor` package is installed in your application and `editor.enabled` is `true`.
 
 - The visual editor uses an iframe to display your website. Ensure that the Content Security Policy (CSP) of your website allows the CMS URL as `frame-ancestors` ('https://app.intlayer.org' by default). Check the editor console for any errors.
 

@@ -1,5 +1,5 @@
 import { internationalization } from '@intlayer/config/built';
-import { getDictionaries } from '@intlayer/dictionaries-entry';
+import { getDictionaries } from '@intlayer/entry';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import type { LocalesValues } from '@intlayer/types/module_augmentation';
 import { setupDevtoolsPlugin } from '@vue/devtools-api';

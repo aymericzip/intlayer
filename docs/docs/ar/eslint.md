@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-11-22
+updatedAt: 2026-12-19
 priority: 6
 title: إضافة ESLint | قواعد الفحص (Lint) لـ Intlayer
 description: "اكتشف النصوص الثابتة، والاستدعاءات الديناميكية التي لا يستطيع مترجم Intlayer تحسينها، والمحتوى غير المستخدم باستخدام eslint-plugin-intlayer لـ ESLint وoxlint."
@@ -8,6 +8,7 @@ keywords:
   - Intlayer
   - ESLint
   - oxlint
+  - bun lint
   - الفحص
   - i18n
   - التدويل
@@ -23,6 +24,9 @@ slugs:
   - doc
   - eslint
 history:
+  - version: 10.0.0
+    date: 2026-12-18
+    changes: "تبلّغ no-dynamic-field-access عن الحقول المتداخلة وتقترح select()"
   - version: 9.8.5
     date: 2026-11-22
     changes: "إضافة القاعدة no-node-as-string"
@@ -61,11 +65,11 @@ yarn add --dev eslint-plugin-intlayer
 bun add --dev eslint-plugin-intlayer
 ```
 
-تتطلب الإصدار 9 من ESLint أو أحدث (flat config). ESLint 10 مدعوم.
+تتطلب الإصدار 9 من ESLint أو أحدث (flat config). ESLint 10 مدعوم. يتطلب `bun lint` الإصدار 1.5 من Bun أو أحدث.
 
 ## الاستخدام
 
-تعمل الإضافة في كل من ESLint و [oxlint](https://oxc.rs)، بنفس القواعد ونفس الخيارات.
+تعمل الإضافة في ESLint و[oxlint](https://oxc.rs) و[`bun lint`](https://bun.com/docs/lint)، بنفس القواعد ونفس الخيارات.
 
 <Tabs defaultTab="eslint">
   <Tab label="ESLint" value="eslint">
@@ -113,7 +117,35 @@ export default [
 
 تنبيهان: لا يزال دعم إضافات JS في oxlint تجريبيًا (alpha)، كما أن oxlint لا يدعم المحللات المخصصة (custom parsers)، وبالتالي لا يتم فحص ملفات `.vue` و `.svelte` و `.astro` وقوالب Angular هناك. قم بتشغيل oxlint على ملفات JS/TS/JSX واحتفظ بـ ESLint للباقي.
 
-تم استبعاد `no-unused-content` أعلاه عمدًا: فهي تحتاج إلى دليل العمل ومسار الملف المفحوص من سياق القاعدة، وهو ما لا يضمنه جسر إضافات JS التجريبي. قم بتشغيلها تحت ESLint.
+تم استبعاد `no-unused-content` أعلاه عمدًا: فهي تحتاج إلى دليل العمل ومسار الملف المفحوص من سياق القاعدة، وهو ما لا يضمنه جسر إضافات JS التجريبي. قم بتشغيلها تحت ESLint أو `bun lint`.
+
+  </Tab>
+  <Tab label="bun lint" value="bun">
+
+يقرأ `bun lint` ملف `.oxlintrc.json` نفسه الذي يقرأه oxlint. تعمل جميع القواعد هناك، بما فيها `no-unused-content`:
+
+```json fileName=".oxlintrc.json"
+{
+  "jsPlugins": ["eslint-plugin-intlayer"],
+  "rules": {
+    "intlayer/no-raw-text": "warn",
+    "intlayer/static-dictionary-key": "error",
+    "intlayer/no-dynamic-field-access": "error",
+    "intlayer/enforce-adapter-import": "warn",
+    "intlayer/no-node-as-string": "warn",
+    "intlayer/no-unused-content": "warn"
+  }
+}
+```
+
+```bash
+bun lint
+bun lint --fix
+```
+
+إذا كان مشروعك يحتوي بالفعل على `eslint.config.mjs`، فإن `bun lint` يشغّله كما هو، بما في ذلك الـ parsers، لذا تُفحص أيضًا الملفات التي يقرأها parser مخصص (`.vue` مع `vue-eslint-parser`، …). راجع أطر العمل. عند وجود الملفين معًا، اختر أحدهما باستخدام `--flavor=eslint` أو `--flavor=oxlint`.
+
+إذا كان `package.json` يحتوي على سكربت `lint`، فإن `bun lint` يشغّل هذا السكربت بدلًا من ذلك. اجعل السكربت `bun lint`، أو مرّر `--no-script`.
 
   </Tab>
 </Tabs>
@@ -204,12 +236,16 @@ getTranslations({ namespace: "home" });
 
 تتطلب أن يكون الحقل الذي تقرأه من القاموس معروفًا بشكل ثابت.
 
-يقوم المترجم بإزالة الحقول التي لا يرى أنها مستخدمة. الوصول الديناميكي غير مرئي بالنسبة له، وبالتالي قد تُرجع القراءة `undefined` أثناء التشغيل.
+لا يستطيع المترجم معرفة المفتاح الذي يقرؤه الوصول الديناميكي، لذلك يُبقي الفرع بأكمله في الـ bundle ويترك مفاتيحه دون تصغير. يتم الإبلاغ عن هذا الوصول مهما كان عمقه.
 
 ```typescript
 // ✗ تم الإبلاغ عنه
 const content = useIntlayer("home");
 content[fieldName];
+content.actions[transition].value;
+
+const { actions } = useIntlayer("home");
+actions[transition].value;
 
 const t = useTranslations("home");
 t(messageKey);
@@ -218,7 +254,26 @@ t(messageKey);
 content.title;
 content["title"];
 content.items[0];
+actions(transition).value; // تم التصريح عن `actions` باستخدام select()
 t("hero.title");
+```
+
+لقراءة المحتوى انطلاقًا من قيمة معروفة أثناء التشغيل فقط، صرّح عن الحقل باستخدام [`select()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/select.md) ثم استدعِه:
+
+```typescript fileName="home.content.ts"
+import { select, t, type Dictionary } from "intlayer";
+
+const homeContent = {
+  key: "home",
+  content: {
+    actions: select({
+      start: t({ en: "Start", fr: "Lancer" }),
+      pause: t({ en: "Pause", fr: "Mettre en pause" }),
+    }),
+  },
+} satisfies Dictionary;
+
+export default homeContent;
 ```
 
 ### `no-node-as-string`
@@ -279,7 +334,7 @@ export default {
 };
 ```
 
-على عكس القواعد الأخرى، لا يمكن لهذه القاعدة الإجابة من الملف الحالي فقط، فالحقل يعتبر غير مستخدم بالنسبة للمشروع بأكمله فقط. عند أول إعلان محتوى في فحص الفاحص، تقوم بتحميل تكوين Intlayer الخاص بك، وفحص ملفات المصدر التي يعلن عنها التكوين (`build.traversePattern`, `compiler.transformPattern`)، وتشغيل نفس محلل الاستخدام الذي يشغل `@intlayer/lsp` والخط المشطوب "غير مستخدم" في إضافة VS Code. يتم تخزين النتيجة مؤقتًا لمدى `cacheTtl` مللي ثانية، بحيث يتم الفحص مرة واحدة لكل تشغيل بدلاً من مرة واحدة لكل ملف.
+على عكس القواعد الأخرى، لا يمكن لهذه القاعدة الحكم من الملف الذي أمامها فقط: لا يكون الحقل غير مستخدم إلا بالنسبة للمشروع بأكمله. عند أول إعلان محتوى في تشغيل lint، تحمّل إعداد Intlayer، وتجمع بالـ glob ملفات المصدر التي يعلنها ذلك الإعداد (`build.traversePattern`، وglob الخاص بـ `code` في قواعد المحتوى)، وتشغّل محلّل الاستخدام نفسه الذي يشغّل `@intlayer/lsp` وخط الشطب "unused" في إضافة VS Code. تُخزَّن النتيجة مؤقتًا لمدة `cacheTtl` ميلي ثانية، لذا يحدث الفحص مرة واحدة لكل تشغيل، لا لكل ملف.
 
 **الخيارات**
 

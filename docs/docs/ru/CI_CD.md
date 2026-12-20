@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 8
 title: "Интеграция Intlayer с CI/CD для переводов"
 description: Узнайте, как интегрировать Intlayer в ваш CI/CD конвейер для автоматизированного управления контентом и развертывания.
@@ -46,13 +46,14 @@ const config: IntlayerConfig = {
     requiredLocales: [Locales.ENGLISH], // Необязательные локали будут управляться удаленно
     defaultLocale: Locales.ENGLISH,
   },
-  editor: {
-    dictionaryPriorityStrategy: "distant_first", // Удалённый контент имеет приоритет
-
+  auth: {
     applicationURL: process.env.APPLICATION_URL, // URL приложения, используемый CMS
 
     clientId: process.env.INTLAYER_CLIENT_ID, // Учетные данные CMS
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+  },
+  cms: {
+    dictionaryPriorityStrategy: "distant_first", // Удалённый контент имеет приоритет
   },
   ai: {
     applicationContext: "This is a test application", // Помогает обеспечить согласованное создание переводов
@@ -81,7 +82,7 @@ const config: IntlayerConfig = {
     requiredLocales: [Locales.ENGLISH], // Необязательные локали обрабатываются удалённо
     defaultLocale: Locales.ENGLISH,
   },
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
@@ -166,7 +167,7 @@ jobs:
 
       # Шаг 4: Глобально установить Intlayer CLI для управления переводами
       - name: 📦 Установить Intlayer
-        run: npm install -g intlayer-cli
+        run: npm install -g @intlayer/cli
 
       # Шаг 5: Собрать проект Intlayer для генерации файлов перевода
       - name: ⚙️ Собрать проект Intlayer

@@ -176,15 +176,7 @@ const ProfileFormContent: FC = () => {
         </div>
       </div>
 
-      <Container
-        roundedSize="2xl"
-        border
-        borderColor="error"
-        transparency="lg"
-        className="w-full p-5"
-      >
-        <DeleteUser />
-      </Container>
+      <DeleteUser />
 
       <Modal
         isOpen={isEditProfileOpen}

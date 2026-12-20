@@ -8,9 +8,9 @@ import {
   getAppLogger,
 } from '@intlayer/config/logger';
 import { getFilterTranslationsOnlyDictionary } from '@intlayer/core/plugins';
-import { getDictionaries } from '@intlayer/dictionaries-entry';
-import { getUnmergedDictionaries } from '@intlayer/dictionaries-entry/unmerged';
 import { formatLocale } from '@intlayer/engine/utils';
+import { getDictionaries } from '@intlayer/entry';
+import { getUnmergedDictionaries } from '@intlayer/entry/unmerged';
 import type { Locale } from '@intlayer/types/allLocales';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary, LocalDictionaryId } from '@intlayer/types/dictionary';
@@ -72,10 +72,7 @@ export const listTranslationsTasks = (
       continue;
     }
 
-    const dictionaryFill =
-      targetUnmergedDictionary.fill ?? configuration.dictionary?.fill ?? false;
-
-    if (dictionaryFill === false) continue;
+    if (targetUnmergedDictionary.fill === false) continue;
 
     const sourceLocale: Locale = (targetUnmergedDictionary.locale ??
       baseLocale) as Locale;

@@ -136,6 +136,17 @@ export const environmentSchema = z.looseObject({
 });
 
 /** Granular per-member access, overlaid on the member's role. */
+/**
+ * Role a user holds in a project:
+ * - `admin`: manages the project, its members and its content
+ * - `member`: works on the content of the project
+ * - `reviewer`: reads the content and reviews translations
+ */
+export const projectMemberRoleSchema = z.enum(['admin', 'member', 'reviewer']);
+
+/** Role a user holds in a project. */
+export type ProjectMemberRole = z.output<typeof projectMemberRoleSchema>;
+
 export const projectMemberGranularAccessSchema = z.object({
   userId: z.string(),
   allowedEnvironmentIds: allowedEnvironmentIdsSchema,
@@ -158,6 +169,13 @@ export const accessKeySchema = z.looseObject({
   updatedAt: dateTimeSchema,
 });
 
+/** Section defaults sent only by a full CLI configuration push. */
+const sidebarSectionsSchema = z.object({
+  database: z.boolean(),
+  variants: z.boolean(),
+  flags: z.boolean(),
+});
+
 /** Project as returned by the API. */
 export const projectSchema = z.looseObject({
   id: z.string(),
@@ -168,6 +186,9 @@ export const projectSchema = z.looseObject({
   viewersIds: z.optional(z.array(z.string())),
   memberAccess: z.optional(z.array(projectMemberGranularAccessSchema)),
   creatorId: z.string(),
+  sidebarSections: z.optional(
+    z.extend(sidebarSectionsSchema, { pushId: z.string() })
+  ),
   configuration: z.optional(projectConfigurationSchema),
   repository: z.optional(z.nullable(repositoryConnectionSchema)),
   webhooks: z.optional(projectCISchema),
@@ -312,7 +333,10 @@ export const projectContract = defineRouteGroup({
             z.array(
               z.object({
                 userId: objectIdSchema,
+                /** @deprecated Use `role`. */
                 isAdmin: z.optional(z.boolean()),
+                /** Takes precedence over `isAdmin` when given. */
+                role: z.optional(projectMemberRoleSchema),
               })
             )
           ),
@@ -325,8 +349,10 @@ export const projectContract = defineRouteGroup({
       path: '/configuration',
       summary: 'Push the local Intlayer configuration to the project',
       schemas: {
-        body: projectConfigurationSchema,
-        response: { 200: responseDataSchema(projectConfigurationSchema) },
+        body: z.extend(projectConfigurationSchema, {
+          sidebarSections: z.optional(sidebarSectionsSchema),
+        }),
+        response: { 200: responseDataSchema(projectSchema) },
       },
     }),
     deleteProject: defineRoute({
@@ -501,7 +527,7 @@ export type UpdateProjectMembersResult = ResponseData<ProjectAPI>;
 export type PushProjectConfigurationBody = RouteBodyInput<
   ProjectRoutes['pushProjectConfiguration']
 >;
-export type PushProjectConfigurationResult = ResponseData<ProjectConfiguration>;
+export type PushProjectConfigurationResult = ResponseData<ProjectAPI>;
 export type DeleteProjectResult = ResponseData<ProjectAPI>;
 export type SelectProjectParam = RouteParams<ProjectRoutes['selectProject']>;
 export type SelectProjectResult = ResponseData<ProjectAPI>;

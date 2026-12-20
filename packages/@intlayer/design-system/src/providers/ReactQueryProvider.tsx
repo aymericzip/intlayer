@@ -66,9 +66,21 @@ if (isServer) {
   });
 }
 
+/**
+ * Retries a failed query once, except client errors (4xx): a not found or a
+ * forbidden answer would fail the same way and only delay the error state.
+ */
+const shouldRetryQuery = (failureCount: number, error: unknown): boolean => {
+  const status = (error as { status?: unknown } | null)?.status;
+  const isClientError =
+    typeof status === 'number' && status >= 400 && status < 500;
+
+  return !isClientError && failureCount < 1;
+};
+
 const defaultQueryOptions: DefaultOptions = {
   queries: {
-    retry: 1,
+    retry: shouldRetryQuery,
     // Keep data fresh for 30 seconds to avoid unnecessary refetches during navigation
     staleTime: 30 * 1000,
     // Server: forced to Infinity by `ServerQueryClient`. Client: react-query's
@@ -97,6 +109,16 @@ declare module '@tanstack/react-query' {
 }
 
 const formatErrorCode = (errorCode: string) => errorCode.split('_').join(' ');
+
+const errorNotification = (title: string, description: string) => ({
+  title,
+  description:
+    typeof description === 'string' &&
+    title.trim().toLowerCase() === description.trim().toLowerCase()
+      ? undefined
+      : description,
+  variant: 'error' as const,
+});
 
 /**
  * Flattens the per-field validation messages of an `*_INVALID_FIELDS` API
@@ -142,33 +164,34 @@ const useToastEvents = () => {
         return;
       }
 
-      toast({
-        title: formatErrorCode(
-          SHOW_ERROR_CODE
-            ? (apiError?.code ?? err?.code)
-            : (apiError?.title ?? err?.title ?? 'Error')
-        ),
-        description:
+      toast(
+        errorNotification(
+          formatErrorCode(
+            SHOW_ERROR_CODE
+              ? (apiError?.code ?? err?.code ?? 'Error')
+              : (apiError?.title ?? err?.title ?? 'Error')
+          ),
           formatFieldErrors(apiError?.errors) ??
-          apiError?.message ??
-          err?.message ??
-          String(apiError ?? 'An error occurred'),
-        variant: 'error',
-      });
+            apiError?.message ??
+            err?.message ??
+            String(apiError ?? 'An error occurred')
+        )
+      );
     });
   };
 
   const onSuccess: MutationCache['config']['onSuccess'] = (data: any) => {
     if (data?.error) {
-      toast({
-        title: formatErrorCode(data.error.title ?? data.error.code ?? 'Error'),
-        description:
+      toast(
+        errorNotification(
+          formatErrorCode(data.error.title ?? data.error.code ?? 'Error'),
           formatFieldErrors(data.error.errors) ??
-          data.error.message ??
-          data.error.code ??
-          'An error occurred',
-        variant: 'error',
-      });
+            data.error.message ??
+            data.error.code ??
+            'An error occurred'
+        )
+      );
+      return;
     }
 
     if (data?.message) {

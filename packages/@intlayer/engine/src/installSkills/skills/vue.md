@@ -49,7 +49,7 @@ console.log(content.title.raw); // Render as raw
 
 The [Intlayer Compiler](https://intlayer.org/doc/compiler.md) can extract all your content keys from your components, using one CLI command (`npx intlayer extract`) or automatically at app build.
 
-It activates once `compiler.enabled` and `compiler.output` are set: `.svelte` files additionally require `@intlayer/vue-compiler`.
+It activates once `compiler.enabled` is set: `.vue` files are handled by `vue-intlayer/compiler`, which ships with `vue-intlayer`.
 
 ## References
 

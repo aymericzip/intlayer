@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-09
+updatedAt: 2026-12-20
 priority: 7
 title: "Migrasi dari Lingui ke Intlayer"
 description: "Migrasikan aplikasi React dari Lingui ke Intlayer langkah demi langkah. Macro Lingui, useLingui, dan <Trans> tetap berfungsi dengan compat adapter @intlayer/lingui."
@@ -19,6 +19,12 @@ slugs:
   - migration
   - lingui
 history:
+  - version: 10.0.0
+    date: 2026-12-20
+    changes: "Menyiapkan macro dengan `@rolldown/plugin-babel` untuk `@vitejs/plugin-react` 6"
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Membaca file pesan dengan aturan konten sebagai ganti plugin `syncJSON` / `syncPO`"
   - version: 9.8.5
     date: 2026-11-23
     changes: "Init history"
@@ -93,9 +99,9 @@ bunx intlayer init --interactive
 
 Perintah ini mendeteksi Lingui dan menghubungkan Intlayer di belakangnya, tanpa mengubah komponen Anda:
 
-- menginstal Intlayer, adapter `@intlayer/lingui`, dan plugin `syncPO` (atau `syncJSON`)
+- menginstal Intlayer dan adapter `@intlayer/lingui`
 - memindahkan Lingui ke `devDependencies`, karena adapter menggantikan posisinya di bundle
-- membuat `intlayer.config.ts` dengan plugin `syncPO` (atau `syncJSON`) yang mengarah ke file pesan Anda yang sudah ada
+- membuat `intlayer.config.ts` dengan [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md) yang mengarah ke file pesan Anda yang sudah ada
 - mengarahkan import plugin Vite dari Lingui ke `@intlayer/lingui/plugin`
 - tidak mengubah route, provider, dan layout Anda
 
@@ -115,19 +121,19 @@ Jika Anda menjalankan `init`, langkah 2 hingga 4 sudah selesai: periksa file yan
 Instal paket Intlayer dan adapter kompatibilitas:
 
 ```bash packageManager="npm"
-npm install intlayer react-intlayer @intlayer/lingui @intlayer/sync-po-plugin
+npm install intlayer react-intlayer @intlayer/lingui
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer react-intlayer @intlayer/lingui @intlayer/sync-po-plugin
+pnpm add intlayer react-intlayer @intlayer/lingui
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer react-intlayer @intlayer/lingui @intlayer/sync-po-plugin
+yarn add intlayer react-intlayer @intlayer/lingui
 ```
 
 ```bash packageManager="bun"
-bun add intlayer react-intlayer @intlayer/lingui @intlayer/sync-po-plugin
+bun add intlayer react-intlayer @intlayer/lingui
 ```
 
 > Biarkan `@lingui/core`, `@lingui/react`, dan plugin macro Anda (`@lingui/babel-plugin-lingui-macro` atau `@lingui/swc-plugin`) tetap terinstal. Macro tetap berjalan, dan package Lingui menyediakan tipe TypeScript.
@@ -135,22 +141,22 @@ bun add intlayer react-intlayer @intlayer/lingui @intlayer/sync-po-plugin
 </Step>
 <Step number={3} title="Konfigurasi Intlayer">
 
-Intlayer membaca katalog Lingui Anda sebagai sumber kebenaran. Dengan struktur default Lingui (`src/locales/{locale}/messages.po`), arahkan plugin `syncPO` ke katalog tersebut:
+Intlayer membaca katalog Lingui Anda sebagai sumber kebenaran. Dengan layout default Lingui (`src/locales/{locale}/messages.po`), arahkan aturan konten ke sana:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncPO } from "@intlayer/sync-po-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncPO({
+  content: [
+    {
+      format: "lingui",
       // ./src/locales/en/messages.po → dictionary `messages`
-      source: ({ key, locale }) => `./src/locales/${locale}/${key}.po`,
-    }),
+      content: ({ key, locale }) => `./src/locales/${locale}/${key}.po`,
+    },
   ],
 };
 
@@ -159,18 +165,14 @@ export default config;
 
 <Accordion header="Menggunakan katalog JSON">
 
-Dengan `@lingui/format-json`, gunakan `syncJSON` dengan format ICU:
+Dengan `@lingui/format-json`, arahkan aturan ke file JSON:
 
 ```typescript fileName="intlayer.config.ts"
-import { syncJSON } from "@intlayer/sync-json-plugin";
-
 // ...
-plugins: [
-  syncJSON({
-    format: "icu",
-    source: ({ key, locale }) => `./src/locales/${locale}/${key}.json`,
-  }),
-],
+content: {
+  format: "lingui",
+  content: ({ key, locale }) => `./src/locales/${locale}/${key}.json`,
+},
 ```
 
 </Accordion>
@@ -198,6 +200,25 @@ export default defineConfig({
 ```
 
 > Biarkan plugin macro di plugin React (Babel atau `@lingui/swc-plugin`), agar macro dikompilasi menjadi pemanggilan `i18n._()` sebelum Intlayer meresolvenya.
+
+`@vitejs/plugin-react` 6 (Vite 8) tidak memiliki opsi `babel`. Jalankan plugin macro melalui `@rolldown/plugin-babel` sebagai gantinya:
+
+```typescript fileName="vite.config.ts"
+import babel from "@rolldown/plugin-babel";
+import react from "@vitejs/plugin-react";
+import { defineConfig } from "vite";
+import { lingui } from "@intlayer/lingui/plugin";
+
+export default defineConfig({
+  plugins: [
+    react(),
+    babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] }),
+    lingui(),
+  ],
+});
+```
+
+> Plugin macro membaca `lingui.config.js` dan gagal tanpanya: pertahankan file tersebut, meskipun `lingui extract` dan `lingui compile` tidak lagi diperlukan.
 
 </Step>
 </Steps>
@@ -330,7 +351,7 @@ Sertakan tipe yang dihasilkan di `tsconfig.json` Anda:
 ## Go Further
 
 - [Compat adapter Lingui](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compat/lingui.md)
-- [Plugin sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/plugins/sync-po.md)
+- [Aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md)
 - [Intlayer dengan Vite dan React](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_with_vite+react.md)
 - [Editor visual Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md)
 - [CLI Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/index.md)

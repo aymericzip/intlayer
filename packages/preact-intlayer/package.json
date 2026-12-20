@@ -60,6 +60,12 @@
       "markdown": [
         "./dist/types/markdown/index.d.ts"
       ],
+      "analytics": [
+        "./dist/types/analytics/index.d.ts"
+      ],
+      "flags": [
+        "./dist/types/flags/index.d.ts"
+      ],
       "package.json": [
         "./package.json"
       ]
@@ -96,6 +102,16 @@
       "require": "./dist/cjs/markdown/index.cjs",
       "import": "./dist/esm/markdown/index.mjs"
     },
+    "./analytics": {
+      "types": "./dist/types/analytics/index.d.ts",
+      "require": "./dist/cjs/analytics/index.cjs",
+      "import": "./dist/esm/analytics/index.mjs"
+    },
+    "./flags": {
+      "types": "./dist/types/flags/index.d.ts",
+      "require": "./dist/cjs/flags/index.cjs",
+      "import": "./dist/esm/flags/index.mjs"
+    },
     "./package.json": "./package.json"
   },
   "scripts": {
@@ -112,7 +128,7 @@
     "publish:canary": "bun publish --access public --tag canary || true",
     "publish:ci": "bun ../../scripts/publish-package.ts",
     "publish:latest": "bun publish --access public --tag latest || true",
-    "test": "bun exec 'bun check --no-follow-imports src/**/*.test-d.ts*' && bun test --isolate",
+    "test": "bun exec 'bun check --no-follow-imports src/**/*.test-d.ts* && bun check --no-follow-imports test-d/*.test-d.ts' && bun test --isolate",
     "test:watch": "bun test --isolate --watch",
     "typecheck": "bun check --noEmit --project tsconfig.types.json"
   },
@@ -120,7 +136,6 @@
     "@intlayer/api": "workspace:*",
     "@intlayer/config": "workspace:*",
     "@intlayer/core": "workspace:*",
-    "@intlayer/editor": "workspace:*",
     "@intlayer/engine": "workspace:*",
     "@intlayer/types": "workspace:*"
   },
@@ -138,7 +153,8 @@
     "preact": ">=8.0.0"
   },
   "optionalDependencies": {
-    "@intlayer/analytics": "workspace:*"
+    "@intlayer/analytics": "workspace:*",
+    "@intlayer/editor": "workspace:*"
   },
   "engines": {
     "node": ">=14.18"

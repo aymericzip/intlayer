@@ -14,6 +14,7 @@ import { Checkbox } from '@intlayer/design-system/input';
 import { Loader } from '@intlayer/design-system/loader';
 import { Modal } from '@intlayer/design-system/modal';
 import { App_ReviewerMarketplace_Dashboard_Mission_Path } from '@intlayer/design-system/routes';
+import { ScrollFade } from '@intlayer/design-system/scroll-fade';
 import { AutoSizedTextArea } from '@intlayer/design-system/text-area';
 import { useNavigate } from '@tanstack/react-router';
 import { Plus, X } from 'lucide-react';
@@ -235,42 +236,43 @@ export const BookingModal: FC<BookingModalProps> = ({
                   border
                   borderColor="card"
                   roundedSize="xl"
-                  padding="md"
-                  className="flex max-h-48 flex-col gap-3 overflow-y-auto"
+                  className="overflow-hidden"
                 >
-                  {dictionaries.length > 0 && (
-                    <Checkbox
-                      id="dict-select-all"
-                      name="dict-select-all"
-                      size="sm"
-                      color="text"
-                      checked={selectedDictIds.length === dictionaries.length}
-                      onChange={() =>
-                        setSelectedDictIds(
-                          selectedDictIds.length === dictionaries.length
-                            ? []
-                            : dictionaries.map(
-                                (dictionary: any) => dictionary.id
-                              )
-                        )
-                      }
-                      label={content.selectAll.value}
-                      labelClassName="font-normal px-2 py-1"
-                    />
-                  )}
-                  {dictionaries.map((dictionary: any) => (
-                    <Checkbox
-                      key={dictionary.id}
-                      id={`dict-${dictionary.id}`}
-                      name={`dict-${dictionary.id}`}
-                      size="sm"
-                      color="text"
-                      checked={selectedDictIds.includes(dictionary.id)}
-                      onChange={() => toggleDict(dictionary.id)}
-                      label={dictionary.key}
-                      labelClassName="font-normal px-2 py-1"
-                    />
-                  ))}
+                  <ScrollFade className="flex max-h-48 flex-col gap-3 px-4 py-3">
+                    {dictionaries.length > 0 && (
+                      <Checkbox
+                        id="dict-select-all"
+                        name="dict-select-all"
+                        size="sm"
+                        color="text"
+                        checked={selectedDictIds.length === dictionaries.length}
+                        onChange={() =>
+                          setSelectedDictIds(
+                            selectedDictIds.length === dictionaries.length
+                              ? []
+                              : dictionaries.map(
+                                  (dictionary: any) => dictionary.id
+                                )
+                          )
+                        }
+                        label={content.selectAll.value}
+                        labelClassName="font-normal px-2 py-1"
+                      />
+                    )}
+                    {dictionaries.map((dictionary: any) => (
+                      <Checkbox
+                        key={dictionary.id}
+                        id={`dict-${dictionary.id}`}
+                        name={`dict-${dictionary.id}`}
+                        size="sm"
+                        color="text"
+                        checked={selectedDictIds.includes(dictionary.id)}
+                        onChange={() => toggleDict(dictionary.id)}
+                        label={dictionary.key}
+                        labelClassName="font-normal px-2 py-1"
+                      />
+                    ))}
+                  </ScrollFade>
                 </Container>
               )}
             </div>

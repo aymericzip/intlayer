@@ -5,11 +5,11 @@ import { listMissingTranslationsWithConfig } from './listMissingTranslations';
 // Mocks
 // ---------------------------------------------------------------------------
 
-vi.mock('@intlayer/dictionaries-entry/unmerged', () => ({
+vi.mock('@intlayer/entry/unmerged', () => ({
   getUnmergedDictionaries: vi.fn(),
 }));
 
-vi.mock('@intlayer/dictionaries-entry', () => ({
+vi.mock('@intlayer/entry', () => ({
   getDictionaries: vi.fn(),
 }));
 
@@ -24,8 +24,8 @@ vi.mock('@intlayer/core/plugins', async (importOriginal) => {
 // Helpers
 // ---------------------------------------------------------------------------
 
-import { getDictionaries } from '@intlayer/dictionaries-entry';
-import { getUnmergedDictionaries } from '@intlayer/dictionaries-entry/unmerged';
+import { getDictionaries } from '@intlayer/entry';
+import { getUnmergedDictionaries } from '@intlayer/entry/unmerged';
 
 const mockUnmerged = getUnmergedDictionaries as ReturnType<typeof vi.fn>;
 const mockMerged = getDictionaries as ReturnType<typeof vi.fn>;

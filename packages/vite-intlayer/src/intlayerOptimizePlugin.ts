@@ -7,6 +7,7 @@ import {
   getCollectionDictionaryKeys,
   getDictionaryFieldNames,
   INTLAYER_USAGE_REGEX,
+  logUntrackedBindings,
   optimizeSourceFile,
   type PruneContext,
   preserveCollectionListReads,
@@ -19,7 +20,6 @@ import * as ANSIColors from '@intlayer/config/colors';
 import { IMPORT_MODE } from '@intlayer/config/defaultValues';
 import {
   colorize,
-  colorizeKey,
   colorizeNumber,
   getAppLogger,
 } from '@intlayer/config/logger';
@@ -28,18 +28,20 @@ import {
   getNestedDictionaryGraph,
   getNestedDictionaryReferences,
 } from '@intlayer/core/dictionaryManipulator';
-import { getDictionaries } from '@intlayer/dictionaries-entry';
 import {
   buildComponentFilesList,
   formatPath,
   runOnce,
 } from '@intlayer/engine/utils';
+import { getDictionaries } from '@intlayer/entry';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary, ImportMode } from '@intlayer/types/dictionary';
 import type { PluginOption } from 'vite';
 import {
   collectQuotedLiterals,
   isCompilerExtractingInMemory,
+  mergeDeclarationsByKey,
+  readCatalogComponentOwners,
   readCompilerDeclarations,
   registerCompilerDictionaryOwners,
   resolveFieldRenameMap,
@@ -175,7 +177,9 @@ export const intlayerOptimize = async (
     // `keyPath` reported by `ContentSelector` would no longer resolve against
     // the unmerged dictionaries the visual editor edits. Purging and the
     // keyPath-neutral part of minification stay active while the editor is on.
-    const isFieldRenameEnabled = !editorEnabled && !!minify;
+    // Live sync serves content with the original field names.
+    const isFieldRenameEnabled =
+      !editorEnabled && !intlayerConfig.liveSync.enabled && !!minify;
 
     const isAnalysisEnabled = (_config: unknown, env: { command: string }) =>
       (!!purge || !!minify) && isBuildOptimizeEnabled(_config, env);
@@ -343,11 +347,11 @@ export const intlayerOptimize = async (
                 | null = null;
 
               try {
-                const vueCompiler = await import('@intlayer/vue-compiler');
+                const vueCompiler = await import('vue-intlayer/compiler');
                 extractVueIntlayerFieldUsage =
                   vueCompiler.extractVueIntlayerFieldUsage;
               } catch {
-                // @intlayer/vue-compiler not installed – fall back to 'all'
+                // vue-intlayer/compiler not installed – fall back to 'all'
               }
 
               for (const [filePath, entries] of vuePending) {
@@ -388,12 +392,11 @@ export const intlayerOptimize = async (
                 | null = null;
 
               try {
-                const svelteCompiler =
-                  await import('@intlayer/svelte-compiler');
+                const svelteCompiler = await import('svelte-intlayer/compiler');
                 extractSvelteIntlayerFieldUsage =
                   svelteCompiler.extractSvelteIntlayerFieldUsage;
               } catch {
-                // @intlayer/svelte-compiler not installed – fall back to 'all'
+                // svelte-intlayer/compiler not installed – fall back to 'all'
               }
 
               for (const [filePath, entries] of sveltePending) {
@@ -480,7 +483,10 @@ export const intlayerOptimize = async (
           if (isTrackingCompilerDictionaries) {
             registerCompilerDictionaryOwners(
               pruneContext,
-              readCompilerDeclarations(intlayerConfig),
+              mergeDeclarationsByKey(
+                readCompilerDeclarations(intlayerConfig),
+                readCatalogComponentOwners(intlayerConfig)
+              ),
               quotedLiteralsBySource,
               baseDir
             );
@@ -488,50 +494,36 @@ export const intlayerOptimize = async (
 
           // Phase 2.5: Keep `nest()` targets resolvable — must run before the
           // rename maps of Phase 4 are built.
+          const { dictionaries, nestedDictionaryReferences } =
+            getDictionaryBuildData();
           preserveNestedDictionaryFields(
             pruneContext,
-            getDictionaryBuildData().nestedDictionaryReferences
+            nestedDictionaryReferences
           );
 
           // A collection read as a list (`items.map(…)`) keeps every field:
           // the item fields are read in callbacks the analysis does not follow.
           preserveCollectionListReads(
             pruneContext,
-            getCollectionDictionaryKeys(getDictionaryBuildData().dictionaries)
+            getCollectionDictionaryKeys(dictionaries)
           );
 
-          // A compat key its namespace lacks may be served by a fallback
-          // namespace (i18next `fallbackNS`): keep that field wherever it is
-          // declared — also before the rename maps, which must skip it.
+          // Fallback namespaces need the fields of every dictionary. Otherwise
+          // only inspect dictionaries whose usage could trigger a warning.
+          const { dictionaryKeysWithUntrackedBindings } = pruneContext;
+          const dictionaryFieldNames = getDictionaryFieldNames(
+            compatCallers?.length
+              ? dictionaries
+              : dictionaries.filter(({ key }) =>
+                  dictionaryKeysWithUntrackedBindings.has(key)
+                )
+          );
           if (compatCallers?.length) {
-            preserveFallbackNamespaceFields(
-              pruneContext,
-              getDictionaryFieldNames(getDictionaryBuildData().dictionaries)
-            );
+            preserveFallbackNamespaceFields(pruneContext, dictionaryFieldNames);
           }
 
-          // Phase 3: Warn about untracked bindings (plain variable assignments)
-          for (const [
-            dictionaryKey,
-            sourceFilePaths,
-          ] of pruneContext.dictionaryKeysWithUntrackedBindings) {
-            logger(
-              [
-                `Dictionary`,
-                colorizeKey(dictionaryKey),
-                `cannot be purged or minified.`,
-                `\n    Reason: the result of`,
-                `${colorize(`useIntlayer(`, ANSIColors.GREY_LIGHT)}${colorizeKey(
-                  `'${dictionaryKey}'`
-                )}${colorize(`)`, ANSIColors.GREY_LIGHT)}`,
-                `is assigned to a plain variable in:`,
-                ...sourceFilePaths.map(
-                  (filePath) => `\n      - ${formatPath(filePath)}`
-                ),
-              ],
-              { level: 'warn' }
-            );
-          }
+          // Phase 3: Warn about untracked field reads.
+          logUntrackedBindings(logger, pruneContext, dictionaryFieldNames);
 
           // Phase 4: Build field-rename map for minification
           // Reads each compiled dictionary JSON to discover the full nested

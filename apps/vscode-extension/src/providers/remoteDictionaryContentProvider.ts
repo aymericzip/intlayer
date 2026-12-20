@@ -26,7 +26,7 @@ export const remoteDictionaryContentProvider: TextDocumentContentProvider = {
 
     return renderRemoteDictionaryDocument(
       remoteDictionary,
-      configuration.editor?.cmsURL
+      configuration.cms?.url
     );
   },
 };

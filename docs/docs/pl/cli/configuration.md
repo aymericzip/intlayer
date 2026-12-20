@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 5
 title: "intlayer configuration: pobieranie i wysyłanie konfiguracji"
 description: "Wyświetl rozwiązaną konfigurację za pomocą CLI Intlayer i wyślij ją do Intlayer CMS, aby panel i projekt pozostały zsynchronizowane."
@@ -15,6 +15,13 @@ slugs:
   - concept
   - cli
   - configuration
+history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Konwersja `content`, `compiler`, `dictionary.fill` i pluginów sync na reguły treści w `configuration migrate` oraz dodanie `configuration explain`"
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Dodano polecenie `configuration migrate`"
 author: aymericzip
 ---
 
@@ -89,3 +96,82 @@ bun x intlayer configuration push
 - **`--ci`**: Uruchamia polecenie w każdym projekcie Intlayer w monorepo (lub tylko w bieżącym, gdy uruchomione z katalogu projektu). Dane uwierzytelniające dla poszczególnych projektów można wstrzyknąć przez `INTLAYER_PROJECT_CREDENTIALS`, obiekt JSON mapujący ścieżkę projektu na `{ "clientId", "clientSecret" }`.
 
 Poprzez przesłanie konfiguracji, Twój projekt jest w pełni zintegrowany z Intlayer CMS, co umożliwia płynne zarządzanie słownikami w zespołach.
+
+## Migracja konfiguracji
+
+Polecenie `configuration migrate` przenosi klucze v9 z pliku konfiguracyjnego na ich miejsce w v10. Edytuje plik na miejscu i zachowuje każdą wartość tak, jak została zapisana, łącznie z odwołaniami do `process.env` i komentarzami. Odczytuje pliki TypeScript, JavaScript i JSON (`.json`, `.jsonc`, `.json5`, `.intlayerrc`) i migruje też pliki workspace'ów w projekcie.
+
+Przy aktualizacji z v9 uruchom zamiast tego `npx intlayer@latest upgrade`: aktualizuje pakiety, a następnie wykonuje tę migrację.
+
+- Klucze `editor` trafiają do `auth`, `cms` i `liveSync`.
+- `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix` i `dictionary.fill` stają się [regułami treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/content_rules.md). `content.codeDir`, `excludedPath`, `watch` i `formatCommand` trafiają do `build`.
+- Pluginy `syncJSON`, `syncPO`, `loadJSON` i `loadPO` stają się regułami treści, ich importy są usuwane, a pakiety do odinstalowania są wypisywane. `format: 'icu'` staje się `next-intl`, `react-intl` lub `lingui`, gdy zainstalowany jest tylko jeden z nich.
+- To, czego nie da się przekonwertować, na przykład `contentDir` obliczany w czasie działania, pozostaje na miejscu i jest zgłaszane wraz z przyczyną.
+
+Konfiguracja bez `content` go nie dostaje: domyślnie odczytywane są wszystkie pliki `.content.*`. Ponowne uruchomienie polecenia niczego nie zmienia.
+
+```bash packageManager="npm"
+npx intlayer configuration migrate
+```
+
+```bash packageManager="yarn"
+yarn intlayer configuration migrate
+```
+
+```bash packageManager="pnpm"
+pnpm intlayer configuration migrate
+```
+
+```bash packageManager="bun"
+bun x intlayer configuration migrate
+```
+
+## Alias:
+
+- `npx intlayer config migrate`
+- `npx intlayer conf migrate`
+
+## Argumenty:
+
+- **`--file`**: Plik konfiguracyjny do migracji, względem katalogu bazowego, na przykład preset (domyślnie: plik konfiguracyjny projektu i jego workspace'ów).
+- **`--dry-run`**: Wypisuje zmiany bez zapisywania pliku.
+- **`--base-dir`**: Określ katalog bazowy projektu.
+
+## Wyjaśnianie pliku
+
+Polecenie `configuration explain` pokazuje, która [reguła treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/content_rules.md) dotyczy komponentu lub pliku treści, które reguły zostały odrzucone i dlaczego oraz dokąd trafia jego treść. Reguły są wybierane według precyzji, a nie kolejności: użyj go, gdy dwie reguły się pokrywają.
+
+```bash packageManager="npm"
+npx intlayer configuration explain src/pages/home/Hero.tsx
+```
+
+```bash packageManager="yarn"
+yarn intlayer configuration explain src/pages/home/Hero.tsx
+```
+
+```bash packageManager="pnpm"
+pnpm intlayer configuration explain src/pages/home/Hero.tsx
+```
+
+```bash packageManager="bun"
+bun x intlayer configuration explain src/pages/home/Hero.tsx
+```
+
+```text
+src/pages/home/Hero.tsx (component)
+Rules:
+  ✓ content[1]: src/pages/home/**/*.tsx
+  - content[0]: src/**/*.tsx (mniej precyzyjna)
+  - reguła zapasowa: **/* (reguła zapasowa stosowana na końcu)
+Dictionary key: hero
+Content written to:
+  locales/en/home.json (en)
+  locales/fr/home.json (fr)
+```
+
+Dla pliku komunikatów wypisuje jego regułę, składnię komunikatów oraz to, czy każdy klucz najwyższego poziomu jest słownikiem.
+
+## Argumenty:
+
+- **`<file>`**: Komponent lub plik treści, względem katalogu bazowego.
+- **`--base-dir`**: Określ katalog bazowy projektu.

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-18
 priority: 8
 title: "Intlayer CLI：多言語アプリのための全コマンド"
 description: 多言語サイトを管理するためのIntlayer CLIの使用方法をご紹介します。このオンラインドキュメントに従って、数分でプロジェクトをセットアップしてください。
@@ -18,6 +18,9 @@ slugs:
   - concept
   - cli
 history:
+  - version: 10.0.0
+    date: 2026-12-16
+    changes: "`intlayer-cli` を削除、CLI は `@intlayer/cli` でインストール"
   - version: 9.5.8
     date: 2026-09-23
     changes: "upgradeコマンドの追加"
@@ -89,26 +92,26 @@ author: aymericzip
 npmを使用して必要なパッケージをインストールします：
 
 ```bash packageManager="npm"
-npm install intlayer-cli -g
+npm install @intlayer/cli -g
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer-cli -g
+yarn add @intlayer/cli -g
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer-cli -g
+pnpm add @intlayer/cli -g
 ```
 
 ```bash packageManager="bun"
-bun add intlayer-cli -g
+bun add @intlayer/cli -g
 ```
 
 > `intlayer` パッケージがすでにインストールされている場合、CLIは自動的にインストールされます。このステップはスキップできます。
 
-## intlayer-cli パッケージ
+## @intlayer/cli パッケージ
 
-`intlayer-cli` パッケージは、[Intlayer宣言](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/content_file.md)をディクショナリにトランスパイルするためのものです。
+`@intlayer/cli` パッケージは、[Intlayer宣言](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/content_file.md)をディクショナリにトランスパイルするためのものです。
 
 - [Intlayer宣言](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/content_file.md)
 
@@ -185,7 +188,6 @@ Intlayerは、複数の設定ファイル形式をサポートしています：
 ### 開発ツール
 
 - [CLI SDK](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/sdk.md)
-- [Debug Intlayer Command](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/debug.md)
 
 ## `package.json` での Intlayer コマンドの使用
 

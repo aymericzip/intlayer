@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-09
+updatedAt: 2026-12-20
 priority: 7
 title: "Migrar de Lingui a Intlayer"
 description: "Migra una aplicación React de Lingui a Intlayer paso a paso. Mantén funcionando tus macros de Lingui, useLingui y <Trans> con el compat adapter @intlayer/lingui."
@@ -19,6 +19,12 @@ slugs:
   - migration
   - lingui
 history:
+  - version: 10.0.0
+    date: 2026-12-20
+    changes: "Configurar las macros con `@rolldown/plugin-babel` para `@vitejs/plugin-react` 6"
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Leer los archivos de mensajes con una regla de contenido en lugar del plugin `syncJSON` / `syncPO`"
   - version: 9.8.5
     date: 2026-11-23
     changes: "Init history"
@@ -93,9 +99,9 @@ bunx intlayer init --interactive
 
 Detecta Lingui y conecta Intlayer detrás, sin cambiar tus componentes:
 
-- instala Intlayer, el adaptador `@intlayer/lingui` y el plugin `syncPO` (o `syncJSON`)
+- instala Intlayer y el adaptador `@intlayer/lingui`
 - mueve Lingui a `devDependencies`, ya que el adaptador ocupa su lugar en el bundle
-- crea `intlayer.config.ts` con el plugin `syncPO` (o `syncJSON`) apuntando a tus archivos de mensajes existentes
+- crea `intlayer.config.ts` con una [regla de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/content_rules.md) que apunta a tus archivos de mensajes existentes
 - hace que el import del plugin de Vite de Lingui apunte a `@intlayer/lingui/plugin`
 - deja intactos tus rutas, providers y layouts
 
@@ -115,19 +121,19 @@ Si ejecutaste `init`, los pasos 2 a 4 ya están hechos: revisa los archivos gene
 Instala los paquetes de Intlayer y el adaptador de compatibilidad:
 
 ```bash packageManager="npm"
-npm install intlayer react-intlayer @intlayer/lingui @intlayer/sync-po-plugin
+npm install intlayer react-intlayer @intlayer/lingui
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer react-intlayer @intlayer/lingui @intlayer/sync-po-plugin
+pnpm add intlayer react-intlayer @intlayer/lingui
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer react-intlayer @intlayer/lingui @intlayer/sync-po-plugin
+yarn add intlayer react-intlayer @intlayer/lingui
 ```
 
 ```bash packageManager="bun"
-bun add intlayer react-intlayer @intlayer/lingui @intlayer/sync-po-plugin
+bun add intlayer react-intlayer @intlayer/lingui
 ```
 
 > Mantén instalados `@lingui/core`, `@lingui/react` y tu plugin de macros (`@lingui/babel-plugin-lingui-macro` o `@lingui/swc-plugin`). Las macros siguen ejecutándose, y los packages de Lingui aportan los tipos de TypeScript.
@@ -135,22 +141,22 @@ bun add intlayer react-intlayer @intlayer/lingui @intlayer/sync-po-plugin
 </Step>
 <Step number={3} title="Configurar Intlayer">
 
-Intlayer lee tus catálogos de Lingui como fuente de verdad. Con la estructura por defecto de Lingui (`src/locales/{locale}/messages.po`), apunta el plugin `syncPO` hacia ellos:
+Intlayer lee tus catálogos de Lingui como fuente de verdad. Con la organización por defecto de Lingui (`src/locales/{locale}/messages.po`), apunta una regla de contenido a ellos:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncPO } from "@intlayer/sync-po-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncPO({
+  content: [
+    {
+      format: "lingui",
       // ./src/locales/en/messages.po → dictionary `messages`
-      source: ({ key, locale }) => `./src/locales/${locale}/${key}.po`,
-    }),
+      content: ({ key, locale }) => `./src/locales/${locale}/${key}.po`,
+    },
   ],
 };
 
@@ -159,18 +165,14 @@ export default config;
 
 <Accordion header="Usar catálogos JSON">
 
-Con `@lingui/format-json`, usa `syncJSON` con el formato ICU:
+Con `@lingui/format-json`, apunta la regla a los archivos JSON:
 
 ```typescript fileName="intlayer.config.ts"
-import { syncJSON } from "@intlayer/sync-json-plugin";
-
 // ...
-plugins: [
-  syncJSON({
-    format: "icu",
-    source: ({ key, locale }) => `./src/locales/${locale}/${key}.json`,
-  }),
-],
+content: {
+  format: "lingui",
+  content: ({ key, locale }) => `./src/locales/${locale}/${key}.json`,
+},
 ```
 
 </Accordion>
@@ -198,6 +200,25 @@ export default defineConfig({
 ```
 
 > Mantén el plugin de macros en el plugin de React (Babel o `@lingui/swc-plugin`), para que las macros se compilen en llamadas `i18n._()` antes de que Intlayer las resuelva.
+
+`@vitejs/plugin-react` 6 (Vite 8) no tiene la opción `babel`. Ejecuta el plugin de macros a través de `@rolldown/plugin-babel` en su lugar:
+
+```typescript fileName="vite.config.ts"
+import babel from "@rolldown/plugin-babel";
+import react from "@vitejs/plugin-react";
+import { defineConfig } from "vite";
+import { lingui } from "@intlayer/lingui/plugin";
+
+export default defineConfig({
+  plugins: [
+    react(),
+    babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] }),
+    lingui(),
+  ],
+});
+```
+
+> El plugin de macros lee `lingui.config.js` y falla sin él: conserva ese archivo, aunque `lingui extract` y `lingui compile` ya no sean necesarios.
 
 </Step>
 </Steps>
@@ -330,7 +351,7 @@ Incluye los tipos generados en tu `tsconfig.json`:
 ## Go Further
 
 - [Compat adapter de Lingui](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/compat/lingui.md)
-- [Plugin sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/plugins/sync-po.md)
+- [Reglas de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/content_rules.md)
 - [Intlayer con Vite y React](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_with_vite+react.md)
 - [Editor visual de Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_visual_editor.md)
 - [CLI de Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/index.md)

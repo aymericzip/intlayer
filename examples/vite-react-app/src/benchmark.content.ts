@@ -14,6 +14,7 @@ import {
 
 const benchmarkContent = {
   key: 'benchmark',
+
   content: {
     // === BASIC NODES ===
     n01_t: t({
@@ -335,9 +336,12 @@ const benchmarkContent = {
 
   filled: true,
   title: 'Benchmark content',
+
   description:
     'Benchmark content dictionary for localization testing. Includes examples of enumeration, condition, gender, insertion, markdown, HTML, nested objects, arrays and other translation nodes.',
+
   tags: ['benchmark', 'localization', 'translations', 'i18n', 'testing'],
+  id: '6b218ed95fc16c1e8844e680',
 } satisfies Dictionary;
 
 export default benchmarkContent;

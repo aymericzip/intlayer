@@ -1,3 +1,4 @@
+import type { DatabaseJobAPI } from '@intlayer/backend-contract/database';
 import {
   useFillAllTranslations,
   useGetDictionaries,
@@ -5,6 +6,7 @@ import {
   useResumeTranslationJob,
   useSession,
   useStopTranslationJob,
+  useUpdateProject,
 } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
@@ -16,27 +18,38 @@ import { useToast } from '@intlayer/design-system/toaster';
 import { cn } from '@intlayer/design-system/utils';
 import {
   AlertCircle,
-  Archive,
+  ArrowRight,
   CheckCircle2,
-  ChevronDown,
-  Globe,
+  Database,
   Languages,
+  type LucideIcon,
   Pause,
   Play,
   RefreshCw,
+  Settings,
   X,
   XCircle,
   Zap,
 } from 'lucide-react';
-import { type FC, memo, useCallback, useEffect, useState } from 'react';
+import {
+  type FC,
+  memo,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useState,
+} from 'react';
 import { createPortal } from 'react-dom';
-import { useIntlayer } from 'react-intlayer';
+import { useIntlayer, useLocale } from 'react-intlayer';
+import { JobProgress } from '#components/Database/JobProgress';
+import { Link } from '#components/Link/Link';
 import {
   DashboardRightPanelId,
   useDashboardRightPanel,
   useDashboardRightPanelContainer,
   useRegisterDashboardRightPanel,
 } from '#hooks/useDashboardRightPanel';
+import { useDatabaseTranslationJobs } from '#hooks/useDatabaseTranslationJobs';
 import {
   getJobPercentage,
   isJobRunning,
@@ -47,95 +60,15 @@ import {
   useTranslationJobs,
 } from '#hooks/useTranslationJobs';
 
-// ─── TaskRow ──────────────────────────────────────────────────────────────────
+/** Finished entries shown in "Recent activity" before "View all". */
+const COLLAPSED_RECENT_COUNT = 3;
 
-type JobCardContent = {
-  aiCreditsExhausted: { value: string };
-  cancelJob: { value: string };
-  pauseJob: { value: string };
-  resumeJob: { value: string };
-  dismissJob: { value: string };
-  retryJob: { value: string };
-  restoreJob: { value: string };
-  jobCancelled: { value: string };
-  translationJobProgress: (args: {
-    jobId: string;
-    percentage: number;
-  }) => string;
-};
+// ─── Helpers ──────────────────────────────────────────────────────────────────
 
 /**
- * One fill-style translation task (a dictionary and its target locales).
- * Several rows may be active at once since the worker runs concurrently.
- */
-const TaskRow: FC<{
-  task: TranslationTaskProgress;
-  isCancelled: boolean;
-  content: { jobCancelled: string };
-}> = memo(({ task, isCancelled, content }) => {
-  const isCompleted = task.state === 'completed';
-  const isFailed = task.state === 'failed';
-  const isCurrent = task.state === 'active';
-  const showCancelled = isCancelled || task.state === 'cancelled';
-  const hasLocaleDetail = task.targetLocales.length > 0;
-
-  return (
-    <div className="flex items-center justify-between gap-2 py-1.5">
-      <div className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate font-mono text-xs text-text">
-          {task.dictionaryKey}
-        </span>
-        {isCurrent && task.currentLocale && (
-          <span className="text-xs text-neutral-500">
-            {task.currentLocale}
-            {task.currentChunk && task.totalChunks && task.totalChunks > 1
-              ? ` • chunk ${task.currentChunk}/${task.totalChunks}`
-              : ''}
-          </span>
-        )}
-        {showCancelled && (
-          <span className="text-xs text-error">{content.jobCancelled}</span>
-        )}
-      </div>
-      <div className="flex shrink-0 items-center gap-2">
-        {hasLocaleDetail && !showCancelled && (
-          <span className="font-mono text-xs text-neutral-500">
-            {task.completedLocales.length}/{task.targetLocales.length}
-          </span>
-        )}
-        {isCompleted && <CheckCircle2 className="size-4 text-success" />}
-        {isFailed && <XCircle className="size-4 text-error" />}
-        {showCancelled && !isCompleted && !isFailed && (
-          <XCircle className="size-4 text-error opacity-50" />
-        )}
-        {isCurrent && !showCancelled && <Loader className="size-4" />}
-        {!isCompleted && !isFailed && !isCurrent && !showCancelled && (
-          <span className="block size-4 rounded-full border border-neutral/40" />
-        )}
-      </div>
-    </div>
-  );
-});
-
-// ─── JobCard ──────────────────────────────────────────────────────────────────
-
-type JobCardProps = {
-  job: TranslationJob;
-  /** Compact/read-only mode for the archive section */
-  archived?: boolean;
-  onStop: (jobId: string) => void;
-  onPause: (jobId: string) => void;
-  onResume: (jobId: string) => void;
-  onDismiss: (jobId: string) => void;
-  onRetry: (jobId: string) => void;
-  onRestore: (jobId: string) => void;
-  content: JobCardContent;
-};
-
-/**
- * Derive the fill-style task list of a job. Jobs created by the current
- * worker carry `progress.tasks`; older jobs fall back to the flat
- * `dictionaryKeys` + `currentKey` progress shape.
+ * Fill-style task list of a job. Jobs created by the current worker carry
+ * `progress.tasks`; older jobs fall back to the flat `dictionaryKeys` +
+ * `currentKey` progress shape.
  */
 const getJobTasks = (job: TranslationJob): TranslationTaskProgress[] => {
   const progress = isRichProgress(job.progress) ? job.progress : null;
@@ -165,246 +98,321 @@ const getJobTasks = (job: TranslationJob): TranslationTaskProgress[] => {
   });
 };
 
-const JobCard: FC<JobCardProps> = memo(
+type RecentActivityStatus = 'completed' | 'failed' | 'cancelled';
+
+/** One finished translation, dictionary or database, in a common shape. */
+type RecentActivityItem = {
+  id: string;
+  kind: 'dictionary' | 'database';
+  subtitle: string;
+  targetLocales: string[];
+  status: RecentActivityStatus;
+  updatedAt: number;
+  /** Set on failed dictionary jobs, which can be restarted. */
+  retryJobId?: string;
+};
+
+const DATABASE_STATUS_TO_ACTIVITY: Partial<
+  Record<DatabaseJobAPI['status'], RecentActivityStatus>
+> = { done: 'completed', failed: 'failed', cancelled: 'cancelled' };
+
+/** Dictionary keys a job translates, shortened for a one-line subtitle. */
+const getJobSubtitle = (job: TranslationJob): string => {
+  const keys =
+    job.data?.dictionaryKeys ??
+    getJobTasks(job).map((task) => task.dictionaryKey);
+  const shownKeys = keys.slice(0, 2).join(', ');
+
+  return keys.length > 2 ? `${shownKeys} +${keys.length - 2}` : shownKeys;
+};
+
+const toRecentItem = (job: TranslationJob): RecentActivityItem => ({
+  id: job.jobId,
+  kind: 'dictionary',
+  subtitle: getJobSubtitle(job),
+  targetLocales: job.data?.targetLocales ?? [],
+  status: job.state === 'failed' ? 'failed' : 'completed',
+  updatedAt: job.updatedAt ?? 0,
+  retryJobId: job.state === 'failed' ? job.jobId : undefined,
+});
+
+// ─── Small pieces ─────────────────────────────────────────────────────────────
+
+const LocaleChip: FC<{ locale: string; isSource?: boolean }> = ({
+  locale,
+  isSource = false,
+}) => (
+  <span
+    dir="ltr"
+    className={cn(
+      'rounded-md px-2 py-1 font-mono text-xs font-medium uppercase',
+      isSource ? 'bg-neutral/15 text-text' : 'bg-neutral/10 text-neutral'
+    )}
+  >
+    {locale}
+  </span>
+);
+
+/** `FR → EN ES IT`, the direction of a translation. */
+const LocaleFlow: FC<{ source?: string; targets: string[] }> = ({
+  source,
+  targets,
+}) => (
+  <div className="flex rtl-mirror-icons flex-wrap items-center gap-1.5">
+    {source && (
+      <>
+        <LocaleChip locale={source} isSource />
+        <ArrowRight className="size-3.5 text-neutral" aria-hidden="true" />
+      </>
+    )}
+    {targets.map((locale) => (
+      <LocaleChip key={locale} locale={locale} />
+    ))}
+  </div>
+);
+
+const ActivityIcon: FC<{ Icon: LucideIcon }> = ({ Icon }) => (
+  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-neutral/10 text-text">
+    <Icon className="size-4.5" aria-hidden="true" />
+  </span>
+);
+
+const STATUS_BADGE_CLASS: Record<
+  RecentActivityStatus | 'running' | 'paused' | 'queued',
+  string
+> = {
+  running: 'bg-success/10 text-success',
+  queued: 'bg-neutral/10 text-neutral',
+  paused: 'bg-warning/10 text-warning',
+  completed: 'bg-success/10 text-success',
+  failed: 'bg-error/10 text-error',
+  cancelled: 'bg-neutral/10 text-neutral',
+};
+
+const StatusBadge: FC<{
+  status: keyof typeof STATUS_BADGE_CLASS;
+  label: string;
+  isLoading?: boolean;
+}> = ({ status, label, isLoading = false }) => (
+  <span
+    className={cn(
+      'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium whitespace-nowrap',
+      STATUS_BADGE_CLASS[status]
+    )}
+  >
+    {isLoading && <Loader className="size-3" />}
+    {label}
+  </span>
+);
+
+const IconButton: FC<{
+  label: string;
+  onClick: () => void;
+  disabled?: boolean;
+  tone?: 'neutral' | 'error';
+  children: ReactNode;
+}> = ({ label, onClick, disabled, tone = 'neutral', children }) => (
+  <button
+    type="button"
+    title={label}
+    aria-label={label}
+    disabled={disabled}
+    onClick={onClick}
+    className={cn(
+      'rounded p-1 transition-opacity disabled:pointer-events-none disabled:opacity-40',
+      tone === 'error'
+        ? 'text-error hover:bg-error/10'
+        : 'text-neutral hover:bg-neutral/10'
+    )}
+  >
+    {children}
+  </button>
+);
+
+/** One dictionary of a running job: a line of the live log. */
+const TaskRow: FC<{ task: TranslationTaskProgress; isCancelled: boolean }> =
+  memo(({ task, isCancelled }) => {
+    const { statusCancelled } = useIntlayer('translation-status-aside');
+    const isCurrent = task.state === 'active' && !isCancelled;
+    const hasLocaleDetail = task.targetLocales.length > 0;
+
+    return (
+      <li className="flex items-center gap-2 py-1 text-sm">
+        {task.state === 'completed' ? (
+          <CheckCircle2 className="size-4 shrink-0 text-success" />
+        ) : task.state === 'failed' ? (
+          <XCircle className="size-4 shrink-0 text-error" />
+        ) : isCancelled || task.state === 'cancelled' ? (
+          <XCircle className="size-4 shrink-0 text-neutral" />
+        ) : isCurrent ? (
+          <Loader className="size-4 shrink-0" />
+        ) : (
+          <span className="block size-4 shrink-0 rounded-full border border-neutral/40" />
+        )}
+        <span className="min-w-0 flex-1 truncate font-mono text-xs">
+          {task.dictionaryKey}
+          {isCurrent && task.currentLocale && (
+            <span className="text-neutral">
+              {' '}
+              · {task.currentLocale}
+              {task.currentChunk && task.totalChunks && task.totalChunks > 1
+                ? ` ${task.currentChunk}/${task.totalChunks}`
+                : ''}
+            </span>
+          )}
+          {(isCancelled || task.state === 'cancelled') && (
+            <span className="text-neutral"> · {statusCancelled}</span>
+          )}
+        </span>
+        {hasLocaleDetail && (
+          <span className="shrink-0 font-mono text-xs text-neutral">
+            {task.completedLocales.length}/{task.targetLocales.length}
+          </span>
+        )}
+      </li>
+    );
+  });
+
+// ─── Current activity card ────────────────────────────────────────────────────
+
+type ActivityCardProps = {
+  job: TranslationJob;
+  defaultLocale?: string;
+  fallbackTargetLocales: string[];
+  onStop: (jobId: string) => void;
+  onPause: (jobId: string) => void;
+  onResume: (jobId: string) => void;
+};
+
+/** A running (or paused) dictionary translation, with its live log. */
+const ActivityCard: FC<ActivityCardProps> = memo(
   ({
     job,
-    archived = false,
+    defaultLocale,
+    fallbackTargetLocales,
     onStop,
     onPause,
     onResume,
-    onDismiss,
-    onRetry,
-    onRestore,
-    content,
   }) => {
-    const percentage = getJobPercentage(job.progress);
+    const content = useIntlayer('translation-status-aside');
+    const { locale } = useLocale();
+    const numberFormat = new Intl.NumberFormat(locale);
+    const percentage = Math.round(getJobPercentage(job.progress));
     const tasks = getJobTasks(job);
+    const completedCount = tasks.filter(
+      (task) => task.state === 'completed'
+    ).length;
 
-    const effectivelyPaused = job.isPaused || job.pendingAction === 'pausing';
-    const effectiveState =
-      job.pendingAction === 'stopping' ? 'failed' : job.state;
-
-    const isActive = ['active', 'waiting', 'delayed'].includes(effectiveState);
-    const isDone = ['completed', 'failed'].includes(effectiveState);
-
+    const isPaused = job.isPaused || job.pendingAction === 'pausing';
     const isStopping = job.pendingAction === 'stopping';
-    const isPausing = job.pendingAction === 'pausing';
-    const isResuming = job.pendingAction === 'resuming';
-    const busy = isStopping || isPausing || isResuming;
+    const isBusy = isStopping || job.pendingAction !== undefined;
+    const targetLocales = job.data?.targetLocales ?? fallbackTargetLocales;
 
     return (
       <Container
-        className={cn(
-          'flex flex-col gap-2 bg-background p-4 shadow-sm',
-          archived && 'opacity-60'
-        )}
-        roundedSize="3xl"
-        color="text"
+        className="flex flex-col gap-3 bg-background p-4"
+        roundedSize="2xl"
+        border
+        borderColor="neutral"
       >
-        {/* ── Header ── */}
-        <div className="flex items-center justify-between gap-2">
-          {/* Left: status icon + job id */}
-          <div className="flex min-w-0 items-center gap-2">
-            {effectiveState === 'completed' && (
-              <CheckCircle2 className="size-4 shrink-0 text-success" />
-            )}
-            {effectiveState === 'failed' && (
-              <XCircle className="size-4 shrink-0 text-error" />
-            )}
-            {isActive && !effectivelyPaused && (
-              <Loader className="size-4 shrink-0" />
-            )}
-            {isActive && effectivelyPaused && (
-              <Pause className="size-4 shrink-0 text-warning" />
-            )}
-            <span className="truncate font-mono text-xs text-neutral-500">
-              #{job.jobId}
+        <div className="flex items-start gap-3">
+          <ActivityIcon Icon={Database} />
+          <div className="flex min-w-0 flex-1 flex-col">
+            <span className="font-semibold">{content.dictionaryUpdated}</span>
+            <span className="truncate font-mono text-xs text-neutral">
+              {getJobSubtitle(job)}
             </span>
           </div>
-
-          {/* Right: badge + buttons */}
           <div className="flex shrink-0 items-center gap-1">
-            {/* State badge */}
-            <span
-              className={cn(
-                'rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap capitalize',
-                effectiveState === 'completed' && 'bg-success/10 text-success',
-                effectiveState === 'failed' && 'bg-error/10 text-error',
-                isActive &&
-                  !effectivelyPaused &&
-                  'bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400',
-                isActive && effectivelyPaused && 'bg-warning/10 text-warning'
-              )}
-            >
-              {isStopping
-                ? 'cancelling…'
-                : isPausing
-                  ? 'pausing…'
-                  : isResuming
-                    ? 'resuming…'
-                    : effectivelyPaused && isActive
-                      ? 'paused'
-                      : effectiveState}
-            </span>
-
-            {!archived && (
-              <>
-                {/* Pause */}
-                {isActive && !effectivelyPaused && (
-                  <button
-                    type="button"
-                    title={content.pauseJob.value}
-                    aria-label={content.pauseJob.value}
-                    disabled={busy}
-                    onClick={() => onPause(job.jobId)}
-                    className="rounded p-1 text-neutral transition-opacity hover:bg-neutral/10 disabled:pointer-events-none disabled:opacity-40"
-                  >
-                    {isPausing ? (
-                      <Loader className="size-3.5" />
-                    ) : (
-                      <Pause className="size-3.5" />
-                    )}
-                  </button>
-                )}
-
-                {/* Resume */}
-                {isActive && effectivelyPaused && (
-                  <button
-                    type="button"
-                    title={content.resumeJob.value}
-                    aria-label={content.resumeJob.value}
-                    disabled={busy}
-                    onClick={() => onResume(job.jobId)}
-                    className="rounded p-1 text-neutral transition-opacity hover:bg-neutral/10 disabled:pointer-events-none disabled:opacity-40"
-                  >
-                    {isResuming ? (
-                      <Loader className="size-3.5" />
-                    ) : (
-                      <Play className="size-3.5" />
-                    )}
-                  </button>
-                )}
-
-                {/* Retry on failure */}
-                {effectiveState === 'failed' && (
-                  <button
-                    type="button"
-                    title={content.retryJob.value}
-                    aria-label={content.retryJob.value}
-                    disabled={busy}
-                    onClick={() => onRetry(job.jobId)}
-                    className="rounded p-1 text-neutral transition-opacity hover:bg-neutral/10 disabled:pointer-events-none disabled:opacity-40"
-                  >
-                    <RefreshCw className="size-3.5" />
-                  </button>
-                )}
-
-                {/* Cancel active */}
-                {isActive && (
-                  <button
-                    type="button"
-                    title={content.cancelJob.value}
-                    aria-label={content.cancelJob.value}
-                    disabled={busy}
-                    onClick={() => onStop(job.jobId)}
-                    className="rounded p-1 text-error transition-opacity hover:bg-error/10 disabled:pointer-events-none disabled:opacity-40"
-                  >
-                    {isStopping ? (
-                      <Loader className="size-3.5" />
-                    ) : (
-                      <X className="size-3.5" />
-                    )}
-                  </button>
-                )}
-
-                {/* Dismiss done → archive */}
-                {isDone && (
-                  <button
-                    type="button"
-                    title={content.dismissJob.value}
-                    aria-label={content.dismissJob.value}
-                    onClick={() => onDismiss(job.jobId)}
-                    className="rounded p-1 text-neutral transition-colors hover:bg-neutral/10"
-                  >
-                    <X className="size-3.5" />
-                  </button>
-                )}
-              </>
-            )}
-
-            {/* Restore from archive */}
-            {archived && (
-              <button
-                type="button"
-                title={content.restoreJob.value}
-                aria-label={content.restoreJob.value}
-                onClick={() => onRestore(job.jobId)}
-                className="rounded p-1 text-neutral transition-colors hover:bg-neutral/10"
+            <StatusBadge
+              status={isPaused ? 'paused' : 'running'}
+              label={
+                isPaused
+                  ? content.statusPaused.value
+                  : content.statusInProgress.value
+              }
+              isLoading={!isPaused}
+            />
+            {isPaused ? (
+              <IconButton
+                label={content.resumeJob.value}
+                disabled={isBusy}
+                onClick={() => onResume(job.jobId)}
               >
-                <RefreshCw className="size-3.5" />
-              </button>
+                <Play className="size-3.5" />
+              </IconButton>
+            ) : (
+              <IconButton
+                label={content.pauseJob.value}
+                disabled={isBusy}
+                onClick={() => onPause(job.jobId)}
+              >
+                <Pause className="size-3.5" />
+              </IconButton>
             )}
+            <IconButton
+              label={content.cancelJob.value}
+              tone="error"
+              disabled={isBusy}
+              onClick={() => onStop(job.jobId)}
+            >
+              <X className="size-3.5" />
+            </IconButton>
           </div>
         </div>
 
-        {/* ── Overall progress bar ── */}
-        <div className="space-y-1.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <LocaleFlow source={defaultLocale} targets={targetLocales} />
+          <span className="text-sm text-neutral">
+            {tasks.length > 0 &&
+              `${content.itemsProgress({
+                processed: numberFormat.format(completedCount),
+                total: numberFormat.format(tasks.length),
+              })} · `}
+            <span className="font-medium text-text">{percentage}%</span>
+          </span>
+        </div>
+
+        <div
+          role="progressbar"
+          aria-valuenow={percentage}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-label={
+            content.translationJobProgress({
+              jobId: job.jobId,
+              percentage,
+            }).value
+          }
+          className="h-2 w-full overflow-hidden rounded-full bg-neutral/10"
+        >
           <div
-            className="flex justify-between text-xs text-neutral-500"
             aria-hidden="true"
-          >
-            <span>Progress</span>
-            <span>{Math.round(percentage)}%</span>
-          </div>
-          <div
-            role="progressbar"
-            aria-valuenow={Math.round(percentage)}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-label={
-              content.translationJobProgress({
-                jobId: job.jobId,
-                percentage: Math.round(percentage),
-              }) as any
-            }
-            className="h-1.5 w-full overflow-hidden rounded-full bg-neutral/10"
-          >
-            <div
-              aria-hidden="true"
-              className={cn(
-                'h-full transition-all duration-500 ease-out',
-                effectiveState === 'completed' && 'bg-success',
-                effectiveState === 'failed' && 'bg-error',
-                isActive && !effectivelyPaused && 'bg-blue-500',
-                isActive && effectivelyPaused && 'bg-warning'
-              )}
-              style={{ width: `${Math.max(5, percentage)}%` }}
-            />
-          </div>
+            className={cn(
+              'h-full rounded-full transition-all duration-500 ease-out',
+              isPaused ? 'bg-warning' : 'bg-success'
+            )}
+            style={{ width: `${Math.max(3, percentage)}%` }}
+          />
         </div>
 
         {isRichProgress(job.progress) &&
           job.progress.errorCode === 'AI_CREDITS_EXHAUSTED' && (
-            <p className="text-xs text-error">
-              {content.aiCreditsExhausted.value}
-            </p>
+            <p className="text-xs text-error">{content.aiCreditsExhausted}</p>
           )}
 
-        {/* ── Fill-style task list (one row per dictionary) ── */}
         {tasks.length > 0 && (
-          <div className="flex max-h-36 flex-col divide-y divide-neutral/10 overflow-y-auto">
-            {tasks.map((task) => (
-              <TaskRow
-                key={task.dictionaryId}
-                task={task}
-                isCancelled={
-                  isDone &&
-                  effectiveState === 'failed' &&
-                  ['pending', 'active'].includes(task.state)
-                }
-                content={{ jobCancelled: content.jobCancelled.value }}
-              />
-            ))}
+          <div className="rounded-xl border border-neutral/15 p-3">
+            <span className="text-sm font-semibold">{content.liveLog}</span>
+            <ul className="mt-1 flex max-h-36 flex-col overflow-y-auto">
+              {tasks.map((task) => (
+                <TaskRow
+                  key={task.dictionaryId}
+                  task={task}
+                  isCancelled={isStopping}
+                />
+              ))}
+            </ul>
           </div>
         )}
       </Container>
@@ -412,13 +420,81 @@ const JobCard: FC<JobCardProps> = memo(
   }
 );
 
+// ─── Recent activity row ──────────────────────────────────────────────────────
+
+const RecentActivityRow: FC<{
+  item: RecentActivityItem;
+  defaultLocale?: string;
+  onRetry: (jobId: string) => void;
+}> = memo(({ item, defaultLocale, onRetry }) => {
+  const content = useIntlayer('translation-status-aside');
+  const { locale } = useLocale();
+  const dateFormat = new Intl.DateTimeFormat(locale, {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  });
+  const statusLabel = {
+    completed: content.statusCompleted.value,
+    failed: content.statusFailed.value,
+    cancelled: content.statusCancelled.value,
+  }[item.status];
+
+  return (
+    <li className="flex items-center gap-3 px-3 py-3">
+      <ActivityIcon Icon={Database} />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <span className="truncate text-sm font-semibold">
+          {item.kind === 'database'
+            ? content.databaseRecordChanged
+            : content.dictionaryUpdated}
+        </span>
+        <span className="truncate text-xs text-neutral">
+          <span className="font-mono">{item.subtitle}</span>
+          {item.targetLocales.length > 0 && (
+            <span dir="ltr" className="uppercase">
+              {' · '}
+              {defaultLocale ? `${defaultLocale} → ` : ''}
+              {item.targetLocales.join(', ')}
+            </span>
+          )}
+        </span>
+      </div>
+      <div className="flex shrink-0 flex-col items-end gap-1">
+        <div className="flex items-center gap-1">
+          {item.retryJobId && (
+            <IconButton
+              label={content.retryJob.value}
+              onClick={() => onRetry(item.retryJobId as string)}
+            >
+              <RefreshCw className="size-3.5" />
+            </IconButton>
+          )}
+          <StatusBadge status={item.status} label={statusLabel} />
+        </div>
+        {item.updatedAt > 0 && (
+          <span className="text-xs text-neutral">
+            {dateFormat.format(item.updatedAt)}
+          </span>
+        )}
+      </div>
+    </li>
+  );
+});
+
 // ─── Main component ───────────────────────────────────────────────────────────
 
+/**
+ * Translation Status side panel: live translation jobs, the automatic
+ * translation settings and the latest finished runs. Mounted only when the
+ * project has Auto-fill on push enabled (see the dashboard navbar).
+ */
 export const TranslationStatusAside: FC = () => {
   const content = useIntlayer('translation-status-aside');
   const { session } = useSession();
   const { mutateAsync: fillAll, isPending: isFilling } =
     useFillAllTranslations();
+  const { mutate: updateProject, isPending: isUpdatingProject } =
+    useUpdateProject();
   const { mutateAsync: stopJob } = useStopTranslationJob();
   const { mutateAsync: pauseJob } = usePauseTranslationJob();
   const { mutateAsync: resumeJob } = useResumeTranslationJob();
@@ -431,10 +507,14 @@ export const TranslationStatusAside: FC = () => {
   const [selectedDictionaryIds, setSelectedDictionaryIds] = useState<
     Set<string>
   >(new Set());
+  const [showAllRecent, setShowAllRecent] = useState(false);
 
   const { data: dictionariesData, isLoading: isLoadingDictionaries } =
     useGetDictionaries({ pageSize: 1000 });
   const allDictionaries = dictionariesData?.data ?? [];
+  const filteredDictionaries = allDictionaries.filter((dictionary) =>
+    dictionary.key.toLowerCase().includes(dictionarySearch.toLowerCase())
+  );
 
   /**
    * Live job state, fed by the shared SSE store — the same data powers the
@@ -443,30 +523,42 @@ export const TranslationStatusAside: FC = () => {
   const {
     visibleJobs,
     archivedJobs,
+    runningJobs,
     hasConnectionError,
-    dismissJob,
     restoreJob,
     setPendingAction,
     completePendingAction,
     clearPendingAction,
   } = useTranslationJobs();
+  // Translations of the database records, live on the database events stream
+  const { runningJobs: databaseRunningJobs, recentJobs: databaseRecentJobs } =
+    useDatabaseTranslationJobs();
 
-  const { toggle: togglePanel, isOpen: checkIsOpen } = useDashboardRightPanel();
+  const {
+    toggle: togglePanel,
+    close: closePanel,
+    isOpen: checkIsOpen,
+  } = useDashboardRightPanel();
   useRegisterDashboardRightPanel(DashboardRightPanelId.TranslationStatus);
   const isOpen = checkIsOpen(DashboardRightPanelId.TranslationStatus);
   const portalTarget = useDashboardRightPanelContainer();
-  const [showArchive, setShowArchive] = useState(false);
   const [lastSeenTimestamp, setLastSeenTimestamp] = useState(0);
 
   useEffect(() => {
     if (isOpen) setLastSeenTimestamp(Date.now());
   }, [isOpen]);
 
+  const { project } = session ?? {};
+  const isProjectAdmin =
+    session?.roles?.includes('project_admin') ||
+    session?.roles?.includes('admin');
   const projectLocales =
-    session?.project?.configuration?.internationalization?.locales ?? [];
+    project?.configuration?.internationalization?.locales ?? [];
   const defaultLocale =
-    session?.project?.configuration?.internationalization?.defaultLocale;
-  const targetLocales = projectLocales.filter((l) => l !== defaultLocale);
+    project?.configuration?.internationalization?.defaultLocale;
+  const targetLocales = projectLocales.filter(
+    (projectLocale) => projectLocale !== defaultLocale
+  );
 
   // ── Optimistic action helper ──────────────────────────────────────────────
 
@@ -552,28 +644,45 @@ export const TranslationStatusAside: FC = () => {
 
   // ── Derived data ──────────────────────────────────────────────────────────
 
-  const hasUnseenChanges = visibleJobs.some(
-    (job) =>
-      ['completed', 'failed'].includes(job.state) &&
-      (job.updatedAt ?? 0) > lastSeenTimestamp
-  );
+  const hasUnseenChanges =
+    visibleJobs.some(
+      (job) =>
+        ['completed', 'failed'].includes(job.state) &&
+        (job.updatedAt ?? 0) > lastSeenTimestamp
+    ) ||
+    databaseRecentJobs.some(
+      (job) => new Date(job.updatedAt).getTime() > lastSeenTimestamp
+    );
 
-  // Stable content object so JobCard memo never breaks on every render
-  const cardContent: JobCardContent = {
-    aiCreditsExhausted: content.aiCreditsExhausted,
-    cancelJob: content.cancelJob,
-    pauseJob: content.pauseJob,
-    resumeJob: content.resumeJob,
-    dismissJob: content.dismissJob,
-    retryJob: content.retryJob,
-    restoreJob: content.restoreJob,
-    jobCancelled: content.jobCancelled,
-    translationJobProgress: content.translationJobProgress,
-  };
+  const isProcessing = runningJobs.length > 0 || databaseRunningJobs.length > 0;
+  const activeJobCount = runningJobs.length + databaseRunningJobs.length;
+
+  /** Finished dictionary and database translations, newest first. */
+  const recentItems: RecentActivityItem[] = [
+    ...[...visibleJobs, ...archivedJobs]
+      .filter((job) => !isJobRunning(job))
+      .map(toRecentItem),
+    ...databaseRecentJobs.flatMap((job): RecentActivityItem[] => {
+      const status = DATABASE_STATUS_TO_ACTIVITY[job.status];
+      return status
+        ? [
+            {
+              id: job.id,
+              kind: 'database',
+              subtitle: job.table ?? '',
+              targetLocales: Object.keys(job.progressByLocale ?? {}),
+              status,
+              updatedAt: new Date(job.updatedAt).getTime(),
+            },
+          ]
+        : [];
+    }),
+  ].sort((a, b) => b.updatedAt - a.updatedAt);
+  const displayedRecentItems = showAllRecent
+    ? recentItems
+    : recentItems.slice(0, COLLAPSED_RECENT_COUNT);
 
   // ── Render ────────────────────────────────────────────────────────────────
-
-  const isProcessingGlobal = visibleJobs.some(isJobRunning);
 
   return (
     <>
@@ -584,7 +693,7 @@ export const TranslationStatusAside: FC = () => {
           variant="hoverable"
           label={content.translationStatus.value}
           Icon={Zap}
-          isLoading={isProcessingGlobal}
+          isLoading={isProcessing}
           disabled={false}
           size="icon-lg"
           isActive={isOpen}
@@ -606,8 +715,28 @@ export const TranslationStatusAside: FC = () => {
       {isOpen &&
         portalTarget &&
         createPortal(
-          <div className="flex h-full flex-col gap-4 overflow-auto p-4">
-            {/* Connection error banner */}
+          <div className="flex h-full flex-col gap-6 overflow-auto p-5">
+            {/* ── Header ── */}
+            <header className="flex flex-col gap-2 border-b border-neutral/15 pb-4">
+              <div className="flex items-center gap-3">
+                <h2 className="text-xl font-bold">{content.panelTitle}</h2>
+                <StatusBadge
+                  status="running"
+                  label={content.watchingChanges.value}
+                />
+                <button
+                  type="button"
+                  onClick={closePanel}
+                  title={content.closePanel.value}
+                  aria-label={content.closePanel.value}
+                  className="ms-auto rounded p-1 text-neutral transition-colors hover:bg-neutral/10"
+                >
+                  <X className="size-5" />
+                </button>
+              </div>
+              <p className="text-sm text-neutral">{content.panelDescription}</p>
+            </header>
+
             {hasConnectionError && (
               <div className="flex items-center gap-2 rounded-md bg-card p-3 text-sm text-warning">
                 <AlertCircle className="size-5" />
@@ -615,126 +744,102 @@ export const TranslationStatusAside: FC = () => {
               </div>
             )}
 
-            {/* ── Active / visible jobs ── */}
-            <div className="flex flex-col gap-3">
-              {visibleJobs.length === 0 && !hasConnectionError ? (
-                <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
-                  <div className="mb-3 rounded-full bg-neutral/20 p-4">
-                    <Globe className="h-8 w-8 text-neutral" />
-                  </div>
-                  <p className="text-base font-medium text-text">
-                    {content.noActiveTranslations}
-                  </p>
-                  <p className="text-sm text-neutral">
-                    {content.startATranslationToSee}
-                  </p>
-                </div>
-              ) : (
-                visibleJobs.map((job) => (
-                  <JobCard
-                    key={job.jobId}
-                    job={job}
-                    onStop={handleStop}
-                    onPause={handlePause}
-                    onResume={handleResume}
-                    onDismiss={dismissJob}
-                    onRetry={handleRetry}
-                    onRestore={restoreJob}
-                    content={cardContent}
-                  />
-                ))
-              )}
-            </div>
-
-            {/* ── Archive section ── */}
-            {archivedJobs.length > 0 && (
-              <div className="border-t border-neutral/15 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setShowArchive((v) => !v)}
-                  className="flex w-full items-center justify-between gap-2 rounded-lg px-2 py-2 text-sm text-neutral transition-colors hover:bg-neutral/10"
-                >
-                  <span className="flex items-center gap-2">
-                    <Archive className="size-5" />
-                    {content.archivedJobs}
-                    <span className="rounded-full bg-neutral/20 px-1.5 py-0.5 text-xs">
-                      {archivedJobs.length}
-                    </span>
+            {/* ── Current activity ── */}
+            <section
+              className="flex flex-col gap-3"
+              aria-label={content.currentActivity.value}
+            >
+              <div className="flex items-center justify-between">
+                <h3 className="text-base font-bold">
+                  {content.currentActivity}
+                </h3>
+                {activeJobCount > 0 && (
+                  <span className="text-sm text-neutral">
+                    {content.activeJobCount({ count: activeJobCount })}
                   </span>
-                  <ChevronDown
-                    className={cn(
-                      'size-4 transition-transform duration-200',
-                      showArchive && 'rotate-180'
-                    )}
-                  />
-                </button>
-
-                {showArchive && (
-                  <div className="mt-2 flex flex-col gap-2">
-                    {archivedJobs.map((job) => (
-                      <JobCard
-                        key={job.jobId}
-                        job={job}
-                        archived
-                        onStop={handleStop}
-                        onPause={handlePause}
-                        onResume={handleResume}
-                        onDismiss={dismissJob}
-                        onRetry={handleRetry}
-                        onRestore={restoreJob}
-                        content={cardContent}
-                      />
-                    ))}
-                  </div>
                 )}
               </div>
-            )}
 
-            {/* ── Fill translations panel ── */}
-            <div className="flex flex-col gap-4 border-t border-neutral-200 pt-4 dark:border-neutral-800">
-              {/* Mode selector */}
-              <div className="flex flex-col gap-2">
-                <span className="text-xs font-medium text-text">
-                  {content.modeLabel}
-                </span>
-                <SwitchSelector
-                  choices={[
-                    { content: content.modeFillMissing, value: 'complete' },
-                    { content: content.modeAuditAll, value: 'review' },
-                  ]}
-                  value={fillMode}
-                  onChange={(value) =>
-                    setFillMode(value as 'complete' | 'review')
-                  }
-                  color="text"
-                  size="sm"
-                  className="w-full"
-                />
-              </div>
+              {!isProcessing ? (
+                <p className="rounded-2xl border border-dashed border-neutral/30 px-4 py-6 text-center text-sm text-neutral">
+                  {content.noCurrentActivity}
+                </p>
+              ) : (
+                <>
+                  {runningJobs.map((job) => (
+                    <ActivityCard
+                      key={job.jobId}
+                      job={job}
+                      defaultLocale={defaultLocale}
+                      fallbackTargetLocales={targetLocales}
+                      onStop={handleStop}
+                      onPause={handlePause}
+                      onResume={handleResume}
+                    />
+                  ))}
+                  {databaseRunningJobs.map((job) => (
+                    <JobProgress key={job.id} job={job} />
+                  ))}
+                </>
+              )}
+            </section>
 
-              {/* Dictionary selector */}
-              <div className="flex flex-col gap-2">
-                <span className="text-xs font-medium text-text">
-                  {content.dictionariesLabel}
-                </span>
-                <SwitchSelector
-                  choices={[
-                    { content: content.allDictionaries, value: false },
-                    { content: content.selectSpecific, value: true },
-                  ]}
-                  value={selectSpecific}
-                  onChange={setSelectSpecific}
-                  color="text"
-                  size="sm"
-                  className="w-full"
-                />
+            {/* ── Automatic translation ── */}
+            <section className="flex flex-col gap-3">
+              <h3 className="text-base font-bold">
+                {content.automaticTranslation}
+              </h3>
+
+              <Container
+                background="none"
+                border
+                borderColor="neutral"
+                roundedSize="2xl"
+                className="flex flex-col gap-4 p-4"
+              >
+                {/* Auto-sized label column keeps both selectors aligned */}
+                <div className="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-4">
+                  <span className="text-sm font-semibold">
+                    {content.modeLabel}
+                  </span>
+                  <SwitchSelector
+                    choices={[
+                      { content: content.modeFillMissing, value: 'complete' },
+                      { content: content.modeAuditAll, value: 'review' },
+                    ]}
+                    value={fillMode}
+                    onChange={(value) =>
+                      setFillMode(value as 'complete' | 'review')
+                    }
+                    color="text"
+                    size="sm"
+                    className="flex-1"
+                  />
+
+                  <span className="text-sm font-semibold">
+                    {content.dictionariesLabel}
+                  </span>
+                  <SwitchSelector
+                    choices={[
+                      { content: content.allDictionaries, value: false },
+                      { content: content.selectSpecific, value: true },
+                    ]}
+                    value={selectSpecific}
+                    onChange={setSelectSpecific}
+                    color="text"
+                    size="sm"
+                    className="flex-1"
+                  />
+                </div>
 
                 {selectSpecific && (
                   <div className="flex flex-col gap-2">
                     <SearchInput
                       placeholder={content.searchDictionaries.value}
                       value={dictionarySearch}
-                      onChange={(e) => setDictionarySearch(e.target.value)}
+                      onChange={(event) =>
+                        setDictionarySearch(event.target.value)
+                      }
                     />
                     <Container
                       background="none"
@@ -748,77 +853,136 @@ export const TranslationStatusAside: FC = () => {
                         <div className="flex items-center justify-center py-4">
                           <Loader className="size-4" />
                         </div>
+                      ) : filteredDictionaries.length === 0 ? (
+                        <span className="py-2 text-center text-xs text-neutral">
+                          {content.noDictionariesFound}
+                        </span>
                       ) : (
-                        <>
-                          {allDictionaries
-                            .filter((dictionaries: any) =>
-                              dictionaries.key
-                                .toLowerCase()
-                                .includes(dictionarySearch.toLowerCase())
-                            )
-                            .map((dictionaries: any) => (
-                              <Checkbox
-                                key={dictionaries.id}
-                                id={`dict-${dictionaries.id}`}
-                                name={`dict-${dictionaries.id}`}
-                                size="sm"
-                                color="text"
-                                checked={selectedDictionaryIds.has(
-                                  dictionaries.id
-                                )}
-                                onChange={() => {
-                                  setSelectedDictionaryIds((prev) => {
-                                    const next = new Set(prev);
-                                    if (next.has(dictionaries.id)) {
-                                      next.delete(dictionaries.id);
-                                    } else {
-                                      next.add(dictionaries.id);
-                                    }
-                                    return next;
-                                  });
-                                }}
-                                label={dictionaries.key}
-                                labelClassName="font-mono font-normal px-2 py-0.5 text-xs"
-                              />
-                            ))}
-                          {allDictionaries.filter((dictionaries: any) =>
-                            dictionaries.key
-                              .toLowerCase()
-                              .includes(dictionarySearch.toLowerCase())
-                          ).length === 0 && (
-                            <span className="py-2 text-center text-xs text-neutral-500">
-                              {content.noDictionariesFound}
-                            </span>
-                          )}
-                        </>
+                        filteredDictionaries.map((dictionary) => (
+                          <Checkbox
+                            key={dictionary.id}
+                            id={`dict-${dictionary.id}`}
+                            name={`dict-${dictionary.id}`}
+                            size="sm"
+                            color="text"
+                            checked={selectedDictionaryIds.has(dictionary.id)}
+                            onChange={() =>
+                              setSelectedDictionaryIds((previousIds) => {
+                                const nextIds = new Set(previousIds);
+                                if (!nextIds.delete(dictionary.id)) {
+                                  nextIds.add(dictionary.id);
+                                }
+                                return nextIds;
+                              })
+                            }
+                            label={dictionary.key}
+                            labelClassName="font-mono font-normal px-2 py-0.5 text-xs"
+                          />
+                        ))
                       )}
                     </Container>
                   </div>
                 )}
-              </div>
 
-              {/* Start button */}
-              <Button
-                onClick={handleFillAll}
-                isLoading={isFilling}
-                disabled={
-                  isFilling ||
-                  targetLocales.length === 0 ||
-                  (selectSpecific && selectedDictionaryIds.size === 0)
-                }
-                Icon={Languages}
-                label={content.fillAllTranslations.value}
-                variant="default"
-                size="sm"
-                color="text"
-                className="mt-6 w-full"
-              >
-                {content.fillAllTranslations}
-              </Button>
-              <p className="-mt-2 text-center text-xs text-neutral">
+                {/* Auto-run on changes = the project's Auto-fill on push */}
+                <div className="flex items-center gap-3 border-t border-neutral/15 pt-4">
+                  <Zap className="size-4 shrink-0 text-neutral" />
+                  <div className="flex min-w-0 flex-1 flex-col">
+                    <span className="text-sm font-semibold">
+                      {content.autoRunTitle}
+                    </span>
+                    <span className="text-xs text-neutral">
+                      {content.autoRunDescription}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked
+                    aria-label={content.autoRunTitle.value}
+                    disabled={!isProjectAdmin || isUpdatingProject}
+                    onClick={() => {
+                      updateProject({ autoFill: false });
+                      closePanel();
+                    }}
+                    className="flex h-6 w-11 shrink-0 items-center justify-end rounded-full bg-text px-0.5 transition-opacity disabled:opacity-50"
+                  >
+                    <span className="size-5 rounded-full bg-background" />
+                  </button>
+                </div>
+              </Container>
+
+              <div className="flex gap-3">
+                <Button
+                  onClick={handleFillAll}
+                  isLoading={isFilling}
+                  disabled={
+                    isFilling ||
+                    targetLocales.length === 0 ||
+                    (selectSpecific && selectedDictionaryIds.size === 0)
+                  }
+                  Icon={Play}
+                  label={content.runTranslationNow.value}
+                  variant="default"
+                  size="md"
+                  color="text"
+                  className="flex-1"
+                >
+                  {content.runTranslationNow}
+                </Button>
+                <Link
+                  to="/projects"
+                  hash="ai"
+                  label={content.translationSettings.value}
+                  className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-neutral/30 px-3 text-sm font-medium transition-colors hover:bg-neutral/10"
+                >
+                  <Settings className="size-4" />
+                  {content.translationSettings}
+                </Link>
+              </div>
+              <p className="flex items-center justify-center gap-1.5 text-center text-xs text-neutral">
+                <Languages className="size-3.5" />
                 {content.fillAllTranslationsDescription}
               </p>
-            </div>
+            </section>
+
+            {/* ── Recent activity ── */}
+            <section
+              className="flex flex-col gap-3 border-t border-neutral/15 pt-4"
+              aria-label={content.recentActivity.value}
+            >
+              <div className="flex items-center justify-between">
+                <h3 className="text-base font-bold">
+                  {content.recentActivity}
+                </h3>
+                {recentItems.length > COLLAPSED_RECENT_COUNT && (
+                  <button
+                    type="button"
+                    onClick={() => setShowAllRecent((previous) => !previous)}
+                    className="text-sm font-medium text-neutral transition-colors hover:text-text"
+                  >
+                    {showAllRecent ? content.showLess : content.viewAll}
+                  </button>
+                )}
+              </div>
+
+              {recentItems.length === 0 ? (
+                <p className="text-sm text-neutral">
+                  {content.noRecentActivity}
+                </p>
+              ) : (
+                <ul className="divide-y divide-neutral/15 rounded-2xl border border-neutral/20">
+                  {displayedRecentItems.map((item) => (
+                    <RecentActivityRow
+                      key={`${item.kind}-${item.id}`}
+                      item={item}
+                      defaultLocale={defaultLocale}
+                      onRetry={handleRetry}
+                    />
+                  ))}
+                </ul>
+              )}
+            </section>
           </div>,
           portalTarget
         )}

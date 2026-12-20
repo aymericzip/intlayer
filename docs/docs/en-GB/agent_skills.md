@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-02-09
-updatedAt: 2026-09-27
+updatedAt: 2026-12-18
 priority: 6
 title: "Intlayer Agent Skills for AI Coding Agents"
 description: "Give your AI coding agent Intlayer skills: setup guides for content, metadata, sitemaps and server actions it can follow in your project."
@@ -116,6 +116,14 @@ npx skills add aymericzip/intlayer-skills
 
 - Simplifies the agent's workflow by enabling automatic content extraction, allowing it to write translatable strings directly in your code without manual dictionary files.
 
+**intlayer-bundle-optimization**
+
+- Shows the agent how to reduce bundle size by removing unused dictionary fields with `build.purge`, shortening keys with `build.minify`, and choosing how to load dictionaries with `importMode`.
+
+**intlayer-dynamic-dictionaries**
+
+- Teaches the agent to group content files under one dictionary key and use `useIntlayer` to select a collection entry with `item` or an alternative version with `variant`.
+
 **intlayer-lit**
 
 - Teaches the agent to translate Lit web components with the `useIntlayer` and `useLocale` ReactiveControllers.
@@ -143,3 +151,15 @@ npx skills add aymericzip/intlayer-skills
 **intlayer-compat**
 
 - Guides the agent through migrating from i18next, react-i18next, next-intl, next-i18next, react-intl, vue-i18n or Lingui with compat adapters that keep the original API, so translation calls don't need rewriting.
+
+**intlayer-database**
+
+- Teaches the agent to declare multilingual tables in zod, read and write them with `@intlayer/db`, let Auto Fill translate them, and let users edit their own records from the browser.
+
+**intlayer-analytics**
+
+- Teaches the agent to track page views and content exposure with `@intlayer/analytics`, track goals with `useTracker`, and read the results of A/B tests per arm.
+
+**intlayer-feature-flags**
+
+- Teaches the agent to declare typed feature flags in `intlayer.config.ts`, read them with `useFlag` or `getFlag` in every framework, and switch them from the CMS through Live Sync without a rebuild.

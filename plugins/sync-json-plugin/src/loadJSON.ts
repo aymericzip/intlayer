@@ -1,13 +1,8 @@
-import {
-  createFileAdapter,
-  createSyncPlugin,
-  type SplitKeysMode,
-} from '@intlayer/engine/syncPluginKit';
+import { createContentRulePlugin } from '@intlayer/engine/syncPluginKit';
 import type { Locale } from '@intlayer/types/allLocales';
-import type { DictionaryFormat } from '@intlayer/types/dictionary';
+import type { ContentFormat, SplitKeysMode } from '@intlayer/types/contentRule';
 import type { FilePathPattern } from '@intlayer/types/filePathPattern';
 import type { Plugin } from '@intlayer/types/plugin';
-import { jsonCodec, readJSONEntry } from './jsonCodec';
 
 export type LoadJSONPluginOptions = {
   /**
@@ -67,8 +62,7 @@ export type LoadJSONPluginOptions = {
    *
    * In the case of conflicts with remote dictionaries, or .content files, the dictionary with the highest priority will override the other dictionaries.
    *
-   * Default is -1. (.content file priority is 0)
-   *
+   * Default is 0, the priority of the .content files.
    */
   priority?: number;
 
@@ -82,7 +76,7 @@ export type LoadJSONPluginOptions = {
    * })
    * ```
    */
-  format?: DictionaryFormat;
+  format?: ContentFormat;
 
   /**
    * Whether each top-level key of the JSON file should become its own
@@ -100,22 +94,11 @@ export type LoadJSONPluginOptions = {
 };
 
 /**
- * Read-only JSON ingestion plugin: loads JSON message files as dictionaries
- * without ever writing back to them.
+ * Reads JSON message files as dictionaries, without ever writing to them.
+ *
+ * @deprecated Use a rule of `content` in the configuration instead:
+ * `{ content: '/messages/{{locale}}/{{key}}.json', format: 'next-intl', readOnly: true }`.
+ * Removed in v11.
  */
 export const loadJSON = (options: LoadJSONPluginOptions): Plugin =>
-  createSyncPlugin({
-    name: 'load-json',
-    adapter: createFileAdapter({
-      source: options.source,
-      codec: jsonCodec,
-      readEntry: readJSONEntry,
-      discovery: 'inclusive',
-    }),
-    direction: 'pull',
-    location: options.location ?? 'plugin',
-    priority: options.priority ?? 0,
-    format: options.format,
-    splitKeys: options.splitKeys,
-    localeOverride: options.locale,
-  });
+  createContentRulePlugin({ ...options, name: 'load-json', isReadOnly: true });

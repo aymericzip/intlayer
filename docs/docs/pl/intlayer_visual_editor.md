@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2025-09-23
+updatedAt: 2026-12-19
 priority: 8
 title: "Edytor wizualny Intlayer: edycja treści w kontekście"
 description: Odkryj, jak korzystać z Intlayer Editor do zarządzania swoją wielojęzyczną stroną internetową. Postępuj zgodnie z krokami w tej dokumentacji online, aby skonfigurować swój projekt w kilka minut.
@@ -18,6 +18,9 @@ slugs:
   - editor
 youtubeVideo: https://www.youtube.com/watch?v=UDDTnirwi_4
 history:
+  - version: 9.12.1
+    date: 2026-12-18
+    changes: "Dodano init editor"
   - version: 6.1.0
     date: 2025-09-23
     changes: "Dodano opcję with w CLI"
@@ -85,7 +88,9 @@ Edytor wizualny w aplikacji obejmuje dwie rzeczy:
 
 ## Instalacja
 
-Gdy Intlayer jest skonfigurowany w Twoim projekcie, po prostu zainstaluj `intlayer-editor` jako zależność deweloperską:
+Gdy Intlayer jest skonfigurowany w Twoim projekcie, uruchom `npx intlayer init editor`, aby zainstalować `intlayer-editor` i włączyć edytor w konfiguracji.
+
+Możesz też zainstalować `intlayer-editor` ręcznie jako zależność deweloperską:
 
 ```bash packageManager="npm"
 npm install intlayer-editor --save-dev
@@ -122,7 +127,7 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   // ... inne ustawienia konfiguracyjne
-  editor: {
+  auth: {
     /**
      * Wymagane
      * URL aplikacji.
@@ -130,6 +135,8 @@ const config: IntlayerConfig = {
      * Przykład: 'http://localhost:3000'
      */
     applicationURL: process.env.INTLAYER_APPLICATION_URL,
+  },
+  editor: {
     /**
      * Opcjonalne
      * Domyślnie `true`. Jeśli `false`, edytor jest nieaktywny i nie można uzyskać do niego dostępu.
@@ -147,7 +154,7 @@ const config: IntlayerConfig = {
      * Domyślnie "http://localhost:8000"
      * URL serwera edytora.
      */
-    editorURL: process.env.INTLAYER_EDITOR_URL,
+    url: process.env.INTLAYER_EDITOR_URL,
   },
 };
 
@@ -174,7 +181,7 @@ export default config;
    pnpm intlayer-editor start
    ```
 
-   > **Uwaga: aplikacja powinna być uruchomiona równolegle.** URL aplikacji powinien odpowiadać temu, który ustawiłeś w konfiguracji edytora (`applicationURL`).
+   > **Uwaga: aplikacja powinna być uruchomiona równolegle.** URL aplikacji powinien odpowiadać temu, który ustawiłeś w konfiguracji (`auth.applicationURL`).
 
    > **Uwaga: polecenie jest reeksportowane przez pakiet `intlayer`. Możesz zamiast tego użyć `npx intlayer editor start`.**
 
@@ -228,7 +235,7 @@ Jeśli napotkasz jakiekolwiek problemy z edytorem wizualnym, sprawdź następuj�
 
 - Konfiguracja [`editor`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/configuration.md#editor-configuration) jest poprawnie ustawiona w Twoim pliku konfiguracyjnym Intlayer.
   - Wymagane pola:
-- URL aplikacji powinien odpowiadać temu, który ustawiłeś w konfiguracji edytora (`applicationURL`).
+- URL aplikacji powinien odpowiadać temu, który ustawiłeś w konfiguracji (`auth.applicationURL`).
 
 - Edytor wizualny używa iframe do wyświetlania Twojej strony internetowej. Upewnij się, że Polityka Bezpieczeństwa Treści (CSP) Twojej strony pozwala na adres URL CMS jako `frame-ancestors` (domyślnie `http://localhost:8000`). Sprawdź konsolę edytora pod kątem błędów.
 
@@ -310,6 +317,8 @@ Tak, taki jest cel. Zmiana jest zapisywana w pliku deklaracji treści w Twojej b
 <Question title="Edytor wyświetla pustą stronę lub odmawia załadowania witryny. Co sprawdzić?">
 
 Edytor wyświetla aplikację w iframe, więc Twoja Polityka Bezpieczeństwa Treści (CSP) musi zezwalać na adres edytora w dyrektywie `frame-ancestors`. Upewnij się również, że serwer aplikacji i serwer edytora działają.
+
+Twoja aplikacja potrzebuje również pakietu `@intlayer/editor`, aby komunikować się z edytorem. Jest to opcjonalna zależność pakietów dla frameworków (`react-intlayer`, `vue-intlayer`…), instalowana domyślnie. Jeśli instalujesz bez zależności opcjonalnych (np. `npm install --omit=optional`), dodaj go samodzielnie: `npm install @intlayer/editor`.
 
 </Question>
 <Question title="Czy mogę używać edytora wizualnego na produkcji?">

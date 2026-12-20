@@ -1,0 +1,28 @@
+{
+  "name": "compat-react-intl-app",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "check": "tsc --noEmit",
+    "dev": "vite",
+    "fill": "intlayer fill",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@intlayer/react-intl": "workspace:*",
+    "intlayer": "workspace:*",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-intl": "12.2.1",
+    "react-intlayer": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "typescript": "7.1.2",
+    "vite": "8.4.4"
+  }
+}

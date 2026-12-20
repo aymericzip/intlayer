@@ -1,4 +1,4 @@
-import { Check, Minus } from 'lucide-react';
+import { cn } from '@intlayer/design-system/utils';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import {
@@ -6,9 +6,14 @@ import {
   SectionHeading,
 } from '~/components/ProductLanding/layout';
 import { Reveal } from '~/components/ProductLanding/motion';
+import {
+  SupportIcon,
+  toSupportLevel,
+} from '~/components/ProductLanding/SupportIcon';
 
 /** Column template shared by the header and every row. */
-const ROW_GRID = 'grid grid-cols-3 gap-4 px-4 md:px-6';
+const ROW_GRID =
+  'grid grid-cols-[minmax(7rem,0.8fr)_minmax(0,1fr)_minmax(0,1fr)] gap-4 px-4 md:px-6';
 
 export const ComparisonSection: FC = () => {
   const { comparisonTitle, comparisonHeaders, comparisonRows } =
@@ -20,7 +25,10 @@ export const ComparisonSection: FC = () => {
 
       <Reveal className="overflow-hidden rounded-2xl border border-text/10 bg-card">
         <div
-          className={`${ROW_GRID} border-b border-text/10 py-4 text-sm text-muted-foreground`}
+          className={cn(
+            ROW_GRID,
+            'border-b border-text/10 py-4 text-sm text-muted-foreground'
+          )}
         >
           <div>{comparisonHeaders.feature}</div>
           <div className="font-medium text-foreground">
@@ -33,15 +41,15 @@ export const ComparisonSection: FC = () => {
           {comparisonRows.map((row) => (
             <li
               key={row.feature.value}
-              className={`${ROW_GRID} items-center py-4 text-sm md:text-base`}
+              className={cn(ROW_GRID, 'items-center py-4 text-sm')}
             >
-              <div className="text-muted-foreground">{row.feature}</div>
-              <div className="flex items-center gap-2 text-foreground">
-                <Check className="size-4 shrink-0 text-lime-800 dark:text-lime-300" />
+              <div className="font-medium text-foreground">{row.feature}</div>
+              <div className="flex items-center gap-3 text-foreground">
+                <SupportIcon level="supported" isHighlighted />
                 {row.intlayer}
               </div>
-              <div className="flex items-center gap-2 text-muted-foreground">
-                <Minus className="size-4 shrink-0 text-text/30" />
+              <div className="flex items-center gap-3 text-muted-foreground">
+                <SupportIcon level={toSupportLevel(row.othersLevel.value)} />
                 {row.others}
               </div>
             </li>

@@ -2,7 +2,7 @@ import * as ANSIColors from '@intlayer/config/colors';
 import { COMPILER_ENABLED } from '@intlayer/config/defaultValues';
 import { colorize, colorizeKey, getAppLogger } from '@intlayer/config/logger';
 import { getConfiguration } from '@intlayer/config/node';
-import { buildComponentFilesList } from '@intlayer/engine/utils';
+import { buildExtractableFilesList } from '@intlayer/engine/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { ExtractPluginOptions } from './babel-plugin-intlayer-extract';
 import { writeContentHelper } from './extractContent/contentWriter';
@@ -47,7 +47,7 @@ export const getExtractPluginOptions = (
     }
   }
 
-  const filesList = buildComponentFilesList(configuration);
+  const filesList = buildExtractableFilesList(configuration);
 
   return {
     enabled,

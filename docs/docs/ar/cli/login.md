@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-16
-updatedAt: 2026-10-08
+updatedAt: 2026-12-19
 priority: 5
 title: "intlayer login: تسجيل الدخول إلى CMS"
 description: تعلم كيفية استخدام أمر login في Intlayer CLI للمصادقة مع نظام إدارة المحتوى Intlayer والحصول على بيانات الاعتماد.
@@ -109,10 +109,12 @@ INTLAYER_CLIENT_SECRET=your_client_secret
 
 ```typescript
 {
-  editor: {
-    cmsURL: 'https://intlayer.org',
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+  },
+  cms: {
+    url: 'https://intlayer.org',
   },
 }
 ```
@@ -125,7 +127,7 @@ INTLAYER_CLIENT_SECRET=your_client_secret
 import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
@@ -139,7 +141,7 @@ export default config;
 يفرض Intlayer هذا بدلاً من توثيقه فقط:
 
 - `clientSecret` **تم حذفه من الإعدادات التي ينقلها bundler الخاص بك**، لذا لا يمكن أن يصل إلى حزمة متصفح مهما كان التكامل الإطار الذي تستخدمه. يتم قراءته فقط من جانب الخادم، في وقت التشغيل، من البيئة.
-- `clientId` مختلف: فهو **المفتاح العام** للمشروع، آمن للشحن، وتستخدمه [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/analytics.md#how-events-are-authenticated) للحصول على رمز قصير العمر وحصري للإدخال.
+- `clientId` مختلف: فهو **المفتاح العام** للمشروع، آمن للشحن، وتستخدمه [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/analytics.md#configuration) للحصول على رمز قصير العمر وحصري للإدخال.
 
 التعليق على `clientId` كافٍ لتعطيل كل السلوك المفوّض، جلب القاموس عن بعد، والوصول إلى CMS، والتحليلات، حتى عندما تكون متغيرات البيئة محددة.
 

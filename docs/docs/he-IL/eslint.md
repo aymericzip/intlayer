@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-11-22
+updatedAt: 2026-12-19
 priority: 6
 title: "תוסף ESLint | כללי Lint עבור Intlayer"
 description: "תפוס מחרוזות מקודדות (hardcoded), קריאות דינמיות שהמהדר של Intlayer אינו יכול לבצע להן אופטימיזציה ותוכן שאינו בשימוש באמצעות eslint-plugin-intlayer, עבור ESLint ו-oxlint."
@@ -8,6 +8,7 @@ keywords:
   - Intlayer
   - ESLint
   - oxlint
+  - bun lint
   - Linting
   - i18n
   - בינאום
@@ -23,6 +24,9 @@ slugs:
   - doc
   - eslint
 history:
+  - version: 10.0.0
+    date: 2026-12-18
+    changes: "no-dynamic-field-access מדווח גם על שדות מקוננים ומציע select()"
   - version: 9.8.5
     date: 2026-11-22
     changes: "נוסף הכלל no-node-as-string"
@@ -61,11 +65,11 @@ yarn add --dev eslint-plugin-intlayer
 bun add --dev eslint-plugin-intlayer
 ```
 
-דורש ESLint 9 ומעלה (flat config). ישנה תמיכה ב-ESLint 10.
+דורש ESLint 9 ומעלה (flat config). ישנה תמיכה ב-ESLint 10. `bun lint` דורש Bun 1.5 ומעלה.
 
 ## שימוש
 
-התוסף פועל הן ב-ESLint והן ב-[oxlint](https://oxc.rs), עם אותם הכללים ואותן האפשרויות.
+התוסף פועל ב-ESLint, ב-[oxlint](https://oxc.rs) וב-[`bun lint`](https://bun.com/docs/lint), עם אותם הכללים ואותן האפשרויות.
 
 <Tabs defaultTab="eslint">
   <Tab label="ESLint" value="eslint">
@@ -113,7 +117,35 @@ export default [
 
 שתי הסתייגויות: תמיכת התוספים ב-JS של oxlint עדיין בשלב אלפא, ו-oxlint אינו תומך במפענחים מותאמים אישית (custom parsers), כך שתבניות `.vue`, `.svelte`, `.astro` ו-Angular אינן נבדקות שם. הרץ את oxlint על קובצי ה-JS/TS/JSX שלך ושמור את ESLint עבור השאר.
 
-הכלל `no-unused-content` הושמט למעלה בכוונה: הוא זקוק לספריית העבודה ולנתיב הקובץ הנבדק מתוך הקשר הכלל, מה שגשר תוספי ה-JS בשלב האלפא אינו מבטיח. הרץ אותו תחת ESLint.
+הכלל `no-unused-content` הושמט למעלה בכוונה: הוא זקוק לספריית העבודה ולנתיב הקובץ הנבדק מתוך הקשר הכלל, מה שגשר תוספי ה-JS בשלב האלפא אינו מבטיח. הרץ אותו תחת ESLint או `bun lint`.
+
+  </Tab>
+  <Tab label="bun lint" value="bun">
+
+`bun lint` קורא את אותו `.oxlintrc.json` כמו oxlint. כל הכללים רצים שם, כולל `no-unused-content`:
+
+```json fileName=".oxlintrc.json"
+{
+  "jsPlugins": ["eslint-plugin-intlayer"],
+  "rules": {
+    "intlayer/no-raw-text": "warn",
+    "intlayer/static-dictionary-key": "error",
+    "intlayer/no-dynamic-field-access": "error",
+    "intlayer/enforce-adapter-import": "warn",
+    "intlayer/no-node-as-string": "warn",
+    "intlayer/no-unused-content": "warn"
+  }
+}
+```
+
+```bash
+bun lint
+bun lint --fix
+```
+
+אם בפרויקט שלכם כבר יש `eslint.config.mjs`, `bun lint` מריץ אותו כפי שהוא, כולל ה-parsers, ולכן גם קבצים שנקראים על ידי parser מותאם (`.vue` עם `vue-eslint-parser`, …) נבדקים. ראו [פריימוורקים](#פריימוורקים). כששני הקבצים קיימים, בחרו אחד באמצעות `--flavor=eslint` או `--flavor=oxlint`.
+
+אם ב-`package.json` יש סקריפט `lint`, `bun lint` מריץ את הסקריפט הזה במקום זאת. הגדירו את הסקריפט כ-`bun lint`, או העבירו `--no-script`.
 
   </Tab>
 </Tabs>
@@ -204,12 +236,16 @@ getTranslations({ namespace: "home" });
 
 דורש שהשדה שאתה קורא מתוך מילון יהיה ידוע באופן סטטי.
 
-המהדר מסיר שדות שאינו רואה בהם שימוש. גישה מחושבת היא בלתי נראית עבורו, ולכן הקריאה עלולה להחזיר `undefined` בזמן ריצה.
+המהדר אינו יכול לדעת איזה מפתח נקרא בגישה מחושבת, ולכן הוא משאיר את כל הענף ב-bundle ואינו ממזער את המפתחות שלו. הגישה מדווחת בכל עומק.
 
 ```typescript
 // ✗ מדווח
 const content = useIntlayer("home");
 content[fieldName];
+content.actions[transition].value;
+
+const { actions } = useIntlayer("home");
+actions[transition].value;
 
 const t = useTranslations("home");
 t(messageKey);
@@ -218,7 +254,26 @@ t(messageKey);
 content.title;
 content["title"];
 content.items[0];
+actions(transition).value; // `actions` מוצהר באמצעות select()
 t("hero.title");
+```
+
+כדי לקרוא תוכן לפי ערך שידוע רק בזמן ריצה, הצהר על השדה באמצעות [`select()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/select.md) וקרא לו כפונקציה:
+
+```typescript fileName="home.content.ts"
+import { select, t, type Dictionary } from "intlayer";
+
+const homeContent = {
+  key: "home",
+  content: {
+    actions: select({
+      start: t({ en: "Start", fr: "Lancer" }),
+      pause: t({ en: "Pause", fr: "Mettre en pause" }),
+    }),
+  },
+} satisfies Dictionary;
+
+export default homeContent;
 ```
 
 ### `no-node-as-string`
@@ -279,7 +334,7 @@ export default {
 };
 ```
 
-בניגוד לכללים האחרים, כלל זה אינו יכול לתת תשובה מתוך הקובץ הבודד המוצג לפניו, שכן שדה נחשב כלא-בשימוש רק ביחס לכלל הפרויקט. בהצהרת התוכן הראשונה בריצת lint הוא טוען את תצורת Intlayer שלך, מאתר באמצעות glob את קובצי המקור שהתצורה מגדירה (`build.traversePattern`, `compiler.transformPattern`) ומריץ את אותו מנתח שימוש שמפעיל את `@intlayer/lsp` ואת קו המחיקה על תוכן שאינו בשימוש בהרחבת VS Code. התוצאה נשמרת במטמון למשך `cacheTtl` מילי-שניות, כך שהסריקה מתבצעת פעם אחת לכל ריצה ולא פעם אחת לכל קובץ.
+בניגוד לכללים האחרים, כלל זה לא יכול להכריע רק מתוך הקובץ שלפניו: שדה אינו בשימוש רק ביחס לפרויקט כולו. בהצהרת התוכן הראשונה בהרצת lint, הוא טוען את תצורת Intlayer שלכם, אוסף באמצעות glob את קבצי המקור שהתצורה מצהירה (`build.traversePattern`, ה-glob של `code` בכללי התוכן), ומריץ את אותו מנתח שימוש שמפעיל את `@intlayer/lsp` ואת קו המחיקה "unused" בהרחבת VS Code. התוצאה נשמרת במטמון למשך `cacheTtl` מילישניות, כך שהסריקה מתבצעת פעם אחת לכל הרצה, לא לכל קובץ.
 
 **אפשרויות**
 

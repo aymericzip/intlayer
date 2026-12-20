@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-09
+updatedAt: 2026-12-19
 priority: 7
 title: "从 next-intl 迁移到 Intlayer"
 description: "逐步将 Next.js 应用从 next-intl 迁移到 Intlayer，先使用 @intlayer/next-intl 适配器，确保不破坏现有代码。"
@@ -18,6 +18,9 @@ slugs:
   - migration
   - next-intl
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "用内容规则读取消息文件，取代 `syncJSON` / `syncPO` 插件"
   - version: 9.0.0
     date: 2026-06-05
     changes: "Init history"
@@ -115,9 +118,9 @@ bunx intlayer init --interactive
 
 它会检测 `next-intl`，并在其背后接入 Intlayer，无需修改你的组件：
 
-- 安装 Intlayer、`@intlayer/next-intl` 适配器以及 `syncJSON` 插件
+- 安装 Intlayer 和 `@intlayer/next-intl` 适配器
 - 将 `next-intl` 移到 `devDependencies`，因为适配器会在 bundle 中取代它
-- 创建 `intlayer.config.ts`，其中的 `syncJSON` 插件指向你现有的消息文件
+- 创建 `intlayer.config.ts`，包含指向你现有消息文件的[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)
 - 用适配器插件包裹 `next.config.ts`
 - 不改动你的路由、provider 和 layout
 
@@ -137,19 +140,19 @@ bunx intlayer init --interactive
 安装 Intlayer 核心包和 `@intlayer/next-intl` 兼容性适配器：
 
 ```bash packageManager="npm"
-npm install intlayer next-intlayer @intlayer/next-intl @intlayer/sync-json-plugin
+npm install intlayer next-intlayer @intlayer/next-intl
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer next-intlayer @intlayer/next-intl @intlayer/sync-json-plugin
+pnpm add intlayer next-intlayer @intlayer/next-intl
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer next-intlayer @intlayer/next-intl @intlayer/sync-json-plugin
+yarn add intlayer next-intlayer @intlayer/next-intl
 ```
 
 ```bash packageManager="bun"
-bun add intlayer next-intlayer @intlayer/next-intl @intlayer/sync-json-plugin
+bun add intlayer next-intlayer @intlayer/next-intl
 ```
 
 > 保持 `next-intl` 已安装，它仍然是 **URL 路由**（`createNavigation`、`createMiddleware`、`Link`、`redirect`、`usePathname`、`useRouter`）所必需的。兼容性适配器**不**替换路由层。
@@ -157,11 +160,10 @@ bun add intlayer next-intlayer @intlayer/next-intl @intlayer/sync-json-plugin
 </Step>
 <Step number={3} title="配置 Intlayer">
 
-`intlayer init` 命令创建一个启动器 `intlayer.config.ts`。更新它以匹配你现有的语言，并将 `syncJSON` 插件指向你的消息文件：
+`intlayer init` 命令会创建一个初始的 `intlayer.config.ts`。更新它以匹配你现有的 locale，并让一条内容规则指向你的消息文件：
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
@@ -173,20 +175,19 @@ const config: IntlayerConfig = {
     ],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncJSON({
+  content: [
+    {
       // 'icu' 与 next-intl 的 ICU 占位符语法匹配：{name}、{count, plural, ...}
-      format: "icu",
-      source: ({ locale }) => `./messages/${locale}.json`,
-      location: "messages",
-    }),
+      format: "next-intl",
+      content: ({ locale }) => `./messages/${locale}.json`,
+    },
   ],
 };
 
 export default config;
 ```
 
-> **`source`** 将语言映射到其 JSON 文件路径。**`location`** 告诉 Intlayer 监视器要监视哪个文件夹以获取更改。`format: 'icu'` 选项确保正确解析 ICU 占位符，如 `{name}` 和 `{count, plural, one {# item} other {# items}}`。
+> **`content`** 把一个 locale 映射到其 JSON 文件路径（相对于项目根目录）。Intlayer 会在开发时监听这些文件。`format: 'next-intl'` 选项确保 `{name}` 和 `{count, plural, one {# item} other {# items}}` 等 ICU 占位符被正确解析。
 
 > 有关配置选项的完整列表，请参阅[配置文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)。
 
@@ -295,7 +296,6 @@ bun x intlayer fill
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 // 配置对象
 const config: IntlayerConfig = {
@@ -303,18 +303,17 @@ const config: IntlayerConfig = {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncJSON({
-      format: "icu",
-      source: ({ locale }) => `./messages/${locale}.json`,
-      location: "messages",
-    }),
-  ],
   ai: {
     apiKey: process.env.OPENAI_API_KEY,
     // provider: "openai",     // 默认值
     // model: "gpt-5.6-terra",   // 默认值
   },
+  content: [
+    {
+      format: "next-intl",
+      content: ({ locale }) => `./messages/${locale}.json`,
+    },
+  ],
 };
 
 export default config;
@@ -336,7 +335,7 @@ export default config;
 | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | `src/i18n.ts` → `getRequestConfig` export         | Intlayer 在构建时编译词典；没有按请求加载消息。仅当文件也导出 `createNavigation` 路由辅助程序时才保留该文件。 |
 | `loadMessages()` / `getMessages()` call in layout | `@intlayer/next-intl` 中的 `NextIntlClientProvider` 从编译输出读取；不需要 `messages` prop。                  |
-| `locales/{locale}/*.json` imports in layout       | JSON bundles 仅在仍使用 `syncJSON` 插件时需要。迁移到 `.content.ts` 文件后，可以删除 JSON 文件夹。            |
+| `locales/{locale}/*.json` imports in layout       | 只有在内容规则读取它们期间才需要 JSON 包。迁移到 `.content.ts` 文件后，可以删除 JSON 文件夹。                 |
 
 当你准备好进一步操作时，Intlayer **自动发现代码库中任何位置的所有 `.content.ts` 和 `.content.json` 文件**（默认情况下，在 `./src` 内的任何位置）。你可以将 `about.content.ts` 文件放在 `about/page.tsx` 文件旁边，Intlayer 将在构建时将其选中，无需额外配置，无需导入、无需注册、无需集中索引文件。这使得将翻译与页面和组件并置完全无摩擦。
 

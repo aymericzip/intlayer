@@ -55,7 +55,7 @@ describe('writeMergedDictionaries', () => {
     configuration = {
       system: { dictionariesDir: join(baseDir, 'dictionary') },
       internationalization: { locales: ['en', 'fr'] },
-      editor: { dictionaryPriorityStrategy: 'local_first' },
+      cms: { dictionaryPriorityStrategy: 'local_first' },
     } as unknown as IntlayerConfig;
   });
 

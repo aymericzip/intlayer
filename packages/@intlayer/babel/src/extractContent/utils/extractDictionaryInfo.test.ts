@@ -1,20 +1,37 @@
 import { beforeEach, describe, expect, it, vi } from 'bun:test';
-import { getUnmergedDictionaries } from '@intlayer/dictionaries-entry/unmerged';
+import { getUnmergedDictionaries } from '@intlayer/entry/unmerged';
 import type { IntlayerConfig } from '@intlayer/types/config';
+import type { ContentRule } from '@intlayer/types/contentRule';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import { resolveContentFilePaths } from './extractDictionaryInfo';
 
-vi.mock('@intlayer/dictionaries-entry/unmerged', () => ({
+vi.mock('@intlayer/entry/unmerged', () => ({
   getUnmergedDictionaries: vi.fn(),
 }));
+
+/** Paths of `/project` deleted from the disk, every other one existing. */
+const deletedPaths = vi.hoisted(() => new Set<string>());
+
+vi.mock('node:fs', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('node:fs')>();
+
+  return {
+    ...actual,
+    existsSync: (path: string) =>
+      String(path).startsWith('/project')
+        ? !deletedPaths.has(path)
+        : actual.existsSync(path),
+  };
+});
 
 const baseDir = '/project';
 
 const configuration = {
   system: { baseDir },
   internationalization: { locales: ['en', 'fr'], defaultLocale: 'en' },
-  content: { fileExtensions: ['.content.json'] },
-  compiler: { output: '/src/i18n/{{locale}}/{{key}}.content.json' },
+  content: [
+    { code: 'src/**', content: '/src/i18n/{{locale}}/{{key}}.content.json' },
+  ],
 } as unknown as IntlayerConfig;
 
 const mockExistingDictionaries = (dictionaries: Dictionary[]) =>
@@ -27,6 +44,7 @@ const mockExistingDictionaries = (dictionaries: Dictionary[]) =>
 describe('resolveContentFilePaths', () => {
   beforeEach(() => {
     vi.mocked(getUnmergedDictionaries).mockReturnValue({});
+    deletedPaths.clear();
   });
 
   it('keeps an existing per-locale dictionary per-locale', async () => {
@@ -49,6 +67,8 @@ describe('resolveContentFilePaths', () => {
       absolutePath: '/project/src/i18n/en/admin.content.json',
       relativePath: 'src/i18n/en/admin.content.json',
       isPerLocale: true,
+      isCatalog: false,
+      syntax: 'intlayer',
     });
   });
 
@@ -66,7 +86,22 @@ describe('resolveContentFilePaths', () => {
     expect(isPerLocale).toBe(false);
   });
 
-  it('detects a per-locale output for a new dictionary', async () => {
+  it('follows the content rule again once the declaring file is deleted', async () => {
+    mockExistingDictionaries([
+      { key: 'admin', filePath: 'src/admin.content.json', content: {} },
+    ]);
+    deletedPaths.add('/project/src/admin.content.json');
+
+    const { relativePath } = await resolveContentFilePaths(
+      '/project/src/routes/admin.tsx',
+      'admin',
+      configuration
+    );
+
+    expect(relativePath).toBe('src/i18n/en/admin.content.json');
+  });
+
+  it('detects a per-locale path for a new dictionary', async () => {
     const { relativePath, isPerLocale } = await resolveContentFilePaths(
       '/project/src/routes/admin.tsx',
       'admin',
@@ -80,10 +115,13 @@ describe('resolveContentFilePaths', () => {
   it('gives a module-scope dictionary its own file when the pattern ignores the key', async () => {
     const fileNameConfiguration = {
       ...configuration,
-      compiler: {
-        output: ({ fileName, locale }: { fileName: string; locale: string }) =>
-          `/locales/${locale}/${fileName}.content.json`,
-      },
+      content: [
+        {
+          code: 'src/**',
+          content: ({ fileName, locale }) =>
+            `/locales/${locale}/${fileName}.content.json`,
+        },
+      ] satisfies ContentRule[],
     } as unknown as IntlayerConfig;
 
     const component = await resolveContentFilePaths(

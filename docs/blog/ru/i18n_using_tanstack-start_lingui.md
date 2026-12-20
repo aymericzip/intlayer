@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 9
 title: "Интернационализация TanStack Start с Lingui: Полное руководство 2026"
 description: "Переводите приложение TanStack Start с помощью Lingui: макросы, каталоги PO, SSR, локализованная маршрутизация, hreflang, sitemap и robots.txt, а также реальные данные бенчмарков размера бандла."
@@ -943,22 +943,22 @@ export const Route = createFileRoute("/{-$locale}/$")({
 - [`@intlayer/lingui`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/compat/lingui.md)
 
 ```bash packageManager="npm"
-npm install @intlayer/lingui intlayer @intlayer/sync-json-plugin
+npm install @intlayer/lingui intlayer
 npx intlayer init
 ```
 
 ```bash packageManager="pnpm"
-pnpm add @intlayer/lingui intlayer @intlayer/sync-json-plugin
+pnpm add @intlayer/lingui intlayer
 pnpm intlayer init
 ```
 
 ```bash packageManager="yarn"
-yarn add @intlayer/lingui intlayer @intlayer/sync-json-plugin
+yarn add @intlayer/lingui intlayer
 yarn intlayer init
 ```
 
 ```bash packageManager="bun"
-bun add @intlayer/lingui intlayer @intlayer/sync-json-plugin
+bun add @intlayer/lingui intlayer
 bunx intlayer init
 ```
 
@@ -982,10 +982,10 @@ export default defineConfig({
 });
 ```
 
-Каталоги синхронизируются с помощью [плагина sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/plugins/sync-json.md) (каталоги JSON) или [плагина sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/plugins/sync-po.md) (каталоги PO). Подробную настройку смотрите в [руководстве по совместимости с Lingui](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/compat/lingui.md), а прямое сравнение - в статье [Lingui против @intlayer/lingui](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ru/lingui_vs_intlayer-lingui.md).
+Каталоги синхронизируются с помощью [правил контента](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/content_rules.md) (JSON-каталоги) или [правил контента](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/content_rules.md) (PO-каталоги). Полная настройка описана в [руководстве по совместимости с Lingui](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/compat/lingui.md), а сравнение бок о бок в статье [Lingui vs @intlayer/lingui](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ru/lingui_vs_intlayer-lingui.md).
 
-- [плагина sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/plugins/sync-json.md)
-- [плагина sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/plugins/sync-po.md)
+- [Правила контента](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/content_rules.md)
+- [Правила контента](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/content_rules.md)
 - [руководстве по совместимости с Lingui](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/compat/lingui.md)
 - [Lingui против @intlayer/lingui](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ru/lingui_vs_intlayer-lingui.md)
 
@@ -995,7 +995,7 @@ export default defineConfig({
 Lingui извлекает сообщения, но заполнение десятков каталогов вручную отнимает больше всего времени. Intlayer - **бесплатный** инструмент с **открытым исходным кодом**, который работает в связке с Lingui:
 
 - **Переводите с помощью AI**, используя собственный API-ключ и провайдера. См. [автозаполнение](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/autoFill.md) и [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/index.md).
-- **Сохраняйте ваши PO-файлы** в качестве единого источника правды с помощью [плагина sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/plugins/sync-po.md).
+- **Сохраняйте ваши PO-файлы** в качестве источника истины с помощью [правил контента](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/content_rules.md).
 - **Проверяйте отсутствие переводов** в CI. См. [тестирование переводов](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/testing.md).
 - **Проводите аудит развернутого сайта** на отсутствие `hreflang`, неправильные канонические URL и утечки локалей с помощью [команды scan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/scan.md).
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-23
-updatedAt: 2026-12-09
+updatedAt: 2026-12-19
 priority: 9
 title: "Elysia i18n - Guia completo para traduzir sua aplicação"
 description: "Configure o Intlayer no Elysia: detecte o locale por requisição com o plugin, traduza respostas de API e mantenha o conteúdo tipado no Bun."
@@ -17,6 +17,9 @@ slugs:
   - elysia
 applicationTemplate: https://github.com/aymericzip/intlayer-elysia-template
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Usar regras de conteúdo em vez de `contentDir` e `compiler.output`"
   - version: 9.4.0
     date: 2026-08-24
     changes: "Alinha o guia com o template Elysia (tipagem do contexto, setup do Bun, scripts)"
@@ -173,7 +176,7 @@ export default indexContent;
 }
 ```
 
-> Your content declarations can be defined anywhere in your application as soon as they are included into the `contentDir` directory (by default, `./src`). And match the content declaration file extension (by default, `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}`).
+> Suas declarações de conteúdo podem ser definidas em qualquer lugar da sua aplicação: todos os arquivos `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` do projeto são lidos. Para restringir onde eles são procurados, use as [regras de conteúdo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/content_rules.md).
 
 > For more details, refer to the [content declaration documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/dictionary/content_file.md).
 

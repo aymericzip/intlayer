@@ -102,6 +102,17 @@ export type ValueAtKey<T, K> = T extends unknown
     : never
   : never;
 
+/**
+ * Locale records holding text under the same keys, merged into one record:
+ * `{ a: 'Hi' } | { a: 'Salut' }` gives `{ a: 'Hi' | 'Salut' }`. `never` for
+ * other content. Renderers use it to type one editable node per field.
+ */
+export type MergedTextFields<T> = [T] extends [never]
+  ? never
+  : [T] extends [Record<UnionKeys<T>, string | number> & { nodeType?: never }]
+    ? Pick<T, keyof T> // Keeps `readonly` without distributing over T
+    : never;
+
 export type TranslationCond<T, S, L extends LocalesValues> = T extends {
   nodeType: NodeType | string;
   [NodeTypes.TRANSLATION]: infer U;
@@ -621,7 +632,20 @@ export const genderPlugin: Plugins =
             result[key] = deepTransformNode(child, childProps);
           }
 
-          return (value: Gender) => getGender(result as any, value);
+          // A compat adapter passes the values of the message
+          return (value: Gender | { gender?: Gender }) => {
+            const isValues = typeof value === 'object' && value !== null;
+            const subResult = getGender(
+              result as any,
+              (isValues ? value.gender : value) as Gender
+            );
+
+            if (isAwaitingValues(subResult) && isValues) {
+              return subResult(value);
+            }
+
+            return subResult;
+          };
         },
       };
 
@@ -679,8 +703,16 @@ export const selectPlugin: Plugins =
             result[key] = deepTransformNode(child, childProps);
           }
 
+          // A select read from a message selects on its variable
+          const variable = (node as { variable?: string }).variable;
+
           return (arg: string | { value: string }) => {
-            const value = typeof arg === 'string' ? arg : arg?.value;
+            const value =
+              typeof arg === 'string'
+                ? arg
+                : ((variable !== undefined
+                    ? (arg as Record<string, string | undefined>)?.[variable]
+                    : undefined) ?? arg?.value);
             const subResult = getSelect(result, value);
 
             if (isAwaitingValues(subResult) && typeof arg === 'object') {
@@ -714,7 +746,7 @@ export type NestedCond<T, S, _L> = T extends {
  * Optimized builds set `INTLAYER_OPTIMIZED_NESTING` so bundlers fold this to
  * the local resolver and dead-code-eliminate the registry-based one — together
  * with its `getIntlayer` import, and therefore the whole
- * `@intlayer/dictionaries-entry` module. That is what allows the dictionaries
+ * `@intlayer/entry` module. That is what allows the dictionaries
  * entry to be emptied while `nest()` keeps working.
  */
 const resolveNesting =

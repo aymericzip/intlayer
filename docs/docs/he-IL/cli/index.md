@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-11-03
+updatedAt: 2026-12-18
 priority: 8
 title: "Intlayer CLI: כל הפקודות עבור אפליקציות רב-לשוניות"
 description: גלה כיצד להשתמש ב-Intlayer CLI כדי לנהל את אתר האינטרנט הרב-לשוני שלך. עקוב אחר השלבים בתיעוד מקוון זה כדי להגדיר את הפרויקט שלך תוך מספר דקות.
@@ -18,6 +18,9 @@ slugs:
   - concept
   - cli
 history:
+  - version: 10.0.0
+    date: 2026-12-16
+    changes: "`intlayer-cli` הוסרה, התקינו את ה-CLI דרך `@intlayer/cli`"
   - version: 9.5.8
     date: 2026-09-23
     changes: "הוספת פקודת upgrade"
@@ -89,26 +92,26 @@ author: aymericzip
 התקן את החבילות הנדרשות באמצעות npm:
 
 ```bash packageManager="npm"
-npm install intlayer-cli -g
+npm install @intlayer/cli -g
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer-cli -g
+yarn add @intlayer/cli -g
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer-cli -g
+pnpm add @intlayer/cli -g
 ```
 
 ```bash packageManager="bun"
-bun add intlayer-cli -g
+bun add @intlayer/cli -g
 ```
 
 > אם חבילת `intlayer` כבר מותקנת, ה-CLI מותקן אוטומטית. תוכל לדלג על שלב זה.
 
-## חבילת intlayer-cli
+## חבילת @intlayer/cli
 
-חבילת `intlayer-cli` נועדה לבצע טרנספילציה (transpile) של [הצהרות ה-Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/content_file.md) שלך למילונים.
+חבילת `@intlayer/cli` נועדה לבצע טרנספילציה (transpile) של [הצהרות ה-Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/content_file.md) שלך למילונים.
 
 - [הצהרות Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/content_file.md)
 
@@ -185,7 +188,6 @@ Intlayer תומך במספר פורמטים של קובצי תצורה:
 ### כלי פיתוח
 
 - [CLI SDK](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/sdk.md)
-- [Debug Intlayer Command (ניפוי שגיאות בפקודת Intlayer)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/debug.md)
 
 ## שימוש בפקודות intlayer ב-`package.json`
 

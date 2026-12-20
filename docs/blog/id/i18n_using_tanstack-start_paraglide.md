@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 9
 title: "i18n TanStack Start dengan Paraglide JS: Panduan Penyiapan 2026"
 description: "Terjemahkan aplikasi TanStack Start Anda dengan Paraglide JS: strategi URL, penulisan ulang router, middleware SSR, hreflang, sitemap dan robots.txt, beserta data tolok ukur nyata."
@@ -858,7 +858,7 @@ Lihat [apakah Intlayer lebih ringan daripada Paraglide?](https://github.com/ayme
 Paraglide merender terjemahan, tetapi tidak membantu Anda **membuatnya**. Intlayer **gratis** dan **sumber terbuka**, dan perkakasnya membantu bahkan pada proyek Paraglide:
 
 - **Terjemahkan dengan AI** menggunakan kunci API dan penyedia Anda sendiri. Lihat [pengisian otomatis](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/autoFill.md) dan [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/index.md).
-- **Pertahankan file JSON Anda** sebagai sumber kebenaran dengan [plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/plugins/sync-json.md).
+- **Pertahankan file JSON Anda** sebagai sumber kebenaran melalui [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md).
 - **Uji terjemahan yang hilang** di CI. Lihat [menguji terjemahan Anda](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/testing.md).
 - **Pindai situs Anda yang telah diterapkan** untuk mencari `hreflang` yang hilang, canonical yang salah, dan kebocoran lokal dengan [perintah scan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/scan.md).
 
@@ -903,9 +903,9 @@ Gunakan `localizeUrl` untuk membuat satu URL absolut per lokal di rute `head()`,
 </Question>
 <Question title="Dapatkah saya bermigrasi dari Paraglide ke Intlayer?">
 
-Ya. Keduanya berbasis kompilator, sehingga model mentalnya serupa. Pertahankan file JSON Anda dengan [plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/plugins/sync-json.md), lalu ganti panggilan `m.key()` dengan `useIntlayer`, halaman demi halaman. Lihat [panduan TanStack Start Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_with_tanstack.md).
+Ya. Keduanya berbasis compiler, jadi model mentalnya mirip. Pertahankan file JSON Anda melalui [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md), lalu ganti panggilan `m.key()` dengan `useIntlayer` halaman demi halaman. Lihat [panduan Intlayer TanStack Start](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_with_tanstack.md).
 
-- [plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/plugins/sync-json.md)
+- [Aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md)
 - [panduan TanStack Start Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_with_tanstack.md)
 
 </Question>

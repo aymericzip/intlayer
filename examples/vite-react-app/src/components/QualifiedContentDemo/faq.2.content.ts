@@ -3,6 +3,7 @@ import { type Dictionary, t } from 'intlayer';
 const faq2 = {
   key: 'faq',
   item: 2,
+
   content: {
     answer: t({
       en: 'Run `npm install intlayer react-intlayer` in your project root, then add the Vite plugin to your config.',
@@ -15,6 +16,8 @@ const faq2 = {
       fr: 'Comment installer Intlayer ?',
     }),
   },
+
+  id: '6b218eda5fc16c1e8844e6ab',
 } satisfies Dictionary;
 
 export default faq2;

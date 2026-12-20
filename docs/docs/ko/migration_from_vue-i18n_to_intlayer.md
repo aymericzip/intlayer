@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-09
+updatedAt: 2026-12-19
 priority: 7
 title: "vue-i18n에서 Intlayer로 마이그레이션"
 description: "Vue 또는 Nuxt 앱을 vue-i18n에서 Intlayer로 단계별로 마이그레이션합니다. 먼저 @intlayer/vue-i18n 어댑터로 아무것도 깨뜨리지 않고 시작하세요."
@@ -18,6 +18,9 @@ slugs:
   - migration
   - vue-i18n
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "`syncJSON` / `syncPO` 플러그인 대신 콘텐츠 규칙으로 메시지 파일 읽기"
   - version: 9.0.0
     date: 2026-06-05
     changes: "Init history"
@@ -117,9 +120,9 @@ bunx intlayer init --interactive
 
 `vue-i18n`를 감지하고, 컴포넌트를 변경하지 않은 채 그 뒤에 Intlayer를 연결합니다:
 
-- Intlayer, `@intlayer/vue-i18n` 어댑터, `syncJSON` 플러그인을 설치합니다
+- Intlayer와 `@intlayer/vue-i18n` 어댑터를 설치합니다
 - 번들에서 어댑터가 그 자리를 대신하므로 `vue-i18n`를 `devDependencies`로 옮깁니다
-- 기존 메시지 파일을 가리키는 `syncJSON` 플러그인과 함께 `intlayer.config.ts`를 생성합니다
+- 기존 메시지 파일을 가리키는 [콘텐츠 규칙](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)으로 `intlayer.config.ts`를 생성합니다
 - `vite.config.ts`에 `vueI18nVitePlugin`을 추가합니다
 - 라우트, provider, 레이아웃은 그대로 둡니다
 
@@ -139,19 +142,19 @@ bunx intlayer init --interactive
 Intlayer 핵심 패키지와 호환성 어댑터를 설치합니다:
 
 ```bash packageManager="npm"
-npm install intlayer vue-intlayer @intlayer/vue-i18n @intlayer/sync-json-plugin
+npm install intlayer vue-intlayer @intlayer/vue-i18n
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer vue-intlayer @intlayer/vue-i18n @intlayer/sync-json-plugin
+pnpm add intlayer vue-intlayer @intlayer/vue-i18n
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer vue-intlayer @intlayer/vue-i18n @intlayer/sync-json-plugin
+yarn add intlayer vue-intlayer @intlayer/vue-i18n
 ```
 
 ```bash packageManager="bun"
-bun add intlayer vue-intlayer @intlayer/vue-i18n @intlayer/sync-json-plugin
+bun add intlayer vue-intlayer @intlayer/vue-i18n
 ```
 
 > `vue-i18n`을 계속 설치해 둘 수 있습니다. 호환성 어댑터는 TypeScript 타입을 위해 이를 `devDependency` / `peerDependency`로 사용합니다.
@@ -159,11 +162,10 @@ bun add intlayer vue-intlayer @intlayer/vue-i18n @intlayer/sync-json-plugin
 </Step>
 <Step number={3} title="Intlayer 설정">
 
-`intlayer init` 명령어는 초기 `intlayer.config.ts` 파일을 만듭니다. 기존 로케일(언어)과 일치하도록 업데이트하고 `syncJSON` 플러그인이 메시지 파일을 가리키도록 설정하세요:
+`intlayer init` 명령은 초기 `intlayer.config.ts`를 만듭니다. 기존 로케일에 맞게 수정하고, 콘텐츠 규칙이 메시지 파일을 가리키게 하세요:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
@@ -175,20 +177,19 @@ const config: IntlayerConfig = {
     ],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncJSON({
+  content: [
+    {
       // vue-i18n 플레이스홀더 구문인 {name}과 일치시킵니다.
       format: "vue-i18n",
-      source: ({ locale }) => `./src/locales/${locale}.json`,
-      location: "src/locales",
-    }),
+      content: ({ locale }) => `./src/locales/${locale}.json`,
+    },
   ],
 };
 
 export default config;
 ```
 
-> **`source`**는 로케일을 해당 JSON 파일 경로로 매핑합니다. **`location`**은 Intlayer 관찰자(Watcher)에게 변경 사항을 모니터링할 폴더를 알려줍니다. `format: 'vue-i18n'` 옵션은 `vue-i18n`의 플레이스홀더가 올바르게 분석되도록 보장합니다.
+> **`content`**는 프로젝트 루트 기준으로 로케일을 해당 JSON 파일 경로에 연결합니다. Intlayer는 개발 중 이 파일들을 감시합니다. `format: 'vue-i18n'` 옵션은 `vue-i18n`의 플레이스홀더가 올바르게 파싱되도록 합니다.
 
 </Step>
 <Step number={4} title="번들러에 Intlayer 플러그인 추가하기">
@@ -289,25 +290,23 @@ AI 구성을 `intlayer.config.ts`에 추가하세요:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncJSON({
-      format: "vue-i18n",
-      source: ({ locale }) => `./src/locales/${locale}.json`,
-      location: "src/locales",
-    }),
-  ],
   ai: {
     apiKey: process.env.OPENAI_API_KEY,
     // provider: "openai",     // 기본값
     // model: "gpt-5.6-terra",   // 기본값
   },
+  content: [
+    {
+      format: "vue-i18n",
+      content: ({ locale }) => `./src/locales/${locale}.json`,
+    },
+  ],
 };
 
 export default config;
@@ -325,11 +324,11 @@ export default config;
 
 호환성 어댑터가 제자리에 배치되면 기존에 사용하던 표준 `vue-i18n` 상용구를 삭제할 수 있습니다:
 
-| 파일 / 패턴                         | 더 이상 필요 없는 이유                                                                                                                |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `createI18n()` 호출                 | Intlayer Provider는 모든 것을 자동으로 초기화하며 런타임에 불러오는 단계가 없습니다.                                                  |
-| Vue 플러그인 등록 (`app.use(i18n)`) | Intlayer 플러그인이 내부적으로 의존성 주입(injection)을 담당합니다.                                                                   |
-| JSON 언어 번들 (`locales/*.json`)   | JSON 번들은 `syncJSON` 플러그인을 여전히 사용할 때만 필요합니다. `.content.ts` 파일로 이전을 완료하면 JSON 폴더를 삭제할 수 있습니다. |
+| 파일 / 패턴                         | 더 이상 필요 없는 이유                                                                                                      |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `createI18n()` 호출                 | Intlayer Provider는 모든 것을 자동으로 초기화하며 런타임에 불러오는 단계가 없습니다.                                        |
+| Vue 플러그인 등록 (`app.use(i18n)`) | Intlayer 플러그인이 내부적으로 의존성 주입(injection)을 담당합니다.                                                         |
+| JSON 언어 번들 (`locales/*.json`)   | JSON 번들은 콘텐츠 규칙이 읽는 동안에만 필요합니다. `.content.ts` 파일로 마이그레이션한 뒤에는 JSON 폴더를 삭제해도 됩니다. |
 
 한 단계 더 나아갈 준비가 되면 Intlayer는 **코드베이스 내의 모든 `.content.ts` 및 `.content.json` 파일을 자동으로 감지합니다**(기본적으로 `./src` 내의 어느 곳에서든). `MyComponent.vue` 바로 옆에 `my-component.content.ts` 파일을 추가하기만 하면 Intlayer는 별도 설정 없이 컴파일 타임에 이를 감지합니다. 가져오기, 등록, 중앙 인덱스 파일이 필요 없습니다. 페이지와 컴포넌트에서 번역의 위치 통일이 매우 매끄러워집니다.
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 8
 title: "Integrasi CI/CD Intlayer untuk terjemahan"
 description: Pelajari cara mengintegrasikan Intlayer ke dalam pipeline CI/CD Anda untuk manajemen konten dan deployment otomatis.
@@ -46,11 +46,13 @@ const config: IntlayerConfig = {
     requiredLocales: [Locales.ENGLISH], // Locale opsional akan dikelola secara remote
     defaultLocale: Locales.ENGLISH,
   },
-  editor: {
+  auth: {
     // Kredensial CMS jika Anda menggunakan CMS
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
-    liveSync: true,
+  },
+  liveSync: {
+    enabled: true,
   },
   ai: {
     applicationContext: "Ini adalah aplikasi uji", // Membantu memastikan konsistensi dalam pembuatan terjemahan
@@ -79,7 +81,7 @@ const config: IntlayerConfig = {
     requiredLocales: [Locales.ENGLISH], // Locale opsional ditangani secara remote
     defaultLocale: Locales.ENGLISH,
   },
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
@@ -164,7 +166,7 @@ jobs:
 
       # Langkah 4: Instal Intlayer CLI secara global untuk manajemen terjemahan
       - name: 📦 Instal Intlayer
-        run: npm install -g intlayer-cli
+        run: npm install -g @intlayer/cli
 
       # Langkah 5: Bangun proyek Intlayer untuk menghasilkan file terjemahan
       - name: ⚙️ Bangun proyek Intlayer

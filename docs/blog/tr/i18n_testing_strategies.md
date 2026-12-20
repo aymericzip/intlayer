@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-09-02
+updatedAt: 2026-12-19
 priority: 8
 title: "Kırılgan Testler Yazmadan Çevirileri Test Etme Yöntemleri"
 description: Çok dilli bir uygulamada nelerin test edilmeye değer olduğu ve nelerin olmadığı. Provider tabanlı render testleri, sahte yerelleştirme (pseudolocalization), RTL ve çoğul kapsamı ile anlık görüntü (snapshot) tuzağı.
@@ -29,9 +29,9 @@ author: aymericzip
 
 Aşağıdaki her desen her türlü i18n yığınında çalışır. Sağlayıcıyı `I18nextProvider`, `NextIntlClientProvider` veya `IntlProvider` ile değiştirseniz bile testler tamamen aynı kalır; çünkü bir kütüphane API'sini değil, render edilen çıktıyı doğrularlar.
 
-Kapsam araçları da taşınabilir: Mevcut kataloglarınıza yönlendirilmiş [Sync JSON eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/plugins/sync-json.md) veya mevcut içe aktarmalarınızı takma adlandıran bir [uyumluluk adaptörü](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compat/index.md) ile kapsam doğrulaması doğrudan mevcut JSON dosyalarınıza karşı çalışır.
+Kapsam araçları da taşınabilir: [içerik kurallarını](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) mevcut kataloglarınıza yönlendirin veya mevcut import'larınızı alias'lamak için bir [uyumluluk adaptörü](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compat/index.md) kullanın; kapsam kontrolleri zaten sahip olduğunuz JSON üzerinde çalışır.
 
-- [Sync JSON eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/plugins/sync-json.md)
+- [İçerik kuralları](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md)
 - [uyumluluk adaptörü](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compat/index.md)
 
 ## Aslında neyi test ettiğinize karar verin

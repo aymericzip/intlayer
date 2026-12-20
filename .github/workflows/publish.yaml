@@ -73,6 +73,11 @@
 # Their browser-facing VITE_* URLs keep the localhost defaults, so they are
 # reached on http://localhost:3000 (docs/docs/en/self_hosting.md).
 #
+# Pre-release versions (9.6.0-canary.1) only publish the npm packages: the
+# crate, extensions, Tauri app, self-host images, Chinese website and template
+# apps wait for the stable version. The Tauri app and the self-host images can
+# still be released from a pre-release by selecting them in a manual run.
+#
 # Release targets are plain jobs, not reusable workflows: GitHub never resolves
 # the jobs of a skipped reusable-workflow call and draws them as "Waiting for
 # pending jobs" forever. `validate` is the only reusable call left: it is
@@ -132,13 +137,15 @@ jobs:
       version: ${{ steps.check.outputs.version }}
       version-release: ${{ steps.release.outputs.full }}
       npm: ${{ steps.release.outputs.npm }}
+      crate: ${{ steps.release.outputs.crate }}
       vscode: ${{ steps.release.outputs.vscode }}
       browser: ${{ steps.release.outputs.browser }}
       tauri: ${{ steps.release.outputs.tauri }}
       selfhost: ${{ steps.release.outputs.selfhost }}
       china: ${{ steps.website.outputs.changed == 'true' || inputs.target == 'china' }}
-      # Tag pushes and manual runs always report `changed`.
-      validate: ${{ steps.check.outputs.changed == 'true' || steps.website.outputs.changed == 'true' }}
+      # Tag pushes and manual runs always report `changed`. A pre-release tag
+      # releases nothing, so it has nothing to build.
+      validate: ${{ (steps.check.outputs.changed == 'true' && !(github.event_name == 'push' && github.ref_type == 'tag' && contains(steps.check.outputs.version, '-'))) || steps.website.outputs.changed == 'true' }}
     steps:
       - name: ⬇️ Checkout
         uses: actions/checkout@v4
@@ -153,8 +160,9 @@ jobs:
           REF_TYPE: ${{ github.ref_type }}
           BEFORE_SHA: ${{ github.event.before }}
 
-      # A version bump on main releases every target; a manual run releases
-      # its own, `all` covering the targets that skip what is already out.
+      # A version bump on main releases every target, or only npm for a
+      # pre-release; a manual run releases its own, `all` covering the targets
+      # that skip what is already out.
       - name: 🎯 Resolve release targets
         id: release
         env:
@@ -170,14 +178,16 @@ jobs:
           fi
           echo "full=$full" | tee -a "$GITHUB_OUTPUT"
 
-          for target in npm vscode browser tauri selfhost; do
+          for target in npm crate vscode browser tauri selfhost; do
             selected=$full
-            if [ "$TARGET" = "$target" ]; then selected=true; fi
-            case "$TARGET:$target" in all:npm | all:vscode | all:browser) selected=true ;; esac
+            case "$TARGET:$target" in all:npm | all:crate | all:vscode | all:browser | npm:crate) selected=true ;; esac
             if [ "$target" = tauri ] && [ "$EVENT_NAME" = push ] && [ "$REF_TYPE" = tag ]; then
               selected=true
             fi
-            # Extension stores reject semver pre-release identifiers (9.6.0-canary.1).
+            # Pre-releases (9.6.0-canary.1) only ship the npm packages.
+            case "$target:$VERSION" in npm:*) ;; *-*) selected=false ;; esac
+            if [ "$TARGET" = "$target" ]; then selected=true; fi
+            # Extension stores reject semver pre-release identifiers, even on request.
             case "$target:$VERSION" in vscode:*-* | browser:*-*) selected=false ;; esac
             echo "$target=$selected" | tee -a "$GITHUB_OUTPUT"
           done
@@ -192,9 +202,11 @@ jobs:
         if: steps.check.outputs.changed == 'true'
         run: bun scripts/check-version-alignment.ts
 
+      # Every version bump edits apps/website/package.json: a pre-release bump
+      # must not redeploy the website.
       - name: Check website changes in the push
         id: website
-        if: github.event_name == 'push' && github.ref_type == 'branch'
+        if: github.event_name == 'push' && github.ref_type == 'branch' && !(steps.check.outputs.changed == 'true' && contains(steps.check.outputs.version, '-'))
         env:
           BEFORE_SHA: ${{ github.event.before }}
         run: |
@@ -410,7 +422,7 @@ jobs:
       contents: read
       id-token: write
     needs: [targets, validate]
-    if: needs.targets.outputs.npm == 'true'
+    if: needs.targets.outputs.crate == 'true'
 
     name: 🦀 Publish to crates.io
     runs-on: ubuntu-latest

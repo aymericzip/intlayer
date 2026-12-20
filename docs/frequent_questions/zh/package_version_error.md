@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-16
 priority: 4
 title: 我遇到了与子包 @intlayer/* 相关的错误
 description: "修复 @intlayer/* 子包版本不一致导致的错误：将所有 Intlayer 包统一到同一版本并清除缓存。"
@@ -81,7 +81,7 @@ npm install
 
 3. 检查全局安装
 
-我们建议全局安装 `intlayer` 或 `intlayer-cli` 以访问 CLI 命令。如果全局版本与本地版本不一致，包管理器可能会使用错误的版本。
+我们建议全局安装 `intlayer` 或 `@intlayer/cli` 以访问 CLI 命令。如果全局版本与本地版本不一致，包管理器可能会使用错误的版本。
 
 **检查某个包是否已全局安装**
 
@@ -104,15 +104,15 @@ pnpm list -g --depth=0
 **修复潜在的全局依赖冲突**
 
 ```bash
-npm uninstall -g intlayer intlayer-cli
+npm uninstall -g intlayer @intlayer/cli
 ```
 
 ```bash
-yarn global remove intlayer intlayer-cli
+yarn global remove intlayer @intlayer/cli
 ```
 
 ```bash
-pnpm remove -g intlayer intlayer-cli
+pnpm remove -g intlayer @intlayer/cli
 ```
 
 5. 尝试清理缓存

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-04
-updatedAt: 2026-12-12
+updatedAt: 2026-12-19
 priority: 10
 title: "React Router v7 i18n - Полное руководство по переводу вашего приложения"
 description: "Настройка Intlayer в React Router v7: локализованные сегменты маршрутов, переведённые loaders и компоненты, hreflang и многоязычная карта сайта."
@@ -22,6 +22,9 @@ applicationTemplate: https://github.com/aymericzip/intlayer-react-router-v7-temp
 applicationShowcase: https://intlayer-react-router-v7.vercel.app
 youtubeVideo: https://www.youtube.com/watch?v=dS9L7uJeak4
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Правила контента вместо `contentDir` и `compiler.output`"
   - version: 9.12.0
     date: 2026-12-11
     changes: "Использование `localize` для локализованных ссылок и навигации"
@@ -377,13 +380,10 @@ export default [
 ```typescript fileName="app/routes.ts"
 import type { RouteConfig } from "@react-router/dev/routes";
 import { flatRoutes } from "@react-router/fs-routes";
-import { configuration } from "intlayer";
 
 const routes: RouteConfig = flatRoutes({
   // Ignore content declaration files from being treated as routes
-  ignoredRouteFiles: configuration.content.fileExtensions.map(
-    (fileExtension) => `**/*${fileExtension}`
-  ),
+  ignoredRouteFiles: ["**/*.content.*"],
 });
 
 export default routes;
@@ -486,7 +486,7 @@ const pageContent = {
 export default pageContent;
 ```
 
-> Ваши объявления контента могут быть определены в любом месте вашего приложения, как только они включены в директорию `contentDir` (по умолчанию, `./app`). И соответствовать расширению файла объявления контента (по умолчанию, `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}`).
+> Ваши декларации контента можно определять в любом месте приложения: читаются все файлы `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` проекта. Чтобы ограничить, где они ищутся, используйте [правила контента](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/content_rules.md).
 
 > Может быть размещен в `app/routes/($locale)._index.content.ts` в случае использования файловой маршрутизации.
 
@@ -914,19 +914,9 @@ const config: IntlayerConfig = {
     enabled: true,
 
     /**
-     * Определяет путь к выходным файлам
-     */
-    output: ({ fileName, extension }) => `./${fileName}${extension}`,
-
-    /**
      * Указывает, должны ли компоненты сохраняться после преобразования. Таким образом, компилятор можно запустить только один раз для преобразования приложения, а затем удалить.
      */
     saveComponents: false,
-
-    /**
-     * Префикс ключа словаря
-     */
-    dictionaryKeyPrefix: "",
   },
 };
 

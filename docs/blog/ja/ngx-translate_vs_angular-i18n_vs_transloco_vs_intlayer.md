@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-24
-updatedAt: 2026-12-11
+updatedAt: 2026-12-19
 priority: 8
 title: "ngx-translate・Angular i18n・Transloco・Intlayer の比較（2026）"
 description: "Angular の i18n ライブラリを比較。ngx-translate、@angular/localize、Transloco、Intlayer の言語切り替え、型安全性、遅延読み込み、複数形、SSR の違いを解説します。"
@@ -422,17 +422,17 @@ Transloco のスコープか Intlayer。どちらも全機能の文字列を全�
 - **`@angular/localize`**：ロケールごとにビルドとデプロイが必要で、言語変更時に再読み込みします。原文変更でハッシュ ID の翻訳が対応を失い、ビルド後に CMS から翻訳を取得するには起動処理の工夫が必要です。
 - **`ngx-translate`**：キーに型がなく、複数形と ICU はプラグイン依存。各ページでロケール全体を取得し、非 pure pipe が変更検知ごとに再評価されます。日付や数値の `LOCALE_ID` にも対応しません。
 - **Transloco**：キーに型がなく、ICU はプラグイン依存。スコープは規約であり保証ではありません。`@angular/localize` の標準機能を得るにも複数のプラグインが必要です。
-- **Intlayer**：`angular.json` に独自の builder の設定が必要で、Angular コミュニティは他の三つより小さく、ICU は部分対応です。コンテンツを分散する設計なので、翻訳者向けに一ファイルへ書き出すには [JSON 同期プラグイン](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/plugins/sync-json.md)か CLI が必要です。
+- **Intlayer**：`angular.json` 内の独自ビルダー、他の 3 つより小さい Angular コミュニティ、部分的な ICU サポート、そして設計上コードベース全体に分散したコンテンツ。そのため翻訳者向けに 1 ファイルをエクスポートするには、[コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)か CLI が必要です。
 
-- [JSON 同期プラグイン](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/plugins/sync-json.md)
+- [コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)
 
 ## ngx-translate からの移行
 
-[`@intlayer/ngx-translate` 互換アダプター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/compat/ngx-translate.md)では、Intlayer がコンテンツを提供しながら `TranslateService`、`translate` pipe、`[translate]` ディレクティブを維持でき、テンプレートを一つずつ移行できます。[移行ガイド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/migration_from_ngx-translate_to_intlayer.md)に手順があります。Transloco や `@angular/localize` からは [JSON 同期プラグイン](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/plugins/sync-json.md)で、既存の JSON カタログを移行中も正本にできます。
+[`@intlayer/ngx-translate` 互換アダプター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/compat/ngx-translate.md)は、Intlayer がコンテンツを提供する間も `TranslateService`、`translate` パイプ、`[translate]` ディレクティブを動かし続けるので、テンプレートを 1 つずつ移行できます。手順は[移行ガイド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/migration_from_ngx-translate_to_intlayer.md)にあります。Transloco や `@angular/localize` の場合、移行中も[コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)で既存の JSON カタログを信頼できる情報源として維持できます。
 
 - [`@intlayer/ngx-translate` 互換アダプター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/compat/ngx-translate.md)
 - [移行ガイド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/migration_from_ngx-translate_to_intlayer.md)
-- [JSON 同期プラグイン](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/plugins/sync-json.md)
+- [コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)
 
 ## よくある質問
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-12
+updatedAt: 2026-12-18
 priority: 8
 title: CLI - আপনার বহুভাষিক ওয়েবসাইটের জন্য সমস্ত Intlayer CLI কমান্ড
 description: আপনার বহুভাষিক ওয়েবসাইট পরিচালনা করতে Intlayer CLI কীভাবে ব্যবহার করবেন তা আবিষ্কার করুন। কয়েক মিনিটের মধ্যে আপনার প্রজেক্ট সেট আপ করতে এই অনলাইন ডকুমেন্টেশনের ধাপগুলো অনুসরণ করুন।
@@ -18,6 +18,9 @@ slugs:
   - concept
   - cli
 history:
+  - version: 10.0.0
+    date: 2026-12-16
+    changes: "`intlayer-cli` সরানো হয়েছে, `@intlayer/cli` দিয়ে CLI ইনস্টল করুন"
   - version: 9.5.2
     date: 2026-09-12
     changes: "`ci` কমান্ডকে `--ci` ফ্ল্যাগ দিয়ে প্রতিস্থাপন"
@@ -83,26 +86,26 @@ author: aymericzip
 npm ব্যবহার করে প্রয়োজনীয় প্যাকেজগুলো ইনস্টল করুন:
 
 ```bash packageManager="npm"
-npm install intlayer-cli -g
+npm install @intlayer/cli -g
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer-cli -g
+yarn add @intlayer/cli -g
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer-cli -g
+pnpm add @intlayer/cli -g
 ```
 
 ```bash packageManager="bun"
-bun add intlayer-cli -g
+bun add @intlayer/cli -g
 ```
 
 > যদি `intlayer` প্যাকেজ ইতিমধ্যে ইনস্টল করা থাকে, তবে CLI স্বয়ংক্রিয়ভাবে ইনস্টল হয়ে যায়। আপনি এই ধাপটি এড়িয়ে যেতে পারেন।
 
-## intlayer-cli প্যাকেজ
+## @intlayer/cli প্যাকেজ
 
-`intlayer-cli` প্যাকেজটি আপনার [Intlayer ঘোষণাগুলো](https://github.com/aymericzip/intlayer/blob/main/docs/docs/bn/dictionary/content_file.md) ডিকশনারিতে ট্রান্সপাইল করার জন্য ডিজাইন করা হয়েছে।
+`@intlayer/cli` প্যাকেজটি আপনার [Intlayer ঘোষণাগুলো](https://github.com/aymericzip/intlayer/blob/main/docs/docs/bn/dictionary/content_file.md) ডিকশনারিতে ট্রান্সপাইল করার জন্য ডিজাইন করা হয়েছে।
 
 - [Intlayer ঘোষণাগুলো](https://github.com/aymericzip/intlayer/blob/main/docs/docs/bn/dictionary/content_file.md)
 
@@ -173,7 +176,6 @@ Intlayer একাধিক কনফিগারেশন ফাইল ফর�
 ### ডেভেলপার সরঞ্জাম (Developer Tools)
 
 - [CLI SDK](https://github.com/aymericzip/intlayer/blob/main/docs/docs/bn/cli/sdk.md)
-- [Debug Intlayer Command](https://github.com/aymericzip/intlayer/blob/main/docs/docs/bn/cli/debug.md)
 
 ## আপনার `package.json` ফাইলে intlayer কমান্ড ব্যবহার করুন
 

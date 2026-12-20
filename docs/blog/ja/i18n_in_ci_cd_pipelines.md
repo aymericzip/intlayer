@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-09-02
+updatedAt: 2026-12-19
 priority: 8
 title: "粗悪な翻訳をリリースしないためのCI/CD自動化戦略"
 description: i18nを自動化する3つのフェーズ（Pre-push、Pull Request、ランタイム）。カバレッジによるビルドのゲート制御、安全な自動補完、コミットの無限ループ回避法。
@@ -27,28 +27,25 @@ author: aymericzip
 
 ## 自動化のために大規模な移行をする必要はありません
 
-以下で紹介するパイプライン構成はライブラリに依存せず、ツールも同様です。翻訳メッセージが i18next、next-intl、react-intl、vue-i18n、next-translate などのJSONカタログで管理されている場合、[Sync JSON プラグイン](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/plugins/sync-json.md) はそれらのファイルをその場で読み書きします。
-
-- [Sync JSON プラグイン](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/plugins/sync-json.md)
+以下のパイプライン構成はライブラリに依存せず、ツールも同様です。メッセージが i18next、next-intl、react-intl、vue-i18n、next-translate 用の JSON カタログであれば、[コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)がそれらのファイルをその場で読み書きします：
 
 ```ts fileName="intlayer.config.ts"
-import { syncJSON } from "@intlayer/sync-json-plugin";
-
 const config = {
-  plugins: [
-    syncJSON({
-      source: ({ key, locale }) => `./locales/${locale}/${key}.json`,
-      format: "i18next", // または next-intl / react-intl 向けに "icu"
-    }),
+  content: [
+    {
+      content: ({ key, locale }) => `./locales/${locale}/${key}.json`,
+      // next-intl / react-intl の場合は "icu"
+      format: "i18next",
+    },
   ],
 };
 
 export default config;
 ```
 
-アプリケーション側のインポートは既存のままで構いません。後述のCIジョブが既存のカタログを補完および検証するため、レビュー担当者が見る差分は `locales/fr/checkout.json` の変更だけであり、コードベース全体の移行作業ではありません。gettextワークフロー用の [Sync PO プラグイン](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/plugins/sync-po.md) や、ランタイムAPIをそのまま維持するための [互換アダプター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/compat/index.md) も用意されています。
+アプリは今までどおりの import を使い続けます。以下の CI ジョブが既存のカタログを埋めてチェックし、レビュアーが見る diff は移行ではなく `locales/fr/checkout.json` の変更になります。[コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)は gettext のワークフローにも対応し、ランタイム API も変えたくない場合は[互換アダプター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/compat/index.md)があります。
 
-- [Sync PO プラグイン](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/plugins/sync-po.md)
+- [コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)
 - [互換アダプター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/compat/index.md)
 
 ## ゲート（Gate）とフィル（Fill）を分離する
@@ -205,10 +202,12 @@ const config: IntlayerConfig = {
     requiredLocales: [Locales.ENGLISH],
     defaultLocale: Locales.ENGLISH,
   },
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
-    liveSync: true,
+  },
+  liveSync: {
+    enabled: true,
   },
 };
 

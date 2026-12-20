@@ -8,6 +8,7 @@ import {
   AnalyticsVisitorModel,
 } from '@schemas/analyticsEvent.schema';
 import { ProjectModel } from '@schemas/project.schema';
+import { recordExperimentActivity } from '@services/experiment/experimentParticipation.service';
 import { fetchPublicHttpUrl, UnsafeUrlError } from '@utils/isPublicUrl';
 import { load } from 'cheerio';
 import type { AnyBulkWriteOperation, Types } from 'mongoose';
@@ -25,8 +26,6 @@ import type {
   AudienceSeriesPoint,
   AudienceStats,
   ContentStatRow,
-  ExperimentResult,
-  ExperimentVariantResult,
   IncomingAnalyticsEvent,
   LiveVisitor,
   LiveVisitorFlow,
@@ -43,6 +42,11 @@ import type {
 export type IngestContext = {
   /** Raw client session id (hashed before storage). */
   sessionId?: string;
+  /**
+   * Flag visitor id (hashed before storage), sent with experiment activity:
+   * the unit experiment results count.
+   */
+  visitorId?: string;
   /** ISO country code derived from the request, `ZZ` when unknown. */
   country?: string;
   /** City derived from the request's CDN geo headers. */
@@ -148,7 +152,7 @@ const sanitizeEvent = (
 const DEDUP_SEPARATOR = '';
 
 /**
- * Resolves the owning project for a public client id (`editor.clientId`).
+ * Resolves the owning project for a public client id (`auth.clientId`).
  *
  * @param clientId - The public project key sent by the SDK.
  * @returns The project's ObjectId, or `null` when the key is unknown.
@@ -468,9 +472,20 @@ export const ingestEvents = async (
 
   for (const rawEvent of events) {
     const event = sanitizeEvent(rawEvent);
-    if (!event) continue;
-    sanitizedEvents.push(event);
+    if (event) sanitizedEvents.push(event);
+  }
 
+  // Goals of the batch attributed to the experiments of the visitor, counted
+  // like the goals an older SDK attributed itself
+  const attributedGoals = context.visitorId
+    ? await recordExperimentActivity(
+        projectId,
+        context.visitorId,
+        sanitizedEvents
+      )
+    : [];
+
+  for (const event of [...sanitizedEvents, ...attributedGoals]) {
     const day = toDay(event.t);
     const increment = Math.max(1, Math.min(event.count ?? 1, 10_000));
 
@@ -508,9 +523,12 @@ export const ingestEvents = async (
         nodeType: event.nodeType,
         experimentKey: event.experimentKey,
         variant: event.variant,
+        // Experiment exposures keep their page: page goals are counted on it
+        ...(event.nodeType === 'experiment' ? { url: event.url } : {}),
       };
     } else if (event.type === 'conversion') {
-      if (!event.experimentKey) continue;
+      // A goal on its own (`track()`), or attributed to an experiment arm
+      if (!event.goal) continue;
       dimensions = {
         experimentKey: event.experimentKey,
         variant: event.variant,
@@ -711,125 +729,6 @@ export const getContentStats = async (
     locale: row._id.locale,
     exposures: row.exposures,
   }));
-};
-
-/**
- * Standard normal cumulative distribution function (Abramowitz & Stegun 7.1.26).
- * Used to turn a z-score into a p-value without a stats dependency.
- */
-const normalCdf = (z: number): number => {
-  const t = 1 / (1 + 0.2316419 * Math.abs(z));
-  const d = 0.3989423 * Math.exp((-z * z) / 2);
-  const probability =
-    d *
-    t *
-    (0.3193815 +
-      t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
-  return z > 0 ? 1 - probability : probability;
-};
-
-/**
- * Two-proportion z-test p-value (two-sided) for a variant vs. the control.
- */
-const twoProportionPValue = (
-  control: ExperimentVariantResult,
-  variant: ExperimentVariantResult
-): number | null => {
-  if (control.exposures === 0 || variant.exposures === 0) return null;
-
-  const pooled =
-    (control.conversions + variant.conversions) /
-    (control.exposures + variant.exposures);
-  const standardError = Math.sqrt(
-    pooled * (1 - pooled) * (1 / control.exposures + 1 / variant.exposures)
-  );
-  if (standardError === 0) return null;
-
-  const z = (variant.conversionRate - control.conversionRate) / standardError;
-  return 2 * (1 - normalCdf(Math.abs(z)));
-};
-
-/**
- * Computes A/B results for one experiment: exposures, conversions, conversion
- * rate per variant, plus the winning variant and its significance vs. control.
- *
- * @param projectId - The project to report on.
- * @param experimentKey - The experiment to evaluate.
- * @returns The per-variant results with significance.
- */
-export const getExperimentResults = async (
-  projectId: Types.ObjectId,
-  experimentKey: string
-): Promise<ExperimentResult> => {
-  const [exposureRows, conversionRows] = await Promise.all([
-    AnalyticsRollupModel.aggregate<{ _id: string; total: number }>([
-      {
-        // Scoped to this experiment — exposures from concurrent experiments
-        // sharing variant names must not pollute each other's denominators.
-        $match: {
-          projectId,
-          type: 'content_exposure',
-          experimentKey,
-          variant: { $ne: null },
-        },
-      },
-      { $group: { _id: '$variant', total: { $sum: '$count' } } },
-    ]),
-    AnalyticsRollupModel.aggregate<{ _id: string; total: number }>([
-      { $match: { projectId, type: 'conversion', experimentKey } },
-      { $group: { _id: '$variant', total: { $sum: '$count' } } },
-    ]),
-  ]);
-
-  const exposureByVariant = new Map(
-    exposureRows.map((row) => [row._id, row.total])
-  );
-  const conversionByVariant = new Map(
-    conversionRows.map((row) => [row._id, row.total])
-  );
-
-  const variantNames = new Set<string>([
-    ...exposureByVariant.keys(),
-    ...conversionByVariant.keys(),
-  ]);
-
-  const variants: ExperimentVariantResult[] = [...variantNames].map(
-    (variant) => {
-      const exposures = exposureByVariant.get(variant) ?? 0;
-      const conversions = conversionByVariant.get(variant) ?? 0;
-      return {
-        variant,
-        exposures,
-        conversions,
-        conversionRate: exposures === 0 ? 0 : conversions / exposures,
-      };
-    }
-  );
-
-  // Control = first variant alphabetically for determinism.
-  variants.sort((a, b) => a.variant.localeCompare(b.variant));
-  const control = variants[0];
-  const best = variants.reduce(
-    (currentBest, candidate) =>
-      candidate.conversionRate > currentBest.conversionRate
-        ? candidate
-        : currentBest,
-    variants[0] ?? {
-      variant: '',
-      exposures: 0,
-      conversions: 0,
-      conversionRate: 0,
-    }
-  );
-
-  const pValue =
-    control && best && control.variant !== best.variant
-      ? twoProportionPValue(control, best)
-      : null;
-
-  const winner = pValue !== null && pValue < 0.05 ? best.variant : null;
-
-  return { experimentKey, variants, pValue, winner };
 };
 
 /** UTC day string (`YYYY-MM-DD`) offset by a number of days from today. */

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 9
 title: "Lingui ile TanStack Start i18n: Kapsamlı 2026 Kurulum Rehberi"
 description: "TanStack Start uygulamanızı Lingui ile yerelleştirin: makrolar, PO katalogları, SSR, yerel tabanlı yönlendirme, hreflang, sitemap, robots.txt ve gerçek paket boyutu karşılaştırma verileri."
@@ -943,22 +943,22 @@ export const Route = createFileRoute("/{-$locale}/$")({
 - [`@intlayer/lingui`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compat/lingui.md)
 
 ```bash packageManager="npm"
-npm install @intlayer/lingui intlayer @intlayer/sync-json-plugin
+npm install @intlayer/lingui intlayer
 npx intlayer init
 ```
 
 ```bash packageManager="pnpm"
-pnpm add @intlayer/lingui intlayer @intlayer/sync-json-plugin
+pnpm add @intlayer/lingui intlayer
 pnpm intlayer init
 ```
 
 ```bash packageManager="yarn"
-yarn add @intlayer/lingui intlayer @intlayer/sync-json-plugin
+yarn add @intlayer/lingui intlayer
 yarn intlayer init
 ```
 
 ```bash packageManager="bun"
-bun add @intlayer/lingui intlayer @intlayer/sync-json-plugin
+bun add @intlayer/lingui intlayer
 bunx intlayer init
 ```
 
@@ -982,10 +982,10 @@ export default defineConfig({
 });
 ```
 
-Kataloglar [sync JSON eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/plugins/sync-json.md) (JSON katalogları) veya [sync PO eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/plugins/sync-po.md) (PO katalogları) ile senkronize edilir. Kurulumun tamamını [Lingui uyumluluk rehberinde](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compat/lingui.md) ve yan yana karşılaştırmayı [Lingui vs @intlayer/lingui](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/lingui_vs_intlayer-lingui.md) yazısında görebilirsiniz.
+Kataloglar [içerik kuralları](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) (JSON katalogları) veya [içerik kuralları](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) (PO katalogları) ile senkronize edilir. Tam kurulum için [Lingui uyumluluk kılavuzuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compat/lingui.md), yan yana karşılaştırma için [Lingui vs @intlayer/lingui](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/lingui_vs_intlayer-lingui.md) yazısına bakın.
 
-- [sync JSON eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/plugins/sync-json.md)
-- [sync PO eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/plugins/sync-po.md)
+- [İçerik kuralları](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md)
+- [İçerik kuralları](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md)
 - [Lingui uyumluluk rehberinde](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compat/lingui.md)
 - [Lingui vs @intlayer/lingui](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/lingui_vs_intlayer-lingui.md)
 
@@ -995,7 +995,7 @@ Kataloglar [sync JSON eklentisi](https://github.com/aymericzip/intlayer/blob/mai
 Lingui mesajları çıkarır, ancak düzinelerce kataloğu elle doldurmak en çok zaman alan kısımdır. Intlayer **ücretsiz** ve **açık kaynaklıdır** ve araçları Lingui ile birlikte sorunsuz çalışır:
 
 - Kendi API anahtarınızı ve sağlayıcınızı kullanarak **Yapay Zeka ile çevirin**. [Otomatik doldurma (auto fill)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/autoFill.md) ve [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/index.md) sayfalarına bakın.
-- [Sync PO eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/plugins/sync-po.md) ile **PO dosyalarınızı** tek doğruluk kaynağı olarak koruyun.
+- [İçerik kuralları](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) ile **PO dosyalarınızı doğruluk kaynağı olarak tutun**.
 - CI ortamında **eksik çevirileri test edin**. [Çevirilerinizi test etme](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/testing.md) sayfasına bakın.
 - [Scan komutu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/scan.md) ile eksik `hreflang`, hatalı canonical bağlantıları ve dil sızıntıları için **yayındaki sitenizi denetleyin**.
 

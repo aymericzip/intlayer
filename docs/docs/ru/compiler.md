@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-12-09
+updatedAt: 2026-12-19
 priority: 8
 title: Intlayer Compiler | Автоматизированное извлечение контента для i18n
 description: "Автоматически извлекайте контент из компонентов с компилятором Intlayer для более быстрой i18n в Vite, Next.js и других."
@@ -21,6 +21,12 @@ slugs:
   - doc
   - compiler
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Выбор места для извлечённого контента с помощью правил контента. `compiler.output`, `compiler.noMetadata` и `compiler.dictionaryKeyPrefix` заменены. Извлечение работает без пути вывода, а также в файлы сообщений next-intl, i18next, vue-i18n, react-intl или Lingui"
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: 'Извлечение шаблонов Angular и Pug-шаблонов Vue, `translate="no"` пропускается, разбор файлов Flow, добавлена команда `intlayer extract --check`'
   - version: 9.11.0
     date: 2026-12-09
     changes: "Исправлена подсказка по настройке компилятора через `intlayer init --interactive`"
@@ -88,7 +94,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1230s
 
 ## Использование
 
-> Быстрее всего подключить компилятор через `npx intlayer init --interactive`: когда команда спросит, как вы объявляете контент, выберите вариант с файлами `.content` (мультиязычный или по локалям), и она сама задаст `compiler.output`. См. [справку по команде `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/init.md). В Next.js и Vite компилятор включается автоматически, как только задан `compiler.enabled` и настроен путь `compiler.output`.
+> Быстрее всего подключить компилятор командой `npx intlayer init --interactive`: когда она спросит, как вы объявляете контент, выберите структуру, и она запишет соответствующее правило контента. См. [справку по команде `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/init.md). В Next.js и Vite компилятор включается, как только задан `compiler.enabled`. Без правил извлечённый контент записывается в `./{{fileName}}.content.ts` рядом с каждым компонентом.
 
 <Tabs>
  <Tab value='vite'>
@@ -105,7 +111,7 @@ npm install vite-intlayer
 
 #### Конфигурация
 
-Обновите ваш `vite.config.ts`, чтобы включить плагин `intlayerCompiler`:
+Плагин `intlayer()` уже включает компилятор. Он активируется, как только в `intlayer.config.ts` задан `compiler.enabled` (см. [Пользовательская конфигурация](#пользовательская-конфигурация) ниже):
 
 ```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
@@ -128,21 +134,13 @@ See complete tutorial: [Translate Vite and React with Intlayer](https://github.c
 
 - **React / JSX / TSX**: Обрабатывается нативно.
 
-- **Vue**: Requires `@intlayer/vue-compiler`.
+- **Vue**: Обрабатывается `vue-intlayer/compiler`, входящим в `vue-intlayer`.
 
-- **React / JSX / TSX**: Обрабатывается нативно.
-- **Vue**: Требуется `@intlayer/vue-compiler`.
-- **Svelte**: Требуется `@intlayer/svelte-compiler`.
+- **Svelte**: Обрабатывается `svelte-intlayer/compiler`, входящим в `svelte-intlayer`.
 
-Убедитесь, что установлен соответствующий пакет компилятора для вашего фреймворка:
+- **Vue с Pug** (`<template lang="pug">`): читается через пакет `pug`, который ваш проект уже устанавливает для его компиляции.
 
-```bash
-# Для Vue
-npm install @intlayer/vue-compiler
-
-# Для Svelte
-npm install @intlayer/svelte-compiler
-```
+Дополнительные пакеты не нужны: экстракторы для Vue и Svelte входят в `vue-intlayer` и `svelte-intlayer`, которые уже установлены в вашем проекте.
 
  </Tab>
  <Tab value='nextjs'>
@@ -213,12 +211,28 @@ module.exports = {
 
 ### Пользовательская конфигурация
 
-Чтобы настроить поведение компилятора, вы можете обновить файл `intlayer.config.ts` в корне вашего проекта.
+Чтобы настроить поведение компилятора, измените файл `intlayer.config.ts` в корне проекта. Куда попадает контент каждого компонента, его ключ словаря и целевой формат задаются [правилами контента](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/content_rules.md). Запустите `npx intlayer config explain <component>`, чтобы увидеть правило, применённое к компоненту.
 
-````ts fileName="intlayer.config.ts"
+```ts fileName="intlayer.config.ts"
 import { type IntlayerConfig, Locales } from "intlayer";
 
 const config: IntlayerConfig = {
+  /**
+   * Куда записывается извлечённый контент: побеждает самый точный glob `code`.
+   * Без правила: `./{{fileName}}.content.ts` рядом с каждым компонентом.
+   */
+  content: [
+    {
+      code: "src/**/*.tsx",
+      content: ({ fileName }) => `./${fileName}.content.ts`,
+    },
+    {
+      // Страницы попадают в файлы сообщений next-intl, один ключ на компонент
+      code: "src/app/**/*.tsx",
+      format: "next-intl",
+    },
+  ],
+
   compiler: {
     /**
      * Указывает, должен ли компилятор быть включен.
@@ -227,62 +241,10 @@ const config: IntlayerConfig = {
     enabled: true,
 
     /**
-     * Определяет путь к выходным файлам. Заменяет `outputDir`.
-     *
-     * - Пути, начинающиеся с `./`, разрешаются относительно каталога компонента.
-     * - Пути, начинающиеся с `/`, разрешаются относительно корня проекта (`baseDir`).
-     *
-     * - Включение переменной `{{locale}}` в путь позволит создавать словари, разделенные по языкам.
-     *
-     * Примеры:
-     * ```ts
-     * {
-     *   // Создавать многоязычные файлы .content.ts рядом с компонентом
-     *   output: ({ fileName, extension }) => `./${fileName}${extension}`,
-     *
-     *   // output: './{{fileName}}{{extension}}', // Эквивалентное использование строки шаблона
-     * }
-     * ```
-     *
-     * ```ts
-     * {
-     *   // Создавать централизованные JSON-файлы по языкам в корне проекта
-     *   output: ({ key, locale }) => `/locales/${locale}/${key}.content.json`,
-     *
-     *   // output: '/locales/{{locale}}/{{key}}.content.json', // Эквивалентное использование строки шаблона
-     * }
-     * ```
-     *
-     * Список переменных:
-     *   - `fileName`: Имя файла.
-     *   - `key`: Ключ контента.
-     *   - `locale`: Язык контента.
-     *   - `extension`: Расширение файла.
-     *   - `componentFileName`: Имя файла компонента.
-     *   - `componentExtension`: Расширение файла компонента.
-     *   - `format`: Формат словаря.
-     *   - `componentFormat`: Формат словаря компонента.
-     *   - `componentDirPath`: Путь к каталогу компонента.
-     */
-    output: ({ fileName, extension }) => `./${fileName}${extension}`,
-
-    /**
      * Указывает, должны ли компоненты сохраняться после трансформации.
      * Таким образом, компилятор можно запустить только один раз для трансформации приложения, а затем удалить.
      */
     saveComponents: false,
-
-    /**
-     * Вставить только контент в сгенерированный файл. Полезно для JSON-вывода i18next или ICU MessageFormat для каждого языка.
-     *
-     * - `output: ({ locale, key }) => `./locale/${locale}/${key}.json`,`
-     */
-    noMetadata: false,
-
-    /**
-     * Префикс ключа словаря
-     */
-    dictionaryKeyPrefix: "", // Добавьте необязательный префикс для извлеченных ключей словаря
 
     /**
      * Атрибуты, извлекаемые на каждом элементе, в дополнение к встроенным
@@ -302,7 +264,7 @@ const config: IntlayerConfig = {
     cache: true,
   },
 };
-````
+```
 
 ### Справочник по конфигурации компилятора
 
@@ -312,51 +274,6 @@ const config: IntlayerConfig = {
   - _Тип_: `boolean | 'build-only'`
   - _По умолчанию_: `true`
   - _Описание_: Указывает, должен ли компилятор быть включен.
-
-- **dictionaryKeyPrefix**:
-  - _Тип_: `string`
-  - _По умолчанию_: `''`
-  - _Описание_: Префикс для извлеченных ключей словаря.
-
-- **transformPattern**:
-  - _Тип_: `string | string[]`
-  - _По умолчанию_: `['**/*.{js,ts,mjs,cjs,jsx,tsx,vue,svelte}', '!**/node_modules/**']`
-  - _Описание_: (Устарело: вместо этого используйте `build.traversePattern`) Шаблоны для обхода кода для оптимизации.
-
-- **excludePattern**:
-  - _Тип_: `string | string[]`
-  - _По умолчанию_: `['**/node_modules/**']`
-  - _Описание_: (Устарело: вместо этого используйте `build.traversePattern`) Шаблоны для исключения из оптимизации.
-
-- **output**:
-  - _Тип_: `FilePathPattern`
-  - _По умолчанию_: `({ key }) => 'compiler/${key}.content.json'`
-  - _Описание_: Определяет путь к выходным файлам. Заменяет `outputDir`. Поддерживает динамические переменные, такие как `{{locale}}`, `{{key}}`, `{{fileName}}`, `{{extension}}`, `{{format}}`, `{{dirPath}}`, `{{componentFileName}}`, `{{componentExtension}}`, и `{{componentFormat}}`. Может быть задано как строка в формате `'my/{{var}}/path'` или как функция.
-  - _Примечание_: Пути `./**/*` разрешаются относительно компонента. Пути `/**/*` разрешаются относительно `baseDir` Intlayer.
-  - _Примечание_: Если язык определен в пути, словари будут генерироваться для каждого языка.
-  - _Пример_: `output: ({ locale, key }) => 'compiler/${locale}/${key}.json'`
-
-- **noMetadata**:
-  - _Тип_: `boolean`
-  - _По умолчанию_: `false`
-  - _Описание_: Указывает, должны ли метаданные сохраняться в файле. Если true, компилятор не будет сохранять метаданные словарей (ключ, оболочка содержимого). Полезно для вывода JSON i18next или ICU MessageFormat для каждой локали.
-  - _Примечание_: Полезно при использовании с плагином `loadJSON`.
-  - _Пример_:
-    Если `true`:
-    ```json
-    {
-      "key": "value"
-    }
-    ```
-    Если `false`:
-    ```json
-    {
-      "key": "value",
-      "content": {
-        "key": "value"
-      }
-    }
-    ```
 
 - **saveComponents**:
   - _Тип_: `boolean`
@@ -435,7 +352,17 @@ export const Author = () => {
 };
 ```
 
-В шаблонах Vue и Svelte используйте HTML-комментарий: `<!-- intlayer-ignore-next-line -->`.
+В шаблонах Vue, Svelte и Angular используйте HTML-комментарий: `<!-- intlayer-ignore-next-line -->`. В шаблоне Pug используйте `//- intlayer-ignore-next-line`.
+
+[расширение VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/vs_code_extension.md) пишет эти комментарии за вас: каждая строка с жёстко заданным текстом заканчивается подсказкой `Extract · Ignore` в файлах React, Vue, Svelte и Angular.
+
+- [расширение VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/vs_code_extension.md)
+
+Элемент с `translate="no"` сохраняет текст и атрибуты как есть, в шаблонах JSX, Vue, Svelte и Angular:
+
+```html
+<span translate="no">Intlayer</span>
+```
 
 Правило ESLint `intlayer/no-raw-text` читает те же директивы, поэтому пропущенные строки тоже не помечаются.
 
@@ -493,6 +420,28 @@ pnpm intlayer extract
 
 ```bash packageManager="bun"
 bun x intlayer extract
+```
+
+В проекте Angular `intlayer extract` переписывает каждый компонент вместе с его шаблоном, встроенным (`template`) или в файле `templateUrl`. Класс читает контент через поле signal, `content = useIntlayer('key')`: шаблон через `content().title`, методы через `this.content().title.value`. Текстовое поле становится getter, чтобы следовать локали; поле, которое код переприсваивает, хранит текст локали, в которой оно было создано.
+
+### Проверка в CI
+
+`intlayer extract --check` извлекает все компоненты в памяти и ничего не записывает. Команда завершается с кодом 1, если текст отсутствует в своём словаре (извлечение при сборке) или в компоненте остался текст для извлечения (`compiler.saveComponents`).
+
+```bash packageManager="npm"
+npx intlayer extract --check
+```
+
+```bash packageManager="yarn"
+yarn intlayer extract --check
+```
+
+```bash packageManager="pnpm"
+pnpm intlayer extract --check
+```
+
+```bash packageManager="bun"
+bun x intlayer extract --check
 ```
 
 > Для получения более подробной информации обратитесь к [документации CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/index.md)

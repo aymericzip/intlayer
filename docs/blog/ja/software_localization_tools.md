@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-10
-updatedAt: 2026-12-10
+updatedAt: 2026-12-19
 priority: 8
 title: "JavaScript アプリ向けソフトウェアローカライズツール（2027年版）"
 description: "JavaScript アプリに必要なローカライズツール：i18n ライブラリ、文字列の抽出、AI 翻訳と機械翻訳、TMS または CMS、CI チェック、SEO 監査。"
@@ -136,7 +136,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1230s
 書き直しなしで、アプリの文字列にかかる単語単位の請求を減らせます。
 
 - [互換アダプター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/compat/index.md)
-- [sync JSON プラグイン](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/plugins/sync-json.md)
+- [コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)
 
   </Tab>
 

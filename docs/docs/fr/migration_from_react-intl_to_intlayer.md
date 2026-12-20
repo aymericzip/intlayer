@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-09
+updatedAt: 2026-12-19
 priority: 7
 title: "Migrer de react-intl (FormatJS) vers Intlayer"
 description: "Migrez une application React de react-intl vers Intlayer étape par étape. Gardez useIntl, FormattedMessage et tous les composants Formatted* fonctionnels grâce au compat adapter @intlayer/react-intl."
@@ -19,6 +19,9 @@ slugs:
   - migration
   - react-intl
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Lire les fichiers de messages avec une règle de contenu à la place du plugin `syncJSON` / `syncPO`"
   - version: 9.8.5
     date: 2026-11-23
     changes: "Init history"
@@ -93,9 +96,9 @@ bunx intlayer init --interactive
 
 Elle détecte `react-intl` et branche Intlayer derrière, sans modifier vos composants :
 
-- installe Intlayer, l'adaptateur `@intlayer/react-intl` et le plugin `syncJSON`
+- installe Intlayer et l'adaptateur `@intlayer/react-intl`
 - déplace `react-intl` dans les `devDependencies`, car l'adaptateur prend sa place dans le bundle
-- crée `intlayer.config.ts` avec le plugin `syncJSON` pointant vers vos fichiers de messages existants
+- crée `intlayer.config.ts` avec une [règle de contenu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/content_rules.md) pointant vers vos fichiers de messages existants
 - ajoute `reactIntlVitePlugin` à `vite.config.ts`
 - laisse vos routes, providers et layouts intacts
 
@@ -115,19 +118,19 @@ Si vous avez lancé `init`, les étapes 2 à 4 sont déjà faites : vérifiez le
 Installez les packages Intlayer et l'adaptateur de compatibilité :
 
 ```bash packageManager="npm"
-npm install intlayer react-intlayer @intlayer/react-intl @intlayer/sync-json-plugin
+npm install intlayer react-intlayer @intlayer/react-intl
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer react-intlayer @intlayer/react-intl @intlayer/sync-json-plugin
+pnpm add intlayer react-intlayer @intlayer/react-intl
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer react-intlayer @intlayer/react-intl @intlayer/sync-json-plugin
+yarn add intlayer react-intlayer @intlayer/react-intl
 ```
 
 ```bash packageManager="bun"
-bun add intlayer react-intlayer @intlayer/react-intl @intlayer/sync-json-plugin
+bun add intlayer react-intlayer @intlayer/react-intl
 ```
 
 > Gardez `react-intl` installé : il fournit les types TypeScript.
@@ -135,7 +138,7 @@ bun add intlayer react-intlayer @intlayer/react-intl @intlayer/sync-json-plugin
 </Step>
 <Step number={3} title="Configurer Intlayer">
 
-Pointez le plugin `syncJSON` vers vos fichiers de messages existants. Les catalogues react-intl sont des maps plates d'ids à points :
+Pointez une règle de contenu vers vos fichiers de messages existants. Les catalogues react-intl sont des maps plates d'ids à points :
 
 ```json fileName="src/lang/en.json"
 {
@@ -147,21 +150,18 @@ Pointez le plugin `syncJSON` vers vos fichiers de messages existants. Les catalo
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncJSON({
-      // react-intl uses ICU MessageFormat
-      format: "icu",
-      source: ({ locale }) => `./src/lang/${locale}.json`,
-      // 'home.title' → dictionary `home`, key `title`
-      splitKeys: "key-prefix",
-    }),
+  content: [
+    {
+      // ICU MessageFormat. 'home.title' → dictionnaire `home`, clé `title`
+      format: "react-intl",
+      content: ({ locale }) => `./src/lang/${locale}.json`,
+    },
   ],
 };
 
@@ -330,7 +330,7 @@ Incluez les types générés dans votre `tsconfig.json` :
 ## Go Further
 
 - [Compat adapter react-intl](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/compat/react-intl.md)
-- [Plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/plugins/sync-json.md)
+- [Règles de contenu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/content_rules.md)
 - [Intlayer avec Vite et React](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_with_vite+react.md)
 - [Migrer depuis react-i18next](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/migration_from_react-i18next_to_intlayer.md)
 - [Éditeur visuel Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_visual_editor.md)

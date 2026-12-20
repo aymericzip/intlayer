@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-09
+updatedAt: 2026-12-20
 priority: 7
 title: "Lingui से Intlayer पर माइग्रेट करें"
 description: "React ऐप को चरण-दर-चरण Lingui से Intlayer पर माइग्रेट करें। compat adapter @intlayer/lingui के साथ आपके Lingui मैक्रो, useLingui और <Trans> काम करते रहते हैं।"
@@ -19,6 +19,12 @@ slugs:
   - migration
   - lingui
 history:
+  - version: 10.0.0
+    date: 2026-12-20
+    changes: "`@vitejs/plugin-react` 6 के लिए `@rolldown/plugin-babel` से macros सेट करें"
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "`syncJSON` / `syncPO` plugin के बजाय content rule से message फ़ाइलें पढ़ें"
   - version: 9.8.5
     date: 2026-11-23
     changes: "Init history"
@@ -93,9 +99,9 @@ bunx intlayer init --interactive
 
 यह Lingui को पहचानता है और आपके कंपोनेंट्स बदले बिना Intlayer को उसके पीछे जोड़ देता है:
 
-- Intlayer, `@intlayer/lingui` adapter और `syncPO` (या `syncJSON`) प्लगइन इंस्टॉल करता है
+- Intlayer और `@intlayer/lingui` adapter इंस्टॉल करता है
 - Lingui को `devDependencies` में ले जाता है, क्योंकि bundle में उसकी जगह adapter ले लेता है
-- `intlayer.config.ts` बनाता है, जिसमें `syncPO` (या `syncJSON`) प्लगइन आपकी मौजूदा मैसेज फ़ाइलों की ओर इशारा करता है
+- आपकी मौजूदा message फ़ाइलों की ओर इंगित करने वाले [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md) के साथ `intlayer.config.ts` बनाता है
 - Lingui Vite प्लगइन के import को `@intlayer/lingui/plugin` की ओर मोड़ता है
 - आपके routes, providers और layouts को नहीं छूता
 
@@ -115,19 +121,19 @@ bunx intlayer init --interactive
 Intlayer पैकेज और compat adapter इंस्टॉल करें:
 
 ```bash packageManager="npm"
-npm install intlayer react-intlayer @intlayer/lingui @intlayer/sync-po-plugin
+npm install intlayer react-intlayer @intlayer/lingui
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer react-intlayer @intlayer/lingui @intlayer/sync-po-plugin
+pnpm add intlayer react-intlayer @intlayer/lingui
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer react-intlayer @intlayer/lingui @intlayer/sync-po-plugin
+yarn add intlayer react-intlayer @intlayer/lingui
 ```
 
 ```bash packageManager="bun"
-bun add intlayer react-intlayer @intlayer/lingui @intlayer/sync-po-plugin
+bun add intlayer react-intlayer @intlayer/lingui
 ```
 
 > `@lingui/core`, `@lingui/react` और अपना मैक्रो प्लगइन (`@lingui/babel-plugin-lingui-macro` या `@lingui/swc-plugin`) इंस्टॉल रहने दें। मैक्रो चलते रहते हैं, और Lingui packages TypeScript टाइप्स देते हैं।
@@ -135,22 +141,22 @@ bun add intlayer react-intlayer @intlayer/lingui @intlayer/sync-po-plugin
 </Step>
 <Step number={3} title="Intlayer कॉन्फ़िगर करें">
 
-Intlayer आपके Lingui कैटलॉग को सोर्स ऑफ़ ट्रुथ के रूप में पढ़ता है। Lingui के डिफ़ॉल्ट लेआउट (`src/locales/{locale}/messages.po`) के साथ, `syncPO` प्लगइन को उनकी ओर पॉइंट करें:
+Intlayer आपके Lingui catalogs को source of truth के रूप में पढ़ता है। Lingui के डिफ़ॉल्ट layout (`src/locales/{locale}/messages.po`) के साथ, एक content rule को उनकी ओर इंगित करें:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncPO } from "@intlayer/sync-po-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncPO({
+  content: [
+    {
+      format: "lingui",
       // ./src/locales/en/messages.po → dictionary `messages`
-      source: ({ key, locale }) => `./src/locales/${locale}/${key}.po`,
-    }),
+      content: ({ key, locale }) => `./src/locales/${locale}/${key}.po`,
+    },
   ],
 };
 
@@ -159,18 +165,14 @@ export default config;
 
 <Accordion header="JSON कैटलॉग इस्तेमाल करना">
 
-`@lingui/format-json` के साथ, ICU फ़ॉर्मेट में `syncJSON` इस्तेमाल करें:
+`@lingui/format-json` के साथ, rule को JSON फ़ाइलों की ओर इंगित करें:
 
 ```typescript fileName="intlayer.config.ts"
-import { syncJSON } from "@intlayer/sync-json-plugin";
-
 // ...
-plugins: [
-  syncJSON({
-    format: "icu",
-    source: ({ key, locale }) => `./src/locales/${locale}/${key}.json`,
-  }),
-],
+content: {
+  format: "lingui",
+  content: ({ key, locale }) => `./src/locales/${locale}/${key}.json`,
+},
 ```
 
 </Accordion>
@@ -198,6 +200,25 @@ export default defineConfig({
 ```
 
 > मैक्रो प्लगइन को React प्लगइन (Babel या `@lingui/swc-plugin`) में ही रखें, ताकि Intlayer के रिज़ॉल्व करने से पहले मैक्रो `i18n._()` कॉल्स में कंपाइल हो जाएँ।
+
+`@vitejs/plugin-react` 6 (Vite 8) में `babel` option नहीं है। इसके बजाय macro plugin को `@rolldown/plugin-babel` के ज़रिए चलाएँ:
+
+```typescript fileName="vite.config.ts"
+import babel from "@rolldown/plugin-babel";
+import react from "@vitejs/plugin-react";
+import { defineConfig } from "vite";
+import { lingui } from "@intlayer/lingui/plugin";
+
+export default defineConfig({
+  plugins: [
+    react(),
+    babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] }),
+    lingui(),
+  ],
+});
+```
+
+> Macro plugin `lingui.config.js` पढ़ता है और इसके बिना fail हो जाता है: यह फ़ाइल रखें, भले ही `lingui extract` और `lingui compile` की अब ज़रूरत न हो।
 
 </Step>
 </Steps>
@@ -330,7 +351,7 @@ bun x intlayer fill
 ## Go Further
 
 - [Lingui compat adapter](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compat/lingui.md)
-- [sync PO प्लगइन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/plugins/sync-po.md)
+- [Content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md)
 - [Vite और React के साथ Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_with_vite+react.md)
 - [Intlayer विज़ुअल एडिटर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md)
 - [Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/index.md)

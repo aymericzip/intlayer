@@ -12,10 +12,39 @@ import type { IntlayerConfig } from '@intlayer/types/config';
 import { detectGitRepository } from '../utils/detectGitRepository';
 import { getLocalProjectName } from '../utils/getLocalProjectName';
 import { openBrowser } from '../utils/openBrowser';
+import { toProjectConfiguration } from '../utils/toProjectConfiguration';
 import { writeCliSessionToken } from './sessionToken';
 import { getRepositorySearchParams } from './setupRepository';
 
-const buildSuccessHtml = (message: string): string => `
+/** Escapes text inserted into the success page. */
+const escapeHtml = (text: string): string =>
+  text
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+
+/** `.env` lines holding the access key credentials. */
+const buildEnvFileContent = (clientId: string, clientSecret: string): string =>
+  [
+    `INTLAYER_CLIENT_ID=${clientId}`,
+    `INTLAYER_CLIENT_SECRET=${clientSecret}`,
+  ].join('\n');
+
+type SuccessHtmlOptions = {
+  message: string;
+  /**
+   * `.env` content to copy. When set, the tab stays open so it can be copied;
+   * otherwise it closes itself.
+   */
+  envFileContent?: string;
+};
+
+const buildSuccessHtml = ({
+  message,
+  envFileContent,
+}: SuccessHtmlOptions): string => `
   <!DOCTYPE html>
   <html lang="en" data-theme="dark">
     <head>
@@ -28,7 +57,9 @@ const buildSuccessHtml = (message: string): string => `
           --color-card: rgba(39, 39, 39);
           --color-text: rgba(255, 245, 237);
           --color-neutral: rgba(93, 93, 93);
+          --color-code: rgba(30, 30, 30);
           --font-sans: "Inter", -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+          --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
         }
         * { box-sizing: border-box; }
         body {
@@ -48,22 +79,69 @@ const buildSuccessHtml = (message: string): string => `
           border-radius: 1rem;
           background-color: var(--color-card);
           box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-          max-width: 400px;
+          max-width: ${envFileContent ? '640px' : '400px'};
           width: 100%;
         }
         h1 { margin: 0 0 1rem 0; font-size: 1.5rem; font-weight: 700; color: var(--color-text); }
         p { color: var(--color-neutral); font-size: 0.8rem; margin: 0 0 1.5rem 0; line-height: 1.5; }
+        .env-label { margin: 0 0 0.5rem 0; text-align: start; color: var(--color-text); }
+        .env-block { position: relative; text-align: start; }
+        pre {
+          margin: 0;
+          padding: 1rem 5rem 1rem 1rem;
+          border-radius: 0.75rem;
+          background-color: var(--color-code);
+          font-family: var(--font-mono);
+          font-size: 0.75rem;
+          line-height: 1.6;
+          overflow-x: auto;
+          white-space: pre;
+        }
+        button {
+          position: absolute;
+          top: 0.5rem;
+          right: 0.5rem;
+          padding: 0.35rem 0.75rem;
+          border: 1px solid var(--color-neutral);
+          border-radius: 0.5rem;
+          background: transparent;
+          color: var(--color-text);
+          font: inherit;
+          font-size: 0.75rem;
+          cursor: pointer;
+        }
+        button:hover { background-color: rgba(255, 255, 255, 0.08); }
       </style>
     </head>
     <body>
       <div class="container">
         <h1>Login Successful</h1>
-        <p>${message}</p>
+        <p>${escapeHtml(message)}</p>
+        ${
+          envFileContent
+            ? `
+        <p class="env-label">Add these lines to your <code>.env</code> file:</p>
+        <div class="env-block">
+          <pre id="env-file-content">${escapeHtml(envFileContent)}</pre>
+          <button type="button" id="copy-button">Copy</button>
+        </div>
+      </div>
+      <script>
+        const copyButton = document.getElementById('copy-button');
+        copyButton.addEventListener('click', async () => {
+          const envFileContent = document.getElementById('env-file-content').textContent;
+          await navigator.clipboard.writeText(envFileContent);
+          copyButton.textContent = 'Copied';
+          setTimeout(() => { copyButton.textContent = 'Copy'; }, 2000);
+        });
+      </script>`
+            : `
       </div>
       <script>
         window.close();
         setTimeout(() => { window.close(); }, 1000);
-      </script>
+      </script>`
+        }
     </body>
   </html>
 `;
@@ -120,15 +198,16 @@ const pushLocalConfiguration = async (
           )
         : getIntlayerAPIProxy(undefined, {
             ...configuration,
-            editor: {
-              ...configuration.editor,
+            auth: {
+              ...configuration.auth,
               clientId: authentication.clientId,
               clientSecret: authentication.clientSecret,
             },
           });
 
-    const result =
-      await intlayerAPI.project.pushProjectConfiguration(configuration);
+    const result = await intlayerAPI.project.pushProjectConfiguration(
+      toProjectConfiguration(configuration)
+    );
 
     if (!result.data) throw new Error('empty response');
 
@@ -149,7 +228,7 @@ export const login = async (options: LoginOptions = {}) => {
 
   const logger = getAppLogger(configuration);
 
-  const cmsUrl = options.cmsUrl ?? configuration.editor.cmsURL;
+  const cmsUrl = options.cmsUrl ?? configuration.cms.url;
 
   return new Promise<void>((resolve) => {
     /**
@@ -159,13 +238,13 @@ export const login = async (options: LoginOptions = {}) => {
      */
     const completeLogin = (
       response: http.ServerResponse,
-      message: string
+      successHtmlOptions: SuccessHtmlOptions
     ): void => {
       response.writeHead(200, {
         'Content-Type': 'text/html',
         Connection: 'close',
       });
-      response.end(buildSuccessHtml(message), () => {
+      response.end(buildSuccessHtml(successHtmlOptions), () => {
         server.close();
         server.closeAllConnections();
         resolve();
@@ -235,10 +314,10 @@ export const login = async (options: LoginOptions = {}) => {
             );
           }
 
-          completeLogin(
-            res,
-            'Your 2h session token has been stored. You can now close this tab and return to your terminal.'
-          );
+          completeLogin(res, {
+            message:
+              'Your 2h session token has been stored. You can now close this tab and return to your terminal.',
+          });
           return;
         }
 
@@ -294,11 +373,15 @@ export const login = async (options: LoginOptions = {}) => {
             );
             [
               `${ANSIColors.GREY_LIGHT}{`,
+              `  auth: {`,
+              `     clientId: ${colorize('process.env.INTLAYER_CLIENT_ID', ANSIColors.BLUE, ANSIColors.GREY_LIGHT)},`,
+              `     clientSecret: ${colorize('process.env.INTLAYER_CLIENT_SECRET', ANSIColors.BLUE, ANSIColors.GREY_LIGHT)},`,
+              `  },`,
               `  editor: {`,
               `     enabled: true,`,
-              `     cmsURL: '${colorizePath(cmsUrl!, undefined, ANSIColors.GREY_LIGHT)}',`,
-              `     clientId: '${colorize('process.env.INTLAYER_CLIENT_ID', ANSIColors.BLUE, ANSIColors.GREY_LIGHT)}',`,
-              `     clientSecret: '${colorize('process.env.INTLAYER_CLIENT_SECRET', ANSIColors.BLUE, ANSIColors.GREY_LIGHT)}',`,
+              `  },`,
+              `  cms: {`,
+              `     url: '${colorizePath(cmsUrl!, undefined, ANSIColors.GREY_LIGHT)}',`,
               `  },`,
               `}`,
             ].forEach((line) => {
@@ -319,7 +402,17 @@ export const login = async (options: LoginOptions = {}) => {
 
           completeLogin(
             res,
-            'You have successfully logged in to Intlayer CLI. You can now close this tab and return to your terminal.'
+            options.onCredentials
+              ? {
+                  // The caller already persisted the credentials
+                  message:
+                    'You have successfully logged in to Intlayer CLI. You can now close this tab and return to your terminal.',
+                }
+              : {
+                  message:
+                    'You have successfully logged in to Intlayer CLI. Copy your access key into your .env file, then return to your terminal.',
+                  envFileContent: buildEnvFileContent(clientId, clientSecret),
+                }
           );
         } else {
           res.writeHead(400, { 'Content-Type': 'text/plain' });
@@ -354,7 +447,7 @@ export const login = async (options: LoginOptions = {}) => {
 
       const websiteUrl =
         cmsUrl ?? process.env.INTLAYER_SITE_URL ?? 'http://localhost:3000';
-      const backendUrl = configuration.editor.backendURL ?? '';
+      const backendUrl = configuration.cms.backendURL ?? '';
       // Lets the page offer a one-click project for this local repository
       const { baseDir } = configuration.system;
       const detectedRepository = detectGitRepository(baseDir);

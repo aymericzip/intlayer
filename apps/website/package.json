@@ -45,7 +45,8 @@
     "serve": "npx intlayer serve --bun",
     "start": "bun run .output/server/index.mjs",
     "start:editor": "bun x intlayer-editor start --with 'bun --bun vite dev'",
-    "test": "bun test --isolate"
+    "test": "bun test --isolate",
+    "update:repository-stats": "bun scripts/update-repository-stats.ts"
   },
   "dependencies": {
     "@fontsource/geist-sans": "^5.3.1",
@@ -55,9 +56,9 @@
     "@intlayer/config": "workspace:*",
     "@intlayer/core": "workspace:*",
     "@intlayer/design-system": "workspace:*",
-    "@intlayer/dictionaries-entry": "workspace:*",
     "@intlayer/docs": "workspace:*",
     "@intlayer/engine": "workspace:*",
+    "@intlayer/entry": "workspace:*",
     "@intlayer/types": "workspace:*",
     "@resvg/resvg-wasm": "2.6.2",
     "@shikijs/transformers": "4.6.1",

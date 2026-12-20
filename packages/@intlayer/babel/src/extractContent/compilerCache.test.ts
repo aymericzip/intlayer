@@ -28,11 +28,12 @@ const componentFilePath = join(temporaryDirectory, 'src/Home.tsx');
 const contentFilePath = join(temporaryDirectory, 'src/home.content.json');
 
 const createConfiguration = (
-  compiler: Partial<IntlayerConfig['compiler']> = {}
+  compiler: Partial<IntlayerConfig['compiler']> = {},
+  content: IntlayerConfig['content'] = []
 ): IntlayerConfig =>
   ({
     internationalization: { locales: ['en', 'fr'], defaultLocale: 'en' },
-    content: { fileExtensions: ['.content.ts', '.content.json'] },
+    content,
     compiler: { enabled: true, saveComponents: false, ...compiler },
     system: {
       baseDir: temporaryDirectory,
@@ -128,10 +129,38 @@ describe('compilerCache', () => {
     expect(
       readCompilerCache(
         createInput({
-          configuration: createConfiguration({ dictionaryKeyPrefix: 'app-' }),
+          configuration: createConfiguration({
+            extractAttributes: ['heading'],
+          }),
         })
       )
     ).toBeUndefined();
+  });
+
+  it('only depends on the content rule of the component', () => {
+    storeHomeDictionary({ hello: 'Hello' });
+
+    const readWith = (content: IntlayerConfig['content']) =>
+      readCompilerCache(
+        createInput({ configuration: createConfiguration({}, content) })
+      );
+    const appliedRule: IntlayerConfig['content'][number] = {
+      code: 'src/**',
+      key: ({ key }) => `app-${key}`,
+    };
+
+    writeCompilerCache(
+      createInput({ configuration: createConfiguration({}, [appliedRule]) }),
+      extraction
+    );
+
+    expect(
+      readWith([appliedRule, { code: 'other/**', format: 'i18next' }])
+    ).toBeDefined();
+    expect(
+      readWith([{ ...appliedRule, key: ({ key }) => `shop-${key}` }])
+    ).toBeUndefined();
+    expect(readWith([{ ...appliedRule, format: 'next-intl' }])).toBeUndefined();
   });
 
   it('misses when another declaration joins the key', () => {

@@ -5,20 +5,37 @@ import {
   Website_Domain,
 } from '@intlayer/design-system/routes';
 import { buildBreadcrumbsJsonLd } from '@intlayer/design-system/structured-data';
-import { createFileRoute } from '@tanstack/react-router';
+import {
+  createFileRoute,
+  type ErrorComponentProps,
+} from '@tanstack/react-router';
 import {
   defaultLocale,
   getIntlayer,
   getLocalizedUrl,
   localeMap,
 } from 'intlayer';
+import { Target, Users } from 'lucide-react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { AuthenticationBarrier } from '#components/Auth/AuthenticationBarrier/AuthenticationBarrier';
 import { DashboardContentLayout } from '#components/Dashboard/DashboardContentLayout';
 import { DashboardAudience } from '#components/Dashboard/DashboardOverview/DashboardAudience';
+import {
+  type DashboardTab,
+  DashboardTabs,
+} from '#components/Dashboard/DashboardTabs';
+import { useHashSection } from '#components/Dashboard/SettingsSectionLayout';
+import { TrackedGoals } from '#components/Dashboard/TrackedGoals/TrackedGoals.tsx';
+import { ErrorComponent } from '#components/ErrorComponent';
+
+const AnalyticsError = (props: ErrorComponentProps) => {
+  const { unavailable } = useIntlayer('analytics-dashboard-page');
+  return <ErrorComponent {...props} title={unavailable} />;
+};
 
 export const Route = createFileRoute('/{-$locale}/_dashboard/analytics')({
   component: AnalyticsPage,
+  errorComponent: AnalyticsError,
   loader: async ({ params }) => {
     const { locale } = params;
 
@@ -76,14 +93,27 @@ export const Route = createFileRoute('/{-$locale}/_dashboard/analytics')({
   },
 });
 
+type AnalyticsSection = 'audience' | 'signals';
+
+const ANALYTICS_SECTIONS: AnalyticsSection[] = ['audience', 'signals'];
+
 function AnalyticsPage() {
-  const { title } = useIntlayer('analytics-dashboard-page');
+  const { title, audienceTab } = useIntlayer('analytics-dashboard-page');
+  const { title: signalsTab } = useIntlayer('tracked-goals');
   const { locale } = useLocale();
+  const [section = 'audience', setSection] = useHashSection(ANALYTICS_SECTIONS);
+
+  const tabs: DashboardTab<AnalyticsSection>[] = [
+    { value: 'audience', label: audienceTab, icon: Users },
+    { value: 'signals', label: signalsTab, icon: Target },
+  ];
+
   return (
     <AuthenticationBarrier accessRule="authenticated" locale={locale}>
       <DashboardContentLayout title={title}>
-        <div className="flex flex-1 flex-col p-6">
-          <DashboardAudience />
+        <DashboardTabs tabs={tabs} selected={section} onSelect={setSection} />
+        <div className="flex shrink-0 flex-col gap-8 p-4 pt-0 sm:p-6 sm:pt-0">
+          {section === 'audience' ? <DashboardAudience /> : <TrackedGoals />}
         </div>
       </DashboardContentLayout>
     </AuthenticationBarrier>

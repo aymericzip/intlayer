@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-12
-updatedAt: 2026-12-12
+updatedAt: 2026-12-19
 priority: 8
 title: "Cómo funciona Intlayer: arquitectura"
 description: Aprenda cómo funciona Intlayer internamente. Comprenda la arquitectura y los componentes que hacen que Intlayer sea potente.
@@ -15,6 +15,9 @@ slugs:
   - concept
   - how-works-intlayer
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Los archivos de mensajes se leen con reglas de contenido, los plugins sync quedan obsoletos"
   - version: 9.11.0
     date: 2026-12-12
     changes: "Usar `await getIntlayer` en lugar de `getIntlayerAsync` (obsoleto)"
@@ -362,19 +365,14 @@ Estos paquetes hacen funcionar los demás paquetes de Intlayer. Normalmente no n
 El paquete `@intlayer/core` es el paquete principal de Intlayer. Contiene funciones de traducción y gestión de diccionarios. `@intlayer/core` es multiplataforma y es utilizado por otros paquetes para realizar la interpretación de diccionarios.
 
   </Tab>
-  <Tab label="@intlayer/cli" value="cli">
-
-El paquete `@intlayer/cli` es un paquete de NPM que se utiliza para declarar los scripts relacionados con las interfaces de línea de comandos de Intlayer. Garantiza la uniformidad de todos los comandos CLI de Intlayer. Este paquete es consumido notablemente por los paquetes [intlayer-cli](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/packages/intlayer-cli/exports.md) y [intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/packages/intlayer/exports.md).
-
-  </Tab>
   <Tab label="@intlayer/engine" value="engine">
 
 El paquete `@intlayer/engine` se utiliza para monitorizar archivos de contenido y regenerar el diccionario modificado en cada modificación.
 
   </Tab>
-  <Tab label="@intlayer/dictionaries-entry" value="dictionaries-entry">
+  <Tab label="@intlayer/entry" value="entry">
 
-El paquete `@intlayer/dictionaries-entry` devuelve la ruta de entrada de los diccionarios de Intlayer: los diccionarios fusionados desde su raíz, y los no fusionados, remotos, dinámicos y fetch desde sus subrutas `/unmerged`, `/remote`, `/dynamic` y `/fetch`. Dado que buscar en el sistema de archivos desde el navegador es imposible, no es posible usar empaquetadores como Webpack o Rollup para obtener la ruta de entrada de los diccionarios. El paquete y sus subrutas están diseñados para ser aliasados, lo que permite la optimización del empaquetado en varios empaquetadores como Vite, Webpack y Turbopack.
+El paquete `@intlayer/entry` devuelve la ruta de entrada de los diccionarios de Intlayer: los diccionarios fusionados desde su raíz, y los no fusionados, remotos, dinámicos y fetch desde sus subrutas `/unmerged`, `/remote`, `/dynamic` y `/fetch`. Dado que buscar en el sistema de archivos desde el navegador es imposible, no es posible usar empaquetadores como Webpack o Rollup para obtener la ruta de entrada de los diccionarios. El paquete y sus subrutas están diseñados para ser aliasados, lo que permite la optimización del empaquetado en varios empaquetadores como Vite, Webpack y Turbopack.
 
   </Tab>
   <Tab label="@intlayer/config" value="config">
@@ -414,9 +412,9 @@ El paquete `@intlayer/design-system` comparte los componentes de UI entre el CMS
 Herramientas para tu terminal, editor de código, linter y agentes de IA.
 
 <Tabs group="devtools">
-  <Tab label="intlayer-cli" value="intlayer-cli">
+  <Tab label="@intlayer/cli" value="cli">
 
-El paquete `intlayer-cli` puede ser utilizado para generar diccionarios usando el comando `npx intlayer dictionaries build`. Si `intlayer` ya está instalado, la CLI se instala automáticamente y este paquete no es necesario.
+El paquete `@intlayer/cli` puede ser utilizado para generar diccionarios usando el comando `npx intlayer dictionaries build`. Si `intlayer` ya está instalado, la CLI se instala automáticamente y este paquete no es necesario.
 
   </Tab>
   <Tab label="@intlayer/mcp" value="mcp">
@@ -476,16 +474,6 @@ El paquete `@intlayer/babel` proporciona herramientas que optimizan el empaqueta
 El paquete `@intlayer/swc` proporciona herramientas que optimizan el empaquetado de diccionarios para aplicaciones Next.js.
 
   </Tab>
-  <Tab label="@intlayer/vue-compiler" value="vue-compiler">
-
-El paquete `@intlayer/vue-compiler` permite al compilador de Intlayer y al comando `extract` procesar archivos Vue.
-
-  </Tab>
-  <Tab label="@intlayer/svelte-compiler" value="svelte-compiler">
-
-El paquete `@intlayer/svelte-compiler` permite al compilador de Intlayer y al comando `extract` procesar archivos Svelte.
-
-  </Tab>
 </Tabs>
 
 ### Paquetes de compatibilidad con frameworks
@@ -514,18 +502,7 @@ Incluye los comandos y plugins de `react-scripts-intlayer` para integrar Intlaye
 
 Los plugins se añaden en el campo `plugins` de tu archivo de configuración.
 
-<Tabs group="plugins">
-  <Tab label="@intlayer/sync-json-plugin" value="sync-json-plugin">
-
-El paquete `@intlayer/sync-json-plugin` mantiene tus archivos de traducción JSON sincronizados con los diccionarios de Intlayer. Consulta el [plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/plugins/sync-json.md).
-
-  </Tab>
-  <Tab label="@intlayer/sync-po-plugin" value="sync-po-plugin">
-
-El paquete `@intlayer/sync-po-plugin` hace lo mismo con los archivos gettext `.po`. Consulta el [plugin sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/plugins/sync-po.md).
-
-  </Tab>
-</Tabs>
+Los plugins se enganchan al build de los diccionarios. Para leer archivos de mensajes JSON o PO (next-intl, i18next, vue-i18n, react-intl, Lingui) ya no necesitas un plugin: decláralos con las [reglas de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/content_rules.md). Los paquetes `@intlayer/sync-json-plugin` y `@intlayer/sync-po-plugin` están obsoletos en v10.
 
 ## Chatea con nuestra documentación inteligente
 

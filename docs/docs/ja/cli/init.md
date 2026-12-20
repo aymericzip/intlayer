@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-09
+updatedAt: 2026-12-19
 priority: 5
 title: "intlayer init：プロジェクトに Intlayer を導入"
 description: "intlayer init を実行して既存のプロジェクトに Intlayer を追加します。フレームワークや現在の i18n ライブラリを検出し、パッケージをインストールし、設定を書き込み、バンドラーを接続します。"
@@ -15,6 +15,18 @@ slugs:
   - cli
   - init
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "`compiler.output` と sync プラグインの代わりにコンテンツルールを書き込む"
+  - version: 9.12.1
+    date: 2026-12-18
+    changes: "init editor を追加"
+  - version: 9.12.1
+    date: 2026-12-14
+    changes: "init database を追加"
+  - version: 9.12.1
+    date: 2026-12-13
+    changes: "init analytics を追加"
   - version: 9.11.0
     date: 2026-12-09
     changes: "フレームワークのセットアップ、i18n ライブラリの検出、対話式の質問、init repository を記載"
@@ -56,7 +68,7 @@ bunx intlayer init
 
 `intlayer init` は既存のプロジェクトに Intlayer を追加します。フレームワーク、パッケージマネージャー、すでに使っている i18n ライブラリを検出し、パッケージのインストールとセットアップを自動で行います。完了したら、フレームワークのガイドに沿ってコンテンツを宣言してください。
 
-それ以外（AI 翻訳、CI ワークフロー、エージェント用 skills、MCP サーバー、エディターツール、CMS、インフラ）はオプションです。[`--interactive` のチェックリスト](#インタラクティブモード)で選ぶか、[専用のサブコマンド](#手順ごとのセットアップ)を実行してください。
+それ以外（AI 翻訳、CI ワークフロー、エージェント用 skills、MCP サーバー、エディターツール、CMS、ビジュアルエディター、アナリティクス、データベース、インフラ）はオプションです。[`--interactive` のチェックリスト](#インタラクティブモード)で選ぶか、[専用のサブコマンド](#手順ごとのセットアップ)を実行してください。
 
 ## 目次
 
@@ -96,9 +108,9 @@ bunx intlayer init
 
 プロジェクトがすでに i18n ライブラリ（i18next、react-i18next、next-intl、next-i18next、vue-i18n、`@nuxtjs/i18n`、react-intl、Lingui、svelte-i18n、ngx-translate など）を使っている場合、`init` は代わりにその背後に Intlayer を接続します。
 
-- 対応する `@intlayer/*` 互換アダプターと `syncJSON`（または `syncPO`）プラグインをインストールします
+- 対応する `@intlayer/*` 互換アダプターをインストールする
 - アダプターが bundle 内で元のライブラリの代わりになるため、元のライブラリを `devDependencies` に移動します
-- 検出したロケールと、メッセージファイルを指す同期プラグインを含む `intlayer.config.ts` を作成します
+- 見つかったロケールと、メッセージファイルを指す[コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)（`{ format: 'next-intl' }` など）を含む `intlayer.config.ts` を作成する
 - アダプターのプラグインを `vite.config.ts`、`next.config.ts`、`nuxt.config.ts` のいずれかに追加します
 - ルート、プロバイダー、レイアウトには手を加えません
 
@@ -112,11 +124,11 @@ npx intlayer init --interactive
 
 `--interactive`（`-i`）を使うと、セットアップする項目を選べます。
 
-1. **セットアップ手順のチェックリスト**。Chrome 拡張機能とインフラを除き、すべて事前に選択されています（lint と Prettier は、プロジェクトがすでに使っている場合のみ）。
+1. **セットアップ手順のチェックリスト**。Chrome 拡張機能、ビジュアルエディター、アナリティクス、データベース、インフラを除き、すべて事前に選択されています（lint と Prettier は、プロジェクトがすでに使っている場合のみ）。
    - **Codebase**: パッケージ、プロジェクトのセットアップ、AI 翻訳、GitHub Actions ワークフロー
    - **DevTools**: VS Code 拡張機能、lint ルール、Prettier プラグイン、Chrome 拡張機能
    - **コーディングアシスタント**: AI skills、MCP サーバー、エディター LSP
-   - **CMS**: CMS へのログイン、git リポジトリ、インフラ（デスクトップアプリまたはセルフホスティング）
+   - **CMS**: CMS へのログイン、ローカルのビジュアルエディター、アナリティクス、データベース、git リポジトリ、インフラ（デスクトップアプリまたはセルフホスティング）
 2. Web アプリの**ロケールルーティング**（`--routing` と同じ）。
 3. **コンテンツの宣言方法**（`--content` と同じ）: レイアウト、その形式、JSON カタログの場合はメッセージ構文。
 
@@ -135,12 +147,12 @@ npx intlayer init --interactive
   - `search-params`: `/about?locale=fr`
   - `none`: proxy もロケールセグメントもなし、ロケールは自分で管理
 - `--content <layout>`: コンテンツの宣言方法:
-  - `multilingual`: コンポーネントの隣に `{fileName}.content.{ts,json}`、すべてのロケールを 1 ファイルに（`compiler.output` を設定）
-  - `per-locale`: コンポーネントの隣に `{fileName}.{locale}.content.{ts,json}`（`compiler.output` と `dictionary.locale` を設定）
-  - `centralized`: ロケールごとに 1 つの `/locales/{locale}.{json,po}` カタログ（`syncJSON` / `syncPO` プラグインを追加）
-  - `namespaces`: `/locales/{locale}/{namespace}.{json,po}` カタログ（`syncJSON` / `syncPO` プラグインを追加）
+  - `multilingual`：コンポーネントの隣に `{fileName}.content.{ts,json}`、すべてのロケールを 1 ファイルに（`ts` ではデフォルト、`json` ではコンテンツルール）
+  - `per-locale`：コンポーネントの隣に `{fileName}.{locale}.content.{ts,json}`（コンテンツルールを追加）
+  - `centralized`：ロケールごとに 1 つの `/locales/{locale}.{json,po}` ファイル（コンテンツルールを追加）
+  - `namespaces`：`/locales/{locale}/{namespace}.{json,po}` ファイル（コンテンツルールを追加）
 - `--content-format <format>`: `--content` と併用。`multilingual` / `per-locale` では `ts` または `json`、`centralized` / `namespaces` では `json` または `po`。デフォルトは前者です。
-- `--message-format <format>`: JSON で `--content centralized` または `namespaces` と併用。カタログのメッセージ構文: `icu`（デフォルト）、`i18next`、`vue-i18n`、`intlayer`。
+- `--message-format <format>`：JSON で `--content centralized` または `namespaces` と併用。ファイルのメッセージ構文で、ルールの `format` に書き込まれます：`icu`（デフォルト）、`i18next`、`vue-i18n`、`intlayer`。
 - `--no-gitignore`: `.intlayer` を `.gitignore` に追加しません。
 - `--no-framework-setup`: パッケージのインストールだけを行います。
 - `--no-eslint`: Intlayer の lint ルールを有効にしません。
@@ -165,6 +177,9 @@ npx intlayer init --interactive
 | `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]`          | Intlayer の MCP サーバー                                                                              |
 | `intlayer init extension [--browser <chrome/firefox>]`                         | Intlayer ブラウザー拡張機能のストアページを開きます                                                   |
 | `intlayer init cms`                                                            | ブラウザー経由で Intlayer CMS にログインし、認証情報を `.env` に保存します                            |
+| `intlayer init editor`                                                         | `intlayer-editor` を開発依存関係としてインストールし、設定でエディターを有効にします                  |
+| `intlayer init analytics`                                                      | `@intlayer/analytics` をインストールし、表示されたコンテンツの計測と A/B テストを可能にします         |
+| `intlayer init database`                                                       | `@intlayer/db` と `zod` をインストールし、アプリのデータを多言語テーブルに保存できるようにします      |
 | `intlayer init repository`                                                     | ブラウザー経由で git リポジトリを CMS プロジェクトに接続し、ビルド設定を行います                      |
 | `intlayer init infra --mode <desktop/docker/compose>`                          | デスクトップアプリまたはセルフホストのスタック                                                        |
 

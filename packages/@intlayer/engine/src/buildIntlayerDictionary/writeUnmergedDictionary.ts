@@ -28,6 +28,7 @@ export const groupDictionariesByKey = (
  * reads it on the server, the VS Code extension in dev, and the compiler in
  * every mode: it merges a rewritten declaration with its siblings (the other
  * locales of a per-locale output) and resolves key ownership from that store.
+ * `intlayer live` reads it to merge each CMS change without a rebuild.
  */
 export const shouldPersistUnmergedDictionaries = (
   configuration: IntlayerConfig,
@@ -35,6 +36,7 @@ export const shouldPersistUnmergedDictionaries = (
 ): boolean =>
   env === 'dev' ||
   configuration.editor?.enabled === true ||
+  configuration.liveSync?.enabled === true ||
   Boolean(configuration.compiler?.enabled);
 
 export type UnmergedDictionaryResult = {

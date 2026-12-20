@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 9
 title: "i18n для TanStack Start за допомогою Paraglide JS: Посібник з налаштування 2026"
 description: "Перекладіть ваш застосунок TanStack Start за допомогою Paraglide JS: стратегія URL, переписування роутера, middleware для SSR, hreflang, sitemap і robots.txt, а також реальні дані бенчмарків."
@@ -858,7 +858,7 @@ export const sendWelcomeEmail = createServerFn({ method: "POST" })
 Paraglide рендерить переклади, але не допомагає їх **створювати**. Intlayer є **безкоштовним** та має **відкритий вихідний код**, а його інструменти корисні навіть у проєкті з Paraglide:
 
 - **Перекладайте за допомогою AI**, використовуючи власний ключ API та провайдера. Дивіться [автозаповнення](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/autoFill.md) та [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/index.md).
-- **Зберігайте ваші файли JSON** як єдине джерело правди за допомогою [плагіна синхронізації JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/plugins/sync-json.md).
+- **Зберігайте ваші JSON-файли** як джерело істини за допомогою [правил контенту](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/content_rules.md).
 - **Тестуйте відсутні переклади** у CI. Дивіться [тестування перекладів](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/testing.md).
 - **Скануйте ваш розгорнутий сайт** на наявність відсутніх `hreflang`, неправильних canonical та витоків локалей за допомогою [команди scan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/scan.md).
 
@@ -903,9 +903,9 @@ Paraglide рендерить переклади, але не допомагає 
 </Question>
 <Question title="Чи можу я перейти з Paraglide на Intlayer?">
 
-Так. Обидві бібліотеки побудовані на компіляторі, тому ментальна модель дуже схожа. Збережіть ваші файли JSON за допомогою [плагіна синхронізації JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/plugins/sync-json.md), а потім замінюйте виклики `m.key()` на `useIntlayer` сторінка за сторінкою. Дивіться [посібник з Intlayer для TanStack Start](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_with_tanstack.md).
+Так. Обидва побудовані на компіляторі, тож ментальна модель схожа. Збережіть JSON-файли за допомогою [правил контенту](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/content_rules.md), потім посторінково замініть виклики `m.key()` на `useIntlayer`. Див. [посібник Intlayer для TanStack Start](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_with_tanstack.md).
 
-- [плагіна синхронізації JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/plugins/sync-json.md)
+- [Правила контенту](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/content_rules.md)
 - [посібник з Intlayer для TanStack Start](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_with_tanstack.md)
 
 </Question>

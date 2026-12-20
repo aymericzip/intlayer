@@ -9,11 +9,12 @@ vi.mock('@intlayer/api', () => ({
 }));
 
 vi.mock('@intlayer/config/built', () => ({
-  editor: { clientId: 'env-client-id' },
+  auth: { clientId: 'env-client-id' },
+  cms: {},
 }));
 
 vi.mock('@intlayer/config/secrets', () => ({
-  getEditorClientSecret: () => 'env-client-secret',
+  getClientSecret: () => 'env-client-secret',
 }));
 
 import { mcpRequestContext } from '../server/requestContext';

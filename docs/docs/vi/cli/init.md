@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-09
+updatedAt: 2026-12-19
 priority: 5
 title: "intlayer init: thiết lập Intlayer trong dự án"
 description: "Chạy intlayer init để thêm Intlayer vào một dự án có sẵn: lệnh phát hiện framework hoặc thư viện i18n hiện tại của bạn, cài đặt các gói, ghi cấu hình và kết nối bundler."
@@ -15,6 +15,18 @@ slugs:
   - cli
   - init
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Ghi content rules thay vì `compiler.output` và các plugin sync"
+  - version: 9.12.1
+    date: 2026-12-18
+    changes: "Thêm init editor"
+  - version: 9.12.1
+    date: 2026-12-14
+    changes: "Thêm init database"
+  - version: 9.12.1
+    date: 2026-12-13
+    changes: "Thêm init analytics"
   - version: 9.11.0
     date: 2026-12-09
     changes: "Bổ sung tài liệu về thiết lập framework, phát hiện thư viện i18n, các câu hỏi tương tác và init repository"
@@ -56,7 +68,7 @@ bunx intlayer init
 
 `intlayer init` thêm Intlayer vào một dự án có sẵn. Lệnh phát hiện framework, trình quản lý gói và thư viện i18n bạn đang dùng, sau đó cài đặt các gói và viết phần thiết lập cho bạn. Khi xong, hãy làm theo hướng dẫn cho framework của bạn để khai báo nội dung.
 
-Mọi thứ còn lại (dịch bằng AI, CI workflows, skills cho agent, máy chủ MCP, công cụ cho editor, CMS, hạ tầng) đều là tùy chọn: chọn trong [checklist của `--interactive`](#che-đo-tuong-tac), hoặc chạy [lệnh con riêng](#thiet-lap-tung-buoc) của nó.
+Mọi thứ còn lại (dịch bằng AI, CI workflows, skills cho agent, máy chủ MCP, công cụ cho editor, CMS, trình chỉnh sửa trực quan, analytics, cơ sở dữ liệu, hạ tầng) đều là tùy chọn: chọn trong [checklist của `--interactive`](#che-đo-tuong-tac), hoặc chạy [lệnh con riêng](#thiet-lap-tung-buoc) của nó.
 
 ## Mục lục
 
@@ -96,9 +108,9 @@ Cấu hình được tạo chỉ khai báo tiếng Anh. Thêm các locale của 
 
 Nếu dự án đã dùng một thư viện i18n (i18next, react-i18next, next-intl, next-i18next, vue-i18n, `@nuxtjs/i18n`, react-intl, Lingui, svelte-i18n, ngx-translate, …), `init` sẽ kết nối Intlayer phía sau thư viện đó:
 
-- cài adapter tương thích `@intlayer/*` phù hợp và plugin `syncJSON` (hoặc `syncPO`)
+- cài compat adapter `@intlayer/*` tương ứng
 - chuyển thư viện gốc sang `devDependencies`, vì adapter thay thế nó trong bundle
-- tạo `intlayer.config.ts` với các locale tìm được và plugin đồng bộ trỏ tới các tệp message của bạn
+- tạo `intlayer.config.ts` với các locale tìm thấy và một [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md) trỏ đến các file thông điệp của bạn, ví dụ `{ format: 'next-intl' }`
 - thêm plugin của adapter vào `vite.config.ts`, `next.config.ts` hoặc `nuxt.config.ts`
 - giữ nguyên các route, provider và layout của bạn
 
@@ -112,11 +124,11 @@ npx intlayer init --interactive
 
 `--interactive` (`-i`) cho phép bạn chọn những gì cần thiết lập:
 
-1. **Checklist các bước thiết lập**, tất cả được chọn sẵn trừ extension Chrome và hạ tầng (lint và Prettier chỉ khi dự án đã dùng chúng):
+1. **Checklist các bước thiết lập**, tất cả được chọn sẵn trừ extension Chrome, trình chỉnh sửa trực quan, analytics, cơ sở dữ liệu và hạ tầng (lint và Prettier chỉ khi dự án đã dùng chúng):
    - **Codebase**: các gói, thiết lập dự án, dịch bằng AI, GitHub Actions workflows
    - **DevTools**: extension VS Code, quy tắc lint, plugin Prettier, extension Chrome
    - **Trợ lý lập trình**: AI skills, máy chủ MCP, LSP cho editor
-   - **CMS**: đăng nhập CMS, repository git, hạ tầng (ứng dụng desktop hoặc self-hosting)
+   - **CMS**: đăng nhập CMS, trình chỉnh sửa trực quan cục bộ, analytics, cơ sở dữ liệu, repository git, hạ tầng (ứng dụng desktop hoặc self-hosting)
 2. **Routing theo locale** cho ứng dụng web, như với `--routing`.
 3. **Cách bạn khai báo nội dung**, như với `--content`: bố cục, định dạng của nó và, với catalog JSON, cú pháp message.
 
@@ -135,12 +147,12 @@ Các câu hỏi về routing và nội dung được bỏ qua khi phát hiện m
   - `search-params`: `/about?locale=fr`
   - `none`: không có proxy, không có segment locale, bạn tự quản lý locale
 - `--content <layout>`: cách bạn khai báo nội dung:
-  - `multilingual`: `{fileName}.content.{ts,json}` cạnh component, tất cả locale trong một tệp (thiết lập `compiler.output`)
-  - `per-locale`: `{fileName}.{locale}.content.{ts,json}` cạnh component (thiết lập `compiler.output` và `dictionary.locale`)
-  - `centralized`: một catalog `/locales/{locale}.{json,po}` cho mỗi locale (thêm plugin `syncJSON` / `syncPO`)
-  - `namespaces`: các catalog `/locales/{locale}/{namespace}.{json,po}` (thêm plugin `syncJSON` / `syncPO`)
+  - `multilingual`: `{fileName}.content.{ts,json}` cạnh component, tất cả locale trong một file (mặc định cho `ts`, một content rule cho `json`)
+  - `per-locale`: `{fileName}.{locale}.content.{ts,json}` cạnh component (thêm một content rule)
+  - `centralized`: một file `/locales/{locale}.{json,po}` cho mỗi locale (thêm một content rule)
+  - `namespaces`: các file `/locales/{locale}/{namespace}.{json,po}` (thêm một content rule)
 - `--content-format <format>`: dùng với `--content`. `ts` hoặc `json` cho `multilingual` / `per-locale`, `json` hoặc `po` cho `centralized` / `namespaces`. Mặc định là giá trị đầu.
-- `--message-format <format>`: dùng với `--content centralized` hoặc `namespaces` ở dạng JSON. Cú pháp message của catalog: `icu` (mặc định), `i18next`, `vue-i18n` hoặc `intlayer`.
+- `--message-format <format>`: với `--content centralized` hoặc `namespaces` trong JSON. Cú pháp thông điệp của các file, được ghi vào `format` của rule: `icu` (mặc định), `i18next`, `vue-i18n` hoặc `intlayer`.
 - `--no-gitignore`: không thêm `.intlayer` vào `.gitignore`.
 - `--no-framework-setup`: chỉ cài đặt các gói.
 - `--no-eslint`: không bật các quy tắc lint của Intlayer.
@@ -151,22 +163,25 @@ Các câu hỏi về routing và nội dung được bỏ qua khi phát hiện m
 
 Mỗi bước trong checklist của `--interactive` có lệnh con riêng. Chúng không hỏi gì khi giá trị được truyền qua flags, nên bạn có thể chạy chúng từ AI agent hoặc CI job.
 
-| Lệnh                                                                           | Thiết lập gì                                                                          |
-| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
-| `intlayer init packages`                                                       | Cài các gói Intlayer còn thiếu và cập nhật các gói đã cũ                              |
-| `intlayer init project [--routing <routing>] [--content <layout>]`             | Tệp cấu hình, TypeScript, `.gitignore` và [thiết lập framework](#thiet-lap-framework) |
-| `intlayer init ai [--provider <provider>] [--model <model>] [--api-key <key>]` | Cài SDK của nhà cung cấp AI, liệt kê các model và lưu API key vào `.env`              |
-| `intlayer init github-actions`                                                 | GitHub Actions workflows `fill` và `test`                                             |
-| `intlayer init vscode-extension`                                               | Đề xuất extension Intlayer trong `.vscode/extensions.json`                            |
-| `intlayer init lsp`                                                            | Language server của Intlayer trong `.vscode/settings.json`                            |
-| `intlayer init eslint`                                                         | Các quy tắc lint của Intlayer (ESLint / oxlint), nếu dự án đã dùng linter             |
-| `intlayer init prettier`                                                       | Plugin Prettier của Intlayer, nếu dự án đã định dạng bằng Prettier                    |
-| `intlayer init skills [--platform <platform>] [--skills <skills…>]`            | Tài liệu Intlayer dưới dạng skills cho AI agent                                       |
-| `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]`          | Máy chủ MCP của Intlayer                                                              |
-| `intlayer init extension [--browser <chrome/firefox>]`                         | Mở trang cửa hàng của extension trình duyệt Intlayer                                  |
-| `intlayer init cms`                                                            | Đăng nhập Intlayer CMS qua trình duyệt và lưu thông tin xác thực vào `.env`           |
-| `intlayer init repository`                                                     | Kết nối repository git của bạn với dự án CMS và thiết lập build, qua trình duyệt      |
-| `intlayer init infra --mode <desktop/docker/compose>`                          | Ứng dụng desktop hoặc một stack self-hosted                                           |
+| Lệnh                                                                           | Thiết lập gì                                                                              |
+| ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
+| `intlayer init packages`                                                       | Cài các gói Intlayer còn thiếu và cập nhật các gói đã cũ                                  |
+| `intlayer init project [--routing <routing>] [--content <layout>]`             | Tệp cấu hình, TypeScript, `.gitignore` và [thiết lập framework](#thiet-lap-framework)     |
+| `intlayer init ai [--provider <provider>] [--model <model>] [--api-key <key>]` | Cài SDK của nhà cung cấp AI, liệt kê các model và lưu API key vào `.env`                  |
+| `intlayer init github-actions`                                                 | GitHub Actions workflows `fill` và `test`                                                 |
+| `intlayer init vscode-extension`                                               | Đề xuất extension Intlayer trong `.vscode/extensions.json`                                |
+| `intlayer init lsp`                                                            | Language server của Intlayer trong `.vscode/settings.json`                                |
+| `intlayer init eslint`                                                         | Các quy tắc lint của Intlayer (ESLint / oxlint), nếu dự án đã dùng linter                 |
+| `intlayer init prettier`                                                       | Plugin Prettier của Intlayer, nếu dự án đã định dạng bằng Prettier                        |
+| `intlayer init skills [--platform <platform>] [--skills <skills…>]`            | Tài liệu Intlayer dưới dạng skills cho AI agent                                           |
+| `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]`          | Máy chủ MCP của Intlayer                                                                  |
+| `intlayer init extension [--browser <chrome/firefox>]`                         | Mở trang cửa hàng của extension trình duyệt Intlayer                                      |
+| `intlayer init cms`                                                            | Đăng nhập Intlayer CMS qua trình duyệt và lưu thông tin xác thực vào `.env`               |
+| `intlayer init editor`                                                         | Cài đặt `intlayer-editor` làm phụ thuộc phát triển và bật editor trong cấu hình           |
+| `intlayer init analytics`                                                      | Cài đặt `@intlayer/analytics` để theo dõi nội dung được hiển thị và chạy A/B test trên đó |
+| `intlayer init database`                                                       | Cài đặt `@intlayer/db` và `zod` để lưu dữ liệu ứng dụng trong các bảng đa ngôn ngữ        |
+| `intlayer init repository`                                                     | Kết nối repository git của bạn với dự án CMS và thiết lập build, qua trình duyệt          |
+| `intlayer init infra --mode <desktop/docker/compose>`                          | Ứng dụng desktop hoặc một stack self-hosted                                               |
 
 ### Từ AI agent hoặc CI job
 

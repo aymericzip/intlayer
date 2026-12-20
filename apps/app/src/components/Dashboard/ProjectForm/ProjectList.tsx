@@ -4,18 +4,13 @@ import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { useSearch } from '@intlayer/design-system/hooks';
 import { SearchInput } from '@intlayer/design-system/input';
-import { Modal } from '@intlayer/design-system/modal';
-import {
-  Pagination,
-  ShowingResultsNumberItems,
-} from '@intlayer/design-system/pagination';
 import { Plus } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { NoProjectView } from './NoProjectView';
+import { ListPagination } from '#components/ListPagination/ListPagination';
 import { ProjectCard } from './ProjectCard';
 import { ProjectCardSkeleton } from './ProjectCardSkeleton';
-import { ProjectCreationForm } from './ProjectCreationForm';
+import { ProjectCreation } from './ProjectCreation';
 
 export const ProjectList: FC = () => {
   const { search, setSearch } = useSearch({});
@@ -24,11 +19,7 @@ export const ProjectList: FC = () => {
   const [isCreationModalOpen, setIsCreationModalOpen] = useState(false);
   const itemsPerPage = 10;
 
-  const {
-    data: projectsResponse,
-    isPending,
-    refetch,
-  } = useGetProjects({
+  const { data: projectsResponse, isPending } = useGetProjects({
     search,
     page: currentPage.toString(),
     pageSize: itemsPerPage.toString(),
@@ -49,6 +40,19 @@ export const ProjectList: FC = () => {
   const handleSelectProject = (projectId: string) => {
     selectProject(projectId);
   };
+
+  if (!isPending && projectsResponse && projects.length === 0 && !search) {
+    return (
+      <Container
+        roundedSize="3xl"
+        className="m-auto w-full max-w-xl p-6"
+        border
+        borderColor="neutral"
+      >
+        <ProjectCreation inline />
+      </Container>
+    );
+  }
 
   return (
     <div className="flex size-full flex-1 flex-col gap-10">
@@ -91,19 +95,13 @@ export const ProjectList: FC = () => {
         </div>
       ) : (
         <Container roundedSize="3xl" className="m-auto flex justify-center p-6">
-          {search ? (
-            <span className="m-auto text-sm text-neutral">
-              {noProjectFound}
-            </span>
-          ) : (
-            <NoProjectView
-              onClickCreateProject={() => setIsCreationModalOpen(true)}
-            />
-          )}
+          <span className="text-center text-sm text-neutral">
+            {noProjectFound}
+          </span>
         </Container>
       )}
       <Button
-        type="submit"
+        type="button"
         color="text"
         label={createProjectButton.ariaLabel.value}
         className="ms-auto mt-12"
@@ -114,37 +112,21 @@ export const ProjectList: FC = () => {
         {createProjectButton.text}
       </Button>
 
-      <div className="flex w-full flex-row items-end justify-between gap-4 pt-8">
-        <div className="flex flex-col gap-4">
-          <ShowingResultsNumberItems
-            currentPage={currentPage}
-            pageSize={itemsPerPage}
-            totalItems={totalItems}
-          />
-        </div>
-        <Pagination
-          currentPage={currentPage}
-          totalPages={totalPages}
-          onPageChange={(page) => {
-            setCurrentPage(page);
-            refetch();
-          }}
-        />
-      </div>
+      <ListPagination
+        page={currentPage}
+        pageSize={itemsPerPage}
+        totalItems={totalItems}
+        totalPages={totalPages}
+        onPageChange={setCurrentPage}
+        className="pt-8"
+      />
 
-      <Modal
-        isOpen={isCreationModalOpen}
-        onClose={() => setIsCreationModalOpen(false)}
-        padding="md"
-        hasCloseButton
-        border
-        borderColor="neutral"
-        roundedSize="2xl"
-      >
-        <ProjectCreationForm
-          onProjectCreated={() => setIsCreationModalOpen(false)}
+      {!isPending && (
+        <ProjectCreation
+          isOpen={isCreationModalOpen}
+          onClose={() => setIsCreationModalOpen(false)}
         />
-      </Modal>
+      )}
     </div>
   );
 };

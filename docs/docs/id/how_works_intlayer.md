@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-12
-updatedAt: 2026-12-12
+updatedAt: 2026-12-19
 priority: 8
 title: "Cara kerja Intlayer: gambaran arsitektur"
 description: Pelajari bagaimana Intlayer beroperasi secara internal. Pahami arsitektur dan komponen yang membuat Intlayer kuat.
@@ -15,6 +15,9 @@ slugs:
   - concept
   - how-works-intlayer
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "File pesan dibaca dengan aturan konten, plugin sync deprecated"
   - version: 9.11.0
     date: 2026-12-12
     changes: "Gunakan `await getIntlayer` sebagai pengganti `getIntlayerAsync` yang deprecated"
@@ -359,19 +362,14 @@ Paket-paket ini menjalankan paket Intlayer lainnya. Biasanya Anda tidak perlu me
 Paket `@intlayer/core` adalah paket utama Intlayer. Paket ini berisi fungsi terjemahan dan manajemen kamus. `@intlayer/core` bersifat multiplatform dan digunakan oleh paket lain untuk melakukan interpretasi kamus.
 
   </Tab>
-  <Tab label="@intlayer/cli" value="cli">
-
-Paket `@intlayer/cli` adalah paket NPM yang digunakan untuk mendeklarasikan skrip yang terkait dengan antarmuka baris perintah Intlayer. Paket ini memastikan keseragaman semua perintah CLI Intlayer. Paket ini terutama digunakan oleh paket [intlayer-cli](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer-cli/exports.md), dan [intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/intlayer/exports.md).
-
-  </Tab>
   <Tab label="@intlayer/engine" value="engine">
 
 Paket `@intlayer/engine` digunakan untuk memantau file konten dan menghasilkan ulang kamus yang dimodifikasi setiap kali ada perubahan.
 
   </Tab>
-  <Tab label="@intlayer/dictionaries-entry" value="dictionaries-entry">
+  <Tab label="@intlayer/entry" value="entry">
 
-Paket `@intlayer/dictionaries-entry` mengembalikan jalur entri dari kamus Intlayer: kamus gabungan dari root-nya, dan kamus yang belum digabung, jarak jauh (remote), dinamis, serta fetch dari subpath `/unmerged`, `/remote`, `/dynamic`, dan `/fetch`. Karena pencarian sistem berkas dari browser tidak mungkin dilakukan, menggunakan bundler seperti Webpack atau Rollup untuk mengambil jalur entri kamus juga tidak memungkinkan. Paket dan subpath-nya dirancang untuk di-alias-kan, memungkinkan optimasi bundling di berbagai bundler seperti Vite, Webpack, dan Turbopack.
+Paket `@intlayer/entry` mengembalikan jalur entri dari kamus Intlayer: kamus gabungan dari root-nya, dan kamus yang belum digabung, jarak jauh (remote), dinamis, serta fetch dari subpath `/unmerged`, `/remote`, `/dynamic`, dan `/fetch`. Karena pencarian sistem berkas dari browser tidak mungkin dilakukan, menggunakan bundler seperti Webpack atau Rollup untuk mengambil jalur entri kamus juga tidak memungkinkan. Paket dan subpath-nya dirancang untuk di-alias-kan, memungkinkan optimasi bundling di berbagai bundler seperti Vite, Webpack, dan Turbopack.
 
   </Tab>
   <Tab label="@intlayer/config" value="config">
@@ -411,9 +409,9 @@ Paket `@intlayer/design-system` membagikan komponen UI antara CMS dan editor vis
 Alat untuk terminal, editor kode, linter, dan agen AI Anda.
 
 <Tabs group="devtools">
-  <Tab label="intlayer-cli" value="intlayer-cli">
+  <Tab label="@intlayer/cli" value="cli">
 
-Paket `intlayer-cli` dapat digunakan untuk menghasilkan kamus menggunakan perintah `npx intlayer dictionaries build`. Jika `intlayer` sudah terpasang, CLI secara otomatis terpasang dan paket ini tidak diperlukan.
+Paket `@intlayer/cli` dapat digunakan untuk menghasilkan kamus menggunakan perintah `npx intlayer dictionaries build`. Jika `intlayer` sudah terpasang, CLI secara otomatis terpasang dan paket ini tidak diperlukan.
 
   </Tab>
   <Tab label="@intlayer/mcp" value="mcp">
@@ -473,16 +471,6 @@ Paket `@intlayer/babel` menyediakan alat yang mengoptimalkan bundling kamus untu
 Paket `@intlayer/swc` menyediakan alat yang mengoptimalkan bundling kamus untuk aplikasi Next.js.
 
   </Tab>
-  <Tab label="@intlayer/vue-compiler" value="vue-compiler">
-
-Paket `@intlayer/vue-compiler` memungkinkan compiler Intlayer dan perintah `extract` memproses file Vue.
-
-  </Tab>
-  <Tab label="@intlayer/svelte-compiler" value="svelte-compiler">
-
-Paket `@intlayer/svelte-compiler` memungkinkan compiler Intlayer dan perintah `extract` memproses file Svelte.
-
-  </Tab>
 </Tabs>
 
 ### Paket Kompatibilitas Framework
@@ -511,18 +499,7 @@ Mencakup perintah dan plugin `react-scripts-intlayer` untuk mengintegrasikan Int
 
 Plugin ditambahkan ke field `plugins` pada file konfigurasi Anda.
 
-<Tabs group="plugins">
-  <Tab label="@intlayer/sync-json-plugin" value="sync-json-plugin">
-
-Paket `@intlayer/sync-json-plugin` menjaga file terjemahan JSON Anda tetap sinkron dengan kamus Intlayer. Lihat [plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/plugins/sync-json.md).
-
-  </Tab>
-  <Tab label="@intlayer/sync-po-plugin" value="sync-po-plugin">
-
-Paket `@intlayer/sync-po-plugin` melakukan hal yang sama untuk file gettext `.po`. Lihat [plugin sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/plugins/sync-po.md).
-
-  </Tab>
-</Tabs>
+Plugin terhubung ke build kamus. Membaca file pesan JSON atau PO (next-intl, i18next, vue-i18n, react-intl, Lingui) tidak lagi memerlukan plugin: deklarasikan dengan [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md). Paket `@intlayer/sync-json-plugin` dan `@intlayer/sync-po-plugin` sudah deprecated di v10.
 
 ## Obrolan dengan dokumentasi pintar kami
 

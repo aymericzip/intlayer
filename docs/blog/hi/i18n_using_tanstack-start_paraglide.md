@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 9
 title: "Paraglide JS के साथ TanStack Start i18n: 2026 सेटअप गाइड"
 description: "Paraglide JS के साथ अपने TanStack Start ऐप का अनुवाद करें: URL रणनीति, router rewrite, SSR middleware, hreflang, sitemap और robots.txt, साथ ही वास्तविक बेंचमार्क डेटा।"
@@ -67,13 +67,13 @@ Paraglide आधिकारिक TanStack Router उदाहरणों म�
 
 `@inlang/paraglide-js@2.15.1` के लिए मुख्य आंकड़े, 2026-09-26 को मापे गए (gzip):
 
-| सेटअप                  | लाइब्रेरी का आकार | प्रति पेज JS | अन्य लोकेल लीक | अन्य पेज लीक | पेज लोड |
-| :--------------------- | ----------------: | -----------: | -------------: | -----------: | ------: |
-| कोई i18n नहीं (बेस ऐप) |                 - |     111.0 KB |             0% |           0% | 15.7 ms |
-| Paraglide JS           |            1.8 KB |     125.1 KB |          49.7% |           0% | 22.1 ms |
-| `react-intlayer`       |            4.5 KB |     126.8 KB |             0% |           0% | 14.8 ms |
-| `use-intl`             |           75.9 KB |     128.7 KB |             0% |           0% | 17.4 ms |
-| Lingui                 |           56.7 KB |     120.2 KB |           8.6% |           0% | 21.9 ms |
+| सेटअप                 | लाइब्रेरी का आकार | प्रति पेज JS | अन्य लोकेल लीक | अन्य पेज लीक |  पेज लोड |
+| :------------------- | --------------: | ---------: | -----------: | ---------: | ------: |
+| कोई i18n नहीं (बेस ऐप) |               - |   111.0 KB |           0% |         0% | 15.7 ms |
+| Paraglide JS         |          1.8 KB |   125.1 KB |        49.7% |         0% | 22.1 ms |
+| `react-intlayer`     |          4.5 KB |   126.8 KB |           0% |         0% | 14.8 ms |
+| `use-intl`           |         75.9 KB |   128.7 KB |           0% |         0% | 17.4 ms |
+| Lingui               |         56.7 KB |   120.2 KB |         8.6% |         0% | 21.9 ms |
 
 मुख्य निष्कर्ष:
 
@@ -89,23 +89,23 @@ Paraglide आधिकारिक TanStack Router उदाहरणों म�
 
 TanStack Start पर आमतौर पर उपयोग की जाने वाली अन्य लाइब्रेरीज़ के साथ Paraglide JS की तुलना:
 
-| सुविधा                                   | `react-intlayer` (Intlayer)             | `use-intl`                   | Paraglide JS                      | Lingui                          |
-| ---------------------------------------- | --------------------------------------- | ---------------------------- | --------------------------------- | ------------------------------- |
-| **कंपोनेंट्स के पास अनुवाद**             | ✅ Co-located                           | ❌ केंद्रीकृत JSON           | ❌ प्रति लोकेल एक JSON फ़ाइल      | ⚠️ कंपोनेंट्स में स्रोत टेक्स्ट |
-| **TypeScript एकीकरण**                    | ✅ स्वतः जनरेट किए गए प्रकार            | ✅ `AppConfig` के माध्यम से  | ✅ टाइप्ड संदेश फ़ंक्शन           | ⚠️ केवल Macros                  |
-| **अनुपलब्ध अनुवादों का पता लगाना**       | ✅ प्रकार त्रुटियाँ और बिल्ड चेतावनियाँ | ⚠️ रनटाइम फ़ॉलबैक            | ⚠️ बेस लोकेल पर फ़ॉलबैक           | ⚠️ स्रोत टेक्स्ट पर फ़ॉलबैक     |
-| **रिच कंटेंट (JSX, Markdown)**           | ✅ सीधा समर्थन                          | ⚠️ `t.rich` के माध्यम से टैग | ⚠️ स्ट्रिंग्स                     | ✅ `<Trans>` के अंदर JSX        |
-| **स्थानीयकृत रूटिंग**                    | ✅ अंतर्निहित (Built-in)                | ❌ मैन्युअल `{-$locale}`     | ✅ `urlPatterns` + router rewrite | ❌ मैन्युअल `{-$locale}`        |
-| **रीलोड के बिना लोकेल स्विच**            | ✅ हाँ                                  | ✅ हाँ                       | ❌ पूर्ण पेज रीलोड                | ✅ हाँ                          |
-| **बहुवचन (Pluralization)**               | ✅ गणना-आधारित                          | ✅ ICU                       | ✅ वैरिएंट्स (Variants)           | ✅ ICU                          |
-| **ICU MessageFormat**                    | ✅ `format: "icu"` के माध्यम से         | ✅ नेटिव                     | ⚠️ inlang प्लगइन के माध्यम से     | ✅ नेटिव                        |
-| **कंटेंट प्रारूप**                       | ✅ `.ts`, `.json`, `.md`, `.yaml`...    | ⚠️ `.json`                   | ⚠️ inlang JSON                    | ✅ PO, JSON, CSV                |
-| **AI अनुवाद**                            | ✅ आपका अपना प्रदाता और API की          | ❌ नहीं                      | ❌ नहीं                           | ❌ नहीं                         |
-| **विज़ुअल एडिटर / CMS**                  | ✅ स्थानीय संपादक + वैकल्पिक CMS        | ❌ बाहरी प्लेटफ़ॉर्म         | ⚠️ inlang इकोसिस्टम ऐप्स          | ❌ बाहरी प्लेटफ़ॉर्म            |
-| **SEO सहायक (hreflang, sitemap)**        | ✅ अंतर्निहित                           | ❌ मैन्युअल                  | ⚠️ स्थानीयकृत URL, बाकी मैन्युअल  | ❌ मैन्युअल                     |
-| **रनटाइम आकार (gzip, बेंचमार्क)**        | 4.5 KB                                  | 75.9 KB                      | 1.8 KB                            | 56.7 KB                         |
-| **लीक, सर्वश्रेष्ठ सेटअप (लोकेल / पेज)** | 0% / 0%                                 | 0% / 0%                      | 49.7% / 0%                        | 8.6% / 0%                       |
-| **CI में छूटे हुए अनुवाद**               | ✅ `npx intlayer test`                  | ⚠️ अंतर्निहित नहीं           | ⚠️ अंतर्निहित नहीं                | ✅ `lingui compile --strict`    |
+| सुविधा                             | `react-intlayer` (Intlayer)          | `use-intl`               | Paraglide JS                      | Lingui                       |
+| --------------------------------- | ------------------------------------ | ------------------------ | --------------------------------- | ---------------------------- |
+| **कंपोनेंट्स के पास अनुवाद**            | ✅ Co-located                        | ❌ केंद्रीकृत JSON           | ❌ प्रति लोकेल एक JSON फ़ाइल         | ⚠️ कंपोनेंट्स में स्रोत टेक्स्ट        |
+| **TypeScript एकीकरण**             | ✅ स्वतः जनरेट किए गए प्रकार            | ✅ `AppConfig` के माध्यम से | ✅ टाइप्ड संदेश फ़ंक्शन                 | ⚠️ केवल Macros                |
+| **अनुपलब्ध अनुवादों का पता लगाना**    | ✅ प्रकार त्रुटियाँ और बिल्ड चेतावनियाँ     | ⚠️ रनटाइम फ़ॉलबैक          | ⚠️ बेस लोकेल पर फ़ॉलबैक               | ⚠️ स्रोत टेक्स्ट पर फ़ॉलबैक        |
+| **रिच कंटेंट (JSX, Markdown)**       | ✅ सीधा समर्थन                        | ⚠️ `t.rich` के माध्यम से टैग | ⚠️ स्ट्रिंग्स                         | ✅ `<Trans>` के अंदर JSX       |
+| **स्थानीयकृत रूटिंग**                 | ✅ अंतर्निहित (Built-in)               | ❌ मैन्युअल `{-$locale}`    | ✅ `urlPatterns` + router rewrite | ❌ मैन्युअल `{-$locale}`        |
+| **रीलोड के बिना लोकेल स्विच**        | ✅ हाँ                                | ✅ हाँ                    | ❌ पूर्ण पेज रीलोड                   | ✅ हाँ                        |
+| **बहुवचन (Pluralization)**         | ✅ गणना-आधारित                       | ✅ ICU                   | ✅ वैरिएंट्स (Variants)              | ✅ ICU                       |
+| **ICU MessageFormat**             | ✅ `format: "icu"` के माध्यम से         | ✅ नेटिव                  | ⚠️ inlang प्लगइन के माध्यम से         | ✅ नेटिव                      |
+| **कंटेंट प्रारूप**                     | ✅ `.ts`, `.json`, `.md`, `.yaml`... | ⚠️ `.json`               | ⚠️ inlang JSON                    | ✅ PO, JSON, CSV             |
+| **AI अनुवाद**                      | ✅ आपका अपना प्रदाता और API की        | ❌ नहीं                   | ❌ नहीं                            | ❌ नहीं                       |
+| **विज़ुअल एडिटर / CMS**             | ✅ स्थानीय संपादक + वैकल्पिक CMS         | ❌ बाहरी प्लेटफ़ॉर्म         | ⚠️ inlang इकोसिस्टम ऐप्स            | ❌ बाहरी प्लेटफ़ॉर्म             |
+| **SEO सहायक (hreflang, sitemap)** | ✅ अंतर्निहित                          | ❌ मैन्युअल                 | ⚠️ स्थानीयकृत URL, बाकी मैन्युअल       | ❌ मैन्युअल                     |
+| **रनटाइम आकार (gzip, बेंचमार्क)**    | 4.5 KB                               | 75.9 KB                  | 1.8 KB                            | 56.7 KB                      |
+| **लीक, सर्वश्रेष्ठ सेटअप (लोकेल / पेज)** | 0% / 0%                              | 0% / 0%                  | 49.7% / 0%                        | 8.6% / 0%                    |
+| **CI में छूटे हुए अनुवाद**              | ✅ `npx intlayer test`               | ⚠️ अंतर्निहित नहीं          | ⚠️ अंतर्निहित नहीं                   | ✅ `lingui compile --strict` |
 
 > रनटाइम आकार और लीक के आंकड़े [TanStack Start बेंचमार्क](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/benchmark/tanstack.md) से लिए गए हैं। लीक को प्रत्येक लाइब्रेरी के सर्वोत्तम सेटअप पर मापा गया है।
 
@@ -858,7 +858,7 @@ Paraglide से Intlayer के लिए कोई ड्रॉप-इन ए�
 Paraglide अनुवाद रेंडर करता है, लेकिन यह उन्हें **बनाने (produce)** में आपकी मदद नहीं करता है। Intlayer **मुफ़्त** और **ओपन सोर्स** है, और इसके टूल्स Paraglide प्रोजेक्ट पर भी मदद करते हैं:
 
 - अपनी खुद की API की और प्रदाता का उपयोग करके **AI के साथ अनुवाद करें**। देखें [ऑटो फ़िल](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/autoFill.md) और [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/index.md)।
-- [sync JSON प्लगइन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/plugins/sync-json.md) के साथ **अपनी JSON फ़ाइलों को सत्य के स्रोत के रूप में रखें**।
+- [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md) के ज़रिए **अपनी JSON फ़ाइलों को source of truth के रूप में रखें**।
 - CI में **अनुपलब्ध अनुवादों का परीक्षण करें**। देखें [अपने अनुवादों का परीक्षण करना](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/testing.md)।
 - [scan कमांड](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/scan.md) के साथ छूटे हुए `hreflang`, गलत canocinals और लोकेल लीक के लिए **अपनी परिनियोजित (deployed) साइट को स्कैन करें**।
 
@@ -903,9 +903,9 @@ Paraglide अनुवाद रेंडर करता है, लेकि�
 </Question>
 <Question title="क्या मैं Paraglide से Intlayer में माइग्रेट कर सकता हूँ?">
 
-हाँ। दोनों कंपाइलर-आधारित हैं, इसलिए उनका मानसिक मॉडल समान है। [sync JSON प्लगइन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/plugins/sync-json.md) के साथ अपनी JSON फ़ाइलों को रखें, फिर पेज दर पेज `m.key()` कॉल्स को `useIntlayer` से बदलें। [Intlayer TanStack Start गाइड](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_with_tanstack.md) देखें।
+हाँ। दोनों compiler-आधारित हैं, इसलिए mental model मिलता-जुलता है। [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md) के ज़रिए अपनी JSON फ़ाइलें रखें, फिर पेज दर पेज `m.key()` calls को `useIntlayer` से बदलें। [Intlayer TanStack Start गाइड](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_with_tanstack.md) देखें।
 
-- [sync JSON प्लगइन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/plugins/sync-json.md)
+- [Content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md)
 - [Intlayer TanStack Start गाइड](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_with_tanstack.md)
 
 </Question>

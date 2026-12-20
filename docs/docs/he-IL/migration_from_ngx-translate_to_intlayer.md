@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-11
+updatedAt: 2026-12-19
 priority: 7
 title: "מעבר מ-ngx-translate ל-Intlayer"
 description: "העבירו אפליקציית Angular מ-ngx-translate ל-Intlayer שלב אחר שלב. ה-pipe ‏translate, הדירקטיבה translate ו-TranslateService ממשיכים לעבוד עם ה-compat adapter ‏@intlayer/ngx-translate."
@@ -17,6 +17,9 @@ slugs:
   - migration
   - ngx-translate
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "קבצי הודעות נקראים באמצעות כלל תוכן במקום התוסף `syncJSON` / `syncPO`"
   - version: 9.12.0
     date: 2026-12-11
     changes: "החלפת ה-custom esbuild builder ב-builders של angular-intlayer"
@@ -94,9 +97,9 @@ bunx intlayer init --interactive
 
 היא מזהה את `@ngx-translate/core` ומחברת את Intlayer מאחוריה, בלי לשנות את הקומפוננטות שלכם:
 
-- מתקינה את Intlayer, את המתאם `@intlayer/ngx-translate` ואת הפלאגין `syncJSON`
+- מתקינה את Intlayer ואת המתאם `@intlayer/ngx-translate`
 - מעבירה את `@ngx-translate/core` ל-`devDependencies`, כי המתאם תופס את מקומה ב-bundle
-- יוצרת את `intlayer.config.ts` עם הפלאגין `syncJSON` שמצביע על קובצי ההודעות הקיימים שלכם
+- יוצרת את `intlayer.config.ts` עם [כלל תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md) שמצביע על קבצי ההודעות הקיימים שלכם
 - מפנה את ה-targets `build`, `serve` ו-`test` ב-`angular.json` ל-builders של Intlayer, עם התוסף של ngx-translate
 - לא נוגעת ב-routes, ב-providers וב-layouts שלכם
 
@@ -116,19 +119,19 @@ bunx intlayer init --interactive
 התקינו את חבילות Intlayer ואת מתאם התאימות:
 
 ```bash packageManager="npm"
-npm install intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
+npm install intlayer angular-intlayer @intlayer/ngx-translate
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
+pnpm add intlayer angular-intlayer @intlayer/ngx-translate
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
+yarn add intlayer angular-intlayer @intlayer/ngx-translate
 ```
 
 ```bash packageManager="bun"
-bun add intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
+bun add intlayer angular-intlayer @intlayer/ngx-translate
 ```
 
 > השאירו את `@ngx-translate/core` מותקן: הוא מספק את טיפוסי TypeScript. אפשר להסיר את `@ngx-translate/http-loader`.
@@ -136,24 +139,23 @@ bun add intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-pl
 </Step>
 <Step number={3} title="הגדרת Intlayer">
 
-כוונו את התוסף `syncJSON` אל קובצי התרגום הקיימים. עם קובץ אחד לכל namespace ‏(`src/i18n/en/home.json`), כל קובץ הופך למילון:
+הפנו כלל תוכן לקבצי התרגום הקיימים שלכם. עם קובץ אחד לכל namespace (`src/i18n/en/home.json`), כל קובץ הופך למילון:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncJSON({
+  content: [
+    {
       // matches ngx-translate placeholder syntax: {{name}}
       format: "i18next",
       // ./src/i18n/en/home.json → dictionary `home`
-      source: ({ key, locale }) => `./src/i18n/${locale}/${key}.json`,
-    }),
+      content: ({ key, locale }) => `./src/i18n/${locale}/${key}.json`,
+    },
   ],
 };
 
@@ -407,6 +409,6 @@ bun x intlayer fill
 ## Go Further
 
 - [ngx-translate compat adapter](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compat/ngx-translate.md)
-- [תוסף sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-json.md)
+- [כללי תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md)
 - [Intlayer עם Angular](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_angular_21.md)
 - [העורך הוויזואלי של Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)

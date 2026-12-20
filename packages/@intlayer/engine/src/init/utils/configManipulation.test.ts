@@ -4,13 +4,10 @@ import {
   getMetroConfigTemplate,
   hasIntlayerVitePlugin,
   replaceViteConfigPluginImportSource,
-  setIntlayerConfigCompilerOutput,
-  setIntlayerConfigDictionaryLocale,
   setIntlayerConfigEnableProxy,
   setIntlayerConfigRoutingMode,
   setIntlayerConfigRoutingStorageOnly,
   updateAstroConfig,
-  updateIntlayerConfigWithSyncPlugin,
   updateMetroConfig,
   updateNextConfig,
   updateViteConfig,
@@ -447,212 +444,6 @@ export default { reactStrictMode: true };
     });
   });
 
-  describe('updateIntlayerConfigWithSyncPlugin', () => {
-    const baseConfig = `
-import { type IntlayerConfig, Locales } from 'intlayer';
-
-const config: IntlayerConfig = {
-  internationalization: {
-    locales: [Locales.ENGLISH, Locales.FRENCH],
-    defaultLocale: Locales.ENGLISH,
-  },
-};
-
-export default config;
-`;
-
-    it('injects syncJSON import and plugin call for i18next nested pattern', () => {
-      const updated = updateIntlayerConfigWithSyncPlugin(baseConfig, 'ts', {
-        format: 'i18next',
-        sourceTemplate: './src/locales/${locale}/${key}.json',
-      });
-
-      expect(updated).toContain(
-        'import { syncJSON } from "@intlayer/sync-json-plugin";'
-      );
-      expect(updated).toContain("format: 'i18next'");
-      expect(updated).toMatch(/source:\s*\(\{\s*locale,\s*key\s*\}\)/);
-      expect(updated).toContain('`./src/locales/${locale}/${key}.json`');
-    });
-
-    it('injects dictionary.format when format is i18next', () => {
-      const updated = updateIntlayerConfigWithSyncPlugin(baseConfig, 'ts', {
-        format: 'i18next',
-        sourceTemplate: './locales/${locale}/${key}.json',
-      });
-
-      expect(updated).toContain("format: 'i18next'");
-      // dictionary.format should appear in the config object (not just inside syncJSON)
-      expect(updated).toMatch(
-        /dictionary:\s*\{[^}]*format:\s*['"]i18next['"]/s
-      );
-    });
-
-    it('injects syncPO from @intlayer/sync-po-plugin for lingui .po catalogs', () => {
-      const updated = updateIntlayerConfigWithSyncPlugin(baseConfig, 'ts', {
-        plugin: 'po',
-        format: 'icu',
-        sourceTemplate: './src/locales/${locale}/${key}.po',
-      });
-
-      expect(updated).toContain(
-        'import { syncPO } from "@intlayer/sync-po-plugin";'
-      );
-      expect(updated).toContain('syncPO(');
-      // syncPO takes no `format` argument (gettext is implicit)
-      expect(updated).not.toContain('syncPO({ format:');
-      expect(updated).toContain('`./src/locales/${locale}/${key}.po`');
-      // dictionary.format is `po` so the runtime parses the catalogs as gettext
-      expect(updated).toMatch(/dictionary:\s*\{[^}]*format:\s*['"]po['"]/s);
-    });
-
-    it('does not add the syncPO plugin twice (idempotent)', () => {
-      const once = updateIntlayerConfigWithSyncPlugin(baseConfig, 'ts', {
-        plugin: 'po',
-        format: 'icu',
-        sourceTemplate: './src/locales/${locale}/${key}.po',
-      });
-      const twice = updateIntlayerConfigWithSyncPlugin(once, 'ts', {
-        plugin: 'po',
-        format: 'icu',
-        sourceTemplate: './src/locales/${locale}/${key}.po',
-      });
-
-      expect(twice.match(/syncPO\(/g)?.length).toBe(1);
-    });
-
-    it('injects dictionary.format when format is vue-i18n', () => {
-      const updated = updateIntlayerConfigWithSyncPlugin(baseConfig, 'ts', {
-        format: 'vue-i18n',
-        sourceTemplate: './locales/${locale}/${key}.json',
-      });
-
-      expect(updated).toMatch(
-        /dictionary:\s*\{[^}]*format:\s*['"]vue-i18n['"]/s
-      );
-    });
-
-    it('injects dictionary.format when format is icu', () => {
-      const updated = updateIntlayerConfigWithSyncPlugin(baseConfig, 'ts', {
-        format: 'icu',
-        sourceTemplate: './locales/${locale}/${key}.json',
-      });
-
-      expect(updated).toMatch(/dictionary:\s*\{[^}]*format:\s*['"]icu['"]/s);
-    });
-
-    it('uses { locale } destructuring for flat pattern (no ${key} in template)', () => {
-      const updated = updateIntlayerConfigWithSyncPlugin(baseConfig, 'ts', {
-        format: 'vue-i18n',
-        sourceTemplate: './locales/${locale}.json',
-      });
-
-      expect(updated).toMatch(/source:\s*\(\{\s*locale\s*\}\)/);
-      expect(updated).toContain('`./locales/${locale}.json`');
-    });
-
-    it('uses { key, locale } destructuring for icu nested pattern', () => {
-      const updated = updateIntlayerConfigWithSyncPlugin(baseConfig, 'ts', {
-        format: 'icu',
-        sourceTemplate: './locales/${locale}/${key}.json',
-      });
-
-      expect(updated).toMatch(/source:\s*\(\{\s*key,\s*locale\s*\}\)/);
-    });
-
-    it('emits splitKeys: true for the next-intl single-file namespace model', () => {
-      const updated = updateIntlayerConfigWithSyncPlugin(baseConfig, 'ts', {
-        format: 'icu',
-        sourceTemplate: './messages/${locale}.json',
-        splitKeys: true,
-      });
-
-      expect(updated).toMatch(/source:\s*\(\{\s*locale\s*\}\)/);
-      expect(updated).toContain('`./messages/${locale}.json`');
-      expect(updated).toMatch(/splitKeys:\s*true/);
-    });
-
-    it('emits splitKeys: false explicitly when not forced', () => {
-      const updated = updateIntlayerConfigWithSyncPlugin(baseConfig, 'ts', {
-        format: 'icu',
-        sourceTemplate: './messages/${locale}.json',
-      });
-
-      expect(updated).toMatch(/splitKeys:\s*false/);
-    });
-
-    it('emits every syncJSON option with a documenting JSDoc block', () => {
-      const updated = updateIntlayerConfigWithSyncPlugin(baseConfig, 'ts', {
-        format: 'i18next',
-        sourceTemplate: './src/i18n/${locale}.json',
-      });
-
-      // source, format and splitKeys are all present…
-      expect(updated).toMatch(/source:\s*\(\{\s*locale\s*\}\)/);
-      expect(updated).toContain("format: 'i18next'");
-      expect(updated).toMatch(/splitKeys:\s*false/);
-      // …each preceded by an explanatory JSDoc block.
-      expect(updated).toContain("Default `'intlayer'` message format");
-      expect(updated).toContain("`useTranslation('home')`");
-    });
-
-    it('never emits format or splitKeys for the syncPO call', () => {
-      const updated = updateIntlayerConfigWithSyncPlugin(baseConfig, 'ts', {
-        plugin: 'po',
-        format: 'icu',
-        sourceTemplate: './src/locales/${locale}/${key}.po',
-      });
-
-      expect(updated).toContain('syncPO(');
-      expect(updated).not.toMatch(/syncPO\([\s\S]*format:/);
-      expect(updated).not.toMatch(/splitKeys/);
-    });
-
-    it('does not add dictionary.format if already present', () => {
-      const configWithDictionary = `
-import { type IntlayerConfig, Locales } from 'intlayer';
-
-const config: IntlayerConfig = {
-  internationalization: { locales: [Locales.ENGLISH], defaultLocale: Locales.ENGLISH },
-  dictionary: { format: 'i18next' },
-};
-
-export default config;
-`;
-      const updated = updateIntlayerConfigWithSyncPlugin(
-        configWithDictionary,
-        'ts',
-        { format: 'i18next', sourceTemplate: './locales/${locale}/${key}.json' }
-      );
-
-      const formatMatches = updated.match(/format:\s*['"]i18next['"]/g);
-      // One in dictionary.format, one inside syncJSON — but not duplicated in dictionary
-      expect(formatMatches).not.toBeNull();
-    });
-
-    it('does not add syncJSON plugin if already present', () => {
-      const configWithPlugin = `
-import { syncJSON } from '@intlayer/sync-json-plugin';
-import { type IntlayerConfig, Locales } from 'intlayer';
-
-const config: IntlayerConfig = {
-  internationalization: { locales: [Locales.ENGLISH], defaultLocale: Locales.ENGLISH },
-  plugins: [syncJSON({ format: 'i18next', source: ({ locale, key }) => \`./locales/\${locale}/\${key}.json\` })],
-};
-
-export default config;
-`;
-      const updated = updateIntlayerConfigWithSyncPlugin(
-        configWithPlugin,
-        'ts',
-        { format: 'i18next', sourceTemplate: './locales/${locale}/${key}.json' }
-      );
-
-      const syncMatches = updated.match(/syncJSON\(/g);
-      expect(syncMatches?.length).toBe(1);
-    });
-  });
-
   describe('setIntlayerConfigRoutingMode', () => {
     it('should replace routing.mode in a ts config', () => {
       const updated = setIntlayerConfigRoutingMode(
@@ -768,150 +559,16 @@ export default config;
     });
   });
 
-  describe('setIntlayerConfigDictionaryLocale', () => {
-    it('should copy the default locale expression into dictionary.locale', () => {
-      const result = setIntlayerConfigDictionaryLocale(TS_CONFIG, 'ts');
-
-      expect(result).toMatch(/dictionary:\s*{\s*locale: Locales\.ENGLISH/);
-    });
-
-    it('should replace an existing dictionary.locale and keep siblings', () => {
-      const tsConfigWithDictionary = `const config = {
-  internationalization: { defaultLocale: 'fr' },
-  dictionary: { importMode: 'static', locale: 'en' },
-};
-
-export default config;
-`;
-      const result = setIntlayerConfigDictionaryLocale(
-        tsConfigWithDictionary,
-        'ts'
-      );
-
-      expect(result).toContain("importMode: 'static'");
-      expect(result).toContain("locale: 'fr'");
-      expect(result).not.toContain("locale: 'en'");
-    });
-
-    it('should be idempotent', () => {
-      const once = setIntlayerConfigDictionaryLocale(TS_CONFIG, 'ts');
-
-      expect(setIntlayerConfigDictionaryLocale(once, 'ts')).toBe(once);
-    });
-
-    it('should set dictionary.locale in a json config', () => {
-      const result = setIntlayerConfigDictionaryLocale(
-        JSON.stringify({ internationalization: { defaultLocale: 'es' } }),
-        'json'
-      );
-
-      expect(JSON.parse(result).dictionary).toEqual({ locale: 'es' });
-    });
-  });
-
-  describe('setIntlayerConfigCompilerOutput', () => {
-    const OUTPUT_TEMPLATE = '/locales/{{locale}}/{{key}}.content.json';
-
-    it('should replace an existing compiler.output in a ts config', () => {
-      const tsConfigWithCompiler = `import { type IntlayerConfig } from 'intlayer';
-
-const config: IntlayerConfig = {
-  compiler: {
-    enabled: false,
-    output: ({ fileName }) => \`./\${fileName}.content.ts\`,
-  },
-};
-
-export default config;
-`;
-      const updated = setIntlayerConfigCompilerOutput(
-        tsConfigWithCompiler,
-        'ts',
-        OUTPUT_TEMPLATE
-      );
-      expect(updated).toContain(`output: "${OUTPUT_TEMPLATE}"`);
-      expect(updated).not.toContain('fileName');
-    });
-
-    it('should create the compiler section when absent', () => {
-      const updated = setIntlayerConfigCompilerOutput(
-        TS_CONFIG,
-        'ts',
-        OUTPUT_TEMPLATE
-      );
-      expect(updated).toContain('compiler');
-      expect(updated).toContain(`output: "${OUTPUT_TEMPLATE}"`);
-    });
-
-    it('should update compiler.output in a cjs config (identifier export)', () => {
-      const updated = setIntlayerConfigCompilerOutput(
-        CJS_CONFIG,
-        'cjs',
-        OUTPUT_TEMPLATE
-      );
-      expect(updated).toContain(`output: "${OUTPUT_TEMPLATE}"`);
-    });
-
-    it('should update compiler.output in a json config', () => {
-      const jsonConfig = `{
-  "compiler": { "enabled": false }
-}`;
-      const updated = setIntlayerConfigCompilerOutput(
-        jsonConfig,
-        'json',
-        OUTPUT_TEMPLATE
-      );
-      expect(JSON.parse(updated).compiler).toEqual({
-        enabled: false,
-        output: OUTPUT_TEMPLATE,
-      });
-    });
-
-    it('should be idempotent', () => {
-      const once = setIntlayerConfigCompilerOutput(
-        TS_CONFIG,
-        'ts',
-        OUTPUT_TEMPLATE
-      );
-      const twice = setIntlayerConfigCompilerOutput(
-        once,
-        'ts',
-        OUTPUT_TEMPLATE
-      );
-      expect(twice).toBe(once);
-    });
-
-    it('should preserve the leading documentation comment', () => {
-      const commented = `import { type IntlayerConfig } from 'intlayer';
-
-const config: IntlayerConfig = {
-  compiler: {
-    /** Defines the output files path for autogenerated content. */
-    output: ({ fileName }) => \`./\${fileName}.content.ts\`,
-  },
-};
-
-export default config;
-`;
-      const updated = setIntlayerConfigCompilerOutput(
-        commented,
-        'ts',
-        OUTPUT_TEMPLATE
-      );
-      expect(updated).toContain(
-        '/** Defines the output files path for autogenerated content. */'
-      );
-      expect(updated).toContain(`output: "${OUTPUT_TEMPLATE}"`);
-    });
-  });
-
   describe('enableIntlayerEditorConfig', () => {
     it('should enable the editor and wire env credentials in a ts config', () => {
       const updated = enableIntlayerEditorConfig(TS_CONFIG);
       expect(updated).toContain('enabled: true');
-      expect(updated).toContain('clientId: process.env.INTLAYER_CLIENT_ID');
-      expect(updated).toContain(
-        'clientSecret: process.env.INTLAYER_CLIENT_SECRET'
+      expect(updated).toMatch(
+        /auth: \{[^}]*clientId: process\.env\.INTLAYER_CLIENT_ID,[^}]*clientSecret: process\.env\.INTLAYER_CLIENT_SECRET/
+      );
+      // The v9 `editor.applicationURL` of the fixture moves to `auth`
+      expect(updated).toMatch(
+        /auth: \{[^}]*applicationURL: 'http:\/\/localhost:3000'/
       );
     });
 
@@ -938,7 +595,9 @@ export default config;
 export default config;
 `;
       const updated = enableIntlayerEditorConfig(withClientId);
-      expect(updated).toContain('clientId: process.env.MY_CUSTOM_ID');
+      expect(updated).toMatch(
+        /auth: \{\s*clientId: process\.env\.MY_CUSTOM_ID/
+      );
       expect(updated).not.toContain('INTLAYER_CLIENT_ID');
       expect(updated).toContain('enabled: true');
     });

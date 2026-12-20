@@ -321,24 +321,6 @@ export type ContentStatRow = {
   exposures: number;
 };
 
-/** Per-variant A/B result with significance. */
-export type ExperimentVariantResult = {
-  variant: string;
-  exposures: number;
-  conversions: number;
-  conversionRate: number;
-};
-
-/** Full A/B experiment result set. */
-export type ExperimentResult = {
-  experimentKey: string;
-  variants: ExperimentVariantResult[];
-  /** Two-proportion z-test p-value of the best variant vs. the control. */
-  pValue: number | null;
-  /** The best-performing variant, when there is enough data to pick one. */
-  winner: string | null;
-};
-
 /** Page metadata (title and description) extracted from a page URL. */
 export type PageMetadata = {
   title?: string;
@@ -371,3 +353,52 @@ export type PageFlow = {
   steps: PageFlowNode[][];
   links: PageFlowLink[];
 };
+
+/**
+ * Visitor taking part in an experiment, from the first exposure the SDK
+ * records. Unique per project + experiment + hashed visitor id: the unit the
+ * results count.
+ */
+export interface AnalyticsExperimentParticipant extends Document {
+  id: Types.ObjectId;
+  projectId: Types.ObjectId;
+  experimentKey: string;
+  /** SHA-256 of the flag visitor id (`INTLAYER_VISITOR`), never the id itself. */
+  visitorHash: string;
+  /** Arm of the first exposure, kept if the visitor changes arm later. */
+  variant: string;
+  locale?: string;
+  firstExposedAt: Date;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export type AnalyticsExperimentParticipantSchema =
+  RenameId<AnalyticsExperimentParticipant>;
+
+/**
+ * Goal reached by a participant of an experiment, once per goal: a `track()`
+ * goal (`event`, named by its key) or a page visited (`page`, named by its
+ * pathname).
+ */
+export interface AnalyticsExperimentGoal extends Document {
+  id: Types.ObjectId;
+  projectId: Types.ObjectId;
+  experimentKey: string;
+  visitorHash: string;
+  /** Arm of the participant. */
+  variant: string;
+  locale?: string;
+  kind: 'event' | 'page';
+  /** Goal key, or pathname of the page. */
+  name: string;
+  firstReachedAt: Date;
+  /** Times the goal was reached. */
+  count: number;
+  /** Sum of the values sent with the goal. */
+  valueSum: number;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export type AnalyticsExperimentGoalSchema = RenameId<AnalyticsExperimentGoal>;

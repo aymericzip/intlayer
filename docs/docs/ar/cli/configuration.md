@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 5
 title: "intlayer configuration: قراءة الإعدادات وإرسالها"
 description: "استخدم واجهة سطر أوامر Intlayer لعرض إعداداتك النهائية وإرسالها إلى Intlayer CMS لتبقى لوحة التحكم والمشروع متزامنين."
@@ -15,6 +15,13 @@ slugs:
   - concept
   - cli
   - configuration
+history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "تحويل `content` و`compiler` و`dictionary.fill` وإضافات sync إلى قواعد محتوى في `configuration migrate`، وإضافة `configuration explain`"
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "إضافة الأمر `configuration migrate`"
 author: aymericzip
 ---
 
@@ -89,3 +96,82 @@ bun x intlayer configuration push
 - **`--ci`**: ينفّذ الأمر في كل مشروع Intlayer في الـ monorepo (أو في المشروع الحالي فقط عند التشغيل من مجلد مشروع). يمكن حقن بيانات اعتماد لكل مشروع عبر `INTLAYER_PROJECT_CREDENTIALS`، وهو كائن JSON يربط مسار كل مشروع بـ `{ "clientId", "clientSecret" }`.
 
 من خلال دفع التكوين، يتم دمج مشروعك بالكامل مع نظام إدارة المحتوى Intlayer، مما يتيح إدارة القواميس بسلاسة عبر الفرق.
+
+## ترحيل التكوين
+
+ينقل الأمر `configuration migrate` مفاتيح v9 في ملف الإعداد إلى أماكنها في v10. يعدّل الملف في مكانه ويحافظ على كل قيمة كما كُتبت، بما في ذلك مراجع `process.env` والتعليقات. يقرأ ملفات TypeScript وJavaScript وJSON (`.json`، `.jsonc`، `.json5`، `.intlayerrc`)، ويرحّل أيضًا ملفات workspaces داخل المشروع.
+
+عند الترقية من v9، شغّل بدلًا من ذلك `npx intlayer@latest upgrade`: فهو يرقّي الحزم ثم ينفّذ هذا الترحيل.
+
+- تنتقل مفاتيح `editor` إلى `auth` و`cms` و`liveSync`.
+- تصبح `content.contentDir` و`compiler.output` و`compiler.dictionaryKeyPrefix` و`dictionary.fill` [قواعد محتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md). وتنتقل `content.codeDir` و`excludedPath` و`watch` و`formatCommand` إلى `build`.
+- تصبح إضافات `syncJSON` و`syncPO` و`loadJSON` و`loadPO` قواعد محتوى، وتُحذف عمليات import الخاصة بها، وتُعرض قائمة بالحزم الواجب إزالتها. تصبح `format: 'icu'` هي `next-intl` أو `react-intl` أو `lingui` عندما تكون واحدة فقط منها مثبّتة.
+- ما لا يمكن تحويله، مثل `contentDir` المحسوب وقت التشغيل، يبقى في مكانه ويُبلَّغ عنه مع السبب.
+
+الإعداد الذي لا يحتوي على `content` لا يُضاف إليه شيء: تُقرأ جميع ملفات `.content.*` افتراضيًا. إعادة تشغيل الأمر لا تغيّر شيئًا.
+
+```bash packageManager="npm"
+npx intlayer configuration migrate
+```
+
+```bash packageManager="yarn"
+yarn intlayer configuration migrate
+```
+
+```bash packageManager="pnpm"
+pnpm intlayer configuration migrate
+```
+
+```bash packageManager="bun"
+bun x intlayer configuration migrate
+```
+
+## الأسماء المستعارة:
+
+- `npx intlayer config migrate`
+- `npx intlayer conf migrate`
+
+## الوسائط:
+
+- **`--file`**: ملف الإعداد المراد ترحيله، بالنسبة للمجلد الأساسي، مثل preset (الافتراضي: ملف إعداد المشروع وworkspaces الخاصة به).
+- **`--dry-run`**: يعرض التغييرات دون كتابة الملف.
+- **`--base-dir`**: تحديد الدليل الأساسي للمشروع.
+
+## شرح ملف
+
+يعرض الأمر `configuration explain` أي [قاعدة محتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md) تنطبق على مكوّن أو ملف محتوى، والقواعد المستبعدة ولماذا، وأين يذهب محتواه. تُختار القواعد حسب الدقة وليس الترتيب: استخدمه عندما تتداخل قاعدتان.
+
+```bash packageManager="npm"
+npx intlayer configuration explain src/pages/home/Hero.tsx
+```
+
+```bash packageManager="yarn"
+yarn intlayer configuration explain src/pages/home/Hero.tsx
+```
+
+```bash packageManager="pnpm"
+pnpm intlayer configuration explain src/pages/home/Hero.tsx
+```
+
+```bash packageManager="bun"
+bun x intlayer configuration explain src/pages/home/Hero.tsx
+```
+
+```text
+src/pages/home/Hero.tsx (component)
+Rules:
+  ✓ content[1]: src/pages/home/**/*.tsx
+  - content[0]: src/**/*.tsx (أقل دقة)
+  - القاعدة الاحتياطية: **/* (تُطبَّق القاعدة الاحتياطية أخيرًا)
+Dictionary key: hero
+Content written to:
+  locales/en/home.json (en)
+  locales/fr/home.json (fr)
+```
+
+بالنسبة لملف رسائل، يطبع قاعدته وصيغة رسائله وما إذا كان كل مفتاح علوي قاموسًا.
+
+## الوسائط:
+
+- **`<file>`**: مكوّن أو ملف محتوى، بالنسبة للمجلد الأساسي.
+- **`--base-dir`**: تحديد الدليل الأساسي للمشروع.

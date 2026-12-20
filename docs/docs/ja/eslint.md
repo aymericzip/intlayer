@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-11-22
+updatedAt: 2026-12-19
 priority: 6
 title: ESLint プラグイン | Intlayer 用 Lint ルール
 description: "eslint-plugin-intlayer で、ハードコードされた文字列、Intlayer コンパイラが最適化できない動的呼び出し、未使用のコンテンツを検出。ESLint と oxlint に対応。"
@@ -8,6 +8,7 @@ keywords:
   - Intlayer
   - ESLint
   - oxlint
+  - bun lint
   - リント
   - i18n
   - 国際化
@@ -23,6 +24,9 @@ slugs:
   - doc
   - eslint
 history:
+  - version: 10.0.0
+    date: 2026-12-18
+    changes: "no-dynamic-field-access がネストされたフィールドも報告し、select() を提案"
   - version: 9.8.5
     date: 2026-11-22
     changes: "no-node-as-string ルールを追加"
@@ -61,11 +65,11 @@ yarn add --dev eslint-plugin-intlayer
 bun add --dev eslint-plugin-intlayer
 ```
 
-ESLint 9 以降（Flat Config）が必要です。ESLint 10 に対応しています。
+ESLint 9 以降（Flat Config）が必要です。ESLint 10 に対応しています。 `bun lint` には Bun 1.5 以降が必要です。
 
 ## 使い方
 
-このプラグインは ESLint と [oxlint](https://oxc.rs) の両方で動作します。同じルール、同じオプションです。
+このプラグインは ESLint、[oxlint](https://oxc.rs)、[`bun lint`](https://bun.com/docs/lint) のいずれでも動作します。同じルール、同じオプションです。
 
 <Tabs defaultTab="eslint">
   <Tab label="ESLint" value="eslint">
@@ -113,7 +117,35 @@ export default [
 
 注意点が2つあります: oxlint の JS プラグインサポートはまだアルファ版であり、カスタムパーサーをサポートしていません。そのため、`.vue`、`.svelte`、`.astro` および Angular テンプレートはそこではリントされません。JS/TS/JSX ファイルには oxlint を実行し、それ以外には ESLint を維持してください。
 
-`no-unused-content` は上記で意図的に除外されています: ルールコンテキストから作業ディレクトリとリント対象ファイルのパスが必要ですが、アルファ版の JS プラグインブリッジではこれが保証されません。ESLint 配下で実行してください。
+`no-unused-content` は上記で意図的に除外されています: ルールコンテキストから作業ディレクトリとリント対象ファイルのパスが必要ですが、アルファ版の JS プラグインブリッジではこれが保証されません。ESLint または `bun lint` 配下で実行してください。
+
+  </Tab>
+  <Tab label="bun lint" value="bun">
+
+`bun lint` は oxlint と同じ `.oxlintrc.json` を読み込みます。`no-unused-content` を含め、すべてのルールが動作します：
+
+```json fileName=".oxlintrc.json"
+{
+  "jsPlugins": ["eslint-plugin-intlayer"],
+  "rules": {
+    "intlayer/no-raw-text": "warn",
+    "intlayer/static-dictionary-key": "error",
+    "intlayer/no-dynamic-field-access": "error",
+    "intlayer/enforce-adapter-import": "warn",
+    "intlayer/no-node-as-string": "warn",
+    "intlayer/no-unused-content": "warn"
+  }
+}
+```
+
+```bash
+bun lint
+bun lint --fix
+```
+
+プロジェクトにすでに `eslint.config.mjs` がある場合、`bun lint` はパーサーも含めてそのまま実行します。そのため、カスタムパーサーで読み込まれるファイル（`vue-eslint-parser` を使う `.vue` など）もリントされます。[フレームワーク](#フレームワーク)を参照してください。両方のファイルがある場合は、`--flavor=eslint` または `--flavor=oxlint` で選択します。
+
+`package.json` に `lint` スクリプトがある場合、`bun lint` は代わりにそのスクリプトを実行します。スクリプトを `bun lint` に変更するか、`--no-script` を渡してください。
 
   </Tab>
 </Tabs>
@@ -204,12 +236,16 @@ getTranslations({ namespace: "home" });
 
 辞書から読み取るフィールドが静的に判明していることを要求します。
 
-コンパイラは使用されていることが確認できないフィールドを削除します。動的なアクセスはコンパイラから見えないため、実行時に読み取りが `undefined` を返す可能性があります。
+コンパイラは動的なアクセスがどのキーを読み取るか判断できないため、ブランチ全体をバンドルに残し、そのキーも minify しません。このアクセスは、どの深さにあっても報告されます。
 
 ```typescript
 // ✗ 報告される
 const content = useIntlayer("home");
 content[fieldName];
+content.actions[transition].value;
+
+const { actions } = useIntlayer("home");
+actions[transition].value;
 
 const t = useTranslations("home");
 t(messageKey);
@@ -218,7 +254,26 @@ t(messageKey);
 content.title;
 content["title"];
 content.items[0];
+actions(transition).value; // `actions` は select() で宣言
 t("hero.title");
+```
+
+実行時の値に応じてコンテンツを読み取るには、フィールドを [`select()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/select.md) で宣言して呼び出します。
+
+```typescript fileName="home.content.ts"
+import { select, t, type Dictionary } from "intlayer";
+
+const homeContent = {
+  key: "home",
+  content: {
+    actions: select({
+      start: t({ en: "Start", fr: "Lancer" }),
+      pause: t({ en: "Pause", fr: "Mettre en pause" }),
+    }),
+  },
+} satisfies Dictionary;
+
+export default homeContent;
 ```
 
 ### `no-node-as-string`
@@ -279,7 +334,7 @@ export default {
 };
 ```
 
-他のルールとは異なり、このルールは対象のファイル単体から判断することはできません。フィールドが未使用かどうかはプロジェクト全体との相対関係で決まります。リント実行の最初のコンテンツ宣言時に Intlayer 設定を読み込み、その設定で宣言されているソースファイル（`build.traversePattern`、`compiler.transformPattern`）を走査して、`@intlayer/lsp` や VS Code 拡張機能の「未使用」取り消し線を駆動しているのと同じ使用状況アナライザーを実行します。結果は `cacheTtl` ミリ秒間キャッシュされるため、ファイルごとではなく1回の実行につき1回のスキャンが行われます。
+他のルールと違い、このルールは目の前のファイルだけでは判断できません。フィールドが未使用かどうかはプロジェクト全体との関係で決まるからです。lint 実行中の最初のコンテンツ宣言で Intlayer の設定を読み込み、その設定が宣言するソースファイル（`build.traversePattern`、コンテンツルールの `code` の glob）を glob で集め、`@intlayer/lsp` と VS Code 拡張機能の「unused」取り消し線を支えるのと同じ使用状況アナライザーを実行します。結果は `cacheTtl` ミリ秒キャッシュされるため、スキャンはファイルごとではなく実行ごとに 1 回です。
 
 **オプション**
 

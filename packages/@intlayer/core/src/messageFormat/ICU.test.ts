@@ -492,10 +492,18 @@ describe('ICU Formatter', () => {
       expect(result).toEqual({ steps: [{ id: 1 }, { id: 2 }] });
     });
 
-    it('should map and concatenate arrays representing composite ICU strings', () => {
-      const input = { message: ['Hello ', insert('{{name}}')] };
+    it('should keep the items of an array holding variables apart', () => {
+      const input = { list: ['First', insert('Hello {{name}}')] };
       const result = intlayerToICUFormatter(input as any);
-      expect(result).toEqual({ message: 'Hello {name}' });
+      expect(result).toEqual({ list: ['First', 'Hello {name}'] });
+    });
+
+    it('should store the Markdown source as a string', () => {
+      const input = {
+        body: { nodeType: 'markdown', markdown: '**Hi** {{name}}' },
+      };
+      const result = intlayerToICUFormatter(input as any);
+      expect(result).toEqual({ body: '**Hi** {name}' });
     });
 
     it('should preserve arrays of already formatted ICU strings', () => {

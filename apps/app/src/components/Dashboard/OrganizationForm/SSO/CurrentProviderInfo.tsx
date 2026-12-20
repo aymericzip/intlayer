@@ -2,8 +2,9 @@ import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { H4 } from '@intlayer/design-system/headers';
 import { Trash2 } from 'lucide-react';
-import type { FC } from 'react';
+import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { ConfirmModal } from '#components/ConfirmModal/ConfirmModal';
 
 interface CurrentProviderInfoProps {
   existingProvider: any;
@@ -21,6 +22,7 @@ export const CurrentProviderInfo: FC<CurrentProviderInfoProps> = ({
   isPendingDelete,
 }) => {
   const { removeSSOProvider } = useIntlayer('sso-settings');
+  const [isRemovalModalOpen, setIsRemovalModalOpen] = useState(false);
 
   return (
     <Container
@@ -45,14 +47,23 @@ export const CurrentProviderInfo: FC<CurrentProviderInfoProps> = ({
           variant="outline"
           color="error"
           Icon={Trash2}
-          onClick={handleDeleteProvider}
-          isLoading={isPendingDelete}
+          onClick={() => setIsRemovalModalOpen(true)}
           disabled={!isOrganizationAdmin}
           label={removeSSOProvider.label.value}
         >
           {removeSSOProvider.text}
         </Button>
       </div>
+      <ConfirmModal
+        isOpen={isRemovalModalOpen}
+        onClose={() => setIsRemovalModalOpen(false)}
+        onConfirm={handleDeleteProvider}
+        title={removeSSOProvider.label}
+        description={removeSSOProvider.description}
+        confirmLabel={removeSSOProvider.text.value}
+        isDestructive
+        isLoading={isPendingDelete}
+      />
     </Container>
   );
 };

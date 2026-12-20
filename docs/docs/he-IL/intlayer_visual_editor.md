@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-11-03
+updatedAt: 2026-12-19
 priority: 8
 title: "העורך הוויזואלי של Intlayer: עריכת תוכן בהקשר האפליקציה"
 description: גלו כיצד להשתמש בעורך של Intlayer כדי לנהל את האתר הרב-לשוני שלכם. עקבו אחר השלבים בתיעוד מקוון זה כדי להגדיר את הפרויקט שלכם תוך מספר דקות.
@@ -18,6 +18,9 @@ slugs:
   - editor
 youtubeVideo: https://www.youtube.com/watch?v=UDDTnirwi_4
 history:
+  - version: 9.12.1
+    date: 2026-12-18
+    changes: "הוספת init editor"
   - version: 6.1.0
     date: 2025-09-23
     changes: "הוספת אפשרות with ב-CLI"
@@ -85,7 +88,9 @@ author: aymericzip
 
 ## התקנה
 
-לאחר ש-Intlayer מוגדר בפרויקט שלכם, פשוט התקינו את `intlayer-editor` כתלות פיתוח (development dependency):
+לאחר ש-Intlayer מוגדר בפרויקט שלכם, הריצו את `npx intlayer init editor` כדי להתקין את `intlayer-editor` ולהפעיל את העורך בתצורה שלכם.
+
+לחלופין, התקינו את `intlayer-editor` ידנית כתלות פיתוח (development dependency):
 
 ```bash packageManager="npm"
 npm install intlayer-editor --save-dev
@@ -122,7 +127,7 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   // ... הגדרות תצורה נוספות
-  editor: {
+  auth: {
     /**
      * חובה
      * כתובת ה-URL של האפליקציה.
@@ -130,6 +135,8 @@ const config: IntlayerConfig = {
      * דוגמה: 'http://localhost:3000'
      */
     applicationURL: process.env.INTLAYER_APPLICATION_URL,
+  },
+  editor: {
     /**
      * אופציונלי
      * ברירת המחדל היא `true`. אם `false`, העורך אינו פעיל ולא ניתן לגשת אליו.
@@ -147,7 +154,7 @@ const config: IntlayerConfig = {
      * ברירת המחדל היא "http://localhost:8000"
      * כתובת ה-URL של שרת העורך.
      */
-    editorURL: process.env.INTLAYER_EDITOR_URL,
+    url: process.env.INTLAYER_EDITOR_URL,
   },
 };
 
@@ -174,7 +181,7 @@ export default config;
    pnpm intlayer-editor start
    ```
 
-   > **שימו לב שעליכם להפעיל את האפליקציה שלכם במקביל.** כתובת ה-URL של האפליקציה צריכה להתאים לזו שהגדרתם בתצורת העורך (`applicationURL`).
+   > **שימו לב שעליכם להפעיל את האפליקציה שלכם במקביל.** כתובת ה-URL של האפליקציה צריכה להתאים לזו שהגדרתם בתצורה (`auth.applicationURL`).
 
    > **שימו לב שהפקודה מיוצאת מחדש על ידי חבילת `intlayer`. תוכלו להשתמש ב-`npx intlayer editor start` במקום זאת.**
 
@@ -228,7 +235,7 @@ pnpm intlayer-editor start -e development
 
 - הגדרות ה-[`editor`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md#editor-configuration) מוגדרות כהלכה בקובץ התצורה של Intlayer.
   - שדות חובה:
-    - כתובת ה-URL של האפליקציה צריכה להתאים לזו שהגדרתם בתצורת העורך (`applicationURL`).
+    - כתובת ה-URL של האפליקציה צריכה להתאים לזו שהגדרתם בתצורה (`auth.applicationURL`).
 
 - העורך הוויזואלי משתמש ב-iframe כדי להציג את האתר שלכם. ודאו שמדיניות אבטחת התוכן (Content Security Policy - CSP) של האתר שלכם מאפשרת את ה-URL של העורך בתור `frame-ancestors` (`http://localhost:8000` כברירת מחדל). בדקו את מסוף העורך (console) עבור שגיאות כלשהן.
 
@@ -309,7 +316,9 @@ pnpm intlayer-editor start -e development
 </Question>
 <Question title="העורך מציג דף ריק או מסרב לטעון את האתר שלי. מה עליי לבדוק?">
 
-העורך מציג את האפליקציה שלכם בתוך iframe, לכן ה-Content Security Policy שלכם חייב לאפשר את ה-origin של העורך בתור `frame-ancestors`, שהוא `http://localhost:8000` כברירת מחדל. כמו כן, ודאו ש-`applicationURL` בתצורת העורך שלכם תואם ל-URL שממנו האפליקציה שלכם מוגשת בפועל. מסוף העורך (console) מדווח על שני הכשלים הללו.
+העורך מציג את האפליקציה שלכם בתוך iframe, לכן ה-Content Security Policy שלכם חייב לאפשר את ה-origin של העורך בתור `frame-ancestors`, שהוא `http://localhost:8000` כברירת מחדל. כמו כן, ודאו ש-`auth.applicationURL` בתצורת העורך שלכם תואם ל-URL שממנו האפליקציה שלכם מוגשת בפועל. מסוף העורך (console) מדווח על שני הכשלים הללו.
+
+האפליקציה שלכם זקוקה גם לחבילה `@intlayer/editor` כדי לתקשר עם העורך. זוהי תלות אופציונלית של חבילות ה-framework (`react-intlayer`, `vue-intlayer`…), והיא מותקנת כברירת מחדל. אם אתם מתקינים ללא תלויות אופציונליות (למשל `npm install --omit=optional`), הוסיפו אותה בעצמכם: `npm install @intlayer/editor`.
 
 </Question>
 <Question title="האם ניתן להשתמש בעורך הוויזואלי ב-production?">

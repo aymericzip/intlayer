@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 5
 title: "intlayer extract: estrarre testi dai componenti"
 description: Scopri come estrarre le stringhe dai tuoi componenti in un file .content vicino al componente.
@@ -58,6 +58,10 @@ Questo comando analizza i tuoi file di codice per estrarre le stringhe dai compo
 
   > Esempio: `npx intlayer extract --declaration-only`
 
+- **`--check`**: Non scrive nulla e termina con codice 1 quando un testo manca dal suo dizionario, o resta in un componente con `compiler.saveComponents`. Pensato per la CI.
+
+  > Esempio: `npx intlayer extract --check`
+
 **Opzioni di configurazione:**
 
 - **`--base-dir`**: Specifica la directory base per il progetto.
@@ -65,10 +69,3 @@ Questo comando analizza i tuoi file di codice per estrarre le stringhe dai compo
 - **`--env-file`**: Specifica un file di ambiente personalizzato.
 - **`--verbose`**: Abilita il logging dettagliato.
 - **`--ci`**: Esegue il comando in ogni progetto Intlayer del monorepo (o solo in quello corrente se lanciato da una directory di progetto). Le credenziali per progetto possono essere iniettate tramite `INTLAYER_PROJECT_CREDENTIALS`, un oggetto JSON che associa ogni percorso di progetto a `{ "clientId", "clientSecret" }`.
-
-**Plugin richiesti:**
-
-Il comando extract funziona senza plugin aggiuntivi per file TypeScript/JSX. Tuttavia, richiede che i seguenti plugin siano installati per i progetti Vue e Svelte:
-
-- **`@intlayer/vue-compiler`**: Per i file Vue.
-- **`@intlayer/svelte-compiler`**: Per i file Svelte.

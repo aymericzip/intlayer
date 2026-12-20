@@ -19,6 +19,8 @@ import { useContext } from 'react';
 import { getDictionary } from '../getDictionary';
 import { DynamicDictionaryCollectorContext } from './dynamicDictionaryCollectorContext';
 import { IntlayerClientContext } from './IntlayerProvider';
+import { useDictionaryFlagVariant } from './useDictionaryFlagVariant';
+import { useLiveRead } from './useLiveRead';
 // `useLoadDynamic` is a suspender cache, not a React hook — aliased to a
 // non-hook name so it can be invoked in loops / conditionally (e.g. when a
 // collection loads several chunks at once).
@@ -77,11 +79,16 @@ export const useDictionaryDynamic = <
 
   const dictionaryKey = String(key);
   const loaderMap = dictionaryPromise as DynamicLoaderMap;
+  const { readForRender } = useLiveRead(dictionaryKey);
+
+  // Variant chosen by the feature flag driving this dictionary, if any
+  const flagVariant = useDictionaryFlagVariant(dictionaryKey);
 
   const { locale, selector } = resolveDictionaryRead({
     localeOrSelector,
     contextLocale: currentLocale,
     contextVariant,
+    flagVariant,
     dictionaryKey,
   });
 
@@ -97,30 +104,32 @@ export const useDictionaryDynamic = <
     )
   );
 
-  return resolveDynamicContent({
-    loaderMap,
-    key: dictionaryKey,
-    locale,
-    selector,
-    // A server render records what it reads, to stream it with the HTML
-    peekChunk: dynamicDictionaryCollector
-      ? (cacheKey) =>
-          dynamicDictionaryCollector.record(
-            cacheKey,
-            peekDynamic<Dictionary>(cacheKey)
-          )
-      : peekDynamic,
-    loadChunk: (cacheKey, promise) => {
-      const dictionary = readDynamicChunk<Dictionary>(
-        cacheKey,
-        promise,
-        String(locale)
-      );
+  return readForRender(() =>
+    resolveDynamicContent({
+      loaderMap,
+      key: dictionaryKey,
+      locale,
+      selector,
+      // A server render records what it reads, to stream it with the HTML
+      peekChunk: dynamicDictionaryCollector
+        ? (cacheKey) =>
+            dynamicDictionaryCollector.record(
+              cacheKey,
+              peekDynamic<Dictionary>(cacheKey)
+            )
+        : peekDynamic,
+      loadChunk: (cacheKey, promise) => {
+        const dictionary = readDynamicChunk<Dictionary>(
+          cacheKey,
+          promise,
+          String(locale)
+        );
 
-      return (
-        dynamicDictionaryCollector?.record(cacheKey, dictionary) ?? dictionary
-      );
-    },
-    transform: (dictionary, argument) => getDictionary(dictionary, argument),
-  });
+        return (
+          dynamicDictionaryCollector?.record(cacheKey, dictionary) ?? dictionary
+        );
+      },
+      transform: (dictionary, argument) => getDictionary(dictionary, argument),
+    })
+  );
 };

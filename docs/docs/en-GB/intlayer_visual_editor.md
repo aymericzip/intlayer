@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer Visual Editor: Edit Content In Context"
 description: Discover how to use the Intlayer Editor to manage your multilingual website. Follow the steps in this online documentation to set up your project in a few minutes.
@@ -18,6 +18,9 @@ slugs:
   - editor
 youtubeVideo: https://www.youtube.com/watch?v=UDDTnirwi_4
 history:
+  - version: 9.12.1
+    date: 2026-12-18
+    changes: "Add init editor"
   - version: 5.5.10
     date: 2025-06-29
     changes: "Init history"
@@ -76,7 +79,9 @@ The visual editor in an application that includes two things:
 
 ## Installation
 
-Once Intlayer is configured in your project, simply install `intlayer-editor` as a development dependency:
+Once Intlayer is configured in your project, run `npx intlayer init editor` to install `intlayer-editor` and enable the editor in your config.
+
+Or install `intlayer-editor` manually as a development dependency:
 
 ```bash packageManager="npm"
 npm install intlayer-editor --save-dev
@@ -113,7 +118,7 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   // ... other configuration settings
-  editor: {
+  auth: {
     /**
      * Required
      * The URL of the application.
@@ -121,6 +126,8 @@ const config: IntlayerConfig = {
      * Example: 'http://localhost:3000'
      */
     applicationURL: process.env.INTLAYER_APPLICATION_URL,
+  },
+  editor: {
     /**
      * Optional
      * Default as `true`. If `false`, the editor is inactive and cannot be accessed.
@@ -138,7 +145,7 @@ const config: IntlayerConfig = {
      * Default as "http://localhost:8000"
      * The URL of the editor server.
      */
-    editorURL: process.env.INTLAYER_EDITOR_URL,
+    url: process.env.INTLAYER_EDITOR_URL,
   },
 };
 
@@ -165,7 +172,7 @@ export default config;
    pnpm intlayer-editor start
    ```
 
-   > **Note that you should run your application in parallel.** The application URL should match the one you set in the editor configuration (`applicationURL`).
+   > **Note that you should run your application in parallel.** The application URL should match the one you set in the configuration (`auth.applicationURL`).
 
 > **Note the command is reexported by the `intlayer` package. You can use `npx intlayer editor start` instead.**
 
@@ -219,7 +226,7 @@ If you encounter any issues with the visual editor, check the following:
 
 - The [`editor`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/configuration.md#editor-configuration) configuration is correctly set in your Intlayer configuration file.
   - Required fields:
-    - The application URL should match the one you set in the editor configuration (`applicationURL`).
+    - The application URL should match the one you set in the configuration (`auth.applicationURL`).
 
 - The visual editor uses an iframe to display your website. Ensure that the Content Security Policy (CSP) of your website allows the CMS URL as `frame-ancestors` (`http://localhost:8000` by default). Check the editor console for any error.
 
@@ -300,7 +307,9 @@ Yes, that is the intent. The change lands in the content declaration file in you
 </Question>
 <Question title="The editor shows a blank page or refuses to load my site. What should I check?">
 
-The editor displays your application in an iframe, so your Content Security Policy has to allow the editor origin as `frame-ancestors`, which is `http://localhost:8000` by default. Also confirm that the `applicationURL` in your editor configuration matches the URL your app is actually served from. The editor console reports both failures.
+The editor displays your application in an iframe, so your Content Security Policy has to allow the editor origin as `frame-ancestors`, which is `http://localhost:8000` by default. Also confirm that the `auth.applicationURL` in your editor configuration matches the URL your app is actually served from. The editor console reports both failures.
+
+Your application also needs the `@intlayer/editor` package to communicate with the editor. It is an optional dependency of the framework packages (`react-intlayer`, `vue-intlayer`…), installed by default. If you install without optional dependencies (e.g. `npm install --omit=optional`), add it yourself: `npm install @intlayer/editor`.
 
 </Question>
 <Question title="Can I use the visual editor in production?">

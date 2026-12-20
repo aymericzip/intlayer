@@ -1,24 +1,44 @@
+import { ScrollFade } from '@intlayer/design-system/scroll-fade';
 import { Table } from '@intlayer/design-system/table';
 import { cn } from '@intlayer/design-system/utils';
 import { flexRender, type RowData } from '@tanstack/react-table';
 import { memo, type ReactNode, useEffect } from 'react';
+import { ResponsiveCardGrid } from '#components/ViewMode/ResponsiveCardGrid';
+import type { ViewMode } from '#hooks/useViewMode';
 import type { DataTableInstance, DataTableRow } from '#utils/reactTable';
 import { useDashboardScroll } from '../DashboardScrollContext';
+import { DATA_TABLE_CLASS_NAMES } from './dataTableStyles';
 
 type DataTableProps<TData extends RowData> = {
   table: DataTableInstance<TData>;
   isPending: boolean;
-  noDataFound: string;
-  onRowClick: (row: DataTableRow<TData>) => void;
+  noDataFound?: string;
+  /** Replaces the `noDataFound` text when the list is empty. */
+  emptyState?: ReactNode;
+  /**
+   * Opens a row. Without it, rows are neither clickable nor focusable: their
+   * own controls (switches, selects) keep the keyboard.
+   */
+  onRowClick?: (row: DataTableRow<TData>) => void;
   skeleton: ReactNode;
+  /** `grid` renders `renderCard` for each row instead of the table. */
+  viewMode?: ViewMode;
+  /** Card of a row, shown in grid mode. Click and keyboard open the row. */
+  renderCard?: (row: DataTableRow<TData>) => ReactNode;
+  /** Classes of the table, merged over the default spacing. */
+  className?: string;
 };
 
 const DataTableComponent = <TData extends RowData>({
   table,
   isPending,
   noDataFound,
+  emptyState,
   onRowClick,
   skeleton,
+  viewMode = 'list',
+  renderCard,
+  className,
 }: DataTableProps<TData>) => {
   const notifyScroll = useDashboardScroll();
 
@@ -29,30 +49,58 @@ const DataTableComponent = <TData extends RowData>({
   if (isPending) return <>{skeleton}</>;
 
   return (
-    <div
-      className="flex w-full max-w-screen flex-1 flex-col overflow-auto"
+    <ScrollFade
+      className="flex w-full max-w-screen flex-1 flex-col"
       onScroll={(e) => notifyScroll(e.currentTarget.scrollTop)}
     >
       {table.getRowModel().rows.length === 0 ? (
-        <div className="flex min-h-60 items-center justify-center">
-          <span className="text-neutral">{noDataFound}</span>
-        </div>
+        (emptyState ?? (
+          <div className="flex min-h-60 items-center justify-center">
+            <span className="text-neutral">{noDataFound}</span>
+          </div>
+        ))
+      ) : viewMode === 'grid' && renderCard ? (
+        <ResponsiveCardGrid className="px-10 pb-2">
+          {table.getRowModel().rows.map((row) => (
+            <div
+              key={row.id}
+              className={cn(
+                'rounded-2xl border border-neutral-200 bg-card/20 transition-colors dark:border-neutral-700',
+                onRowClick &&
+                  'cursor-pointer hover:bg-card/50 focus-visible:ring-1 focus-visible:ring-text focus-visible:outline-none'
+              )}
+              {...(onRowClick && {
+                role: 'button',
+                tabIndex: 0,
+                onClick: () => onRowClick(row),
+                onKeyDown: (event) => {
+                  if (event.target !== event.currentTarget) return;
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    onRowClick(row);
+                  }
+                },
+              })}
+            >
+              {renderCard(row)}
+            </div>
+          ))}
+        </ResponsiveCardGrid>
       ) : (
-        <Table className="w-full border-separate border-spacing-0 px-10">
+        <Table className={cn(DATA_TABLE_CLASS_NAMES.table, 'px-10', className)}>
           <thead>
             {table.getHeaderGroups().map((headerGroup) => (
               <tr
                 key={headerGroup.id}
-                className="border-b border-neutral-200 dark:border-neutral-700"
+                className={DATA_TABLE_CLASS_NAMES.headerRow}
               >
                 {headerGroup.headers.map((header) => (
                   <th
                     key={header.id}
                     className={cn(
-                      'px-4 py-3 font-medium whitespace-nowrap text-neutral',
-                      ['selection', 'actions'].includes(header.id)
-                        ? 'text-center'
-                        : 'text-start'
+                      DATA_TABLE_CLASS_NAMES.headerCell,
+                      ['selection', 'actions'].includes(header.id) &&
+                        'text-center'
                     )}
                   >
                     {header.isPlaceholder
@@ -72,40 +120,40 @@ const DataTableComponent = <TData extends RowData>({
               return (
                 <tr
                   key={row.id}
-                  className="cursor-pointer rounded-xl border-b border-card whitespace-nowrap transition-colors hover:bg-card/30 focus-visible:ring-1 focus-visible:ring-card focus-visible:outline-none"
-                  onClick={() => onRowClick(row)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      onRowClick(row);
-                    }
+                  className={cn(
+                    DATA_TABLE_CLASS_NAMES.row,
+                    !onRowClick && 'cursor-default'
+                  )}
+                  {...(onRowClick && {
+                    onClick: () => onRowClick(row),
+                    onKeyDown: (e) => {
+                      // The controls of the row keep their own keys
+                      if (e.target !== e.currentTarget) return;
 
-                    if (e.key === 'ArrowDown') {
-                      e.preventDefault();
-                      const nextRow = e.currentTarget
-                        .nextElementSibling as HTMLElement | null;
-                      nextRow?.focus();
-                    }
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        onRowClick(row);
+                      }
 
-                    if (e.key === 'ArrowUp') {
-                      e.preventDefault();
-                      const prevRow = e.currentTarget
-                        .previousElementSibling as HTMLElement | null;
-                      prevRow?.focus();
-                    }
-                  }}
-                  tabIndex={0}
+                      if (e.key === 'ArrowDown') {
+                        e.preventDefault();
+                        const nextRow = e.currentTarget
+                          .nextElementSibling as HTMLElement | null;
+                        nextRow?.focus();
+                      }
+
+                      if (e.key === 'ArrowUp') {
+                        e.preventDefault();
+                        const prevRow = e.currentTarget
+                          .previousElementSibling as HTMLElement | null;
+                        prevRow?.focus();
+                      }
+                    },
+                    tabIndex: 0,
+                  })}
                 >
-                  {visibleCells.map((cell, cellIndex) => (
-                    <td
-                      key={cell.id}
-                      className={cn(
-                        'px-4 py-3 whitespace-nowrap',
-                        cellIndex === 0 && 'first:rounded-s-2xl',
-                        cellIndex === visibleCells.length - 1 &&
-                          'last:rounded-e-2xl'
-                      )}
-                    >
+                  {visibleCells.map((cell) => (
+                    <td key={cell.id} className={DATA_TABLE_CLASS_NAMES.cell}>
                       <div
                         className={cn(
                           'flex items-center',
@@ -127,7 +175,7 @@ const DataTableComponent = <TData extends RowData>({
           </tbody>
         </Table>
       )}
-    </div>
+    </ScrollFade>
   );
 };
 

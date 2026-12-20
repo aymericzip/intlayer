@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-23
-updatedAt: 2026-11-13
+updatedAt: 2026-12-19
 priority: 5
 title: CLI - Intlayerパッケージのアップグレード
 description: Intlayer CLIのupgradeコマンドを使用して、プロジェクトまたはモノレポ内のすべてのIntlayerパッケージをリストし、最新バージョンにアップグレードする方法を学びます。
@@ -17,6 +17,9 @@ slugs:
   - cli
   - upgrade
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "設定ファイルを v10 に移行"
   - version: 9.8.1
     date: 2026-11-13
     changes: "lint / Prettier プラグインのインストールと登録、MCP サーバーのエントリを更新"
@@ -44,12 +47,14 @@ pnpm intlayer upgrade
 bun x intlayer upgrade
 ```
 
-`upgrade` コマンドは、モノレポのワークスペースを含むプロジェクト内のすべての `package.json` に宣言された Intlayer パッケージを一覧表示し、公開済みの最新バージョンにアップグレードします。対象はフレームワーク統合、`eslint-plugin-intlayer`、`prettier-plugin-intlayer`、`intlayer-editor`、`@intlayer/mcp`、その他すべての `@intlayer/*` パッケージです。その後、関連するツールを最新の状態にします。
+`upgrade` コマンドは、monorepo の workspace を含むプロジェクト内のすべての `package.json` に宣言された Intlayer パッケージを一覧表示し、公開済みの最新バージョンに更新します：フレームワーク統合、`eslint-plugin-intlayer`、`prettier-plugin-intlayer`、`intlayer-editor`、`@intlayer/mcp`、その他すべての `@intlayer/*` パッケージ。その後、設定ファイルを移行し、周辺のツールを最新の状態にします。
+
+> **v9 から v10 にアップグレードしますか？** `npx intlayer@latest upgrade` を実行してください。`@latest` がないとインストール済みの v9 CLI が実行され、設定は移行されません。[v10 の移行ノート](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/releases/v10.md#1-つのコマンドで移行する)を参照してください。
 
 ## 引数:
 
 - `--project-root [projectRoot]` - 省略可能。プロジェクトのルートディレクトリ。デフォルトでは、現在の作業ディレクトリの上にある最も近い `package.json` から開始します。
-- `--dry-run` - 省略可能。ファイルを変更せずに、パッケージとその対象バージョンを一覧表示します。
+- `--dry-run` - 任意。ファイルを変更せずに、パッケージと対象バージョン、移行する設定キーを一覧表示します。
 - `--tag <tag>` - 省略可能。アップグレード先のnpm dist-tag（例: `canary`）。デフォルトは `latest` です。
 - `--no-eslint` - 任意。Intlayer の lint ルールをインストール・登録しません。
 - `--no-prettier` - 任意。Intlayer の Prettier プラグインをインストール・登録しません。
@@ -72,8 +77,9 @@ bun x intlayer upgrade
 
 `workspace:*`、`file:`、`link:`、`catalog:`、またはgit URLなど、レジストリを指していない範囲は変更されません。
 
-5. **lint / Prettier プラグイン** - プロジェクトが ESLint / oxlint または Prettier を使っている場合、不足している `eslint-plugin-intlayer` / `prettier-plugin-intlayer` をインストールして登録します。ESLint の flat config には `...intlayer.configs.recommended`、`.oxlintrc.json` にはルール、Prettier の設定（JSON、YAML、JavaScript、TypeScript）にはプラグインを追加します。安全に編集できない設定の場合は、代わりに貼り付け用のスニペットを表示します。
-6. **MCP サーバー** - プロジェクト内の stdio 方式の Intlayer MCP エントリ（`.mcp.json`、`.cursor/mcp.json`、`.vscode/mcp.json` など）を `@intlayer/mcp@<tag>` に向け、`npx` がキャッシュされたコピーではなくアップグレードされたサーバーを起動するようにします。
+5. **設定ファイル** - [`intlayer config migrate`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/configuration.md#設定の移行) と同じように、プロジェクトと各 workspace の `intlayer.config.*` または `.intlayerrc` ファイルを現在のキーに移行します。
+6. **Lint と Prettier のプラグイン** - プロジェクトが ESLint / oxlint で lint、または Prettier でフォーマットしている場合、`eslint-plugin-intlayer` / `prettier-plugin-intlayer` がなければインストールして登録します：ESLint の flat config に `...intlayer.configs.recommended`、`.oxlintrc.json` にルール、Prettier の設定（JSON、YAML、JavaScript、TypeScript）にプラグイン。安全に編集できない形の設定には、貼り付ける snippet を表示します。
+7. **MCP サーバー** - プロジェクトの stdio の Intlayer MCP エントリ（`.mcp.json`、`.cursor/mcp.json`、`.vscode/mcp.json`…）を `@intlayer/mcp@<tag>` に向け、`npx` がキャッシュされたコピーではなく更新後のサーバーを起動するようにします。
 
 ## 例:
 

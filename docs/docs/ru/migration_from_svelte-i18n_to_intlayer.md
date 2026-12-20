@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-09
+updatedAt: 2026-12-19
 priority: 7
 title: "Миграция с svelte-i18n на Intlayer"
 description: "Пошагово перенесите приложение Svelte или SvelteKit с svelte-i18n на Intlayer. Stores $_, $date и $number продолжают работать с compat adapter @intlayer/svelte-i18n."
@@ -18,6 +18,9 @@ slugs:
   - migration
   - svelte-i18n
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Файлы сообщений читаются правилом контента вместо плагина `syncJSON` / `syncPO`"
   - version: 9.8.5
     date: 2026-11-23
     changes: "Init history"
@@ -92,9 +95,9 @@ bunx intlayer init --interactive
 
 Она находит `svelte-i18n` и подключает Intlayer за ней, не меняя ваши компоненты:
 
-- устанавливает Intlayer, адаптер `@intlayer/svelte-i18n` и плагин `syncJSON`
+- устанавливает Intlayer и адаптер `@intlayer/svelte-i18n`
 - переносит `svelte-i18n` в `devDependencies`, так как адаптер занимает её место в бандле
-- создаёт `intlayer.config.ts` с плагином `syncJSON`, указывающим на ваши существующие файлы сообщений
+- создаёт `intlayer.config.ts` с [правилом контента](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/content_rules.md), указывающим на ваши существующие файлы сообщений
 - добавляет `svelteI18nVitePlugin` в `vite.config.ts`
 - не трогает ваши маршруты, провайдеры и layouts
 
@@ -114,19 +117,19 @@ bunx intlayer init --interactive
 Установите пакеты Intlayer и адаптер совместимости:
 
 ```bash packageManager="npm"
-npm install intlayer @intlayer/svelte-i18n @intlayer/sync-json-plugin
+npm install intlayer @intlayer/svelte-i18n
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer @intlayer/svelte-i18n @intlayer/sync-json-plugin
+pnpm add intlayer @intlayer/svelte-i18n
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer @intlayer/svelte-i18n @intlayer/sync-json-plugin
+yarn add intlayer @intlayer/svelte-i18n
 ```
 
 ```bash packageManager="bun"
-bun add intlayer @intlayer/svelte-i18n @intlayer/sync-json-plugin
+bun add intlayer @intlayer/svelte-i18n
 ```
 
 > Оставьте `svelte-i18n` установленным: он предоставляет типы TypeScript.
@@ -134,24 +137,23 @@ bun add intlayer @intlayer/svelte-i18n @intlayer/sync-json-plugin
 </Step>
 <Step number={3} title="Настройка Intlayer">
 
-Укажите плагину `syncJSON` ваши существующие файлы сообщений. При одном файле на namespace (`src/locales/en/home.json`) каждый файл становится словарём:
+Направьте правило контента на ваши существующие файлы переводов. При одном файле на namespace (`src/locales/en/home.json`) каждый файл становится словарём:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncJSON({
+  content: [
+    {
       // svelte-i18n uses ICU MessageFormat
       format: "icu",
       // ./src/locales/en/home.json → dictionary `home`
-      source: ({ key, locale }) => `./src/locales/${locale}/${key}.json`,
-    }),
+      content: ({ key, locale }) => `./src/locales/${locale}/${key}.json`,
+    },
   ],
 };
 
@@ -312,7 +314,7 @@ bun x intlayer fill
 ## Go Further
 
 - [Compat adapter для svelte-i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/compat/svelte-i18n.md)
-- [Плагин sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/plugins/sync-json.md)
+- [Правила контента](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/content_rules.md)
 - [Intlayer с Vite и Svelte](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_with_vite+svelte.md)
 - [Intlayer с SvelteKit](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_with_svelte_kit.md)
 - [Визуальный редактор Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md)

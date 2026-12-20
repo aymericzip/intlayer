@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-09-22
+updatedAt: 2026-12-19
 priority: 8
 title: "next-intl vs @intlayer/next-intl: 동일한 API, 다른 번들"
 description: "Next.js 앱이 next-intl import를 유지한 채 @intlayer/next-intl 어댑터로 제공됩니다. 번들 크기, 누출, 컴포넌트 크기, 하이드레이션을 측정했습니다."
@@ -48,7 +48,7 @@ author: aymericzip
 세 가지 메커니즘이 이를 작동하게 합니다:
 
 1. **Import aliasing.** `createNextIntlPlugin()`(from `@intlayer/next-intl/plugin`)은 `withIntlayer`을 래핑하고 Webpack / Turbopack aliases를 추가하여 `next-intl`, `next-intl/server`, `next-intl/navigation` 및 `next-intl/middleware`가 `@intlayer/next-intl`로 resolve되도록 합니다. 당신의 codebase에서 import는 이름이 변경되지 않습니다.
-2. **JSON as source of truth.** `syncJSON` plugin은 기존 `messages/{locale}.json`을 읽고, 최상위 수준의 키를 네임스페이스당 하나의 dictionary로 분할하며, CLI나 CMS가 업데이트할 때 동일한 파일에 번역을 다시 작성합니다. 번역가의 workflow는 변경되지 않습니다.
+2. **JSON을 신뢰할 수 있는 소스로.** 콘텐츠 규칙이 기존 `messages/{locale}.json`을 읽어 최상위 키를 namespace별 딕셔너리로 나누고, CLI나 CMS가 번역을 업데이트하면 같은 파일에 다시 씁니다. 번역가의 워크플로는 바뀌지 않습니다.
 3. **Call-site binding.** Intlayer optimize pass (Babel 또는 SWC)는 `useTranslations("about")`을 `about` dictionary를 직접 받는 call로 다시 작성합니다. 컴포넌트는 더 이상 global message tree에 접근하지 않고, 자신의 content에만 접근합니다.
 
 ```tsx fileName="app/[locale]/about/page.tsx"
@@ -206,11 +206,11 @@ style="border:none;"
         └── about/page.tsx            # useTranslations("about")
 ```
 
-**`@intlayer/next-intl`를 사용하는 경우**, 바인딩은 dictionary입니다. `syncJSON`은 `messages/en.json`을 top-level key당 하나의 dictionary로 변환합니다. 컴파일러는 `useTranslations("about")`을 호출하는 컴포넌트를 식별하고 활성 locale에서 `about`을 직접 제공하며, bundler가 추적하고 분할할 수 있는 import로 전달합니다.
+**`@intlayer/next-intl`에서는** 바인딩이 곧 딕셔너리입니다. 콘텐츠 규칙이 `messages/en.json`을 최상위 키별 딕셔너리로 바꾸고, 컴파일러는 어떤 컴포넌트가 `useTranslations("about")`을 호출하는지 파악해 활성 로케일의 `about`을 bundler가 추적하고 분할할 수 있는 import로 직접 전달합니다.
 
 ```bash
 .
-├── intlayer.config.ts                # syncJSON({ source: ({ locale }) => `./messages/${locale}.json` })
+├── intlayer.config.ts                # content: { format: "next-intl" }
 ├── messages
 │   ├── en.json                       # 변경 없음, 여전히 source of truth
 │   └── fr.json
@@ -245,14 +245,13 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-이 명령은 `next-intl`을 감지하고 `intlayer`, `next-intlayer`, `@intlayer/next-intl` 및 `@intlayer/sync-json-plugin`을 설치합니다. `next-intl`을 계속 설치된 상태로 유지하세요: 이는 어댑터의 peer dependency이며 타입을 제공합니다.
+이 명령은 `next-intl`을 감지하고 `intlayer`, `next-intlayer`, `@intlayer/next-intl`을 설치합니다. `next-intl`은 설치된 상태로 두세요: 어댑터의 peer dependency이며 타입을 제공합니다.
 
 </Step>
 <Step number={2} title="Intlayer를 메시지 위치로 지정">
 
 ```ts fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
@@ -263,13 +262,12 @@ const config: IntlayerConfig = {
     // "static"은 모든 locale을 번들로 묶고; "dynamic"은 활성화된 것만 요청 시 로드합니다
     importMode: "dynamic",
   },
-  plugins: [
-    syncJSON({
+  content: [
+    {
       // ICU placeholders: {name}, {count, plural, one {# item} other {# items}}
-      format: "icu",
-      source: ({ locale }) => `./messages/${locale}.json`,
-      location: "messages",
-    }),
+      format: "next-intl",
+      content: ({ locale }) => `./messages/${locale}.json`,
+    },
   ],
 };
 

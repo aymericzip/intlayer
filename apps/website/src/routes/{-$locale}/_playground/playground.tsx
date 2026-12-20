@@ -1,4 +1,4 @@
-import { editor, internationalization } from '@intlayer/config/built';
+import { cms, editor, internationalization } from '@intlayer/config/built';
 import { Loader } from '@intlayer/design-system/loader';
 import {
   Website_Demo_Path,
@@ -92,10 +92,9 @@ function PlaygroundPage() {
   const applicationURL = `${origin}${getLocalizedPath(Website_Demo_Path, locale)}`;
 
   const configuration = {
-    editor: {
-      ...(editor ?? {}),
-      applicationURL,
-    },
+    auth: { applicationURL },
+    editor,
+    cms,
     internationalization,
   };
 

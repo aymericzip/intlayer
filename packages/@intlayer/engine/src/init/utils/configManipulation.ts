@@ -2,10 +2,9 @@ import type { RoutingConfig } from '@intlayer/types/config';
 import * as recast from 'recast';
 import { typescriptParser } from '../../utils/babelParser';
 import { isModuleScopeBinding } from './astImports';
-import type {
-  CompatSyncConfig,
-  CompatVitePluginConfig,
-} from './packageManager';
+import { genericRecastVisit } from './configObjectVisitor';
+import { migrateIntlayerConfig } from './migrateIntlayerConfig';
+import type { CompatVitePluginConfig } from './packageManager';
 
 const { builders: b, namedTypes: n } = recast.types;
 
@@ -301,116 +300,16 @@ export const setIntlayerConfigRoutingStorageOnly = (
 };
 
 /**
- * Sets `compiler.output` in an Intlayer configuration file to the given path
- * template (the `{{variable}}` string form, e.g.
- * `/locales/{{locale}}/{{key}}.content.json`). Idempotent: re-running with the
- * same template produces identical output. Supports `.ts`, `.mjs`, `.js` and
- * `.cjs` configs; JSON configs are supported too since the template is a plain
- * string.
- */
-export const setIntlayerConfigCompilerOutput = (
-  content: string,
-  extension: string,
-  outputTemplate: string
-): string => {
-  if (extension === 'json') {
-    const parsed = JSON.parse(content);
-    parsed.compiler = { ...parsed.compiler, output: outputTemplate };
-    return JSON.stringify(parsed, null, 2);
-  }
-
-  const ast = recast.parse(content, {
-    parser: typescriptParser,
-  });
-
-  genericRecastVisit(ast, (objExpr) => {
-    if (!isObjectExpression(objExpr)) return;
-
-    const compilerProperty = ensureObjectProperty(
-      objExpr,
-      'compiler',
-      b.objectExpression([])
-    );
-
-    if (!isObjectExpression(compilerProperty.value)) return;
-
-    setObjectPropertyValue(
-      compilerProperty.value,
-      'output',
-      b.stringLiteral(outputTemplate)
-    );
-  });
-
-  return recast.print(ast).code;
-};
-
-/**
- * Sets `dictionary.locale` in an Intlayer configuration file to the configured
- * `internationalization.defaultLocale`, making new content declarations
- * per-locale. The default locale expression is copied as-is (e.g.
- * `Locales.ENGLISH`), falling back to `'en'` when it cannot be read.
- * Idempotent. Supports `.ts`, `.mjs`, `.js`, `.cjs` and `.json` configs.
- */
-export const setIntlayerConfigDictionaryLocale = (
-  content: string,
-  extension: string
-): string => {
-  if (extension === 'json') {
-    const parsed = JSON.parse(content);
-    parsed.dictionary = {
-      ...parsed.dictionary,
-      locale: parsed.internationalization?.defaultLocale ?? 'en',
-    };
-    return JSON.stringify(parsed, null, 2);
-  }
-
-  const ast = recast.parse(content, {
-    parser: typescriptParser,
-  });
-
-  genericRecastVisit(ast, (objExpr) => {
-    if (!isObjectExpression(objExpr)) return;
-
-    const internationalizationValue = (objExpr.properties as any[]).find(
-      (prop: any) =>
-        (prop?.key?.name ?? prop?.key?.value) === 'internationalization'
-    )?.value;
-
-    const defaultLocaleNode = isObjectExpression(internationalizationValue)
-      ? (internationalizationValue.properties as any[]).find(
-          (prop: any) =>
-            (prop?.key?.name ?? prop?.key?.value) === 'defaultLocale'
-        )?.value
-      : undefined;
-
-    const dictionaryProperty = ensureObjectProperty(
-      objExpr,
-      'dictionary',
-      b.objectExpression([])
-    );
-
-    if (!isObjectExpression(dictionaryProperty.value)) return;
-
-    setObjectPropertyValue(
-      dictionaryProperty.value,
-      'locale',
-      defaultLocaleNode ?? b.stringLiteral('en')
-    );
-  });
-
-  return recast.print(ast).code;
-};
-
-/**
  * Enables the Intlayer visual editor in a configuration file: sets
- * `editor.enabled` to `true` and wires `clientId` / `clientSecret` to the
- * `INTLAYER_CLIENT_ID` / `INTLAYER_CLIENT_SECRET` environment variables.
- * Idempotent and non-destructive — existing `clientId` / `clientSecret` values
- * are preserved. Only `.ts`, `.mjs`, `.js` and `.cjs` configs are supported
- * (JSON cannot reference `process.env`).
+ * `editor.enabled` to `true` and wires `auth.clientId` / `auth.clientSecret`
+ * to the `INTLAYER_CLIENT_ID` / `INTLAYER_CLIENT_SECRET` environment
+ * variables. A v9 configuration is migrated first, so its credentials are not
+ * duplicated. Idempotent and non-destructive — existing `clientId` /
+ * `clientSecret` values are preserved. Only `.ts`, `.mjs`, `.js` and `.cjs`
+ * configs are supported (JSON cannot reference `process.env`).
  */
 export const enableIntlayerEditorConfig = (content: string): string => {
-  const ast = recast.parse(content, {
+  const ast = recast.parse(migrateIntlayerConfig(content, 'ts').content, {
     parser: typescriptParser,
   });
 
@@ -423,14 +322,29 @@ export const enableIntlayerEditorConfig = (content: string): string => {
       b.objectExpression([])
     );
 
-    if (!isObjectExpression(editorProperty.value)) return;
+    if (isObjectExpression(editorProperty.value)) {
+      setObjectPropertyValue(
+        editorProperty.value,
+        'enabled',
+        b.booleanLiteral(true)
+      );
+    }
 
-    const editorObject = editorProperty.value;
+    const authProperty = ensureObjectProperty(
+      objExpr,
+      'auth',
+      b.objectExpression([])
+    );
 
-    setObjectPropertyValue(editorObject, 'enabled', b.booleanLiteral(true));
-    addEnvReferenceProperty(editorObject, 'clientId', 'INTLAYER_CLIENT_ID');
+    if (!isObjectExpression(authProperty.value)) return;
+
     addEnvReferenceProperty(
-      editorObject,
+      authProperty.value,
+      'clientId',
+      'INTLAYER_CLIENT_ID'
+    );
+    addEnvReferenceProperty(
+      authProperty.value,
       'clientSecret',
       'INTLAYER_CLIENT_SECRET'
     );
@@ -599,82 +513,6 @@ const updatePluginArray = (
       arrayValue.elements.push(b.callExpression(b.identifier(pluginName), []));
     }
   }
-};
-
-const genericRecastVisit = (
-  ast: any,
-  updateConfigObject: (obj: any) => void,
-  callNames: string[] = ['defineConfig']
-) => {
-  /**
-   * Unwraps a config expression — either a bare `{ ... }` object literal or a
-   * `defineConfig({ ... })` call — and runs `updateConfigObject` on its object
-   * expression.
-   */
-  const applyToConfigExpression = (expr: any) => {
-    if (!expr) return;
-
-    if (n.ObjectExpression.check(expr)) {
-      updateConfigObject(expr);
-    } else if (
-      n.CallExpression.check(expr) &&
-      n.Identifier.check(expr.callee) &&
-      callNames.includes(expr.callee.name)
-    ) {
-      if (n.ObjectExpression.check(expr.arguments[0])) {
-        updateConfigObject(expr.arguments[0]);
-      }
-    }
-  };
-
-  /**
-   * Resolves an identifier reference (e.g. `export default config` /
-   * `module.exports = config`) back to the config expression it was declared
-   * with, then runs the updater on it.
-   */
-  const resolveIdentifierConfig = (name: string) => {
-    ast.program.body.forEach((stmt: any) => {
-      if (n.VariableDeclaration.check(stmt)) {
-        stmt.declarations.forEach((vdecl: any) => {
-          if (
-            n.VariableDeclarator.check(vdecl) &&
-            n.Identifier.check(vdecl.id) &&
-            vdecl.id.name === name
-          ) {
-            applyToConfigExpression(vdecl.init);
-          }
-        });
-      }
-    });
-  };
-
-  recast.visit(ast, {
-    visitExportDefaultDeclaration(path) {
-      const decl = path.node.declaration;
-
-      if (n.Identifier.check(decl)) {
-        resolveIdentifierConfig(decl.name);
-      } else {
-        applyToConfigExpression(decl);
-      }
-      return false;
-    },
-    visitAssignmentExpression(path) {
-      const { left, right } = path.node;
-
-      if (
-        n.MemberExpression.check(left) &&
-        recast.print(left).code === 'module.exports'
-      ) {
-        if (n.Identifier.check(right)) {
-          resolveIdentifierConfig(right.name);
-        } else {
-          applyToConfigExpression(right);
-        }
-      }
-      return false;
-    },
-  });
 };
 
 /**
@@ -1340,216 +1178,6 @@ export const updateNextConfigForNextIntl = (
       }
       return false;
     },
-  });
-
-  return recast.print(ast).code;
-};
-
-/** The sync plugin used to ingest a compat library's catalogs. */
-type SyncPluginInfo = {
-  /** Called function name, e.g. `'syncJSON'`. */
-  functionName: string;
-  /** Package the function is imported from. */
-  packageSource: string;
-};
-
-/** Resolves the sync plugin (function + package) for a compat sync config. */
-const getSyncPluginInfo = (syncConfig: CompatSyncConfig): SyncPluginInfo =>
-  syncConfig.plugin === 'po'
-    ? { functionName: 'syncPO', packageSource: '@intlayer/sync-po-plugin' }
-    : { functionName: 'syncJSON', packageSource: '@intlayer/sync-json-plugin' };
-
-/**
- * Parses a `syncJSON({ ... })` / `syncPO({ ... })` call expression from a source
- * snippet so it can be injected into a config AST without manually constructing
- * template-literal nodes via builders.
- *
- * The destructuring parameters adapt to whether the source template uses the
- * `key` placeholder (nested pattern) or only `locale` (flat pattern).
- *
- * For `syncJSON` every option is emitted explicitly — `source`, then `format`
- * and `splitKeys` — each preceded by an explanatory JSDoc block, so the
- * generated config self-documents the two knobs a user is most likely to tweak.
- * `syncPO` takes neither `format` (gettext is always the serialization) nor
- * `splitKeys`, so it keeps a bare `source`-only call.
- */
-const buildSyncCallNode = (syncConfig: CompatSyncConfig): any => {
-  const { functionName } = getSyncPluginInfo(syncConfig);
-  const usesKey = syncConfig.sourceTemplate.includes('${key}');
-  const paramDestructuring = !usesKey
-    ? '{ locale }'
-    : // `icu` (and PO, which is ICU-dialect) reads `{ key, locale }`; the
-      // i18next/vue-i18n JSON dialects keep their established `{ locale, key }`.
-      syncConfig.format === 'icu' || syncConfig.plugin === 'po'
-      ? '{ key, locale }'
-      : '{ locale, key }';
-
-  // The sourceTemplate contains ${locale} / ${key} as literal characters;
-  // they become proper template expressions once the snippet is parsed by recast.
-  const sourceProperty = `source: (${paramDestructuring}) => \`${syncConfig.sourceTemplate}\``;
-
-  const parseSnippet = (snippet: string): any => {
-    const snippetAst = recast.parse(snippet, {
-      parser: typescriptParser,
-    });
-    return (snippetAst.program.body[0] as any).expression;
-  };
-
-  // `syncPO` always serializes gettext, so it exposes neither `format` nor
-  // `splitKeys`: emit a bare `source`-only call.
-  if (syncConfig.plugin === 'po') {
-    return parseSnippet(`${functionName}({ ${sourceProperty} })`);
-  }
-
-  // `splitKeys: true` is forced only for the single-file namespace model
-  // (next-intl / use-intl); every other library keeps a single dictionary per
-  // file. It is now written explicitly (rather than relying on syncJSON's
-  // auto-detection) so the generated config documents the choice.
-  const splitKeys = Boolean(syncConfig.splitKeys);
-
-  // The JSDoc blocks are embedded in the snippet and preserved by recast when
-  // the parsed call node is printed back into the config AST.
-  const snippet = `${functionName}({
-  ${sourceProperty},
-
-  /**
-   * Parsing of json respecting the syntax
-   * Default \`'intlayer'\` message format
-   */
-  format: '${syncConfig.format}',
-
-  /**
-   * \`true\`:
-   * \`en.json\` ->  \`useTranslation('home')\` -> \`t("title")\`
-   *
-   * \`false\`:
-   * \`en.json\` ->  \`useTranslation()\` -> \`t("home.title")\`
-   */
-  splitKeys: ${splitKeys},
-})`;
-
-  return parseSnippet(snippet);
-};
-
-/**
- * Injects or ensures `dictionary: { format: '<value>' }` exists in an object
- * expression.  Leaves any pre-existing `dictionary` properties untouched —
- * only the `format` sub-property is added when absent.
- */
-const injectDictionaryFormat = (objExpr: any, format: string): void => {
-  if (
-    !objExpr ||
-    (objExpr.type !== 'ObjectExpression' && !n.ObjectExpression.check(objExpr))
-  )
-    return;
-
-  let dictionaryProp = (objExpr.properties as any[]).find((prop: any) => {
-    if (!prop?.key) return false;
-    return (prop.key.name ?? prop.key.value) === 'dictionary';
-  });
-
-  if (!dictionaryProp) {
-    dictionaryProp = b.property(
-      'init',
-      b.identifier('dictionary'),
-      b.objectExpression([])
-    );
-    (objExpr.properties as any[]).push(dictionaryProp);
-  }
-
-  const dictionaryObj = dictionaryProp.value;
-  if (
-    !dictionaryObj ||
-    (dictionaryObj.type !== 'ObjectExpression' &&
-      !n.ObjectExpression.check(dictionaryObj))
-  )
-    return;
-
-  const hasFormat = (dictionaryObj.properties as any[]).some((prop: any) => {
-    if (!prop?.key) return false;
-    return (prop.key.name ?? prop.key.value) === 'format';
-  });
-
-  if (!hasFormat) {
-    (dictionaryObj.properties as any[]).push(
-      b.property('init', b.identifier('format'), b.stringLiteral(format))
-    );
-  }
-};
-
-/**
- * Injects the sync plugin import (`syncJSON` / `syncPO`) and a configured
- * `syncJSON(...)` / `syncPO(...)` call into the plugins array of an intlayer
- * config file. Idempotent: skips when the plugin call is already present.
- */
-export const updateIntlayerConfigWithSyncPlugin = (
-  content: string,
-  extension: string,
-  syncConfig: CompatSyncConfig
-): string => {
-  const ast = recast.parse(content, {
-    parser: typescriptParser,
-  });
-
-  const isCJSFile = extension === 'cjs' || content.includes('module.exports');
-
-  const { functionName, packageSource } = getSyncPluginInfo(syncConfig);
-
-  injectImport(ast, isCJSFile, functionName, packageSource);
-
-  const callNode = buildSyncCallNode(syncConfig);
-
-  // PO catalogs are serialized as gettext; JSON catalogs carry the dialect.
-  const dictionaryFormat =
-    syncConfig.plugin === 'po' ? 'po' : syncConfig.format;
-
-  genericRecastVisit(ast, (objExpr) => {
-    if (
-      !objExpr ||
-      (objExpr.type !== 'ObjectExpression' &&
-        !n.ObjectExpression.check(objExpr))
-    )
-      return;
-
-    // Inject dictionary.format alongside the plugin so intlayer knows how to
-    // interpret dictionary content at runtime.
-    injectDictionaryFormat(objExpr, dictionaryFormat);
-
-    let pluginsProp = (objExpr.properties as any[]).find((prop: any) => {
-      if (!prop?.key) return false;
-      const keyName = prop.key.name ?? prop.key.value;
-      return keyName === 'plugins';
-    });
-
-    if (!pluginsProp) {
-      pluginsProp = b.property(
-        'init',
-        b.identifier('plugins'),
-        b.arrayExpression([])
-      );
-      (objExpr.properties as any[]).push(pluginsProp);
-    }
-
-    const arrayValue = pluginsProp.value;
-
-    if (
-      arrayValue &&
-      (arrayValue.type === 'ArrayExpression' ||
-        n.ArrayExpression.check(arrayValue))
-    ) {
-      const hasSyncPlugin = (arrayValue.elements as any[]).some(
-        (element: any) => {
-          const callee = element?.callee;
-          if (!callee) return false;
-          const name: string = callee.name ?? callee.id?.name;
-          return name === functionName;
-        }
-      );
-
-      if (!hasSyncPlugin) {
-        (arrayValue.elements as any[]).push(callNode);
-      }
-    }
   });
 
   return recast.print(ast).code;

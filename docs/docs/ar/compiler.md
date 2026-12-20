@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-12-09
+updatedAt: 2026-12-19
 priority: 8
 title: مترجم Intlayer | استخراج المحتوى الآلي للتدويل
 description: "استخرج المحتوى من مكوّناتك تلقائيًا باستخدام مترجم Intlayer البرمجي لتنفيذ i18n أسرع في Vite وNext.js وغيرها."
@@ -21,6 +21,12 @@ slugs:
   - doc
   - compiler
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "اختيار مكان المحتوى المستخرج عبر قواعد المحتوى. تم استبدال `compiler.output` و`compiler.noMetadata` و`compiler.dictionaryKeyPrefix`. يعمل الاستخراج دون مسار إخراج، وأيضًا نحو ملفات رسائل next-intl أو i18next أو vue-i18n أو react-intl أو Lingui"
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: 'استخراج قوالب Angular وقوالب Pug في Vue، وتخطي `translate="no"`، وتحليل ملفات Flow، وإضافة `intlayer extract --check`'
   - version: 9.11.0
     date: 2026-12-09
     changes: "تصحيح تلميح إعداد المترجم باستخدام `intlayer init --interactive`"
@@ -88,7 +94,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1230s
 
 ## الاستخدام
 
-> أسرع طريقة لربط المترجم هي `npx intlayer init --interactive`: عندما يسألك عن طريقة تعريف المحتوى، اختر تنظيمًا بملفات `.content` (متعدد اللغات أو ملف لكل لغة) وسيضبط `compiler.output` نيابةً عنك. راجع [مرجع الأمر `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/init.md). في Next.js وVite، يتفعّل المترجم تلقائيًا بمجرد ضبط `compiler.enabled` وتحديد مسار `compiler.output`.
+> أسرع طريقة لإعداد المترجم هي `npx intlayer init --interactive`: عندما يسألك كيف تعلن محتواك، اختر تخطيطًا وسيكتب قاعدة المحتوى المطابقة. راجع [مرجع الأمر `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/init.md). في Next.js وVite، يصبح المترجم نشطًا بمجرد تعيين `compiler.enabled`. بدون أي قاعدة، يذهب المحتوى المستخرج إلى `./{{fileName}}.content.ts` بجانب كل مكوّن.
 
 <Tabs>
  <Tab value='vite'>
@@ -105,7 +111,7 @@ npm install vite-intlayer
 
 #### التهيئة
 
-قم بتحديث ملف `vite.config.ts` ليشمل إضافة `intlayerCompiler`:
+تتضمن الإضافة `intlayer()` المترجم بالفعل. يصبح نشطًا بمجرد تعيين `compiler.enabled` في `intlayer.config.ts` (راجع [إعداد مخصص](#التكوين-المخصص) أدناه):
 
 ```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
@@ -128,21 +134,13 @@ See complete tutorial: [ترجمة Vite و React باستخدام Intlayer](http
 
 - **React / JSX / TSX**: يتم التعامل معها بشكل أصلي.
 
-- **Vue**: يتطلب `@intlayer/vue-compiler`.
+- **Vue**: تتم معالجته بواسطة `vue-intlayer/compiler`، المضمّن في `vue-intlayer`.
 
-- **React / JSX / TSX**: يتم التعامل معها بشكل أصلي.
-- **Vue**: يتطلب `@intlayer/vue-compiler`.
-- **Svelte**: يتطلب `@intlayer/svelte-compiler`.
+- **Svelte**: تتم معالجته بواسطة `svelte-intlayer/compiler`، المضمّن في `svelte-intlayer`.
 
-تأكد من تثبيت حزمة المترجم المناسبة لإطار العمل الخاص بك:
+- **Vue مع Pug** (`<template lang="pug">`): يُقرأ عبر حزمة `pug` التي يثبّتها مشروعك أصلًا لتجميعه.
 
-```bash
-# لـ Vue
-npm install @intlayer/vue-compiler
-
-# لـ Svelte
-npm install @intlayer/svelte-compiler
-```
+لا حاجة إلى أي حزمة إضافية: مستخرِجا Vue وSvelte مضمّنان في `vue-intlayer` و`svelte-intlayer`، المثبّتتين بالفعل في مشروعك.
 
  </Tab>
  <Tab value='nextjs'>
@@ -213,12 +211,28 @@ module.exports = {
 
 ### التكوين المخصص
 
-لتخصيص سلوك المترجم، يمكنك تحديث ملف `intlayer.config.ts` في جذر مشروعك.
+لتخصيص سلوك المترجم، عدّل ملف `intlayer.config.ts` في جذر المشروع. تحدد [قواعد المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md) مكان محتوى كل مكوّن ومفتاح قاموسه والصيغة المستهدفة. شغّل `npx intlayer config explain <component>` لرؤية القاعدة المطبّقة على مكوّن.
 
-````ts fileName="intlayer.config.ts"
+```ts fileName="intlayer.config.ts"
 import { type IntlayerConfig, Locales } from "intlayer";
 
 const config: IntlayerConfig = {
+  /**
+   * مكان كتابة المحتوى المستخرج: يفوز glob الخاص بـ `code` الأكثر دقة.
+   * بدون قاعدة: `./{{fileName}}.content.ts` بجانب كل مكوّن.
+   */
+  content: [
+    {
+      code: "src/**/*.tsx",
+      content: ({ fileName }) => `./${fileName}.content.ts`,
+    },
+    {
+      // تذهب الصفحات إلى ملفات رسائل next-intl، بمفتاح واحد لكل مكوّن
+      code: "src/app/**/*.tsx",
+      format: "next-intl",
+    },
+  ],
+
   compiler: {
     /**
      * يشير إلى ما إذا كان يجب تمكين المجمّع.
@@ -227,62 +241,10 @@ const config: IntlayerConfig = {
     enabled: true,
 
     /**
-     * يحدد مسار ملفات الإخراج. يستبدل `outputDir`.
-     *
-     * - المسارات التي تبدأ بـ `./` يتم حلها بالنسبة لدليل المكون.
-     * - المسارات التي تبدأ بـ `/` يتم حلها بالنسبة لجذر المشروع (`baseDir`).
-     *
-     * - تضمين متغير `{{locale}}` في المسار سيمكن توليد قواميس منفصلة لكل لغة.
-     *
-     * أمثلة:
-     * ```ts
-     * {
-     *   // إنشاء ملف .content.ts متعدد اللغات بجانب المكون
-     *   output: ({ fileName, extension }) => `./${fileName}${extension}`,
-     *
-     *   // output: './{{fileName}}{{extension}}', // تعبير مكافئ باستخدام قالب السلسلة
-     * }
-     * ```
-     *
-     * ```ts
-     * {
-     *   // إنشاء ملفات JSON مركزية لكل لغة في جذر المشروع
-     *   output: ({ key, locale }) => `/locales/${locale}/${key}.content.json`,
-     *
-     *   // output: '/locales/{{locale}}/{{key}}.content.json', // تعبير مكافئ باستخدام قالب السلسلة
-     * }
-     * ```
-     *
-     * قائمة المتغيرات:
-     *   - `fileName`: اسم الملف.
-     *   - `key`: مفتاح المحتوى.
-     *   - `locale`: لغة المحتوى.
-     *   - `extension`: امتداد الملف.
-     *   - `componentFileName`: اسم ملف المكون.
-     *   - `componentExtension`: امتداد ملف المكون.
-     *   - `format`: تنسيق القاموس.
-     *   - `componentFormat`: تنسيق قاموس المكون.
-     *   - `componentDirPath`: مسار دليل المكون.
-     */
-    output: ({ fileName, extension }) => `./${fileName}${extension}`,
-
-    /**
      * يشير إلى ما إذا كان يجب حفظ المكونات بعد تحويلها.
      * بهذه الطريقة، يمكن تشغيل المجمّع مرة واحدة فقط لتحويل التطبيق، ثم يمكن إزالته.
      */
     saveComponents: false,
-
-    /**
-     * أدخل المحتوى فقط في الملف الذي تم إنشاؤه. مفيد لإخراج JSON لـ i18next أو ICU MessageFormat لكل لغة.
-     *
-     * - `output: ({ locale, key }) => `./locale/${locale}/${key}.json`,`
-     */
-    noMetadata: false,
-
-    /**
-     * بادئة مفتاح القاموس
-     */
-    dictionaryKeyPrefix: "", // إضافة بادئة اختيارية لمفاتيح القواميس المستخرجة
 
     /**
      * السمات المستخرجة من كل عنصر، بالإضافة إلى السمات المدمجة
@@ -304,7 +266,7 @@ const config: IntlayerConfig = {
 };
 
 export default config;
-````
+```
 
 ### مرجع تكوين المجمّع
 
@@ -314,51 +276,6 @@ export default config;
   - _النوع_: `boolean | 'build-only'`
   - _الافتراضي_: `true`
   - _الوصف_: يشير إلى ما إذا كان يجب تمكين المجمّع.
-
-- **dictionaryKeyPrefix**:
-  - _النوع_: `string`
-  - _الافتراضي_: `''`
-  - _الوصف_: بادئة لمفاتيح القواميس المستخرجة.
-
-- **transformPattern**:
-  - _النوع_: `string | string[]`
-  - _الافتراضي_: `['**/*.{js,ts,mjs,cjs,jsx,tsx,vue,svelte}', '!**/node_modules/**']`
-  - _الوصف_: (مهجور: استخدم `build.traversePattern` بدلاً من ذلك) أنماط لاجتياز الكود لتحسينه.
-
-- **excludePattern**:
-  - _النوع_: `string | string[]`
-  - _الافتراضي_: `['**/node_modules/**']`
-  - _الوصف_: (مهجور: استخدم `build.traversePattern` بدلاً من ذلك) أنماط لاستبعادها من التحسين.
-
-- **output**:
-  - _النوع_: `FilePathPattern`
-  - _الافتراضي_: `({ key }) => 'compiler/${key}.content.json'`
-  - _الوصف_: يحدد مسار ملفات الإخراج. يستبدل `outputDir`. يتعامل مع المتغيرات الديناميكية مثل `{{locale}}` و `{{key}}` و `{{fileName}}` و `{{extension}}` و `{{format}}` و `{{dirPath}}` و `{{componentFileName}}` و `{{componentExtension}}` و `{{componentFormat}}`. يمكن تعيينه كسلسلة باستخدام تنسيق `'my/{{var}}/path'`، أو كدالة.
-  - _ملاحظة_: يتم حل مسار `./**/*` بالنسبة للمكون. يتم حل مسار `/**/*` بالنسبة لـ `baseDir` الخاص بـ Intlayer.
-  - _ملاحظة_: إذا تم تعريف اللغة في المسار، سيتم توليد القواميس لكل لغة.
-  - _مثال_: `output: ({ locale, key }) => 'compiler/${locale}/${key}.json'`
-
-- **noMetadata**:
-  - _النوع_: `boolean`
-  - _الافتراضي_: `false`
-  - _الوصف_: يشير إلى ما إذا كان سيتم حفظ البيانات الوصفية في الملف. إذا كان صحيحا، فلن يحفظ المجمّع البيانات الوصفية للقواميس (المفتاح، غلاف المحتوى). مفيد لمخرجات JSON i18next أو ICU MessageFormat لكل لغة.
-  - _ملاحظة_: مفيد إذا تم استخدامه مع إضافة `loadJSON`.
-  - _مثال_:
-    إذا كان `true`:
-    ```json
-    {
-      "key": "value"
-    }
-    ```
-    إذا كان `false`:
-    ```json
-    {
-      "key": "value",
-      "content": {
-        "key": "value"
-      }
-    }
-    ```
 
 - **saveComponents**:
   - _النوع_: `boolean`
@@ -437,7 +354,17 @@ export const Author = () => {
 };
 ```
 
-في قوالب Vue وSvelte، استخدم تعليق HTML: `<!-- intlayer-ignore-next-line -->`.
+في قوالب Vue وSvelte وAngular، استخدم تعليق HTML: `<!-- intlayer-ignore-next-line -->`. وفي قالب Pug، استخدم `//- intlayer-ignore-next-line`.
+
+تكتب [إضافة VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/vs_code_extension.md) هذه التعليقات نيابةً عنك: ينتهي كل سطر يحتوي على نص مكتوب مباشرة بـ `Extract · Ignore`، في ملفات React وVue وSvelte وAngular.
+
+- [إضافة VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/vs_code_extension.md)
+
+يحتفظ العنصر الموسوم بـ `translate="no"` بنصه وسماته كما هي، في قوالب JSX وVue وSvelte وAngular:
+
+```html
+<span translate="no">Intlayer</span>
+```
 
 تقرأ قاعدة ESLint `intlayer/no-raw-text` التوجيهات نفسها، لذلك لا يتم الإبلاغ عن النصوص المتخطاة أيضًا.
 
@@ -495,6 +422,28 @@ pnpm intlayer extract
 
 ```bash packageManager="bun"
 bun x intlayer extract
+```
+
+في مشروع Angular، يعيد `intlayer extract` كتابة كل مكوّن مع قالبه، سواء كان مضمّنًا (`template`) أو في ملف `templateUrl`. تقرأ الفئة محتواها عبر حقل signal، `content = useIntlayer('key')`: في القالب بـ `content().title`، وفي الدوال بـ `this.content().title.value`. يصبح حقل النص getter ليتبع اللغة؛ أما الحقل الذي يعيد الكود إسناده فيحتفظ بنص اللغة التي أُنشئ بها.
+
+### التحقق في CI
+
+يستخرج `intlayer extract --check` جميع المكوّنات في الذاكرة ولا يكتب شيئًا. ينتهي برمز الخروج 1 عندما ينقص نص من قاموسه (الاستخراج وقت البناء)، أو عندما يحتوي مكوّن ما على نص لم يُستخرج بعد (`compiler.saveComponents`).
+
+```bash packageManager="npm"
+npx intlayer extract --check
+```
+
+```bash packageManager="yarn"
+yarn intlayer extract --check
+```
+
+```bash packageManager="pnpm"
+pnpm intlayer extract --check
+```
+
+```bash packageManager="bun"
+bun x intlayer extract --check
 ```
 
 > لمزيد من التفاصيل، راجع [توثيق CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/index.md)

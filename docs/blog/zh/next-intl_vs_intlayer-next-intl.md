@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-10-08
+updatedAt: 2026-12-19
 priority: 8
 title: "next-intl vs @intlayer/next-intl: 相同的 API，不同的 Bundle"
 description: "Next.js 应用保留 next-intl 导入，由 @intlayer/next-intl 适配器提供内容。测量包体积、内容泄漏、组件大小和水合。"
@@ -48,7 +48,7 @@ author: aymericzip
 三种机制使其工作：
 
 1. **导入别名。** `@intlayer/next-intl/plugin` 中的 `createNextIntlPlugin()` 包装了 `withIntlayer` 并添加了 Webpack / Turbopack 别名，使得 `next-intl`、`next-intl/server`、`next-intl/navigation` 和 `next-intl/middleware` 解析到 `@intlayer/next-intl`。您的代码库中没有导入被重命名。
-2. **JSON 作为真实来源。** `syncJSON` 插件读取您现有的 `messages/{locale}.json`，将其顶级键拆分为每个命名空间一个字典，当 CLI 或 CMS 更新它们时，将翻译写回相同的文件。您的翻译工作流程保持不变。
+2. **以 JSON 为唯一可信源。** 内容规则读取你现有的 `messages/{locale}.json`，把顶层键拆成每个 namespace 一个字典，并在 CLI 或 CMS 更新翻译时写回同一文件。译者的工作流不受影响。
 3. **调用点绑定。** Intlayer 优化 pass（Babel 或 SWC）会将 `useTranslations("about")` 重写为接收 `about` 字典的调用。组件不再访问全局消息树；而是访问其自己的内容。
 
 ```tsx fileName="app/[locale]/about/page.tsx"
@@ -206,11 +206,11 @@ style="border:none;"
         └── about/page.tsx            # useTranslations("about")
 ```
 
-**使用 `@intlayer/next-intl`**，绑定是字典。`syncJSON` 将 `messages/en.json` 转换为每个顶级键一个字典；编译器解析哪个组件调用 `useTranslations("about")` 并直接将其传递给 `about`，以活动的语言环境，作为bundler可以追踪和分割的导入。
+**使用 `@intlayer/next-intl` 时**，绑定就是字典。内容规则把 `messages/en.json` 转成每个顶层键一个字典；编译器会确定哪个组件调用了 `useTranslations("about")`，并直接把当前 locale 的 `about` 交给它，形式是 bundler 可以追踪和拆分的 import。
 
 ```bash
 .
-├── intlayer.config.ts                # syncJSON({ source: ({ locale }) => `./messages/${locale}.json` })
+├── intlayer.config.ts                # content: { format: "next-intl" }
 ├── messages
 │   ├── en.json                       # 未改变，仍然是真实来源
 │   └── fr.json
@@ -245,14 +245,13 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-该命令检测 `next-intl` 并安装 `intlayer`、`next-intlayer`、`@intlayer/next-intl` 和 `@intlayer/sync-json-plugin`。保持 `next-intl` 已安装：它是适配器的 peer 依赖项，并提供类型。
+该命令会检测 `next-intl` 并安装 `intlayer`、`next-intlayer` 和 `@intlayer/next-intl`。请保留 `next-intl`：它是适配器的 peer dependency，并提供类型。
 
 </Step>
 <Step number={2} title="将 Intlayer 指向你的消息">
 
 ```ts fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
@@ -263,13 +262,12 @@ const config: IntlayerConfig = {
     // "static" 打包每个语言环境；"dynamic" 按需加载活跃的语言环境
     importMode: "dynamic",
   },
-  plugins: [
-    syncJSON({
+  content: [
+    {
       // ICU 占位符: {name}, {count, plural, one {# item} other {# items}}
-      format: "icu",
-      source: ({ locale }) => `./messages/${locale}.json`,
-      location: "messages",
-    }),
+      format: "next-intl",
+      content: ({ locale }) => `./messages/${locale}.json`,
+    },
   ],
 };
 

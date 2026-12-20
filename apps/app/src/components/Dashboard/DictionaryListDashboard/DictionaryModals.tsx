@@ -37,7 +37,7 @@ type DictionaryModalsProps = {
 
 export const DictionaryModals: FC<DictionaryModalsProps> = ({ dashboard }) => {
   const content = useIntlayer('dictionary-list');
-  const { state, actions, params, setParam, setParams } = dashboard;
+  const { state, actions, params, setParams } = dashboard;
 
   return (
     <>
@@ -48,6 +48,7 @@ export const DictionaryModals: FC<DictionaryModalsProps> = ({ dashboard }) => {
         hasCloseButton
         title={content.createDictionaryButton.label.value}
         border
+        roundedSize="2xl"
         borderColor="neutral"
       >
         <Suspense>
@@ -104,8 +105,7 @@ export const DictionaryModals: FC<DictionaryModalsProps> = ({ dashboard }) => {
           isOpen={state.isFiltersModalOpen}
           onClose={() => state.setIsFiltersModalOpen(false)}
           params={params}
-          setParam={setParam}
-          setParams={setParams}
+          setParams={(updates) => setParams({ ...updates, page: 1 })}
           fixedTag={dashboard.fixedTag}
           kind={dashboard.kind}
         />

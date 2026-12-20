@@ -1,7 +1,10 @@
 import { dirname, extname } from 'node:path';
 import {
+  detectComponentContent,
   detectExtractableContent,
+  detectPackageName,
   type ExtractableContent,
+  hasAngularClass,
 } from '@intlayer/babel';
 import type { TextDocument } from 'vscode';
 import { excludeExtractedContent } from './excludeExtractedContent';
@@ -10,21 +13,43 @@ import { findProjectRoot } from './findProjectRoot';
 import { getCachedConfig, isContentDeclarationFile } from './intlayerCache';
 import { isDocumentInCodeDir } from './isDocumentInCodeDir';
 
-/** Component files the Babel extractor can rewrite one string at a time. */
-export const EXTRACTABLE_EXTENSIONS = new Set(['.tsx', '.jsx']);
+/** JSX components, read by the Babel extractor itself. */
+const JSX_EXTENSIONS = new Set(['.tsx', '.jsx']);
+
+/** Angular class files, extracted with their templates. */
+const ANGULAR_CLASS_EXTENSIONS = new Set(['.ts', '.mts']);
+
+/**
+ * Component files whose strings can be extracted one at a time: JSX, Vue,
+ * Svelte, and Angular classes and templates.
+ */
+export const EXTRACTABLE_EXTENSIONS = new Set([
+  ...JSX_EXTENSIONS,
+  ...ANGULAR_CLASS_EXTENSIONS,
+  '.vue',
+  '.svelte',
+  '.html',
+]);
 
 /**
  * The hardcoded strings of a component the extractor would move to a
  * dictionary, or `[]` when the document is not a component of an Intlayer
- * project configured with a `compiler.output`, or lies outside its
- * `content.codeDir` / inside its `content.excludedPath`.
+ * project, or lies outside its `build.codeDir` / inside its
+ * `build.excludedPath`.
  */
 export const detectDocumentContent = async (
   document: TextDocument
 ): Promise<ExtractableContent[]> => {
   const filePath = document.uri.fsPath;
+  const extension = extname(filePath).toLowerCase();
 
-  if (!EXTRACTABLE_EXTENSIONS.has(extname(filePath).toLowerCase())) return [];
+  if (!EXTRACTABLE_EXTENSIONS.has(extension)) return [];
+
+  const fileCode = document.getText();
+
+  // A plain TS module holds no component
+  if (ANGULAR_CLASS_EXTENSIONS.has(extension) && !hasAngularClass(fileCode))
+    return [];
 
   const projectDir = findProjectRoot(dirname(filePath));
 
@@ -32,15 +57,20 @@ export const detectDocumentContent = async (
 
   const configuration = await getCachedConfig(projectDir);
 
-  // Without `compiler.output` the extraction has nowhere to write
-  if (!configuration.compiler?.output) return [];
+  if (isContentDeclarationFile(filePath)) return [];
 
-  if (isContentDeclarationFile(filePath, configuration)) return [];
-
-  // Test files, build output… (`content.excludedPath`) are not components
+  // Test files, build output… (`build.excludedPath`) are not components
   if (!isDocumentInCodeDir(document, configuration)) return [];
 
-  return detectExtractableContent(document.getText(), filePath, configuration);
+  if (JSX_EXTENSIONS.has(extension))
+    return detectExtractableContent(fileCode, filePath, configuration);
+
+  return detectComponentContent(
+    fileCode,
+    filePath,
+    detectPackageName(configuration.system.baseDir),
+    configuration
+  );
 };
 
 /**

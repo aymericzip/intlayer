@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-16
 priority: 4
 title: Je rencontre une erreur liée aux sous-paquets `@intlayer/*`
 description: "Corrigez les erreurs dues à des versions différentes des sous-paquets @intlayer/* : alignez tous les paquets Intlayer sur la même version et videz le cache."
@@ -81,7 +81,7 @@ npm install
 
 3. Vérifiez l'installation globale
 
-Nous recommandons d’installer `intlayer` ou `intlayer-cli` globalement pour accéder aux commandes CLI. Si la version globale n’est pas la même que la version locale, le gestionnaire de paquets peut considérer la mauvaise version.
+Nous recommandons d’installer `intlayer` ou `@intlayer/cli` globalement pour accéder aux commandes CLI. Si la version globale n’est pas la même que la version locale, le gestionnaire de paquets peut considérer la mauvaise version.
 
 **Vérifier si un paquet est installé globalement**
 
@@ -104,15 +104,15 @@ pnpm list -g --depth=0
 **Résoudre les conflits potentiels de dépendances globales**
 
 ```bash
-npm uninstall -g intlayer intlayer-cli
+npm uninstall -g intlayer @intlayer/cli
 ```
 
 ```bash
-yarn global remove intlayer intlayer-cli
+yarn global remove intlayer @intlayer/cli
 ```
 
 ```bash
-pnpm remove -g intlayer intlayer-cli
+pnpm remove -g intlayer @intlayer/cli
 ```
 
 5. Essayez de nettoyer le cache

@@ -1,4 +1,5 @@
 import { type FC, lazy, Suspense } from 'react';
+import { ProductStrip } from '~/components/ProductLanding/ProductStrip';
 
 const HeroSection = lazy(() =>
   import('./HeroSection').then((module) => ({ default: module.HeroSection }))
@@ -28,6 +29,11 @@ const HowItWorksSection = lazy(() =>
     default: module.HowItWorksSection,
   }))
 );
+const FAQSection = lazy(() =>
+  import('./FAQSection').then((module) => ({
+    default: module.FAQSection,
+  }))
+);
 const CTASection = lazy(() =>
   import('./CTASection').then((module) => ({ default: module.CTASection }))
 );
@@ -52,6 +58,9 @@ export const AiTranslationLandingCore: FC = () => {
     <div className="flex flex-col">
       {/* Hero Section */}
       <HeroSection />
+
+      {/* Products strip */}
+      <ProductStrip />
 
       {/* Providers Carousel */}
       <Suspense>
@@ -81,6 +90,11 @@ export const AiTranslationLandingCore: FC = () => {
       {/* How It Works Section */}
       <Suspense>
         <HowItWorksSection />
+      </Suspense>
+
+      {/* FAQ Section */}
+      <Suspense>
+        <FAQSection />
       </Suspense>
 
       {/* Products Section */}

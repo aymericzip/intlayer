@@ -22,6 +22,7 @@ import type {
   GetPricingBody,
   GetPricingResult,
   GetPromoCodeByIdResult,
+  GetPromoCodesQuerystring,
   GetPromoCodesResult,
   GrantAffiliateAccessBody,
   GrantAffiliateAccessResult,
@@ -34,7 +35,7 @@ import type {
   UpdatePromoCodeBody,
   UpdatePromoCodeResult,
 } from '@intlayer/backend-contract/stripe';
-import { editor } from '@intlayer/config/built';
+import { cms } from '@intlayer/config/built';
 import { BACKEND_URL } from '@intlayer/config/defaultValues';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import { createEndpoint } from '../cms/createIntlayerCMS';
@@ -96,7 +97,7 @@ export const getStripeAPI = (
   intlayerConfig?: IntlayerConfig
 ) => {
   const backendURL =
-    intlayerConfig?.editor?.backendURL ?? editor.backendURL ?? BACKEND_URL;
+    intlayerConfig?.cms?.backendURL ?? cms.backendURL ?? BACKEND_URL;
 
   /**
    * Get a pricing plan calculated for a given promotion code.
@@ -426,19 +427,18 @@ export const getStripeAPI = (
     );
 
   const getPromoCodes = async (
-    params: { affiliateId?: string } = {},
+    params: GetPromoCodesQuerystring = {},
     otherOptions: FetcherOptions = {}
-  ) => {
-    const qs = params.affiliateId
-      ? `?affiliateId=${encodeURIComponent(params.affiliateId)}`
-      : '';
-    return await fetcher<GetPromoCodesResult>(
-      `${buildRouteURL(backendURL, stripeGroup, stripeEndpoints.getPromoCodes)}${qs}`,
+  ) =>
+    await fetcher<GetPromoCodesResult>(
+      buildRouteURL(backendURL, stripeGroup, stripeEndpoints.getPromoCodes),
       authAPIOptions,
       otherOptions,
-      { method: 'GET' }
+      {
+        method: stripeEndpoints.getPromoCodes.method,
+        params: params as Record<string, string>,
+      }
     );
-  };
 
   /**
    * Admin-only: creates a new promo code (Stripe coupon + promotion code).

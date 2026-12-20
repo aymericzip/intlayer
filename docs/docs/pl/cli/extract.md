@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 5
 title: "intlayer extract: wyodrębnianie tekstów z komponentów"
 description: Dowiedz się, jak wyodrębnić stringi z Twoich komponentów do pliku .content umieszczonego blisko komponentu.
@@ -58,6 +58,10 @@ Ten polecenie analizuje pliki z kodem, aby wyodrębnić stringi z komponentów d
 
   > Przykład: `npx intlayer extract --declaration-only`
 
+- **`--check`**: Niczego nie zapisuje i kończy się kodem 1, gdy tekstu brakuje w jego słowniku lub pozostał w komponencie przy `compiler.saveComponents`. Przeznaczona dla CI.
+
+  > Przykład: `npx intlayer extract --check`
+
 **Opcje konfiguracji:**
 
 - **`--base-dir`**: Określa katalog bazowy projektu.
@@ -65,10 +69,3 @@ Ten polecenie analizuje pliki z kodem, aby wyodrębnić stringi z komponentów d
 - **`--env-file`**: Wskazuje niestandardowy plik środowiska.
 - **`--verbose`**: Włącza szczegółowe logowanie.
 - **`--ci`**: Uruchamia polecenie w każdym projekcie Intlayer w monorepo (lub tylko w bieżącym, gdy uruchomione z katalogu projektu). Dane uwierzytelniające dla poszczególnych projektów można wstrzyknąć przez `INTLAYER_PROJECT_CREDENTIALS`, obiekt JSON mapujący ścieżkę projektu na `{ "clientId", "clientSecret" }`.
-
-**Wymagane wtyczki:**
-
-Polecenie extract działa bez dodatkowych wtyczek dla plików TypeScript / JSX. Jednak dla projektów Vue i Svelte wymaga zainstalowania następujących wtyczek:
-
-- **`@intlayer/vue-compiler`**: Dla plików Vue.
-- **`@intlayer/svelte-compiler`**: Dla plików Svelte.

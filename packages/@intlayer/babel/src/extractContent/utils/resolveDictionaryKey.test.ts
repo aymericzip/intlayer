@@ -1,5 +1,9 @@
-import { describe, expect, it } from 'bun:test';
+import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import type { IntlayerConfig } from '@intlayer/types/config';
+import type { ContentRule } from '@intlayer/types/contentRule';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import { isModuleScopeDictionaryKey } from './moduleScopeKey';
 import {
@@ -12,7 +16,7 @@ const HOME_PATH = `${BASE_DIR}/src/home.tsx`;
 
 const configuration = {
   system: { baseDir: BASE_DIR },
-  content: { fileExtensions: ['.content.ts'] },
+  content: [],
 } as unknown as IntlayerConfig;
 
 const createDictionary = (
@@ -178,6 +182,64 @@ describe('resolveDictionaryKey', () => {
         isModuleScopeDictionaryKey
       )
     ).toBe('renamed-panel-module');
+  });
+
+  describe('in a message file', () => {
+    let baseDir: string;
+
+    const resolveKey = (
+      filePath: string,
+      rule: ContentRule = { code: '**/*', format: 'next-intl' }
+    ) =>
+      resolveDictionaryKey(
+        'hero',
+        join(baseDir, filePath),
+        {
+          system: { baseDir },
+          content: [rule],
+        } as unknown as IntlayerConfig,
+        { hero: [createDictionary('hero')] }
+      );
+
+    beforeEach(() => {
+      baseDir = mkdtempSync(join(tmpdir(), 'catalog-key-'));
+      writeFileSync(join(baseDir, 'Hero.tsx'), '');
+      writeFileSync(join(baseDir, 'OtherHero.tsx'), '');
+    });
+
+    afterEach(() => {
+      rmSync(baseDir, { recursive: true, force: true });
+    });
+
+    it('reuses a key the file already holds', () => {
+      expect(resolveKey('Hero.tsx')).toBe('hero');
+      expect(resolveKey('Hero.tsx')).toBe('hero');
+    });
+
+    it('refuses a key another component has, naming both', () => {
+      resolveKey('Hero.tsx');
+
+      expect(() => resolveKey('OtherHero.tsx')).toThrow(
+        /Hero\.tsx and OtherHero\.tsx .*`key`/
+      );
+    });
+
+    it('frees the key of a renamed component', () => {
+      resolveKey('Hero.tsx');
+      rmSync(join(baseDir, 'Hero.tsx'));
+
+      expect(resolveKey('OtherHero.tsx')).toBe('hero');
+    });
+
+    it('increments the key when the rule writes a declaration', () => {
+      expect(
+        resolveKey('Hero.tsx', {
+          code: '**/*',
+          format: 'next-intl',
+          content: ({ key }) => `./${key}.content.ts`,
+        })
+      ).toBe('hero1');
+    });
   });
 
   describe('two components deriving the same key', () => {

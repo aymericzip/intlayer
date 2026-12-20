@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-06-07
-updatedAt: 2026-11-10
+updatedAt: 2026-12-16
 priority: 6
 title: "Intlayer MCP Server for AI Assistants"
 description: "Connect the Intlayer MCP server to Cursor, VS Code or Claude Desktop so your AI assistant can read the docs and help set up Intlayer."
@@ -307,7 +307,6 @@ The MCP server can answer questions such as "which locales grew this month?", "w
 | `intlayer-analytics-run-realtime-report` | Activity of the last 60 minutes                                                               |
 | `intlayer-analytics-list-annotations`    | Dated events explaining a change: content edits, repository commits, new locales, experiments |
 | `intlayer-analytics-page-flow`           | Navigation paths from a page                                                                  |
-| `intlayer-analytics-experiment`          | A/B test result with its statistical significance                                             |
 
 Reports only contain aggregated, anonymous data. All dates are in UTC.
 
@@ -346,8 +345,8 @@ Send the credentials as headers:
     "intlayer": {
       "url": "https://mcp.intlayer.org",
       "headers": {
-        "x-intlayer-client-id": "<your-client-id>",
-        "x-intlayer-client-secret": "<your-client-secret>"
+        "x-@intlayer/client-id": "<your-client-id>",
+        "x-@intlayer/client-secret": "<your-client-secret>"
       }
     }
   }

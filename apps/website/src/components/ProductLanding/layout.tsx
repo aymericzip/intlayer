@@ -55,7 +55,7 @@ export const SectionHeading: FC<SectionHeadingProps> = ({
 
 type LocaleKeyProps = {
   locale: string;
-  /** Marks the locale the visual is about, in the accent color. */
+  /** Marks the locale the visual is about, with a stronger key. */
   isActive?: boolean;
 };
 
@@ -68,7 +68,7 @@ export const LocaleKey: FC<LocaleKeyProps> = ({ locale, isActive = false }) => (
     className={cn(
       'inline-flex h-5 min-w-6 items-center justify-center rounded border px-1.5 font-mono text-xs leading-none',
       isActive
-        ? 'border-lime-700/30 text-lime-800 dark:border-lime-300/30 dark:text-lime-300'
+        ? 'border-text/40 bg-text/5 text-foreground'
         : 'border-text/10 text-muted-foreground'
     )}
   >

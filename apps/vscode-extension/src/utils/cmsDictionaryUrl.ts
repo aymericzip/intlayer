@@ -1,7 +1,7 @@
 /**
  * CMS page editing a dictionary (`https://app.intlayer.org/dictionary/hero`).
  *
- * @param cmsURL - `editor.cmsURL` of the configuration.
+ * @param cmsURL - `cms.url` of the configuration.
  * @param dictionaryKey - Key of the dictionary.
  */
 export const getCmsDictionaryUrl = (

@@ -51,15 +51,6 @@ const dictionary = {
   },
 } as const;
 
-/**
- * Releases the chunk and waits for it to settle. The plugin's own `.then`
- * subscribed first, so it has run by the time this resolves.
- */
-const loadRendererChunk = async () => {
-  rendererChunk.release();
-  await import('./markdown/installIntlayerMarkdown');
-};
-
 // ---------------------------------------------------------------------------
 // Code-split markdown renderer – reactivity
 //
@@ -79,11 +70,13 @@ describe('markdown renderer chunk', () => {
   it('re-evaluates the dictionary once the chunk lands', async () => {
     const pendingContent = content();
 
-    await loadRendererChunk();
+    rendererChunk.release();
+
+    // The import can resolve before the plugin updates its renderer signal.
+    await expect.poll(() => content()).not.toBe(pendingContent);
 
     const resolvedContent = content();
 
-    expect(resolvedContent).not.toBe(pendingContent);
     expect(String(resolvedContent.markdownContent)).toBe(
       '<span><h1 id="title">Title</h1></span>'
     );

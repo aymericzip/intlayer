@@ -16,7 +16,7 @@ digraph intlayer_dev_tools {
   "@intlayer/cli" [fillcolor="#f3eefe", color="#9b7ae6", fontcolor="#3e2380"];
   "@intlayer/config" [fillcolor="#f4f5f7", color="#8a94a6", fontcolor="#2b3445"];
   "@intlayer/core" [fillcolor="#f4f5f7", color="#8a94a6", fontcolor="#2b3445"];
-  "@intlayer/dictionaries-entry" [fillcolor="#f4f5f7", color="#8a94a6", fontcolor="#2b3445"];
+  "@intlayer/entry" [fillcolor="#f4f5f7", color="#8a94a6", fontcolor="#2b3445"];
   "@intlayer/editor" [fillcolor="#f4f5f7", color="#8a94a6", fontcolor="#2b3445"];
   "@intlayer/engine" [fillcolor="#f4f5f7", color="#8a94a6", fontcolor="#2b3445"];
   "@intlayer/types" [fillcolor="#f4f5f7", color="#8a94a6", fontcolor="#2b3445"];
@@ -31,23 +31,22 @@ digraph intlayer_dev_tools {
   "@intlayer/sync-po-plugin" [fillcolor="#e8f7f7", color="#4fb3b3", fontcolor="#0f5454"];
   "eslint-plugin-intlayer" [fillcolor="#e8f7f7", color="#4fb3b3", fontcolor="#0f5454"];
   "intlayer" [fillcolor="#111111", color="#3a3a3a", fontcolor="#ffffff"];
-  "intlayer-cli" [fillcolor="#111111", color="#3a3a3a", fontcolor="#ffffff"];
   "intlayer-editor" [fillcolor="#fdeef6", color="#e57fb5", fontcolor="#7a1f50"];
   "prettier-plugin-intlayer" [fillcolor="#e8f7f7", color="#4fb3b3", fontcolor="#0f5454"];
   { rank=same; "ruler_0"; "@intlayer/types" }
   { rank=same; "ruler_2"; "@intlayer/config"; "@intlayer/backend-contract" }
-  { rank=same; "ruler_4"; "@intlayer/dictionaries-entry"; "@intlayer/api" }
+  { rank=same; "ruler_4"; "@intlayer/entry"; "@intlayer/api" }
   { rank=same; "ruler_6"; "@intlayer/core" }
   { rank=same; "ruler_8"; "@intlayer/engine"; "@intlayer/editor"; "@intlayer/ai" }
   { rank=same; "ruler_10"; "@intlayer/babel"; "react-intlayer"; "preact-intlayer"; "fastify-intlayer" }
   { rank=same; "ruler_12"; "@intlayer/cli"; "vite-intlayer" }
-  { rank=same; "ruler_14"; "intlayer"; "intlayer-cli"; "intlayer-editor"; "@intlayer/mcp"; "@intlayer/lsp"; "prettier-plugin-intlayer"; "@intlayer/sync-json-plugin"; "@intlayer/sync-po-plugin"; "@intlayer/analytics" }
-  "intlayer" -> "intlayer-cli" -> "intlayer-editor" -> "@intlayer/mcp" -> "@intlayer/lsp" -> "prettier-plugin-intlayer" -> "@intlayer/sync-json-plugin" -> "@intlayer/sync-po-plugin" -> "@intlayer/analytics" [style=invis];
+  { rank=same; "ruler_14"; "intlayer"; "intlayer-editor"; "@intlayer/mcp"; "@intlayer/lsp"; "prettier-plugin-intlayer"; "@intlayer/sync-json-plugin"; "@intlayer/sync-po-plugin"; "@intlayer/analytics" }
+  "intlayer" -> "intlayer-editor" -> "@intlayer/mcp" -> "@intlayer/lsp" -> "prettier-plugin-intlayer" -> "@intlayer/sync-json-plugin" -> "@intlayer/sync-po-plugin" -> "@intlayer/analytics" [style=invis];
   { rank=same; "ruler_16"; "eslint-plugin-intlayer" }
   node [shape=point, style=filled, width=0.06, height=0.06, color="#8a94a6", fillcolor="#8a94a6", label=""];
   "junction_0"; { rank=same; "ruler_5"; "junction_0" }
   "@intlayer/api" -> "junction_0" [arrowhead=none];
-  "@intlayer/dictionaries-entry" -> "junction_0" [arrowhead=none];
+  "@intlayer/entry" -> "junction_0" [arrowhead=none];
   "junction_0" -> "@intlayer/core";
   "junction_1"; { rank=same; "ruler_11"; "junction_1" }
   "@intlayer/babel" -> "junction_1" [arrowhead=none];
@@ -57,11 +56,8 @@ digraph intlayer_dev_tools {
   "@intlayer/backend-contract" -> "junction_2" [arrowhead=none];
   "@intlayer/config" -> "junction_2" [arrowhead=none];
   "junction_2" -> "@intlayer/api";
-  "junction_2" -> "@intlayer/dictionaries-entry";
-  "junction_3"; { rank=same; "ruler_13"; "junction_3" }
-  "@intlayer/cli" -> "junction_3" [arrowhead=none];
-  "junction_3" -> "@intlayer/mcp";
-  "junction_3" -> "intlayer-cli";
+  "junction_2" -> "@intlayer/entry";
+  "@intlayer/cli" -> "@intlayer/mcp";
   "junction_4"; { rank=same; "ruler_13"; "junction_4" }
   "@intlayer/cli" -> "junction_4" [arrowhead=none];
   "@intlayer/core" -> "junction_4" [arrowhead=none];

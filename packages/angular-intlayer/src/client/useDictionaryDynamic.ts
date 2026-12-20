@@ -7,6 +7,7 @@ import {
   loadingContentPlaceholder,
   type QualifiedDynamicLoaderMap,
 } from '@intlayer/core/dictionaryManipulator';
+import { readDictionaryFlagVariant } from '@intlayer/core/flags';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import type {
   DeclaredLocales,
@@ -18,6 +19,11 @@ import type {
 import { getDictionary } from '../getDictionary';
 import type { DeepTransformContent } from '../plugins';
 import { INTLAYER_TOKEN, type IntlayerProvider } from './installIntlayer';
+import {
+  FLAG_HYDRATION_VERSION,
+  useFlagVariantVersion,
+} from './useFlagVariantVersion';
+import { useLiveVersion } from './useLiveVersion';
 
 /** Content cache shared by every dynamic read of the app. */
 const dynamicContentStore = createDynamicContentStore<unknown>(
@@ -55,6 +61,8 @@ export const useDictionaryDynamic = <
 
   /** Bumped when a load lands, so the content reads the store again. */
   const settledLoadCount = signal(0);
+  const liveVersion = useLiveVersion(String(key));
+  const flagVersion = useFlagVariantVersion(String(key));
   let latestContent: unknown = loadingContentPlaceholder;
 
   return computed(() => {
@@ -67,6 +75,16 @@ export const useDictionaryDynamic = <
         localeOrSelector,
         contextLocale: intlayer?.locale(),
         contextVariant: intlayer?.variant?.(),
+        // Variant chosen by the feature flag driving it, if any
+        flagVariant:
+          process.env.INTLAYER_FLAG_CONTENT === 'false'
+            ? undefined
+            : readDictionaryFlagVariant(
+                String(key),
+                flagVersion() !== FLAG_HYDRATION_VERSION,
+                intlayer?.locale() as string | undefined
+              ),
+        liveVersion: liveVersion(),
       },
       () => settledLoadCount.update((count) => count + 1)
     );

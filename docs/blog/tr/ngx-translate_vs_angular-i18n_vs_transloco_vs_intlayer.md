@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-24
-updatedAt: 2026-12-11
+updatedAt: 2026-12-19
 priority: 8
 title: "ngx-translate vs Angular i18n vs Transloco vs Intlayer (2026)"
 description: "ngx-translate, @angular/localize, Transloco mu Intlayer mı? Angular i18n kütüphanelerini çalışma zamanında dil değiştirme, tip güvenliği, lazy loading, çoğul biçimler ve SSR açısından karşılaştırın."
@@ -424,17 +424,17 @@ Bileşenin yanındaki içerik ve eksik locale'leri dolduran bir CLI en kısa yol
 - **`@angular/localize`**: locale başına bir build ve bir dağıtım, dil değişiminde yeniden yükleme, kaynak metin değiştiğinde çevirileri sahipsiz bırakan hash'li ID'ler ve build sonrasında bootstrap hileleri olmadan bir CMS'ten çeviri yükleyememe.
 - **`ngx-translate`**: tipsiz anahtarlar, eklentiyle çoğul ve ICU, her sayfada tam locale dosyası, her change detection'da yeniden değerlendirilen impure pipe ve tarih ile sayılar için `LOCALE_ID` desteğinin olmaması.
 - **Transloco**: tipsiz anahtarlar, eklentiyle ICU ve garanti değil konvansiyon olan scope'lar. `@angular/localize`'ın yerel olarak sunduğu şey için bir araya getirilmesi gereken birkaç eklenti.
-- **Intlayer**: `angular.json` içinde kendi builder'ları, diğer üçünden daha küçük bir Angular topluluğu, kısmi ICU desteği ve tasarım gereği codebase'e yayılmış içerik, bu yüzden bir çevirmen için tek dosya dışa aktarmak [sync JSON eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/plugins/sync-json.md) veya CLI gerektirir.
+- **Intlayer**: `angular.json` içinde kendi builder'ları, diğer üçünden daha küçük bir Angular topluluğu, kısmi ICU desteği ve tasarım gereği codebase'e dağılmış içerik; bu yüzden çevirmenler için tek bir dosya dışa aktarmak [içerik kuralları](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) veya CLI gerektirir.
 
-- [sync JSON eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/plugins/sync-json.md)
+- [İçerik kuralları](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md)
 
 ## ngx-translate'ten geçiş
 
-[`@intlayer/ngx-translate` uyumluluk adaptörü](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compat/ngx-translate.md), içeriği Intlayer sunarken `TranslateService`, `translate` pipe'ı ve `[translate]` direktifinin çalışmaya devam etmesini sağlar, böylece şablonlar tek tek taşınabilir. [Geçiş rehberi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/migration_from_ngx-translate_to_intlayer.md) süreci adım adım anlatır. Transloco veya `@angular/localize` için [sync JSON eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/plugins/sync-json.md), geçiş sırasında mevcut JSON kataloglarını gerçeğin kaynağı olarak tutabilir.
+[`@intlayer/ngx-translate` uyumluluk adaptörü](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compat/ngx-translate.md), Intlayer içeriği sunarken `TranslateService`'i, `translate` pipe'ını ve `[translate]` direktifini çalışır durumda tutar, böylece şablonlar tek tek taşınabilir. [Migration kılavuzu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/migration_from_ngx-translate_to_intlayer.md) süreci anlatır. Transloco veya `@angular/localize` için [içerik kuralları](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md), geçiş sırasında mevcut JSON kataloglarınızı doğruluk kaynağı olarak tutar.
 
 - [`@intlayer/ngx-translate` uyumluluk adaptörü](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compat/ngx-translate.md)
 - [geçiş rehberi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/migration_from_ngx-translate_to_intlayer.md)
-- [sync JSON eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/plugins/sync-json.md)
+- [İçerik kuralları](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md)
 
 ## Sıkça Sorulan Sorular
 

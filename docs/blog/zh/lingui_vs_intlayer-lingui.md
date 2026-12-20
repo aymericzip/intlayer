@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 8
 title: "Lingui vs @intlayer/lingui：相同宏，不同运行时"
 description: "React 应用保留 Lingui 宏，由 @intlayer/lingui 适配器提供内容。测量组件大小、水合、内容泄漏和每页 JavaScript。"
@@ -43,7 +43,7 @@ Lingui 由编译器和运行时组成。源码中的宏被提取到每个语言�
 `@intlayer/lingui` 保留了宏和 API，并替换了目录查找逻辑：
 
 1. **导入别名化。** 来自 `@intlayer/lingui/plugin` 的 `lingui()` 插件包装了 `vite-intlayer` 并添加了 `resolve.alias` 条目，使得 `@lingui/core` 和 `@lingui/react` 解析为 `@intlayer/lingui`。你的导入代码无需改动。
-2. **目录作为单一事实来源。** `syncJSON` 插件（或用于 `.po` 文件的 `syncPO`）读取你现有的目录并将其转换为 Intlayer 字典，当 CLI 或 CMS 更新时将翻译写回。通过 `splitKeys: "key-prefix"`，带点分 ID（`footer.github`、`hero.title`）的扁平目录会拆分成每个前缀一个的小字典，而不是一个 244 KB 的庞大文件。
+2. **以目录为唯一可信源。** 内容规则读取你现有的目录并将其转换为 Intlayer 字典，在 CLI 或 CMS 更新翻译时写回。使用 `splitKeys: "key-prefix"` 时，由点分 id 组成的扁平目录（`footer.github`、`hero.title`）会按前缀拆成多个小字典，而不是一个 244 KB 的文件。
 3. **调用点绑定。** Intlayer 优化通道收集每个文件中传递给 `_`、`t` 和 `<Trans>` 的 ID，并将匹配的字典交付给组件。`<Trans id="hero.title">` 独立绑定；`useLingui()` 绑定到该文件中使用的每个前缀。不带点分的 ID（哈希 ID、`mockBanner`）将回退到 Lingui 的单一 `messages` 字典。
 
 ```tsx fileName="src/components/Hero.tsx"
@@ -97,7 +97,7 @@ const Hero = () => {
 | `i18n.activate(locale)`                               | ✅ 保留                                                                                                         |
 | `i18n.load(locale, messages)` / `loadAndActivate()`   | ⚠️ 作为**运行时回退**接受。编译后的字典优先；开发环境警告会建议移除该导入                                       |
 | `setupI18n({ messages, missing })`                    | ⚠️ `messages` 作为运行时回退合并；`missing` 被忽略                                                              |
-| `lingui extract` / `lingui compile`                   | ✅ 依然是你的日常工作流程。将 `syncPO` / `syncJSON` 指向提取的目录                                              |
+| `lingui extract` / `lingui compile`                   | ✅ 工作流不变。让内容规则指向提取出的目录                                                                       |
 | `I18nProvider` 上的 `defaultComponent`                | ⚠️ 存储在上下文中，但在渲染时未应用                                                                             |
 | Next.js                                               | ❌ 该插件包装了 `vite-intlayer`。仅支持 Vite、TanStack Start 和 React Router                                    |
 
@@ -164,7 +164,7 @@ Lingui 在四种加载策略下进行了构建，从预先导入每个编译好�
 
 ```bash
 .
-├── intlayer.config.ts                   # syncJSON({ splitKeys: "key-prefix" })
+├── intlayer.config.ts                   # content: { format: "lingui", splitKeys: "key-prefix" }
 ├── .intlayer/                           # 生成内容：每个 ID 前缀一个字典，分语言环境
 └── src
     ├── locales
@@ -197,7 +197,7 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-该命令会检测 Lingui，读取 `lingui.config.ts` 以选择 `syncPO`（`.po` 目录）或 `syncJSON`（JSON 目录），安装 `intlayer`、`react-intlayer`、`@intlayer/lingui` 及对应的同步插件，并在 `vite.config.ts` 中将 `@lingui/vite-plugin` 替换为适配器插件。保留 `@lingui/core`、`@lingui/react` 和你的宏插件：宏仍会继续编译，适配器也会复用 Lingui 的类型。
+该命令会检测 Lingui，读取 `lingui.config.ts` 以便让内容规则指向你的 `.po` 或 JSON 目录，安装 `intlayer`、`react-intlayer` 和 `@intlayer/lingui`，如果你在 `vite.config.ts` 中使用了 `@lingui/vite-plugin`，还会将其替换为适配器插件。请保留 `@lingui/core`、`@lingui/react` 和你的宏插件：宏仍会被编译，适配器会使用 Lingui 的类型。
 
 </Step>
 <Step number={2} title="将 Intlayer 指向你的目录">
@@ -206,7 +206,6 @@ bunx intlayer init --interactive
 
 ```ts fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
@@ -217,22 +216,22 @@ const config: IntlayerConfig = {
     importMode: "dynamic",
     format: "icu",
   },
-  plugins: [
-    syncJSON({
-      format: "icu",
-      source: ({ locale, key }) => `./src/locales/${locale}/${key}.json`,
+  content: [
+    {
+      format: "lingui",
+      content: ({ locale, key }) => `./src/locales/${locale}/${key}.json`,
       // 按第一个分段对带点分 ID 进行分组：`footer.github` → 字典 `footer`
       splitKeys: "key-prefix",
-    }),
+    },
   ],
 };
 
 export default config;
 ```
 
-对于 `.po` 目录，将 `syncJSON` 替换为来自 `@intlayer/sync-po-plugin` 的 `syncPO`，并使用带有 `.po` 扩展名的相同 `source` 模式。请参阅 [Sync PO 插件文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-po.md)。
+对于 `.po` 目录，使用相同的 `content` 模式，只把扩展名换成 `.po`。参见[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)。
 
-- [Sync PO 插件文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-po.md)
+- [内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)
 
 `splitKeys: "key-prefix"` 是让组件体积大幅缩小的关键。目录文件保留其扁平形态；拆分仅存在于生成的字典中，写回时会自动重新拼接 ID。
 

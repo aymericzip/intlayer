@@ -13,11 +13,19 @@ export type ParallelHandle = {
   commandText: string;
 };
 
+export type RunParallelOptions = {
+  /** Variables added to the environment of the process. */
+  env?: Record<string, string>;
+};
+
 /**
  * Start a cross-platform parallel process using npm-run-all approach.
  * Accepts either a single string (e.g., 'next start') or an array of tokens (e.g., ['next', 'start']).
  */
-export const runParallel = (proc?: string | string[]): ParallelHandle => {
+export const runParallel = (
+  proc?: string | string[],
+  options: RunParallelOptions = {}
+): ParallelHandle => {
   if (!proc || (Array.isArray(proc) && proc.length === 0))
     throw new Error('Invalid command');
 
@@ -39,6 +47,7 @@ export const runParallel = (proc?: string | string[]): ParallelHandle => {
 
   const childEnv = {
     ...process.env,
+    ...options.env,
     [PATH_KEY]: extendedPath,
   } as NodeJS.ProcessEnv;
 

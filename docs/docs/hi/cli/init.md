@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-09
+updatedAt: 2026-12-19
 priority: 5
 title: "intlayer init: प्रोजेक्ट में Intlayer सेट करें"
 description: "किसी मौजूदा प्रोजेक्ट में Intlayer जोड़ने के लिए intlayer init चलाएँ: यह आपका फ़्रेमवर्क या मौजूदा i18n लाइब्रेरी पहचानता है, पैकेज इंस्टॉल करता है, कॉन्फ़िगरेशन लिखता है और आपका बंडलर जोड़ता है।"
@@ -15,6 +15,18 @@ slugs:
   - cli
   - init
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "`compiler.output` और sync plugins के बजाय content rules लिखें"
+  - version: 9.12.1
+    date: 2026-12-18
+    changes: "init editor जोड़ा गया"
+  - version: 9.12.1
+    date: 2026-12-14
+    changes: "init database जोड़ा गया"
+  - version: 9.12.1
+    date: 2026-12-13
+    changes: "init analytics जोड़ा गया"
   - version: 9.11.0
     date: 2026-12-09
     changes: "फ्रेमवर्क सेटअप, i18n लाइब्रेरी पहचान, इंटरैक्टिव सवाल और init repository का दस्तावेज़ीकरण"
@@ -56,7 +68,7 @@ bunx intlayer init
 
 `intlayer init` किसी मौजूदा प्रोजेक्ट में Intlayer जोड़ता है। यह आपका फ़्रेमवर्क, पैकेज मैनेजर और वह i18n लाइब्रेरी पहचानता है जो आप पहले से इस्तेमाल कर रहे हैं, फिर पैकेज इंस्टॉल करता है और आपके लिए सेटअप लिखता है। इसके बाद, अपना कंटेंट डिक्लेयर करने के लिए अपने फ़्रेमवर्क की गाइड फ़ॉलो करें।
 
-बाकी सब कुछ (AI अनुवाद, CI workflows, एजेंट skills, MCP सर्वर, एडिटर टूल, CMS, इंफ्रास्ट्रक्चर) वैकल्पिक है: इसे [`--interactive` की चेकलिस्ट](#इंटरैक्टिव-मोड) से चुनें, या इसका [अलग सबकमांड](#एक-एक-स्टेप-में-सेटअप) चलाएँ।
+बाकी सब कुछ (AI अनुवाद, CI workflows, एजेंट skills, MCP सर्वर, एडिटर टूल, CMS, विज़ुअल एडिटर, एनालिटिक्स, डेटाबेस, इंफ्रास्ट्रक्चर) वैकल्पिक है: इसे [`--interactive` की चेकलिस्ट](#इंटरैक्टिव-मोड) से चुनें, या इसका [अलग सबकमांड](#एक-एक-स्टेप-में-सेटअप) चलाएँ।
 
 ## विषय सूची
 
@@ -96,9 +108,9 @@ bunx intlayer init
 
 अगर प्रोजेक्ट पहले से कोई i18n लाइब्रेरी इस्तेमाल करता है (i18next, react-i18next, next-intl, next-i18next, vue-i18n, `@nuxtjs/i18n`, react-intl, Lingui, svelte-i18n, ngx-translate, …), तो `init` उसके पीछे Intlayer जोड़ता है:
 
-- मेल खाने वाला `@intlayer/*` compat adapter और `syncJSON` (या `syncPO`) प्लगइन इंस्टॉल करता है
+- मेल खाता `@intlayer/*` compat adapter इंस्टॉल करता है
 - मूल लाइब्रेरी को `devDependencies` में ले जाता है, क्योंकि bundle में उसकी जगह adapter ले लेता है
-- मिले हुए locales और आपकी मैसेज फ़ाइलों की ओर इशारा करने वाले sync प्लगइन के साथ `intlayer.config.ts` बनाता है
+- मिले हुए locales और आपकी message फ़ाइलों की ओर इंगित करने वाले [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md) के साथ `intlayer.config.ts` बनाता है, जैसे `{ format: 'next-intl' }`
 - adapter प्लगइन को `vite.config.ts`, `next.config.ts` या `nuxt.config.ts` में जोड़ता है
 - आपके routes, providers और layouts को नहीं छूता
 
@@ -112,11 +124,11 @@ npx intlayer init --interactive
 
 `--interactive` (`-i`) से आप चुन सकते हैं कि क्या सेट अप करना है:
 
-1. **सेटअप स्टेप्स की चेकलिस्ट**, Chrome एक्सटेंशन और इंफ्रास्ट्रक्चर को छोड़कर सभी पहले से चुने हुए (lint और Prettier तभी जब प्रोजेक्ट उन्हें पहले से इस्तेमाल करता हो):
+1. **सेटअप स्टेप्स की चेकलिस्ट**, Chrome एक्सटेंशन, विज़ुअल एडिटर, एनालिटिक्स, डेटाबेस और इंफ्रास्ट्रक्चर को छोड़कर सभी पहले से चुने हुए (lint और Prettier तभी जब प्रोजेक्ट उन्हें पहले से इस्तेमाल करता हो):
    - **Codebase**: पैकेज, प्रोजेक्ट सेटअप, AI अनुवाद, GitHub Actions workflows
    - **DevTools**: VS Code एक्सटेंशन, lint नियम, Prettier प्लगइन, Chrome एक्सटेंशन
    - **कोडिंग असिस्टेंट**: AI skills, MCP सर्वर, एडिटर LSP
-   - **CMS**: CMS लॉगिन, git रिपॉज़िटरी, इंफ्रास्ट्रक्चर (डेस्कटॉप ऐप या self-hosting)
+   - **CMS**: CMS लॉगिन, लोकल विज़ुअल एडिटर, एनालिटिक्स, डेटाबेस, git रिपॉज़िटरी, इंफ्रास्ट्रक्चर (डेस्कटॉप ऐप या self-hosting)
 2. वेब ऐप्स का **locale routing**, `--routing` की तरह।
 3. **आप अपना कंटेंट कैसे डिक्लेयर करते हैं**, `--content` की तरह: लेआउट, उसका फ़ॉर्मैट और, JSON कैटलॉग के लिए, मैसेज सिंटैक्स।
 
@@ -135,12 +147,12 @@ npx intlayer init --interactive
   - `search-params`: `/about?locale=fr`
   - `none`: न proxy न locale सेगमेंट, locale आप खुद संभालते हैं
 - `--content <layout>`: आप अपना कंटेंट कैसे डिक्लेयर करते हैं:
-  - `multilingual`: कंपोनेंट के बगल में `{fileName}.content.{ts,json}`, सभी locales एक फ़ाइल में (`compiler.output` सेट करता है)
-  - `per-locale`: कंपोनेंट के बगल में `{fileName}.{locale}.content.{ts,json}` (`compiler.output` और `dictionary.locale` सेट करता है)
-  - `centralized`: हर locale के लिए एक `/locales/{locale}.{json,po}` कैटलॉग (`syncJSON` / `syncPO` प्लगइन जोड़ता है)
-  - `namespaces`: `/locales/{locale}/{namespace}.{json,po}` कैटलॉग (`syncJSON` / `syncPO` प्लगइन जोड़ता है)
+  - `multilingual`: component के बगल में `{fileName}.content.{ts,json}`, सभी locales एक फ़ाइल में (`ts` के लिए डिफ़ॉल्ट, `json` के लिए एक content rule)
+  - `per-locale`: component के बगल में `{fileName}.{locale}.content.{ts,json}` (एक content rule जोड़ता है)
+  - `centralized`: हर locale के लिए एक `/locales/{locale}.{json,po}` फ़ाइल (एक content rule जोड़ता है)
+  - `namespaces`: `/locales/{locale}/{namespace}.{json,po}` फ़ाइलें (एक content rule जोड़ता है)
 - `--content-format <format>`: `--content` के साथ। `multilingual` / `per-locale` के लिए `ts` या `json`, `centralized` / `namespaces` के लिए `json` या `po`। डिफ़ॉल्ट पहला है।
-- `--message-format <format>`: JSON में `--content centralized` या `namespaces` के साथ। कैटलॉग का मैसेज सिंटैक्स: `icu` (डिफ़ॉल्ट), `i18next`, `vue-i18n` या `intlayer`।
+- `--message-format <format>`: JSON में `--content centralized` या `namespaces` के साथ। फ़ाइलों का message syntax, rule के `format` में लिखा जाता है: `icu` (डिफ़ॉल्ट), `i18next`, `vue-i18n` या `intlayer`।
 - `--no-gitignore`: `.intlayer` को `.gitignore` में न जोड़ें।
 - `--no-framework-setup`: सिर्फ़ पैकेज इंस्टॉल करें।
 - `--no-eslint`: Intlayer lint नियम चालू न करें।
@@ -151,22 +163,25 @@ npx intlayer init --interactive
 
 `--interactive` चेकलिस्ट के हर स्टेप का अपना सबकमांड है। जब उनकी वैल्यू flags के रूप में दी जाती हैं तो वे कोई सवाल नहीं पूछते, इसलिए आप उन्हें किसी AI एजेंट या CI job से चला सकते हैं।
 
-| कमांड                                                                           | क्या सेट अप करता है                                                                      |
-| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
-| `intlayer init packages`                                                       | छूटे हुए Intlayer पैकेज इंस्टॉल करता है और पुराने अपडेट करता है                                   |
-| `intlayer init project [--routing <routing>] [--content <layout>]`             | कॉन्फ़िगरेशन फ़ाइल, TypeScript, `.gitignore` और [फ़्रेमवर्क सेटअप](#फ़्रेमवर्क-सेटअप)               |
-| `intlayer init ai [--provider <provider>] [--model <model>] [--api-key <key>]` | AI प्रोवाइडर का SDK इंस्टॉल करता है, उसके मॉडल दिखाता है और API key को `.env` में सेव करता है   |
-| `intlayer init github-actions`                                                 | `fill` और `test` GitHub Actions workflows                                             |
-| `intlayer init vscode-extension`                                               | `.vscode/extensions.json` में Intlayer एक्सटेंशन की सिफ़ारिश करता है                         |
-| `intlayer init lsp`                                                            | `.vscode/settings.json` में Intlayer language server                                    |
-| `intlayer init eslint`                                                         | Intlayer lint नियम (ESLint / oxlint), अगर प्रोजेक्ट पहले से lint करता है                    |
-| `intlayer init prettier`                                                       | Intlayer Prettier प्लगइन, अगर प्रोजेक्ट पहले से Prettier से फ़ॉर्मैट करता है                     |
-| `intlayer init skills [--platform <platform>] [--skills <skills…>]`            | AI एजेंट skills के रूप में Intlayer डॉक्यूमेंटेशन                                                |
-| `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]`          | Intlayer MCP सर्वर                                                                     |
-| `intlayer init extension [--browser <chrome/firefox>]`                         | Intlayer ब्राउज़र एक्सटेंशन का स्टोर पेज खोलता है                                             |
-| `intlayer init cms`                                                            | आपके ब्राउज़र से Intlayer CMS में लॉगिन करता है और क्रेडेंशियल `.env` में सेव करता है                |
-| `intlayer init repository`                                                     | आपके ब्राउज़र से आपकी git रिपॉज़िटरी को CMS प्रोजेक्ट से जोड़ता है और उसकी build सेटिंग्स सेट करता है |
-| `intlayer init infra --mode <desktop/docker/compose>`                          | डेस्कटॉप ऐप या self-hosted stack                                                        |
+| कमांड                                                                           | क्या सेट अप करता है                                                                                    |
+| ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
+| `intlayer init packages`                                                       | छूटे हुए Intlayer पैकेज इंस्टॉल करता है और पुराने अपडेट करता है                                                 |
+| `intlayer init project [--routing <routing>] [--content <layout>]`             | कॉन्फ़िगरेशन फ़ाइल, TypeScript, `.gitignore` और [फ़्रेमवर्क सेटअप](#फ़्रेमवर्क-सेटअप)                             |
+| `intlayer init ai [--provider <provider>] [--model <model>] [--api-key <key>]` | AI प्रोवाइडर का SDK इंस्टॉल करता है, उसके मॉडल दिखाता है और API key को `.env` में सेव करता है                 |
+| `intlayer init github-actions`                                                 | `fill` और `test` GitHub Actions workflows                                                           |
+| `intlayer init vscode-extension`                                               | `.vscode/extensions.json` में Intlayer एक्सटेंशन की सिफ़ारिश करता है                                       |
+| `intlayer init lsp`                                                            | `.vscode/settings.json` में Intlayer language server                                                  |
+| `intlayer init eslint`                                                         | Intlayer lint नियम (ESLint / oxlint), अगर प्रोजेक्ट पहले से lint करता है                                  |
+| `intlayer init prettier`                                                       | Intlayer Prettier प्लगइन, अगर प्रोजेक्ट पहले से Prettier से फ़ॉर्मैट करता है                                   |
+| `intlayer init skills [--platform <platform>] [--skills <skills…>]`            | AI एजेंट skills के रूप में Intlayer डॉक्यूमेंटेशन                                                              |
+| `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]`          | Intlayer MCP सर्वर                                                                                   |
+| `intlayer init extension [--browser <chrome/firefox>]`                         | Intlayer ब्राउज़र एक्सटेंशन का स्टोर पेज खोलता है                                                           |
+| `intlayer init cms`                                                            | आपके ब्राउज़र से Intlayer CMS में लॉगिन करता है और क्रेडेंशियल `.env` में सेव करता है                              |
+| `intlayer init editor`                                                         | `intlayer-editor` को dev dependency के रूप में इंस्टॉल करता है और कॉन्फ़िगरेशन में एडिटर चालू करता है             |
+| `intlayer init analytics`                                                      | `@intlayer/analytics` इंस्टॉल करता है, ताकि दिखाए गए कंटेंट को ट्रैक किया जा सके और उस पर A/B टेस्ट चलाए जा सकें |
+| `intlayer init database`                                                       | ऐप का डेटा बहुभाषी टेबल में रखने के लिए `@intlayer/db` और `zod` इंस्टॉल करता है                               |
+| `intlayer init repository`                                                     | आपके ब्राउज़र से आपकी git रिपॉज़िटरी को CMS प्रोजेक्ट से जोड़ता है और उसकी build सेटिंग्स सेट करता है               |
+| `intlayer init infra --mode <desktop/docker/compose>`                          | डेस्कटॉप ऐप या self-hosted stack                                                                      |
 
 ### AI एजेंट या CI job से
 

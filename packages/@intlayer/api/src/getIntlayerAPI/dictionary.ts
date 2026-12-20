@@ -3,6 +3,8 @@ import { buildRouteURL } from '@intlayer/backend-contract/defineRoute';
 import type {
   AddDictionaryBody,
   AddDictionaryResult,
+  DeleteDictionariesBody,
+  DeleteDictionariesResult,
   DeleteDictionaryParam,
   DeleteDictionaryResult,
   DictionaryRoutes,
@@ -20,7 +22,7 @@ import type {
   UpdateDictionaryBody,
   UpdateDictionaryResult,
 } from '@intlayer/backend-contract/dictionary';
-import { editor } from '@intlayer/config/built';
+import { cms } from '@intlayer/config/built';
 import { BACKEND_URL } from '@intlayer/config/defaultValues';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import { createEndpoint } from '../cms/createIntlayerCMS';
@@ -45,6 +47,7 @@ const dictionaryEndpoints = {
   pushDictionaries: { method: 'PATCH', path: '/' },
   updateDictionary: { method: 'PUT', path: '/:dictionaryId' },
   deleteDictionary: { method: 'DELETE', path: '/:dictionaryId' },
+  deleteDictionaries: { method: 'POST', path: '/delete' },
 } as const satisfies RouteEndpoints<DictionaryRoutes>;
 
 export const getDictionaryAPI = (
@@ -52,7 +55,7 @@ export const getDictionaryAPI = (
   intlayerConfig?: IntlayerConfig
 ) => {
   const backendURL =
-    intlayerConfig?.editor?.backendURL ?? editor.backendURL ?? BACKEND_URL;
+    intlayerConfig?.cms?.backendURL ?? cms.backendURL ?? BACKEND_URL;
 
   /**
    * Retrieves a list of dictionaries based on filters and pagination.
@@ -252,6 +255,29 @@ export const getDictionaryAPI = (
       }
     );
 
+  /**
+   * Deletes several dictionaries in one request. Ids already deleted are
+   * skipped; the result lists the ids actually deleted.
+   * @param body - IDs of the dictionaries to delete.
+   */
+  const deleteDictionaries = async (
+    body: DeleteDictionariesBody,
+    otherOptions: FetcherOptions = {}
+  ) =>
+    await fetcher<DeleteDictionariesResult>(
+      buildRouteURL(
+        backendURL,
+        dictionaryGroup,
+        dictionaryEndpoints.deleteDictionaries
+      ),
+      authAPIOptions,
+      otherOptions,
+      {
+        method: dictionaryEndpoints.deleteDictionaries.method,
+        body,
+      }
+    );
+
   return {
     getDictionaries,
     getDictionariesKeys,
@@ -262,6 +288,7 @@ export const getDictionaryAPI = (
     addDictionary,
     updateDictionary,
     deleteDictionary,
+    deleteDictionaries,
   };
 };
 

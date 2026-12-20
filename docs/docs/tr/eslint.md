@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-11-22
+updatedAt: 2026-12-19
 priority: 6
 title: ESLint Eklentisi | Intlayer için Lint Kuralları
 description: "eslint-plugin-intlayer ile sabit metinleri, Intlayer derleyicisinin optimize edemediği dinamik çağrıları ve kullanılmayan içeriği yakalayın; ESLint ve oxlint için."
@@ -8,6 +8,7 @@ keywords:
   - Intlayer
   - ESLint
   - oxlint
+  - bun lint
   - Linting
   - i18n
   - Uluslararasılaştırma
@@ -23,6 +24,9 @@ slugs:
   - doc
   - eslint
 history:
+  - version: 10.0.0
+    date: 2026-12-18
+    changes: "no-dynamic-field-access iç içe alanları bildirir ve select() önerir"
   - version: 9.8.5
     date: 2026-11-22
     changes: "no-node-as-string kuralı eklendi"
@@ -61,11 +65,11 @@ yarn add --dev eslint-plugin-intlayer
 bun add --dev eslint-plugin-intlayer
 ```
 
-ESLint 9 veya üzerini gerektirir (flat config). ESLint 10 desteklenir.
+ESLint 9 veya üzerini gerektirir (flat config). ESLint 10 desteklenir. `bun lint` için Bun 1.5 veya üzeri gerekir.
 
 ## Kullanım
 
-Eklenti hem ESLint hem de [oxlint](https://oxc.rs) üzerinde aynı kurallar ve aynı seçeneklerle çalışır.
+Eklenti ESLint, [oxlint](https://oxc.rs) ve [`bun lint`](https://bun.com/docs/lint) üzerinde aynı kurallar ve aynı seçeneklerle çalışır.
 
 <Tabs defaultTab="eslint">
   <Tab label="ESLint" value="eslint">
@@ -113,7 +117,35 @@ export default [
 
 İki uyarı: oxlint'in JS eklenti desteği henüz alfa aşamasındadır ve oxlint özel ayrıştırıcıları (custom parsers) desteklemez, bu nedenle `.vue`, `.svelte`, `.astro` ve Angular şablonları orada denetlenmez. JS/TS/JSX dosyalarınız için oxlint'i çalıştırın ve geri kalanı için ESLint'i kullanın.
 
-`no-unused-content` yukarıda kasıtlı olarak hariç tutulmuştur: kural bağlamından çalışma dizinine ve denetlenen dosya yoluna ihtiyaç duyar; alfa JS eklenti köprüsü bunu garanti etmez. ESLint altında çalıştırın.
+`no-unused-content` yukarıda kasıtlı olarak hariç tutulmuştur: kural bağlamından çalışma dizinine ve denetlenen dosya yoluna ihtiyaç duyar; alfa JS eklenti köprüsü bunu garanti etmez. ESLint veya `bun lint` altında çalıştırın.
+
+  </Tab>
+  <Tab label="bun lint" value="bun">
+
+`bun lint`, oxlint ile aynı `.oxlintrc.json` dosyasını okur. `no-unused-content` dahil tüm kurallar orada çalışır:
+
+```json fileName=".oxlintrc.json"
+{
+  "jsPlugins": ["eslint-plugin-intlayer"],
+  "rules": {
+    "intlayer/no-raw-text": "warn",
+    "intlayer/static-dictionary-key": "error",
+    "intlayer/no-dynamic-field-access": "error",
+    "intlayer/enforce-adapter-import": "warn",
+    "intlayer/no-node-as-string": "warn",
+    "intlayer/no-unused-content": "warn"
+  }
+}
+```
+
+```bash
+bun lint
+bun lint --fix
+```
+
+Projenizde zaten bir `eslint.config.mjs` varsa `bun lint` onu olduğu gibi, parser'larıyla birlikte çalıştırır; böylece özel bir parser'ın okuduğu dosyalar (`vue-eslint-parser` ile `.vue` gibi) da lint edilir. Çerçeveler (Frameworks) bölümüne bakın. İki dosya da varsa `--flavor=eslint` veya `--flavor=oxlint` ile birini seçin.
+
+`package.json` içinde bir `lint` script'i varsa `bun lint` bunun yerine o script'i çalıştırır. Script'i `bun lint` olarak değiştirin veya `--no-script` verin.
 
   </Tab>
 </Tabs>
@@ -204,12 +236,16 @@ Bu durum `useIntlayer`, `getIntlayer` ve tüm uyumluluk bağdaştırıcıları (
 
 Bir sözlükten okuduğunuz alanın statik olarak bilinmesini gerektirir.
 
-Derleyici, kullanıldığını görmediği alanları kaldırır. Hesaplanmış bir erişim onun için görünmezdir, bu nedenle okuma işlemi çalışma zamanında `undefined` döndürebilir.
+Derleyici, hesaplanmış bir erişimin hangi anahtarı okuduğunu bilemez; bu nedenle tüm dalı bundle içinde tutar ve anahtarlarını minify etmez. Erişim, hangi derinlikte olursa olsun bildirilir.
 
 ```typescript
 // ✗ Bildirildi
 const content = useIntlayer("home");
 content[fieldName];
+content.actions[transition].value;
+
+const { actions } = useIntlayer("home");
+actions[transition].value;
 
 const t = useTranslations("home");
 t(messageKey);
@@ -218,7 +254,26 @@ t(messageKey);
 content.title;
 content["title"];
 content.items[0];
+actions(transition).value; // `actions`, select() ile tanımlandı
 t("hero.title");
+```
+
+İçeriği bir runtime değerine göre okumak için alanı [`select()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/select.md) ile tanımlayın ve çağırın:
+
+```typescript fileName="home.content.ts"
+import { select, t, type Dictionary } from "intlayer";
+
+const homeContent = {
+  key: "home",
+  content: {
+    actions: select({
+      start: t({ en: "Start", fr: "Lancer" }),
+      pause: t({ en: "Pause", fr: "Mettre en pause" }),
+    }),
+  },
+} satisfies Dictionary;
+
+export default homeContent;
 ```
 
 ### `no-node-as-string`
@@ -279,7 +334,7 @@ export default {
 };
 ```
 
-Diğer kuralların aksine, bu kural yalnızca önündeki dosyadan karar veremez, bir alan yalnızca tüm projeye göre kullanılmamış sayılır. Bir lint çalıştırmasının ilk içerik bildiriminde Intlayer yapılandırmanızı yükler, bu yapılandırmanın bildirdiği kaynak dosyaları (`build.traversePattern`, `compiler.transformPattern`) tarar ve `@intlayer/lsp` ile VS Code uzantısındaki "kullanılmayan" üstü çizili metni destekleyen aynı kullanım çözümleyicisini çalıştırır. Sonuç `cacheTtl` milisaniye boyunca önbelleğe alınır, böylece tarama dosya başına değil çalıştırma başına bir kez gerçekleşir.
+Diğer kuralların aksine, bu kural yalnızca önündeki dosyadan karar veremez: bir alan yalnızca projenin tamamına göre kullanılmıyor olabilir. Bir lint çalıştırmasındaki ilk içerik bildiriminde Intlayer yapılandırmanızı yükler, bu yapılandırmanın tanımladığı kaynak dosyaları (`build.traversePattern`, içerik kurallarının `code` glob'ları) glob ile toplar ve `@intlayer/lsp` ile VS Code uzantısındaki "unused" üstü çizili gösterimini çalıştıran aynı kullanım analizörünü çalıştırır. Sonuç `cacheTtl` milisaniye boyunca önbelleğe alınır, bu yüzden tarama dosya başına değil, çalıştırma başına bir kez yapılır.
 
 **Seçenekler**
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-11
+updatedAt: 2026-12-19
 priority: 7
 title: "ngx-translate에서 Intlayer로 마이그레이션"
 description: "Angular 앱을 ngx-translate에서 Intlayer로 단계별로 마이그레이션하세요. compat adapter @intlayer/ngx-translate로 translate 파이프, translate 디렉티브, TranslateService가 그대로 동작합니다."
@@ -17,6 +17,9 @@ slugs:
   - migration
   - ngx-translate
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "`syncJSON` / `syncPO` 플러그인 대신 콘텐츠 규칙으로 메시지 파일 읽기"
   - version: 9.12.0
     date: 2026-12-11
     changes: "커스텀 esbuild 빌더를 angular-intlayer 빌더로 교체"
@@ -94,9 +97,9 @@ bunx intlayer init --interactive
 
 `@ngx-translate/core`를 감지하고, 컴포넌트를 변경하지 않은 채 그 뒤에 Intlayer를 연결합니다:
 
-- Intlayer, `@intlayer/ngx-translate` 어댑터, `syncJSON` 플러그인을 설치합니다
+- Intlayer와 `@intlayer/ngx-translate` 어댑터를 설치합니다
 - 번들에서 어댑터가 그 자리를 대신하므로 `@ngx-translate/core`를 `devDependencies`로 옮깁니다
-- 기존 메시지 파일을 가리키는 `syncJSON` 플러그인과 함께 `intlayer.config.ts`를 생성합니다
+- 기존 메시지 파일을 가리키는 [콘텐츠 규칙](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)으로 `intlayer.config.ts`를 생성합니다
 - `angular.json`의 `build`, `serve`, `test` 타깃이 ngx-translate 플러그인과 함께 Intlayer 빌더를 사용하도록 설정합니다
 - 라우트, provider, 레이아웃은 그대로 둡니다
 
@@ -116,19 +119,19 @@ bunx intlayer init --interactive
 Intlayer 패키지와 호환 어댑터를 설치합니다:
 
 ```bash packageManager="npm"
-npm install intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
+npm install intlayer angular-intlayer @intlayer/ngx-translate
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
+pnpm add intlayer angular-intlayer @intlayer/ngx-translate
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
+yarn add intlayer angular-intlayer @intlayer/ngx-translate
 ```
 
 ```bash packageManager="bun"
-bun add intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
+bun add intlayer angular-intlayer @intlayer/ngx-translate
 ```
 
 > `@ngx-translate/core`는 설치된 상태로 두세요. TypeScript 타입을 제공합니다. `@ngx-translate/http-loader`는 제거해도 됩니다.
@@ -136,24 +139,23 @@ bun add intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-pl
 </Step>
 <Step number={3} title="Intlayer 설정">
 
-`syncJSON` 플러그인이 기존 번역 파일을 가리키도록 설정하세요. namespace당 파일 하나(`src/i18n/en/home.json`)인 경우 각 파일이 하나의 사전이 됩니다.
+콘텐츠 규칙이 기존 번역 파일을 가리키게 하세요. namespace마다 파일 하나(`src/i18n/en/home.json`)라면 각 파일이 딕셔너리가 됩니다:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncJSON({
+  content: [
+    {
       // matches ngx-translate placeholder syntax: {{name}}
       format: "i18next",
       // ./src/i18n/en/home.json → dictionary `home`
-      source: ({ key, locale }) => `./src/i18n/${locale}/${key}.json`,
-    }),
+      content: ({ key, locale }) => `./src/i18n/${locale}/${key}.json`,
+    },
   ],
 };
 
@@ -407,6 +409,6 @@ bun x intlayer fill
 ## Go Further
 
 - [ngx-translate compat adapter](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/compat/ngx-translate.md)
-- [sync JSON 플러그인](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/plugins/sync-json.md)
+- [콘텐츠 규칙](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)
 - [Angular와 Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_with_angular_21.md)
 - [Intlayer 비주얼 에디터](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_visual_editor.md)

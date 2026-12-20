@@ -1,6 +1,6 @@
 import { mergeDictionaries } from '@intlayer/core/dictionaryManipulator';
 import {
-  useDeleteDictionary,
+  useDeleteDictionaries,
   useGetDictionaries,
   usePushDictionaries,
 } from '@intlayer/design-system/api';
@@ -20,6 +20,7 @@ import { useSearchParamState } from '#hooks/useSearchParamState';
 import { useVisualEditorKeys } from '#hooks/useVisualEditorKeys';
 import {
   type DictionaryListKind,
+  getDictionaryQueryTypes,
   getMatchesFilterTypes,
   getMatchesListKind,
 } from './dictionaryFilterType';
@@ -65,6 +66,7 @@ export const useDictionaryDashboard = (
       ),
     [localeDictionaries]
   );
+  const { search, tags, type, location } = params;
   const filteredLocaleOnlyDicts = useMemo(() => {
     let list = localeOnlyDicts;
     if (fixedTag) {
@@ -76,8 +78,33 @@ export const useDictionaryDashboard = (
     if (kind) {
       list = list.filter((d) => getMatchesListKind(d, kind));
     }
-    return list;
-  }, [localeOnlyDicts, activeVisualEditorKeys, fixedTag, kind]);
+    if (location === 'remote') return [];
+    const selectedTags = fixedTag || !tags ? [] : tags.split(',');
+    const selectedTypes = type && kind !== 'dictionary' ? type.split(',') : [];
+    const query = search.trim().toLowerCase();
+    return list.filter(
+      (dictionary) =>
+        getMatchesFilterTypes(dictionary, selectedTypes) &&
+        (!selectedTags.length ||
+          selectedTags.some((tag) => dictionary.tags?.includes(tag))) &&
+        (!query ||
+          [
+            dictionary.key,
+            dictionary.title,
+            dictionary.description,
+            ...(dictionary.tags ?? []),
+          ].some((value) => value?.toLowerCase().includes(query)))
+    );
+  }, [
+    localeOnlyDicts,
+    activeVisualEditorKeys,
+    fixedTag,
+    kind,
+    search,
+    tags,
+    type,
+    location,
+  ]);
 
   // Modals & Selection State
   const [isCreationModalOpen, setIsCreationModalOpen] = useState(false);
@@ -101,7 +128,9 @@ export const useDictionaryDashboard = (
     });
 
   // Queries & Mutations
-  const { data, isPending, refetch } = useGetDictionaries({
+  const { data, isPending, isError, refetch } = useGetDictionaries({
+    kind,
+    type: getDictionaryQueryTypes(type, kind),
     page: params.page,
     pageSize: params.pageSize,
     search: params.search,
@@ -115,10 +144,16 @@ export const useDictionaryDashboard = (
     keys: activeVisualEditorKeys,
   });
 
-  const { mutateAsync: deleteDict, isPending: isDeleting } =
-    useDeleteDictionary();
+  const { mutateAsync: deleteDictionaries, isPending: isDeleting } =
+    useDeleteDictionaries();
   const { mutateAsync: pushDicts, isPending: isMerging } =
     usePushDictionaries();
+
+  useEffect(() => {
+    if (data && params.page > Math.max(1, data.total_pages ?? 1)) {
+      setParam('page', Math.max(1, data.total_pages ?? 1));
+    }
+  }, [data, params.page, setParam]);
 
   useEffect(() => {
     if (isPending) return;
@@ -133,21 +168,14 @@ export const useDictionaryDashboard = (
         ? [...filteredLocaleOnlyDicts, ...(data?.data ?? [])]
         : (data?.data ?? []);
 
-    const newRowSelection = { ...rowSelection };
-    let hasChanged = false;
-
-    for (const key of selectedKeys) {
-      const exists = visibleDicts.some(
-        (d: any) => d.id === key || d.key === key
+    const visibleKeys = new Set(
+      visibleDicts.flatMap((dictionary) => [dictionary.id, dictionary.key])
+    );
+    const remainingKeys = selectedKeys.filter((key) => visibleKeys.has(key));
+    if (remainingKeys.length !== selectedKeys.length) {
+      setRowSelection(
+        Object.fromEntries(remainingKeys.map((key) => [key, true]))
       );
-      if (!exists) {
-        delete newRowSelection[key];
-        hasChanged = true;
-      }
-    }
-
-    if (hasChanged) {
-      setRowSelection(newRowSelection);
     }
   }, [
     isPending,
@@ -178,58 +206,77 @@ export const useDictionaryDashboard = (
     return pairs;
   }, [filteredLocaleOnlyDicts, data?.data]);
 
+  // One request for the whole selection: a single toast and a single refresh
   const onConfirmDelete = useCallback(async () => {
     if (!dictionaryToDelete) return;
-    const ids = Array.isArray(dictionaryToDelete)
-      ? dictionaryToDelete
-      : [dictionaryToDelete];
-    const allDicts = [...filteredLocaleOnlyDicts, ...(data?.data ?? [])];
-    await Promise.all(
-      ids.map((idOrKey) => {
-        const dict = allDicts.find(
-          (d) => d.id === idOrKey || d.key === idOrKey
-        );
-        if (dict?.id) {
-          return deleteDict({ dictionaryId: dict.id });
-        }
-        return Promise.resolve();
-      })
-    );
-    setDictionaryToDelete(null);
-    setRowSelection({});
-    refetch();
+
+    const rowIds = [dictionaryToDelete].flat();
+    const allDictionaries = [...filteredLocaleOnlyDicts, ...(data?.data ?? [])];
+    // Rows of local-only dictionaries have no backend id: nothing to delete
+    const dictionaryIds = rowIds.flatMap((rowId) => {
+      const dictionary = allDictionaries.find(
+        ({ id, key }) => id === rowId || key === rowId
+      );
+
+      return dictionary?.id ? [dictionary.id] : [];
+    });
+
+    try {
+      if (dictionaryIds.length > 0) {
+        await deleteDictionaries({ dictionaryIds });
+      }
+
+      setDictionaryToDelete(null);
+      setRowSelection({});
+    } catch {
+      // The query provider toasts the error; the modal stays open to retry
+    } finally {
+      await refetch();
+    }
   }, [
     dictionaryToDelete,
-    deleteDict,
+    deleteDictionaries,
     refetch,
     setRowSelection,
     filteredLocaleOnlyDicts,
     data?.data,
   ]);
 
-  // Each entry: target values win; source fills missing keys; source is deleted after
+  // Each entry: target values win; source fills missing keys; sources are
+  // deleted after every target is pushed, both in a single request
   const onConfirmMerge = useCallback(
     async (pairs: { target: Dictionary; source: Dictionary }[]) => {
-      await Promise.all(
-        pairs.map(async ({ target, source }) => {
-          const merged = mergeDictionaries([target, source]);
-
-          if (target.id) {
-            await pushDicts({
-              dictionaries: [{ ...target, content: merged.content }],
-            });
-          }
-
-          if (source.id) {
-            await deleteDict({ dictionaryId: source.id });
-          }
-        })
+      const mergedTargets = pairs.flatMap(({ target, source }) =>
+        target.id
+          ? [
+              {
+                ...target,
+                content: mergeDictionaries([target, source]).content,
+              },
+            ]
+          : []
+      );
+      const sourceIds = pairs.flatMap(({ source }) =>
+        source.id ? [source.id] : []
       );
 
-      setIsMergeModalOpen(false);
-      refetch();
+      try {
+        if (mergedTargets.length > 0) {
+          await pushDicts({ dictionaries: mergedTargets });
+        }
+
+        if (sourceIds.length > 0) {
+          await deleteDictionaries({ dictionaryIds: sourceIds });
+        }
+
+        setIsMergeModalOpen(false);
+      } catch {
+        // The query provider toasts the error; the modal stays open to retry
+      } finally {
+        await refetch();
+      }
     },
-    [pushDicts, deleteDict, refetch]
+    [pushDicts, deleteDictionaries, refetch]
   );
 
   return {
@@ -257,20 +304,13 @@ export const useDictionaryDashboard = (
       isMerging,
     },
     data: {
-      // Locale-only dicts (no backend id) are prepended to the first page
-      // The API has no type filter: the "Type" filter applies to the page
-      dictionaries: (params.page === 1
-        ? [...filteredLocaleOnlyDicts, ...(data?.data ?? [])]
-        : (data?.data ?? [])
-      ).filter(
-        (dictionary) =>
-          (!kind || getMatchesListKind(dictionary as Dictionary, kind)) &&
-          getMatchesFilterTypes(
-            dictionary as Dictionary,
-            // The plain list has no Type filter: ignore a stale `type` param
-            params.type && kind !== 'dictionary' ? params.type.split(',') : []
-          )
-      ),
+      // The server filters before paginating. Local drafts only appear on page one.
+      dictionaries:
+        params.page === 1
+          ? [...filteredLocaleOnlyDicts, ...(data?.data ?? [])]
+          : (data?.data ?? []),
+      isError,
+      localOnlyCount: filteredLocaleOnlyDicts.length,
       totalItems: (data?.total_items ?? 0) + filteredLocaleOnlyDicts.length,
       totalPages: data?.total_pages ?? 1,
       isPending,

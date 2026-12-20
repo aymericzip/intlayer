@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-12
-updatedAt: 2026-12-12
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer 的工作原理：架构概览"
 description: 了解Intlayer的内部运作方式。理解使Intlayer强大的架构和组件。
@@ -15,6 +15,9 @@ slugs:
   - concept
   - how-works-intlayer
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "消息文件通过内容规则读取，sync 插件已弃用"
   - version: 9.11.0
     date: 2026-12-12
     changes: "使用 `await getIntlayer` 取代已弃用的 `getIntlayerAsync`"
@@ -357,19 +360,14 @@ Intlayer 由多个包组成，每个包在翻译过程中都有特定的角色�
 `@intlayer/core` 包是 Intlayer 的核心包。它包含翻译和字典管理功能。`@intlayer/core` 是跨平台的，并被其他包用来执行字典的解析。
 
   </Tab>
-  <Tab label="@intlayer/cli" value="cli">
-
-`@intlayer/cli` 包是一个 NPM 包，用于声明与 Intlayer 命令行接口相关的脚本。它确保了所有 Intlayer CLI 命令的一致性。此包主要被 [intlayer-cli](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/intlayer-cli/exports.md) 和 [intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/packages/intlayer/exports.md) 包所使用。
-
-  </Tab>
   <Tab label="@intlayer/engine" value="engine">
 
 `@intlayer/engine` 包用于监视内容文件，并在每次修改时重新生成被修改的字典。
 
   </Tab>
-  <Tab label="@intlayer/dictionaries-entry" value="dictionaries-entry">
+  <Tab label="@intlayer/entry" value="entry">
 
-`@intlayer/dictionaries-entry` 包返回 Intlayer 字典的入口路径：来自根目录的合并字典，以及来自 `/unmerged`、`/remote`、`/dynamic` 和 `/fetch` 子路径的未合并、远程、动态和 fetch 字典。由于浏览器无法搜索文件系统，因此无法使用像 Webpack 或 Rollup 这样的打包工具来获取字典的入口路径。该包及其子路径设计为别名，以便在 Vite、Webpack 和 Turbopack 等各种打包工具中进行打包优化。
+`@intlayer/entry` 包返回 Intlayer 字典的入口路径：来自根目录的合并字典，以及来自 `/unmerged`、`/remote`、`/dynamic` 和 `/fetch` 子路径的未合并、远程、动态和 fetch 字典。由于浏览器无法搜索文件系统，因此无法使用像 Webpack 或 Rollup 这样的打包工具来获取字典的入口路径。该包及其子路径设计为别名，以便在 Vite、Webpack 和 Turbopack 等各种打包工具中进行打包优化。
 
   </Tab>
   <Tab label="@intlayer/config" value="config">
@@ -409,9 +407,9 @@ Intlayer 由多个包组成，每个包在翻译过程中都有特定的角色�
 面向终端、代码编辑器、linter 和 AI 代理的工具。
 
 <Tabs group="devtools">
-  <Tab label="intlayer-cli" value="intlayer-cli">
+  <Tab label="@intlayer/cli" value="cli">
 
-`intlayer-cli` 包可以通过 `npx intlayer dictionaries build` 命令生成字典。如果已经安装了 `intlayer`，CLI 会自动安装，因此不需要单独安装此包。
+`@intlayer/cli` 包可以通过 `npx intlayer dictionaries build` 命令生成字典。如果已经安装了 `intlayer`，CLI 会自动安装，因此不需要单独安装此包。
 
   </Tab>
   <Tab label="@intlayer/mcp" value="mcp">
@@ -472,16 +470,6 @@ Intlayer 由多个包组成，每个包在翻译过程中都有特定的角色�
 `@intlayer/swc` 包提供工具，用于优化基于 Next.js 应用程序的字典打包。
 
   </Tab>
-  <Tab label="@intlayer/vue-compiler" value="vue-compiler">
-
-`@intlayer/vue-compiler` 包让 Intlayer 编译器和 `extract` 命令能够处理 Vue 文件。
-
-  </Tab>
-  <Tab label="@intlayer/svelte-compiler" value="svelte-compiler">
-
-`@intlayer/svelte-compiler` 包让 Intlayer 编译器和 `extract` 命令能够处理 Svelte 文件。
-
-  </Tab>
 </Tabs>
 
 ### 框架兼容包
@@ -510,18 +498,7 @@ Intlayer 由多个包组成，每个包在翻译过程中都有特定的角色�
 
 插件需要添加到配置文件的 `plugins` 字段中。
 
-<Tabs group="plugins">
-  <Tab label="@intlayer/sync-json-plugin" value="sync-json-plugin">
-
-`@intlayer/sync-json-plugin` 包让 JSON 翻译文件与 Intlayer 字典保持同步。参见 [sync JSON 插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-json.md)。
-
-  </Tab>
-  <Tab label="@intlayer/sync-po-plugin" value="sync-po-plugin">
-
-`@intlayer/sync-po-plugin` 包对 gettext `.po` 文件执行相同的操作。参见 [sync PO 插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-po.md)。
-
-  </Tab>
-</Tabs>
+插件挂接在字典的 build 过程中。读取 JSON 或 PO 消息文件（next-intl、i18next、vue-i18n、react-intl、Lingui）不再需要插件：用[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)声明它们即可。`@intlayer/sync-json-plugin` 和 `@intlayer/sync-po-plugin` 包在 v10 中已弃用。
 
 ## 与我们的智能文档聊天
 

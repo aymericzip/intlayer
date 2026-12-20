@@ -1,4 +1,8 @@
-import { analytics, editor } from '@intlayer/config/built';
+import { analytics, auth, cms } from '@intlayer/config/built';
+import {
+  getBrowserVisitorId,
+  getExperimentParticipations,
+} from '@intlayer/core/flags';
 import {
   type AnalyticsClient,
   createAnalyticsClient,
@@ -18,7 +22,7 @@ import {
  *
  * Behavior comes from the `analytics` config block (`flushInterval`,
  * `sampleRate`); attribution reuses the existing `editor` config
- * (`editor.backendURL` for the endpoint, `editor.clientId` for the project).
+ * (`cms.backendURL` for the endpoint, `auth.clientId` for the project).
  *
  * Safe to call multiple times: returns the existing client and increments a
  * `window`-shared reference count so nested providers (or duplicated module
@@ -33,11 +37,20 @@ export const initAnalyticsClient = (): AnalyticsClient => {
   if (existing) return existing;
 
   const client = createAnalyticsClient({
-    backendURL: editor?.backendURL ?? '',
-    clientId: editor?.clientId,
+    backendURL: cms?.backendURL ?? '',
+    clientId: auth?.clientId,
     flushInterval: analytics?.flushInterval ?? DEFAULT_FLUSH_INTERVAL,
     maxBufferSize: DEFAULT_MAX_BUFFER_SIZE,
     sampleRate: analytics?.sampleRate ?? DEFAULT_SAMPLE_RATE,
+    // An expression, so a build without experiments drops the flag reader
+    getExperiments:
+      process.env.INTLAYER_FLAG_RULES === 'false'
+        ? undefined
+        : () => getExperimentParticipations(),
+    getVisitorId:
+      process.env.INTLAYER_FLAG_RULES === 'false'
+        ? undefined
+        : getBrowserVisitorId,
   });
 
   setGlobalAnalyticsClient(client);

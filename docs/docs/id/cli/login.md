@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-16
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 5
 title: "intlayer login: masuk ke CMS"
 description: Pelajari cara menggunakan perintah login Intlayer CLI untuk mengautentikasi dengan Intlayer CMS dan memperoleh kredensial akses.
@@ -109,10 +109,12 @@ INTLAYER_CLIENT_SECRET=your_client_secret
 
 ```typescript
 {
-  editor: {
-    cmsURL: 'https://intlayer.org',
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+  },
+  cms: {
+    url: 'https://intlayer.org',
   },
 }
 ```
@@ -125,7 +127,7 @@ INTLAYER_CLIENT_SECRET=your_client_secret
 import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
@@ -139,7 +141,7 @@ export default config;
 Intlayer memberlakukan ini daripada hanya mendokumentasikannya:
 
 - `clientSecret` adalah **dihapus dari konfigurasi yang bundler Anda inline**, sehingga tidak dapat mencapai bundle browser apa pun integrasi framework yang Anda gunakan. Ini hanya pernah dibaca sisi server, saat runtime, dari lingkungan.
-- `clientId` berbeda: ini adalah **kunci proyek publik**, aman untuk dikirim, dan digunakan oleh [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/analytics.md#how-events-are-authenticated) untuk mendapatkan token berumur pendek dan ingest-only.
+- `clientId` berbeda: ini adalah **kunci proyek publik**, aman untuk dikirim, dan digunakan oleh [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/analytics.md#configuration) untuk mendapatkan token berumur pendek dan ingest-only.
 
 Mengomentari `clientId` sudah cukup untuk menonaktifkan setiap perilaku terautentikasi (pengambilan kamus jarak jauh, akses CMS, analytics) bahkan ketika variabel lingkungan masih didefinisikan.
 

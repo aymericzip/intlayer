@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-18
 priority: 8
 title: "CLI Intlayer: semua perintah untuk aplikasi multibahasa"
 description: Pelajari cara menggunakan Intlayer CLI untuk mengelola situs web multibahasa Anda. Ikuti langkah-langkah dalam dokumentasi online ini untuk menyiapkan proyek Anda dalam hitungan menit.
@@ -18,6 +18,9 @@ slugs:
   - concept
   - cli
 history:
+  - version: 10.0.0
+    date: 2026-12-16
+    changes: "`intlayer-cli` dihapus, instal CLI dengan `@intlayer/cli`"
   - version: 9.5.8
     date: 2026-09-23
     changes: "Menambahkan perintah upgrade"
@@ -89,26 +92,26 @@ author: aymericzip
 Instal paket-paket yang diperlukan menggunakan npm:
 
 ```bash packageManager="npm"
-npm install intlayer-cli -g
+npm install @intlayer/cli -g
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer-cli -g
+yarn add @intlayer/cli -g
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer-cli -g
+pnpm add @intlayer/cli -g
 ```
 
 ```bash packageManager="bun"
-bun add intlayer-cli -g
+bun add @intlayer/cli -g
 ```
 
 > Jika paket `intlayer` sudah terinstal, CLI akan terinstal secara otomatis. Anda dapat melewatkan langkah ini.
 
-## Paket intlayer-cli
+## Paket @intlayer/cli
 
-Paket `intlayer-cli` dirancang untuk mentranspilasi [deklarasi intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/content_file.md) Anda ke dalam kamus.
+Paket `@intlayer/cli` dirancang untuk mentranspilasi [deklarasi intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/content_file.md) Anda ke dalam kamus.
 
 - [deklarasi intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/content_file.md)
 
@@ -185,7 +188,6 @@ Untuk mempelajari cara mengonfigurasi bahasa yang tersedia atau parameter lainny
 ### Alat Pengembang
 
 - [CLI SDK](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/sdk.md)
-- [Debug Intlayer Command](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/debug.md)
 
 ## Gunakan perintah intlayer di `package.json` Anda
 

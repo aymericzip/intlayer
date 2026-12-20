@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 5
 title: "intlayer configuration：設定の取得とプッシュ"
 description: "Intlayer CLI で解決済みの設定を表示し、Intlayer CMS にプッシュして、ダッシュボードとプロジェクトを同期させます。"
@@ -15,6 +15,13 @@ slugs:
   - concept
   - cli
   - configuration
+history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "`configuration migrate` で `content`、`compiler`、`dictionary.fill`、sync プラグインをコンテンツルールに変換し、`configuration explain` を追加"
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "`configuration migrate` コマンドを追加"
 author: aymericzip
 ---
 
@@ -89,3 +96,82 @@ bun x intlayer configuration push
 - **`--ci`**: モノレポ内のすべての Intlayer プロジェクトでコマンドを実行します（プロジェクトディレクトリ内から実行した場合はそのプロジェクトのみ）。プロジェクトごとの資格情報は、プロジェクトパスを `{ "clientId", "clientSecret" }` に対応付ける JSON オブジェクト `INTLAYER_PROJECT_CREDENTIALS` から挿入できます。
 
 設定をプッシュすることで、プロジェクトはIntlayer CMSと完全に統合され、チーム間での辞書管理がシームレスに行えるようになります。
+
+## 設定の移行
+
+`configuration migrate` コマンドは、設定ファイルの v9 のキーを v10 の場所に移動します。ファイルをその場で編集し、`process.env` の参照やコメントも含めて各値を書かれたとおりに保ちます。TypeScript、JavaScript、JSON（`.json`、`.jsonc`、`.json5`、`.intlayerrc`）のファイルを読み込み、プロジェクト配下の workspace のファイルも移行します。
+
+v9 からの場合は、代わりに `npx intlayer@latest upgrade` を実行してください：パッケージを更新してから、この移行を実行します。
+
+- `editor` のキーは `auth`、`cms`、`liveSync` に移動します。
+- `content.contentDir`、`compiler.output`、`compiler.dictionaryKeyPrefix`、`dictionary.fill` は[コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)になります。`content.codeDir`、`excludedPath`、`watch`、`formatCommand` は `build` に移動します。
+- `syncJSON`、`syncPO`、`loadJSON`、`loadPO` プラグインはコンテンツルールになり、その import は削除され、アンインストールすべきパッケージが一覧表示されます。`format: 'icu'` は、`next-intl`、`react-intl`、`lingui` のうち 1 つだけがインストールされている場合、それに置き換わります。
+- 実行時に計算される `contentDir` など、変換できないものはそのまま残され、理由とともに報告されます。
+
+`content` のない設定には何も追加されません：デフォルトですべての `.content.*` ファイルが読み込まれます。コマンドを再実行しても何も変わりません。
+
+```bash packageManager="npm"
+npx intlayer configuration migrate
+```
+
+```bash packageManager="yarn"
+yarn intlayer configuration migrate
+```
+
+```bash packageManager="pnpm"
+pnpm intlayer configuration migrate
+```
+
+```bash packageManager="bun"
+bun x intlayer configuration migrate
+```
+
+## エイリアス:
+
+- `npx intlayer config migrate`
+- `npx intlayer conf migrate`
+
+## 引数:
+
+- **`--file`**：移行する設定ファイル。ベースディレクトリからの相対パスで、たとえば preset（デフォルト：プロジェクトとその workspace の設定ファイル）。
+- **`--dry-run`**：ファイルを書き込まずに変更内容を一覧表示します。
+- **`--base-dir`**: プロジェクトのベースディレクトリを指定します。
+
+## ファイルを説明する
+
+`configuration explain` コマンドは、コンポーネントやコンテンツファイルにどの[コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)が適用されるか、除外されたルールとその理由、コンテンツの書き込み先を表示します。ルールは順序ではなく精度で選ばれます：2 つのルールが重なるときに使ってください。
+
+```bash packageManager="npm"
+npx intlayer configuration explain src/pages/home/Hero.tsx
+```
+
+```bash packageManager="yarn"
+yarn intlayer configuration explain src/pages/home/Hero.tsx
+```
+
+```bash packageManager="pnpm"
+pnpm intlayer configuration explain src/pages/home/Hero.tsx
+```
+
+```bash packageManager="bun"
+bun x intlayer configuration explain src/pages/home/Hero.tsx
+```
+
+```text
+src/pages/home/Hero.tsx (component)
+Rules:
+  ✓ content[1]: src/pages/home/**/*.tsx
+  - content[0]: src/**/*.tsx（精度が低い）
+  - フォールバックルール: **/*（フォールバックルールは最後に適用）
+Dictionary key: hero
+Content written to:
+  locales/en/home.json (en)
+  locales/fr/home.json (fr)
+```
+
+メッセージファイルの場合は、そのルール、メッセージの構文、各トップレベルキーが辞書かどうかを表示します。
+
+## 引数:
+
+- **`<file>`**：コンポーネントまたはコンテンツファイル。ベースディレクトリからの相対パス。
+- **`--base-dir`**: プロジェクトのベースディレクトリを指定します。

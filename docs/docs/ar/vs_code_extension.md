@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-17
-updatedAt: 2025-09-30
+updatedAt: 2026-12-19
 priority: 6
 title: ملحق VS Code الرسمي
 description: تعلّم كيفية استخدام ملحق Intlayer في VS Code لتعزيز سير عمل التطوير الخاص بك. تنقل بسرعة بين المحتوى المحلي وأدر قواميسك بكفاءة.
@@ -46,7 +46,7 @@ author: aymericzip
 
 ![استخراج المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_extract_content.gif?raw=true)
 
-- **استخراج المحتوى** – استخرج المحتوى من مكونات React / Vue / Svelte الخاصة بك
+- **استخراج المحتوى** – استخرج المحتوى من مكونات React / Vue / Svelte / Angular الخاصة بك، دفعة واحدة أو نصًّا نصًّا عبر تلميحات `Extract · Ignore` في نهاية كل سطر
 
 ![ملء القواميس](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_fill_active_dictionary.gif?raw=true)
 

@@ -225,6 +225,14 @@ const conversationSchema = z.object({
   messages: z.array(chatCompletionRequestMessageSchema),
   discussionId: z.string(),
 });
+/** Change prepared by the dashboard assistant, sent back once approved. */
+const approvedChangeSchema = z.object({
+  tool: z.string(),
+  /** Arguments of the tool, checked again before the change is applied. */
+  input: z.record(z.string(), z.unknown()),
+  /** Organization, project and environment the change was prepared for. */
+  scope: z.string(),
+});
 
 /** REST contract of the `/api/ai` routes. */
 export const aiContract = defineRouteGroup({
@@ -331,7 +339,11 @@ export const aiContract = defineRouteGroup({
       method: 'POST',
       path: '/chat',
       summary: 'Chat with the dashboard assistant (server-sent events stream)',
-      schemas: { body: conversationSchema },
+      schemas: {
+        body: z.extend(conversationSchema, {
+          approvedChange: z.optional(approvedChangeSchema),
+        }),
+      },
     }),
     autocomplete: defineRoute({
       method: 'POST',
@@ -456,6 +468,20 @@ export type AskDocQuestionResult = ResponseData<{
   relatedFiles: string[];
 }>;
 export type ChatBody = RouteBodyInput<AIRoutes['chat']>;
+export type ApprovedChange = z.output<typeof approvedChangeSchema>;
+/** What the user reviews before a change of the assistant is applied. */
+export type ChangePreview = {
+  /** Unified diff of the changed element. */
+  diff?: string;
+  /** Records to insert. */
+  rows?: Record<string, unknown>[];
+};
+/** Change of the dashboard assistant waiting for the approval of the user. */
+export type ChangeApproval = ApprovedChange &
+  ChangePreview & {
+    /** Markdown explanation written by the assistant. */
+    summary?: string;
+  };
 /** Final payload of the dashboard assistant stream. */
 export type ChatResult = ResponseData<{
   response: string;

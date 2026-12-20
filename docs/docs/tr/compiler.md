@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-12-09
+updatedAt: 2026-12-19
 priority: 8
 title: Intlayer Compiler | i18n için Otomatik İçerik Çıkarımı
 description: "Intlayer derleyicisiyle bileşenlerinizden içeriği otomatik çıkarın; Vite, Next.js ve daha fazlasında i18n'i hızlandırın."
@@ -21,6 +21,12 @@ slugs:
   - doc
   - compiler
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Çıkarılan içeriğin nereye gideceğini içerik kurallarıyla seçme. `compiler.output`, `compiler.noMetadata` ve `compiler.dictionaryKeyPrefix` değiştirildi. Çıkarma, çıktı yolu olmadan ve ayrıca next-intl, i18next, vue-i18n, react-intl veya Lingui mesaj dosyalarına doğru da çalışır"
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: 'Angular şablonları ve Vue Pug şablonları çıkarılır, `translate="no"` atlanır, Flow dosyaları ayrıştırılır, `intlayer extract --check` eklendi'
   - version: 9.11.0
     date: 2026-12-09
     changes: "`intlayer init --interactive` ile derleyici kurulum ipucu düzeltildi"
@@ -88,7 +94,7 @@ Alternatif olarak, içeriğiniz üzerinde tam kontrolü korurken i18n süreciniz
 
 ## Kullanım
 
-> Derleyiciyi bağlamanın en hızlı yolu `npx intlayer init --interactive` komutudur: içeriğinizi nasıl tanımladığınızı sorduğunda `.content` dosyalı bir düzen (çok dilli veya locale başına) seçin, `compiler.output` ayarını sizin için yapar. [`init` komutu referansına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/init.md) bakın. Next.js ve Vite'ta derleyici, `compiler.enabled` ayarlanıp bir `compiler.output` yolu yapılandırıldığında otomatik olarak etkinleşir.
+> Compiler'ı bağlamanın en hızlı yolu `npx intlayer init --interactive`'dir: içeriğinizi nasıl tanımladığınızı sorduğunda bir düzen seçin, eşleşen içerik kuralını yazar. [`init` komutu referansına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/init.md) bakın. Next.js ve Vite'ta compiler, `compiler.enabled` ayarlanır ayarlanmaz etkin olur. Kural olmadan çıkarılan içerik, her bileşenin yanındaki `./{{fileName}}.content.ts` dosyasına gider.
 
 <Tabs>
  <Tab value='vite'>
@@ -105,7 +111,7 @@ npm install vite-intlayer
 
 #### Konfigürasyon
 
-`vite.config.ts` dosyanızı `intlayerCompiler` eklentisini içerecek şekilde güncelleyin:
+`intlayer()` eklentisi compiler'ı zaten içerir. `intlayer.config.ts` içinde `compiler.enabled` ayarlanır ayarlanmaz etkin olur (aşağıdaki [Özel yapılandırma](#ozel-yapılandırma) bölümüne bakın):
 
 ```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
@@ -127,22 +133,14 @@ See complete tutorial: [Translate Vite and React with Intlayer](https://github.c
 Vite eklentisi farklı dosya türlerini otomatik olarak algılar ve işler:
 
 - **React / JSX / TSX**: Yerel olarak desteklenir.
-- **Vue**: `@intlayer/vue-compiler` gerektirir.
-- **Svelte**: `@intlayer/svelte-compiler` gerektirir.
 
-- **Vue**: `@intlayer/vue-compiler` gerektirir.
+- **Vue**: `vue-intlayer` içinde yer alan `vue-intlayer/compiler` tarafından işlenir.
 
-- **Svelte**: `@intlayer/svelte-compiler` gerektirir.
+- **Svelte**: `svelte-intlayer` içinde yer alan `svelte-intlayer/compiler` tarafından işlenir.
 
-Framework'ünüz için uygun derleyici paketini kurduğunuzdan emin olun:
+- **Pug ile Vue** (`<template lang="pug">`): projenizin derlemek için zaten kurduğu `pug` paketi üzerinden okunur.
 
-```bash
-# Vue için
-npm install @intlayer/vue-compiler
-
-# Svelte için
-npm install @intlayer/svelte-compiler
-```
+Ek bir pakete gerek yoktur: Vue ve Svelte çıkarıcıları, projenizde zaten kurulu olan `vue-intlayer` ve `svelte-intlayer` ile birlikte gelir.
 
  </Tab>
  <Tab value='nextjs'>
@@ -213,12 +211,28 @@ Bu yapılandırma, bileşenlerinizde beyan edilen içeriğin otomatik olarak ç�
 
 ### Özel yapılandırma
 
-Derleyici davranışını özelleştirmek için projenizin kök dizinindeki `intlayer.config.ts` dosyasını güncelleyebilirsiniz.
+Compiler'ın davranışını özelleştirmek için projenizin kök dizinindeki `intlayer.config.ts` dosyasını güncelleyin. Her bileşenin içeriğinin nereye gideceği, sözlük anahtarı ve hedef formatı [içerik kurallarıyla](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) ayarlanır. Bir bileşene uygulanan kuralı görmek için `npx intlayer config explain <component>` çalıştırın.
 
-````ts fileName="intlayer.config.ts"
+```ts fileName="intlayer.config.ts"
 import { type IntlayerConfig, Locales } from "intlayer";
 
 const config: IntlayerConfig = {
+  /**
+   * Çıkarılan içeriğin yazılacağı yer: en kesin `code` glob'u kazanır.
+   * Kural olmadan: her bileşenin yanında `./{{fileName}}.content.ts`.
+   */
+  content: [
+    {
+      code: "src/**/*.tsx",
+      content: ({ fileName }) => `./${fileName}.content.ts`,
+    },
+    {
+      // Sayfalar next-intl mesaj dosyalarına gider, bileşen başına bir anahtar
+      code: "src/app/**/*.tsx",
+      format: "next-intl",
+    },
+  ],
+
   compiler: {
     /**
      * Derleyicinin etkinleştirilip etkinleştirilmeyeceğini belirtir.
@@ -227,62 +241,10 @@ const config: IntlayerConfig = {
     enabled: true,
 
     /**
-     * Çıktı dosyalarının yolunu tanımlar. `outputDir` yerine geçer.
-     *
-     * - `./` ile başlayan yollar bileşen dizinine göre çözümlenir.
-     * - `/` ile başlayan yollar projenin kök dizinine (`baseDir`) göre çözümlenir.
-     *
-     * - Yola `{{locale}}` değişkenini dahil etmek, dile göre ayrılmış sözlüklerin oluşturulmasını etkinleştirir.
-     *
-     * Örnekler:
-     * ```ts
-     * {
-     *   // Bileşenin yanına çok dilli .content.ts dosyaları oluşturun
-     *   output: ({ fileName, extension }) => `./${fileName}${extension}`,
-     *
-     *   // output: './{{fileName}}{{extension}}', // Şablon dizesi kullanarak eşdeğer kullanım
-     * }
-     * ```
-     *
-     * ```ts
-     * {
-     *   // Proje kökünde dile göre merkezileştirilmiş JSON dosyaları oluşturun
-     *   output: ({ key, locale }) => `/locales/${locale}/${key}.content.json`,
-     *
-     *   // output: '/locales/{{locale}}/{{key}}.content.json', // Şablon dizesi kullanarak eşdeğer kullanım
-     * }
-     * ```
-     *
-     * Değişken listesi:
-     *   - `fileName`: Dosya adı.
-     *   - `key`: İçerik anahtarı.
-     *   - `locale`: İçerik dili.
-     *   - `extension`: Dosya uzantısı.
-     *   - `componentFileName`: Bileşen dosya adı.
-     *   - `componentExtension`: Bileşen dosya uzantısı.
-     *   - `format`: Sözlük formatı.
-     *   - `componentFormat`: Bileşen sözlük formatı.
-     *   - `componentDirPath`: Bileşen dizin yolu.
-     */
-    output: ({ fileName, extension }) => `./${fileName}${extension}`,
-
-    /**
      * Bileşenlerin dönüştürüldükten sonra kaydedilip kaydedilmeyeceğini belirtir.
      * Bu şekilde, derleyici uygulamayı dönüştürmek için yalnızca bir kez çalıştırılabilir ve ardından kaldırılabilir.
      */
     saveComponents: false,
-
-    /**
-     * Oluşturulan dosyaya yalnızca içeriği yerleştirin. Dil başına i18next JSON çıktısı veya ICU MessageFormat için kullanışlıdır.
-     *
-     * - `output: ({ locale, key }) => `./locale/${locale}/${key}.json`,`
-     */
-    noMetadata: false,
-
-    /**
-     * Sözlük anahtar öneki
-     */
-    dictionaryKeyPrefix: "", // Ayıklanan sözlük anahtarları için isteğe bağlı bir önek ekleyin
 
     /**
      * Yerleşik `title`, `description`, `placeholder`, `alt`, `aria-label` ve `label`
@@ -302,7 +264,7 @@ const config: IntlayerConfig = {
     cache: true,
   },
 };
-````
+```
 
 ### Derleyici Yapılandırma Referansı
 
@@ -312,51 +274,6 @@ Aşağıdaki özellikler `intlayer.config.ts` dosyanızın `compiler` bloğunda 
   - _Tip_: `boolean | 'build-only'`
   - _Varsayılan_: `true`
   - _Açıklama_: Derleyicinin etkinleştirilip etkinleştirilmeyeceğini belirtir.
-
-- **dictionaryKeyPrefix**:
-  - _Tip_: `string`
-  - _Varsayılan_: `''`
-  - _Açıklama_: Ayıklanan sözlük anahtarları için önek.
-
-- **transformPattern**:
-  - _Tip_: `string | string[]`
-  - _Varsayılan_: `['**/*.{js,ts,mjs,cjs,jsx,tsx,vue,svelte}', '!**/node_modules/**']`
-  - _Açıklama_: (Kullanımdan kaldırıldı: bunun yerine `build.traversePattern` kullanın) Optimize edilecek kodu taramak için desenler.
-
-- **excludePattern**:
-  - _Tip_: `string | string[]`
-  - _Varsayılan_: `['**/node_modules/**']`
-  - _Açıklama_: (Kullanımdan kaldırıldı: bunun yerine `build.traversePattern` kullanın) Optimizasyondan hariç tutulacak desenler.
-
-- **output**:
-  - _Tip_: `FilePathPattern`
-  - _Varsayılan_: `({ key }) => 'compiler/${key}.content.json'`
-  - _Açıklama_: Çıktı dosyalarının yolunu tanımlar. `outputDir` yerine geçer. `{{locale}}`, `{{key}}`, `{{fileName}}`, `{{extension}}`, `{{format}}`, `{{dirPath}}`, `{{componentFileName}}`, `{{componentExtension}}`, ve `{{componentFormat}}` gibi dinamik değişkenleri işler. `'my/{{var}}/path'` formatı kullanılarak bir dize olarak veya bir fonksiyon olarak ayarlanabilir.
-  - _Not_: `./**/*` yolları bileşene göre çözümlenir. `/**/*` yolları Intlayer `baseDir`'e göre çözümlenir.
-  - _Not_: Yolda dil tanımlanmışsa, sözlükler dil başına oluşturulacaktır.
-  - _Örnek_: `output: ({ locale, key }) => 'compiler/${locale}/${key}.json'`
-
-- **noMetadata**:
-  - _Tip_: `boolean`
-  - _Varsayılan_: `false`
-  - _Açıklama_: Meta verilerin dosyaya kaydedilip kaydedilmeyeceğini belirtir. Doğruysa, derleyici sözlüklerin meta verilerini (anahtar, içerik sarmalayıcı) kaydetmez. Dil başına i18next veya ICU MessageFormat JSON çıktıları için kullanışlıdır.
-  - _Not_: `loadJSON` eklentisi ile kullanıldığında kullanışlıdır.
-  - _Örnek_:
-    Eğer `true`:
-    ```json
-    {
-      "key": "value"
-    }
-    ```
-    Eğer `false`:
-    ```json
-    {
-      "key": "value",
-      "content": {
-        "key": "value"
-      }
-    }
-    ```
 
 - **saveComponents**:
   - _Tip_: `boolean`
@@ -435,7 +352,17 @@ export const Author = () => {
 };
 ```
 
-Vue ve Svelte şablonlarında bir HTML yorumu kullanın: `<!-- intlayer-ignore-next-line -->`.
+Vue, Svelte ve Angular şablonlarında bir HTML yorumu kullanın: `<!-- intlayer-ignore-next-line -->`. Pug şablonunda `//- intlayer-ignore-next-line` kullanın.
+
+[VS Code uzantısı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/vs_code_extension.md) bu yorumları sizin yerinize yazar: kodun içine yazılmış metin içeren her satır, React, Vue, Svelte ve Angular dosyalarında `Extract · Ignore` ile biter.
+
+- [VS Code uzantısı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/vs_code_extension.md)
+
+`translate="no"` ile işaretlenen bir öğe, JSX, Vue, Svelte ve Angular şablonlarında metnini ve niteliklerini olduğu gibi korur:
+
+```html
+<span translate="no">Intlayer</span>
+```
 
 `intlayer/no-raw-text` ESLint kuralı aynı direktifleri okur, bu nedenle atlanan dizeler raporlanmaz.
 
@@ -493,6 +420,28 @@ pnpm intlayer extract
 
 ```bash packageManager="bun"
 bun x intlayer extract
+```
+
+Bir Angular projesinde `intlayer extract`, her bileşeni şablonuyla birlikte yeniden yazar; şablon satır içi (`template`) ya da `templateUrl` dosyasında olabilir. Sınıf içeriğini bir signal alanı üzerinden okur, `content = useIntlayer('key')`: şablonda `content().title`, metotlarda `this.content().title.value`. Bir metin alanı, dili izlemesi için getter olur; kodun yeniden atadığı bir alan, oluşturulduğu dilin metnini korur.
+
+### CI'da kontrol
+
+`intlayer extract --check` tüm bileşenleri bellekte çıkarır ve hiçbir şey yazmaz. Bir metin sözlüğünde eksikse (build sırasında çıkarma) veya bir bileşen hâlâ çıkarılacak metin içeriyorsa (`compiler.saveComponents`) 1 koduyla sonlanır.
+
+```bash packageManager="npm"
+npx intlayer extract --check
+```
+
+```bash packageManager="yarn"
+yarn intlayer extract --check
+```
+
+```bash packageManager="pnpm"
+pnpm intlayer extract --check
+```
+
+```bash packageManager="bun"
+bun x intlayer extract --check
 ```
 
 > Daha fazla ayrıntı için [CLI belgelerine](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/index.md) bakın.

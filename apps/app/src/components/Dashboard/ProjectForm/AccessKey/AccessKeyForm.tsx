@@ -13,6 +13,8 @@ import { Modal } from '@intlayer/design-system/modal';
 import { Key, KeyRound, RefreshCcw, Trash } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { useDate } from 'react-intlayer/format';
+import { ConfirmModal } from '#components/ConfirmModal/ConfirmModal';
 import { AccessKeyCreationForm } from './AccessKeyCreationForm';
 import { getAccessKeySchema } from './AccessKeyFormSchema';
 
@@ -20,6 +22,7 @@ const AccessKeyItem: FC<{
   value: OAuth2AccessAPI;
   hasProjectWritePermission: boolean;
 }> = ({ value: accessKey, hasProjectWritePermission }) => {
+  const formatDate = useDate();
   const [isDeletionModalOpen, setIsDeletionModalOpen] = useState(false);
   const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
   const { mutate: deleteAccessKey, isPending: isDeleting } =
@@ -46,55 +49,27 @@ const AccessKeyItem: FC<{
 
   return (
     <>
-      <Modal
+      <ConfirmModal
         isOpen={isDeletionModalOpen}
         onClose={() => setIsDeletionModalOpen(false)}
-        size="lg"
-        title={modal.deleteTitle.value}
-        hasCloseButton
-        isScrollable="y"
-        border
-        borderColor="neutral"
-      >
-        <p className="text-sm text-neutral">{modal.deleteMessage}</p>
-        <FormButton
-          variant="outline"
-          label={modal.deleteButtonLabel.value}
-          color="error"
-          isFullWidth={true}
-          className="mt-10 w-auto"
-          isLoading={isDeleting}
-          disabled={isLoading || !hasProjectWritePermission}
-          onClick={handleDelete}
-        >
-          {modal.deleteConfirmText}
-        </FormButton>
-      </Modal>
-      <Modal
+        onConfirm={handleDelete}
+        title={modal.deleteTitle}
+        description={modal.deleteMessage}
+        confirmLabel={modal.deleteButtonLabel.value}
+        isDestructive
+        isLoading={isDeleting}
+        isConfirmDisabled={isLoading || !hasProjectWritePermission}
+      />
+      <ConfirmModal
         isOpen={isUpdateModalOpen}
         onClose={() => setIsUpdateModalOpen(false)}
-        size="lg"
-        title={modal.updateTitle.value}
-        className="p-3"
-        hasCloseButton
-        isScrollable="y"
-        border
-        borderColor="neutral"
-      >
-        <p className="text-sm text-neutral">{modal.updateMessage}</p>
-        <FormButton
-          variant="outline"
-          label={modal.updateButtonLabel.value}
-          color="text"
-          isFullWidth={true}
-          className="mt-10 w-auto"
-          isLoading={isRefreshing}
-          disabled={isLoading || !hasProjectWritePermission}
-          onClick={handleUpdate}
-        >
-          {modal.updateConfirmText}
-        </FormButton>
-      </Modal>
+        onConfirm={handleUpdate}
+        title={modal.updateTitle}
+        description={modal.updateMessage}
+        confirmLabel={modal.updateButtonLabel.value}
+        isLoading={isRefreshing}
+        isConfirmDisabled={isLoading || !hasProjectWritePermission}
+      />
       <Container
         key={String(accessKey.id)}
         roundedSize="4xl"
@@ -191,6 +166,38 @@ const AccessKeyItem: FC<{
                   ? rights.read
                   : '-'}
               </span>
+              <span className="block text-xs text-wrap break-all text-neutral">
+                <span className="ms-1 font-bold">{rights.databaseSchema}</span>
+                {accessKey?.grants?.includes('databaseSchema:read')
+                  ? rights.read
+                  : '- '}
+                {accessKey?.grants?.includes('databaseSchema:write')
+                  ? rights.write
+                  : '- '}
+                {accessKey?.grants?.includes('databaseSchema:admin')
+                  ? rights.admin
+                  : '-'}
+              </span>
+              <span className="block text-xs text-wrap break-all text-neutral">
+                <span className="ms-1 font-bold">{rights.databaseRecord}</span>
+                {accessKey?.grants?.includes('databaseRecord:read')
+                  ? rights.read
+                  : '- '}
+                {accessKey?.grants?.includes('databaseRecord:write')
+                  ? rights.write
+                  : '- '}
+                {accessKey?.grants?.includes('databaseRecord:admin')
+                  ? rights.admin
+                  : '-'}
+              </span>
+              <span className="block text-xs text-wrap break-all text-neutral">
+                <span className="ms-1 font-bold">{rights.flag}</span>
+                {accessKey?.grants?.includes('flag:read') ? rights.read : '- '}
+                {accessKey?.grants?.includes('flag:write')
+                  ? rights.write
+                  : '- '}
+                {accessKey?.grants?.includes('flag:admin') ? rights.admin : '-'}
+              </span>
             </div>
             <div className="flex gap-3">
               <div className="flex flex-1 flex-col gap-1">
@@ -198,7 +205,7 @@ const AccessKeyItem: FC<{
                   {labels.addedOn}
                 </span>
                 <span className="ms-1 text-xs break-all text-neutral">
-                  {new Date(accessKey.createdAt).toLocaleDateString()}
+                  {formatDate(accessKey.createdAt)}
                 </span>
               </div>
               <div className="flex flex-1 flex-col gap-1">
@@ -206,9 +213,7 @@ const AccessKeyItem: FC<{
                   {labels.expireOn}
                 </span>
                 <span className="ms-1 text-xs break-all text-neutral">
-                  {accessKey.expiresAt
-                    ? new Date(accessKey.expiresAt).toLocaleDateString()
-                    : '-'}
+                  {accessKey.expiresAt ? formatDate(accessKey.expiresAt) : '-'}
                 </span>
               </div>
             </div>
@@ -273,8 +278,9 @@ export const AccessKeyForm: FC = () => {
         onClose={() => setIsCreationModalOpen(false)}
         hasCloseButton
         isScrollable="y"
+        roundedSize="2xl"
         padding="md"
-        title={createAccessKey.text as string}
+        title={createAccessKey.text.value}
         border
         borderColor="neutral"
       >
@@ -325,7 +331,6 @@ export const AccessKeyForm: FC = () => {
             <span className="text-sm text-error">{warningMessage}</span>
           </>
         )}
-
         <FormButton
           className="w-full"
           type="submit"

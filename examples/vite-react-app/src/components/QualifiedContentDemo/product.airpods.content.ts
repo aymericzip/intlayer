@@ -3,6 +3,7 @@ import { type Dictionary, t } from 'intlayer';
 const productAirpods = {
   key: 'product',
   variant: { id: 'airpods-pro', category: 'audio' },
+
   content: {
     description: t({
       en: 'Active noise cancellation, adaptive audio, and up to 30 hours of battery life.',
@@ -20,6 +21,8 @@ const productAirpods = {
       fr: '249 €',
     }),
   },
+
+  id: '6b218eec5fc16c1e8844e9ae',
 } satisfies Dictionary;
 
 export default productAirpods;

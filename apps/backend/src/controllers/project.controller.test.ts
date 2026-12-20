@@ -1,0 +1,73 @@
+import { describe, expect, it, vi } from 'bun:test';
+import { projectContract } from '@intlayer/backend-contract/project';
+import type { FastifyReply, FastifyRequest } from 'fastify';
+import {
+  pushProjectConfiguration,
+  type PushProjectConfigurationBody,
+} from './project.controller';
+
+const project = { id: 'project', organizationId: 'organization' };
+const updateProjectById = vi.fn(async (_projectId: string, update: object) => ({
+  ...project,
+  ...update,
+}));
+
+vi.mock('@services/project.service', () => ({
+  getProjectById: async () => project,
+  updateProjectById: (...args: Parameters<typeof updateProjectById>) =>
+    updateProjectById(...args),
+}));
+vi.mock('@utils/permissions', () => ({ hasPermission: () => () => true }));
+vi.mock('@services/ci.service', () => ({}));
+vi.mock('@services/dictionary.service', () => ({}));
+vi.mock('@services/project/projectScreenshot.service', () => ({}));
+vi.mock('@services/session.service', () => ({}));
+vi.mock('@services/user.service', () => ({}));
+vi.mock('@services/webhook.service', () => ({}));
+vi.mock('@schemas/session.schema', () => ({}));
+vi.mock('@logger', () => ({ logger: {} }));
+
+const push = async (body: PushProjectConfigurationBody) => {
+  const request = {
+    session: {
+      user: { id: 'member' },
+      organization: { id: 'organization' },
+      project,
+    },
+    body: projectContract.routes.pushProjectConfiguration.schemas.body.parse(
+      body
+    ),
+  } as unknown as FastifyRequest<{ Body: PushProjectConfigurationBody }>;
+  const reply = { send: vi.fn() };
+  await pushProjectConfiguration(request, reply as unknown as FastifyReply);
+  return reply.send;
+};
+
+describe('pushProjectConfiguration', () => {
+  const configuration = {
+    internationalization: { locales: ['en'] },
+  } satisfies PushProjectConfigurationBody;
+
+  it('stores all three defaults with a server-generated push ID and returns the updated project', async () => {
+    const sidebarSections = { database: true, flags: false, variants: true };
+    const send = await push({ ...configuration, sidebarSections });
+    const savedSections = { ...sidebarSections, pushId: expect.any(String) };
+
+    expect(updateProjectById).toHaveBeenCalledWith(project.id, {
+      configuration,
+      sidebarSections: savedSections,
+    });
+    expect(send).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ sidebarSections: savedSections }),
+      })
+    );
+  });
+
+  it('does not reset visibility when editing other project settings', async () => {
+    await push(configuration);
+    expect(updateProjectById).toHaveBeenCalledWith(project.id, {
+      configuration,
+    });
+  });
+});

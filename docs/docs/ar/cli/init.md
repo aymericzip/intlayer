@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-09
+updatedAt: 2026-12-19
 priority: 5
 title: "intlayer init: إعداد Intlayer في مشروعك"
 description: "شغّل intlayer init لإضافة Intlayer إلى مشروع موجود: يكتشف إطار العمل أو مكتبة i18n الحالية، ويثبّت الحزم، ويكتب الإعداد ويربط المُجمِّع (bundler)."
@@ -15,6 +15,18 @@ slugs:
   - cli
   - init
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "كتابة قواعد محتوى بدلًا من `compiler.output` وإضافات sync"
+  - version: 9.12.1
+    date: 2026-12-18
+    changes: "إضافة init editor"
+  - version: 9.12.1
+    date: 2026-12-14
+    changes: "إضافة init database"
+  - version: 9.12.1
+    date: 2026-12-13
+    changes: "إضافة init analytics"
   - version: 9.11.0
     date: 2026-12-09
     changes: "توثيق إعداد أطر العمل واكتشاف مكتبات i18n والأسئلة التفاعلية وinit repository"
@@ -56,7 +68,7 @@ bunx intlayer init
 
 يضيف `intlayer init` مكتبة Intlayer إلى مشروع موجود. يكتشف إطار العمل ومدير الحزم ومكتبة i18n التي تستخدمها بالفعل، ثم يثبّت الحزم ويكتب الإعداد نيابةً عنك. بعد ذلك، اتبع دليل إطار العمل الخاص بك للتصريح عن المحتوى.
 
-كل ما عدا ذلك (الترجمة بالذكاء الاصطناعي، workflows الخاصة بـ CI، الـ skills للوكلاء، خادم MCP، أدوات المحرر، CMS، البنية التحتية) اختياري: اختره من [قائمة `--interactive`](#الوضع-التفاعلي)، أو شغّل [الأمر الفرعي الخاص به](#الضبط-خطوة-بخطوة).
+كل ما عدا ذلك (الترجمة بالذكاء الاصطناعي، workflows الخاصة بـ CI، الـ skills للوكلاء، خادم MCP، أدوات المحرر، CMS، المحرر المرئي، التحليلات، قاعدة البيانات، البنية التحتية) اختياري: اختره من [قائمة `--interactive`](#الوضع-التفاعلي)، أو شغّل [الأمر الفرعي الخاص به](#الضبط-خطوة-بخطوة).
 
 ## جدول المحتويات
 
@@ -96,9 +108,9 @@ bunx intlayer init
 
 إذا كان المشروع يستخدم مكتبة i18n بالفعل (i18next، react-i18next، next-intl، next-i18next، vue-i18n، `@nuxtjs/i18n`، react-intl، Lingui، svelte-i18n، ngx-translate، …)، يربط `init` مكتبة Intlayer خلفها بدلًا من ذلك:
 
-- يثبّت محوّل التوافق (adapter) `@intlayer/*` المناسب والإضافة `syncJSON` (أو `syncPO`)
+- يثبّت محوّل التوافق `@intlayer/*` المطابق
 - ينقل المكتبة الأصلية إلى `devDependencies`، لأن المحوّل يأخذ مكانها في الـ bundle
-- ينشئ `intlayer.config.ts` باللغات التي عثر عليها وإضافة المزامنة التي تشير إلى ملفات الرسائل لديك
+- ينشئ `intlayer.config.ts` باللغات التي عُثر عليها و[قاعدة محتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md) تشير إلى ملفات رسائلك، مثل `{ format: 'next-intl' }`
 - يضيف إضافة المحوّل إلى `vite.config.ts` أو `next.config.ts` أو `nuxt.config.ts`
 - يترك المسارات والمزوّدات (providers) والـ layouts كما هي
 
@@ -112,11 +124,11 @@ npx intlayer init --interactive
 
 يتيح لك `--interactive` (`-i`) اختيار ما تريد إعداده:
 
-1. **قائمة تحقق بخطوات الإعداد**، كلها محددة مسبقًا ما عدا إضافة Chrome والبنية التحتية (lint وPrettier فقط إذا كان المشروع يستخدمهما بالفعل):
+1. **قائمة تحقق بخطوات الإعداد**، كلها محددة مسبقًا ما عدا إضافة Chrome والمحرر المرئي والتحليلات وقاعدة البيانات والبنية التحتية (lint وPrettier فقط إذا كان المشروع يستخدمهما بالفعل):
    - **Codebase**: الحزم، إعداد المشروع، الترجمة بالذكاء الاصطناعي، workflows الخاصة بـ GitHub Actions
    - **DevTools**: إضافة VS Code، قواعد lint، إضافة Prettier، إضافة Chrome
    - **مساعد البرمجة**: skills الذكاء الاصطناعي، خادم MCP، LSP للمحرر
-   - **CMS**: تسجيل الدخول إلى CMS، مستودع git، البنية التحتية (تطبيق سطح المكتب أو الاستضافة الذاتية)
+   - **CMS**: تسجيل الدخول إلى CMS، المحرر المرئي المحلي، التحليلات، قاعدة البيانات، مستودع git، البنية التحتية (تطبيق سطح المكتب أو الاستضافة الذاتية)
 2. **توجيه اللغات** لتطبيقات الويب، كما في `--routing`.
 3. **طريقة التصريح عن المحتوى**، كما في `--content`: التنظيم وصيغته، وبالنسبة لكتالوجات JSON، صيغة الرسائل.
 
@@ -135,12 +147,12 @@ npx intlayer init --interactive
   - `search-params`: `/about?locale=fr`
   - `none`: لا proxy ولا مقطع لغة، تدير اللغة بنفسك
 - `--content <layout>`: كيف تصرّح عن المحتوى:
-  - `multilingual`: `{fileName}.content.{ts,json}` بجانب المكوّن، كل اللغات في ملف واحد (يضبط `compiler.output`)
-  - `per-locale`: `{fileName}.{locale}.content.{ts,json}` بجانب المكوّن (يضبط `compiler.output` و`dictionary.locale`)
-  - `centralized`: كتالوج `/locales/{locale}.{json,po}` واحد لكل لغة (يضيف الإضافة `syncJSON` / `syncPO`)
-  - `namespaces`: كتالوجات `/locales/{locale}/{namespace}.{json,po}` (يضيف الإضافة `syncJSON` / `syncPO`)
+  - `multilingual`: `{fileName}.content.{ts,json}` بجانب المكوّن، كل اللغات في ملف واحد (الافتراضي لـ `ts`، وقاعدة محتوى لـ `json`)
+  - `per-locale`: `{fileName}.{locale}.content.{ts,json}` بجانب المكوّن (يضيف قاعدة محتوى)
+  - `centralized`: ملف `/locales/{locale}.{json,po}` واحد لكل لغة (يضيف قاعدة محتوى)
+  - `namespaces`: ملفات `/locales/{locale}/{namespace}.{json,po}` (يضيف قاعدة محتوى)
 - `--content-format <format>`: مع `--content`. `ts` أو `json` لـ `multilingual` / `per-locale`، و`json` أو `po` لـ `centralized` / `namespaces`. الافتراضي هو الأول.
-- `--message-format <format>`: مع `--content centralized` أو `namespaces` بصيغة JSON. صيغة الرسائل في الكتالوجات: `icu` (الافتراضي)، `i18next`، `vue-i18n` أو `intlayer`.
+- `--message-format <format>`: مع `--content centralized` أو `namespaces` في JSON. صيغة الرسائل في الملفات، وتُكتب في `format` القاعدة: `icu` (افتراضي) أو `i18next` أو `vue-i18n` أو `intlayer`.
 - `--no-gitignore`: عدم إضافة `.intlayer` إلى `.gitignore`.
 - `--no-framework-setup`: تثبيت الحزم فقط.
 - `--no-eslint`: عدم تفعيل قواعد lint الخاصة بـ Intlayer.
@@ -165,6 +177,9 @@ npx intlayer init --interactive
 | `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]`          | خادم MCP الخاص بـ Intlayer                                                             |
 | `intlayer init extension [--browser <chrome/firefox>]`                         | يفتح صفحة إضافة المتصفح الخاصة بـ Intlayer في المتجر                                   |
 | `intlayer init cms`                                                            | يسجّل دخولك إلى Intlayer CMS عبر المتصفح ويحفظ بيانات الاعتماد في `.env`                 |
+| `intlayer init editor`                                                         | يثبّت `intlayer-editor` كاعتماد تطوير ويفعّل المحرر في الإعدادات                          |
+| `intlayer init analytics`                                                      | يثبّت `@intlayer/analytics` لتتبّع المحتوى المعروض وإجراء اختبارات A/B عليه              |
+| `intlayer init database`                                                       | يثبّت `@intlayer/db` و`zod` لتخزين بيانات التطبيق في جداول متعددة اللغات                |
 | `intlayer init repository`                                                     | يربط مستودع git الخاص بك بمشروع CMS ويضبط إعدادات الـ build، عبر المتصفح               |
 | `intlayer init infra --mode <desktop/docker/compose>`                          | تطبيق سطح المكتب أو stack مستضاف ذاتيًا                                                 |
 

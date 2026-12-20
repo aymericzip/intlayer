@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-07-08
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer CMS: tách nội dung đa ngôn ngữ ra ngoài"
 description: Đưa nội dung của bạn ra ngoài vào Intlayer CMS để ủy quyền quản lý nội dung cho nhóm của bạn.
@@ -86,6 +86,36 @@ Ngược lại, Intlayer CMS là một công cụ cho phép bạn quản lý n�
 
 - [Vite + React i18n - Hướng dẫn đầy đủ để dịch ứng dụng của bạn](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_with_vite+react.md)
 
+## Cài đặt gói trình chỉnh sửa và phân tích
+
+Để CMS hoạt động đầy đủ, ứng dụng của bạn cần hai gói:
+
+- **`@intlayer/editor`** cho phép CMS mở ứng dụng của bạn trong trình chỉnh sửa trực quan, để bạn chỉnh sửa nội dung ngay trên các trang của mình.
+- **`@intlayer/analytics`** ghi lại nội dung và biến thể mà khách truy cập của bạn nhìn thấy. Dữ liệu này được dùng cho báo cáo đối tượng và các thử nghiệm A/B của CMS.
+
+Cả hai đều là phụ thuộc tùy chọn của các gói framework (`react-intlayer`, `vue-intlayer`…), nên thường đã được cài sẵn. Hãy cài đặt chúng một cách tường minh nếu trình quản lý gói của bạn bỏ qua các phụ thuộc tùy chọn (ví dụ `npm install --omit=optional`):
+
+```bash packageManager="npm"
+npm install @intlayer/editor @intlayer/analytics
+```
+
+```bash packageManager="yarn"
+yarn add @intlayer/editor @intlayer/analytics
+```
+
+```bash packageManager="pnpm"
+pnpm add @intlayer/editor @intlayer/analytics
+```
+
+```bash packageManager="bun"
+bun add @intlayer/editor @intlayer/analytics
+```
+
+Sau đó đặt `editor.enabled` thành `true` trong cấu hình của bạn, như minh họa bên dưới. Phân tích tự khởi động khi gói đã được cài đặt và `auth.clientId` đã được thiết lập.
+
+- [Intlayer Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/analytics.md)
+- [Thử nghiệm A/B](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/ab_testing.md)
+
 ## Cấu hình
 
 Chạy lệnh sau để đăng nhập vào Intlayer CMS:
@@ -115,7 +145,7 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   // ... các thiết lập cấu hình khác
-  editor: {
+  auth: {
     /**
      * Bắt buộc
      *
@@ -135,7 +165,17 @@ const config: IntlayerConfig = {
      */
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
-
+  },
+  editor: {
+    /**
+     * Bắt buộc để chỉnh sửa ứng dụng của bạn từ CMS
+     *
+     * Cho phép trình chỉnh sửa trực quan của CMS tương tác với ứng dụng của bạn.
+     * Mặc định: `false`.
+     */
+    enabled: true,
+  },
+  cms: {
     /**
      * Tùy chọn
      *
@@ -144,7 +184,7 @@ const config: IntlayerConfig = {
      * URL của Intlayer CMS.
      * Mặc định, nó được đặt là https://intlayer.org
      */
-    cmsURL: process.env.INTLAYER_CMS_URL,
+    url: process.env.INTLAYER_CMS_URL,
 
     /**
      * Tùy chọn
@@ -304,9 +344,11 @@ Nếu bạn không muốn dựa vào cấu hình build-time, hãy truyền thôn
 import { createIntlayerCMS } from "@intlayer/api";
 
 export const cmsAuthenticator = createIntlayerCMS({
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+  },
+  cms: {
     // Tùy chọn, cho các backend tự lưu trữ:
     // backendURL: process.env.INTLAYER_BACKEND_URL,
   },
@@ -431,12 +473,14 @@ Nếu bạn gặp bất kỳ vấn đề nào với CMS, hãy kiểm tra các đ
 
 - Ứng dụng đang chạy.
 
-- Cấu hình [`editor`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md#editor-configuration) được thiết lập chính xác trong file cấu hình Intlayer của bạn.
+- Cấu hình [`auth`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md#auth-configuration) được thiết lập chính xác trong file cấu hình Intlayer của bạn.
   - Các trường bắt buộc:
-    - URL ứng dụng phải khớp với URL bạn đã thiết lập trong cấu hình editor (`applicationURL`).
+    - URL ứng dụng phải khớp với URL bạn đã thiết lập trong cấu hình (`auth.applicationURL`).
     - URL CMS
 
 - Đảm bảo rằng cấu hình dự án đã được đẩy lên Intlayer CMS.
+
+- Gói `@intlayer/editor` đã được cài đặt trong ứng dụng của bạn và `editor.enabled` là `true`.
 
 - Trình chỉnh sửa trực quan sử dụng iframe để hiển thị trang web của bạn. Đảm bảo rằng Chính sách Bảo mật Nội dung (CSP) của trang web cho phép URL CMS làm `frame-ancestors` (mặc định là 'https://intlayer.org'). Kiểm tra bảng điều khiển của editor để phát hiện lỗi.
 

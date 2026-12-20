@@ -1,0 +1,36 @@
+import { installAnalyticsPackage } from '@intlayer/engine/cli';
+import { resolveProjectRoot } from './init';
+import { loadPrompts } from './loadPrompts';
+
+/** Options of {@link initAnalytics}. */
+export type InitAnalyticsOptions = {
+  /** Version to install `@intlayer/analytics` at (the running CLI version). */
+  intlayerVersion?: string;
+  /** Leaves out the CMS reminder, when the CMS step runs in the same flow. */
+  hasCmsStep?: boolean;
+};
+
+/** Reminds that analytics reports to the CMS project of `auth.clientId`. */
+export const ANALYTICS_CMS_MESSAGE =
+  'Analytics sends its events to your Intlayer CMS project and stays off until `auth.clientId` is set. Run `intlayer init cms` if the project is not connected yet.';
+
+/**
+ * Turns analytics on: installs `@intlayer/analytics`, which is all it takes
+ * (`analytics.enabled` defaults to `true` once the package is installed).
+ * Never prompts.
+ */
+export const initAnalytics = async (
+  projectRoot?: string,
+  options: InitAnalyticsOptions = {}
+): Promise<void> => {
+  await installAnalyticsPackage(
+    resolveProjectRoot(projectRoot),
+    options.intlayerVersion
+  );
+
+  if (options.hasCmsStep) return;
+
+  const p = await loadPrompts();
+
+  p.log.info(ANALYTICS_CMS_MESSAGE);
+};

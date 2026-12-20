@@ -1,5 +1,6 @@
 import {
   addDictionary,
+  deleteDictionaries,
   deleteDictionary,
   getDictionaries,
   getDictionariesByKeys,
@@ -26,5 +27,6 @@ export const dictionaryRouter = async (fastify: FastifyInstance) => {
     pushDictionaries,
     updateDictionary,
     deleteDictionary,
+    deleteDictionaries,
   });
 };

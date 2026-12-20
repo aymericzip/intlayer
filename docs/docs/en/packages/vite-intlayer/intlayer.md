@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-12
+updatedAt: 2026-12-19
 priority: 5
 title: intlayer Vite Plugin Documentation | vite-intlayer
 description: Complete guide to the intlayer() Vite plugin – dictionary preparation, aliases, dev watcher, locale-routing proxy, and compiler.
@@ -19,6 +19,9 @@ slugs:
   - vite-intlayer
   - intlayer
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "The compiler no longer needs `compiler.output`"
   - version: 9.12.0
     date: 2026-12-11
     changes: "Added the `navigation` option"
@@ -152,7 +155,7 @@ See the [intlayerProxy documentation](https://github.com/aymericzip/intlayer/blo
 
 ### 5. Bundled compiler (v9+)
 
-When `compiler.enabled` is `true` **and** `compiler.output` is set in your Intlayer config, `intlayer()` registers `intlayerCompiler` automatically. The compiler extracts inline content declarations written directly inside component files and writes them to dictionaries at transform time. See [intlayerCompiler documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/packages/vite-intlayer/intlayerCompiler.md).
+When `compiler.enabled` is `true` in your Intlayer config, `intlayer()` registers `intlayerCompiler` automatically. The compiler extracts inline content declarations written directly inside component files and writes them where the [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md) say, `./{{fileName}}.content.ts` by default. See [intlayerCompiler documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/packages/vite-intlayer/intlayerCompiler.md).
 
 - [intlayerCompiler documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/packages/vite-intlayer/intlayerCompiler.md)
 

@@ -1,4 +1,4 @@
-import { editor } from '@intlayer/config/built';
+import { auth, cms, editor } from '@intlayer/config/built';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import { createIntlayerCMS, type IntlayerCMS } from './cms/createIntlayerCMS';
 import type { FetcherOptions } from './fetcher';
@@ -9,9 +9,12 @@ import { getAuditAPI } from './getIntlayerAPI/audit';
 import { getBitbucketAPI } from './getIntlayerAPI/bitbucket';
 import { getBlogCommentAPI } from './getIntlayerAPI/blogComment';
 import { getCodebergAPI } from './getIntlayerAPI/codeberg';
+import { getDatabaseAPI } from './getIntlayerAPI/database';
 import { getDictionaryAPI } from './getIntlayerAPI/dictionary';
 import { getEditorAPI } from './getIntlayerAPI/editor';
 import { getEnvironmentAPI } from './getIntlayerAPI/environment';
+import { getExperimentAPI } from './getIntlayerAPI/experiment';
+import { getFlagAPI } from './getIntlayerAPI/flag';
 import { getGiteeAPI } from './getIntlayerAPI/gitee';
 import { getGithubAPI } from './getIntlayerAPI/github';
 import { getGitlabAPI } from './getIntlayerAPI/gitlab';
@@ -58,6 +61,9 @@ const sectionFactories: SectionFactories = {
   audit: getAuditAPI,
   blogComment: getBlogCommentAPI,
   tag: getTagAPI,
+  experiment: getExperimentAPI,
+  flag: getFlagAPI,
+  database: getDatabaseAPI,
   search: getSearchAPI,
   editor: getEditorAPI,
   newsletter: getNewsletterAPI,
@@ -90,7 +96,11 @@ const AUTH_FREE_SECTIONS: ReadonlySet<SectionKey> = new Set<SectionKey>([
  */
 export const getIntlayerAPIProxy = (
   baseAuthOptions: FetcherOptions = {},
-  intlayerConfig: Pick<IntlayerConfig, 'editor'> = { editor },
+  intlayerConfig: Partial<Pick<IntlayerConfig, 'auth' | 'cms' | 'editor'>> = {
+    auth,
+    cms,
+    editor,
+  },
   sessionToken?: string
 ): IntlayerAPI => {
   const cms: IntlayerCMS = createIntlayerCMS(intlayerConfig, {

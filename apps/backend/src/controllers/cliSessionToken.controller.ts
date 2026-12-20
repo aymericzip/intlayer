@@ -26,15 +26,22 @@ export type GetCliSessionMeResult = ResponseData<CliSessionMe>;
 /**
  * Creates a short-lived (2h) CLI session token tied to the authenticated user's
  * current organization and project. Requires a valid browser session.
+ *
+ * Bearer sessions are refused: the token carries the user's full permissions,
+ * so an access key limited by its grants (or a CLI token) must never mint one.
  */
 export const createCliSessionTokenHandler = async (
   request: FastifyRequest,
   reply: FastifyReply
 ): Promise<void> => {
-  const { user, organization, project } = request.session || {};
+  const { user, organization, project, authType } = request.session || {};
 
   if (!user) {
     return ErrorHandler.handleGenericErrorResponse(reply, 'USER_NOT_DEFINED');
+  }
+
+  if (authType !== 'session') {
+    return ErrorHandler.handleGenericErrorResponse(reply, 'PERMISSION_DENIED');
   }
 
   if (!organization) {

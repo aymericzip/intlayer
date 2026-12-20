@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 8
 title: "Визуальный редактор Intlayer: правка контента в контексте"
 description: Узнайте, как использовать редактор Intlayer для управления вашим многоязычным веб-сайтом. Следуйте шагам в этой онлайн-документации, чтобы настроить ваш проект за несколько минут.
@@ -18,6 +18,9 @@ slugs:
   - editor
 youtubeVideo: https://www.youtube.com/watch?v=UDDTnirwi_4
 history:
+  - version: 9.12.1
+    date: 2026-12-18
+    changes: "Добавлен init editor"
   - version: 5.5.10
     date: 2025-06-29
     changes: "Инициализация истории"
@@ -76,7 +79,9 @@ Intlayer Visual Editor - это инструмент, который позво�
 
 ## Установка
 
-После настройки Intlayer в вашем проекте просто установите `intlayer-editor` как зависимость для разработки:
+После настройки Intlayer в вашем проекте выполните `npx intlayer init editor`, чтобы установить `intlayer-editor` и включить редактор в конфигурации.
+
+Или установите `intlayer-editor` вручную как зависимость для разработки:
 
 ```bash packageManager="npm"
 npm install intlayer-editor --save-dev
@@ -113,7 +118,7 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   // ... другие настройки конфигурации
-  editor: {
+  auth: {
     /**
      * Обязательно
      * URL приложения.
@@ -121,6 +126,8 @@ const config: IntlayerConfig = {
      * Пример: 'http://localhost:3000'
      */
     applicationURL: process.env.INTLAYER_APPLICATION_URL,
+  },
+  editor: {
     /**
      * Необязательно
      * По умолчанию `true`. Если `false`, редактор неактивен и недоступен.
@@ -138,7 +145,7 @@ const config: IntlayerConfig = {
      * По умолчанию "http://localhost:8000"
      * URL сервера редактора.
      */
-    editorURL: process.env.INTLAYER_EDITOR_URL,
+    url: process.env.INTLAYER_EDITOR_URL,
   },
 };
 
@@ -165,7 +172,7 @@ export default config;
    pnpm intlayer-editor start
    ```
 
-   > **Обратите внимание, что ваше приложение должно работать параллельно.** URL приложения должен совпадать с тем, который вы указали в конфигурации редактора (`applicationURL`).
+   > **Обратите внимание, что ваше приложение должно работать параллельно.** URL приложения должен совпадать с тем, который вы указали в конфигурации (`auth.applicationURL`).
 
 > **Учтите, что команда переэкспортируется пакетом `intlayer`. Вместо этого вы можете использовать `npx intlayer editor start`.**
 
@@ -219,7 +226,7 @@ pnpm intlayer-editor start -e development
 
 - Конфигурация [`editor`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/configuration.md#editor-configuration) правильно настроена в вашем файле конфигурации Intlayer.
   - Обязательные поля:
-    - URL приложения должен совпадать с тем, который вы указали в конфигурации редактора (`applicationURL`).
+    - URL приложения должен совпадать с тем, который вы указали в конфигурации (`auth.applicationURL`).
 
 - Визуальный редактор использует iframe для отображения вашего сайта. Убедитесь, что политика безопасности контента (Content Security Policy, CSP) вашего сайта разрешает URL CMS в качестве `frame-ancestors` (по умолчанию `http://localhost:8000`). Проверьте консоль редактора на наличие ошибок.
 
@@ -300,7 +307,9 @@ pnpm intlayer-editor start -e development
 </Question>
 <Question title="Редактор показывает пустую страницу или отказывается загружать мой сайт. Что мне проверить?">
 
-Редактор отображает ваше приложение в iframe, поэтому ваша Content Security Policy должна разрешать источник редактора как `frame-ancestors`, что по умолчанию `http://localhost:8000`. Также убедитесь, что `applicationURL` в вашей конфигурации редактора совпадает с URL, с которого ваше приложение действительно обслуживается. Консоль редактора сообщает об обоих сбоях.
+Редактор отображает ваше приложение в iframe, поэтому ваша Content Security Policy должна разрешать источник редактора как `frame-ancestors`, что по умолчанию `http://localhost:8000`. Также убедитесь, что `auth.applicationURL` в вашей конфигурации редактора совпадает с URL, с которого ваше приложение действительно обслуживается. Консоль редактора сообщает об обоих сбоях.
+
+Вашему приложению также нужен пакет `@intlayer/editor` для связи с редактором. Это необязательная зависимость пакетов для фреймворков (`react-intlayer`, `vue-intlayer`…), которая устанавливается по умолчанию. Если вы устанавливаете пакеты без необязательных зависимостей (например, `npm install --omit=optional`), добавьте его самостоятельно: `npm install @intlayer/editor`.
 
 </Question>
 <Question title="Могу ли я использовать визуальный редактор в продакшене?">

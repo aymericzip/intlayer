@@ -1,9 +1,9 @@
 import { Button } from '@intlayer/design-system/button';
-import { CodeBlock } from '@intlayer/design-system/ide';
 import { Modal } from '@intlayer/design-system/modal';
 import { Check } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { ConfigCodePreview } from './ConfigCodePreview';
 
 type ConfigFilePreviewModalProps = {
   isOpen: boolean;
@@ -37,9 +37,9 @@ export const ConfigFilePreviewModal: FC<ConfigFilePreviewModalProps> = ({
     >
       <div className="flex size-full flex-col gap-4">
         <div className="min-h-0 flex-1 overflow-auto">
-          <div className="max-h-[60vh] overflow-auto rounded-xl bg-text-opposite/80 p-6">
-            <CodeBlock lang="typescript">{fileContent}</CodeBlock>
-          </div>
+          <ConfigCodePreview className="max-h-[60vh]">
+            {fileContent}
+          </ConfigCodePreview>
         </div>
 
         <div className="flex shrink-0 justify-end gap-2 pt-4">

@@ -11,6 +11,8 @@ import type {
 import { useContext, useMemo } from 'preact/hooks';
 import { readIntlayer } from '../readIntlayer';
 import { IntlayerClientContext } from './IntlayerProvider';
+import { useDictionaryFlagVariant } from './useDictionaryFlagVariant';
+import { useLiveRead } from './useLiveRead';
 
 /**
  * Preact hook that picks one dictionary by its key and returns its content.
@@ -49,12 +51,16 @@ export const useIntlayer = <
   // Layers the provider's locale and variant under the call-site argument.
   // Selectors disabled project-wide (build-time flag) ⇒ the argument can only
   // be a locale, so the merge is dead code and is dropped by the bundler.
+  // Variant chosen by the feature flag driving this dictionary, if any
+  const flagVariant = useDictionaryFlagVariant(key as string, currentLocale);
+
   const argument =
     process.env.INTLAYER_DICTIONARY_SELECTOR !== 'false'
       ? resolveDictionaryArgument({
           localeOrSelector,
           contextLocale: currentLocale,
           contextVariant,
+          flagVariant,
           dictionaryKey: key as string,
         })
       : (localeOrSelector ?? currentLocale);
@@ -69,8 +75,10 @@ export const useIntlayer = <
       ? `${argument.locale ?? ''}|${getDictionarySelectorCacheKey(argument)}`
       : argument;
 
+  const { liveVersion, readForRender } = useLiveRead(key as string);
+
   return useMemo(
-    () => readIntlayer<T, A>(key, argument as A),
-    [key, argumentIdentity]
+    () => readForRender(() => readIntlayer<T, A>(key, argument as A)),
+    [key, argumentIdentity, liveVersion]
   );
 };

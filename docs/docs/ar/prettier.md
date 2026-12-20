@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-03
-updatedAt: 2026-11-22
+updatedAt: 2026-12-19
 priority: 6
 title: إضافة Prettier x Oxfmt | ترتيب ترجمات Intlayer وإصلاح .value
 description: "رتّب لغات t() وplural() وenu() وselect() في تعريفات المحتوى، وأضف .value حيث يُستخدم المحتوى كنص لتبقى الأنواع صالحة مع المحرر المرئي. تعمل مع Prettier وoxfmt."
@@ -8,6 +8,7 @@ keywords:
   - Intlayer
   - Prettier
   - oxfmt
+  - bun fmt
   - التنسيق
   - ترتيب الترجمات
   - ترتيب اللغات
@@ -98,11 +99,22 @@ bun add --dev prettier prettier-plugin-intlayer
 يتطلب Prettier الإصدار 3 أو أحدث. لا يُعدّ الأمر `intlayer init` الملحق إلا في المشاريع التي تستخدم Prettier بالفعل، لذا قم بتكوينه يدويًا كما هو موضح أدناه.
 
   </Tab>
+  <Tab label="bun fmt" value="bun">
+
+لا يستطيع `bun fmt` تحميل ملحقات Prettier أيضًا، لذا يتم الترتيب عبر Prettier. ثبّت Prettier إلى جانب Bun. يُستخدم فقط لترتيب إعلانات المحتوى، ويستمر `bun fmt` في تنسيق مشروعك.
+
+```bash
+bun add --dev prettier prettier-plugin-intlayer
+```
+
+يتطلب `bun fmt` الإصدار 1.5 من Bun أو أحدث.
+
+  </Tab>
 </Tabs>
 
 ## الاستخدام
 
-يعمل الملحق مع Prettier ومع [oxfmt](https://oxc.rs/docs/guide/usage/formatter).
+يعمل الملحق مع Prettier ومع [oxfmt](https://oxc.rs/docs/guide/usage/formatter) و[`bun fmt`](https://bun.com/docs/format).
 
 <Tabs defaultTab="prettier">
   <Tab label="Prettier" value="prettier">
@@ -162,6 +174,32 @@ bun add --dev prettier prettier-plugin-intlayer
 
 ```bash
 npm run format && git diff --exit-code
+```
+
+  </Tab>
+  <Tab label="bun fmt" value="bun">
+
+يشغّل سكربت التنسيق Prettier مع الإضافة، ثم `bun fmt` على المشروع بالكامل:
+
+```json fileName="package.json"
+{
+  "scripts": {
+    "format": "prettier --plugin=prettier-plugin-intlayer --write \"**/*.content.{ts,tsx,js,jsx,mjs,cjs,json}\" \"src/**/*.{ts,tsx,js,jsx}\" && bun fmt"
+  }
+}
+```
+
+مرّر الإضافة عبر `--plugin` بدلًا من وضعها في `.prettierrc.json`. بدون `.oxfmtrc.json`، يقرأ `bun fmt` تكوين Prettier الخاص بك، ويرفض تنسيق الملفات إذا كان هذا التكوين يذكر ملحقًا لا يتضمنه.
+
+حافظ على هذا الترتيب. يستبدل `bun fmt` التنسيق الذي كتبه Prettier بتنسيقه الخاص، لكنه لا يعيد ترتيب مفاتيح الكائنات أبدًا، لذا يبقى الترتيب محفوظًا.
+
+لهذا الإعداد بعض القيود:
+
+- **التنسيق عند الحفظ.** المحرر الذي ينسّق باستخدام `bun fmt` لا يشغّل الإضافة. شغّل سكربت `format` بدلًا من ذلك.
+- **وضع check.** لا تستخدم `prettier --check` على الملفات التي نسّقها `bun fmt`: التنسيقات مختلفة، لذا سيُبلغ عن كل ملف. للتحقق من الترتيب في CI، شغّل سكربت `format` واجعل الـ job يفشل عند وجود تغييرات:
+
+```bash
+bun run format && git diff --exit-code
 ```
 
   </Tab>

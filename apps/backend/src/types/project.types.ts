@@ -29,9 +29,14 @@ type ProjectConfigInternationalization = Partial<
   Pick<IntlayerConfig['internationalization'], 'locales' | 'defaultLocale'>
 >;
 
-type ProjectConfigEditor = Partial<
-  Pick<IntlayerConfig['editor'], 'applicationURL' | 'cmsURL'>
->;
+/**
+ * Project settings stored under `editor`, the shape every CLI version pushes:
+ * `auth.applicationURL` and `cms.url` of the configuration.
+ */
+type ProjectConfigEditor = {
+  applicationURL?: IntlayerConfig['auth']['applicationURL'];
+  cmsURL?: IntlayerConfig['cms']['url'];
+};
 
 type ProjectConfigAI = Partial<IntlayerConfig['ai']> & {
   apiKey?: string;
@@ -122,6 +127,13 @@ export type ProjectData = {
   /** Granular per-member access constraints, additive overlay on the role system. */
   memberAccess?: ProjectMemberGranularAccess[];
   creatorId: User['id'];
+  /** Latest CLI defaults, independent of edits to project settings. */
+  sidebarSections?: {
+    database: boolean;
+    variants: boolean;
+    flags: boolean;
+    pushId: string;
+  };
   configuration?: ProjectConfiguration;
   repository?: RepositoryConnection;
   webhooks?: ProjectConfigCI;
@@ -168,6 +180,8 @@ export type OAuth2AccessContext = {
   permissions?: Permission[];
   allowedEnvironmentIds?: (string | null)[] | null;
   allowedLocales?: Locale[] | null;
+  /** Public id (`clientId`) of the access key the token was issued for. */
+  accessKeyId?: string;
 };
 
 /**

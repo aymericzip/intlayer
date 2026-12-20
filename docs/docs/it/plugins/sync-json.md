@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-20
 priority: 6
 title: "Plugin Sync JSON: mantieni i tuoi file JSON i18n"
 description: "Sincronizza i dizionari di Intlayer con i JSON di i18next, next-intl, react-intl o vue-i18n, e gestiscili, traducili e testali con Intlayer."
@@ -25,6 +25,9 @@ slugs:
   - sync-json
 youtubeVideo: https://www.youtube.com/watch?v=MpGMxniDHNg
 history:
+  - version: 10.0.0
+    date: 2026-12-20
+    changes: "Deprecare il plugin a favore delle regole di contenuto"
   - version: 9.0.0
     date: 2026-06-21
     changes: "Aggiunta l'opzione splitKeys (un dizionario per chiave namespace di primo livello) per layout a file singolo di next-intl / react-intl"
@@ -38,6 +41,20 @@ author: aymericzip
 ---
 
 # Sync JSON (ponti i18n) - Sync JSON con supporto ICU / i18next
+
+> **Deprecato nella v10, rimosso nella v11.** Dichiara invece i tuoi file JSON con una [regola di contenuto](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/content_rules.md): nessun pacchetto in più, stessi file. `npx intlayer config migrate` converte i tuoi plugin.
+>
+> ```ts
+> // v9
+> plugins: [syncJSON({ format: "i18next", source: ({ locale, key }) => `./locales/${locale}/${key}.json` })],
+>
+> // v10
+> content: { format: "i18next", content: ({ locale, key }) => `/locales/${locale}/${key}.json` },
+> ```
+>
+> `loadJSON` diventa una regola con `readOnly: true`, e l'opzione `location` diventa `name`.
+>
+> Il plugin continua a funzionare nella v10 come descritto sotto, con un avviso. Per ora mantienilo se la tua app legge da sola i file JSON e ha bisogno delle chiavi dichiarate solo in file `.content`: una regola di contenuto non le copia.
 
 <iframe title="Come mantenere sincronizzate le tue traduzioni JSON con Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-10-08
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer CMS：外部化你的多语言内容"
 description: 将您的内容外部化到 Intlayer CMS，以将内容管理委托给您的团队。
@@ -86,6 +86,36 @@ Intlayer 区分“本地”字典和“远程”字典。
 
 - [Vite + React i18n - 翻译你的应用的完整指南](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_with_vite+react.md)
 
+## 安装编辑器和分析包
+
+要完整使用 CMS，您的应用需要两个包：
+
+- **`@intlayer/editor`** 让 CMS 在其可视化编辑器中打开您的应用，您可以直接在页面上编辑内容。
+- **`@intlayer/analytics`** 记录访客看到的内容和变体。这些数据用于 CMS 的受众报告和 A/B 测试。
+
+两者都是框架包（`react-intlayer`、`vue-intlayer`…）的可选依赖，因此通常已经安装。如果您的包管理器跳过可选依赖（例如 `npm install --omit=optional`），请显式安装它们：
+
+```bash packageManager="npm"
+npm install @intlayer/editor @intlayer/analytics
+```
+
+```bash packageManager="yarn"
+yarn add @intlayer/editor @intlayer/analytics
+```
+
+```bash packageManager="pnpm"
+pnpm add @intlayer/editor @intlayer/analytics
+```
+
+```bash packageManager="bun"
+bun add @intlayer/editor @intlayer/analytics
+```
+
+然后按下方所示，在配置中将 `editor.enabled` 设为 `true`。安装该包并设置 `auth.clientId` 后，分析功能会自动启动。
+
+- [Intlayer Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/analytics.md)
+- [A/B 测试](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/ab_testing.md)
+
 ## 配置
 
 运行以下命令登录 Intlayer CMS：
@@ -115,7 +145,7 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   // ... 其他配置设置
-  editor: {
+  auth: {
     /**
      * 必填
      *
@@ -135,7 +165,17 @@ const config: IntlayerConfig = {
      */
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
-
+  },
+  editor: {
+    /**
+     * 从 CMS 编辑您的应用时必填
+     *
+     * 允许 CMS 可视化编辑器与您的应用交互。
+     * 默认值：`false`。
+     */
+    enabled: true,
+  },
+  cms: {
     /**
      * 可选
      *
@@ -144,7 +184,7 @@ const config: IntlayerConfig = {
      * Intlayer CMS 的 URL。
      * 默认情况下，设置为 https://intlayer.org
      */
-    cmsURL: process.env.INTLAYER_CMS_URL,
+    url: process.env.INTLAYER_CMS_URL,
 
     /**
      * 可选
@@ -304,9 +344,11 @@ export const cmsAuthenticator = createIntlayerCMS();
 import { createIntlayerCMS } from "@intlayer/api";
 
 export const cmsAuthenticator = createIntlayerCMS({
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+  },
+  cms: {
     // 可选的，用于自托管后端：
     // backendURL: process.env.INTLAYER_BACKEND_URL,
   },
@@ -431,12 +473,14 @@ curl -fsSL https://intlayer.org/install.sh | sh
 
 - 应用程序正在运行。
 
-- [`editor`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md#editor-configuration) 配置在您的 Intlayer 配置文件中设置正确。
+- [`auth`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md#auth-configuration) 配置在您的 Intlayer 配置文件中设置正确。
   - 必需字段：
-    - 应用程序 URL 应该与您在编辑器配置中设置的 URL 相匹配（`applicationURL`）。
+    - 应用程序 URL 应该与您在配置中设置的 URL 相匹配（`auth.applicationURL`）。
     - CMS URL
 
 - 确保项目配置已推送到 Intlayer CMS。
+
+- 确保您的应用已安装 `@intlayer/editor` 包，并且 `editor.enabled` 为 `true`。
 
 - 可视化编辑器使用 iframe 来显示您的网站。确保您的网站的内容安全策略 (CSP) 允许 CMS URL 作为 `frame-ancestors`（默认为 'https://app.intlayer.org'）。检查编辑器控制台中的任何错误。
 

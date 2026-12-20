@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-10
-updatedAt: 2026-11-03
+updatedAt: 2026-12-20
 priority: 6
 title: "תוסף Sync PO: קובצי Gettext עם Intlayer"
 description: "סנכרנו מילוני Intlayer עם קובצי PO של Gettext. שמרו על מערך ה-i18n הקיים שלכם בעודכם משתמשים ב-Intlayer לניהול, תרגום ובדיקת ההודעות שלכם."
@@ -17,6 +17,9 @@ slugs:
   - sync-po
 youtubeVideo: https://www.youtube.com/watch?v=MpGMxniDHNg
 history:
+  - version: 10.0.0
+    date: 2026-12-20
+    changes: "הוצאת התוסף משימוש לטובת כללי תוכן"
   - version: 8.9.4
     date: 2026-05-10
     changes: "תיעוד ראשוני עבור תוסף Sync PO"
@@ -24,6 +27,20 @@ author: aymericzip
 ---
 
 # Sync PO (גשרי i18n) - סנכרון PO עם תמיכה ב-ICU / i18next
+
+> **הוצא משימוש ב-v10, יוסר ב-v11.** הצהירו על קבצי ה-PO שלכם באמצעות [כלל תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md) במקום: בלי חבילה נוספת, אותם קבצים. `npx intlayer config migrate` ממיר את התוספים שלכם.
+>
+> ```ts
+> // v9
+> plugins: [syncPO({ source: ({ locale }) => `./locales/${locale}.po` })],
+>
+> // v10
+> content: { content: ({ locale }) => `/locales/${locale}.po` }, // format: "lingui" לפרויקט Lingui
+> ```
+>
+> `loadPO` הופך לכלל עם `readOnly: true`, והאפשרות `location` הופכת ל-`name`.
+>
+> התוסף ממשיך לעבוד ב-v10 כפי שמתואר להלן, עם אזהרה. השאירו אותו בינתיים אם האפליקציה שלכם קוראת את קבצי ה-PO בעצמה וזקוקה למפתחות שהוצהרו רק בקבצי `.content`: כלל תוכן לא מעתיק אותם.
 
 השתמשו ב-Intlayer כתוסף הרחבה למערך ה-i18n הקיים שלכם. תוסף זה שומר על סנכרון בין הודעות ה-PO של Gettext לבין מילוני Intlayer, כך שתוכלו:
 

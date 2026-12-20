@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-12-09
+updatedAt: 2026-12-19
 priority: 8
 title: Intlayer 컴파일러 | i18n을 위한 자동화된 콘텐츠 추출
 description: "Intlayer 컴파일러로 컴포넌트에서 콘텐츠를 자동 추출해 Vite, Next.js 등에서 더 빠르게 i18n을 적용하세요."
@@ -21,6 +21,12 @@ slugs:
   - doc
   - compiler
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "추출된 콘텐츠가 갈 위치를 콘텐츠 규칙으로 선택. `compiler.output`, `compiler.noMetadata`, `compiler.dictionaryKeyPrefix`는 대체됩니다. 추출은 출력 경로 없이도, 그리고 next-intl, i18next, vue-i18n, react-intl, Lingui 메시지 파일로도 동작합니다"
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: 'Angular 템플릿과 Vue Pug 템플릿 추출, `translate="no"` 건너뜀, Flow 파일 파싱, `intlayer extract --check` 추가'
   - version: 9.11.0
     date: 2026-12-09
     changes: "`intlayer init --interactive`를 사용한 컴파일러 설정 안내 수정"
@@ -88,7 +94,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1230s
 
 ## 사용법
 
-> 컴파일러를 가장 빠르게 연결하는 방법은 `npx intlayer init --interactive`입니다. 콘텐츠 선언 방식을 물으면 `.content` 파일 구성(다국어 또는 로케일별)을 선택하세요. 그러면 `compiler.output`이 자동으로 설정됩니다. [`init` 명령 레퍼런스](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/init.md)를 참고하세요. Next.js와 Vite에서는 `compiler.enabled`를 설정하고 `compiler.output` 경로를 지정하면 컴파일러가 자동으로 활성화됩니다.
+> 컴파일러를 가장 빠르게 연결하는 방법은 `npx intlayer init --interactive`입니다: 콘텐츠를 어떻게 선언하는지 물으면 구조를 고르세요. 그에 맞는 콘텐츠 규칙을 작성해 줍니다. [`init` 명령 레퍼런스](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/init.md)를 참고하세요. Next.js와 Vite에서는 `compiler.enabled`를 설정하면 컴파일러가 활성화됩니다. 규칙이 없으면 추출된 콘텐츠는 각 컴포넌트 옆의 `./{{fileName}}.content.ts`로 갑니다.
 
 <Tabs>
  <Tab value='vite'>
@@ -105,7 +111,7 @@ npm install vite-intlayer
 
 #### 구성
 
-`vite.config.ts` 파일을 업데이트하여 `intlayerCompiler` 플러그인을 포함하세요:
+`intlayer()` 플러그인에는 이미 컴파일러가 포함되어 있습니다. `intlayer.config.ts`에서 `compiler.enabled`를 설정하면 활성화됩니다(아래 [사용자 정의 설정](#사용자-정의-구성) 참고):
 
 ```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
@@ -127,22 +133,14 @@ See complete tutorial: [Translate Vite and React with Intlayer](https://github.c
 Vite 플러그인은 다양한 파일 유형을 자동으로 감지하고 처리합니다:
 
 - **React / JSX / TSX**: 기본적으로 처리됩니다.
-- **Vue**: `@intlayer/vue-compiler`가 필요합니다.
-- **Svelte**: `@intlayer/svelte-compiler`가 필요합니다.
 
-- **Vue**: `@intlayer/vue-compiler`가 필요합니다.
+- **Vue**: `vue-intlayer`에 포함된 `vue-intlayer/compiler`가 처리합니다.
 
-- **Svelte**: `@intlayer/svelte-compiler`가 필요합니다.
+- **Svelte**: `svelte-intlayer`에 포함된 `svelte-intlayer/compiler`가 처리합니다.
 
-사용하는 프레임워크에 맞는 컴파일러 패키지를 반드시 설치하세요:
+- **Pug를 쓰는 Vue** (`<template lang="pug">`): 컴파일을 위해 프로젝트에 이미 설치된 `pug` 패키지로 읽습니다.
 
-```bash
-# Vue용
-npm install @intlayer/vue-compiler
-
-# Svelte용
-npm install @intlayer/svelte-compiler
-```
+추가 패키지는 필요하지 않습니다. Vue 및 Svelte 추출기는 프로젝트에 이미 설치된 `vue-intlayer`와 `svelte-intlayer`에 포함되어 있습니다.
 
  </Tab>
  <Tab value='nextjs'>
@@ -213,12 +211,28 @@ module.exports = {
 
 ### 사용자 정의 구성
 
-컴파일러 동작을 사용자 정의하려면 프로젝트 루트에 있는 `intlayer.config.ts` 파일을 업데이트할 수 있습니다.
+컴파일러 동작을 사용자 정의하려면 프로젝트 루트의 `intlayer.config.ts` 파일을 수정하세요. 각 컴포넌트의 콘텐츠가 갈 위치, 딕셔너리 키, 대상 형식은 [콘텐츠 규칙](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)으로 설정합니다. 컴포넌트에 적용되는 규칙을 보려면 `npx intlayer config explain <component>`를 실행하세요.
 
-````ts fileName="intlayer.config.ts"
+```ts fileName="intlayer.config.ts"
 import { type IntlayerConfig, Locales } from "intlayer";
 
 const config: IntlayerConfig = {
+  /**
+   * 추출된 콘텐츠를 작성할 위치: 가장 정밀한 `code` glob이 우선합니다.
+   * 규칙이 없으면 각 컴포넌트 옆의 `./{{fileName}}.content.ts`.
+   */
+  content: [
+    {
+      code: "src/**/*.tsx",
+      content: ({ fileName }) => `./${fileName}.content.ts`,
+    },
+    {
+      // 페이지는 next-intl 메시지 파일로, 컴포넌트마다 키 하나
+      code: "src/app/**/*.tsx",
+      format: "next-intl",
+    },
+  ],
+
   compiler: {
     /**
      * 컴파일러 활성화 여부를 나타냅니다.
@@ -227,62 +241,10 @@ const config: IntlayerConfig = {
     enabled: true,
 
     /**
-     * 출력 파일 경로를 정의합니다. `outputDir`을 대체합니다.
-     *
-     * - `./` 경로는 컴포넌트 디렉터리를 기준으로 해결됩니다.
-     * - `/` 경로는 프로젝트 루트(`baseDir`)를 기준으로 해결됩니다.
-     *
-     * - 경로에 `{{locale}}` 변수를 넣으면 언어별로 분리된 사전 생성이 활성화됩니다.
-     *
-     * 예시:
-     * ```ts
-     * {
-     *   // 컴포넌트 옆에 다국어 .content.ts 파일 생성
-     *   output: ({ fileName, extension }) => `./${fileName}${extension}`,
-     *
-     *   // output: './{{fileName}}{{extension}}', // 문자열 템플릿을 사용한 동일한 표현
-     * }
-     * ```
-     *
-     * ```ts
-     * {
-     *   // 프로젝트 루트의 언어별 중앙 집중식 JSON 파일 생성
-     *   output: ({ key, locale }) => `/locales/${locale}/${key}.content.json`,
-     *
-     *   // output: '/locales/{{locale}}/{{key}}.content.json', // 문자열 템플릿을 사용한 동일한 표현
-     * }
-     * ```
-     *
-     * 변수 목록:
-     *   - `fileName`: 파일 이름.
-     *   - `key`: 콘텐츠 키.
-     *   - `locale`: 콘텐츠 로케일.
-     *   - `extension`: 파일 확장자.
-     *   - `componentFileName`: 컴포넌트 파일 이름.
-     *   - `componentExtension`: 컴포넌트 파일 확장자.
-     *   - `format`: 사전 형식.
-     *   - `componentFormat`: 컴포넌트 사전 형식.
-     *   - `componentDirPath`: 컴포넌트 디렉터리 경로.
-     */
-    output: ({ fileName, extension }) => `./${fileName}${extension}`,
-
-    /**
      * 변환된 후 컴포넌트를 저장할지 여부를 나타냅니다.
      * 이렇게 하면 컴파일러를 한 번만 실행하여 앱을 변환한 다음 제거할 수 있습니다.
      */
     saveComponents: false,
-
-    /**
-     * 생성된 파일에 콘텐츠만 삽입합니다. 로케일당 i18next 또는 ICU MessageFormat JSON 출력에 유용합니다.
-     *
-     * - `output: ({ locale, key }) => `./locale/${locale}/${key}.json`,`
-     */
-    noMetadata: false,
-
-    /**
-     * 사전 키 접두사
-     */
-    dictionaryKeyPrefix: "", // 추출된 사전 키에 선택적 접두사 추가
 
     /**
      * 내장된 `title`, `description`, `placeholder`, `alt`, `aria-label`, `label` 외에
@@ -304,7 +266,7 @@ const config: IntlayerConfig = {
 };
 
 export default config;
-````
+```
 
 ### 컴파일러 구성 참조
 
@@ -314,51 +276,6 @@ export default config;
   - _형식_: `boolean | 'build-only'`
   - _기본값_: `true`
   - _설명_: 컴파일러 활성화 여부를 나타냅니다.
-
-- **dictionaryKeyPrefix**:
-  - _형식_: `string`
-  - _기본값_: `''`
-  - _설명_: 추출된 사전 키의 접두사.
-
-- **transformPattern**:
-  - _형식_: `string | string[]`
-  - _기본값_: `['**/*.{js,ts,mjs,cjs,jsx,tsx,vue,svelte}', '!**/node_modules/**']`
-  - _설명_: (사용 중단됨: 대신 `build.traversePattern`을 사용하세요) 최적화할 코드를 탐색하는 패턴.
-
-- **excludePattern**:
-  - _형식_: `string | string[]`
-  - _기본값_: `['**/node_modules/**']`
-  - _설명_: (사용 중단됨: 대신 `build.traversePattern`을 사용하세요) 최적화에서 제외할 패턴.
-
-- **output**:
-  - _형식_: `FilePathPattern`
-  - _기본값_: `({ key }) => 'compiler/${key}.content.json'`
-  - _설명_: 출력 파일 경로를 정의합니다. `outputDir`을 대체합니다. `{{locale}}`, `{{key}}`, `{{fileName}}`, `{{extension}}`, `{{format}}`, `{{dirPath}}`, `{{componentFileName}}`, `{{componentExtension}}`, `{{componentFormat}}`와 같은 동적 변수를 처리합니다. `'my/{{var}}/path'` 형식을 사용하여 문자열로 설정하거나 함수로 설정할 수 있습니다.
-  - _참고_: `./**/*` 경로는 컴포넌트를 기준으로 해결됩니다. `/**/*` 경로는 Intlayer `baseDir`을 기준으로 해결됩니다.
-  - _참고_: 로케일이 경로에 정의된 경우 사전은 로케일별로 생성됩니다.
-  - _예시_: `output: ({ locale, key }) => 'compiler/${locale}/${key}.json'`
-
-- **noMetadata**:
-  - _형식_: `boolean`
-  - _기본값_: `false`
-  - _설명_: 메타데이터를 파일에 저장할지 여부를 나타냅니다. true인 경우 컴파일러는 사전의 메타데이터(키, 콘텐츠 래퍼)를 저장하지 않습니다. 로케일별 i18next 또는 ICU MessageFormat JSON 출력에 유용합니다.
-  - _참고_: `loadJSON` 플러그인과 함께 사용할 때 유용합니다.
-  - _예시_:
-    `true`인 경우:
-    ```json
-    {
-      "key": "value"
-    }
-    ```
-    `false`인 경우:
-    ```json
-    {
-      "key": "value",
-      "content": {
-        "key": "value"
-      }
-    }
-    ```
 
 - **saveComponents**:
   - _형식_: `boolean`
@@ -437,7 +354,17 @@ export const Author = () => {
 };
 ```
 
-Vue와 Svelte 템플릿에서는 HTML 주석을 사용하세요: `<!-- intlayer-ignore-next-line -->`.
+Vue, Svelte, Angular 템플릿에서는 HTML 주석을 사용하세요: `<!-- intlayer-ignore-next-line -->`. Pug 템플릿에서는 `//- intlayer-ignore-next-line`을 사용하세요.
+
+[VS Code 확장](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/vs_code_extension.md)이 이 주석을 대신 작성해 줍니다. React, Vue, Svelte, Angular 파일에서 하드코딩된 텍스트가 있는 각 줄 끝에 `Extract · Ignore`가 표시됩니다.
+
+- [VS Code 확장](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/vs_code_extension.md)
+
+`translate="no"`로 표시한 요소는 JSX, Vue, Svelte, Angular 템플릿 모두에서 텍스트와 속성이 그대로 유지됩니다:
+
+```html
+<span translate="no">Intlayer</span>
+```
 
 ESLint 규칙 `intlayer/no-raw-text`도 같은 지시어를 읽으므로, 건너뛴 문자열은 보고되지 않습니다.
 
@@ -495,6 +422,28 @@ pnpm intlayer extract
 
 ```bash packageManager="bun"
 bun x intlayer extract
+```
+
+Angular 프로젝트에서 `intlayer extract`는 각 컴포넌트를 템플릿과 함께 다시 작성합니다. 템플릿은 인라인(`template`)이든 `templateUrl` 파일이든 상관없습니다. 클래스는 signal 필드 `content = useIntlayer('key')`로 콘텐츠를 읽습니다. 템플릿에서는 `content().title`, 메서드에서는 `this.content().title.value`입니다. 텍스트 필드는 로케일을 따르도록 getter가 되며, 코드가 다시 할당하는 필드는 생성 시점 로케일의 텍스트를 유지합니다.
+
+### CI에서 검사
+
+`intlayer extract --check`는 모든 컴포넌트를 메모리에서 추출하며 아무것도 쓰지 않습니다. 텍스트가 사전에 없거나(빌드 시 추출), 컴포넌트에 추출할 텍스트가 남아 있으면(`compiler.saveComponents`) 종료 코드 1로 끝납니다.
+
+```bash packageManager="npm"
+npx intlayer extract --check
+```
+
+```bash packageManager="yarn"
+yarn intlayer extract --check
+```
+
+```bash packageManager="pnpm"
+pnpm intlayer extract --check
+```
+
+```bash packageManager="bun"
+bun x intlayer extract --check
 ```
 
 > 자세한 내용은 [CLI 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/index.md)

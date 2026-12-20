@@ -49,7 +49,8 @@ describe('loadConfigurationFile presets', () => {
         "import { sharedLocales } from './locales';",
         'export default {',
         "  internationalization: { locales: sharedLocales, defaultLocale: 'en' },",
-        "  editor: { enabled: true, applicationURL: 'https://shared.example' },",
+        "  auth: { applicationURL: 'https://shared.example' },",
+        '  editor: { enabled: true },',
         "  log: { mode: 'verbose' },",
         '};',
       ].join('\n')
@@ -57,7 +58,7 @@ describe('loadConfigurationFile presets', () => {
     const configPath = writeTypeScriptConfig('basic/app/intlayer.config.ts', {
       preset: '../shared/intlayer.config.ts',
       internationalization: { locales: ['en', 'de'] },
-      editor: { applicationURL: 'https://app.example' },
+      auth: { applicationURL: 'https://app.example' },
     });
 
     const { configuration, presetFilePaths } =
@@ -65,10 +66,39 @@ describe('loadConfigurationFile presets', () => {
 
     expect(configuration).toEqual({
       internationalization: { locales: ['en', 'de'], defaultLocale: 'en' },
-      editor: { enabled: true, applicationURL: 'https://app.example' },
+      auth: { applicationURL: 'https://app.example' },
+      editor: { enabled: true },
       log: { mode: 'verbose' },
     });
     expect(presetFilePaths).toEqual([presetPath]);
+  });
+
+  it('replaces the content rules of the preset', () => {
+    writeFixture('rules/package.json', '{}');
+    writeTypeScriptConfig('rules/preset.ts', {
+      content: { format: 'i18next', priority: 2 },
+    });
+    const configPath = writeTypeScriptConfig('rules/intlayer.config.ts', {
+      preset: './preset.ts',
+      content: { format: 'next-intl' },
+    });
+    const inheritingConfigPath = writeTypeScriptConfig('rules/inheriting.ts', {
+      preset: './preset.ts',
+    });
+
+    expect(loadConfigurationFile(configPath).configuration).toEqual({
+      content: [{ format: 'next-intl' }],
+    });
+    expect(loadConfigurationFile(inheritingConfigPath).configuration).toEqual({
+      content: [{ format: 'i18next', priority: 2 }],
+    });
+    expect(
+      getConfigurationAndFilePath({
+        baseDir: dirname(configPath),
+        override: { content: { format: 'icu', content: '/{{key}}.json' } },
+        cache: false,
+      }).configuration.content
+    ).toEqual([{ format: 'icu', content: '/{{key}}.json' }]);
   });
 
   it('loads JSON presets and absolute paths', () => {

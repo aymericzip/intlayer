@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 5
 title: "intlayer extract: استخراج النصوص من المكوّنات"
 description: تعلم كيفية استخراج السلاسل من مكوناتك إلى ملف .content بجانب المكون.
@@ -58,6 +58,10 @@ bun x intlayer extract
 
   > مثال: `npx intlayer extract --declaration-only`
 
+- **`--check`**: لا يكتب شيئًا، وينتهي برمز الخروج 1 عندما ينقص نص من قاموسه، أو يبقى في مكوّن مع `compiler.saveComponents`. مخصص لـ CI.
+
+  > مثال: `npx intlayer extract --check`
+
 **خيارات التكوين:**
 
 - **`--base-dir`**: تحديد الدليل الأساسي للمشروع.
@@ -65,10 +69,3 @@ bun x intlayer extract
 - **`--env-file`**: تحديد ملف بيئة مخصّص.
 - **`--verbose`**: تمكين التسجيل التفصيلي.
 - **`--ci`**: ينفّذ الأمر في كل مشروع Intlayer في الـ monorepo (أو في المشروع الحالي فقط عند التشغيل من مجلد مشروع). يمكن حقن بيانات اعتماد لكل مشروع عبر `INTLAYER_PROJECT_CREDENTIALS`، وهو كائن JSON يربط مسار كل مشروع بـ `{ "clientId", "clientSecret" }`.
-
-**الإضافات المطلوبة:**
-
-يعمل أمر extract دون الحاجة إلى إضافات على ملفات TypeScript / JSX. ومع ذلك، يتطلب تثبيت الإضافات التالية لمشاريع Vue و Svelte:
-
-- **`@intlayer/vue-compiler`**: لملفات Vue.
-- **`@intlayer/svelte-compiler`**: لملفات Svelte.

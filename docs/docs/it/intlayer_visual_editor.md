@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 8
 title: "Editor visuale di Intlayer: modifica i contenuti nel contesto"
 description: Scopri come utilizzare l’Editor Intlayer per gestire il tuo sito web multilingue. Segui i passi in questa documentazione online per configurare il tuo progetto in pochi minuti.
@@ -18,6 +18,9 @@ slugs:
   - editor
 youtubeVideo: https://www.youtube.com/watch?v=UDDTnirwi_4
 history:
+  - version: 9.12.1
+    date: 2026-12-18
+    changes: "Aggiunto init editor"
   - version: 5.5.10
     date: 2025-06-29
     changes: "Cronologia iniziale"
@@ -76,7 +79,9 @@ L'editor visivo in un'applicazione include due elementi:
 
 ## Installazione
 
-Una volta che Intlayer è configurato nel tuo progetto, installa semplicemente `intlayer-editor` come dipendenza di sviluppo:
+Una volta che Intlayer è configurato nel tuo progetto, esegui `npx intlayer init editor` per installare `intlayer-editor` e attivare l'editor nella tua configurazione.
+
+Oppure installa `intlayer-editor` manualmente come dipendenza di sviluppo:
 
 ```bash packageManager="npm"
 npm install intlayer-editor --save-dev
@@ -113,7 +118,7 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   // ... altre impostazioni di configurazione
-  editor: {
+  auth: {
     /**
      * Obbligatorio
      * L'URL dell'applicazione.
@@ -121,6 +126,8 @@ const config: IntlayerConfig = {
      * Esempio: 'http://localhost:3000'
      */
     applicationURL: process.env.INTLAYER_APPLICATION_URL,
+  },
+  editor: {
     /**
      * Opzionale
      * Di default è `true`. Se `false`, l'editor è inattivo e non può essere accessibile.
@@ -138,7 +145,7 @@ const config: IntlayerConfig = {
      * Di default è "http://localhost:8000"
      * L'URL del server dell'editor.
      */
-    editorURL: process.env.INTLAYER_EDITOR_URL,
+    url: process.env.INTLAYER_EDITOR_URL,
   },
 };
 
@@ -165,7 +172,7 @@ export default config;
    pnpm intlayer-editor start
    ```
 
-   > **Nota che dovresti eseguire la tua applicazione in parallelo.** L'URL dell'applicazione dovrebbe corrispondere a quello impostato nella configurazione dell'editor (`applicationURL`).
+   > **Nota che dovresti eseguire la tua applicazione in parallelo.** L'URL dell'applicazione dovrebbe corrispondere a quello impostato nella configurazione (`auth.applicationURL`).
 
 > **Nota il comando è riesportato dal package `intlayer`. Puoi usare `npx intlayer editor start` invece.**
 
@@ -219,7 +226,7 @@ Se riscontri problemi con l'editor visivo, controlla quanto segue:
 
 - La configurazione [`editor`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/configuration.md#editor-configuration) è correttamente impostata nel file di configurazione di Intlayer.
   - Campi obbligatori:
-    - L'URL dell'applicazione dovrebbe corrispondere a quello impostato nella configurazione dell'editor (`applicationURL`).
+    - L'URL dell'applicazione dovrebbe corrispondere a quello impostato nella configurazione (`auth.applicationURL`).
 
 - L'editor visuale utilizza un iframe per visualizzare il tuo sito web. Assicurati che la Content Security Policy (CSP) del tuo sito consenta l'URL del CMS come `frame-ancestors` (`http://localhost:8000` per impostazione predefinita). Controlla la console dell'editor per eventuali errori.
 
@@ -300,7 +307,9 @@ Sì, è l'intento. La modifica finisce nel file di dichiarazione dei contenuti n
 </Question>
 <Question title="L'editor mostra una pagina bianca o si rifiuta di caricare il mio sito. Cosa dovrei controllare?">
 
-L'editor mostra la tua applicazione in un iframe, quindi la tua Content Security Policy deve permettere l'origine dell'editor come `frame-ancestors`, che è `http://localhost:8000` per impostazione predefinita. Verifica anche che l'`applicationURL` nella configurazione del tuo editor corrisponda all'URL da cui la tua app viene effettivamente servita. La console dell'editor segnala entrambi i problemi.
+L'editor mostra la tua applicazione in un iframe, quindi la tua Content Security Policy deve permettere l'origine dell'editor come `frame-ancestors`, che è `http://localhost:8000` per impostazione predefinita. Verifica anche che l'`auth.applicationURL` nella configurazione del tuo editor corrisponda all'URL da cui la tua app viene effettivamente servita. La console dell'editor segnala entrambi i problemi.
+
+La tua applicazione ha bisogno anche del pacchetto `@intlayer/editor` per comunicare con l'editor. È una dipendenza opzionale dei pacchetti dei framework (`react-intlayer`, `vue-intlayer`…), installata per impostazione predefinita. Se installi senza le dipendenze opzionali (ad es. `npm install --omit=optional`), aggiungilo tu stesso: `npm install @intlayer/editor`.
 
 </Question>
 <Question title="Posso usare l'editor visivo in produzione?">

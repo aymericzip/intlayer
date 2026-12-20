@@ -1,4 +1,3 @@
-import { Button } from '@intlayer/design-system/button';
 import {
   App_Dashboard,
   App_Dashboard_Collections_Path,
@@ -12,7 +11,6 @@ import {
   Website_Domain,
 } from '@intlayer/design-system/routes';
 import { buildBreadcrumbsJsonLd } from '@intlayer/design-system/structured-data';
-import { TabSelector } from '@intlayer/design-system/tab-selector';
 import { cn } from '@intlayer/design-system/utils';
 import { createFileRoute, Outlet, useLocation } from '@tanstack/react-router';
 import { getIntlayer, getLocalizedUrl, getPathWithoutLocale } from 'intlayer';
@@ -22,6 +20,7 @@ import { useIntlayer } from 'react-intlayer';
 import { AuthenticationBarrier } from '#components/Auth/AuthenticationBarrier/AuthenticationBarrier';
 import { EditorConfigurationProvider } from '#components/Dashboard/ContentDashboard/ConfigurationProvider.tsx';
 import { DashboardContentLayout } from '#components/Dashboard/DashboardContentLayout';
+import { DashboardTabs } from '#components/Dashboard/DashboardTabs';
 import { Editor } from '#components/Dashboard/Editor';
 import { DictionaryLoaderDashboard } from '#components/Dashboard/Editor/DictionaryLoaderDashboard';
 import { DictionaryLoaderRoute } from '#components/Dashboard/Editor/DictionaryLoaderRoute';
@@ -98,9 +97,13 @@ function EditorLayout() {
   const { showCollections, showVariants, showTags } =
     useDynamicDictionarySections();
 
-  const isEditorActive = getPathWithoutLocale(pathname).startsWith(
-    App_Dashboard_Editor_Path
-  );
+  const pathWithoutLocale = getPathWithoutLocale(pathname);
+
+  /** Whether the current page belongs to the given section. */
+  const isSectionActive = (sectionPath: string) =>
+    pathWithoutLocale.startsWith(sectionPath);
+
+  const isEditorActive = isSectionActive(App_Dashboard_Editor_Path);
 
   // We want to keep the editor alive once it has been mounted
   const [isEditorInitialized, setIsEditorInitialized] =
@@ -128,7 +131,7 @@ function EditorLayout() {
       value: App_Dashboard_Dictionaries_Path,
       icon: Book,
     },
-    ...(showCollections
+    ...(showCollections || isSectionActive(App_Dashboard_Collections_Path)
       ? [
           {
             label: tabLabels.collections,
@@ -137,7 +140,7 @@ function EditorLayout() {
           },
         ]
       : []),
-    ...(showVariants
+    ...(showVariants || isSectionActive(App_Dashboard_Variants_Path)
       ? [
           {
             label: tabLabels.variants,
@@ -146,7 +149,7 @@ function EditorLayout() {
           },
         ]
       : []),
-    ...(showTags
+    ...(showTags || isSectionActive(App_Dashboard_Tags_Path)
       ? [
           {
             label: tabLabels.tags,
@@ -186,29 +189,11 @@ function EditorLayout() {
       locale={locale}
     >
       <DashboardContentLayout title={dynamicTitle}>
-        <div className="flex w-full overflow-auto py-3 pe-3">
-          <TabSelector
-            className="ms-auto w-auto"
-            selectedChoice={currentTabValue}
-            tabs={tabItems.map(({ label, value, icon }) => (
-              <Button
-                key={value}
-                label={label.value}
-                Icon={icon}
-                variant="link"
-                color="text"
-                onClick={() => navigate({ to: value })}
-                type="button"
-                className="text-text"
-              >
-                {label}
-              </Button>
-            ))}
-            hoverable
-            color="text"
-            orientation="horizontal"
-          />
-        </div>
+        <DashboardTabs
+          tabs={tabItems}
+          selected={currentTabValue}
+          onSelect={(to) => navigate({ to })}
+        />
         <EditorConfigurationProvider>
           <DictionaryLoaderRoute />
           {isEditorInitialized && (

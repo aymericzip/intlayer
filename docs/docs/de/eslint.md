@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-11-22
+updatedAt: 2026-12-19
 priority: 6
 title: ESLint Plugin | Linting-Regeln für Intlayer
 description: "Finden Sie fest codierte Texte, dynamische Aufrufe, die der Intlayer-Compiler nicht optimieren kann, und ungenutzte Inhalte mit eslint-plugin-intlayer, für ESLint und oxlint."
@@ -8,6 +8,7 @@ keywords:
   - Intlayer
   - ESLint
   - oxlint
+  - bun lint
   - Linting
   - i18n
   - Internationalisierung
@@ -23,6 +24,9 @@ slugs:
   - doc
   - eslint
 history:
+  - version: 10.0.0
+    date: 2026-12-18
+    changes: "no-dynamic-field-access meldet verschachtelte Felder und schlägt select() vor"
   - version: 9.8.5
     date: 2026-11-22
     changes: "Regel no-node-as-string hinzugefügt"
@@ -61,11 +65,11 @@ yarn add --dev eslint-plugin-intlayer
 bun add --dev eslint-plugin-intlayer
 ```
 
-Erfordert ESLint 9 oder höher (Flat Config). ESLint 10 wird unterstützt.
+Erfordert ESLint 9 oder höher (Flat Config). ESLint 10 wird unterstützt. `bun lint` erfordert Bun 1.5 oder höher.
 
 ## Verwendung
 
-Das Plugin funktioniert sowohl in ESLint als auch in [oxlint](https://oxc.rs), dieselben Regeln, dieselben Optionen.
+Das Plugin funktioniert in ESLint, [oxlint](https://oxc.rs) und [`bun lint`](https://bun.com/docs/lint), dieselben Regeln, dieselben Optionen.
 
 <Tabs defaultTab="eslint">
   <Tab label="ESLint" value="eslint">
@@ -113,7 +117,35 @@ export default [
 
 Zwei Hinweise: Die JS-Plugin-Unterstützung von oxlint befindet sich noch im Alpha-Stadium und oxlint unterstützt keine benutzerdefinierten Parser, `.vue`-, `.svelte`-, `.astro`-Dateien und Angular-Templates werden dort daher nicht geprüft. Führen Sie oxlint für Ihre JS/TS/JSX-Dateien aus und behalten Sie ESLint für den Rest bei.
 
-`no-unused-content` wird oben absichtlich weggelassen: Die Regel benötigt das Arbeitsverzeichnis und den Pfad der geprüften Datei aus dem Regelkontext, was die Alpha-Bridge für JS-Plugins nicht garantiert. Führen Sie diese Regel unter ESLint aus.
+`no-unused-content` wird oben absichtlich weggelassen: Die Regel benötigt das Arbeitsverzeichnis und den Pfad der geprüften Datei aus dem Regelkontext, was die Alpha-Bridge für JS-Plugins nicht garantiert. Führen Sie diese Regel unter ESLint oder `bun lint` aus.
+
+  </Tab>
+  <Tab label="bun lint" value="bun">
+
+`bun lint` liest dieselbe `.oxlintrc.json` wie oxlint. Alle Regeln laufen dort, auch `no-unused-content`:
+
+```json fileName=".oxlintrc.json"
+{
+  "jsPlugins": ["eslint-plugin-intlayer"],
+  "rules": {
+    "intlayer/no-raw-text": "warn",
+    "intlayer/static-dictionary-key": "error",
+    "intlayer/no-dynamic-field-access": "error",
+    "intlayer/enforce-adapter-import": "warn",
+    "intlayer/no-node-as-string": "warn",
+    "intlayer/no-unused-content": "warn"
+  }
+}
+```
+
+```bash
+bun lint
+bun lint --fix
+```
+
+Wenn Ihr Projekt bereits eine `eslint.config.mjs` hat, führt `bun lint` sie unverändert aus, Parser eingeschlossen. Dateien, die ein eigener Parser liest (`.vue` mit `vue-eslint-parser`, …), werden also ebenfalls geprüft. Siehe [Frameworks](#frameworks). Existieren beide Dateien, wählen Sie mit `--flavor=eslint` oder `--flavor=oxlint` eine aus.
+
+Hat die `package.json` ein `lint`-Script, führt `bun lint` stattdessen dieses Script aus. Setzen Sie das Script auf `bun lint` oder übergeben Sie `--no-script`.
 
   </Tab>
 </Tabs>
@@ -204,12 +236,16 @@ Dies gilt für `useIntlayer`, `getIntlayer` und jeden Kompatibilitätsadapter (`
 
 Erfordert, dass das Feld, das Sie aus einem Wörterbuch lesen, statisch bekannt ist.
 
-Der Compiler entfernt Felder, deren Verwendung er nicht erkennen kann. Ein berechneter Zugriff ist für ihn unsichtbar, sodass der Lesezugriff zur Laufzeit `undefined` zurückgeben kann.
+Der Compiler kann nicht erkennen, welchen Schlüssel ein berechneter Zugriff liest. Er behält daher den gesamten Zweig im Bundle und minifiziert dessen Schlüssel nicht. Der Zugriff wird in jeder Tiefe gemeldet.
 
 ```typescript
 // ✗ Gemeldet
 const content = useIntlayer("home");
 content[fieldName];
+content.actions[transition].value;
+
+const { actions } = useIntlayer("home");
+actions[transition].value;
 
 const t = useTranslations("home");
 t(messageKey);
@@ -218,7 +254,26 @@ t(messageKey);
 content.title;
 content["title"];
 content.items[0];
+actions(transition).value; // `actions` mit select() deklariert
 t("hero.title");
+```
+
+Um Inhalte anhand eines Laufzeitwerts zu lesen, deklarieren Sie das Feld mit [`select()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/dictionary/select.md) und rufen Sie es auf:
+
+```typescript fileName="home.content.ts"
+import { select, t, type Dictionary } from "intlayer";
+
+const homeContent = {
+  key: "home",
+  content: {
+    actions: select({
+      start: t({ en: "Start", fr: "Lancer" }),
+      pause: t({ en: "Pause", fr: "Mettre en pause" }),
+    }),
+  },
+} satisfies Dictionary;
+
+export default homeContent;
 ```
 
 ### `no-node-as-string`
@@ -279,7 +334,7 @@ export default {
 };
 ```
 
-Im Gegensatz zu den anderen Regeln kann diese Regel nicht allein anhand der geprüften Datei entscheiden, ein Feld ist nur relativ zum gesamten Projekt ungenutzt. Bei der ersten Inhaltsdeklaration eines Lint-Laufs lädt sie Ihre Intlayer-Konfiguration, durchsucht die Quelldateien gemäß Konfiguration (`build.traversePattern`, `compiler.transformPattern`) und führt dieselbe Nutzungsanalyse aus, die auch `@intlayer/lsp` und das Durchstreichen von „ungenutzt“ in der VS Code-Erweiterung antreibt. Das Ergebnis wird für `cacheTtl` Millisekunden zwischengespeichert, sodass der Scan einmal pro Durchlauf und nicht für jede Datei ausgeführt wird.
+Anders als die übrigen Regeln kann diese nicht allein anhand der vorliegenden Datei antworten: Ein Feld ist nur im Verhältnis zum gesamten Projekt ungenutzt. Bei der ersten Inhaltsdeklaration eines Lint-Laufs lädt sie Ihre Intlayer-Konfiguration, durchsucht die darin deklarierten Quelldateien (`build.traversePattern`, die `code`-Globs der Inhaltsregeln) und führt denselben Nutzungsanalysator aus, der auch `@intlayer/lsp` und die Durchstreichung "unused" in der VS-Code-Erweiterung antreibt. Das Ergebnis wird für `cacheTtl` Millisekunden gecacht, der Scan läuft also einmal pro Lauf statt einmal pro Datei.
 
 **Optionen**
 

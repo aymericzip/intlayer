@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 5
 title: "intlayer configuration: yapılandırmayı alın ve gönderin"
 description: "Intlayer CLI ile çözümlenmiş yapılandırmanızı görüntüleyin ve Intlayer CMS'e gönderin; panel ile projeniz senkron kalsın."
@@ -15,6 +15,13 @@ slugs:
   - concept
   - cli
   - configuration
+history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "`configuration migrate` içinde `content`, `compiler`, `dictionary.fill` ve sync eklentilerini içerik kurallarına dönüştürme ve `configuration explain` ekleme"
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "`configuration migrate` komutu eklendi"
 author: aymericzip
 ---
 
@@ -89,3 +96,82 @@ bun x intlayer configuration push
 - **`--ci`**: Komutu monorepo'nun her Intlayer projesinde çalıştırır (bir proje dizininden çalıştırıldığında yalnızca mevcut projede). Proje başına kimlik bilgileri, proje yolunu `{ "clientId", "clientSecret" }` ile eşleyen bir JSON nesnesi olan `INTLAYER_PROJECT_CREDENTIALS` aracılığıyla eklenebilir.
 
 Yapılandırmayı göndererek, projeniz Intlayer CMS ile tamamen entegre olur ve ekipler arasında sorunsuz sözlük yönetimi sağlar.
+
+## Yapılandırmayı Taşı
+
+`configuration migrate` komutu, yapılandırma dosyanızdaki v9 anahtarlarını v10'daki yerlerine taşır. Dosyayı yerinde düzenler ve `process.env` referansları ile yorumlar dahil her değeri yazıldığı gibi korur. TypeScript, JavaScript ve JSON (`.json`, `.jsonc`, `.json5`, `.intlayerrc`) dosyalarını okur ve projedeki workspace'lerin dosyalarını da taşır.
+
+v9'dan yükseltiyorsanız bunun yerine `npx intlayer@latest upgrade` çalıştırın: paketleri yükseltir, ardından bu migration'ı çalıştırır.
+
+- `editor` anahtarları `auth`, `cms` ve `liveSync`'e taşınır.
+- `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix` ve `dictionary.fill` [içerik kurallarına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) dönüşür. `content.codeDir`, `excludedPath`, `watch` ve `formatCommand` `build`'e taşınır.
+- `syncJSON`, `syncPO`, `loadJSON` ve `loadPO` eklentileri içerik kurallarına dönüşür, import'ları silinir ve kaldırılması gereken paketler listelenir. `next-intl`, `react-intl` veya `lingui`'den yalnızca biri kuruluysa `format: 'icu'` ona dönüşür.
+- Runtime'da hesaplanan bir `contentDir` gibi dönüştürülemeyen şeyler yerinde kalır ve nedeniyle birlikte raporlanır.
+
+`content` içermeyen bir yapılandırmaya ekleme yapılmaz: varsayılan olarak tüm `.content.*` dosyaları okunur. Komutu yeniden çalıştırmak hiçbir şeyi değiştirmez.
+
+```bash packageManager="npm"
+npx intlayer configuration migrate
+```
+
+```bash packageManager="yarn"
+yarn intlayer configuration migrate
+```
+
+```bash packageManager="pnpm"
+pnpm intlayer configuration migrate
+```
+
+```bash packageManager="bun"
+bun x intlayer configuration migrate
+```
+
+## Takma İsimler:
+
+- `npx intlayer config migrate`
+- `npx intlayer conf migrate`
+
+## Argümanlar:
+
+- **`--file`**: Taşınacak yapılandırma dosyası, temel dizine göre, örneğin bir preset (varsayılan: projenin ve workspace'lerinin yapılandırma dosyası).
+- **`--dry-run`**: Dosyayı yazmadan değişiklikleri listeler.
+- **`--base-dir`**: Proje için temel dizini belirtin.
+
+## Bir dosyayı açıklama
+
+`configuration explain` komutu, bir bileşene veya içerik dosyasına hangi [içerik kuralının](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) uygulandığını, hangi kuralların neden elendiğini ve içeriğinin nereye gittiğini gösterir. Kurallar sıraya göre değil kesinliğe göre seçilir: iki kural çakıştığında kullanın.
+
+```bash packageManager="npm"
+npx intlayer configuration explain src/pages/home/Hero.tsx
+```
+
+```bash packageManager="yarn"
+yarn intlayer configuration explain src/pages/home/Hero.tsx
+```
+
+```bash packageManager="pnpm"
+pnpm intlayer configuration explain src/pages/home/Hero.tsx
+```
+
+```bash packageManager="bun"
+bun x intlayer configuration explain src/pages/home/Hero.tsx
+```
+
+```text
+src/pages/home/Hero.tsx (component)
+Rules:
+  ✓ content[1]: src/pages/home/**/*.tsx
+  - content[0]: src/**/*.tsx (daha az kesin)
+  - yedek kural: **/* (yedek kural en son uygulanır)
+Dictionary key: hero
+Content written to:
+  locales/en/home.json (en)
+  locales/fr/home.json (fr)
+```
+
+Bir mesaj dosyası için kuralını, mesaj sözdizimini ve her üst düzey anahtarın bir sözlük olup olmadığını yazdırır.
+
+## Argümanlar:
+
+- **`<file>`**: Bir bileşen veya içerik dosyası, temel dizine göre.
+- **`--base-dir`**: Proje için temel dizini belirtin.

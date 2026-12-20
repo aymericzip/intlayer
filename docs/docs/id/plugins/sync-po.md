@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-10
-updatedAt: 2026-09-27
+updatedAt: 2026-12-20
 priority: 6
 title: "Plugin Sync PO: file Gettext dengan Intlayer"
 description: Sinkronkan kamus Intlayer dengan file Gettext PO. Pertahankan i18n Anda yang sudah ada sambil menggunakan Intlayer untuk mengelola, menerjemahkan, dan menguji pesan Anda.
@@ -16,6 +16,9 @@ slugs:
   - sync-po
 youtubeVideo: https://www.youtube.com/watch?v=MpGMxniDHNg
 history:
+  - version: 10.0.0
+    date: 2026-12-20
+    changes: "Plugin dinyatakan deprecated demi aturan konten"
   - version: 8.9.4
     date: 2026-05-10
     changes: "Dokumentasi awal plugin Sync PO"
@@ -23,6 +26,20 @@ author: aymericzip
 ---
 
 # Sync PO (jembatan i18n) - Sync PO dengan dukungan ICU / i18next
+
+> **Deprecated di v10, akan dihapus di v11.** Deklarasikan file PO Anda dengan [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md) sebagai gantinya: tanpa paket tambahan, file yang sama. `npx intlayer config migrate` mengonversi plugin Anda.
+>
+> ```ts
+> // v9
+> plugins: [syncPO({ source: ({ locale }) => `./locales/${locale}.po` })],
+>
+> // v10
+> content: { content: ({ locale }) => `/locales/${locale}.po` }, // format: "lingui" untuk proyek Lingui
+> ```
+>
+> `loadPO` menjadi aturan dengan `readOnly: true`, dan opsi `location` menjadi `name`.
+>
+> Plugin tetap berfungsi di v10 seperti dijelaskan di bawah, dengan peringatan. Pertahankan untuk saat ini jika aplikasi Anda membaca file PO sendiri dan memerlukan kunci yang hanya dideklarasikan di file `.content`: aturan konten tidak menyalinnya.
 
 Gunakan Intlayer sebagai tambahan untuk stack i18n Anda yang sudah ada. Plugin ini menjaga pesan Gettext PO Anda tetap sinkron dengan kamus Intlayer sehingga Anda dapat:
 

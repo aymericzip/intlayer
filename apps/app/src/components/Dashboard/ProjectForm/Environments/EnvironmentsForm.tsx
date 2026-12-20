@@ -20,6 +20,7 @@ import { Tag } from '@intlayer/design-system/tag';
 import { ArrowRight, Layers, Plus, Trash2 } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { ConfirmModal } from '#components/ConfirmModal/ConfirmModal';
 
 const PRODUCTION_SENTINEL_ID = 'production';
 
@@ -97,12 +98,20 @@ export const EnvironmentsForm: FC = () => {
   const [newEnvironmentName, setNewEnvironmentName] = useState('');
   const [showAddForm, setShowAddForm] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
+  const [environmentToDelete, setEnvironmentToDelete] =
+    useState<EnvironmentEntry | null>(null);
   const [migrateModal, setMigrateModal] = useState<MigrateModalState>(null);
   const [migrateStrategy, setMigrateStrategy] = useState<
     'overwrite' | 'fill-missing'
   >('fill-missing');
   const [migrateContent, setMigrateContent] = useState(true);
   const [migrateConfiguration, setMigrateConfiguration] = useState(false);
+  const [migrateDatabase, setMigrateDatabase] = useState(false);
+  // Copying tables and records needs both permissions (spec §10.2.2)
+  const canMigrateDatabase =
+    (session?.permissions?.includes('databaseSchema:write') &&
+      session.permissions.includes('databaseRecord:write')) ??
+    false;
 
   const handleSelectEntry = (entry: EnvironmentEntry) => {
     if (entry.id === activeEntryId || isSelecting) return;
@@ -111,6 +120,14 @@ export const EnvironmentsForm: FC = () => {
     } else {
       selectEnvironment(entry.id);
     }
+  };
+
+  const handleDeleteEnvironment = () => {
+    if (!environmentToDelete) return;
+
+    deleteEnvironment(environmentToDelete.id, {
+      onSettled: () => setEnvironmentToDelete(null),
+    });
   };
 
   const handleAddEnvironment = () => {
@@ -155,6 +172,7 @@ export const EnvironmentsForm: FC = () => {
         strategy: migrateStrategy,
         migrateContent,
         migrateConfiguration,
+        migrateDatabase: canMigrateDatabase && migrateDatabase,
       },
       { onSuccess: handleCloseMigrateModal }
     );
@@ -224,8 +242,7 @@ export const EnvironmentsForm: FC = () => {
                   size="icon-sm"
                   Icon={Trash2}
                   label={content.deleteName({ name: entry.name })}
-                  onClick={() => deleteEnvironment(entry.id)}
-                  isLoading={isDeleting}
+                  onClick={() => setEnvironmentToDelete(entry)}
                   disabled={!isProjectAdmin || isDeleting}
                 />
               )}
@@ -233,6 +250,19 @@ export const EnvironmentsForm: FC = () => {
           );
         })}
       </div>
+
+      <ConfirmModal
+        isOpen={environmentToDelete !== null}
+        onClose={() => setEnvironmentToDelete(null)}
+        onConfirm={handleDeleteEnvironment}
+        title={content.deleteName({ name: environmentToDelete?.name ?? '' })}
+        description={content.deleteDescription}
+        confirmLabel={
+          content.deleteName({ name: environmentToDelete?.name ?? '' }).value
+        }
+        isDestructive
+        isLoading={isDeleting}
+      />
 
       {showAddForm && (
         <div className="flex flex-col gap-2">
@@ -329,6 +359,7 @@ export const EnvironmentsForm: FC = () => {
         padding="md"
         border
         borderColor="neutral"
+        roundedSize="2xl"
       >
         <div className="flex flex-col gap-4">
           <div className="flex items-center justify-between gap-3">
@@ -420,6 +451,18 @@ export const EnvironmentsForm: FC = () => {
               />
               {content.configuration}
             </label>
+            {canMigrateDatabase && (
+              <label className="flex cursor-pointer items-center gap-2 text-sm">
+                <Checkbox
+                  type="checkbox"
+                  name="migrate-database"
+                  checked={migrateDatabase}
+                  onChange={(e) => setMigrateDatabase(e.target.checked)}
+                  className="accent-text"
+                />
+                {content.databaseContent}
+              </label>
+            )}
           </div>
 
           {migrateModal?.targetId && (
@@ -476,7 +519,11 @@ export const EnvironmentsForm: FC = () => {
               label={content.runMigration.value}
               onClick={handleMigrate}
               isLoading={isMigrating}
-              disabled={!migrateModal?.sourceId || !migrateModal?.targetId}
+              disabled={
+                !migrateModal?.sourceId ||
+                !migrateModal?.targetId ||
+                !(migrateContent || migrateConfiguration || migrateDatabase)
+              }
               Icon={ArrowRight}
             >
               {content.migrateModal.title}

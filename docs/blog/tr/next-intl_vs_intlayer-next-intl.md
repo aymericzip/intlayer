@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-09-22
+updatedAt: 2026-12-19
 priority: 8
 title: "next-intl vs @intlayer/next-intl: Aynı API, Farklı Bundle"
 description: "Bir Next.js uygulaması next-intl import'larını korur, @intlayer/next-intl adaptörüyle sunulur. Bundle boyutu, sızıntı, bileşen boyutu ve hydration ölçüldü."
@@ -48,7 +48,7 @@ Bu makale, aynı Next.js uygulamasında ikisini karşılaştırır: bir kez `nex
 Üç mekanizma bunu çalışır hale getirir:
 
 1. **Import aliasing.** `createNextIntlPlugin()` from `@intlayer/next-intl/plugin` wraps `withIntlayer` ve Webpack / Turbopack aliases ekler, böylece `next-intl`, `next-intl/server`, `next-intl/navigation` ve `next-intl/middleware` `@intlayer/next-intl` olarak çözümlenir. Codebase'nizdeki hiçbir import yeniden adlandırılmaz.
-2. **JSON as source of truth.** `syncJSON` plugin mevcut `messages/{locale}.json` dosyalarınızı okur, üst düzey anahtarlarını namespace başına bir dictionary'ye böler ve CLI veya CMS bunları güncellediğinde çevirileri aynı dosyalara geri yazar. Çevirmenlerinizin iş akışı değişmeden kalır.
+2. **Doğruluk kaynağı olarak JSON.** Bir içerik kuralı mevcut `messages/{locale}.json` dosyalarınızı okur, üst düzey anahtarları namespace başına sözlüklere böler ve CLI ya da CMS çevirileri güncellediğinde bunları aynı dosyalara geri yazar. Çevirmenlerinizin workflow'u değişmez.
 3. **Call-site binding.** Intlayer optimize pass (Babel veya SWC), `useTranslations("about")` çağrısını `about` dictionary'sini doğrudan alan bir çağrıya dönüştürür. Component artık global bir message tree'ye erişmez; kendi içeriğine erişir.
 
 ```tsx fileName="app/[locale]/about/page.tsx"
@@ -206,11 +206,11 @@ Bileşende hiçbir şey değişmedi, bu nedenle kazançlar tamamen `useTranslati
         └── about/page.tsx            # useTranslations("about")
 ```
 
-**`@intlayer/next-intl` ile**, binding dictionary'dir. `syncJSON` `messages/en.json` dosyasını top-level key başına bir dictionary'ye dönüştürür; compiler hangi component'in `useTranslations("about")` çağırdığını çözer ve bunu `about` olarak direkt olarak aktif locale'de verir, bundler'ın izleyebileceği ve bölebileceği bir import olarak.
+**`@intlayer/next-intl` ile** binding sözlüğün kendisidir. İçerik kuralı `messages/en.json` dosyasını her üst düzey anahtar için bir sözlüğe dönüştürür; compiler hangi bileşenin `useTranslations("about")` çağırdığını belirler ve `about`'u etkin locale'de, bundler'ın izleyip bölebileceği bir import olarak doğrudan ona verir.
 
 ```bash
 .
-├── intlayer.config.ts                # syncJSON({ source: ({ locale }) => `./messages/${locale}.json` })
+├── intlayer.config.ts                # content: { format: "next-intl" }
 ├── messages
 │   ├── en.json                       # değişmez, hala kaynak dokuman
 │   └── fr.json
@@ -245,14 +245,13 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-Komut `next-intl` ürününü algılar ve `intlayer`, `next-intlayer`, `@intlayer/next-intl` ve `@intlayer/sync-json-plugin` paketlerini kurar. `next-intl` paketini yüklü tutun: bu paket, adapter'ın bir peer dependency'sidir ve türleri sağlar.
+Komut `next-intl`'i algılar ve `intlayer`, `next-intlayer` ve `@intlayer/next-intl`'i kurar. `next-intl`'i kurulu bırakın: adaptörün peer dependency'sidir ve tipleri sağlar.
 
 </Step>
 <Step number={2} title="Intlayer'ı mesajlarınıza yönlendirin">
 
 ```ts fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
@@ -263,13 +262,12 @@ const config: IntlayerConfig = {
     // "static" her dili paketler; "dynamic" etkin olanı talep üzerine yükler
     importMode: "dynamic",
   },
-  plugins: [
-    syncJSON({
+  content: [
+    {
       // ICU yer tutucu: {name}, {count, plural, one {# item} other {# items}}
-      format: "icu",
-      source: ({ locale }) => `./messages/${locale}.json`,
-      location: "messages",
-    }),
+      format: "next-intl",
+      content: ({ locale }) => `./messages/${locale}.json`,
+    },
   ],
 };
 

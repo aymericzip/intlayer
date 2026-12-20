@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-03
-updatedAt: 2026-11-22
+updatedAt: 2026-12-19
 priority: 6
 title: תוסף Prettier x Oxfmt | מיון תרגומי Intlayer ותיקון .value
 description: "מיינו את ה-locales של t(), plural(), enu() ו-select() בהצהרות התוכן, והוסיפו .value היכן שתוכן משמש כמחרוזת כדי שהטיפוסים יישארו תקינים עם העורך הוויזואלי. עובד עם Prettier ו-oxfmt."
@@ -8,6 +8,7 @@ keywords:
   - Intlayer
   - Prettier
   - oxfmt
+  - bun fmt
   - עיצוב קוד
   - מיון תרגומים
   - מיון לוקאלים
@@ -98,11 +99,22 @@ bun add --dev prettier prettier-plugin-intlayer
 נדרש Prettier בגרסה 3 ומעלה. `intlayer init` מגדיר את התוסף רק בפרויקטים שכבר משתמשים ב-Prettier, לכן הגדירו אותו ידנית כפי שמוצג למטה.
 
   </Tab>
+  <Tab label="bun fmt" value="bun">
+
+גם `bun fmt` לא יכול לטעון תוספי Prettier, ולכן המיון רץ דרך Prettier. התקינו את Prettier לצד Bun. הוא משמש רק למיון הצהרות התוכן שלכם; `bun fmt` ממשיך לעצב את הפרויקט.
+
+```bash
+bun add --dev prettier prettier-plugin-intlayer
+```
+
+`bun fmt` דורש Bun 1.5 ומעלה.
+
+  </Tab>
 </Tabs>
 
 ## שימוש
 
-התוסף עובד עם Prettier ועם [oxfmt](https://oxc.rs/docs/guide/usage/formatter).
+התוסף עובד עם Prettier ועם [oxfmt](https://oxc.rs/docs/guide/usage/formatter) ו-[`bun fmt`](https://bun.com/docs/format).
 
 <Tabs defaultTab="prettier">
   <Tab label="Prettier" value="prettier">
@@ -162,6 +174,32 @@ bun add --dev prettier prettier-plugin-intlayer
 
 ```bash
 npm run format && git diff --exit-code
+```
+
+  </Tab>
+  <Tab label="bun fmt" value="bun">
+
+סקריפט העיצוב מריץ את Prettier עם התוסף, ואחר כך `bun fmt` על כל הפרויקט:
+
+```json fileName="package.json"
+{
+  "scripts": {
+    "format": "prettier --plugin=prettier-plugin-intlayer --write \"**/*.content.{ts,tsx,js,jsx,mjs,cjs,json}\" \"src/**/*.{ts,tsx,js,jsx}\" && bun fmt"
+  }
+}
+```
+
+העבירו את התוסף עם `--plugin` במקום להגדיר אותו ב-`.prettierrc.json`. בלי `.oxfmtrc.json`, `bun fmt` קורא את תצורת ה-Prettier שלכם, ומסרב לעצב קבצים כשהתצורה הזו מפרטת תוסף שהוא לא כולל.
+
+שמרו על הסדר הזה. `bun fmt` מחליף את העיצוב של Prettier בעיצוב שלו, אך לעולם לא משנה את סדר מפתחות האובייקטים, ולכן הסדר הממוין נשמר.
+
+להגדרה הזו יש כמה מגבלות:
+
+- **עיצוב בשמירה.** עורך שמעצב עם `bun fmt` לא מריץ את התוסף. הריצו במקום זאת את הסקריפט `format`.
+- **מצב check.** אל תשתמשו ב-`prettier --check` על קבצים ש-`bun fmt` עיצב: העיצובים שונים, ולכן הוא ידווח על כל קובץ. כדי לבדוק את הסדר ב-CI, הריצו את הסקריפט `format` והכשילו את ה-job אם יש שינויים:
+
+```bash
+bun run format && git diff --exit-code
 ```
 
   </Tab>

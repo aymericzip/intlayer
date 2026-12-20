@@ -65,6 +65,9 @@
       "codeberg": [
         "./dist/types/getIntlayerAPI/codeberg.d.ts"
       ],
+      "database": [
+        "./dist/types/getIntlayerAPI/database.d.ts"
+      ],
       "asset": [
         "./dist/types/getIntlayerAPI/asset.d.ts"
       ],
@@ -109,6 +112,12 @@
       ],
       "stripe": [
         "./dist/types/getIntlayerAPI/stripe.d.ts"
+      ],
+      "flag": [
+        "./dist/types/getIntlayerAPI/flag.d.ts"
+      ],
+      "experiment": [
+        "./dist/types/getIntlayerAPI/experiment.d.ts"
       ],
       "tag": [
         "./dist/types/getIntlayerAPI/tag.d.ts"
@@ -177,6 +186,11 @@
       "types": "./dist/types/getIntlayerAPI/codeberg.d.ts",
       "require": "./dist/cjs/getIntlayerAPI/codeberg.cjs",
       "import": "./dist/esm/getIntlayerAPI/codeberg.mjs"
+    },
+    "./database": {
+      "types": "./dist/types/getIntlayerAPI/database.d.ts",
+      "require": "./dist/cjs/getIntlayerAPI/database.cjs",
+      "import": "./dist/esm/getIntlayerAPI/database.mjs"
     },
     "./cms": {
       "types": "./dist/types/cms/index.d.ts",
@@ -247,6 +261,16 @@
       "types": "./dist/types/getIntlayerAPI/stripe.d.ts",
       "require": "./dist/cjs/getIntlayerAPI/stripe.cjs",
       "import": "./dist/esm/getIntlayerAPI/stripe.mjs"
+    },
+    "./flag": {
+      "types": "./dist/types/getIntlayerAPI/flag.d.ts",
+      "require": "./dist/cjs/getIntlayerAPI/flag.cjs",
+      "import": "./dist/esm/getIntlayerAPI/flag.mjs"
+    },
+    "./experiment": {
+      "types": "./dist/types/getIntlayerAPI/experiment.d.ts",
+      "require": "./dist/cjs/getIntlayerAPI/experiment.cjs",
+      "import": "./dist/esm/getIntlayerAPI/experiment.mjs"
     },
     "./tag": {
       "types": "./dist/types/getIntlayerAPI/tag.d.ts",

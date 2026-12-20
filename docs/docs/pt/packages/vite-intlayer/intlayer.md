@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-12
+updatedAt: 2026-12-19
 priority: 5
 title: Documentação do Plugin intlayer para Vite | vite-intlayer
 description: Veja como usar o plugin intlayer do package vite-intlayer
@@ -18,6 +18,9 @@ slugs:
   - vite-intlayer
   - intlayer
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "O compilador não precisa mais de `compiler.output`"
   - version: 9.12.0
     date: 2026-12-11
     changes: "Adicionada a opção `navigation`"
@@ -148,7 +151,7 @@ Veja a [documentação do intlayerProxy](https://github.com/aymericzip/intlayer/
 
 ### 5. Compilador agrupado (v9+)
 
-Quando `compiler.enabled` é `true` **e** `compiler.output` está definido na sua configuração Intlayer, `intlayer()` registra `intlayerCompiler` automaticamente. O compilador extrai declarações de conteúdo inline escritas diretamente dentro de arquivos de componente e as escreve em dicionários no tempo de transformação. Consulte a [documentação do intlayerCompiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/packages/vite-intlayer/intlayerCompiler.md).
+Quando `compiler.enabled` é `true` na sua config do Intlayer, `intlayer()` registra o `intlayerCompiler` automaticamente. O compilador extrai as declarações de conteúdo escritas diretamente nos arquivos de componentes e as escreve onde as [regras de conteúdo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/content_rules.md) indicam, `./{{fileName}}.content.ts` por padrão. Veja a [documentação do intlayerCompiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/packages/vite-intlayer/intlayerCompiler.md).
 
 - [documentação do intlayerCompiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/packages/vite-intlayer/intlayerCompiler.md)
 

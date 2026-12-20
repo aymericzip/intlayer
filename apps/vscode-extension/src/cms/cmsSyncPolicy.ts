@@ -1,7 +1,4 @@
-import type {
-  Dictionary,
-  DictionaryLocation,
-} from '@intlayer/types/dictionary';
+import type { Dictionary } from '@intlayer/types/dictionary';
 
 /** Name of the CMS environment the extension syncs with first. */
 const PRODUCTION_ENVIRONMENT_NAME = 'production';
@@ -27,31 +24,20 @@ export const resolveTargetEnvironment = <
   ) ?? environments.find(({ isDefault }) => isDefault);
 
 /**
- * Location of a dictionary: its local declaration's, else the remote one's,
- * else the configured default (`remote` when unset, as `intlayer pull` does).
- */
-export const resolveDictionaryLocation = (
-  localDictionaries: Dictionary[] | undefined,
-  remoteLocation: DictionaryLocation | undefined,
-  defaultLocation: DictionaryLocation | undefined
-): DictionaryLocation =>
-  localDictionaries?.[0]?.location ??
-  remoteLocation ??
-  defaultLocation ??
-  'remote';
-
-/**
- * Whether a remote dictionary is written to the local content files.
+ * Whether a CMS dictionary is written to its local content file: only a
+ * `hybrid` dictionary declared locally. Remote dictionaries live in the CMS
+ * only and are never written to disk.
  *
  * @param isCommittedToRepository - The CMS commits `hybrid` dictionary edits
  * to the connected repository: they reach the workspace through git, so
  * pulling them would race that commit.
  */
 export const shouldPullDictionary = (
-  location: DictionaryLocation,
+  localDictionaries: Dictionary[] | undefined,
   isCommittedToRepository: boolean
 ): boolean =>
-  location === 'remote' || (location === 'hybrid' && !isCommittedToRepository);
+  !isCommittedToRepository &&
+  Boolean(localDictionaries?.some(({ location }) => location === 'hybrid'));
 
 /** Subject of the commit adding the synced dictionaries. */
 export const SYNC_COMMIT_SUBJECT =

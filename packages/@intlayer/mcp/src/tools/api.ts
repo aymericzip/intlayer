@@ -14,7 +14,7 @@ type AuthSchema = {
 export const authSchema: AuthSchema = {
   clientId: z.optional(z.string()).register(z.globalRegistry, {
     description:
-      'Intlayer OAuth2 client ID (access key). Optional: prefer configuring credentials on the MCP server (env vars locally, headers when hosted) so the secret never appears in the conversation.',
+      'Intlayer OAuth2 client ID (access key). Prefer auth.clientId in the local project configuration or request headers on a hosted server.',
   }),
   clientSecret: z.optional(z.string()).register(z.globalRegistry, {
     description:
@@ -113,7 +113,8 @@ export const loadAPITools: LoadAPITools = (server, options = {}) => {
     'intlayer-dictionary-create',
     {
       title: 'Create Dictionary',
-      description: 'Create a new dictionary in the selected project.',
+      description:
+        'Create a new dictionary in the selected project, or a named variant of an existing one (same key, with `variant`), ex: the alternative text of an A/B test.',
       inputSchema: {
         ...authSchema,
         projectId: z.string().register(z.globalRegistry, {
@@ -121,7 +122,12 @@ export const loadAPITools: LoadAPITools = (server, options = {}) => {
             'ID of the CMS project owning the dictionary. Must be the currently selected project.',
         }),
         key: z.string().register(z.globalRegistry, {
-          description: 'Unique key for the dictionary',
+          description:
+            'Unique key for the dictionary. For a variant, the key of the existing dictionary.',
+        }),
+        variant: z.optional(z.string()).register(z.globalRegistry, {
+          description:
+            'Name of the variant to create, ex: `urgent`. Omit it to create the default entry.',
         }),
         title: z
           .optional(z.string())
@@ -142,6 +148,7 @@ export const loadAPITools: LoadAPITools = (server, options = {}) => {
       clientSecret,
       projectId,
       key,
+      variant,
       title,
       description,
       content,
@@ -154,6 +161,7 @@ export const loadAPITools: LoadAPITools = (server, options = {}) => {
         const result = await api.dictionary.addDictionary({
           dictionary: {
             key,
+            ...(variant && { variant }),
             title,
             description,
             content: content as ContentNode | undefined,

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-11-22
+updatedAt: 2026-12-19
 priority: 6
 title: ESLint प्लगइन | Intlayer के लिए लिंट नियम
 description: "eslint-plugin-intlayer से हार्डकोडेड टेक्स्ट, ऐसे डायनेमिक कॉल जिन्हें Intlayer कंपाइलर ऑप्टिमाइज़ नहीं कर सकता, और अप्रयुक्त कंटेंट पकड़ें, ESLint और oxlint के लिए।"
@@ -8,6 +8,7 @@ keywords:
   - Intlayer
   - ESLint
   - oxlint
+  - bun lint
   - लिंटिंग
   - i18n
   - अंतर्राष्ट्रीयकरण
@@ -23,6 +24,9 @@ slugs:
   - doc
   - eslint
 history:
+  - version: 10.0.0
+    date: 2026-12-18
+    changes: "no-dynamic-field-access अब नेस्टेड फ़ील्ड्स को रिपोर्ट करता है और select() सुझाता है"
   - version: 9.8.5
     date: 2026-11-22
     changes: "no-node-as-string नियम जोड़ा गया"
@@ -61,11 +65,11 @@ yarn add --dev eslint-plugin-intlayer
 bun add --dev eslint-plugin-intlayer
 ```
 
-ESLint 9 या बाद के संस्करण (flat config) की आवश्यकता है। ESLint 10 समर्थित है।
+ESLint 9 या बाद के संस्करण (flat config) की आवश्यकता है। ESLint 10 समर्थित है। `bun lint` के लिए Bun 1.5 या बाद का संस्करण आवश्यक है।
 
 ## उपयोग
 
-यह प्लगइन ESLint और [oxlint](https://oxc.rs) दोनों में समान नियमों और विकल्पों के साथ चलता है।
+यह प्लगइन ESLint, [oxlint](https://oxc.rs) और [`bun lint`](https://bun.com/docs/lint) में समान नियमों और विकल्पों के साथ चलता है।
 
 <Tabs defaultTab="eslint">
   <Tab label="ESLint" value="eslint">
@@ -113,7 +117,35 @@ export default [
 
 दो सावधानियां: oxlint का JS प्लगइन समर्थन अभी भी अल्फा चरण में है, और oxlint कस्टम पार्सर्स का समर्थन नहीं करता है, इसलिए `.vue`, `.svelte`, `.astro` और Angular टेम्प्लेट्स को वहां लिंट नहीं किया जाता है। अपनी JS/TS/JSX फ़ाइलों पर oxlint चलाएं और बाकी के लिए ESLint बनाए रखें।
 
-`no-unused-content` को ऊपर जानबूझकर छोड़ दिया गया है: इसे नियम संदर्भ से कार्यशील निर्देशिका और जांची गई फ़ाइल पथ की आवश्यकता होती है, जिसकी गारंटी अल्फा JS प्लगइन ब्रिज नहीं देता है। इसे ESLint के तहत चलाएं।
+`no-unused-content` को ऊपर जानबूझकर छोड़ दिया गया है: इसे नियम संदर्भ से कार्यशील निर्देशिका और जांची गई फ़ाइल पथ की आवश्यकता होती है, जिसकी गारंटी अल्फा JS प्लगइन ब्रिज नहीं देता है। इसे ESLint या `bun lint` के तहत चलाएं।
+
+  </Tab>
+  <Tab label="bun lint" value="bun">
+
+`bun lint` वही `.oxlintrc.json` पढ़ता है जो oxlint पढ़ता है। `no-unused-content` सहित सभी नियम वहाँ चलते हैं:
+
+```json fileName=".oxlintrc.json"
+{
+  "jsPlugins": ["eslint-plugin-intlayer"],
+  "rules": {
+    "intlayer/no-raw-text": "warn",
+    "intlayer/static-dictionary-key": "error",
+    "intlayer/no-dynamic-field-access": "error",
+    "intlayer/enforce-adapter-import": "warn",
+    "intlayer/no-node-as-string": "warn",
+    "intlayer/no-unused-content": "warn"
+  }
+}
+```
+
+```bash
+bun lint
+bun lint --fix
+```
+
+यदि आपके प्रोजेक्ट में पहले से `eslint.config.mjs` है, तो `bun lint` उसे जैसा है वैसा ही चलाता है, parsers सहित, इसलिए कस्टम parser से पढ़ी जाने वाली फ़ाइलें (`.vue` के लिए `vue-eslint-parser`, …) भी लिंट होती हैं। [फ्रेमवर्क](#फ्रेमवर्क) देखें। दोनों फ़ाइलें होने पर `--flavor=eslint` या `--flavor=oxlint` से एक चुनें।
+
+यदि `package.json` में `lint` script है, तो `bun lint` उसकी जगह वही script चलाता है। script को `bun lint` पर सेट करें, या `--no-script` दें।
 
   </Tab>
 </Tabs>
@@ -204,12 +236,16 @@ getTranslations({ namespace: "home" });
 
 आवश्यकता है कि डिक्शनरी से आप जो फ़ील्ड पढ़ते हैं वह स्थैतिक रूप से ज्ञात हो।
 
-कंपाइलर उन फ़ील्ड्स को हटा देता है जिनका उपयोग वह नहीं देखता है। एक कंप्यूटेड एक्सेस इसके लिए अदृश्य होता है, इसलिए रनटाइम पर यह `undefined` लौटा सकता है।
+कंपाइलर यह नहीं जान सकता कि कंप्यूटेड एक्सेस कौन-सी key पढ़ता है, इसलिए वह पूरी ब्रांच को बंडल में रखता है और उसकी keys को मिनिफ़ाई नहीं करता। एक्सेस किसी भी गहराई पर हो, रिपोर्ट किया जाता है।
 
 ```typescript
 // ✗ रिपोर्ट किया गया
 const content = useIntlayer("home");
 content[fieldName];
+content.actions[transition].value;
+
+const { actions } = useIntlayer("home");
+actions[transition].value;
 
 const t = useTranslations("home");
 t(messageKey);
@@ -218,7 +254,26 @@ t(messageKey);
 content.title;
 content["title"];
 content.items[0];
+actions(transition).value; // `actions` को select() से घोषित किया गया है
 t("hero.title");
+```
+
+रनटाइम वैल्यू के आधार पर कंटेंट पढ़ने के लिए, फ़ील्ड को [`select()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/select.md) से घोषित करें और उसे कॉल करें:
+
+```typescript fileName="home.content.ts"
+import { select, t, type Dictionary } from "intlayer";
+
+const homeContent = {
+  key: "home",
+  content: {
+    actions: select({
+      start: t({ en: "Start", fr: "Lancer" }),
+      pause: t({ en: "Pause", fr: "Mettre en pause" }),
+    }),
+  },
+} satisfies Dictionary;
+
+export default homeContent;
 ```
 
 ### `no-node-as-string`
@@ -279,7 +334,7 @@ export default {
 };
 ```
 
-अन्य नियमों के विपरीत, यह नियम केवल सामने की फ़ाइल से निर्णय नहीं ले सकता, एक फ़ील्ड केवल पूरे प्रोजेक्ट के सापेक्ष ही अप्रयुक्त होती है। लिंट रन की पहली सामग्री घोषणा पर यह आपके Intlayer कॉन्फ़िगरेशन को लोड करता है, उन सोर्स फ़ाइलों को स्कैन करता है जिन्हें वह कॉन्फ़िगरेशन घोषित करता है (`build.traversePattern`, `compiler.transformPattern`) और उसी उपयोग विश्लेषक को चलाता है जो `@intlayer/lsp` और VS Code एक्सटेंशन में "अप्रयुक्त" स्ट्राइकथ्रू को शक्ति प्रदान करता है। परिणाम को `cacheTtl` मिलीसेकंड के लिए कैश किया जाता है, इसलिए स्कैन प्रत्येक फ़ाइल के बजाय प्रति रन एक बार होता है।
+बाकी rules के विपरीत, यह rule केवल सामने की फ़ाइल से फ़ैसला नहीं कर सकता: कोई field केवल पूरे प्रोजेक्ट के सापेक्ष ही unused होता है। Lint run के पहले content declaration पर, यह आपकी Intlayer configuration लोड करता है, उस configuration में declare की गई source फ़ाइलों (`build.traversePattern`, content rules के `code` globs) को glob करता है, और वही usage analyzer चलाता है जो `@intlayer/lsp` और VS Code extension के "unused" strikethrough को चलाता है। परिणाम `cacheTtl` milliseconds के लिए cache होता है, इसलिए scan हर फ़ाइल पर नहीं, हर run में एक बार होता है।
 
 **विकल्प**
 

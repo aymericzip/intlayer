@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-09
+updatedAt: 2026-12-19
 priority: 7
 title: "Міграція з next-i18next на Intlayer"
 description: "Покроково перенесіть застосунок Next.js з next-i18next на Intlayer, почавши з адаптера @intlayer/next-i18next, щоб нічого не зламати."
@@ -20,9 +20,9 @@ slugs:
   - migration
   - next-i18next
 history:
-  - version: 9.11.0
-    date: 2026-12-09
-    changes: "Налаштування розділено на швидкий крок з `intlayer init` і крок ручного встановлення"
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Файли повідомлень читаються правилом контенту замість плагіна `syncJSON` / `syncPO`"
   - version: 9.0.0
     date: 2026-06-05
     changes: "Init history"
@@ -122,9 +122,9 @@ bunx intlayer init --interactive
 
 Вона знаходить `next-i18next` і підключає Intlayer за нею, не змінюючи ваші компоненти:
 
-- встановлює Intlayer, адаптери `@intlayer/next-i18next`, `@intlayer/react-i18next` і `@intlayer/i18next` і плагін `syncJSON`
+- встановлює Intlayer і адаптери `@intlayer/next-i18next`, `@intlayer/react-i18next` і `@intlayer/i18next`
 - переносить `next-i18next` до `devDependencies`, бо адаптер займає її місце в бандлі
-- створює `intlayer.config.ts` з плагіном `syncJSON`, що вказує на ваші наявні файли повідомлень
+- створює `intlayer.config.ts` з [правилом контенту](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/content_rules.md), що вказує на ваші наявні файли повідомлень
 - обгортає `next.config.ts` у плагін адаптера
 - не чіпає ваші маршрути, провайдери та layouts
 
@@ -144,19 +144,19 @@ bunx intlayer init --interactive
 Встановіть основні пакети Intlayer та адаптери сумісності:
 
 ```bash packageManager="npm"
-npm install intlayer next-intlayer react-intlayer @intlayer/next-i18next @intlayer/react-i18next @intlayer/i18next @intlayer/sync-json-plugin
+npm install intlayer next-intlayer react-intlayer @intlayer/next-i18next @intlayer/react-i18next @intlayer/i18next
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer next-intlayer react-intlayer @intlayer/next-i18next @intlayer/react-i18next @intlayer/i18next @intlayer/sync-json-plugin
+pnpm add intlayer next-intlayer react-intlayer @intlayer/next-i18next @intlayer/react-i18next @intlayer/i18next
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer next-intlayer react-intlayer @intlayer/next-i18next @intlayer/react-i18next @intlayer/i18next @intlayer/sync-json-plugin
+yarn add intlayer next-intlayer react-intlayer @intlayer/next-i18next @intlayer/react-i18next @intlayer/i18next
 ```
 
 ```bash packageManager="bun"
-bun add intlayer next-intlayer react-intlayer @intlayer/next-i18next @intlayer/react-i18next @intlayer/i18next @intlayer/sync-json-plugin
+bun add intlayer next-intlayer react-intlayer @intlayer/next-i18next @intlayer/react-i18next @intlayer/i18next
 ```
 
 > Ви можете безпечно зберігати `next-i18next`, `react-i18next` та `i18next` встановленими під час міграції, хоча ви видалите їх після встановлення псевдонімів.
@@ -164,11 +164,10 @@ bun add intlayer next-intlayer react-intlayer @intlayer/next-i18next @intlayer/r
 </Step>
 <Step number={3} title="Налаштування Intlayer">
 
-Команда `intlayer init` створює стартовий файл `intlayer.config.ts`. Оновіть його відповідно до ваших існуючих локалей та вкажіть плагіну `syncJSON` на ваші файли повідомлень `next-i18next` (зазвичай всередині `public/locales`):
+Команда `intlayer init` створює початковий файл `intlayer.config.ts`. Оновіть його, вказавши ваші поточні локалі, і спрямуйте правило контенту на файли повідомлень `next-i18next` (зазвичай у `public/locales`):
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
@@ -180,20 +179,19 @@ const config: IntlayerConfig = {
     ],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncJSON({
+  content: [
+    {
       // відповідає синтаксису заповнювачів i18next: {{name}}
       format: "i18next",
-      source: ({ key, locale }) => `./public/locales/${locale}/${key}.json`,
-      location: "public/locales",
-    }),
+      content: ({ key, locale }) => `./public/locales/${locale}/${key}.json`,
+    },
   ],
 };
 
 export default config;
 ```
 
-> **`source`** відображає локаль та простір назв (`key`) на шлях до його JSON файлу. **`location`** повідомляє спостерігачу Intlayer, яку папку моніторити на наявність змін. Опція `format: 'i18next'` забезпечує правильне розпарсення заповнювачів для `next-i18next`.
+> **`content`** зіставляє локаль і namespace (`key`) зі шляхом до їхнього JSON-файлу від кореня проєкту. Intlayer відстежує ці файли під час розробки. Опція `format: 'i18next'` гарантує коректний розбір плейсхолдерів для `next-i18next`.
 
 </Step>
 <Step number={4} title="Оновлення конфігурації Next.js">
@@ -289,25 +287,23 @@ bun x intlayer fill
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncJSON({
-      format: "i18next",
-      source: ({ key, locale }) => `./public/locales/${locale}/${key}.json`,
-      location: "public/locales",
-    }),
-  ],
   ai: {
     apiKey: process.env.OPENAI_API_KEY,
     // provider: "openai",     // за замовчуванням
     // model: "gpt-5.6-terra",   // за замовчуванням
   },
+  content: [
+    {
+      format: "i18next",
+      content: ({ key, locale }) => `./public/locales/${locale}/${key}.json`,
+    },
+  ],
 };
 
 export default config;
@@ -325,11 +321,11 @@ export default config;
 
 Після того як адаптер сумісності буде на місці, наступний boilerplate `next-i18next` можна видалити:
 
-| Файл / pattern                              | Чому він більше не потрібен                                                                                                                     |
-| ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `next-i18next.config.js`                    | Intlayer обробляє маршрутизацію, завантаження словників та стандартні мови внутрішньо на основі `intlayer.config.ts`.                           |
-| `next-i18next` з `package.json`             | Повністю замінено на `@intlayer/next-i18next` та aliasing.                                                                                      |
-| JSON мовні пакети (`public/locales/*.json`) | JSON пакети потрібні лише якщо ви все ще використовуєте plugin `syncJSON`. Після міграції на `.content.ts` файли ви можете видалити папку JSON. |
+| Файл / pattern                              | Чому він більше не потрібен                                                                                                        |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `next-i18next.config.js`                    | Intlayer обробляє маршрутизацію, завантаження словників та стандартні мови внутрішньо на основі `intlayer.config.ts`.              |
+| `next-i18next` з `package.json`             | Повністю замінено на `@intlayer/next-i18next` та aliasing.                                                                         |
+| JSON мовні пакети (`public/locales/*.json`) | JSON-бандли потрібні лише доти, доки їх читає правило контенту. Після переходу на файли `.content.ts` папку з JSON можна видалити. |
 
 Коли ви будете готові йти далі, Intlayer **автоматично виявляє всі `.content.ts` та `.content.json` файли будь-де у вашій кодовій базі** (за замовчуванням, будь-де всередині `./src`). Ви можете розмістити файл `my-component.content.ts` прямо поруч з вашим `MyComponent.tsx` і Intlayer підхопить його під час збірки без будь-якої додаткової конфігурації, без імпортів, реєстрації чи централізованого файлу індексу. Це робить co-locating перекладів з сторінками та компонентами абсолютно беззбійним.
 

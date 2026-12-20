@@ -1,15 +1,14 @@
 import { isAbsolute, relative, resolve } from 'node:path';
-import { TRAVERSE_PATTERN } from '@intlayer/config/defaultValues';
+import {
+  EXCLUDED_PATHS,
+  FILE_EXTENSIONS,
+  TRAVERSE_PATTERN,
+} from '@intlayer/config/defaultValues';
 import { normalizePath } from '@intlayer/config/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import fg from 'fast-glob';
+import { isPathExcluded } from '../contentRules/excludedPath';
 import { isDirectoryExcluded } from './isDirectoryExcluded';
-
-/**
- * Normalizes a pattern value to an array
- */
-const normalizeToArray = <T>(value: T | T[]): T[] =>
-  Array.isArray(value) ? value : [value];
 
 /**
  * Remove directories nested in others so files are never scanned twice.
@@ -67,7 +66,7 @@ const DEFAULT_EXCLUDE_PATTERNS: string[] = TRAVERSE_PATTERN.filter(
  *
  * @example
  * // Design-system build output is still scanned
- * // intlayer.config.ts: { content: { codeDir: ['node_modules/my-ds/dist'] } }
+ * // intlayer.config.ts: { build: { codeDir: ['node_modules/my-ds/dist'] } }
  * const files = buildComponentFilesList(config);
  */
 export const buildComponentFilesList = (
@@ -75,15 +74,11 @@ export const buildComponentFilesList = (
   excludePattern?: string[]
 ): string[] => {
   const traversePattern = config.build.traversePattern;
-  const compilerTransformPattern = config.compiler.transformPattern;
-  const contentDeclarationPattern = config.content.fileExtensions.map(
-    (ext) => `/**/*${ext}`
+  const contentDeclarationPattern = FILE_EXTENSIONS.map(
+    (extension) => `/**/*${extension}`
   );
 
-  const patterns = [
-    ...traversePattern,
-    ...normalizeToArray(compilerTransformPattern),
-  ]
+  const patterns = traversePattern
     .filter((pattern) => typeof pattern === 'string')
     .filter((pattern) => !pattern.startsWith('!'))
     .map(normalizePath);
@@ -111,7 +106,7 @@ export const buildComponentFilesList = (
     .map(normalizePath);
 
   const roots = getDistinctRootDirs(
-    [config.system.baseDir, ...(config.content.codeDir ?? [])],
+    [config.system.baseDir, ...(config.build.codeDir ?? [])],
     baseExcludePatterns
   );
 
@@ -127,4 +122,26 @@ export const buildComponentFilesList = (
       )
     )
   );
+};
+
+/**
+ * Source files content is extracted from: those of
+ * {@link buildComponentFilesList}, without the ones `build.excludedPath` leaves
+ * out. The content written next to them would never be read back.
+ */
+export const buildExtractableFilesList = (config: IntlayerConfig): string[] => {
+  const { baseDir } = config.system;
+  const excludedPath = config.build.excludedPath ?? EXCLUDED_PATHS;
+  // The closest code directory wins over the exclusion that contains it
+  const codeDirectories = [baseDir, ...(config.build.codeDir ?? [])]
+    .map((directory) => resolve(baseDir, directory))
+    .sort((first, second) => second.length - first.length);
+
+  return buildComponentFilesList(config).filter((filePath) => {
+    const directory = codeDirectories.find(
+      (codeDirectory) => !relative(codeDirectory, filePath).startsWith('..')
+    );
+
+    return !isPathExcluded(filePath, { baseDir, directory, excludedPath });
+  });
 };

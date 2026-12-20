@@ -96,6 +96,14 @@ export const pushDictionariesResultSchema = z.object({
 
 const dictionaryIdParamsSchema = z.object({ dictionaryId: objectIdSchema });
 
+/** Most dictionaries one bulk deletion accepts. */
+export const MAX_DELETED_DICTIONARIES = 500;
+
+/** Result of a bulk deletion: the ids actually deleted. */
+export const deleteDictionariesResultSchema = z.object({
+  deletedIds: z.array(z.string()),
+});
+
 /** REST contract of the `/api/dictionary` routes. */
 export const dictionaryContract = defineRouteGroup({
   prefix: '/api/dictionary',
@@ -122,6 +130,8 @@ export const dictionaryContract = defineRouteGroup({
           key: z.optional(z.string()),
           keys: z.optional(repeatableQueryValueSchema),
           tags: z.optional(repeatableQueryValueSchema),
+          kind: z.optional(z.enum(['dictionary', 'collection', 'variant'])),
+          type: z.optional(repeatableQueryValueSchema),
           location: z.optional(z.enum(['remote', 'local', 'both', 'none'])),
         }),
         response: { 200: paginatedResponseSchema(dictionarySchema) },
@@ -224,6 +234,20 @@ export const dictionaryContract = defineRouteGroup({
         response: { 200: responseDataSchema(dictionarySchema) },
       },
     }),
+    deleteDictionaries: defineRoute({
+      method: 'POST',
+      path: '/delete',
+      summary:
+        'Delete several dictionaries of the selected project; ids already deleted are skipped',
+      schemas: {
+        body: z.object({
+          dictionaryIds: z
+            .array(objectIdSchema)
+            .check(z.minLength(1), z.maxLength(MAX_DELETED_DICTIONARIES)),
+        }),
+        response: { 200: responseDataSchema(deleteDictionariesResultSchema) },
+      },
+    }),
   },
 });
 
@@ -271,3 +295,11 @@ export type DeleteDictionaryParam = RouteParams<
   DictionaryRoutes['deleteDictionary']
 >;
 export type DeleteDictionaryResult = ResponseData<DictionaryAPI>;
+export type DeleteDictionariesBody = RouteBodyInput<
+  DictionaryRoutes['deleteDictionaries']
+>;
+export type DeleteDictionariesResultData = z.output<
+  typeof deleteDictionariesResultSchema
+>;
+export type DeleteDictionariesResult =
+  ResponseData<DeleteDictionariesResultData>;

@@ -74,7 +74,7 @@ export const formatDictionarySelectorEnvVar = (
  * Emit it only when the optimize transform actually runs, since it is that
  * transform which injects the attachment. Setting it to `"true"` lets bundlers
  * dead-code-eliminate the registry-based resolver, and with it the
- * `@intlayer/dictionaries-entry` import — which is what allows the dictionaries
+ * `@intlayer/entry` import — which is what allows the dictionaries
  * entry to be emptied while nesting keeps working.
  *
  * @example
@@ -113,7 +113,7 @@ export const getConfigEnvVars = (
   wrapKey = (key: string) => key,
   wrapValue = (value: string) => value
 ): Record<string, string> => {
-  const { routing, editor, analytics } = config;
+  const { routing, editor, liveSync, auth, analytics, experiments } = config;
 
   const envVars: Record<string, string> = {
     [wrapKey('INTLAYER_ROUTING_MODE')]: wrapValue(routing.mode),
@@ -164,12 +164,34 @@ export const getConfigEnvVars = (
     envVars[wrapKey('INTLAYER_EDITOR_ENABLED')] = wrapValue('false');
   }
 
+  // Drops the live sync overlay and its connection from the bundle
+  if (!liveSync?.enabled) {
+    envVars[wrapKey('INTLAYER_LIVE_SYNC')] = wrapValue('false');
+  }
+
+  const experimentDeclarations = Object.values(experiments ?? {});
+
+  // Drops the per-visitor evaluation (rules, visitor id) from the bundle
+  if (!experimentDeclarations.some((experiment) => experiment.rules?.length)) {
+    envVars[wrapKey('INTLAYER_FLAG_RULES')] = wrapValue('false');
+  }
+
+  // Drops the flag lookup from every dictionary read
+  if (
+    !experimentDeclarations.some(
+      (experiment) =>
+        experiment.dictionaries?.length || experiment.database?.length
+    )
+  ) {
+    envVars[wrapKey('INTLAYER_FLAG_CONTENT')] = wrapValue('false');
+  }
+
   // Analytics is opt-out: `analytics.enabled` defaults to `true` and is
   // resolved to `false` when the optional `@intlayer/analytics` package is not
-  // installed. It also requires a project key (`editor.clientId`) for
+  // installed. It also requires a project key (`auth.clientId`) for
   // attribution. Otherwise, disable it so bundlers dead-code-eliminate the
   // whole `@intlayer/analytics` integration (providers + node plugins).
-  if (analytics?.enabled !== true || !editor?.clientId) {
+  if (analytics?.enabled !== true || !auth?.clientId) {
     envVars[wrapKey('INTLAYER_ANALYTICS_ENABLED')] = wrapValue('false');
   }
 

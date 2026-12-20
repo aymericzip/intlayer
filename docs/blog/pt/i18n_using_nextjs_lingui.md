@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 9
 title: "i18n no Next.js 16 com Lingui: Guia de Configuração do App Router"
 description: "Configure o Lingui no App Router do Next.js 16: Server Components, macros SWC, roteamento por proxy, generateMetadata, hreflang, sitemap e robots.txt, com dados de benchmark."
@@ -1066,7 +1066,7 @@ Como a tabela de benchmark demonstra, o adaptador reduz o tamanho do runtime, ma
 O Lingui extrai mensagens, mas preencher dezenas de catálogos manualmente é onde a maior parte do tempo é gasta. O Intlayer é **gratuito** e de **código aberto**, e seu ferramental funciona perfeitamente ao lado do Lingui:
 
 - **Traduza com IA** usando sua própria chave de API e provedor. Veja [preenchimento automático (auto fill)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/autoFill.md) e a [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/cli/index.md).
-- **Mantenha seus arquivos PO** como fonte de verdade com o [plugin sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/plugins/sync-po.md).
+- **Mantenha seus arquivos PO** como fonte da verdade com as [regras de conteúdo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/content_rules.md).
 - **Teste traduções ausentes** no CI. Veja [testando suas traduções](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/testing.md).
 - **Audite seu site publicado** para identificar `hreflang` ausentes, canonicals incorretos e vazamentos de localidade com o [comando scan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/cli/scan.md).
 

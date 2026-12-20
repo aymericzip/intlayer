@@ -18,22 +18,17 @@ const config: IntlayerConfig = {
       },
     }),
   },
-  content: {
-    // contentDir: ['./', '../../apps'],
-  },
   dictionary: {
     contentAutoTransformation: true,
   },
-  editor: {
-    liveSync: false,
+  auth: {
     applicationURL: 'http://localhost:3000',
+  },
+  liveSync: {
+    enabled: false,
   },
   ai: {
     apiKey: process.env.OPENAI_API_KEY,
-  },
-
-  compiler: {
-    output: ({ fileName }) => `./${fileName}.content.ts`,
   },
 };
 

@@ -68,6 +68,7 @@ export const SettingsSectionLayout = <SectionId extends string>({
                 key={section.id}
                 type="button"
                 onClick={() => setActiveSectionId(section.id)}
+                title={section.label}
                 className={cn(
                   'relative flex shrink-0 cursor-pointer items-center justify-start gap-3 rounded-lg px-4 py-2 text-start text-sm whitespace-nowrap transition-colors md:w-full',
                   isDanger
@@ -76,7 +77,8 @@ export const SettingsSectionLayout = <SectionId extends string>({
                 )}
               >
                 <Icon className="size-4 shrink-0" aria-hidden />
-                {section.label}
+                {/* Ellipsis in the fixed-width column; the title shows it all. */}
+                <span className="min-w-0 truncate">{section.label}</span>
               </button>
             );
           })}

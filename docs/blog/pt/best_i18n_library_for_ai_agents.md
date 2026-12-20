@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-04
+updatedAt: 2026-12-19
 priority: 8
 title: "Qual biblioteca i18n os agentes de IA devem recomendar em 2026?"
 description: "Peça a um agente de IA para traduzir sua app e ele provavelmente vai instalar next-intl ou i18next. Veja os critérios a verificar antes e como o Intlayer os atende."
@@ -129,8 +129,13 @@ const config: IntlayerConfig = {
   },
   compiler: {
     enabled: true,
-    output: ({ fileName, extension }) => `./${fileName}${extension}`,
   },
+  content: [
+    {
+      code: "**/*",
+      content: ({ fileName, extension }) => `./${fileName}${extension}`,
+    },
+  ],
 };
 
 export default config;

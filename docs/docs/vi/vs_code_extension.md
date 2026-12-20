@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-17
-updatedAt: 2025-09-30
+updatedAt: 2026-12-19
 priority: 6
 title: Tiện ích mở rộng chính thức cho VS Code
 description: Tìm hiểu cách sử dụng tiện ích mở rộng Intlayer trong VS Code để nâng cao quy trình phát triển của bạn. Dễ dàng điều hướng giữa các nội dung được bản địa hóa và quản lý từ điển của bạn một cách hiệu quả.
@@ -46,7 +46,7 @@ Liên kết tiện ích mở rộng: [https://marketplace.visualstudio.com/items
 
 ![Trích xuất nội dung](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_extract_content.gif?raw=true)
 
-- **Trích xuất Nội dung** – Trích xuất nội dung từ các thành phần React / Vue / Svelte của bạn
+- **Trích xuất Nội dung** – Trích xuất nội dung từ các component React / Vue / Svelte / Angular của bạn, toàn bộ một lần hoặc từng văn bản với gợi ý `Extract · Ignore` ở cuối mỗi dòng
 
 ![Điền từ điển](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_fill_active_dictionary.gif?raw=true)
 

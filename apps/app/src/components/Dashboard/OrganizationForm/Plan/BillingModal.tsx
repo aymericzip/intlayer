@@ -55,6 +55,7 @@ export const BillingModal: FC<BillingModalProps> = ({ isOpen, onClose }) => {
       hasCloseButton
       isScrollable
       border
+      roundedSize="2xl"
       borderColor="neutral"
     >
       <div className="flex flex-col gap-10">
@@ -106,7 +107,10 @@ export const BillingModal: FC<BillingModalProps> = ({ isOpen, onClose }) => {
               {billingModal.invoicesTitle}
             </h3>
           </div>
-          <table className="pt-sm w-full border-collapse" aria-label="Invoices">
+          <table
+            className="pt-sm w-full border-collapse"
+            aria-label={billingModal.invoicesTitle.value}
+          >
             <thead>
               <tr className="text-start">
                 <th className="py-2 text-sm font-medium text-text">

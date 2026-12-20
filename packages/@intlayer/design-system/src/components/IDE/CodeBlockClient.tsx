@@ -6,6 +6,7 @@ import {
   type ReactNode,
   Suspense,
 } from 'react';
+import { ScrollFade } from '../ScrollFade';
 import type { CodeLanguage } from './shikiLanguages';
 
 export type { CodeLanguage } from './shikiLanguages';
@@ -95,9 +96,10 @@ export const CodeBlock: FC<CodeBlockProps> = ({
   const isInverted = isInverse || isInverseColor || inverse;
 
   return (
-    <div
+    <ScrollFade
+      orientation="horizontal"
       className={cn(
-        'flex w-full max-w-full min-w-0 overflow-x-auto',
+        'flex w-full max-w-full min-w-0',
         isInverted && 'shiki-inverse text-text-opposite',
         isDarkMode === true && 'shiki-dark',
         isDarkMode === false && 'shiki-light',
@@ -120,6 +122,6 @@ export const CodeBlock: FC<CodeBlockProps> = ({
           <CodeBlockShiki lang={lang}>{children}</CodeBlockShiki>
         </Suspense>
       )}
-    </div>
+    </ScrollFade>
   );
 };

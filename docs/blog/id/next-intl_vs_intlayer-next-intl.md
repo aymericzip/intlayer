@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-09-22
+updatedAt: 2026-12-19
 priority: 8
 title: "next-intl vs @intlayer/next-intl: API yang Sama, Bundle Berbeda"
 description: "Aplikasi Next.js tetap memakai import next-intl yang dilayani adaptor @intlayer/next-intl. Ukuran bundle, kebocoran, ukuran komponen, dan hidrasi diukur."
@@ -48,7 +48,7 @@ Artikel ini membandingkan keduanya pada aplikasi Next.js yang sama, dibangun sek
 Tiga mekanisme membuat hal ini berfungsi:
 
 1. **Import aliasing.** `createNextIntlPlugin()` dari `@intlayer/next-intl/plugin` membungkus `withIntlayer` dan menambahkan alias Webpack / Turbopack sehingga `next-intl`, `next-intl/server`, `next-intl/navigation` dan `next-intl/middleware` diselesaikan ke `@intlayer/next-intl`. Tidak ada import dalam codebase Anda yang diubah.
-2. **JSON as source of truth.** Plugin `syncJSON` membaca `messages/{locale}.json` yang sudah ada, memisahkan kunci tingkat atasnya menjadi satu kamus per namespace, dan menulis terjemahan kembali ke file yang sama ketika CLI atau CMS memperbarui mereka. Alur kerja penerjemah Anda tetap tidak berubah.
+2. **JSON sebagai sumber kebenaran.** Sebuah aturan konten membaca `messages/{locale}.json` yang sudah ada, memecah kunci tingkat atas menjadi kamus per namespace, dan menulis kembali terjemahan ke file yang sama saat CLI atau CMS memperbaruinya. Workflow penerjemah Anda tidak berubah.
 3. **Call-site binding.** Intlayer optimize pass (Babel atau SWC) menulis ulang `useTranslations("about")` menjadi call yang menerima dictionary `about` secara langsung. Component tidak lagi menjangkau global message tree; ia menjangkau kontennya sendiri.
 
 ```tsx fileName="app/[locale]/about/page.tsx"
@@ -207,11 +207,11 @@ Tidak ada yang berubah dalam komponen, jadi keuntungannya berasal sepenuhnya dar
         └── about/page.tsx            # useTranslations("about")
 ```
 
-**Dengan `@intlayer/next-intl`**, binding-nya adalah dictionary. `syncJSON` mengubah `messages/en.json` menjadi satu dictionary per key tingkat atas; compiler menyelesaikan komponen mana yang memanggil `useTranslations("about")` dan mengirimkannya `about` secara langsung, dalam locale aktif, sebagai import yang dapat dilacak dan dipisahkan oleh bundler.
+**Dengan `@intlayer/next-intl`** binding-nya adalah kamus. Aturan konten mengubah `messages/en.json` menjadi satu kamus per kunci tingkat atas; compiler menentukan komponen mana yang memanggil `useTranslations("about")` dan memberikan `about` langsung kepadanya, dalam locale aktif, sebagai import yang dapat ditelusuri dan dipecah oleh bundler.
 
 ```bash
 .
-├── intlayer.config.ts                # syncJSON({ source: ({ locale }) => `./messages/${locale}.json` })
+├── intlayer.config.ts                # content: { format: "next-intl" }
 ├── messages
 │   ├── en.json                       # unchanged, masih menjadi sumber kebenaran
 │   └── fr.json
@@ -246,14 +246,13 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-Perintah mendeteksi `next-intl` dan menginstal `intlayer`, `next-intlayer`, `@intlayer/next-intl` dan `@intlayer/sync-json-plugin`. Jaga agar `next-intl` tetap terinstal: itu adalah peer dependency dari adapter dan menyediakan tipenya.
+Perintah ini mendeteksi `next-intl` dan menginstal `intlayer`, `next-intlayer`, dan `@intlayer/next-intl`. Biarkan `next-intl` tetap terinstal: ini adalah peer dependency adapter dan menyediakan types.
 
 </Step>
 <Step number={2} title="Arahkan Intlayer ke pesan Anda">
 
 ```ts fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
@@ -264,13 +263,12 @@ const config: IntlayerConfig = {
     // "static" mengemas setiap locale; "dynamic" memuat yang aktif sesuai permintaan
     importMode: "dynamic",
   },
-  plugins: [
-    syncJSON({
+  content: [
+    {
       // Placeholder ICU: {name}, {count, plural, one {# item} other {# items}}
-      format: "icu",
-      source: ({ locale }) => `./messages/${locale}.json`,
-      location: "messages",
-    }),
+      format: "next-intl",
+      content: ({ locale }) => `./messages/${locale}.json`,
+    },
   ],
 };
 

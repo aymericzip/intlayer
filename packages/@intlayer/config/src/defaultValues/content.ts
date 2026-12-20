@@ -1,3 +1,4 @@
+/** Extensions of the content declaration files. */
 export const FILE_EXTENSIONS = [
   '.content.ts',
   '.content.js',
@@ -14,24 +15,41 @@ export const FILE_EXTENSIONS = [
   '.content.yml',
 ];
 
+/** Dependencies, build outputs and caches: never project sources. */
+export const EXCLUDED_DIRECTORIES = [
+  'node_modules',
+  'dist',
+  'build',
+  'out',
+  '.intlayer',
+  '.next',
+  '.open-next',
+  '.nuxt',
+  '.nitro',
+  '.output',
+  '.expo',
+  '.vercel',
+  '.netlify',
+  '.wrangler',
+  '.turbo',
+  '.tanstack',
+  '.vinxi',
+  '.react-router',
+  '.svelte-kit',
+  '.angular',
+  '.astro',
+  '.docusaurus',
+  'storybook-static',
+  '.cache',
+  '.parcel-cache',
+  '.git',
+];
+
 export const EXCLUDED_PATHS = [
-  '**/node_modules/**',
-  '**/dist/**',
-  '**/build/**',
-  '**/.intlayer/**',
-  '**/.next/**',
-  '**/.nuxt/**',
-  '**/.expo/**',
-  '**/.vercel/**',
-  '**/.turbo/**',
-  '**/.tanstack/**',
-  '**/.output/**',
-  '**/.svelte-kit/**',
+  ...EXCLUDED_DIRECTORIES.map((directory) => `**/${directory}/**`),
   '**/*.test.*',
   '**/*.spec.*',
 ];
-
-export const CONTENT_DIR = ['.'];
 
 export const CODE_DIR = ['.'];
 

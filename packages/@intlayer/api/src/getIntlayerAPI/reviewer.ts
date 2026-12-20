@@ -23,7 +23,7 @@ import type {
   UpdateReviewerBody,
   UploadReviewerPictureResult,
 } from '@intlayer/backend-contract/reviewer';
-import { editor } from '@intlayer/config/built';
+import { cms } from '@intlayer/config/built';
 import { BACKEND_URL } from '@intlayer/config/defaultValues';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import { createEndpoint } from '../cms/createIntlayerCMS';
@@ -80,7 +80,7 @@ export const getReviewerAPI = (
   intlayerConfig?: IntlayerConfig
 ) => {
   const backendURL =
-    intlayerConfig?.editor?.backendURL ?? editor.backendURL ?? BACKEND_URL;
+    intlayerConfig?.cms?.backendURL ?? cms.backendURL ?? BACKEND_URL;
 
   // ── Marketplace ────────────────────────────────────────────────────────────
 

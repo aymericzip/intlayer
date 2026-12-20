@@ -8,9 +8,6 @@ const config: IntlayerConfig = {
     mode: 'no-prefix',
     storage: 'localStorage',
   },
-  content: {
-    codeDir: ['./src', '@intlayer/design-system'],
-  },
   editor: {
     enabled: false,
   },
@@ -21,6 +18,7 @@ const config: IntlayerConfig = {
   build: {
     minify: false,
     purge: false,
+    codeDir: ['./src', '@intlayer/design-system'],
   },
 };
 

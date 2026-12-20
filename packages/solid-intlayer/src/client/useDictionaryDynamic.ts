@@ -12,6 +12,7 @@ import {
   resolveDictionaryRead,
   resolveDynamicContentAsync,
 } from '@intlayer/core/dictionaryManipulator';
+import { readForRender } from '@intlayer/core/live';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import type {
   DeclaredLocales,
@@ -27,6 +28,8 @@ import { createAsyncValue, trackAsyncValue } from '../solidCompat';
 import { createContentProxy } from './contentProxy';
 import { IntlayerClientContext, type IntlayerValue } from './IntlayerProvider';
 import { useDictionary } from './useDictionary';
+import { useDictionaryFlagVariant } from './useDictionaryFlagVariant';
+import { useLiveVersion } from './useLiveVersion';
 import { seedDynamicValue, useLoadDynamic } from './useLoadDynamic';
 
 type DynamicDictionarySource = DictionaryRead & {
@@ -83,11 +86,19 @@ export const useDictionaryDynamic = <
 
   // Kept as an accessor — not resolved once — so a locale or variant change
   // re-runs the sources and resources below.
+  // Variant chosen by the feature flag driving this dictionary, if any
+  const flagVariant = useDictionaryFlagVariant(
+    () => dictionaryKey,
+    () => context.locale?.(),
+    dictionaryKey
+  );
+
   const readAccessor = (): DictionaryRead =>
     resolveDictionaryRead({
       localeOrSelector,
       contextLocale: context.locale?.(),
       contextVariant: context.variant?.(),
+      flagVariant: flagVariant(),
       dictionaryKey,
     });
 
@@ -149,6 +160,8 @@ export const useDictionaryDynamic = <
       )
     );
 
+    const liveVersion = useLiveVersion(() => dictionaryKey);
+
     const accessor = createMemo(() => {
       const resolved = resolvedEntries();
 
@@ -159,7 +172,10 @@ export const useDictionaryDynamic = <
 
       const { locale } = readAccessor();
 
-      return resolved.map((dictionary) => getDictionary(dictionary, locale));
+      return readForRender(
+        () => resolved.map((dictionary) => getDictionary(dictionary, locale)),
+        liveVersion()
+      );
     });
 
     // Read the async value in a render effect so the loading boundary holds

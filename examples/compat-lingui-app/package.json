@@ -1,0 +1,32 @@
+{
+  "name": "compat-lingui-app",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "check": "tsc --noEmit",
+    "dev": "vite",
+    "fill": "intlayer fill",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@intlayer/lingui": "workspace:*",
+    "@lingui/core": "6.12.0",
+    "@lingui/react": "6.12.0",
+    "intlayer": "workspace:*",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-intlayer": "workspace:*"
+  },
+  "devDependencies": {
+    "@babel/core": "8.1.9",
+    "@lingui/babel-plugin-lingui-macro": "6.12.0",
+    "@rolldown/plugin-babel": "0.3.2",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "typescript": "7.1.2",
+    "vite": "8.4.4"
+  }
+}

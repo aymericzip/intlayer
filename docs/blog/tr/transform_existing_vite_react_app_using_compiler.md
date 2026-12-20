@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 8
 title: "Mevcut bir Vite + React uygulamasını çok dilli yapmak"
 description: "Mevcut bir Vite ve React uygulamasına yeniden yazmadan i18n ekleyin: sabit metinleri otomatik çıkarın, yapay zekayla çevirin ve bundle'ları küçük tutun."
@@ -358,7 +358,7 @@ Evet. Intlayer CLI, yapılandırılmış tüm dillerde eksik çevirileri bağlam
 </Question>
 <Question title="Bileşenleri yeniden yazmadan react-i18next veya react-intl kütüphanesinden geçiş yapabilir miyim?">
 
-Evet. Intlayer hem `react-i18next` ve `react-intl` için uyumluluk adaptörleri hem de mevcut JSON çeviri dosyalarını senkronize eden eklentiler (`sync-json`) sunar.
+Evet. Intlayer, `react-i18next` ve `react-intl` için uyumluluk adaptörleri ve mevcut JSON çeviri dosyalarınızı okuyan içerik kuralları sunar.
 
 </Question>
 

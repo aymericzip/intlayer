@@ -17,14 +17,14 @@ import {
 // ── Shared config helpers ─────────────────────────────────────────────────────
 
 /**
- * Attempts to load compiled dictionaries from `@intlayer/dictionaries-entry`.
+ * Attempts to load compiled dictionaries from `@intlayer/entry`.
  * Returns an empty array if the entry point is not available (e.g. dictionaries
  * have not been built yet).
  */
 const loadDictionaries = (config: IntlayerConfig): Dictionary[] => {
   try {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const { getDictionaries } = require('@intlayer/dictionaries-entry');
+    const { getDictionaries } = require('@intlayer/entry');
     const dictionariesRecord = getDictionaries(config) as Record<
       string,
       Dictionary
@@ -117,6 +117,7 @@ export const getPurgePluginOptions = (
     minify: Boolean(minify),
     optimize,
     editorEnabled,
+    liveSyncEnabled: Boolean(config.liveSync.enabled),
     dictionariesDir,
     dynamicDictionariesDir,
     componentFilesList,
@@ -180,6 +181,7 @@ export const getMinifyPluginOptions = (
     minify: Boolean(minify),
     optimize,
     editorEnabled,
+    liveSyncEnabled: Boolean(config.liveSync.enabled),
     ...overrides,
   };
 };

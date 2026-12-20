@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-11-22
+updatedAt: 2026-12-19
 priority: 6
 title: Plugin ESLint | Aturan Lint untuk Intlayer
 description: "Temukan teks hardcoded, panggilan dinamis yang tidak bisa dioptimalkan compiler Intlayer, dan konten tak terpakai dengan eslint-plugin-intlayer, untuk ESLint dan oxlint."
@@ -8,6 +8,7 @@ keywords:
   - Intlayer
   - ESLint
   - oxlint
+  - bun lint
   - Linting
   - i18n
   - Internasionalisasi
@@ -23,6 +24,9 @@ slugs:
   - doc
   - eslint
 history:
+  - version: 10.0.0
+    date: 2026-12-18
+    changes: "no-dynamic-field-access melaporkan field bersarang dan menyarankan select()"
   - version: 9.8.5
     date: 2026-11-22
     changes: "Menambahkan aturan no-node-as-string"
@@ -61,11 +65,11 @@ yarn add --dev eslint-plugin-intlayer
 bun add --dev eslint-plugin-intlayer
 ```
 
-Memerlukan ESLint 9 atau lebih baru (flat config). ESLint 10 didukung.
+Memerlukan ESLint 9 atau lebih baru (flat config). ESLint 10 didukung. `bun lint` membutuhkan Bun 1.5 atau lebih baru.
 
 ## Penggunaan
 
-Plugin ini berjalan di ESLint dan [oxlint](https://oxc.rs), aturan yang sama, opsi yang sama.
+Plugin ini berjalan di ESLint, [oxlint](https://oxc.rs), dan [`bun lint`](https://bun.com/docs/lint), dengan aturan dan opsi yang sama.
 
 <Tabs defaultTab="eslint">
   <Tab label="ESLint" value="eslint">
@@ -113,7 +117,35 @@ export default [
 
 Dua catatan: dukungan plugin JS di oxlint masih berstatus alfa, dan oxlint tidak mendukung parser kustom, sehingga file `.vue`, `.svelte`, `.astro`, dan template Angular tidak diperiksa di sana. Jalankan oxlint untuk file JS/TS/JSX Anda dan gunakan ESLint untuk sisanya.
 
-`no-unused-content` sengaja tidak disertakan di atas: aturan ini memerlukan direktori kerja dan path file yang diperiksa dari konteks aturan, yang belum dijamin oleh bridge plugin JS alfa. Jalankan aturan ini di bawah ESLint.
+`no-unused-content` sengaja tidak disertakan di atas: aturan ini memerlukan direktori kerja dan path file yang diperiksa dari konteks aturan, yang belum dijamin oleh bridge plugin JS alfa. Jalankan aturan ini di bawah ESLint atau `bun lint`.
+
+  </Tab>
+  <Tab label="bun lint" value="bun">
+
+`bun lint` membaca `.oxlintrc.json` yang sama dengan oxlint. Semua aturan berjalan di sana, termasuk `no-unused-content`:
+
+```json fileName=".oxlintrc.json"
+{
+  "jsPlugins": ["eslint-plugin-intlayer"],
+  "rules": {
+    "intlayer/no-raw-text": "warn",
+    "intlayer/static-dictionary-key": "error",
+    "intlayer/no-dynamic-field-access": "error",
+    "intlayer/enforce-adapter-import": "warn",
+    "intlayer/no-node-as-string": "warn",
+    "intlayer/no-unused-content": "warn"
+  }
+}
+```
+
+```bash
+bun lint
+bun lint --fix
+```
+
+Jika proyek Anda sudah punya `eslint.config.mjs`, `bun lint` menjalankannya apa adanya, termasuk parser, sehingga file yang dibaca parser kustom (`.vue` dengan `vue-eslint-parser`, …) juga di-lint. Lihat [Framework](#framework). Jika kedua file ada, pilih salah satu dengan `--flavor=eslint` atau `--flavor=oxlint`.
+
+Jika `package.json` memiliki script `lint`, `bun lint` menjalankan script itu sebagai gantinya. Ubah script menjadi `bun lint`, atau berikan `--no-script`.
 
   </Tab>
 </Tabs>
@@ -204,12 +236,16 @@ Ini berlaku untuk `useIntlayer`, `getIntlayer`, dan setiap adapter kompatibilita
 
 Mengharuskan field yang Anda baca dari kamus diketahui secara statis.
 
-Compiler menghapus field yang tidak terdeteksi digunakan. Akses yang dihitung tidak terlihat oleh compiler, sehingga pembacaan dapat menghasilkan `undefined` saat runtime.
+Compiler tidak dapat mengetahui key mana yang dibaca oleh akses yang dihitung, sehingga seluruh cabang tetap disimpan di bundle dan key-nya tidak di-minify. Akses ini dilaporkan di kedalaman mana pun.
 
 ```typescript
 // ✗ Dilaporkan
 const content = useIntlayer("home");
 content[fieldName];
+content.actions[transition].value;
+
+const { actions } = useIntlayer("home");
+actions[transition].value;
 
 const t = useTranslations("home");
 t(messageKey);
@@ -218,7 +254,26 @@ t(messageKey);
 content.title;
 content["title"];
 content.items[0];
+actions(transition).value; // `actions` dideklarasikan dengan select()
 t("hero.title");
+```
+
+Untuk membaca konten dari nilai runtime, deklarasikan field dengan [`select()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/select.md) lalu panggil:
+
+```typescript fileName="home.content.ts"
+import { select, t, type Dictionary } from "intlayer";
+
+const homeContent = {
+  key: "home",
+  content: {
+    actions: select({
+      start: t({ en: "Start", fr: "Lancer" }),
+      pause: t({ en: "Pause", fr: "Mettre en pause" }),
+    }),
+  },
+} satisfies Dictionary;
+
+export default homeContent;
 ```
 
 ### `no-node-as-string`
@@ -279,7 +334,7 @@ export default {
 };
 ```
 
-Berbeda dengan aturan lainnya, aturan ini tidak dapat mengambil keputusan hanya dari file yang sedang diperiksa, sebuah field hanya dianggap tidak digunakan secara relatif terhadap keseluruhan proyek. Pada deklarasi konten pertama dalam satu sesi lint, aturan ini memuat konfigurasi Intlayer Anda, memindai file sumber yang dideklarasikan konfigurasi tersebut (`build.traversePattern`, `compiler.transformPattern`), dan menjalankan penganalisis penggunaan yang sama yang menggerakkan `@intlayer/lsp` dan coretan "tidak digunakan" di ekstensi VS Code. Hasilnya di-cache selama `cacheTtl` milidetik, sehingga pemindaian terjadi sekali per sesi dan bukan per file.
+Tidak seperti aturan lainnya, aturan ini tidak dapat memutuskan hanya dari file yang sedang dihadapi: sebuah field hanya tidak terpakai relatif terhadap seluruh proyek. Pada deklarasi konten pertama dalam satu run lint, aturan ini memuat konfigurasi Intlayer Anda, melakukan glob pada file sumber yang dideklarasikan konfigurasi tersebut (`build.traversePattern`, glob `code` dari aturan konten), dan menjalankan analyzer penggunaan yang sama yang menggerakkan `@intlayer/lsp` dan coretan "unused" di ekstensi VS Code. Hasilnya di-cache selama `cacheTtl` milidetik, sehingga pemindaian terjadi sekali per run, bukan per file.
 
 **Opsi**
 

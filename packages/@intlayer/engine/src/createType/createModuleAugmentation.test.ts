@@ -1,6 +1,18 @@
-import { describe, expect, it } from 'bun:test';
+import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import type { IntlayerConfig } from '@intlayer/types/config';
 import { nextjsRewrite } from 'intlayer/routing';
-import { formatDomains, formatRewriteRules } from './createModuleAugmentation';
+import { z } from 'zod';
+import {
+  createModuleAugmentation,
+  formatDomains,
+  formatFlagRegistryInterface,
+  formatRewriteRules,
+  isDatabaseRegistryUpToDate,
+  isFlagRegistryUpToDate,
+} from './createModuleAugmentation';
 
 describe('formatRewriteRules', () => {
   it('should emit nothing when no rewrite is declared', () => {
@@ -62,5 +74,152 @@ describe('formatDomains', () => {
     expect(formatDomains({ en: '', zh: 'intlayer.cn' })).toBe(
       "; domains: { 'zh': { origin: 'https://intlayer.cn'; exclusive: true } }"
     );
+  });
+});
+
+describe('isDatabaseRegistryUpToDate', () => {
+  let outputDir: string;
+
+  beforeEach(async () => {
+    outputDir = await mkdtemp(join(tmpdir(), 'intlayer-database-registry-'));
+  });
+
+  afterEach(async () => {
+    await rm(outputDir, { recursive: true, force: true });
+  });
+
+  const createConfiguration = (
+    schemas: Record<string, z.ZodType>,
+    tables: Record<string, object>
+  ) =>
+    ({
+      internationalization: {
+        locales: ['en', 'fr'],
+        requiredLocales: [],
+        strictMode: 'inclusive',
+        defaultLocale: 'en',
+      },
+      editor: { enabled: false },
+      routing: { mode: 'prefix-no-default' },
+      system: {
+        moduleAugmentationDir: join(outputDir, 'types'),
+        typesDir: join(outputDir, 'dictionaryTypes'),
+      },
+      schemas,
+      database: { tables },
+    }) as unknown as IntlayerConfig;
+
+  const item = z.object({ title: z.string(), price: z.number() });
+
+  it('is false until the types are written', async () => {
+    const configuration = createConfiguration({ item }, { item: {} });
+
+    expect(await isDatabaseRegistryUpToDate(configuration)).toBe(false);
+
+    await createModuleAugmentation(configuration);
+
+    expect(await isDatabaseRegistryUpToDate(configuration)).toBe(true);
+    expect(
+      await readFile(join(outputDir, 'types', 'intlayer.d.ts'), 'utf8')
+    ).toContain('"item": {');
+  });
+
+  it('is false once a table is added to database.tables', async () => {
+    const cartLine = z.object({ quantity: z.number() });
+
+    await createModuleAugmentation(
+      createConfiguration({ item, cartLine }, { item: {} })
+    );
+
+    expect(
+      await isDatabaseRegistryUpToDate(
+        createConfiguration({ item, cartLine }, { item: {}, cartLine: {} })
+      )
+    ).toBe(false);
+  });
+
+  it('is false once a field becomes translatable', async () => {
+    // Same zod definition: only the metadata of `translatable()` differs.
+    const translatableItem = z.object({
+      title: z.string().meta({ intlayer: { translatable: true } }),
+      price: z.number(),
+    });
+
+    await createModuleAugmentation(createConfiguration({ item }, { item: {} }));
+
+    expect(
+      await isDatabaseRegistryUpToDate(
+        createConfiguration({ item: translatableItem }, { item: {} })
+      )
+    ).toBe(false);
+  });
+});
+
+describe('formatFlagRegistryInterface', () => {
+  it('types a boolean flag as boolean and a string flag as the union of its values', () => {
+    expect(
+      formatFlagRegistryInterface({
+        flags: {
+          'new-checkout': { type: 'boolean', default: true },
+          layout: { type: 'string', values: ['grid', 'list'] },
+        },
+      })
+    ).toBe(
+      '  interface __FlagRegistry {\n    "new-checkout": boolean;\n    "layout": "grid" | "list";\n  }\n\n'
+    );
+  });
+
+  it('emits an empty registry without flags', () => {
+    expect(formatFlagRegistryInterface({})).toBe(
+      '  interface __FlagRegistry {\n\n  }\n\n'
+    );
+  });
+});
+
+describe('isFlagRegistryUpToDate', () => {
+  let outputDir: string;
+
+  beforeEach(async () => {
+    outputDir = await mkdtemp(join(tmpdir(), 'intlayer-flag-registry-'));
+  });
+
+  afterEach(async () => {
+    await rm(outputDir, { recursive: true, force: true });
+  });
+
+  const createConfiguration = (flags: IntlayerConfig['flags']) =>
+    ({
+      internationalization: {
+        locales: ['en'],
+        requiredLocales: [],
+        strictMode: 'inclusive',
+        defaultLocale: 'en',
+      },
+      editor: { enabled: false },
+      routing: { mode: 'prefix-no-default' },
+      system: {
+        moduleAugmentationDir: join(outputDir, 'types'),
+        typesDir: join(outputDir, 'dictionaryTypes'),
+      },
+      flags,
+    }) as unknown as IntlayerConfig;
+
+  it('is false until the types are written, and once a value is added', async () => {
+    const configuration = createConfiguration({
+      layout: { type: 'string', values: ['grid'] },
+    });
+
+    expect(await isFlagRegistryUpToDate(configuration)).toBe(false);
+
+    await createModuleAugmentation(configuration);
+
+    expect(await isFlagRegistryUpToDate(configuration)).toBe(true);
+    expect(
+      await isFlagRegistryUpToDate(
+        createConfiguration({
+          layout: { type: 'string', values: ['grid', 'list'] },
+        })
+      )
+    ).toBe(false);
   });
 });

@@ -1,6 +1,14 @@
-import { readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
-import { dirname, extname, isAbsolute, join, relative } from 'node:path';
+import {
+  dirname,
+  extname,
+  isAbsolute,
+  join,
+  relative,
+  resolve,
+} from 'node:path';
+import { LOCATION } from '@intlayer/config/defaultValues';
 import { type ESBuildPlugin, loadExternalFile } from '@intlayer/config/file';
 import {
   cacheDisk,
@@ -10,8 +18,13 @@ import {
   parallelize,
 } from '@intlayer/config/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
-import type { Dictionary } from '@intlayer/types/dictionary';
+import type { Dictionary, DictionaryFormat } from '@intlayer/types/dictionary';
 import { processContentDeclaration } from '../buildIntlayerDictionary/processContentDeclaration';
+import { findRuleForContentFile } from '../contentRules/findContentRule';
+import {
+  type ResolvedContentRule,
+  resolveContentRules,
+} from '../contentRules/resolveContentRules';
 import { filterInvalidDictionaries } from '../filterInvalidDictionaries';
 import { getIntlayerBundle } from './getIntlayerBundle';
 import type { DictionariesStatus } from './loadDictionaries';
@@ -19,13 +32,42 @@ import { loadMarkdownContentDeclaration } from './loadMarkdownContentDeclaration
 import { loadYamlContentDeclaration } from './loadYamlContentDeclaration';
 import { logTypeScriptErrors } from './logTypeScriptErrors';
 
+/** Message syntax the content rule of a `.content` file sets. */
+const getRuleSyntax = (
+  relativePath: string,
+  rules: ResolvedContentRule[],
+  baseDir: string
+): DictionaryFormat | undefined => {
+  const syntax = findRuleForContentFile(
+    resolve(baseDir, relativePath),
+    rules,
+    baseDir
+  )?.contentPath.syntax;
+
+  return syntax === 'intlayer' ? undefined : syntax;
+};
+
+/**
+ * Completes the declarations of local files with their location, format and
+ * identifiers.
+ *
+ * @param rules - Content rules, whose `format` is the default of their files.
+ */
 export const formatLocalDictionaries = (
   dictionariesRecord: Record<string, Dictionary>,
-  configuration: IntlayerConfig
+  configuration: IntlayerConfig,
+  rules: ResolvedContentRule[] = []
 ): Dictionary[] =>
   Object.entries(dictionariesRecord).map(([relativePath, dict]) => ({
     ...dict,
-    location: dict.location ?? configuration.dictionary?.location ?? 'local',
+    location: dict.location ?? configuration.dictionary?.location ?? LOCATION,
+    // `dictionary.format` is the default of the files that do not set theirs
+    format:
+      dict.format ??
+      (rules.length > 0
+        ? getRuleSyntax(relativePath, rules, configuration.system.baseDir)
+        : undefined) ??
+      configuration.dictionary?.format,
     localId: `${dict.key}::local::${relativePath}`,
     filePath: relativePath,
   }));
@@ -44,6 +86,8 @@ export const ensureIntlayerBundle = async (
 
   if (!hasIntlayerBundle) {
     const intlayerBundle = await getIntlayerBundle(configuration);
+    // Absent from a project that was never built
+    await mkdir(system.cacheDir, { recursive: true });
     await writeFile(filePath, intlayerBundle);
     await set('ok');
   }
@@ -189,7 +233,10 @@ export const loadContentDeclarations = async (
   contentDeclarationFilePath: string[],
   configuration: IntlayerConfig,
   onStatusUpdate?: (status: DictionariesStatus[]) => void,
-  options?: LoadContentDeclarationOptions
+  options?: LoadContentDeclarationOptions & {
+    /** Load local files destined for the CMS only during a push. */
+    remoteOnly?: boolean;
+  }
 ): Promise<Dictionary[]> => {
   const { build, system } = configuration;
 
@@ -234,11 +281,17 @@ export const loadContentDeclarations = async (
 
     const contentDeclarations: Dictionary[] = formatLocalDictionaries(
       dictionariesRecord,
-      configuration
-    ).filter((dictionary) => dictionary.location !== 'remote');
+      configuration,
+      await resolveContentRules(configuration)
+    ).filter((dictionary) =>
+      options?.remoteOnly
+        ? dictionary.location === 'remote'
+        : dictionary.location !== 'remote'
+    );
 
     const listFoundDictionaries = contentDeclarations.map((declaration) => ({
       dictionaryKey: declaration.key,
+      localId: declaration.localId,
       type: 'local' as const,
       status: 'found' as const,
     }));
@@ -255,6 +308,7 @@ export const loadContentDeclarations = async (
         onStatusUpdate?.([
           {
             dictionaryKey: contentDeclaration.key,
+            localId: contentDeclaration.localId,
             type: 'local',
             status: 'building',
           },
@@ -272,6 +326,7 @@ export const loadContentDeclarations = async (
         onStatusUpdate?.([
           {
             dictionaryKey: processedContentDeclaration.key,
+            localId: processedContentDeclaration.localId,
             type: 'local',
             status: 'built',
           },
@@ -282,7 +337,7 @@ export const loadContentDeclarations = async (
     );
 
     return filterInvalidDictionaries(processedDictionaries, configuration, {
-      checkSchema: false,
+      checkSchema: options?.remoteOnly ?? false,
     });
   } catch {
     console.error('Error loading content declarations');

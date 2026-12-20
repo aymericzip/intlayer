@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer Analytics: покази контенту та A/B-тести"
 description: Дізнайтеся, як @intlayer/analytics відстежує перегляди сторінок/локалей та покази контенту, і як використовувати це для проведення A/B-тестування вашого контенту в Intlayer.
@@ -19,6 +19,12 @@ slugs:
   - concept
   - analytics
 history:
+  - version: 10.0.0
+    date: 2026-12-18
+    changes: "`useTracker()` замінює `useConversion()` і `useExperiment()`: експерименти задаються у флагах, цілі атрибутуються автоматично"
+  - version: 10.0.0
+    date: 2026-12-13
+    changes: "Експорти Analytics перенесено до точки входу `/analytics` (наприклад, `react-intlayer/analytics`) і видалено з кореня пакета"
   - version: 9.3.3
     date: 2026-08-22
     changes: "Аналітику увімкнено за замовчуванням, якщо встановлено `@intlayer/analytics`"
@@ -40,24 +46,65 @@ author: aymericzip
 
 `@intlayer/analytics` об'єднує в пакети (batch) три типи анонімних подій:
 
-| Подія              | Де фіксується                             | Про що вона говорить                                                                                                                           |
-| ------------------ | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `page_view`        | На рівні провайдера (`IntlayerProvider`)  | Яку сторінку та локаль переглянув користувач (сесія) під час першого завантаження, зміни маршруту або зміни локалі.                            |
-| `content_exposure` | На рівні вузла (`useIntlayer` / плагіни)  | Який ключ словника / шлях до ключа було фактично вирішено (resolved) та показано, і, якщо це частина експерименту, який **варіант** (variant). |
-| `conversion`       | Скрізь, де викликається `useConversion()` | Досягнення мети (реєстрація, клік, покупка...), пов'язане з A/B-варіантом, який бачив користувач у цій сесії.                                  |
+| Подія              | Де фіксується                            | Про що вона говорить                                                                                                                           |
+| ------------------ | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `page_view`        | На рівні провайдера (`IntlayerProvider`) | Яку сторінку та локаль переглянув користувач (сесія) під час першого завантаження, зміни маршруту або зміни локалі.                            |
+| `content_exposure` | На рівні вузла (`useIntlayer` / плагіни) | Який ключ словника / шлях до ключа було фактично вирішено (resolved) та показано, і, якщо це частина експерименту, який **варіант** (variant). |
+| `conversion`       | Усюди, де ви викликаєте `track()`        | Досягнута ціль (реєстрація, клік, покупка…), яка також зараховується гілці кожного запущеного експерименту.                                    |
 
 Події збираються в пам'яті та надсилаються як **один пакетний запит приблизно кожні 20 секунд**, а не при кожному натисканні клавіші або рендерингу, тому аналітика ніколи не впливає на час першого рендерингу і не додає запити на кожну взаємодію.
 
 ## Як це працює для A/B-тестування контенту
 
-Intlayer вже дозволяє вам оголошувати [Варіанти (Variants)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/dynamic_dictionaries/index.md) контенту (наприклад, словник `hero-banner` з варіантами `control` та `black_friday`). `@intlayer/analytics` замикає цикл:
+[Експерименти](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/ab_testing.md) вирішують, яке значення флага, а отже, який [варіант](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/dynamic_dictionaries/variants.md) контенту отримує кожен відвідувач. Analytics замикає цикл без додаткового коду:
 
-1. `getVariant(experimentKey, variants)` детерміновано призначає кожну анонімну сесію варіанту це чиста функція від ID сесії та ключа експерименту, тому призначення є **стабільним протягом усієї сесії** і не вимагає **запитів до сервера (server round-trips)** до першого рендерингу (без мерехтіння і зсувів макета).
-2. Кожна подія `content_exposure` містить показаний `variant`.
-3. `useConversion()` дозволяє пов'язати мету (наприклад, `"cta_click"`) з цим варіантом.
-4. Ендпоінт результатів експериментів у дашборді порівнює коефіцієнти конверсії (conversion rates) за варіантами, включаючи статистичну значущість (z-тест).
+1. Кожен перегляд сторінки записує гілку кожного експерименту, у якому бере участь відвідувач.
+2. Кожен відвідувач, який досяг цілі `track()`, зараховується цим гілкам один раз, на будь-якій сторінці.
+3. Сторінка експерименту в дашборді порівнює гілки й повідомляє, коли одна з них перемагає.
 
-- [Варіанти (Variants)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/dynamic_dictionaries/index.md)
+- [A/B-тестування](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/ab_testing.md)
+
+## Чому Intlayer Analytics, а не Google Analytics?
+
+Google Analytics рахує трафік. Intlayer Analytics також показує, який контент і який переклад побачив кожен відвідувач, просто на платформі, де ви редагуєте цей контент.
+
+<AccordionGroup>
+<Accordion header="Легкість">
+
+Клієнт важить **близько 3,5 KB у gzip**, завантажується ліниво (lazy) з вашого власного бандла і надсилає **один пакетний запит приблизно раз на 20 секунд**. Google Analytics завантажує `gtag.js` зі стороннього домену: близько 150 KB у стиснутому вигляді та 450 KB JavaScript для парсингу (вимірювання у грудні 2026).
+
+</Accordion>
+<Accordion header="Платформа «все в одному»">
+
+Контент, переклади, варіанти, A/B-тести, конверсії та аналітика зібрані в **одному дашборді й одному API**. У Google Analytics немає A/B-тестів відтоді, як у вересні 2023 року закрили Google Optimize, тож потрібен другий інструмент і код, що їх поєднує.
+
+</Accordion>
+<Accordion header="Створено для багатомовних застосунків">
+
+Intlayer записує **локаль, яку ваш застосунок справді віддав**, тоді як параметр «Мова» в Google Analytics відображає налаштування браузера. Локаль і країна виводяться в окремих звітах, адже не всі франкомовні живуть у Франції. Кожен показ вказує ключ словника, локаль і показаний варіант, тож ви бачите, який переклад працює.
+
+</Accordion>
+<Accordion header="Конфіденційність">
+
+**Жодних cookies**, тоді як Google Analytics встановлює cookies `_ga` терміном на два роки. ID сесії свій для кожної вкладки й ротується; бекенд зберігає лише його SHA-256 хеш, ніколи не зберігає IP-адресу та визначає розташування відвідувачів лише до рівня країни. Нічого не передається в Google, а бекенд можна [розгорнути у себе](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/self_hosting.md) (self-host), щоб дані залишалися на вашій інфраструктурі. Rollout флагів і експерименти додають один анонімний cookie, `INTLAYER_VISITOR`, який залишає відвідувача в тій самій гілці.
+
+</Accordion>
+<Accordion header="Plug and play">
+
+Жодного тегу script, жодного tag manager, жодного коду подій. Встановіть `@intlayer/analytics`: провайдер Intlayer, який ви вже підключаєте, записує перегляди сторінок, зміни локалі та покази контенту, використовуючи вашу наявну конфігурацію `editor`.
+
+</Accordion>
+<Accordion header="Довга історія">
+
+Денні підсумки переглядів сторінок, показів контенту та конверсій **ніколи не видаляються**, тож можна порівнювати рік до року. Активні користувачі охоплюють останні 400 днів. У стандартних ресурсах Google Analytics 4 дані на рівні подій для досліджень зберігаються щонайбільше 14 місяців.
+
+</Accordion>
+<Accordion header="ШІ-агенти">
+
+З ключем доступу [MCP-сервер Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/mcp_server.md) дає вашому ШІ-агенту і аналітику, і словники. Агент може знайти локаль, що відстає, переписати її переклад або call to action, а потім прочитати результати A/B-тесту.
+
+</Accordion>
+</AccordionGroup>
 
 ## Встановлення
 
@@ -89,35 +136,22 @@ bun add @intlayer/analytics
 import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
-  editor: {
-    backendURL: "https://back.intlayer.org", // Також використовується як кінцева точка для збору аналітики
+  auth: {
     clientId: "your-client-id", // Також використовується як ключ проекту аналітики
     clientSecret: "your-client-secret",
+  },
+  cms: {
+    backendURL: "https://back.intlayer.org", // Також використовується як кінцева точка для збору аналітики
   },
 };
 
 export default config;
 ```
 
-- `editor.backendURL`: базовий URL, на який надсилаються події аналітики (`POST {backendURL}/api/analytics/events`).
-- `editor.clientId`: публічний ключ проекту, що присвоюється кожній прийнятій події. Він також діє як **перемикач увімкнення**: аналітика залишається повністю вимкненою (і видаляється при tree-shaking, див. нижче), доки не налаштовано `clientId`.
+- `cms.backendURL`: базовий URL, на який надсилаються події аналітики (`POST {backendURL}/api/analytics/events`).
+- `auth.clientId`: публічний ключ проекту, що присвоюється кожній прийнятій події. Він також діє як **перемикач увімкнення**: аналітика залишається повністю вимкненою (і видаляється при tree-shaking, див. нижче), доки не налаштовано `clientId`.
 
-Якщо ви самостійно розміщуєте (self-host) Intlayer, аналітика автоматично вказує на ваш власний екземпляр, оскільки вона використовує спільний `editor.backendURL`.
-
-### Виклик API з браузера
-
-Той самий токен підтримує невеликий клієнт без облікових даних, тож статичний сайт або SPA може читати вміст свого CMS під час виконання без сервера, без серверної дії (server action) і без жодного секрету в білді:
-
-```ts fileName="content.ts"
-import { createPublicClient } from "@intlayer/api/public";
-
-const client = createPublicClient();
-
-const keys = await client.getDictionaryKeys();
-const [navbar] = await client.getDictionaries(["navbar"]);
-```
-
-Він самостійно автентифікується на основі `editor.clientId`: обмін, кешування та оновлення токена обробляються внутрішньо. Області доступу (scopes) обмежують те, до чого він може дістатися: опублікований контент словників і збір аналітики. Усе інше (публікація словників, читання проєкту, витрачання кредитів ШІ) потребує справжніх облікових даних, а отже, сервера або авторизованого користувача.
+Якщо ви самостійно розміщуєте (self-host) Intlayer, аналітика автоматично вказує на ваш власний екземпляр, оскільки вона використовує спільний `cms.backendURL`.
 
 ### Як вимкнути
 
@@ -145,7 +179,7 @@ export default config;
 
 ### Автоматичне відстеження на рівні провайдера
 
-Жодних змін у коді не потрібно. Як тільки встановлено `@intlayer/analytics` та налаштовано `editor.clientId`, `IntlayerProvider` автоматично:
+Жодних змін у коді не потрібно. Як тільки встановлено `@intlayer/analytics` та налаштовано `auth.clientId`, `IntlayerProvider` автоматично:
 
 - ініціалізує клієнт аналітики при монтуванні (mount),
 - записує `page_view` при початковому завантаженні,
@@ -267,7 +301,7 @@ export default config;
     };
     ```
 
-    > Використовуйте `provideIntlayerAnalytics()` окремо лише якщо ви керуєте провайдерами індивідуально.
+    > Використовуйте `provideIntlayerAnalytics()` (`angular-intlayer/analytics`) окремо лише якщо ви керуєте провайдерами індивідуально.
 
   </Tab>
 </Tabs>
@@ -276,32 +310,20 @@ export default config;
 
 Щоразу, коли `useIntlayer` розв'язує фрагмент контенту для відображення, інтерпретатор повідомляє про подію `content_exposure` для цього точного `dictionaryKey` + шляху до ключа + локалі, знову ж таки, жодних змін у коді не потрібно. Повторні покази одного й того ж вузла в межах вікна очищення (flush window) об'єднуються в одну подію з лічильником (`count`), тому список, що перемальовується (re-render) 50 разів, не надсилає 50 подій.
 
-### Відстеження конверсій для A/B-тестування
+### Відстеження цілей
 
-Використовуйте `useConversion()`, щоб пов'язати мету з варіантом, який бачила сесія:
+Викликайте `track()` там, де відвідувач досягає цілі: реєстрація, клік по call to action, покупка. `useTracker()` експортується кожним пакетом фреймворку з однаковою сигнатурою:
 
 <Tabs group="framework">
   <Tab label="React" value="react">
 
     ```tsx fileName="CTAButton.tsx"
-    import { useConversion } from "react-intlayer";
+    import { useTracker } from "react-intlayer/analytics";
 
-    const CTAButton = () => {
-      const trackConversion = useConversion();
+    export const CTAButton = () => {
+      const { track } = useTracker();
 
-      return (
-        <button
-          onClick={() =>
-            trackConversion({
-              experimentKey: "homepage-hero",
-              variant: "black_friday",
-              goal: "cta_click",
-            })
-          }
-        >
-          Почати
-        </button>
-      );
+      return <button onClick={() => track("cta_click")}>Get started</button>;
     };
     ```
 
@@ -311,51 +333,27 @@ export default config;
     ```tsx fileName="CTAButton.tsx"
     "use client";
 
-    import { useConversion } from "next-intlayer";
+    import { useTracker } from "next-intlayer/analytics";
 
-    const CTAButton = () => {
-      const trackConversion = useConversion();
+    export const CTAButton = () => {
+      const { track } = useTracker();
 
-      return (
-        <button
-          onClick={() =>
-            trackConversion({
-              experimentKey: "homepage-hero",
-              variant: "black_friday",
-              goal: "cta_click",
-            })
-          }
-        >
-          Почати
-        </button>
-      );
+      return <button onClick={() => track("cta_click")}>Get started</button>;
     };
     ```
-
-    > `useConversion`: це клієнтський хук: позначте компонент як `"use client"`.
 
   </Tab>
   <Tab label="Vue" value="vue">
 
     ```vue fileName="CTAButton.vue"
     <script setup lang="ts">
-    import { useConversion } from "vue-intlayer";
+    import { useTracker } from "vue-intlayer/analytics";
 
-    const trackConversion = useConversion();
+    const { track } = useTracker();
     </script>
 
     <template>
-      <button
-        @click="
-          trackConversion({
-            experimentKey: 'homepage-hero',
-            variant: 'black_friday',
-            goal: 'cta_click',
-          })
-        "
-      >
-        Почати
-      </button>
+      <button @click="track('cta_click')">Get started</button>
     </template>
     ```
 
@@ -364,45 +362,24 @@ export default config;
 
     ```svelte fileName="CTAButton.svelte"
     <script lang="ts">
-      import { useConversion } from "svelte-intlayer";
+      import { useTracker } from "svelte-intlayer/analytics";
 
-      const trackConversion = useConversion();
+      const { track } = useTracker();
     </script>
 
-    <button
-      onclick={() =>
-        trackConversion({
-          experimentKey: "homepage-hero",
-          variant: "black_friday",
-          goal: "cta_click",
-        })}
-    >
-      Почати
-    </button>
+    <button onclick={() => track("cta_click")}>Get started</button>
     ```
 
   </Tab>
   <Tab label="Preact" value="preact">
 
     ```tsx fileName="CTAButton.tsx"
-    import { useConversion } from "preact-intlayer";
+    import { useTracker } from "preact-intlayer/analytics";
 
-    const CTAButton = () => {
-      const trackConversion = useConversion();
+    export const CTAButton = () => {
+      const { track } = useTracker();
 
-      return (
-        <button
-          onClick={() =>
-            trackConversion({
-              experimentKey: "homepage-hero",
-              variant: "black_friday",
-              goal: "cta_click",
-            })
-          }
-        >
-          Почати
-        </button>
-      );
+      return <button onClick={() => track("cta_click")}>Get started</button>;
     };
     ```
 
@@ -410,24 +387,12 @@ export default config;
   <Tab label="Solid" value="solid">
 
     ```tsx fileName="CTAButton.tsx"
-    import { useConversion } from "solid-intlayer";
+    import { useTracker } from "solid-intlayer/analytics";
 
-    const CTAButton = () => {
-      const trackConversion = useConversion();
+    export const CTAButton = () => {
+      const { track } = useTracker();
 
-      return (
-        <button
-          onClick={() =>
-            trackConversion({
-              experimentKey: "homepage-hero",
-              variant: "black_friday",
-              goal: "cta_click",
-            })
-          }
-        >
-          Почати
-        </button>
-      );
+      return <button onClick={() => track("cta_click")}>Get started</button>;
     };
     ```
 
@@ -436,232 +401,30 @@ export default config;
 
     ```typescript fileName="cta-button.component.ts"
     import { Component } from "@angular/core";
-    import { useConversion } from "angular-intlayer";
+    import { useTracker } from "angular-intlayer/analytics";
 
     @Component({
       selector: "app-cta-button",
-      template: `<button (click)="onClick()">Почати</button>`,
+      template: `<button (click)="tracker.track('cta_click')">Get started</button>`,
     })
-    export class CtaButtonComponent {
-      private trackConversion = useConversion();
-
-      onClick() {
-        this.trackConversion({
-          experimentKey: "homepage-hero",
-          variant: "black_friday",
-          goal: "cta_click",
-        });
-      }
+    export class CTAButtonComponent {
+      tracker = useTracker();
     }
     ```
 
   </Tab>
 </Tabs>
 
-### Розв'язання варіанту на стороні клієнта
+Передайте значення, щоб підсумовувати його для цілі, наприклад виручку: `track("purchase", { value: 49 })`.
 
-`useExperiment()` призначає сесії варіант і записує показ, який стає знаменником коефіцієнта конверсії. Показуйте піддерево, що залежить від варіанту, лише коли `isAssigned` дорівнює true, щоб жоден відвідувач не побачив короткий спалах контрольного варіанту до того, як призначення буде визначено:
+Кожна ціль з’являється в розділі **Сигнали** сторінки Analytics. Якщо відвідувач бере участь в [експерименті](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/ab_testing.md), ціль також зараховується гілці, яку він отримав: нічого передавати не потрібно.
 
-<Tabs group="framework">
-  <Tab label="React" value="react">
-
-    `variant`: це звичайний рядок.
-
-    ```tsx fileName="Hero.tsx"
-    import { useExperiment } from "react-intlayer";
-    import { HeroBanner } from "./HeroBanner";
-
-    export const Hero = () => {
-      const { variant, isAssigned } = useExperiment("homepage-hero", [
-        "default",
-        "black_friday",
-      ]);
-
-      if (!isAssigned) return null;
-
-      return <HeroBanner variant={variant} />;
-    };
-    ```
-
-  </Tab>
-  <Tab label="Next.js" value="nextjs">
-
-    `variant`: це звичайний рядок. Призначення відбувається в браузері, тому компонент має бути клієнтським.
-
-    ```tsx fileName="Hero.tsx"
-    "use client";
-
-    import { useExperiment } from "next-intlayer";
-    import { HeroBanner } from "./HeroBanner";
-
-    export const Hero = () => {
-      const { variant, isAssigned } = useExperiment("homepage-hero", [
-        "default",
-        "black_friday",
-      ]);
-
-      if (!isAssigned) return null;
-
-      return <HeroBanner variant={variant} />;
-    };
-    ```
-
-  </Tab>
-  <Tab label="Vue" value="vue">
-
-    `variant` та `isAssigned` це `Ref`.
-
-    ```vue fileName="Hero.vue"
-    <script setup lang="ts">
-    import { useExperiment } from "vue-intlayer";
-    import HeroBanner from "./HeroBanner.vue";
-
-    const { variant, isAssigned } = useExperiment("homepage-hero", [
-      "default",
-      "black_friday",
-    ]);
-    </script>
-
-    <template>
-      <HeroBanner v-if="isAssigned" :variant="variant" />
-    </template>
-    ```
-
-  </Tab>
-  <Tab label="Svelte" value="svelte">
-
-    `variant` та `isAssigned` це стори (stores): читайте їх із префіксом `$`.
-
-    ```svelte fileName="Hero.svelte"
-    <script lang="ts">
-      import { useExperiment } from "svelte-intlayer";
-      import HeroBanner from "./HeroBanner.svelte";
-
-      const { variant, isAssigned } = useExperiment("homepage-hero", [
-        "default",
-        "black_friday",
-      ]);
-    </script>
-
-    {#if $isAssigned}
-      <HeroBanner variant={$variant} />
-    {/if}
-    ```
-
-  </Tab>
-  <Tab label="Preact" value="preact">
-
-    `variant`: це звичайний рядок.
-
-    ```tsx fileName="Hero.tsx"
-    import { useExperiment } from "preact-intlayer";
-    import { HeroBanner } from "./HeroBanner";
-
-    export const Hero = () => {
-      const { variant, isAssigned } = useExperiment("homepage-hero", [
-        "default",
-        "black_friday",
-      ]);
-
-      if (!isAssigned) return null;
-
-      return <HeroBanner variant={variant} />;
-    };
-    ```
-
-  </Tab>
-  <Tab label="Solid" value="solid">
-
-    `variant` та `isAssigned` це `Accessor`: викликайте їх, щоб прочитати значення.
-
-    ```tsx fileName="Hero.tsx"
-    import { useExperiment } from "solid-intlayer";
-    import { Show } from "solid-js";
-    import { HeroBanner } from "./HeroBanner";
-
-    export const Hero = () => {
-      const { variant, isAssigned } = useExperiment("homepage-hero", [
-        "default",
-        "black_friday",
-      ]);
-
-      return (
-        <Show when={isAssigned()}>
-          <HeroBanner variant={variant()} />
-        </Show>
-      );
-    };
-    ```
-
-  </Tab>
-  <Tab label="Angular" value="angular">
-
-    `variant` та `isAssigned` це `Signal`: викликайте їх, щоб прочитати значення.
-
-    ```typescript fileName="hero.component.ts"
-    import { Component } from "@angular/core";
-    import { useExperiment } from "angular-intlayer";
-    import { HeroBannerComponent } from "./hero-banner.component";
-
-    @Component({
-      selector: "app-hero",
-      imports: [HeroBannerComponent],
-      template: `@if (experiment.isAssigned()) {
-        <app-hero-banner [variant]="experiment.variant()" />
-      }`,
-    })
-    export class HeroComponent {
-      experiment = useExperiment("homepage-hero", ["default", "black_friday"]);
-    }
-    ```
-
-  </Tab>
-</Tabs>
-
-Ваги (weights) необов'язкові, передайте одну на варіант, щоб змістити розподіл, наприклад `useExperiment("homepage-hero", ["default", "black_friday"], [9, 1])`.
-
-Далі дочірній компонент читає [Variant](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/dynamic_dictionaries/variants.md) словника, який відповідає:
-
-```tsx fileName="HeroBanner.tsx"
-import { useIntlayer } from "react-intlayer";
-
-export const HeroBanner = ({ variant }: { variant: string }) => {
-  const { headline, cta } = useIntlayer("hero-banner", { variant });
-
-  return (
-    <section>
-      <h1>{headline}</h1>
-      <a>{cta}</a>
-    </section>
-  );
-};
-```
-
-- [Variant](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/dynamic_dictionaries/variants.md)
-
-> Читання варіанту в **дочірньому** компоненті це те, що робить це працездатним поза React: у Vue, Svelte, Solid та Angular селектор, переданий у `useIntlayer`, захоплюється під час налаштування компонента, тому читання має відбуватися в компоненті, який монтується лише тоді, коли варіант уже відомий.
-
-Якщо експеримент охоплює цілу сторінку, а не окремий словник, підніміть варіант на провайдер замість цього, див. [Ambient variant](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/dynamic_dictionaries/variants.md#ambient-variant). Кожен `useIntlayer` нижче тоді розв'язується відносно нього без змін у місці виклику.
-
-- [Ambient variant](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/dynamic_dictionaries/variants.md#ambient-variant)
-
-Якщо вам потрібне сире значення призначення поза компонентом, звертайтеся безпосередньо до клієнта:
-
-```tsx fileName="useHeroVariant.ts" codeFormat="tsx"
-import { getGlobalAnalyticsClient } from "@intlayer/analytics/client";
-
-const client = getGlobalAnalyticsClient();
-const variant = client?.getVariant("homepage-hero", [
-  "control",
-  "black_friday",
-]);
-```
-
-> `getVariant` лише призначає, він не записує показ (exposure). Надавайте перевагу `useExperiment()`, інакше коефіцієнт конверсії не матиме знаменника.
+- [A/B-тестування](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/ab_testing.md)
 
 ## Конфіденційність та продуктивність
 
 - **Анонімність за дизайном**: сесії ідентифікуються за id, що обертається (rotating id); сервер (backend) коли-небудь зберігає лише **SHA-256 хеш** цього id, ніколи сам id і ніколи IP-адресу.
+- **Експерименти**: id `INTLAYER_VISITOR` надсилається лише з показами та цілями експериментів, тож кожен відвідувач враховується один раз.
 - **Приблизне місцезнаходження (Coarse location)**: лише код країни, отриманий із заголовків геолокації CDN (наприклад, `cf-ipcountry`, `x-vercel-ip-country`, ...), IP не зчитується і не зберігається.
 - **URL виключають параметри пошуку** за замовчуванням, тому рядки запиту (query strings) ніколи не фіксуються.
 - **Семпліювання (Sampling)**: `sampleRate` дозволяє зберігати лише частину подій показу контенту в додатках з високим трафіком.
@@ -669,11 +432,9 @@ const variant = client?.getVariant("homepage-hero", [
 
 ### Нульові витрати, якщо не встановлено
 
-`@intlayer/analytics` дотримується того ж патерну опціональних залежностей, що й `@intlayer/editor`:
+Без встановленого `@intlayer/analytics`, з `analytics.enabled: false` або без `auth.clientId` інтеграція видаляється з бандла під час збірки: жодного зайвого коду, запитів і помилок.
 
-- кожна точка інтеграції завантажує пакет через **динамічний `import()`, обгорнутий у `try/catch`**, додаток, який ніколи не встановлює `@intlayer/analytics`, не збільшує розмір збірки (bundle size) і не витрачає ресурси під час виконання, а також ніколи не бачить помилок;
-- змінна середовища часу компіляції (`INTLAYER_ANALYTICS_ENABLED`), яку `@intlayer/config` автоматично встановлює у `'false'`, коли пакет не встановлено, `analytics.enabled` дорівнює `false` або не налаштовано `editor.clientId`, дозволяє бандлерам **вилучити всю інтеграцію як мертвий код (dead-code-eliminate)**;
-- аналітика вимкнена всередині iframe попереднього перегляду редактора/CMS Intlayer, тому сесії в редакторі ніколи не враховуються як реальний трафік.
+Сесії у візуальному редакторі Intlayer ніколи не враховуються.
 
 ## Дашборд: Сторінка Analytics
 
@@ -684,33 +445,7 @@ const variant = client?.getVariant("homepage-hero", [
 - **Перегляди сторінок (Page views)** за вибране вікно.
 - **Графік динаміки** унікальних відвідувачів по днях.
 - Вкладки з розбивкою по **Локалях (Locales)** та **Місцезнаходженню (Location)**, що ранжують вашу аудиторію за локаллю та країною.
-
-## Довідник API бекенда (Backend API reference)
-
-Всі ендпоінти для читання вимагають автентифікації; прийом даних публічний і асоціюється за `clientId` у тілі запиту.
-
-| Метод  | Ендпоінт                                    | Опис                                                                                |
-| ------ | ------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `POST` | `/api/analytics/events`                     | Прийом пакету подій (публічний, асоціюється за `clientId` в тілі).                  |
-| `GET`  | `/api/analytics/overview`                   | Загальні показники сторінок/локалей для автентифікованого проекту.                  |
-| `GET`  | `/api/analytics/audience?days=30`           | Унікальні відвідувачі, перегляди сторінок, серії по днях, розбивка (локаль+країна). |
-| `GET`  | `/api/analytics/content-stats`              | Загальні покази контенту, згруповані за ключем словника / шляхом / локаллю.         |
-| `GET`  | `/api/analytics/experiments/:experimentKey` | Коефіцієнти конверсії за варіантами та статистична значущість для A/B-тесту.        |
-
-Ви також можете викликати їх програмно за допомогою [CMS SDK](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_CMS.md):
-
-```ts fileName="analytics.ts"
-import { createIntlayerCMS } from "@intlayer/api";
-import { analyticsEndpoint } from "@intlayer/api/analytics";
-
-const cms = createIntlayerCMS();
-
-const { data: audience } = await analyticsEndpoint(cms).getAudience(30);
-```
-
-- [CMS SDK](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_CMS.md)
-
-> **Лише на боці сервера.** `createIntlayerCMS()` автентифікується за допомогою `clientId` + `clientSecret`, і секрет ніколи не доступний у браузері: цей фрагмент коду виконував би неавтентифіковані запити, якби він там працював. Тримайте його в обробнику маршруту, серверній дії або скрипті.
+- **Сигнали**: кожна ціль, надіслана через `track()`, по днях, і експерименти, які її врахували.
 
 ## Корисні посилання
 

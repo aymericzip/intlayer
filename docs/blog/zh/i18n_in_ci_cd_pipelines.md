@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-10-08
+updatedAt: 2026-12-19
 priority: 8
 title: "在 CI/CD 中自动化翻译而不发布糟糕文案"
 description: 在三个阶段自动化 i18n，pre-push、pull request 与运行时。如何基于覆盖率拦截构建、安全自动补全并避免无限提交循环。
@@ -27,28 +27,27 @@ author: aymericzip
 
 ## 无需迁移现有代码即可实现自动化
 
-下面介绍的流水线架构与具体的库无关，工具本身也是如此。如果你的文案采用 i18next、next-intl、react-intl、vue-i18n 或 next-translate 的 JSON 字典格式，[Sync JSON 插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-json.md) 可以就地读写这些文件：
+下面的流水线结构与具体库无关，工具也是如此。如果你的消息是 i18next、next-intl、react-intl、vue-i18n 或 next-translate 的 JSON 目录，[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)会就地读写这些文件：
 
 ```ts fileName="intlayer.config.ts"
-import { syncJSON } from "@intlayer/sync-json-plugin";
-
 const config = {
-  plugins: [
-    syncJSON({
-      source: ({ key, locale }) => `./locales/${locale}/${key}.json`,
-      format: "i18next", // 或针对 next-intl / react-intl 的 "icu"
-    }),
+  content: [
+    {
+      content: ({ key, locale }) => `./locales/${locale}/${key}.json`,
+      // next-intl / react-intl 则用 "icu"
+      format: "i18next",
+    },
   ],
 };
 
 export default config;
 ```
 
-- [Sync JSON 插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-json.md)
+- [内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)
 
-你的应用可以继续保持原有的导入方式。后续的 CI 任务将直接填充并校验你现有的字典，审查者在 PR 中看到的 diff 只是 `locales/fr/checkout.json` 的更新，而不是大规模的代码迁移。还有用于 gettext 工作流的 [Sync PO 插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-po.md)，以及保持运行时 API 不变的 [兼容适配器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compat/index.md)。
+你的应用继续导入原来的内容。下面的 CI 任务会填充并校验现有目录，审阅者看到的 diff 是对 `locales/fr/checkout.json` 的修改，而不是一次迁移。[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)同样支持 gettext 工作流；如果你还希望运行时 API 保持不变，可以使用[兼容适配器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compat/index.md)。
 
-- [Sync PO 插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-po.md)
+- [内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)
 - [兼容适配器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compat/index.md)
 
 ## 将拦截门禁（Gate）与内容填充（Fill）分离
@@ -205,10 +204,12 @@ const config: IntlayerConfig = {
     requiredLocales: [Locales.ENGLISH],
     defaultLocale: Locales.ENGLISH,
   },
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
-    liveSync: true,
+  },
+  liveSync: {
+    enabled: true,
   },
 };
 

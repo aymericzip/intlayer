@@ -4,8 +4,7 @@ import type { Format } from '../utils/getFormatFromExtension';
 export const getContentDeclarationFileTemplate = async (
   key: string,
   format: Format,
-  fileParams: Record<string, any> = {},
-  noMetadata?: boolean
+  fileParams: Record<string, any> = {}
 ) => {
   const camelCaseKey = kebabCaseToCamelCase(key);
   const name = camelCaseKey.charAt(0).toLowerCase() + camelCaseKey.slice(1);
@@ -28,9 +27,7 @@ export const getContentDeclarationFileTemplate = async (
 
   let content: string;
 
-  if (noMetadata) {
-    content = '{}';
-  } else if (format === 'json' || format === 'jsonc' || format === 'json5') {
+  if (format === 'json' || format === 'jsonc' || format === 'json5') {
     content = [
       '{',
       '  "$schema": "https://intlayer.org/schema.json",',
@@ -49,8 +46,7 @@ export const getContentDeclarationFileTemplate = async (
     ].join('\n');
   }
 
-  const jsdoc = `/** @type {import('intlayer').Dictionary${noMetadata ? "['content']" : ''}} **/`;
-  const satisfiesType = noMetadata ? "Dictionary['content']" : 'Dictionary';
+  const jsdoc = "/** @type {import('intlayer').Dictionary} **/";
 
   switch (format) {
     case 'yaml': {
@@ -102,7 +98,7 @@ export const getContentDeclarationFileTemplate = async (
       return [
         "import { type Dictionary } from 'intlayer';",
         '',
-        `const ${name}Content = ${content} satisfies ${satisfiesType};`,
+        `const ${name}Content = ${content} satisfies Dictionary;`,
         '',
         `export default ${name}Content;`,
         '',

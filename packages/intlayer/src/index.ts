@@ -54,12 +54,15 @@ export type {
 };
 
 import {
-  content,
   /**
    * The editor configuration defined in the configuration.
    */
   editor,
   internationalization,
+  /**
+   * The Live Sync configuration defined in the configuration.
+   */
+  liveSync,
   log,
   routing,
 } from '@intlayer/config/built';
@@ -96,12 +99,11 @@ const defaultLocale = internationalization.defaultLocale as DeclaredLocales;
  */
 const configuration: Pick<
   IntlayerConfig,
-  'editor' | 'internationalization' | 'log' | 'routing' | 'content'
+  'editor' | 'internationalization' | 'log' | 'routing'
 > = {
   editor,
   internationalization,
   log,
-  content,
   routing,
 };
 
@@ -229,6 +231,7 @@ export {
    * @deprecated Use `defaultLocale`, `locales`, `requiredLocales` or `editor` instead.
    */
   getConfiguration,
+  liveSync,
   locales,
   requiredLocales,
   routing,
@@ -239,6 +242,9 @@ export interface __DictionaryRegistry {} // id -> interfaceof ictionary
 export interface __DeclaredLocalesRegistry {} // 'fr': 1, 'en': 1, ...
 export interface __RequiredLocalesRegistry {} // 'en': 1, ...
 export interface __SchemaRegistry {} // id -> interface of schema
+export interface __DatabaseRegistry {} // table -> { fields, translatable, references, relations }
+export interface __DatabaseFunctionsRegistry {} // { module: typeof import('<database.functions>') }
 export interface __StrictModeRegistry {} // one of: { strict: true } | { inclusive: true } | { loose: true }
 export interface __EditorRegistry {} // one of: { enabled: true } | { enabled: false }
 export interface __RoutingRegistry {} // { mode: 'prefix-no-default'; defaultLocale: 'en' }
+export interface __FlagRegistry {} // flag key -> value type ('grid' | 'list', boolean)

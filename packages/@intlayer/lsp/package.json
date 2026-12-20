@@ -88,8 +88,8 @@
   },
   "dependencies": {
     "@intlayer/config": "workspace:*",
-    "@intlayer/dictionaries-entry": "workspace:*",
     "@intlayer/engine": "workspace:*",
+    "@intlayer/entry": "workspace:*",
     "@intlayer/types": "workspace:*",
     "oxc-parser": "0.163.0",
     "vscode-languageserver": "11.0.2",

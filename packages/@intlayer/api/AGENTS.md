@@ -35,7 +35,7 @@ src/
 ## Conventions
 
 - Each domain file exports factory `getXxxAPI(authOptions, intlayerConfig?)` → plain object of async functions.
-- `backendURL` resolved from `intlayerConfig?.editor?.backendURL` with fallback — never hardcode.
+- `backendURL` resolved from `intlayerConfig?.cms?.backendURL` with fallback — never hardcode. Credentials come from `auth`.
 - All functions call `fetcher<ReturnType>(url, options)` from `../fetcher`.
 - Request body → `body: Record<string, unknown>`. Query params → `params: Record<string, string | string[] | undefined>`.
 - Request/response types come from `@intlayer/backend-contract` subpaths (`/responseData` for `ResponseData<T>` / `PaginatedResponse<T>`, `/<domain>` for every DTO). The package has no barrel.

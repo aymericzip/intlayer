@@ -10,6 +10,7 @@ import type { DiffMode, ListGitFilesOptions } from '@intlayer/engine/cli';
 import type { CustomIntlayerConfig } from '@intlayer/types/config';
 import { Command, Option } from 'commander';
 import type { FillOptions } from './fill/fill';
+import { installManPages, linkGlobalManPages, openManPage } from './man';
 import { getParentPackageJSON } from './utils/getParentPackageJSON';
 
 // Extended AI options to include customPrompt
@@ -239,21 +240,11 @@ const extractConfigOptions = (
 };
 
 /**
- * Set the API for the CLI
- *
- * Example of commands:
- *
- * npm run intlayer build --watch
- * npm run intlayer push --dictionaries id1 id2 id3 --deleteLocaleDir
+ * Builds the `intlayer` command tree without parsing any argument.
+ * Also read at build time to generate the man pages.
  */
-export const setAPI = (): Command => {
-  const isWithCommand = process.argv.includes('--with');
-
-  if (!isWithCommand) {
-    setPrefix('');
-  }
-
-  const program = new Command();
+export const createProgram = (): Command => {
+  const program = new Command('intlayer');
 
   program
     .version(
@@ -281,6 +272,33 @@ export const setAPI = (): Command => {
       // Keeping output minimal to align with common CLI behavior
       console.log(packageJson.version ?? 'unknown');
     });
+
+  program
+    .command('man')
+    .description(
+      'Open the manual page of intlayer, or of a command (intlayer man fill)'
+    )
+    .argument('[command]', 'Command to open the manual page of')
+    .option(
+      '--install [directory]',
+      'Link the manual pages into <directory>/man1 so `man intlayer` works. Defaults to the share/man folder next to the intlayer binary'
+    )
+    .action(
+      (
+        command: string | undefined,
+        options: { install?: boolean | string }
+      ) => {
+        if (options.install) {
+          installManPages({
+            directory:
+              typeof options.install === 'string' ? options.install : undefined,
+          });
+          return;
+        }
+
+        openManPage({ command });
+      }
+    );
 
   /**
    * AUTH
@@ -582,6 +600,45 @@ export const setAPI = (): Command => {
     });
 
   initCmd
+    .command('editor')
+    .description(
+      'Install intlayer-editor to edit your content from your running app, and enable it in the config'
+    )
+    .option('--project-root [projectRoot]', 'Project root directory')
+    .action(async (options) => {
+      const { initEditor } = await import('./initEditor');
+      return initEditor(options.projectRoot, {
+        intlayerVersion: packageJson.version,
+      });
+    });
+
+  initCmd
+    .command('analytics')
+    .description(
+      'Install @intlayer/analytics to track which content is shown and run A/B tests on it'
+    )
+    .option('--project-root [projectRoot]', 'Project root directory')
+    .action(async (options) => {
+      const { initAnalytics } = await import('./initAnalytics');
+      return initAnalytics(options.projectRoot, {
+        intlayerVersion: packageJson.version,
+      });
+    });
+
+  initCmd
+    .command('database')
+    .description(
+      'Install @intlayer/db and zod to store app data in multilingual tables translated by AI'
+    )
+    .option('--project-root [projectRoot]', 'Project root directory')
+    .action(async (options) => {
+      const { initDatabase } = await import('./initDatabase');
+      return initDatabase(options.projectRoot, {
+        intlayerVersion: packageJson.version,
+      });
+    });
+
+  initCmd
     .command('repository')
     .description(
       'Connect the git repository of the project (GitHub, GitLab, Bitbucket, Codeberg, Gitee) to its CMS project and set its build settings, through your browser'
@@ -634,10 +691,13 @@ export const setAPI = (): Command => {
   program
     .command('upgrade')
     .description(
-      'Upgrade every Intlayer package (plugins, editor, MCP included) to the latest version, then install and register the lint / Prettier plugins and refresh the MCP server entries'
+      'Upgrade every Intlayer package (plugins, editor, MCP included) to the latest version, migrate the configuration files, then install and register the lint / Prettier plugins and refresh the MCP server entries'
     )
     .option('--project-root [projectRoot]', 'Project root directory')
-    .option('--dry-run', 'List the packages and their target version only')
+    .option(
+      '--dry-run',
+      'List the packages to upgrade and the configuration keys to migrate, without writing any file'
+    )
     .option('--tag <tag>', 'npm dist-tag to upgrade to (e.g. canary)', 'latest')
     .option('--no-eslint', 'Do not install or register the Intlayer lint rules')
     .option(
@@ -814,7 +874,7 @@ export const setAPI = (): Command => {
       ],
       [
         '-r, --delete-locale-dictionary',
-        'Delete the local dictionaries after pushing',
+        'Delete local files for successfully pushed remote dictionaries',
       ],
       [
         '-k, --keep-locale-dictionary',
@@ -823,7 +883,7 @@ export const setAPI = (): Command => {
       // Backward-compatibility for older tests/flags (camelCase)
       [
         '--deleteLocaleDictionary',
-        '[alias] Delete the local dictionaries after pushing',
+        '[alias] Delete local files for successfully pushed remote dictionaries',
       ],
       [
         '--keepLocaleDictionary',
@@ -910,16 +970,120 @@ export const setAPI = (): Command => {
     });
   });
 
+  const configMigrateCmd = configurationProgram
+    .command('migrate')
+    .description(
+      'Move the v9 keys of the configuration file to their v10 place (editor, content, compiler, sync plugins)'
+    )
+    .option(
+      '--file <file>',
+      'Configuration file to migrate, such as a preset (default: the configuration file of the project and of its workspaces)'
+    )
+    .option('--dry-run', 'List the keys to move without writing the file');
+
+  applyConfigOptions(configMigrateCmd);
+  configMigrateCmd.action(async (options) => {
+    const { migrateConfig } = await import('./migrateConfig');
+    return migrateConfig({
+      file: options.file,
+      dryRun: options.dryRun === true,
+      configOptions: extractConfigOptions(options),
+    });
+  });
+
+  const configExplainCmd = configurationProgram
+    .command('explain')
+    .argument('<file>', 'Component or content file, from the project root')
+    .description(
+      'Show the content rule applied to a file, the rules set aside and why, and where its content goes'
+    );
+
+  applyConfigOptions(configExplainCmd);
+  configExplainCmd.action(async (file: string, options) => {
+    const { explainConfig } = await import('./explainConfig');
+    return explainConfig(file, {
+      configOptions: extractConfigOptions(options),
+    });
+  });
+
+  /** Flags of the commands that push the tables of `database.tables`. */
+  const databasePushOptions = [
+    ['--dry-run', 'Report the table changes without applying them'],
+    [
+      '--force',
+      'Apply incompatible table changes; records failing the new schema are marked invalid',
+    ],
+  ];
+
   // Define the `push config` subcommand and add it to the `push` command
   const configPushCmd = configurationProgram
     .command('push')
-    .description('Push the configuration');
+    .description(
+      'Push the configuration, then the tables of database.tables if any'
+    );
 
+  applyOptions(configPushCmd, databasePushOptions);
   applyConfigOptions(configPushCmd);
   configPushCmd.action(async (options) => {
     const { pushConfig } = await import('./pushConfig');
     pushConfig({
       ...options,
+      dryRun: options.dryRun === true,
+      force: options.force === true,
+      configOptions: extractConfigOptions(options),
+    });
+  });
+
+  /**
+   * DATABASE
+   */
+
+  const databaseProgram = program
+    .command('database')
+    .alias('db')
+    .description('Intlayer Database operations');
+
+  const databasePushCmd = databaseProgram
+    .command('push')
+    .description('Push the tables of database.tables only');
+
+  applyOptions(databasePushCmd, databasePushOptions);
+  applyConfigOptions(databasePushCmd);
+  databasePushCmd.action(async (options) => {
+    const { pushDatabase } = await import('./pushDatabase');
+    return pushDatabase({
+      dryRun: options.dryRun === true,
+      force: options.force === true,
+      configOptions: extractConfigOptions(options),
+    });
+  });
+
+  const databaseMigrateCmd = databaseProgram
+    .command('migrate')
+    .description(
+      'Run the pending migrations written as a function (db/migrations)'
+    );
+
+  applyConfigOptions(databaseMigrateCmd);
+  databaseMigrateCmd.action(async (options) => {
+    const { migrateDatabase } = await import('./migrateDatabase');
+    return migrateDatabase({ configOptions: extractConfigOptions(options) });
+  });
+
+  const databaseMigrationProgram = databaseProgram
+    .command('migration')
+    .description('Manage the migrations of Intlayer Database');
+
+  const databaseRevertCmd = databaseMigrationProgram
+    .command('revert <id>')
+    .description(
+      'Undo an applied migration outside production (file name without extension)'
+    );
+
+  applyConfigOptions(databaseRevertCmd);
+  databaseRevertCmd.action(async (migrationId: string, options) => {
+    const { revertDatabaseMigration } = await import('./migrateDatabase');
+    return revertDatabaseMigration(migrationId, {
       configOptions: extractConfigOptions(options),
     });
   });
@@ -1243,16 +1407,21 @@ export const setAPI = (): Command => {
   const liveCmd = program
     .command('live')
     .description(
-      'Live sync - Watch for changes made on the CMS and update the application content accordingly'
+      'Live sync - Serve the content and feature flags changed in the CMS without a rebuild'
+    )
+    .argument(
+      '[ports]',
+      'Proxy mode, <public port>:<application port> (e.g. 3000:4143): one port serves the application (started with PORT=<application port>) and the live routes under /_intlayer'
     );
 
   applyOptions(liveCmd, liveOptions);
   applyConfigOptions(liveCmd);
 
-  liveCmd.action(async (options) => {
+  liveCmd.action(async (ports: string | undefined, options) => {
     const { liveSync } = await import('./liveSync');
     return liveSync({
       ...options,
+      ports,
       configOptions: extractConfigOptions(options),
     });
   });
@@ -1295,7 +1464,22 @@ export const setAPI = (): Command => {
     .option('-f, --file [files...]', 'List of files to extract')
     .option('--code-only', 'Only extract the component code', false)
     .option('--declaration-only', 'Only generate content declaration', false)
+    .option(
+      '--check',
+      'Check, without writing, that no text is left to extract or missing from its dictionary (CI)',
+      false
+    )
     .action(async (options) => {
+      if (options.check) {
+        const { checkExtraction } = await import('./extractCheck');
+
+        await checkExtraction({
+          files: options.file,
+          configOptions: extractConfigOptions(options),
+        });
+        return;
+      }
+
       const { extract } = await import('./extract');
       extract({
         files: options.file,
@@ -1399,6 +1583,30 @@ export const setAPI = (): Command => {
   // `init` can let its subcommands own the options it declares too (see
   // `initCmd`). Set last: commands created before do not inherit it.
   program.enablePositionalOptions();
+
+  return program;
+};
+
+/**
+ * Set the API for the CLI
+ *
+ * Example of commands:
+ *
+ * npm run intlayer build --watch
+ * npm run intlayer push --dictionaries id1 id2 id3 --deleteLocaleDir
+ */
+export const setAPI = (): Command => {
+  const isWithCommand = process.argv.includes('--with');
+
+  if (!isWithCommand) {
+    setPrefix('');
+  }
+
+  // npm 12 and Bun ignore the package.json `man` field: link the pages on the
+  // first run of the global binary so `man intlayer` works with no setup
+  linkGlobalManPages();
+
+  const program = createProgram();
 
   // Every command must be registered before parsing: commander dispatches
   // synchronously, so anything added after this line is an unknown command.

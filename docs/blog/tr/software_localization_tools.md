@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-10
-updatedAt: 2026-12-10
+updatedAt: 2026-12-19
 priority: 8
 title: "JavaScript Uygulamaları İçin Yazılım Yerelleştirme Araçları (2027)"
 description: "Bir JavaScript uygulamasının ihtiyaç duyduğu yerelleştirme araçları: i18n kütüphanesi, string çıkarma, AI veya makine çevirisi, TMS veya CMS, CI kontrolleri ve SEO denetimleri."
@@ -136,7 +136,7 @@ Mevcut bir kütüphanesi ve pazarlamanın kullandığı bir TMS'i olan ekip içi
 Yeniden yazmadan uygulama string'lerindeki kelime başı faturayı düşürür.
 
 - [uyumluluk adaptörleri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compat/index.md)
-- [sync JSON eklentisi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/plugins/sync-json.md)
+- [İçerik kuralları](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md)
 
   </Tab>
 

@@ -1,15 +1,17 @@
 import type { AiProviderModelMap } from './aiModels';
 import type { Locale } from './allLocales';
+import type { ContentConfig, ContentRule } from './contentRule';
 import type {
   ContentAutoTransformation,
   DictionaryFormat,
   DictionaryLocation,
-  Fill,
 } from './dictionary';
+import type { ExperimentsConfig, FlagsConfig } from './flag';
 import type { LocalesValues, StrictModeLocaleMap } from './module_augmentation';
 import type { Plugin } from './plugin';
 
 export type * from './aiModels';
+export type { ContentConfig, ContentRule } from './contentRule';
 
 /**
  * Structural type for schema validation, compatible with Zod and other
@@ -418,118 +420,153 @@ export type CustomRoutingConfig = Omit<RoutingConfig, 'storage'> & {
 };
 
 /**
- * Configuration for intlayer editor
+ * Credentials connecting the project to the Intlayer platform (CMS, Live
+ * Sync, Database, analytics, flags).
  */
-export type EditorConfig = {
+export type AuthConfig = {
   /**
-   * URL of the application. Used to restrict the origin of the editor for security reasons.
+   * Public key of the project. With `clientSecret`, authenticates the Intlayer
+   * packages with the backend using OAuth2. Analytics also uses it alone, as a
+   * public key, to identify the project from the browser.
    *
-   * Default: ''
-   */
-  applicationURL?: URLType;
-
-  /**
-   * Public URL for the editor.
-   * Default: "http://localhost:8000"
-   */
-  editorURL?: URLType;
-
-  /**
-   * Intlayer CMS URL.
-   * Default: "https://app.intlayer.org"
-   */
-  cmsURL?: URLType;
-
-  /**
-   * Backend API URL.
-   * Default: "https://back.intlayer.org"
-   */
-  backendURL?: URLType;
-
-  /**
-   * Indicates if the application interact with the visual editor
+   * Create a key from the project page of the CMS: https://app.intlayer.org/project
    *
-   * Default: false;
+   * Example: `process.env.INTLAYER_CLIENT_ID`
    *
-   * If true, the editor will be able to interact with the application.
-   * If false, the editor will not be able to interact with the application.
-   * In any case, the editor can only be enabled by the visual editor.
-   * Disabling the editor for specific environments is a way to enforce the security.
-   *
-   * Usage:
-   * ```js
-   * {
-   *  // Other configurations
-   *  editor: {
-   *   enabled: process.env.NODE_ENV !== 'production',
-   *  }
-   * };
-   * ```
-   *
-   */
-  enabled: boolean;
-
-  /** Port of the editor server
-   *
-   * Default: 8000
-   */
-  port: number;
-
-  /**
-   * clientId and clientSecret allow the intlayer packages to authenticate with the backend using oAuth2 authentication.
-   * An access token is use to authenticate the user related to the project.
-   * To get an access token, go to https://app.intlayer.org/project and create an account.
-   *
-   * Default: undefined
-   *
-   * > Important: The clientId and clientSecret should be kept secret and not shared publicly. Please ensure to keep them in a secure location, such as environment variables.
+   * Default: `undefined`
    */
   clientId?: string;
 
   /**
-   * clientId and clientSecret allow the intlayer packages to authenticate with the backend using oAuth2 authentication.
-   * An access token is use to authenticate the user related to the project.
-   * To get an access token, go to https://app.intlayer.org/project and create an account.
+   * Secret paired with `clientId`. Grants project-wide access to the backend:
+   * load it from an environment variable, never commit it. It is never written
+   * to the built configuration that bundlers inline.
    *
-   * Default: undefined
+   * Example: `process.env.INTLAYER_CLIENT_SECRET`
    *
-   * > Important: The clientId and clientSecret should be kept secret and not shared publicly. Please ensure to keep them in a secure location, such as environment variables.
+   * Default: `undefined`
    */
   clientSecret?: string;
 
   /**
-   * Strategy for prioritizing dictionaries. If a dictionary is both present online and locally, the content will be merge.
-   * However, is a field is defined in both dictionary, this setting determines which fields takes the priority over the other.
+   * URL of the application. Restricts the origins allowed to talk to the
+   * application (visual editor, CMS preview) for security reasons.
    *
-   * Default: 'local_first'
+   * Default: `undefined`
+   */
+  applicationURL?: URLType;
+};
+
+/**
+ * Configuration of the visual editor.
+ */
+export type EditorConfig = {
+  /**
+   * Indicates if the application interacts with the visual editor.
    *
-   * The strategy for prioritizing dictionaries. It can be either 'local_first' or 'distant_first'.
-   * - 'local_first': The first dictionary found in the locale is used.
-   * - 'distant_first': The first dictionary found in the distant locales is used.
+   * In any case, the editor can only be enabled by the visual editor.
+   * Disabling the editor for specific environments is a way to enforce
+   * security.
+   *
+   * Usage:
+   * ```js
+   * {
+   *   editor: {
+   *     enabled: process.env.NODE_ENV !== 'production',
+   *   },
+   * };
+   * ```
+   *
+   * Default: `false`
+   */
+  enabled: boolean;
+
+  /**
+   * Public URL of the visual editor.
+   *
+   * Default: `'http://localhost:8000'`
+   */
+  url?: URLType;
+
+  /**
+   * Port of the visual editor server.
+   *
+   * Default: `8000`
+   */
+  port: number;
+};
+
+/**
+ * Configuration of the Intlayer CMS: where it runs and how its dictionaries
+ * merge with the local ones.
+ */
+export type CmsConfig = {
+  /**
+   * Loads the dictionaries of the CMS at build time. Needs `auth.clientId`
+   * and `auth.clientSecret`.
+   *
+   * Default: `true`
+   */
+  enabled: boolean;
+
+  /**
+   * URL of the Intlayer CMS. Change it when you self-host the CMS.
+   *
+   * Default: `'https://app.intlayer.org'`
+   */
+  url?: URLType;
+
+  /**
+   * URL of the Intlayer backend API. Change it when you self-host the CMS.
+   *
+   * Default: `'https://back.intlayer.org'`
+   */
+  backendURL?: URLType;
+
+  /**
+   * Strategy applied when a dictionary exists both locally and in the CMS and
+   * a field is defined in both.
+   *
+   * - `'local_first'`: the local field wins.
+   * - `'distant_first'`: the CMS field wins.
+   *
+   * Default: `'local_first'`
    */
   dictionaryPriorityStrategy: 'local_first' | 'distant_first';
+};
+
+/**
+ * Configuration of Live Sync: pushes CMS changes to running applications
+ * without a rebuild.
+ */
+export type LiveSyncConfig = {
+  /**
+   * Updates open pages when content changes in the CMS. A build without Live
+   * Sync drops its code from the bundle.
+   *
+   * Default: `false`
+   */
+  enabled: boolean;
 
   /**
-   * Indicates if the application should hot reload the locale configurations when a change is detected.
-   * For example, when a new dictionary is added or updated, the application will update the content tu display in the page.
+   * Origin of `intlayer live`, without path: the live routes are always under
+   * `/_intlayer`. Leave it unset with the proxy mode
+   * (`intlayer live 3000:4143`): pages use their own origin. Set it when
+   * `intlayer live` runs on its own port (`http://localhost:4000`), and for
+   * React Native: `intlayer live` then listens on the port of this URL.
    *
-   * Default: true
+   * Default: `undefined` (origin of the page)
    */
-  liveSync: boolean;
+  url?: URLType;
 
   /**
-   * Port of the live sync server
+   * Port `intlayer live` listens on when started without ports (no proxy).
+   * Set it only when `url` is not the address `intlayer live` listens on,
+   * such as behind a reverse proxy.
    *
-   * Default: 4000
+   * Default: the port of `url`, else `4000`
    */
-  liveSyncPort: number;
-
-  /**
-   * URL of the live sync server in case of remote live sync server
-   *
-   * Default: `http://localhost:${liveSyncPort}`
-   */
-  liveSyncURL: URLType;
+  port: number;
 };
 
 /**
@@ -538,7 +575,7 @@ export type EditorConfig = {
  * Analytics is **opt-out**: `enabled` defaults to `true`, so installing the
  * optional `@intlayer/analytics` package is enough to start collecting.
  * Nothing is collected while the package is absent, or while no project key
- * (`editor.clientId`) is configured for attribution.
+ * (`auth.clientId`) is configured for attribution.
  */
 export type AnalyticsConfig = {
   /**
@@ -889,6 +926,77 @@ export type BuildConfig = {
    * Note: This can slow down the build.
    */
   checkTypes: boolean;
+
+  /**
+   * Directory where the code is stored, relative to the base directory
+   *
+   * Default: ['.']
+   *
+   * Derived code directory based on the base configuration.
+   *
+   * Note: This is used to watch for code files to transform.
+   */
+  codeDir: string[];
+
+  /**
+   * Glob patterns excluded from content processing
+   *
+   * Default: ['**\/node_modules/**', '**\/dist/**', '**\/out/**', '**\/.next/**', '**\/*.test.*', '**\/*.spec.*', ...]
+   *
+   * Applied to the lookup of the content files, and to the code files content
+   * is extracted from (compiler, `intlayer extract`, VS Code extension).
+   *
+   * A name (`generated`) or `**\/generated/**` applies at any depth, a path
+   * (`src/legacy/**`) from the project root.
+   */
+  excludedPath: string[];
+
+  /**
+   * Indicates if Intlayer should watch for changes in the content declaration files in the app to rebuild the related dictionaries.
+   *
+   * Default: process.env.NODE_ENV === 'development'
+   */
+  watch: boolean;
+
+  /**
+   * Command to format the content. When intlayer write your .content files locally, this command will be used to format the content.
+   *
+   * Example:
+   *
+   * ```bash
+   * npx oxfmt {{file}}
+   * ```
+   *
+   * ```bash
+   * vp fmt {{file}}
+   * ```
+   *
+   * ```bash
+   * npx prettier --write {{file}}
+   * ```
+   *
+   * ```bash
+   * bunx biome format {{file}}
+   * ```
+   *
+   * ```bash
+   * bun fmt {{file}}
+   * ```
+   *
+   * ```bash
+   * npx eslint --fix {{file}}
+   * ```
+   *
+   * Intlayer will replace the {{file}} with the path of the file to format.
+   *
+   * If not set, Intlayer runs the first formatter declared in the project
+   * `package.json` (or the workspace root one) and installed locally: oxfmt,
+   * Prettier, Biome, Vite+ (`vp fmt`), then ESLint. Formatting is skipped
+   * when none is installed.
+   *
+   * Default: undefined
+   */
+  formatCommand?: string;
 };
 
 export type CompilerConfig = {
@@ -899,125 +1007,6 @@ export type CompilerConfig = {
    * Default: false
    */
   enabled: boolean | 'build-only';
-
-  /**
-   * Prefix for the extracted dictionary keys.
-   * Default: ''
-   */
-  dictionaryKeyPrefix?: string;
-
-  /**
-   * Pattern to traverse the code to optimize.
-   *
-   * Allows to avoid to traverse the code that is not relevant to the optimization.
-   * Improve build performance.
-   *
-   * Default: ['**\/*.{ts,tsx,jsx,js,cjs,mjs,svelte,vue}', '!**\/node_modules/**']
-   *
-   * Example: `['src/**\/*.{ts,tsx}', '../ui-library/**\/*.{ts,tsx}', '!**\/node_modules/**']`
-   *
-   * Note:
-   * - This option will be ignored if `optimize` is disabled.
-   * - Use glob pattern.
-   *
-   * @deprecated use build.traversePattern instead
-   */
-  transformPattern?: string | string[];
-
-  /**
-   * Pattern to exclude from the optimization.
-   *
-   * Allows to exclude files from the optimization.
-   *
-   * Default: ['**\/node_modules/**']
-   *
-   * Example: `['**\/node_modules/**', '!**\/node_modules/react/**']`
-   *
-   * @deprecated use build.traversePattern instead
-   */
-  excludePattern?: string | string[];
-
-  /**
-   * Defines the output files path. Replaces `outputDir`.
-   *
-   * - `./` paths are resolved relative to the component directory.
-   * - `/` paths are resolved relative to the project root (`baseDir`).
-   *
-   * - Including the `{{locale}}` variable in the path will trigger the generation of separate dictionaries per locale.
-   *
-   * Example:
-   * ```ts
-   * {
-   *   // Create Multilingual .content.ts files close to the component
-   *   output: ({ fileName, extension }) => `./${fileName}${extension}`,
-   *
-   *   // output: './{{fileName}}{{extension}}', // Equivalent using template string
-   * }
-   * ```
-   *
-   * ```ts
-   * {
-   *   // Create centralize per-locale JSON at the root of the project
-   *   output: ({ key, locale }) => `/locales/${locale}/${key}.content.json`,
-   *
-   *   // output: '/locales/{{locale}}/{{key}}.content.json', // Equivalent using template string
-   * }
-   * ```
-   *
-   * ```ts
-   * {
-   *   // Create per-locale JSON files with locale-specific output paths
-   *   output: {
-   *     en: ({ fileName, locale }) => `${fileName}.${locale}.content.json`,
-   *     fr: '{{fileName}}.{{locale}}.content.json',
-   *     es: false, // skip this locale
-   *   },
-   * }
-   * ```
-   *
-   * Variable list:
-   *   - `fileName`: The name of the file.
-   *   - `key`: The key of the content.
-   *   - `locale`: The locale of the content.
-   *   - `extension`: The extension of the file.
-   *   - `componentFileName`: The name of the component file.
-   *   - `componentExtension`: The extension of the component file.
-   *   - `format`: The format of the dictionary.
-   *   - `componentFormat`: The format of the component dictionary.
-   *   - `componentDirPath`: The directory path of the component.
-   */
-  output?: Fill;
-
-  /**
-   * Indicates if the metadata should be saved in the file.
-   *
-   * If true, the compiler will not save the metadata of the dictionaries.
-   *
-   * If true:
-   *
-   * ```json
-   * {
-   *   "key": "value"
-   * }
-   * ```
-   *
-   * If false:
-   *
-   * ```json
-   * {
-   *   "key": "value",
-   *   "content": {
-   *     "key": "value"
-   *   }
-   * }
-   * ```
-   *
-   * Default: false
-   *
-   * Note: Useful if used with loadJSON plugin
-   *
-   */
-  noMetadata?: boolean;
 
   /**
    * Indicates if the components should be saved after being transformed.
@@ -1060,6 +1049,229 @@ export type CompilerConfig = {
 /**
  * Custom configuration that can be provided to override default settings
  */
+/**
+ * Index declared on a table: a list of field paths (`['price']`), or an object
+ * to make it unique. A unique index on a translatable field applies per locale.
+ */
+export type DatabaseTableIndex =
+  | string[]
+  | {
+      fields: string[];
+      unique?: boolean;
+    };
+
+/**
+ * Auto-fill options of a table: which locales the AI fills, and how.
+ */
+export type DatabaseAutoFillOptions = {
+  /**
+   * Locales to fill. Default: every locale of the project.
+   */
+  locales?: Locale[];
+  /**
+   * `'complete'` fills missing translations only; `'review'` also proposes
+   * changes to existing ones. Same meaning as for dictionaries.
+   */
+  mode?: 'complete' | 'review';
+  /**
+   * Overwrite translations written by hand when the source changes.
+   *
+   * Default: `false`
+   */
+  overwriteManual?: boolean;
+};
+
+/**
+ * Named relation that `include` can load.
+ *
+ * - Direct: `{ field: 'authorId' }`, where `authorId` is an `id()` field of
+ *   this table.
+ * - Inverse: `{ table: 'comment', field: 'postId' }`, the records of `comment`
+ *   whose `postId` references this one.
+ */
+export type DatabaseRelationConfig = {
+  /**
+   * Table holding the reference, for an inverse relation.
+   */
+  table?: string;
+  /**
+   * Reference field (`id()`) carrying the relation.
+   */
+  field: string;
+};
+
+/**
+ * Variants accepted by the records of a table (A/B tests, campaigns,
+ * per-tenant overrides).
+ *
+ * `true` accepts any named variant and object variants.
+ */
+export type DatabaseVariantsConfig =
+  | boolean
+  | {
+      /**
+       * Allowed named variants. Omitted: any name.
+       */
+      names?: string[];
+      /**
+       * Accept object variants (`{ tenant: 'school1' }`).
+       *
+       * Default: `false`
+       */
+      objects?: boolean;
+    };
+
+/**
+ * What the public token reads from a table, applied by the backend.
+ */
+export type DatabasePublicReadConfig = {
+  /**
+   * Filter of the readable records (filter DSL of `db.<table>.list`). The
+   * backend adds it to every public read: a client can narrow it, never widen
+   * it.
+   *
+   * Example: `{ status: 'published' }`
+   */
+  where?: Record<string, unknown>;
+  /**
+   * Top-level fields the public token reads. The others are never returned,
+   * and filtering, sorting or selecting on them is refused.
+   *
+   * Default: every field
+   */
+  fields?: string[];
+};
+
+/** Operation an end user may run on the records they own. */
+export type DatabaseOwnerOperation = 'read' | 'insert' | 'update' | 'delete';
+
+/**
+ * Ownership rule of a table: each record belongs to the end user whose id is
+ * in `field`. Needs `database.auth`.
+ */
+export type DatabaseOwnerConfig = {
+  /**
+   * Indexed `z.string()` field holding the `sub` of the owner's token. Set by
+   * the backend on insert, never writable with a user token.
+   */
+  field: string;
+  /**
+   * Operations allowed on the records the user owns.
+   */
+  allow: DatabaseOwnerOperation[];
+  /**
+   * Top-level fields the user may write. Required when `allow` holds
+   * `insert` or `update`: the other fields (a moderation `status`…) are
+   * written with the server access key only.
+   */
+  writableFields?: string[];
+};
+
+/**
+ * JSON Web Token issuer trusted for end users, usually the application's
+ * authentication provider (Better Auth `jwt` plugin, Clerk, Firebase Auth,
+ * Supabase Auth, Auth0…).
+ */
+export type DatabaseJwtConfig = {
+  /**
+   * URL of the public keys (JWKS) of the issuer.
+   *
+   * Example: `'https://example.com/api/auth/jwks'`
+   */
+  jwksURL: string;
+  /**
+   * Expected `iss` claim, compared exactly.
+   */
+  issuer: string;
+  /**
+   * Expected `aud` claim, compared exactly.
+   */
+  audience: string;
+};
+
+/**
+ * End-user authentication of Intlayer Database: lets the browser and native
+ * apps write the records an ownership rule (`owner`) gives them.
+ */
+export type DatabaseAuthConfig = {
+  /**
+   * Trusted issuer. Several during a change of authentication provider.
+   */
+  jwt: DatabaseJwtConfig | DatabaseJwtConfig[];
+};
+
+/**
+ * Options of a table declared in `database.tables`. Its shape comes from the
+ * zod schema of the same key in `schemas`.
+ */
+export type DatabaseTableConfig = {
+  /**
+   * Indexes, created as real indexes once the table uses dedicated storage.
+   */
+  indexes?: DatabaseTableIndex[];
+  /**
+   * Translate multilingual fields with AI after each write.
+   *
+   * Default: `false`
+   */
+  autoFill?: boolean | DatabaseAutoFillOptions;
+  /**
+   * Allow reading the table from the browser with the public token. `true`
+   * opens every record and every field; the object form restricts both.
+   *
+   * Default: `false`
+   */
+  publicRead?: boolean | DatabasePublicReadConfig;
+  /**
+   * Ownership rule: end users read and write their own records directly,
+   * authenticated by `database.auth`.
+   */
+  owner?: DatabaseOwnerConfig;
+  /**
+   * Named relations available to `include`.
+   */
+  relations?: Record<string, DatabaseRelationConfig>;
+  /**
+   * Record variants.
+   *
+   * Default: `false`
+   */
+  variants?: DatabaseVariantsConfig;
+  /**
+   * Keys of the dictionary tags attached to the table, to group and filter
+   * tables in the CMS.
+   */
+  tags?: string[];
+};
+
+/**
+ * Intlayer Database configuration.
+ */
+export type DatabaseConfig = {
+  /**
+   * Tables to materialize, keyed by their schema name in `schemas`.
+   */
+  tables?: Record<string, DatabaseTableConfig>;
+  /**
+   * End-user authentication, for the tables with an `owner` rule.
+   */
+  auth?: DatabaseAuthConfig;
+  /**
+   * Directory of migration files, relative to the project root.
+   *
+   * Default: `'./db/migrations'`
+   */
+  migrationsDir?: string;
+  /**
+   * Module exporting the `query` and `mutation` functions, relative to the
+   * project root. They are called with `functions.<name>()` of
+   * `@intlayer/db`, on the server and in the browser alike.
+   *
+   * Example: `'./src/db/functions.ts'`
+   */
+  functions?: string;
+};
+
 export type CustomIntlayerConfig = {
   /**
    * Configuration file(s) this one inherits from, merged under it.
@@ -1068,7 +1280,7 @@ export type CustomIntlayerConfig = {
    *   resolved from there through the package's `exports`.
    * - With several presets, later ones override earlier ones.
    * - Objects are deep merged; arrays are replaced, not concatenated.
-   * - Paths inside a preset (e.g. `content.contentDir`) are resolved from the
+   * - Paths inside a preset (e.g. `build.codeDir`) are resolved from the
    *   inheriting project's `baseDir`.
    *
    * Example: `preset: '../../shared/intlayer.config.ts'` or
@@ -1092,14 +1304,63 @@ export type CustomIntlayerConfig = {
   routing?: Partial<CustomRoutingConfig>;
 
   /**
-   * Custom content configuration
+   * Where the content lives, and where its translations go.
+   *
+   * Content declarations (`.content.ts`, `.content.json`…) are always found
+   * without configuration. A rule tells where extracted content is written,
+   * or which message files to read.
+   *
+   * @example
+   * ```ts
+   * content: { format: 'next-intl' }
+   * ```
+   *
+   * @example
+   * ```ts
+   * content: [
+   *   {
+   *     code: 'src/**\/*.tsx',
+   *     content: ({ fileName }) => `./${fileName}.content.ts`,
+   *   },
+   *   {
+   *     code: 'src/pages/**\/*.tsx',
+   *     format: 'i18next',
+   *     content: ({ locale, key }) => `/public/locales/${locale}/${key}.json`,
+   *   },
+   * ]
+   * ```
    */
-  content?: Partial<ContentConfig>;
+  content?: ContentConfig;
 
   /**
-   * Custom editor configuration
+   * Credentials connecting the project to the Intlayer platform.
+   *
+   * Example:
+   * ```ts
+   * {
+   *  auth: {
+   *   clientId: process.env.INTLAYER_CLIENT_ID,
+   *   clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+   *  },
+   * }
+   * ```
+   */
+  auth?: Partial<AuthConfig>;
+
+  /**
+   * Visual editor configuration
    */
   editor?: Partial<EditorConfig>;
+
+  /**
+   * Intlayer CMS configuration
+   */
+  cms?: Partial<CmsConfig>;
+
+  /**
+   * Live Sync configuration
+   */
+  liveSync?: Partial<LiveSyncConfig>;
 
   /**
    * Custom analytics configuration
@@ -1149,69 +1410,71 @@ export type CustomIntlayerConfig = {
   schemas?: Record<string, ConfigSchema>;
 
   /**
+   * Intlayer Database: which `schemas` become tables, and their options.
+   *
+   * Server and CLI only: never part of the generated client configuration.
+   *
+   * Example:
+   * ```ts
+   * {
+   *  database: {
+   *   tables: {
+   *     item: { indexes: [['price']], autoFill: true, publicRead: true },
+   *   },
+   *  },
+   * }
+   * ```
+   */
+  database?: DatabaseConfig;
+
+  /**
+   * Feature flags of the project, by key. Read with `getFlag` (`intlayer/flags`)
+   * or `useFlag` (`react-intlayer/flags`, …). The current value lives in
+   * `.intlayer/flag/flags.json`, editable by hand or from the CMS.
+   *
+   * Example:
+   * ```ts
+   * {
+   *  flags: {
+   *   'new-checkout': { type: 'boolean', default: true },
+   *   'pricing-layout': { type: 'string', values: ['grid', 'list'] },
+   *  },
+   * }
+   * ```
+   */
+  flags?: FlagsConfig;
+
+  /**
+   * Experiments on the feature flags, by key: the rules deciding which visitor
+   * gets which value, and the dictionaries and tables that follow the flag.
+   *
+   * Example:
+   * ```ts
+   * {
+   *  experiments: {
+   *   'cta-copy': {
+   *    flag: 'cta-copy',
+   *    dictionaries: ['cta'],
+   *    rules: [
+   *     {
+   *      kind: 'experiment',
+   *      arms: [{ value: 'default' }, { value: 'urgent' }],
+   *     },
+   *    ],
+   *   },
+   *  },
+   * }
+   * ```
+   */
+  experiments?: ExperimentsConfig;
+
+  /**
    * Custom plugins configuration
    */
   plugins?: (Plugin | Promise<Plugin>)[];
 };
 
 export type DictionaryConfig = {
-  /**
-   * Indicate how the dictionary should be filled using AI.
-   *
-   * Default: `true`
-   *
-   * - If `true`, will consider the `compiler.output` field.
-   * - If `false`, will skip the fill process.
-   *
-   * - `./` paths are resolved relative to the component directory.
-   * - `/` paths are resolved relative to the project root (`baseDir`).
-   *
-   * - If includes `{{locale}}` variable in the path, will trigger the generation of separate dictionaries per locale.
-   *
-   * Example:
-   * ```ts
-   * {
-   *   // Create Multilingual .content.ts files close to the component
-   *   fill: ({ fileName, extension }) => `./${fileName}${extension}`,
-   *
-   *   // fill: './{{fileName}}{{extension}}', // Equivalent using template string
-   * }
-   * ```
-   *
-   * ```ts
-   * {
-   *   // Create centralize per-locale JSON at the root of the project
-   *   fill: ({ key, locale }) => `/locales/${locale}/${key}.content.json`,
-   *
-   *   // fill: '/locales/{{locale}}/{{key}}.content.json', // Equivalent using template string
-   * }
-   * ```
-   *
-   * ```ts
-   * {
-   *   // Create custom output based on the locale
-   *   fill: {
-   *     en: ({ key }) => `/locales/en/${key}.content.json`,
-   *     fr: '/locales/fr/{{key}}.content.json',
-   *     es: false,
-   *     de: true,
-   *   },
-   * }
-   * ```
-   *
-   *
-   * Variable list:
-   *   - `fileName`: The name of the file.
-   *   - `key`: The key of the content.
-   *   - `locale`: The locale of the content.
-   *   - `extension`: The extension of the file.
-   *   - `componentFileName`: The name of the component file.
-   *   - `componentExtension`: The extension of the component file.
-   *   - `format`: The format of the dictionary.
-   *   - `componentFormat`: The format of the component dictionary.
-   *   - `componentDirPath`: The directory path of the component.
-   */
-  fill?: Fill;
   /**
    * The description of the dictionary. Helps to understand the purpose of the dictionary in the editor, and the CMS.
    * The description is also used as context for translations generation.
@@ -1364,9 +1627,9 @@ export type IntlayerConfig = {
   routing: RoutingConfig;
 
   /**
-   * Content configuration
+   * Rules of the content, in the order they are declared
    */
-  content: ContentConfig;
+  content: ContentRule[];
 
   /**
    * System configuration
@@ -1374,9 +1637,24 @@ export type IntlayerConfig = {
   system: SystemConfig;
 
   /**
-   * Intlayer editor configuration
+   * Credentials connecting the project to the Intlayer platform
+   */
+  auth: AuthConfig;
+
+  /**
+   * Visual editor configuration
    */
   editor: EditorConfig;
+
+  /**
+   * Intlayer CMS configuration
+   */
+  cms: CmsConfig;
+
+  /**
+   * Live Sync configuration
+   */
+  liveSync: LiveSyncConfig;
 
   /**
    * Intlayer analytics configuration
@@ -1409,102 +1687,24 @@ export type IntlayerConfig = {
   schemas?: Record<string, ConfigSchema>;
 
   /**
+   * Intlayer Database tables and their options. Server and CLI only.
+   */
+  database?: DatabaseConfig;
+
+  /**
+   * Feature flags of the project, by key.
+   */
+  flags?: FlagsConfig;
+
+  /**
+   * Experiments on the feature flags, by key.
+   */
+  experiments?: ExperimentsConfig;
+
+  /**
    * Plugins configuration
    */
   plugins?: Plugin[];
-};
-
-/**
- * Configuration for content handling
- */
-export type ContentConfig = {
-  /**
-   * File extensions of content to look for
-   *
-   * Default: ['.content.ts', '.content.js', '.content.cjs', '.content.mjs', '.content.json', '.content.tsx', '.content.jsx']
-   *
-   * List of file extensions to scan for content.
-   */
-  fileExtensions: string[];
-
-  /**
-   * Directory where the content is stored, relative to the base directory
-   *
-   * Default: ['.']
-   *
-   * Derived content directory based on the base configuration.
-   *
-   * Note: This is used to watch for content files.
-   */
-  contentDir: string[];
-
-  /**
-   * Directory where the code is stored, relative to the base directory
-   *
-   * Default: ['.']
-   *
-   * Derived code directory based on the base configuration.
-   *
-   * Note: This is used to watch for code files to transform.
-   */
-  codeDir: string[];
-
-  /**
-   * Glob patterns excluded from content processing
-   *
-   * Default: ['**\/node_modules/**', '**\/dist/**', '**\/.intlayer/**', '**\/*.test.*', '**\/*.spec.*', ...]
-   *
-   * Applied to content declaration lookup and to the code files the VS Code
-   * extension suggests extracting content from.
-   */
-  excludedPath: string[];
-
-  /**
-   * Indicates if Intlayer should watch for changes in the content declaration files in the app to rebuild the related dictionaries.
-   *
-   * Default: process.env.NODE_ENV === 'development'
-   */
-  watch: boolean;
-
-  /**
-   * Command to format the content. When intlayer write your .content files locally, this command will be used to format the content.
-   *
-   * Example:
-   *
-   * ```bash
-   * npx oxfmt {{file}}
-   * ```
-   *
-   * ```bash
-   * vp fmt {{file}}
-   * ```
-   *
-   * ```bash
-   * npx prettier --write {{file}}
-   * ```
-   *
-   * ```bash
-   * bunx biome format {{file}}
-   * ```
-   *
-   * ```bash
-   * bun fmt {{file}}
-   * ```
-   *
-   * ```bash
-   * npx eslint --fix {{file}}
-   * ```
-   *
-   * Intlayer will replace the {{file}} with the path of the file to format.
-   *
-   * If not set, Intlayer runs the first formatter declared in the project
-   * `package.json` (or the workspace root one) and installed locally: oxfmt,
-   * Prettier, Biome, Vite+ (`vp fmt`), then ESLint. Formatting is skipped
-   * when none is installed.
-   *
-   * Default: undefined
-   */
-  formatCommand: string | undefined;
 };
 
 export type SystemConfig = {
@@ -1615,6 +1815,14 @@ export type SystemConfig = {
    * Specifies the derived path for the tmp files relative to the result directory.
    */
   tempDir: string;
+
+  /**
+   * Directory where the current feature flag values are stored, relative to
+   * the base directory. Kept by a clean build: its `flags.json` is editable.
+   *
+   * Default: .intlayer/flag
+   */
+  flagsDir: string;
 };
 
 export type LogFunctions = {

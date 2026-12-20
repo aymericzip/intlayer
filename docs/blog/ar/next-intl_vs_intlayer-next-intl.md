@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-10-08
+updatedAt: 2026-12-19
 priority: 8
 title: "next-intl مقابل @intlayer/next-intl: نفس الواجهة البرمجية، حزمة مختلفة"
 description: "تطبيق Next.js يحتفظ باستيرادات next-intl التي يخدمها محوّل @intlayer/next-intl. قياس حجم الحزمة والتسرّب وحجم المكوّنات والإماهة."
@@ -48,7 +48,7 @@ author: aymericzip
 ثلاث آليات تجعل ذلك يعمل:
 
 1. **Import aliasing.** `createNextIntlPlugin()` من `@intlayer/next-intl/plugin` يغلف `withIntlayer` ويضيف aliases لـ Webpack / Turbopack بحيث يتم حل `next-intl`، `next-intl/server`، `next-intl/navigation` و `next-intl/middleware` إلى `@intlayer/next-intl`. لا يتم إعادة تسمية أي import في codebase الخاص بك.
-2. **JSON كمصدر الحقيقة.** plugin `syncJSON` يقرأ `messages/{locale}.json` الموجودة لديك، يقسم مفاتيحها على المستوى الأعلى إلى قاموس واحد لكل namespace، ويكتب الترجمات مرة أخرى إلى نفس الملفات عند تحديثها من قبل CLI أو CMS. سير العمل الخاص بالمترجمين لديك لم يتغير.
+2. **JSON كمصدر للحقيقة.** تقرأ قاعدة محتوى ملفات `messages/{locale}.json` الحالية، وتقسّم المفاتيح العليا إلى قواميس لكل namespace، وتكتب الترجمات في الملفات نفسها عندما يحدّثها CLI أو CMS. لا يتغير سير عمل المترجمين.
 3. **Call-site binding.** يقوم تمرير التحسين في Intlayer (Babel أو SWC) بإعادة كتابة `useTranslations("about")` إلى استدعاء يتلقى قاموس `about` مباشرة. لا يعود المكون يصل إلى شجرة الرسائل العامة؛ بل يصل إلى محتواه الخاص.
 
 ```tsx fileName="app/[locale]/about/page.tsx"
@@ -75,22 +75,22 @@ const AboutPage = () => {
 
 ## ما يحتفظ به المحول وما يتجاهله وما لا يستبدله
 
-| `next-intl` API                                                      | مع `@intlayer/next-intl`                                                                                                         |
-| -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `useTranslations("ns")` / `getTranslations("ns")`                    | ✅ محفوظ. مرتبط بقاموس `ns` في وقت البناء. المفاتيح مكتوبة ضد محتواك.                                                            |
-| `getTranslations({ locale, namespace })`                             | ✅ محفوظ                                                                                                                         |
-| `t("key", { name })`, `t.rich()`, `t.markup()`, `t.raw()`            | ✅ محفوظ. ICU plurals، `select`، `selectordinal`، `#`، `{ts, date, long}` تعمل من خلال محلل Intlayer's ICU                       |
-| `useLocale()` / `getLocale()` / `setRequestLocale()` / `setLocale`   | ✅ محفوظ                                                                                                                         |
-| `useFormatter()`                                                     | ✅ محفوظ. `dateTime`، `number`، `relativeTime`، `list`، `dateTimeRange` تربط إلى `Intl` الأصلي                                   |
-| `NextIntlClientProvider`                                             | ✅ محفوظ. يتم قبول props `messages` و `timeZone` و `now` **لكن يتم تجاهلها** (رسالة تحذير للمطور تخبرك بذلك)                     |
-| `getMessages()`                                                      | ✅ محفوظ للتوافقية؛ لم يعد مطلوباً                                                                                               |
-| `getRequestConfig()` في `src/i18n.ts`                                | ⚠️ غير مطلوب. يتم ترجمة القواميس في وقت البناء؛ لا يوجد تحميل رسائل لكل طلب                                                      |
-| `defineRouting()`                                                    | ✅ محفوظ. يتم قراءة الحقول المحذوفة (`locales` و `defaultLocale` و `localePrefix`) من `intlayer.config.ts`                       |
-| `createNavigation()`, `Link`, `redirect`, `usePathname`, `useRouter` | ✅ تم الاحتفاظ به. تم إعادة تنفيذه على أساس إعدادات التوجيه الخاصة بـ Intlayer؛ تم قبول الوسيط `routing` ولكن يتم تجاهله         |
-| `pathnames` (أسماء المسارات المترجمة)                                | ❌ مقبول للكتابة، **لا يتم استيفاؤه**. احتفظ بأسماء المسارات العادية أو انقل تلك الخريطة إلى Intlayer's `rewrite`                |
+| `next-intl` API                                                      | مع `@intlayer/next-intl`                                                                                                      |
+| -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `useTranslations("ns")` / `getTranslations("ns")`                    | ✅ محفوظ. مرتبط بقاموس `ns` في وقت البناء. المفاتيح مكتوبة ضد محتواك.                                                         |
+| `getTranslations({ locale, namespace })`                             | ✅ محفوظ                                                                                                                      |
+| `t("key", { name })`, `t.rich()`, `t.markup()`, `t.raw()`            | ✅ محفوظ. ICU plurals، `select`، `selectordinal`، `#`، `{ts, date, long}` تعمل من خلال محلل Intlayer's ICU                     |
+| `useLocale()` / `getLocale()` / `setRequestLocale()` / `setLocale`   | ✅ محفوظ                                                                                                                      |
+| `useFormatter()`                                                     | ✅ محفوظ. `dateTime`، `number`، `relativeTime`، `list`، `dateTimeRange` تربط إلى `Intl` الأصلي                                 |
+| `NextIntlClientProvider`                                             | ✅ محفوظ. يتم قبول props `messages` و `timeZone` و `now` **لكن يتم تجاهلها** (رسالة تحذير للمطور تخبرك بذلك)                  |
+| `getMessages()`                                                      | ✅ محفوظ للتوافقية؛ لم يعد مطلوباً                                                                                             |
+| `getRequestConfig()` في `src/i18n.ts`                                | ⚠️ غير مطلوب. يتم ترجمة القواميس في وقت البناء؛ لا يوجد تحميل رسائل لكل طلب                                                    |
+| `defineRouting()`                                                    | ✅ محفوظ. يتم قراءة الحقول المحذوفة (`locales` و `defaultLocale` و `localePrefix`) من `intlayer.config.ts`                    |
+| `createNavigation()`, `Link`, `redirect`, `usePathname`, `useRouter` | ✅ تم الاحتفاظ به. تم إعادة تنفيذه على أساس إعدادات التوجيه الخاصة بـ Intlayer؛ تم قبول الوسيط `routing` ولكن يتم تجاهله       |
+| `pathnames` (أسماء المسارات المترجمة)                                | ❌ مقبول للكتابة، **لا يتم استيفاؤه**. احتفظ بأسماء المسارات العادية أو انقل تلك الخريطة إلى Intlayer's `rewrite`              |
 | `createMiddleware()`                                                 | ✅ تم الاحتفاظ به. يُرجع وكيل Intlayer؛ يضبط ملف تعريف الارتباط `NEXT_LOCALE` بحيث يستمر `useLocale()` والمبدل الخاص بك في العمل |
-| `NEXT_LOCALE` cookie                                                 | ✅ يتم قراءته بشكل افتراضي (ما لم تقم بتكوين `routing.storage` بنفسك)                                                            |
-| استدعاء `useTranslations()` بدون namespace                           | ⚠️ يعمل، لكن موقع الاستدعاء غير مرتبط: يتم حله من خلال سجل runtime. مرر namespace للحصول على مكاسب bundle                        |
+| `NEXT_LOCALE` cookie                                                 | ✅ يتم قراءته بشكل افتراضي (ما لم تقم بتكوين `routing.storage` بنفسك)                                                         |
+| استدعاء `useTranslations()` بدون namespace                           | ⚠️ يعمل، لكن موقع الاستدعاء غير مرتبط: يتم حله من خلال سجل runtime. مرر namespace للحصول على مكاسب bundle                       |
 
 ## معيار الأداء
 
@@ -118,7 +118,7 @@ const AboutPage = () => {
 
 <I18nBenchmark framework="nextjs" packages="next-intl,@intlayer/next-intl,next-intlayer" vertical/>
 
-| الإعداد                   | الاستراتيجية   | حجم المكتبة (gz) | متوسط صفحة JS (gz) | تسرب Locale | تسرب الصفحة | متوسط المكون (gz) | التفاعل E2E | الماء (Hydration) |
+| الإعداد                    | الاستراتيجية    | حجم المكتبة (gz) | متوسط صفحة JS (gz) | تسرب Locale | تسرب الصفحة | متوسط المكون (gz) | التفاعل E2E | الماء (Hydration) |
 | ------------------------- | -------------- | ---------------: | -----------------: | ----------: | ----------: | ----------------: | ----------: | ----------------: |
 | **base** (no i18n)        | -              |           0.0 KB |           141.0 KB |        0.0% |        0.0% |            0.9 KB |     13.4 ms |           11.8 ms |
 | `next-intl`               | static         |          14.7 KB |           153.6 KB |        4.2% |       89.8% |           21.8 KB |     16.0 ms |           14.7 ms |
@@ -153,7 +153,7 @@ style="border:none;"
 
 `use-intl` هو النواة المستقلة عن الإطار العمل الخاصة بـ `next-intl`. محولها، `@intlayer/use-intl`، يتبع نفس التصميم مع plugin Vite (`@intlayer/use-intl/plugin`).
 
-| الإعداد                  | الإستراتيجية   | حجم المكتبة (gz) | متوسط JS الصفحة (gz) | تسرب اللغة | تسرب الصفحة | متوسط المكون (gz) | استجابة E2E |     الترطيب |
+| الإعداد                   | الإستراتيجية    | حجم المكتبة (gz) | متوسط JS الصفحة (gz) | تسرب اللغة | تسرب الصفحة | متوسط المكون (gz) | استجابة E2E |     الترطيب |
 | ------------------------ | -------------- | ---------------: | -------------------: | ---------: | ----------: | ----------------: | ----------: | ----------: |
 | **base** (بدون i18n)     | -              |           0.0 KB |             111.0 KB |       0.0% |        0.0% |            0.7 KB |      8.1 ms |     21.6 ms |
 | `use-intl`               | static         |          14.1 KB |             179.8 KB |      50.0% |       89.8% |           76.0 KB |      6.7 ms |     15.3 ms |
@@ -206,11 +206,11 @@ style="border:none;"
         └── about/page.tsx            # useTranslations("about")
 ```
 
-**مع `@intlayer/next-intl`**، الربط هو القاموس. يحول `syncJSON` ملف `messages/en.json` إلى قاموس واحد لكل مفتاح على المستوى الأعلى؛ يقوم المترجم بحل المكون الذي يستدعي `useTranslations("about")` وينقل إليه `about` مباشرة، في اللغة النشطة، كاستيراد يمكن للـ bundler تتبعه وتقسيمه.
+**مع `@intlayer/next-intl`** يكون الـ binding هو القاموس. تحوّل قاعدة المحتوى `messages/en.json` إلى قاموس لكل مفتاح علوي؛ ويحدد المترجم المكوّن الذي يستدعي `useTranslations("about")` ويمرّر له `about` مباشرة، باللغة النشطة، كـ import يمكن للـ bundler تتبّعه وتقسيمه.
 
 ```bash
 .
-├── intlayer.config.ts                # syncJSON({ source: ({ locale }) => `./messages/${locale}.json` })
+├── intlayer.config.ts                # content: { format: "next-intl" }
 ├── messages
 │   ├── en.json                       # لم يتغير، لا يزال مصدر الحقيقة
 │   └── fr.json
@@ -245,14 +245,13 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-يكتشف الأمر `next-intl` ويثبت `intlayer`، `next-intlayer`، `@intlayer/next-intl` و `@intlayer/sync-json-plugin`. احتفظ بـ `next-intl` مثبتًا: فهو اعتماد نظير للمحول ويوفر الأنواع.
+يكتشف الأمر `next-intl` ويثبّت `intlayer` و`next-intlayer` و`@intlayer/next-intl`. أبقِ `next-intl` مثبّتًا: فهو peer dependency للمحوّل ويوفّر الأنواع.
 
 </Step>
 <Step number={2} title="وجّه Intlayer نحو رسائلك">
 
 ```ts fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
@@ -263,13 +262,12 @@ const config: IntlayerConfig = {
     // "static" تجميع كل locale؛ "dynamic" تحميل النشطة عند الطلب
     importMode: "dynamic",
   },
-  plugins: [
-    syncJSON({
+  content: [
+    {
       // عناصر نائبة ICU: {name}, {count, plural, one {# item} other {# items}}
-      format: "icu",
-      source: ({ locale }) => `./messages/${locale}.json`,
-      location: "messages",
-    }),
+      format: "next-intl",
+      content: ({ locale }) => `./messages/${locale}.json`,
+    },
   ],
 };
 
@@ -299,12 +297,12 @@ export default withIntlayer(nextConfig);
 
 ### ما يمكنك حذفه بعد ذلك
 
-| الملف / النمط                                 | السبب                                                                                                 |
-| --------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| الملف / النمط                                 | السبب                                                                                             |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | `getRequestConfig` في `src/i18n.ts`           | لا توجد عملية تحميل الرسائل لكل طلب. احتفظ بالملف فقط إذا كان يُصدّر أيضًا مساعدات `createNavigation` |
-| `messages={...}` على `NextIntlClientProvider` | المحول يقرأ المخرجات المجمعة؛ الخاصية يتم تجاهلها وتسجيل تحذير في بيئة التطوير                        |
-| `await getMessages()` في التخطيطات            | نفس السبب                                                                                             |
-| `pick(messages, [...])` لكل صفحة              | المجمع يقوم بالاختيار، لكل مكون                                                                       |
+| `messages={...}` على `NextIntlClientProvider` | المحول يقرأ المخرجات المجمعة؛ الخاصية يتم تجاهلها وتسجيل تحذير في بيئة التطوير                    |
+| `await getMessages()` في التخطيطات            | نفس السبب                                                                                         |
+| `pick(messages, [...])` لكل صفحة              | المجمع يقوم بالاختيار، لكل مكون                                                                    |
 
 ### ما تحصل عليه بما يتجاوز البايتات
 

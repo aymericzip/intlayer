@@ -172,6 +172,12 @@ export const projectSchema = new Schema<ProjectSchema>(
       maxlength: NAME_MAX_LENGTH,
     },
     configuration: projectConfigSchema,
+    sidebarSections: {
+      database: Boolean,
+      variants: Boolean,
+      flags: Boolean,
+      pushId: String,
+    },
     oAuth2Access: [oAuth2AccessSchema],
     repository: repositorySchema,
     webhooks: webhooksConfigSchema,

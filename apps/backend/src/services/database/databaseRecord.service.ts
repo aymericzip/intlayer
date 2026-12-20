@@ -1,0 +1,1601 @@
+import type {
+  DatabaseRecordAPI,
+  IncomingReferenceGroupAPI,
+} from '@intlayer/backend-contract/database';
+import {
+  assertVariantAllowed,
+  BATCH_INSERT_REFERENCE_PREFIX,
+  DATABASE_LIMITS,
+  DatabaseError,
+  findProtectedVariantFields,
+  getVariantKey,
+  getVariantKeyChain,
+  isPlainObject,
+  type FilterNode,
+  parseFilter,
+  parseOrderBy,
+  type PlainObject,
+  pickVariantKey,
+  type RecordVariantChain,
+  type RecordVariantValue,
+  type WhereInput,
+} from '@intlayer/db/core';
+import type { Locale } from '@intlayer/types/allLocales';
+import { mongo, Types } from 'mongoose';
+import type {
+  DatabaseActor,
+  RecordDocument,
+  ReferenceDocument,
+} from '@/types/database.types';
+import { adjustTableCounters, reserveStorage } from './databaseStorage.service';
+import { clearTableRecords } from './databaseTable.service';
+import {
+  encodeCursor,
+  filterToMongo,
+  getCursorCondition,
+  getSortCollation,
+  type RecordFilter,
+  toMongoSort,
+  toMongoSortKeys,
+  toRecordObjectId,
+} from './filterToMongo';
+import {
+  getHeldReferences,
+  getUniqueKeys,
+  type HeldReference,
+  type PreparedRecordData,
+  prepareRecordData,
+  prepareVariantData,
+  promoteVariantData,
+} from './recordData';
+import {
+  type IncludedTableAccess,
+  loadIncludedRelations,
+} from './recordInclude';
+import { type RecordReadOptions, toRecordAPI } from './recordRead';
+import { isDuplicateKeyError, type RecordStore } from './recordStore';
+import type { TableContext } from './tableContext';
+
+/** What every record operation needs: storage, tables, author and quota. */
+export type RecordOperationContext = {
+  store: RecordStore;
+  /** Loads a table of the scope. @throws DatabaseError `TABLE_NOT_FOUND`. */
+  getTable: (name: string) => Promise<TableContext>;
+  actor: DatabaseActor;
+  /** Storage limit of the organization, `null` when unlimited. */
+  storageLimitBytes: number | null;
+};
+
+/** Same context, joined to the transaction of `store`. */
+const withStore = (
+  context: RecordOperationContext,
+  store: RecordStore
+): RecordOperationContext => ({ ...context, store });
+
+/** Converts a record id, or answers `RECORD_NOT_FOUND`. */
+export const parseRecordId = (
+  table: string,
+  recordId: string
+): Types.ObjectId => {
+  const objectId = toRecordObjectId(recordId);
+
+  if (!objectId) {
+    throw new DatabaseError(
+      'RECORD_NOT_FOUND',
+      { table, id: recordId },
+      `Record "${recordId}" not found in "${table}".`
+    );
+  }
+
+  return objectId;
+};
+
+/** Raises `RECORD_NOT_FOUND`. */
+const recordNotFound = (table: string, recordId: string): never => {
+  throw new DatabaseError(
+    'RECORD_NOT_FOUND',
+    { table, id: recordId },
+    `Record "${recordId}" not found in "${table}".`
+  );
+};
+
+/** Refuses writes on a table that is not active. */
+const assertWritable = (context: TableContext): void => {
+  const { status, name } = context.document;
+
+  if (status === 'migrating') {
+    throw new DatabaseError(
+      'TABLE_MIGRATING',
+      { table: name },
+      `Table "${name}" is being migrated: retry later.`
+    );
+  }
+  if (status === 'archived') {
+    throw new DatabaseError(
+      'TABLE_NOT_FOUND',
+      { table: name, reason: 'archived' },
+      `Table "${name}" was removed from the configuration.`
+    );
+  }
+};
+
+/** BSON size of a document, checked against the record limit (spec §6.5). */
+export const measureRecord = (
+  table: string,
+  record: Omit<RecordDocument, 'sizeBytes'>
+): number => {
+  const sizeBytes = mongo.BSON.calculateObjectSize({ ...record, sizeBytes: 0 });
+
+  if (sizeBytes > DATABASE_LIMITS.maxRecordBytesShared) {
+    throw new DatabaseError(
+      'QUOTA_EXCEEDED',
+      { table, sizeBytes, limitBytes: DATABASE_LIMITS.maxRecordBytesShared },
+      `A record holds at most ${DATABASE_LIMITS.maxRecordBytesShared} bytes, every locale included.`
+    );
+  }
+
+  return sizeBytes;
+};
+
+/** Checks that the referenced records exist (spec §4.6). */
+const assertReferencesExist = async (
+  store: RecordStore,
+  table: string,
+  references: HeldReference[]
+): Promise<void> => {
+  const idsByTable = new Map<string, HeldReference[]>();
+
+  for (const reference of references) {
+    idsByTable.set(reference.toTable, [
+      ...(idsByTable.get(reference.toTable) ?? []),
+      reference,
+    ]);
+  }
+
+  for (const [targetTable, targetReferences] of idsByTable) {
+    const objectIds = targetReferences.flatMap((reference) => {
+      const objectId = toRecordObjectId(reference.toId);
+
+      return objectId ? [objectId] : [];
+    });
+    const existingIds = await store.findExistingIds(targetTable, objectIds);
+    const missing = targetReferences.find(
+      (reference) => !existingIds.has(reference.toId)
+    );
+
+    if (missing) {
+      throw new DatabaseError(
+        'REFERENCE_NOT_FOUND',
+        {
+          table,
+          field: missing.field,
+          id: missing.toId,
+          referencedTable: targetTable,
+        },
+        `"${missing.field}" references "${missing.toId}", which is not a record of "${targetTable}".`
+      );
+    }
+  }
+};
+
+/** Stored form of the references of a record. */
+const toReferenceEntries = (
+  references: HeldReference[]
+): Omit<
+  ReferenceDocument,
+  'projectId' | 'environmentId' | 'fromTable' | 'fromId'
+>[] =>
+  references.flatMap((reference) => {
+    const toId = toRecordObjectId(reference.toId);
+
+    return toId
+      ? [
+          {
+            field: reference.field,
+            toTable: reference.toTable,
+            toId,
+            onDelete: reference.onDelete,
+          },
+        ]
+      : [];
+  });
+
+/** Writes the `unique` values of a record, or answers `UNIQUE_CONSTRAINT_FAILED`. */
+const writeUniqueKeys = async (
+  store: RecordStore,
+  context: TableContext,
+  recordId: Types.ObjectId,
+  data: PlainObject
+): Promise<void> => {
+  const keys = getUniqueKeys(context, data);
+
+  try {
+    await store.replaceUniqueKeys(context.definition.name, recordId, keys);
+  } catch (error) {
+    if (!isDuplicateKeyError(error)) throw error;
+
+    const conflict = await store.findUniqueConflict(
+      context.definition.name,
+      keys,
+      recordId
+    );
+
+    throw new DatabaseError(
+      'UNIQUE_CONSTRAINT_FAILED',
+      {
+        table: context.definition.name,
+        field: conflict?.field ?? context.uniqueIndexes[0]?.fields.join(','),
+        ...(conflict?.locale ? { locale: conflict.locale } : {}),
+        ...(conflict ? { conflictingId: conflict.recordId.toHexString() } : {}),
+      },
+      `Another record already holds this value of "${conflict?.field ?? 'a unique field'}".`
+    );
+  }
+};
+
+/** Options of a write. */
+export type RecordWriteOptions = {
+  locale?: Locale;
+};
+
+/**
+ * Inserts one record: validation, references, unique values, storage quota
+ * and counters, in the transaction of `operationContext.store`.
+ */
+export const insertOneRecord = async (
+  operationContext: RecordOperationContext,
+  context: TableContext,
+  input: PlainObject,
+  options: RecordWriteOptions & { recordId?: Types.ObjectId }
+): Promise<RecordDocument> => {
+  const { store, actor, storageLimitBytes } = operationContext;
+  const table = context.definition.name;
+  const now = new Date();
+
+  assertWritable(context);
+
+  const prepared = prepareRecordData({
+    context,
+    input,
+    mode: 'insert',
+    locale: options.locale,
+    now,
+  });
+  const references = getHeldReferences(context, prepared.data);
+
+  await assertReferencesExist(store, table, references);
+
+  const recordWithoutSize: Omit<RecordDocument, 'sizeBytes'> = {
+    _id: options.recordId ?? new Types.ObjectId(),
+    projectId: store.scope.projectId,
+    environmentId: store.scope.environmentId,
+    table,
+    variantOf: null,
+    ...prepared,
+    schemaVersion: context.document.version,
+    schemaValid: true,
+    createdAt: now,
+    updatedAt: now,
+    createdBy: actor,
+    updatedBy: actor,
+  };
+  const record: RecordDocument = {
+    ...recordWithoutSize,
+    sizeBytes: measureRecord(table, recordWithoutSize),
+  };
+
+  await writeUniqueKeys(store, context, record._id, record.data);
+  await reserveStorage(
+    store.scope.organizationId,
+    record.sizeBytes,
+    storageLimitBytes,
+    store.session
+  );
+
+  try {
+    await store.insertRecords([record]);
+  } catch (error) {
+    if (!store.session) {
+      await store.deleteUniqueKeys(table, [record._id]);
+      await reserveStorage(store.scope.organizationId, -record.sizeBytes, null);
+    }
+    if (isDuplicateKeyError(error)) {
+      throw new DatabaseError(
+        'INVALID_ARGUMENTS',
+        { table, id: record._id.toHexString() },
+        `A record with id "${record._id.toHexString()}" already exists.`
+      );
+    }
+    throw error;
+  }
+
+  await store.replaceOutgoingReferences(
+    table,
+    record._id,
+    toReferenceEntries(references)
+  );
+  await adjustTableCounters(
+    store.scope,
+    table,
+    { recordCount: 1, storageBytes: record.sizeBytes },
+    store.session
+  );
+
+  return record;
+};
+
+/** Options of an update. */
+export type RecordUpdateOptions = RecordWriteOptions & {
+  expectedUpdatedAt?: string;
+};
+
+/**
+ * Applies a patch to a stored record: the top-level fields given replace
+ * theirs (spec §9.1). Refused with `RECORD_MODIFIED` when the record changed
+ * since `expectedUpdatedAt`.
+ */
+export const updateStoredRecord = async (
+  operationContext: RecordOperationContext,
+  context: TableContext,
+  previous: RecordDocument,
+  prepared: PreparedRecordData
+): Promise<RecordDocument> => {
+  const { store, actor, storageLimitBytes } = operationContext;
+  const table = context.definition.name;
+  const now = new Date();
+  const changedFields = {
+    data: prepared.data,
+    translations: prepared.translations,
+    schemaVersion: context.document.version,
+    schemaValid: true,
+    updatedAt: now,
+    updatedBy: actor,
+  };
+  const { sizeBytes: previousSizeBytes, ...previousWithoutSize } = previous;
+  const sizeBytes = measureRecord(table, {
+    ...previousWithoutSize,
+    ...changedFields,
+  });
+  const references = getHeldReferences(context, prepared.data);
+  const referencesChanged =
+    JSON.stringify(references) !==
+    JSON.stringify(getHeldReferences(context, previous.data));
+
+  if (referencesChanged) await assertReferencesExist(store, table, references);
+
+  await writeUniqueKeys(store, context, previous._id, prepared.data);
+  await reserveStorage(
+    store.scope.organizationId,
+    sizeBytes - previousSizeBytes,
+    storageLimitBytes,
+    store.session
+  );
+
+  const isUpdated = await store.replaceRecordFields(
+    table,
+    previous._id,
+    previous.updatedAt,
+    { ...changedFields, sizeBytes }
+  );
+
+  if (!isUpdated) {
+    if (!store.session) {
+      await reserveStorage(
+        store.scope.organizationId,
+        previousSizeBytes - sizeBytes,
+        null
+      );
+    }
+    throw new DatabaseError(
+      'RECORD_MODIFIED',
+      { table, id: previous._id.toHexString() },
+      'The record was modified in the meantime: reload it and retry.'
+    );
+  }
+
+  if (referencesChanged) {
+    await store.replaceOutgoingReferences(
+      table,
+      previous._id,
+      toReferenceEntries(references)
+    );
+  }
+  await adjustTableCounters(
+    store.scope,
+    table,
+    { storageBytes: sizeBytes - previousSizeBytes },
+    store.session
+  );
+
+  return { ...previous, ...changedFields, sizeBytes };
+};
+
+/** Loads a record and applies a patch to it. */
+export const updateOneRecord = async (
+  operationContext: RecordOperationContext,
+  context: TableContext,
+  recordId: string,
+  patch: PlainObject,
+  options: RecordUpdateOptions
+): Promise<RecordDocument> => {
+  const table = context.definition.name;
+
+  assertWritable(context);
+
+  const previous = await operationContext.store.findRecord(
+    table,
+    parseRecordId(table, recordId)
+  );
+
+  if (!previous) return recordNotFound(table, recordId);
+
+  if (
+    options.expectedUpdatedAt &&
+    new Date(options.expectedUpdatedAt).getTime() !==
+      previous.updatedAt.getTime()
+  ) {
+    throw new DatabaseError(
+      'RECORD_MODIFIED',
+      { table, id: recordId },
+      'The record was modified in the meantime: reload it and retry.'
+    );
+  }
+
+  const prepared = prepareRecordData({
+    context,
+    input: patch,
+    mode: 'patch',
+    previous,
+    locale: options.locale,
+    now: new Date(),
+  });
+
+  return updateStoredRecord(operationContext, context, previous, prepared);
+};
+
+/** Removes the references to deleted records from a record that keeps living. */
+const unlinkReferences = async (
+  operationContext: RecordOperationContext,
+  fromTable: string,
+  fromId: Types.ObjectId,
+  removedIds: Set<string>
+): Promise<void> => {
+  const context = await operationContext.getTable(fromTable);
+  const record = await operationContext.store.findRecord(fromTable, fromId);
+
+  if (!record) return;
+
+  const data: PlainObject = { ...record.data };
+
+  for (const field of context.analysis.references) {
+    const value = data[field.path];
+
+    if (Array.isArray(value)) {
+      data[field.path] = value.filter(
+        (entry) => typeof entry !== 'string' || !removedIds.has(entry)
+      );
+    } else if (typeof value === 'string' && removedIds.has(value)) {
+      data[field.path] = null;
+    }
+  }
+
+  await updateStoredRecord(operationContext, context, record, {
+    data,
+    translations: record.translations,
+    sourceLocale: record.sourceLocale,
+  });
+};
+
+/**
+ * Deletes records, applying the `onDelete` rule of every record referencing
+ * them (spec §4.6): `restrict` refuses, `cascade` deletes, `unlink` clears
+ * the reference.
+ *
+ * @returns The number of records of `table` deleted.
+ */
+const deleteRecordsWithReferences = async (
+  operationContext: RecordOperationContext,
+  table: string,
+  recordIds: Types.ObjectId[]
+): Promise<number> => {
+  const { store } = operationContext;
+  const existing = await store.findRecords(table, recordIds);
+
+  if (existing.length === 0) return 0;
+
+  /** Records to delete, by table. */
+  const deletions = new Map<string, Map<string, Types.ObjectId>>([
+    [
+      table,
+      new Map(existing.map((record) => [record._id.toHexString(), record._id])),
+    ],
+  ]);
+  const unlinks = new Map<string, { table: string; id: Types.ObjectId }>();
+  let pending: { table: string; ids: Types.ObjectId[] }[] = [
+    { table, ids: existing.map((record) => record._id) },
+  ];
+  let deletionCount = existing.length;
+
+  const isDeleted = (candidateTable: string, id: Types.ObjectId): boolean =>
+    Boolean(deletions.get(candidateTable)?.has(id.toHexString()));
+
+  while (pending.length) {
+    const next: typeof pending = [];
+
+    for (const batch of pending) {
+      const incoming = await store.findIncomingReferences(
+        batch.table,
+        batch.ids
+      );
+
+      for (const reference of incoming) {
+        if (isDeleted(reference.fromTable, reference.fromId)) continue;
+
+        if (reference.onDelete === 'restrict') {
+          throw new DatabaseError(
+            'REFERENCE_CONSTRAINT_FAILED',
+            {
+              table: reference.fromTable,
+              field: reference.field,
+              id: reference.fromId.toHexString(),
+              referencedTable: reference.toTable,
+              referencedId: reference.toId.toHexString(),
+            },
+            `"${reference.fromTable}.${reference.field}" still references this record.`
+          );
+        }
+
+        if (reference.onDelete === 'cascade') {
+          const tableDeletions =
+            deletions.get(reference.fromTable) ?? new Map();
+
+          tableDeletions.set(reference.fromId.toHexString(), reference.fromId);
+          deletions.set(reference.fromTable, tableDeletions);
+          next.push({ table: reference.fromTable, ids: [reference.fromId] });
+          deletionCount += 1;
+
+          if (deletionCount > DATABASE_LIMITS.maxDeleteCascade) {
+            throw new DatabaseError(
+              'QUOTA_EXCEEDED',
+              { table, limit: DATABASE_LIMITS.maxDeleteCascade },
+              `A delete touches at most ${DATABASE_LIMITS.maxDeleteCascade} records, cascades included.`
+            );
+          }
+          continue;
+        }
+
+        unlinks.set(
+          `${reference.fromTable}:${reference.fromId.toHexString()}`,
+          {
+            table: reference.fromTable,
+            id: reference.fromId,
+          }
+        );
+      }
+    }
+
+    pending = next;
+  }
+
+  const removedIds = new Set(
+    [...deletions.values()].flatMap((ids) => [...ids.keys()])
+  );
+
+  for (const unlink of unlinks.values()) {
+    if (isDeleted(unlink.table, unlink.id)) continue;
+
+    await unlinkReferences(
+      operationContext,
+      unlink.table,
+      unlink.id,
+      removedIds
+    );
+  }
+
+  let deletedInTable = 0;
+
+  for (const [deletedTable, ids] of deletions) {
+    const objectIds = [...ids.values()];
+    const removedDocuments = await store.deleteRecords(deletedTable, objectIds);
+    const removedObjectIds = removedDocuments.map((document) => document._id);
+    const baseCount = removedDocuments.filter(
+      (document) => document.variantOf === null
+    ).length;
+    const freedBytes = removedDocuments.reduce(
+      (total, document) => total + (document.sizeBytes ?? 0),
+      0
+    );
+
+    await store.deleteUniqueKeys(deletedTable, removedObjectIds);
+    await store.deleteOutgoingReferences(deletedTable, removedObjectIds);
+    await reserveStorage(
+      store.scope.organizationId,
+      -freedBytes,
+      null,
+      store.session
+    );
+    await adjustTableCounters(
+      store.scope,
+      deletedTable,
+      { recordCount: -baseCount, storageBytes: -freedBytes },
+      store.session
+    );
+
+    if (deletedTable === table) deletedInTable = baseCount;
+  }
+
+  return deletedInTable;
+};
+
+/** Options of a read. */
+export type RecordReadInput = RecordReadOptions & {
+  variant?: RecordVariantChain;
+  include?: PlainObject;
+  /**
+   * Records the caller may read, joined with `and` to the query: the public
+   * scope of the public token (spec §10.2.6). A record outside it does not
+   * exist for the caller.
+   */
+  accessFilter?: FilterNode | null;
+  /**
+   * Checks and scopes a table reached by `include` (spec §4.6). Without it,
+   * every included record is returned as it is.
+   */
+  resolveTableAccess?: (table: string) => IncludedTableAccess;
+};
+
+/** Access to an included table when the caller set none. */
+const OPEN_TABLE_ACCESS: IncludedTableAccess = {
+  accessFilter: null,
+  shapeRecord: (record) => record,
+};
+
+/** Picks the variant to serve for each record of a page. */
+export const loadServedVariants = async (
+  store: RecordStore,
+  table: string,
+  records: RecordDocument[],
+  variant: RecordVariantChain | undefined
+): Promise<Map<string, RecordDocument>> => {
+  const keyChain = await getVariantKeyChain(variant);
+
+  if (keyChain.length === 0 || records.length === 0) return new Map();
+
+  const variants = await store.findVariants(
+    table,
+    records.map((record) => record._id),
+    keyChain
+  );
+  const variantsByRecord = new Map<string, Map<string, RecordDocument>>();
+
+  for (const candidate of variants) {
+    const baseId = candidate.variantOf?.toHexString();
+
+    if (!baseId || !candidate.variantKey) continue;
+
+    const recordVariants = variantsByRecord.get(baseId) ?? new Map();
+
+    recordVariants.set(candidate.variantKey, candidate);
+    variantsByRecord.set(baseId, recordVariants);
+  }
+
+  const servedVariants = new Map<string, RecordDocument>();
+
+  for (const [baseId, recordVariants] of variantsByRecord) {
+    const variantKey = pickVariantKey(keyChain, new Set(recordVariants.keys()));
+    const servedVariant = variantKey
+      ? recordVariants.get(variantKey)
+      : undefined;
+
+    if (servedVariant) servedVariants.set(baseId, servedVariant);
+  }
+
+  return servedVariants;
+};
+
+/**
+ * Reads one record (spec §9.1).
+ *
+ * @throws DatabaseError `RECORD_NOT_FOUND`.
+ */
+export const getRecord = async (
+  operationContext: RecordOperationContext,
+  table: string,
+  recordId: string,
+  options: RecordReadInput
+): Promise<DatabaseRecordAPI> => {
+  const context = await operationContext.getTable(table);
+
+  const objectId = parseRecordId(table, recordId);
+  const record = options.accessFilter
+    ? ((
+        await operationContext.store.queryRecords(table, {
+          filter: {
+            $and: [{ _id: objectId }, filterToMongo(options.accessFilter)],
+          },
+          sort: { _id: 1 },
+          limit: 1,
+        })
+      )[0] ?? null)
+    : await operationContext.store.findRecord(table, objectId);
+
+  if (!record) return recordNotFound(table, recordId);
+
+  const servedVariants = await loadServedVariants(
+    operationContext.store,
+    table,
+    [record],
+    options.variant
+  );
+
+  const included = (
+    await loadIncludedRelations({
+      operationContext,
+      context,
+      records: [record],
+      include: options.include,
+      mode: 'get',
+      locale: options.locale,
+      fallbackLocale: options.fallbackLocale,
+      variant: options.variant,
+      resolveTableAccess:
+        options.resolveTableAccess ?? (() => OPEN_TABLE_ACCESS),
+    })
+  ).get(record._id.toHexString());
+  const apiRecord = toRecordAPI(
+    context,
+    record,
+    servedVariants.get(recordId) ?? null,
+    { ...options, withVariant: options.variant !== undefined }
+  );
+
+  return included ? { ...apiRecord, included } : apiRecord;
+};
+
+/** Query of a list. */
+export type RecordListInput = RecordReadInput & {
+  /** Filtering and ordering may target distinct languages in the CMS grid. */
+  filterLocale?: Locale;
+  sortLocale?: Locale;
+  where?: WhereInput;
+  orderBy?: Record<string, 'asc' | 'desc'>;
+  limit?: number;
+  cursor?: string;
+};
+
+/**
+ * Lists the records of a table (spec §9.3): filters of the closed DSL, sort,
+ * cursor pagination, locale and variant.
+ */
+export const listRecords = async (
+  operationContext: RecordOperationContext,
+  table: string,
+  query: RecordListInput
+): Promise<{ records: DatabaseRecordAPI[]; cursor: string | null }> => {
+  const context = await operationContext.getTable(table);
+  const { store } = operationContext;
+
+  const defaultQueryLocale = query.locale ?? context.locales.defaultLocale;
+  const filterNode = parseFilter(query.where, context.analysis, {
+    locale: query.filterLocale ?? defaultQueryLocale,
+  });
+  const sortKeys = parseOrderBy(query.orderBy, context.analysis, {
+    locale: query.sortLocale ?? defaultQueryLocale,
+  });
+  const mongoSortKeys = toMongoSortKeys(sortKeys);
+  const limit = Math.min(
+    Math.max(query.limit ?? DATABASE_LIMITS.defaultPageSize, 1),
+    DATABASE_LIMITS.maxPageSize
+  );
+  const filters: RecordFilter[] = [
+    filterToMongo(filterNode),
+    ...(query.accessFilter ? [filterToMongo(query.accessFilter)] : []),
+  ];
+
+  if (query.cursor) {
+    filters.push(getCursorCondition(query.cursor, mongoSortKeys));
+  }
+
+  const documents = await store.queryRecords(table, {
+    filter: { $and: filters },
+    sort: toMongoSort(mongoSortKeys),
+    limit: limit + 1,
+    collation: getSortCollation(sortKeys),
+  });
+  const page = documents.slice(0, limit);
+  const lastRecord = page.at(-1);
+  const servedVariants = await loadServedVariants(
+    store,
+    table,
+    page,
+    query.variant
+  );
+  const includedRelations = await loadIncludedRelations({
+    operationContext,
+    context,
+    records: page,
+    include: query.include,
+    mode: 'list',
+    locale: query.locale,
+    fallbackLocale: query.fallbackLocale,
+    variant: query.variant,
+    resolveTableAccess: query.resolveTableAccess ?? (() => OPEN_TABLE_ACCESS),
+  });
+  const variantCounts = context.definition.options.variants.enabled
+    ? await store.countVariantsByRecord(
+        table,
+        page.map((record) => record._id)
+      )
+    : new Map<string, number>();
+
+  return {
+    records: page.map((record) => {
+      const recordId = record._id.toHexString();
+
+      return {
+        ...toRecordAPI(context, record, servedVariants.get(recordId) ?? null, {
+          ...query,
+          withVariant: query.variant !== undefined,
+        }),
+        ...(context.definition.options.variants.enabled
+          ? { variantCount: variantCounts.get(recordId) ?? 0 }
+          : {}),
+        ...(includedRelations.has(recordId)
+          ? { included: includedRelations.get(recordId) }
+          : {}),
+      };
+    }),
+    cursor:
+      documents.length > limit && lastRecord
+        ? encodeCursor(lastRecord, mongoSortKeys)
+        : null,
+  };
+};
+
+/**
+ * Inserts records, all or none.
+ *
+ * @returns Their ids, in order.
+ */
+export const insertRecords = async (
+  operationContext: RecordOperationContext,
+  table: string,
+  records: PlainObject[],
+  options: RecordWriteOptions
+): Promise<string[]> => {
+  const context = await operationContext.getTable(table);
+
+  if (records.length > DATABASE_LIMITS.maxBatchOperations) {
+    throw new DatabaseError(
+      'INVALID_ARGUMENTS',
+      { table, limit: DATABASE_LIMITS.maxBatchOperations },
+      `Insert at most ${DATABASE_LIMITS.maxBatchOperations} records at once.`
+    );
+  }
+
+  return operationContext.store.withTransaction(async (store) => {
+    const ids: string[] = [];
+
+    for (const record of records) {
+      const inserted = await insertOneRecord(
+        withStore(operationContext, store),
+        context,
+        record,
+        options
+      );
+
+      ids.push(inserted._id.toHexString());
+    }
+
+    return ids;
+  });
+};
+
+/**
+ * Updates a record.
+ *
+ * @returns The record, as read without locale.
+ */
+export const updateRecord = async (
+  operationContext: RecordOperationContext,
+  table: string,
+  recordId: string,
+  patch: PlainObject,
+  options: RecordUpdateOptions
+): Promise<DatabaseRecordAPI> => {
+  const context = await operationContext.getTable(table);
+  const updated = await operationContext.store.withTransaction((store) =>
+    updateOneRecord(
+      withStore(operationContext, store),
+      context,
+      recordId,
+      patch,
+      options
+    )
+  );
+
+  return toRecordAPI(context, updated, null);
+};
+
+/**
+ * Loads a record before an update, for the permission checks that depend on
+ * it (source locale of a reviewer's write).
+ *
+ * @throws DatabaseError `RECORD_NOT_FOUND`.
+ */
+export const findRecordForWrite = async (
+  operationContext: RecordOperationContext,
+  table: string,
+  recordId: string
+): Promise<{ context: TableContext; record: RecordDocument }> => {
+  const context = await operationContext.getTable(table);
+  const record = await operationContext.store.findRecord(
+    table,
+    parseRecordId(table, recordId)
+  );
+
+  if (!record) return recordNotFound(table, recordId);
+
+  return { context, record };
+};
+
+/**
+ * Deletes records and applies `onDelete` to the records referencing them.
+ *
+ * @returns The number of records of `table` deleted.
+ */
+export const deleteRecords = async (
+  operationContext: RecordOperationContext,
+  table: string,
+  recordIds: string[]
+): Promise<number> => {
+  const context = await operationContext.getTable(table);
+
+  assertWritable(context);
+
+  const objectIds = recordIds.flatMap((recordId) => {
+    const objectId = toRecordObjectId(recordId);
+
+    return objectId ? [objectId] : [];
+  });
+
+  if (objectIds.length === 0) return 0;
+
+  return operationContext.store.withTransaction((store) =>
+    deleteRecordsWithReferences(
+      withStore(operationContext, store),
+      table,
+      objectIds
+    )
+  );
+};
+
+/** One write of a batch, as received. */
+export type BatchOperationInput =
+  | {
+      type: 'insert';
+      table: string;
+      operationId: string;
+      data: PlainObject;
+      options?: RecordWriteOptions;
+    }
+  | {
+      type: 'update';
+      table: string;
+      recordId: string;
+      patch: PlainObject;
+      options?: RecordUpdateOptions;
+    }
+  | { type: 'delete'; table: string; recordId: string };
+
+/** Replaces the id placeholders of earlier insertions (`intlayer:insert:<operationId>`). */
+const resolvePlaceholders = (
+  value: unknown,
+  insertedIds: Map<string, string>
+): unknown => {
+  if (
+    typeof value === 'string' &&
+    value.startsWith(BATCH_INSERT_REFERENCE_PREFIX)
+  ) {
+    const operationId = value.slice(BATCH_INSERT_REFERENCE_PREFIX.length);
+    const insertedId = insertedIds.get(operationId);
+
+    if (!insertedId) {
+      throw new DatabaseError(
+        'INVALID_ARGUMENTS',
+        { operationId },
+        `"${value}" does not name an earlier insertion of the batch.`
+      );
+    }
+
+    return insertedId;
+  }
+  if (Array.isArray(value)) {
+    return value.map((entry) => resolvePlaceholders(entry, insertedIds));
+  }
+  if (isPlainObject(value)) {
+    return Object.fromEntries(
+      Object.entries(value).map(([key, entry]) => [
+        key,
+        resolvePlaceholders(entry, insertedIds),
+      ])
+    );
+  }
+
+  return value;
+};
+
+/**
+ * Runs writes on several tables in one transaction (spec §9.1): all of them,
+ * or none when the server supports transactions.
+ *
+ * @returns One result per operation, in order, and the tables written.
+ */
+export const runBatch = async (
+  operationContext: RecordOperationContext,
+  operations: BatchOperationInput[]
+): Promise<{ results: PlainObject[]; tables: TableContext[] }> => {
+  if (operations.length > DATABASE_LIMITS.maxBatchOperations) {
+    throw new DatabaseError(
+      'INVALID_ARGUMENTS',
+      { limit: DATABASE_LIMITS.maxBatchOperations },
+      `A batch holds at most ${DATABASE_LIMITS.maxBatchOperations} operations.`
+    );
+  }
+
+  const tables = new Map<string, TableContext>();
+
+  for (const operation of operations) {
+    if (!tables.has(operation.table)) {
+      tables.set(
+        operation.table,
+        await operationContext.getTable(operation.table)
+      );
+    }
+  }
+
+  const results = await operationContext.store.withTransaction(
+    async (store) => {
+      const transactionContext = withStore(operationContext, store);
+      const insertedIds = new Map<string, string>();
+      const operationResults: PlainObject[] = [];
+
+      for (const operation of operations) {
+        const context = tables.get(operation.table) as TableContext;
+
+        switch (operation.type) {
+          case 'insert': {
+            const inserted = await insertOneRecord(
+              transactionContext,
+              context,
+              resolvePlaceholders(operation.data, insertedIds) as PlainObject,
+              operation.options ?? {}
+            );
+            const id = inserted._id.toHexString();
+
+            insertedIds.set(operation.operationId, id);
+            operationResults.push({ type: 'insert', id });
+            break;
+          }
+          case 'update': {
+            const updated = await updateOneRecord(
+              transactionContext,
+              context,
+              resolvePlaceholders(operation.recordId, insertedIds) as string,
+              resolvePlaceholders(operation.patch, insertedIds) as PlainObject,
+              operation.options ?? {}
+            );
+
+            operationResults.push({
+              type: 'update',
+              record: toRecordAPI(context, updated, null),
+            });
+            break;
+          }
+          case 'delete': {
+            assertWritable(context);
+
+            const recordId = toRecordObjectId(
+              resolvePlaceholders(operation.recordId, insertedIds) as string
+            );
+            const deleted = recordId
+              ? await deleteRecordsWithReferences(
+                  transactionContext,
+                  operation.table,
+                  [recordId]
+                )
+              : 0;
+
+            operationResults.push({ type: 'delete', deleted });
+            break;
+          }
+        }
+      }
+
+      return operationResults;
+    }
+  );
+
+  return { results, tables: [...tables.values()] };
+};
+
+/**
+ * Records of other tables referencing a record, grouped by table and field
+ * (spec §4.6, UI-40).
+ */
+export const getIncomingReferenceGroups = async (
+  operationContext: RecordOperationContext,
+  table: string,
+  recordId: string
+): Promise<IncomingReferenceGroupAPI[]> => {
+  await operationContext.getTable(table);
+
+  const references = await operationContext.store.findIncomingReferences(
+    table,
+    [parseRecordId(table, recordId)]
+  );
+  const groups = new Map<string, IncomingReferenceGroupAPI>();
+
+  for (const reference of references) {
+    const key = `${reference.fromTable}\0${reference.field}`;
+    const group = groups.get(key) ?? {
+      table: reference.fromTable,
+      field: reference.field,
+      onDelete: reference.onDelete,
+      count: 0,
+      recordIds: [],
+    };
+
+    group.count += 1;
+    if (group.recordIds.length < 10) {
+      group.recordIds.push(reference.fromId.toHexString());
+    }
+    groups.set(key, group);
+  }
+
+  return [...groups.values()];
+};
+
+/** Variants of a record (spec §8.3). */
+export const listRecordVariants = async (
+  operationContext: RecordOperationContext,
+  table: string,
+  recordId: string
+): Promise<{ context: TableContext; variants: RecordDocument[] }> => {
+  const { context, record } = await findRecordForWrite(
+    operationContext,
+    table,
+    recordId
+  );
+
+  return {
+    context,
+    variants: await operationContext.store.findVariants(table, [record._id]),
+  };
+};
+
+/**
+ * Creates or updates a variant of a record (spec §8.3). `variantKey` must be
+ * the key of `variant`; unique fields and references cannot be overridden.
+ */
+export const upsertRecordVariant = async (
+  operationContext: RecordOperationContext,
+  table: string,
+  recordId: string,
+  variantKey: string,
+  variant: RecordVariantValue,
+  data: PlainObject,
+  options: RecordWriteOptions
+): Promise<{ context: TableContext; variant: RecordDocument }> => {
+  const context = await operationContext.getTable(table);
+
+  assertWritable(context);
+  assertVariantAllowed(variant, {
+    table,
+    options: context.definition.options.variants,
+  });
+
+  if ((await getVariantKey(variant)) !== variantKey) {
+    throw new DatabaseError(
+      'INVALID_ARGUMENTS',
+      { table, variantKey },
+      'The variant key of the URL does not match the variant.'
+    );
+  }
+
+  const protectedFields = findProtectedVariantFields(
+    data,
+    context.protectedVariantFields
+  );
+
+  if (protectedFields.length) {
+    throw new DatabaseError(
+      'INVALID_ARGUMENTS',
+      { table, fields: protectedFields },
+      `A variant cannot override unique fields or references: ${protectedFields.join(', ')}.`
+    );
+  }
+
+  const storedVariant = await operationContext.store.withTransaction(
+    async (store) => {
+      const base = await store.findRecord(
+        table,
+        parseRecordId(table, recordId)
+      );
+
+      if (!base) return recordNotFound(table, recordId);
+
+      const [previousVariant] = await store.findVariants(
+        table,
+        [base._id],
+        [variantKey]
+      );
+      const now = new Date();
+      const prepared = prepareVariantData({
+        context,
+        base,
+        previousVariant,
+        input: data,
+        locale: options.locale,
+        now,
+      });
+      const variantWithoutSize: Omit<RecordDocument, 'sizeBytes'> = {
+        _id: previousVariant?._id ?? new Types.ObjectId(),
+        projectId: store.scope.projectId,
+        environmentId: store.scope.environmentId,
+        table,
+        variantOf: base._id,
+        variant,
+        variantKey,
+        data: prepared.data,
+        sourceLocale: base.sourceLocale,
+        translations: prepared.translations,
+        schemaVersion: context.document.version,
+        schemaValid: true,
+        createdAt: previousVariant?.createdAt ?? now,
+        updatedAt: now,
+        createdBy: previousVariant?.createdBy ?? operationContext.actor,
+        updatedBy: operationContext.actor,
+      };
+      const nextVariant: RecordDocument = {
+        ...variantWithoutSize,
+        sizeBytes: measureRecord(table, variantWithoutSize),
+      };
+      const deltaBytes =
+        nextVariant.sizeBytes - (previousVariant?.sizeBytes ?? 0);
+
+      await reserveStorage(
+        store.scope.organizationId,
+        deltaBytes,
+        operationContext.storageLimitBytes,
+        store.session
+      );
+
+      if (previousVariant) {
+        const { _id: _variantId, ...fields } = nextVariant;
+        const isUpdated = await store.replaceRecordFields(
+          table,
+          previousVariant._id,
+          previousVariant.updatedAt,
+          fields
+        );
+
+        if (!isUpdated) {
+          throw new DatabaseError(
+            'RECORD_MODIFIED',
+            { table, id: recordId, variantKey },
+            'The variant was modified in the meantime: reload it and retry.'
+          );
+        }
+      } else {
+        await store.insertVariant(nextVariant);
+      }
+
+      await adjustTableCounters(
+        store.scope,
+        table,
+        { storageBytes: deltaBytes },
+        store.session
+      );
+
+      return nextVariant;
+    }
+  );
+
+  return { context, variant: storedVariant };
+};
+
+/**
+ * Deletes a variant of a record.
+ *
+ * @returns Whether a variant was deleted.
+ */
+export const deleteRecordVariant = async (
+  operationContext: RecordOperationContext,
+  table: string,
+  recordId: string,
+  variantKey: string
+): Promise<boolean> => {
+  const context = await operationContext.getTable(table);
+
+  assertWritable(context);
+
+  return operationContext.store.withTransaction(async (store) => {
+    const deleted = await store.deleteVariant(
+      table,
+      parseRecordId(table, recordId),
+      variantKey
+    );
+
+    if (!deleted) return false;
+
+    await reserveStorage(
+      store.scope.organizationId,
+      -deleted.sizeBytes,
+      null,
+      store.session
+    );
+    await adjustTableCounters(
+      store.scope,
+      table,
+      { storageBytes: -deleted.sizeBytes },
+      store.session
+    );
+
+    return true;
+  });
+};
+
+/** Applies a variant to its base record, then deletes the variant. */
+const promoteStoredVariant = async (
+  operationContext: RecordOperationContext,
+  context: TableContext,
+  base: RecordDocument,
+  variant: RecordDocument
+): Promise<RecordDocument> => {
+  const { store } = operationContext;
+  const table = context.definition.name;
+  const promoted = promoteVariantData(context, base, variant);
+  const updated = await updateStoredRecord(
+    operationContext,
+    context,
+    base,
+    promoted
+  );
+
+  await store.deleteVariant(table, base._id, variant.variantKey ?? '');
+  await reserveStorage(
+    store.scope.organizationId,
+    -variant.sizeBytes,
+    null,
+    store.session
+  );
+  await adjustTableCounters(
+    store.scope,
+    table,
+    { storageBytes: -variant.sizeBytes },
+    store.session
+  );
+
+  return updated;
+};
+
+/**
+ * Promotes a variant into its base record (spec §8.3).
+ *
+ * @returns The base record, as read without locale.
+ */
+export const promoteRecordVariant = async (
+  operationContext: RecordOperationContext,
+  table: string,
+  recordId: string,
+  variantKey: string
+): Promise<DatabaseRecordAPI> => {
+  const context = await operationContext.getTable(table);
+
+  assertWritable(context);
+
+  const updated = await operationContext.store.withTransaction(
+    async (store) => {
+      const transactionContext = withStore(operationContext, store);
+      const base = await store.findRecord(
+        table,
+        parseRecordId(table, recordId)
+      );
+
+      if (!base) return recordNotFound(table, recordId);
+
+      const [variant] = await store.findVariants(
+        table,
+        [base._id],
+        [variantKey]
+      );
+
+      if (!variant) {
+        throw new DatabaseError(
+          'RECORD_NOT_FOUND',
+          { table, id: recordId, variantKey },
+          `Record "${recordId}" has no variant "${variantKey}".`
+        );
+      }
+
+      return promoteStoredVariant(transactionContext, context, base, variant);
+    }
+  );
+
+  return toRecordAPI(context, updated, null);
+};
+
+/**
+ * Promotes or deletes a variant on every record of a table (end of an A/B
+ * test, spec §8.3).
+ *
+ * @returns Records processed and failures.
+ */
+export const runTableVariantAction = async (
+  operationContext: RecordOperationContext,
+  table: string,
+  variantKey: string,
+  action: 'promote' | 'delete'
+): Promise<{
+  processed: number;
+  total: number;
+  failures: { recordId: string; reason: string }[];
+}> => {
+  const context = await operationContext.getTable(table);
+
+  assertWritable(context);
+
+  const variants = await operationContext.store.findTableVariants(
+    table,
+    variantKey
+  );
+  const failures: { recordId: string; reason: string }[] = [];
+  let processed = 0;
+
+  for (const variant of variants) {
+    const recordId = variant.variantOf?.toHexString() ?? '';
+
+    try {
+      if (action === 'delete') {
+        await deleteRecordVariant(
+          operationContext,
+          table,
+          recordId,
+          variantKey
+        );
+      } else {
+        await promoteRecordVariant(
+          operationContext,
+          table,
+          recordId,
+          variantKey
+        );
+      }
+      processed += 1;
+    } catch (error) {
+      failures.push({
+        recordId,
+        reason: (error as Error).message ?? 'UNKNOWN_ERROR',
+      });
+    }
+  }
+
+  return { processed, total: variants.length, failures };
+};
+
+/** Most records an export returns: the promotion threshold of shared storage. */
+const MAX_EXPORTED_RECORDS = 20_000;
+
+/**
+ * Exports records of a table: every record, or the given ids.
+ *
+ * @param locale - Resolve translatable fields to this locale; all locales otherwise.
+ */
+export const exportRecords = async (
+  operationContext: RecordOperationContext,
+  table: string,
+  recordIds: string[] | undefined,
+  locale: Locale | undefined
+): Promise<{ context: TableContext; records: DatabaseRecordAPI[] }> => {
+  const context = await operationContext.getTable(table);
+  const filter: RecordFilter = recordIds?.length
+    ? {
+        _id: {
+          $in: recordIds.flatMap((recordId) => {
+            const objectId = toRecordObjectId(recordId);
+
+            return objectId ? [objectId] : [];
+          }),
+        },
+      }
+    : {};
+  const records: DatabaseRecordAPI[] = [];
+
+  for await (const record of operationContext.store.iterateRecords(
+    table,
+    filter
+  )) {
+    records.push(toRecordAPI(context, record, null, { locale }));
+
+    if (records.length >= MAX_EXPORTED_RECORDS) break;
+  }
+
+  return { context, records };
+};
+
+/**
+ * Imports records (spec §10.1): an entry with the `_id` of an existing record
+ * replaces its fields; any other entry is inserted, with its `_id` when it
+ * is a valid id. `replace` empties the table first.
+ *
+ * @returns Report of the import, and failures per entry.
+ */
+export const importRecords = async (
+  operationContext: RecordOperationContext,
+  table: string,
+  mode: 'upsert' | 'replace',
+  entries: PlainObject[]
+): Promise<{
+  report: Record<'inserted' | 'replaced' | 'skipped' | 'failed', number>;
+  failures: { recordId?: string; reason: string }[];
+}> => {
+  const context = await operationContext.getTable(table);
+
+  assertWritable(context);
+
+  if (mode === 'replace') {
+    await clearTableRecords(operationContext.store, table);
+  }
+
+  const report = { inserted: 0, replaced: 0, skipped: 0, failed: 0 };
+  const failures: { recordId?: string; reason: string }[] = [];
+
+  for (const entry of entries) {
+    const { _id: rawId, ...data } = entry;
+    const recordId = typeof rawId === 'string' ? rawId : undefined;
+    const objectId = recordId ? toRecordObjectId(recordId) : null;
+
+    if (Object.keys(data).length === 0) {
+      report.skipped += 1;
+      continue;
+    }
+
+    try {
+      const existing = objectId
+        ? await operationContext.store.findRecord(table, objectId)
+        : null;
+
+      await operationContext.store.withTransaction(async (store) => {
+        const transactionContext = withStore(operationContext, store);
+
+        if (existing && recordId) {
+          await updateOneRecord(
+            transactionContext,
+            context,
+            recordId,
+            data,
+            {}
+          );
+          report.replaced += 1;
+        } else {
+          await insertOneRecord(
+            transactionContext,
+            context,
+            data,
+            objectId ? { recordId: objectId } : {}
+          );
+          report.inserted += 1;
+        }
+      });
+    } catch (error) {
+      report.failed += 1;
+      failures.push({
+        ...(recordId ? { recordId } : {}),
+        reason: (error as Error).message ?? 'UNKNOWN_ERROR',
+      });
+    }
+  }
+
+  return { report, failures };
+};

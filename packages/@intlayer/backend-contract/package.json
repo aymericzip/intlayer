@@ -55,6 +55,9 @@
       "common": [
         "./dist/types/common.d.ts"
       ],
+      "database": [
+        "./dist/types/database.d.ts"
+      ],
       "defineRoute": [
         "./dist/types/defineRoute.d.ts"
       ],
@@ -112,6 +115,12 @@
       "stripe": [
         "./dist/types/stripe.d.ts"
       ],
+      "flag": [
+        "./dist/types/flag.d.ts"
+      ],
+      "experiment": [
+        "./dist/types/experiment.d.ts"
+      ],
       "tag": [
         "./dist/types/tag.d.ts"
       ],
@@ -156,6 +165,11 @@
       "types": "./dist/types/common.d.ts",
       "require": "./dist/cjs/common.cjs",
       "import": "./dist/esm/common.mjs"
+    },
+    "./database": {
+      "types": "./dist/types/database.d.ts",
+      "require": "./dist/cjs/database.cjs",
+      "import": "./dist/esm/database.mjs"
     },
     "./defineRoute": {
       "types": "./dist/types/defineRoute.d.ts",
@@ -251,6 +265,16 @@
       "types": "./dist/types/stripe.d.ts",
       "require": "./dist/cjs/stripe.cjs",
       "import": "./dist/esm/stripe.mjs"
+    },
+    "./flag": {
+      "types": "./dist/types/flag.d.ts",
+      "require": "./dist/cjs/flag.cjs",
+      "import": "./dist/esm/flag.mjs"
+    },
+    "./experiment": {
+      "types": "./dist/types/experiment.d.ts",
+      "require": "./dist/cjs/experiment.cjs",
+      "import": "./dist/esm/experiment.mjs"
     },
     "./tag": {
       "types": "./dist/types/tag.d.ts",

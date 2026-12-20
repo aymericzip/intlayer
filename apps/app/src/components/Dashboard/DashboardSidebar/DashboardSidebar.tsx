@@ -1,4 +1,4 @@
-import { useSelectEnvironment, useSession } from '@intlayer/design-system/api';
+import { useSession } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { DropDown } from '@intlayer/design-system/drop-down';
@@ -12,9 +12,12 @@ import {
   App_Admin_Users_Path,
   App_Dashboard_Analytics_Path,
   App_Dashboard_Assets_Path,
+  App_Dashboard_Database_Path,
   App_Dashboard_Collections_Path,
   App_Dashboard_Dictionaries_Path,
   App_Dashboard_Editor_Path,
+  App_Dashboard_Experiments_Path,
+  App_Dashboard_Flags_Path,
   App_Dashboard_IDE_Path,
   App_Dashboard_Projects_Path,
   App_Dashboard_Scanner_Path,
@@ -23,8 +26,8 @@ import {
   App_Dashboard_Variants_Path,
   App_Home_Path,
 } from '@intlayer/design-system/routes';
+import { ScrollFade } from '@intlayer/design-system/scroll-fade';
 import { TabSelector } from '@intlayer/design-system/tab-selector';
-import { Tag } from '@intlayer/design-system/tag';
 import { cn } from '@intlayer/design-system/utils';
 import { useLocation } from '@tanstack/react-router';
 import {
@@ -40,9 +43,11 @@ import {
   BarChart3,
   Book,
   Building2,
-  Check,
-  ChevronsUpDown,
+  Database,
+  Table2,
   FileText,
+  Flag,
+  FlaskConical,
   FolderKanban,
   Globe,
   HandCoins,
@@ -74,14 +79,23 @@ import {
 } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { Link } from '#components/Link/Link';
+import type { UseScopedSidebarEntriesReturn } from '#hooks/useScopedSidebarEntries';
 import { IS_SELF_HOSTED } from '#utils/selfHosted';
 import {
+  parsePinnedItemKey,
   type SidebarMove,
   resolveSidebarMove,
   type SidebarMoveResult,
 } from '#utils/sidebarLayout';
 import { DashboardSidebarProfile } from './DashboardSidebarProfile';
+import {
+  getNavSectionId,
+  getNavSectionRank,
+  NAV_SECTIONS,
+  type NavSection,
+} from './navItems';
 import { ReviewerMarketplaceBanner } from './ReviewerMarketplaceBanner';
+import { SidebarSettings } from './SidebarSettings';
 
 // Map icon names to components - must be done in client component
 export const iconMap: Record<string, LucideIcon> = {
@@ -103,6 +117,9 @@ export const iconMap: Record<string, LucideIcon> = {
   SquareCode,
   MessageSquare,
   BarChart3,
+  Database,
+  Flag,
+  FlaskConical,
 };
 
 export const shouldHaveOrganizationRoutes = [
@@ -122,6 +139,9 @@ export const shouldHaveProjectRoutes = [
   App_Dashboard_Scanner_Path,
   App_Dashboard_Assets_Path,
   App_Dashboard_Analytics_Path,
+  App_Dashboard_Database_Path,
+  App_Dashboard_Flags_Path,
+  App_Dashboard_Experiments_Path,
 ] as string[];
 
 export const shouldHaveAdminRoutes = [
@@ -142,6 +162,10 @@ export type SidebarNavigationItem = {
 };
 
 export type DashboardSidebarProps = {
+  databaseSidebar?: Pick<
+    UseScopedSidebarEntriesReturn,
+    'pin' | 'unpin' | 'removeRecent' | 'isPinned'
+  >;
   className?: string;
   items: SidebarNavigationItem[];
   /** Called when the user pins a recent dictionary to the sidebar. */
@@ -284,6 +308,47 @@ export const flattenItems = (
   return result;
 };
 
+/** Key of the legacy parent row whose children are shown as flat sections. */
+const CONTENT_GROUP_KEY = 'content-group';
+
+type SidebarSectionGroup = {
+  id: NavSection['id'];
+  headingKey?: NavSection['headingKey'];
+  entries: { item: FlatSidebarItem; index: number }[];
+};
+
+/**
+ * Splits the flat sidebar list into consecutive sections. A top-level item
+ * opens its section; its nested rows stay with it. `index` is the position in
+ * the whole flat list (used by drag-and-drop).
+ */
+export const groupFlatItemsBySection = (
+  flatItems: FlatSidebarItem[]
+): SidebarSectionGroup[] => {
+  const groups: SidebarSectionGroup[] = [];
+
+  flatItems.forEach((item, index) => {
+    const currentGroup = groups.at(-1);
+
+    if (item.level === 0 || !currentGroup) {
+      const sectionId = getNavSectionId(item.key);
+
+      if (currentGroup?.id !== sectionId) {
+        groups.push({
+          id: sectionId,
+          headingKey: NAV_SECTIONS.find((section) => section.id === sectionId)
+            ?.headingKey,
+          entries: [],
+        });
+      }
+    }
+
+    groups.at(-1)?.entries.push({ item, index });
+  });
+
+  return groups;
+};
+
 /** Horizontal offset (px) of the level 2+ branch from the level 1 trunk */
 const TREE_NESTED_BRANCH_OFFSET = 24;
 /** Corner radius (px) of the branch elbow */
@@ -347,6 +412,7 @@ const SidebarTreeConnector: FC<SidebarTreeConnectorProps> = ({
 };
 
 type SidebarTabItemProps = {
+  databaseSidebar?: DashboardSidebarProps['databaseSidebar'];
   item: FlatSidebarItem;
   activeKey: string;
   isCollapsed: boolean;
@@ -386,6 +452,7 @@ const SidebarTabItem = forwardRef<HTMLDivElement, SidebarTabItemProps>(
       item,
       activeKey,
       isCollapsed,
+      databaseSidebar,
       pinnedDictionaryKeys,
       pinnedTagKeys,
       pinnedEditorPageKeys,
@@ -417,29 +484,15 @@ const SidebarTabItem = forwardRef<HTMLDivElement, SidebarTabItemProps>(
     },
     ref
   ) => {
-    const isDictionaryItem = item.key.startsWith('dictionary-');
-    const dictKey = isDictionaryItem
-      ? item.key.slice('dictionary-'.length)
+    const entry = parsePinnedItemKey(item.key);
+    const FallbackIcon = entry
+      ? {
+          dictionary: Book,
+          tag: Tags,
+          'editor-page': FileText,
+          database: Table2,
+        }[entry.kind]
       : null;
-    const isDictItemPinned =
-      dictKey !== null && pinnedDictionaryKeys.includes(dictKey);
-
-    const isTagItem = item.key.startsWith('tag-');
-    const tagKey = isTagItem ? item.key.slice('tag-'.length) : null;
-    const isTagItemPinned = tagKey !== null && pinnedTagKeys.includes(tagKey);
-
-    const isEditorPageItem = item.key.startsWith('editor-page-');
-    const editorPagePath = isEditorPageItem
-      ? item.key.slice('editor-page-'.length)
-      : null;
-    const isEditorPageItemPinned =
-      editorPagePath !== null && pinnedEditorPageKeys.includes(editorPagePath);
-
-    let FallbackIcon: LucideIcon | null = null;
-    if (isDictionaryItem) FallbackIcon = Book;
-    else if (isTagItem) FallbackIcon = Tags;
-    else if (isEditorPageItem) FallbackIcon = FileText;
-
     const IconComponent = item.icon
       ? (iconMap[item.icon] ?? null)
       : FallbackIcon;
@@ -459,33 +512,36 @@ const SidebarTabItem = forwardRef<HTMLDivElement, SidebarTabItemProps>(
       }
     };
 
-    const isPinnableItem = isDictionaryItem || isTagItem || isEditorPageItem;
-    const isItemPinned =
-      isDictItemPinned || isTagItemPinned || isEditorPageItemPinned;
-
-    const pinItem = () => {
-      if (isDictionaryItem && dictKey) onPinDictionary?.(dictKey);
-      else if (isTagItem && tagKey) onPinTag?.(tagKey);
-      else if (isEditorPageItem && editorPagePath) {
-        onPinEditorPage?.(editorPagePath);
-      }
-    };
-
-    const unpinItem = () => {
-      if (isDictionaryItem && dictKey) onUnpinDictionary?.(dictKey);
-      else if (isTagItem && tagKey) onUnpinTag?.(tagKey);
-      else if (isEditorPageItem && editorPagePath) {
-        onUnpinEditorPage?.(editorPagePath);
-      }
-    };
-
+    const isPinnableItem = entry !== null;
+    const actions =
+      entry &&
+      {
+        dictionary: {
+          pin: onPinDictionary,
+          unpin: onUnpinDictionary,
+          removeRecent: onRemoveDictionary,
+          isPinned: (key: string) => pinnedDictionaryKeys.includes(key),
+        },
+        tag: {
+          pin: onPinTag,
+          unpin: onUnpinTag,
+          removeRecent: onRemoveTag,
+          isPinned: (key: string) => pinnedTagKeys.includes(key),
+        },
+        'editor-page': {
+          pin: onPinEditorPage,
+          unpin: onUnpinEditorPage,
+          removeRecent: onRemoveEditorPage,
+          isPinned: (key: string) => pinnedEditorPageKeys.includes(key),
+        },
+        database: databaseSidebar,
+      }[entry.kind];
+    const isItemPinned = entry && actions?.isPinned(entry.entry);
+    const pinItem = () => entry && actions?.pin?.(entry.entry);
+    const unpinItem = () => entry && actions?.unpin?.(entry.entry);
     const removeItem = () => {
       unpinItem();
-      if (isDictionaryItem && dictKey) onRemoveDictionary?.(dictKey);
-      else if (isTagItem && tagKey) onRemoveTag?.(tagKey);
-      else if (isEditorPageItem && editorPagePath) {
-        onRemoveEditorPage?.(editorPagePath);
-      }
+      if (entry) actions?.removeRecent?.(entry.entry);
     };
 
     return (
@@ -545,7 +601,7 @@ const SidebarTabItem = forwardRef<HTMLDivElement, SidebarTabItemProps>(
             variant="invisible-link"
             preload="viewport"
             className={cn(
-              'relative flex w-full items-center justify-center rounded-lg px-2 py-2 text-text/80 aria-[current]:bg-current/0',
+              'relative flex w-full items-center justify-center rounded-lg px-2 py-2 text-text/80 group-data-[active=true]/sidebar-item:font-medium group-data-[active=true]/sidebar-item:text-text aria-[current]:bg-current/0',
               dropPlacement === 'inside' &&
                 'bg-text/10 ring-1 ring-text/30 ring-inset',
               !isCollapsed && 'justify-start gap-3 px-4'
@@ -742,6 +798,7 @@ export const DashboardSidebar: FC<DashboardSidebarProps> = ({
   onPinEditorPage,
   onUnpinEditorPage,
   onRemoveEditorPage,
+  databaseSidebar,
   pinnedDictionaryKeys = [],
   pinnedTagKeys = [],
   pinnedEditorPageKeys = [],
@@ -751,11 +808,9 @@ export const DashboardSidebar: FC<DashboardSidebarProps> = ({
 }) => {
   const {
     collapseButton,
+    sections: sectionHeadings,
     dashboardNavigation,
     sidebarNavigation,
-    environment,
-    defaultEnv,
-    switchToName,
     pinDictionary: pinDictionaryLabel,
     unpinDictionary: unpinDictionaryLabel,
     removeFromSidebar: removeFromSidebarLabel,
@@ -773,19 +828,7 @@ export const DashboardSidebar: FC<DashboardSidebarProps> = ({
   const { pathname } = useLocation();
   const { session } = useSession();
 
-  const {
-    organization,
-    project,
-    environment: activeEnv,
-    roles,
-  } = session ?? {};
-  const { mutate: selectEnvironment, isPending: isSelectingEnv } =
-    useSelectEnvironment();
-  const environments = project?.environments ?? [];
-  const currentEnv =
-    environments.find((env) => String(env.id) === String(activeEnv?.id)) ||
-    environments.find((env) => env.isDefault) ||
-    environments[0];
+  const { organization, project, roles } = session ?? {};
   const isSuperAdmin =
     roles?.some((role: string) => role.toLowerCase() === 'admin') ?? false;
 
@@ -796,7 +839,20 @@ export const DashboardSidebar: FC<DashboardSidebarProps> = ({
     isGithub: project?.repository?.provider === 'github',
   });
 
-  const flatNavItems = flattenItems(filteredNavItems);
+  // Content children are promoted to top level, then ordered by section
+  // (stable sort keeps the user's order inside each section).
+  const sectionedNavItems = filteredNavItems
+    .flatMap((item) =>
+      item.key === CONTENT_GROUP_KEY ? (item.items ?? []) : [item]
+    )
+    .sort(
+      (first, second) =>
+        getNavSectionRank(getNavSectionId(first.key)) -
+        getNavSectionRank(getNavSectionId(second.key))
+    );
+
+  const flatNavItems = flattenItems(sectionedNavItems);
+  const sectionGroups = groupFlatItemsBySection(flatNavItems);
 
   const cleanPath = getCleanPath(getPathWithoutLocale(pathname));
   let activeKey = cleanPath;
@@ -912,227 +968,115 @@ export const DashboardSidebar: FC<DashboardSidebarProps> = ({
       )}
     >
       <Container
-        className="flex h-full flex-col p-2 transition-all duration-300"
+        className="flex h-full flex-col p-2 pe-0 transition-all duration-300"
         roundedSize="none"
         transparency="none"
       >
+        <div
+          className={cn(
+            'me-2 flex h-10 shrink-0 items-start',
+            isCollapsed ? 'justify-center' : 'justify-end'
+          )}
+        >
+          {project && <SidebarSettings />}
+        </div>
         <nav
           id="dashboard-sidebar-nav"
           aria-label={sidebarNavigation.value}
-          className="mt-20 flex-1 overflow-y-auto"
+          className="flex min-h-0 flex-1 flex-col"
         >
-          <LazyMotion features={domMax}>
-            <TabSelector
-              selectedChoice={activeKey}
-              key={flatNavItems.length}
-              tabs={flatNavItems.map((item, index) => (
-                <SidebarTabItem
-                  key={item.key}
-                  item={item}
-                  activeKey={activeKey}
-                  isCollapsed={isCollapsed}
-                  pinnedDictionaryKeys={pinnedDictionaryKeys}
-                  pinnedTagKeys={pinnedTagKeys}
-                  pinnedEditorPageKeys={pinnedEditorPageKeys}
-                  onPinDictionary={onPinDictionary}
-                  onUnpinDictionary={onUnpinDictionary}
-                  onRemoveDictionary={onRemoveDictionary}
-                  onPinTag={onPinTag}
-                  onUnpinTag={onUnpinTag}
-                  onRemoveTag={onRemoveTag}
-                  onPinEditorPage={onPinEditorPage}
-                  onUnpinEditorPage={onUnpinEditorPage}
-                  onRemoveEditorPage={onRemoveEditorPage}
-                  pinDictionaryLabel={String(pinDictionaryLabel)}
-                  unpinDictionaryLabel={String(unpinDictionaryLabel)}
-                  removeFromSidebarLabel={String(removeFromSidebarLabel)}
-                  renameLabel={String(renameLabel)}
-                  moreActionsLabel={String(moreActionsLabel)}
-                  onRenameItem={onRenameItem}
-                  shouldReduceMotion={shouldReduceMotion}
-                  dropPlacement={
-                    dropIndicator && index === indicatorIndex
-                      ? dropIndicator.placement
-                      : null
-                  }
-                  isDragging={draggedKey === item.key}
-                  gapSide={
-                    index === gapIndex
-                      ? 'below'
-                      : index + 1 === gapIndex
-                        ? 'above'
-                        : undefined
-                  }
-                  onItemDragStart={setDraggedKey}
-                  onItemDragOver={handleItemDragOver}
-                  onItemDrop={handleItemDrop}
-                  onItemDragEnd={resetDrag}
-                  onItemDragLeave={() => setDropIndicator(null)}
-                />
-              ))}
-              hoverable
-              color="text"
-              orientation="vertical"
-              className="flex-col gap-1"
-            />
-          </LazyMotion>
+          <ScrollFade className="flex-1 pe-5">
+            <LazyMotion features={domMax}>
+              <TabSelector
+                selectedChoice={activeKey}
+                key={flatNavItems.length}
+                tabs={sectionGroups.flatMap((group, groupIndex) => {
+                  const headingId = `dashboard-sidebar-section-${group.id}`;
+                  const heading = group.headingKey
+                    ? sectionHeadings[group.headingKey]
+                    : undefined;
+
+                  const sectionHeader =
+                    groupIndex > 0 ? (
+                      <div
+                        key={`section-${group.id}`}
+                        data-tab-skip
+                        className="mx-3 mt-3 w-[calc(100%-1.5rem)] self-stretch border-t border-neutral/20 pt-4"
+                      >
+                        {heading && !isCollapsed && (
+                          <h2
+                            id={headingId}
+                            className="mb-1 px-1 text-start text-xs font-medium tracking-wider text-text/50 uppercase"
+                          >
+                            {heading}
+                          </h2>
+                        )}
+                      </div>
+                    ) : null;
+
+                  return [
+                    ...(sectionHeader ? [sectionHeader] : []),
+                    ...group.entries.map(({ item, index }) => (
+                      <SidebarTabItem
+                        key={item.key}
+                        item={item}
+                        activeKey={activeKey}
+                        isCollapsed={isCollapsed}
+                        databaseSidebar={databaseSidebar}
+                        pinnedDictionaryKeys={pinnedDictionaryKeys}
+                        pinnedTagKeys={pinnedTagKeys}
+                        pinnedEditorPageKeys={pinnedEditorPageKeys}
+                        onPinDictionary={onPinDictionary}
+                        onUnpinDictionary={onUnpinDictionary}
+                        onRemoveDictionary={onRemoveDictionary}
+                        onPinTag={onPinTag}
+                        onUnpinTag={onUnpinTag}
+                        onRemoveTag={onRemoveTag}
+                        onPinEditorPage={onPinEditorPage}
+                        onUnpinEditorPage={onUnpinEditorPage}
+                        onRemoveEditorPage={onRemoveEditorPage}
+                        pinDictionaryLabel={String(pinDictionaryLabel)}
+                        unpinDictionaryLabel={String(unpinDictionaryLabel)}
+                        removeFromSidebarLabel={String(removeFromSidebarLabel)}
+                        renameLabel={String(renameLabel)}
+                        moreActionsLabel={String(moreActionsLabel)}
+                        onRenameItem={onRenameItem}
+                        shouldReduceMotion={shouldReduceMotion}
+                        dropPlacement={
+                          dropIndicator && index === indicatorIndex
+                            ? dropIndicator.placement
+                            : null
+                        }
+                        isDragging={draggedKey === item.key}
+                        gapSide={
+                          index === gapIndex
+                            ? 'below'
+                            : index + 1 === gapIndex
+                              ? 'above'
+                              : undefined
+                        }
+                        onItemDragStart={setDraggedKey}
+                        onItemDragOver={handleItemDragOver}
+                        onItemDrop={handleItemDrop}
+                        onItemDragEnd={resetDrag}
+                        onItemDragLeave={() => setDropIndicator(null)}
+                      />
+                    )),
+                  ];
+                })}
+                hoverable
+                color="text"
+                orientation="vertical"
+                className="mt-6 mb-10 h-auto! flex-col gap-1"
+              />
+            </LazyMotion>
+          </ScrollFade>
         </nav>
 
         {!isCollapsed && !IS_SELF_HOSTED && import.meta.env.DEV && (
           <ReviewerMarketplaceBanner />
         )}
 
-        {/* Environment switcher — shown when project has >1 environments */}
-        {environments.length > 1 &&
-          (isCollapsed ? (
-            <div className="my-4 flex w-full justify-center border-b border-dotted border-text/10 pb-4">
-              <DropDown identifier="environment-sidebar-collapsed">
-                <DropDown.Trigger
-                  identifier="environment-sidebar-collapsed"
-                  size="icon-sm"
-                  variant="outline"
-                  color="text"
-                  roundedSize="full"
-                  className="border-none p-0!"
-                  label={environment.value}
-                >
-                  <div className="flex items-center justify-center p-1">
-                    <Layers className="size-4 text-neutral" />
-                  </div>
-                </DropDown.Trigger>
-                <DropDown.Panel
-                  identifier="environment-sidebar-collapsed"
-                  isFocusable
-                  isOverable
-                  align="start"
-                  yAlign="above"
-                >
-                  <Container
-                    className="min-w-37.5 gap-1 border border-neutral/10"
-                    transparency="xs"
-                    padding="sm"
-                    roundedSize="2xl"
-                  >
-                    {environments.map((env) => {
-                      const isActive =
-                        String(env.id) === String(activeEnv?.id) ||
-                        (!activeEnv && env.isDefault);
-
-                      return (
-                        <Button
-                          key={env.id}
-                          type="button"
-                          onClick={() =>
-                            !isActive &&
-                            !isSelectingEnv &&
-                            selectEnvironment(env.id)
-                          }
-                          label={switchToName({ name: env.name }).value}
-                          disabled={isActive || isSelectingEnv}
-                          isActive={isActive}
-                          variant="hoverable"
-                          color="text"
-                          size="sm"
-                          className="w-full justify-start"
-                          Icon={
-                            isActive
-                              ? Check
-                              : () => <span className="size-4"></span>
-                          }
-                        >
-                          {env.name}
-                          {env.isDefault && (
-                            <Tag size="xs" color="text">
-                              {defaultEnv}
-                            </Tag>
-                          )}
-                        </Button>
-                      );
-                    })}
-                  </Container>
-                </DropDown.Panel>
-              </DropDown>
-            </div>
-          ) : (
-            <div className="my-4 flex w-full flex-col border-b border-dotted border-text/10 px-2 pb-4">
-              <DropDown
-                identifier="environment-sidebar-expanded"
-                className="w-full min-w-0"
-              >
-                <DropDown.Trigger
-                  identifier="environment-sidebar-expanded"
-                  variant="hoverable"
-                  color="neutral"
-                  className="w-full min-w-0 p-1"
-                  label={environment.value}
-                >
-                  <div className="flex w-full items-center gap-3 px-2 py-1">
-                    <Layers className="size-4 shrink-0 text-neutral" />
-                    <span className="flex-1 truncate text-start text-sm font-medium text-text">
-                      {currentEnv?.name}
-                    </span>
-                    {currentEnv?.isDefault && (
-                      <Tag size="sm" color="text">
-                        {defaultEnv}
-                      </Tag>
-                    )}
-                    <ChevronsUpDown className="size-4 shrink-0 text-neutral" />
-                  </div>
-                </DropDown.Trigger>
-                <DropDown.Panel
-                  identifier="environment-sidebar-expanded"
-                  isFocusable
-                  isOverable
-                  align="end"
-                  yAlign="above"
-                >
-                  <Container
-                    className="min-w-40 gap-1 border border-neutral/10"
-                    transparency="xs"
-                    padding="sm"
-                    roundedSize="2xl"
-                  >
-                    {environments.map((env) => {
-                      const isActive =
-                        String(env.id) === String(activeEnv?.id) ||
-                        (!activeEnv && env.isDefault);
-
-                      return (
-                        <Button
-                          key={String(env.id)}
-                          type="button"
-                          onClick={() =>
-                            !isActive &&
-                            !isSelectingEnv &&
-                            selectEnvironment(String(env.id))
-                          }
-                          label={switchToName({ name: env.name }).value}
-                          disabled={isActive || isSelectingEnv}
-                          isActive={isActive}
-                          variant="hoverable"
-                          color="text"
-                          size="sm"
-                          className="w-full justify-start"
-                          Icon={
-                            isActive
-                              ? Check
-                              : () => <span className="size-4"></span>
-                          }
-                        >
-                          {env.name}
-                          {env.isDefault && (
-                            <span className="ms-auto rounded bg-text/10 px-1 text-xs">
-                              {defaultEnv}
-                            </span>
-                          )}
-                        </Button>
-                      );
-                    })}
-                  </Container>
-                </DropDown.Panel>
-              </DropDown>
-            </div>
-          ))}
         <div className="flex w-full justify-start">
           <PopoverStatic identifier="dashboard-nav-collapse" className="w-full">
             <Button

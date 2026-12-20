@@ -89,7 +89,7 @@ const startServer = async (app: FastifyInstance) => {
   // editor client, and accept messages from the URL the editor is served at
   const editorOverride: BuiltEditorOverride = {
     enabled: true,
-    editorURL: getEditorURLForPort(config.editor.editorURL, port),
+    url: getEditorURLForPort(config.editor.url, port),
   };
   const overriddenKeys = await overrideBuiltEditorConfiguration(
     config,
@@ -201,8 +201,8 @@ const startServer = async (app: FastifyInstance) => {
     ${colorize(colorize('INTLAYER', ANSIColors.BOLD), ANSIColors.GREY_DARK)} ${colorize(`v${packageJson.version}`, ANSIColors.GREY_DARK)}
 
     Editor running at:           ${colorizePath(`http://localhost:${port}`)}
-    ${colorize('➜', ANSIColors.GREY_DARK)}  Watching application at:  ${config.editor.applicationURL === '' ? '-' : colorizePath(config.editor.applicationURL)}
-    ${colorize('➜', ANSIColors.GREY_DARK)}  Access key:               ${config.editor.clientId ?? '-'}
+    ${colorize('➜', ANSIColors.GREY_DARK)}  Watching application at:  ${config.auth.applicationURL === '' ? '-' : colorizePath(config.auth.applicationURL)}
+    ${colorize('➜', ANSIColors.GREY_DARK)}  Access key:               ${config.auth.clientId ?? '-'}
     ${colorize('➜', ANSIColors.GREY_DARK)}  Environment:              ${dotEnvFilePath ?? '-'}
     `);
   } catch (error) {

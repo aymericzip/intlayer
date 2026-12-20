@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 8
 title: "翻訳のための Intlayer CI/CD 連携"
 description: Intlayer を CI/CD パイプラインに統合して、自動化されたコンテンツ管理とデプロイメントを実現する方法を学びます。
@@ -46,13 +46,14 @@ const config: IntlayerConfig = {
     requiredLocales: [Locales.ENGLISH], // オプションのロケールはリモートで管理されます
     defaultLocale: Locales.ENGLISH,
   },
-  editor: {
-    dictionaryPriorityStrategy: "distant_first", // リモートコンテンツが優先されます
-
+  auth: {
     applicationURL: process.env.APPLICATION_URL, // CMSで使用されるアプリケーションのURL
 
     clientId: process.env.INTLAYER_CLIENT_ID, // CMSの認証情報
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+  },
+  cms: {
+    dictionaryPriorityStrategy: "distant_first", // リモートコンテンツが優先されます
   },
   ai: {
     applicationContext: "This is a test application", // 一貫した翻訳生成を支援します
@@ -81,7 +82,7 @@ const config: IntlayerConfig = {
     requiredLocales: [Locales.ENGLISH], // オプションのロケールはリモートで処理されます
     defaultLocale: Locales.ENGLISH,
   },
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
@@ -166,7 +167,7 @@ jobs:
 
       # ステップ 4: 翻訳管理のためにIntlayer CLIをグローバルインストール
       - name: 📦 Intlayerをインストール
-        run: npm install -g intlayer-cli
+        run: npm install -g @intlayer/cli
 
       # ステップ 5: 翻訳ファイルを生成するためにIntlayerプロジェクトをビルド
       - name: ⚙️ Intlayerプロジェクトをビルド

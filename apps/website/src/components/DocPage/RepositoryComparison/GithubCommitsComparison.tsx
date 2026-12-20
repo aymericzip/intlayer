@@ -78,8 +78,9 @@ const GithubCommitsChart: FC<GithubCommitsChartProps> = ({
  * Suspends on the counts, so the prerender runs `loadCommitCounts` and bakes
  * its payload for the browser to read back.
  *
- * A count the build could not get is asked again of the live server once the
- * page runs in the browser, and the fresher payload replaces the baked one.
+ * The build reads the counts from the committed snapshot. A repository it
+ * lacks (named by the docs since its last refresh) is asked of the live server
+ * once the page runs in the browser, and that payload fills the baked one.
  */
 const GithubCommitsResolved: FC<GithubCommitsComparisonProps> = ({
   repositories,

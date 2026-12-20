@@ -1,31 +1,36 @@
 /**
  * @intlayer/config/built is a package that only returns the configuration file as a JSON object.
  * Using an external package allow to alias it in the bundle configuration (such as webpack).
+ *
+ * Secrets (`auth.clientSecret`, `ai.apiKey`) are never exposed here, aliased or
+ * not: read the client secret from `@intlayer/config/secrets`.
  */
 
-import type { IntlayerConfig } from '@intlayer/types/config';
 import { getConfiguration } from './configFile/getConfiguration';
-import type { BuiltConfigKey } from './utils/builtConfigKeys';
+import {
+  type BuiltConfigKey,
+  type BuiltConfiguration,
+  toBuiltConfiguration,
+} from './utils/builtConfigKeys';
 
-const configuration: IntlayerConfig = getConfiguration();
+const builtConfiguration: BuiltConfiguration =
+  toBuiltConfiguration(getConfiguration());
 
-const parsedJSONConfig: IntlayerConfig = JSON.parse(
-  JSON.stringify(configuration)
-);
-
-export const internationalization = parsedJSONConfig.internationalization;
-export const dictionary = parsedJSONConfig.dictionary;
-export const routing = parsedJSONConfig.routing;
-export const content = parsedJSONConfig.content;
-export const system = parsedJSONConfig.system;
-export const editor = parsedJSONConfig.editor;
-export const analytics = parsedJSONConfig.analytics;
-export const log = parsedJSONConfig.log;
-export const ai = parsedJSONConfig.ai;
-export const build = parsedJSONConfig.build;
-export const compiler = parsedJSONConfig.compiler;
-export const schemas = parsedJSONConfig.schemas;
-export const plugins = parsedJSONConfig.plugins;
+export const internationalization = builtConfiguration.internationalization;
+export const dictionary = builtConfiguration.dictionary;
+export const routing = builtConfiguration.routing;
+export const system = builtConfiguration.system;
+export const auth = builtConfiguration.auth;
+export const editor = builtConfiguration.editor;
+export const cms = builtConfiguration.cms;
+export const liveSync = builtConfiguration.liveSync;
+export const analytics = builtConfiguration.analytics;
+export const log = builtConfiguration.log;
+export const ai = builtConfiguration.ai;
+export const build = builtConfiguration.build;
+export const compiler = builtConfiguration.compiler;
+export const schemas = builtConfiguration.schemas;
+export const plugins = builtConfiguration.plugins;
 
 /**
  * Compile-time guard: the named exports above must cover exactly the canonical
@@ -38,9 +43,11 @@ export const plugins = parsedJSONConfig.plugins;
   internationalization,
   dictionary,
   routing,
-  content,
   system,
+  auth,
   editor,
+  cms,
+  liveSync,
   analytics,
   log,
   ai,

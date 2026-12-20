@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2025-09-07
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer görsel editörü: içeriği bağlamında düzenleyin"
 description: Çok dilli web sitenizi yönetmek için Intlayer Düzenleyici'yi nasıl kullanacağınızı keşfedin. Bu çevrimiçi dokümantasyondaki adımları takip ederek projenizi birkaç dakikada kurun.
@@ -18,6 +18,9 @@ slugs:
   - editor
 youtubeVideo: https://www.youtube.com/watch?v=UDDTnirwi_4
 history:
+  - version: 9.12.1
+    date: 2026-12-18
+    changes: "init editor eklendi"
   - version: 5.5.10
     date: 2025-06-29
     changes: "Geçmiş başlatıldı"
@@ -76,7 +79,9 @@ Görsel düzenleyici, iki şeyi içeren bir uygulamadır:
 
 ## Kurulum
 
-Intlayer projenizde yapılandırıldıktan sonra, `intlayer-editor`'ı geliştirme bağımlılığı olarak yükleyin:
+Intlayer projenizde yapılandırıldıktan sonra, `intlayer-editor` paketini yüklemek ve yapılandırmanızda düzenleyiciyi etkinleştirmek için `npx intlayer init editor` komutunu çalıştırın.
+
+Ya da `intlayer-editor` paketini geliştirme bağımlılığı olarak elle yükleyin:
 
 ```bash packageManager="npm"
 npm install intlayer-editor --save-dev
@@ -113,7 +118,7 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   // ... diğer yapılandırma ayarları
-  editor: {
+  auth: {
     /**
      * Gerekli
      * Uygulamanın URL'si.
@@ -121,6 +126,8 @@ const config: IntlayerConfig = {
      * Örnek: 'http://localhost:3000'
      */
     applicationURL: process.env.INTLAYER_APPLICATION_URL,
+  },
+  editor: {
     /**
      * İsteğe bağlı
      * Varsayılan olarak `true`. Eğer `false` ise, düzenleyici etkin değildir ve erişilemez.
@@ -138,7 +145,7 @@ const config: IntlayerConfig = {
      * Varsayılan olarak "http://localhost:8000"
      * Düzenleyici sunucusunun URL'si.
      */
-    editorURL: process.env.INTLAYER_EDITOR_URL,
+    url: process.env.INTLAYER_EDITOR_URL,
   },
 };
 
@@ -165,7 +172,7 @@ export default config;
    pnpm intlayer-editor start
    ```
 
-   > **Uygulamanızı paralel olarak çalıştırmanız gerektiğini unutmayın.** Uygulama URL'si düzenleyici yapılandırmasında ayarladığınızla eşleşmelidir (`applicationURL`).
+   > **Uygulamanızı paralel olarak çalıştırmanız gerektiğini unutmayın.** Uygulama URL'si yapılandırmada ayarladığınızla eşleşmelidir (`auth.applicationURL`).
 
 > **Komutun `intlayer` paketi tarafından yeniden ihraç edildiğini unutmayın. Bunun yerine `npx intlayer editor start` komutunu kullanabilirsiniz.**
 
@@ -219,7 +226,7 @@ Görsel düzenleyici ile herhangi bir sorunla karşılaşırsanız, aşağıdaki
 
 - Intlayer yapılandırma dosyanızda [`editor`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md#editor-configuration) yapılandırması doğru şekilde ayarlandı.
   - Gerekli alanlar:
-    - Uygulama URL'si düzenleyici yapılandırmasında ayarladığınızla eşleşmelidir (`applicationURL`).
+    - Uygulama URL'si yapılandırmada ayarladığınızla eşleşmelidir (`auth.applicationURL`).
 
 - Görsel düzenleyici web sitenizi görüntülemek için bir iframe kullanır. Web sitenizin İçerik Güvenlik Politikası'nın (CSP) CMS URL'sini `frame-ancestors` olarak izin verdiğinden emin olun (varsayılan olarak `http://localhost:8000`). Herhangi bir hata için düzenleyici konsolunu kontrol edin.
 
@@ -301,6 +308,8 @@ Evet, amaç budur. Değişiklik kod tabanınızdaki içerik bildirim dosyasına 
 <Question title="Düzenleyici boş bir sayfa gösteriyor veya sitemi yüklemeyi reddediyor. Neyi kontrol etmeliyim?">
 
 Düzenleyici sitenizi iframe içinde görüntüler, bu nedenle İçerik Güvenlik Politikanızın (CSP) düzenleyici kaynağına `frame-ancestors` direktifinde izin vermesi gerekir. Ayrıca hem uygulama hem düzenleyici sunucusunun çalıştığından emin olun.
+
+Uygulamanızın düzenleyiciyle iletişim kurmak için `@intlayer/editor` paketine de ihtiyacı vardır. Bu paket, framework paketlerinin (`react-intlayer`, `vue-intlayer`…) isteğe bağlı bir bağımlılığıdır ve varsayılan olarak yüklenir. İsteğe bağlı bağımlılıklar olmadan yükleme yapıyorsanız (ör. `npm install --omit=optional`), paketi kendiniz ekleyin: `npm install @intlayer/editor`.
 
 </Question>
 <Question title="Görsel düzenleyiciyi üretimde kullanabilir miyim?">

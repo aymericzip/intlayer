@@ -12,18 +12,19 @@ export const checkboxVariants = cva(
     'appearance-none',
     'relative cursor-pointer border-2',
     'focus:outline-0',
-    'checked:hover:opacity-80',
+    'checked:hover:opacity-90',
     'ring-offset-background',
-    'hover:bg-neutral-500/10',
+    'not-checked:hover:bg-neutral-500/10',
     'disabled:opacity-50',
 
-    // Ring + animation
-    'ring-0 transition-all duration-300 ease-in-out hover:ring-4 focus-visible:ring-6',
+    // Subtle ring, only for keyboard focus and hover
+    'ring-0 transition-[background-color,border-color,box-shadow,opacity] duration-150 ease-out hover:ring-2 focus-visible:ring-2',
 
-    // centered custom checkmark with text-opposite color
-    "checked:before:absolute checked:before:inset-0 checked:before:content-['✓']",
-    'checked:before:flex checked:before:items-center checked:before:justify-center',
-    'checked:before:text-foreground-opposite/80',
+    // Crisp SVG checkmark (mask), centered, in the opposite text color
+    "checked:before:absolute checked:before:inset-0 checked:before:content-['']",
+    'checked:before:bg-text-opposite',
+    'checked:before:[mask-image:url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2016%2016%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272.5%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M3.5%208.5l3%203%206-7%27/%3E%3C/svg%3E)]',
+    'checked:before:mask-size-[75%] checked:before:mask-center checked:before:mask-no-repeat',
 
     // Corner shape
     'rounded-xl [corner-shape:squircle] supports-[corner-shape:squircle]:rounded-2xl',
@@ -43,19 +44,19 @@ export const checkboxVariants = cva(
       },
       color: {
         neutral:
-          'border-neutral/30 text-muted-foreground ring-neutral/20 checked:border-neutral checked:bg-neutral',
+          'border-neutral/30 text-muted-foreground ring-neutral/15 checked:border-neutral checked:bg-neutral',
         light:
-          'border-white/30 text-white ring-white/20 checked:border-white checked:bg-white',
-        text: 'border-text/30 text-foreground ring-text/20 checked:border-text checked:bg-text',
+          'border-white/30 text-white ring-white/15 checked:border-white checked:bg-white',
+        text: 'border-text/30 text-foreground ring-text/15 checked:border-text checked:bg-text',
         'text-inverse':
-          'border-text-inverse/30 text-foreground-inverse ring-text-inverse/20 checked:border-text-inverse checked:bg-text-inverse',
-        dark: 'border-neutral-800/30 text-neutral-800 ring-neutral-800/20 checked:border-neutral-800 checked:bg-neutral-800',
+          'border-text-inverse/30 text-foreground-inverse ring-text-inverse/15 checked:border-text-inverse checked:bg-text-inverse',
+        dark: 'border-neutral-800/30 text-neutral-800 ring-neutral-800/15 checked:border-neutral-800 checked:bg-neutral-800',
         error:
-          'border-error/30 text-error ring-error/20 checked:border-error checked:bg-error',
+          'border-error/30 text-error ring-error/15 checked:border-error checked:bg-error',
         success:
-          'border-success/30 text-success ring-success/20 checked:border-success checked:bg-success',
+          'border-success/30 text-success ring-success/15 checked:border-success checked:bg-success',
         custom:
-          'border-custom/30 text-custom ring-custom/20 checked:border-custom checked:bg-custom',
+          'border-custom/30 text-custom ring-custom/15 checked:border-custom checked:bg-custom',
       },
       validationStyleEnabled: {
         disabled: '',

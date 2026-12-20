@@ -15,7 +15,7 @@ vi.mock('@logger', () => ({
   logger: { info: vi.fn(), error: vi.fn() },
 }));
 
-const { bootstrapFirstSelfHostedUser, getDefaultWorkspaceName } =
+const { bootstrapFirstSelfHostedUser } =
   await import('./selfHostedSetup.service');
 
 const firstUser = {
@@ -35,34 +35,6 @@ beforeEach(() => {
 afterEach(() => {
   process.env.SELF_HOSTED = originalSelfHosted;
   vi.clearAllMocks();
-});
-
-describe('getDefaultWorkspaceName', () => {
-  it('names the workspace after the user', () => {
-    expect(getDefaultWorkspaceName(firstUser)).toBe("admin's workspace");
-  });
-
-  it('falls back to the email local part without a name', () => {
-    expect(
-      getDefaultWorkspaceName({ email: 'jane.doe@example.com', name: '  ' })
-    ).toBe("jane.doe's workspace");
-  });
-
-  it('falls back to a generic owner name without a name or email', () => {
-    expect(getDefaultWorkspaceName({ name: null, email: undefined })).toBe(
-      "Admin's workspace"
-    );
-  });
-
-  it('fits the organization name length limit', () => {
-    const workspaceName = getDefaultWorkspaceName({
-      email: 'admin@intlayer.local',
-      name: 'a'.repeat(200),
-    });
-
-    expect(workspaceName).toHaveLength(100);
-    expect(workspaceName.endsWith("'s workspace")).toBe(true);
-  });
 });
 
 describe('bootstrapFirstSelfHostedUser', () => {

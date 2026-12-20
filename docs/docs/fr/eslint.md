@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-11-22
+updatedAt: 2026-12-19
 priority: 6
 title: Plugin ESLint | Règles de lint pour Intlayer
 description: "Détectez les textes en dur, les appels dynamiques que le compilateur Intlayer ne peut pas optimiser et le contenu inutilisé avec eslint-plugin-intlayer, pour ESLint et oxlint."
@@ -8,6 +8,7 @@ keywords:
   - Intlayer
   - ESLint
   - oxlint
+  - bun lint
   - Lint
   - i18n
   - Internationalisation
@@ -23,6 +24,9 @@ slugs:
   - doc
   - eslint
 history:
+  - version: 10.0.0
+    date: 2026-12-18
+    changes: "no-dynamic-field-access signale les champs imbriqués et suggère select()"
   - version: 9.8.5
     date: 2026-11-22
     changes: "Ajout de la règle no-node-as-string"
@@ -61,11 +65,11 @@ yarn add --dev eslint-plugin-intlayer
 bun add --dev eslint-plugin-intlayer
 ```
 
-Nécessite ESLint 9 ou une version ultérieure (flat config). ESLint 10 est pris en charge.
+Nécessite ESLint 9 ou une version ultérieure (flat config). ESLint 10 est pris en charge. `bun lint` nécessite Bun 1.5 ou une version ultérieure.
 
 ## Utilisation
 
-Le plugin fonctionne à la fois avec ESLint et [oxlint](https://oxc.rs), mêmes règles, mêmes options.
+Le plugin fonctionne avec ESLint, [oxlint](https://oxc.rs) et [`bun lint`](https://bun.com/docs/lint), mêmes règles, mêmes options.
 
 <Tabs defaultTab="eslint">
   <Tab label="ESLint" value="eslint">
@@ -113,7 +117,35 @@ export default [
 
 Deux réserves : la prise en charge des plugins JS par oxlint est encore en alpha, et oxlint ne prend pas en charge les parsers personnalisés, les fichiers `.vue`, `.svelte`, `.astro` et les templates Angular n'y sont donc pas analysés. Lancez oxlint sur vos fichiers JS/TS/JSX et gardez ESLint pour le reste.
 
-`no-unused-content` est volontairement omise ci-dessus : elle nécessite le répertoire de travail et le chemin du fichier analysé issus du contexte de règle, ce que le bridge de plugin JS alpha ne garantit pas. Exécutez-la sous ESLint.
+`no-unused-content` est volontairement omise ci-dessus : elle nécessite le répertoire de travail et le chemin du fichier analysé issus du contexte de règle, ce que le bridge de plugin JS alpha ne garantit pas. Exécutez-la sous ESLint ou `bun lint`.
+
+  </Tab>
+  <Tab label="bun lint" value="bun">
+
+`bun lint` lit le même `.oxlintrc.json` qu'oxlint. Toutes les règles y tournent, `no-unused-content` comprise :
+
+```json fileName=".oxlintrc.json"
+{
+  "jsPlugins": ["eslint-plugin-intlayer"],
+  "rules": {
+    "intlayer/no-raw-text": "warn",
+    "intlayer/static-dictionary-key": "error",
+    "intlayer/no-dynamic-field-access": "error",
+    "intlayer/enforce-adapter-import": "warn",
+    "intlayer/no-node-as-string": "warn",
+    "intlayer/no-unused-content": "warn"
+  }
+}
+```
+
+```bash
+bun lint
+bun lint --fix
+```
+
+Si votre projet a déjà un `eslint.config.mjs`, `bun lint` l'exécute tel quel, parsers compris : les fichiers lus par un parser personnalisé (`.vue` avec `vue-eslint-parser`, …) sont donc analysés aussi. Voir [Frameworks](#frameworks). Quand les deux fichiers existent, choisissez-en un avec `--flavor=eslint` ou `--flavor=oxlint`.
+
+Si le `package.json` a un script `lint`, `bun lint` exécute ce script à la place. Remplacez le script par `bun lint`, ou passez `--no-script`.
 
   </Tab>
 </Tabs>
@@ -204,12 +236,16 @@ Cela s'applique à `useIntlayer`, `getIntlayer` et à chaque adaptateur compat (
 
 Exige que le champ que vous lisez dans un dictionnaire soit connu statiquement.
 
-Le compilateur supprime les champs dont il ne voit pas l'utilisation. Un accès calculé lui est invisible, la lecture peut donc renvoyer `undefined` à l'exécution.
+Le compilateur ne peut pas savoir quelle clé un accès calculé va lire : il garde donc toute la branche dans le bundle et ne minifie pas ses clés. L'accès est signalé quelle que soit sa profondeur.
 
 ```typescript
 // ✗ Signalé
 const content = useIntlayer("home");
 content[fieldName];
+content.actions[transition].value;
+
+const { actions } = useIntlayer("home");
+actions[transition].value;
 
 const t = useTranslations("home");
 t(messageKey);
@@ -218,7 +254,26 @@ t(messageKey);
 content.title;
 content["title"];
 content.items[0];
+actions(transition).value; // `actions` déclaré avec select()
 t("hero.title");
+```
+
+Pour lire du contenu à partir d'une valeur connue au runtime, déclarez le champ avec [`select()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/dictionary/select.md) et appelez-le :
+
+```typescript fileName="home.content.ts"
+import { select, t, type Dictionary } from "intlayer";
+
+const homeContent = {
+  key: "home",
+  content: {
+    actions: select({
+      start: t({ en: "Start", fr: "Lancer" }),
+      pause: t({ en: "Pause", fr: "Mettre en pause" }),
+    }),
+  },
+} satisfies Dictionary;
+
+export default homeContent;
 ```
 
 ### `no-node-as-string`
@@ -279,7 +334,7 @@ export default {
 };
 ```
 
-Contrairement aux autres règles, celle-ci ne peut pas répondre uniquement à partir du fichier en cours d'analyse, un champ n'est inutilisé que par rapport à l'ensemble du projet. Dès la première déclaration de contenu d'une exécution de lint, elle charge votre configuration Intlayer, recherche les fichiers sources définis par cette configuration (`build.traversePattern`, `compiler.transformPattern`) et exécute le même analyseur d'utilisation qui alimente `@intlayer/lsp` et le barré « inutilisé » dans l'extension VS Code. Le résultat est mis en cache pendant `cacheTtl` millisecondes, de sorte que l'analyse est effectuée une fois par exécution plutôt qu'une fois par fichier.
+Contrairement aux autres règles, celle-ci ne peut pas répondre à partir du seul fichier analysé : un champ n'est inutilisé que par rapport à l'ensemble du projet. À la première déclaration de contenu d'une exécution du lint, elle charge votre configuration Intlayer, parcourt les fichiers source que cette configuration déclare (`build.traversePattern`, les globs `code` des règles de contenu) et lance le même analyseur d'usage que celui de `@intlayer/lsp` et du texte barré « unused » dans l'extension VS Code. Le résultat est mis en cache pendant `cacheTtl` millisecondes : le scan a donc lieu une fois par exécution et non une fois par fichier.
 
 **Options**
 

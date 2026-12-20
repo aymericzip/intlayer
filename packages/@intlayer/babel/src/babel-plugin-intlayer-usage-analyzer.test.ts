@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'bun:test';
 import { transformSync } from '@babel/core';
-import { REACT_INTL_CALLERS as REAL_REACT_INTL_CALLERS } from '@intlayer/config/callers';
+import {
+  LINGUI_CALLERS,
+  REACT_INTL_CALLERS as REAL_REACT_INTL_CALLERS,
+} from '@intlayer/config/callers';
 import {
   type CallerDescriptor,
   createPruneContext,
@@ -228,19 +231,42 @@ describe('makeUsageAnalyzerBabelPlugin', () => {
       expect(ctx.dictionaryKeyToFieldUsageMap.get('homepage')).toBe('all');
     });
 
-    it('records "all" when the variable escapes into an array literal', () => {
-      // Canonical meta-record / collection access pattern: the bindings are
-      // collected into an array and their fields read through iteration, which
-      // Babel cannot follow back to the dictionary. Pruning to the (empty) set
-      // of statically-visible fields would wipe the content, so we keep all.
-      const ctx = analyze(`
+    it('tracks variant fields through an inline map without renaming them', () => {
+      const context = analyze(`
         import { useIntlayer } from 'react-intlayer';
-        const appleWatch = useIntlayer('product', { id: 'apple-watch' });
-        const airpods = useIntlayer('product', { id: 'airpods-pro' });
-        [appleWatch, airpods].map((entry) => entry?.name);
+        const appleWatch = useIntlayer('product', { variant: { id: 'apple-watch' } });
+        const airpods = useIntlayer('product', { variant: { id: 'airpods-pro' } });
+        [appleWatch, airpods].map((entry) => (
+          <div key={String(entry?.name)}>{entry?.price} {entry?.description}</div>
+        ));
       `);
 
-      expect(ctx.dictionaryKeyToFieldUsageMap.get('product')).toBe('all');
+      expect(context.dictionaryKeyToFieldUsageMap.get('product')).toEqual(
+        new Set(['name', 'price', 'description'])
+      );
+      expect(context.dictionariesSkippingFieldRename.has('product')).toBe(true);
+      expect(context.dictionaryKeysWithUntrackedBindings.size).toBe(0);
+    });
+
+    it.each([
+      'render([product])',
+      '[product].map(render)',
+      '[product].map((entry) => render(entry))',
+      '[product].map((entry) => entry[field])',
+      '[product].map((entry, index, items) => items[index].name)',
+      '[product].map((entry, ...args) => args[1][0].name)',
+      '[product].map(function () { return arguments[0].name })',
+    ])('keeps every field when an array escapes through %s', (expression) => {
+      const context = analyze(`
+        import { useIntlayer } from 'react-intlayer';
+        const product = useIntlayer('product');
+        ${expression};
+      `);
+
+      expect(context.dictionaryKeyToFieldUsageMap.get('product')).toBe('all');
+      expect(context.dictionaryKeysWithUntrackedBindings.has('product')).toBe(
+        true
+      );
     });
   });
 
@@ -1676,6 +1702,8 @@ describe('makeUsageAnalyzerBabelPlugin', () => {
         const usage = ctx.dictionaryKeyToFieldUsageMap.get('home');
         expect(usage).toBeInstanceOf(Set);
         expect(usage as Set<string>).toContain('banner');
+        // The flat field of a message file (`banner.cta`) is kept as well
+        expect(usage as Set<string>).toContain('banner.cta');
         expect(usage as Set<string>).not.toContain('cta');
       });
 
@@ -1727,6 +1755,58 @@ describe('makeUsageAnalyzerBabelPlugin', () => {
         const usage = ctx.dictionaryKeyToFieldUsageMap.get('nav');
         expect(usage).toBeInstanceOf(Set);
         expect(usage as Set<string>).toContain('links');
+      });
+    });
+
+    describe('methods destructured from a compat caller', () => {
+      it('follows formatMessage destructured from useIntl()', () => {
+        const ctx = analyze(
+          `
+          import { useIntl } from 'react-intl';
+          const Home = () => {
+            const { formatMessage: format } = useIntl();
+            return format({ id: 'home.title' }) + format({ id: 'home.greeting' });
+          };
+        `,
+          '/app/src/Home.tsx',
+          REAL_REACT_INTL_CALLERS
+        );
+
+        expect(ctx.dictionaryKeyToFieldUsageMap.get('home')).toEqual(
+          new Set(['title', 'greeting'])
+        );
+      });
+
+      it('follows t destructured from useLingui()', () => {
+        const ctx = analyze(
+          `
+          import { useLingui } from '@lingui/react/macro';
+          const Home = () => {
+            const { t } = useLingui();
+            return t({ id: 'home.title', message: 'Welcome' });
+          };
+        `,
+          '/app/src/Home.tsx',
+          LINGUI_CALLERS
+        );
+
+        expect(ctx.dictionaryKeyToFieldUsageMap.get('home')).toEqual(
+          new Set(['title'])
+        );
+      });
+
+      it('ignores a function of the same name from another source', () => {
+        const ctx = analyze(
+          `
+          import { useIntl } from 'react-intl';
+          const { formatMessage } = createFormatter();
+          formatMessage({ id: 'home.title' });
+        `,
+          '/app/src/Home.tsx',
+          REAL_REACT_INTL_CALLERS
+        );
+
+        expect(ctx.dictionaryKeyToFieldUsageMap.has('home')).toBe(false);
       });
     });
 
@@ -1998,7 +2078,10 @@ describe('getDictionaryFieldNames', () => {
         key: 'perLocale',
         content: {
           nodeType: 'translation',
-          translation: { en: { heading: 'a' }, fr: { heading: 'b' } },
+          translation: {
+            en: { heading: 'a' },
+            fr: { heading: 'b', subtitle: 'c' },
+          },
         },
       },
       {
@@ -2015,6 +2098,7 @@ describe('getDictionaryFieldNames', () => {
     ]);
     expect([...(dictionaryFieldNames.get('perLocale') ?? [])]).toEqual([
       'heading',
+      'subtitle',
     ]);
     expect([...(dictionaryFieldNames.get('group') ?? [])]).toEqual([
       'name',
@@ -2101,6 +2185,28 @@ describe('preserveFallbackNamespaceFields', () => {
 
     expect(pruneContext.dictionaryKeyToFieldUsageMap.has('common')).toBe(false);
     expect(pruneContext.dictionaryKeyToFieldUsageMap.get('index')).toBe('all');
+  });
+
+  it('keeps the i18next plural and context variants of a field', () => {
+    const pruneContext = createPruneContext();
+    pruneContext.dictionaryKeyToFieldUsageMap.set(
+      'counter',
+      new Set(['clicks'])
+    );
+
+    preserveFallbackNamespaceFields(
+      pruneContext,
+      new Map([
+        [
+          'counter',
+          new Set(['clicks_zero', 'clicks_one', 'clicks_other', 'other']),
+        ],
+      ])
+    );
+
+    expect(pruneContext.dictionaryKeyToFieldUsageMap.get('counter')).toEqual(
+      new Set(['clicks', 'clicks_zero', 'clicks_one', 'clicks_other'])
+    );
   });
 
   it('changes nothing when every recorded field exists in its dictionary', () => {

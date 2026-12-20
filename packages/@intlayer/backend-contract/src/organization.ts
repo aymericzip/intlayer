@@ -116,6 +116,14 @@ export const organizationSchema = z.looseObject({
 
 const organizationIdParamsSchema = z.object({ organizationId: objectIdSchema });
 
+/** Role a member holds in an organization: `admin` implies `member`. */
+export const organizationMemberRoleSchema = z.enum(['admin', 'member']);
+
+/** Role a member holds in an organization. */
+export type OrganizationMemberRole = z.output<
+  typeof organizationMemberRoleSchema
+>;
+
 /** Members and admins of an organization, replaced as a whole. */
 const organizationMembersBodySchema = z.object({
   membersIds: z.optional(z.array(objectIdSchema)),
@@ -203,7 +211,11 @@ export const organizationContract = defineRouteGroup({
       path: '/member',
       summary: 'Invite a user to the selected organization by email',
       schemas: {
-        body: z.object({ userEmail: z.string().check(z.minLength(1)) }),
+        body: z.object({
+          userEmail: z.string().check(z.minLength(1)),
+          /** Role granted on arrival. Defaults to `member`. */
+          role: z.optional(organizationMemberRoleSchema),
+        }),
         response: { 200: organizationResponseSchema },
       },
     }),

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-12
-updatedAt: 2026-12-12
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer 작동 방식: 아키텍처 개요"
 description: Intlayer가 내부적으로 어떻게 작동하는지 알아보세요. Intlayer를 강력하게 만드는 아키텍처와 구성 요소를 이해하십시오.
@@ -15,6 +15,9 @@ slugs:
   - concept
   - how-works-intlayer
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "메시지 파일은 콘텐츠 규칙으로 읽고, sync 플러그인은 지원 중단"
   - version: 9.11.0
     date: 2026-12-12
     changes: "지원 중단된 `getIntlayerAsync` 대신 `await getIntlayer` 사용"
@@ -363,19 +366,14 @@ Intlayer는 번역 프로세스에서 특정 역할을 하는 여러 패키지�
 `@intlayer/core` 패키지는 Intlayer의 주요 패키지입니다. 이 패키지는 번역 및 사전 관리 기능을 포함하고 있습니다. `@intlayer/core`는 다중 플랫폼에서 사용 가능하며, 다른 패키지에서 사전 해석을 수행하는 데 사용됩니다.
 
   </Tab>
-  <Tab label="@intlayer/cli" value="cli">
-
-`@intlayer/cli` 패키지는 Intlayer 명령줄 인터페이스와 관련된 스크립트를 선언하는 데 사용되는 NPM 패키지입니다. 이 패키지는 모든 Intlayer CLI 명령어의 일관성을 보장합니다. 이 패키지는 특히 [intlayer-cli](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/intlayer-cli/exports.md) 및 [intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/intlayer/exports.md) 패키지에서 사용됩니다.
-
-  </Tab>
   <Tab label="@intlayer/engine" value="engine">
 
 `@intlayer/engine` 패키지는 콘텐츠 파일을 모니터링하고 수정될 때마다 변경된 사전을 재생성하는 데 사용됩니다.
 
   </Tab>
-  <Tab label="@intlayer/dictionaries-entry" value="dictionaries-entry">
+  <Tab label="@intlayer/entry" value="entry">
 
-`@intlayer/dictionaries-entry` 패키지는 Intlayer 사전의 진입 경로를 반환합니다. 루트의 병합된 사전과 `/unmerged`, `/remote`, `/dynamic`, `/fetch` 하위 경로의 미병합, 원격, 동적 및 fetch 사전입니다. 브라우저에서 파일 시스템을 검색하는 것이 불가능하기 때문에, Webpack이나 Rollup과 같은 번들러를 사용하여 사전의 진입 경로를 가져오는 것은 불가능합니다. 이 패키지와 해당 하위 경로는 별칭(alias)으로 설계되어 Vite, Webpack, Turbopack 등 다양한 번들러에서 번들링 최적화를 가능하게 합니다.
+`@intlayer/entry` 패키지는 Intlayer 사전의 진입 경로를 반환합니다. 루트의 병합된 사전과 `/unmerged`, `/remote`, `/dynamic`, `/fetch` 하위 경로의 미병합, 원격, 동적 및 fetch 사전입니다. 브라우저에서 파일 시스템을 검색하는 것이 불가능하기 때문에, Webpack이나 Rollup과 같은 번들러를 사용하여 사전의 진입 경로를 가져오는 것은 불가능합니다. 이 패키지와 해당 하위 경로는 별칭(alias)으로 설계되어 Vite, Webpack, Turbopack 등 다양한 번들러에서 번들링 최적화를 가능하게 합니다.
 
   </Tab>
   <Tab label="@intlayer/config" value="config">
@@ -415,9 +413,9 @@ Intlayer는 번역 프로세스에서 특정 역할을 하는 여러 패키지�
 터미널, 코드 에디터, 린터, AI 에이전트를 위한 도구입니다.
 
 <Tabs group="devtools">
-  <Tab label="intlayer-cli" value="intlayer-cli">
+  <Tab label="@intlayer/cli" value="cli">
 
-`intlayer-cli` 패키지는 `npx intlayer dictionaries build` 명령어를 사용하여 사전을 생성하는 데 사용할 수 있습니다. `intlayer`가 이미 설치되어 있다면 CLI는 자동으로 설치되며 이 패키지는 필요하지 않습니다.
+`@intlayer/cli` 패키지는 `npx intlayer dictionaries build` 명령어를 사용하여 사전을 생성하는 데 사용할 수 있습니다. `intlayer`가 이미 설치되어 있다면 CLI는 자동으로 설치되며 이 패키지는 필요하지 않습니다.
 
   </Tab>
   <Tab label="@intlayer/mcp" value="mcp">
@@ -477,16 +475,6 @@ Express를 기반으로 한 서버는 시각적 편집기 요청을 수신하고
 `@intlayer/swc` 패키지는 Next.js 애플리케이션의 사전 번들링을 최적화하는 도구를 제공합니다.
 
   </Tab>
-  <Tab label="@intlayer/vue-compiler" value="vue-compiler">
-
-`@intlayer/vue-compiler` 패키지를 사용하면 Intlayer 컴파일러와 `extract` 명령이 Vue 파일을 처리할 수 있습니다.
-
-  </Tab>
-  <Tab label="@intlayer/svelte-compiler" value="svelte-compiler">
-
-`@intlayer/svelte-compiler` 패키지를 사용하면 Intlayer 컴파일러와 `extract` 명령이 Svelte 파일을 처리할 수 있습니다.
-
-  </Tab>
 </Tabs>
 
 ### 프레임워크 호환 패키지
@@ -515,18 +503,7 @@ Express를 기반으로 한 서버는 시각적 편집기 요청을 수신하고
 
 플러그인은 설정 파일의 `plugins` 필드에 추가합니다.
 
-<Tabs group="plugins">
-  <Tab label="@intlayer/sync-json-plugin" value="sync-json-plugin">
-
-`@intlayer/sync-json-plugin` 패키지는 JSON 번역 파일을 Intlayer 사전과 동기화합니다. [sync JSON 플러그인](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/plugins/sync-json.md)을 참고하세요.
-
-  </Tab>
-  <Tab label="@intlayer/sync-po-plugin" value="sync-po-plugin">
-
-`@intlayer/sync-po-plugin` 패키지는 gettext `.po` 파일에 대해 같은 작업을 합니다. [sync PO 플러그인](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/plugins/sync-po.md)을 참고하세요.
-
-  </Tab>
-</Tabs>
+플러그인은 딕셔너리 build에 연결됩니다. JSON이나 PO 메시지 파일(next-intl, i18next, vue-i18n, react-intl, Lingui)을 읽는 데 더 이상 플러그인이 필요 없습니다: [콘텐츠 규칙](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)으로 선언하세요. `@intlayer/sync-json-plugin`과 `@intlayer/sync-po-plugin` 패키지는 v10에서 지원 중단되었습니다.
 
 ## 스마트 문서와 채팅하기
 

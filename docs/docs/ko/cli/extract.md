@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 5
 title: "intlayer extract: 컴포넌트에서 문자열 추출"
 description: 컴포넌트 근처에 .content 파일로 컴포넌트의 문자열을 추출하는 방법을 알아보세요.
@@ -58,6 +58,10 @@ bun x intlayer extract
 
   > 예시: `npx intlayer extract --declaration-only`
 
+- **`--check`**: 아무것도 쓰지 않으며, 텍스트가 사전에 없거나 `compiler.saveComponents`로 컴포넌트에 남아 있으면 종료 코드 1로 끝납니다. CI용입니다.
+
+  > 예시: `npx intlayer extract --check`
+
 **구성 옵션:**
 
 - **`--base-dir`**: 프로젝트의 기본 디렉터리를 지정합니다.
@@ -65,10 +69,3 @@ bun x intlayer extract
 - **`--env-file`**: 사용자 지정 환경 파일을 제공합니다.
 - **`--verbose`**: 자세한 로깅을 활성화합니다.
 - **`--ci`**: 모노레포의 모든 Intlayer 프로젝트에서 명령어를 실행합니다(프로젝트 디렉터리 안에서 실행하면 해당 프로젝트만). 프로젝트별 자격 증명은 프로젝트 경로를 `{ "clientId", "clientSecret" }`에 매핑하는 JSON 객체인 `INTLAYER_PROJECT_CREDENTIALS`를 통해 주입할 수 있습니다.
-
-**필수 플러그인:**
-
-extract 명령은 TypeScript / JSX 파일에서는 추가 플러그인 없이 동작합니다. 그러나 Vue 및 Svelte 프로젝트에서는 다음 플러그인들이 설치되어 있어야 합니다:
-
-- **`@intlayer/vue-compiler`**: Vue 파일용.
-- **`@intlayer/svelte-compiler`**: Svelte 파일용.

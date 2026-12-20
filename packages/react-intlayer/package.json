@@ -75,6 +75,9 @@
       "analytics": [
         "./dist/types/analytics/index.d.ts"
       ],
+      "flags": [
+        "./dist/types/flags/index.d.ts"
+      ],
       "dynamic-entry": [
         "./dist/types/client/dynamicEntry.d.ts"
       ],
@@ -139,6 +142,11 @@
       "require": "./dist/cjs/analytics/index.cjs",
       "import": "./dist/esm/analytics/index.mjs"
     },
+    "./flags": {
+      "types": "./dist/types/flags/index.d.ts",
+      "require": "./dist/cjs/flags/index.cjs",
+      "import": "./dist/esm/flags/index.mjs"
+    },
     "./dynamic-entry": {
       "types": "./dist/types/client/dynamicEntry.d.ts",
       "require": "./dist/cjs/client/dynamicEntry.cjs",
@@ -160,7 +168,7 @@
     "publish:canary": "bun publish --access public --tag canary || true",
     "publish:ci": "bun ../../scripts/publish-package.ts",
     "publish:latest": "bun publish --access public --tag latest || true",
-    "test": "bun exec 'bun check --no-follow-imports src/**/*.test-d.ts*' && bun test --isolate",
+    "test": "bun exec 'bun check --no-follow-imports src/**/*.test-d.ts* && bun check --no-follow-imports test-d/*.test-d.ts' && bun test --isolate",
     "test:watch": "bun test --isolate --watch",
     "typecheck": "bun check --noEmit --project tsconfig.types.json"
   },
@@ -168,8 +176,7 @@
     "@intlayer/api": "workspace:*",
     "@intlayer/config": "workspace:*",
     "@intlayer/core": "workspace:*",
-    "@intlayer/dictionaries-entry": "workspace:*",
-    "@intlayer/editor": "workspace:*",
+    "@intlayer/entry": "workspace:*",
     "@intlayer/types": "workspace:*"
   },
   "devDependencies": {
@@ -192,7 +199,8 @@
     "react-dom": ">=16.8.0"
   },
   "optionalDependencies": {
-    "@intlayer/analytics": "workspace:*"
+    "@intlayer/analytics": "workspace:*",
+    "@intlayer/editor": "workspace:*"
   },
   "engines": {
     "node": ">=14.18"

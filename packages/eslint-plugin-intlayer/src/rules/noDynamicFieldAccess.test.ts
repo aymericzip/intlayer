@@ -42,6 +42,33 @@ ruleTester.run('no-dynamic-field-access', noDynamicFieldAccess, {
       `,
     },
     {
+      name: 'select node called with a runtime value',
+      filename: SOURCE_FILENAME,
+      code: `
+        import { useIntlayer } from 'react-intlayer';
+        const { actions } = useIntlayer('home');
+        const label = actions(transition).value;
+      `,
+    },
+    {
+      name: 'character read from the resolved string',
+      filename: SOURCE_FILENAME,
+      code: `
+        import { useIntlayer } from 'react-intlayer';
+        const content = useIntlayer('home');
+        const character = content.title.value[index];
+      `,
+    },
+    {
+      name: 'content field used as the key of an unrelated object',
+      filename: SOURCE_FILENAME,
+      code: `
+        import { useIntlayer } from 'react-intlayer';
+        const content = useIntlayer('home');
+        const icon = icons[content.kind.value];
+      `,
+    },
+    {
       name: 'translator called with a static path',
       filename: SOURCE_FILENAME,
       code: `
@@ -78,7 +105,12 @@ ruleTester.run('no-dynamic-field-access', noDynamicFieldAccess, {
         const content = useIntlayer('home');
         const title = content[fieldName];
       `,
-      errors: [{ messageId: 'dynamicField' }],
+      errors: [
+        {
+          messageId: 'dynamicField',
+          data: { replacement: 'content.<field>(fieldName)' },
+        },
+      ],
     },
     {
       name: 'computed access on a destructured subtree',
@@ -89,6 +121,83 @@ ruleTester.run('no-dynamic-field-access', noDynamicFieldAccess, {
         const label = nav[route];
       `,
       errors: [{ messageId: 'dynamicField' }],
+    },
+    {
+      name: 'value of a destructured field read with a runtime key',
+      filename: SOURCE_FILENAME,
+      code: `
+        import { useIntlayer } from 'react-intlayer';
+        const { actions } = useIntlayer('home');
+        const labels = transitions.map(
+          (transition) => actions[transition].value
+        );
+      `,
+      errors: [
+        {
+          messageId: 'dynamicField',
+          data: { replacement: 'actions(transition)' },
+        },
+      ],
+    },
+    {
+      name: 'computed access on a nested field',
+      filename: SOURCE_FILENAME,
+      code: `
+        import { useIntlayer } from 'react-intlayer';
+        const content = useIntlayer('home');
+        const label = content.tabs[name].value;
+      `,
+      errors: [
+        {
+          messageId: 'dynamicField',
+          data: { replacement: 'content.tabs(name)' },
+        },
+      ],
+    },
+    {
+      name: 'computed access on an optional nested field',
+      filename: SOURCE_FILENAME,
+      code: `
+        import { useIntlayer } from 'react-intlayer';
+        const content = useIntlayer('home');
+        const label = content.sections?.tabs?.[name];
+      `,
+      errors: [
+        {
+          messageId: 'dynamicField',
+          data: { replacement: 'content.sections?.tabs(name)' },
+        },
+      ],
+    },
+    {
+      name: 'computed access on a cast field',
+      filename: SOURCE_FILENAME,
+      code: `
+        import { useIntlayer } from 'react-intlayer';
+        const content = useIntlayer('home');
+        const label = (content.tabs as Record<string, string>)[name];
+      `,
+      errors: [
+        {
+          messageId: 'dynamicField',
+          data: { replacement: 'content.tabs(name)' },
+        },
+      ],
+    },
+    {
+      name: 'computed access on a content getter',
+      filename: SOURCE_FILENAME,
+      code: `
+        import { useIntlayer } from 'angular-intlayer';
+        const content = useIntlayer('home');
+        const label = content().tabs[name];
+      `,
+      errors: [
+        {
+          messageId: 'dynamicField',
+          data: { replacement: 'content().tabs(name)' },
+        },
+      ],
     },
     {
       name: 'interpolated template as a computed key',

@@ -50,7 +50,6 @@ export const getBabelParserOptions = (
   ...BABEL_PARSER_OPTIONS,
   plugins: [
     ...getParserPlugins(sourceFilePath),
-    'decorators-legacy',
     'functionBind',
     'exportDefaultFrom',
   ],

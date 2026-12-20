@@ -20,6 +20,23 @@ export const packageList = [
   'intlayer',
 ] as const;
 
+/**
+ * Intlayer package behind each compat adapter: a project that only installs the
+ * adapter still gets the hooks of its framework.
+ */
+export const COMPAT_PACKAGE_NAMES: Readonly<Record<string, PackageName>> = {
+  '@intlayer/next-intl': 'next-intlayer',
+  '@intlayer/next-i18next': 'next-intlayer',
+  '@intlayer/react-i18next': 'react-intlayer',
+  '@intlayer/react-intl': 'react-intlayer',
+  '@intlayer/use-intl': 'react-intlayer',
+  '@intlayer/lingui': 'react-intlayer',
+  '@intlayer/vue-i18n': 'vue-intlayer',
+  '@intlayer/nuxtjs-i18n': 'vue-intlayer',
+  '@intlayer/svelte-i18n': 'svelte-intlayer',
+  '@intlayer/ngx-translate': 'angular-intlayer',
+};
+
 /** Packages that support a `/server` sub-path for React Server Components. */
 export const SERVER_CAPABLE_PACKAGES: ReadonlySet<string> = new Set([
   'next-intlayer',

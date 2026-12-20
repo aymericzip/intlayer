@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-10-08
+updatedAt: 2026-12-19
 priority: 8
 title: التزامن الحي | اعكس تغييرات محتوى CMS في الوقت الفعلي
 description: اجعل تطبيقك يعكس تغييرات محتوى Intlayer CMS في وقت التشغيل، دون الحاجة لإعادة البناء أو إعادة النشر.
@@ -14,11 +14,16 @@ keywords:
   - Intlayer
   - Next.js
   - Vite
+  - Docker
+  - nginx
 slugs:
   - doc
   - concept
   - live-sync
 history:
+  - version: 10.0.0
+    date: 2026-12-17
+    changes: "وضع proxy (`intlayer live 3000:4143`)، ومسارات live تحت `/_intlayer`، و`liveSyncURL` اختياري (origin فقط)، وتتحدث الصفحات دون إعادة تحميل في كل أوضاع الاستيراد، ولا يُكتب شيء في `.intlayer`"
   - version: 9.0.0
     date: 2026-07-08
     changes: "تم نقله من توثيق Intlayer CMS إلى صفحة مستقلة خاصة به"
@@ -33,154 +38,208 @@ author: aymericzip
 
 # التزامن الحي
 
-يتيح التزامن الحي لتطبيقك عكس تغييرات محتوى [نظام إدارة المحتوى Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_CMS.md) أثناء وقت التشغيل. لا حاجة لإعادة البناء أو إعادة النشر. عند التمكين، يتم بث التحديثات إلى خادم التزامن الحي الذي يقوم بتحديث القواميس التي يقرأها تطبيقك.
+يطبّق Live Sync تغييرات [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_CMS.md) على تطبيق قيد التشغيل، دون rebuild أو إعادة نشر. تتحدث الصفحات المفتوحة دون إعادة تحميل، ويعرض خادمك المحتوى الجديد.
 
-- [نظام إدارة المحتوى Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_CMS.md)
+يحتفظ تطبيقك بمحتوى الـ build الخاص به. يعمل `intlayer live` بجانبه، ويحتفظ بتغييرات CMS في الذاكرة، ويقدّم فقط القواميس التي تغيرت منذ الـ build. لا يكتب أبدًا في `.intlayer`، لذا يعمل في حاويات للقراءة فقط.
 
 ## جدول المحتويات
 
 <TOC/>
 
-## تفعيل التزامن الحي
+## تفعيل Live Sync
 
-قم بتمكين التزامن الحي عن طريق تحديث تكوين Intlayer الخاص بك:
+<Steps>
+<Step number={1} title="فعّله في إعداداتك">
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
-  // ... إعدادات التكوين الأخرى
-  editor: {
-    /**
-     * يُمكّن إعادة تحميل التكوينات المحلية تلقائيًا عند اكتشاف تغييرات.
-     * على سبيل المثال، عند إضافة قاموس أو تحديثه، يقوم التطبيق بتحديث
-     * المحتوى المعروض على الصفحة.
-     *
-     * نظرًا لأن إعادة التحميل الساخن تتطلب اتصالًا مستمرًا بالخادم،
-     * فهي متاحة فقط لعملاء خطة `enterprise`.
-     *
-     * الافتراضي: false
-     */
-    liveSync: true,
+  auth: {
+    // مفتاح وصول مشروعك، لاستقبال تغييرات CMS
+    clientId: process.env.INTLAYER_CLIENT_ID,
+    clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
-  dictionary: {
-    /**
-     * يتحكم في كيفية استيراد القواميس:
-     *
-     * - "live": يتم جلب القواميس ديناميكيًا باستخدام واجهة برمجة تطبيقات المزامنة الحية (Live Sync API).
-     *   يستبدل useIntlayer بـ useDictionaryDynamic.
-     *
-     * ملاحظة: يستخدم الوضع الحي (Live) واجهة برمجة تطبيقات المزامنة الحية لجلب القواميس. إذا فشل استدعاء الواجهة،
-     * يتم استيراد القواميس ديناميكيًا.
-     * ملاحظة: فقط القواميس التي تحتوي على محتوى عن بُعد وعلامة "live" تستخدم الوضع الحي.
-     * القواميس الأخرى تستخدم الوضع الديناميكي لأداء أفضل.
-     */
-    importMode: "fetch",
+  liveSync: {
+    enabled: true,
   },
 };
 
 export default config;
 ```
 
-شغّل خادم Live Sync لتغليف تطبيقك:
+أعد build تطبيقك بعد هذا التغيير: يحمل كل قاموس مراجعة (revision) يقارن بها Live Sync. يعمل Live Sync مع كل `importMode`.
 
-ابدأ خادم المزامنة الحية لتغليف تطبيقك:
+توجد مسارات live دائمًا تحت `/_intlayer`. بدون `liveSync.url`، تبحث الصفحات عنها في origin تطبيقك: يقدّمها وضع proxy أدناه هناك، لذا يعمل على أي نطاق دون تغيير CORS أو CSP.
 
-```json5 fileName="package.json"
-{
-  "scripts": {
-    // ... البرامج النصية الأخرى
-    "live:start": "npx intlayer live",
-  },
-}
-```
+</Step>
+<Step number={2} title="شغّل تطبيقك خلف intlayer live">
 
-يمكنك أيضًا استخدام خادم التطبيق الخاص بك بالتوازي باستخدام وسيط `--process`.
+يستمع `intlayer live 3000:4143` على المنفذ `3000`، ويشغّل تطبيقك على المنفذ `4143`، ويمرّر إليه كل طلب، ويقدّم مسارات live تحت `/_intlayer`. يستلم تطبيقك منفذه في متغير البيئة `PORT`.
 
-مثال باستخدام Next.js:
+<Tabs group="framework">
+  <Tab label="Next.js" value="nextjs">
 
 ```json5 fileName="package.json"
 {
   "scripts": {
-    // ... سكريبتات أخرى
     "build": "next build",
-    "dev": "next dev",
-    "start": "npx intlayer live --with 'next start'",
+    "start": "npx intlayer live 3000:4143 --with 'next start'",
   },
 }
 ```
 
-مثال باستخدام Vite:
+  </Tab>
+  <Tab label="Vite" value="vite">
 
 ```json5 fileName="package.json"
 {
   "scripts": {
-    // ... سكريبتات أخرى
+    "dev": "npx intlayer live 5173:5174 --with 'vite dev --port 5174 --strictPort'",
     "build": "vite build",
-    "dev": "vite dev",
-    "start": "npx intlayer live --with 'vite start'",
+    "start": "npx intlayer live 3000:4143 --with 'vite preview --port 4143 --strictPort'",
   },
 }
 ```
 
-يقوم خادم المزامنة الحية بتغليف تطبيقك ويطبق المحتوى المحدث تلقائيًا عند وصوله.
+لا يقرأ Vite المتغير `PORT`: أعطه المنفذ الثاني باستخدام `--port`. مع `--strictPort`، يتوقف Vite بدلًا من الانتقال إلى منفذ آخر عندما يكون هذا المنفذ مشغولًا.
 
-لتلقي إشعارات التغيير من نظام إدارة المحتوى (CMS)، يحافظ خادم المزامنة الحية على اتصال SSE مع الخادم الخلفي. عندما يتغير المحتوى في نظام إدارة المحتوى، يقوم الخادم الخلفي بإرسال التحديث إلى خادم المزامنة الحية، الذي يقوم بكتابة القواميس الجديدة. سيعكس تطبيقك التحديث في التنقل التالي أو عند إعادة تحميل المتصفح, دون الحاجة لإعادة بناء التطبيق.
+  </Tab>
+  <Tab label="خادم Node" value="node">
 
-مخطط التدفق (نظام إدارة المحتوى/الخادم الخلفي -> خادم المزامنة الحية -> خادم التطبيق -> الواجهة الأمامية):
-
-![مخطط منطق المزامنة الحية](https://github.com/aymericzip/intlayer/blob/main/docs/assets/live_sync_logic_schema.svg)
-
-كيف يعمل:
-
-![مخطط تدفق المزامنة الحية نظام إدارة المحتوى/الخادم الخلفي/خادم المزامنة الحية/خادم التطبيق/الواجهة الأمامية](https://github.com/aymericzip/intlayer/blob/main/docs/assets/live_sync_flow_scema.svg)
-
-## سير عمل التطوير (محلي)
-
-- في بيئة التطوير، يتم جلب جميع القواميس البعيدة عند بدء تشغيل التطبيق، بحيث يمكنك اختبار التحديثات بسرعة.
-- لاختبار المزامنة الحية محليًا مع Next.js، قم بتغليف خادم التطوير الخاص بك:
+لخادم بُني باستخدام TanStack Start أو React Router أو Nuxt أو SvelteKit أو SolidStart أو Astro ويقرأ `PORT`:
 
 ```json5 fileName="package.json"
 {
   "scripts": {
-    // ... سكريبتات أخرى
-    "dev": "npx intlayer live --with 'next dev'",
-    // "dev": "npx intlayer live --with 'vite dev'", // لـ Vite
+    "start": "npx intlayer live 3000:4143 --with 'node .output/server/index.mjs'",
   },
 }
 ```
 
-قم بتمكين التحسين حتى يطبق Intlayer تحولات الاستيراد الحي أثناء التطوير:
+  </Tab>
+  <Tab label="React Native" value="react-native">
 
-```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
-import type { IntlayerConfig } from "intlayer";
+يعمل التطبيق على جهاز، وليس خلف proxy: شغّل `intlayer live` وحده ووجّه `liveSync.url` إلى عنوان IP لحاسوبك.
 
-const config: IntlayerConfig = {
-  editor: {
-    applicationURL: "http://localhost:5173",
-    liveSyncURL: "http://localhost:4000",
-    liveSync: true,
+```json5 fileName="package.json"
+{
+  "scripts": {
+    "live": "npx intlayer live",
   },
-  dictionary: {
-    importMode: "fetch",
-  },
-  build: {
-    optimize: true,
-  },
-};
-
-export default config;
+}
 ```
 
-يقوم هذا الإعداد بتغليف خادم التطوير الخاص بك مع خادم المزامنة الحية، ويجلب القواميس البعيدة عند بدء التشغيل، ويقوم ببث التحديثات من نظام إدارة المحتوى عبر SSE. قم بتحديث الصفحة لرؤية التغييرات.
+```typescript fileName="intlayer.config.ts"
+liveSync: {
+  enabled: true,
+  url: "http://192.168.1.20:4000", // 10.0.2.2 على محاكي Android
+},
+```
+
+  </Tab>
+</Tabs>
+
+بدون منافذ، يعمل `intlayer live` وحده ولا يقدّم تطبيقك. اضبط `liveSync.url` على origin الخاص به، بدون مسار: يستمع `intlayer live` على منفذ هذا الـ URL (`4000` إذا لم يكن له منفذ).
+
+```json5 fileName="package.json"
+{
+  "scripts": {
+    "start": "npx intlayer live --with 'vite preview --port 3000 --strictPort'",
+  },
+}
+```
+
+```typescript fileName="intlayer.config.ts"
+liveSync: {
+  enabled: true,
+  url: "http://localhost:4000",
+},
+```
+
+يتوقف `intlayer live` عند البدء إذا لم يشر `liveSync.url` المحلي إلى المنفذ الذي يستمع عليه، مثل `http://localhost:4000` مع `intlayer live 3000:4143`. خلف reverse proxy، حيث يكون لـ URL العام منفذ آخر، اضبط `liveSync.port` على المنفذ الذي يستمع عليه `intlayer live`.
+
+</Step>
+<Step number={3} title="حرّر قاموسًا في CMS">
+
+افتح تطبيقك واحفظ تغييرًا في CMS: تتحدث المكوّنات التي تعرض هذا القاموس خلال ثوانٍ.
+
+</Step>
+</Steps>
+
+## كيف يتحدث المحتوى
+
+```
+Intlayer CMS ──▶ intlayer live (in memory)
+                   ├── /_intlayer/events ──▶ browsers
+                   └── /_intlayer/state ───▶ your server, React Native
+```
+
+- **المتصفحات** تُبقي تدفق أحداث واحدًا مفتوحًا طالما يعرض مكوّن ما محتوى. عندما يتغير قاموس تعرضه، تحمّل هذا القاموس في اللغة المعروضة فقط، ثم تعيد عرض المكوّنات التي تقرأه.
+- **خادمك** يتحقق من الحالة مرة واحدة في الثانية على الأكثر أثناء العرض، ويقدّم المحتوى السابق في هذه الأثناء. وعندما يبدأه `intlayer live`، يستقبل التغييرات فور حدوثها.
+- **React Native** يتحقق من الحالة كل 10 ثوانٍ طالما أن التطبيق في المقدمة.
+
+يعرض كل إطار عمل التغيير بالطريقة التالية:
+
+| إطار العمل                                                | العرض على الخادم                                                             | المتصفح                                                         |
+| --------------------------------------------------------- | ---------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| Next.js                                                   | يعرض المحتوى الجديد ويرسله مع HTML. تحدّث الصفحات المفتوحة Server Components. | يقوم بـ hydrate بالمحتوى الذي أرسله الخادم، ثم يتابع التغييرات. |
+| TanStack Start, React Router, Nuxt, SvelteKit, SolidStart | تعرض المكوّنات محتوى الـ build.                                               | تقوم بـ hydrate بمحتوى الـ build، ثم تعرض المحتوى الجديد.       |
+| تطبيقات Vite ذات الصفحة الواحدة                           | لا شيء.                                                                       | يعرض المحتوى الجديد.                                            |
+| صفحات Astro وloaders ومسارات API (`getIntlayer`)          | يقرأ المحتوى الجديد.                                                         | تتبع islands إطار العمل الخاص بها أعلاه.                         |
+| React Native                                              | لا شيء.                                                                       | يعرض المحتوى الجديد.                                            |
+
+تستخدم [Feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/feature_flags.md) الاتصال نفسه. بدون Live Sync، يضمّن `intlayer build` قيم الـ flags والتجارب من الـ CMS عند إعداد مفتاح وصول.
+
+## نشر Live Sync
+
+<Steps>
+<Step number={1} title="اكشف منفذًا واحدًا">
+
+في وضع proxy، يتشارك تطبيقك ومسارات live المنفذ العام (`3000` أعلاه). مع Docker، انشر هذا المنفذ فقط. خلف نطاق، وجّه الموقع كله إليه: لا حاجة إلى نطاق فرعي ولا إلى مسار إضافي.
+
+</Step>
+<Step number={2} title="أبقِ تدفق الأحداث دون تخزين مؤقت">
+
+يردّ `intlayer live` على `/_intlayer/events` بالترويسة `X-Accel-Buffering: no`، وهي ما يلتزم به nginx. بالنسبة إلى reverse proxy أو load balancer آخر، عطّل التخزين المؤقت للاستجابات لهذا المسار، واسمح بالاتصالات التي تبقى مفتوحة.
+
+</Step>
+<Step number={3} title="اسمح له بالوصول إلى الـ backend الخاص بـ Intlayer">
+
+يُبقي `intlayer live` اتصال HTTPS مفتوحًا مع `cms.backendURL` (القيمة الافتراضية `https://back.intlayer.org`) لاستقبال تغييرات CMS. اسمح بهذا الاتصال الصادر.
+
+</Step>
+</Steps>
 
 ## ملاحظات وقيود
 
-- أضف مصدر المزامنة الحية إلى سياسة أمان موقعك (CSP). تأكد من السماح بعنوان URL الخاص بالمزامنة الحية في `connect-src` (و `frame-ancestors` إذا كان ذلك مناسبًا).
-- لا تعمل المزامنة الحية مع المخرجات الثابتة. بالنسبة لـ Next.js، يجب أن تكون الصفحة ديناميكية لتلقي التحديثات أثناء وقت التشغيل (على سبيل المثال، استخدم `generateStaticParams`، `generateMetadata`، `getServerSideProps`، أو `getStaticProps` بشكل مناسب لتجنب القيود الخاصة بالمحتوى الثابت فقط).
-- في نظام إدارة المحتوى (CMS)، يحتوي كل قاموس على علامة `live`. يتم جلب القواميس التي تحمل العلامة `live=true` فقط عبر واجهة برمجة تطبيقات المزامنة الحية؛ أما القواميس الأخرى فتُستورد ديناميكيًا وتظل دون تغيير أثناء وقت التشغيل.
-- يتم تقييم علامة `live` لكل قاموس أثناء وقت البناء. إذا لم يتم وسم المحتوى البعيد بعلامة `live=true` أثناء البناء، يجب عليك إعادة البناء لتمكين المزامنة الحية لذلك القاموس.
-- يجب أن يكون خادم المزامنة الحية قادرًا على الكتابة إلى `.intlayer`. في الحاويات، تأكد من وجود صلاحية الكتابة إلى `/.intlayer`.
+- صفحة Next.js يتم عرضها وقت الـ build (ثابتة) تحتفظ بمحتوى الـ build الخاص بها في Server Components: اجعلها ديناميكية لإظهار التغييرات. تتحدث مكوّنات العميل في كل صفحة.
+- يجب السماح بـ `liveSync.url` الموجود على origin مختلف عن موقعك في `connect-src` ضمن سياسة الأمان (CSP).
+- إذا تعذّر الوصول إلى `intlayer live`، تحتفظ الصفحات المفتوحة بآخر محتوى استقبلته وتعيد الاتصال من تلقاء نفسها.
+- مسارات `/_intlayer` عامة وللقراءة فقط. لا يتغيّر المحتوى والـ flags إلا في الـ CMS، بحساب أو مفتاح وصول يملك صلاحية الكتابة. ولا يصل `clientSecret` إلى المتصفح أبدًا.
+- يمكن للزوار قراءة كل flag وقاموس يُقدَّم. لا تضع فيها أسرارًا أبدًا، وتحقّق من الصلاحيات على خادمك، لا باستخدام flag.
+
+## FAQ
+
+<FAQ>
+
+<Question title="هل يكتب intlayer live في المجلد .intlayer؟">
+
+لا. يقرأ `.intlayer` عند البدء ويحتفظ بتغييرات CMS في الذاكرة. يمكن لحاويتك تركيبه للقراءة فقط.
+
+</Question>
+<Question title="هل يبطّئ Live Sync صفحاتي؟">
+
+لا. لا تنتظر المكوّنات Live Sync أبدًا: إلى أن يُحمَّل القاموس المتغير، تعرض المحتوى السابق. لا تُحمَّل إلا القواميس التي تغيرت منذ الـ build. يزيل أي build بدون `liveSync` كود Live Sync من الحزمة.
+
+</Question>
+<Question title="هل أحتاج إلى importMode: 'fetch'؟">
+
+لا. يتبع كل وضع استيراد تغييرات CMS.
+
+</Question>
+
+</FAQ>
 
 ## روابط مفيدة
 

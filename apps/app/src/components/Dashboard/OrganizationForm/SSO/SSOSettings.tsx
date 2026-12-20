@@ -1,4 +1,4 @@
-import { editor } from '@intlayer/config/built';
+import { cms } from '@intlayer/config/built';
 import { BACKEND_URL } from '@intlayer/config/defaultValues';
 import {
   useDeleteSSOProvider,
@@ -245,7 +245,7 @@ export const SSOSettings: FC = () => {
         clientSecret: data.oidcConfig.clientSecret,
       };
     } else if (data.providerType === 'saml' && data.samlConfig) {
-      const backendURL = editor?.backendURL ?? BACKEND_URL;
+      const backendURL = cms?.backendURL ?? BACKEND_URL;
       registrationData.issuer = data.samlConfig.issuer;
       registrationData.samlConfig = {
         entryPoint: data.samlConfig.entryPoint,

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-09
+updatedAt: 2026-12-19
 priority: 7
 title: "Chuyển từ next-i18next sang Intlayer"
 description: "Chuyển ứng dụng Next.js từ next-i18next sang Intlayer từng bước, bắt đầu với adapter @intlayer/next-i18next để không làm hỏng gì."
@@ -20,6 +20,9 @@ slugs:
   - migration
   - next-i18next
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Đọc file thông điệp bằng content rule thay vì plugin `syncJSON` / `syncPO`"
   - version: 9.0.0
     date: 2026-06-05
     changes: "Init history"
@@ -119,9 +122,9 @@ bunx intlayer init --interactive
 
 Lệnh này phát hiện `next-i18next` và kết nối Intlayer phía sau nó, không thay đổi các component của bạn:
 
-- cài đặt Intlayer, các adapter `@intlayer/next-i18next`, `@intlayer/react-i18next` và `@intlayer/i18next` và plugin `syncJSON`
+- cài Intlayer và các adapter `@intlayer/next-i18next`, `@intlayer/react-i18next` và `@intlayer/i18next`
 - chuyển `next-i18next` vào `devDependencies`, vì adapter sẽ thay thế nó trong bundle
-- tạo `intlayer.config.ts` với plugin `syncJSON` trỏ tới các tệp thông điệp hiện có của bạn
+- tạo `intlayer.config.ts` với một [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md) trỏ đến các file thông điệp hiện có của bạn
 - bọc `next.config.ts` bằng plugin của adapter
 - giữ nguyên các route, provider và layout của bạn
 
@@ -141,19 +144,19 @@ Nếu bạn đã chạy `init`, các bước 2 đến 4 đã hoàn tất: hãy k
 Cài đặt các gói lõi Intlayer và bộ điều hợp tương thích:
 
 ```bash packageManager="npm"
-npm install intlayer next-intlayer react-intlayer @intlayer/next-i18next @intlayer/react-i18next @intlayer/i18next @intlayer/sync-json-plugin
+npm install intlayer next-intlayer react-intlayer @intlayer/next-i18next @intlayer/react-i18next @intlayer/i18next
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer next-intlayer react-intlayer @intlayer/next-i18next @intlayer/react-i18next @intlayer/i18next @intlayer/sync-json-plugin
+pnpm add intlayer next-intlayer react-intlayer @intlayer/next-i18next @intlayer/react-i18next @intlayer/i18next
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer next-intlayer react-intlayer @intlayer/next-i18next @intlayer/react-i18next @intlayer/i18next @intlayer/sync-json-plugin
+yarn add intlayer next-intlayer react-intlayer @intlayer/next-i18next @intlayer/react-i18next @intlayer/i18next
 ```
 
 ```bash packageManager="bun"
-bun add intlayer next-intlayer react-intlayer @intlayer/next-i18next @intlayer/react-i18next @intlayer/i18next @intlayer/sync-json-plugin
+bun add intlayer next-intlayer react-intlayer @intlayer/next-i18next @intlayer/react-i18next @intlayer/i18next
 ```
 
 > Bạn có thể an toàn giữ `next-i18next`, `react-i18next` và `i18next` được cài đặt trong quá trình migration, mặc dù bạn sẽ xóa chúng sau khi được alias.
@@ -161,11 +164,10 @@ bun add intlayer next-intlayer react-intlayer @intlayer/next-i18next @intlayer/r
 </Step>
 <Step number={3} title="Cấu hình Intlayer">
 
-Lệnh `intlayer init` tạo một `intlayer.config.ts` khởi động. Cập nhật nó để phù hợp với các locale hiện tại của bạn và chỉ plugin `syncJSON` tới các tệp tin tin nhắn `next-i18next` của bạn (thường nằm trong `public/locales`):
+Lệnh `intlayer init` tạo một `intlayer.config.ts` ban đầu. Cập nhật nó cho khớp với các locale hiện có và trỏ một content rule đến các file thông điệp `next-i18next` (thường nằm trong `public/locales`):
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
@@ -177,20 +179,19 @@ const config: IntlayerConfig = {
     ],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncJSON({
+  content: [
+    {
       // khớp với cú pháp placeholder i18next: {{name}}
       format: "i18next",
-      source: ({ key, locale }) => `./public/locales/${locale}/${key}.json`,
-      location: "public/locales",
-    }),
+      content: ({ key, locale }) => `./public/locales/${locale}/${key}.json`,
+    },
   ],
 };
 
 export default config;
 ```
 
-> **`source`** ánh xạ một locale và một namespace (`key`) tới đường dẫn tệp JSON của nó. **`location`** cho plugin Intlayer watcher biết thư mục nào cần giám sát các thay đổi. Tùy chọn `format: 'i18next'` đảm bảo rằng các placeholder được phân tích cú pháp chính xác cho `next-i18next`.
+> **`content`** ánh xạ một locale và một namespace (`key`) đến đường dẫn file JSON của chúng tính từ thư mục gốc dự án. Intlayer theo dõi các file này trong quá trình phát triển. Tùy chọn `format: 'i18next'` đảm bảo các placeholder của `next-i18next` được parse đúng.
 
 </Step>
 <Step number={4} title="Cập nhật Cấu hình Next.js">
@@ -286,25 +287,23 @@ Thêm cấu hình AI vào `intlayer.config.ts`:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncJSON({
-      format: "i18next",
-      source: ({ key, locale }) => `./public/locales/${locale}/${key}.json`,
-      location: "public/locales",
-    }),
-  ],
   ai: {
     apiKey: process.env.OPENAI_API_KEY,
     // provider: "openai",     // mặc định
     // model: "gpt-5.6-terra",   // mặc định
   },
+  content: [
+    {
+      format: "i18next",
+      content: ({ key, locale }) => `./public/locales/${locale}/${key}.json`,
+    },
+  ],
 };
 
 export default config;
@@ -322,11 +321,11 @@ export default config;
 
 Khi compat adapter được triển khai, boilerplate `next-i18next` sau đây có thể được xóa:
 
-| File / pattern                                  | Tại sao nó không còn được cần                                                                                                               |
-| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `next-i18next.config.js`                        | Intlayer xử lý routing, dictionary loading và default locales nội bộ dựa trên `intlayer.config.ts`.                                         |
-| `next-i18next` từ `package.json`                | Được thay thế hoàn toàn bởi `@intlayer/next-i18next` và aliasing.                                                                           |
-| JSON language bundles (`public/locales/*.json`) | JSON bundles chỉ được cần nếu bạn vẫn sử dụng plugin `syncJSON`. Khi bạn di chuyển sang các file `.content.ts` bạn có thể xóa thư mục JSON. |
+| File / pattern                                  | Tại sao nó không còn được cần                                                                                                           |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `next-i18next.config.js`                        | Intlayer xử lý routing, dictionary loading và default locales nội bộ dựa trên `intlayer.config.ts`.                                     |
+| `next-i18next` từ `package.json`                | Được thay thế hoàn toàn bởi `@intlayer/next-i18next` và aliasing.                                                                       |
+| JSON language bundles (`public/locales/*.json`) | Bạn chỉ cần các bundle JSON chừng nào content rule còn đọc chúng. Sau khi migrate sang file `.content.ts`, bạn có thể xóa thư mục JSON. |
 
 Khi bạn sẵn sàng tiến xa hơn, Intlayer **tự động khám phá tất cả các file `.content.ts` và `.content.json` ở bất kỳ đâu trong codebase của bạn** (theo mặc định, ở bất kỳ đâu bên trong `./src`). Bạn có thể đặt một file `my-component.content.ts` ngay cạnh file `MyComponent.tsx` của bạn và Intlayer sẽ nhận nó tại thời gian build mà không cần bất kỳ cấu hình bổ sung, không có imports, không có registration, không cần file index tập trung. Điều này làm cho việc co-locating translations với pages và components hoàn toàn không có ma sát.
 

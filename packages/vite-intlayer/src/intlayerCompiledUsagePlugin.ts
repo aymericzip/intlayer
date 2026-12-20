@@ -1,12 +1,14 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
-import { basename, join } from 'node:path';
+import { basename, join, relative } from 'node:path';
 import {
   analyzeFieldUsageInFile,
   buildNestedRenameMapFromDictionary,
   type CallerDescriptor,
   type CompilerRenameVetoReason,
   createPruneContext,
+  extractDictionaryKey,
+  getModuleScopeDictionaryKey,
   getNestedRenameEntryAtPath,
   mergeDictionaryAnalysis,
   type NestedRenameMap,
@@ -27,8 +29,9 @@ import {
   getAppLogger,
 } from '@intlayer/config/logger';
 import { normalizePath } from '@intlayer/config/utils';
-import { getDictionaries } from '@intlayer/dictionaries-entry';
-import { formatPath } from '@intlayer/engine/utils';
+import { getComponentRule, isCatalogRule } from '@intlayer/engine/contentRules';
+import { buildExtractableFilesList, formatPath } from '@intlayer/engine/utils';
+import { getDictionaries } from '@intlayer/entry';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import type { Plugin } from 'vite';
@@ -51,9 +54,7 @@ export const isCompilerExtractingInMemory = (
   intlayerConfig: IntlayerConfig
 ): boolean =>
   Boolean(
-    intlayerConfig.compiler?.enabled &&
-    intlayerConfig.compiler?.output &&
-    !intlayerConfig.compiler?.saveComponents
+    intlayerConfig.compiler?.enabled && !intlayerConfig.compiler?.saveComponents
   );
 
 /** Collects the quoted literals of a source, to spot dictionary key mentions. */
@@ -122,6 +123,82 @@ export const readCompilerDeclarations = (
   }
 
   return declarationsByKey;
+};
+
+/** Keys read by the `useIntlayer` / `getIntlayer` calls of a source. */
+const READER_KEY_REGEX =
+  /\b(?:useIntlayer|getIntlayer)\(\s*(['"`])([^'"`]+)\1/g;
+
+/**
+ * Components the compiler may extract to a message file (JSON, PO…), as
+ * declarations of the keys it would write to.
+ *
+ * A message file holds no `componentFilePath`, so without this a key shared
+ * with hand-written messages (`home.title` next to an extracted `home.ada`)
+ * would be pruned from the hand-written reads alone. Each extractable source
+ * matching a catalog rule claims its component key, the module-scope one, and
+ * the keys it already reads.
+ */
+export const readCatalogComponentOwners = (
+  intlayerConfig: IntlayerConfig
+): Record<string, Dictionary[]> => {
+  const { baseDir } = intlayerConfig.system;
+  const declarationsByKey: Record<string, Dictionary[]> = {};
+
+  for (const filePath of buildExtractableFilesList(intlayerConfig)) {
+    if (!isCatalogRule(getComponentRule(filePath, intlayerConfig))) continue;
+
+    let sourceCode: string;
+    try {
+      sourceCode = readFileSync(filePath, 'utf-8');
+    } catch {
+      continue;
+    }
+
+    const componentKey = extractDictionaryKey(
+      filePath,
+      sourceCode,
+      intlayerConfig
+    );
+    const dictionaryKeys = new Set([
+      componentKey,
+      getModuleScopeDictionaryKey(componentKey),
+      ...[...sourceCode.matchAll(READER_KEY_REGEX)].map((match) => match[2]!),
+    ]);
+    const componentFilePath = normalizePath(relative(baseDir, filePath));
+
+    for (const dictionaryKey of dictionaryKeys) {
+      (declarationsByKey[dictionaryKey] ??= []).push({
+        key: dictionaryKey,
+        content: {},
+        componentFilePath,
+      });
+    }
+  }
+
+  return declarationsByKey;
+};
+
+/**
+ * Merges declaration lists keyed by dictionary key, without mutating them.
+ */
+export const mergeDeclarationsByKey = (
+  ...declarationLists: Record<string, Dictionary[]>[]
+): Record<string, Dictionary[]> => {
+  const mergedByKey: Record<string, Dictionary[]> = {};
+
+  for (const declarationsByKey of declarationLists) {
+    for (const [dictionaryKey, declarations] of Object.entries(
+      declarationsByKey
+    )) {
+      mergedByKey[dictionaryKey] = [
+        ...(mergedByKey[dictionaryKey] ?? []),
+        ...declarations,
+      ];
+    }
+  }
+
+  return mergedByKey;
 };
 
 /**
@@ -427,6 +504,12 @@ export const intlayerCompiledUsage = (
     return renameOptions;
   };
 
+  const dictionaryDirectories = [
+    intlayerConfig.system.dictionariesDir,
+    intlayerConfig.system.dynamicDictionariesDir,
+    intlayerConfig.system.fetchDictionariesDir,
+  ].map(normalizePath);
+
   const {
     ownedKeysBySource,
     analyzedOwners,
@@ -528,6 +611,42 @@ export const intlayerCompiledUsage = (
         ],
         { isVerbose: true }
       );
+    },
+
+    /**
+     * Reads a dictionary the compiler extends once its owners are compiled.
+     * The JSON on disk may predate the extraction (a message file another
+     * module imported first), and the compiler rewrites it meanwhile.
+     */
+    async load(moduleId) {
+      const filePath = normalizePath(moduleId.split('?', 1)[0] ?? '');
+
+      if (
+        !filePath.endsWith('.json') ||
+        !dictionaryDirectories.some((directory) =>
+          filePath.startsWith(`${directory}/`)
+        )
+      ) {
+        return null;
+      }
+
+      let dictionaryKey: unknown;
+      try {
+        dictionaryKey = JSON.parse(await readFile(filePath, 'utf-8')).key;
+      } catch {
+        return null;
+      }
+
+      if (
+        typeof dictionaryKey !== 'string' ||
+        !ownersByDictionaryKey.has(dictionaryKey)
+      ) {
+        return null;
+      }
+
+      await settleCompilerDictionaryUsage(this, pruneContext, dictionaryKey);
+
+      return await readFile(filePath, 'utf-8');
     },
 
     transform: async (compiledCode, moduleId) => {

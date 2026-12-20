@@ -5,7 +5,6 @@ import {
   useGetOrganizations,
   useGetProjects,
   useGetTags,
-  useGetUsers,
 } from '@intlayer/design-system/api';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
@@ -52,5 +51,4 @@ export const useHotDataLoading = () => {
     location: undefined,
   });
   useGetDictionariesKeys();
-  useGetUsers();
 };

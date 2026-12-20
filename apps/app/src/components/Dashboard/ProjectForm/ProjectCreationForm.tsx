@@ -31,7 +31,7 @@ export const ProjectCreationForm: FC<ProjectCreationFormProps> = ({
     });
 
   return (
-    <Form onSubmitSuccess={onSubmitSuccess} form={form}>
+    <Form onSubmitSuccess={onSubmitSuccess} form={form} className="w-full">
       <FormInput
         name="name"
         id="project-name-input"

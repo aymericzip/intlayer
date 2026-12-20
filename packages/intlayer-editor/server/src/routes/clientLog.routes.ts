@@ -6,7 +6,7 @@ import type { Routes } from '@/types/Routes';
 
 const { editor } = getConfiguration();
 
-const getBaseURL = () => `${editor.editorURL}/api/log`;
+const getBaseURL = () => `${editor.url}/api/log`;
 
 export const getClientLogRoutes = () =>
   ({

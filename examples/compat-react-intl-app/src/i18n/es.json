@@ -1,0 +1,10 @@
+{
+  "common.language": "Idioma",
+  "home.title": "React + react-intl",
+  "home.greeting": "Hola {name}, esta página funciona con Intlayer",
+  "home.docs": "Lee la <link>documentación</link>",
+  "home.features.code": "Conserva tu código react-intl",
+  "home.features.compiled": "Mensajes compilados en el build",
+  "home.features.purged": "Claves sin usar eliminadas del bundle",
+  "counter.clicks": "{count, plural, =0 {Haz clic para contar} one {Pulsado # vez} other {Pulsado # veces}}"
+}

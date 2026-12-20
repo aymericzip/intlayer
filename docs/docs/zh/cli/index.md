@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-10-08
+updatedAt: 2026-12-18
 priority: 8
 title: "Intlayer CLI：多语言应用的全部命令"
 description: 了解如何使用 Intlayer CLI 管理您的多语言网站。按照此在线文档中的步骤，在几分钟内设置您的项目。
@@ -18,6 +18,9 @@ slugs:
   - concept
   - cli
 history:
+  - version: 10.0.0
+    date: 2026-12-16
+    changes: "移除 `intlayer-cli`，请通过 `@intlayer/cli` 安装 CLI"
   - version: 9.5.8
     date: 2026-09-23
     changes: "添加 upgrade 命令"
@@ -89,26 +92,26 @@ author: aymericzip
 使用 npm 安装必要的包：
 
 ```bash packageManager="npm"
-npm install intlayer-cli -g
+npm install @intlayer/cli -g
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer-cli -g
+yarn add @intlayer/cli -g
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer-cli -g
+pnpm add @intlayer/cli -g
 ```
 
 ```bash packageManager="bun"
-bun add intlayer-cli -g
+bun add @intlayer/cli -g
 ```
 
 > 如果已经安装了 `intlayer` 包，CLI 将自动安装。您可以跳过此步骤。
 
-## intlayer-cli 包
+## @intlayer/cli 包
 
-`intlayer-cli` 包旨在将您的 [Intlayer 声明](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md)转译为字典。
+`@intlayer/cli` 包旨在将您的 [Intlayer 声明](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md)转译为字典。
 
 - [Intlayer 声明](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md)
 
@@ -185,7 +188,6 @@ Intlayer 接受多种配置文件格式：
 ### 开发工具
 
 - [CLI SDK](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/sdk.md)
-- [Debug Intlayer Command](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/debug.md)
 
 ## 在 `package.json` 中使用 intlayer 命令
 

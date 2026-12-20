@@ -24,10 +24,6 @@ const config: IntlayerConfig = {
     locales,
     requiredLocales: locales,
   },
-  content: {
-    contentDir: ['./client/src', '@intlayer/design-system'],
-    codeDir: ['./client/src', '@intlayer/design-system'],
-  },
   // The published client keeps its dictionaries as they were before the preset
   editor: {
     enabled: false,
@@ -38,7 +34,16 @@ const config: IntlayerConfig = {
   build: {
     minify: false,
     purge: false,
+    codeDir: ['./client/src', '@intlayer/design-system'],
   },
+  content: [
+    {
+      content: '/client/src/**/*.content.*',
+    },
+    {
+      content: '@intlayer/design-system/**/*.content.*',
+    },
+  ],
 };
 
 export default config;

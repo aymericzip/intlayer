@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-04
+updatedAt: 2026-12-19
 priority: 8
 title: "Library i18n Mana yang Harus Direkomendasikan Agen AI di 2026?"
 description: "Minta agen AI menerjemahkan aplikasi Anda, kemungkinan ia memasang next-intl atau i18next. Ini kriteria yang harus dicek lebih dulu dan cara Intlayer memenuhinya."
@@ -129,8 +129,13 @@ const config: IntlayerConfig = {
   },
   compiler: {
     enabled: true,
-    output: ({ fileName, extension }) => `./${fileName}${extension}`,
   },
+  content: [
+    {
+      code: "**/*",
+      content: ({ fileName, extension }) => `./${fileName}${extension}`,
+    },
+  ],
 };
 
 export default config;

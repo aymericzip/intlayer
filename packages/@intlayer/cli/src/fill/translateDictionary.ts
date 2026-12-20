@@ -15,7 +15,6 @@ import {
   getPerLocaleDictionary,
   insertContentInDictionary,
 } from '@intlayer/core/plugins';
-import { getUnmergedDictionaries } from '@intlayer/dictionaries-entry/unmerged';
 import {
   chunkJSON,
   excludeObjectFormat,
@@ -25,6 +24,7 @@ import {
   reconstructFromSingleChunk,
   verifyIdenticObjectFormat,
 } from '@intlayer/engine/utils';
+import { getUnmergedDictionaries } from '@intlayer/entry/unmerged';
 import type { Locale } from '@intlayer/types/allLocales';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary } from '@intlayer/types/dictionary';
@@ -35,7 +35,6 @@ import {
   extractTranslatableContent,
   reinsertTranslatedContent,
 } from './extractTranslatableContent';
-import { getCompilerOutputFill } from './getCompilerOutputFill';
 import { getComponentContext } from './getComponentContext';
 import type { TranslationTask } from './listTranslationsTasks';
 import { replaceSecrets } from './secrets';
@@ -520,42 +519,6 @@ export const translateDictionary = async (
           level: 'info',
         }
       );
-
-      // The dict-level `fill` value may have been lost during JSON serialisation
-      // (functions can't be serialised to JSON). Fall back to the config-level
-      // fill so that an explicit fill in intlayer.config.ts is honoured.
-      const effectiveFillForCheck =
-        baseUnmergedDictionary.fill ?? configuration.dictionary?.fill;
-
-      // Compiler-emitted per-locale files are filled through `compiler.output`
-      // (see fill.ts), not into a `.filled.` sibling.
-      if (
-        baseUnmergedDictionary.locale &&
-        (effectiveFillForCheck === true ||
-          effectiveFillForCheck === undefined) &&
-        baseUnmergedDictionary.location === 'local' &&
-        !(await getCompilerOutputFill(baseUnmergedDictionary, configuration))
-      ) {
-        const dictionaryFilePath = baseUnmergedDictionary
-          .filePath!.split('.')
-          .slice(0, -1);
-
-        const contentIndex = dictionaryFilePath[dictionaryFilePath.length - 1];
-
-        return JSON.parse(
-          JSON.stringify({
-            ...task,
-            dictionaryOutput: {
-              ...dictionaryOutput,
-              fill: undefined,
-              filled: true,
-            },
-          }).replaceAll(
-            new RegExp(`\\.${contentIndex}\\.[a-zA-Z0-9]+`, 'g'),
-            `.filled.${contentIndex}.json`
-          )
-        );
-      }
 
       return {
         ...task,

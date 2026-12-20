@@ -1,0 +1,55 @@
+import { type Dictionary, t } from 'intlayer';
+
+export const inputPasswordContent = {
+  key: 'input-password',
+  content: {
+    showPassword: t({
+      en: 'Show password',
+      ar: 'إظهار كلمة المرور',
+      de: 'Passwort anzeigen',
+      'en-GB': 'Show password',
+      es: 'Mostrar contraseña',
+      fr: 'Afficher le mot de passe',
+      'he-IL': 'הצג סיסמה',
+      hi: 'पासवर्ड दिखाएं',
+      id: 'Tampilkan kata sandi',
+      it: 'Mostra password',
+      ja: 'パスワードを表示',
+      ko: '비밀번호 표시',
+      pl: 'Pokaż hasło',
+      pt: 'Mostrar palavra-passe',
+      ru: 'Показать пароль',
+      tr: 'Şifreyi göster',
+      uk: 'Показати пароль',
+      vi: 'Hiện mật khẩu',
+      zh: '显示密码',
+    }),
+    hidePassword: t({
+      en: 'Hide password',
+      ar: 'إخفاء كلمة المرور',
+      de: 'Passwort verbergen',
+      'en-GB': 'Hide password',
+      es: 'Ocultar contraseña',
+      fr: 'Masquer le mot de passe',
+      'he-IL': 'הסתר סיסמה',
+      hi: 'पासवर्ड छिपाएं',
+      id: 'Sembunyikan kata sandi',
+      it: 'Nascondi password',
+      ja: 'パスワードを非表示',
+      ko: '비밀번호 숨기기',
+      pl: 'Ukryj hasło',
+      pt: 'Ocultar palavra-passe',
+      ru: 'Скрыть пароль',
+      tr: 'Şifreyi gizle',
+      uk: 'Приховати пароль',
+      vi: 'Ẩn mật khẩu',
+      zh: '隐藏密码',
+    }),
+  },
+  title: 'Password input',
+  description:
+    'Accessible labels of the button that reveals or hides the value of a password field.',
+  tags: ['form', 'input'],
+} satisfies Dictionary;
+
+export default inputPasswordContent;

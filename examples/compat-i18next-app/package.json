@@ -1,0 +1,22 @@
+{
+  "name": "compat-i18next-app",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "check": "tsc --noEmit",
+    "dev": "vite",
+    "fill": "intlayer fill",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@intlayer/i18next": "workspace:*",
+    "i18next": "27.2.15",
+    "intlayer": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "7.1.2",
+    "vite": "8.4.4"
+  }
+}

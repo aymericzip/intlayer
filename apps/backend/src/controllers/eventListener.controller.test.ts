@@ -1,0 +1,189 @@
+import { afterEach, describe, expect, it, vi } from 'bun:test';
+import type { FastifyReply, FastifyRequest } from 'fastify';
+import type { FlagAPI } from '@/types/flag.types';
+import {
+  listenChangeSSE,
+  MAX_SSE_CONNECTIONS_PER_PROJECT,
+  type SendDictionaryUpdateArg,
+  sendDictionaryUpdate,
+  sendFlagUpdate,
+} from './eventListener.controller';
+
+vi.mock('@logger', () => ({
+  logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
+}));
+
+const openConnections = new Set<() => void>();
+
+type TestSession = {
+  projectId?: string;
+  environmentId?: string | null;
+  permissions?: string[];
+  roles?: string[];
+};
+
+const createSession = ({
+  projectId = 'project-a',
+  environmentId = null,
+  permissions = ['dictionary:read', 'flag:read'],
+  roles = ['project_user'],
+}: TestSession = {}) => ({
+  user: { id: 'user' },
+  project: { id: projectId, membersIds: ['user'], adminsIds: [] },
+  session: { activeEnvironmentId: environmentId },
+  environment: environmentId ? { isDefault: false } : null,
+  roles,
+  permissions,
+});
+
+/** Opens a stream, and records what it receives. */
+const connect = async (
+  session: ReturnType<typeof createSession> | null = createSession()
+) => {
+  const write = vi.fn();
+  const hijack = vi.fn();
+  const code = vi.fn().mockReturnThis();
+  let close = () => {};
+  const reply = {
+    hijack,
+    code,
+    status: code,
+    send: vi.fn(),
+    getHeaders: () => ({}),
+    raw: { setHeader: vi.fn(), write, flushHeaders: vi.fn() },
+  };
+  const request = {
+    session,
+    raw: {
+      on: (_event: string, listener: () => void) => {
+        close = () => {
+          openConnections.delete(close);
+          listener();
+        };
+        openConnections.add(close);
+      },
+    },
+  };
+
+  await listenChangeSSE(
+    request as unknown as FastifyRequest,
+    reply as unknown as FastifyReply
+  );
+
+  return {
+    isOpen: hijack.mock.calls.length > 0,
+    status: code.mock.calls[0]?.[0] as number | undefined,
+    close: () => close(),
+    getMessages: async () => {
+      // Events are sent on the next tick
+      await new Promise((resolve) => setImmediate(resolve));
+
+      return write.mock.calls
+        .map(([chunk]) => String(chunk))
+        .filter((chunk) => chunk.startsWith('data: '))
+        .flatMap((chunk) => JSON.parse(chunk.slice('data: '.length)));
+    },
+  };
+};
+
+const createChange = (
+  key: string,
+  projectId?: string,
+  environmentId?: string
+): SendDictionaryUpdateArg =>
+  ({
+    dictionary: {
+      key,
+      ...(projectId && { projectIds: [projectId] }),
+      environmentId,
+    },
+    status: 'UPDATED',
+  }) as unknown as SendDictionaryUpdateArg;
+
+afterEach(() => {
+  for (const close of openConnections) close();
+});
+
+describe('listenChangeSSE', () => {
+  it('refuses a request without session', async () => {
+    const connection = await connect(null);
+
+    expect(connection).toMatchObject({ isOpen: false, status: 401 });
+
+    sendDictionaryUpdate([createChange('home')]);
+    expect(await connection.getMessages()).toEqual([]);
+  });
+
+  it('refuses a session that can read neither dictionaries nor flags', async () => {
+    const connection = await connect(createSession({ permissions: [] }));
+
+    expect(connection.isOpen).toBe(false);
+  });
+
+  it('limits the connections per project, and frees closed ones', async () => {
+    const connections = await Promise.all(
+      Array.from({ length: MAX_SSE_CONNECTIONS_PER_PROJECT }, () => connect())
+    );
+
+    expect(await connect()).toMatchObject({ isOpen: false, status: 429 });
+    expect(
+      (await connect(createSession({ projectId: 'project-b' }))).isOpen
+    ).toBe(true);
+
+    connections[0]?.close();
+    expect((await connect()).isOpen).toBe(true);
+  });
+});
+
+describe('sendDictionaryUpdate', () => {
+  it('sends each project its own dictionaries only', async () => {
+    const projectA = await connect();
+    const projectB = await connect(createSession({ projectId: 'project-b' }));
+
+    sendDictionaryUpdate([
+      createChange('a', 'project-a'),
+      createChange('b', 'project-b'),
+      createChange('without-project'),
+    ]);
+
+    expect(await projectA.getMessages()).toMatchObject([
+      { data: { key: 'a' } },
+    ]);
+    expect(await projectB.getMessages()).toMatchObject([
+      { data: { key: 'b' } },
+    ]);
+  });
+
+  it('keeps the changes of an environment inside it', async () => {
+    const production = await connect();
+    const staging = await connect(createSession({ environmentId: 'staging' }));
+
+    sendDictionaryUpdate([
+      createChange('live', 'project-a'),
+      createChange('draft', 'project-a', 'staging'),
+    ]);
+
+    expect(await production.getMessages()).toMatchObject([
+      { data: { key: 'live' } },
+    ]);
+    expect(await staging.getMessages()).toMatchObject([
+      { data: { key: 'draft' } },
+    ]);
+  });
+
+  it('sends only what the session may read', async () => {
+    const flagReader = await connect(
+      createSession({ permissions: ['flag:read'] })
+    );
+
+    sendDictionaryUpdate([createChange('home', 'project-a')]);
+    sendFlagUpdate({
+      flags: [{ key: 'beta', projectId: 'project-a' } as unknown as FlagAPI],
+      status: 'UPDATED',
+    });
+
+    expect(await flagReader.getMessages()).toMatchObject([
+      { object: 'FLAG', data: { key: 'beta' } },
+    ]);
+  });
+});

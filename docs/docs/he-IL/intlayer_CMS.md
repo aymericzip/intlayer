@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-11-03
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer CMS: החצנת התוכן הרב-לשוני שלכם"
 description: החצינו את התוכן שלכם ל-Intlayer CMS כדי להאציל את ניהול התוכן לצוות שלכם.
@@ -91,6 +91,36 @@ Intlayer מבדיל בין מילונים 'מקומיים' (local) ל'מרוחק
 
 - [בינאום Vite + React, מדריך מלא לתרגום האפליקציה שלכם](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_vite+react.md)
 
+## התקנת חבילות העורך והאנליטיקס
+
+כדי שה-CMS יעבוד במלואו, האפליקציה שלכם צריכה שתי חבילות:
+
+- **`@intlayer/editor`** מאפשרת ל-CMS לפתוח את האפליקציה שלכם בעורך הוויזואלי שלו, כך שתוכלו לערוך את התוכן ישירות בדפים שלכם.
+- **`@intlayer/analytics`** מתעדת איזה תוכן ואיזה וריאנט המבקרים שלכם רואים. הנתונים מזינים את דוחות הקהל ואת בדיקות ה-A/B של ה-CMS.
+
+שתיהן תלויות אופציונליות של חבילות הפריימוורק (`react-intlayer`, `vue-intlayer`…), ולכן לרוב הן כבר מותקנות. התקינו אותן במפורש אם מנהל החבילות שלכם מדלג על תלויות אופציונליות (למשל `npm install --omit=optional`):
+
+```bash packageManager="npm"
+npm install @intlayer/editor @intlayer/analytics
+```
+
+```bash packageManager="yarn"
+yarn add @intlayer/editor @intlayer/analytics
+```
+
+```bash packageManager="pnpm"
+pnpm add @intlayer/editor @intlayer/analytics
+```
+
+```bash packageManager="bun"
+bun add @intlayer/editor @intlayer/analytics
+```
+
+לאחר מכן הגדירו את `editor.enabled` ל-`true` בתצורה שלכם, כפי שמוצג למטה. האנליטיקס מתחילה לפעול מעצמה ברגע שהחבילה מותקנת ו-`auth.clientId` מוגדר.
+
+- [Intlayer Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/analytics.md)
+- [בדיקות A/B](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/ab_testing.md)
+
 ## הגדרות (Configuration)
 
 הריצו את הפקודה הבאה כדי להתחבר ל-Intlayer CMS:
@@ -120,7 +150,7 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   // ... הגדרות תצורה נוספות
-  editor: {
+  auth: {
     /**
      * שדה חובה
      *
@@ -140,7 +170,17 @@ const config: IntlayerConfig = {
      */
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
-
+  },
+  editor: {
+    /**
+     * נדרש כדי לערוך את האפליקציה שלכם מה-CMS
+     *
+     * מאפשר לעורך הוויזואלי של ה-CMS לתקשר עם האפליקציה שלכם.
+     * ברירת מחדל: `false`.
+     */
+    enabled: true,
+  },
+  cms: {
     /**
      * אופציונלי
      *
@@ -149,7 +189,7 @@ const config: IntlayerConfig = {
      * כתובת ה-URL של ה-CMS של Intlayer.
      * כברירת מחדל, מוגדר ל-https://intlayer.org
      */
-    cmsURL: process.env.INTLAYER_CMS_URL,
+    url: process.env.INTLAYER_CMS_URL,
 
     /**
      * אופציונלי
@@ -309,9 +349,11 @@ export const cmsAuthenticator = createIntlayerCMS();
 import { createIntlayerCMS } from "@intlayer/api";
 
 export const cmsAuthenticator = createIntlayerCMS({
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+  },
+  cms: {
     // אופציונלי, עבור backends באירוח עצמי:
     // backendURL: process.env.INTLAYER_BACKEND_URL,
   },
@@ -435,11 +477,12 @@ curl -fsSL https://intlayer.org/install.sh | sh
 אם אתם נתקלים בבעיות כלשהן עם ה-CMS, בדקו את הנקודות הבאות:
 
 - האפליקציה פועלת.
-- הגדרות ה-[`editor`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md#editor-configuration) מוגדרות כהלכה בקובץ ההגדרות של Intlayer שלכם.
+- הגדרות ה-[`auth`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md#auth-configuration) מוגדרות כהלכה בקובץ ההגדרות של Intlayer שלכם.
   - שדות חובה:
-    - כתובת ה-URL של האפליקציה צריכה להתאים לזו שהגדרתם בתצורת העורך (`applicationURL`).
+    - כתובת ה-URL של האפליקציה צריכה להתאים לזו שהגדרתם בתצורה (`auth.applicationURL`).
     - כתובת ה-URL של ה-CMS
 - ודאו שתצורת הפרויקט הועלתה אל ה-CMS של Intlayer.
+- החבילה `@intlayer/editor` מותקנת באפליקציה שלכם ו-`editor.enabled` מוגדר ל-`true`.
 - העורך הוויזואלי משתמש ב-iframe כדי להציג את האתר שלכם. ודאו שמדיניות אבטחת התוכן (CSP) של האתר שלכם מאפשרת את כתובת ה-CMS תחת `frame-ancestors` ('https://app.intlayer.org' כברירת מחדל). בדקו את קונסולת העורך עבור שגיאות כלשהן.
 
 ## שאלות נפוצות

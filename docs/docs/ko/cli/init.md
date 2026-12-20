@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-09
+updatedAt: 2026-12-19
 priority: 5
 title: "intlayer init: 프로젝트에 Intlayer 설정"
 description: "intlayer init을 실행해 기존 프로젝트에 Intlayer를 추가하세요. 프레임워크나 현재 i18n 라이브러리를 감지하고, 패키지를 설치하고, 설정을 작성하고, 번들러를 연결합니다."
@@ -15,6 +15,18 @@ slugs:
   - cli
   - init
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "`compiler.output`과 sync 플러그인 대신 콘텐츠 규칙 작성"
+  - version: 9.12.1
+    date: 2026-12-18
+    changes: "init editor 추가"
+  - version: 9.12.1
+    date: 2026-12-14
+    changes: "init database 추가"
+  - version: 9.12.1
+    date: 2026-12-13
+    changes: "init analytics 추가"
   - version: 9.11.0
     date: 2026-12-09
     changes: "프레임워크 설정, i18n 라이브러리 감지, 대화형 질문, init repository 문서화"
@@ -56,7 +68,7 @@ bunx intlayer init
 
 `intlayer init`은 기존 프로젝트에 Intlayer를 추가합니다. 프레임워크, 패키지 매니저, 이미 사용 중인 i18n 라이브러리를 감지한 다음 패키지를 설치하고 설정을 대신 작성합니다. 완료되면 프레임워크 가이드를 따라 콘텐츠를 선언하세요.
 
-그 외의 모든 것(AI 번역, CI 워크플로, 에이전트 skills, MCP 서버, 에디터 도구, CMS, 인프라)은 선택 사항입니다. [`--interactive` 체크리스트](#인터랙티브-모드)에서 선택하거나 [전용 하위 명령](#단계별로-설정하기)을 실행하세요.
+그 외의 모든 것(AI 번역, CI 워크플로, 에이전트 skills, MCP 서버, 에디터 도구, CMS, 비주얼 에디터, 애널리틱스, 데이터베이스, 인프라)은 선택 사항입니다. [`--interactive` 체크리스트](#인터랙티브-모드)에서 선택하거나 [전용 하위 명령](#단계별로-설정하기)을 실행하세요.
 
 ## 목차
 
@@ -96,9 +108,9 @@ bunx intlayer init
 
 프로젝트가 이미 i18n 라이브러리(i18next, react-i18next, next-intl, next-i18next, vue-i18n, `@nuxtjs/i18n`, react-intl, Lingui, svelte-i18n, ngx-translate, …)를 사용 중이면, `init`은 대신 그 뒤에 Intlayer를 연결합니다.
 
-- 해당하는 `@intlayer/*` 호환 어댑터와 `syncJSON`(또는 `syncPO`) 플러그인을 설치합니다
+- 해당 `@intlayer/*` 호환 어댑터를 설치합니다
 - bundle에서 어댑터가 원래 라이브러리를 대신하므로, 원래 라이브러리를 `devDependencies`로 옮깁니다
-- 찾은 로케일과 메시지 파일을 가리키는 동기화 플러그인으로 `intlayer.config.ts`를 생성합니다
+- 찾은 로케일과, 메시지 파일을 가리키는 [콘텐츠 규칙](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)(예: `{ format: 'next-intl' }`)으로 `intlayer.config.ts`를 생성합니다
 - 어댑터 플러그인을 `vite.config.ts`, `next.config.ts` 또는 `nuxt.config.ts`에 추가합니다
 - 라우트, 프로바이더, 레이아웃은 그대로 둡니다
 
@@ -112,11 +124,11 @@ npx intlayer init --interactive
 
 `--interactive`(`-i`)를 사용하면 무엇을 설정할지 선택할 수 있습니다.
 
-1. **설정 단계 체크리스트**. Chrome 확장 프로그램과 인프라를 제외하고 모두 미리 선택되어 있습니다(lint와 Prettier는 프로젝트가 이미 사용하는 경우에만).
+1. **설정 단계 체크리스트**. Chrome 확장 프로그램, 비주얼 에디터, 애널리틱스, 데이터베이스, 인프라를 제외하고 모두 미리 선택되어 있습니다(lint와 Prettier는 프로젝트가 이미 사용하는 경우에만).
    - **Codebase**: 패키지, 프로젝트 설정, AI 번역, GitHub Actions 워크플로
    - **DevTools**: VS Code 확장 프로그램, lint 규칙, Prettier 플러그인, Chrome 확장 프로그램
    - **코딩 어시스턴트**: AI skills, MCP 서버, 에디터 LSP
-   - **CMS**: CMS 로그인, git 저장소, 인프라(데스크톱 앱 또는 셀프 호스팅)
+   - **CMS**: CMS 로그인, 로컬 비주얼 에디터, 애널리틱스, 데이터베이스, git 저장소, 인프라(데스크톱 앱 또는 셀프 호스팅)
 2. 웹 앱의 **로케일 라우팅**(`--routing`과 동일).
 3. **콘텐츠 선언 방식**(`--content`와 동일): 구성, 형식, 그리고 JSON 카탈로그의 경우 메시지 문법.
 
@@ -135,12 +147,12 @@ npx intlayer init --interactive
   - `search-params`: `/about?locale=fr`
   - `none`: proxy도 로케일 세그먼트도 없음, 로케일을 직접 관리
 - `--content <layout>`: 콘텐츠를 선언하는 방식:
-  - `multilingual`: 컴포넌트 옆의 `{fileName}.content.{ts,json}`, 모든 로케일을 한 파일에(`compiler.output` 설정)
-  - `per-locale`: 컴포넌트 옆의 `{fileName}.{locale}.content.{ts,json}`(`compiler.output`과 `dictionary.locale` 설정)
-  - `centralized`: 로케일마다 하나의 `/locales/{locale}.{json,po}` 카탈로그(`syncJSON` / `syncPO` 플러그인 추가)
-  - `namespaces`: `/locales/{locale}/{namespace}.{json,po}` 카탈로그(`syncJSON` / `syncPO` 플러그인 추가)
+  - `multilingual`: 컴포넌트 옆에 `{fileName}.content.{ts,json}`, 모든 로케일을 한 파일에(`ts`의 기본값, `json`은 콘텐츠 규칙)
+  - `per-locale`: 컴포넌트 옆에 `{fileName}.{locale}.content.{ts,json}`(콘텐츠 규칙 추가)
+  - `centralized`: 로케일마다 `/locales/{locale}.{json,po}` 파일 하나(콘텐츠 규칙 추가)
+  - `namespaces`: `/locales/{locale}/{namespace}.{json,po}` 파일(콘텐츠 규칙 추가)
 - `--content-format <format>`: `--content`와 함께 사용. `multilingual` / `per-locale`에는 `ts` 또는 `json`, `centralized` / `namespaces`에는 `json` 또는 `po`. 기본값은 앞의 것입니다.
-- `--message-format <format>`: JSON으로 `--content centralized` 또는 `namespaces`와 함께 사용. 카탈로그의 메시지 문법: `icu`(기본값), `i18next`, `vue-i18n` 또는 `intlayer`.
+- `--message-format <format>`: JSON에서 `--content centralized` 또는 `namespaces`와 함께 사용. 파일의 메시지 구문으로, 규칙의 `format`에 기록됩니다: `icu`(기본값), `i18next`, `vue-i18n`, `intlayer`.
 - `--no-gitignore`: `.intlayer`를 `.gitignore`에 추가하지 않습니다.
 - `--no-framework-setup`: 패키지만 설치합니다.
 - `--no-eslint`: Intlayer lint 규칙을 활성화하지 않습니다.
@@ -151,22 +163,25 @@ npx intlayer init --interactive
 
 `--interactive` 체크리스트의 각 단계에는 전용 하위 명령이 있습니다. 값을 플래그로 넘기면 아무것도 묻지 않으므로 AI 에이전트나 CI 작업에서 실행할 수 있습니다.
 
-| 명령                                                                           | 설정 내용                                                                      |
-| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
-| `intlayer init packages`                                                       | 누락된 Intlayer 패키지를 설치하고 오래된 패키지를 업데이트합니다               |
-| `intlayer init project [--routing <routing>] [--content <layout>]`             | 설정 파일, TypeScript, `.gitignore`, [프레임워크 설정](#프레임워크-설정)       |
-| `intlayer init ai [--provider <provider>] [--model <model>] [--api-key <key>]` | AI 제공자의 SDK를 설치하고, 모델 목록을 표시하고, API 키를 `.env`에 저장합니다 |
-| `intlayer init github-actions`                                                 | `fill` 및 `test` GitHub Actions 워크플로                                       |
-| `intlayer init vscode-extension`                                               | `.vscode/extensions.json`에서 Intlayer 확장 프로그램을 추천합니다              |
-| `intlayer init lsp`                                                            | `.vscode/settings.json`의 Intlayer 언어 서버                                   |
-| `intlayer init eslint`                                                         | Intlayer lint 규칙(ESLint / oxlint), 프로젝트가 이미 lint하는 경우             |
-| `intlayer init prettier`                                                       | Intlayer Prettier 플러그인, 프로젝트가 이미 Prettier로 포맷하는 경우           |
-| `intlayer init skills [--platform <platform>] [--skills <skills…>]`            | AI 에이전트용 skills 형태의 Intlayer 문서                                      |
-| `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]`          | Intlayer MCP 서버                                                              |
-| `intlayer init extension [--browser <chrome/firefox>]`                         | Intlayer 브라우저 확장 프로그램의 스토어 페이지를 엽니다                       |
-| `intlayer init cms`                                                            | 브라우저를 통해 Intlayer CMS에 로그인하고 자격 증명을 `.env`에 저장합니다      |
-| `intlayer init repository`                                                     | 브라우저를 통해 git 저장소를 CMS 프로젝트에 연결하고 빌드 설정을 지정합니다    |
-| `intlayer init infra --mode <desktop/docker/compose>`                          | 데스크톱 앱 또는 셀프 호스팅 스택                                              |
+| 명령                                                                           | 설정 내용                                                                                |
+| ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
+| `intlayer init packages`                                                       | 누락된 Intlayer 패키지를 설치하고 오래된 패키지를 업데이트합니다                         |
+| `intlayer init project [--routing <routing>] [--content <layout>]`             | 설정 파일, TypeScript, `.gitignore`, [프레임워크 설정](#프레임워크-설정)                 |
+| `intlayer init ai [--provider <provider>] [--model <model>] [--api-key <key>]` | AI 제공자의 SDK를 설치하고, 모델 목록을 표시하고, API 키를 `.env`에 저장합니다           |
+| `intlayer init github-actions`                                                 | `fill` 및 `test` GitHub Actions 워크플로                                                 |
+| `intlayer init vscode-extension`                                               | `.vscode/extensions.json`에서 Intlayer 확장 프로그램을 추천합니다                        |
+| `intlayer init lsp`                                                            | `.vscode/settings.json`의 Intlayer 언어 서버                                             |
+| `intlayer init eslint`                                                         | Intlayer lint 규칙(ESLint / oxlint), 프로젝트가 이미 lint하는 경우                       |
+| `intlayer init prettier`                                                       | Intlayer Prettier 플러그인, 프로젝트가 이미 Prettier로 포맷하는 경우                     |
+| `intlayer init skills [--platform <platform>] [--skills <skills…>]`            | AI 에이전트용 skills 형태의 Intlayer 문서                                                |
+| `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]`          | Intlayer MCP 서버                                                                        |
+| `intlayer init extension [--browser <chrome/firefox>]`                         | Intlayer 브라우저 확장 프로그램의 스토어 페이지를 엽니다                                 |
+| `intlayer init cms`                                                            | 브라우저를 통해 Intlayer CMS에 로그인하고 자격 증명을 `.env`에 저장합니다                |
+| `intlayer init editor`                                                         | `intlayer-editor`를 개발 의존성으로 설치하고 구성에서 에디터를 활성화합니다              |
+| `intlayer init analytics`                                                      | `@intlayer/analytics`를 설치해 어떤 콘텐츠가 표시되는지 추적하고 A/B 테스트를 실행합니다 |
+| `intlayer init database`                                                       | `@intlayer/db`와 `zod`를 설치해 앱 데이터를 다국어 테이블에 저장할 수 있도록 합니다      |
+| `intlayer init repository`                                                     | 브라우저를 통해 git 저장소를 CMS 프로젝트에 연결하고 빌드 설정을 지정합니다              |
+| `intlayer init infra --mode <desktop/docker/compose>`                          | 데스크톱 앱 또는 셀프 호스팅 스택                                                        |
 
 ### AI 에이전트나 CI 작업에서
 

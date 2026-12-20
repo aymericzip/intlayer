@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 import { join } from 'node:path';
 
 /** Packages providing the `intlayer` binary, in resolution order. */
-const INTLAYER_CLI_PACKAGES = ['intlayer', 'intlayer-cli'] as const;
+const INTLAYER_CLI_PACKAGES = ['intlayer', '@intlayer/cli'] as const;
 
 /**
  * Version of the `intlayer` CLI installed for a project (resolved like Node

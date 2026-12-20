@@ -32,7 +32,7 @@ const walkPath = (content: unknown, path: string): unknown => {
  *
  * Resolves a `nest()` reference from the dictionaries the compiler attached to
  * the consuming dictionary (`props.nestedDictionaries`) instead of looking the
- * key up in the global registry exposed by `@intlayer/dictionaries-entry`.
+ * key up in the global registry exposed by `@intlayer/entry`.
  *
  * That is what lets the build optimization erase the registry entirely: this
  * module never imports `getIntlayer`, so no dictionary reaches the bundle

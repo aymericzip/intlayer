@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-10-08
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer 可视化编辑器：就地编辑内容"
 description: 发现如何使用 Intlayer 编辑器来管理您的多语言网站。按照本在线文档中的步骤，在几分钟内设置您的项目。
@@ -18,6 +18,9 @@ slugs:
   - editor
 youtubeVideo: https://www.youtube.com/watch?v=UDDTnirwi_4
 history:
+  - version: 9.12.1
+    date: 2026-12-18
+    changes: "新增 init editor"
   - version: 5.5.10
     date: 2025-06-29
     changes: "初始化历史"
@@ -76,7 +79,9 @@ Intlayer 可视化编辑器是一种工具，允许您在本地字典的可视�
 
 ## 安装
 
-在您的项目中配置好 Intlayer 后，只需将 `intlayer-editor` 安装为开发依赖项：
+在您的项目中配置好 Intlayer 后，运行 `npx intlayer init editor` 以安装 `intlayer-editor` 并在配置中启用编辑器。
+
+或者手动将 `intlayer-editor` 安装为开发依赖项：
 
 ```bash packageManager="npm"
 npm install intlayer-editor --save-dev
@@ -113,7 +118,7 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   // ... 其他配置设置
-  editor: {
+  auth: {
     /**
      * 必需
      * 应用程序的 URL。
@@ -121,6 +126,8 @@ const config: IntlayerConfig = {
      * 示例：'http://localhost:3000'
      */
     applicationURL: process.env.INTLAYER_APPLICATION_URL,
+  },
+  editor: {
     /**
      * 可选
      * 默认值为 `true`。如果为 `false`，编辑器将处于非活动状态且无法访问。
@@ -138,7 +145,7 @@ const config: IntlayerConfig = {
      * 默认值为 "http://localhost:8000"
      * 编辑器服务器的 URL。
      */
-    editorURL: process.env.INTLAYER_EDITOR_URL,
+    url: process.env.INTLAYER_EDITOR_URL,
   },
 };
 
@@ -165,7 +172,7 @@ export default config;
    pnpm intlayer-editor start
    ```
 
-   > **请注意，您应该并行运行您的应用程序。** 应用程序 URL 应与您在编辑器配置中设置的 URL (`applicationURL`) 匹配。
+   > **请注意，您应该并行运行您的应用程序。** 应用程序 URL 应与您在配置中设置的 URL (`auth.applicationURL`) 匹配。
 
 > **注意该命令由 `intlayer` 包重新导出。你可以改用 `npx intlayer editor start`。**
 
@@ -219,7 +226,7 @@ pnpm intlayer-editor start -e development
 
 - [`editor`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md#editor-configuration) 配置是否正确设置在您的 Intlayer 配置文件中。
   - 必需字段：
-    - 应用程序 URL 应与您在编辑器配置中设置的 URL (`applicationURL`) 匹配。
+    - 应用程序 URL 应与您在配置中设置的 URL (`auth.applicationURL`) 匹配。
 
 - 可视化编辑器使用 iframe 来显示您的网站。请确保您网站的内容安全策略（CSP）允许将 CMS URL 作为 `frame-ancestors`（默认值为 `http://localhost:8000`）。如有错误，请检查编辑器控制台。
 
@@ -300,7 +307,9 @@ pnpm intlayer-editor start -e development
 </Question>
 <Question title="编辑器显示空白页或拒绝加载我的网站，我应该检查什么？">
 
-编辑器通过 iframe 展示您的应用程序，因此您的内容安全策略 (CSP) 必须将编辑器的来源允许为 `frame-ancestors`（默认为 `http://localhost:8000`）。同时请确认编辑器配置中的 `applicationURL` 与您应用的实际服务地址完全一致。编辑器控制台会详细报告这两类错误。
+编辑器通过 iframe 展示您的应用程序，因此您的内容安全策略 (CSP) 必须将编辑器的来源允许为 `frame-ancestors`（默认为 `http://localhost:8000`）。同时请确认配置中的 `auth.applicationURL` 与您应用的实际服务地址完全一致。编辑器控制台会详细报告这两类错误。
+
+您的应用程序还需要 `@intlayer/editor` 包才能与编辑器通信。它是各框架包（`react-intlayer`、`vue-intlayer` 等）的可选依赖项，默认会安装。如果您在安装时排除了可选依赖项（例如 `npm install --omit=optional`），请自行添加：`npm install @intlayer/editor`。
 
 </Question>
 <Question title="我可以在生产环境中使用可视化编辑器吗？">

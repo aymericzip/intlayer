@@ -17,6 +17,11 @@ declare module 'intlayer' {
     test: {};
   }
 
+  // Left empty so the database types exercise their untyped fallback.
+  interface __DatabaseRegistry {}
+
+  interface __DatabaseFunctionsRegistry {}
+
   interface __EditorRegistry {
     enabled: false;
   }
@@ -24,4 +29,7 @@ declare module 'intlayer' {
   // Left empty so the `Resolved*` routing types exercise their fallback
   // branches, the way an ungenerated project sees them.
   interface __RoutingRegistry {}
+
+  // Left empty so the flag types exercise their untyped fallback.
+  interface __FlagRegistry {}
 }

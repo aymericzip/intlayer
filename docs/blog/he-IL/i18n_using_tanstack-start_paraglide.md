@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-11-03
+updatedAt: 2026-12-19
 priority: 9
 title: "TanStack Start i18n עם Paraglide JS: מדריך הגדרה לשנת 2026"
 description: "תרגמו את אפליקציית ה-TanStack Start שלכם עם Paraglide JS: אסטרטגיית URL, שכתוב נתב (router rewrite), SSR middleware, hreflang, sitemap ו-robots.txt, כולל נתוני ביצועים (benchmark)."
@@ -858,7 +858,7 @@ export const sendWelcomeEmail = createServerFn({ method: "POST" })
 Paraglide מרנדרת תרגומים, אך היא אינה מסייעת ב**הפקתם**. Intlayer היא **חינמית** ובעלת **קוד פתוח**, וכלי העבודה שלה מועילים גם בפרויקט Paraglide:
 
 - **תרגום באמצעות בינה מלאכותית (AI)** תוך שימוש במפתח API ובספק לבחירתכם. ראו [מילוי אוטומטי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/autoFill.md) ואת ה-[CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/index.md).
-- **שמירה על קובצי ה-JSON שלכם** כמקור האמת בעזרת [תוסף סנכרון JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-json.md).
+- **שמרו את קבצי ה-JSON שלכם** כמקור האמת באמצעות [כללי תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md).
 - **בדיקת תרגומים חסרים** ב-CI. ראו [בדיקת תרגומים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/testing.md).
 - **סריקת האתר הפעיל שלכם** לזיהוי תגיות `hreflang` חסרות, קישורי canonical שגויים וזליגות שפה באמצעות [פקודת scan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/scan.md).
 
@@ -903,9 +903,9 @@ Paraglide מרנדרת תרגומים, אך היא אינה מסייעת ב**ה�
 </Question>
 <Question title="האם ניתן להגר מ-Paraglide ל-Intlayer?">
 
-כן. שתי הספריות מבוססות קומפיילר, כך שהמודל המחשבתי קרוב מאוד. שמרו את קובצי ה-JSON שלכם בעזרת [תוסף סנכרון JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-json.md), ולאחר מכן החליפו קריאות `m.key()` ב-`useIntlayer`, דף אחר דף. ראו את [מדריך TanStack Start עם Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_tanstack.md).
+כן. שניהם מבוססי compiler, כך שהמודל המנטלי דומה. שמרו את קבצי ה-JSON באמצעות [כללי תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md), ואז החליפו את קריאות `m.key()` ב-`useIntlayer` עמוד אחר עמוד. ראו את [מדריך Intlayer ל-TanStack Start](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_tanstack.md).
 
-- [תוסף סנכרון JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-json.md)
+- [כללי תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md)
 - [מדריך TanStack Start עם Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_tanstack.md)
 
 </Question>

@@ -12,11 +12,6 @@ import {
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import {
-  NumberItemsSelector,
-  Pagination,
-  ShowingResultsNumberItems,
-} from '@intlayer/design-system/pagination';
-import {
   Website_Blog_Path,
   Website_Origin,
 } from '@intlayer/design-system/routes';
@@ -24,16 +19,23 @@ import { Tag, type TagColor } from '@intlayer/design-system/tag';
 import { TextArea } from '@intlayer/design-system/text-area';
 import {
   Check,
-  EyeOff,
   ExternalLink,
+  EyeOff,
   Heart,
+  MessageSquare,
   MessageSquareReply,
   Trash2,
   X,
 } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
+import { useDate } from 'react-intlayer/format';
+import { ConfirmModal } from '#components/ConfirmModal/ConfirmModal';
+import { EmptyState } from '#components/EmptyState/EmptyState';
+import { FilterPills } from '#components/Filters/FilterPills';
 import { Link } from '#components/Link/Link';
+import { ListPagination } from '#components/ListPagination/ListPagination';
+import { PageError } from '#components/PageStates/PageStates';
 import { useSearchParamState } from '#hooks/useSearchParamState';
 
 /** Status tabs, in display order (`all` lists every comment). */
@@ -70,6 +72,7 @@ const BlogCommentCard: FC<BlogCommentCardProps> = ({
   comment,
   onFilterByPost,
 }) => {
+  const formatDate = useDate();
   const {
     statusFilters,
     inReplyTo,
@@ -148,7 +151,7 @@ const BlogCommentCard: FC<BlogCommentCardProps> = ({
             <span className="tabular-nums">{comment.likeCount}</span>
           </span>
           <time dateTime={comment.createdAt}>
-            {new Date(comment.createdAt).toLocaleString()}
+            {formatDate(comment.createdAt, 'short')}
           </time>
         </div>
       </div>
@@ -234,42 +237,30 @@ const BlogCommentCard: FC<BlogCommentCardProps> = ({
           </Button>
         )}
         <div className="ms-auto flex items-center gap-2">
-          {isConfirmingDelete ? (
-            <>
-              <Button
-                label={actions.confirmDelete.value}
-                variant="outline"
-                color="error"
-                size="sm"
-                Icon={Trash2}
-                isLoading={isDeleting}
-                onClick={() => deleteComment(comment.id)}
-              >
-                {actions.confirmDelete}
-              </Button>
-              <Button
-                label={actions.cancel.value}
-                variant="hoverable"
-                color="text"
-                size="sm"
-                Icon={X}
-                onClick={() => setIsConfirmingDelete(false)}
-              >
-                {actions.cancel}
-              </Button>
-            </>
-          ) : (
-            <Button
-              label={actions.delete.value}
-              variant="hoverable"
-              color="error"
-              size="sm"
-              Icon={Trash2}
-              onClick={() => setIsConfirmingDelete(true)}
-            >
-              {actions.delete}
-            </Button>
-          )}
+          <Button
+            label={actions.delete.value}
+            variant="hoverable"
+            color="error"
+            size="sm"
+            Icon={Trash2}
+            onClick={() => setIsConfirmingDelete(true)}
+          >
+            {actions.delete}
+          </Button>
+          <ConfirmModal
+            isOpen={isConfirmingDelete}
+            onClose={() => setIsConfirmingDelete(false)}
+            onConfirm={() =>
+              deleteComment(comment.id, {
+                onSettled: () => setIsConfirmingDelete(false),
+              })
+            }
+            title={actions.delete}
+            description={comment.content}
+            confirmLabel={actions.confirmDelete.value}
+            isDestructive
+            isLoading={isDeleting}
+          />
         </div>
       </div>
 
@@ -354,14 +345,9 @@ export const BlogCommentsAdminPageContent: FC = () => {
     | undefined;
   const comments = commentsResponse?.data ?? [];
 
-  if (commentsQuery.error) {
+  if (commentsQuery.isError) {
     return (
-      <p className="p-6 text-error">
-        {loadingError}:{' '}
-        {commentsQuery.error instanceof Error
-          ? commentsQuery.error.message
-          : String(commentsQuery.error)}
-      </p>
+      <PageError title={loadingError} onRetry={() => commentsQuery.refetch()} />
     );
   }
 
@@ -373,23 +359,14 @@ export const BlogCommentsAdminPageContent: FC = () => {
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-2">
-          {STATUS_FILTERS.map((statusKey) => (
-            <Button
-              key={statusKey}
-              label={statusFilters[statusKey].value}
-              variant="outline"
-              color="text"
-              size="sm"
-              roundedSize="full"
-              isActive={statusKey === statusFilter}
-              className="aria-[current=page]:bg-current/15"
-              onClick={() => setParams({ status: statusKey, page: 1 })}
-            >
-              {statusFilters[statusKey]}
-            </Button>
-          ))}
-        </div>
+        <FilterPills
+          options={STATUS_FILTERS.map((value) => ({
+            value,
+            label: statusFilters[value],
+          }))}
+          selected={statusFilter}
+          onSelect={(status) => setParams({ status, page: 1 })}
+        />
 
         {blogSlug && (
           <Button
@@ -406,7 +383,7 @@ export const BlogCommentsAdminPageContent: FC = () => {
       </div>
 
       {comments.length === 0 && !commentsQuery.isFetching ? (
-        <p className="py-12 text-center text-neutral">{noComments}</p>
+        <EmptyState Icon={MessageSquare} title={noComments} />
       ) : (
         <ul className="flex flex-col gap-3">
           {comments.map((comment) => (
@@ -422,26 +399,15 @@ export const BlogCommentsAdminPageContent: FC = () => {
         </ul>
       )}
 
-      <div className="flex w-full flex-row items-end justify-between gap-4 pt-4">
-        <div className="flex flex-col gap-4">
-          <ShowingResultsNumberItems
-            currentPage={params.page}
-            pageSize={params.pageSize}
-            totalItems={commentsResponse?.total_items ?? 0}
-          />
-          <NumberItemsSelector
-            value={params.pageSize.toString()}
-            onValueChange={(pageSize) =>
-              setParams({ pageSize: Number(pageSize), page: 1 })
-            }
-          />
-        </div>
-        <Pagination
-          currentPage={params.page}
-          totalPages={commentsResponse?.total_pages ?? 1}
-          onPageChange={(page) => setParam('page', page)}
-        />
-      </div>
+      <ListPagination
+        page={params.page}
+        pageSize={params.pageSize}
+        totalItems={commentsResponse?.total_items ?? 0}
+        totalPages={commentsResponse?.total_pages ?? 1}
+        onPageChange={(page) => setParam('page', page)}
+        onPageSizeChange={(pageSize) => setParams({ pageSize, page: 1 })}
+        className="pt-4"
+      />
     </div>
   );
 };

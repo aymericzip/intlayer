@@ -129,7 +129,7 @@ export const FocusPane: FC<FocusPaneProps> = ({
       <div className="min-h-0 flex-1 overflow-y-auto p-3">
         {focusedCell && (
           <TextEditor
-            key={row.id}
+            key={`${dictionary.localId}:${row.id}`}
             dictionary={dictionary}
             section={section}
             keyPath={keyPath}

@@ -41,6 +41,9 @@
       "config": [
         "./dist/types/config.d.ts"
       ],
+      "contentRule": [
+        "./dist/types/contentRule.d.ts"
+      ],
       "dictionary": [
         "./dist/types/dictionary.d.ts"
       ],
@@ -55,6 +58,9 @@
       ],
       "plugin": [
         "./dist/types/plugin.d.ts"
+      ],
+      "flag": [
+        "./dist/types/flag.d.ts"
       ],
       "locales": [
         "./dist/types/locales.d.ts"
@@ -91,6 +97,11 @@
       "require": "./dist/cjs/keyPath.cjs",
       "import": "./dist/esm/keyPath.mjs"
     },
+    "./contentRule": {
+      "types": "./dist/types/contentRule.d.ts",
+      "require": "./dist/cjs/contentRule.cjs",
+      "import": "./dist/esm/contentRule.mjs"
+    },
     "./dictionary": {
       "types": "./dist/types/dictionary.d.ts",
       "require": "./dist/cjs/dictionary.cjs",
@@ -105,6 +116,11 @@
       "types": "./dist/types/config.d.ts",
       "require": "./dist/cjs/config.cjs",
       "import": "./dist/esm/config.mjs"
+    },
+    "./flag": {
+      "types": "./dist/types/flag.d.ts",
+      "require": "./dist/cjs/flag.cjs",
+      "import": "./dist/esm/flag.mjs"
     },
     "./plugin": {
       "types": "./dist/types/plugin.d.ts",

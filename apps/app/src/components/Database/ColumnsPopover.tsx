@@ -1,0 +1,46 @@
+import { Button } from '@intlayer/design-system/button';
+import { Container } from '@intlayer/design-system/container';
+import { PopoverStatic } from '@intlayer/design-system/popover';
+import { Columns } from 'lucide-react';
+import type { FC, ReactNode } from 'react';
+import { TOOLBAR_BUTTON_CLASS_NAME } from '#components/ViewMode/toolbarButtonClassName';
+
+type ColumnsPopoverProps = {
+  identifier: string;
+  /** Name of the button and title of the panel. */
+  title: string;
+  /** One row per column. */
+  children: ReactNode;
+};
+
+/** Column picker of the dictionary list: labelled button, popover on hover. */
+export const ColumnsPopover: FC<ColumnsPopoverProps> = ({
+  identifier,
+  title,
+  children,
+}) => (
+  <PopoverStatic identifier={identifier}>
+    <Button
+      variant="hoverable"
+      color="text"
+      size="md"
+      className={TOOLBAR_BUTTON_CLASS_NAME}
+      Icon={Columns}
+      label={title}
+    >
+      {title}
+    </Button>
+    <PopoverStatic.Detail
+      identifier={identifier}
+      className="w-max max-w-[90vw] rounded-xl"
+    >
+      <Container
+        className="flex max-h-[65vh] flex-col gap-2 overflow-auto p-3"
+        roundedSize="xl"
+      >
+        <p className="mb-2 font-bold">{title}</p>
+        {children}
+      </Container>
+    </PopoverStatic.Detail>
+  </PopoverStatic>
+);

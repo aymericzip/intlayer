@@ -1,0 +1,319 @@
+---
+createdAt: 2026-12-19
+updatedAt: 2026-12-19
+priority: 8
+title: "Правила контента: где Intlayer читает и записывает ваши переводы"
+description: "Настройте, где находится контент, с помощью правил контента: файлы .content, файлы сообщений next-intl, i18next, vue-i18n, react-intl или Lingui, цели извлечения и места записи AI fill."
+keywords:
+  - Правила контента
+  - Конфигурация
+  - Файлы сообщений
+  - next-intl
+  - i18next
+  - Lingui
+  - Компилятор
+  - Fill
+slugs:
+  - doc
+  - concept
+  - content-rules
+history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Добавлены правила контента, заменяющие `content.contentDir`, `compiler.output`, `dictionary.fill` и sync-плагины"
+author: aymericzip
+---
+
+# Правила контента
+
+Поле `content` в `intlayer.config.ts` сообщает Intlayer, где находится ваш контент. Оно заменяет `content.contentDir`, `compiler.output`, `dictionary.fill` и плагины `syncJSON` / `syncPO` из v9.
+
+Каждое правило отвечает максимум на три вопроса:
+
+- **`code`**: к каким компонентам оно применяется, когда [компилятор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/compiler.md) или `intlayer extract` извлекает из них строки?
+- **`content`**: где находится контент этих компонентов или какие файлы нужно читать?
+- **`fill`**: куда попадают AI-переводы?
+
+```ts fileName="intlayer.config.ts"
+import type { IntlayerConfig } from "intlayer";
+
+const config: IntlayerConfig = {
+  content: [
+    {
+      code: "src/**/*.tsx",
+      content: ({ componentName }) => `./${componentName}.content.ts`,
+    },
+    {
+      code: "src/pages/**/*.tsx",
+      format: "i18next",
+      content: ({ locale, key }) => `/public/locales/${locale}/${key}.json`,
+    },
+  ],
+};
+
+export default config;
+```
+
+## Содержание
+
+<TOC/>
+
+## Возможно, правила вам не нужны
+
+Без `content` Intlayer читает все файлы `.content.*` проекта (`.ts`, `.tsx`, `.js`, `.json`, `.jsonc`, `.json5`, `.md`, `.mdx`, `.yaml`…), а компилятор записывает `./{{fileName}}.content.ts` рядом с каждым компонентом (`.content.js` в проекте без TypeScript).
+
+Файлы `.content.*` читаются всегда, какие бы правила вы ни добавили.
+
+## Допустимые формы
+
+| Вы пишете                 | Intlayer читает           |
+| ------------------------- | ------------------------- |
+| ничего                    | поведение по умолчанию    |
+| `{ format: 'next-intl' }` | одно правило              |
+| `[{ … }, { … }]`          | несколько правил          |
+| `[]`                      | только файлы `.content.*` |
+
+`content` проекта заменяет такое же поле его [preset](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/configuration.md). Чтобы расширить его, импортируйте preset и разверните (spread) его массив.
+
+## Поля правила
+
+| Поле        | Описание                                                                                                                         | По умолчанию                 |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| `code`      | Glob (или список glob) компонентов, извлечённый контент которых подчиняется этому правилу.                                       | нет: правило только читается |
+| `content`   | Путь или glob контента.                                                                                                          | соглашение `format`          |
+| `fill`      | Куда попадают AI-переводы. `false` отключает fill для правила или для одной локали.                                              | `content` или тот же файл    |
+| `key`       | Ключ словаря, например `` ({ key }) => `shop-${key}` `` или `'common'`.                                                          | по имени компонента          |
+| `format`    | Библиотека, для которой записываются файлы: `next-intl`, `react-intl`, `i18next`, `vue-i18n`, `lingui`, `icu`, `po`, `intlayer`. | `intlayer`                   |
+| `locale`    | Локаль файла, в пути которого нет `{{locale}}`.                                                                                  | `defaultLocale`              |
+| `readOnly`  | Никогда не перезаписывать эти файлы. Тогда для переводов нужен путь `fill`.                                                      | `false`                      |
+| `priority`  | Порядок слияния, когда несколько источников объявляют один и тот же ключ.                                                        | `0`                          |
+| `name`      | Имя источника в логах и в CMS.                                                                                                   | выводится из пути            |
+| `splitKeys` | Является ли каждый ключ верхнего уровня файла отдельным словарём. `'key-prefix'` разбивает id Lingui по первому сегменту.        | соглашение `format`          |
+
+## Пути и переменные
+
+Путь может быть функцией или шаблоном `{{variable}}`. Оба варианта эквивалентны. В TypeScript предпочтительнее функция: переменные типизированы.
+
+<Tabs>
+  <Tab label="Функция (TypeScript)">
+
+```ts
+content: ({ locale, key }) => `/locales/${locale}/${key}.json`,
+```
+
+  </Tab>
+  <Tab label="Шаблон (JSON, JavaScript)">
+
+```json
+"content": "/locales/{{locale}}/{{key}}.json"
+```
+
+  </Tab>
+</Tabs>
+
+Значения для `src/pages/home/HeroBanner.tsx`:
+
+| Переменная           | Значение         | В `key` |
+| -------------------- | ---------------- | ------- |
+| `componentName`      | `HeroBanner`     | да      |
+| `fileName`           | `heroBanner`     | да      |
+| `key`                | `hero-banner`    | да      |
+| `componentDirPath`   | `src/pages/home` | да      |
+| `componentFileName`  | `HeroBanner`     | да      |
+| `componentExtension` | `.tsx`           | да      |
+| `locale`             | `fr`             | нет     |
+| `extension`          | `.content.ts`    | нет     |
+| `format`             | `ts`             | нет     |
+
+С `format: 'i18next'` шаблоны также принимают `{{lng}}` и `{{ns}}`.
+
+Откуда отсчитывается путь:
+
+| Путь начинается с | Правило с `code` | Правило без `code` |
+| ----------------- | ---------------- | ------------------ |
+| `./`, `../`       | папка компонента | корень проекта     |
+| `/` или ничего    | корень проекта   | корень проекта     |
+
+Функция пути для файла сообщений должна только интерполировать свои переменные: Intlayer восстанавливает ключ по пути файла.
+
+## Когда правила пересекаются
+
+Порядок правил не важен: применяется самое точное. Intlayer сравнивает, в таком порядке, число литеральных сегментов, число литеральных символов, а затем наименьшее количество `**` и wildcards.
+
+| Файл                      | Правила                                               | Применяется               |
+| ------------------------- | ----------------------------------------------------- | ------------------------- |
+| `src/pages/home/Hero.tsx` | `src/**/*.tsx`, `src/pages/home/**/*.tsx`             | `src/pages/home/**/*.tsx` |
+| `src/components/Hero.tsx` | `src/components/**/*.tsx`, `src/components/Hero.tsx`  | `src/components/Hero.tsx` |
+| `locales/fr/home.json`    | `…/{{locale}}/{{key}}.json`, `…/{{locale}}/home.json` | `…/{{locale}}/home.json`  |
+
+Если два правила одинаково точны, применяется последнее, и Intlayer выводит предупреждение. Чтобы увидеть, какое правило применяется к файлу и почему:
+
+```bash
+npx intlayer config explain src/pages/home/Hero.tsx
+```
+
+## Форматы
+
+`format` определяет синтаксис сообщений, способ разбиения файлов на словари и путь по умолчанию:
+
+| `format`                  | Синтаксис       | Один словарь это                                                          | `content` по умолчанию                 |
+| ------------------------- | --------------- | ------------------------------------------------------------------------- | -------------------------------------- |
+| нет, `.content.*`         | intlayer        | один файл                                                                 | `./{{fileName}}.content.ts`            |
+| `next-intl` (и use-intl)  | ICU             | ключ верхнего уровня                                                      | `/messages/{{locale}}.json`            |
+| `react-intl`              | ICU             | первый сегмент id                                                         | `/src/i18n/{{locale}}.json`            |
+| `i18next` (react-, next-) | i18next         | один файл (namespace)                                                     | `/src/locales/{{locale}}/{{key}}.json` |
+| `vue-i18n` (и Nuxt)       | vue-i18n        | один файл с `{{key}}`, иначе ключ верхнего уровня                         | `/locales/{{locale}}/{{key}}.json`     |
+| `lingui`                  | ICU или gettext | весь каталог                                                              | `/src/locales/{{locale}}/{{key}}.po`   |
+| `icu`, `po`               | ICU, gettext    | один файл с `{{key}}`, иначе ключ верхнего уровня (`icu`) или файл (`po`) | нет: задайте `content`                 |
+
+Формат, названный по имени библиотеки, это контракт: библиотека читает файлы, записанные Intlayer, без Intlayer, отсутствующий перевод остаётся отсутствующим, чтобы сработал fallback библиотеки, и никакие метаданные Intlayer не добавляются.
+
+Контент, который библиотека не может прочитать, вызывает ошибку и никогда не записывается приблизительно. Intlayer указывает словарь, поле и альтернативу. Проверено на самих библиотеках:
+
+| Контент                                 | ICU (next-intl, react-intl) | Lingui                  | vue-i18n | i18next |
+| --------------------------------------- | --------------------------- | ----------------------- | -------- | ------- |
+| текст, `insert()`, `md()`               | да                          | да                      | да       | да      |
+| `html()` с тегами                       | да (rich text)              | да (raw, для `<Trans>`) | да       | да      |
+| `html()` с атрибутами                   | нет                         | да                      | да       | да      |
+| `plural()` по `count`                   | да                          | да                      | да       | да      |
+| `plural()` с литеральным `#`            | да                          | нет                     | да       | да      |
+| `plural()` по другой переменной         | да                          | да                      | да       | нет     |
+| `enu()` с точными числами               | да                          | да                      | да       | нет     |
+| `enu()` с диапазонами (`<=3`), `cond()` | нет                         | нет                     | нет      | нет     |
+| `gender()`, `select()`                  | да                          | да                      | нет      | да      |
+| `nest()` поля                           | нет                         | нет                     | нет      | да      |
+| текст вокруг `plural()` (массив)        | да                          | да                      | нет      | нет     |
+| числа, булевы значения                  | нет                         | нет                     | нет      | да      |
+
+Извлечённый текст экранируется под целевой синтаксис (`{`, `}`, `'`, `<` в ICU, `{`, `}`, `@`, `|` в vue-i18n). В i18next нет экранирования для `{{` и `$t(`: извлечение на них останавливается и предлагает комментарий `intlayer-ignore-next-line`.
+
+## Рецепты
+
+<Tabs>
+  <Tab label="Существующая библиотека">
+
+Оставьте файлы сообщений вашей библиотеки как есть. Применяется путь по умолчанию для формата:
+
+```ts
+content: { format: "next-intl" },
+```
+
+  </Tab>
+  <Tab label="Свой путь">
+
+```ts
+content: {
+  format: "i18next",
+  content: ({ locale, key }) => `/public/locales/${locale}/${key}.json`,
+},
+```
+
+`loadPath` в i18next это URL: `/locales/…` часто соответствует файлу `/public/locales/…`.
+
+  </Tab>
+  <Tab label="Постепенная миграция">
+
+Существующие файлы остаются, новый код переходит на файлы `.content`:
+
+```ts
+content: [
+  { format: "i18next" },
+  {
+    code: "src/features/**/*.tsx",
+    content: ({ fileName }) => `./${fileName}.content.ts`,
+  },
+],
+```
+
+  </Tab>
+  <Tab label="Извлечение в next-intl">
+
+Компилятор записывает каждый компонент как ключ `messages/{{locale}}.json`:
+
+```ts
+content: { code: "src/**/*.tsx", format: "next-intl" },
+```
+
+  </Tab>
+</Tabs>
+
+Другие случаи:
+
+```ts
+// Один JSON на раздел, но по-прежнему один словарь на компонент в bundle
+content: [
+  {
+    code: "src/components/**/*.tsx",
+    content: ({ locale }) => `/locales/${locale}/common.json`,
+  },
+  {
+    code: "src/pages/home/**/*.tsx",
+    content: ({ locale }) => `/locales/${locale}/home.json`,
+  },
+],
+
+// Lingui с извлечением, разбиение по первому сегменту id
+content: { code: "src/**/*.tsx", format: "lingui", splitKeys: "key-prefix" },
+
+// Один JSON на локаль рядом с каждым компонентом
+content: {
+  code: "src/**/*.tsx",
+  content: ({ locale, componentName }) => `./${locale}/${componentName}.json`,
+},
+
+// Источник только для чтения, переводы записываются в другое место
+content: {
+  content: ({ key }) => `/vendor/en/${key}.json`,
+  readOnly: true,
+  fill: ({ locale, key }) => `/locales/${locale}/${key}.json`,
+},
+
+// Ограничить, где ищутся файлы .content (`contentDir` в v9)
+content: [
+  { content: "/src/**/*.content.*" },
+  { content: "@my-company/design-system/**/*.content.*" },
+],
+```
+
+## Куда записывается контент
+
+Все, кто записывает контент (компилятор, `intlayer extract`, `intlayer fill`, `intlayer pull`, визуальный редактор и расширение VS Code), следуют одним и тем же правилам:
+
+- существующий ключ записывается обратно в файл, который его объявляет;
+- новый ключ, извлечённый из компонента, попадает в `content` его самого точного правила;
+- переводы попадают в `fill` файла `.content`, затем в `fill` правила, затем в `content`, если он зависит от `{{locale}}`, иначе в тот же файл.
+
+Файлы сохраняют порядок ключей, плоскую или вложенную структуру, отступы, `$schema` и комментарии. В общем файле переписываются только изменённые ключи.
+
+## Миграция с v9
+
+Обновите пакеты и мигрируйте конфигурацию на TypeScript, JavaScript или JSON одной командой:
+
+```bash
+npx intlayer@latest upgrade
+```
+
+Если ваши пакеты уже на v10, `npx intlayer config migrate` мигрирует только конфигурацию. Конфигурации без `content` правила не нужны: по умолчанию читаются все файлы `.content.*`.
+
+| v9                                                          | v10                                             |
+| ----------------------------------------------------------- | ----------------------------------------------- |
+| `content.contentDir`                                        | правило без `code`, с glob                      |
+| `content.fileExtensions`                                    | удалено: читаются все расширения                |
+| `content.codeDir`, `excludedPath`, `watch`, `formatCommand` | `build.codeDir`, `build.excludedPath`…          |
+| `compiler.output`                                           | `{ code: '**/*', content }`                     |
+| `compiler.dictionaryKeyPrefix`                              | `` key: ({ key }) => `prefix-${key}` ``         |
+| `compiler.noMetadata`                                       | удалено: файлы сообщений не содержат метаданных |
+| `dictionary.fill`                                           | `fill` правила                                  |
+| `syncJSON({ source, format })`                              | `{ content, format }`                           |
+| `syncPO({ source })`                                        | `{ content }` с путём `.po`                     |
+| `loadJSON`, `loadPO`                                        | `{ content, readOnly: true }`                   |
+| `location` плагина                                          | `name`                                          |
+
+Sync-плагины по-прежнему работают в v10, с предупреждением, и будут удалены в v11. См. [заметки о выпуске v10](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/releases/v10.md).
+
+## См. также
+
+- [Конфигурация](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/configuration.md)
+- [Компилятор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/compiler.md)
+- [Auto fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/autoFill.md)
+- [Адаптеры совместимости](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/compat)

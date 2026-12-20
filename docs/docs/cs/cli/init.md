@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-09
+updatedAt: 2026-12-18
 priority: 5
 title: "intlayer init: nastavení Intlayeru v projektu"
 description: "Spusťte intlayer init a přidejte Intlayer do existujícího projektu: příkaz rozpozná váš framework nebo současnou i18n knihovnu, nainstaluje balíčky, zapíše konfiguraci a zapojí bundler."
@@ -15,6 +15,15 @@ slugs:
   - cli
   - init
 history:
+  - version: 9.12.1
+    date: 2026-12-18
+    changes: "Přidán init editor"
+  - version: 9.12.1
+    date: 2026-12-14
+    changes: "Přidán init database"
+  - version: 9.12.1
+    date: 2026-12-13
+    changes: "Přidán init analytics"
   - version: 9.11.0
     date: 2026-12-09
     changes: "Zdokumentováno nastavení frameworků, rozpoznání i18n knihoven, interaktivní dotazy a init repository"
@@ -53,7 +62,7 @@ bunx intlayer init
 
 `intlayer init` přidá Intlayer do existujícího projektu. Rozpozná váš framework, správce balíčků a i18n knihovnu, kterou už používáte, poté nainstaluje balíčky a vše za vás nastaví. Potom pokračujte podle průvodce pro váš framework a deklarujte obsah.
 
-Vše ostatní (překlad pomocí AI, CI workflowy, skills pro agenty, MCP server, nástroje pro editor, CMS, infrastruktura) je volitelné: vyberte to v [checklistu `--interactive`](#interaktivni-rezim), nebo spusťte [samostatný podpříkaz](#nastaveni-po-jednotlivych-krocich).
+Vše ostatní (překlad pomocí AI, CI workflowy, skills pro agenty, MCP server, nástroje pro editor, CMS, vizuální editor, analytika, databáze, infrastruktura) je volitelné: vyberte to v [checklistu `--interactive`](#interaktivni-rezim), nebo spusťte [samostatný podpříkaz](#nastaveni-po-jednotlivych-krocich).
 
 ## Obsah
 
@@ -109,11 +118,11 @@ npx intlayer init --interactive
 
 `--interactive` (`-i`) vám umožní vybrat, co se má nastavit:
 
-1. **Checklist kroků nastavení**, předvybraných kromě rozšíření pro Chrome a infrastruktury (lint a Prettier jen tehdy, když je projekt už používá):
+1. **Checklist kroků nastavení**, předvybraných kromě rozšíření pro Chrome, vizuálního editoru, analytiky, databáze a infrastruktury (lint a Prettier jen tehdy, když je projekt už používá):
    - **Codebase**: balíčky, nastavení projektu, překlad pomocí AI, workflowy GitHub Actions
    - **DevTools**: rozšíření VS Code, pravidla lintu, plugin Prettier, rozšíření pro Chrome
    - **Asistent pro kódování**: AI skills, MCP server, LSP pro editor
-   - **CMS**: přihlášení do CMS, git repozitář, infrastruktura (desktopová aplikace nebo self-hosting)
+   - **CMS**: přihlášení do CMS, lokální vizuální editor, analytika, databáze, git repozitář, infrastruktura (desktopová aplikace nebo self-hosting)
 2. **Routing podle locale** u webových aplikací, stejně jako s `--routing`.
 3. **Způsob deklarace obsahu**, stejně jako s `--content`: rozvržení, jeho formát a u JSON katalogů syntaxe zpráv.
 
@@ -148,22 +157,25 @@ Dotazy na routing a obsah se přeskočí, když je rozpoznána existující i18n
 
 Každý krok checklistu `--interactive` má vlastní podpříkaz. Když jim předáte hodnoty jako přepínače, na nic se neptají, takže je lze bezpečně spouštět z AI agenta nebo CI jobu.
 
-| Příkaz                                                                         | Co nastaví                                                                                    |
-| ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
-| `intlayer init packages`                                                       | Nainstaluje chybějící balíčky Intlayeru a aktualizuje zastaralé                               |
-| `intlayer init project [--routing <routing>] [--content <layout>]`             | Konfigurační soubor, TypeScript, `.gitignore` a [nastavení frameworku](#nastaveni-frameworku) |
-| `intlayer init ai [--provider <provider>] [--model <model>] [--api-key <key>]` | Nainstaluje SDK poskytovatele AI, vypíše jeho modely a uloží API klíč do `.env`               |
-| `intlayer init github-actions`                                                 | Workflowy GitHub Actions `fill` a `test`                                                      |
-| `intlayer init vscode-extension`                                               | Doporučí rozšíření Intlayer v `.vscode/extensions.json`                                       |
-| `intlayer init lsp`                                                            | Jazykový server Intlayeru v `.vscode/settings.json`                                           |
-| `intlayer init eslint`                                                         | Pravidla lintu Intlayeru (ESLint / oxlint), pokud projekt už lint používá                     |
-| `intlayer init prettier`                                                       | Plugin Prettier od Intlayeru, pokud projekt už formátuje Prettierem                           |
-| `intlayer init skills [--platform <platform>] [--skills <skills…>]`            | Dokumentaci Intlayeru jako skills pro AI agenty                                               |
-| `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]`          | MCP server Intlayeru                                                                          |
-| `intlayer init extension [--browser <chrome/firefox>]`                         | Otevře stránku prohlížečového rozšíření Intlayer v obchodě                                    |
-| `intlayer init cms`                                                            | Přihlásí vás přes prohlížeč do CMS Intlayeru a uloží přihlašovací údaje do `.env`             |
-| `intlayer init repository`                                                     | Přes prohlížeč propojí váš git repozitář s projektem v CMS a nastaví jeho build               |
-| `intlayer init infra --mode <desktop/docker/compose>`                          | Desktopovou aplikaci nebo self-hosted stack                                                   |
+| Příkaz                                                                         | Co nastaví                                                                                           |
+| ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| `intlayer init packages`                                                       | Nainstaluje chybějící balíčky Intlayeru a aktualizuje zastaralé                                      |
+| `intlayer init project [--routing <routing>] [--content <layout>]`             | Konfigurační soubor, TypeScript, `.gitignore` a [nastavení frameworku](#nastaveni-frameworku)        |
+| `intlayer init ai [--provider <provider>] [--model <model>] [--api-key <key>]` | Nainstaluje SDK poskytovatele AI, vypíše jeho modely a uloží API klíč do `.env`                      |
+| `intlayer init github-actions`                                                 | Workflowy GitHub Actions `fill` a `test`                                                             |
+| `intlayer init vscode-extension`                                               | Doporučí rozšíření Intlayer v `.vscode/extensions.json`                                              |
+| `intlayer init lsp`                                                            | Jazykový server Intlayeru v `.vscode/settings.json`                                                  |
+| `intlayer init eslint`                                                         | Pravidla lintu Intlayeru (ESLint / oxlint), pokud projekt už lint používá                            |
+| `intlayer init prettier`                                                       | Plugin Prettier od Intlayeru, pokud projekt už formátuje Prettierem                                  |
+| `intlayer init skills [--platform <platform>] [--skills <skills…>]`            | Dokumentaci Intlayeru jako skills pro AI agenty                                                      |
+| `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]`          | MCP server Intlayeru                                                                                 |
+| `intlayer init extension [--browser <chrome/firefox>]`                         | Otevře stránku prohlížečového rozšíření Intlayer v obchodě                                           |
+| `intlayer init cms`                                                            | Přihlásí vás přes prohlížeč do CMS Intlayeru a uloží přihlašovací údaje do `.env`                    |
+| `intlayer init editor`                                                         | Nainstaluje `intlayer-editor` jako vývojovou závislost a zapne editor v konfiguraci                  |
+| `intlayer init analytics`                                                      | Nainstaluje `@intlayer/analytics`, který sleduje, jaký obsah se zobrazuje, a umožní na něm A/B testy |
+| `intlayer init database`                                                       | Nainstaluje `@intlayer/db` a `zod` pro ukládání dat aplikace do vícejazyčných tabulek                |
+| `intlayer init repository`                                                     | Přes prohlížeč propojí váš git repozitář s projektem v CMS a nastaví jeho build                      |
+| `intlayer init infra --mode <desktop/docker/compose>`                          | Desktopovou aplikaci nebo self-hosted stack                                                          |
 
 ### Z AI agenta nebo CI jobu
 

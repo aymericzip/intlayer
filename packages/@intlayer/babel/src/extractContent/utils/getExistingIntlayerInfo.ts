@@ -14,6 +14,10 @@ export type ExistingIntlayerInfo = {
   objectPatternNode?: t.ObjectPattern;
   /** True for an accessor read as `content().key`: `const content = () => getIntlayer(...)` */
   isAccessor?: boolean;
+  /** True for a class field (`content = useIntlayer('key')`), no variable to read. */
+  isClassField?: boolean;
+  /** Offset from which the variable can be read in the body of its function. */
+  availableFrom?: number;
 };
 
 /**
@@ -83,15 +87,21 @@ export const getExistingIntlayerInfo = (
             }
           }
 
+          const isClassField = t.isClassProperty(parentNode);
+
           result = {
             key: arg.value,
             hook: callee.name as 'useIntlayer' | 'getIntlayer',
+            isClassField,
+            availableFrom: parentNode.end ?? undefined,
             variableName,
             isDestructured,
             existingDestructuredKeys,
             objectPatternNode,
           };
-          childPath.stop();
+
+          // A variable declared further takes precedence over a class field
+          if (!isClassField) childPath.stop();
         }
       }
     },

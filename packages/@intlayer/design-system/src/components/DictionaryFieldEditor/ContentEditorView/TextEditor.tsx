@@ -14,8 +14,12 @@ import {
 } from '@components/ContentEditor/ContentEditorTextArea';
 import { renameKey } from '@components/DictionaryFieldEditor/ContentEditorView/object';
 import { Label } from '@components/Label';
-import { Loader } from '@components/Loader';
 import { useLocaleSwitcherContent } from '@components/LocaleSwitcherContentDropDown';
+import {
+  MarkdownModeView,
+  type MarkdownViewMode,
+  MarkdownViewModeSelector,
+} from '@components/MarkdownField';
 import {
   SwitchSelector,
   type SwitchSelectorChoices,
@@ -44,32 +48,10 @@ import type { ContentNode, Dictionary } from '@intlayer/types/dictionary';
 import type { KeyPath } from '@intlayer/types/keyPath';
 import * as NodeTypes from '@intlayer/types/nodeType';
 import { Plus, Trash, WandSparkles } from 'lucide-react';
-import {
-  type FC,
-  Fragment,
-  lazy,
-  memo,
-  type ReactNode,
-  Suspense,
-  useState,
-} from 'react';
+import { type FC, Fragment, memo, type ReactNode, useState } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { EnumKeyInput } from '../EnumKeyInput';
 import { SafeHtmlRenderer } from './SafeHtmlRenderer';
-
-const LazyMarkdownRenderer = lazy(() =>
-  import('@components/MarkDownRender').then((m) => ({
-    default: m.MarkdownRenderer,
-  }))
-);
-
-// Lazy-loaded so the Tiptap/Novel editor bundle is only fetched when a markdown
-// field is actually edited.
-const LazyMarkdownEditor = lazy(() =>
-  import('@components/MarkdownEditor').then((m) => ({
-    default: m.MarkdownEditor,
-  }))
-);
 
 // Renders children only after the accordion is first opened (mount-once pattern).
 // Prevents deeply nested sub-trees from mounting on initial render.
@@ -844,12 +826,6 @@ const ObjectTextEditor: FC<TextEditorProps> = ({
   );
 };
 
-enum MarkdownViewMode {
-  Edit,
-  Raw,
-  Preview,
-}
-
 enum HtmlViewMode {
   Edit,
   Preview,
@@ -907,22 +883,8 @@ const MarkdownTextEditor: FC<TextEditorProps> = ({
   keyPath,
   dictionary,
 }) => {
-  const [mode, setMode] = useState(MarkdownViewMode.Edit);
+  const [mode, setMode] = useState<MarkdownViewMode>('edit');
   const { addEditedContent } = useEditedContent();
-  const toggleContent = [
-    {
-      content: 'Edit',
-      value: MarkdownViewMode.Edit,
-    },
-    {
-      content: 'Raw',
-      value: MarkdownViewMode.Raw,
-    },
-    {
-      content: 'Preview',
-      value: MarkdownViewMode.Preview,
-    },
-  ] as SwitchSelectorChoices<MarkdownViewMode>;
   const childKeyPath: KeyPath[] = [...keyPath, { type: NodeTypes.MARKDOWN }];
 
   const content = ((section as MarkdownContent<ContentNode>)[
@@ -930,48 +892,31 @@ const MarkdownTextEditor: FC<TextEditorProps> = ({
   ] ?? '') as ContentNode;
 
   /**
-   * WYSIWYG editor rendered on every markdown string leaf. When the markdown
-   * node wraps another node (e.g. `md(t({ ... }))`), the recursive editor
-   * walks the inner structure and calls this renderer once per string leaf,
-   * so each locale/branch gets its own rich-text surface writing back to its
-   * own key path.
+   * Rendered on every markdown string leaf. When the markdown node wraps
+   * another node (e.g. `md(t({ ... }))`), the recursive editor walks the inner
+   * structure and calls this renderer once per string leaf, so each
+   * locale/branch gets its own surface writing back to its own key path.
+   * Raw mode keeps the default text editor of the leaf.
    */
-  const renderMarkdownEditor = (
+  const renderMarkdownLeaf = (
     leafContent: string,
     leafKeyPath: KeyPath[]
   ): ReactNode => (
-    <Suspense fallback={<Loader />}>
-      <LazyMarkdownEditor
-        key={JSON.stringify(leafKeyPath)}
-        defaultValue={leafContent}
-        onChange={(markdown) =>
-          addEditedContent(dictionary.localId!, markdown, leafKeyPath)
-        }
-      />
-    </Suspense>
+    <MarkdownModeView
+      mode={mode}
+      value={leafContent}
+      editorKey={JSON.stringify(leafKeyPath)}
+      onChange={(markdown) =>
+        addEditedContent(dictionary.localId!, markdown, leafKeyPath)
+      }
+    />
   );
-
-  const renderMarkdownPreview = (leafContent: string): ReactNode => (
-    <Suspense fallback={<Loader />}>
-      <LazyMarkdownRenderer>{leafContent}</LazyMarkdownRenderer>
-    </Suspense>
-  );
-
-  const renderSectionByMode: TextEditorProps['renderSection'] =
-    mode === MarkdownViewMode.Edit
-      ? renderMarkdownEditor
-      : mode === MarkdownViewMode.Preview
-        ? renderMarkdownPreview
-        : undefined;
 
   return (
     <div className="flex w-full flex-col justify-center gap-6 p-2">
-      <SwitchSelector
-        choices={toggleContent}
+      <MarkdownViewModeSelector
         value={mode}
         onChange={setMode}
-        color="text"
-        size="sm"
         className="ms-auto"
       />
 
@@ -979,7 +924,7 @@ const MarkdownTextEditor: FC<TextEditorProps> = ({
         section={content}
         keyPath={childKeyPath}
         dictionary={dictionary}
-        renderSection={renderSectionByMode}
+        renderSection={mode === 'raw' ? undefined : renderMarkdownLeaf}
       />
     </div>
   );

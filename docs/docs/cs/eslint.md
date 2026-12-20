@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-11-22
+updatedAt: 2026-12-19
 priority: 6
 title: Plugin ESLint | Pravidla lintování pro Intlayer
 description: Odhalujte natvrdo zapsané řetězce, dynamická volání, která kompilátor Intlayer nedokáže optimalizovat, a nepoužitý obsah slovníků pomocí eslint-plugin-intlayer. Funguje s ESLint a oxlint v Reactu, Vue, Svelte, Angularu a Astru.
@@ -8,6 +8,7 @@ keywords:
   - Intlayer
   - ESLint
   - oxlint
+  - bun lint
   - Linting
   - i18n
   - Internacionalizace
@@ -23,6 +24,9 @@ slugs:
   - doc
   - eslint
 history:
+  - version: 10.0.0
+    date: 2026-12-18
+    changes: "no-dynamic-field-access hlásí i vnořená pole a navrhuje select()"
   - version: 9.8.5
     date: 2026-11-22
     changes: "Přidáno pravidlo no-node-as-string"
@@ -61,11 +65,11 @@ yarn add --dev eslint-plugin-intlayer
 bun add --dev eslint-plugin-intlayer
 ```
 
-Vyžaduje ESLint 9 nebo novější (flat config). ESLint 10 je podporován.
+Vyžaduje ESLint 9 nebo novější (flat config). ESLint 10 je podporován. `bun lint` vyžaduje Bun 1.5 nebo novější.
 
 ## Použití
 
-Plugin funguje jak v ESLint, tak v [oxlint](https://oxc.rs), se stejnými pravidly a možnostmi.
+Plugin funguje v ESLint, [oxlint](https://oxc.rs) i [`bun lint`](https://bun.com/docs/lint), se stejnými pravidly a možnostmi.
 
 <Tabs defaultTab="eslint">
   <Tab label="ESLint" value="eslint">
@@ -113,7 +117,35 @@ export default [
 
 Dvě upozornění: podpora JS pluginů v oxlint je stále ve fázi alfa a oxlint nepodporuje vlastní parsery, proto zde soubory `.vue`, `.svelte`, `.astro` a šablony Angularu nejsou kontrolovány. Spusťte oxlint na souborech JS/TS/JSX a pro zbytek použijte ESLint.
 
-Pravidlo `no-unused-content` je výše záměrně vynecháno: vyžaduje pracovní adresář a cestu ke kontrolovanému souboru z kontextu pravidla, což alfa můstek JS pluginů nezaručuje. Spusťte jej pod ESLintem.
+Pravidlo `no-unused-content` je výše záměrně vynecháno: vyžaduje pracovní adresář a cestu ke kontrolovanému souboru z kontextu pravidla, což alfa můstek JS pluginů nezaručuje. Spusťte jej pod ESLint nebo `bun lint`em.
+
+  </Tab>
+  <Tab label="bun lint" value="bun">
+
+`bun lint` čte stejný `.oxlintrc.json` jako oxlint. Běží v něm všechna pravidla, včetně `no-unused-content`:
+
+```json fileName=".oxlintrc.json"
+{
+  "jsPlugins": ["eslint-plugin-intlayer"],
+  "rules": {
+    "intlayer/no-raw-text": "warn",
+    "intlayer/static-dictionary-key": "error",
+    "intlayer/no-dynamic-field-access": "error",
+    "intlayer/enforce-adapter-import": "warn",
+    "intlayer/no-node-as-string": "warn",
+    "intlayer/no-unused-content": "warn"
+  }
+}
+```
+
+```bash
+bun lint
+bun lint --fix
+```
+
+Pokud váš projekt už `eslint.config.mjs` má, `bun lint` ho spustí tak, jak je, včetně parserů, takže se kontrolují i soubory čtené vlastním parserem (`.vue` s `vue-eslint-parser`, …). Viz [Frameworky](#frameworky). Pokud existují oba soubory, jeden vyberte pomocí `--flavor=eslint` nebo `--flavor=oxlint`.
+
+Pokud má `package.json` script `lint`, `bun lint` místo toho spustí tento script. Nastavte script na `bun lint` nebo předejte `--no-script`.
 
   </Tab>
 </Tabs>
@@ -204,12 +236,16 @@ To platí pro `useIntlayer`, `getIntlayer` a všechny kompatibilní adaptéry (`
 
 Vyžaduje, aby pole, které čtete ze slovníku, bylo staticky známé.
 
-Kompilátor odstraňuje pole, u kterých nevidí využití. Dynamický přístup je pro něj neviditelný, takže čtení může za běhu vrátit `undefined`.
+Kompilátor nepozná, který klíč dynamický přístup čte, takže v bundlu ponechá celou větev a její klíče neminifikuje. Přístup je nahlášen v jakékoli hloubce.
 
 ```typescript
 // ✗ Nahlášeno
 const content = useIntlayer("home");
 content[fieldName];
+content.actions[transition].value;
+
+const { actions } = useIntlayer("home");
+actions[transition].value;
 
 const t = useTranslations("home");
 t(messageKey);
@@ -218,7 +254,26 @@ t(messageKey);
 content.title;
 content["title"];
 content.items[0];
+actions(transition).value; // `actions` deklarováno pomocí select()
 t("hero.title");
+```
+
+Chcete-li číst obsah podle hodnoty známé až za běhu, deklarujte pole pomocí [`select()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/select.md) a zavolejte ho:
+
+```typescript fileName="home.content.ts"
+import { select, t, type Dictionary } from "intlayer";
+
+const homeContent = {
+  key: "home",
+  content: {
+    actions: select({
+      start: t({ en: "Start", fr: "Lancer" }),
+      pause: t({ en: "Pause", fr: "Mettre en pause" }),
+    }),
+  },
+} satisfies Dictionary;
+
+export default homeContent;
 ```
 
 ### `no-node-as-string`

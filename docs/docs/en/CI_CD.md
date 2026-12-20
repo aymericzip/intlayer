@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer CI/CD Integration for Translations"
 description: Learn how to integrate Intlayer into your CI/CD pipeline for automated content management and deployment.
@@ -46,11 +46,13 @@ const config: IntlayerConfig = {
     requiredLocales: [Locales.ENGLISH], // Optional locales will be managed remotely
     defaultLocale: Locales.ENGLISH,
   },
-  editor: {
+  auth: {
     // CMS credentials if you use the CMS
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
-    liveSync: true,
+  },
+  liveSync: {
+    enabled: true,
   },
   ai: {
     applicationContext: "This is a test application", // Helps ensure consistent translation generation
@@ -79,7 +81,7 @@ const config: IntlayerConfig = {
     requiredLocales: [Locales.ENGLISH], // Optional locales are handled remotely
     defaultLocale: Locales.ENGLISH,
   },
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
@@ -164,7 +166,7 @@ jobs:
 
       # Step 4: Install Intlayer CLI globally for translation management
       - name: 📦 Install Intlayer
-        run: npm install -g intlayer-cli
+        run: npm install -g @intlayer/cli
 
       # Step 5: Build the Intlayer project to generate translation files
       - name: ⚙️ Build Intlayer project

@@ -44,7 +44,7 @@ Extension link: [https://marketplace.visualstudio.com/items?itemName=Intlayer.in
 
 ![Extract content](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_extract_content.gif?raw=true)
 
-- **Extract Content** – Extract content from your React / Vue / Svelte components
+- **Extract Content** – Extract content from your React / Vue / Svelte / Angular components
 
 ![Fill dictionaries](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_fill_active_dictionary.gif?raw=true)
 
@@ -110,7 +110,7 @@ Use the side tab to browse and manage dictionaries:
 
 ### Visual Editor Panel
 
-In an Intlayer project, an Intlayer button appears at the top right of the editor. It opens the visual editor (`editor.editorURL`) in a panel beside your code:
+In an Intlayer project, an Intlayer button appears at the top right of the editor. It opens the visual editor (`editor.url`) in a panel beside your code:
 
 - Edit your content directly on the rendered application.
 - Select a field to open the content file declaring it, with the field selected.

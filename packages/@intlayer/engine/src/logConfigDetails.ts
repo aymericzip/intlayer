@@ -1,16 +1,10 @@
 import { join, relative } from 'node:path';
 import * as ANSIColors from '@intlayer/config/colors';
 import { getEnvFilePath } from '@intlayer/config/env';
-import {
-  colorize,
-  colorizePath,
-  getAppLogger,
-  x,
-} from '@intlayer/config/logger';
+import { colorize, getAppLogger } from '@intlayer/config/logger';
 import {
   type GetConfigurationOptions,
   getConfigurationAndFilePath,
-  validateConfiguration,
 } from '@intlayer/config/node';
 import { formatPath, runOnce } from './utils';
 
@@ -61,39 +55,11 @@ export const logConfigDetails = (options?: GetConfigurationOptions) => {
         }
       }
 
+      // Schema issues are logged when the configuration is built.
       if (customConfiguration) {
-        validateConfiguration(customConfiguration)
-          .then((issues) => {
-            if (issues.length === 0) return;
-
-            const errorMessages = issues
-              .map(({ path, message }) => {
-                const colorizedPath = colorizePath(` - ${path}:`);
-                const colorizedMessage = colorize(
-                  message,
-                  ANSIColors.GREY_DARK
-                );
-                return `${colorizedPath} ${colorizedMessage}`;
-              })
-              .join('\n');
-
-            appLogger(`${x} Invalid configuration:\n${errorMessages}`);
-          })
-          .catch(() => undefined);
-
         if (customConfiguration.build?.importMode) {
           appLogger(
             `${colorize('build.importMode', ANSIColors.BLUE)} is deprecated, use ${colorize('dictionary.importMode', ANSIColors.BLUE)} instead`
-          );
-        }
-        if (customConfiguration.compiler?.transformPattern) {
-          appLogger(
-            `${colorize('compiler.transformPattern', ANSIColors.BLUE)} is deprecated, use ${colorize('build.traversePattern', ANSIColors.BLUE)} instead`
-          );
-        }
-        if (customConfiguration.compiler?.excludePattern) {
-          appLogger(
-            `${colorize('compiler.excludePattern', ANSIColors.BLUE)} is deprecated, use ${colorize('build.traversePattern', ANSIColors.BLUE)} instead`
           );
         }
       }

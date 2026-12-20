@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-10-08
+updatedAt: 2026-12-19
 priority: 8
 title: "Інтеграція Intlayer з CI/CD для перекладів"
 description: "Дізнайтеся, як інтегрувати Intlayer у ваш CI/CD конвеєр для автоматизованого керування контентом та розгортання."
@@ -46,11 +46,13 @@ const config: IntlayerConfig = {
     requiredLocales: [Locales.ENGLISH], // Optional locales will be managed remotely
     defaultLocale: Locales.ENGLISH,
   },
-  editor: {
+  auth: {
     // Облікові дані CMS, якщо ви використовуєте CMS
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
-    liveSync: true,
+  },
+  liveSync: {
+    enabled: true,
   },
   ai: {
     applicationContext: "This is a test application", // Допомагає забезпечити узгоджене генерування перекладів
@@ -79,7 +81,7 @@ const config: IntlayerConfig = {
     requiredLocales: [Locales.ENGLISH], // Необов’язкові локалі обробляються віддалено
     defaultLocale: Locales.ENGLISH,
   },
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
@@ -164,7 +166,7 @@ jobs:
 
       # Крок 4: Встановити Intlayer CLI глобально для керування перекладами
       - name: 📦 Встановити Intlayer
-        run: npm install -g intlayer-cli
+        run: npm install -g @intlayer/cli
 
       # Крок 5: Побудувати проєкт Intlayer для генерації файлів перекладу
       - name: ⚙️ Побудувати проєкт Intlayer

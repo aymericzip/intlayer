@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-10-08
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer CMS: винесіть багатомовний контент"
 description: Виносьте свій контент у Intlayer CMS, щоб делегувати керування ним вашій команді.
@@ -89,6 +89,36 @@ Intlayer розрізняє 'local' та 'remote' словники.
 
 - [Vite + React i18n - Повний посібник з перекладу вашого застосунку](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_with_vite+react.md)
 
+## Встановлення пакетів редактора та аналітики
+
+Щоб CMS працювала повністю, вашому застосунку потрібні два пакети:
+
+- **`@intlayer/editor`** дозволяє CMS відкрити ваш застосунок у своєму візуальному редакторі, щоб ви редагували контент прямо на сторінках.
+- **`@intlayer/analytics`** записує, який контент і який варіант бачать ваші відвідувачі. Ці дані живлять звіти про аудиторію та A/B тестування в CMS.
+
+Обидва є опціональними залежностями пакетів фреймворків (`react-intlayer`, `vue-intlayer`…), тому часто вже встановлені. Встановіть їх явно, якщо ваш пакетний менеджер пропускає опціональні залежності (наприклад, `npm install --omit=optional`):
+
+```bash packageManager="npm"
+npm install @intlayer/editor @intlayer/analytics
+```
+
+```bash packageManager="yarn"
+yarn add @intlayer/editor @intlayer/analytics
+```
+
+```bash packageManager="pnpm"
+pnpm add @intlayer/editor @intlayer/analytics
+```
+
+```bash packageManager="bun"
+bun add @intlayer/editor @intlayer/analytics
+```
+
+Потім встановіть `editor.enabled` у `true` у вашій конфігурації, як показано нижче. Аналітика запускається сама, щойно пакет встановлено і задано `auth.clientId`.
+
+- [Intlayer Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/analytics.md)
+- [A/B тестування](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/ab_testing.md)
+
 ## Конфігурація
 
 Запустіть наступну команду, щоб увійти в Intlayer CMS:
@@ -118,7 +148,7 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   // ... інші налаштування конфігурації
-  editor: {
+  auth: {
     /**
      * Обов'язково
      *
@@ -138,7 +168,17 @@ const config: IntlayerConfig = {
      */
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
-
+  },
+  editor: {
+    /**
+     * Обов'язково для редагування застосунку з CMS
+     *
+     * Дозволяє візуальному редактору CMS взаємодіяти з вашим застосунком.
+     * За замовчуванням: `false`.
+     */
+    enabled: true,
+  },
+  cms: {
     /**
      * Необов'язково
      *
@@ -147,7 +187,7 @@ const config: IntlayerConfig = {
      * URL Intlayer CMS.
      * За замовчуванням встановлено на https://intlayer.org
      */
-    cmsURL: process.env.INTLAYER_CMS_URL,
+    url: process.env.INTLAYER_CMS_URL,
 
     /**
      * Необов'язково
@@ -307,9 +347,11 @@ export const cmsAuthenticator = createIntlayerCMS();
 import { createIntlayerCMS } from "@intlayer/api";
 
 export const cmsAuthenticator = createIntlayerCMS({
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+  },
+  cms: {
     // Необов'язково, для самостійно розміщених backend:
     // backendURL: process.env.INTLAYER_BACKEND_URL,
   },
@@ -434,12 +476,14 @@ curl -fsSL https://intlayer.org/install.sh | sh
 
 - Застосунок запущено.
 
-- Налаштування [`editor`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/configuration.md#editor-configuration) правильно встановлені у вашому конфігураційному файлі Intlayer.
+- Налаштування [`auth`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/configuration.md#auth-configuration) правильно встановлені у вашому конфігураційному файлі Intlayer.
   - Обов'язкові поля:
-    - URL застосунку має відповідати тому, що ви вказали в конфігурації редактора (`applicationURL`).
+    - URL застосунку має відповідати тому, що ви вказали в конфігурації (`auth.applicationURL`).
     - URL CMS
 
 - Переконайтеся, що конфігурацію проєкту було pushed до Intlayer CMS.
+
+- Пакет `@intlayer/editor` встановлено у вашому застосунку, а `editor.enabled` дорівнює `true`.
 
 - Візуальний редактор використовує iframe для відображення вашого вебсайту. Переконайтеся, що Content Security Policy (CSP) вашого сайту дозволяє URL CMS у `frame-ancestors` ('https://app.intlayer.org' за замовчуванням). Перевірте консоль редактора на наявність помилок.
 

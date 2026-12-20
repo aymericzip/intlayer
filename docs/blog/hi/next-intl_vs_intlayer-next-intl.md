@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-09-22
+updatedAt: 2026-12-19
 priority: 8
 title: "next-intl vs @intlayer/next-intl: समान API, विभिन्न Bundle"
 description: "एक Next.js ऐप अपने next-intl इम्पोर्ट रखता है, जिन्हें @intlayer/next-intl एडैप्टर परोसता है। बंडल आकार, लीकेज, कंपोनेंट आकार और हाइड्रेशन मापे गए।"
@@ -48,7 +48,7 @@ author: aymericzip
 तीन mechanisms इसे काम करते हैं:
 
 1. **Import aliasing.** `createNextIntlPlugin()` from `@intlayer/next-intl/plugin` `withIntlayer` को wrap करता है और Webpack / Turbopack aliases जोड़ता है ताकि `next-intl`, `next-intl/server`, `next-intl/navigation` और `next-intl/middleware` `@intlayer/next-intl` को resolve करें। आपके codebase में कोई भी import rename नहीं है।
-2. **JSON as source of truth.** `syncJSON` plugin आपके existing `messages/{locale}.json` को पढ़ता है, इसकी top-level keys को one dictionary per namespace में split करता है, और जब CLI या CMS उन्हें update करते हैं तो translations को same files में वापस लिखता है। आपके translators का workflow untouched रहता है।
+2. **JSON ही source of truth।** एक content rule आपके मौजूदा `messages/{locale}.json` को पढ़ता है, top-level keys को हर namespace के लिए अलग dictionaries में बाँटता है, और जब CLI या CMS अनुवाद अपडेट करते हैं तो उन्हें उन्हीं फ़ाइलों में वापस लिखता है। आपके translators का workflow नहीं बदलता।
 3. **कॉल-साइट बाइंडिंग।** Intlayer optimize pass (Babel या SWC) `useTranslations("about")` को एक कॉल में फिर से लिखता है जो `about` dictionary को सीधे प्राप्त करता है। कंपोनेंट अब global message tree तक नहीं पहुँचता; यह अपनी खुद की content तक पहुँचता है।
 
 ```tsx fileName="app/[locale]/about/page.tsx"
@@ -75,22 +75,22 @@ const AboutPage = () => {
 
 ## adapter क्या रखता है, क्या नजरअंदाज करता है, और क्या replace नहीं करता
 
-| `next-intl` API                                                      | `@intlayer/next-intl` के साथ                                                                                                                   |
-| -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `useTranslations("ns")` / `getTranslations("ns")`                    | ✅ Kept। Build time पर `ns` dictionary से bound। Keys आपके content के विरुद्ध typed हैं।                                                       |
-| `getTranslations({ locale, namespace })`                             | ✅ रखा गया                                                                                                                                     |
-| `t("key", { name })`, `t.rich()`, `t.markup()`, `t.raw()`            | ✅ रखा गया। ICU plurals, `select`, `selectordinal`, `#`, `{ts, date, long}` Intlayer के ICU resolver के माध्यम से चलते हैं                     |
-| `useLocale()` / `getLocale()` / `setRequestLocale()` / `setLocale`   | ✅ रखा गया                                                                                                                                     |
-| `useFormatter()`                                                     | ✅ रखा गया। `dateTime`, `number`, `relativeTime`, `list`, `dateTimeRange` native `Intl` को bridge करते हैं                                     |
-| `NextIntlClientProvider`                                             | ✅ रखा गया। `messages`, `timeZone` और `now` props **स्वीकार किए जाते हैं लेकिन अनदेखा किए जाते हैं** (एक dev warning आपको बताता है)            |
-| `getMessages()`                                                      | ✅ संगतता के लिए रखा गया; अब आवश्यक नहीं है                                                                                                    |
-| `getRequestConfig()` in `src/i18n.ts`                                | ⚠️ आवश्यक नहीं। Dictionaries build time पर संकलित होते हैं; कोई per-request message loading नहीं है                                            |
-| `defineRouting()`                                                    | ✅ रखा गया। छोड़े गए fields (`locales`, `defaultLocale`, `localePrefix`) `intlayer.config.ts` से पढ़े जाते हैं                                 |
-| `createNavigation()`, `Link`, `redirect`, `usePathname`, `useRouter` | ✅ रखा गया। Intlayer की routing कॉन्फ़िगरेशन पर फिर से लागू किया गया; `routing` argument स्वीकार किया जाता है लेकिन अनदेखा किया जाता है        |
-| `pathnames` (स्थानीयकृत मार्ग नाम)                                   | ❌ टाइपिंग के लिए स्वीकार किया जाता है, **interpolated नहीं**। सादे pathnames रखें या उस mapping को Intlayer के `rewrite` में स्थानांतरित करें |
-| `createMiddleware()`                                                 | ✅ रखा गया। Intlayer के proxy को return करता है; `NEXT_LOCALE` कुकी सेट करता है ताकि `useLocale()` और आपका switcher काम करता रहे               |
-| `NEXT_LOCALE` कुकी                                                   | ✅ डिफ़ॉल्ट रूप से पढ़ा जाता है (जब तक आप `routing.storage` को स्वयं कॉन्फ़िगर न करें)                                                         |
-| बिना namespace के Bare `useTranslations()`                           | ⚠️ काम करता है, लेकिन call site bound नहीं है: यह runtime registry के माध्यम से resolve होता है। bundle gains के लिए एक namespace pass करें    |
+| `next-intl` API                                                      | `@intlayer/next-intl` के साथ                                                                                                      |
+| -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `useTranslations("ns")` / `getTranslations("ns")`                    | ✅ Kept। Build time पर `ns` dictionary से bound। Keys आपके content के विरुद्ध typed हैं।                                                |
+| `getTranslations({ locale, namespace })`                             | ✅ रखा गया                                                                                                                       |
+| `t("key", { name })`, `t.rich()`, `t.markup()`, `t.raw()`            | ✅ रखा गया। ICU plurals, `select`, `selectordinal`, `#`, `{ts, date, long}` Intlayer के ICU resolver के माध्यम से चलते हैं              |
+| `useLocale()` / `getLocale()` / `setRequestLocale()` / `setLocale`   | ✅ रखा गया                                                                                                                       |
+| `useFormatter()`                                                     | ✅ रखा गया। `dateTime`, `number`, `relativeTime`, `list`, `dateTimeRange` native `Intl` को bridge करते हैं                          |
+| `NextIntlClientProvider`                                             | ✅ रखा गया। `messages`, `timeZone` और `now` props **स्वीकार किए जाते हैं लेकिन अनदेखा किए जाते हैं** (एक dev warning आपको बताता है)        |
+| `getMessages()`                                                      | ✅ संगतता के लिए रखा गया; अब आवश्यक नहीं है                                                                                           |
+| `getRequestConfig()` in `src/i18n.ts`                                | ⚠️ आवश्यक नहीं। Dictionaries build time पर संकलित होते हैं; कोई per-request message loading नहीं है                                      |
+| `defineRouting()`                                                    | ✅ रखा गया। छोड़े गए fields (`locales`, `defaultLocale`, `localePrefix`) `intlayer.config.ts` से पढ़े जाते हैं                           |
+| `createNavigation()`, `Link`, `redirect`, `usePathname`, `useRouter` | ✅ रखा गया। Intlayer की routing कॉन्फ़िगरेशन पर फिर से लागू किया गया; `routing` argument स्वीकार किया जाता है लेकिन अनदेखा किया जाता है    |
+| `pathnames` (स्थानीयकृत मार्ग नाम)                                      | ❌ टाइपिंग के लिए स्वीकार किया जाता है, **interpolated नहीं**। सादे pathnames रखें या उस mapping को Intlayer के `rewrite` में स्थानांतरित करें  |
+| `createMiddleware()`                                                 | ✅ रखा गया। Intlayer के proxy को return करता है; `NEXT_LOCALE` कुकी सेट करता है ताकि `useLocale()` और आपका switcher काम करता रहे       |
+| `NEXT_LOCALE` कुकी                                                    | ✅ डिफ़ॉल्ट रूप से पढ़ा जाता है (जब तक आप `routing.storage` को स्वयं कॉन्फ़िगर न करें)                                                       |
+| बिना namespace के Bare `useTranslations()`                            | ⚠️ काम करता है, लेकिन call site bound नहीं है: यह runtime registry के माध्यम से resolve होता है। bundle gains के लिए एक namespace pass करें |
 
 ## The benchmark
 
@@ -153,17 +153,17 @@ style="border:none;"
 
 `use-intl` `next-intl` का framework-agnostic core है। इसका adapter, `@intlayer/use-intl`, एक Vite plugin (`@intlayer/use-intl/plugin`) के साथ एक ही design का पालन करता है।
 
-| सेटअप                    | रणनीति         | लाइब साइज (gz) | पेज JS औसत (gz) | लोकेल लीक |  पेज लीक | घटक औसत (gz) | E2E प्रतिक्रियाशीलता |   हाइड्रेशन |
-| ------------------------ | -------------- | -------------: | --------------: | --------: | -------: | -----------: | -------------------: | ----------: |
-| **base** (कोई i18n नहीं) | -              |         0.0 KB |        111.0 KB |      0.0% |     0.0% |       0.7 KB |               8.1 ms |     21.6 ms |
-| `use-intl`               | static         |        14.1 KB |        179.8 KB |     50.0% |    89.8% |      76.0 KB |               6.7 ms |     15.3 ms |
-| `use-intl`               | dynamic        |        14.1 KB |        119.4 KB |      0.0% |    89.8% |      75.9 KB |               7.0 ms |     15.4 ms |
-| `use-intl`               | scoped-static  |        14.1 KB |        128.7 KB |      0.0% |     0.0% |      87.1 KB |              20.9 ms |     24.8 ms |
-| `use-intl`               | scoped-dynamic |        14.1 KB |        128.7 KB |      0.0% |     0.0% |      87.1 KB |              13.3 ms |     25.9 ms |
-| **`@intlayer/use-intl`** | static         |     **7.3 KB** |        135.8 KB |     49.7% | **0.0%** |  **10.9 KB** |           **4.2 ms** | **10.5 ms** |
-| **`@intlayer/use-intl`** | dynamic        |     **7.3 KB** |    **129.7 KB** |  **0.0%** | **0.0%** |   **9.3 KB** |           **8.7 ms** |     16.1 ms |
-| `intlayer` (native)      | static         |         5.0 KB |        125.8 KB |     50.0% |     0.0% |       8.1 KB |               3.2 ms |     11.5 ms |
-| `intlayer` (native)      | dynamic        |         5.0 KB |        118.6 KB |      0.0% |     0.0% |       6.3 KB |               3.6 ms |     14.1 ms |
+| सेटअप                     | रणनीति         | लाइब साइज (gz) | पेज JS औसत (gz) | लोकेल लीक |   पेज लीक | घटक औसत (gz) | E2E प्रतिक्रियाशीलता |     हाइड्रेशन |
+| ------------------------ | -------------- | -------------: | -------------: | -------: | -------: | -----------: | -----------------: | ----------: |
+| **base** (कोई i18n नहीं)  | -              |         0.0 KB |       111.0 KB |     0.0% |     0.0% |       0.7 KB |             8.1 ms |     21.6 ms |
+| `use-intl`               | static         |        14.1 KB |       179.8 KB |    50.0% |    89.8% |      76.0 KB |             6.7 ms |     15.3 ms |
+| `use-intl`               | dynamic        |        14.1 KB |       119.4 KB |     0.0% |    89.8% |      75.9 KB |             7.0 ms |     15.4 ms |
+| `use-intl`               | scoped-static  |        14.1 KB |       128.7 KB |     0.0% |     0.0% |      87.1 KB |            20.9 ms |     24.8 ms |
+| `use-intl`               | scoped-dynamic |        14.1 KB |       128.7 KB |     0.0% |     0.0% |      87.1 KB |            13.3 ms |     25.9 ms |
+| **`@intlayer/use-intl`** | static         |     **7.3 KB** |       135.8 KB |    49.7% | **0.0%** |  **10.9 KB** |         **4.2 ms** | **10.5 ms** |
+| **`@intlayer/use-intl`** | dynamic        |     **7.3 KB** |   **129.7 KB** | **0.0%** | **0.0%** |   **9.3 KB** |         **8.7 ms** |     16.1 ms |
+| `intlayer` (native)      | static         |         5.0 KB |       125.8 KB |    50.0% |     0.0% |       8.1 KB |             3.2 ms |     11.5 ms |
+| `intlayer` (native)      | dynamic        |         5.0 KB |       118.6 KB |     0.0% |     0.0% |       6.3 KB |             3.6 ms |     14.1 ms |
 
 **इसे कैसे पढ़ें**
 
@@ -206,11 +206,11 @@ Component में कुछ नहीं बदला, इसलिए gains �
         └── about/page.tsx            # useTranslations("about")
 ```
 
-**`@intlayer/next-intl` के साथ**, बाइंडिंग dictionary है। `syncJSON` `messages/en.json` को एक dictionary में बदल देता है top-level key के लिए; compiler resolve करता है कि कौन सा component `useTranslations("about")` को कॉल करता है और इसे `about` directly देता है, active locale में, एक import के रूप में जिसे bundler trace कर सकता है और split कर सकता है।
+**`@intlayer/next-intl` के साथ** binding ही dictionary है। Content rule `messages/en.json` को हर top-level key के लिए एक dictionary में बदलता है; compiler पता लगाता है कि कौन सा component `useTranslations("about")` को call करता है और उसे सक्रिय locale में `about` सीधे देता है, एक ऐसे import के रूप में जिसे bundler ट्रेस और split कर सके।
 
 ```bash
 .
-├── intlayer.config.ts                # syncJSON({ source: ({ locale }) => `./messages/${locale}.json` })
+├── intlayer.config.ts                # content: { format: "next-intl" }
 ├── messages
 │   ├── en.json                       # unchanged, still the source of truth
 │   └── fr.json
@@ -245,14 +245,13 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-यह कमांड `next-intl` का पता लगाता है और `intlayer`, `next-intlayer`, `@intlayer/next-intl` और `@intlayer/sync-json-plugin` को install करता है। `next-intl` को installed रखें: यह adapter का एक peer dependency है और types प्रदान करता है।
+यह command `next-intl` का पता लगाता है और `intlayer`, `next-intlayer` और `@intlayer/next-intl` इंस्टॉल करता है। `next-intl` को इंस्टॉल रहने दें: यह adapter की peer dependency है और types प्रदान करता है।
 
 </Step>
 <Step number={2} title="Intlayer को अपने messages की ओर निर्देशित करें">
 
 ```ts fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
@@ -263,13 +262,12 @@ const config: IntlayerConfig = {
     // "static" सभी locales को bundle करता है; "dynamic" सक्रिय को demand पर load करता है
     importMode: "dynamic",
   },
-  plugins: [
-    syncJSON({
+  content: [
+    {
       // ICU placeholders: {name}, {count, plural, one {# item} other {# items}}
-      format: "icu",
-      source: ({ locale }) => `./messages/${locale}.json`,
-      location: "messages",
-    }),
+      format: "next-intl",
+      content: ({ locale }) => `./messages/${locale}.json`,
+    },
   ],
 };
 
@@ -299,12 +297,12 @@ export default withIntlayer(nextConfig);
 
 ### आप बाद में क्या delete कर सकते हैं
 
-| File / pattern                               | क्यों                                                                                                              |
-| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| File / pattern                               | क्यों                                                                                                           |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | `getRequestConfig` in `src/i18n.ts`          | कोई per-request message loading नहीं। File को केवल तभी रखें यदि यह `createNavigation` helpers को भी export करता है |
-| `messages={...}` on `NextIntlClientProvider` | adapter compiled output को पढ़ता है; prop को ignore किया जाता है और development में warning log होती है            |
-| `await getMessages()` in layouts             | Same reason                                                                                                        |
-| Per-page `pick(messages, [...])`             | Compiler per component picking करता है                                                                             |
+| `messages={...}` on `NextIntlClientProvider` | adapter compiled output को पढ़ता है; prop को ignore किया जाता है और development में warning log होती है             |
+| `await getMessages()` in layouts             | Same reason                                                                                                   |
+| Per-page `pick(messages, [...])`             | Compiler per component picking करता है                                                                         |
 
 ### What you gain beyond bytes
 

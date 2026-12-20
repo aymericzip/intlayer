@@ -147,7 +147,13 @@ export const analyzeNamespaceCallerUsage = (
         const segments = fullId.split('.');
         const field = segments[1];
         if (field !== undefined) {
-          recordFieldUsage(pruneContext, dictionaryKey, new Set([field]));
+          // A message file keeps `features.code` as one flat field, a
+          // declaration nests it under `features`: both stay
+          recordFieldUsage(
+            pruneContext,
+            dictionaryKey,
+            new Set([field, segments.slice(1).join('.')])
+          );
         } else {
           // Single-segment id — the whole value is the dict key; no sub-field.
           recordFieldUsage(pruneContext, dictionaryKey, 'all');
@@ -314,6 +320,57 @@ export const analyzeNamespaceCallerUsage = (
 };
 
 /**
+ * Name of the method a local function was destructured as, from the result of
+ * an imported compat caller: `formatMessage` for
+ * `const { formatMessage: format } = useIntl()`. `undefined` for any other
+ * binding.
+ */
+const readDestructuredCallerMethod = (
+  babelTypes: typeof BabelTypes,
+  callExpressionPath: NodePath<BabelTypes.CallExpression>,
+  localName: string,
+  callersByLocalName: ReadonlyMap<string, CallerDescriptor>
+): string | undefined => {
+  const declarator = callExpressionPath.scope.getBinding(localName)?.path.node;
+
+  if (
+    !babelTypes.isVariableDeclarator(declarator) ||
+    !babelTypes.isObjectPattern(declarator.id)
+  ) {
+    return undefined;
+  }
+
+  let initializer = declarator.init;
+  if (babelTypes.isAwaitExpression(initializer)) {
+    initializer = initializer.argument;
+  }
+
+  if (
+    !babelTypes.isCallExpression(initializer) ||
+    !babelTypes.isIdentifier(initializer.callee) ||
+    !callersByLocalName.has(initializer.callee.name)
+  ) {
+    return undefined;
+  }
+
+  for (const property of declarator.id.properties) {
+    if (!babelTypes.isObjectProperty(property)) continue;
+
+    const value = babelTypes.isAssignmentPattern(property.value)
+      ? property.value.left
+      : property.value;
+    if (!babelTypes.isIdentifier(value, { name: localName })) continue;
+
+    if (babelTypes.isIdentifier(property.key) && !property.computed) {
+      return property.key.name;
+    }
+    return readStaticString(babelTypes, property.key);
+  }
+
+  return undefined;
+};
+
+/**
  * Compat half of the usage analyser, kept behind one object so the native
  * plugin body contains no adapter-specific branching.
  *
@@ -438,10 +495,19 @@ export const createCompatUsageAnalyzer = (
         return true;
       }
 
-      if (!isMethodCall) return false;
+      // `const { formatMessage } = useIntl()`: the method, destructured
+      const methodName = isMethodCall
+        ? localCallerName
+        : readDestructuredCallerMethod(
+            babelTypes,
+            callExpressionPath,
+            localCallerName,
+            callersByLocalName
+          );
+      if (!methodName) return false;
 
       const methodDescriptor = getMethodCallers().find(
-        (descriptor) => descriptor.callerName === localCallerName
+        (descriptor) => descriptor.callerName === methodName
       );
       if (!methodDescriptor) return false;
 

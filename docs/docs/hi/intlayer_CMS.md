@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-07-08
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer CMS: अपना बहुभाषी कंटेंट बाहर रखें"
 description: अपने कंटेंट को Intlayer CMS में बाहरीकृत करें ताकि आप अपनी टीम को कंटेंट प्रबंधन सौंप सकें।
@@ -89,6 +89,36 @@ Vite + React के साथ एकीकरण के लिए, कृपय�
 
 - [Vite + React i18n - अपने ऐप को अनुवाद करने का पूर्ण गाइड](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_with_vite+react.md)
 
+## एडिटर और एनालिटिक्स पैकेज इंस्टॉल करें
+
+CMS को पूरी तरह काम करने के लिए आपके एप्लिकेशन में दो पैकेज चाहिए:
+
+- **`@intlayer/editor`** CMS को आपका एप्लिकेशन उसके विज़ुअल एडिटर में खोलने देता है, ताकि आप सामग्री सीधे अपने पेजों पर एडिट कर सकें।
+- **`@intlayer/analytics`** रिकॉर्ड करता है कि आपके विज़िटर कौन-सी सामग्री और कौन-सा वेरिएंट देखते हैं। यही डेटा CMS की ऑडियंस रिपोर्ट और A/B परीक्षणों में इस्तेमाल होता है।
+
+दोनों फ़्रेमवर्क पैकेज (`react-intlayer`, `vue-intlayer`…) की वैकल्पिक डिपेंडेंसी हैं, इसलिए अक्सर पहले से इंस्टॉल होते हैं। अगर आपका पैकेज मैनेजर वैकल्पिक डिपेंडेंसी छोड़ देता है (जैसे `npm install --omit=optional`), तो इन्हें स्पष्ट रूप से इंस्टॉल करें:
+
+```bash packageManager="npm"
+npm install @intlayer/editor @intlayer/analytics
+```
+
+```bash packageManager="yarn"
+yarn add @intlayer/editor @intlayer/analytics
+```
+
+```bash packageManager="pnpm"
+pnpm add @intlayer/editor @intlayer/analytics
+```
+
+```bash packageManager="bun"
+bun add @intlayer/editor @intlayer/analytics
+```
+
+फिर अपने कॉन्फ़िगरेशन में `editor.enabled` को `true` पर सेट करें, जैसा नीचे दिखाया गया है। पैकेज इंस्टॉल होने और `auth.clientId` सेट होने के बाद एनालिटिक्स अपने आप शुरू हो जाता है।
+
+- [Intlayer Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/analytics.md)
+- [A/B परीक्षण](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/ab_testing.md)
+
 ## कॉन्फ़िगरेशन
 
 Intlayer CMS में लॉग इन करने के लिए निम्नलिखित कमांड चलाएँ:
@@ -118,7 +148,7 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   // ... अन्य कॉन्फ़िगरेशन सेटिंग्स
-  editor: {
+  auth: {
     /**
      * आवश्यक
      *
@@ -138,7 +168,17 @@ const config: IntlayerConfig = {
      */
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
-
+  },
+  editor: {
+    /**
+     * CMS से अपना एप्लिकेशन एडिट करने के लिए आवश्यक
+     *
+     * CMS के विज़ुअल एडिटर को आपके एप्लिकेशन से इंटरैक्ट करने देता है।
+     * डिफ़ॉल्ट: `false`।
+     */
+    enabled: true,
+  },
+  cms: {
     /**
      * वैकल्पिक
      *
@@ -147,7 +187,7 @@ const config: IntlayerConfig = {
      * Intlayer CMS का URL।
      * डिफ़ॉल्ट रूप से, इसे https://intlayer.org पर सेट किया गया है।
      */
-    cmsURL: process.env.INTLAYER_CMS_URL,
+    url: process.env.INTLAYER_CMS_URL,
 
     /**
      * वैकल्पिक
@@ -307,9 +347,11 @@ export const cmsAuthenticator = createIntlayerCMS();
 import { createIntlayerCMS } from "@intlayer/api";
 
 export const cmsAuthenticator = createIntlayerCMS({
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+  },
+  cms: {
     // वैकल्पिक, self-hosted backends के लिए:
     // backendURL: process.env.INTLAYER_BACKEND_URL,
   },
@@ -434,12 +476,14 @@ curl -fsSL https://intlayer.org/install.sh | sh
 
 - एप्लिकेशन चल रहा है।
 
-- [`editor`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md#editor-configuration) कॉन्फ़िगरेशन आपके Intlayer कॉन्फ़िगरेशन फ़ाइल में सही ढंग से सेट है।
+- [`auth`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md#auth-configuration) कॉन्फ़िगरेशन आपके Intlayer कॉन्फ़िगरेशन फ़ाइल में सही ढंग से सेट है।
   - आवश्यक फ़ील्ड:
-- एप्लिकेशन URL को उस URL से मेल खाना चाहिए जिसे आपने संपादक कॉन्फ़िगरेशन (`applicationURL`) में सेट किया है।
+- एप्लिकेशन URL को उस URL से मेल खाना चाहिए जिसे आपने कॉन्फ़िगरेशन (`auth.applicationURL`) में सेट किया है।
 - CMS URL
 
 - सुनिश्चित करें कि प्रोजेक्ट कॉन्फ़िगरेशन Intlayer CMS में पुश किया गया है।
+
+- `@intlayer/editor` पैकेज आपके एप्लिकेशन में इंस्टॉल है और `editor.enabled` का मान `true` है।
 
 - विज़ुअल एडिटर आपकी वेबसाइट को प्रदर्शित करने के लिए एक iframe का उपयोग करता है। सुनिश्चित करें कि आपकी वेबसाइट की कंटेंट सिक्योरिटी पॉलिसी (CSP) CMS URL को `frame-ancestors` के रूप में अनुमति देती है (डिफ़ॉल्ट रूप से 'https://intlayer.org')। किसी भी त्रुटि के लिए संपादक कंसोल की जांच करें।
 

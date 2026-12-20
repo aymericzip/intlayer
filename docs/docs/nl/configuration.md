@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-12
+updatedAt: 2026-12-19
 priority: 8
 title: Configuratie (Configuration)
 description: Leer hoe u Intlayer configureert voor uw applicatie. Begrijp de verschillende instellingen en opties die beschikbaar zijn om Intlayer aan uw behoeften aan te passen.
@@ -15,6 +15,9 @@ slugs:
   - concept
   - configuration
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "`editor` is opgesplitst in `auth`, `editor`, `cms` en `liveSync`: de credentials en `applicationURL` gaan naar `auth`, `cmsURL` en `backendURL` naar `cms`, de `liveSync*`-velden naar `liveSync`, en `editorURL` wordt `editor.url`. Voer `npx intlayer config migrate` uit om een configuratiebestand bij te werken"
   - version: 9.11.0
     date: 2026-12-08
     changes: "Test- en spec-bestanden standaard uitsluiten in `excludedPath`"
@@ -340,6 +343,17 @@ const config: IntlayerConfig = {
   },
 
   /**
+   * Credentials die het project verbinden met het Intlayer-platform.
+   */
+  auth: {
+    /**
+     * URL van uw applicatie voor origin-validatie.
+     * Standaard: ""
+     */
+    applicationURL: "http://localhost:3000",
+  },
+
+  /**
    * Configuratie van de visuele editor.
    */
   editor: {
@@ -348,12 +362,6 @@ const config: IntlayerConfig = {
      * Standaard: false
      */
     enabled: true,
-
-    /**
-     * URL van uw applicatie voor origin-validatie.
-     * Standaard: ""
-     */
-    applicationURL: "http://localhost:3000",
 
     /**
      * Poort voor de lokale editor server.
@@ -365,25 +373,35 @@ const config: IntlayerConfig = {
      * Publieke URL voor de editor.
      * Standaard: "http://localhost:8000"
      */
-    editorURL: "http://localhost:8000",
+    url: "http://localhost:8000",
+  },
 
+  /**
+   * Configuratie van het Intlayer CMS.
+   */
+  cms: {
     /**
      * URL van de Intlayer CMS.
      * Standaard: "https://app.intlayer.org"
      */
-    cmsURL: "https://app.intlayer.org",
+    url: "https://app.intlayer.org",
 
     /**
      * URL van de backend API server.
      * Standaard: "https://back.intlayer.org"
      */
     backendURL: "https://back.intlayer.org",
+  },
 
+  /**
+   * Configuratie van Live Sync.
+   */
+  liveSync: {
     /**
      * Of content synchronisatie in real-time moet worden ingeschakeld.
      * Standaard: false
      */
-    liveSync: true,
+    enabled: true,
   },
 
   /**
@@ -392,7 +410,7 @@ const config: IntlayerConfig = {
   analytics: {
     /**
      * Of het verzamelen van analytics is ingeschakeld (paginaweergaven, content-exposities, A/B-events).
-     * Vereist dat `@intlayer/analytics` is geïnstalleerd en dat `editor.clientId` is ingesteld voor attributie.
+     * Vereist dat `@intlayer/analytics` is geïnstalleerd en dat `auth.clientId` is ingesteld voor attributie.
      * Standaard: true
      */
     enabled: true,
@@ -718,36 +736,58 @@ Definieert instellingen met betrekking tot internationalisering, waaronder besch
 | `strictMode`      | Zorgt voor een robuuste implementatie van geinternationaliseerde content met behulp van TypeScript. | `string`   | `'inclusive'`       |                      | • Indien `"strict"`: de functie `t` vereist definitie van elke gedeclareerde locale - geeft een foutmelding als er een ontbreekt of niet gedeclareerd is.<br/>• Indien `"inclusive"`: waarschuwt voor ontbrekende locales, maar staat het gebruik van bestaande niet-gedeclareerde toe.<br/>• Indien `"loose"`: accepteert elke bestaande locale. |
 | `defaultLocale`   | De standaard locale die wordt gebruikt als fallback als de gevraagde locale niet wordt gevonden.    | `string`   | `Locales.ENGLISH`   | `'en'`               | Wordt gebruikt om de locale te bepalen wanneer deze niet is opgegeven in de URL, cookie of header.                                                                                                                                                                                                                                                |
 
+### Authenticatieconfiguratie (Auth)
+
+Definieert de credentials die het project verbinden met het Intlayer-platform (CMS, Live Sync, Intlayer Database, analytics) en de URL van de applicatie.
+
+| Veld             | Beschrijving                                                                                                                                                            | Type                              | Standaard   | Voorbeeld                                                                                       | Opmerking                                                                                                                                                    |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | ----------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `clientId`       | Stelt intlayer-pakketten in staat om te authentiseren op de backend via oAuth2. Ga naar [intlayer.org/project](https://app.intlayer.org/project) voor uw toegangstoken. | `string` &#124; <br/> `undefined` | `undefined` |                                                                                                 | Moet geheim worden gehouden; gebruik omgevingsvariabelen.                                                                                                    |
+| `clientSecret`   | Stelt intlayer-pakketten in staat om te authentiseren op de backend via oAuth2. Ga naar [intlayer.org/project](https://app.intlayer.org/project) voor uw toegangstoken. | `string` &#124; <br/> `undefined` | `undefined` |                                                                                                 | Moet geheim worden gehouden; gebruik omgevingsvariabelen.                                                                                                    |
+| `applicationURL` | URL van de applicatie.                                                                                                                                                  | `string`                          | `undefined` | `'http://localhost:3000'` <br/> `'https://example.com'` <br/> `process.env.INTLAYER_EDITOR_URL` | • Wordt gebruikt om de origin van de editor te beperken om veiligheidsredenen.<br/>• Indien ingesteld op `'*'`, is de editor toegankelijk vanaf elke origin. |
+
 ### Editorconfiguratie (Editor)
 
 Definieert de instellingen voor de ingebouwde visuele editor, inclusief de serverpoort en inschakelingsstatus.
 
-| Veld                         | Beschrijving                                                                                                                                                            | Type                              | Standaard                           | Voorbeeld                                                                                       | Opmerking                                                                                                                                                                                                                                                       |
-| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | ----------------------------------- | ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `applicationURL`             | URL van de applicatie.                                                                                                                                                  | `string`                          | `undefined`                         | `'http://localhost:3000'` <br/> `'https://example.com'` <br/> `process.env.INTLAYER_EDITOR_URL` | • Wordt gebruikt om de origin van de editor te beperken om veiligheidsredenen.<br/>• Indien ingesteld op `'*'`, is de editor toegankelijk vanaf elke origin.                                                                                                    |
-| `port`                       | Poort die wordt gebruikt door de server van de visuele editor.                                                                                                          | `number`                          | `8000`                              |                                                                                                 |                                                                                                                                                                                                                                                                 |
-| `editorURL`                  | URL van de editorserver.                                                                                                                                                | `string`                          | `'http://localhost:8000'`           | `'http://localhost:3000'` <br/> `'https://example.com'` <br/> `process.env.INTLAYER_EDITOR_URL` | • Wordt gebruikt om origins te beperken die kunnen communiceren met de applicatie.<br/>• Indien ingesteld op `'*'`, is het toegankelijk vanaf elke origin.<br/>• Moet worden ingesteld als de poort is gewijzigd of de editor op een ander domein wordt gehost. |
-| `cmsURL`                     | URL van de Intlayer CMS.                                                                                                                                                | `string`                          | `'https://app.intlayer.org'`        | `'https://app.intlayer.org'`                                                                    |                                                                                                                                                                                                                                                                 |
-| `backendURL`                 | URL van de backendserver.                                                                                                                                               | `string`                          | `https://back.intlayer.org`         | `http://localhost:4000`                                                                         |                                                                                                                                                                                                                                                                 |
-| `enabled`                    | Of de applicatie moet communiceren met de visuele editor.                                                                                                               | `boolean`                         | `false`                             | `process.env.NODE_ENV !== 'production'`                                                         | • Indien `false`, kan de editor niet communiceren met de applicatie.<br/>• Uitschakelen voor bepaalde omgevingen verhoogt de veiligheid.                                                                                                                        |
-| `clientId`                   | Stelt intlayer-pakketten in staat om te authentiseren op de backend via oAuth2. Ga naar [intlayer.org/project](https://app.intlayer.org/project) voor uw toegangstoken. | `string` &#124; <br/> `undefined` | `undefined`                         |                                                                                                 | Moet geheim worden gehouden; gebruik omgevingsvariabelen.                                                                                                                                                                                                       |
-| `clientSecret`               | Stelt intlayer-pakketten in staat om te authentiseren op de backend via oAuth2. Ga naar [intlayer.org/project](https://app.intlayer.org/project) voor uw toegangstoken. | `string` &#124; <br/> `undefined` | `undefined`                         |                                                                                                 | Moet geheim worden gehouden; gebruik omgevingsvariabelen.                                                                                                                                                                                                       |
-| `dictionaryPriorityStrategy` | Strategie voor prioriteit van woordenboeken wanneer er zowel lokale als externe woordenboeken bestaan.                                                                  | `string`                          | `'local_first'`                     | `'distant_first'`                                                                               | • `'distant_first'`: geeft prioriteit aan externe woordenboeken boven lokale.<br/>• `'local_first'`: geeft prioriteit aan lokale woordenboeken boven externe.                                                                                                   |
-| `liveSync`                   | Of de applicatieserver content onmiddellijk opnieuw moet laden bij detectie van wijzigingen in de CMS <br/> Visuele editor <br/> Backendserver.                         | `boolean`                         | `true`                              | `true`                                                                                          | • Bij toevoegen/bijwerken van een woordenboek vernieuwt de applicatie de pagina-inhoud.<br/>• Live Sync verplaatst content naar een andere server, wat de prestaties licht kan beinvloeden.<br/>• Het wordt aangeraden om beide op dezelfde machine te hosten.  |
-| `liveSyncPort`               | Poort van de live sync server.                                                                                                                                          | `number`                          | `4000`                              | `4000`                                                                                          |                                                                                                                                                                                                                                                                 |
-| `liveSyncURL`                | URL van de live sync server.                                                                                                                                            | `string`                          | `'http://localhost:{liveSyncPort}'` | `'https://example.com'`                                                                         | Verwijst standaard naar localhost; kan worden gewijzigd naar een externe live sync server.                                                                                                                                                                      |
+| Veld      | Beschrijving                                                   | Type      | Standaard                 | Voorbeeld                                                                                       | Opmerking                                                                                                                                                                                                                                                       |
+| --------- | -------------------------------------------------------------- | --------- | ------------------------- | ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled` | Of de applicatie moet communiceren met de visuele editor.      | `boolean` | `false`                   | `process.env.NODE_ENV !== 'production'`                                                         | • Indien `false`, kan de editor niet communiceren met de applicatie.<br/>• Uitschakelen voor bepaalde omgevingen verhoogt de veiligheid.                                                                                                                        |
+| `port`    | Poort die wordt gebruikt door de server van de visuele editor. | `number`  | `8000`                    |                                                                                                 |                                                                                                                                                                                                                                                                 |
+| `url`     | URL van de editorserver.                                       | `string`  | `'http://localhost:8000'` | `'http://localhost:3000'` <br/> `'https://example.com'` <br/> `process.env.INTLAYER_EDITOR_URL` | • Wordt gebruikt om origins te beperken die kunnen communiceren met de applicatie.<br/>• Indien ingesteld op `'*'`, is het toegankelijk vanaf elke origin.<br/>• Moet worden ingesteld als de poort is gewijzigd of de editor op een ander domein wordt gehost. |
+
+### CMS-configuratie (CMS)
+
+Definieert waar het Intlayer CMS draait en hoe de woordenboeken ervan worden samengevoegd met de lokale.
+
+| Veld                         | Beschrijving                                                                                           | Type      | Standaard                    | Voorbeeld                    | Opmerking                                                                                                                                                     |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------ | --------- | ---------------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled`                    | Laadt de woordenboeken van het CMS tijdens de build.                                                   | `boolean` | `true`                       | `false`                      | Vereist `auth.clientId` en `auth.clientSecret`.                                                                                                               |
+| `url`                        | URL van de Intlayer CMS.                                                                               | `string`  | `'https://app.intlayer.org'` | `'https://app.intlayer.org'` |                                                                                                                                                               |
+| `backendURL`                 | URL van de backendserver.                                                                              | `string`  | `https://back.intlayer.org`  | `http://localhost:4000`      |                                                                                                                                                               |
+| `dictionaryPriorityStrategy` | Strategie voor prioriteit van woordenboeken wanneer er zowel lokale als externe woordenboeken bestaan. | `string`  | `'local_first'`              | `'distant_first'`            | • `'distant_first'`: geeft prioriteit aan externe woordenboeken boven lokale.<br/>• `'local_first'`: geeft prioriteit aan lokale woordenboeken boven externe. |
+
+### Live Sync-configuratie (Live Sync)
+
+Definieert Live Sync, dat CMS-wijzigingen zonder rebuild naar draaiende applicaties stuurt. Zie [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/live-sync.md).
+
+| Veld      | Beschrijving                                                                                                                                    | Type      | Standaard                           | Voorbeeld               | Opmerking                                                                                                                                                                                                                                                      |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | --------- | ----------------------------------- | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled` | Of de applicatieserver content onmiddellijk opnieuw moet laden bij detectie van wijzigingen in de CMS <br/> Visuele editor <br/> Backendserver. | `boolean` | `false`                             | `true`                  | • Bij toevoegen/bijwerken van een woordenboek vernieuwt de applicatie de pagina-inhoud.<br/>• Live Sync verplaatst content naar een andere server, wat de prestaties licht kan beinvloeden.<br/>• Het wordt aangeraden om beide op dezelfde machine te hosten. |
+| `port`    | Poort van de live sync server.                                                                                                                  | `number`  | `4000`                              | `4000`                  |                                                                                                                                                                                                                                                                |
+| `url`     | URL van de live sync server.                                                                                                                    | `string`  | `'http://localhost:{liveSyncPort}'` | `'https://example.com'` | Verwijst standaard naar localhost; kan worden gewijzigd naar een externe live sync server.                                                                                                                                                                     |
 
 ### Analytics-configuratie (Analytics)
 
 Definieert instellingen voor Intlayer analytics: het verzamelen van welke content daadwerkelijk aan gebruikers wordt getoond (paginaweergaven, content-exposities) en het mogelijk maken van A/B-testen op content.
 
-Analytics is opt-out: het staat standaard aan en begint met verzamelen zodra het pakket `@intlayer/analytics` is geïnstalleerd **en** een projectsleutel (`editor.clientId`) is geconfigureerd voor attributie. Zet `analytics.enabled` op `false`, of installeer het pakket niet, en de volledige analytics-integratie wordt uit uw applicatiebundel verwijderd (dead-code elimination).
+Analytics is opt-out: het staat standaard aan en begint met verzamelen zodra het pakket `@intlayer/analytics` is geïnstalleerd **en** een projectsleutel (`auth.clientId`) is geconfigureerd voor attributie. Zet `analytics.enabled` op `false`, of installeer het pakket niet, en de volledige analytics-integratie wordt uit uw applicatiebundel verwijderd (dead-code elimination).
 
-| Veld            | Beschrijving                                                                                | Type      | Standaard | Voorbeeld | Opmerking                                                                                                                                                                             |
-| --------------- | ------------------------------------------------------------------------------------------- | --------- | --------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `enabled`       | Schakelt het verzamelen van analytics in (paginaweergaven, content-exposities, A/B-events). | `boolean` | `true`    | `false`   | Vereist dat `@intlayer/analytics` is geïnstalleerd en dat `editor.clientId` is ingesteld voor attributie; anders blijft analytics uitgeschakeld, zelfs als `enabled` op `true` staat. |
-| `flushInterval` | Milliseconden tussen automatische gebundelde verzendingen naar de backend.                  | `number`  | `20000`   | `10000`   |                                                                                                                                                                                       |
-| `sampleRate`    | Fractie van sessies om te registreren, van `0` (geen) tot `1` (alle).                       | `number`  | `1`       | `0.5`     | Sampling is deterministisch per sessie, zodat een geregistreerde sessie al zijn events rapporteert (geen gedeeltelijke funnels).                                                      |
+| Veld            | Beschrijving                                                                                | Type      | Standaard | Voorbeeld | Opmerking                                                                                                                                                                           |
+| --------------- | ------------------------------------------------------------------------------------------- | --------- | --------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled`       | Schakelt het verzamelen van analytics in (paginaweergaven, content-exposities, A/B-events). | `boolean` | `true`    | `false`   | Vereist dat `@intlayer/analytics` is geïnstalleerd en dat `auth.clientId` is ingesteld voor attributie; anders blijft analytics uitgeschakeld, zelfs als `enabled` op `true` staat. |
+| `flushInterval` | Milliseconden tussen automatische gebundelde verzendingen naar de backend.                  | `number`  | `20000`   | `10000`   |                                                                                                                                                                                     |
+| `sampleRate`    | Fractie van sessies om te registreren, van `0` (geen) tot `1` (alle).                       | `number`  | `1`       | `0.5`     | Sampling is deterministisch per sessie, zodat een geregistreerde sessie al zijn events rapporteert (geen gedeeltelijke funnels).                                                    |
 
 ### Routingconfiguratie (Routing)
 

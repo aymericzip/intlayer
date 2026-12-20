@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-10
-updatedAt: 2026-12-10
+updatedAt: 2026-12-19
 priority: 8
 title: "面向 JavaScript 应用的软件本地化工具（2027）"
 description: "JavaScript 应用需要的本地化工具：i18n 库、字符串提取、AI 或机器翻译、TMS 或 CMS、CI 检查和 SEO 审计。"
@@ -136,7 +136,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1230s
 无需重写，就能降低应用字符串的按词计费成本。
 
 - [兼容适配器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compat/index.md)
-- [sync JSON 插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-json.md)
+- [内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)
 
   </Tab>
 

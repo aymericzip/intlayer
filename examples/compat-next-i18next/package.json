@@ -21,7 +21,6 @@
     "react-intlayer": "workspace:*"
   },
   "devDependencies": {
-    "@intlayer/sync-json-plugin": "workspace:*",
     "@tailwindcss/postcss": "4",
     "@types/node": "^26",
     "@types/react": "19",

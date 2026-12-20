@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-04
+updatedAt: 2026-12-19
 priority: 8
 title: "GT가 인수한 Paraglide, 2027년에 Intlayer로 옮겨야 할까?"
 description: "Paraglide JS가 General Translation에 합류했습니다. 작은 번들 때문에 Paraglide를 선택했다면, 메시지를 컴포넌트로 옮기고 Intlayer 컴파일러로 추출해 현재 로케일만 전송하는 방법을 알아보세요."
@@ -196,9 +196,14 @@ const config: IntlayerConfig = {
   },
   compiler: {
     enabled: true,
-    // Write the extracted content next to each component
-    output: ({ fileName, extension }) => `./${fileName}${extension}`,
   },
+  content: [
+    // Write the extracted content next to each component
+    {
+      code: "**/*",
+      content: ({ fileName, extension }) => `./${fileName}${extension}`,
+    },
+  ],
 };
 
 export default config;
@@ -408,9 +413,9 @@ export const Hero = ({ name }: { name: string }) => {
 
 <Question title="messages/*.json 파일을 이전하지 않고 그대로 쓸 수 있나요?">
 
-일부 가능합니다. [syncJSON 플러그인](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/plugins/sync-json.md)에 `format: "icu"`를 설정하면 `messages/{locale}.json`을 Intlayer 사전으로 읽습니다. 단순한 `{param}` 메시지는 그대로 작동하지만 Paraglide의 복수형은 구조가 달라 [`plural()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/plurial.md)로 다시 작성해야 합니다. 하나의 큰 사전이 유지되므로 페이지별 분할도 적용되지 않습니다.
+부분적으로 가능합니다. `format: "icu"`를 쓴 [콘텐츠 규칙](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)은 `messages/{locale}.json`을 Intlayer 딕셔너리로 읽고, 단순한 `{param}` 메시지는 그대로 동작합니다. Paraglide의 복수형 변형은 형태가 달라 [`plural()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/plurial.md)로 다시 작성해야 합니다. 또한 큰 딕셔너리 하나가 남아 페이지별 분할을 잃게 됩니다.
 
-- [Sync JSON (i18n 브리지) - ICU / i18next 지원이 포함된 Sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/plugins/sync-json.md)
+- [콘텐츠 규칙](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)
 - [복수형 콘텐츠 / Intlayer의 복수형](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/plurial.md)
 
 </Question>

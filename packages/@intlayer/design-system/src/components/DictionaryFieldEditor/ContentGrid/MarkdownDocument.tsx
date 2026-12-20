@@ -6,29 +6,21 @@ import { Container } from '@components/Container';
 import { Loader } from '@components/Loader';
 import { useLocaleSwitcherContent } from '@components/LocaleSwitcherContentDropDown';
 import {
-  SwitchSelector,
-  type SwitchSelectorChoices,
-} from '@components/SwitchSelector';
+  FrontMatterEditor,
+  MarkdownModeView,
+  type MarkdownViewMode,
+  MarkdownViewModeSelector,
+  splitFrontMatter,
+} from '@components/MarkdownField';
 import { TabSelector } from '@components/TabSelector';
-import { AutoSizedTextArea } from '@components/TextArea';
+import { stringifyYaml } from '@intlayer/core/utils';
 import { cn } from '@utils/cn';
 import { Columns2 } from 'lucide-react';
 import { type FC, lazy, Suspense, useMemo, useRef, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { useContentGrid } from './ContentGridContext';
 import { SHARED_CELL_KEY } from './flattenContentRows';
-import {
-  countMarkdownWords,
-  getMarkdownOutline,
-  splitFrontMatter,
-} from './markdownOutline';
-
-// Lazy so the Tiptap bundle only loads when a document is opened
-const LazyMarkdownEditor = lazy(() =>
-  import('@components/MarkdownEditor').then((module) => ({
-    default: module.MarkdownEditor,
-  }))
-);
+import { countMarkdownWords, getMarkdownOutline } from './markdownOutline';
 
 const LazyMarkdownRenderer = lazy(() =>
   import('@components/MarkDownRender').then((module) => ({
@@ -36,12 +28,7 @@ const LazyMarkdownRenderer = lazy(() =>
   }))
 );
 
-type DocumentViewMode = 'edit' | 'raw' | 'preview';
-
 type FrontMatter = Record<string, unknown>;
-
-const formatFrontMatterValue = (value: unknown): string =>
-  typeof value === 'string' ? value : JSON.stringify(value);
 
 /**
  * Document mode for markdown dictionaries (`.content.md`): the content is
@@ -52,7 +39,7 @@ export const MarkdownDocument: FC = () => {
     useContentGrid();
   const { selectedLocales } = useLocaleSwitcherContent();
   const content = useIntlayer('markdown-document');
-  const [viewMode, setViewMode] = useState<DocumentViewMode>('edit');
+  const [viewMode, setViewMode] = useState<MarkdownViewMode>('edit');
   const [isComparing, setIsComparing] = useState(false);
   const documentRef = useRef<HTMLDivElement>(null);
 
@@ -75,10 +62,9 @@ export const MarkdownDocument: FC = () => {
       ? selectedCellKey
       : (cellKeys[0] ?? SHARED_CELL_KEY);
 
-  // Front matter stays out of the writing area and is re-attached on write
-  const { frontMatter: frontMatterBlock, body: markdown } = splitFrontMatter(
-    String(row?.cells[activeCellKey]?.value ?? '')
-  );
+  const documentSource = String(row?.cells[activeCellKey]?.value ?? '');
+  const { frontMatter: frontMatterBlock, body: markdown } =
+    splitFrontMatter(documentSource);
   const { body: sourceMarkdown } = splitFrontMatter(
     String(row?.cells[sourceLocale]?.value ?? '')
   );
@@ -93,12 +79,6 @@ export const MarkdownDocument: FC = () => {
     Boolean(row?.isLocalized) && activeCellKey !== sourceLocale;
   const showSource = canCompare && isComparing;
 
-  const viewChoices: SwitchSelectorChoices<DocumentViewMode> = [
-    { content: content.editMode.value, value: 'edit' },
-    { content: content.rawMode.value, value: 'raw' },
-    { content: content.previewMode.value, value: 'preview' },
-  ];
-
   /** Scrolls the rendered document to the heading with the given text. */
   const scrollToHeading = (headingText: string) => {
     const headingElement = Array.from(
@@ -111,7 +91,7 @@ export const MarkdownDocument: FC = () => {
   if (!row) return null;
 
   const updateMarkdown = (value: string) =>
-    setCellValue(row, activeCellKey, `${frontMatterBlock}${value}`);
+    setCellValue(row, activeCellKey, value);
 
   return (
     <div className="flex w-full flex-col gap-4">
@@ -163,13 +143,7 @@ export const MarkdownDocument: FC = () => {
               onClick={() => setIsComparing((previous) => !previous)}
             />
           )}
-          <SwitchSelector
-            choices={viewChoices}
-            value={viewMode}
-            onChange={setViewMode}
-            color="text"
-            size="sm"
-          />
+          <MarkdownViewModeSelector value={viewMode} onChange={setViewMode} />
         </div>
       </div>
 
@@ -235,29 +209,12 @@ export const MarkdownDocument: FC = () => {
             dir="auto"
             className="mx-auto flex w-full max-w-3xl flex-col gap-2 text-base leading-relaxed"
           >
-            <Suspense fallback={<Loader />}>
-              {viewMode === 'edit' && (
-                <LazyMarkdownEditor
-                  key={activeCellKey}
-                  defaultValue={markdown}
-                  onChange={updateMarkdown}
-                />
-              )}
-              {viewMode === 'raw' && (
-                <AutoSizedTextArea
-                  key={activeCellKey}
-                  value={markdown}
-                  onChange={(event) =>
-                    updateMarkdown(event.currentTarget.value)
-                  }
-                  className="font-mono text-sm"
-                  aria-label={content.rawMode.value}
-                />
-              )}
-              {viewMode === 'preview' && (
-                <LazyMarkdownRenderer>{markdown}</LazyMarkdownRenderer>
-              )}
-            </Suspense>
+            <MarkdownModeView
+              mode={viewMode}
+              value={documentSource}
+              onChange={updateMarkdown}
+              editorKey={activeCellKey}
+            />
             <span className="text-xs text-muted-foreground @4xl:hidden">
               {content.wordCount({ count: wordCount })}
             </span>
@@ -265,27 +222,22 @@ export const MarkdownDocument: FC = () => {
         </div>
       </div>
 
-      {frontMatter && Object.keys(frontMatter).length > 0 && (
-        <Accordion
-          header={
-            <span className="text-sm text-muted-foreground">
-              {content.frontMatter}
-            </span>
-          }
-          label={content.frontMatter.value}
-        >
-          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 px-2 py-2 font-mono text-xs">
-            {Object.entries(frontMatter).map(([key, value]) => (
-              <div key={key} className="contents">
-                <dt className="text-muted-foreground">{key}</dt>
-                <dd dir="auto" className="truncate">
-                  {formatFrontMatterValue(value)}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </Accordion>
-      )}
+      {/* Already shown by the editor when it is part of the source */}
+      {viewMode !== 'preview' &&
+        !frontMatterBlock &&
+        frontMatter &&
+        Object.keys(frontMatter).length > 0 && (
+          <Accordion
+            header={
+              <span className="text-sm text-muted-foreground">
+                {content.frontMatter}
+              </span>
+            }
+            label={content.frontMatter.value}
+          >
+            <FrontMatterEditor yaml={stringifyYaml(frontMatter).trimEnd()} />
+          </Accordion>
+        )}
     </div>
   );
 };

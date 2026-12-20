@@ -34,6 +34,14 @@ import {
   blogCommentRouter,
 } from '@routes/blogComment.routes';
 import { codebergRoute, codebergRouter } from '@routes/codeberg.routes';
+import {
+  databaseRoute,
+  databaseRouter,
+  organizationStorageRoute,
+  organizationStorageRouter,
+  publicDatabaseRoute,
+  publicDatabaseRouter,
+} from '@routes/database.routes';
 import { demoRoute, demoRouter } from '@routes/demo.routes';
 import { dictionaryRoute, dictionaryRouter } from '@routes/dictionary.routes';
 import {
@@ -44,6 +52,8 @@ import {
   eventListenerRoute,
   eventListenerRouter,
 } from '@routes/eventListener.routes';
+import { experimentRoute, experimentRouter } from '@routes/experiment.routes';
+import { flagRoute, flagRouter } from '@routes/flag.routes';
 import { giteeRoute, giteeRouter } from '@routes/gitee.routes';
 import { githubRoute, githubRouter } from '@routes/github.routes';
 import { gitlabRoute, gitlabRouter } from '@routes/gitlab.routes';
@@ -67,6 +77,7 @@ import { translateRoute, translationRouter } from '@routes/translate.routes';
 import { userRoute, userRouter } from '@routes/user.routes';
 import { registerWellKnownRoutes } from '@routes/wellKnown.routes';
 import { processAuditJobs } from '@services/audit/recursiveAudit.service';
+import { startDatabaseWorker } from '@services/database/databaseWorker';
 import { startSourceSyncWorker } from '@services/sourceSync/sourceSyncQueue';
 import { startTranslationWorker } from '@services/translationWorker.service';
 // Utils
@@ -177,6 +188,9 @@ const startServer = async () => {
 
   // Connect to Redis (optional: live translations are disabled without it)
   const redisClient = await connectRedis();
+
+  // Intlayer Database background work: BullMQ with Redis, in process without
+  startDatabaseWorker();
 
   // Start Translation and source sync workers
   if (redisClient) {
@@ -375,7 +389,14 @@ const startServer = async () => {
   await app.register(projectRouter, { prefix: projectRoute });
   await app.register(environmentRouter, { prefix: environmentRoute });
   await app.register(tagRouter, { prefix: tagRoute });
+  await app.register(flagRouter, { prefix: flagRoute });
+  await app.register(experimentRouter, { prefix: experimentRoute });
   await app.register(dictionaryRouter, { prefix: dictionaryRoute });
+  await app.register(databaseRouter, { prefix: databaseRoute });
+  await app.register(organizationStorageRouter, {
+    prefix: organizationStorageRoute,
+  });
+  await app.register(publicDatabaseRouter, { prefix: publicDatabaseRoute });
   await app.register(aiRouter, { prefix: aiRoute });
   await app.register(eventListenerRouter, { prefix: eventListenerRoute });
   await app.register(newsletterRouter, { prefix: newsletterRoute });

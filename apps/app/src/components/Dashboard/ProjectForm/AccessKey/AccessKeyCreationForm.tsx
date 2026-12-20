@@ -23,8 +23,24 @@ type AccessKeyCreationFormProps = {
   onAccessKeyCreated: (response: AddNewAccessKeyResponse) => void;
 };
 
+/** Grants checked by default: what `intlayer` CLI commands need. */
 const isDefaultGrant = (permission: string) =>
-  permission.startsWith('dictionary:') || permission.startsWith('project:');
+  permission.startsWith('dictionary:') ||
+  permission.startsWith('project:') ||
+  permission === 'flag:read' ||
+  permission === 'flag:write';
+
+/**
+ * Label of a permission: `databaseSchema:read` → `DATABASE SCHEMA : READ`.
+ *
+ * @param permission - Permission as the session lists it.
+ */
+const formatPermissionLabel = (permission: string): string =>
+  permission
+    .replace(/([a-z])([A-Z])/g, '$1 $2')
+    .split(':')
+    .join(' : ')
+    .toUpperCase();
 
 const getDefaultGrants = (permissions: string[]) =>
   Object.fromEntries(
@@ -181,7 +197,6 @@ export const AccessKeyCreationForm: FC<AccessKeyCreationFormProps> = ({
         placeholder={nameInput.placeholder.value}
         required
       />
-
       {/* Expiration preset */}
       <div className="flex w-full flex-col flex-wrap gap-2 px-1 py-2">
         <div className="flex max-w-full flex-col gap-1 p-1 leading-none">
@@ -205,7 +220,6 @@ export const AccessKeyCreationForm: FC<AccessKeyCreationFormProps> = ({
           </Select.Content>
         </Select>
       </div>
-
       {expirationPreset === 'custom' && (
         <FormInput
           name="expiresAt"
@@ -215,7 +229,6 @@ export const AccessKeyCreationForm: FC<AccessKeyCreationFormProps> = ({
           min={new Date().toISOString().slice(0, 16)}
         />
       )}
-
       {/* Permissions */}
       <div className="flex flex-col justify-center p-3">
         <FormLabel className="w-full" isRequired>
@@ -225,13 +238,12 @@ export const AccessKeyCreationForm: FC<AccessKeyCreationFormProps> = ({
           <FormCheckbox
             key={permission}
             name={`grants.${permission}`}
-            inputLabel={permission.split(':').join(' : ').toUpperCase()}
+            inputLabel={formatPermissionLabel(permission)}
             color="text"
             defaultChecked={isDefaultGrant(permission)}
           />
         ))}
       </div>
-
       {/* Environment scope */}
       {hasMultipleEnvs && (
         <div className="flex flex-col gap-3 p-3">
@@ -277,7 +289,6 @@ export const AccessKeyCreationForm: FC<AccessKeyCreationFormProps> = ({
           )}
         </div>
       )}
-
       {/* Locale scope */}
       {hasMultipleLocales && (
         <div className="flex flex-col gap-3 p-3">
@@ -311,7 +322,6 @@ export const AccessKeyCreationForm: FC<AccessKeyCreationFormProps> = ({
           )}
         </div>
       )}
-
       <FormButton
         type="submit"
         label={createAccessKeyButton.label.value}

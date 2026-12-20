@@ -1,11 +1,7 @@
-import {
-  createFileAdapter,
-  createSyncPlugin,
-} from '@intlayer/engine/syncPluginKit';
+import { createContentRulePlugin } from '@intlayer/engine/syncPluginKit';
 import type { Locale } from '@intlayer/types/allLocales';
 import type { FilePathPattern } from '@intlayer/types/filePathPattern';
 import type { Plugin } from '@intlayer/types/plugin';
-import { createPOCodec } from './poFormat';
 
 export type LoadPOPluginOptions = {
   /**
@@ -67,22 +63,16 @@ export type LoadPOPluginOptions = {
 };
 
 /**
- * Read-only PO ingestion plugin: loads gettext PO files as dictionaries
- * without ever writing back to them.
+ * Reads gettext PO files as dictionaries, without ever writing to them.
+ *
+ * @deprecated Use a rule of `content` in the configuration instead:
+ * `{ content: '/messages/{{locale}}/{{key}}.po', readOnly: true }`.
+ * Removed in v11.
  */
 export const loadPO = (options: LoadPOPluginOptions): Plugin =>
-  createSyncPlugin({
+  createContentRulePlugin({
+    ...options,
     name: 'load-po',
-    adapter: createFileAdapter({
-      source: options.source,
-      codec: createPOCodec({ locale: options.locale }),
-      discovery: 'inclusive',
-    }),
-    direction: 'pull',
-    location: options.location ?? 'plugin',
-    priority: options.priority ?? 0,
-    format: 'po',
-    // PO files are flat msgid → msgstr records; never split on first level.
     splitKeys: false,
-    localeOverride: options.locale,
+    isReadOnly: true,
   });

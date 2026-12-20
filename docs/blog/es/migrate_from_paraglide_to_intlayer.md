@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-04
+updatedAt: 2026-12-19
 priority: 8
 title: "Paraglide adquirida por GT: ¿deberías migrar en 2027?"
 description: "Paraglide JS forma parte de General Translation. Descubre cómo migrar a Intlayer, extraer el contenido de tus componentes y cargar solo la locale actual."
@@ -196,9 +196,14 @@ const config: IntlayerConfig = {
   },
   compiler: {
     enabled: true,
-    // Write the extracted content next to each component
-    output: ({ fileName, extension }) => `./${fileName}${extension}`,
   },
+  content: [
+    // Write the extracted content next to each component
+    {
+      code: "**/*",
+      content: ({ fileName, extension }) => `./${fileName}${extension}`,
+    },
+  ],
 };
 
 export default config;
@@ -408,9 +413,9 @@ Sí. General Translation indica que Paraglide seguirá siendo gratuito bajo lice
 
 <Question title="¿Puedo conservar mis archivos messages/*.json sin migrarlos?">
 
-En parte. El [plugin syncJSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/plugins/sync-json.md) con `format: "icu"` lee `messages/{locale}.json` como diccionarios Intlayer y los mensajes simples con `{param}` funcionan tal cual. Las variantes plurales de Paraglide tienen otra estructura y deben reescribirse con [`plural()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/plurial.md). También conservarías un gran diccionario único, sin división por página.
+En parte. Las [reglas de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/content_rules.md) con `format: "icu"` leen `messages/{locale}.json` como diccionarios de Intlayer, y los mensajes `{param}` simples funcionan tal cual. Las variantes de plural de Paraglide tienen otra forma y hay que reescribirlas con [`plural()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/plurial.md). Además, conservarías un único diccionario grande, con lo que se pierde la división por página.
 
-- [Plugin syncJSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/plugins/sync-json.md)
+- [Reglas de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/content_rules.md)
 - [`plural()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/plurial.md)
 
 </Question>

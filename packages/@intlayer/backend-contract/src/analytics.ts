@@ -193,20 +193,6 @@ const contentStatRowSchema = z.object({
   exposures: z.number(),
 });
 
-const experimentResultSchema = z.object({
-  experimentKey: z.string(),
-  variants: z.array(
-    z.object({
-      variant: z.string(),
-      exposures: z.number(),
-      conversions: z.number(),
-      conversionRate: z.number(),
-    })
-  ),
-  pValue: z.nullable(z.number()),
-  winner: z.nullable(z.string()),
-});
-
 const pageMetadataSchema = z.object({
   title: z.optional(z.string()),
   description: z.optional(z.string()),
@@ -229,6 +215,8 @@ export const analyticsContract = defineRouteGroup({
           /** @deprecated Superseded by `token`; still accepted. */
           clientId: z.optional(z.string()),
           sessionId: z.string(),
+          /** Flag visitor id, sent with experiment activity. */
+          visitorId: z.optional(z.string().check(z.maxLength(128))),
           sdkVersion: z.string(),
           events: z.array(incomingAnalyticsEventSchema),
         }),
@@ -290,15 +278,6 @@ export const analyticsContract = defineRouteGroup({
       summary: 'Content exposures per dictionary key path and locale',
       schemas: {
         response: { 200: responseDataSchema(z.array(contentStatRowSchema)) },
-      },
-    }),
-    getExperimentResults: defineRoute({
-      method: 'GET',
-      path: '/experiments/:experimentKey',
-      summary: 'A/B test results of an experiment',
-      schemas: {
-        params: z.object({ experimentKey: z.string().check(z.minLength(1)) }),
-        response: { 200: responseDataSchema(experimentResultSchema) },
       },
     }),
     getAnalyticsSchema: defineRoute({
@@ -373,7 +352,6 @@ export type PageFlowLink = z.output<typeof pageFlowLinkSchema>;
 export type PageFlow = z.output<typeof pageFlowSchema>;
 export type AnalyticsOverviewRow = z.output<typeof analyticsOverviewRowSchema>;
 export type ContentStatRow = z.output<typeof contentStatRowSchema>;
-export type ExperimentResult = z.output<typeof experimentResultSchema>;
 export type PageMetadata = z.output<typeof pageMetadataSchema>;
 
 export type IngestAnalyticsBody = RouteBodyInput<
@@ -382,7 +360,6 @@ export type IngestAnalyticsBody = RouteBodyInput<
 export type IngestAnalyticsResult = ResponseData<{ accepted: number }>;
 export type GetAnalyticsOverviewResult = ResponseData<AnalyticsOverviewRow[]>;
 export type GetContentStatsResult = ResponseData<ContentStatRow[]>;
-export type GetExperimentResultsResult = ResponseData<ExperimentResult>;
 export type GetAudienceResult = ResponseData<AudienceStats>;
 export type GetLiveVisitorFlowResult = ResponseData<LiveVisitorFlow>;
 export type GetPageFlowResult = ResponseData<PageFlow>;

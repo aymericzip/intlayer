@@ -17,11 +17,14 @@ const {
   writeContentDeclarationMock: vi.fn(),
 }));
 
-vi.mock('@intlayer/dictionaries-entry/unmerged', () => ({
+vi.mock('@intlayer/entry/unmerged', () => ({
   getUnmergedDictionaries: getUnmergedDictionariesMock,
 }));
 
-vi.mock('@intlayer/engine/build', () => ({
+vi.mock('@intlayer/engine/build', async () => ({
+  ...(await vi.importActual<typeof import('@intlayer/engine/build')>(
+    '@intlayer/engine/build'
+  )),
   buildDictionary: buildDictionaryMock,
   ensureIntlayerBundle: vi.fn(async () => '/bundle.cjs'),
   formatLocalDictionaries: (dictionariesRecord: Record<string, Dictionary>) =>
@@ -48,11 +51,9 @@ const componentPath = join(baseDir, 'src', 'Home.tsx');
 
 const configuration = {
   internationalization: { locales: ['en', 'fr'], defaultLocale: 'en' },
-  content: { fileExtensions: ['.content.json'] },
-  compiler: {
-    output: ({ fileName }: { fileName: string }) =>
-      `./${fileName}.content.json`,
-  },
+  content: [{ code: 'src/**', content: './{{fileName}}.content.json' }],
+  build: { excludedPath: [] },
+  log: { mode: 'disabled' },
   system: {
     baseDir,
     dictionariesDir,
@@ -182,10 +183,12 @@ describe('writeExtractedContent', () => {
 describe('writeExtractedContent with a per-locale output', () => {
   const perLocaleConfiguration = {
     ...configuration,
-    compiler: {
-      output: ({ fileName, locale }: { fileName: string; locale: string }) =>
-        `/locales/${locale}/${fileName}.content.json`,
-    },
+    content: [
+      {
+        code: 'src/**',
+        content: '/locales/{{locale}}/{{fileName}}.content.json',
+      },
+    ],
   } as unknown as IntlayerConfig;
 
   const englishPath = join(baseDir, 'locales', 'en', 'home.content.json');
@@ -276,6 +279,61 @@ describe('writeExtractedContent with a per-locale output', () => {
     );
 
     expect(movedDictionaries).toEqual([]);
+  });
+});
+
+describe('writeExtractedContent in a message format', () => {
+  const messageConfiguration = {
+    ...configuration,
+    content: [
+      {
+        code: 'src/**',
+        content: '/locales/{{locale}}/{{fileName}}.content.json',
+        format: 'i18next',
+      },
+    ],
+  } as unknown as IntlayerConfig;
+
+  beforeEach(() => {
+    mkdirSync(join(baseDir, 'src'), { recursive: true });
+    mkdirSync(dictionariesDir, { recursive: true });
+    writeFileSync(componentPath, 'export const Home = () => null;');
+    getUnmergedDictionariesMock.mockReturnValue({});
+    writeContentDeclarationMock.mockClear();
+    writeContentDeclarationMock.mockImplementation(
+      async (dictionary: Dictionary) => ({
+        status: 'created',
+        path: join(baseDir, dictionary.filePath ?? ''),
+      })
+    );
+  });
+
+  afterEach(() => {
+    loadContentDeclarationMock.mockReset();
+    rmSync(baseDir, { recursive: true, force: true });
+  });
+
+  it('writes plain i18next strings and builds the intlayer form', async () => {
+    loadContentDeclarationMock.mockResolvedValue(null);
+
+    const { dictionaryToBuild } = await writeExtractedContent(
+      { title: 'Hello', greeting: 'Hi {{name}}' },
+      'home',
+      componentPath,
+      messageConfiguration
+    );
+
+    expect(writeContentDeclarationMock.mock.calls[0]?.[0]).toMatchObject({
+      format: 'i18next',
+      content: { title: 'Hello', greeting: 'Hi {{name}}' },
+    });
+    expect(dictionaryToBuild).toMatchObject({
+      format: 'intlayer',
+      content: {
+        title: 'Hello',
+        greeting: { nodeType: 'insertion', insertion: 'Hi {{name}}' },
+      },
+    });
   });
 });
 

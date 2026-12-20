@@ -7,11 +7,14 @@
     "build": "bun check && vite build",
     "dev": "bun --bun vite",
     "preview": "bun --bun vite preview",
-    "start": "bun intlayer live --with 'vite preview'",
+    "start": "bun intlayer live 3001:4173 --with 'vite preview --port 4173 --strictPort'",
     "start:editor": "bun intlayer-editor start -e development --with 'vite dev'",
-    "test": ""
+    "test": "",
+    "db:push": "bun db/push.ts",
+    "db:seed": "bun db/seed.ts"
   },
   "dependencies": {
+    "@intlayer/db": "workspace:*",
     "intlayer": "workspace:*",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -21,8 +24,6 @@
   },
   "devDependencies": {
     "@intlayer/ai": "workspace:*",
-    "@intlayer/sync-json-plugin": "workspace:*",
-    "@intlayer/sync-po-plugin": "workspace:*",
     "@tailwindcss/vite": "4.3.5",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",

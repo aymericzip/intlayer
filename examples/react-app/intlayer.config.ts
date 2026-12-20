@@ -4,7 +4,7 @@ const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
   },
-  editor: {
+  auth: {
     applicationURL: 'http://localhost:3000',
   },
 };

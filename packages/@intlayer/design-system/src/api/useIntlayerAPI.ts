@@ -13,9 +13,12 @@ import { getAuditAPI } from '@intlayer/api/audit';
 import { getBitbucketAPI } from '@intlayer/api/bitbucket';
 import { getBlogCommentAPI } from '@intlayer/api/blogComment';
 import { getCodebergAPI } from '@intlayer/api/codeberg';
+import { getDatabaseAPI } from '@intlayer/api/database';
 import { getDictionaryAPI } from '@intlayer/api/dictionary';
 import { getEditorAPI } from '@intlayer/api/editor';
 import { getEnvironmentAPI } from '@intlayer/api/environment';
+import { getExperimentAPI } from '@intlayer/api/experiment';
+import { getFlagAPI } from '@intlayer/api/flag';
 import { getGiteeAPI } from '@intlayer/api/gitee';
 import { getGithubAPI } from '@intlayer/api/github';
 import { getGitlabAPI } from '@intlayer/api/gitlab';
@@ -77,7 +80,7 @@ export const useIntlayerOAuthOptions = (props?: UseIntlayerAuthProps) => {
   const rawConfig = props?.intlayerConfiguration ?? configuration;
   // Only use the config if it's fully populated; an empty object (e.g. while
   // the session is still loading) has no `editor` key and would crash API
-  // getters that do `intlayerConfig.editor.backendURL`.
+  // getters that do `intlayerConfig.cms.backendURL`.
   const resolvedConfig = rawConfig?.editor ? rawConfig : undefined;
 
   return { options, resolvedConfig };
@@ -162,6 +165,27 @@ export const useAnalyticsAPI = (
 ): ReturnType<typeof getAnalyticsAPI> => {
   const { options, resolvedConfig } = useIntlayerOAuthOptions(props);
   return getAnalyticsAPI(options, resolvedConfig);
+};
+
+export const useDatabaseAPI = (
+  props?: UseIntlayerAuthProps
+): ReturnType<typeof getDatabaseAPI> => {
+  const { options, resolvedConfig } = useIntlayerOAuthOptions(props);
+  return getDatabaseAPI(options, resolvedConfig);
+};
+
+export const useExperimentAPI = (
+  props?: UseIntlayerAuthProps
+): ReturnType<typeof getExperimentAPI> => {
+  const { options, resolvedConfig } = useIntlayerOAuthOptions(props);
+  return getExperimentAPI(options, resolvedConfig);
+};
+
+export const useFlagAPI = (
+  props?: UseIntlayerAuthProps
+): ReturnType<typeof getFlagAPI> => {
+  const { options, resolvedConfig } = useIntlayerOAuthOptions(props);
+  return getFlagAPI(options, resolvedConfig);
 };
 
 export const useTagAPI = (

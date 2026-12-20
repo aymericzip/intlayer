@@ -16,6 +16,8 @@ import type {
 import { useContext, useMemo } from 'react';
 import { getDictionary } from '../getDictionary';
 import { IntlayerClientContext } from './IntlayerProvider';
+import { useDictionaryFlagVariant } from './useDictionaryFlagVariant';
+import { useLiveRead } from './useLiveRead';
 
 /**
  * Client-side hook that transforms a dictionary (or qualified dictionary
@@ -40,12 +42,16 @@ export const useDictionary = <
   // This is the seam the build-time optimize transform lands on: it rewrites
   // `useIntlayer('key', selector)` into `useDictionary(dict, selector)`, so an
   // ambient variant has to be applied here to survive the rewrite.
+  // Variant chosen by the feature flag driving this dictionary, if any
+  const flagVariant = useDictionaryFlagVariant(dictionary.key);
+
   const argument =
     process.env.INTLAYER_DICTIONARY_SELECTOR !== 'false'
       ? resolveDictionaryArgument({
           localeOrSelector,
           contextLocale: currentLocale,
           contextVariant,
+          flagVariant,
           dictionaryKey: dictionary.key,
         })
       : (localeOrSelector ?? currentLocale);
@@ -60,8 +66,10 @@ export const useDictionary = <
       ? `${argument.locale ?? ''}|${getDictionarySelectorCacheKey(argument)}`
       : argument;
 
+  const { liveVersion, readForRender } = useLiveRead(dictionary.key);
+
   return useMemo(
-    () => getDictionary<T, A>(dictionary, argument as A),
-    [dictionary.key, argumentIdentity]
+    () => readForRender(() => getDictionary<T, A>(dictionary, argument as A)),
+    [dictionary.key, argumentIdentity, liveVersion]
   );
 };

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-12-09
+updatedAt: 2026-12-19
 priority: 8
 title: Compiler Intlayer | Estrazione automatica dei contenuti per i18n
 description: "Estrai automaticamente i contenuti dai tuoi componenti con il compilatore di Intlayer, per un'i18n più rapida in Vite, Next.js e altro."
@@ -21,6 +21,12 @@ slugs:
   - doc
   - compiler
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Scegliere dove va il contenuto estratto con le regole di contenuto. `compiler.output`, `compiler.noMetadata` e `compiler.dictionaryKeyPrefix` sono sostituiti. L'estrazione funziona senza percorso di output, e verso file di messaggi next-intl, i18next, vue-i18n, react-intl o Lingui"
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: 'Estrazione dei template Angular e dei template Pug di Vue, `translate="no"` ignorato, analisi dei file Flow, aggiunto `intlayer extract --check`'
   - version: 9.11.0
     date: 2026-12-09
     changes: "Correzione dell'indicazione per configurare il compilatore con `intlayer init --interactive`"
@@ -88,7 +94,7 @@ Come alternativa, per automatizzare il tuo processo i18n mantenendo il pieno con
 
 ## Utilizzo
 
-> Il modo più rapido per collegare il compilatore è `npx intlayer init --interactive`: quando chiede come dichiari i tuoi contenuti, scegli un layout con file `.content` (multilingue o per locale) e imposta `compiler.output` per te. Consulta il [riferimento del comando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/cli/init.md). Su Next.js e Vite, il compilatore si attiva automaticamente non appena `compiler.enabled` è impostato e un percorso `compiler.output` è configurato.
+> Il modo più rapido per collegare il compilatore è `npx intlayer init --interactive`: quando chiede come dichiari i contenuti, scegli un'organizzazione e scrive la regola di contenuto corrispondente. Vedi il [riferimento del comando `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/cli/init.md). Su Next.js e Vite, il compilatore si attiva appena `compiler.enabled` è impostato. Senza alcuna regola, il contenuto estratto va in `./{{fileName}}.content.ts` accanto a ogni componente.
 
 <Tabs>
  <Tab value='vite'>
@@ -105,7 +111,7 @@ npm install vite-intlayer
 
 #### Configurazione
 
-Aggiorna il tuo `vite.config.ts` per includere il plugin `intlayerCompiler`:
+Il plugin `intlayer()` include già il compilatore. Si attiva appena `compiler.enabled` è impostato nel tuo `intlayer.config.ts` (vedi [Configurazione personalizzata](#configurazione-personalizzata) più avanti):
 
 ```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
@@ -128,21 +134,13 @@ Il plugin Vite rileva e gestisce automaticamente diversi tipi di file:
 
 - **React / JSX / TSX**: Gestiti nativamente.
 
-- **Vue**: Richiede `@intlayer/vue-compiler`.
+- **Vue**: Gestito da `vue-intlayer/compiler`, incluso in `vue-intlayer`.
 
-- **React / JSX / TSX**: Gestito nativamente.
-- **Vue**: Richiede `@intlayer/vue-compiler`.
-- **Svelte**: Richiede `@intlayer/svelte-compiler`.
+- **Svelte**: Gestito da `svelte-intlayer/compiler`, incluso in `svelte-intlayer`.
 
-Assicurati di installare il pacchetto compiler appropriato per il tuo framework:
+- **Vue con Pug** (`<template lang="pug">`): letto tramite il pacchetto `pug` che il tuo progetto installa già per compilarlo.
 
-```bash
-# Per Vue
-npm install @intlayer/vue-compiler
-
-# Per Svelte
-npm install @intlayer/svelte-compiler
-```
+Non serve alcun pacchetto aggiuntivo: gli estrattori per Vue e Svelte sono inclusi in `vue-intlayer` e `svelte-intlayer`, che il tuo progetto ha già installato.
 
  </Tab>
  <Tab value='nextjs'>
@@ -213,58 +211,34 @@ Questa configurazione garantisce che il contenuto dichiarato nei tuoi componenti
 
 ### Configurazione personalizzata
 
-Per personalizzare il comportamento del compiler, puoi aggiornare il file `intlayer.config.ts` nella radice del tuo progetto.
+Per personalizzare il comportamento del compilatore, aggiorna il file `intlayer.config.ts` nella root del progetto. Dove va il contenuto di ogni componente, la sua chiave di dizionario e il formato di destinazione sono definiti dalle [regole di contenuto](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/content_rules.md). Esegui `npx intlayer config explain <component>` per vedere la regola applicata a un componente.
 
-````ts fileName="intlayer.config.ts"
+```ts fileName="intlayer.config.ts"
 import { type IntlayerConfig, Locales } from "intlayer";
 
 const config: IntlayerConfig = {
+  /**
+   * Dove viene scritto il contenuto estratto: vince il glob `code` più preciso.
+   * Senza regole, `./{{fileName}}.content.ts` accanto a ogni componente.
+   */
+  content: [
+    {
+      code: "src/**/*.tsx",
+      content: ({ fileName }) => `./${fileName}.content.ts`,
+    },
+    {
+      // Le pagine vanno nei file di messaggi next-intl, una chiave per componente
+      code: "src/app/**/*.tsx",
+      format: "next-intl",
+    },
+  ],
+
   compiler: {
     /**
      * Indica se il compilatore deve essere abilitato.
      * Imposta su 'build-only' per saltare il compilatore durante lo sviluppo e accelerare i tempi di avvio.
      */
     enabled: true,
-
-    /**
-     * Definisce il percorso dei file di output. Sostituisce `outputDir`.
-     *
-     * - I percorsi `./` sono risolti rispetto alla directory del componente.
-     * - I percorsi `/` sono risolti rispetto alla radice del progetto (`baseDir`).
-     *
-     * - L'inserimento della variabile `{{locale}}` nel percorso attiverà la generazione di dizionari separati per lingua.
-     *
-     * Esempio:
-     * ```ts
-     * {
-     *   // Crea file .content.ts multilingue vicino al componente
-     *   output: ({ fileName, extension }) => `./${fileName}${extension}`,
-     *
-     *   // output: './{{fileName}}{{extension}}', // Equivalente usando una stringa template
-     * }
-     * ```
-     *
-     * ```ts
-     * {
-     *   // Crea file JSON centralizzati per lingua nella radice del progetto
-     *   output: ({ key, locale }) => `/locales/${locale}/${key}.content.json`,
-     *
-     *   // output: '/locales/{{locale}}/{{key}}.content.json', // Equivalente usando una stringa template
-     * }
-     * ```
-     *
-     * Elenco variabili:
-     *   - `fileName`: Il nome del file.
-     *   - `key`: La chiave del contenuto.
-     *   - `locale`: La lingua del contenuto.
-     *   - `extension`: L'estensione del file.
-     *   - `componentFileName`: Il nome del file del componente.
-     *   - `componentExtension`: L'estensione del file del componente.
-     *   - `format`: Il formato del dizionario.
-     *   - `componentFormat`: Il formato del dizionario del componente.
-     *   - `componentDirPath`: Il percorso della directory del componente.
-     */
-    output: ({ fileName, extension }) => `./${fileName}${extension}`,
 
     /**
      * Se salvare i componenti dopo averli trasformati.
@@ -274,18 +248,6 @@ const config: IntlayerConfig = {
      * - Se impostato su `false`, il compilatore inietterà la chiamata alla funzione `useIntlayer()` nel codice solo nell'output della build, mantenendo intatta la base di codice originale. La trasformazione verrà eseguita solo in memoria.
      */
     saveComponents: false,
-
-    /**
-     * Inserisci solo il contenuto nel file generato. Utile per gli output JSON di i18next o ICU MessageFormat per lingua.
-     *
-     * - `output: ({ locale, key }) => `./locale/${locale}/${key}.json`,`
-     */
-    noMetadata: false,
-
-    /**
-     * Prefisso chiave dizionario
-     */
-    dictionaryKeyPrefix: "", // Aggiungi un prefisso opzionale per le chiavi del dizionario estratte
 
     /**
      * Attributi estratti su ogni elemento, oltre a quelli predefiniti
@@ -307,7 +269,7 @@ const config: IntlayerConfig = {
 };
 
 export default config;
-````
+```
 
 ### Riferimento alla configurazione del compilatore
 
@@ -317,51 +279,6 @@ Le seguenti proprietà possono essere configurate nel blocco `compiler` del file
   - _Tipo_: `boolean | 'build-only'`
   - _Predefinito_: `true`
   - _Descrizione_: Indica se il compilatore deve essere abilitato.
-
-- **dictionaryKeyPrefix**:
-  - _Tipo_: `string`
-  - _Predefinito_: `''`
-  - _Descrizione_: Prefisso per le chiavi del dizionario estratte.
-
-- **transformPattern**:
-  - _Tipo_: `string | string[]`
-  - _Predefinito_: `['**/*.{js,ts,mjs,cjs,jsx,tsx,vue,svelte}', '!**/node_modules/**']`
-  - _Descrizione_: (Deprecato: usa invece `build.traversePattern`) Modelli per attraversare il codice da ottimizzare.
-
-- **excludePattern**:
-  - _Tipo_: `string | string[]`
-  - _Predefinito_: `['**/node_modules/**']`
-  - _Descrizione_: (Deprecato: usa invece `build.traversePattern`) Modelli da escludere dall'ottimizzazione.
-
-- **output**:
-  - _Type_: `FilePathPattern`
-  - _Default_: `({ key }) => 'compiler/${key}.content.json'`
-  - _Descrizione_: Definisce il percorso dei file di output. Sostituisce `outputDir`. Gestisce variabili dinamiche come `{{locale}}`, `{{key}}`, `{{fileName}}`, `{{extension}}`, `{{format}}`, `{{dirPath}}`, `{{componentFileName}}`, `{{componentExtension}}`, `{{componentFormat}}`. Può essere impostato come stringa utilizzando il formato `'my/{{var}}/path'` o come funzione.
-  - _Nota_: `./**/*` I percorsi sono risolti relativamente al componente. `/**/*` i percorsi sono risolti relativamente al `baseDir` di Intlayer.
-  - _Nota_: Se la lingua è impostata nel percorso, i dizionari verranno generati per lingua.
-  - _Esempio_: `output: ({ locale, key }) => 'compiler/${locale}/${key}.json'`
-
-- **noMetadata**:
-  - _Tipo_: `boolean`
-  - _Predefinito_: `false`
-  - _Descrizione_: Indica se i metadati devono essere salvati nel file. Se vero, il compilatore non salverà i metadatati dei dizionari (chiave, contenitore del contenuto). Utile per output JSON i18next o ICU MessageFormat per lingua.
-  - _Nota_: Utile se utilizzato con il plugin `loadJSON`.
-  - _Esempio_:
-    Se `true`:
-    ```json
-    {
-      "key": "value"
-    }
-    ```
-    Se `false`:
-    ```json
-    {
-      "key": "value",
-      "content": {
-        "key": "value"
-      }
-    }
-    ```
 
 - **saveComponents**:
   - _Tipo_: `boolean`
@@ -442,7 +359,17 @@ export const Author = () => {
 };
 ```
 
-Nei template Vue e Svelte, usa un commento HTML: `<!-- intlayer-ignore-next-line -->`.
+Nei template Vue, Svelte e Angular, usa un commento HTML: `<!-- intlayer-ignore-next-line -->`. In un template Pug, usa `//- intlayer-ignore-next-line`.
+
+L'[estensione VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/vs_code_extension.md) scrive questi commenti per te: ogni riga con testo scritto a mano termina con `Extract · Ignore`, nei file React, Vue, Svelte e Angular.
+
+- [estensione VS Code](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/vs_code_extension.md)
+
+Un elemento contrassegnato con `translate="no"` mantiene testo e attributi così come sono, nei template JSX, Vue, Svelte e Angular:
+
+```html
+<span translate="no">Intlayer</span>
+```
 
 La regola ESLint `intlayer/no-raw-text` legge le stesse direttive, quindi le stringhe ignorate non vengono segnalate.
 
@@ -500,6 +427,28 @@ pnpm intlayer extract
 
 ```bash packageManager="bun"
 bun x intlayer extract
+```
+
+In un progetto Angular, `intlayer extract` riscrive ogni componente con il suo template, inline (`template`) o nel file `templateUrl`. La classe legge il proprio contenuto tramite un campo signal, `content = useIntlayer('key')`: il template con `content().title`, i metodi con `this.content().title.value`. Un campo di testo diventa un getter per seguire la locale; un campo che il codice riassegna mantiene il testo della locale in cui è stato creato.
+
+### Verificare in CI
+
+`intlayer extract --check` estrae tutti i componenti in memoria e non scrive nulla. Termina con codice 1 quando un testo manca dal suo dizionario (estrazione in fase di build), o quando un componente contiene ancora testo da estrarre (`compiler.saveComponents`).
+
+```bash packageManager="npm"
+npx intlayer extract --check
+```
+
+```bash packageManager="yarn"
+yarn intlayer extract --check
+```
+
+```bash packageManager="pnpm"
+pnpm intlayer extract --check
+```
+
+```bash packageManager="bun"
+bun x intlayer extract --check
 ```
 
 > Per maggiori dettagli, fare riferimento alla [documentazione CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/cli/index.md)

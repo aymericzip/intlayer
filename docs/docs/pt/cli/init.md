@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-09
+updatedAt: 2026-12-19
 priority: 5
 title: "intlayer init: configurar o Intlayer no projeto"
 description: "Execute intlayer init para adicionar o Intlayer a um projeto existente: ele detecta seu framework ou sua biblioteca de i18n atual, instala os pacotes, escreve a configuração e conecta seu bundler."
@@ -15,6 +15,18 @@ slugs:
   - cli
   - init
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Escrever regras de conteúdo em vez de `compiler.output` e dos plugins sync"
+  - version: 9.12.1
+    date: 2026-12-18
+    changes: "Adiciona init editor"
+  - version: 9.12.1
+    date: 2026-12-14
+    changes: "Adiciona init database"
+  - version: 9.12.1
+    date: 2026-12-13
+    changes: "Adiciona init analytics"
   - version: 9.11.0
     date: 2026-12-09
     changes: "Documentação da configuração dos frameworks, da detecção de bibliotecas i18n, das perguntas interativas e do init repository"
@@ -56,7 +68,7 @@ bunx intlayer init
 
 O `intlayer init` adiciona o Intlayer a um projeto existente. Ele detecta seu framework, seu gerenciador de pacotes e a biblioteca de i18n que você já usa, depois instala os pacotes e escreve a configuração para você. Quando terminar, siga o guia do seu framework para declarar seu conteúdo.
 
-Todo o resto (tradução com IA, workflows de CI, skills para agentes, servidor MCP, ferramentas do editor, CMS, infraestrutura) é opcional: escolha na [checklist do `--interactive`](#modo-interativo) ou execute o [subcomando dedicado](#configurar-um-passo-de-cada-vez).
+Todo o resto (tradução com IA, workflows de CI, skills para agentes, servidor MCP, ferramentas do editor, CMS, editor visual, analytics, banco de dados, infraestrutura) é opcional: escolha na [checklist do `--interactive`](#modo-interativo) ou execute o [subcomando dedicado](#configurar-um-passo-de-cada-vez).
 
 ## Índice
 
@@ -96,9 +108,9 @@ A configuração gerada declara apenas o inglês. Adicione seus locales em `inte
 
 Quando o projeto já usa uma biblioteca de i18n (i18next, react-i18next, next-intl, next-i18next, vue-i18n, `@nuxtjs/i18n`, react-intl, Lingui, svelte-i18n, ngx-translate, …), o `init` conecta o Intlayer por trás dela:
 
-- instala o adaptador de compatibilidade `@intlayer/*` correspondente e o plugin `syncJSON` (ou `syncPO`)
+- instala o adaptador de compatibilidade `@intlayer/*` correspondente
 - move a biblioteca original para as `devDependencies`, já que o adaptador ocupa o lugar dela no bundle
-- cria o `intlayer.config.ts` com os locales encontrados e o plugin de sincronização apontando para os seus arquivos de mensagens
+- cria o `intlayer.config.ts` com os locales encontrados e uma [regra de conteúdo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/content_rules.md) apontando para seus arquivos de mensagens, como `{ format: 'next-intl' }`
 - adiciona o plugin do adaptador ao `vite.config.ts`, `next.config.ts` ou `nuxt.config.ts`
 - mantém intactos suas rotas, providers e layouts
 
@@ -112,11 +124,11 @@ npx intlayer init --interactive
 
 O `--interactive` (`-i`) permite escolher o que configurar:
 
-1. **Uma checklist dos passos de configuração**, pré-selecionados exceto a extensão do Chrome e a infraestrutura (lint e Prettier só quando o projeto já os usa):
+1. **Uma checklist dos passos de configuração**, pré-selecionados exceto a extensão do Chrome, o editor visual, o analytics, o banco de dados e a infraestrutura (lint e Prettier só quando o projeto já os usa):
    - **Codebase**: pacotes, configuração do projeto, tradução com IA, workflows do GitHub Actions
    - **DevTools**: extensão do VS Code, regras de lint, plugin do Prettier, extensão do Chrome
    - **Assistente de código**: skills de IA, servidor MCP, LSP do editor
-   - **CMS**: login no CMS, repositório git, infraestrutura (app desktop ou self-hosting)
+   - **CMS**: login no CMS, editor visual local, analytics, banco de dados, repositório git, infraestrutura (app desktop ou self-hosting)
 2. **O routing por locale** dos apps web, como com `--routing`.
 3. **Como você declara seu conteúdo**, como com `--content`: a organização, seu formato e, para catálogos JSON, a sintaxe das mensagens.
 
@@ -135,12 +147,12 @@ O `--interactive` precisa de um terminal. Sem ele (agente de IA, job de CI), o c
   - `search-params`: `/about?locale=fr`
   - `none`: sem proxy e sem segmento de locale, você gerencia o locale
 - `--content <layout>`: como você declara seu conteúdo:
-  - `multilingual`: `{fileName}.content.{ts,json}` ao lado do componente, todos os locales em um único arquivo (define `compiler.output`)
-  - `per-locale`: `{fileName}.{locale}.content.{ts,json}` ao lado do componente (define `compiler.output` e `dictionary.locale`)
-  - `centralized`: um catálogo `/locales/{locale}.{json,po}` por locale (adiciona o plugin `syncJSON` / `syncPO`)
-  - `namespaces`: catálogos `/locales/{locale}/{namespace}.{json,po}` (adiciona o plugin `syncJSON` / `syncPO`)
+  - `multilingual`: `{fileName}.content.{ts,json}` ao lado do componente, todos os locales em um arquivo (padrão para `ts`, uma regra de conteúdo para `json`)
+  - `per-locale`: `{fileName}.{locale}.content.{ts,json}` ao lado do componente (adiciona uma regra de conteúdo)
+  - `centralized`: um arquivo `/locales/{locale}.{json,po}` por locale (adiciona uma regra de conteúdo)
+  - `namespaces`: arquivos `/locales/{locale}/{namespace}.{json,po}` (adiciona uma regra de conteúdo)
 - `--content-format <format>`: com `--content`. `ts` ou `json` para `multilingual` / `per-locale`, `json` ou `po` para `centralized` / `namespaces`. Por padrão, o primeiro.
-- `--message-format <format>`: com `--content centralized` ou `namespaces` em JSON. A sintaxe das mensagens dos catálogos: `icu` (padrão), `i18next`, `vue-i18n` ou `intlayer`.
+- `--message-format <format>`: com `--content centralized` ou `namespaces` em JSON. A sintaxe das mensagens dos arquivos, escrita no `format` da regra: `icu` (padrão), `i18next`, `vue-i18n` ou `intlayer`.
 - `--no-gitignore`: não adicionar `.intlayer` ao `.gitignore`.
 - `--no-framework-setup`: apenas instalar os pacotes.
 - `--no-eslint`: não ativar as regras de lint do Intlayer.
@@ -165,6 +177,9 @@ Cada passo da checklist do `--interactive` tem o seu próprio subcomando. Eles n
 | `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]`          | O servidor MCP do Intlayer                                                                                    |
 | `intlayer init extension [--browser <chrome/firefox>]`                         | Abre a página da loja da extensão de navegador do Intlayer                                                    |
 | `intlayer init cms`                                                            | Faz login no CMS do Intlayer pelo seu navegador e salva as credenciais no `.env`                              |
+| `intlayer init editor`                                                         | Instala `intlayer-editor` como dependência de desenvolvimento e ativa o editor na sua configuração            |
+| `intlayer init analytics`                                                      | Instala o `@intlayer/analytics` para acompanhar qual conteúdo é exibido e fazer testes A/B nele               |
+| `intlayer init database`                                                       | Instala `@intlayer/db` e `zod` para armazenar os dados da aplicação em tabelas multilíngues                   |
 | `intlayer init repository`                                                     | Conecta seu repositório git ao projeto do CMS e define as configurações de build, pelo seu navegador          |
 | `intlayer init infra --mode <desktop/docker/compose>`                          | O app desktop ou uma stack self-hosted                                                                        |
 

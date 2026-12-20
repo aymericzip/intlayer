@@ -3,9 +3,10 @@ Intlayer: open-source i18n monorepo. Bun + Turborepo. Ships npm packages (React,
 Sub-AGENTS.md per workspace:
 
 - `apps/backend/AGENTS.md` — Fastify REST API
-- `apps/app/AGENTS.md` — TanStack Start CMS dashboard
-- `apps/website/AGENTS.md` — TanStack Start marketing/docs site
-- `apps/showcase/AGENTS.md` — TanStack Start showcase app
+- `apps/app/AGENTS.md` — TanStack Start CMS dashboard - app.intlayer.org
+- `apps/website/AGENTS.md` — TanStack Start marketing/docs site - intlayer.org
+- `apps/showcase/AGENTS.md` — TanStack Start showcase app - showcase.intlayer.org
+- `apps/marketplace/AGENTS.md` — TanStack Start marketplace app - marketplace.intlayer.org
 - `packages/@intlayer/chrome-extension/AGENTS.md` — i18n inspector Chrome extension
 - `packages/@intlayer/design-system/AGENTS.md` — shared UI + TanStack Query hooks
 - `packages/@intlayer/api/AGENTS.md` — typed fetch client

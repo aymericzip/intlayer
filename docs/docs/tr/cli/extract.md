@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 5
 title: "intlayer extract: bileşenlerden metin çıkarın"
 description: Bileşenlerinizden stringleri bileşene yakın bir .content dosyasına nasıl çıkaracağınızı öğrenin.
@@ -58,6 +58,10 @@ Bu komut, bileşenlerden stringleri bileşene yakın bir .content dosyasına ç�
 
   > Örnek: `npx intlayer extract --declaration-only`
 
+- **`--check`**: Hiçbir şey yazmaz; bir metin sözlüğünde eksikse veya `compiler.saveComponents` ile bir bileşende kalmışsa 1 koduyla sonlanır. CI için tasarlanmıştır.
+
+  > Örnek: `npx intlayer extract --check`
+
 **Yapılandırma seçenekleri:**
 
 - **`--base-dir`**: Proje için temel dizini belirtir.
@@ -65,10 +69,3 @@ Bu komut, bileşenlerden stringleri bileşene yakın bir .content dosyasına ç�
 - **`--env-file`**: Özel bir env dosyası sağlar.
 - **`--verbose`**: Ayrıntılı günlüklemeyi etkinleştirir.
 - **`--ci`**: Komutu monorepo'nun her Intlayer projesinde çalıştırır (bir proje dizininden çalıştırıldığında yalnızca mevcut projede). Proje başına kimlik bilgileri, proje yolunu `{ "clientId", "clientSecret" }` ile eşleyen bir JSON nesnesi olan `INTLAYER_PROJECT_CREDENTIALS` aracılığıyla eklenebilir.
-
-**Gerekli eklentiler:**
-
-extract komutu TypeScript / JSX dosyalarında ek bir eklenti olmadan çalışır. Ancak Vue ve Svelte projeleri için aşağıdaki eklentilerin yüklü olması gerekir:
-
-- **`@intlayer/vue-compiler`**: Vue dosyaları için.
-- **`@intlayer/svelte-compiler`**: Svelte dosyaları için.

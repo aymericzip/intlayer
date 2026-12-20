@@ -1,5 +1,6 @@
 import * as fsPromises from 'node:fs/promises';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
+import { getPushableDictionaries } from '@intlayer/config/client';
 import * as ANSIColors from '@intlayer/config/colors';
 import { colorize, colorizeKey, getAppLogger } from '@intlayer/config/logger';
 import {
@@ -7,22 +8,32 @@ import {
   getConfiguration,
 } from '@intlayer/config/node';
 import { parallelize } from '@intlayer/config/utils';
-import { getUnmergedDictionaries } from '@intlayer/dictionaries-entry/unmerged';
 import {
+  formatDictionaries,
+  loadContentDeclarations,
   prepareIntlayer,
   writeContentDeclaration,
 } from '@intlayer/engine/build';
 import {
+  listDictionaries,
   type ListGitFilesOptions,
   listGitFiles,
   logConfigDetails,
 } from '@intlayer/engine/cli';
-import { formatPath } from '@intlayer/engine/utils';
+import { isWritableDeclaration } from '@intlayer/engine/contentRules';
+import {
+  type DictionaryStatusTone,
+  formatDictionaryStatusRows,
+  formatPath,
+} from '@intlayer/engine/utils';
+import { getUnmergedDictionaries } from '@intlayer/entry/unmerged';
+import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import { loadPrompts } from '../loadPrompts';
 import { PushLogger, type PushStatus } from '../pushLog';
 import { checkCMSAuth, getAuthenticatedAPI } from '../utils/checkAccess';
 import { selectCmsEnvironment } from '../utils/selectCmsEnvironment';
+import { formatPushError } from './formatPushError';
 
 type PushOptions = {
   deleteLocaleDictionary?: boolean;
@@ -35,32 +46,18 @@ type PushOptions = {
 
 type DictionariesStatus = {
   dictionary: Dictionary;
-  status:
-    | 'pending'
-    | 'pushing'
-    | 'modified'
-    | 'pushed'
-    | 'up-to-date'
-    | 'unknown'
-    | 'error';
+  status: PushStatus['status'];
   error?: Error;
   errorMessage?: string;
 };
 
-// Print per-dictionary summary similar to loadDictionaries
-const statusIconsAndColors = {
-  pushed: { icon: '✔', color: ANSIColors.GREEN },
-  modified: { icon: '✔', color: ANSIColors.GREEN },
-  'up-to-date': { icon: '=', color: ANSIColors.GREY },
-  error: { icon: '✖', color: ANSIColors.RED },
-  default: { icon: '⏲', color: ANSIColors.BLUE },
-};
-
-const getIconAndColor = (status: DictionariesStatus['status']) => {
-  return (
-    statusIconsAndColors[status as keyof typeof statusIconsAndColors] ??
-    statusIconsAndColors.default
-  );
+const statusTones: Record<PushStatus['status'], DictionaryStatusTone> = {
+  pending: 'pending',
+  pushing: 'pending',
+  pushed: 'success',
+  modified: 'success',
+  'up-to-date': 'neutral',
+  error: 'error',
 };
 
 /**
@@ -91,33 +88,31 @@ export const push = async (options?: PushOptions): Promise<void> => {
       config
     );
 
-    const unmergedDictionariesRecord = getUnmergedDictionaries(config);
-    const allDictionaries = Object.values(unmergedDictionariesRecord).flat();
+    // Remote entries in the runtime cache are CMS copies. They can carry
+    // the same key and file path as a hybrid declaration.
+    const localDictionaries = Object.values(getUnmergedDictionaries(config))
+      .flat()
+      .filter((dictionary) => dictionary.location !== 'remote');
 
-    const customLocations = Array.from(
-      new Set(
-        allDictionaries
-          .map((dictionary) => dictionary.location)
-          .filter(
-            (location) =>
-              location && !['remote', 'local', 'hybrid'].includes(location)
-          )
-      )
-    ) as string[];
-
-    // Include all custom locations automatically — no interactive prompt needed.
-    const selectedCustomLocations: string[] = customLocations;
-
-    let dictionaries: Dictionary[] = allDictionaries.filter((dictionary) => {
-      const location =
-        dictionary.location ?? config.dictionary?.location ?? 'local';
-
-      return (
-        location === 'remote' ||
-        location === 'hybrid' ||
-        selectedCustomLocations.includes(location)
+    // The runtime build skips local declarations marked as remote.
+    const builtPaths = getDictionaryPaths(localDictionaries, config);
+    const unbuiltPaths = (await listDictionaries(config)).filter(
+      (filePath) => !builtPaths.has(resolve(filePath))
+    );
+    if (unbuiltPaths.length > 0) {
+      const remoteDeclarations = await loadContentDeclarations(
+        unbuiltPaths,
+        config,
+        undefined,
+        { remoteOnly: true }
       );
-    });
+      localDictionaries.push(...(await formatDictionaries(remoteDeclarations)));
+    }
+
+    let dictionaries = getPushableDictionaries(
+      localDictionaries,
+      config.dictionary?.location
+    );
 
     // Check if the dictionaries list is empty after filtering by location
     if (dictionaries.length === 0) {
@@ -132,14 +127,13 @@ export const push = async (options?: PushOptions): Promise<void> => {
       return;
     }
 
-    const existingDictionariesKeys: string[] = Object.keys(
-      unmergedDictionariesRecord
-    );
-
     if (options?.dictionaries) {
+      const existingDictionariesKeys = new Set(
+        localDictionaries.map((dictionary) => dictionary.key)
+      );
       // Check if the provided dictionaries exist
       const noneExistingDictionariesOption = options.dictionaries.filter(
-        (dictionaryId) => !existingDictionariesKeys.includes(dictionaryId)
+        (dictionaryId) => !existingDictionariesKeys.has(dictionaryId)
       );
 
       if (noneExistingDictionariesOption.length > 0) {
@@ -187,95 +181,92 @@ export const push = async (options?: PushOptions): Promise<void> => {
       })
     );
 
-    // Initialize aggregated logger similar to loadDictionaries
     const logger = new PushLogger();
-    logger.update(
-      dictionariesStatuses.map<PushStatus>((s) => ({
-        dictionaryKey: s.dictionary.key,
-        status: 'pending',
-      }))
-    );
+    const setStatus = (
+      statusObj: DictionariesStatus,
+      status: PushStatus['status']
+    ): void => {
+      statusObj.status = status;
+      logger.update([
+        {
+          dictionaryKey: statusObj.dictionary.key,
+          localId: statusObj.dictionary.localId,
+          status,
+        },
+      ]);
+    };
+    const setError = (statusObj: DictionariesStatus, error: unknown): void => {
+      statusObj.error = error instanceof Error ? error : undefined;
+      statusObj.errorMessage = formatPushError(statusObj.dictionary, error);
+      setStatus(statusObj, 'error');
+    };
 
-    const successfullyPushedDictionaries: Dictionary[] = [];
+    for (const statusObj of dictionariesStatuses) {
+      setStatus(statusObj, 'pending');
+    }
 
     const processDictionary = async (
       statusObj: DictionariesStatus
     ): Promise<void> => {
-      statusObj.status = 'pushing';
-      logger.update([
-        { dictionaryKey: statusObj.dictionary.key, status: 'pushing' },
-      ]);
+      setStatus(statusObj, 'pushing');
 
       try {
         const pushResult = await intlayerAPI.dictionary.pushDictionaries([
           statusObj.dictionary,
         ]);
 
-        const updatedDictionaries = pushResult.data?.updatedDictionaries ?? [];
-        const newDictionaries = pushResult.data?.newDictionaries ?? [];
-        const upToDateDictionaries =
-          pushResult.data?.upToDateDictionaries ?? [];
+        const localDictionary = statusObj.dictionary;
+        const matchesDeclaration = (dictionary: {
+          key: string;
+          localId?: string;
+        }) =>
+          dictionary.key === localDictionary.key &&
+          dictionary.localId === localDictionary.localId;
 
-        const allDictionaries = [
-          ...updatedDictionaries,
-          ...newDictionaries,
-          ...upToDateDictionaries,
-        ];
+        const {
+          newDictionaries = [],
+          updatedDictionaries = [],
+          upToDateDictionaries = [],
+          error: rejectedDictionaries = [],
+        } = pushResult.data ?? {};
 
-        for (const remoteDictionaryData of allDictionaries) {
-          const localDictionary = unmergedDictionariesRecord[
-            remoteDictionaryData.key
-          ]?.find(
-            (dictionary) => dictionary.localId === remoteDictionaryData.localId
+        // The backend reports rejected dictionaries in the response body
+        // instead of failing the request.
+        const rejected = rejectedDictionaries.find(matchesDeclaration);
+        if (rejected) {
+          setError(statusObj, new Error(rejected.message));
+          return;
+        }
+
+        const updated = updatedDictionaries.find(matchesDeclaration);
+        const created = newDictionaries.find(matchesDeclaration);
+        const result =
+          updated ?? created ?? upToDateDictionaries.find(matchesDeclaration);
+
+        if (!result) {
+          setError(
+            statusObj,
+            new Error('The server response does not include this dictionary')
           );
+          return;
+        }
 
-          if (!localDictionary) continue;
-
+        // A remote dictionary is not kept locally, so its file gets no id
+        if (
+          localDictionary.location !== 'remote' &&
+          (await isWritableDeclaration(localDictionary.filePath, config))
+        ) {
           await writeContentDeclaration(
-            { ...localDictionary, id: remoteDictionaryData.id },
+            { ...localDictionary, id: result.id },
             config
           );
         }
-
-        if (
-          updatedDictionaries.some(
-            (dictionary) => dictionary.key === statusObj.dictionary.key
-          )
-        ) {
-          statusObj.status = 'modified';
-          successfullyPushedDictionaries.push(statusObj.dictionary);
-          logger.update([
-            { dictionaryKey: statusObj.dictionary.key, status: 'modified' },
-          ]);
-        } else if (
-          newDictionaries.some(
-            (dictionary) => dictionary.key === statusObj.dictionary.key
-          )
-        ) {
-          statusObj.status = 'pushed';
-          successfullyPushedDictionaries.push(statusObj.dictionary);
-          logger.update([
-            { dictionaryKey: statusObj.dictionary.key, status: 'pushed' },
-          ]);
-        } else if (
-          upToDateDictionaries.some(
-            (dictionary) => dictionary.key === statusObj.dictionary.key
-          )
-        ) {
-          statusObj.status = 'up-to-date';
-          logger.update([
-            { dictionaryKey: statusObj.dictionary.key, status: 'up-to-date' },
-          ]);
-        } else {
-          statusObj.status = 'unknown';
-        }
+        setStatus(
+          statusObj,
+          updated ? 'modified' : created ? 'pushed' : 'up-to-date'
+        );
       } catch (error) {
-        statusObj.status = 'error';
-        statusObj.error = error as Error;
-        statusObj.errorMessage = `Error pushing dictionary ${statusObj.dictionary.key}: ${error}`;
-        logger.update([
-          { dictionaryKey: statusObj.dictionary.key, status: 'error' },
-        ]);
+        setError(statusObj, error);
       }
     };
 
@@ -285,11 +276,14 @@ export const push = async (options?: PushOptions): Promise<void> => {
     // Stop the logger and render final state
     logger.finish();
 
-    for (const dictionaryStatus of dictionariesStatuses) {
-      const { icon, color } = getIconAndColor(dictionaryStatus.status);
-      appLogger(
-        ` - ${colorizeKey(dictionaryStatus.dictionary.key)} ${ANSIColors.GREY}[${color}${icon} ${dictionaryStatus.status}${ANSIColors.GREY}]${ANSIColors.RESET}`
-      );
+    for (const line of formatDictionaryStatusRows(
+      dictionariesStatuses.map(({ dictionary, status }) => ({
+        dictionaryKey: dictionary.key,
+        localId: dictionary.localId,
+        labels: [{ status, tone: statusTones[status] }],
+      }))
+    )) {
+      appLogger(line);
     }
 
     // Output any error messages
@@ -311,37 +305,33 @@ export const push = async (options?: PushOptions): Promise<void> => {
       );
     }
 
-    if (deleteOption) {
-      // Delete only the successfully pushed dictionaries
-      await deleteLocalDictionaries(successfullyPushedDictionaries, options);
-    } else if (keepOption) {
-      // Do nothing, keep the local dictionaries
-    } else {
-      // Ask the user
-      const remoteDictionaries = successfullyPushedDictionaries.filter(
-        (dictionary) => dictionary.location === 'remote'
-      );
+    if (keepOption) return;
+
+    const remoteDictionaries = dictionariesStatuses
+      .filter(
+        ({ status, dictionary }) =>
+          (status === 'pushed' || status === 'modified') &&
+          dictionary.location === 'remote' &&
+          // A message file holds other dictionaries: never deleted
+          dictionary.filePath?.includes('.content.')
+      )
+      .map(({ dictionary }) => dictionary);
+    if (remoteDictionaries.length === 0) return;
+
+    if (!deleteOption) {
+      const { confirm, isCancel } = await loadPrompts();
       const remoteDictionariesKeys = remoteDictionaries.map(
         (dictionary) => dictionary.key
       );
+      const shouldDelete = await confirm({
+        message: `Do you want to delete the local dictionaries that were successfully pushed? ${colorize('(Dictionaries:', ANSIColors.GREY, ANSIColors.RESET)} ${colorizeKey(remoteDictionariesKeys)}${colorize(')', ANSIColors.GREY, ANSIColors.RESET)}`,
+        initialValue: false,
+      });
 
-      if (remoteDictionaries.length > 0) {
-        const { confirm, isCancel } = await loadPrompts();
-
-        const shouldDelete = await confirm({
-          message: `Do you want to delete the local dictionaries that were successfully pushed? ${colorize('(Dictionaries:', ANSIColors.GREY, ANSIColors.RESET)} ${colorizeKey(remoteDictionariesKeys)}${colorize(')', ANSIColors.GREY, ANSIColors.RESET)}`,
-          initialValue: false,
-        });
-
-        if (isCancel(shouldDelete)) {
-          return;
-        }
-
-        if (shouldDelete) {
-          await deleteLocalDictionaries(remoteDictionaries, options);
-        }
-      }
+      if (isCancel(shouldDelete) || !shouldDelete) return;
     }
+
+    await deleteLocalDictionaries(remoteDictionaries, config);
   } catch (error) {
     appLogger(error, {
       level: 'error',
@@ -349,33 +339,24 @@ export const push = async (options?: PushOptions): Promise<void> => {
   }
 };
 
+/** Resolve declaration paths from the project root, including with --base-dir. */
+const getDictionaryPaths = (
+  dictionaries: Dictionary[],
+  config: IntlayerConfig
+) =>
+  new Set(
+    dictionaries.flatMap(({ filePath }) =>
+      filePath ? [resolve(config.system.baseDir, filePath)] : []
+    )
+  );
+
 const deleteLocalDictionaries = async (
   dictionariesToDelete: Dictionary[],
-  options?: PushOptions
+  config: IntlayerConfig
 ): Promise<void> => {
-  const config = getConfiguration(options?.configOptions);
   const appLogger = getAppLogger(config);
 
-  // Use a Set to collect all unique file paths
-  const filePathsSet: Set<string> = new Set();
-
-  for (const dictionary of dictionariesToDelete) {
-    const { filePath } = dictionary;
-
-    if (!filePath) {
-      appLogger(
-        `Dictionary ${colorizeKey(dictionary.key)} does not have a file path`,
-        {
-          level: 'error',
-        }
-      );
-      continue;
-    }
-
-    filePathsSet.add(filePath);
-  }
-
-  for (const filePath of filePathsSet) {
+  for (const filePath of getDictionaryPaths(dictionariesToDelete, config)) {
     try {
       const stats = await fsPromises.lstat(filePath);
 

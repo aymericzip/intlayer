@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-11-22
+updatedAt: 2026-12-19
 priority: 6
 title: Plugin ESLint | Regole di lint per Intlayer
 description: "Individua testi fissi, chiamate dinamiche che il compilatore di Intlayer non può ottimizzare e contenuti inutilizzati con eslint-plugin-intlayer, per ESLint e oxlint."
@@ -8,6 +8,7 @@ keywords:
   - Intlayer
   - ESLint
   - oxlint
+  - bun lint
   - Linting
   - i18n
   - Internazionalizzazione
@@ -23,6 +24,9 @@ slugs:
   - doc
   - eslint
 history:
+  - version: 10.0.0
+    date: 2026-12-18
+    changes: "no-dynamic-field-access segnala i campi annidati e suggerisce select()"
   - version: 9.8.5
     date: 2026-11-22
     changes: "Aggiunta la regola no-node-as-string"
@@ -61,11 +65,11 @@ yarn add --dev eslint-plugin-intlayer
 bun add --dev eslint-plugin-intlayer
 ```
 
-Richiede ESLint 9 o versione successiva (flat config). ESLint 10 è supportato.
+Richiede ESLint 9 o versione successiva (flat config). ESLint 10 è supportato. `bun lint` richiede Bun 1.5 o versione successiva.
 
 ## Utilizzo
 
-Il plugin funziona sia in ESLint che in [oxlint](https://oxc.rs), stesse regole, stesse opzioni.
+Il plugin funziona in ESLint, [oxlint](https://oxc.rs) e [`bun lint`](https://bun.com/docs/lint), stesse regole, stesse opzioni.
 
 <Tabs defaultTab="eslint">
   <Tab label="ESLint" value="eslint">
@@ -113,7 +117,35 @@ export default [
 
 Due precisazioni: il supporto ai plugin JS in oxlint è ancora in versione alfa e oxlint non supporta parser personalizzati, quindi i file `.vue`, `.svelte`, `.astro` e i template Angular non vengono analizzati lì. Esegui oxlint sui tuoi file JS/TS/JSX e mantieni ESLint per il resto.
 
-`no-unused-content` è intenzionalmente esclusa sopra: necessita della directory di lavoro e del percorso del file analizzato dal contesto della regola, cosa che il bridge alfa del plugin JS non garantisce. Eseguila sotto ESLint.
+`no-unused-content` è intenzionalmente esclusa sopra: necessita della directory di lavoro e del percorso del file analizzato dal contesto della regola, cosa che il bridge alfa del plugin JS non garantisce. Eseguila sotto ESLint o `bun lint`.
+
+  </Tab>
+  <Tab label="bun lint" value="bun">
+
+`bun lint` legge lo stesso `.oxlintrc.json` di oxlint. Tutte le regole vi girano, `no-unused-content` inclusa:
+
+```json fileName=".oxlintrc.json"
+{
+  "jsPlugins": ["eslint-plugin-intlayer"],
+  "rules": {
+    "intlayer/no-raw-text": "warn",
+    "intlayer/static-dictionary-key": "error",
+    "intlayer/no-dynamic-field-access": "error",
+    "intlayer/enforce-adapter-import": "warn",
+    "intlayer/no-node-as-string": "warn",
+    "intlayer/no-unused-content": "warn"
+  }
+}
+```
+
+```bash
+bun lint
+bun lint --fix
+```
+
+Se il tuo progetto ha già un `eslint.config.mjs`, `bun lint` lo esegue così com'è, parser inclusi, quindi vengono analizzati anche i file letti da un parser personalizzato (`.vue` con `vue-eslint-parser`, …). Vedi [Frameworks](#frameworks). Se esistono entrambi i file, scegline uno con `--flavor=eslint` o `--flavor=oxlint`.
+
+Se `package.json` ha uno script `lint`, `bun lint` esegue quello script al suo posto. Imposta lo script su `bun lint`, oppure passa `--no-script`.
 
   </Tab>
 </Tabs>
@@ -204,12 +236,16 @@ Questo vale per `useIntlayer`, `getIntlayer` e tutti gli adattatori di compatibi
 
 Richiede che il campo letto da un dizionario sia noto staticamente.
 
-Il compilatore rimuove i campi che non vede utilizzati. Un accesso dinamico è invisibile per esso, quindi la lettura potrebbe restituire `undefined` a runtime.
+Il compilatore non può sapere quale chiave legge un accesso dinamico, quindi mantiene l'intero ramo nel bundle e non ne minifica le chiavi. L'accesso viene segnalato a qualsiasi profondità.
 
 ```typescript
 // ✗ Segnalato
 const content = useIntlayer("home");
 content[fieldName];
+content.actions[transition].value;
+
+const { actions } = useIntlayer("home");
+actions[transition].value;
 
 const t = useTranslations("home");
 t(messageKey);
@@ -218,7 +254,26 @@ t(messageKey);
 content.title;
 content["title"];
 content.items[0];
+actions(transition).value; // `actions` dichiarato con select()
 t("hero.title");
+```
+
+Per leggere un contenuto a partire da un valore di runtime, dichiara il campo con [`select()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/dictionary/select.md) e chiamalo:
+
+```typescript fileName="home.content.ts"
+import { select, t, type Dictionary } from "intlayer";
+
+const homeContent = {
+  key: "home",
+  content: {
+    actions: select({
+      start: t({ en: "Start", fr: "Lancer" }),
+      pause: t({ en: "Pause", fr: "Mettre en pause" }),
+    }),
+  },
+} satisfies Dictionary;
+
+export default homeContent;
 ```
 
 ### `no-node-as-string`
@@ -279,7 +334,7 @@ export default {
 };
 ```
 
-A differenza delle altre regole, questa non può rispondere solo dal file analizzato: un campo è inutilizzato solo rispetto all'intero progetto. Alla prima dichiarazione di contenuto di un'esecuzione di lint, carica la configurazione di Intlayer, analizza i file sorgente dichiarati da tale configurazione (`build.traversePattern`, `compiler.transformPattern`) ed esegue lo stesso analizzatore di utilizzo che alimenta `@intlayer/lsp` e il testo barrato "inutilizzato" nell'estensione VS Code. Il risultato viene memorizzato nella cache per `cacheTtl` millisecondi, pertanto la scansione avviene una volta per esecuzione anziché una volta per file.
+A differenza delle altre regole, questa non può rispondere dal solo file che ha davanti: un campo è inutilizzato solo rispetto all'intero progetto. Alla prima dichiarazione di contenuto di un'esecuzione del lint carica la tua configurazione Intlayer, scorre i file sorgente che quella configurazione dichiara (`build.traversePattern`, i glob `code` delle regole di contenuto) ed esegue lo stesso analizzatore di utilizzo usato da `@intlayer/lsp` e dal testo barrato "unused" nell'estensione VS Code. Il risultato resta in cache per `cacheTtl` millisecondi, quindi la scansione avviene una volta per esecuzione e non una volta per file.
 
 **Opzioni**
 

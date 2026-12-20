@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-11-22
+updatedAt: 2026-12-19
 priority: 6
 title: ESLint 플러그인 | Intlayer 린트 규칙
 description: "eslint-plugin-intlayer로 하드코딩된 문자열, Intlayer 컴파일러가 최적화할 수 없는 동적 호출, 사용되지 않는 콘텐츠를 찾습니다. ESLint와 oxlint 지원."
@@ -8,6 +8,7 @@ keywords:
   - Intlayer
   - ESLint
   - oxlint
+  - bun lint
   - 린팅
   - i18n
   - 국제화
@@ -23,6 +24,9 @@ slugs:
   - doc
   - eslint
 history:
+  - version: 10.0.0
+    date: 2026-12-18
+    changes: "no-dynamic-field-access가 중첩 필드도 보고하고 select()를 제안"
   - version: 9.8.5
     date: 2026-11-22
     changes: "no-node-as-string 규칙 추가"
@@ -61,11 +65,11 @@ yarn add --dev eslint-plugin-intlayer
 bun add --dev eslint-plugin-intlayer
 ```
 
-ESLint 9 이상(Flat config)이 필요합니다. ESLint 10을 지원합니다.
+ESLint 9 이상(Flat config)이 필요합니다. ESLint 10을 지원합니다. `bun lint`에는 Bun 1.5 이상이 필요합니다.
 
 ## 사용법
 
-이 플러그인은 ESLint와 [oxlint](https://oxc.rs) 모두에서 동일한 규칙과 옵션으로 실행됩니다.
+이 플러그인은 ESLint, [oxlint](https://oxc.rs), [`bun lint`](https://bun.com/docs/lint) 모두에서 동일한 규칙과 옵션으로 실행됩니다.
 
 <Tabs defaultTab="eslint">
   <Tab label="ESLint" value="eslint">
@@ -113,7 +117,35 @@ export default [
 
 두 가지 주의 사항: oxlint의 JS 플러그인 지원은 아직 알파 단계이며, 커스텀 파서를 지원하지 않으므로 `.vue`, `.svelte`, `.astro` 및 Angular 템플릿은 oxlint에서 린트되지 않습니다. JS/TS/JSX 파일에는 oxlint를 사용하고 나머지는 ESLint를 계속 사용하세요.
 
-`no-unused-content`는 위에서 의도적으로 제외되었습니다. 이 규칙은 규칙 컨텍스트에서 작업 디렉터리와 린트 대상 파일 경로를 필요로 하지만, 알파 단계의 JS 플러그인 브리지에서는 이를 보장하지 못합니다. 이 규칙은 ESLint에서 실행하세요.
+`no-unused-content`는 위에서 의도적으로 제외되었습니다. 이 규칙은 규칙 컨텍스트에서 작업 디렉터리와 린트 대상 파일 경로를 필요로 하지만, 알파 단계의 JS 플러그인 브리지에서는 이를 보장하지 못합니다. 이 규칙은 ESLint 또는 `bun lint`에서 실행하세요.
+
+  </Tab>
+  <Tab label="bun lint" value="bun">
+
+`bun lint`는 oxlint와 같은 `.oxlintrc.json`을 읽습니다. `no-unused-content`를 포함해 모든 규칙이 그곳에서 실행됩니다:
+
+```json fileName=".oxlintrc.json"
+{
+  "jsPlugins": ["eslint-plugin-intlayer"],
+  "rules": {
+    "intlayer/no-raw-text": "warn",
+    "intlayer/static-dictionary-key": "error",
+    "intlayer/no-dynamic-field-access": "error",
+    "intlayer/enforce-adapter-import": "warn",
+    "intlayer/no-node-as-string": "warn",
+    "intlayer/no-unused-content": "warn"
+  }
+}
+```
+
+```bash
+bun lint
+bun lint --fix
+```
+
+프로젝트에 이미 `eslint.config.mjs`가 있다면 `bun lint`는 파서를 포함해 그대로 실행하므로, 커스텀 파서가 읽는 파일(`vue-eslint-parser`를 쓰는 `.vue` 등)도 린트됩니다. [프레임워크](#프레임워크)를 참고하세요. 두 파일이 모두 있으면 `--flavor=eslint` 또는 `--flavor=oxlint`로 하나를 선택하세요.
+
+`package.json`에 `lint` 스크립트가 있으면 `bun lint`는 대신 그 스크립트를 실행합니다. 스크립트를 `bun lint`로 바꾸거나 `--no-script`를 전달하세요.
 
   </Tab>
 </Tabs>
@@ -204,12 +236,16 @@ getTranslations({ namespace: "home" });
 
 사전에서 읽는 필드가 정적으로 알려져 있어야 합니다.
 
-컴파일러는 사용되지 않는 것으로 판단되는 필드를 제거합니다. 동적 접근은 컴파일러가 감지할 수 없으므로 런타임에 읽기 작업이 `undefined`를 반환할 수 있습니다.
+컴파일러는 동적 접근이 어떤 키를 읽는지 알 수 없으므로 전체 브랜치를 번들에 유지하고 해당 키를 minify하지 않습니다. 이러한 접근은 깊이에 관계없이 보고됩니다.
 
 ```typescript
 // ✗ 보고됨
 const content = useIntlayer("home");
 content[fieldName];
+content.actions[transition].value;
+
+const { actions } = useIntlayer("home");
+actions[transition].value;
 
 const t = useTranslations("home");
 t(messageKey);
@@ -218,7 +254,26 @@ t(messageKey);
 content.title;
 content["title"];
 content.items[0];
+actions(transition).value; // `actions`는 select()로 선언됨
 t("hero.title");
+```
+
+런타임 값으로 콘텐츠를 읽으려면 필드를 [`select()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/select.md)로 선언하고 호출하세요:
+
+```typescript fileName="home.content.ts"
+import { select, t, type Dictionary } from "intlayer";
+
+const homeContent = {
+  key: "home",
+  content: {
+    actions: select({
+      start: t({ en: "Start", fr: "Lancer" }),
+      pause: t({ en: "Pause", fr: "Mettre en pause" }),
+    }),
+  },
+} satisfies Dictionary;
+
+export default homeContent;
 ```
 
 ### `no-node-as-string`
@@ -279,7 +334,7 @@ export default {
 };
 ```
 
-다른 규칙과 달리 이 규칙은 현재 파일 하나만으로 판단할 수 없습니다. 필드 사용 여부는 전체 프로젝트와의 관계에서만 파악할 수 있기 때문입니다. 린트 실행 시 첫 번째 콘텐츠 선언을 만났을 때 Intlayer 설정을 로드하고, 해당 설정에 선언된 소스 파일(`build.traversePattern`, `compiler.transformPattern`)을 수집한 후 `@intlayer/lsp` 및 VS Code 확장의 "미사용" 취소선을 지원하는 동일한 사용량 분석기를 실행합니다. 결과는 `cacheTtl` 밀리초 동안 캐시되므로 파일마다 검사하지 않고 1회 실행당 한 번만 검사를 수행합니다.
+다른 규칙과 달리, 이 규칙은 눈앞의 파일만으로는 판단할 수 없습니다. 필드가 사용되지 않는지는 프로젝트 전체를 기준으로만 알 수 있기 때문입니다. lint 실행의 첫 콘텐츠 선언에서 Intlayer 설정을 불러오고, 그 설정이 선언한 소스 파일(`build.traversePattern`, 콘텐츠 규칙의 `code` glob)을 glob으로 모은 뒤, `@intlayer/lsp`와 VS Code 확장의 "unused" 취소선을 구동하는 것과 같은 사용 분석기를 실행합니다. 결과는 `cacheTtl` 밀리초 동안 캐시되므로, 스캔은 파일마다가 아니라 실행마다 한 번 일어납니다.
 
 **옵션**
 

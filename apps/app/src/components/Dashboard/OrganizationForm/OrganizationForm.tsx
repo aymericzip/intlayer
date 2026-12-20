@@ -2,6 +2,7 @@ import { useGetOrganizations, useSession } from '@intlayer/design-system/api';
 import { Container } from '@intlayer/design-system/container';
 import { Modal } from '@intlayer/design-system/modal';
 import { App_Dashboard_Projects_Path } from '@intlayer/design-system/routes';
+import { cn } from '@intlayer/design-system/utils';
 import {
   CreditCard,
   Mail,
@@ -13,6 +14,7 @@ import {
 import { type FC, Suspense, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { AICredits } from '#components/AICredits/AICredits';
+import { OrganizationStorage } from '#components/Database/TableList/OrganizationStorage';
 import { useLocalizedNavigate } from '#hooks/useLocalizedNavigate';
 import { IS_SELF_HOSTED } from '#utils/selfHosted';
 import {
@@ -25,6 +27,7 @@ import { DeleteOrganizationModal } from './DeleteOrganizationModal';
 import { MailerSettings } from './Mailer';
 import { MembersForm } from './Members/MembersForm';
 import { NoOrganizationView } from './NoOrganizationView';
+import { OrganizationBanner } from './OrganizationBanner';
 import { OrganizationCreationForm } from './OrganizationCreationForm';
 import { OrganizationEditionForm } from './OrganizationEditionForm';
 import { OrganizationList } from './OrganizationList';
@@ -86,9 +89,18 @@ const OrganizationFormContent: FC = () => {
                 <PlanDetails />
               </SettingsCard>
             )}
-            <SettingsCard>
-              <AICredits />
-            </SettingsCard>
+            <div
+              className={cn(
+                'grid items-start gap-5',
+                !IS_SELF_HOSTED && 'xl:grid-cols-2'
+              )}
+            >
+              <SettingsCard>
+                <AICredits />
+              </SettingsCard>
+              {/* Self-hosted instances have no storage limit */}
+              {!IS_SELF_HOSTED && <OrganizationStorage />}
+            </div>
           </>
         ),
       },
@@ -140,6 +152,7 @@ const OrganizationFormContent: FC = () => {
 
     return (
       <div className="flex w-full flex-1 flex-col gap-8 self-start">
+        <OrganizationBanner organization={organization} />
         <SettingsSectionLayout sections={sections} />
       </div>
     );
@@ -165,6 +178,7 @@ const OrganizationFormContent: FC = () => {
           padding="md"
           border
           borderColor="neutral"
+          roundedSize="2xl"
         >
           <OrganizationCreationForm
             onOrganizationCreated={() => {

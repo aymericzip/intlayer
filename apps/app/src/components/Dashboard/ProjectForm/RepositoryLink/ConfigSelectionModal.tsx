@@ -1,6 +1,7 @@
 import { Button } from '@intlayer/design-system/button';
 import { containerVariants } from '@intlayer/design-system/container';
 import { Modal } from '@intlayer/design-system/modal';
+import { ScrollFade } from '@intlayer/design-system/scroll-fade';
 import { FileJson, FolderOpen } from 'lucide-react';
 import { type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
@@ -17,6 +18,8 @@ type ConfigSelectionModalProps = {
   detectedConfigs: string[];
   onConfigFetched: (configPreview: ConfigPreviewState) => void;
   onBack: () => void;
+  /** When creating, save the selected file directly on the new project. */
+  onProjectCreated?: () => void;
   handleViewCurrentConfig?: (onLoadStart: () => void) => Promise<void>;
 };
 
@@ -27,9 +30,11 @@ export const ConfigSelectionModal: FC<ConfigSelectionModalProps> = ({
   detectedConfigs,
   onConfigFetched,
   onBack,
+  onProjectCreated,
   handleViewCurrentConfig: handleViewCurrentConfigProp,
 }) => {
   const {
+    createProjectFromConfig,
     handlePushConfig,
     hasExistingConfig,
     handleViewCurrentConfig: handleViewCurrentConfigHook,
@@ -55,6 +60,12 @@ export const ConfigSelectionModal: FC<ConfigSelectionModalProps> = ({
       );
 
       const configPreview = { repo, configPath, content: fileContent };
+
+      if (onProjectCreated) {
+        const createdProject = await createProjectFromConfig(configPreview);
+        if (createdProject) onProjectCreated();
+        return;
+      }
 
       if (hasExistingConfig) {
         await handleViewCurrentConfig(() => {});
@@ -87,6 +98,7 @@ export const ConfigSelectionModal: FC<ConfigSelectionModalProps> = ({
       size="md"
       padding="lg"
       border
+      roundedSize="2xl"
       borderColor="neutral"
     >
       <div className="flex max-h-96 w-full flex-col gap-4">
@@ -96,7 +108,7 @@ export const ConfigSelectionModal: FC<ConfigSelectionModalProps> = ({
           {content.modal?.selectConfigDescriptionEnd}
         </p>
 
-        <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto pe-2">
+        <ScrollFade className="flex min-h-0 flex-1 flex-col gap-2 pe-2">
           {detectedConfigs.map((fullPath) => {
             const { fileName, directory } = formatPath(fullPath);
 
@@ -133,14 +145,14 @@ export const ConfigSelectionModal: FC<ConfigSelectionModalProps> = ({
               </Button>
             );
           })}
-        </div>
+        </ScrollFade>
 
         <div className="flex justify-between pt-4">
           <Button
             variant="outline"
             color="text"
             onClick={onBack}
-            label={content.modal?.back}
+            label={content.modal?.back.value}
           >
             {content.modal?.back}
           </Button>

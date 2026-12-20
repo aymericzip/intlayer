@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer Analytics: exposição de conteúdo e testes A/B"
 description: Descubra como o @intlayer/analytics rastreia visualizações de página/idioma e exposição de conteúdo, e como usá-lo para executar testes A/B em seu conteúdo do Intlayer.
@@ -19,6 +19,12 @@ slugs:
   - concept
   - analytics
 history:
+  - version: 10.0.0
+    date: 2026-12-18
+    changes: "`useTracker()` substitui `useConversion()` e `useExperiment()`: os experimentos vêm das flags, os objetivos são atribuídos automaticamente"
+  - version: 10.0.0
+    date: 2026-12-13
+    changes: "Exportações de Analytics movidas para o ponto de entrada `/analytics` (ex.: `react-intlayer/analytics`) e removidas da raiz do pacote"
   - version: 9.3.3
     date: 2026-08-22
     changes: "Ativar os analytics por predefinição quando `@intlayer/analytics` está instalado"
@@ -40,24 +46,65 @@ O `@intlayer/analytics` é um pacote complementar opcional que informa **qual co
 
 O `@intlayer/analytics` agrupa três tipos de eventos anônimos:
 
-| Evento             | Onde é capturado                           | O que ele te diz                                                                                                                 |
-| ------------------ | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
-| `page_view`        | Nível do Provider (`IntlayerProvider`)     | Qual página e idioma uma sessão visualizou, no carregamento inicial, mudança de rota ou mudança de idioma.                       |
-| `content_exposure` | Nível do Node (`useIntlayer` / plugins)    | Qual chave de dicionário / caminho de chave foi realmente resolvido e exibido, e, se parte de um experimento, qual **variante**. |
-| `conversion`       | Onde quer que você chame `useConversion()` | Um objetivo alcançado (cadastro, clique, compra...) atribuído à variante A/B a qual a sessão foi exposta.                        |
+| Evento             | Onde é capturado                        | O que ele te diz                                                                                                                 |
+| ------------------ | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `page_view`        | Nível do Provider (`IntlayerProvider`)  | Qual página e idioma uma sessão visualizou, no carregamento inicial, mudança de rota ou mudança de idioma.                       |
+| `content_exposure` | Nível do Node (`useIntlayer` / plugins) | Qual chave de dicionário / caminho de chave foi realmente resolvido e exibido, e, se parte de um experimento, qual **variante**. |
+| `conversion`       | Onde você chamar `track()`              | Um objetivo atingido (cadastro, clique, compra…), contado também para o braço de cada experimento em andamento.                  |
 
 Os eventos são coletados na memória e enviados como uma **única solicitação em lote (batch request) aproximadamente a cada 20 segundos**, nunca a cada toque de tecla ou renderização, portanto, a análise nunca afeta o tempo de primeira renderização ou adiciona uma requisição por interação.
 
 ## Como ele potencializa testes A/B em conteúdo
 
-O Intlayer já permite que você declare [Variantes](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/dynamic_dictionaries/index.md) de conteúdo (ex: um dicionário `hero-banner` com uma variante `control` e uma `black_friday`). O `@intlayer/analytics` fecha o ciclo:
+Os [experimentos](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/ab_testing.md) decidem qual valor de uma flag, e portanto qual [variante](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/dynamic_dictionaries/variants.md) do seu conteúdo, cada visitante recebe. O Analytics fecha o ciclo sem código extra:
 
-1. `getVariant(experimentKey, variants)` atribui de forma determinística cada sessão anônima a uma variante, uma função pura do id da sessão e da chave do experimento, portanto a atribuição é **estável durante toda a sessão** e não requer **viagens de ida e volta ao servidor** antes da primeira renderização (sem cintilação, sem mudança de layout).
-2. Cada evento `content_exposure` carrega a `variant` que foi mostrada.
-3. `useConversion()` permite atribuir um objetivo (ex: `"cta_click"`) a essa variante.
-4. O endpoint de resultados de experimentos do painel de controle (dashboard) compara as taxas de conversão por variante, incluindo significância estatística (um teste z).
+1. Cada visualização de página registra o braço de cada experimento de que o visitante participa.
+2. Cada visitante que atinge um objetivo de `track()` conta uma vez para esses braços, qualquer que seja a página.
+3. A página do experimento no dashboard compara os braços e diz quando um deles vence.
 
-- [Variantes](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/dynamic_dictionaries/index.md)
+- [Testes A/B](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/ab_testing.md)
+
+## Por que usar o Intlayer Analytics em vez do Google Analytics?
+
+O Google Analytics conta o tráfego. O Intlayer Analytics também mostra qual conteúdo e qual tradução cada visitante viu, na mesma plataforma em que você edita esse conteúdo.
+
+<AccordionGroup>
+<Accordion header="Leveza">
+
+O cliente pesa **cerca de 3,5 KB com gzip**, é carregado em lazy a partir do seu próprio bundle e envia **uma única requisição agrupada a cada ~20 segundos**. O Google Analytics carrega o `gtag.js` de um domínio de terceiros: cerca de 150 KB comprimidos, 450 KB de JavaScript para fazer parse (medido em dezembro de 2026).
+
+</Accordion>
+<Accordion header="Plataforma all-in-one">
+
+Conteúdo, traduções, variantes, testes A/B, conversões e analytics ficam em **um único dashboard e uma única API**. O Google Analytics não tem testes A/B desde o encerramento do Google Optimize em setembro de 2023, então você precisa de uma segunda ferramenta e do código que liga as duas.
+
+</Accordion>
+<Accordion header="Pensado para apps multilíngues">
+
+O Intlayer registra **o locale que seu app realmente serviu**, enquanto a dimensão Idioma do Google Analytics reflete a configuração do navegador. Locale e país são relatórios separados, já que nem todos os falantes de francês moram na França. Cada exposição indica a chave do dicionário, o locale e a variante exibidos, assim você vê qual tradução performa.
+
+</Accordion>
+<Accordion header="Privacidade">
+
+**Sem cookies**, enquanto o Google Analytics define cookies `_ga` que duram dois anos. O ID de sessão é por aba e rotativo; o backend armazena apenas o hash SHA-256 dele, nunca o endereço IP, e localiza os visitantes apenas por país. Nada é compartilhado com o Google, e você pode fazer [self-host](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/self_hosting.md) do backend para manter os dados na sua própria infraestrutura. Os rollouts de flags e os experimentos adicionam um único cookie anônimo, `INTLAYER_VISITOR`, que mantém cada visitante no mesmo braço.
+
+</Accordion>
+<Accordion header="Plug and play">
+
+Sem tag de script, sem tag manager, sem código de eventos. Instale o `@intlayer/analytics`: o provider do Intlayer que você já monta registra visualizações de página, trocas de locale e exposições de conteúdo, com a sua configuração `editor` existente.
+
+</Accordion>
+<Accordion header="Histórico de longo prazo">
+
+Os totais diários de visualizações de página, exposições de conteúdo e conversões **nunca expiram**, para você comparar ano a ano. Os usuários ativos cobrem os últimos 400 dias. Nas propriedades padrão do Google Analytics 4, os dados no nível de evento usados nas explorações ficam guardados por no máximo 14 meses.
+
+</Accordion>
+<Accordion header="Agentes de IA">
+
+Com uma chave de acesso, o [servidor MCP do Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/mcp_server.md) dá ao seu agente de IA tanto o analytics quanto os dicionários. Ele pode identificar o locale com pior desempenho, reescrever a tradução ou a call to action e depois ler os resultados do teste A/B.
+
+</Accordion>
+</AccordionGroup>
 
 ## Instalação
 
@@ -89,35 +136,22 @@ Os analytics não precisam de configuração para arrancar: estão **ativados po
 import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
-  editor: {
-    backendURL: "https://back.intlayer.org", // Também usado como endpoint de ingestão de análises
+  auth: {
     clientId: "your-client-id", // Também usado como chave de projeto de análises
     clientSecret: "your-client-secret",
+  },
+  cms: {
+    backendURL: "https://back.intlayer.org", // Também usado como endpoint de ingestão de análises
   },
 };
 
 export default config;
 ```
 
-- `editor.backendURL`: a URL base para a qual os eventos de analytics são enviados (`POST {backendURL}/api/analytics/events`).
-- `editor.clientId`: a chave pública do projeto atribuída a todo evento ingerido. Ele também atua como a **chave de ativação**: as análises permanecem totalmente desativadas (e eliminadas pelo tree-shaking, veja abaixo) até que o `clientId` seja configurado.
+- `cms.backendURL`: a URL base para a qual os eventos de analytics são enviados (`POST {backendURL}/api/analytics/events`).
+- `auth.clientId`: a chave pública do projeto atribuída a todo evento ingerido. Ele também atua como a **chave de ativação**: as análises permanecem totalmente desativadas (e eliminadas pelo tree-shaking, veja abaixo) até que o `clientId` seja configurado.
 
-Se você hospeda o Intlayer por conta própria (self-host), a análise aponta automaticamente para a sua própria instância, já que compartilha o `editor.backendURL`.
-
-### Chamando a API a partir do navegador
-
-O mesmo token dá suporte a um pequeno cliente sem credenciais, de modo que um site estático ou uma SPA pode ler o conteúdo do seu CMS em tempo de execução sem servidor, sem server action e sem nenhum segredo no bundle:
-
-```ts fileName="content.ts"
-import { createPublicClient } from "@intlayer/api/public";
-
-const client = createPublicClient();
-
-const keys = await client.getDictionaryKeys();
-const [navbar] = await client.getDictionaries(["navbar"]);
-```
-
-Ele se autentica a partir de `editor.clientId`: a troca, o cache e a renovação são tratados internamente. Os escopos delimitam o que ele pode acessar: conteúdo de dicionário publicado e ingestão de analytics. Qualquer outra coisa (enviar dicionários, ler um projeto, gastar créditos de IA) precisa de uma credencial real e, portanto, de um servidor ou um usuário autenticado.
+Se você hospeda o Intlayer por conta própria (self-host), a análise aponta automaticamente para a sua própria instância, já que compartilha o `cms.backendURL`.
 
 ### Como desativar
 
@@ -145,7 +179,7 @@ Desinstalar `@intlayer/analytics` tem o mesmo efeito que `enabled: false`. Consu
 
 ### Rastreamento automático a nível de provider
 
-Nenhuma alteração de código é necessária. Assim que o `@intlayer/analytics` estiver instalado e `editor.clientId` configurado, o `IntlayerProvider` automaticamente:
+Nenhuma alteração de código é necessária. Assim que o `@intlayer/analytics` estiver instalado e `auth.clientId` configurado, o `IntlayerProvider` automaticamente:
 
 - inicializa o client de analytics na montagem (mount),
 - registra um `page_view` no carregamento inicial,
@@ -267,7 +301,7 @@ O ponto de entrada varia conforme o framework, mas em todos os casos é o mesmo 
     };
     ```
 
-    > Use `provideIntlayerAnalytics()` isoladamente apenas se você gerenciar os providers individualmente.
+    > Use `provideIntlayerAnalytics()` (`angular-intlayer/analytics`) isoladamente apenas se você gerenciar os providers individualmente.
 
   </Tab>
 </Tabs>
@@ -276,32 +310,20 @@ O ponto de entrada varia conforme o framework, mas em todos os casos é o mesmo 
 
 Toda vez que o `useIntlayer` resolve um trecho de conteúdo para exibição, o interpretador reporta um evento `content_exposure` para a exata combinação de `dictionaryKey` + caminho da chave + idioma, novamente, nenhuma alteração de código é necessária. Exposições repetidas do mesmo nó dentro de uma janela de flush são aglutinadas em um único evento com uma contagem (`count`), então uma lista renderizada 50 vezes não envia 50 eventos.
 
-### Rastreando conversões para testes A/B
+### Rastrear objetivos
 
-Use `useConversion()` para atribuir um objetivo à variante que a sessão viu:
+Chame `track()` onde um visitante atinge um objetivo: um cadastro, um clique em um call to action, uma compra. `useTracker()` é exportado por cada pacote de framework, com a mesma assinatura:
 
 <Tabs group="framework">
   <Tab label="React" value="react">
 
     ```tsx fileName="CTAButton.tsx"
-    import { useConversion } from "react-intlayer";
+    import { useTracker } from "react-intlayer/analytics";
 
-    const CTAButton = () => {
-      const trackConversion = useConversion();
+    export const CTAButton = () => {
+      const { track } = useTracker();
 
-      return (
-        <button
-          onClick={() =>
-            trackConversion({
-              experimentKey: "homepage-hero",
-              variant: "black_friday",
-              goal: "cta_click",
-            })
-          }
-        >
-          Começar
-        </button>
-      );
+      return <button onClick={() => track("cta_click")}>Get started</button>;
     };
     ```
 
@@ -311,51 +333,27 @@ Use `useConversion()` para atribuir um objetivo à variante que a sessão viu:
     ```tsx fileName="CTAButton.tsx"
     "use client";
 
-    import { useConversion } from "next-intlayer";
+    import { useTracker } from "next-intlayer/analytics";
 
-    const CTAButton = () => {
-      const trackConversion = useConversion();
+    export const CTAButton = () => {
+      const { track } = useTracker();
 
-      return (
-        <button
-          onClick={() =>
-            trackConversion({
-              experimentKey: "homepage-hero",
-              variant: "black_friday",
-              goal: "cta_click",
-            })
-          }
-        >
-          Começar
-        </button>
-      );
+      return <button onClick={() => track("cta_click")}>Get started</button>;
     };
     ```
-
-    > `useConversion` é um hook de cliente: marque o componente com `"use client"`.
 
   </Tab>
   <Tab label="Vue" value="vue">
 
     ```vue fileName="CTAButton.vue"
     <script setup lang="ts">
-    import { useConversion } from "vue-intlayer";
+    import { useTracker } from "vue-intlayer/analytics";
 
-    const trackConversion = useConversion();
+    const { track } = useTracker();
     </script>
 
     <template>
-      <button
-        @click="
-          trackConversion({
-            experimentKey: 'homepage-hero',
-            variant: 'black_friday',
-            goal: 'cta_click',
-          })
-        "
-      >
-        Começar
-      </button>
+      <button @click="track('cta_click')">Get started</button>
     </template>
     ```
 
@@ -364,45 +362,24 @@ Use `useConversion()` para atribuir um objetivo à variante que a sessão viu:
 
     ```svelte fileName="CTAButton.svelte"
     <script lang="ts">
-      import { useConversion } from "svelte-intlayer";
+      import { useTracker } from "svelte-intlayer/analytics";
 
-      const trackConversion = useConversion();
+      const { track } = useTracker();
     </script>
 
-    <button
-      onclick={() =>
-        trackConversion({
-          experimentKey: "homepage-hero",
-          variant: "black_friday",
-          goal: "cta_click",
-        })}
-    >
-      Começar
-    </button>
+    <button onclick={() => track("cta_click")}>Get started</button>
     ```
 
   </Tab>
   <Tab label="Preact" value="preact">
 
     ```tsx fileName="CTAButton.tsx"
-    import { useConversion } from "preact-intlayer";
+    import { useTracker } from "preact-intlayer/analytics";
 
-    const CTAButton = () => {
-      const trackConversion = useConversion();
+    export const CTAButton = () => {
+      const { track } = useTracker();
 
-      return (
-        <button
-          onClick={() =>
-            trackConversion({
-              experimentKey: "homepage-hero",
-              variant: "black_friday",
-              goal: "cta_click",
-            })
-          }
-        >
-          Começar
-        </button>
-      );
+      return <button onClick={() => track("cta_click")}>Get started</button>;
     };
     ```
 
@@ -410,24 +387,12 @@ Use `useConversion()` para atribuir um objetivo à variante que a sessão viu:
   <Tab label="Solid" value="solid">
 
     ```tsx fileName="CTAButton.tsx"
-    import { useConversion } from "solid-intlayer";
+    import { useTracker } from "solid-intlayer/analytics";
 
-    const CTAButton = () => {
-      const trackConversion = useConversion();
+    export const CTAButton = () => {
+      const { track } = useTracker();
 
-      return (
-        <button
-          onClick={() =>
-            trackConversion({
-              experimentKey: "homepage-hero",
-              variant: "black_friday",
-              goal: "cta_click",
-            })
-          }
-        >
-          Começar
-        </button>
-      );
+      return <button onClick={() => track("cta_click")}>Get started</button>;
     };
     ```
 
@@ -436,232 +401,30 @@ Use `useConversion()` para atribuir um objetivo à variante que a sessão viu:
 
     ```typescript fileName="cta-button.component.ts"
     import { Component } from "@angular/core";
-    import { useConversion } from "angular-intlayer";
+    import { useTracker } from "angular-intlayer/analytics";
 
     @Component({
       selector: "app-cta-button",
-      template: `<button (click)="onClick()">Começar</button>`,
+      template: `<button (click)="tracker.track('cta_click')">Get started</button>`,
     })
-    export class CtaButtonComponent {
-      private trackConversion = useConversion();
-
-      onClick() {
-        this.trackConversion({
-          experimentKey: "homepage-hero",
-          variant: "black_friday",
-          goal: "cta_click",
-        });
-      }
+    export class CTAButtonComponent {
+      tracker = useTracker();
     }
     ```
 
   </Tab>
 </Tabs>
 
-### Resolvendo uma variante no lado do cliente (client-side)
+Passe um valor para somá-lo por objetivo, como a receita: `track("purchase", { value: 49 })`.
 
-`useExperiment()` atribui a sessão a uma variante e registra a exposição que se torna o denominador da taxa de conversão. Só exiba a subárvore dependente da variante quando `isAssigned` for verdadeiro, para que nenhum visitante veja o controle piscar antes que a atribuição seja resolvida:
+Cada objetivo aparece na seção **Sinais** da página Analytics. Se o visitante participa de um [experimento](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/ab_testing.md), o objetivo também é contado para o braço que ele recebeu: não há nada a passar.
 
-<Tabs group="framework">
-  <Tab label="React" value="react">
-
-    `variant` é uma string simples.
-
-    ```tsx fileName="Hero.tsx"
-    import { useExperiment } from "react-intlayer";
-    import { HeroBanner } from "./HeroBanner";
-
-    export const Hero = () => {
-      const { variant, isAssigned } = useExperiment("homepage-hero", [
-        "default",
-        "black_friday",
-      ]);
-
-      if (!isAssigned) return null;
-
-      return <HeroBanner variant={variant} />;
-    };
-    ```
-
-  </Tab>
-  <Tab label="Next.js" value="nextjs">
-
-    `variant` é uma string simples. A atribuição acontece no navegador, então o componente precisa ser um componente cliente.
-
-    ```tsx fileName="Hero.tsx"
-    "use client";
-
-    import { useExperiment } from "next-intlayer";
-    import { HeroBanner } from "./HeroBanner";
-
-    export const Hero = () => {
-      const { variant, isAssigned } = useExperiment("homepage-hero", [
-        "default",
-        "black_friday",
-      ]);
-
-      if (!isAssigned) return null;
-
-      return <HeroBanner variant={variant} />;
-    };
-    ```
-
-  </Tab>
-  <Tab label="Vue" value="vue">
-
-    `variant` e `isAssigned` são `Ref`s.
-
-    ```vue fileName="Hero.vue"
-    <script setup lang="ts">
-    import { useExperiment } from "vue-intlayer";
-    import HeroBanner from "./HeroBanner.vue";
-
-    const { variant, isAssigned } = useExperiment("homepage-hero", [
-      "default",
-      "black_friday",
-    ]);
-    </script>
-
-    <template>
-      <HeroBanner v-if="isAssigned" :variant="variant" />
-    </template>
-    ```
-
-  </Tab>
-  <Tab label="Svelte" value="svelte">
-
-    `variant` e `isAssigned` são stores: leia-as com o prefixo `$`.
-
-    ```svelte fileName="Hero.svelte"
-    <script lang="ts">
-      import { useExperiment } from "svelte-intlayer";
-      import HeroBanner from "./HeroBanner.svelte";
-
-      const { variant, isAssigned } = useExperiment("homepage-hero", [
-        "default",
-        "black_friday",
-      ]);
-    </script>
-
-    {#if $isAssigned}
-      <HeroBanner variant={$variant} />
-    {/if}
-    ```
-
-  </Tab>
-  <Tab label="Preact" value="preact">
-
-    `variant` é uma string simples.
-
-    ```tsx fileName="Hero.tsx"
-    import { useExperiment } from "preact-intlayer";
-    import { HeroBanner } from "./HeroBanner";
-
-    export const Hero = () => {
-      const { variant, isAssigned } = useExperiment("homepage-hero", [
-        "default",
-        "black_friday",
-      ]);
-
-      if (!isAssigned) return null;
-
-      return <HeroBanner variant={variant} />;
-    };
-    ```
-
-  </Tab>
-  <Tab label="Solid" value="solid">
-
-    `variant` e `isAssigned` são `Accessor`s: chame-os para ler o valor.
-
-    ```tsx fileName="Hero.tsx"
-    import { useExperiment } from "solid-intlayer";
-    import { Show } from "solid-js";
-    import { HeroBanner } from "./HeroBanner";
-
-    export const Hero = () => {
-      const { variant, isAssigned } = useExperiment("homepage-hero", [
-        "default",
-        "black_friday",
-      ]);
-
-      return (
-        <Show when={isAssigned()}>
-          <HeroBanner variant={variant()} />
-        </Show>
-      );
-    };
-    ```
-
-  </Tab>
-  <Tab label="Angular" value="angular">
-
-    `variant` e `isAssigned` são `Signal`s: chame-os para ler o valor.
-
-    ```typescript fileName="hero.component.ts"
-    import { Component } from "@angular/core";
-    import { useExperiment } from "angular-intlayer";
-    import { HeroBannerComponent } from "./hero-banner.component";
-
-    @Component({
-      selector: "app-hero",
-      imports: [HeroBannerComponent],
-      template: `@if (experiment.isAssigned()) {
-        <app-hero-banner [variant]="experiment.variant()" />
-      }`,
-    })
-    export class HeroComponent {
-      experiment = useExperiment("homepage-hero", ["default", "black_friday"]);
-    }
-    ```
-
-  </Tab>
-</Tabs>
-
-Os pesos são opcionais, passe um por variante para inclinar a divisão, por exemplo `useExperiment("homepage-hero", ["default", "black_friday"], [9, 1])`.
-
-O filho então lê a [Variant](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/dynamic_dictionaries/variants.md) do dicionário que corresponde:
-
-```tsx fileName="HeroBanner.tsx"
-import { useIntlayer } from "react-intlayer";
-
-export const HeroBanner = ({ variant }: { variant: string }) => {
-  const { headline, cta } = useIntlayer("hero-banner", { variant });
-
-  return (
-    <section>
-      <h1>{headline}</h1>
-      <a>{cta}</a>
-    </section>
-  );
-};
-```
-
-- [Variant](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/dynamic_dictionaries/variants.md)
-
-> Ler a variante em um **componente filho** é o que faz isso funcionar fora do React: no Vue, Svelte, Solid e Angular, o seletor passado para `useIntlayer` é capturado quando o componente é configurado, então a leitura precisa acontecer em um componente que só é montado depois que a variante é conhecida.
-
-Se o experimento cobrir uma página inteira em vez de um único dicionário, eleve a variante para o provider, veja [Ambient variant](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/dynamic_dictionaries/variants.md#ambient-variant). Todo `useIntlayer` abaixo então se resolve contra ela sem alteração no local de chamada.
-
-- [Ambient variant](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/dynamic_dictionaries/variants.md#ambient-variant)
-
-Se você precisar da atribuição bruta fora de um componente, acesse o client diretamente:
-
-```tsx fileName="useHeroVariant.ts" codeFormat="tsx"
-import { getGlobalAnalyticsClient } from "@intlayer/analytics/client";
-
-const client = getGlobalAnalyticsClient();
-const variant = client?.getVariant("homepage-hero", [
-  "control",
-  "black_friday",
-]);
-```
-
-> `getVariant` apenas atribui, ele não registra a exposição. Prefira `useExperiment()`, caso contrário a taxa de conversão não terá denominador.
+- [Testes A/B](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/ab_testing.md)
 
 ## Privacidade e desempenho
 
 - **Anônimo por design (Anonymous by design)**: as sessões são identificadas por um id rotativo; o backend apenas armazena um **hash SHA-256** desse id, nunca o id bruto, nunca um endereço IP.
+- **Experimentos**: o id `INTLAYER_VISITOR` só é enviado com as exposições e os objetivos dos experimentos, para que cada visitante conte uma única vez.
 - **A localização é aproximada**: apenas um código de país, derivado de cabeçalhos de geolocalização do CDN (`cf-ipcountry`, `x-vercel-ip-country`, ...), nenhum IP é lido ou armazenado.
 - **URLs excluem parâmetros de busca** por padrão, então strings de query (query strings) nunca são capturadas.
 - **Amostragem (Sampling)**: `sampleRate` permite que você mantenha apenas uma fração dos eventos de exposição de conteúdo em aplicativos de alto tráfego.
@@ -669,11 +432,9 @@ const variant = client?.getVariant("homepage-hero", [
 
 ### Custo zero quando não instalado
 
-O `@intlayer/analytics` segue exatamente o mesmo padrão de dependência opcional do `@intlayer/editor`:
+Sem `@intlayer/analytics` instalado, com `analytics.enabled: false` ou sem `auth.clientId`, a integração é removida do seu bundle no build: sem código extra, sem requisição, sem erro.
 
-- cada ponto de integração carrega o pacote através de um **`import()` dinâmico envolto em `try/catch`**, um aplicativo que nunca instala o `@intlayer/analytics` nunca paga um custo de tamanho de bundle ou tempo de execução, e nunca vê um erro;
-- uma variável de ambiente em tempo de compilação (`INTLAYER_ANALYTICS_ENABLED`), definida automaticamente como `'false'` pelo `@intlayer/config` sempre que o pacote não está instalado, `analytics.enabled` é `false` ou `editor.clientId` não está configurado, permite aos bundlers **eliminar como código morto (dead-code-eliminate)** toda a integração;
-- as análises são desativadas dentro do iframe de visualização do editor/CMS do Intlayer, para que as sessões de edição nunca sejam contabilizadas como tráfego real.
+Sessões dentro do editor visual do Intlayer nunca são contadas.
 
 ## Dashboard: Página Analytics
 
@@ -684,33 +445,7 @@ Depois que seu projeto coletar eventos, a página **Analytics** no [dashboard do
 - **Visualizações de página** na janela selecionada.
 - Um **gráfico de evolução** de visitantes distintos diários.
 - Abas de detalhamento de **Idiomas (Locales)** e **Localização (Location)**, classificando seu público por idioma e país.
-
-## Referência da API do Backend
-
-Todos os endpoints de leitura exigem autenticação; a ingestão de dados é pública e atribuída via `clientId`.
-
-| Método | Endpoint                                    | Descrição                                                                    |
-| ------ | ------------------------------------------- | ---------------------------------------------------------------------------- |
-| `POST` | `/api/analytics/events`                     | Ingerir um lote de eventos (público, atribuído pelo `clientId` no corpo).    |
-| `GET`  | `/api/analytics/overview`                   | Totais de páginas/idiomas para o projeto autenticado.                        |
-| `GET`  | `/api/analytics/audience?days=30`           | Visitantes distintos, page views, série diária, detalhamento idioma + país.  |
-| `GET`  | `/api/analytics/content-stats`              | Totais de exposição por conteúdo, agrupados por chave/caminho/idioma.        |
-| `GET`  | `/api/analytics/experiments/:experimentKey` | Taxas de conversão por variante e significância estatística para testes A/B. |
-
-Você também pode chamá-los programaticamente usando o [CMS SDK](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_CMS.md):
-
-```ts fileName="analytics.ts"
-import { createIntlayerCMS } from "@intlayer/api";
-import { analyticsEndpoint } from "@intlayer/api/analytics";
-
-const cms = createIntlayerCMS();
-
-const { data: audience } = await analyticsEndpoint(cms).getAudience(30);
-```
-
-- [CMS SDK](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_CMS.md)
-
-> **Apenas no lado do servidor.** `createIntlayerCMS()` se autentica com `clientId` + `clientSecret`, e o segredo nunca fica disponível no navegador: este trecho emitiria requisições não autenticadas se fosse executado ali. Mantenha-o em um route handler, uma server action ou um script.
+- **Sinais**: cada objetivo enviado com `track()`, por dia, e os experimentos que o contaram.
 
 ## Links úteis
 

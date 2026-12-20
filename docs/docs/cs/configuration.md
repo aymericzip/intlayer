@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-12
+updatedAt: 2026-12-19
 priority: 8
 title: Konfigurace (Configuration)
 description: Naučte se, jak nakonfigurovat Intlayer pro vaši aplikaci. Porozumějte různým nastavením a možnostem dostupným pro přizpůsobení Intlayer vašim potřebám.
@@ -15,6 +15,9 @@ slugs:
   - concept
   - configuration
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "`editor` je rozdělen na `auth`, `editor`, `cms` a `liveSync`: přihlašovací údaje a `applicationURL` se přesouvají do `auth`, `cmsURL` a `backendURL` do `cms`, pole `liveSync*` do `liveSync` a z `editorURL` se stává `editor.url`. Spusťte `npx intlayer config migrate` pro aktualizaci konfiguračního souboru"
   - version: 9.11.0
     date: 2026-12-08
     changes: "Ve výchozím nastavení vyloučit soubory test a spec v `excludedPath`"
@@ -340,6 +343,17 @@ const config: IntlayerConfig = {
   },
 
   /**
+   * Přihlašovací údaje, které propojují projekt s platformou Intlayer.
+   */
+  auth: {
+    /**
+     * URL vaší aplikace pro validaci původu (origin).
+     * Výchozí: ""
+     */
+    applicationURL: "http://localhost:3000",
+  },
+
+  /**
    * Konfigurace vizuálního editoru.
    */
   editor: {
@@ -348,12 +362,6 @@ const config: IntlayerConfig = {
      * Výchozí: false
      */
     enabled: true,
-
-    /**
-     * URL vaší aplikace pro validaci původu (origin).
-     * Výchozí: ""
-     */
-    applicationURL: "http://localhost:3000",
 
     /**
      * Port pro lokální editor server.
@@ -365,25 +373,35 @@ const config: IntlayerConfig = {
      * Veřejná URL pro editor.
      * Výchozí: "http://localhost:8000"
      */
-    editorURL: "http://localhost:8000",
+    url: "http://localhost:8000",
+  },
 
+  /**
+   * Konfigurace Intlayer CMS.
+   */
+  cms: {
     /**
      * URL Intlayer CMS.
      * Výchozí: "https://app.intlayer.org"
      */
-    cmsURL: "https://app.intlayer.org",
+    url: "https://app.intlayer.org",
 
     /**
      * URL backend API serveru.
      * Výchozí: "https://back.intlayer.org"
      */
     backendURL: "https://back.intlayer.org",
+  },
 
+  /**
+   * Konfigurace Live Sync.
+   */
+  liveSync: {
     /**
      * Zda povolit synchronizaci obsahu v reálném čase.
      * Výchozí: false
      */
-    liveSync: true,
+    enabled: true,
   },
 
   /**
@@ -392,7 +410,7 @@ const config: IntlayerConfig = {
   analytics: {
     /**
      * Zda je povoleno shromažďování analytiky (zobrazení stránek, expozice obsahu, A/B události).
-     * Vyžaduje nainstalovaný balíček `@intlayer/analytics` a nastavení `editor.clientId` pro atribuci.
+     * Vyžaduje nainstalovaný balíček `@intlayer/analytics` a nastavení `auth.clientId` pro atribuci.
      * Výchozí: true
      */
     enabled: true,
@@ -718,36 +736,58 @@ Definuje nastavení související s internacionalizací, včetně dostupných lo
 | `strictMode`      | Zajišťuje robustní implementaci internacionalizovaného obsahu pomocí TypeScriptu. | `string`   | `'inclusive'`       |                      | • Pokud `"strict"`: funkce `t` vyžaduje definici každé deklarované lokality - vyvolá chybu, pokud některá chybí nebo není deklarována.<br/>• Pokud `"inclusive"`: varuje před chybějícími lokalitami, ale umožňuje použití existujících nedeklarovaných.<br/>• Pokud `"loose"`: přijímá jakoukoli existující lokalitu. |
 | `defaultLocale`   | Výchozí lokalita použitá jako záložní, pokud požadovaná lokalita není nalezena.   | `string`   | `Locales.ENGLISH`   | `'en'`               | Používá se k určení lokality, když není uvedena v URL, cookie nebo hlavičce.                                                                                                                                                                                                                                           |
 
+### Konfigurace ověřování (Auth)
+
+Definuje přihlašovací údaje, které propojují projekt s platformou Intlayer (CMS, Live Sync, Intlayer Database, analytics), a URL aplikace.
+
+| Pole             | Popis                                                                                                                                                                     | Typ                               | Výchozí     | Příklad                                                                                         | Poznámka                                                                                                                                            |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | ----------- | ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `clientId`       | Umožňuje balíčkům intlayer autentizovat se na backendu přes oAuth2. Pro získání přístupového tokenu přejděte na [intlayer.org/project](https://app.intlayer.org/project). | `string` &#124; <br/> `undefined` | `undefined` |                                                                                                 | Musí být uchováváno v tajnosti; použijte proměnné prostředí.                                                                                        |
+| `clientSecret`   | Umožňuje balíčkům intlayer autentizovat se na backendu přes oAuth2. Pro získání přístupového tokenu přejděte na [intlayer.org/project](https://app.intlayer.org/project). | `string` &#124; <br/> `undefined` | `undefined` |                                                                                                 | Musí být uchováváno v tajnosti; použijte proměnné prostředí.                                                                                        |
+| `applicationURL` | URL aplikace.                                                                                                                                                             | `string`                          | `undefined` | `'http://localhost:3000'` <br/> `'https://example.com'` <br/> `process.env.INTLAYER_EDITOR_URL` | • Používá se k omezení původu (origin) editoru z bezpečnostních důvodů.<br/>• Pokud je nastaveno na `'*'`, je editor přístupný z jakéhokoli původu. |
+
 ### Konfigurace editoru (Editor)
 
 Definuje nastavení pro vestavěný vizuální editor, včetně portu serveru a stavu povolení.
 
-| Pole                         | Popis                                                                                                                                                                     | Typ                               | Výchozí                             | Příklad                                                                                         | Poznámka                                                                                                                                                                                                                        |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | ----------------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `applicationURL`             | URL aplikace.                                                                                                                                                             | `string`                          | `undefined`                         | `'http://localhost:3000'` <br/> `'https://example.com'` <br/> `process.env.INTLAYER_EDITOR_URL` | • Používá se k omezení původu (origin) editoru z bezpečnostních důvodů.<br/>• Pokud je nastaveno na `'*'`, je editor přístupný z jakéhokoli původu.                                                                             |
-| `port`                       | Port používaný serverem vizuálního editoru.                                                                                                                               | `number`                          | `8000`                              |                                                                                                 |                                                                                                                                                                                                                                 |
-| `editorURL`                  | URL serveru editoru.                                                                                                                                                      | `string`                          | `'http://localhost:8000'`           | `'http://localhost:3000'` <br/> `'https://example.com'` <br/> `process.env.INTLAYER_EDITOR_URL` | • Používá se k omezení původů, které mohou komunikovat s aplikací.<br/>• Pokud je nastaveno na `'*'`, je přístupný z jakéhokoli původu.<br/>• Musí být nastaveno, pokud byl změněn port nebo je editor hostován na jiné doméně. |
-| `cmsURL`                     | URL Intlayer CMS.                                                                                                                                                         | `string`                          | `'https://app.intlayer.org'`        | `'https://app.intlayer.org'`                                                                    |                                                                                                                                                                                                                                 |
-| `backendURL`                 | URL backend serveru.                                                                                                                                                      | `string`                          | `https://back.intlayer.org`         | `http://localhost:4000`                                                                         |                                                                                                                                                                                                                                 |
-| `enabled`                    | Zda má aplikace komunikovat s vizuálním editorem.                                                                                                                         | `boolean`                         | `false`                             | `process.env.NODE_ENV !== 'production'`                                                         | • Pokud `false`, editor nemůže s aplikací komunikovat.<br/>• Zakázání pro určitá prostředí zvyšuje bezpečnost.                                                                                                                  |
-| `clientId`                   | Umožňuje balíčkům intlayer autentizovat se na backendu přes oAuth2. Pro získání přístupového tokenu přejděte na [intlayer.org/project](https://app.intlayer.org/project). | `string` &#124; <br/> `undefined` | `undefined`                         |                                                                                                 | Musí být uchováváno v tajnosti; použijte proměnné prostředí.                                                                                                                                                                    |
-| `clientSecret`               | Umožňuje balíčkům intlayer autentizovat se na backendu přes oAuth2. Pro získání přístupového tokenu přejděte na [intlayer.org/project](https://app.intlayer.org/project). | `string` &#124; <br/> `undefined` | `undefined`                         |                                                                                                 | Musí být uchováváno v tajnosti; použijte proměnné prostředí.                                                                                                                                                                    |
-| `dictionaryPriorityStrategy` | Strategie priority slovníků, pokud existují lokální i vzdálené slovníky.                                                                                                  | `string`                          | `'local_first'`                     | `'distant_first'`                                                                               | • `'distant_first'`: prioritizuje vzdálené slovníky před lokálními.<br/>• `'local_first'`: prioritizuje lokální slovníky před vzdálenými.                                                                                       |
-| `liveSync`                   | Zda má server aplikace okamžitě znovu načíst obsah při detekci změn v CMS <br/> Vizuálním editoru <br/> Backend serveru.                                                  | `boolean`                         | `true`                              | `true`                                                                                          | • Při přidání/aktualizaci slovníku aplikace aktualizuje obsah stránky.<br/>• Live Sync přesouvá obsah na jiný server, což může mírně ovlivnit výkon.<br/>• Doporučuje se hostovat obojí na stejném stroji.                      |
-| `liveSyncPort`               | Port serveru live sync.                                                                                                                                                   | `number`                          | `4000`                              | `4000`                                                                                          |                                                                                                                                                                                                                                 |
-| `liveSyncURL`                | URL serveru live sync.                                                                                                                                                    | `string`                          | `'http://localhost:{liveSyncPort}'` | `'https://example.com'`                                                                         | Ve výchozím nastavení ukazuje na localhost; lze změnit na vzdálený server live sync.                                                                                                                                            |
+| Pole      | Popis                                             | Typ       | Výchozí                   | Příklad                                                                                         | Poznámka                                                                                                                                                                                                                        |
+| --------- | ------------------------------------------------- | --------- | ------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled` | Zda má aplikace komunikovat s vizuálním editorem. | `boolean` | `false`                   | `process.env.NODE_ENV !== 'production'`                                                         | • Pokud `false`, editor nemůže s aplikací komunikovat.<br/>• Zakázání pro určitá prostředí zvyšuje bezpečnost.                                                                                                                  |
+| `port`    | Port používaný serverem vizuálního editoru.       | `number`  | `8000`                    |                                                                                                 |                                                                                                                                                                                                                                 |
+| `url`     | URL serveru editoru.                              | `string`  | `'http://localhost:8000'` | `'http://localhost:3000'` <br/> `'https://example.com'` <br/> `process.env.INTLAYER_EDITOR_URL` | • Používá se k omezení původů, které mohou komunikovat s aplikací.<br/>• Pokud je nastaveno na `'*'`, je přístupný z jakéhokoli původu.<br/>• Musí být nastaveno, pokud byl změněn port nebo je editor hostován na jiné doméně. |
+
+### Konfigurace CMS (CMS)
+
+Definuje, kde běží Intlayer CMS a jak se jeho slovníky slučují s lokálními.
+
+| Pole                         | Popis                                                                    | Typ       | Výchozí                      | Příklad                      | Poznámka                                                                                                                                  |
+| ---------------------------- | ------------------------------------------------------------------------ | --------- | ---------------------------- | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled`                    | Načítá slovníky CMS během buildu.                                        | `boolean` | `true`                       | `false`                      | Vyžaduje `auth.clientId` a `auth.clientSecret`.                                                                                           |
+| `url`                        | URL Intlayer CMS.                                                        | `string`  | `'https://app.intlayer.org'` | `'https://app.intlayer.org'` |                                                                                                                                           |
+| `backendURL`                 | URL backend serveru.                                                     | `string`  | `https://back.intlayer.org`  | `http://localhost:4000`      |                                                                                                                                           |
+| `dictionaryPriorityStrategy` | Strategie priority slovníků, pokud existují lokální i vzdálené slovníky. | `string`  | `'local_first'`              | `'distant_first'`            | • `'distant_first'`: prioritizuje vzdálené slovníky před lokálními.<br/>• `'local_first'`: prioritizuje lokální slovníky před vzdálenými. |
+
+### Konfigurace Live Sync (Live Sync)
+
+Definuje Live Sync, který posílá změny z CMS do běžících aplikací bez rebuildu. Viz [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/live-sync.md).
+
+| Pole      | Popis                                                                                                                    | Typ       | Výchozí                             | Příklad                 | Poznámka                                                                                                                                                                                                   |
+| --------- | ------------------------------------------------------------------------------------------------------------------------ | --------- | ----------------------------------- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled` | Zda má server aplikace okamžitě znovu načíst obsah při detekci změn v CMS <br/> Vizuálním editoru <br/> Backend serveru. | `boolean` | `false`                             | `true`                  | • Při přidání/aktualizaci slovníku aplikace aktualizuje obsah stránky.<br/>• Live Sync přesouvá obsah na jiný server, což může mírně ovlivnit výkon.<br/>• Doporučuje se hostovat obojí na stejném stroji. |
+| `port`    | Port serveru live sync.                                                                                                  | `number`  | `4000`                              | `4000`                  |                                                                                                                                                                                                            |
+| `url`     | URL serveru live sync.                                                                                                   | `string`  | `'http://localhost:{liveSyncPort}'` | `'https://example.com'` | Ve výchozím nastavení ukazuje na localhost; lze změnit na vzdálený server live sync.                                                                                                                       |
 
 ### Konfigurace analytiky (Analytics)
 
 Definuje nastavení související s analytikou Intlayer: shromažďování informací o tom, jaký obsah je uživatelům skutečně zobrazován (zobrazení stránek, expozice obsahu), a podporu A/B testování obsahu.
 
-Analytika je ve výchozím stavu zapnutá (opt-out): sbírat začne, jakmile je nainstalován balíček `@intlayer/analytics` **a** je nakonfigurován projektový klíč (`editor.clientId`) pro atribuci. Nastavte `analytics.enabled` na `false`, nebo balíček neinstalujte, a celá integrace analytiky je odstraněna z balíčku vaší aplikace (dead-code elimination).
+Analytika je ve výchozím stavu zapnutá (opt-out): sbírat začne, jakmile je nainstalován balíček `@intlayer/analytics` **a** je nakonfigurován projektový klíč (`auth.clientId`) pro atribuci. Nastavte `analytics.enabled` na `false`, nebo balíček neinstalujte, a celá integrace analytiky je odstraněna z balíčku vaší aplikace (dead-code elimination).
 
-| Pole            | Popis                                                                              | Typ       | Výchozí | Příklad | Poznámka                                                                                                                                                                   |
-| --------------- | ---------------------------------------------------------------------------------- | --------- | ------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `enabled`       | Povolí shromažďování analytiky (zobrazení stránek, expozice obsahu, A/B události). | `boolean` | `true`  | `false` | Vyžaduje nainstalovaný balíček `@intlayer/analytics` a nastavení `editor.clientId` pro atribuci; jinak analytika zůstává vypnutá, i když je `enabled` nastaveno na `true`. |
-| `flushInterval` | Milisekundy mezi automatickým dávkovým odesíláním na backend.                      | `number`  | `20000` | `10000` |                                                                                                                                                                            |
-| `sampleRate`    | Podíl relací k zaznamenání, od `0` (žádná) do `1` (všechny).                       | `number`  | `1`     | `0.5`   | Vzorkování je deterministické pro každou relaci, takže zaznamenaná relace hlásí všechny své události (žádné částečné trychtýře).                                           |
+| Pole            | Popis                                                                              | Typ       | Výchozí | Příklad | Poznámka                                                                                                                                                                 |
+| --------------- | ---------------------------------------------------------------------------------- | --------- | ------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `enabled`       | Povolí shromažďování analytiky (zobrazení stránek, expozice obsahu, A/B události). | `boolean` | `true`  | `false` | Vyžaduje nainstalovaný balíček `@intlayer/analytics` a nastavení `auth.clientId` pro atribuci; jinak analytika zůstává vypnutá, i když je `enabled` nastaveno na `true`. |
+| `flushInterval` | Milisekundy mezi automatickým dávkovým odesíláním na backend.                      | `number`  | `20000` | `10000` |                                                                                                                                                                          |
+| `sampleRate`    | Podíl relací k zaznamenání, od `0` (žádná) do `1` (všechny).                       | `number`  | `1`     | `0.5`   | Vzorkování je deterministické pro každou relaci, takže zaznamenaná relace hlásí všechny své události (žádné částečné trychtýře).                                         |
 
 ### Konfigurace routování (Routing)
 

@@ -17,7 +17,16 @@ export const rolesSchema = z.enum([
 ]);
 
 /** Protected resources and the actions performed on them. */
-type Resource = 'organization' | 'project' | 'dictionary' | 'tag' | 'user';
+type Resource =
+  | 'organization'
+  | 'project'
+  | 'dictionary'
+  | 'tag'
+  | 'flag'
+  | 'experiment'
+  | 'user'
+  | 'databaseSchema'
+  | 'databaseRecord';
 type Action = 'read' | 'write' | 'admin';
 
 /** `resource:action` unit checked at runtime (ex: `project:write`). */

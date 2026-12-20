@@ -1,6 +1,9 @@
 export * from './detectFormatCommand';
 export * from './getContentDeclarationFileTemplate';
 export * from './init/aiSetup';
+export * from './init/analyticsSetup';
+export * from './init/databaseSetup';
+export * from './init/editorSetup';
 export {
   type CmsCredentials,
   enableEditorInConfig,
@@ -10,9 +13,16 @@ export {
   writeEnvVariables,
 } from './init/cms';
 export * from './init/index';
+export * from './init/migrateConfig';
 export * from './init/upgradeIntlayerPackages';
 export type { RoutingMode } from './init/utils';
 export * from './init/utils/contentLayout';
+export {
+  type MigrateIntlayerConfigResult,
+  type MovedConfigurationKey,
+  migrateIntlayerConfig,
+  type SkippedConfigurationKey,
+} from './init/utils/migrateIntlayerConfig';
 export {
   fetchLatestPackageVersion,
   getIntlayerDependencies,

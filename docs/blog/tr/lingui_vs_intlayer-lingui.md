@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 8
 title: "Lingui vs @intlayer/lingui: Aynı Makrolar, Farklı Çalışma Zamanı"
 description: "Bir React uygulaması Lingui makrolarını korur, @intlayer/lingui adaptörüyle sunulur. Bileşen boyutu, hydration, sızıntı ve sayfa başına JavaScript ölçüldü."
@@ -43,7 +43,7 @@ Lingui bir derleyici ve bir çalışma zamanından oluşur. Kaynak kodunuzdaki m
 `@intlayer/lingui` makroları ve API'yi korur, katalog arama mantığını değiştirir:
 
 1. **İçe aktarma takma adlandırması (Import aliasing).** `@intlayer/lingui/plugin` içindeki `lingui()` eklentisi `vite-intlayer`'ı sarmalar ve `@lingui/core` ile `@lingui/react`'in `@intlayer/lingui`'ye yönlenmesi için `resolve.alias` girdileri ekler. İçe aktarma kodlarınız değişmez.
-2. **Tek doğruluk kaynağı olarak kataloglar.** `syncJSON` eklentisi (`.po` dosyaları için `syncPO`), mevcut kataloglarınızı okuyarak Intlayer sözlüklerine dönüştürür ve CLI veya CMS güncelleme yaptığında çevirileri dosyalara geri yazar. `splitKeys: "key-prefix"` ile noktalı kimliklerin (`footer.github`, `hero.title`) düz kataloğu, 244 KB'lık tek bir dosya yerine önek başına küçük sözlüklere bölünür.
+2. **Doğruluk kaynağı olarak kataloglar.** Bir içerik kuralı mevcut kataloglarınızı okur ve Intlayer sözlüklerine dönüştürür, CLI ya da CMS çevirileri güncellediğinde bunları geri yazar. `splitKeys: "key-prefix"` ile noktalı id'lere sahip düz bir katalog (`footer.github`, `hero.title`), 244 KB'lık tek bir dosya yerine her önek için küçük bir sözlüğe dönüşür.
 3. **Çağrı noktası bağlama (Call-site binding).** Intlayer optimizasyon adımı, her dosyada `_`, `t` ve `<Trans>`'a iletilen kimlikleri toplar ve bileşene yalnızca eşleşen sözlükleri teslim eder. `<Trans id="hero.title">` bağımsız olarak bağlanır; `useLingui()` dosyada kullanılan tüm öneklere bağlanır. Nokta içermeyen kimlikler (karma kimlikler, `mockBanner`), Lingui'nin tek `messages` yedek sözlüğüne yönlendirilir.
 
 ```tsx fileName="src/components/Hero.tsx"
@@ -97,7 +97,7 @@ Bileşen artık genel örneğe ve arkasındaki monolitik kataloğa erişmez. Yal
 | `i18n.activate(locale)`                                      | ✅ Korunur                                                                                                                  |
 | `i18n.load(locale, messages)` / `loadAndActivate()`          | ⚠️ **Çalışma zamanı yedeği** olarak kabul edilir. Derlenmiş sözlükler önceliklidir; geliştirici uyarısı verir               |
 | `setupI18n({ messages, missing })`                           | ⚠️ `messages` yedek olarak birleştirilir; `missing` yoksayılır                                                              |
-| `lingui extract` / `lingui compile`                          | ✅ Mevcut iş akışınız aynen sürer. `syncPO` / `syncJSON`'u çıkarılan kataloglara yönlendirin                                |
+| `lingui extract` / `lingui compile`                          | ✅ Workflow'unuz değişmez. Bir içerik kuralını çıkarılan kataloglara yönlendirin                                            |
 | `I18nProvider` üzerindeki `defaultComponent`                 | ⚠️ Bağlamda saklanır ancak render sırasında uygulanmaz                                                                      |
 | Next.js                                                      | ❌ Eklenti `vite-intlayer`'ı sarmalar. Yalnızca Vite, TanStack Start ve React Router desteklenir                            |
 
@@ -164,7 +164,7 @@ Bu sonuçları iki faktör belirler: **Bileşenin neye bağlandığı** ve **mes
 
 ```bash
 .
-├── intlayer.config.ts                   # syncJSON({ splitKeys: "key-prefix" })
+├── intlayer.config.ts                   # content: { format: "lingui", splitKeys: "key-prefix" }
 ├── .intlayer/                           # üretilen: dil başına, kimlik öneki başına bir sözlük
 └── src
     ├── locales
@@ -197,7 +197,7 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-Bu komut Lingui'yi tespit eder, `lingui.config.ts` dosyasını okuyarak `syncPO` (`.po` katalogları) veya `syncJSON` (JSON katalogları) seçimini yapar, `intlayer`, `react-intlayer`, `@intlayer/lingui` ve uygun senkronizasyon eklentisini kurar ve `vite.config.ts` içindeki `@lingui/vite-plugin`'i adaptör eklentisiyle değiştirir. `@lingui/core`, `@lingui/react` ve makro eklentinizi kurulu tutun: Makrolar derlenmeye devam eder ve adaptör Lingui'nin tiplerini kullanır.
+Komut Lingui'yi algılar, bir içerik kuralını `.po` veya JSON kataloglarınıza yönlendirmek için `lingui.config.ts` dosyasını okur, `intlayer`, `react-intlayer` ve `@intlayer/lingui`'yi kurar ve kullanıyorsanız `vite.config.ts` içindeki `@lingui/vite-plugin`'i adaptör eklentisiyle değiştirir. `@lingui/core`, `@lingui/react` ve makro eklentinizi kurulu bırakın: makrolar derlenmeye devam eder ve adaptör Lingui'nin tiplerini kullanır.
 
 </Step>
 <Step number={2} title="Intlayer'ı kataloglarınıza bağlama">
@@ -206,7 +206,6 @@ JSON katalogları için (`lingui.config.ts` içinde `format: "minimal"` olduğun
 
 ```ts fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
@@ -217,22 +216,22 @@ const config: IntlayerConfig = {
     importMode: "dynamic",
     format: "icu",
   },
-  plugins: [
-    syncJSON({
-      format: "icu",
-      source: ({ locale, key }) => `./src/locales/${locale}/${key}.json`,
+  content: [
+    {
+      format: "lingui",
+      content: ({ locale, key }) => `./src/locales/${locale}/${key}.json`,
       // Noktalı kimlikleri ilk segmentlerine göre grupla: `footer.github` → `footer` sözlüğü
       splitKeys: "key-prefix",
-    }),
+    },
   ],
 };
 
 export default config;
 ```
 
-`.po` katalogları için, `syncJSON` yerine `@intlayer/sync-po-plugin`'den `syncPO` kullanın ve `.po` uzantılı aynı `source` desenini uygulayın. [Sync PO eklenti belgelerine](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/plugins/sync-po.md) göz atabilirsiniz.
+`.po` katalogları için aynı `content` kalıbını `.po` uzantısıyla kullanın. [İçerik kurallarına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) bakın.
 
-- [Sync PO eklenti belgelerine](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/plugins/sync-po.md)
+- [İçerik kuralları](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md)
 
 `splitKeys: "key-prefix"` bileşen boyutunu dramatik şekilde küçülten temel unsurdur. Katalog dosyası düz yapısını korur; bölme yalnızca üretilen sözlüklerde var olur ve geri yazma işlemi anahtarları otomatik olarak yeniden birleştirir.
 

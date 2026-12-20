@@ -1,8 +1,10 @@
 import { getPathWithoutLocale } from '@intlayer/core/localization';
 import {
-  External_AI_Landing_Page,
+  Website_ABTesting_Path,
   Website_Analytics_Path,
   Website_CMS_Path,
+  Website_Database_Path,
+  Website_FeatureFlags_Path,
   Website_Home_Path,
   Website_Markdown_Path,
   Website_TMS_Path,
@@ -21,7 +23,9 @@ import { Link } from '~/components/Link/Link';
 const products = [
   { contentKey: 'cms', route: Website_CMS_Path },
   { contentKey: 'tms', route: Website_TMS_Path },
-  { contentKey: 'abTest', route: External_AI_Landing_Page },
+  { contentKey: 'abTest', route: Website_ABTesting_Path },
+  { contentKey: 'featureFlags', route: Website_FeatureFlags_Path },
+  { contentKey: 'database', route: Website_Database_Path },
   { contentKey: 'i18nLib', route: Website_Home_Path },
   { contentKey: 'cli', route: Website_Translate_Path },
   { contentKey: 'markdown', route: Website_Markdown_Path },
@@ -75,7 +79,8 @@ export const LandingList: FC = () => {
       aria-label={content.ariaLabel.value}
       className="w-full overflow-hidden mask-[linear-gradient(to_right,transparent_0,black_170px,black_calc(100%-170px),transparent_100%)]"
     >
-      <div className="horizontal-loop-4 inline-flex items-center whitespace-nowrap">
+      {/* Slower than the shared loop: the strip lists nine products */}
+      <div className="horizontal-loop-4 inline-flex items-center whitespace-nowrap [animation-duration:65s]">
         {renderProducts(1)}
         {renderProducts(2)}
       </div>

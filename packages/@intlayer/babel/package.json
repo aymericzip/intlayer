@@ -92,12 +92,13 @@
     "@babel/types": "8.1.8",
     "@intlayer/config": "workspace:*",
     "@intlayer/core": "workspace:*",
-    "@intlayer/dictionaries-entry": "workspace:*",
     "@intlayer/engine": "workspace:*",
+    "@intlayer/entry": "workspace:*",
     "@intlayer/types": "workspace:*",
     "magic-string": "1.5.1"
   },
   "devDependencies": {
+    "@angular/compiler": "22.3.4",
     "@babel/plugin-syntax-jsx": "8.1.5",
     "@types/babel__core": "7.20.5",
     "@types/babel__generator": "7.27.1",
@@ -112,14 +113,14 @@
     "typescript": "7.1.2"
   },
   "peerDependencies": {
-    "@intlayer/svelte-compiler": "workspace:*",
-    "@intlayer/vue-compiler": "workspace:*"
+    "svelte-intlayer": "workspace:*",
+    "vue-intlayer": "workspace:*"
   },
   "peerDependenciesMeta": {
-    "@intlayer/svelte-compiler": {
+    "svelte-intlayer": {
       "optional": true
     },
-    "@intlayer/vue-compiler": {
+    "vue-intlayer": {
       "optional": true
     }
   },

@@ -14,8 +14,8 @@ An Angular 22 app written with the **ngx-translate** API (`TranslatePipe`,
 - `app.config.ts` keeps `provideTranslateService()`. No `TranslateHttpLoader`
   is needed: messages come from the compiled dictionaries.
 - The message files stay in `src/i18n/{locale}/{namespace}.json`
-  (`{{ param }}` placeholders). The `syncJSON` plugin turns each file into a
-  dictionary: `'home.title' | translate` reads the `title` field of the `home`
+  (`{{ param }}` placeholders). The content rule of
+  `intlayer.config.ts` turns each file into a dictionary: `'home.title' | translate` reads the `title` field of the `home`
   dictionary.
 - `plugins` also loads `esbuild.plugins.ts`, a small `dedupe-angular`
   plugin. It is only needed inside this monorepo, where workspace packages are

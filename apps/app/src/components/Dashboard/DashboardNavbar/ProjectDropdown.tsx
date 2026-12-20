@@ -8,11 +8,10 @@ import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
 import { DropDown } from '@intlayer/design-system/drop-down';
 import { useIsMounted } from '@intlayer/design-system/hooks';
-import { Modal } from '@intlayer/design-system/modal';
 import { ChevronsUpDown } from 'lucide-react';
 import { type ComponentProps, type FC, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { ProjectCreationForm } from '../ProjectForm/ProjectCreationForm';
+import { ProjectCreation } from '../ProjectForm/ProjectCreation';
 
 type ProjectDropdownProps = Partial<ComponentProps<typeof DropDown.Panel>> & {
   align?: 'start' | 'end';
@@ -23,8 +22,11 @@ export const ProjectDropdown: FC<ProjectDropdownProps> = (props) => {
   const isMounted = useIsMounted();
 
   const { data: projects } = useGetProjects();
-  const { mutate: selectProject, isPending: isSelectProjectLoading } =
-    useSelectProject();
+  const {
+    mutate: selectProject,
+    isPending: isSelectingProject,
+    variables: selectedProjectId,
+  } = useSelectProject();
   const { mutate: unselectProject, isPending: isUnselectProjectLoading } =
     useUnselectProject();
   const { project } = session ?? {};
@@ -41,31 +43,16 @@ export const ProjectDropdown: FC<ProjectDropdownProps> = (props) => {
     unselectProject(undefined);
   };
 
-  const handleSelectProject = (projectId: string) => {
-    selectProject(projectId);
-  };
-
-  // Client-only list held back until after mount — see `OrganizationDropdown`
-  // for why SSR can never populate it.
   const otherProjects = isMounted
-    ? (projects?.data ?? [])
-        .filter(
-          (projectEl: any) => String(projectEl.id) !== String(project?.id)
-        )
-        .slice(0, 10)
+    ? (projects?.data ?? []).filter(({ id }) => id !== project?.id).slice(0, 10)
     : [];
 
   return project ? (
     <>
-      <Modal
+      <ProjectCreation
         isOpen={isCreationModalOpen}
         onClose={() => setIsCreationModalOpen(false)}
-        padding="md"
-      >
-        <ProjectCreationForm
-          onProjectCreated={() => setIsCreationModalOpen(false)}
-        />
-      </Modal>
+      />
       <DropDown identifier="project-dropdown">
         <DropDown.Trigger
           identifier="project-dropdown"
@@ -87,16 +74,17 @@ export const ProjectDropdown: FC<ProjectDropdownProps> = (props) => {
             <div className="flex flex-col gap-3">
               <span className="font-bold">{selectProjectInstruction}</span>
               {otherProjects.length ? (
-                otherProjects.map((project: any) => (
+                otherProjects.map(({ id, name }) => (
                   <Button
-                    key={String(project.id)}
+                    key={id}
                     variant="outline"
                     color="text"
-                    label={project.name}
-                    onClick={() => handleSelectProject(String(project.id))}
-                    isLoading={isSelectProjectLoading}
+                    label={name}
+                    onClick={() => selectProject(id)}
+                    disabled={isSelectingProject}
+                    isLoading={isSelectingProject && selectedProjectId === id}
                   >
-                    {project.name}
+                    {name}
                   </Button>
                 ))
               ) : (

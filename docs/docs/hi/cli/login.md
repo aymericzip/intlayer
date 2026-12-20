@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-16
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 5
 title: "intlayer login: CMS में लॉग इन करें"
 description: "Intlayer CLI के `login` कमांड का उपयोग करके Intlayer CMS के साथ प्रमाणीकृत होने और एक्सेस क्रेडेंशियल प्राप्त करने का तरीका जानें।"
@@ -109,10 +109,12 @@ INTLAYER_CLIENT_SECRET=your_client_secret
 
 ```typescript
 {
-  editor: {
-    cmsURL: 'https://intlayer.org',
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+  },
+  cms: {
+    url: 'https://intlayer.org',
   },
 }
 ```
@@ -125,7 +127,7 @@ INTLAYER_CLIENT_SECRET=your_client_secret
 import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
@@ -139,7 +141,7 @@ export default config;
 Intlayer इसे केवल दस्तावेज़ित करने के बजाय लागू करता है:
 
 - `clientSecret` को **अपने bundler द्वारा inlined किए जाने वाले configuration से हटा दिया जाता है**, इसलिए यह कोई भी framework integration चाहे जो भी हो, browser bundle तक नहीं पहुंच सकता। यह केवल server-side, runtime में, environment से पढ़ा जाता है।
-- `clientId` अलग है: यह **public** project key है, ship करने के लिए सुरक्षित है, और [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/analytics.md#how-events-are-authenticated) द्वारा एक short-lived, ingest-only token प्राप्त करने के लिए उपयोग किया जाता है।
+- `clientId` अलग है: यह **public** project key है, ship करने के लिए सुरक्षित है, और [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/analytics.md#configuration) द्वारा एक short-lived, ingest-only token प्राप्त करने के लिए उपयोग किया जाता है।
 
 `clientId` को comment out करना हर प्रमाणित behavior को disable करने के लिए पर्याप्त है (remote dictionary fetching, CMS access, analytics) भले ही environment variables अभी भी परिभाषित हों।
 

@@ -57,7 +57,6 @@ COPY \
     --exclude=packages/eslint-plugin-intlayer \
     --exclude=packages/express-intlayer \
     --exclude=packages/hono-intlayer \
-    --exclude=packages/intlayer-cli \
     --exclude=packages/intlayer-editor \
     --exclude=packages/lit-intlayer \
     --exclude=packages/lynx-intlayer \
@@ -75,6 +74,11 @@ COPY \
     --exclude=packages/vue-intlayer \
     --exclude=plugins \
     . .
+
+# The dashboard chatbot runs the MCP doc tools in-process (`@intlayer/mcp/tools`,
+# no MCP server needed); `get-doc*` read these markdown files from disk at
+# runtime. English only: the tools always read the default locale.
+COPY docs/docs/en/ docs/docs/en/
 
 RUN bun install --ignore-scripts --filter=./apps/backend
 RUN bun x turbo run build:ci --filter=./apps/backend
@@ -157,7 +161,6 @@ COPY \
     --exclude=packages/eslint-plugin-intlayer \
     --exclude=packages/express-intlayer \
     --exclude=packages/hono-intlayer \
-    --exclude=packages/intlayer-cli \
     --exclude=packages/intlayer-editor \
     --exclude=packages/lit-intlayer \
     --exclude=packages/lynx-intlayer \

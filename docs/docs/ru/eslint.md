@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-11-22
+updatedAt: 2026-12-19
 priority: 6
 title: Плагин ESLint | Правила линтинга для Intlayer
 description: "Находите жёстко заданные строки, динамические вызовы, которые компилятор Intlayer не может оптимизировать, и неиспользуемый контент с eslint-plugin-intlayer для ESLint и oxlint."
@@ -8,6 +8,7 @@ keywords:
   - Intlayer
   - ESLint
   - oxlint
+  - bun lint
   - Линтинг
   - i18n
   - Интернационализация
@@ -23,6 +24,9 @@ slugs:
   - doc
   - eslint
 history:
+  - version: 10.0.0
+    date: 2026-12-18
+    changes: "no-dynamic-field-access сообщает о вложенных полях и предлагает select()"
   - version: 9.8.5
     date: 2026-11-22
     changes: "Добавлено правило no-node-as-string"
@@ -61,11 +65,11 @@ yarn add --dev eslint-plugin-intlayer
 bun add --dev eslint-plugin-intlayer
 ```
 
-Требуется ESLint 9 или новее (flat config). ESLint 10 поддерживается.
+Требуется ESLint 9 или новее (flat config). ESLint 10 поддерживается. Для `bun lint` требуется Bun 1.5 или новее.
 
 ## Использование
 
-Плагин работает как в ESLint, так и в [oxlint](https://oxc.rs), одни и те же правила, одни и те же параметры.
+Плагин работает в ESLint, [oxlint](https://oxc.rs) и [`bun lint`](https://bun.com/docs/lint): одни и те же правила, одни и те же параметры.
 
 <Tabs defaultTab="eslint">
   <Tab label="ESLint" value="eslint">
@@ -113,7 +117,35 @@ export default [
 
 Два нюанса: поддержка JS-плагинов в oxlint все еще находится в альфа-стадии, а oxlint не поддерживает пользовательские парсеры, поэтому файлы `.vue`, `.svelte`, `.astro` и шаблоны Angular там не линтятся. Запускайте oxlint для файлов JS/TS/JSX, а для остальных используйте ESLint.
 
-Правило `no-unused-content` намеренно исключено выше: ему требуется рабочий каталог и путь к проверяемому файлу из контекста правила, что альфа-мост для JS-плагинов не гарантирует. Запускайте его в ESLint.
+Правило `no-unused-content` намеренно исключено выше: ему требуется рабочий каталог и путь к проверяемому файлу из контекста правила, что альфа-мост для JS-плагинов не гарантирует. Запускайте его в ESLint или `bun lint`.
+
+  </Tab>
+  <Tab label="bun lint" value="bun">
+
+`bun lint` читает тот же `.oxlintrc.json`, что и oxlint. Все правила работают в нём, включая `no-unused-content`:
+
+```json fileName=".oxlintrc.json"
+{
+  "jsPlugins": ["eslint-plugin-intlayer"],
+  "rules": {
+    "intlayer/no-raw-text": "warn",
+    "intlayer/static-dictionary-key": "error",
+    "intlayer/no-dynamic-field-access": "error",
+    "intlayer/enforce-adapter-import": "warn",
+    "intlayer/no-node-as-string": "warn",
+    "intlayer/no-unused-content": "warn"
+  }
+}
+```
+
+```bash
+bun lint
+bun lint --fix
+```
+
+Если в проекте уже есть `eslint.config.mjs`, `bun lint` запускает его как есть, вместе с парсерами, поэтому файлы, которые читает собственный парсер (`.vue` с `vue-eslint-parser`, …), тоже проверяются. См. [Фреймворки](#фреимворки). Если есть оба файла, выберите один с помощью `--flavor=eslint` или `--flavor=oxlint`.
+
+Если в `package.json` есть скрипт `lint`, `bun lint` запускает этот скрипт. Замените скрипт на `bun lint` или передайте `--no-script`.
 
   </Tab>
 </Tabs>
@@ -204,12 +236,16 @@ getTranslations({ namespace: "home" });
 
 Требует, чтобы поле, считываемое из словаря, было статически известно.
 
-Компилятор удаляет поля, использование которых он не обнаружил. Динамический доступ для него невидим, поэтому чтение может вернуть `undefined` во время выполнения.
+Компилятор не может определить, какой ключ читает динамический доступ, поэтому он оставляет всю ветку в бандле и не минифицирует её ключи. О таком доступе сообщается на любой глубине.
 
 ```typescript
 // ✗ Ошибка
 const content = useIntlayer("home");
 content[fieldName];
+content.actions[transition].value;
+
+const { actions } = useIntlayer("home");
+actions[transition].value;
 
 const t = useTranslations("home");
 t(messageKey);
@@ -218,7 +254,26 @@ t(messageKey);
 content.title;
 content["title"];
 content.items[0];
+actions(transition).value; // `actions` объявлено через select()
 t("hero.title");
+```
+
+Чтобы читать контент по значению, известному только в рантайме, объявите поле с помощью [`select()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/select.md) и вызовите его:
+
+```typescript fileName="home.content.ts"
+import { select, t, type Dictionary } from "intlayer";
+
+const homeContent = {
+  key: "home",
+  content: {
+    actions: select({
+      start: t({ en: "Start", fr: "Lancer" }),
+      pause: t({ en: "Pause", fr: "Mettre en pause" }),
+    }),
+  },
+} satisfies Dictionary;
+
+export default homeContent;
 ```
 
 ### `no-node-as-string`
@@ -279,7 +334,7 @@ export default {
 };
 ```
 
-В отличие от других правил, это правило не может принять решение только по проверяемому файлу, неиспользуемость поля определяется относительно всего проекта. При первом объявлении контента во время линтинга оно загружает конфигурацию Intlayer, ищет исходные файлы по путям из конфигурации (`build.traversePattern`, `compiler.transformPattern`) и запускает тот же анализатор использования, который используется в `@intlayer/lsp` и зачеркивании «неиспользуемого» в расширении VS Code. Результат кэшируется на `cacheTtl` миллисекунд, поэтому сканирование выполняется один раз за запуск, а не для каждого файла.
+В отличие от других правил, это не может дать ответ только по текущему файлу: поле не используется лишь относительно всего проекта. На первой декларации контента в запуске lint оно загружает вашу конфигурацию Intlayer, собирает по glob исходные файлы, объявленные в этой конфигурации (`build.traversePattern`, glob `code` правил контента), и запускает тот же анализатор использования, что стоит за `@intlayer/lsp` и зачёркиванием "unused" в расширении VS Code. Результат кэшируется на `cacheTtl` миллисекунд, поэтому сканирование выполняется один раз за запуск, а не для каждого файла.
 
 **Параметры**
 

@@ -7,20 +7,10 @@ const ssrSectionContent = {
     'Server-side rendering section of the Markdown landing page: parsing happens on the server and produces a serialisable AST the client renders without re-parsing.',
   content: {
     client: {
-      code: `import { useLoaderData } from 'react-router';
-import { MarkdownRenderer } from 'react-intlayer/markdown';
-
-export default function Page() {
-  const { content } = useLoaderData();
-
-  // No re-parsing in the browser
-  return <MarkdownRenderer content={content} />;
-}`,
-      codeBlockTitle: 'Page.tsx',
       description: t({
         en: 'Renderers take a raw string or an AST, so the browser only paints.',
         ar: 'تقبل محركات العرض سلسلة خام أو شجرة AST، فلا يقوم المتصفح إلا بالرسم.',
-        de: 'Renderer nehmen einen Rohstring oder einen AST entgegen — der Browser zeichnet nur noch.',
+        de: 'Renderer nehmen einen Rohstring oder einen AST entgegen, der Browser zeichnet also nur noch.',
         'en-GB':
           'Renderers take a raw string or an AST, so the browser only paints.',
         es: 'Los renderizadores aceptan una cadena o un AST, así que el navegador solo pinta.',
@@ -63,42 +53,33 @@ export default function Page() {
       }),
     },
     description: t({
-      en: 'Parsing and rendering are two separate steps. parseMarkdown produces a serialisable AST on the server, the browser receives it as JSON, and every renderer accepts it as-is — so the document is never walked twice.',
-      ar: 'التحليل والعرض خطوتان منفصلتان. تنتج parseMarkdown شجرة AST قابلة للتسلسل على الخادم، ويستقبلها المتصفح بصيغة JSON، ويقبلها كل محرك عرض كما هي، فلا يُمَرّ على المستند مرتين.',
-      de: 'Parsen und Rendern sind zwei getrennte Schritte. parseMarkdown erzeugt auf dem Server einen serialisierbaren AST, der Browser erhält ihn als JSON, und jeder Renderer nimmt ihn unverändert an — das Dokument wird nie zweimal durchlaufen.',
+      en: 'Parsing and rendering are two separate steps. parseMarkdown builds a serialisable AST on the server, the browser receives it as JSON, and every renderer accepts it directly, so the document is parsed only once.',
+      ar: 'التحليل والعرض خطوتان منفصلتان. تبني parseMarkdown شجرة AST قابلة للتسلسل على الخادم، ويستقبلها المتصفح بصيغة JSON، ويقبلها كل محرك عرض مباشرة، فيُحلَّل المستند مرة واحدة فقط.',
+      de: 'Parsen und Rendern sind zwei getrennte Schritte. parseMarkdown erzeugt auf dem Server einen serialisierbaren AST, der Browser erhält ihn als JSON, und jeder Renderer nimmt ihn direkt an. Das Dokument wird also nur einmal geparst.',
       'en-GB':
-        'Parsing and rendering are two separate steps. parseMarkdown produces a serialisable AST on the server, the browser receives it as JSON, and every renderer accepts it as-is — so the document is never walked twice.',
-      es: 'Analizar y renderizar son dos pasos distintos. parseMarkdown produce un AST serializable en el servidor, el navegador lo recibe como JSON y cualquier renderizador lo acepta tal cual: el documento nunca se recorre dos veces.',
-      fr: "L'analyse et le rendu sont deux étapes distinctes. parseMarkdown produit un AST sérialisable sur le serveur, le navigateur le reçoit en JSON et tous les moteurs de rendu l'acceptent tel quel : le document n'est jamais parcouru deux fois.",
+        'Parsing and rendering are two separate steps. parseMarkdown builds a serialisable AST on the server, the browser receives it as JSON, and every renderer accepts it directly, so the document is parsed only once.',
+      es: 'Analizar y renderizar son dos pasos distintos. parseMarkdown construye un AST serializable en el servidor, el navegador lo recibe como JSON y cualquier renderizador lo acepta directamente, así que el documento se analiza una sola vez.',
+      fr: "L'analyse et le rendu sont deux étapes distinctes. parseMarkdown construit un AST sérialisable sur le serveur, le navigateur le reçoit en JSON et tous les moteurs de rendu l'acceptent directement : le document n'est analysé qu'une fois.",
       'he-IL':
-        'ניתוח ורינדור הם שני שלבים נפרדים. parseMarkdown מייצר AST שניתן לסריאליזציה בשרת, הדפדפן מקבל אותו כ-JSON, וכל renderer מקבל אותו כמו שהוא — כך שהמסמך לעולם אינו נסרק פעמיים.',
-      hi: 'पार्सिंग और रेंडरिंग दो अलग चरण हैं। parseMarkdown सर्वर पर सीरियलाइज़ेबल AST बनाता है, ब्राउज़र उसे JSON के रूप में पाता है, और हर रेंडरर उसे ज्यों का त्यों स्वीकार करता है — दस्तावेज़ कभी दो बार नहीं पढ़ा जाता।',
-      id: 'Penguraian dan rendering adalah dua langkah terpisah. parseMarkdown menghasilkan AST yang dapat diserialisasi di server, peramban menerimanya sebagai JSON, dan setiap renderer menerimanya apa adanya — dokumen tidak pernah ditelusuri dua kali.',
-      it: 'Parsing e rendering sono due passi distinti. parseMarkdown produce un AST serializzabile sul server, il browser lo riceve come JSON e ogni renderer lo accetta così com’è: il documento non viene mai percorso due volte.',
-      ja: '解析と描画は別々の工程です。parseMarkdownがサーバーでシリアライズ可能なASTを生成し、ブラウザはそれをJSONとして受け取り、各レンダラーはそのまま受け付けます。文書を二度走査することはありません。',
-      ko: '파싱과 렌더링은 별개의 단계입니다. parseMarkdown이 서버에서 직렬화 가능한 AST를 만들고, 브라우저는 이를 JSON으로 받으며, 모든 렌더러가 그대로 받아들입니다. 문서를 두 번 순회하지 않습니다.',
-      pl: 'Parsowanie i renderowanie to dwa osobne kroki. parseMarkdown tworzy na serwerze serializowalny AST, przeglądarka otrzymuje go jako JSON, a każdy renderer przyjmuje go bez zmian — dokument nigdy nie jest przechodzony dwa razy.',
-      pt: 'Analisar e renderizar são dois passos separados. parseMarkdown produz um AST serializável no servidor, o navegador o recebe como JSON e todo renderizador o aceita como está — o documento nunca é percorrido duas vezes.',
-      ru: 'Разбор и рендеринг — два отдельных шага. parseMarkdown строит на сервере сериализуемый AST, браузер получает его как JSON, и любой рендерер принимает его как есть: документ никогда не обходится дважды.',
-      tr: 'Ayrıştırma ve işleme iki ayrı adımdır. parseMarkdown sunucuda serileştirilebilir bir AST üretir, tarayıcı bunu JSON olarak alır ve her renderer onu olduğu gibi kabul eder; belge asla iki kez dolaşılmaz.',
-      uk: 'Розбір і рендеринг — два окремі кроки. parseMarkdown створює на сервері серіалізовний AST, браузер отримує його як JSON, і будь-який рендерер приймає його як є: документ ніколи не обходиться двічі.',
-      vi: 'Phân tích và kết xuất là hai bước riêng biệt. parseMarkdown tạo AST tuần tự hóa được trên máy chủ, trình duyệt nhận nó dưới dạng JSON và mọi trình kết xuất đều chấp nhận nguyên trạng — tài liệu không bao giờ bị duyệt hai lần.',
-      zh: '解析与渲染是两个独立步骤。parseMarkdown 在服务端生成可序列化的 AST，浏览器以 JSON 形式接收，所有渲染器都直接接受它——文档永远不会被遍历两次。',
+        'ניתוח ורינדור הם שני שלבים נפרדים. parseMarkdown בונה AST שניתן לסריאליזציה בשרת, הדפדפן מקבל אותו כ-JSON, וכל renderer מקבל אותו ישירות, כך שהמסמך מנותח פעם אחת בלבד.',
+      hi: 'पार्सिंग और रेंडरिंग दो अलग चरण हैं। parseMarkdown सर्वर पर सीरियलाइज़ेबल AST बनाता है, ब्राउज़र उसे JSON के रूप में पाता है, और हर रेंडरर उसे सीधे स्वीकार करता है, इसलिए दस्तावेज़ सिर्फ़ एक बार पार्स होता है।',
+      id: 'Penguraian dan rendering adalah dua langkah terpisah. parseMarkdown membangun AST yang dapat diserialisasi di server, peramban menerimanya sebagai JSON, dan setiap renderer menerimanya langsung, sehingga dokumen hanya diurai sekali.',
+      it: 'Parsing e rendering sono due passi distinti. parseMarkdown costruisce un AST serializzabile sul server, il browser lo riceve come JSON e ogni renderer lo accetta direttamente, quindi il documento viene analizzato una sola volta.',
+      ja: '解析と描画は別々の工程です。parseMarkdownがサーバーでシリアライズ可能なASTを生成し、ブラウザはそれをJSONとして受け取り、各レンダラーがそのまま受け付けます。文書の解析は一度だけです。',
+      ko: '파싱과 렌더링은 별개의 단계입니다. parseMarkdown이 서버에서 직렬화 가능한 AST를 만들고, 브라우저는 이를 JSON으로 받으며, 모든 렌더러가 이를 그대로 받아들입니다. 문서는 한 번만 파싱됩니다.',
+      pl: 'Parsowanie i renderowanie to dwa osobne kroki. parseMarkdown buduje na serwerze serializowalny AST, przeglądarka otrzymuje go jako JSON, a każdy renderer przyjmuje go bezpośrednio, więc dokument jest parsowany tylko raz.',
+      pt: 'Analisar e renderizar são dois passos separados. parseMarkdown constrói um AST serializável no servidor, o navegador o recebe como JSON e todo renderizador o aceita diretamente, então o documento é analisado uma única vez.',
+      ru: 'Разбор и рендеринг выполняются отдельно. parseMarkdown строит на сервере сериализуемый AST, браузер получает его как JSON, и любой рендерер принимает его напрямую, поэтому документ разбирается только один раз.',
+      tr: 'Ayrıştırma ve işleme iki ayrı adımdır. parseMarkdown sunucuda serileştirilebilir bir AST oluşturur, tarayıcı bunu JSON olarak alır ve her renderer onu doğrudan kabul eder; böylece belge yalnızca bir kez ayrıştırılır.',
+      uk: 'Розбір і рендеринг виконуються окремо. parseMarkdown будує на сервері серіалізовний AST, браузер отримує його як JSON, і будь-який рендерер приймає його напряму, тож документ розбирається лише один раз.',
+      vi: 'Phân tích và kết xuất là hai bước riêng biệt. parseMarkdown dựng AST tuần tự hóa được trên máy chủ, trình duyệt nhận nó dưới dạng JSON và mọi trình kết xuất đều nhận trực tiếp, nên tài liệu chỉ được phân tích một lần.',
+      zh: '解析与渲染是两个独立步骤。parseMarkdown 在服务端构建可序列化的 AST，浏览器以 JSON 形式接收，所有渲染器都直接接受它，因此文档只解析一次。',
     }),
     server: {
-      code: `import { parseMarkdown } from 'react-intlayer/markdown';
-
-export const loader = async () => {
-  // Walked once, on the server
-  const ast = parseMarkdown('## My title\\n\\nLorem Ipsum');
-
-  return Response.json({ content: ast });
-};`,
-      codeBlockTitle: 'route.server.ts',
       description: t({
         en: 'The document is parsed once, into JSON you can cache, stream or store.',
         ar: 'يُحلَّل المستند مرة واحدة إلى JSON يمكنك تخزينه مؤقتاً أو بثّه أو حفظه.',
-        de: 'Das Dokument wird einmal geparst — in JSON, das Sie cachen, streamen oder speichern können.',
+        de: 'Das Dokument wird einmal geparst, in JSON, das Sie cachen, streamen oder speichern können.',
         'en-GB':
           'The document is parsed once, into JSON you can cache, stream or store.',
         es: 'El documento se analiza una vez, en un JSON que puedes cachear, transmitir o almacenar.',

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-24
-updatedAt: 2026-12-11
+updatedAt: 2026-12-19
 priority: 8
 title: "ngx-translate vs Angular i18n vs Transloco vs Intlayer (2026)"
 description: "ngx-translate, @angular/localize, Transloco, atau Intlayer? Bandingkan library i18n Angular dari sisi pergantian bahasa saat runtime, type safety, lazy loading, bentuk jamak, dan SSR."
@@ -424,17 +424,17 @@ Konten di samping komponen ditambah CLI yang mengisi locale yang hilang adalah j
 - **`@angular/localize`**: satu build dan satu deployment per locale, reload saat berganti bahasa, ID ber-hash yang membuat terjemahan yatim saat teks sumber berubah, dan tidak ada cara memuat terjemahan dari CMS setelah build tanpa trik saat bootstrap.
 - **`ngx-translate`**: key tanpa tipe, bentuk jamak dan ICU lewat plugin, file locale penuh di setiap halaman, pipe impure yang dievaluasi ulang pada setiap change detection, dan tidak ada penanganan `LOCALE_ID` untuk tanggal dan angka.
 - **Transloco**: key tanpa tipe, ICU lewat plugin, dan scope yang merupakan konvensi, bukan jaminan. Beberapa plugin harus dirakit untuk apa yang diberikan `@angular/localize` secara native.
-- **Intlayer**: builder miliknya sendiri di `angular.json`, komunitas Angular yang lebih kecil daripada tiga lainnya, dukungan ICU sebagian, dan konten yang tersebar di codebase secara desain, sehingga mengekspor satu file untuk penerjemah memerlukan [plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/plugins/sync-json.md) atau CLI.
+- **Intlayer**: builder sendiri di `angular.json`, komunitas Angular yang lebih kecil dibanding tiga lainnya, dukungan ICU parsial, dan konten yang tersebar di seluruh codebase sesuai desainnya, sehingga mengekspor satu file untuk penerjemah memerlukan [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md) atau CLI.
 
-- [plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/plugins/sync-json.md)
+- [Aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md)
 
 ## Migrasi dari ngx-translate
 
-[Adaptor kompatibilitas `@intlayer/ngx-translate`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compat/ngx-translate.md) menjaga `TranslateService`, pipe `translate`, dan directive `[translate]` tetap berfungsi sementara Intlayer menyajikan kontennya, sehingga template bisa dipindahkan satu per satu. [Panduan migrasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/migration_from_ngx-translate_to_intlayer.md) menjelaskannya langkah demi langkah. Untuk Transloco atau `@angular/localize`, [plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/plugins/sync-json.md) dapat mempertahankan katalog JSON yang ada sebagai sumber kebenaran selama perpindahan.
+[Adapter kompatibilitas `@intlayer/ngx-translate`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compat/ngx-translate.md) menjaga `TranslateService`, pipe `translate`, dan directive `[translate]` tetap berjalan sementara Intlayer menyajikan konten, sehingga template dapat dimigrasikan satu per satu. [Panduan migrasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/migration_from_ngx-translate_to_intlayer.md) menjelaskan prosesnya. Untuk Transloco atau `@angular/localize`, [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md) mempertahankan katalog JSON yang ada sebagai sumber kebenaran selama peralihan.
 
 - [adaptor kompatibilitas `@intlayer/ngx-translate`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compat/ngx-translate.md)
 - [panduan migrasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/migration_from_ngx-translate_to_intlayer.md)
-- [plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/plugins/sync-json.md)
+- [Aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md)
 
 ## Pertanyaan yang Sering Diajukan
 

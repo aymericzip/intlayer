@@ -12,6 +12,10 @@ import {
   computeKeyId,
   normalizePath,
 } from '@intlayer/config/utils';
+import {
+  getComponentRule,
+  getComponentRuleFingerprint,
+} from '@intlayer/engine/contentRules';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import typesPackageJson from '@intlayer/types/package.json' with { type: 'json' };
@@ -69,23 +73,17 @@ export const isCompilerCacheEnabled = (
 
 const configurationFingerprints = new WeakMap<IntlayerConfig, string>();
 
-/**
- * Hash of the configuration fields the extraction depends on. `output` is
- * left out: it only decides where a new declaration is written, and functions
- * hash by name.
- */
+/** Hash of the configuration fields every extraction depends on. */
 const getConfigurationFingerprint = (configuration: IntlayerConfig): string => {
   const cachedFingerprint = configurationFingerprints.get(configuration);
 
   if (cachedFingerprint) return cachedFingerprint;
 
-  const { output: _output, ...compilerOptions } = configuration.compiler ?? {};
-
   const fingerprint = computeKeyId([
-    compilerOptions,
+    configuration.compiler,
+    configuration.dictionary?.format,
     configuration.internationalization?.locales,
     configuration.internationalization?.defaultLocale,
-    configuration.content?.fileExtensions,
     configuration.system.baseDir,
   ]);
 
@@ -110,11 +108,18 @@ export const getCompilerCacheFilePath = (
 };
 
 const getInputId = ({
+  filePath,
   code,
   packageName,
   configuration,
 }: CompilerCacheInput): string =>
-  computeKeyId([code, packageName, getConfigurationFingerprint(configuration)]);
+  computeKeyId([
+    code,
+    packageName,
+    getConfigurationFingerprint(configuration),
+    // Decides the key, the file and the format of the dictionary
+    getComponentRuleFingerprint(getComponentRule(filePath, configuration)),
+  ]);
 
 const getTopLevelFieldNames = (content: unknown): string[] =>
   typeof content === 'object' && content !== null

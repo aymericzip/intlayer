@@ -77,7 +77,7 @@ In Svelte, `useIntlayer` returns a **store**. You must use the `$` prefix to acc
 
 The [Intlayer Compiler](https://intlayer.org/doc/compiler.md) can extract all your content keys from your components, using one CLI command (`npx intlayer extract`) or automatically at app build.
 
-It activates once `compiler.enabled` and `compiler.output` are set: `.svelte` files additionally require `@intlayer/svelte-compiler`.
+It activates once `compiler.enabled` is set: `.svelte` files are handled by `svelte-intlayer/compiler`, which ships with `svelte-intlayer`.
 
 ## References
 

@@ -20,12 +20,10 @@ export const radioVariants = cva(
     // Ring + animation
     'ring-0 transition-all duration-300 ease-in-out hover:ring-4 focus-visible:ring-6',
 
-    // Centered dot when checked
-    'checked:before:absolute checked:before:inset-0 checked:before:flex',
-    'checked:before:items-center checked:before:justify-center',
-    "checked:before:content-['']",
-    'checked:before:m-auto checked:before:size-[45%]',
-    'checked:before:rounded-full checked:before:bg-text-opposite/80',
+    // Centered checkmark when checked, matching the Checkbox
+    "checked:before:absolute checked:before:inset-0 checked:before:content-['✓']",
+    'checked:before:flex checked:before:items-center checked:before:justify-center',
+    'checked:before:text-foreground-opposite/80',
 
     "after:absolute after:-inset-2 after:content-['']",
   ].join(' '),
@@ -35,10 +33,10 @@ export const radioVariants = cva(
         default: '',
       },
       size: {
-        xs: 'size-3',
-        sm: 'size-4',
-        md: 'size-5',
-        lg: 'size-6',
+        xs: 'size-4',
+        sm: 'size-6',
+        md: 'size-7',
+        lg: 'size-9',
       },
       color: {
         neutral:

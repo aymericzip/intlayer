@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-02-09
-updatedAt: 2026-09-27
+updatedAt: 2026-12-18
 priority: 6
 title: "Intlayer Agent Skills untuk agen coding AI"
 description: "Berikan skill Intlayer kepada agen coding AI Anda: panduan pengaturan untuk konten, metadata, sitemap, dan server actions."
@@ -116,6 +116,14 @@ npx skills add aymericzip/intlayer-skills
 
 - Menyederhanakan alur kerja agen dengan mengaktifkan ekstraksi konten otomatis, memungkinkannya menulis string yang dapat diterjemahkan langsung dalam kode Anda tanpa file kamus manual.
 
+**intlayer-bundle-optimization**
+
+- Mengajarkan agen cara memperkecil ukuran bundle dengan menghapus kolom kamus yang tidak digunakan melalui `build.purge`, mempersingkat nama kunci dengan `build.minify`, dan memilih cara memuat kamus dengan `importMode`.
+
+**intlayer-dynamic-dictionaries**
+
+- Mengajarkan agen cara mengelompokkan beberapa file konten dalam satu kunci kamus dan menggunakan `useIntlayer` untuk memilih elemen koleksi dengan `item` atau varian konten dengan `variant`.
+
 **intlayer-lit**
 
 - Mengajarkan agen untuk menerjemahkan web component Lit dengan ReactiveController `useIntlayer` dan `useLocale`.
@@ -143,3 +151,15 @@ npx skills add aymericzip/intlayer-skills
 **intlayer-compat**
 
 - Memandu agen dalam migrasi dari i18next, react-i18next, next-intl, next-i18next, react-intl, vue-i18n, atau Lingui dengan adapter kompatibilitas yang mempertahankan API asli, sehingga panggilan terjemahan tidak perlu ditulis ulang.
+
+**intlayer-database**
+
+- Mengajarkan agen cara mendeklarasikan tabel multibahasa dengan Zod, membaca dan menulis data menggunakan `@intlayer/db`, menerjemahkan kolom dengan Auto Fill, serta mengizinkan pengguna mengedit data miliknya dari browser.
+
+**intlayer-analytics**
+
+- Mengajarkan agen cara melacak tampilan halaman dan konten yang ditampilkan dengan `@intlayer/analytics`, menjalankan A/B test pada varian konten dengan `useTracker`, serta membaca hasilnya per varian.
+
+**intlayer-feature-flags**
+
+- Mengajarkan agen cara mendeklarasikan feature flag bertipe di `intlayer.config.ts`, membaca nilainya dengan `useFlag` atau `getFlag` di semua framework, dan mengubah nilainya dari CMS melalui Live Sync tanpa melakukan build ulang.

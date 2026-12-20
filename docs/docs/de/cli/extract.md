@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 5
 title: "intlayer extract: Texte aus Komponenten extrahieren"
 description: Erfahren Sie, wie Sie Strings aus Ihren Komponenten in eine .content-Datei in der Nähe der Komponente extrahieren.
@@ -58,6 +58,10 @@ Dieser Befehl analysiert Ihre Codedateien, um Strings aus Komponenten in eine .c
 
   > Beispiel: `npx intlayer extract --declaration-only`
 
+- **`--check`**: Schreibt nichts und endet mit Code 1, wenn ein Text in seinem Dictionary fehlt oder bei `compiler.saveComponents` in einer Komponente verbleibt. Für die CI gedacht.
+
+  > Beispiel: `npx intlayer extract --check`
+
 **Konfigurationsoptionen:**
 
 - **`--base-dir`**: Spezifizieren Sie das Basis-Verzeichnis für das Projekt.
@@ -65,10 +69,3 @@ Dieser Befehl analysiert Ihre Codedateien, um Strings aus Komponenten in eine .c
 - **`--env-file`**: Geben Sie eine benutzerdefinierte Umgebungsdatei an.
 - **`--verbose`**: Aktivieren Sie die ausführliche Protokollierung (Verbose Logging).
 - **`--ci`**: Führt den Befehl in jedem Intlayer-Projekt des Monorepos aus (oder nur im aktuellen, wenn er aus einem Projektverzeichnis gestartet wird). Projektspezifische Zugangsdaten können über `INTLAYER_PROJECT_CREDENTIALS` eingefügt werden, ein JSON-Objekt, das jedem Projektpfad `{ "clientId", "clientSecret" }` zuordnet.
-
-**Erforderliche Plugins:**
-
-Der `extract`-Befehl funktioniert ohne zusätzliche Plugins bei TypeScript / JSX-Dateien. Für Vue- und Svelte-Projekte müssen jedoch die folgenden Plugins installiert sein:
-
-- **`@intlayer/vue-compiler`**: Für Vue-Dateien.
-- **`@intlayer/svelte-compiler`**: Für Svelte-Dateien.

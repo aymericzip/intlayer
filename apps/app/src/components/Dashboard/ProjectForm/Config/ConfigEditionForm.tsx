@@ -68,7 +68,6 @@ export const ConfigEditionForm: FC<ConfigEditionFormProps> = ({
       defaultLocale: projectConfig?.internationalization
         ?.defaultLocale as Locale,
       applicationURL: projectConfig?.editor?.applicationURL,
-      cmsURL: projectConfig?.editor?.cmsURL,
       // AI Configuration
       aiProvider:
         (projectConfig?.ai?.provider as string | undefined) ?? undefined,
@@ -115,7 +114,7 @@ export const ConfigEditionForm: FC<ConfigEditionFormProps> = ({
       },
       editor: {
         applicationURL: data.applicationURL!,
-        cmsURL: data.cmsURL!,
+        cmsURL: projectConfig.editor?.cmsURL,
       },
       ai: Object.keys(aiConfig).length > 0 ? aiConfig : undefined,
     };
@@ -227,14 +226,6 @@ export const ConfigEditionForm: FC<ConfigEditionFormProps> = ({
             label={editorSection.applicationURLInput.label.value}
             placeholder={editorSection.applicationURLInput.placeholder.value}
             description={editorSection.applicationURLInput.description.value}
-            disabled={!isProjectAdmin}
-          />
-
-          <FormInput
-            name="cmsURL"
-            label={editorSection.cmsURLInput.label.value}
-            placeholder={editorSection.cmsURLInput.placeholder.value}
-            description={editorSection.cmsURLInput.description.value}
             disabled={!isProjectAdmin}
           />
         </div>

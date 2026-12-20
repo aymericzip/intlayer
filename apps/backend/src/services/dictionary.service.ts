@@ -123,11 +123,18 @@ export const getDictionaryByKey = async (
 
 export const getDictionariesByKeys = async (
   dictionaryKeys: string[],
-  projectId: string | Types.ObjectId
+  projectId: string | Types.ObjectId,
+  environmentId?: Types.ObjectId | null
 ): Promise<DictionaryDocument[]> => {
   const dictionaries = await DictionaryModel.aggregate<DictionaryDocument>([
     // Stage 1: Match the document by key
-    { $match: { key: { $in: dictionaryKeys }, projectIds: projectId } },
+    {
+      $match: {
+        key: { $in: dictionaryKeys },
+        projectIds: projectId,
+        ...(environmentId !== undefined && { environmentId }),
+      },
+    },
 
     // Stage 2: Add the 'versions' field
     {
@@ -341,6 +348,31 @@ export const deleteDictionaryById = async (
   }
 
   return dictionary;
+};
+
+/**
+ * Deletes the dictionaries of a project in one operation. Ids matching no
+ * dictionary of the project (already deleted, other project) are skipped.
+ * @param dictionaryIds - The IDs of the dictionaries to delete.
+ * @param projectId - The project the dictionaries must belong to.
+ * @returns The deleted dictionaries.
+ */
+export const deleteDictionariesByIds = async (
+  dictionaryIds: string[],
+  projectId: string | Types.ObjectId
+): Promise<DictionaryDocument[]> => {
+  const dictionaries = await DictionaryModel.find({
+    _id: { $in: dictionaryIds },
+    projectIds: projectId,
+  });
+
+  if (dictionaries.length === 0) return [];
+
+  await DictionaryModel.deleteMany({
+    _id: { $in: dictionaries.map((dictionary) => dictionary._id) },
+  });
+
+  return dictionaries;
 };
 
 // Function to extract the numeric part of the version

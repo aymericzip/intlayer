@@ -6,9 +6,13 @@ import {
 import type { Modes } from '@intlayer/design-system/theme-switcher-drop-down';
 import { MoonIcon, SunIcon } from 'lucide-react';
 import type { FC } from 'react';
+import { useIntlayer } from 'react-intlayer';
 import { useTheme } from '#/providers/ThemeProvider';
 
 export const SwitchThemeSwitcher: FC = () => {
+  const { switchToLightMode, switchToDarkMode } = useIntlayer(
+    'switch-theme-switcher'
+  );
   const { resolvedTheme, setTheme } = useTheme();
   const isMounted = useIsMounted();
 
@@ -22,14 +26,18 @@ export const SwitchThemeSwitcher: FC = () => {
         <SunIcon
           size={13}
           data-mode="light"
-          aria-label="Switch to light mode"
+          aria-label={switchToLightMode.value}
         />
       ),
       value: 'light',
     },
     {
       content: (
-        <MoonIcon size={13} data-mode="dark" aria-label="Switch to dark mode" />
+        <MoonIcon
+          size={13}
+          data-mode="dark"
+          aria-label={switchToDarkMode.value}
+        />
       ),
       value: 'dark',
     },

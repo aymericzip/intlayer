@@ -24,7 +24,7 @@ import {
   WORLD_MAP_WIDTH,
 } from '@intlayer/design-system/world-map';
 import { getLocaleName } from 'intlayer';
-import { ExternalLink, FileText, Globe, MapPin } from 'lucide-react';
+import { ChartLine, ExternalLink, FileText, Globe, MapPin } from 'lucide-react';
 import {
   type FC,
   lazy,
@@ -38,6 +38,7 @@ import {
 } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';
 import { Skeleton } from '#components/Skeleton';
+import { AnalyticsEmptyState } from '../AnalyticsEmptyState';
 import { getAvailableAudienceRanges } from './audienceRanges';
 import { buildSmoothLinePath } from './smoothLinePath';
 import { useAnimatedRatios } from './useAnimatedRatios';
@@ -47,6 +48,9 @@ import {
   type LiveVisitorSelection,
   selectLiveMinute,
 } from './WorldMap/liveVisitorSelection';
+
+/** Installs the package that collects audience data. */
+const INSTALL_ANALYTICS_COMMAND = 'npm install @intlayer/analytics';
 
 /** The map ships ~70 KB of country outlines, so it loads in its own chunk. */
 const WorldMap = lazy(() =>
@@ -756,7 +760,7 @@ export const DashboardAudience: FC<DashboardAudienceProps> = ({
   if (hideWhenEmpty && !hasData) return null;
 
   return (
-    <div className="flex flex-1 flex-col gap-4">
+    <div className="flex min-w-0 flex-col gap-4">
       {/* Header + range selector */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-col">
@@ -779,17 +783,13 @@ export const DashboardAudience: FC<DashboardAudienceProps> = ({
       {isLoading && !audience ? (
         <AudienceSkeleton />
       ) : !hasData ? (
-        <Container
-          className="flex min-h-64 items-center justify-center p-5"
-          roundedSize="2xl"
-          transparency="none"
-          border
-          borderColor="neutral"
-        >
-          <p className="max-w-sm text-center text-sm text-neutral">
-            {content.noData}
-          </p>
-        </Container>
+        <AnalyticsEmptyState
+          Icon={ChartLine}
+          title={content.noData.title}
+          description={content.noData.description}
+          code={INSTALL_ANALYTICS_COMMAND}
+          lang="bash"
+        />
       ) : (
         <div
           className={cn(

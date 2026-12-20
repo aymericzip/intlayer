@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-10-08
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer CMS: أخرج محتواك متعدد اللغات"
 description: إخراج محتواك إلى نظام إدارة المحتوى Intlayer لتفويض إدارة المحتوى إلى فريقك.
@@ -89,6 +89,36 @@ author: aymericzip
 
 - [تدويل Vite + React - الدليل الكامل لترجمة تطبيقك](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_vite+react.md)
 
+## تثبيت حزم المحرر والتحليلات
+
+لكي يعمل نظام إدارة المحتوى بالكامل، يحتاج تطبيقك إلى حزمتين:
+
+- **`@intlayer/editor`** تتيح لنظام إدارة المحتوى فتح تطبيقك في محرره المرئي، لتعدّل المحتوى مباشرة على صفحاتك.
+- **`@intlayer/analytics`** تسجّل المحتوى والمتغيّر الذي يراه زوارك. تغذّي هذه البيانات تقارير الجمهور واختبارات A/B في نظام إدارة المحتوى.
+
+كلتاهما تبعيتان اختياريتان لحزم أطر العمل (`react-intlayer`، `vue-intlayer`…)، لذا غالبًا ما تكونان مثبتتين مسبقًا. ثبّتهما صراحةً إذا كان مدير الحزم لديك يتخطى التبعيات الاختيارية (مثل `npm install --omit=optional`):
+
+```bash packageManager="npm"
+npm install @intlayer/editor @intlayer/analytics
+```
+
+```bash packageManager="yarn"
+yarn add @intlayer/editor @intlayer/analytics
+```
+
+```bash packageManager="pnpm"
+pnpm add @intlayer/editor @intlayer/analytics
+```
+
+```bash packageManager="bun"
+bun add @intlayer/editor @intlayer/analytics
+```
+
+ثم اضبط `editor.enabled` على `true` في إعداداتك، كما هو موضح أدناه. تبدأ التحليلات تلقائيًا بمجرد تثبيت الحزمة وتعيين `auth.clientId`.
+
+- [Intlayer Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/analytics.md)
+- [اختبار A/B](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/ab_testing.md)
+
 ## التهيئة
 
 قم بتشغيل الأمر التالي لتسجيل الدخول إلى Intlayer CMS:
@@ -118,7 +148,7 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   // ... إعدادات التهيئة الأخرى
-  editor: {
+  auth: {
     /**
      * مطلوب
      *
@@ -138,7 +168,17 @@ const config: IntlayerConfig = {
      */
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
-
+  },
+  editor: {
+    /**
+     * مطلوب لتعديل تطبيقك من نظام إدارة المحتوى
+     *
+     * يتيح للمحرر المرئي لنظام إدارة المحتوى التفاعل مع تطبيقك.
+     * القيمة الافتراضية: `false`.
+     */
+    enabled: true,
+  },
+  cms: {
     /**
      * اختياري
      *
@@ -147,7 +187,7 @@ const config: IntlayerConfig = {
      * عنوان URL الخاص بنظام إدارة المحتوى Intlayer.
      * بشكل افتراضي، يتم تعيينه إلى https://intlayer.org
      */
-    cmsURL: process.env.INTLAYER_CMS_URL,
+    url: process.env.INTLAYER_CMS_URL,
 
     /**
      * اختياري
@@ -307,9 +347,11 @@ export const cmsAuthenticator = createIntlayerCMS();
 import { createIntlayerCMS } from "@intlayer/api";
 
 export const cmsAuthenticator = createIntlayerCMS({
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+  },
+  cms: {
     // اختياري، للخوادم الذاتية الاستضافة:
     // backendURL: process.env.INTLAYER_BACKEND_URL,
   },
@@ -434,12 +476,14 @@ curl -fsSL https://intlayer.org/install.sh | sh
 
 - التطبيق يعمل.
 
-- تم إعداد تكوين [`المحرر`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md#editor-configuration) بشكل صحيح في ملف تكوين Intlayer الخاص بك.
+- تم إعداد تكوين [`auth`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md#auth-configuration) بشكل صحيح في ملف تكوين Intlayer الخاص بك.
   - الحقول المطلوبة:
-    - يجب أن يتطابق عنوان URL الخاص بالتطبيق مع العنوان الذي قمت بتعيينه في تكوين المحرر (`applicationURL`).
+    - يجب أن يتطابق عنوان URL الخاص بالتطبيق مع العنوان الذي قمت بتعيينه في التكوين (`auth.applicationURL`).
     - عنوان URL الخاص بنظام إدارة المحتوى (CMS)
 
 - تأكد من أن تكوين المشروع تم دفعه إلى نظام إدارة محتوى Intlayer.
+
+- حزمة `@intlayer/editor` مثبتة في تطبيقك و`editor.enabled` مضبوط على `true`.
 
 - يستخدم المحرر المرئي إطار iframe لعرض موقعك الإلكتروني. تأكد من أن سياسة أمان المحتوى (CSP) لموقعك تسمح بعنوان URL الخاص بنظام إدارة المحتوى كـ `frame-ancestors` ('https://app.intlayer.org' بشكل افتراضي). تحقق من وحدة تحكم المحرر لأي أخطاء.
 

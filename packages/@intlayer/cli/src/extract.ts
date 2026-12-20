@@ -7,10 +7,10 @@ import {
   type GetConfigurationOptions,
   getConfiguration,
 } from '@intlayer/config/node';
-import { getUnmergedDictionaries } from '@intlayer/dictionaries-entry/unmerged';
 import { prepareIntlayer } from '@intlayer/engine/build';
 import { logConfigDetails } from '@intlayer/engine/cli';
-import { buildComponentFilesList, formatPath } from '@intlayer/engine/utils';
+import { buildExtractableFilesList, formatPath } from '@intlayer/engine/utils';
+import { getUnmergedDictionaries } from '@intlayer/entry/unmerged';
 import type { FilePathPattern } from '@intlayer/types/filePathPattern';
 import enquirer from 'enquirer';
 
@@ -30,17 +30,6 @@ export const extract = async (options: ExtractOptions) => {
   const appLogger = getAppLogger(configuration);
 
   const { baseDir } = configuration.system;
-  const { output } = configuration.compiler;
-
-  if (!output) {
-    appLogger(
-      `${x} No output configuration found. Add a ${colorize('compiler.output', ANSIColors.BLUE)} in your configuration.`,
-      {
-        level: 'error',
-      }
-    );
-    return;
-  }
 
   const { detectPackageName, extractContent } = await import('@intlayer/babel');
 
@@ -51,7 +40,7 @@ export const extract = async (options: ExtractOptions) => {
 
   if (filesToExtract.length === 0) {
     // Await all promises simultaneously
-    const fileList = buildComponentFilesList(configuration);
+    const fileList = buildExtractableFilesList(configuration);
 
     // Flatten the nested arrays and remove duplicates
     // Relative paths for selection

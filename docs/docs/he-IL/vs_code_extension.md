@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-17
-updatedAt: 2026-11-03
+updatedAt: 2026-12-19
 priority: 6
 title: הרחבה רשמית ל-VS Code
 description: למד כיצד להשתמש בהרחבת Intlayer ב-VS Code כדי לשפר את תהליך הפיתוח שלך. נווט במהירות בין תוכן מתורגם ונהל את המילונים שלך ביעילות.
@@ -52,7 +52,7 @@ author: aymericzip
 
 ![Extract content](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_extract_content.gif?raw=true)
 
-- **חילוץ תוכן (Extract Content)**, חלץ תוכן מתוך רכיבי React / Vue / Svelte שלך
+- **חילוץ תוכן (Extract Content)**, חלצו תוכן מקומפוננטות React / Vue / Svelte / Angular שלכם, הכול בבת אחת או טקסט אחר טקסט בעזרת רמזי `Extract · Ignore` בסוף כל שורה
 
 ![Fill dictionaries](https://github.com/aymericzip/intlayer/blob/main/docs/assets/vscode_extention_fill_active_dictionary.gif?raw=true)
 

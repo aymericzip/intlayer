@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-12
-updatedAt: 2026-11-22
+updatedAt: 2026-12-19
 priority: 6
 title: Plugin ESLint | Quy tắc Lint cho Intlayer
 description: "Phát hiện văn bản cố định, lệnh gọi động mà trình biên dịch Intlayer không tối ưu được và nội dung không dùng bằng eslint-plugin-intlayer, cho ESLint và oxlint."
@@ -8,6 +8,7 @@ keywords:
   - Intlayer
   - ESLint
   - oxlint
+  - bun lint
   - Linting
   - i18n
   - Quốc tế hóa
@@ -23,6 +24,9 @@ slugs:
   - doc
   - eslint
 history:
+  - version: 10.0.0
+    date: 2026-12-18
+    changes: "no-dynamic-field-access báo cáo cả các trường lồng nhau và gợi ý select()"
   - version: 9.8.5
     date: 2026-11-22
     changes: "Thêm quy tắc no-node-as-string"
@@ -61,11 +65,11 @@ yarn add --dev eslint-plugin-intlayer
 bun add --dev eslint-plugin-intlayer
 ```
 
-Yêu cầu ESLint 9 trở lên (flat config). ESLint 10 được hỗ trợ.
+Yêu cầu ESLint 9 trở lên (flat config). ESLint 10 được hỗ trợ. `bun lint` yêu cầu Bun 1.5 trở lên.
 
 ## Cách sử dụng
 
-Plugin hoạt động trên cả ESLint và [oxlint](https://oxc.rs), cùng quy tắc, cùng tùy chọn.
+Plugin hoạt động trên ESLint, [oxlint](https://oxc.rs) và [`bun lint`](https://bun.com/docs/lint), cùng quy tắc, cùng tùy chọn.
 
 <Tabs defaultTab="eslint">
   <Tab label="ESLint" value="eslint">
@@ -113,7 +117,35 @@ export default [
 
 Hai lưu ý: hỗ trợ plugin JS của oxlint vẫn đang ở giai đoạn alpha và oxlint không hỗ trợ trình phân tích cú pháp tùy chỉnh, vì vậy các tệp `.vue`, `.svelte`, `.astro` và template Angular không được lint tại đó. Hãy chạy oxlint trên các tệp JS/TS/JSX của bạn và giữ lại ESLint cho phần còn lại.
 
-`no-unused-content` được cố tình lược bỏ ở trên: nó cần thư mục làm việc và đường dẫn tệp được lint từ ngữ cảnh quy tắc, điều mà cầu nối plugin JS alpha chưa đảm bảo. Hãy chạy quy tắc này dưới ESLint.
+`no-unused-content` được cố tình lược bỏ ở trên: nó cần thư mục làm việc và đường dẫn tệp được lint từ ngữ cảnh quy tắc, điều mà cầu nối plugin JS alpha chưa đảm bảo. Hãy chạy quy tắc này dưới ESLint hoặc `bun lint`.
+
+  </Tab>
+  <Tab label="bun lint" value="bun">
+
+`bun lint` đọc cùng một `.oxlintrc.json` với oxlint. Mọi quy tắc đều chạy ở đó, kể cả `no-unused-content`:
+
+```json fileName=".oxlintrc.json"
+{
+  "jsPlugins": ["eslint-plugin-intlayer"],
+  "rules": {
+    "intlayer/no-raw-text": "warn",
+    "intlayer/static-dictionary-key": "error",
+    "intlayer/no-dynamic-field-access": "error",
+    "intlayer/enforce-adapter-import": "warn",
+    "intlayer/no-node-as-string": "warn",
+    "intlayer/no-unused-content": "warn"
+  }
+}
+```
+
+```bash
+bun lint
+bun lint --fix
+```
+
+Nếu dự án của bạn đã có `eslint.config.mjs`, `bun lint` chạy nguyên trạng, kể cả parser, nên các tệp được đọc bởi parser tùy chỉnh (`.vue` với `vue-eslint-parser`, …) cũng được lint. Xem [Frameworks](#frameworks). Khi có cả hai tệp, hãy chọn một bằng `--flavor=eslint` hoặc `--flavor=oxlint`.
+
+Nếu `package.json` có script `lint`, `bun lint` sẽ chạy script đó thay thế. Hãy đặt script thành `bun lint`, hoặc truyền `--no-script`.
 
   </Tab>
 </Tabs>
@@ -204,12 +236,16 @@ getTranslations({ namespace: "home" });
 
 Yêu cầu trường bạn đọc từ từ điển phải được xác định tĩnh.
 
-Trình biên dịch sẽ loại bỏ các trường mà nó không thấy được sử dụng. Một truy cập được tính toán động là vô hình đối với nó, do đó việc đọc có thể trả về `undefined` trong thời gian chạy.
+Trình biên dịch không thể biết một truy cập động đọc key nào, nên nó giữ lại toàn bộ nhánh trong bundle và không minify các key của nhánh đó. Truy cập này bị báo cáo ở mọi độ sâu.
 
 ```typescript
 // ✗ Bị báo cáo
 const content = useIntlayer("home");
 content[fieldName];
+content.actions[transition].value;
+
+const { actions } = useIntlayer("home");
+actions[transition].value;
 
 const t = useTranslations("home");
 t(messageKey);
@@ -218,7 +254,26 @@ t(messageKey);
 content.title;
 content["title"];
 content.items[0];
+actions(transition).value; // `actions` được khai báo bằng select()
 t("hero.title");
+```
+
+Để đọc nội dung theo một giá trị runtime, hãy khai báo trường bằng [`select()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/select.md) rồi gọi nó:
+
+```typescript fileName="home.content.ts"
+import { select, t, type Dictionary } from "intlayer";
+
+const homeContent = {
+  key: "home",
+  content: {
+    actions: select({
+      start: t({ en: "Start", fr: "Lancer" }),
+      pause: t({ en: "Pause", fr: "Mettre en pause" }),
+    }),
+  },
+} satisfies Dictionary;
+
+export default homeContent;
 ```
 
 ### `no-node-as-string`
@@ -279,7 +334,7 @@ export default {
 };
 ```
 
-Không giống như các quy tắc khác, quy tắc này không thể quyết định chỉ từ tệp đang kiểm tra, một trường chỉ được xem là không sử dụng khi so với toàn bộ dự án. Khi gặp khai báo nội dung đầu tiên trong một lần lint, nó sẽ tải cấu hình Intlayer, quét các tệp nguồn mà cấu hình đó khai báo (`build.traversePattern`, `compiler.transformPattern`) và chạy cùng bộ phân tích mức độ sử dụng đang vận hành `@intlayer/lsp` và tính năng gạch ngang "không sử dụng" trong tiện ích mở rộng VS Code. Kết quả được lưu vào bộ nhớ cache trong `cacheTtl` mili giây, do đó quá trình quét diễn ra một lần cho mỗi lượt chạy thay vì mỗi tệp.
+Khác với các rule khác, rule này không thể kết luận chỉ từ file đang xử lý: một trường chỉ không được dùng khi xét trên toàn bộ dự án. Ở khai báo nội dung đầu tiên trong một lần chạy lint, nó tải cấu hình Intlayer của bạn, glob các file nguồn mà cấu hình đó khai báo (`build.traversePattern`, các glob `code` của content rules), và chạy cùng bộ phân tích sử dụng đứng sau `@intlayer/lsp` và gạch ngang "unused" trong extension VS Code. Kết quả được cache trong `cacheTtl` mili giây, nên việc quét diễn ra một lần mỗi lần chạy, không phải cho từng file.
 
 **Tùy chọn**
 

@@ -11,6 +11,7 @@ import { getPackageJsonPath } from '../utils/getPackageJsonPath';
 import { buildConfigurationFields } from './buildConfigurationFields';
 import { applyEditorServerOverride } from './editorServerOverride';
 import { loadConfigurationFile } from './loadConfigurationFile';
+import { normalizeContentRules } from './normalizeContentRules';
 import { searchConfigurationFile } from './searchConfigurationFile';
 
 export type GetConfigurationOptions = {
@@ -138,10 +139,17 @@ export const getConfigurationAndFilePath = (
     storedConfiguration
   ) as IntlayerConfig;
 
+  const { content: overriddenContent, ...override } = options?.override ?? {};
+
   const configuration = defu(
-    options?.override ?? {},
+    override,
     configWithProjectRequire
   ) as IntlayerConfig;
+
+  // `defu` concatenates arrays, while overridden rules replace the others
+  if (overriddenContent) {
+    configuration.content = normalizeContentRules(overriddenContent);
+  }
 
   cacheMemory.set(options, {
     configuration,

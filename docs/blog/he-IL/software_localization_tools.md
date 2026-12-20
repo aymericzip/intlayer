@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-10
-updatedAt: 2026-12-10
+updatedAt: 2026-12-19
 priority: 8
 title: "כלי לוקליזציה לתוכנה עבור אפליקציות JavaScript ‏(2027)"
 description: "כלי הלוקליזציה שאפליקציית JavaScript צריכה: ספריית i18n, חילוץ סטרינגים, תרגום AI או תרגום מכונה, TMS או CMS, בדיקות CI וביקורת SEO."
@@ -136,7 +136,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1230s
 זה מקטין את החשבון לפי מילה על סטרינגים של האפליקציה בלי לשכתב קוד.
 
 - [מתאמי תאימות](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compat/index.md)
-- [פלאגין sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-json.md)
+- [כללי תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md)
 
   </Tab>
 

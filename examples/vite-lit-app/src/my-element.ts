@@ -340,6 +340,7 @@ export class MyElement extends LitElement {
         </div>
 
         <qualified-content-demo></qualified-content-demo>
+        <feature-flags-demo></feature-flags-demo>
 
         <p class="read-the-docs">${content.readTheDocs}</p>
 

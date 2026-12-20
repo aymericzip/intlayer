@@ -42,7 +42,6 @@ import {
   formatProxyEnabledMessage,
   resolveProxyMode,
 } from '@intlayer/core/localization';
-import { getDictionaries } from '@intlayer/dictionaries-entry';
 import { prepareIntlayer } from '@intlayer/engine/build';
 import { logConfigDetails } from '@intlayer/engine/cli';
 import { checkLocaleRoutes } from '@intlayer/engine/localeRoutes';
@@ -51,6 +50,7 @@ import {
   runOnce,
   startContentWatcher,
 } from '@intlayer/engine/utils';
+import { getDictionaries } from '@intlayer/entry';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import { defu } from 'defu';
@@ -847,6 +847,7 @@ export const withIntlayerSync = <T extends Partial<NextConfig>>(
     startContentWatcher(intlayerConfig, {
       label: 'next-intlayer',
       getShouldSkip: getIsNextHelperProcess,
+      configOptions: resolvedConfigOptions,
     });
   }
 
@@ -1025,6 +1026,13 @@ export const withIntlayerSync = <T extends Partial<NextConfig>>(
     env = { ...env, INTLAYER_DYNAMIC_TRANSFER: 'true' };
   }
 
+  // In development too: the server render streams the live content it read
+  // and the browser refreshes the Server Components on change
+  env = {
+    ...env,
+    INTLAYER_LIVE_SYNC: intlayerConfig.liveSync.enabled ? 'true' : 'false',
+  };
+
   const getNewConfig = (): Partial<NextConfig> => {
     let config: Partial<NextConfig> = {
       env,
@@ -1159,7 +1167,10 @@ export const withIntlayerSync = <T extends Partial<NextConfig>>(
           if (dynamicEntryLoader && !options.isServer) {
             config.module.rules.push({
               test: dynamicEntryLoader.entryFilter,
-              include: intlayerConfig.system.dynamicDictionariesDir,
+              include: [
+                intlayerConfig.system.dynamicDictionariesDir,
+                intlayerConfig.system.fetchDictionariesDir,
+              ],
               use: [
                 {
                   loader: dynamicEntryLoader.loaderPath,

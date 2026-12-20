@@ -1,6 +1,16 @@
 {
-  "Index": {
+  "icu-home": {
     "title": "Accueil",
     "description": "Ceci est la page d'accueil."
-  }
+  },
+  "$schema": "https://intlayer.org/schema.json",
+  "key": "location",
+  "locale": "fr",
+  "fill": "locales/'{'{locale}",
+  "format": "intlayer",
+  "location": "ICU-content",
+  "filled": true,
+  "content": "ICU-content",
+  "priority": 0,
+  "id": "6b21b37f1982f9313ebfd2ba"
 }

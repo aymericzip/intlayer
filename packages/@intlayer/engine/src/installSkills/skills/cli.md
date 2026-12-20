@@ -14,12 +14,12 @@ metadata:
 
 # Intlayer CLI
 
-The `intlayer-cli` package provides a set of commands to manage Intlayer dictionaries and configuration.
+The `@intlayer/cli` package provides the `intlayer` command to manage Intlayer dictionaries and configuration. It is already installed with the `intlayer` package.
 
 ## Installation
 
 ```bash
-npm install intlayer-cli
+npm install @intlayer/cli
 ```
 
 ## Set Up Intlayer
@@ -38,6 +38,7 @@ npm install intlayer-cli
 | `npx intlayer init mcp --platform <p> --transport stdio`  | The Intlayer MCP server, inside the project               |
 | `npx intlayer init extension --browser chrome`            | Opens the browser extension store page                    |
 | `npx intlayer init cms`                                   | CMS login through the browser (needs a person)            |
+| `npx intlayer init analytics`                             | Installs `@intlayer/analytics` (content tracking, A/B)    |
 | `npx intlayer init infra --mode <desktop/docker/compose>` | Desktop app or self-hosted stack                          |
 
 `--routing` accepts `prefix-no-default` (default), `prefix-all`, `no-prefix`, `search-params` or `none`.
@@ -51,16 +52,16 @@ npm install intlayer-cli
 
 ## Main CLI Commands
 
-| Command                  | Description                                                   |
-| ------------------------ | ------------------------------------------------------------- |
-| `npx intlayer build`     | Builds the Intlayer dictionaries.                             |
-| `npx intlayer audit`     | Audits the dictionaries for missing translations.             |
-| `npx intlayer live-sync` | Synchronizes dictionaries in real-time.                       |
-| `npx intlayer pull`      | Pulls dictionaries from a remote source (e.g., Intlayer CMS). |
-| `npx intlayer push`      | Pushes dictionaries to a remote source.                       |
-| `npx intlayer test`      | Runs tests on dictionaries.                                   |
-| `npx intlayer extract`   | Extract content from component to create dictionary.          |
-| `npx intlayer upgrade`   | Upgrades every Intlayer package of the repo to latest.        |
+| Command                       | Description                                                                                             |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `npx intlayer build`          | Builds the Intlayer dictionaries.                                                                       |
+| `npx intlayer audit`          | Audits the dictionaries for missing translations.                                                       |
+| `npx intlayer live-sync`      | Synchronizes dictionaries in real-time.                                                                 |
+| `npx intlayer pull`           | Pulls dictionaries from a remote source (e.g., Intlayer CMS).                                           |
+| `npx intlayer push`           | Pushes dictionaries to a remote source.                                                                 |
+| `npx intlayer test`           | Runs tests on dictionaries.                                                                             |
+| `npx intlayer extract`        | Extract content from component to create dictionary.                                                    |
+| `npx intlayer@latest upgrade` | Upgrades every Intlayer package of the repo to latest and migrates the configuration files (v9 to v10). |
 
 ## References
 
@@ -71,7 +72,6 @@ npm install intlayer-cli
 
 - [Build Dictionaries](https://intlayer.org/doc/concept/cli/build.md)
 - [Manage Configuration](https://intlayer.org/doc/concept/cli/configuration.md)
-- [Debug Intlayer Command](https://intlayer.org/doc/concept/cli/debug.md)
 - [Review Document](https://intlayer.org/doc/concept/cli/doc-review.md)
 - [Translate Document](https://intlayer.org/doc/concept/cli/doc-translate.md)
 - [Editor Commands](https://intlayer.org/doc/concept/cli/editor.md)
@@ -96,4 +96,4 @@ npm install intlayer-cli
 
 ### Packages
 
-- [intlayer-cli Exports](https://intlayer.org/doc/packages/intlayer-cli/exports.md)
+- [@intlayer/cli Exports](https://intlayer.org/doc/packages/@intlayer/cli/exports.md)

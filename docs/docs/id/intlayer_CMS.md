@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-07-08
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer CMS: pindahkan konten multibahasa Anda"
 description: Eksternalisasi konten Anda ke Intlayer CMS untuk mendelegasikan pengelolaan konten kepada tim Anda.
@@ -86,6 +86,36 @@ Untuk integrasi dengan Vite + React, lihat [panduan pengaturan](https://github.c
 
 - [Vite + React i18n - Panduan lengkap menerjemahkan aplikasi Anda](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_with_vite+react.md)
 
+## Instal paket editor dan analytics
+
+Agar CMS berfungsi sepenuhnya, aplikasi Anda membutuhkan dua paket:
+
+- **`@intlayer/editor`** memungkinkan CMS membuka aplikasi Anda di visual editor-nya, sehingga Anda dapat mengedit konten langsung di halaman Anda.
+- **`@intlayer/analytics`** mencatat konten dan varian mana yang dilihat pengunjung Anda. Data ini mengisi laporan audiens dan A/B testing di CMS.
+
+Keduanya adalah dependensi opsional dari paket framework (`react-intlayer`, `vue-intlayer`…), jadi sering kali sudah terinstal. Instal keduanya secara eksplisit jika package manager Anda melewati dependensi opsional (misalnya `npm install --omit=optional`):
+
+```bash packageManager="npm"
+npm install @intlayer/editor @intlayer/analytics
+```
+
+```bash packageManager="yarn"
+yarn add @intlayer/editor @intlayer/analytics
+```
+
+```bash packageManager="pnpm"
+pnpm add @intlayer/editor @intlayer/analytics
+```
+
+```bash packageManager="bun"
+bun add @intlayer/editor @intlayer/analytics
+```
+
+Kemudian atur `editor.enabled` ke `true` di konfigurasi Anda, seperti yang ditunjukkan di bawah. Analytics berjalan dengan sendirinya setelah paket terinstal dan `auth.clientId` diatur.
+
+- [Intlayer Analytics](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/analytics.md)
+- [A/B Testing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/ab_testing.md)
+
 ## Konfigurasi
 
 Jalankan perintah berikut untuk masuk ke Intlayer CMS:
@@ -115,7 +145,7 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   // ... pengaturan konfigurasi lainnya
-  editor: {
+  auth: {
     /**
      * Wajib
      *
@@ -135,7 +165,17 @@ const config: IntlayerConfig = {
      */
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
-
+  },
+  editor: {
+    /**
+     * Wajib untuk mengedit aplikasi Anda dari CMS
+     *
+     * Memungkinkan visual editor CMS berinteraksi dengan aplikasi Anda.
+     * Default: `false`.
+     */
+    enabled: true,
+  },
+  cms: {
     /**
      * Opsional
      *
@@ -144,7 +184,7 @@ const config: IntlayerConfig = {
      * URL dari Intlayer CMS.
      * Secara default, diatur ke https://intlayer.org
      */
-    cmsURL: process.env.INTLAYER_CMS_URL,
+    url: process.env.INTLAYER_CMS_URL,
 
     /**
      * Opsi
@@ -304,9 +344,11 @@ Jika Anda lebih suka tidak mengandalkan konfigurasi waktu build, teruskan kreden
 import { createIntlayerCMS } from "@intlayer/api";
 
 export const cmsAuthenticator = createIntlayerCMS({
-  editor: {
+  auth: {
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+  },
+  cms: {
     // Opsional, untuk backend yang di-host sendiri:
     // backendURL: process.env.INTLAYER_BACKEND_URL,
   },
@@ -431,12 +473,14 @@ Jika Anda mengalami masalah dengan CMS, periksa hal-hal berikut:
 
 - Aplikasi sedang berjalan.
 
-- Konfigurasi [`editor`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md#editor-configuration) sudah diatur dengan benar dalam file konfigurasi Intlayer Anda.
+- Konfigurasi [`auth`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md#auth-configuration) sudah diatur dengan benar dalam file konfigurasi Intlayer Anda.
   - Field yang diperlukan:
-    - URL aplikasi harus sesuai dengan yang Anda atur dalam konfigurasi editor (`applicationURL`).
+    - URL aplikasi harus sesuai dengan yang Anda atur dalam konfigurasi (`auth.applicationURL`).
     - URL CMS
 
 - Pastikan konfigurasi proyek telah dipush ke Intlayer CMS.
+
+- Paket `@intlayer/editor` terinstal di aplikasi Anda dan `editor.enabled` bernilai `true`.
 
 - Visual editor menggunakan iframe untuk menampilkan situs web Anda. Pastikan Content Security Policy (CSP) situs web Anda mengizinkan URL CMS sebagai `frame-ancestors` ('https://app.intlayer.org' secara default). Periksa konsol editor untuk setiap kesalahan.
 

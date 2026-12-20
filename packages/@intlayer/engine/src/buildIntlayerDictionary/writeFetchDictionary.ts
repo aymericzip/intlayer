@@ -7,6 +7,7 @@ import {
   normalizePath,
   parallelize,
 } from '@intlayer/config/utils';
+import { LIVE_ROUTE_PREFIX } from '@intlayer/core/live';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import { getPathHash } from '../utils/getPathHash';
 import { writeFileIfChanged } from '../writeFileIfChanged';
@@ -20,6 +21,25 @@ const dynamicLoaderIdentifier = (key: string): string =>
   `_dyn${getPathHash(key)}`;
 
 /**
+ * Expression resolving the build-time loader map of a dictionary. A function in
+ * ESM, where the fallback is imported lazily: it is only needed when the live
+ * request fails, so it stays out of the entry's static graph. Otherwise the
+ * bundler evaluates (and the preload plugin starts downloading) the fallback
+ * chunk of every fetch dictionary on page load.
+ */
+const resolveFallbackLoaders = (
+  identifier: string,
+  format: 'cjs' | 'esm'
+): string => (format === 'esm' ? `(await ${identifier}())` : identifier);
+
+/**
+ * Template literal of the live route of a dictionary. Without
+ * `liveSync.url`, it resolves on the origin of the page.
+ */
+const liveDictionaryURL = (key: string, locale: string): string =>
+  `\`\${liveSync.url ?? ''}${LIVE_ROUTE_PREFIX}/dictionaries/${key}/${locale}\``;
+
+/**
  * Fetches one dictionary for a locale from the live-sync server, falling back
  * to its own build-time dynamic chunk when the request fails.
  *
@@ -29,14 +49,15 @@ const dynamicLoaderIdentifier = (key: string): string =>
 const buildLiveFetchExpression = (
   key: string,
   locale: string,
-  fallbackLoader: string
+  fallbackLoader: string,
+  format: 'cjs' | 'esm'
 ): string =>
   `(async () => {\n` +
   `      try {\n` +
-  `        const res = await fetch(\`\${editor.liveSyncURL}/dictionaries/${key}/${locale}\`);\n` +
+  `        const res = await fetch(${liveDictionaryURL(key, locale)});\n` +
   `        return await res.json();\n` +
   `      } catch {\n` +
-  `        return ${fallbackLoader}['${locale}']();\n` +
+  `        return ${resolveFallbackLoaders(fallbackLoader, format)}['${locale}']();\n` +
   `      }\n` +
   `    })()`;
 
@@ -71,10 +92,10 @@ export const generateDictionaryEntryPoint = (
         return (
           `  '${locale}': async () => {\n` +
           `    try {\n` +
-          `      const res = await fetch(\`\${editor.liveSyncURL}/dictionaries/${key}/${locale}\`);\n` +
+          `      const res = await fetch(${liveDictionaryURL(key, locale)});\n` +
           `      return await res.json();\n` +
           `    } catch {\n` +
-          `      return dynContent['${locale}']();\n` +
+          `      return ${resolveFallbackLoaders('dynContent', format)}['${locale}']();\n` +
           `    }\n` +
           `  }`
         );
@@ -85,7 +106,8 @@ export const generateDictionaryEntryPoint = (
           buildLiveFetchExpression(
             nestedKey,
             locale,
-            dynamicLoaderIdentifier(nestedKey)
+            dynamicLoaderIdentifier(nestedKey),
+            format
           )
         )
         .join(',\n    ');
@@ -97,7 +119,7 @@ export const generateDictionaryEntryPoint = (
       return (
         `  '${locale}': async () => {\n` +
         `    const [_dictionary, ..._nested] = await Promise.all([\n` +
-        `    ${buildLiveFetchExpression(key, locale, 'dynContent')},\n` +
+        `    ${buildLiveFetchExpression(key, locale, 'dynContent', format)},\n` +
         `    ${nestedFetches}\n` +
         `    ]);\n` +
         `    return { ..._dictionary, nestedDictionaries: { ${attachedEntries} } };\n` +
@@ -111,22 +133,22 @@ export const generateDictionaryEntryPoint = (
   const nestedImports = sortedNestedKeys
     .map((nestedKey) =>
       format === 'esm'
-        ? `import ${dynamicLoaderIdentifier(nestedKey)} from '${relativePrefix}/${nestedKey}.${extension}';`
+        ? `const ${dynamicLoaderIdentifier(nestedKey)} = () => import('${relativePrefix}/${nestedKey}.${extension}').then((module) => module.default);`
         : `const ${dynamicLoaderIdentifier(nestedKey)} = require('${relativePrefix}/${nestedKey}.${extension}');`
     )
     .join('\n');
 
   if (format === 'esm') {
     return (
-      `import { editor } from 'intlayer';\n` +
-      `import dynContent from '${relativePrefix}/${key}.${extension}';\n` +
+      `import { liveSync } from 'intlayer';\n` +
+      `const dynContent = () => import('${relativePrefix}/${key}.${extension}').then((module) => module.default);\n` +
       `${nestedImports}\n\n` +
       `const content = {\n${localeEntries}\n};\n\n` +
       `export default content;\n`
     );
   }
   return (
-    `const { editor } = require('intlayer');\n` +
+    `const { liveSync } = require('intlayer');\n` +
     `const dynContent = require('${relativePrefix}/${key}.${extension}');\n` +
     `${nestedImports}\n\n` +
     `module.exports = {\n${localeEntries}\n};\n`

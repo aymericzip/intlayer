@@ -3,7 +3,6 @@ import {
   type PopoverYAlign,
 } from '@intlayer/design-system/popover';
 import { cn } from '@intlayer/design-system/utils';
-import { Check, Minus, X } from 'lucide-react';
 import type { FC } from 'react';
 import { type IntlayerNode, useIntlayer } from 'react-intlayer';
 import {
@@ -11,9 +10,10 @@ import {
   SectionHeading,
 } from '~/components/ProductLanding/layout';
 import { Reveal } from '~/components/ProductLanding/motion';
-
-/** How completely a library covers a capability. */
-type SupportLevel = 'supported' | 'partial' | 'notSupported';
+import {
+  SupportIcon,
+  type SupportLevel,
+} from '~/components/ProductLanding/SupportIcon';
 
 /**
  * The compared libraries, in column order. Package names are not translated,
@@ -74,12 +74,6 @@ const SUPPORT_MATRIX: Record<string, SupportRow> = {
   ],
 };
 
-const SUPPORT_ICONS: Record<SupportLevel, typeof Check> = {
-  supported: Check,
-  partial: Minus,
-  notSupported: X,
-};
-
 type SupportCellProps = {
   level: SupportLevel;
   label: string;
@@ -100,44 +94,25 @@ const SupportCell: FC<SupportCellProps> = ({
   feature,
   isHighlighted,
   yAlign,
-}) => {
-  const Icon = SUPPORT_ICONS[level];
+}) => (
+  <PopoverStatic
+    identifier="comparison-cell"
+    className="items-center justify-center"
+  >
+    <SupportIcon level={level} label={label} isHighlighted={isHighlighted} />
 
-  return (
-    <PopoverStatic
+    <PopoverStatic.Detail
       identifier="comparison-cell"
-      className="items-center justify-center"
+      xAlign="center"
+      yAlign={yAlign}
+      className="flex w-max max-w-56 flex-col gap-1 p-3 text-start text-xs"
     >
-      <span
-        className={cn(
-          'flex size-6 items-center justify-center rounded-full',
-          level === 'supported' &&
-            isHighlighted &&
-            'bg-lime-500/15 text-lime-800 dark:bg-lime-300/15 dark:text-lime-300',
-          level === 'supported' &&
-            !isHighlighted &&
-            'bg-text/10 text-foreground',
-          level === 'partial' && 'border border-neutral/30 text-neutral',
-          level === 'notSupported' && 'text-neutral/40'
-        )}
-      >
-        <Icon className="size-3.5" strokeWidth={3} />
-        <span className="sr-only">{label}</span>
-      </span>
-
-      <PopoverStatic.Detail
-        identifier="comparison-cell"
-        xAlign="center"
-        yAlign={yAlign}
-        className="flex w-max max-w-56 flex-col gap-1 p-3 text-start text-xs"
-      >
-        <strong className="text-foreground">{libraryName}</strong>
-        <span className="text-muted-foreground">{feature}</span>
-        <span>{label}</span>
-      </PopoverStatic.Detail>
-    </PopoverStatic>
-  );
-};
+      <strong className="text-foreground">{libraryName}</strong>
+      <span className="text-muted-foreground">{feature}</span>
+      <span>{label}</span>
+    </PopoverStatic.Detail>
+  </PopoverStatic>
+);
 
 /** Column template shared by the header and every row of the matrix. */
 const GRID_TEMPLATE = 'grid grid-cols-[minmax(14rem,1.6fr)_repeat(5,1fr)]';
@@ -246,16 +221,12 @@ export const ComparisonSection: FC = () => {
 
         {/* Legend */}
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-text/10 px-6 py-4 text-xs text-muted-foreground">
-          {(['supported', 'partial', 'notSupported'] as const).map((level) => {
-            const Icon = SUPPORT_ICONS[level];
-
-            return (
-              <span key={level} className="flex items-center gap-2">
-                <Icon className="size-3.5" strokeWidth={3} />
-                {legend[level]}
-              </span>
-            );
-          })}
+          {(['supported', 'partial', 'notSupported'] as const).map((level) => (
+            <span key={level} className="flex items-center gap-2">
+              <SupportIcon level={level} />
+              {legend[level]}
+            </span>
+          ))}
         </div>
       </Reveal>
 
@@ -264,7 +235,7 @@ export const ComparisonSection: FC = () => {
           (noteKey) => (
             <li
               key={noteKey}
-              className="before:me-2 before:text-neutral/50 before:content-['—']"
+              className="before:me-2 before:text-neutral/50 before:content-['·']"
             >
               {notes[noteKey]}
             </li>

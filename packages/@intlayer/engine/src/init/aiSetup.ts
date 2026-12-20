@@ -1,13 +1,8 @@
 import * as ANSIColors from '@intlayer/config/colors';
-import { colorize, colorizePath, logger, v, x } from '@intlayer/config/logger';
+import { colorize, colorizePath, logger, v } from '@intlayer/config/logger';
 import { AiProviders } from '@intlayer/types/config';
 import { setAiInConfig, writeEnvVariables } from './cms';
-import { readFileFromRoot } from './utils/fileSystem';
-import {
-  detectPackageManager,
-  installPackages,
-  isIntlayerPackageName,
-} from './utils/packageManager';
+import { installMissingPackages } from './utils/installMissingPackages';
 
 /** Package running the AI commands locally with the user's own key. */
 export const AI_PACKAGE_NAME = '@intlayer/ai';
@@ -303,49 +298,15 @@ export const installAiProviderPackages = async (
   provider: string,
   version?: string
 ): Promise<void> => {
-  const setup = getAiProviderSetup(provider);
-  const packageJson = JSON.parse(
-    await readFileFromRoot(rootDir, 'package.json')
-  ) as {
-    dependencies?: Record<string, string>;
-    devDependencies?: Record<string, string>;
-  };
-  const declaredDependencies = {
-    ...packageJson.dependencies,
-    ...packageJson.devDependencies,
-  };
+  const packageNames = [
+    AI_PACKAGE_NAME,
+    getAiProviderSetup(provider)?.sdkPackage,
+  ].filter((packageName): packageName is string => Boolean(packageName));
 
-  const packagesToInstall = [AI_PACKAGE_NAME, setup?.sdkPackage]
-    .filter((packageName): packageName is string => Boolean(packageName))
-    .filter((packageName) => !declaredDependencies[packageName]);
-
-  if (packagesToInstall.length === 0) {
-    logger(`${v} AI packages already installed`);
-    return;
-  }
-
-  const packageSpecifiers = packagesToInstall.map((packageName) =>
-    version && isIntlayerPackageName(packageName)
-      ? `${packageName}@${version}`
-      : packageName
-  );
-
-  try {
-    installPackages(
-      rootDir,
-      packageSpecifiers,
-      detectPackageManager(rootDir),
-      true
-    );
-    logger(
-      `${v} Installed: ${packagesToInstall.map((packageName) => colorize(packageName, ANSIColors.MAGENTA)).join(', ')}`
-    );
-  } catch {
-    logger(
-      `${x} Failed to install the AI packages. Please install them manually: ${packageSpecifiers.join(' ')}`,
-      { level: 'warn' }
-    );
-  }
+  await installMissingPackages(rootDir, packageNames, {
+    version,
+    isDev: true,
+  });
 };
 
 /** Choices of `intlayer init ai`. */

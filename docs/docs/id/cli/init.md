@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-09
+updatedAt: 2026-12-19
 priority: 5
 title: "intlayer init: siapkan Intlayer di proyek Anda"
 description: "Jalankan intlayer init untuk menambahkan Intlayer ke proyek yang sudah ada: perintah ini mendeteksi framework atau library i18n Anda saat ini, memasang paket, menulis konfigurasi, dan menghubungkan bundler Anda."
@@ -15,6 +15,18 @@ slugs:
   - cli
   - init
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Menulis aturan konten sebagai ganti `compiler.output` dan plugin sync"
+  - version: 9.12.1
+    date: 2026-12-18
+    changes: "Menambahkan init editor"
+  - version: 9.12.1
+    date: 2026-12-14
+    changes: "Menambahkan init database"
+  - version: 9.12.1
+    date: 2026-12-13
+    changes: "Menambahkan init analytics"
   - version: 9.11.0
     date: 2026-12-09
     changes: "Dokumentasi penyiapan framework, deteksi library i18n, pertanyaan interaktif, dan init repository"
@@ -56,7 +68,7 @@ bunx intlayer init
 
 `intlayer init` menambahkan Intlayer ke proyek yang sudah ada. Perintah ini mendeteksi framework, package manager, dan library i18n yang sudah Anda gunakan, lalu memasang paket dan menulis setup untuk Anda. Setelah selesai, ikuti panduan framework Anda untuk mendeklarasikan konten.
 
-Semua hal lainnya (terjemahan AI, workflow CI, skills untuk agen, server MCP, tool editor, CMS, infrastruktur) bersifat opsional: pilih dari [checklist `--interactive`](#mode-interaktif), atau jalankan [subperintah khususnya](#setup-satu-per-satu).
+Semua hal lainnya (terjemahan AI, workflow CI, skills untuk agen, server MCP, tool editor, CMS, visual editor, analitik, basis data, infrastruktur) bersifat opsional: pilih dari [checklist `--interactive`](#mode-interaktif), atau jalankan [subperintah khususnya](#setup-satu-per-satu).
 
 ## Daftar isi
 
@@ -96,9 +108,9 @@ Konfigurasi yang dihasilkan hanya mendeklarasikan bahasa Inggris. Tambahkan loca
 
 Jika proyek sudah menggunakan library i18n (i18next, react-i18next, next-intl, next-i18next, vue-i18n, `@nuxtjs/i18n`, react-intl, Lingui, svelte-i18n, ngx-translate, …), `init` menghubungkan Intlayer di belakangnya:
 
-- memasang compat adapter `@intlayer/*` yang sesuai dan plugin `syncJSON` (atau `syncPO`)
+- menginstal adapter kompatibilitas `@intlayer/*` yang sesuai
 - memindahkan library asli ke `devDependencies`, karena adapter menggantikan posisinya di bundle
-- membuat `intlayer.config.ts` dengan locale yang ditemukan dan plugin sinkronisasi yang mengarah ke file pesan Anda
+- membuat `intlayer.config.ts` dengan locale yang ditemukan dan [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md) yang mengarah ke file pesan Anda, misalnya `{ format: 'next-intl' }`
 - menambahkan plugin adapter ke `vite.config.ts`, `next.config.ts`, atau `nuxt.config.ts`
 - membiarkan route, provider, dan layout Anda tetap utuh
 
@@ -112,11 +124,11 @@ npx intlayer init --interactive
 
 `--interactive` (`-i`) memungkinkan Anda memilih apa yang akan disiapkan:
 
-1. **Checklist langkah setup**, semuanya terpilih sejak awal kecuali ekstensi Chrome dan infrastruktur (lint dan Prettier hanya jika proyek sudah menggunakannya):
+1. **Checklist langkah setup**, semuanya terpilih sejak awal kecuali ekstensi Chrome, visual editor, analitik, basis data, dan infrastruktur (lint dan Prettier hanya jika proyek sudah menggunakannya):
    - **Codebase**: paket, setup proyek, terjemahan AI, workflow GitHub Actions
    - **DevTools**: ekstensi VS Code, aturan lint, plugin Prettier, ekstensi Chrome
    - **Asisten coding**: AI skills, server MCP, LSP editor
-   - **CMS**: login CMS, repositori git, infrastruktur (aplikasi desktop atau self-hosting)
+   - **CMS**: login CMS, visual editor lokal, analitik, basis data, repositori git, infrastruktur (aplikasi desktop atau self-hosting)
 2. **Routing locale** untuk aplikasi web, seperti dengan `--routing`.
 3. **Cara Anda mendeklarasikan konten**, seperti dengan `--content`: tata letak, formatnya, dan untuk katalog JSON, sintaks pesan.
 
@@ -135,12 +147,12 @@ Pertanyaan tentang routing dan konten dilewati jika library i18n yang sudah ada 
   - `search-params`: `/about?locale=fr`
   - `none`: tanpa proxy dan tanpa segmen locale, Anda mengelola locale sendiri
 - `--content <layout>`: cara Anda mendeklarasikan konten:
-  - `multilingual`: `{fileName}.content.{ts,json}` di samping komponen, semua locale dalam satu file (mengatur `compiler.output`)
-  - `per-locale`: `{fileName}.{locale}.content.{ts,json}` di samping komponen (mengatur `compiler.output` dan `dictionary.locale`)
-  - `centralized`: satu katalog `/locales/{locale}.{json,po}` per locale (menambahkan plugin `syncJSON` / `syncPO`)
-  - `namespaces`: katalog `/locales/{locale}/{namespace}.{json,po}` (menambahkan plugin `syncJSON` / `syncPO`)
+  - `multilingual`: `{fileName}.content.{ts,json}` di sebelah komponen, semua locale dalam satu file (default untuk `ts`, aturan konten untuk `json`)
+  - `per-locale`: `{fileName}.{locale}.content.{ts,json}` di sebelah komponen (menambahkan aturan konten)
+  - `centralized`: satu file `/locales/{locale}.{json,po}` per locale (menambahkan aturan konten)
+  - `namespaces`: file `/locales/{locale}/{namespace}.{json,po}` (menambahkan aturan konten)
 - `--content-format <format>`: dengan `--content`. `ts` atau `json` untuk `multilingual` / `per-locale`, `json` atau `po` untuk `centralized` / `namespaces`. Default-nya yang pertama.
-- `--message-format <format>`: dengan `--content centralized` atau `namespaces` dalam JSON. Sintaks pesan katalog: `icu` (default), `i18next`, `vue-i18n`, atau `intlayer`.
+- `--message-format <format>`: dengan `--content centralized` atau `namespaces` dalam JSON. Sintaks pesan file, ditulis ke `format` aturan: `icu` (default), `i18next`, `vue-i18n`, atau `intlayer`.
 - `--no-gitignore`: jangan tambahkan `.intlayer` ke `.gitignore`.
 - `--no-framework-setup`: hanya memasang paket.
 - `--no-eslint`: jangan aktifkan aturan lint Intlayer.
@@ -165,6 +177,9 @@ Setiap langkah dalam checklist `--interactive` punya subperintah sendiri. Subper
 | `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]`          | Server MCP Intlayer                                                                                     |
 | `intlayer init extension [--browser <chrome/firefox>]`                         | Membuka halaman store ekstensi browser Intlayer                                                         |
 | `intlayer init cms`                                                            | Login ke Intlayer CMS melalui browser Anda dan menyimpan kredensial di `.env`                           |
+| `intlayer init editor`                                                         | Memasang `intlayer-editor` sebagai dependensi pengembangan dan mengaktifkan editor di konfigurasi       |
+| `intlayer init analytics`                                                      | Memasang `@intlayer/analytics` untuk melacak konten yang ditampilkan dan menjalankan tes A/B padanya    |
+| `intlayer init database`                                                       | Memasang `@intlayer/db` dan `zod` untuk menyimpan data aplikasi dalam tabel multibahasa                 |
 | `intlayer init repository`                                                     | Menghubungkan repositori git Anda ke proyek CMS dan mengatur pengaturan build-nya, melalui browser Anda |
 | `intlayer init infra --mode <desktop/docker/compose>`                          | Aplikasi desktop atau stack self-hosted                                                                 |
 

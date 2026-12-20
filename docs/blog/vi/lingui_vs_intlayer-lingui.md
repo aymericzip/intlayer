@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 8
 title: "Lingui vs @intlayer/lingui: Cùng Macro, Khác Runtime"
 description: "Ứng dụng React giữ nguyên macro Lingui, được phục vụ qua adapter @intlayer/lingui. Đo kích thước component, hydration, rò rỉ và JavaScript mỗi trang."
@@ -43,7 +43,7 @@ Lingui bao gồm một trình biên dịch và một runtime. Các macro trong m
 `@intlayer/lingui` giữ nguyên các macro cũng như API và thay thế cơ chế tìm kiếm catalog:
 
 1. **Bí danh import (Import aliasing).** Plugin `lingui()` từ gói `@intlayer/lingui/plugin` bọc lấy `vite-intlayer` và bổ sung các mục `resolve.alias` để `@lingui/core` và `@lingui/react` phân giải sang `@intlayer/lingui`. Các lệnh import trong mã nguồn của bạn hoàn toàn không đổi.
-2. **Catalog đóng vai trò nguồn chân lý duy nhất.** Plugin `syncJSON` (hoặc `syncPO` cho tệp `.po`) đọc các catalog hiện có và chuyển đổi chúng thành từ điển Intlayer, đồng thời ghi ngược các bản dịch khi CLI hoặc CMS cập nhật. Với thiết lập `splitKeys: "key-prefix"`, một catalog phẳng gồm các ID dạng dấu chấm (`footer.github`, `hero.title`) được tách thành các từ điển nhỏ theo tiền tố thay vì một tệp đơn lẻ nặng 244 KB.
+2. **Catalog là nguồn sự thật.** Một content rule đọc các catalog hiện có và biến chúng thành dictionary Intlayer, ghi lại bản dịch khi CLI hoặc CMS cập nhật chúng. Với `splitKeys: "key-prefix"`, một catalog phẳng với id có dấu chấm (`footer.github`, `hero.title`) trở thành một dictionary nhỏ cho mỗi prefix thay vì một file 244 KB.
 3. **Liên kết tại vị trí gọi (Call-site binding).** Quá trình tối ưu hóa của Intlayer thu thập các ID được truyền vào `_`, `t` và `<Trans>` trong từng tệp, sau đó chỉ chuyển giao các từ điển khớp chính xác tới component. `<Trans id="hero.title">` tự liên kết độc lập; `useLingui()` liên kết với tất cả các tiền tố được sử dụng trong tệp đó. Các ID không chứa dấu chấm (ID dạng băm, `mockBanner`) tự động chuyển về từ điển dự phòng `messages` duy nhất của Lingui.
 
 ```tsx fileName="src/components/Hero.tsx"
@@ -97,7 +97,7 @@ Component không còn cần kết nối tới thực thể toàn cục và tệp
 | `i18n.activate(locale)`                                  | ✅ Giữ nguyên                                                                                                 |
 | `i18n.load(locale, messages)` / `loadAndActivate()`      | ⚠️ Chấp nhận dưới dạng **dự phòng runtime**. Từ điển biên dịch được ưu tiên; cảnh báo dev gợi ý xóa bỏ        |
 | `setupI18n({ messages, missing })`                       | ⚠️ `messages` được hợp nhất làm dự phòng; `missing` bị bỏ qua                                                 |
-| `lingui extract` / `lingui compile`                      | ✅ Tiếp tục quy trình làm việc thường ngày. Trỏ `syncPO` / `syncJSON` tới các catalog được trích xuất         |
+| `lingui extract` / `lingui compile`                      | ✅ Workflow của bạn không thay đổi. Trỏ một content rule đến các catalog đã trích xuất                        |
 | `defaultComponent` trên `I18nProvider`                   | ⚠️ Được lưu trong ngữ cảnh nhưng không áp dụng khi kết xuất                                                   |
 | Next.js                                                  | ❌ Plugin bọc `vite-intlayer`. Chỉ hỗ trợ Vite, TanStack Start và React Router                                |
 
@@ -164,7 +164,7 @@ Hai yếu tố quyết định các kết quả trên: **component được liê
 
 ```bash
 .
-├── intlayer.config.ts                   # syncJSON({ splitKeys: "key-prefix" })
+├── intlayer.config.ts                   # content: { format: "lingui", splitKeys: "key-prefix" }
 ├── .intlayer/                           # tự động tạo: một từ điển cho mỗi tiền tố ID, theo ngôn ngữ
 └── src
     ├── locales
@@ -197,7 +197,7 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-Lệnh này sẽ nhận diện Lingui, đọc `lingui.config.ts` để chọn `syncPO` (catalog `.po`) hoặc `syncJSON` (catalog JSON), cài đặt `intlayer`, `react-intlayer`, `@intlayer/lingui` cùng plugin đồng bộ phù hợp, đồng thời hoán đổi `@lingui/vite-plugin` bằng plugin adapter trong `vite.config.ts`. Giữ nguyên `@lingui/core`, `@lingui/react` và plugin macro của bạn: các macro tiếp tục biên dịch bình thường và adapter tận dụng các kiểu dữ liệu của Lingui.
+Lệnh này phát hiện Lingui, đọc `lingui.config.ts` để trỏ một content rule đến các catalog `.po` hoặc JSON của bạn, cài `intlayer`, `react-intlayer` và `@intlayer/lingui`, và thay `@lingui/vite-plugin` bằng plugin của adapter trong `vite.config.ts` nếu bạn dùng nó. Giữ nguyên `@lingui/core`, `@lingui/react` và plugin macro: macro vẫn được compile, và adapter dùng types của Lingui.
 
 </Step>
 <Step number={2} title="Kết nối Intlayer với catalog của bạn">
@@ -206,7 +206,6 @@ Lệnh này sẽ nhận diện Lingui, đọc `lingui.config.ts` để chọn `s
 
 ```ts fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
@@ -217,22 +216,22 @@ const config: IntlayerConfig = {
     importMode: "dynamic",
     format: "icu",
   },
-  plugins: [
-    syncJSON({
-      format: "icu",
-      source: ({ locale, key }) => `./src/locales/${locale}/${key}.json`,
+  content: [
+    {
+      format: "lingui",
+      content: ({ locale, key }) => `./src/locales/${locale}/${key}.json`,
       // Gom nhóm ID dạng dấu chấm theo đoạn đầu tiên: `footer.github` → từ điển `footer`
       splitKeys: "key-prefix",
-    }),
+    },
   ],
 };
 
 export default config;
 ```
 
-Đối với catalog `.po`, thay thế `syncJSON` bằng `syncPO` từ `@intlayer/sync-po-plugin` với cùng mẫu `source` nhưng mang phần mở rộng `.po`. Xem thêm tại [tài liệu plugin Sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/plugins/sync-po.md).
+Với catalog `.po`, dùng cùng mẫu `content` với phần mở rộng `.po`. Xem [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md).
 
-- [tài liệu plugin Sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/plugins/sync-po.md)
+- [Content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md)
 
 `splitKeys: "key-prefix"` là chìa khóa chính giúp thu nhỏ kích thước component một cách ngoạn mục. Tệp catalog gốc giữ nguyên cấu trúc phẳng; việc phân tách chỉ diễn ra trong các từ điển được tạo ra, và quá trình ghi ngược sẽ tự động hợp nhất các khóa lại.
 

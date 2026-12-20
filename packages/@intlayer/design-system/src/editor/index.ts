@@ -6,6 +6,7 @@ export * from './EditorEnabledContext';
 export * from './EditorProvider';
 export * from './EditorStateContext';
 export * from './FocusDictionaryContext';
+export * from './getProjectEditorConfiguration';
 export * from './useCrossFrameState';
 export * from './useCrossURLPathState';
 export * from './useEditedContentPersistence';
