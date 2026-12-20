@@ -73,10 +73,14 @@ export const OrganizationDropdown: FC = () => {
           identifier="organization-dropdown"
           label={organizationTrigger.label.value}
           variant="hoverable"
-          color="text"
+          color="neutral"
+          size="custom"
+          textAlign="left"
           IconRight={ChevronsUpDown}
+          iconClassName="ms-1 size-3.5 opacity-70"
+          className="min-h-8 max-w-40 gap-1.5 rounded-lg! px-2! py-1! text-sm font-medium"
         >
-          {organization.name}
+          <span className="truncate">{organization.name}</span>
         </DropDown.Trigger>
 
         <DropDown.Panel identifier="organization-dropdown" isFocusable>

@@ -138,7 +138,6 @@ export const DictionaryToolbar: FC<DictionaryToolbarProps> = ({
               </Container>
             </PopoverStatic.Detail>
           </PopoverStatic>
-          <ViewModeToggle value={viewMode} onChange={onViewModeChange} />
         </div>
       </div>
 
@@ -192,6 +191,8 @@ export const DictionaryToolbar: FC<DictionaryToolbarProps> = ({
             onPushed={dashboard.actions.refetch}
           />
         )}
+
+        <ViewModeToggle value={viewMode} onChange={onViewModeChange} />
 
         <PopoverStatic identifier="create-dictionary-toolbar">
           <Button

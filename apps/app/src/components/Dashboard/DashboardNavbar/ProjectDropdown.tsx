@@ -59,9 +59,13 @@ export const ProjectDropdown: FC<ProjectDropdownProps> = (props) => {
           label={projectTrigger.label.value}
           variant="hoverable"
           color="text"
+          size="custom"
+          textAlign="left"
           IconRight={ChevronsUpDown}
+          iconClassName="ms-1 size-3.5 opacity-70"
+          className="min-h-8 max-w-56 gap-1.5 rounded-lg! px-2! py-1! text-sm font-medium"
         >
-          {project.name}
+          <span className="truncate">{project.name}</span>
         </DropDown.Trigger>
 
         <DropDown.Panel isFocusable {...props} identifier="project-dropdown">

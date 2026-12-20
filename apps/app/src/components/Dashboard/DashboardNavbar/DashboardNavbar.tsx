@@ -1,6 +1,7 @@
 import { useSession } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
+import { useDevice } from '@intlayer/design-system/hooks';
 import { Logo } from '@intlayer/design-system/logo';
 import { MaxHeightSmoother } from '@intlayer/design-system/max-height-smoother';
 import { Burger } from '@intlayer/design-system/navbar';
@@ -14,11 +15,12 @@ import {
 import { cn } from '@intlayer/design-system/utils';
 import { useLocation } from '@tanstack/react-router';
 import { getPathWithoutLocale } from 'intlayer';
-import { MoreHorizontal } from 'lucide-react';
+import { ChevronRight, MoreHorizontal } from 'lucide-react';
 import { type FC, lazy, Suspense, useState } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { GlobalSearch } from '#components/GlobalSearch';
 import { Link } from '#components/Link/Link';
+import { useDashboardSidebar } from '#hooks/useDashboardSidebar';
 import {
   filterItems,
   flattenItems,
@@ -27,6 +29,7 @@ import {
   type SidebarNavigationItem,
 } from '../DashboardSidebar/DashboardSidebar';
 import { SidebarSettings } from '../DashboardSidebar/SidebarSettings';
+import { DashboardNavbarProfile } from './DashboardNavbarProfile';
 import { EnvironmentDropdown } from './EnvironmentDropdown';
 import { OrganizationDropdown } from './OrganizationDropdown';
 import { ProjectDropdown } from './ProjectDropdown';
@@ -60,7 +63,9 @@ export const DashboardNavbar: FC<DashboardNavbarProps> = ({ items = [] }) => {
   const content = useIntlayer('dashboard-navbar1');
 
   const { session } = useSession();
-  const { organization, project, roles } = session ?? {};
+  const { organization, project, environment, roles } = session ?? {};
+  const { isCollapsed } = useDashboardSidebar();
+  const { isMobile } = useDevice('md');
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isBreadcrumbOpen, setIsBreadcrumbOpen] = useState(false);
   const { pathname } = useLocation();
@@ -103,18 +108,28 @@ export const DashboardNavbar: FC<DashboardNavbarProps> = ({ items = [] }) => {
     getPathWithoutLocale(pathname).startsWith(App_Dashboard_Variants_Path);
 
   return (
-    <Container
-      role="banner"
-      aria-label={content.bannerAriaLabel.value}
-      className="sticky top-0 z-50 flex w-full flex-col gap-3 px-4 pt-4 pb-2"
-      roundedSize="none"
-    >
-      <div className="flex justify-between">
-        <div className="flex w-auto items-center gap-2 md:gap-4">
-          <Link to={App_Home_Path} label={content.dashboard.value} color="text">
+    <header className="sticky top-0 z-50 flex w-full shrink-0 flex-col border-b border-neutral/20 bg-background/95 backdrop-blur">
+      <span className="sr-only">{content.bannerAriaLabel.value}</span>
+      <div className="flex h-16 w-full items-center">
+        <div
+          className={cn(
+            'flex min-w-0 shrink-0 items-center gap-2 px-4 transition-all duration-300 md:h-full md:gap-3 md:border-e md:border-neutral/20',
+            isCollapsed ? 'md:w-16 md:justify-center md:px-0' : 'md:w-80'
+          )}
+        >
+          <Link
+            to={App_Home_Path}
+            label={content.dashboard.value}
+            color="text"
+            className="shrink-0"
+          >
             <Logo className="size-6" />
           </Link>
 
+          {!isCollapsed && <DashboardNavbarProfile />}
+        </div>
+
+        <div className="flex min-w-0 flex-1 items-center gap-2 px-3 md:gap-4 md:px-4">
           {(organization || project) && (
             <div className="relative md:hidden">
               {isBreadcrumbOpen && (
@@ -138,7 +153,6 @@ export const DashboardNavbar: FC<DashboardNavbarProps> = ({ items = [] }) => {
                 size="icon-sm"
                 label={content.organizationAndProject.value}
                 onClick={() => setIsBreadcrumbOpen((prev) => !prev)}
-                className="ms-6"
               />
               {isBreadcrumbOpen && (
                 <div className="absolute inset-s-0 top-[calc(100%+0.5rem)] z-50 min-w-max">
@@ -155,46 +169,43 @@ export const DashboardNavbar: FC<DashboardNavbarProps> = ({ items = [] }) => {
               )}
             </div>
           )}
-          <div className="hidden w-auto items-center gap-4 md:flex">
-            {organization && (
-              <>
-                <span>/</span>
-                <OrganizationDropdown />
-              </>
-            )}
+          <div className="hidden min-w-0 items-center gap-1 md:flex">
+            {organization && <OrganizationDropdown />}
             {project && (
               <>
-                <span>/</span>
+                {organization && (
+                  <ChevronRight className="size-3.5 shrink-0 text-neutral/60" />
+                )}
                 <ProjectDropdown />
-              </>
-            )}
-            {project && (project.environments?.length ?? 0) > 1 && (
-              <>
-                <span className="text-text/70">/</span>
-                <EnvironmentDropdown />
+                {environment && (
+                  <>
+                    <span className="mx-1 h-4 w-px shrink-0 bg-neutral/20" />
+                    <EnvironmentDropdown />
+                  </>
+                )}
               </>
             )}
           </div>
         </div>
-        <div className="flex items-center gap-4">
-          <GlobalSearch pages={searchPages} />
-          <div className="me-1 flex items-center gap-2">
+        <div className="flex min-w-0 items-center gap-2 px-4 md:shrink-0 md:gap-3">
+          {isMobile && <GlobalSearch pages={searchPages} />}
+          <div className="flex items-center gap-1">
             {organization && (
               <Suspense fallback={null}>
                 <UsageQuotaDropdown />
               </Suspense>
             )}
             {project && isEditorDrawerVisible && (
-              <Suspense fallback={<div className="size-10" />}>
+              <Suspense fallback={<div className="size-7" />}>
                 <VisualEditorDrawer />
               </Suspense>
             )}
             {project?.autoFill && (
-              <Suspense fallback={<div className="size-10" />}>
+              <Suspense fallback={<div className="size-7" />}>
                 <TranslationStatusAside />
               </Suspense>
             )}
-            <Suspense fallback={<div className="size-10" />}>
+            <Suspense fallback={<div className="size-7" />}>
               <DashboardChatBot />
             </Suspense>
           </div>
@@ -209,13 +220,13 @@ export const DashboardNavbar: FC<DashboardNavbarProps> = ({ items = [] }) => {
 
       <nav
         aria-label={content.mobileNavAriaLabel.value}
-        className="fixed inset-s-0 top-12 mt-4 flex w-full flex-col gap-2 md:hidden"
+        className="fixed inset-s-0 top-16 flex w-full flex-col gap-2 md:hidden"
       >
         <MaxHeightSmoother isHidden={!isMenuOpen}>
           <Container
-            className="h-screen w-full px-10 pt-10"
+            className="h-screen w-full bg-background px-10 pt-10"
             roundedSize="none"
-            transparency="xs"
+            transparency="full"
           >
             {project && (
               <div className="flex justify-end">
@@ -254,6 +265,6 @@ export const DashboardNavbar: FC<DashboardNavbarProps> = ({ items = [] }) => {
           </Container>
         </MaxHeightSmoother>
       </nav>
-    </Container>
+    </header>
   );
 };

@@ -4,8 +4,8 @@ import {
   App_Admin_Users_Path,
   App_Dashboard_Analytics_Path,
   App_Dashboard_Assets_Path,
-  App_Dashboard_Database_Path,
   App_Dashboard_Collections_Path,
+  App_Dashboard_Database_Path,
   App_Dashboard_Dictionaries_Path,
   App_Dashboard_Editor_Path,
   App_Dashboard_Experiments_Path,
@@ -427,10 +427,7 @@ function DashboardLayout() {
 
   return (
     <AuthenticationBarrier accessRule="authenticated" locale={locale}>
-      <div
-        className="flex h-screen max-h-screen flex-col bg-card md:overflow-hidden"
-        style={{ fontSize: '75%' }}
-      >
+      <div className="flex h-screen max-h-screen flex-col bg-background md:overflow-hidden">
         <NavigationProgressBar />
         <DemoBanner />
         <DashboardNavbar items={navigationItems} />
@@ -457,7 +454,7 @@ function DashboardLayout() {
           <main
             id="main-content"
             aria-label={mainContentAriaLabel.value}
-            className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-neutral/40 bg-background"
+            className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-background"
           >
             <div className="flex min-h-0 flex-1 flex-col overflow-auto">
               <Outlet />
@@ -482,7 +479,7 @@ function DashboardLayout() {
                   ? PANEL_TITLES[activePanel]
                   : sidePanelAriaLabel.value
               }
-              className="ms-3 flex h-full min-h-0 flex-col overflow-hidden rounded-2xl border border-neutral/40 bg-background md:mx-2"
+              className="flex h-full min-h-0 flex-col overflow-hidden border-s border-neutral/20 bg-background"
             >
               <div className="flex shrink-0 items-center justify-between border-b border-neutral/20 px-3 py-2">
                 <span className="text-sm font-medium" aria-hidden="true">
