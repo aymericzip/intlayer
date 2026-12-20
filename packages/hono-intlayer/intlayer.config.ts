@@ -7,12 +7,14 @@ const config: CustomIntlayerConfig = {
     locales: [Locales.ENGLISH, Locales.FRENCH],
     defaultLocale: Locales.ENGLISH,
   },
-  content: {
-    contentDir: ['./src'],
-  },
   log: {
     mode: 'disabled',
   },
+  content: [
+    {
+      content: '/src/**/*.content.*',
+    },
+  ],
 };
 
 export default config;

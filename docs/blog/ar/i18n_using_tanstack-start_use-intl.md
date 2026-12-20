@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 9
 title: "تدويل TanStack Start مع use-intl: دليل الإعداد الشامل لعام 2026"
 description: "ترجم تطبيق TanStack Start الخاص بك باستخدام use-intl: التوجيه بحسب اللغة، الرسائل المكتوبة بأنواع TypeScript، العرض على الخادم SSR، و hreflang وخريطة الموقع sitemap و robots.txt، مع بيانات مقارنة حجم الحزمة الحقيقية."
@@ -65,12 +65,12 @@ author: aymericzip
 
 الأرقام الرئيسية للإصدار `use-intl@4.14.2`، تم قياسها في 2026-09-26 (مضغوطة بصيغة gzip):
 
-| الإعداد                             | حجم المكتبة | كود JS لكل صفحة | تسريب اللغات الأخرى | تسريب الصفحات الأخرى |
-| :---------------------------------- | ----------: | --------------: | ------------------: | -------------------: |
-| بدون تدويل (التطبيق الأساسي)        |           - |        111.0 KB |                  0% |                   0% |
-| `use-intl` (إعداد هذا الدليل)       |     75.9 KB |        128.7 KB |                  0% |                   0% |
-| `@intlayer/use-intl` (طبقة التوافق) |      6.7 KB |        129.4 KB |                  0% |                   0% |
-| `react-intlayer` (Intlayer الأصلي)  |      4.5 KB |        126.8 KB |                  0% |                   0% |
+| الإعداد                              | حجم المكتبة | كود JS لكل صفحة | تسريب اللغات الأخرى | تسريب الصفحات الأخرى |
+| :---------------------------------- | ----------: | --------------: | -----------------: | ------------------: |
+| بدون تدويل (التطبيق الأساسي)         |           - |        111.0 KB |                 0% |                  0% |
+| `use-intl` (إعداد هذا الدليل)       |     75.9 KB |        128.7 KB |                 0% |                  0% |
+| `@intlayer/use-intl` (طبقة التوافق) |      6.7 KB |        129.4 KB |                 0% |                  0% |
+| `react-intlayer` (Intlayer الأصلي)   |      4.5 KB |        126.8 KB |                 0% |                  0% |
 
 النقاط الأساسية المستفادة:
 
@@ -88,18 +88,18 @@ author: aymericzip
 | الميزة                                                  | `react-intlayer` (Intlayer)            | `use-intl`                       | Paraglide JS                          | Lingui                       |
 | ------------------------------------------------------- | -------------------------------------- | -------------------------------- | ------------------------------------- | ---------------------------- |
 | **الترجمات بالقرب من المكونات**                         | ✅ في نفس الموضع (Co-located)          | ❌ ملفات JSON مركزية             | ❌ ملف JSON واحد لكل لغة              | ⚠️ النص المصدر داخل المكونات |
-| **التكامل مع TypeScript**                               | ✅ أنواع يتم إنشاؤها تلقائياً          | ✅ عبر `AppConfig`               | ✅ دوال رسائل محددة الأنواع           | ⚠️ وحدات ماكرو فقط           |
-| **اكتشاف الترجمات المفقودة**                            | ✅ أخطاء أثناء الكتابة والتحزيم        | ⚠️ قيمة احتياطية في بيئة التشغيل | ⚠️ الرجوع إلى اللغة الأساسية          | ⚠️ الرجوع إلى النص المصدر    |
-| **المحتوى الغني (JSX، Markdown)**                       | ✅ دعم مباشر                           | ⚠️ وسوم عبر `t.rich`             | ⚠️ سلاسل نصية                         | ✅ JSX داخل `<Trans>`        |
+| **التكامل مع TypeScript**                               | ✅ أنواع يتم إنشاؤها تلقائياً           | ✅ عبر `AppConfig`               | ✅ دوال رسائل محددة الأنواع            | ⚠️ وحدات ماكرو فقط           |
+| **اكتشاف الترجمات المفقودة**                            | ✅ أخطاء أثناء الكتابة والتحزيم        | ⚠️ قيمة احتياطية في بيئة التشغيل | ⚠️ الرجوع إلى اللغة الأساسية           | ⚠️ الرجوع إلى النص المصدر    |
+| **المحتوى الغني (JSX، Markdown)**                       | ✅ دعم مباشر                           | ⚠️ وسوم عبر `t.rich`             | ⚠️ سلاسل نصية                          | ✅ JSX داخل `<Trans>`        |
 | **التوجيه المترجم (Localized routing)**                 | ✅ مدمج                                | ❌ يدوي عبر `{-$locale}`         | ✅ `urlPatterns` + إعادة كتابة الموجه | ❌ يدوي عبر `{-$locale}`     |
 | **تغيير اللغة بدون إعادة تحميل الصفحة**                 | ✅ نعم                                 | ✅ نعم                           | ❌ إعادة تحميل الصفحة بالكامل         | ✅ نعم                       |
 | **صيغ الجمع (Pluralization)**                           | ✅ معتمد على التعداد (Enumeration)     | ✅ ICU                           | ✅ متغيرات (Variants)                 | ✅ ICU                       |
 | **ICU MessageFormat**                                   | ✅ عبر `format: "icu"`                 | ✅ أصلي                          | ⚠️ عبر إضافة inlang                   | ✅ أصلي                      |
 | **صيغ المحتوى**                                         | ✅ `.ts`, `.json`, `.md`, `.yaml`...   | ⚠️ `.json`                       | ⚠️ inlang JSON                        | ✅ PO, JSON, CSV             |
-| **الترجمة بالذكاء الاصطناعي**                           | ✅ باستخدام المزود والمفتاح الخاصين بك | ❌ لا                            | ❌ لا                                 | ❌ لا                        |
+| **الترجمة بالذكاء الاصطناعي**                            | ✅ باستخدام المزود والمفتاح الخاصين بك | ❌ لا                             | ❌ لا                                  | ❌ لا                         |
 | **المحرر المرئي / نظام إدارة المحتوى (CMS)**            | ✅ محرر محلي + CMS اختياري             | ❌ منصات خارجية                  | ⚠️ تطبيقات بيئة inlang                | ❌ منصات خارجية              |
 | **مساعدات تحسين محركات البحث (hreflang، خريطة الموقع)** | ✅ مدمجة                               | ❌ يدوية                         | ⚠️ عناوين URL مترجمة، والباقي يدوي    | ❌ يدوية                     |
-| **حجم بيئة التشغيل (gzip، الاختبار المعياري)**          | 4.5 KB                                 | 75.9 KB                          | 1.8 KB                                | 56.7 KB                      |
+| **حجم بيئة التشغيل (gzip، الاختبار المعياري)**           | 4.5 KB                                 | 75.9 KB                          | 1.8 KB                                | 56.7 KB                      |
 | **التسريب، أفضل إعداد (اللغة / الصفحة)**                | 0% / 0%                                | 0% / 0%                          | 49.7% / 0%                            | 8.6% / 0%                    |
 | **الترجمات المفقودة في التكامل المستمر (CI)**           | ✅ `npx intlayer test`                 | ⚠️ غير مدمج                      | ⚠️ غير مدمج                           | ✅ `lingui compile --strict` |
 
@@ -985,22 +985,22 @@ export const startInstance = createStart(() => ({
 - [`@intlayer/use-intl`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compat/index.md)
 
 ```bash packageManager="npm"
-npm install @intlayer/use-intl intlayer @intlayer/sync-json-plugin
+npm install @intlayer/use-intl intlayer
 npx intlayer init
 ```
 
 ```bash packageManager="pnpm"
-pnpm add @intlayer/use-intl intlayer @intlayer/sync-json-plugin
+pnpm add @intlayer/use-intl intlayer
 pnpm intlayer init
 ```
 
 ```bash packageManager="yarn"
-yarn add @intlayer/use-intl intlayer @intlayer/sync-json-plugin
+yarn add @intlayer/use-intl intlayer
 yarn intlayer init
 ```
 
 ```bash packageManager="bun"
-bun add @intlayer/use-intl intlayer @intlayer/sync-json-plugin
+bun add @intlayer/use-intl intlayer
 bunx intlayer init
 ```
 
@@ -1017,10 +1017,9 @@ export default defineConfig({
 });
 ```
 
-تظل ملفات JSON الخاصة بك المصدر الوحيد للحقيقة بفضل [إضافة مزامنة JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/plugins/sync-json.md):
+تظل ملفات JSON مصدرًا للحقيقة بفضل [قواعد المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md):
 
 ```ts fileName="intlayer.config.ts"
-import { syncJSON } from "@intlayer/sync-json-plugin";
 import { type IntlayerConfig, Locales } from "intlayer";
 
 const config: IntlayerConfig = {
@@ -1033,18 +1032,18 @@ const config: IntlayerConfig = {
     importMode: "dynamic",
     format: "icu",
   },
-  plugins: [
-    syncJSON({
-      format: "icu",
-      source: ({ locale, key }) => `./messages/${locale}/${key}.json`,
-    }),
+  content: [
+    {
+      format: "next-intl",
+      content: ({ locale, key }) => `./messages/${locale}/${key}.json`,
+    },
   ],
 };
 
 export default config;
 ```
 
-- [إضافة مزامنة JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/plugins/sync-json.md)
+- [قواعد المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md)
 
 > يوفر هذا المحول أيضاً مسار انتقال سلساً وتدريجياً: بمجرد تشغيله، يمكنك نقل المكونات واحداً تلو الآخر إلى واجهة `useIntlayer` الأصلية. راجع [دليل Intlayer مع TanStack Start](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_tanstack.md).
 
@@ -1149,7 +1148,7 @@ export const getServerLocale = createServerFn().handler(() => {
 
 - **اختبار الترجمات المفقودة** في CI أو في اختبارات الوحدة. راجع [اختبار ترجماتك](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/testing.md).
 - **الترجمة بالذكاء الاصطناعي** باستخدام مفتاح API ومزود الخدمة الخاص بك: يقوم الأمر `npx intlayer fill` بترجمة المفاتيح المفقودة مع فهم سياق تطبيقك. راجع [الملء التلقائي](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/autoFill.md) و[واجهة سطر الأوامر CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/index.md).
-- **الحفاظ على ملفات JSON** كمصدر وحيد للحقيقة باستخدام [إضافة مزامنة JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/plugins/sync-json.md).
+- **احتفظ بملفات JSON** كمصدر للحقيقة عبر [قواعد المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md).
 - **تحرير المحتوى بصرياً** باستخدام [المحرر المرئي](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md) و[نظام إدارة المحتوى CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_CMS.md)، مما يتيح لغير المطورين تحديث الترجمات بسهولة.
 - **تزويد وكيل الذكاء الاصطناعي الخاص بك بالسياق** عبر [خادم MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/mcp_server.md) و[مهارات الوكيل (Agent Skills)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/agent_skills.md).
 - **فحص موقعك المنشور** للتأكد من عدم وجود وسوم `hreflang` مفقودة أو روابط أساسية خاطئة أو تسريبات لغوية عبر [أمر الفحص scan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/scan.md).

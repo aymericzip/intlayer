@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 5
 title: "intlayer init: instalar Intlayer en tu proyecto"
 description: "Ejecuta intlayer init para añadir Intlayer a un proyecto existente: detecta tu framework o tu librería de i18n actual, instala los paquetes, escribe la configuración y conecta tu bundler."
@@ -15,6 +15,9 @@ slugs:
   - cli
   - init
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Escribir reglas de contenido en lugar de `compiler.output` y los plugins sync"
   - version: 9.12.1
     date: 2026-12-18
     changes: "Se añade init editor"
@@ -105,9 +108,9 @@ La configuración generada solo declara el inglés. Añade tus locales en `inter
 
 Si el proyecto ya usa una librería de i18n (i18next, react-i18next, next-intl, next-i18next, vue-i18n, `@nuxtjs/i18n`, react-intl, Lingui, svelte-i18n, ngx-translate, …), `init` conecta Intlayer detrás de ella:
 
-- instala el adaptador de compatibilidad `@intlayer/*` correspondiente y el plugin `syncJSON` (o `syncPO`)
+- instala el adaptador de compatibilidad `@intlayer/*` correspondiente
 - mueve la librería original a `devDependencies`, ya que el adaptador ocupa su lugar en el bundle
-- crea `intlayer.config.ts` con los locales encontrados y el plugin de sincronización apuntando a tus archivos de mensajes
+- crea `intlayer.config.ts` con los locales encontrados y una [regla de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/content_rules.md) que apunta a tus archivos de mensajes, como `{ format: 'next-intl' }`
 - añade el plugin del adaptador a `vite.config.ts`, `next.config.ts` o `nuxt.config.ts`
 - deja intactos tus rutas, providers y layouts
 
@@ -144,12 +147,12 @@ Las preguntas de routing y contenido se omiten cuando se detecta una librería d
   - `search-params`: `/about?locale=fr`
   - `none`: sin proxy ni segmento de locale, gestionas el locale tú mismo
 - `--content <layout>`: cómo declaras tu contenido:
-  - `multilingual`: `{fileName}.content.{ts,json}` junto al componente, todos los locales en un solo archivo (define `compiler.output`)
-  - `per-locale`: `{fileName}.{locale}.content.{ts,json}` junto al componente (define `compiler.output` y `dictionary.locale`)
-  - `centralized`: un catálogo `/locales/{locale}.{json,po}` por locale (añade el plugin `syncJSON` / `syncPO`)
-  - `namespaces`: catálogos `/locales/{locale}/{namespace}.{json,po}` (añade el plugin `syncJSON` / `syncPO`)
+  - `multilingual`: `{fileName}.content.{ts,json}` junto al componente, todos los locales en un archivo (por defecto para `ts`, una regla de contenido para `json`)
+  - `per-locale`: `{fileName}.{locale}.content.{ts,json}` junto al componente (añade una regla de contenido)
+  - `centralized`: un archivo `/locales/{locale}.{json,po}` por locale (añade una regla de contenido)
+  - `namespaces`: archivos `/locales/{locale}/{namespace}.{json,po}` (añade una regla de contenido)
 - `--content-format <format>`: con `--content`. `ts` o `json` para `multilingual` / `per-locale`, `json` o `po` para `centralized` / `namespaces`. Por defecto, el primero.
-- `--message-format <format>`: con `--content centralized` o `namespaces` en JSON. La sintaxis de los mensajes de los catálogos: `icu` (por defecto), `i18next`, `vue-i18n` o `intlayer`.
+- `--message-format <format>`: con `--content centralized` o `namespaces` en JSON. La sintaxis de mensajes de los archivos, escrita en el `format` de la regla: `icu` (por defecto), `i18next`, `vue-i18n` o `intlayer`.
 - `--no-gitignore`: no añadir `.intlayer` a `.gitignore`.
 - `--no-framework-setup`: solo instalar los paquetes.
 - `--no-eslint`: no activar las reglas de lint de Intlayer.

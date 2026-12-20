@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-20
-updatedAt: 2026-10-08
+updatedAt: 2026-12-19
 priority: 6
 title: "Storybook i18n - 翻译你的应用的完整指南"
 description: "在 Storybook 中配置 Intlayer：多语言故事装饰器和语言切换，使用与应用相同的类型化内容。"
@@ -18,6 +18,9 @@ slugs:
   - doc
   - storybook
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "使用内容规则取代 `contentDir` 和 `compiler.output`"
   - version: 8.9.0
     date: 2026-05-04
     changes: "更新 Solid useIntlayer API 用法以直接访问属性"
@@ -144,9 +147,8 @@ const config: IntlayerConfig = {
     ],
     defaultLocale: Locales.ENGLISH,
   },
-  content: {
-    contentDir: ["./src"], // 你的 *.content.ts 文件所在位置
-  },
+  // 可选：只在 ./src 下搜索 *.content.ts 文件
+  content: [{ content: "/src/**/*.content.*" }],
 };
 
 export default config;
@@ -297,9 +299,7 @@ const config: IntlayerConfig = {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  content: {
-    contentDir: ["./src"],
-  },
+  content: [{ content: "/src/**/*.content.*" }],
 };
 
 export default config;

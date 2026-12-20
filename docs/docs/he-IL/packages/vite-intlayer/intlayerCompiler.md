@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-11-03
+updatedAt: 2026-12-19
 priority: 5
 title: תיעוד תוסף Vite intlayerCompiler | vite-intlayer
 description: תוסף Vite המחלץ הצהרות תוכן מוטבעות של Intlayer מקובצי רכיבים וכותב אותן לקובצי מילון JSON בזמן בנייה וטרנספורמציה.
@@ -20,6 +20,12 @@ slugs:
   - vite-intlayer
   - intlayerCompiler
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "כתיבת התוכן שחולץ לאן שכללי התוכן מצביעים"
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "שימוש בכללי תוכן במקום `contentDir` ו-`compiler.output`"
   - version: 9.0.0
     date: 2026-06-25
     changes: "אוגד בתוך intlayer(); התחלת תיעוד"
@@ -30,7 +36,7 @@ author: aymericzip
 
 `intlayerCompiler` הוא תוסף Vite הסורק קובצי מקור של רכיבים לאיתור **הצהרות תוכן מוטבעות של Intlayer**, תוכן המוגדר ישירות בתוך רכיב ולא בקובץ `.content.ts` נפרד, וכותב אותן לקובצי JSON של מילונים במהלך שלב הטרנספורמציה (transform phase).
 
-> **החל מ-Intlayer גרסה 9** `intlayerCompiler` נכלל אוטומטית בתוך תוסף ה-[`intlayer()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/vite-intlayer/intlayer.md) הראשי כאשר גם `compiler.enabled` מוגדר כ-`true` וגם `compiler.output` מוגדר בתצורת ה-Intlayer שלך. עליך לרשום אותו בנפרד רק כאשר אתה מעוניין בשליטה מלאה על תצורה ייעודית של המהדר.
+> **מאז Intlayer v9**, `intlayerCompiler` נכלל אוטומטית בתוסף הראשי [`intlayer()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/vite-intlayer/intlayer.md) כש-`compiler.enabled` הוא `true` בתצורת Intlayer. צריך לרשום אותו בנפרד רק אם רוצים שליטה מלאה בהגדרות הייחודיות ל-compiler.
 
 - [`intlayer()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/vite-intlayer/intlayer.md)
 
@@ -46,7 +52,6 @@ import { defineConfig } from "intlayer";
 export default defineConfig({
   compiler: {
     enabled: true,
-    output: "./src/dictionaries", // היכן שנכתבים המילונים שחולצו
   },
 });
 ```
@@ -100,7 +105,7 @@ intlayerCompiler({
 עבור כל קובץ מקור התואם ל-`compiler.filesList`, תוסף המהדר:
 
 1. מעביר את תוכן הקובץ דרך `extractContent` מתוך `@intlayer/babel`.
-2. קורא ל-`onExtract` עבור כל הצהרה שנמצאה, אשר כותבת את מילון ה-JSON שנוצר אל `compiler.output`.
+2. קורא ל-`onExtract` עבור כל הצהרה שנמצאה, וכך כותב את התוכן לקובץ שנבחר על ידי [כללי התוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md) של הרכיב.
 3. מחזיר את קוד המקור המותמר כאשר ההצהרות המוטבעות מוחלפות בקריאות סטנדרטיות של `useIntlayer('key')` / `getIntlayer('key')`.
 
 סוגי קבצים נתמכים: `.ts`, `.tsx`, `.js`, `.jsx`, `.vue`, `.svelte`, `.astro`.

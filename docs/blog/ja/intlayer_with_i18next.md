@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-24
-updatedAt: 2026-12-16
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer で i18next の JSON 翻訳を自動化する"
 description: Intlayerとi18nextを使ってJavaScriptアプリケーションの国際化を強化するためにJSON翻訳を自動化する方法。
@@ -94,64 +94,62 @@ bunx intlayer init --interactive
 > このコマンドは環境を検出し、必要なパッケージをインストールします。例えば：
 
 ```bash packageManager="npm"
-npm install intlayer @intlayer/sync-json-plugin --save-dev
+npm install intlayer --save-dev
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer @intlayer/sync-json-plugin --save-dev
+pnpm add intlayer --save-dev
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer @intlayer/sync-json-plugin --dev
+yarn add intlayer --dev
 ```
 
 ```bash packageManager="bun"
-bun add intlayer @intlayer/sync-json-plugin --dev
+bun add intlayer --dev
 ```
 
 **パッケージの説明:**
 
 - **intlayer**: 国際化管理、コンテンツ宣言、およびビルドのためのコアライブラリ
-- **@intlayer/sync-json-plugin**: Intlayerのコンテンツ宣言をi18next互換のJSON形式にエクスポートするプラグイン
 
 </Step>
-<Step number={2} title="JSONをラップするためのIntlayerプラグインの実装">
+<Step number={2} title="Intlayer を JSON ファイルに向ける">
 
 サポートするロケールを定義するためのIntlayer設定ファイルを作成します：
 
-**i18next用のJSON辞書もエクスポートしたい場合は**、`syncJSON`プラグインを追加してください：
+i18next の JSON ファイルを[コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)で宣言します：
 
 ```typescript fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncJSON({
-      source: ({ key, locale }) => `./locales/${locale}/${key}.json`,
-    }),
+  content: [
+    {
+      content: ({ key, locale }) => `./locales/${locale}/${key}.json`,
+    },
   ],
 };
 
 export default config;
 ```
 
-`syncJSON` プラグインは JSON を自動的にラップします。コンテンツの構造を変更することなく、JSON ファイルの読み書きを行います。
+Intlayer はこれらの JSON ファイルを、構造を変えずにライブラリの形式で読み書きします。
 
 もし JSON と intlayer のコンテンツ宣言ファイル（`.content` ファイル）を共存させたい場合、Intlayer は以下のように処理します：
 
 1. JSON ファイルとコンテンツ宣言ファイルの両方を読み込み、intlayer の辞書に変換します。
-2. JSON とコンテンツ宣言ファイルの間に競合がある場合、Intlayer はすべての辞書をマージします。これはプラグインの優先度やコンテンツ宣言ファイルの優先度に依存し、すべて設定可能です。
+2. JSON とコンテンツ宣言ファイルの間に競合がある場合、Intlayer はルールとコンテンツ宣言ファイルの `priority` に従って、すべての辞書をマージします。
 
 CLI を使って JSON の翻訳を変更した場合や CMS を使った場合、Intlayer は新しい翻訳で JSON ファイルを更新します。
 
-`syncJSON`プラグインの詳細については、[syncJSONプラグインのドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/plugins/sync-json.md)を参照してください。
+[コンテンツルールのドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)を参照してください。
 
-- [syncJSONプラグインのドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/plugins/sync-json.md)
+- [コンテンツルールのドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)
 
 </Step>
 

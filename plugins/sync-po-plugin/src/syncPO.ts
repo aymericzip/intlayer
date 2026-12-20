@@ -1,17 +1,14 @@
-import { parseFilePathPattern } from '@intlayer/config/utils';
-import {
-  buildFilePathPatternContext,
-  createFileAdapter,
-  createSyncPlugin,
-} from '@intlayer/engine/syncPluginKit';
+import { createContentRulePlugin } from '@intlayer/engine/syncPluginKit';
 import type { DictionaryLocation } from '@intlayer/types/dictionary';
 import type { FilePathPattern } from '@intlayer/types/filePathPattern';
 import type { Plugin } from '@intlayer/types/plugin';
-import { poCodec } from './poFormat';
 
 // Re-exported for backward compatibility: these helpers used to live here.
-export { extractKeyAndLocaleFromPath } from '@intlayer/engine/syncPluginKit';
-export { parsePO, serializePO } from './poFormat';
+export {
+  extractKeyAndLocaleFromPath,
+  parsePO,
+  serializePO,
+} from '@intlayer/engine/syncPluginKit';
 
 export type SyncPOPluginOptions = {
   /**
@@ -57,30 +54,12 @@ export type SyncPOPluginOptions = {
 };
 
 /**
- * Two-way PO synchronization plugin: ingests gettext PO files as dictionaries
- * and writes the merged build output back to the same files.
+ * Reads gettext PO files as dictionaries, and writes what the other sources
+ * change back to them.
+ *
+ * @deprecated Use a rule of `content` in the configuration instead:
+ * `{ content: '/messages/{{locale}}/{{key}}.po' }`.
+ * Removed in v11.
  */
-export const syncPO = async (options: SyncPOPluginOptions): Promise<Plugin> => {
-  // Generate a unique default location based on the source pattern.
-  const patternMarker = await parseFilePathPattern(
-    options.source,
-    buildFilePathPatternContext('{{key}}', '{{locale}}')
-  );
-  const defaultLocation = `sync-po::${patternMarker}`;
-
-  return createSyncPlugin({
-    name: 'sync-po',
-    adapter: createFileAdapter({
-      source: options.source,
-      codec: poCodec,
-      discovery: 'strict',
-    }),
-    direction: 'both',
-    location: options.location ?? defaultLocation,
-    priority: options.priority ?? 0,
-    format: 'po',
-    // PO files are flat msgid → msgstr records; there is no namespace level
-    // to split on, regardless of the source pattern shape.
-    splitKeys: false,
-  });
-};
+export const syncPO = async (options: SyncPOPluginOptions): Promise<Plugin> =>
+  createContentRulePlugin({ ...options, name: 'sync-po', splitKeys: false });

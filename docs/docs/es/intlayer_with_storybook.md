@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 6
 title: "Storybook i18n - Guía completa para traducir tu aplicación"
 description: "Configura Intlayer en Storybook: decoradores de historias multilingües y cambio de locale, con el mismo contenido tipado que tu app."
@@ -18,6 +18,9 @@ slugs:
   - doc
   - storybook
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Usar reglas de contenido en lugar de `contentDir` y `compiler.output`"
   - version: 8.9.0
     date: 2026-05-04
     changes: "Actualizar el uso de la API useIntlayer de Solid para el acceso directo a las propiedades"
@@ -144,9 +147,8 @@ const config: IntlayerConfig = {
     ],
     defaultLocale: Locales.ENGLISH,
   },
-  content: {
-    contentDir: ["./src"], // donde viven tus archivos *.content.ts
-  },
+  // Opcional: buscar los archivos *.content.ts solo en ./src
+  content: [{ content: "/src/**/*.content.*" }],
 };
 
 export default config;
@@ -297,9 +299,7 @@ const config: IntlayerConfig = {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  content: {
-    contentDir: ["./src"],
-  },
+  content: [{ content: "/src/**/*.content.*" }],
 };
 
 export default config;

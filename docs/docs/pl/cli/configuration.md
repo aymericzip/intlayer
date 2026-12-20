@@ -18,6 +18,9 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-19
+    changes: "Konwersja `content`, `compiler`, `dictionary.fill` i pluginów sync na reguły treści w `configuration migrate` oraz dodanie `configuration explain`"
+  - version: 10.0.0
+    date: 2026-12-19
     changes: "Dodano polecenie `configuration migrate`"
 author: aymericzip
 ---
@@ -96,7 +99,16 @@ Poprzez przesłanie konfiguracji, Twój projekt jest w pełni zintegrowany z Int
 
 ## Migracja konfiguracji
 
-Polecenie `configuration migrate` przenosi klucze z v9 w pliku konfiguracyjnym na ich miejsce w v10: `editor` do `auth`, `cms` i `liveSync`. Edytuje plik w miejscu i zachowuje każdą wartość w zapisanej postaci, łącznie z odwołaniami do `process.env`. `npx intlayer upgrade` uruchamia je za Ciebie.
+Polecenie `configuration migrate` przenosi klucze v9 z pliku konfiguracyjnego na ich miejsce w v10. Edytuje plik na miejscu i zachowuje każdą wartość tak, jak została zapisana, łącznie z odwołaniami do `process.env` i komentarzami. Odczytuje pliki TypeScript, JavaScript i JSON (`.json`, `.jsonc`, `.json5`, `.intlayerrc`) i migruje też pliki workspace'ów w projekcie.
+
+Przy aktualizacji z v9 uruchom zamiast tego `npx intlayer@latest upgrade`: aktualizuje pakiety, a następnie wykonuje tę migrację.
+
+- Klucze `editor` trafiają do `auth`, `cms` i `liveSync`.
+- `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix` i `dictionary.fill` stają się [regułami treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/content_rules.md). `content.codeDir`, `excludedPath`, `watch` i `formatCommand` trafiają do `build`.
+- Pluginy `syncJSON`, `syncPO`, `loadJSON` i `loadPO` stają się regułami treści, ich importy są usuwane, a pakiety do odinstalowania są wypisywane. `format: 'icu'` staje się `next-intl`, `react-intl` lub `lingui`, gdy zainstalowany jest tylko jeden z nich.
+- To, czego nie da się przekonwertować, na przykład `contentDir` obliczany w czasie działania, pozostaje na miejscu i jest zgłaszane wraz z przyczyną.
+
+Konfiguracja bez `content` go nie dostaje: domyślnie odczytywane są wszystkie pliki `.content.*`. Ponowne uruchomienie polecenia niczego nie zmienia.
 
 ```bash packageManager="npm"
 npx intlayer configuration migrate
@@ -121,6 +133,45 @@ bun x intlayer configuration migrate
 
 ## Argumenty:
 
-- **`--file`**: Plik konfiguracyjny do migracji, względem katalogu bazowego, na przykład preset (domyślnie: `intlayer.config.*`).
-- **`--dry-run`**: Wyświetla klucze do przeniesienia bez zapisywania pliku.
+- **`--file`**: Plik konfiguracyjny do migracji, względem katalogu bazowego, na przykład preset (domyślnie: plik konfiguracyjny projektu i jego workspace'ów).
+- **`--dry-run`**: Wypisuje zmiany bez zapisywania pliku.
+- **`--base-dir`**: Określ katalog bazowy projektu.
+
+## Wyjaśnianie pliku
+
+Polecenie `configuration explain` pokazuje, która [reguła treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/content_rules.md) dotyczy komponentu lub pliku treści, które reguły zostały odrzucone i dlaczego oraz dokąd trafia jego treść. Reguły są wybierane według precyzji, a nie kolejności: użyj go, gdy dwie reguły się pokrywają.
+
+```bash packageManager="npm"
+npx intlayer configuration explain src/pages/home/Hero.tsx
+```
+
+```bash packageManager="yarn"
+yarn intlayer configuration explain src/pages/home/Hero.tsx
+```
+
+```bash packageManager="pnpm"
+pnpm intlayer configuration explain src/pages/home/Hero.tsx
+```
+
+```bash packageManager="bun"
+bun x intlayer configuration explain src/pages/home/Hero.tsx
+```
+
+```text
+src/pages/home/Hero.tsx (component)
+Rules:
+  ✓ content[1]: src/pages/home/**/*.tsx
+  - content[0]: src/**/*.tsx (mniej precyzyjna)
+  - reguła zapasowa: **/* (reguła zapasowa stosowana na końcu)
+Dictionary key: hero
+Content written to:
+  locales/en/home.json (en)
+  locales/fr/home.json (fr)
+```
+
+Dla pliku komunikatów wypisuje jego regułę, składnię komunikatów oraz to, czy każdy klucz najwyższego poziomu jest słownikiem.
+
+## Argumenty:
+
+- **`<file>`**: Komponent lub plik treści, względem katalogu bazowego.
 - **`--base-dir`**: Określ katalog bazowy projektu.

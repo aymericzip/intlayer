@@ -27,28 +27,27 @@ author: aymericzip
 
 ## אין צורך בהגירה מלאה כדי לבצע אוטומציה
 
-מבני ה-pipeline המפורטים להלן אינם תלויים בספרייה מסוימת, וכך גם כלי העבודה. אם ההודעות שלכם שמורות בקטלוגי JSON עבור i18next, next-intl, react-intl, vue-i18n או next-translate, [תוסף Sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-json.md) קורא וכותב קבצים אלה ישירות במקומם:
+דפוסי ה-pipeline שלהלן אינם תלויים בספרייה, וכך גם הכלים. אם ההודעות שלכם נמצאות בקטלוגי JSON עבור i18next, next-intl, react-intl, vue-i18n או next-translate, [כללי תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md) קוראים וכותבים את הקבצים האלה במקומם:
 
 ```ts fileName="intlayer.config.ts"
-import { syncJSON } from "@intlayer/sync-json-plugin";
-
 const config = {
-  plugins: [
-    syncJSON({
-      source: ({ key, locale }) => `./locales/${locale}/${key}.json`,
-      format: "i18next", // או "icu" עבור next-intl / react-intl
-    }),
+  content: [
+    {
+      content: ({ key, locale }) => `./locales/${locale}/${key}.json`,
+      // או "icu" עבור next-intl / react-intl
+      format: "i18next",
+    },
   ],
 };
 
 export default config;
 ```
 
-- [תוסף Sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-json.md)
+- [כללי תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md)
 
-האפליקציה שלכם ממשיכה לייבא את מה שהיא ייבאה תמיד. תהליכי ה-CI המפורטים להלן ממלאים את הקטלוגים הקיימים וחוסמים גרסאות במקרה הצורך, וה-diff שרואה סוקר הקוד ב-PR הוא שינוי בתוך `locales/fr/checkout.json`, ולא הגירה מורכבת של המערכת. קיים גם [תוסף Sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-po.md) עבור תהליכי עבודה עם gettext, ו-[מתאמי תאימות](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compat/index.md) אם תרצו שגם ה-API בזמן ריצה יישאר ללא שינוי.
+האפליקציה שלכם ממשיכה לייבא את מה שהיא מייבאת היום. משימות ה-CI שלהלן ממלאות ובודקות את הקטלוגים הקיימים, וה-diff שהסוקר רואה הוא שינוי ב-`locales/fr/checkout.json`, לא מיגרציה. [כללי תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md) תומכים גם בתהליכי עבודה של gettext, ו[מתאמי התאימות](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compat/index.md) שומרים גם על ה-runtime API ללא שינוי, אם תרצו.
 
-- [תוסף Sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-po.md)
+- [כללי תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md)
 - [מתאמי תאימות](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compat/index.md)
 
 ## הפרדה בין חסימה (Gate) לבין מילוי (Fill)

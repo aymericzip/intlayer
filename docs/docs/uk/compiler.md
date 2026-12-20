@@ -23,6 +23,9 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-19
+    changes: "Вибір місця для витягнутого контенту за допомогою правил контенту. `compiler.output`, `compiler.noMetadata` і `compiler.dictionaryKeyPrefix` замінено. Витягування працює без шляху виводу, а також у файли повідомлень next-intl, i18next, vue-i18n, react-intl або Lingui"
+  - version: 10.0.0
+    date: 2026-12-19
     changes: 'Витягування шаблонів Angular і Pug-шаблонів Vue, `translate="no"` пропускається, розбір файлів Flow, додано `intlayer extract --check`'
   - version: 9.11.0
     date: 2026-12-09
@@ -87,7 +90,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1230s
 
 ## Використання
 
-> Найшвидше підключити компілятор через `npx intlayer init --interactive`: коли команда запитає, як ви оголошуєте контент, оберіть варіант із файлами `.content` (багатомовний або за локалями), і вона сама задасть `compiler.output`. Див. [довідку до команди `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/init.md). У Next.js і Vite компілятор вмикається автоматично, щойно задано `compiler.enabled` і налаштовано шлях `compiler.output`.
+> Найшвидше підключити компілятор командою `npx intlayer init --interactive`: коли вона запитає, як ви оголошуєте контент, оберіть структуру, і вона запише відповідне правило контенту. Див. [довідку з команди `init`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/init.md). У Next.js і Vite компілятор вмикається, щойно задано `compiler.enabled`. Без правил витягнутий контент записується в `./{{fileName}}.content.ts` поруч із кожним компонентом.
 
 <Tabs>
  <Tab value='vite'>
@@ -104,7 +107,7 @@ npm install vite-intlayer
 
 #### Налаштування
 
-Оновіть ваш `vite.config.ts`, щоб включити плагін `intlayerCompiler`:
+Плагін `intlayer()` уже містить компілятор. Він активується, щойно в `intlayer.config.ts` задано `compiler.enabled` (див. [Власна конфігурація](#користувацька-конфігурація) нижче):
 
 ```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
@@ -204,12 +207,28 @@ module.exports = {
 
 ### Користувацька конфігурація
 
-Щоб налаштувати поведінку компілятора, ви можете оновити файл `intlayer.config.ts` у корені вашого проєкту.
+Щоб налаштувати поведінку компілятора, змініть файл `intlayer.config.ts` у корені проєкту. Куди потрапляє контент кожного компонента, його ключ словника та цільовий формат задаються [правилами контенту](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/content_rules.md). Запустіть `npx intlayer config explain <component>`, щоб побачити правило, застосоване до компонента.
 
-````ts fileName="intlayer.config.ts"
+```ts fileName="intlayer.config.ts"
 import { type IntlayerConfig, Locales } from "intlayer";
 
 const config: IntlayerConfig = {
+  /**
+   * Куди записується витягнутий контент: перемагає найточніший glob `code`.
+   * Без правила: `./{{fileName}}.content.ts` поруч із кожним компонентом.
+   */
+  content: [
+    {
+      code: "src/**/*.tsx",
+      content: ({ fileName }) => `./${fileName}.content.ts`,
+    },
+    {
+      // Сторінки потрапляють у файли повідомлень next-intl, один ключ на компонент
+      code: "src/app/**/*.tsx",
+      format: "next-intl",
+    },
+  ],
+
   compiler: {
     /**
      * Вказує, чи має бути увімкнено компілятор.
@@ -218,62 +237,10 @@ const config: IntlayerConfig = {
     enabled: true,
 
     /**
-     * Визначає шлях до вихідних файлів. Замінює `outputDir`.
-     *
-     * - Шляхи, що починаються з `./`, розв'язуються відносно каталогу компонента.
-     * - Шляхи, що починаються з `/`, розв'язуються відносно кореня проєкту (`baseDir`).
-     *
-     * - Включення змінної `{{locale}}` у шлях дозволить генерувати словники, розділені за локалями.
-     *
-     * Приклади:
-     * ```ts
-     * {
-     *   // Створює багатомовні файли .content.ts поруч із компонентом
-     *   output: ({ fileName, extension }) => `./${fileName}${extension}`,
-     *
-     *   // output: './{{fileName}}{{extension}}', // Еквівалент з використанням рядкового шаблону
-     * }
-     * ```
-     *
-     * ```ts
-     * {
-     *   // Створює централізовані JSON-файли за локалями в корені проєкту
-     *   output: ({ key, locale }) => `/locales/${locale}/${key}.content.json`,
-     *
-     *   // output: '/locales/{{locale}}/{{key}}.content.json', // Еквівалент з використанням рядкового шаблону
-     * }
-     * ```
-     *
-     * Список змінних:
-     *   - `fileName`: Назва файлу.
-     *   - `key`: Ключ контенту.
-     *   - `locale`: Локаль контенту.
-     *   - `extension`: Розширення файлу.
-     *   - `componentFileName`: Назва файлу компонента.
-     *   - `componentExtension`: Розширення файлу компонента.
-     *   - `format`: Формат словника.
-     *   - `componentFormat`: Формат словника компонента.
-     *   - `componentDirPath`: Шлях до каталогу компонента.
-     */
-    output: ({ fileName, extension }) => `./${fileName}${extension}`,
-
-    /**
      * Вказує, чи мають компоненти зберігатися після трансформації.
      * Таким чином компілятор можна запустити лише один раз для трансформації додатка, а потім видалити.
      */
     saveComponents: false,
-
-    /**
-     * Вставляє лише контент у згенерований файл. Корисно для виводу JSON для i18next або ICU MessageFormat для кожної локалі.
-     *
-     * - `output: ({ locale, key }) => `./locale/${locale}/${key}.json`,`
-     */
-    noMetadata: false,
-
-    /**
-     * Префікс ключа словника
-     */
-    dictionaryKeyPrefix: "", // Додає необов'язковий префікс для витягнутих ключів словника
 
     /**
      * Атрибути, що витягуються з кожного елемента, на додачу до вбудованих
@@ -295,7 +262,7 @@ const config: IntlayerConfig = {
 };
 
 export default config;
-````
+```
 
 ### Довідник з конфігурації компілятора
 
@@ -305,51 +272,6 @@ export default config;
   - _Тип_: `boolean | 'build-only'`
   - _Типово_: `true`
   - _Опис_: Вказує, чи має бути увімкнено компілятор.
-
-- **dictionaryKeyPrefix**:
-  - _Тип_: `string`
-  - _Типово_: `''`
-  - _Опис_: Префікс для витягнутих ключів словника.
-
-- **transformPattern**:
-  - _Тип_: `string | string[]`
-  - _Типово_: `['**/*.{js,ts,mjs,cjs,jsx,tsx,vue,svelte}', '!**/node_modules/**']`
-  - _Опис_: (Застаріло: використовуйте `build.traversePattern`) Шаблони для обходу коду для оптимізації.
-
-- **excludePattern**:
-  - _Тип_: `string | string[]`
-  - _Типово_: `['**/node_modules/**']`
-  - _Опис_: (Застаріло: використовуйте `build.traversePattern`) Шаблони для виключення з оптимізації.
-
-- **output**:
-  - _Тип_: `FilePathPattern`
-  - _Типово_: `({ key }) => 'compiler/${key}.content.json'`
-  - _Опис_: Визначає шлях до вихідних файлів. Замінює `outputDir`. Обробляє динамічні змінні, такі як `{{locale}}`, `{{key}}`, `{{fileName}}`, `{{extension}}`, `{{format}}`, `{{dirPath}}`, `{{componentFileName}}`, `{{componentExtension}}` та `{{componentFormat}}`. Можна встановити як рядок у форматі `'my/{{var}}/path'` або як функцію.
-  - _Примітка_: Шляхи `./**/*` розв'язуються відносно компонента. Шляхи `/**/*` розв'язуються відносно `baseDir` Intlayer.
-  - _Примітка_: Якщо локаль визначена в шляху, словники будуть генеруватися для кожної локалі.
-  - _Приклад_: `output: ({ locale, key }) => 'compiler/${locale}/${key}.json'`
-
-- **noMetadata**:
-  - _Тип_: `boolean`
-  - _Типово_: `false`
-  - _Опис_: Вказує, чи мають метадані зберігатися у файлі. Якщо true, компілятор не зберігатиме метадані словників (ключ, оболонка вмісту). Корисно для виводу JSON для i18next або ICU MessageFormat для кожної локалі.
-  - _Примітка_: Корисно при використанні з плагіном `loadJSON`.
-  - _Приклад_:
-    Якщо `true`:
-    ```json
-    {
-      "key": "value"
-    }
-    ```
-    Якщо `false`:
-    ```json
-    {
-      "key": "value",
-      "content": {
-        "key": "value"
-      }
-    }
-    ```
 
 - **saveComponents**:
   - _Тип_: `boolean`

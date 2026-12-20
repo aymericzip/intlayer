@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-10
-updatedAt: 2026-09-27
+updatedAt: 2026-12-20
 priority: 6
 title: "Plugin Sync PO : fichiers Gettext avec Intlayer"
 description: Synchronisez les dictionnaires Intlayer avec les fichiers Gettext PO. Conservez votre i18n existante tout en utilisant Intlayer pour gérer, traduire et tester vos messages.
@@ -16,6 +16,9 @@ slugs:
   - sync-po
 youtubeVideo: https://www.youtube.com/watch?v=MpGMxniDHNg
 history:
+  - version: 10.0.0
+    date: 2026-12-20
+    changes: "Déprécier le plugin au profit des règles de contenu"
   - version: 8.9.4
     date: 2026-05-10
     changes: "Documentation initiale du plugin Sync PO"
@@ -23,6 +26,20 @@ author: aymericzip
 ---
 
 # Sync PO (ponts i18n) - Sync PO avec support ICU / i18next
+
+> **Déprécié en v10, supprimé en v11.** Déclarez plutôt vos fichiers PO avec une [règle de contenu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/content_rules.md) : pas de package en plus, les mêmes fichiers. `npx intlayer config migrate` convertit vos plugins.
+>
+> ```ts
+> // v9
+> plugins: [syncPO({ source: ({ locale }) => `./locales/${locale}.po` })],
+>
+> // v10
+> content: { content: ({ locale }) => `/locales/${locale}.po` }, // format: "lingui" pour un projet Lingui
+> ```
+>
+> `loadPO` devient une règle avec `readOnly: true`, et l'option `location` devient `name`.
+>
+> Le plugin continue de fonctionner en v10 comme décrit ci-dessous, avec un avertissement. Gardez-le pour l'instant si votre application lit elle-même les fichiers PO et a besoin des clés déclarées uniquement dans des fichiers `.content` : une règle de contenu ne les copie pas.
 
 Utilisez Intlayer comme un complément à votre stack i18n existante. Ce plugin maintient vos messages Gettext PO synchronisés avec les dictionnaires Intlayer afin que vous puissiez :
 

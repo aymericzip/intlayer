@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-09-02
+updatedAt: 2026-12-19
 priority: 8
 title: "Comment tester les traductions sans écrire de tests fragiles"
 description: Ce qui vaut la peine d'être testé dans une application i18n et ce qui ne l'est pas. Tests de rendu avec provider, pseudolocalisation, couverture RTL et pluriels, et le piège des snapshots.
@@ -29,9 +29,9 @@ La plupart des suites de tests i18n échouent de deux manières. Soit elles vér
 
 Chaque pattern ci-dessous fonctionne sur n'importe quelle stack i18n. Remplacez le provider par `I18nextProvider`, `NextIntlClientProvider` ou `IntlProvider` et les tests restent identiques, car ils valident la sortie rendue plutôt qu'une API spécifique.
 
-L'outillage de couverture s'adapte également : avec le [plugin Sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/plugins/sync-json.md) branché sur vos catalogues existants, ou un [adaptateur de compatibilité](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/compat/index.md) créant un alias sur vos imports actuels, la vérification de couverture s'exécute sur le JSON déjà en place.
+L'outillage de couverture se transpose aussi : avec les [règles de contenu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/content_rules.md) pointées vers vos catalogues existants, ou un [adaptateur de compatibilité](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/compat/index.md) qui crée un alias de vos imports actuels, l'assertion de couverture s'exécute sur le JSON que vous avez déjà.
 
-- [plugin Sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/plugins/sync-json.md)
+- [Règles de contenu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/content_rules.md)
 - [adaptateur de compatibilité](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/compat/index.md)
 
 ## Déterminer ce que vous testez réellement

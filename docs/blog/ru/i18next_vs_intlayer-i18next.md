@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-10-08
+updatedAt: 2026-12-19
 priority: 8
 title: "i18next vs @intlayer/i18next: Тот же API, другой бандл"
 description: "Приложение React или Next.js сохраняет вызовы i18next, которые обслуживают адаптеры @intlayer/i18next. Измерены JavaScript на страницу, размер компонентов и утечки."
@@ -48,7 +48,7 @@ author: aymericzip
 Адаптеры сохраняют API и заменяют глобальный экземпляр:
 
 1. **Алиасы импорта.** Функция `createNextI18nPlugin()` из `@intlayer/next-i18next/plugin` (или `withI18next`) оборачивает `withIntlayer` и добавляет алиасы Webpack / Turbopack, благодаря чему `next-i18next`, `react-i18next` и `i18next` разрешаются в соответствующие пакеты `@intlayer/*`. В Vite `reactI18nextVitePlugin()` из `@intlayer/react-i18next/plugin` выполняет ту же задачу. Ни один импорт не переименовывается.
-2. **JSON как единственный источник истины.** Плагин `syncJSON` считывает существующие файлы `locales/{lng}/{ns}.json` с параметром `format: "i18next"` (поэтому `{{name}}`, вложенность `$t()`, суффиксы `_one` / `_other` и контекстные суффиксы разбираются корректно) и записывает переводы обратно, когда CLI или CMS обновляют их.
+2. **JSON как источник истины.** Правило контента читает существующие `locales/{lng}/{ns}.json` с `format: "i18next"` (поэтому `{{name}}`, вложенность `$t()`, `_one` / `_other` и суффиксы контекста разбираются корректно) и записывает переводы обратно, когда их обновляет CLI или CMS.
 3. **Связывание на месте вызова.** Этап оптимизации Intlayer переписывает `useTranslation("about")` в вызов, который напрямую получает словарь `about` в активной локали. Компонент больше не обращается к глобальному хранилищу.
 
 ```tsx fileName="components/About.tsx"
@@ -198,11 +198,11 @@ style="border:none;"
 
 ![Theoretical content leakage by architecture](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
 
-**В случае `@intlayer/next-i18next`** связывание идет напрямую со словарем. Плагин `syncJSON` превращает каждый файл пространства имен в словарь; оптимизатор передает компоненту только запрошенный словарь в виде импорта, который сборщик может отследить и разделить по страницам и локалям.
+**С `@intlayer/next-i18next`** binding это словарь. Правило контента превращает каждый файл namespace в словарь; этап оптимизации передаёт компоненту словарь, который тот называет, в виде import, который bundler может отследить и разбить по страницам и локалям.
 
 ```bash
 .
-├── intlayer.config.ts                # syncJSON({ format: "i18next", source: ... })
+├── intlayer.config.ts                # content: { format: "i18next" }
 ├── public/locales
 │   ├── en/translation.json           # без изменений, по-прежнему источник истины
 │   └── fr/translation.json
@@ -235,14 +235,13 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-Команда распознает `i18next` / `react-i18next` / `next-i18next`, установит `intlayer`, пакет фреймворка (`next-intlayer` или `react-intlayer`), соответствующий адаптер `@intlayer/*` и `@intlayer/sync-json-plugin`, а также сгенерирует `intlayer.config.ts`. Оставьте исходные библиотеки установленными: они выступают peer dependencies и предоставляют типы.
+Команда обнаруживает `i18next` / `react-i18next` / `next-i18next`, устанавливает `intlayer`, пакет фреймворка (`next-intlayer` или `react-intlayer`) и соответствующий адаптер `@intlayer/*`, а также предварительно заполняет `intlayer.config.ts`. Оставьте исходные пакеты установленными: это peer dependencies, и они предоставляют типы.
 
 </Step>
 <Step number={2} title="Настройка путей к файлам локалей">
 
 ```ts fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
@@ -253,14 +252,13 @@ const config: IntlayerConfig = {
     importMode: "dynamic",
     format: "i18next",
   },
-  plugins: [
-    syncJSON({
+  content: [
+    {
       // диалект i18next: {{name}}, $t(key), key_one / key_other, key_male
       format: "i18next",
       // Один файл на пространство имен: `useTranslation("about")` → about.json
-      source: ({ locale, key }) => `./public/locales/${locale}/${key}.json`,
-      location: "public/locales",
-    }),
+      content: ({ locale, key }) => `./public/locales/${locale}/${key}.json`,
+    },
   ],
 };
 
@@ -436,7 +434,7 @@ export default defineConfig({
 
 <Question title="Что если я использую один файл translation.json для каждой локали?">
 
-Установите `splitKeys: false` в плагине `syncJSON`. Весь файл останется одним словарем, и обычный вызов `useTranslation()` продолжит разрешаться относительно него.
+Укажите `splitKeys: false` в правиле контента. Весь файл остаётся одним словарём, и `useTranslation()` без аргументов продолжает разрешаться по нему.
 
 </Question>
 
@@ -448,7 +446,7 @@ export default defineConfig({
 
 <Question title="Могут ли переводчики продолжать работать так, как они привыкли?">
 
-Да. `locales/{lng}/{ns}.json` остается источником истины: `syncJSON` считывает его с диалектом i18next и записывает переводы обратно при обновлении через CLI или CMS.
+Да. `locales/{lng}/{ns}.json` остаётся источником истины: правило контента читает его в диалекте i18next и записывает переводы обратно, когда их обновляет CLI или CMS.
 
 </Question>
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-20
-updatedAt: 2026-12-12
+updatedAt: 2026-12-19
 priority: 9
 title: "SvelteKit i18n - Vollständiger Leitfaden zur Übersetzung Ihrer App"
 description: "Intlayer in SvelteKit einrichten: Locale-Routing mit Hooks, übersetzte Inhalte in load-Funktionen und Komponenten, hreflang und Sitemap."
@@ -18,6 +18,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-sveltekit-template
 applicationShowcase: https://intlayer-sveltekit-template.vercel.app
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Inhaltsregeln statt `contentDir` und `compiler.output` verwenden"
   - version: 9.12.0
     date: 2026-12-11
     changes: "`localize` für lokalisierte Links und Navigation verwenden"
@@ -775,19 +778,9 @@ const config: IntlayerConfig = {
     enabled: true,
 
     /**
-     * Definiert den Pfad der Ausgabedateien
-     */
-    output: ({ fileName, extension }) => `./${fileName}${extension}`,
-
-    /**
      * Gibt an, ob die Komponenten nach der Transformation gespeichert werden sollen. Auf diese Weise kann der Compiler nur einmal ausgeführt werden, um die App zu transformieren, und dann entfernt werden.
      */
     saveComponents: false,
-
-    /**
-     * Präfix für Wörterbuchschlüssel
-     */
-    dictionaryKeyPrefix: "",
   },
 };
 

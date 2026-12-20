@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-20
 priority: 6
 title: "Plugin Sync JSON: mantenha seus arquivos JSON de i18n"
 description: "Sincronize os dicionários do Intlayer com seus JSON do i18next, next-intl, react-intl ou vue-i18n, e gerencie, traduza e teste-os com o Intlayer."
@@ -25,6 +25,9 @@ slugs:
   - sync-json
 youtubeVideo: https://www.youtube.com/watch?v=MpGMxniDHNg
 history:
+  - version: 10.0.0
+    date: 2026-12-20
+    changes: "Tornar o plugin obsoleto em favor das regras de conteúdo"
   - version: 9.0.0
     date: 2026-06-21
     changes: "Adiciona a opção splitKeys (um dicionário por chave de namespace de nível superior) para layouts de arquivo único next-intl / react-intl"
@@ -38,6 +41,20 @@ author: aymericzip
 ---
 
 # Sync JSON (pontes i18n) - Sync JSON com suporte ICU / i18next
+
+> **Obsoleto na v10, removido na v11.** Declare seus arquivos JSON com uma [regra de conteúdo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/content_rules.md): sem pacote extra, os mesmos arquivos. `npx intlayer config migrate` converte seus plugins.
+>
+> ```ts
+> // v9
+> plugins: [syncJSON({ format: "i18next", source: ({ locale, key }) => `./locales/${locale}/${key}.json` })],
+>
+> // v10
+> content: { format: "i18next", content: ({ locale, key }) => `/locales/${locale}/${key}.json` },
+> ```
+>
+> `loadJSON` vira uma regra com `readOnly: true`, e a opção `location` vira `name`.
+>
+> O plugin continua funcionando na v10 como descrito abaixo, com um aviso. Mantenha-o por enquanto se sua aplicação lê os arquivos JSON por conta própria e precisa das chaves declaradas apenas em arquivos `.content`: uma regra de conteúdo não as copia.
 
 <iframe title="Como manter suas traduções JSON sincronizadas com Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 

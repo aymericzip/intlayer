@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-12
-updatedAt: 2026-12-16
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer 작동 방식: 아키텍처 개요"
 description: Intlayer가 내부적으로 어떻게 작동하는지 알아보세요. Intlayer를 강력하게 만드는 아키텍처와 구성 요소를 이해하십시오.
@@ -15,6 +15,9 @@ slugs:
   - concept
   - how-works-intlayer
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "메시지 파일은 콘텐츠 규칙으로 읽고, sync 플러그인은 지원 중단"
   - version: 9.11.0
     date: 2026-12-12
     changes: "지원 중단된 `getIntlayerAsync` 대신 `await getIntlayer` 사용"
@@ -500,18 +503,7 @@ Express를 기반으로 한 서버는 시각적 편집기 요청을 수신하고
 
 플러그인은 설정 파일의 `plugins` 필드에 추가합니다.
 
-<Tabs group="plugins">
-  <Tab label="@intlayer/sync-json-plugin" value="sync-json-plugin">
-
-`@intlayer/sync-json-plugin` 패키지는 JSON 번역 파일을 Intlayer 사전과 동기화합니다. [sync JSON 플러그인](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/plugins/sync-json.md)을 참고하세요.
-
-  </Tab>
-  <Tab label="@intlayer/sync-po-plugin" value="sync-po-plugin">
-
-`@intlayer/sync-po-plugin` 패키지는 gettext `.po` 파일에 대해 같은 작업을 합니다. [sync PO 플러그인](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/plugins/sync-po.md)을 참고하세요.
-
-  </Tab>
-</Tabs>
+플러그인은 딕셔너리 build에 연결됩니다. JSON이나 PO 메시지 파일(next-intl, i18next, vue-i18n, react-intl, Lingui)을 읽는 데 더 이상 플러그인이 필요 없습니다: [콘텐츠 규칙](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)으로 선언하세요. `@intlayer/sync-json-plugin`과 `@intlayer/sync-po-plugin` 패키지는 v10에서 지원 중단되었습니다.
 
 ## 스마트 문서와 채팅하기
 

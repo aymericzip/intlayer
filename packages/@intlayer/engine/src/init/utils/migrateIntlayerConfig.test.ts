@@ -108,6 +108,39 @@ describe('migrateIntlayerConfig', () => {
     );
   });
 
+  it.each([
+    'export default config as unknown as IntlayerConfig;',
+    'export default defineConfig(config);',
+    'export default defineConfig(config satisfies IntlayerConfig);',
+    'module.exports = config;',
+  ])('follows the configuration exported by `%s`', (exportStatement) => {
+    const { content, movedKeys } = migrateIntlayerConfig(
+      `export const config = { editor: { clientId: 'id' } };\n\n${exportStatement}\n`,
+      'ts'
+    );
+
+    expect(movedKeys).toEqual([
+      { from: 'editor.clientId', to: 'auth.clientId' },
+    ]);
+    expect(content).toContain('auth:');
+    expect(content).toContain(exportStatement);
+  });
+
+  it('reports a file whose configuration is not found', () => {
+    const { movedKeys, skippedKeys } = migrateIntlayerConfig(
+      `import { createConfig } from './createConfig';\n\nexport default createConfig();\n`,
+      'ts'
+    );
+
+    expect(movedKeys).toEqual([]);
+    expect(skippedKeys).toEqual([
+      {
+        path: 'The configuration',
+        reason: expect.stringContaining('does not export an object literal'),
+      },
+    ]);
+  });
+
   it('keeps the blank lines written in the source', () => {
     const { content } = migrateIntlayerConfig(
       `export default {
@@ -250,6 +283,8 @@ export default { editor: { liveSyncURL } };
       content: v10Config,
       movedKeys: [],
       skippedKeys: [],
+      notes: [],
+      removedPackages: [],
     });
   });
 });

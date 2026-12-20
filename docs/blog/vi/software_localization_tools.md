@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-10
-updatedAt: 2026-12-10
+updatedAt: 2026-12-19
 priority: 8
 title: "Công cụ bản địa hóa phần mềm cho ứng dụng JavaScript (2027)"
 description: "Những công cụ bản địa hóa mà một ứng dụng JavaScript cần: thư viện i18n, trích xuất string, dịch AI hoặc dịch máy, TMS hoặc CMS, kiểm tra CI và kiểm tra SEO."
@@ -136,7 +136,7 @@ Cho một đội đã có thư viện và một TMS do bộ phận marketing s�
 Cách này giảm hóa đơn theo từ cho các string của ứng dụng mà không phải viết lại.
 
 - [adapter tương thích](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/compat/index.md)
-- [plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/plugins/sync-json.md)
+- [Content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md)
 
   </Tab>
 

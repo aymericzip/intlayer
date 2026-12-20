@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-12
+updatedAt: 2026-12-19
 priority: 10
 title: "Vite + React i18n - 앱을 번역하는 완전 가이드"
 description: "Vite와 React 앱에 Intlayer 설정: 컴포넌트별 타입 콘텐츠, 언어 전환기, 현지화된 라우트, 로케일별 번들."
@@ -20,6 +20,9 @@ applicationTemplate: https://github.com/aymericzip/intlayer-vite-react-template
 applicationShowcase: https://intlayer-vite-react-template.vercel.app
 youtubeVideo: https://www.youtube.com/watch?v=dS9L7uJeak4
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "`contentDir`과 `compiler.output` 대신 콘텐츠 규칙 사용"
   - version: 9.12.0
     date: 2026-12-11
     changes: "현지화된 링크와 내비게이션에 `localize` 사용"
@@ -401,7 +404,7 @@ export default appContent;
 }
 ```
 
-> 콘텐츠 선언은 `contentDir` 디렉토리(기본값: `./src`)에 포함되는 한 애플리케이션의 어느 곳에든 정의할 수 있습니다. 그리고 콘텐츠 선언 파일 확장자(기본값: `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}`)와 일치해야 합니다.
+> 콘텐츠 선언은 애플리케이션 어디에서나 정의할 수 있습니다: 프로젝트의 모든 `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` 파일을 읽습니다. 검색 위치를 제한하려면 [콘텐츠 규칙](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)을 사용하세요.
 
 > 자세한 내용은 [콘텐츠 선언 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/content_file.md)를 참조하세요.
 
@@ -864,19 +867,9 @@ const config: IntlayerConfig = {
     enabled: true,
 
     /**
-     * 출력 파일 경로를 정의합니다.
-     */
-    output: ({ fileName, extension }) => `./${fileName}${extension}`,
-
-    /**
      * 변환 후 컴포넌트를 저장할지 여부를 나타냅니다. 그렇게 하면 컴파일러를 한 번만 실행하여 앱을 변환한 다음 제거할 수 있습니다.
      */
     saveComponents: false,
-
-    /**
-     * 사전 키 접두사
-     */
-    dictionaryKeyPrefix: "",
   },
 };
 

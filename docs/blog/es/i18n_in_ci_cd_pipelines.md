@@ -27,28 +27,27 @@ La traducción manual no sobrevive al ritmo ágil de despliegues. Alguien añade
 
 ## No necesitas migrar para automatizar
 
-Los esquemas de pipeline descritos a continuación son independientes de la biblioteca utilizada, al igual que las herramientas. Si tus textos son catálogos JSON para i18next, next-intl, react-intl, vue-i18n o next-translate, el [plugin Sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/plugins/sync-json.md) lee y escribe esos archivos directamente en su lugar:
+Las formas de pipeline siguientes no dependen de ninguna librería, y las herramientas tampoco. Si tus mensajes son catálogos JSON para i18next, next-intl, react-intl, vue-i18n o next-translate, las [reglas de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/content_rules.md) leen y escriben esos archivos en su sitio:
 
 ```ts fileName="intlayer.config.ts"
-import { syncJSON } from "@intlayer/sync-json-plugin";
-
 const config = {
-  plugins: [
-    syncJSON({
-      source: ({ key, locale }) => `./locales/${locale}/${key}.json`,
-      format: "i18next", // o "icu" para next-intl / react-intl
-    }),
+  content: [
+    {
+      content: ({ key, locale }) => `./locales/${locale}/${key}.json`,
+      // o "icu" para next-intl / react-intl
+      format: "i18next",
+    },
   ],
 };
 
 export default config;
 ```
 
-- [plugin Sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/plugins/sync-json.md)
+- [Reglas de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/content_rules.md)
 
-Tu aplicación sigue importando lo mismo de siempre. Los procesos de CI completan y protegen tus catálogos existentes, y el diff que el revisor ve es una simple actualización en `locales/fr/checkout.json`, no una migración de arquitectura. Existe un [plugin Sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/plugins/sync-po.md) para flujos gettext, y [adaptadores de compatibilidad](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/compat/index.md) para mantener la API en tiempo de ejecución sin cambios.
+Tu aplicación sigue importando lo mismo. Los jobs de CI siguientes rellenan y controlan tus catálogos existentes, y el diff que ve el revisor es un cambio en `locales/fr/checkout.json`, no una migración. Las [reglas de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/content_rules.md) también cubren los flujos de trabajo con gettext, y los [adaptadores de compatibilidad](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/compat/index.md) mantienen intacta la API de runtime si lo necesitas.
 
-- [plugin Sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/plugins/sync-po.md)
+- [Reglas de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/content_rules.md)
 - [adaptadores de compatibilidad](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/compat/index.md)
 
 ## Separa el control de bloqueo (gate) del llenado (fill)

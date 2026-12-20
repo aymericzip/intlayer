@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-29
-updatedAt: 2026-10-08
+updatedAt: 2026-12-19
 priority: 9
 title: "htmx i18n - 完整的应用翻译指南"
 description: "在 htmx 中使用 Intlayer：在服务器端渲染翻译后的 HTML 片段，按请求检测语言，无需 SPA 即可切换语言。"
@@ -17,6 +17,9 @@ slugs:
   - environment
   - htmx
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "使用内容规则取代 `contentDir` 和 `compiler.output`"
   - version: 9.4.1
     date: 2026-08-29
     changes: "Initial history"
@@ -221,7 +224,7 @@ const appContent = {
 export default appContent;
 ```
 
-> 内容声明可以存在于 `contentDir` 下的任何位置（默认为 `./src`）并匹配 `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}`。见 [内容声明文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md)。
+> 内容声明可以放在应用的任何位置：所有 `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` 文件都会被读取。参见[内容声明文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md)。
 
 - [内容声明文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md)
 

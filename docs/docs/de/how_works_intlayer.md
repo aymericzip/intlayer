@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-12
-updatedAt: 2026-12-16
+updatedAt: 2026-12-19
 priority: 8
 title: "Wie Intlayer funktioniert: Architektur"
 description: Erfahren Sie, wie Intlayer intern funktioniert. Verstehen Sie die Architektur und die Komponenten, die Intlayer leistungsstark machen.
@@ -15,6 +15,9 @@ slugs:
   - concept
   - how-works-intlayer
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Nachrichtendateien werden mit Inhaltsregeln gelesen, die Sync-Plugins sind veraltet"
   - version: 9.11.0
     date: 2026-12-12
     changes: "`await getIntlayer` statt des veralteten `getIntlayerAsync` verwenden"
@@ -500,18 +503,7 @@ Beinhaltet die `react-scripts-intlayer` Befehle und Plugins zur Integration von 
 
 Plugins werden im Feld `plugins` Ihrer Konfigurationsdatei hinzugefügt.
 
-<Tabs group="plugins">
-  <Tab label="@intlayer/sync-json-plugin" value="sync-json-plugin">
-
-Das `@intlayer/sync-json-plugin`-Paket hält Ihre JSON-Übersetzungsdateien mit den Intlayer-Wörterbüchern synchron. Siehe das [Sync-JSON-Plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/plugins/sync-json.md).
-
-  </Tab>
-  <Tab label="@intlayer/sync-po-plugin" value="sync-po-plugin">
-
-Das `@intlayer/sync-po-plugin`-Paket macht dasselbe für gettext-`.po`-Dateien. Siehe das [Sync-PO-Plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/plugins/sync-po.md).
-
-  </Tab>
-</Tabs>
+Plugins greifen in den Build der Wörterbücher ein. Um JSON- oder PO-Nachrichtendateien (next-intl, i18next, vue-i18n, react-intl, Lingui) zu lesen, brauchen Sie kein Plugin mehr: Deklarieren Sie sie mit [Inhaltsregeln](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/content_rules.md). Die Pakete `@intlayer/sync-json-plugin` und `@intlayer/sync-po-plugin` sind in v10 veraltet.
 
 ## Chat mit unserer intelligenten Dokumentation
 

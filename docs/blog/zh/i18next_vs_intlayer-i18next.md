@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-10-08
+updatedAt: 2026-12-19
 priority: 8
 title: "i18next vs @intlayer/i18next：相同的 API，截然不同的 Bundle"
 description: "React 或 Next.js 应用保留 i18next 调用，由 @intlayer/i18next 适配器提供内容。测量每页 JavaScript、组件大小和内容泄漏。"
@@ -48,7 +48,7 @@ author: aymericzip
 适配器完整保留了 API，但彻底替换了底层的全局单例模式：
 
 1. **导入路径别名化。** `@intlayer/next-i18next/plugin` 中的 `createNextI18nPlugin()`（或 `withI18next`）包装了 `withIntlayer`，并注入 Webpack / Turbopack 别名，使 `next-i18next`、`react-i18next` 和 `i18next` 自动解析到对应的 `@intlayer/*` 模块。在 Vite 上，`@intlayer/react-i18next/plugin` 中的 `reactI18nextVitePlugin()` 执行相同的重定向。无需重命名代码中的任何 import 语句。
-2. **JSON 作为唯一真实数据源。** `syncJSON` 插件以 `format: "i18next"` 读取你现有的 `locales/{lng}/{ns}.json` 文件（确保 `{{name}}`、`$t()` 嵌套、`_one` / `_other` 与上下文后缀被正确解析），并在 CLI 或 CMS 更改文本时将翻译同步写回文件。
+2. **以 JSON 为唯一可信源。** 内容规则以 `format: "i18next"` 读取你现有的 `locales/{lng}/{ns}.json`（因此 `{{name}}`、`$t()` 嵌套、`_one` / `_other` 和上下文后缀都能被正确解析），并在 CLI 或 CMS 更新翻译时写回。
 3. **调用点精准绑定。** Intlayer 的编译优化通道会将 `useTranslation("about")` 重写为一个直接接收当前语言环境对应 `about` 字典的调用。组件彻底摆脱了对全局 Store 的依赖。
 
 ```tsx fileName="components/About.tsx"
@@ -198,11 +198,11 @@ style="border:none;"
 
 ![Theoretical content leakage by architecture](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
 
-**在 `@intlayer/next-i18next` 中**，组件直接与精简字典绑定。`syncJSON` 将每个命名空间文件解析并独立封装为字典；编译优化通道将组件精准重定向为对其声明字典的直接导入，这让打包工具能够像处理普通 JS 模块一样，按照页面和语言维度进行 Tree-shaking 与按需代码分割。
+**使用 `@intlayer/next-i18next` 时**，绑定就是字典。内容规则把每个 namespace 文件转成一个字典；优化步骤把组件指定的字典作为 bundler 可以追踪、并按页面和 locale 拆分的 import 交给组件。
 
 ```bash
 .
-├── intlayer.config.ts                # syncJSON({ format: "i18next", source: ... })
+├── intlayer.config.ts                # content: { format: "i18next" }
 ├── public/locales
 │   ├── en/translation.json           # 维持原样，继续作为团队真实数据源
 │   └── fr/translation.json
@@ -235,14 +235,13 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-该命令会自动检测项目中的 `i18next` / `react-i18next` / `next-i18next`，安装 `intlayer`、对应的框架包（`next-intlayer` 或 `react-intlayer`）、匹配的 `@intlayer/*` 适配器及 `@intlayer/sync-json-plugin`，并初始化 `intlayer.config.ts`。请保留原有依赖的安装状态：它们作为对等依赖（peer dependencies）并提供类型定义。
+该命令会检测 `i18next` / `react-i18next` / `next-i18next`，安装 `intlayer`、框架包（`next-intlayer` 或 `react-intlayer`）以及对应的 `@intlayer/*` 适配器，并预填 `intlayer.config.ts`。请保留原有的包：它们是 peer dependencies，并提供类型。
 
 </Step>
 <Step number={2} title="配置语言包文件源">
 
 ```ts fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
@@ -253,14 +252,13 @@ const config: IntlayerConfig = {
     importMode: "dynamic",
     format: "i18next",
   },
-  plugins: [
-    syncJSON({
+  content: [
+    {
       // i18next 方言：支持 {{name}}, $t(key), key_one / key_other, key_male
       format: "i18next",
       // 每个命名空间对应独立文件：`useTranslation("about")` → about.json
-      source: ({ locale, key }) => `./public/locales/${locale}/${key}.json`,
-      location: "public/locales",
-    }),
+      content: ({ locale, key }) => `./public/locales/${locale}/${key}.json`,
+    },
   ],
 };
 
@@ -436,7 +434,7 @@ export default defineConfig({
 
 <Question title="如果我每种语言只使用一个 translation.json 怎么办？">
 
-在 `syncJSON` 插件中设置 `splitKeys: false`。整个文件将保持为一个字典，普通的 `useTranslation()` 会继续针对其进行解析。
+在内容规则上设置 `splitKeys: false`。整个文件仍是一个字典，不带参数的 `useTranslation()` 也会继续从中解析。
 
 </Question>
 
@@ -448,7 +446,7 @@ export default defineConfig({
 
 <Question title="翻译人员是否能沿用目前的工作流程？">
 
-可以。`locales/{lng}/{ns}.json` 依然是唯一事实来源：`syncJSON` 以 i18next 方言读取它，并在 CLI 或 CMS 更新时将翻译写回。
+是的。`locales/{lng}/{ns}.json` 仍是唯一可信源：内容规则以 i18next 方言读取它，并在 CLI 或 CMS 更新翻译时写回。
 
 </Question>
 

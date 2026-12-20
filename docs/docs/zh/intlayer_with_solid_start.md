@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-06
-updatedAt: 2026-12-12
+updatedAt: 2026-12-19
 priority: 9
 title: "Solid Start i18n - 翻译你的应用的完整指南"
 description: "在 SolidStart 中配置 Intlayer：服务端渲染的语言路由、响应式翻译内容、hreflang 和多语言站点地图。"
@@ -20,6 +20,9 @@ slugs:
   - solid-start
 applicationTemplate: https://github.com/aymericzip/intlayer-solid-start-template
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "使用内容规则取代 `contentDir` 和 `compiler.output`"
   - version: 9.12.0
     date: 2026-12-11
     changes: "使用 `localize` 实现本地化链接和导航"
@@ -337,7 +340,7 @@ export default homeContent;
 
 > ⚠️ **SolidStart 特别注意点**：`src/routes` 下的每个 `.ts` / `.tsx` 文件都会成为一个路由，而 `.content.ts` 文件具有默认导出，因此它会被误识别为一个页面。请将**页面**的内容声明保留在 routes 目录之外（`src/contents/` 效果很好）。**组件**的内容可以保持就近维护 (Co-location)，因为文件系统路由器不会扫描 `src/components`。
 
-> 只要你的内容声明包含在 `contentDir` 目录（默认为 `./src`）中，并匹配内容声明文件扩展名（默认为 `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}`），就可以在应用程序的任何位置定义它们。
+> 你的内容声明可以定义在应用的任何位置：项目中所有 `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` 文件都会被读取。如需限制搜索范围，请使用[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)。
 >
 > 有关更多详细信息，请参阅[内容声明文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md)。
 
@@ -985,11 +988,6 @@ const config: IntlayerConfig = {
     enabled: true,
 
     /**
-     * 定义输出文件路径
-     */
-    output: ({ fileName, extension }) => `./${fileName}${extension}`,
-
-    /**
      * 指示在转换组件后是否应保存组件。
      *
      * - 如果为 `true`，编译器将在磁盘中重写组件文件。因此转换将是永久性的，编译器在下一次进程中将跳过该转换。通过这种方式，编译器可以转换应用，然后将其移除。
@@ -997,11 +995,6 @@ const config: IntlayerConfig = {
      * - 如果为 `false`，编译器将仅在构建输出的代码中注入 `useIntlayer()` 函数调用，并保持基础代码库完好。转换将仅在内存中完成。
      */
     saveComponents: false,
-
-    /**
-     * 字典键前缀
-     */
-    dictionaryKeyPrefix: "",
   },
 };
 

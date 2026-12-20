@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-09
+updatedAt: 2026-12-19
 priority: 7
 title: "הגירה מ-react-i18next ל-Intlayer"
 description: "הגרו אפליקציית React או Next.js מ-react-i18next ל-Intlayer שלב אחר שלב, החל ממתאמי התאימות כך ששום דבר לא יישבר."
@@ -19,6 +19,9 @@ slugs:
   - migration
   - react-i18next
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "קבצי הודעות נקראים באמצעות כלל תוכן במקום התוסף `syncJSON` / `syncPO`"
   - version: 9.0.0
     date: 2026-06-05
     changes: "אתחול היסטוריה"
@@ -118,9 +121,9 @@ bunx intlayer init --interactive
 
 היא מזהה את `react-i18next` ומחברת את Intlayer מאחוריה, בלי לשנות את הקומפוננטות שלכם:
 
-- מתקינה את Intlayer, את המתאמים `@intlayer/react-i18next` ו-`@intlayer/i18next` ואת הפלאגין `syncJSON`
+- מתקינה את Intlayer ואת המתאמים `@intlayer/react-i18next` ו-`@intlayer/i18next`
 - מעבירה את `react-i18next` ל-`devDependencies`, כי המתאם תופס את מקומה ב-bundle
-- יוצרת את `intlayer.config.ts` עם הפלאגין `syncJSON` שמצביע על קובצי ההודעות הקיימים שלכם
+- יוצרת את `intlayer.config.ts` עם [כלל תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md) שמצביע על קבצי ההודעות הקיימים שלכם
 - מוסיפה את פלאגין המתאם ל-`vite.config.ts` או ל-`next.config.ts`
 - לא נוגעת ב-routes, ב-providers וב-layouts שלכם
 
@@ -140,19 +143,19 @@ bunx intlayer init --interactive
 התקינו את חבילות הליבה של Intlayer ואת מתאמי התאימות:
 
 ```bash packageManager="npm"
-npm install intlayer react-intlayer @intlayer/react-i18next @intlayer/i18next @intlayer/sync-json-plugin
+npm install intlayer react-intlayer @intlayer/react-i18next @intlayer/i18next
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer react-intlayer @intlayer/react-i18next @intlayer/i18next @intlayer/sync-json-plugin
+pnpm add intlayer react-intlayer @intlayer/react-i18next @intlayer/i18next
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer react-intlayer @intlayer/react-i18next @intlayer/i18next @intlayer/sync-json-plugin
+yarn add intlayer react-intlayer @intlayer/react-i18next @intlayer/i18next
 ```
 
 ```bash packageManager="bun"
-bun add intlayer react-intlayer @intlayer/react-i18next @intlayer/i18next @intlayer/sync-json-plugin
+bun add intlayer react-intlayer @intlayer/react-i18next @intlayer/i18next
 ```
 
 > אתם יכולים להשאיר את `react-i18next` ו-`i18next` מותקנות, מתאמי התאימות משתמשים בהן כ-`devDependencies` / `peerDependencies` אופציונליות עבור טיפוסי TypeScript. אינכם צריכים לשנות תלויות ב-`package.json`.
@@ -160,11 +163,10 @@ bun add intlayer react-intlayer @intlayer/react-i18next @intlayer/i18next @intla
 </Step>
 <Step number={3} title="הגדרת Intlayer">
 
-הפקודה `intlayer init` יוצרת קובץ `intlayer.config.ts` התחלתי. עדכנו אותו כך שיתאים לשפות הקיימות שלכם והפנו את התוסף `syncJSON` לקובצי ההודעות שלכם:
+הפקודה `intlayer init` יוצרת קובץ `intlayer.config.ts` ראשוני. עדכנו אותו כך שיתאים לשפות הקיימות שלכם והפנו כלל תוכן לקבצי ההודעות:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
@@ -176,20 +178,20 @@ const config: IntlayerConfig = {
     ],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncJSON({
+  content: [
+    {
       // מתאים לתחביר ה-placeholders של react-i18next: {{name}}
       format: "i18next",
-      source: ({ locale }) => `./src/locales/${locale}.json`,
-      location: "src/locales",
-    }),
+      content: ({ locale }) => `./src/locales/${locale}.json`,
+      splitKeys: true,
+    },
   ],
 };
 
 export default config;
 ```
 
-> **`source`** ממפה שפה לנתיב קובץ ה-JSON שלה. **`location`** מורה למנגנון המעקב של Intlayer על איזו תיקייה להשגיח לצורך זיהוי שינויים. האפשרות `format: 'i18next'` מבטיחה שמשתנים כמו `{{name}}` ינותחו בצורה נכונה.
+> **`content`** ממפה שפה לנתיב של קובץ ה-JSON שלה משורש הפרויקט. Intlayer עוקב אחר הקבצים האלה בזמן הפיתוח. האפשרות `format: 'i18next'` מבטיחה שמצייני מקום כמו `{{name}}` יפוענחו נכון.
 
 </Step>
 <Step number={4} title="הוספת תוסף Intlayer ל-Bundler">
@@ -312,25 +314,24 @@ bun x intlayer fill
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncJSON({
-      format: "i18next",
-      source: ({ locale }) => `./src/locales/${locale}.json`,
-      location: "src/locales",
-    }),
-  ],
   ai: {
     apiKey: process.env.OPENAI_API_KEY,
     // provider: "openai",     // ברירת מחדל
     // model: "gpt-5.6-terra",   // ברירת מחדל
   },
+  content: [
+    {
+      format: "i18next",
+      content: ({ locale }) => `./src/locales/${locale}.json`,
+      splitKeys: true,
+    },
+  ],
 };
 
 export default config;
@@ -348,11 +349,11 @@ export default config;
 
 לאחר שמתאמי התאימות פועלים, ניתן להסיר את קוד ה-boilerplate הבא של `react-i18next` / `i18next`:
 
-| קובץ / דפוס                            | מדוע אין בו צורך יותר                                                                                                        |
-| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| קריאות `i18next.init()`                | ה-provider של Intlayer מאתחל הכל אוטומטית; אין שלב טעינה בזמן ריצה.                                                          |
-| `I18nextProvider` / `initReactI18next` | תוסף Intlayer מטפל בהזרקה ובאתחול מתחת למכסה המנוע.                                                                          |
-| חבילות שפה ב-JSON (`locales/*.json`)   | חבילות JSON נחוצות רק אם אתם עדיין משתמשים בתוסף `syncJSON`. לאחר שתהגרו לקובצי `.content.ts`, תוכלו למחוק את תיקיית ה-JSON. |
+| קובץ / דפוס                            | מדוע אין בו צורך יותר                                                                                            |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| קריאות `i18next.init()`                | ה-provider של Intlayer מאתחל הכל אוטומטית; אין שלב טעינה בזמן ריצה.                                              |
+| `I18nextProvider` / `initReactI18next` | תוסף Intlayer מטפל בהזרקה ובאתחול מתחת למכסה המנוע.                                                              |
+| חבילות שפה ב-JSON (`locales/*.json`)   | חבילות ה-JSON נחוצות רק כל עוד כלל התוכן קורא אותן. אחרי המעבר לקבצי `.content.ts`, אפשר למחוק את תיקיית ה-JSON. |
 
 כאשר תהיו מוכנים להתקדם עוד יותר, Intlayer **מגלה אוטומטית את כל קובצי `.content.ts` ו-`.content.json` בכל מקום בבסיס הקוד שלכם** (כברירת מחדל, בכל מקום בתוך `./src`). תוכלו למקם קובץ `my-component.content.ts` ישירות לצד `MyComponent.tsx` ו-Intlayer תזהה אותו בזמן ה-build ללא הגדרה נוספת, ללא ייבואים, ללא רישום וללא צורך בקובץ אינדקס מרכזי. הדבר הופך את המיקום המשותף של תרגומים עם דפים ורכיבים לחלק לחלוטין.
 

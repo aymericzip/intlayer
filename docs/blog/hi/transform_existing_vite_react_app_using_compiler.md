@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 8
 title: "मौजूदा Vite + React ऐप को बहुभाषी बनाएँ"
 description: "मौजूदा Vite और React ऐप को दोबारा लिखे बिना i18n जोड़ें: हार्डकोडेड टेक्स्ट अपने आप निकालें, AI से अनुवाद करें और बंडल छोटे रखें।"
@@ -353,7 +353,7 @@ Intlayer प्रति-कॉम्पोनेंट शब्दकोश �
 </Question>
 <Question title="क्या मैं कॉम्पोनेंट्स को दोबारा लिखे बिना react-i18next या react-intl से माइग्रेट कर सकता हूँ?">
 
-हाँ। Intlayer `react-i18next` और `react-intl` के लिए संगतता एडेप्टर प्रदान करता है, साथ ही मौजूदा JSON अनुवाद फ़ाइलों को सिंक्रनाइज़ करने के लिए प्लगइन्स (`sync-json`) भी देता है।
+हाँ। Intlayer `react-i18next` और `react-intl` के लिए compat adapters देता है, और ऐसे content rules जो आपकी मौजूदा JSON translation फ़ाइलें पढ़ते हैं।
 
 </Question>
 

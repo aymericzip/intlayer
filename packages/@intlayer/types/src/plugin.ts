@@ -1,4 +1,6 @@
 import type { IntlayerConfig } from './config';
+import type { ContentRule } from './contentRule';
+import type { DictionaryLocation } from './dictionary';
 import type { LocalesValues } from './module_augmentation';
 
 /**
@@ -39,6 +41,15 @@ export type Plugin = {
    * Name of the plugin
    */
   name: string;
+
+  /**
+   * Content rule the plugin stands for: its files are read and written like
+   * those of `content` in the configuration, and the hooks are not needed.
+   */
+  contentRule?: ContentRule & {
+    /** Location of the dictionaries. Default: `dictionary.location`. */
+    location?: DictionaryLocation;
+  };
 
   /**
    * Optional hook to load dictionaries from custom sources.

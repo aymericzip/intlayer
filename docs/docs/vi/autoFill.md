@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 8
 title: "Auto Fill: tự động dịch nội dung còn thiếu"
 description: "Dùng auto fill của Intlayer để tạo bản dịch còn thiếu từ locale nguồn và ghi vào đúng file nội dung."
@@ -17,6 +17,9 @@ slugs:
   - concept
   - auto-fill
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Thay `dictionary.fill` bằng `fill` của content rules. Các file thông điệp (next-intl, i18next…) cũng được điền"
   - version: 7.0.0
     date: 2025-10-23
     changes: "Đổi tên `autoFill` thành `fill` và cập nhật hành vi"
@@ -44,17 +47,17 @@ Lệnh `fill` bao gồm hai chế độ:
 - **Review**: Tự động điền **tất cả** nội dung cho mỗi locale và tạo cho một tệp cụ thể hoặc tệp khác nếu được chỉ định.
 
 Lệnh `fill` sẽ xử lý tất cả các tệp khai báo nội dung locale của bạn. Nói cách khác, nó sẽ không xử lý nội dung từ xa của bạn từ CMS. CMS bao gồm hệ thống quản lý bản dịch của riêng nó.
-Nếu bạn sử dụng các plugin như `@intlayer/sync-json-plugin`, Intlayer sẽ chuyển đổi các tệp JSON thành các tệp khai báo nội dung locale. Nói cách khác, chúng sẽ được xử lý bởi lệnh `fill`.
+Các file thông điệp được đọc qua [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md) (next-intl, i18next, vue-i18n, react-intl, Lingui…) cũng được điền, theo định dạng riêng của chúng.
 
 Các tệp được tạo mới bao gồm một hướng dẫn `filled` như siêu dữ liệu từ điển. Hướng dẫn này sẽ được Intlayer sử dụng để biết liệu tệp đã được điền tự động hay không, và bỏ qua tệp này khỏi việc dịch lại nếu có.
 
 Intlayer cũng sẽ xem xét hướng dẫn sau để điền tự động:
 
 - Từ `.content.{ts|js|json}` của bạn → hướng dẫn `fill`
-- Từ tệp cấu hình `.intlayer.config.ts` của bạn → hướng dẫn `dictionary.fill`
+- Từ file cấu hình `intlayer.config.ts` của bạn → `fill` của content rule cho file đó
 - Sẽ được đặt thành `true` theo mặc định nếu không có
 
-Đối với các tệp khai báo nội dung theo locale, hướng dẫn `true` sẽ được thay thế bằng `./{{fileName}}.fill.content.json`. Điều này là vì một tệp khai báo nội dung theo locale không thể nhận nội dung bản địa hóa bổ sung. Vì vậy, nó sẽ tạo một tệp mới để không ghi đè tệp hiện có.
+Với file khai báo nội dung theo từng locale, mỗi locale khác được ghi cạnh nó: `example.en.content.ts` tạo ra `example.fr.content.json`, `example.es.content.json`…
 
 ## Hành Vi Mặc Định
 
@@ -83,18 +86,17 @@ Bạn cũng có thể tùy chỉnh hành vi cho từng locale bằng cách sử 
 
 ```ts fileName="intlayer.config.ts"
 const config: IntlayerConfig = {
-  content: {
-    internationalization: {
-      locales: [Locales.ENGLISH, Locales.FRENCH, Locales.POLISH],
-      defaultLocale: Locales.ENGLISH,
-      requiredLocales: [Locales.ENGLISH], // Khuyến nghị để tránh lỗi Property 'pl' is missing in type '{ en: string; xxx }' trong hàm t của bạn nếu
-    },
+  internationalization: {
+    locales: [Locales.ENGLISH, Locales.FRENCH, Locales.POLISH],
+    defaultLocale: Locales.ENGLISH,
+    requiredLocales: [Locales.ENGLISH], // Khuyến nghị để tránh lỗi Property 'pl' is missing in type '{ en: string; xxx }' trong hàm t của bạn nếu
   },
-  dictionary: {
+  content: {
+    content: "**/*.content.*",
     fill: {
       en: true, // Điền và chỉnh sửa tệp hiện tại cho tiếng Anh
       fr: "./translations/fr.json", // Tạo tệp riêng cho tiếng Pháp
-      es: false, // Vô hiệu hóa điền cho tiếng Tây Ban Nha
+      pl: false, // Tắt fill cho tiếng Ba Lan
     },
   },
 };
@@ -160,7 +162,7 @@ Sau đó, cả hai tệp khai báo sẽ được hợp nhất thành một từ 
 
 ## Cấu hình toàn cục
 
-Bạn có thể cấu hình tự động điền toàn cục trong tệp `intlayer.config.ts`.
+Nơi bản dịch được ghi được đặt bằng trường `fill` của [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md) trong `intlayer.config.ts`. `fill: true` là mặc định, và `fill: false` tắt fill.
 
 ```ts fileName="intlayer.config.ts"
 import { type IntlayerConfig, Locales } from "intlayer";
@@ -171,26 +173,33 @@ const config: IntlayerConfig = {
     defaultLocale: Locales.ENGLISH,
     requiredLocales: [Locales.ENGLISH, Locales.FRENCH],
   },
-  dictionary: {
-    // Tự động tạo các bản dịch còn thiếu cho tất cả các từ điển
-    fill: "./{{fileName}}Filled.content.ts",
-    //
-    // fill: "/messages/{{locale}}/{{key}}/{{fileName}}.content.json",
-    //
-    // fill: true, // tự động tạo các bản dịch còn thiếu cho tất cả các từ điển giống như sử dụng "./{{fileName}}.content.json"
-    //
-    // fill: {
-    //   en: "./{{fileName}}.en.content.json",
-    //   fr: "./{{fileName}}.fr.content.json",
-    //   es: "./{{fileName}}.es.content.json",
-    // },
-  },
+  content: [
+    {
+      // Tất cả file .content: bản dịch được ghi vào file khác
+      content: "**/*.content.*",
+      fill: ({ fileName }) => `./${fileName}Filled.content.ts`,
+    },
+    {
+      // File thông điệp của một thư viện: một file cho mỗi locale
+      format: "i18next",
+      content: ({ locale, key }) => `/locales/${locale}/${key}.json`,
+    },
+    {
+      // Nguồn chỉ đọc, bản dịch ở thư mục khác
+      content: ({ key }) => `/vendor/en/${key}.json`,
+      readOnly: true,
+      fill: {
+        fr: ({ key }) => `/locales/fr/${key}.json`,
+        es: false, // Không có tiếng Tây Ban Nha
+      },
+    },
+  ],
 };
 
 export default config;
 ```
 
-Bạn vẫn có thể tinh chỉnh từng từ điển bằng cách sử dụng trường `fill` trong các tệp nội dung. Intlayer sẽ ưu tiên cấu hình theo từng từ điển trước, sau đó mới dùng cấu hình toàn cục.
+Bản dịch được ghi, theo thứ tự này, vào `fill` của file nội dung, `fill` của rule của nó, `content` của rule nếu nó phụ thuộc vào `{{locale}}`, nếu không thì vào cùng file.
 
 ## Định dạng tệp tự động điền
 

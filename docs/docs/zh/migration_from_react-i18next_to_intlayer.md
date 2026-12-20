@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-09
+updatedAt: 2026-12-19
 priority: 7
 title: "从 react-i18next 迁移到 Intlayer"
 description: "逐步将 React 或 Next.js 应用从 react-i18next 迁移到 Intlayer，先使用兼容适配器，确保不破坏现有代码。"
@@ -19,6 +19,9 @@ slugs:
   - migration
   - react-i18next
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "用内容规则读取消息文件，取代 `syncJSON` / `syncPO` 插件"
   - version: 9.0.0
     date: 2026-06-05
     changes: "Init history"
@@ -118,9 +121,9 @@ bunx intlayer init --interactive
 
 它会检测 `react-i18next`，并在其背后接入 Intlayer，无需修改你的组件：
 
-- 安装 Intlayer、`@intlayer/react-i18next` 和 `@intlayer/i18next` 适配器以及 `syncJSON` 插件
+- 安装 Intlayer 以及 `@intlayer/react-i18next` 和 `@intlayer/i18next` 适配器
 - 将 `react-i18next` 移到 `devDependencies`，因为适配器会在 bundle 中取代它
-- 创建 `intlayer.config.ts`，其中的 `syncJSON` 插件指向你现有的消息文件
+- 创建 `intlayer.config.ts`，包含指向你现有消息文件的[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)
 - 将适配器插件添加到 `vite.config.ts` 或 `next.config.ts`
 - 不改动你的路由、provider 和 layout
 
@@ -140,19 +143,19 @@ bunx intlayer init --interactive
 安装 Intlayer 核心包和兼容性适配器：
 
 ```bash packageManager="npm"
-npm install intlayer react-intlayer @intlayer/react-i18next @intlayer/i18next @intlayer/sync-json-plugin
+npm install intlayer react-intlayer @intlayer/react-i18next @intlayer/i18next
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer react-intlayer @intlayer/react-i18next @intlayer/i18next @intlayer/sync-json-plugin
+pnpm add intlayer react-intlayer @intlayer/react-i18next @intlayer/i18next
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer react-intlayer @intlayer/react-i18next @intlayer/i18next @intlayer/sync-json-plugin
+yarn add intlayer react-intlayer @intlayer/react-i18next @intlayer/i18next
 ```
 
 ```bash packageManager="bun"
-bun add intlayer react-intlayer @intlayer/react-i18next @intlayer/i18next @intlayer/sync-json-plugin
+bun add intlayer react-intlayer @intlayer/react-i18next @intlayer/i18next
 ```
 
 > 你可以保留 `react-i18next` 和 `i18next` 已安装，兼容性适配器将它们用作 TypeScript 类型的 `devDependencies` / 可选的 `peerDependencies`。你无需更改任何 `package.json` 同级依赖。
@@ -160,11 +163,10 @@ bun add intlayer react-intlayer @intlayer/react-i18next @intlayer/i18next @intla
 </Step>
 <Step number={3} title="配置 Intlayer">
 
-`intlayer init` 命令会创建一个启动 `intlayer.config.ts`。更新它以匹配你现有的语言环境并将 `syncJSON` 插件指向你的消息文件：
+`intlayer init` 命令会创建一个初始的 `intlayer.config.ts`。更新它以匹配你现有的 locale，并让一条内容规则指向你的消息文件：
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
@@ -176,20 +178,20 @@ const config: IntlayerConfig = {
     ],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncJSON({
+  content: [
+    {
       // 匹配 react-i18next 占位符语法：{{name}}
       format: "i18next",
-      source: ({ locale }) => `./src/locales/${locale}.json`,
-      location: "src/locales",
-    }),
+      content: ({ locale }) => `./src/locales/${locale}.json`,
+      splitKeys: true,
+    },
   ],
 };
 
 export default config;
 ```
 
-> **`source`** 将语言环境映射到其 JSON 文件路径。**`location`** 告诉 Intlayer 监视程序要监视哪个文件夹以查找更改。`format: 'i18next'` 选项确保正确解析 `{{name}}` 等占位符。
+> **`content`** 把一个 locale 映射到其 JSON 文件路径（相对于项目根目录）。Intlayer 会在开发时监听这些文件。`format: 'i18next'` 选项确保 `{{name}}` 等占位符被正确解析。
 
 </Step>
 <Step number={4} title="将 Intlayer 插件添加到你的 Bundler">
@@ -312,25 +314,24 @@ bun x intlayer fill
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncJSON({
-      format: "i18next",
-      source: ({ locale }) => `./src/locales/${locale}.json`,
-      location: "src/locales",
-    }),
-  ],
   ai: {
     apiKey: process.env.OPENAI_API_KEY,
     // provider: "openai",     // 默认
     // model: "gpt-5.6-terra",   // 默认
   },
+  content: [
+    {
+      format: "i18next",
+      content: ({ locale }) => `./src/locales/${locale}.json`,
+      splitKeys: true,
+    },
+  ],
 };
 
 export default config;
@@ -348,11 +349,11 @@ export default config;
 
 一旦 compat 适配器就位，以下 `react-i18next` / `i18next` 样板代码可以删除：
 
-| 文件 / 模式                            | 为什么不再需要                                                                                         |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `i18next.init()` 调用                  | Intlayer 的 provider 会自动初始化一切；没有运行时加载步骤。                                            |
-| `I18nextProvider` / `initReactI18next` | Intlayer 插件在幕后处理注入和引导。                                                                    |
-| JSON 语言包（`locales/*.json`）        | JSON 包仅在您仍然使用 `syncJSON` 插件时才需要。一旦迁移到 `.content.ts` 文件，您可以删除 JSON 文件夹。 |
+| 文件 / 模式                            | 为什么不再需要                                                                                |
+| -------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `i18next.init()` 调用                  | Intlayer 的 provider 会自动初始化一切；没有运行时加载步骤。                                   |
+| `I18nextProvider` / `initReactI18next` | Intlayer 插件在幕后处理注入和引导。                                                           |
+| JSON 语言包（`locales/*.json`）        | 只有在内容规则读取它们期间才需要 JSON 包。迁移到 `.content.ts` 文件后，可以删除 JSON 文件夹。 |
 
 当您准备好进一步进行时，Intlayer **会自动发现代码库中任何位置的所有 `.content.ts` 和 `.content.json` 文件**（默认情况下，在 `./src` 内的任何位置）。您可以将 `my-component.content.ts` 文件放在 `MyComponent.tsx` 旁边，Intlayer 将在构建时选择它，无需任何额外配置，无需导入、无需注册、无需集中索引文件。这使得将翻译与页面和组件共址变得完全无摩擦。
 

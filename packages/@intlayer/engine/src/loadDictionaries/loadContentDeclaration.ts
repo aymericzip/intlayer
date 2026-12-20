@@ -1,6 +1,13 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
-import { dirname, extname, isAbsolute, join, relative } from 'node:path';
+import {
+  dirname,
+  extname,
+  isAbsolute,
+  join,
+  relative,
+  resolve,
+} from 'node:path';
 import { LOCATION } from '@intlayer/config/defaultValues';
 import { type ESBuildPlugin, loadExternalFile } from '@intlayer/config/file';
 import {
@@ -11,8 +18,13 @@ import {
   parallelize,
 } from '@intlayer/config/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
-import type { Dictionary } from '@intlayer/types/dictionary';
+import type { Dictionary, DictionaryFormat } from '@intlayer/types/dictionary';
 import { processContentDeclaration } from '../buildIntlayerDictionary/processContentDeclaration';
+import { findRuleForContentFile } from '../contentRules/findContentRule';
+import {
+  type ResolvedContentRule,
+  resolveContentRules,
+} from '../contentRules/resolveContentRules';
 import { filterInvalidDictionaries } from '../filterInvalidDictionaries';
 import { getIntlayerBundle } from './getIntlayerBundle';
 import type { DictionariesStatus } from './loadDictionaries';
@@ -20,15 +32,42 @@ import { loadMarkdownContentDeclaration } from './loadMarkdownContentDeclaration
 import { loadYamlContentDeclaration } from './loadYamlContentDeclaration';
 import { logTypeScriptErrors } from './logTypeScriptErrors';
 
+/** Message syntax the content rule of a `.content` file sets. */
+const getRuleSyntax = (
+  relativePath: string,
+  rules: ResolvedContentRule[],
+  baseDir: string
+): DictionaryFormat | undefined => {
+  const syntax = findRuleForContentFile(
+    resolve(baseDir, relativePath),
+    rules,
+    baseDir
+  )?.contentPath.syntax;
+
+  return syntax === 'intlayer' ? undefined : syntax;
+};
+
+/**
+ * Completes the declarations of local files with their location, format and
+ * identifiers.
+ *
+ * @param rules - Content rules, whose `format` is the default of their files.
+ */
 export const formatLocalDictionaries = (
   dictionariesRecord: Record<string, Dictionary>,
-  configuration: IntlayerConfig
+  configuration: IntlayerConfig,
+  rules: ResolvedContentRule[] = []
 ): Dictionary[] =>
   Object.entries(dictionariesRecord).map(([relativePath, dict]) => ({
     ...dict,
     location: dict.location ?? configuration.dictionary?.location ?? LOCATION,
     // `dictionary.format` is the default of the files that do not set theirs
-    format: dict.format ?? configuration.dictionary?.format,
+    format:
+      dict.format ??
+      (rules.length > 0
+        ? getRuleSyntax(relativePath, rules, configuration.system.baseDir)
+        : undefined) ??
+      configuration.dictionary?.format,
     localId: `${dict.key}::local::${relativePath}`,
     filePath: relativePath,
   }));
@@ -242,7 +281,8 @@ export const loadContentDeclarations = async (
 
     const contentDeclarations: Dictionary[] = formatLocalDictionaries(
       dictionariesRecord,
-      configuration
+      configuration,
+      await resolveContentRules(configuration)
     ).filter((dictionary) =>
       options?.remoteOnly
         ? dictionary.location === 'remote'

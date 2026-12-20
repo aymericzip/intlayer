@@ -40,7 +40,6 @@ vi.mock('@intlayer/engine/utils', async () => {
   return {
     ...actual,
     getFormatFromExtension: vi.fn().mockReturnValue('json'),
-    getContentExtension: vi.fn().mockReturnValue('.content.json'),
   };
 });
 
@@ -85,15 +84,9 @@ describe('extractIntlayer', () => {
         locales: ['en', 'fr'],
         defaultLocale: 'en',
       },
-      content: {
-        baseDir: tmpDir,
-        fileExtensions: ['.ts', '.tsx', '.js', '.jsx'],
-      },
-      compiler: {
-        noMetadata: false,
-        dictionaryKeyPrefix: '',
-        output: (context: any) => join(tmpDir, `${context.key}.content.ts`),
-      },
+      content: [{ code: '**/*', content: '/{{key}}.content.ts' }],
+      compiler: {},
+      log: { mode: 'disabled' },
       build: {
         importMode: 'esm',
       },
@@ -1293,15 +1286,9 @@ export function IgnoreFileTest() {
       writeFormatterConfig(tmpDir);
       vi.mocked(getConfiguration).mockReturnValue({
         internationalization: { locales: ['en'], defaultLocale: 'en' },
-        content: {
-          baseDir: tmpDir,
-          fileExtensions: ['.ts', '.tsx'],
-        },
-        compiler: {
-          noMetadata: false,
-          dictionaryKeyPrefix: '',
-          output: (context: any) => join(tmpDir, `${context.key}.content.ts`),
-        },
+        content: [{ code: '**/*', content: '/{{key}}.content.ts' }],
+        compiler: {},
+        log: { mode: 'disabled' },
         build: {
           importMode: 'esm',
         },
@@ -1477,7 +1464,7 @@ export const generateMetadata = async ({ locale }: { locale: string }) => {
 `;
 
       writeFileSync(componentPath, componentCode);
-      // codeOnly: true skips content-file writing (avoids missing compiler.output config)
+      // codeOnly: true skips content-file writing (the rewrite alone is tested)
       await extractContent(componentPath, 'next-intlayer', { codeOnly: true });
 
       const updatedCode = readFileSync(componentPath, 'utf-8');
@@ -1598,15 +1585,9 @@ export function LocaleSwitcher() {
       writeFormatterConfig(tmpDir);
       vi.mocked(getConfiguration).mockReturnValue({
         internationalization: { locales: ['en'], defaultLocale: 'en' },
-        content: {
-          baseDir: tmpDir,
-          fileExtensions: ['.content.ts'], // Custom extension
-        },
-        compiler: {
-          noMetadata: false,
-          dictionaryKeyPrefix: '',
-          output: (context: any) => join(tmpDir, `${context.key}.content.ts`),
-        },
+        content: [{ code: '**/*', content: '/{{key}}.content.ts' }],
+        compiler: {},
+        log: { mode: 'disabled' },
         build: {
           importMode: 'esm',
         },

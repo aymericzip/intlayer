@@ -40,7 +40,6 @@ vi.mock('@intlayer/engine/utils', async () => {
   return {
     ...actual,
     getFormatFromExtension: vi.fn().mockReturnValue('json'),
-    getContentExtension: vi.fn().mockReturnValue('.content.json'),
   };
 });
 
@@ -106,11 +105,9 @@ describe('detectComponentContent', () => {
 
     vi.mocked(getConfiguration).mockReturnValue({
       internationalization: { locales: ['en', 'fr'], defaultLocale: 'en' },
-      content: { baseDir: tmpDir, fileExtensions: ['.content.ts'] },
-      compiler: {
-        dictionaryKeyPrefix: '',
-        output: ({ key }: { key: string }) => join(tmpDir, `${key}.content.ts`),
-      },
+      content: [{ code: '**/*', content: '/{{key}}.content.ts' }],
+      compiler: {},
+      log: { mode: 'disabled' },
       build: { importMode: 'esm' },
       system: {
         baseDir: tmpDir,
@@ -237,11 +234,9 @@ describe('extractContent with a selection', () => {
 
     vi.mocked(getConfiguration).mockReturnValue({
       internationalization: { locales: ['en', 'fr'], defaultLocale: 'en' },
-      content: { baseDir: tmpDir, fileExtensions: ['.content.ts'] },
-      compiler: {
-        dictionaryKeyPrefix: '',
-        output: ({ key }: { key: string }) => join(tmpDir, `${key}.content.ts`),
-      },
+      content: [{ code: '**/*', content: '/{{key}}.content.ts' }],
+      compiler: {},
+      log: { mode: 'disabled' },
       build: { importMode: 'esm' },
       system: {
         baseDir: tmpDir,

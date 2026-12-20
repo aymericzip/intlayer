@@ -89,16 +89,13 @@ export default content;
     expect(parsed.fill).toBe(true);
   });
 
-  it('keeps a content-only JSON declaration content-only', async () => {
+  it('leaves the message files to their content rule', async () => {
     const result = await renderContentDeclaration(
       { key: 'home', content: { title: 'Hi' } } as Dictionary,
-      {
-        filePath: 'src/home.content.json',
-        fileContent: '{ "title": "Hello" }',
-      }
+      { filePath: 'locales/en/home.json', fileContent: '{ "title": "Hello" }' }
     );
 
-    expect(JSON.parse(result?.fileContent ?? '{}')).toEqual({ title: 'Hi' });
+    expect(result).toBeUndefined();
   });
 
   it('collects file() contents instead of writing them to disk', async () => {

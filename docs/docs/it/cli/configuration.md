@@ -18,6 +18,9 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-19
+    changes: "Convertire `content`, `compiler`, `dictionary.fill` e i plugin sync in regole di contenuto in `configuration migrate`, e aggiungere `configuration explain`"
+  - version: 10.0.0
+    date: 2026-12-19
     changes: "Aggiunto il comando `configuration migrate`"
 author: aymericzip
 ---
@@ -96,7 +99,16 @@ Spingendo la configurazione, il tuo progetto è completamente integrato con il C
 
 ## Migrare la Configurazione
 
-Il comando `configuration migrate` sposta le chiavi v9 del tuo file di configurazione al loro posto nella v10: `editor` verso `auth`, `cms` e `liveSync`. Modifica il file sul posto e conserva ogni valore così come è scritto, riferimenti a `process.env` inclusi. `npx intlayer upgrade` lo esegue per te.
+Il comando `configuration migrate` sposta le chiavi v9 del tuo file di configurazione nella loro posizione v10. Modifica il file sul posto e mantiene ogni valore così com'è scritto, compresi i riferimenti a `process.env` e i commenti. Legge file TypeScript, JavaScript e JSON (`.json`, `.jsonc`, `.json5`, `.intlayerrc`), e migra anche quelli dei workspace sotto il progetto.
+
+Dalla v9, esegui invece `npx intlayer@latest upgrade`: aggiorna i pacchetti, poi esegue questa migrazione.
+
+- Le chiavi di `editor` passano in `auth`, `cms` e `liveSync`.
+- `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix` e `dictionary.fill` diventano [regole di contenuto](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/content_rules.md). `content.codeDir`, `excludedPath`, `watch` e `formatCommand` passano in `build`.
+- I plugin `syncJSON`, `syncPO`, `loadJSON` e `loadPO` diventano regole di contenuto, i loro import vengono rimossi e i pacchetti da disinstallare vengono elencati. `format: 'icu'` diventa `next-intl`, `react-intl` o `lingui` quando è installato solo uno di essi.
+- Ciò che non può essere convertito, come un `contentDir` calcolato a runtime, resta al suo posto e viene segnalato con il motivo.
+
+Una configurazione senza `content` non ne riceve: tutti i file `.content.*` vengono letti per impostazione predefinita. Rieseguire il comando non cambia nulla.
 
 ```bash packageManager="npm"
 npx intlayer configuration migrate
@@ -121,6 +133,45 @@ bun x intlayer configuration migrate
 
 ## Argomenti:
 
-- **`--file`**: File di configurazione da migrare, relativo alla directory di base, ad esempio un preset (predefinito: `intlayer.config.*`).
-- **`--dry-run`**: Elenca le chiavi da spostare senza scrivere il file.
+- **`--file`**: File di configurazione da migrare, relativo alla directory di base, ad esempio un preset (predefinito: il file di configurazione del progetto e quelli dei suoi workspace).
+- **`--dry-run`**: Elenca le modifiche senza scrivere il file.
+- **`--base-dir`**: Specifica la directory base per il progetto.
+
+## Spiegare un File
+
+Il comando `configuration explain` mostra quale [regola di contenuto](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/content_rules.md) si applica a un componente o a un file di contenuto, le regole scartate e perché, e dove va il suo contenuto. Le regole sono scelte per precisione, non per ordine: usalo quando due regole si sovrappongono.
+
+```bash packageManager="npm"
+npx intlayer configuration explain src/pages/home/Hero.tsx
+```
+
+```bash packageManager="yarn"
+yarn intlayer configuration explain src/pages/home/Hero.tsx
+```
+
+```bash packageManager="pnpm"
+pnpm intlayer configuration explain src/pages/home/Hero.tsx
+```
+
+```bash packageManager="bun"
+bun x intlayer configuration explain src/pages/home/Hero.tsx
+```
+
+```text
+src/pages/home/Hero.tsx (component)
+Rules:
+  ✓ content[1]: src/pages/home/**/*.tsx
+  - content[0]: src/**/*.tsx (meno precisa)
+  - regola di fallback: **/* (la regola di fallback si applica per ultima)
+Dictionary key: hero
+Content written to:
+  locales/en/home.json (en)
+  locales/fr/home.json (fr)
+```
+
+Per un file di messaggi, mostra la sua regola, la sintassi dei messaggi e se ogni chiave di primo livello è un dizionario.
+
+## Argomenti:
+
+- **`<file>`**: Componente o file di contenuto, relativo alla directory di base.
 - **`--base-dir`**: Specifica la directory base per il progetto.

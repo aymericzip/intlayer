@@ -40,6 +40,8 @@ import type { PluginOption } from 'vite';
 import {
   collectQuotedLiterals,
   isCompilerExtractingInMemory,
+  mergeDeclarationsByKey,
+  readCatalogComponentOwners,
   readCompilerDeclarations,
   registerCompilerDictionaryOwners,
   resolveFieldRenameMap,
@@ -481,7 +483,10 @@ export const intlayerOptimize = async (
           if (isTrackingCompilerDictionaries) {
             registerCompilerDictionaryOwners(
               pruneContext,
-              readCompilerDeclarations(intlayerConfig),
+              mergeDeclarationsByKey(
+                readCompilerDeclarations(intlayerConfig),
+                readCatalogComponentOwners(intlayerConfig)
+              ),
               quotedLiteralsBySource,
               baseDir
             );

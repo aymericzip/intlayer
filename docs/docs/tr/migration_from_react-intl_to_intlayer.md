@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-09
+updatedAt: 2026-12-19
 priority: 7
 title: "react-intl'den (FormatJS) Intlayer'a geçiş"
 description: "Bir React uygulamasını adım adım react-intl'den Intlayer'a taşıyın. useIntl, FormattedMessage ve tüm Formatted* bileşenleri @intlayer/react-intl compat adapter'ı ile çalışmaya devam eder."
@@ -19,6 +19,9 @@ slugs:
   - migration
   - react-intl
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Mesaj dosyalarını `syncJSON` / `syncPO` eklentisi yerine bir içerik kuralıyla okuma"
   - version: 9.8.5
     date: 2026-11-23
     changes: "Init history"
@@ -93,9 +96,9 @@ bunx intlayer init --interactive
 
 Komut `react-intl` kütüphanesini algılar ve bileşenlerinizi değiştirmeden Intlayer'ı arkasına bağlar:
 
-- Intlayer'ı, `@intlayer/react-intl` adaptörünü ve `syncJSON` plugin'ini yükler
+- Intlayer'ı ve `@intlayer/react-intl` adaptörünü kurar
 - `react-intl` kütüphanesini `devDependencies` içine taşır, çünkü bundle'da onun yerini adaptör alır
-- mevcut mesaj dosyalarınızı gösteren `syncJSON` plugin'i ile `intlayer.config.ts` dosyasını oluşturur
+- mevcut mesaj dosyalarınızı gösteren bir [içerik kuralı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) ile `intlayer.config.ts` oluşturur
 - `reactIntlVitePlugin` öğesini `vite.config.ts` dosyasına ekler
 - route'larınıza, provider'larınıza ve layout'larınıza dokunmaz
 
@@ -115,19 +118,19 @@ Komut zaten kurulu olanı atlar, bu yüzden güvenle yeniden çalıştırabilirs
 Intlayer paketlerini ve uyumluluk adaptörünü yükleyin:
 
 ```bash packageManager="npm"
-npm install intlayer react-intlayer @intlayer/react-intl @intlayer/sync-json-plugin
+npm install intlayer react-intlayer @intlayer/react-intl
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer react-intlayer @intlayer/react-intl @intlayer/sync-json-plugin
+pnpm add intlayer react-intlayer @intlayer/react-intl
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer react-intlayer @intlayer/react-intl @intlayer/sync-json-plugin
+yarn add intlayer react-intlayer @intlayer/react-intl
 ```
 
 ```bash packageManager="bun"
-bun add intlayer react-intlayer @intlayer/react-intl @intlayer/sync-json-plugin
+bun add intlayer react-intlayer @intlayer/react-intl
 ```
 
 > `react-intl` kurulu kalsın: TypeScript tiplerini sağlar.
@@ -135,7 +138,7 @@ bun add intlayer react-intlayer @intlayer/react-intl @intlayer/sync-json-plugin
 </Step>
 <Step number={3} title="Intlayer'ı yapılandırın">
 
-`syncJSON` plugin'ini mevcut mesaj dosyalarınıza yönlendirin. react-intl katalogları, noktalı id'lerden oluşan düz map'lerdir:
+Bir içerik kuralını mevcut mesaj dosyalarınıza yönlendirin. react-intl katalogları noktalı id'lere sahip düz map'lerdir:
 
 ```json fileName="src/lang/en.json"
 {
@@ -147,21 +150,18 @@ bun add intlayer react-intlayer @intlayer/react-intl @intlayer/sync-json-plugin
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncJSON({
-      // react-intl uses ICU MessageFormat
-      format: "icu",
-      source: ({ locale }) => `./src/lang/${locale}.json`,
-      // 'home.title' → dictionary `home`, key `title`
-      splitKeys: "key-prefix",
-    }),
+  content: [
+    {
+      // ICU MessageFormat. 'home.title' → sözlük `home`, anahtar `title`
+      format: "react-intl",
+      content: ({ locale }) => `./src/lang/${locale}.json`,
+    },
   ],
 };
 
@@ -330,7 +330,7 @@ Doldurulan çeviriler JSON dosyalarınıza geri yazılır. Yapay zeka yapıland�
 ## Go Further
 
 - [react-intl compat adapter](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compat/react-intl.md)
-- [Sync JSON plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/plugins/sync-json.md)
+- [İçerik kuralları](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md)
 - [Vite ve React ile Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_vite+react.md)
 - [react-i18next'ten geçiş](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/migration_from_react-i18next_to_intlayer.md)
 - [Intlayer görsel editör](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md)

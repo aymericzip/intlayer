@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-04
-updatedAt: 2026-12-12
+updatedAt: 2026-12-19
 priority: 10
 title: "React Router v7 i18n - Vollständiger Leitfaden zur Übersetzung Ihrer App"
 description: "Intlayer in React Router v7 einrichten: lokalisierte Routensegmente, übersetzte Loader und Komponenten, hreflang und mehrsprachige Sitemap."
@@ -22,6 +22,9 @@ applicationTemplate: https://github.com/aymericzip/intlayer-react-router-v7-temp
 applicationShowcase: https://intlayer-react-router-v7.vercel.app
 youtubeVideo: https://www.youtube.com/watch?v=dS9L7uJeak4
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Inhaltsregeln statt `contentDir` und `compiler.output` verwenden"
   - version: 9.12.0
     date: 2026-12-11
     changes: "`localize` für lokalisierte Links und Navigation verwenden"
@@ -377,13 +380,10 @@ Richten Sie Ihre Routing-Konfiguration so ein, dass dateisystembasierte Routen m
 ```typescript fileName="app/routes.ts"
 import type { RouteConfig } from "@react-router/dev/routes";
 import { flatRoutes } from "@react-router/fs-routes";
-import { configuration } from "intlayer";
 
 const routes: RouteConfig = flatRoutes({
   // Ignorieren Sie Inhaltsdeklarationsdateien, damit sie nicht als Routen behandelt werden
-  ignoredRouteFiles: configuration.content.fileExtensions.map(
-    (fileExtension) => `**/*${fileExtension}`
-  ),
+  ignoredRouteFiles: ["**/*.content.*"],
 });
 
 export default routes;
@@ -490,7 +490,7 @@ const pageContent = {
 export default pageContent;
 ```
 
-> Ihre Inhaltsdeklarationen können überall in Ihrer Anwendung definiert werden, sobald sie in das Verzeichnis `contentDir` aufgenommen werden (standardmäßig `./app`). Und sie müssen der Dateierweiterung für Inhaltsdeklarationen entsprechen (standardmäßig `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}`).
+> Ihre Inhaltsdeklarationen können an beliebiger Stelle in Ihrer Anwendung definiert werden: Jede `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}`-Datei des Projekts wird gelesen. Um einzuschränken, wo danach gesucht wird, verwenden Sie [Inhaltsregeln](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/content_rules.md).
 
 > Kann bei Verwendung von dateisystembasiertem Routing in `app/routes/($locale)._index.content.ts` platziert werden.
 
@@ -917,11 +917,6 @@ const config: IntlayerConfig = {
     enabled: true,
 
     /**
-     * Definiert den Ausgabedateipfad
-     */
-    output: ({ fileName, extension }) => `./${fileName}${extension}`,
-
-    /**
      * Zeigt an, ob die Komponenten nach der Transformation gespeichert werden sollen.
      *
      * - Falls `true`, schreibt der Compiler die Komponentendatei auf die Festplatte. So wird die Transformation permanent, und der Compiler überspringt die Transformation beim nächsten Prozess. Auf diese Weise kann der Compiler die App transformieren und anschließend entfernt werden.
@@ -929,11 +924,6 @@ const config: IntlayerConfig = {
      * - Falls `false`, wird der Compiler den `useIntlayer()` Funktionsaufruf nur in die Buildausgabe einfügen und die Basis-Codebasis intakt halten. Die Transformation wird nur im Speicher durchgeführt.
      */
     saveComponents: false,
-
-    /**
-     * Dictionary-Schlüssel-Präfix
-     */
-    dictionaryKeyPrefix: "",
   },
 };
 

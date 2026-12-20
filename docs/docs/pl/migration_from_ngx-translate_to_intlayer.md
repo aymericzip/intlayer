@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-11
+updatedAt: 2026-12-19
 priority: 7
 title: "Migracja z ngx-translate do Intlayer"
 description: "Przenieś aplikację Angular z ngx-translate do Intlayer krok po kroku. Pipe translate, dyrektywa translate i TranslateService działają dalej dzięki compat adapterowi @intlayer/ngx-translate."
@@ -17,6 +17,9 @@ slugs:
   - migration
   - ngx-translate
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Pliki komunikatów odczytywane regułą treści zamiast pluginu `syncJSON` / `syncPO`"
   - version: 9.12.0
     date: 2026-12-11
     changes: "Zastąpienie niestandardowego buildera esbuild builderami angular-intlayer"
@@ -94,9 +97,9 @@ bunx intlayer init --interactive
 
 Wykrywa `@ngx-translate/core` i podłącza za nią Intlayer, bez zmieniania Twoich komponentów:
 
-- instaluje Intlayer, adapter `@intlayer/ngx-translate` oraz plugin `syncJSON`
+- instaluje Intlayer i adapter `@intlayer/ngx-translate`
 - przenosi `@ngx-translate/core` do `devDependencies`, ponieważ adapter zajmuje jej miejsce w bundlu
-- tworzy `intlayer.config.ts` z pluginem `syncJSON` wskazującym na Twoje istniejące pliki z komunikatami
+- tworzy `intlayer.config.ts` z [regułą treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/content_rules.md) wskazującą na istniejące pliki komunikatów
 - kieruje cele `build`, `serve` i `test` w `angular.json` na buildery Intlayer, z pluginem ngx-translate
 - nie zmienia Twoich tras, providerów ani layoutów
 
@@ -116,19 +119,19 @@ Jeśli uruchomiono `init`, kroki od 2 do 4 są już wykonane: sprawdź wygenerow
 Zainstaluj pakiety Intlayer i adapter zgodności:
 
 ```bash packageManager="npm"
-npm install intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
+npm install intlayer angular-intlayer @intlayer/ngx-translate
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
+pnpm add intlayer angular-intlayer @intlayer/ngx-translate
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
+yarn add intlayer angular-intlayer @intlayer/ngx-translate
 ```
 
 ```bash packageManager="bun"
-bun add intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
+bun add intlayer angular-intlayer @intlayer/ngx-translate
 ```
 
 > Pozostaw `@ngx-translate/core` zainstalowany: dostarcza typy TypeScript. `@ngx-translate/http-loader` można usunąć.
@@ -136,24 +139,23 @@ bun add intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-pl
 </Step>
 <Step number={3} title="Konfiguracja Intlayer">
 
-Wskaż pluginowi `syncJSON` istniejące pliki z tłumaczeniami. Przy jednym pliku na namespace (`src/i18n/en/home.json`) każdy plik staje się słownikiem:
+Skieruj regułę treści na istniejące pliki tłumaczeń. Przy jednym pliku na namespace (`src/i18n/en/home.json`) każdy plik staje się słownikiem:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncJSON({
+  content: [
+    {
       // matches ngx-translate placeholder syntax: {{name}}
       format: "i18next",
       // ./src/i18n/en/home.json → dictionary `home`
-      source: ({ key, locale }) => `./src/i18n/${locale}/${key}.json`,
-    }),
+      content: ({ key, locale }) => `./src/i18n/${locale}/${key}.json`,
+    },
   ],
 };
 
@@ -407,6 +409,6 @@ Dodaj wygenerowane typy do `tsconfig.json`:
 ## Go Further
 
 - [Compat adapter dla ngx-translate](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/compat/ngx-translate.md)
-- [Plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/plugins/sync-json.md)
+- [Reguły treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/content_rules.md)
 - [Intlayer z Angular](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_with_angular_21.md)
 - [Edytor wizualny Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_visual_editor.md)

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-12
+updatedAt: 2026-12-19
 priority: 9
 title: "تدويل Angular 19 - الدليل الكامل لترجمة تطبيقك"
 description: "إعداد Intlayer في Angular 19 مع Angular CLI: محتوى مُنمَّط بجانب المكوّنات، وتبديل اللغة أثناء التشغيل، وتوجيه مترجم."
@@ -18,6 +18,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-angular-19-template
 applicationShowcase: https://intlayer-angular-19-template.vercel.app
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "استخدام قواعد المحتوى بدلًا من `contentDir` و`compiler.output`"
   - version: 9.12.0
     date: 2026-12-12
     changes: "إضافة مسارات وروابط موطّنة: `localeMap` و`localizeHref` و`localize`"
@@ -339,7 +342,7 @@ const appContent = {
 export default appContent;
 ```
 
-> يمكن تعريف إعلانات المحتوى الخاصة بك في أي مكان في تطبيقك طالما تم تضمينها في دليل `contentDir` (افتراضيًا، `./src`). وتطابق امتداد ملف إعلان المحتوى (افتراضيًا، `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}`).
+> يمكن تعريف إعلانات المحتوى في أي مكان في تطبيقك: تُقرأ كل ملفات `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` في المشروع. لتقييد أماكن البحث عنها، استخدم [قواعد المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md).
 
 > لمزيد من التفاصيل، راجع [وثائق إعلان المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/content_file.md).
 

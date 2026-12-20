@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 9
 title: "TanStack Start 使用 Lingui 实现 i18n：2026 完整配置指南"
 description: "使用 Lingui 为你的 TanStack Start 应用实现国际化：宏、PO 语言包、SSR、语言路由、hreflang、sitemap 和 robots.txt，以及真实的打包体积基准测试数据。"
@@ -942,22 +942,22 @@ export const Route = createFileRoute("/{-$locale}/$")({
 - [`@intlayer/lingui`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compat/lingui.md)
 
 ```bash packageManager="npm"
-npm install @intlayer/lingui intlayer @intlayer/sync-json-plugin
+npm install @intlayer/lingui intlayer
 npx intlayer init
 ```
 
 ```bash packageManager="pnpm"
-pnpm add @intlayer/lingui intlayer @intlayer/sync-json-plugin
+pnpm add @intlayer/lingui intlayer
 pnpm intlayer init
 ```
 
 ```bash packageManager="yarn"
-yarn add @intlayer/lingui intlayer @intlayer/sync-json-plugin
+yarn add @intlayer/lingui intlayer
 yarn intlayer init
 ```
 
 ```bash packageManager="bun"
-bun add @intlayer/lingui intlayer @intlayer/sync-json-plugin
+bun add @intlayer/lingui intlayer
 bunx intlayer init
 ```
 
@@ -981,10 +981,10 @@ export default defineConfig({
 });
 ```
 
-目录可以通过 [sync JSON 插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-json.md)（JSON 目录）或 [sync PO 插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-po.md)（PO 目录）进行同步。在 [Lingui 兼容指南](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compat/lingui.md) 中查看完整配置，并在 [Lingui vs @intlayer/lingui](https://github.com/aymericzip/intlayer/blob/main/docs/blog/zh/lingui_vs_intlayer-lingui.md) 中查看详细对比。
+目录通过[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)（JSON 目录）或[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)（PO 目录）同步。完整配置见 [Lingui 兼容指南](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compat/lingui.md)，并排对比见 [Lingui vs @intlayer/lingui](https://github.com/aymericzip/intlayer/blob/main/docs/blog/zh/lingui_vs_intlayer-lingui.md)。
 
-- [sync JSON 插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-json.md)
-- [sync PO 插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-po.md)
+- [内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)
+- [内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)
 - [Lingui 兼容指南](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compat/lingui.md)
 - [Lingui vs @intlayer/lingui](https://github.com/aymericzip/intlayer/blob/main/docs/blog/zh/lingui_vs_intlayer-lingui.md)
 
@@ -994,7 +994,7 @@ export default defineConfig({
 Lingui 负责提取消息，但手动填写数十个目录文件往往耗费绝大部分时间。Intlayer 是**免费**且**开源**的，其工具链可以与 Lingui 无缝协作：
 
 - **使用 AI 翻译**：使用你自己的 API Key 和模型提供商。请参阅 [自动填充](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/autoFill.md) 以及 [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/index.md)。
-- **保留 PO 文件**作为单一可信源：通过 [sync PO 插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-po.md) 实现。
+- 通过[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)**保留你的 PO 文件作为唯一可信源**。
 - **在 CI 中测试缺失翻译**：请参阅 [测试翻译](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/testing.md)。
 - **审计线上部署站点**：使用 [scan 命令](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/scan.md) 检查缺失的 `hreflang`、错误的 canonical 链接以及语言资源泄露。
 

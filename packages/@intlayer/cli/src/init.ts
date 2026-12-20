@@ -700,9 +700,8 @@ const runInteractiveInit = async (
     routingOptions = getRoutingInitOptions(selectedRouting);
   }
 
-  // Content layout → `compiler.output` (+ `dictionary.locale`) for `.content`
-  // files, or the syncJSON / syncPO plugin for catalogs. Skipped for compat
-  // i18n libraries, which keep their own catalogs.
+  // Content layout → a content rule for `.content` files or catalogs. Skipped
+  // for compat i18n libraries, which keep their own catalogs.
   let contentOptions: ContentInitOptions = {};
 
   if (

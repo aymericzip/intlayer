@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-09
+updatedAt: 2026-12-20
 priority: 7
 title: "从 Lingui 迁移到 Intlayer"
 description: "分步将 React 应用从 Lingui 迁移到 Intlayer。借助 compat adapter @intlayer/lingui，Lingui 宏、useLingui 和 <Trans> 照常工作。"
@@ -19,6 +19,12 @@ slugs:
   - migration
   - lingui
 history:
+  - version: 10.0.0
+    date: 2026-12-20
+    changes: "为 `@vitejs/plugin-react` 6 使用 `@rolldown/plugin-babel` 配置宏"
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "用内容规则读取消息文件，取代 `syncJSON` / `syncPO` 插件"
   - version: 9.8.5
     date: 2026-11-23
     changes: "Init history"
@@ -93,9 +99,9 @@ bunx intlayer init --interactive
 
 它会检测 Lingui，并在其背后接入 Intlayer，无需修改你的组件：
 
-- 安装 Intlayer、`@intlayer/lingui` 适配器以及 `syncPO`（或 `syncJSON`） 插件
+- 安装 Intlayer 和 `@intlayer/lingui` 适配器
 - 将 Lingui 移到 `devDependencies`，因为适配器会在 bundle 中取代它
-- 创建 `intlayer.config.ts`，其中的 `syncPO`（或 `syncJSON`） 插件指向你现有的消息文件
+- 创建 `intlayer.config.ts`，包含指向你现有消息文件的[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)
 - 将 Lingui Vite 插件的导入改为指向 `@intlayer/lingui/plugin`
 - 不改动你的路由、provider 和 layout
 
@@ -115,19 +121,19 @@ bunx intlayer init --interactive
 安装 Intlayer 包和兼容适配器：
 
 ```bash packageManager="npm"
-npm install intlayer react-intlayer @intlayer/lingui @intlayer/sync-po-plugin
+npm install intlayer react-intlayer @intlayer/lingui
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer react-intlayer @intlayer/lingui @intlayer/sync-po-plugin
+pnpm add intlayer react-intlayer @intlayer/lingui
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer react-intlayer @intlayer/lingui @intlayer/sync-po-plugin
+yarn add intlayer react-intlayer @intlayer/lingui
 ```
 
 ```bash packageManager="bun"
-bun add intlayer react-intlayer @intlayer/lingui @intlayer/sync-po-plugin
+bun add intlayer react-intlayer @intlayer/lingui
 ```
 
 > 保留 `@lingui/core`、`@lingui/react` 和宏插件（`@lingui/babel-plugin-lingui-macro` 或 `@lingui/swc-plugin`）。宏仍会运行，Lingui 的 package 提供 TypeScript 类型。
@@ -135,22 +141,22 @@ bun add intlayer react-intlayer @intlayer/lingui @intlayer/sync-po-plugin
 </Step>
 <Step number={3} title="配置 Intlayer">
 
-Intlayer 将你的 Lingui 目录作为唯一可信来源读取。使用 Lingui 默认结构（`src/locales/{locale}/messages.po`）时，将 `syncPO` 插件指向这些文件：
+Intlayer 把你的 Lingui 目录作为唯一可信源读取。在 Lingui 的默认布局（`src/locales/{locale}/messages.po`）下，让一条内容规则指向它们：
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncPO } from "@intlayer/sync-po-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncPO({
+  content: [
+    {
+      format: "lingui",
       // ./src/locales/en/messages.po → dictionary `messages`
-      source: ({ key, locale }) => `./src/locales/${locale}/${key}.po`,
-    }),
+      content: ({ key, locale }) => `./src/locales/${locale}/${key}.po`,
+    },
   ],
 };
 
@@ -159,18 +165,14 @@ export default config;
 
 <Accordion header="使用 JSON 目录">
 
-使用 `@lingui/format-json` 时，请以 ICU 格式使用 `syncJSON`：
+使用 `@lingui/format-json` 时，让规则指向 JSON 文件：
 
 ```typescript fileName="intlayer.config.ts"
-import { syncJSON } from "@intlayer/sync-json-plugin";
-
 // ...
-plugins: [
-  syncJSON({
-    format: "icu",
-    source: ({ key, locale }) => `./src/locales/${locale}/${key}.json`,
-  }),
-],
+content: {
+  format: "lingui",
+  content: ({ key, locale }) => `./src/locales/${locale}/${key}.json`,
+},
 ```
 
 </Accordion>
@@ -198,6 +200,25 @@ export default defineConfig({
 ```
 
 > 将宏插件保留在 React 插件中（Babel 或 `@lingui/swc-plugin`），以便宏在 Intlayer 解析之前被编译为 `i18n._()` 调用。
+
+`@vitejs/plugin-react` 6（Vite 8）没有 `babel` 选项。请改为通过 `@rolldown/plugin-babel` 运行宏插件：
+
+```typescript fileName="vite.config.ts"
+import babel from "@rolldown/plugin-babel";
+import react from "@vitejs/plugin-react";
+import { defineConfig } from "vite";
+import { lingui } from "@intlayer/lingui/plugin";
+
+export default defineConfig({
+  plugins: [
+    react(),
+    babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] }),
+    lingui(),
+  ],
+});
+```
+
+> 宏插件会读取 `lingui.config.js`，缺少该文件就会失败：即使不再需要 `lingui extract` 和 `lingui compile`，也请保留这个文件。
 
 </Step>
 </Steps>
@@ -330,7 +351,7 @@ bun x intlayer fill
 ## Go Further
 
 - [Lingui compat adapter](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compat/lingui.md)
-- [sync PO 插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-po.md)
+- [内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)
 - [在 Vite 和 React 中使用 Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_with_vite+react.md)
 - [Intlayer 可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)
 - [Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/index.md)

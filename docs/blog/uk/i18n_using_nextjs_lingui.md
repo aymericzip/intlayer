@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 9
 title: "Next.js 16 i18n з Lingui: Посібник з налаштування App Router"
 description: "Налаштуйте Lingui в Next.js 16 App Router: Server Components, SWC-макроси, маршрутизація proxy, generateMetadata, hreflang, sitemap та robots.txt з даними бенчмарків."
@@ -1066,7 +1066,7 @@ export const sendContactMessage = async (formData: FormData) => {
 Lingui витягує повідомлення, але заповнення десятків каталогів вручну забирає найбільше часу. Intlayer є **безкоштовним** та **з відкритим вихідним кодом**, а його інструменти працюють пліч-о-пліч з Lingui:
 
 - **Перекладайте за допомогою AI**, використовуючи власний API-ключ та провайдера. Дивіться [автоматичне заповнення](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/autoFill.md) та [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/index.md).
-- **Зберігайте ваші PO-файли** як джерело істини за допомогою [плагіна синхронізації PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/plugins/sync-po.md).
+- **Зберігайте ваші PO-файли** як джерело істини за допомогою [правил контенту](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/content_rules.md).
 - **Тестуйте відсутні переклади** у CI. Дивіться [тестування перекладів](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/testing.md).
 - **Проводьте аудит розгорнутого сайту** на наявність відсутніх `hreflang`, неправильних canonical та витоків локалей за допомогою [команди scan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/scan.md).
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-29
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 9
 title: "htmx i18n - Panduan lengkap untuk menerjemahkan aplikasi Anda"
 description: "Siapkan Intlayer dengan htmx: render fragmen HTML terjemahan di server, deteksi locale per request, dan ganti bahasa tanpa SPA."
@@ -17,6 +17,9 @@ slugs:
   - environment
   - htmx
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Gunakan aturan konten sebagai ganti `contentDir` dan `compiler.output`"
   - version: 9.4.1
     date: 2026-08-29
     changes: "Initial history"
@@ -221,7 +224,7 @@ const appContent = {
 export default appContent;
 ```
 
-> Deklarasi konten dapat berada di mana saja di bawah `contentDir` (secara default `./src`) dan cocok dengan `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}`. Lihat [dokumentasi deklarasi konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/content_file.md).
+> Deklarasi konten dapat berada di mana saja dalam aplikasi Anda: semua file `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` dibaca. Lihat [dokumentasi deklarasi konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/content_file.md).
 
 - [dokumentasi deklarasi konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/content_file.md)
 

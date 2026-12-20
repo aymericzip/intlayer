@@ -40,6 +40,7 @@ import {
   type PackageName,
   resolveDictionaryKey,
 } from './utils';
+import { resolveContentFilePaths } from './utils/extractDictionaryInfo';
 import { extractDictionaryKey } from './utils/extractDictionaryKey';
 import { generateKey } from './utils/generateKey';
 
@@ -231,11 +232,7 @@ const processFileInternal = (
 
   const componentKey =
     providedComponentKey ??
-    extractDictionaryKey(
-      filePath,
-      fileText,
-      dependencies.configuration.compiler.dictionaryKeyPrefix
-    );
+    extractDictionaryKey(filePath, fileText, dependencies.configuration);
   const ext = extname(filePath);
 
   const { vueCompiler, svelteCompiler, unmergedDictionaries, configuration } =
@@ -269,11 +266,7 @@ const processFileInternal = (
       code: componentCode,
       dictionaryKey: resolveDictionaryKey(
         isTemplateGiven
-          ? extractDictionaryKey(
-              componentPath,
-              componentCode,
-              configuration.compiler.dictionaryKeyPrefix
-            )
+          ? extractDictionaryKey(componentPath, componentCode, configuration)
           : componentKey,
         componentPath,
         configuration,
@@ -767,20 +760,37 @@ export const extractContent = async (
 
   await loadFileCompilers(filePath, packageName, fileText, context);
 
-  const dictionaryKey = extractDictionaryKey(
-    filePath,
-    fileText,
-    configuration.compiler.dictionaryKeyPrefix
-  );
+  const dictionaryKey = extractDictionaryKey(filePath, fileText, configuration);
 
-  const result = processFileInternal(
-    filePath,
-    packageName,
-    { ...options, code: fileText },
-    { vueCompiler, svelteCompiler, unmergedDictionaries, configuration },
-    saveComponent,
-    dictionaryKey
-  );
+  const processFile = (shouldSave: boolean) =>
+    processFileInternal(
+      filePath,
+      packageName,
+      { ...options, code: fileText },
+      { vueCompiler, svelteCompiler, unmergedDictionaries, configuration },
+      shouldSave,
+      dictionaryKey
+    );
+
+  // A component is only rewritten once its content has somewhere to go
+  if (saveComponent && !options?.codeOnly && !options?.onExtract) {
+    const extractedContentMap =
+      processFile(false)?.extractedContentMap ?? undefined;
+
+    for (const key of Object.keys(extractedContentMap ?? {})) {
+      await resolveContentFilePaths(
+        filePath,
+        key,
+        configuration,
+        undefined,
+        undefined,
+        unmergedDictionaries as Record<string, Dictionary[]>,
+        fileText
+      );
+    }
+  }
+
+  const result = processFile(saveComponent);
 
   if (!result?.extractedContentMap) {
     appLogger(

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 8
 title: "Biến ứng dụng Vite + React hiện có thành đa ngôn ngữ"
 description: "Thêm i18n vào ứng dụng Vite và React hiện có mà không viết lại: tự động trích xuất văn bản cố định, dịch bằng AI và giữ bundle nhỏ gọn."
@@ -358,7 +358,7 @@ Có. CLI Intlayer có sẵn lệnh `npx intlayer fill`, kết nối trực tiế
 </Question>
 <Question title="Tôi có thể di chuyển từ react-i18next hoặc react-intl mà không cần viết lại component không?">
 
-Có. Intlayer cung cấp các adapter tương thích cho `react-i18next` và `react-intl`, cùng với các plugin đồng bộ hóa tệp dịch JSON sẵn có (`sync-json`).
+Có. Intlayer cung cấp compat adapters cho `react-i18next` và `react-intl`, cùng các content rules đọc các file dịch JSON hiện có của bạn.
 
 </Question>
 

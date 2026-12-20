@@ -1,8 +1,11 @@
 import type { GetConfigurationOptions } from '@intlayer/config/node';
-import { migrateConfigFile } from '@intlayer/engine/cli';
+import { migrateConfigFile, migrateConfigFiles } from '@intlayer/engine/cli';
 
 export type MigrateConfigOptions = {
-  /** Configuration file to migrate (a preset, for instance). */
+  /**
+   * Configuration file to migrate (a preset, for instance). Default: the one
+   * of the project and of each workspace below it.
+   */
   file?: string;
   /** Report the keys to move without writing the file. */
   dryRun?: boolean;
@@ -11,11 +14,21 @@ export type MigrateConfigOptions = {
 
 /**
  * `intlayer config migrate`: moves the v9 keys of the configuration file to
- * their v10 place (`editor` → `auth`, `cms`, `liveSync`).
+ * their v10 place (`editor` → `auth`, `cms`, `liveSync`, content sources →
+ * content rules). Without `file`, the configuration files of the workspaces
+ * below the project are migrated too.
  */
-export const migrateConfig = async (options: MigrateConfigOptions = {}) => {
-  await migrateConfigFile(options.configOptions?.baseDir ?? process.cwd(), {
-    filePath: options.file,
-    dryRun: options.dryRun,
-  });
+export const migrateConfig = async ({
+  file,
+  dryRun,
+  configOptions,
+}: MigrateConfigOptions = {}) => {
+  const baseDir = configOptions?.baseDir ?? process.cwd();
+
+  if (file) {
+    await migrateConfigFile(baseDir, { filePath: file, dryRun });
+    return;
+  }
+
+  await migrateConfigFiles(baseDir, { dryRun });
 };

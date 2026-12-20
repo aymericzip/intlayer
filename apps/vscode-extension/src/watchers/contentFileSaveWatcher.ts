@@ -1,13 +1,14 @@
 import { extractErrorMessage } from '@intlayer/config/utils';
+import { getContentFileMatcher } from '@intlayer/engine/catalog';
 import { getContentWatcherOwner } from '@intlayer/engine/utils';
 import { type Disposable, window, workspace } from 'vscode';
 import { findProjectRoot } from '../utils/findProjectRoot';
-import {
-  getCachedConfig,
-  isContentDeclarationFile,
-} from '../utils/intlayerCache';
+import { getCachedConfig } from '../utils/intlayerCache';
 import { prefix } from '../utils/logFunctions';
-import { rebuildContentDeclaration } from '../utils/rebuildContentDeclaration';
+import {
+  rebuildContentDeclaration,
+  rebuildContentDeclarations,
+} from '../utils/rebuildContentDeclaration';
 
 /** Debounces bursts of saves on the same file (e.g. format on save). */
 const REBUILD_DELAY_MS = 300;
@@ -55,7 +56,10 @@ export const contentFileSaveWatcher = (): Disposable => {
 
     const configuration = await getCachedConfig(projectDir);
 
-    if (!isContentDeclarationFile(filePath, configuration)) return;
+    const { getFileType } = await getContentFileMatcher(configuration);
+    const fileType = getFileType(filePath);
+
+    if (!fileType) return;
 
     clearTimeout(pendingTimers.get(filePath));
 
@@ -70,7 +74,11 @@ export const contentFileSaveWatcher = (): Disposable => {
         // reclaimed by `getContentWatcherOwner` and read as "no owner".
         if (await getContentWatcherOwner(configuration)) return;
 
-        if (await rebuildContentDeclaration(filePath, configuration)) {
+        if (fileType === 'catalog') {
+          // A message file may declare many dictionaries, and drop some
+          await rebuildContentDeclarations([filePath], configuration);
+          await window.showInformationMessage(`${prefix}Dictionaries rebuilt.`);
+        } else if (await rebuildContentDeclaration(filePath, configuration)) {
           await window.showInformationMessage(`${prefix}Dictionary rebuilt.`);
         }
       } catch (error) {

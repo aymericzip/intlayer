@@ -2,6 +2,7 @@ import type { Dictionary } from '@intlayer/types/dictionary';
 import * as NodeTypes from '@intlayer/types/nodeType';
 import { deepTransformNode } from '../interpreter';
 import { enu, insert } from '../transpiler';
+import { isCompositeMessage } from './compositeMessage';
 import type { JsonValue } from './ICU';
 
 // Types for our AST
@@ -12,6 +13,45 @@ type VueI18nNode =
       name: string;
     };
 
+/** Options of `intlayerToVueI18nFormatter`. */
+export type IntlayerToVueI18nOptions = {
+  /**
+   * Whether the plain strings are texts, whose syntax characters are escaped.
+   * By default they may already be vue-i18n messages, and are kept as is.
+   */
+  shouldEscapeText?: boolean;
+};
+
+/**
+ * Converts Intlayer text to vue-i18n text:
+ * - `{{name}}` → `{name}`
+ * - links (`@:key`, `@.lower:key`) are kept as is
+ * - any other `{`, `}`, `@` or `|` is a literal, escaped as `{'@'}`
+ */
+const intlayerTextToVueI18n = (text: string): string =>
+  text.replace(
+    /\{\{\s*([^{}]+?)\s*\}\}|(@(?:\.\w+)?:)|[{}@|]/g,
+    (match, variableName?: string, link?: string) => {
+      if (variableName) return `{${variableName}}`;
+
+      return link ?? `{'${match}'}`;
+    }
+  );
+
+/** Literal interpolation (`{'@'}`) starting at an index of a message. */
+const readLiteral = (
+  text: string,
+  index: number
+): { literal: string; end: number } | undefined => {
+  if (!text.startsWith("{'", index)) return undefined;
+
+  const end = text.indexOf("'}", index + 2);
+
+  return end === -1
+    ? undefined
+    : { literal: text.slice(index + 2, end), end: end + 2 };
+};
+
 const parseVueI18nPart = (text: string): VueI18nNode[] => {
   let index = 0;
   const nodes: VueI18nNode[] = [];
@@ -19,8 +59,12 @@ const parseVueI18nPart = (text: string): VueI18nNode[] => {
 
   while (index < text.length) {
     const char = text[index];
+    const literal = readLiteral(text, index);
 
-    if (char === '{') {
+    if (literal) {
+      currentText += literal.literal;
+      index = literal.end;
+    } else if (char === '{') {
       if (currentText) {
         nodes.push(currentText);
         currentText = '';
@@ -56,7 +100,16 @@ const parseVueI18n = (text: string): VueI18nNode[][] => {
 
   while (index < text.length) {
     const char = text[index];
-    if (char === '\\' && index + 1 < text.length && text[index + 1] === '|') {
+    const literal = readLiteral(text, index);
+
+    if (literal) {
+      currentPart += text.slice(index, literal.end);
+      index = literal.end;
+    } else if (
+      char === '\\' &&
+      index + 1 < text.length &&
+      text[index + 1] === '|'
+    ) {
       currentPart += '|';
       index += 2;
     } else if (char === '|') {
@@ -75,7 +128,9 @@ const parseVueI18n = (text: string): VueI18nNode[][] => {
 
 const vueI18nPartToIntlayer = (nodes: VueI18nNode[]): any => {
   if (nodes.length === 0) return '';
-  if (nodes.length === 1 && typeof nodes[0] === 'string') return nodes[0];
+  if (nodes.length === 1 && typeof nodes[0] === 'string') {
+    return nodes[0];
+  }
 
   let str = '';
   for (const node of nodes) {
@@ -146,7 +201,9 @@ const vueI18nToIntlayerPlugin = {
   },
 };
 
-const intlayerToVueI18nPlugin = {
+const createIntlayerToVueI18nPlugin = ({
+  shouldEscapeText = false,
+}: IntlayerToVueI18nOptions) => ({
   canHandle: (node: any) => {
     if (typeof node === 'string') return true;
 
@@ -154,6 +211,8 @@ const intlayerToVueI18nPlugin = {
       node &&
       typeof node === 'object' &&
       (node.nodeType === NodeTypes.INSERTION ||
+        node.nodeType === NodeTypes.HTML ||
+        node.nodeType === NodeTypes.MARKDOWN ||
         node.nodeType === NodeTypes.ENUMERATION ||
         node.nodeType === NodeTypes.PLURAL ||
         node.nodeType === NodeTypes.GENDER ||
@@ -163,49 +222,32 @@ const intlayerToVueI18nPlugin = {
       return true;
     }
 
-    if (Array.isArray(node)) {
-      if (node.length === 0) return false;
-
-      let hasNode = false;
-      let hasPlainObjectOrArray = false;
-
-      for (const item of node) {
-        if (typeof item === 'string') {
-        } else if (
-          item &&
-          typeof item === 'object' &&
-          (item.nodeType === NodeTypes.INSERTION ||
-            item.nodeType === NodeTypes.ENUMERATION ||
-            item.nodeType === NodeTypes.PLURAL ||
-            item.nodeType === NodeTypes.GENDER ||
-            item.nodeType === NodeTypes.SELECT ||
-            item.nodeType === 'composite')
-        ) {
-          hasNode = true;
-        } else {
-          hasPlainObjectOrArray = true;
-        }
-      }
-
-      // If it contains plain objects or nested arrays, it's a structural array
-      if (hasPlainObjectOrArray) return false;
-      // If it contains ONLY strings, it's a structural array, not a composite string
-      if (!hasNode) return false;
-
-      return true;
-    }
+    if (Array.isArray(node)) return isCompositeMessage(node);
 
     return false;
   },
   transform: (node: any, props: any, next: any) => {
     if (typeof node === 'string') {
       // replace {{...}} with {...} even in strings
-      return node.replace(/\{\{([^}]+)\}\}/g, '{$1}');
+      return shouldEscapeText
+        ? intlayerTextToVueI18n(node)
+        : node.replace(/\{\{([^}]+)\}\}/g, '{$1}');
     }
 
     if (node.nodeType === NodeTypes.INSERTION) {
-      // {{name}} -> {name}
-      return node[NodeTypes.INSERTION].replace(/\{\{([^}]+)\}\}/g, '{$1}');
+      return intlayerTextToVueI18n(node[NodeTypes.INSERTION]);
+    }
+
+    // vue-i18n has no HTML nor Markdown type: the source is stored
+    if (
+      node.nodeType === NodeTypes.HTML ||
+      node.nodeType === NodeTypes.MARKDOWN
+    ) {
+      const source = node[node.nodeType];
+
+      return typeof source === 'string'
+        ? intlayerTextToVueI18n(source)
+        : next(source, props);
     }
 
     if (node.nodeType === NodeTypes.PLURAL) {
@@ -337,15 +379,16 @@ const intlayerToVueI18nPlugin = {
 
     return next(node, props);
   },
-};
+});
 
 export const intlayerToVueI18nFormatter = (
-  message: Dictionary['content']
+  message: Dictionary['content'],
+  options: IntlayerToVueI18nOptions = {}
 ): JsonValue => {
   return deepTransformNode(message, {
     dictionaryKey: 'vue-i18n',
     keyPath: [],
-    plugins: [{ id: 'vue-i18n', ...intlayerToVueI18nPlugin }],
+    plugins: [{ id: 'vue-i18n', ...createIntlayerToVueI18nPlugin(options) }],
   });
 };
 

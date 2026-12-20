@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 8
 title: "i18next vs @intlayer/i18next: Gleiche API, anderes Bundle"
 description: "Eine React- oder Next.js-App behält ihre i18next-Aufrufe, ausgeliefert über die @intlayer/i18next-Adapter. JavaScript pro Seite, Komponentengröße und Leakage gemessen."
@@ -48,7 +48,7 @@ Dieser Artikel misst diesen Austausch an derselben Next.js-Anwendung, die einmal
 Die Adapter behalten die API bei und ersetzen die globale Instanz:
 
 1. **Import-Aliasing.** `createNextI18nPlugin()` aus `@intlayer/next-i18next/plugin` (oder `withI18next`) umschließt `withIntlayer` und richtet Webpack- / Turbopack-Aliase ein, sodass `next-i18next`, `react-i18next` und `i18next` auf ihre `@intlayer/*`-Gegenstücke aufgelöst werden. Unter Vite übernimmt `reactI18nextVitePlugin()` aus `@intlayer/react-i18next/plugin` die gleiche Aufgabe. Kein einziger Import muss umbenannt werden.
-2. **JSON als Source of Truth.** Das `syncJSON`-Plugin liest Ihre bestehenden `locales/{lng}/{ns}.json`-Dateien mit `format: "i18next"` (sodass `{{name}}`, `$t()`-Verschachtelungen, `_one` / `_other` und Kontext-Suffixe korrekt geparst werden) und schreibt Übersetzungen zurück, sobald die CLI oder das CMS sie aktualisiert.
+2. **JSON als Source of Truth.** Eine Inhaltsregel liest Ihre vorhandenen `locales/{lng}/{ns}.json` mit `format: "i18next"` (so werden `{{name}}`, `$t()`-Verschachtelung, `_one` / `_other` und Kontextsuffixe korrekt geparst) und schreibt Übersetzungen zurück, wenn CLI oder CMS sie aktualisieren.
 3. **Bindung am Aufrufpunkt.** Der Optimierungsschritt von Intlayer schreibt `useTranslation("about")` in einen Aufruf um, der das Wörterbuch `about` direkt in der aktiven Locale empfängt. Die Komponente greift nicht mehr auf den globalen Store zu.
 
 ```tsx fileName="components/About.tsx"
@@ -198,11 +198,11 @@ Alles, was die Instanz enthält, wird an jede Seite ausgeliefert, und die Versch
 
 ![Theoretical content leakage by architecture](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
 
-**Bei `@intlayer/next-i18next`** bindet der Aufruf direkt an das Wörterbuch. `syncJSON` wandelt jede Namespace-Datei in ein Wörterbuch um; der Optimierungsschritt übergibt der Komponente exakt das benötigte Wörterbuch als Import, den der Bundler pro Seite und pro Sprache isolieren und aufteilen kann.
+**Mit `@intlayer/next-i18next`** ist das Binding das Wörterbuch. Die Inhaltsregel macht aus jeder Namespace-Datei ein Wörterbuch; der Optimierungsschritt übergibt der Komponente das Wörterbuch, das sie benennt, als Import, den der Bundler verfolgen und pro Seite und Locale aufteilen kann.
 
 ```bash
 .
-├── intlayer.config.ts                # syncJSON({ format: "i18next", source: ... })
+├── intlayer.config.ts                # content: { format: "i18next" }
 ├── public/locales
 │   ├── en/translation.json           # unverändert, weiterhin die Source of Truth
 │   └── fr/translation.json
@@ -235,14 +235,13 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-Der Befehl erkennt `i18next` / `react-i18next` / `next-i18next`, installiert `intlayer`, das Framework-Paket (`next-intlayer` oder `react-intlayer`), den passenden `@intlayer/*`-Adapter sowie `@intlayer/sync-json-plugin` und füllt `intlayer.config.ts` vor. Behalten Sie die bisherigen Pakete installiert: Sie fungieren als Peer-Dependencies und liefern die TypeScript-Definitionen.
+Der Befehl erkennt `i18next` / `react-i18next` / `next-i18next`, installiert `intlayer`, das Framework-Paket (`next-intlayer` oder `react-intlayer`) und den passenden `@intlayer/*`-Adapter und füllt `intlayer.config.ts` vor. Lassen Sie die ursprünglichen Pakete installiert: Sie sind Peer Dependencies und liefern die Typen.
 
 </Step>
 <Step number={2} title="Intlayer auf Ihre Sprachdateien ausrichten">
 
 ```ts fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
@@ -253,14 +252,13 @@ const config: IntlayerConfig = {
     importMode: "dynamic",
     format: "i18next",
   },
-  plugins: [
-    syncJSON({
+  content: [
+    {
       // i18next-Dialekt: {{name}}, $t(key), key_one / key_other, key_male
       format: "i18next",
       // Eine Datei pro Namespace: `useTranslation("about")` → about.json
-      source: ({ locale, key }) => `./public/locales/${locale}/${key}.json`,
-      location: "public/locales",
-    }),
+      content: ({ locale, key }) => `./public/locales/${locale}/${key}.json`,
+    },
   ],
 };
 
@@ -436,7 +434,7 @@ Ja, mit `components`, nummerierten `<1>...</1>`-Tags und `values`. Ebenso `{{int
 
 <Question title="Was ist, wenn ich eine einzige translation.json pro Sprache verwende?">
 
-Setzen Sie `splitKeys: false` im `syncJSON`-Plugin. Die gesamte Datei bleibt ein Wörterbuch, und ein einfaches `useTranslation()` löst weiterhin darauf auf.
+Setzen Sie `splitKeys: false` in der Inhaltsregel. Die ganze Datei bleibt ein Wörterbuch, und ein einfaches `useTranslation()` wird weiterhin darin aufgelöst.
 
 </Question>
 
@@ -448,7 +446,7 @@ Nein, es ist die Brücke. Der Adapter behält die `i18next`-API bei und kostet 9
 
 <Question title="Können Übersetzer so weiterarbeiten wie bisher?">
 
-Ja. `locales/{lng}/{ns}.json` bleibt die Source of Truth: `syncJSON` liest es im i18next-Dialekt und schreibt Übersetzungen zurück, wenn die CLI oder das CMS sie aktualisiert.
+Ja. `locales/{lng}/{ns}.json` bleibt die Source of Truth: Die Inhaltsregel liest sie im i18next-Dialekt und schreibt Übersetzungen zurück, wenn CLI oder CMS sie aktualisieren.
 
 </Question>
 

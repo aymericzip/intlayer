@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 9
 title: "TanStack Start i18n with Paraglide JS: 2026 Setup Guide"
 description: "Translate your TanStack Start app with Paraglide JS: URL strategy, router rewrite, SSR middleware, hreflang, sitemap and robots.txt, plus real benchmark data."
@@ -858,7 +858,7 @@ See [is Intlayer lighter than Paraglide?](https://github.com/aymericzip/intlayer
 Paraglide renders translations, but it does not help you **produce** them. Intlayer is **free** and **open source**, and its tooling helps even on a Paraglide project:
 
 - **Translate with AI** using your own API key and provider. See [auto fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/autoFill.md) and the [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/index.md).
-- **Keep your JSON files** as the source of truth with the [sync JSON plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/plugins/sync-json.md).
+- **Keep your JSON files** as the source of truth with the [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md).
 - **Test missing translations** in CI. See [testing your translations](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/testing.md).
 - **Scan your deployed site** for missing `hreflang`, wrong canonicals and locale leaks with the [scan command](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/scan.md).
 
@@ -903,9 +903,9 @@ Unused **messages** are dropped when you use `outputStructure: "message-modules"
 </Question>
 <Question title="Can I migrate from Paraglide to Intlayer?">
 
-Yes. Both are compiler-based, so the mental model is close. Keep your JSON files with the [sync JSON plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/plugins/sync-json.md), then replace `m.key()` calls with `useIntlayer`, page by page. See the [Intlayer TanStack Start guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_with_tanstack.md).
+Yes. Both are compiler-based, so the mental model is close. Keep your JSON files with the [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md), then replace `m.key()` calls with `useIntlayer`, page by page. See the [Intlayer TanStack Start guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_with_tanstack.md).
 
-- [sync JSON plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/plugins/sync-json.md)
+- [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md)
 - [Intlayer TanStack Start guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_with_tanstack.md)
 
 </Question>

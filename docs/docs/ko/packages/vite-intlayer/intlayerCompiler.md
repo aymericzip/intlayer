@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-06-25
+updatedAt: 2026-12-19
 priority: 5
 title: intlayerCompiler Vite 플러그인 문서 | vite-intlayer
 description: 빌드/변환 시점에 컴포넌트 파일에서 인라인 Intlayer 콘텐츠 선언을 추출하여 사전 JSON 파일에 기록하는 Vite 플러그인입니다.
@@ -19,6 +19,12 @@ slugs:
   - vite-intlayer
   - intlayerCompiler
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "추출된 콘텐츠를 콘텐츠 규칙이 지정한 곳에 작성"
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "`contentDir`과 `compiler.output` 대신 콘텐츠 규칙 사용"
   - version: 9.0.0
     date: 2026-06-25
     changes: "intlayer()에 포함됨; 문서 초기화"
@@ -29,7 +35,7 @@ author: aymericzip
 
 `intlayerCompiler`는 컴포넌트 소스 파일에서 별도의 `.content.ts` 파일 대신 컴포넌트 내부에 직접 정의된 **인라인 Intlayer 콘텐츠 선언**을 스캔하여 변환(transform) 단계에서 사전 JSON 파일에 기록하는 Vite 플러그인입니다.
 
-> **Intlayer v9부터** `intlayerCompiler`는 Intlayer 설정에서 `compiler.enabled`가 `true`이고 `compiler.output`이 설정된 경우 기본 [`intlayer()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/vite-intlayer/intlayer.md) 플러그인 내에 자동으로 포함됩니다. 컴파일러 전용 설정을 완벽히 제어하고 싶을 때만 이 플러그인을 별도로 등록해야 합니다.
+> **Intlayer v9부터** Intlayer 설정에서 `compiler.enabled`가 `true`이면 `intlayerCompiler`가 메인 [`intlayer()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/vite-intlayer/intlayer.md) 플러그인에 자동으로 포함됩니다. 컴파일러 전용 설정을 완전히 제어하고 싶을 때만 따로 등록하면 됩니다.
 
 - [`intlayer()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/vite-intlayer/intlayer.md)
 
@@ -45,7 +51,6 @@ import { defineConfig } from "intlayer";
 export default defineConfig({
   compiler: {
     enabled: true,
-    output: "./src/dictionaries", // 추출된 사전이 작성될 경로
   },
 });
 ```
@@ -99,7 +104,7 @@ intlayerCompiler({
 `compiler.filesList`와 일치하는 모든 소스 파일에 대해 컴파일러 플러그인은 다음을 수행합니다:
 
 1. 파일 콘텐츠를 `@intlayer/babel`의 `extractContent`에 전달합니다.
-2. 발견된 각 선언에 대해 `onExtract`를 호출하여 결과 사전 JSON을 `compiler.output`에 작성합니다.
+2. 찾은 선언마다 `onExtract`를 호출하며, 컴포넌트의 [콘텐츠 규칙](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)이 선택한 파일에 콘텐츠를 작성합니다.
 3. 인라인 선언이 표준 `useIntlayer('key')` / `getIntlayer('key')` 호출로 대체된 변환된 소스 코드를 반환합니다.
 
 지원되는 파일 형식: `.ts`, `.tsx`, `.js`, `.jsx`, `.vue`, `.svelte`, `.astro`.

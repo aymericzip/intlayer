@@ -6,8 +6,7 @@ import { getConfiguration } from '@intlayer/config/node';
 import { getAlias } from '@intlayer/config/utils';
 import { initConfig } from '../initConfig';
 import {
-  setCompilerOutputInConfig,
-  setDictionaryLocaleInConfig,
+  addContentRuleInConfig,
   setEnableProxyInConfig,
   setRoutingModeInConfig,
   setRoutingStorageOnlyInConfig,
@@ -73,7 +72,6 @@ import {
   setupNextCompilerBabelConfig,
   type ToolConfigPatchResult,
   updateAstroConfig,
-  updateIntlayerConfigWithSyncPlugin,
   updateMetroConfig,
   updateNextConfig,
   updateNextConfigForNextI18next,
@@ -92,6 +90,7 @@ import {
   type ContentLayout,
   getContentLayoutSetup,
 } from './utils/contentLayout';
+import { toCatalogContentRule } from './utils/contentRuleConfig';
 
 export {
   DocumentationRouter,
@@ -168,9 +167,7 @@ export type InitOptions = {
    */
   enableProxy?: boolean;
   /**
-   * How content declarations are organized. `.content` layouts set
-   * `compiler.output` (and `dictionary.locale` for `per-locale`); catalog
-   * layouts register the syncJSON / syncPO plugin. When omitted, the
+   * How content declarations are organized, written as a content rule. When omitted, the
    * configuration template default is kept.
    */
   contentLayout?: ContentLayout;
@@ -181,7 +178,7 @@ export type InitOptions = {
   contentFormat?: ContentFormat;
   /**
    * Message syntax of JSON catalogs (centralized / namespaces layouts), written
-   * to the syncJSON `format` option. Defaults to `icu`.
+   * to the `format` of the content rule. Defaults to `icu`.
    */
   contentMessageFormat?: CatalogMessageFormat;
 };
@@ -455,20 +452,6 @@ export const initIntlayer = async (rootDir: string, options?: InitOptions) => {
   const layoutSyncConfig = compatSyncConfig
     ? undefined
     : contentLayoutSetup?.syncConfig;
-
-  if (layoutSyncConfig) {
-    const syncPluginPackage =
-      layoutSyncConfig.plugin === 'po'
-        ? '@intlayer/sync-po-plugin'
-        : '@intlayer/sync-json-plugin';
-
-    if (
-      !allDeps[syncPluginPackage] &&
-      !devPackagesToInstall.includes(syncPluginPackage)
-    ) {
-      devPackagesToInstall.push(syncPluginPackage);
-    }
-  }
 
   if (!options?.noInstallPackages) {
     const withVersion = (packages: string[]): string[] =>
@@ -869,17 +852,9 @@ export const initIntlayer = async (rootDir: string, options?: InitOptions) => {
     });
 
     // APPLY CONTENT LAYOUT — `.content` FILES
-    // Point `compiler.output` at the chosen declaration files; per-locale
-    // declarations also get `dictionary.locale` set to the default locale.
-    if (contentLayoutSetup?.compilerOutput) {
-      await setCompilerOutputInConfig(
-        rootDir,
-        contentLayoutSetup.compilerOutput
-      );
-    }
-
-    if (contentLayoutSetup?.isPerLocale) {
-      await setDictionaryLocaleInConfig(rootDir);
+    // A rule giving the components their declaration files
+    if (contentLayoutSetup?.contentRule) {
+      await addContentRuleInConfig(rootDir, contentLayoutSetup.contentRule);
     }
 
     // INJECT SYNC PLUGIN FOR COMPAT LIBRARIES / CATALOG CONTENT LAYOUTS
@@ -916,17 +891,9 @@ export const initIntlayer = async (rootDir: string, options?: InitOptions) => {
         ...(sourceTemplate ? { sourceTemplate } : {}),
       };
 
-      const syncPluginPackage =
-        resolvedSyncConfig.plugin === 'po'
-          ? '@intlayer/sync-po-plugin'
-          : '@intlayer/sync-json-plugin';
-      const syncPluginName =
-        resolvedSyncConfig.plugin === 'po' ? 'syncPO' : 'syncJSON';
-
       // `splitKeys` only makes sense for a single file holding several namespaces.
       // If the resolved template addresses one namespace per file (`${key}`
-      // segment), each file is already a single namespace — drop the flag so
-      // syncJSON keeps one dictionary per file.
+      // segment), each file is already a single namespace.
       if (
         resolvedSyncConfig.splitKeys &&
         resolvedSyncConfig.sourceTemplate.includes('${key}')
@@ -934,36 +901,10 @@ export const initIntlayer = async (rootDir: string, options?: InitOptions) => {
         resolvedSyncConfig.splitKeys = false;
       }
 
-      const intlayerConfigCandidates = [
-        'intlayer.config.ts',
-        'intlayer.config.mjs',
-        'intlayer.config.js',
-        'intlayer.config.cjs',
-      ];
-
-      for (const configFile of intlayerConfigCandidates) {
-        if (await exists(rootDir, configFile)) {
-          const configContent = await readFileFromRoot(rootDir, configFile);
-
-          if (!configContent.includes(syncPluginPackage)) {
-            const extension = configFile.split('.').pop()!;
-            const updatedConfigContent = updateIntlayerConfigWithSyncPlugin(
-              configContent,
-              extension,
-              resolvedSyncConfig
-            );
-            await writeFileToRoot(rootDir, configFile, updatedConfigContent);
-            logger(
-              `${v} Updated ${colorizePath(configFile)} with ${syncPluginName} compat plugin`
-            );
-          } else {
-            logger(
-              `${v} ${colorizePath(configFile)} already includes ${syncPluginName} plugin`
-            );
-          }
-          break;
-        }
-      }
+      await addContentRuleInConfig(
+        rootDir,
+        toCatalogContentRule(resolvedSyncConfig, Object.keys(allDeps))
+      );
     }
 
     // APPLY ROUTING

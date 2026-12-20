@@ -22,6 +22,7 @@ export * from './parallelize';
 export * from './parseFilePathPattern';
 export * from './pathSecurity';
 export * from './pLimit';
+export * from './resolveDirectory';
 export * from './retryManager';
 export * from './setIntlayerIdentifier';
 export * from './stringFormatter';

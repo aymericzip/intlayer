@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-23
-updatedAt: 2026-12-12
+updatedAt: 2026-12-19
 priority: 9
 title: "i18n в Vite + Vanilla JS: полное руководство по переводу"
 description: "Настройка Intlayer в приложении Vite без фреймворка: переведите DOM, переключайте локаль и храните типизированный контент в файлах .content."
@@ -20,6 +20,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-vite-vanilla-template
 applicationShowcase: https://intlayer-vite-vanilla.vercel.app
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Правила контента вместо `contentDir` и `compiler.output`"
   - version: 9.12.0
     date: 2026-12-12
     changes: "Использование `localize` для локализованных ссылок и навигации"
@@ -361,7 +364,7 @@ export default appContent;
 }
 ```
 
-> Ваши объявления контента могут быть определены в любом месте вашего приложения, при условии, что они включены в каталог `contentDir` (по умолчанию `./src`) и соответствуют расширению файла объявления контента (по умолчанию `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}`).
+> Ваши декларации контента можно определять в любом месте приложения: читаются все файлы `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` проекта. Чтобы ограничить, где они ищутся, используйте [правила контента](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/content_rules.md).
 >
 > Дополнительную информацию см. в [документации по объявлению контента](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dictionary/content_file.md).
 
@@ -610,20 +613,10 @@ const config: IntlayerConfig = {
     enabled: true,
 
     /**
-     * Определяет путь к выходным файлам
-     */
-    output: ({ fileName, extension }) => `./${fileName}${extension}`,
-
-    /**
      * Указывает, должны ли компоненты сохраняться после трансформации.
      * Таким образом, компилятор можно запустить только один раз для трансформации приложения, а затем удалить его.
      */
     saveComponents: false,
-
-    /**
-     * Префикс ключа словаря
-     */
-    dictionaryKeyPrefix: "",
   },
 };
 

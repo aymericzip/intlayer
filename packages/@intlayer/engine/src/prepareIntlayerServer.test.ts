@@ -197,7 +197,7 @@ describe('prepareIntlayerServer', () => {
     getProcessChainCommandsMock.mockResolvedValue(['nodemon dist/index.js']);
 
     const configuration = {
-      content: { watch: true },
+      build: { watch: true },
     } as unknown as IntlayerConfig;
 
     prepareIntlayerServer(configuration, { label: 'fastify-intlayer' });

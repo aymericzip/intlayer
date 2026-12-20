@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-11
+updatedAt: 2026-12-19
 priority: 7
 title: "Міграція з ngx-translate на Intlayer"
 description: "Покроково перенесіть Angular-застосунок з ngx-translate на Intlayer. Pipe translate, директива translate і TranslateService продовжують працювати з compat adapter @intlayer/ngx-translate."
@@ -17,6 +17,9 @@ slugs:
   - migration
   - ngx-translate
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Файли повідомлень читаються правилом контенту замість плагіна `syncJSON` / `syncPO`"
   - version: 9.12.0
     date: 2026-12-11
     changes: "Кастомний збирач esbuild замінено збирачами angular-intlayer"
@@ -97,9 +100,9 @@ bunx intlayer init --interactive
 
 Вона знаходить `@ngx-translate/core` і підключає Intlayer за нею, не змінюючи ваші компоненти:
 
-- встановлює Intlayer, адаптер `@intlayer/ngx-translate` і плагін `syncJSON`
+- встановлює Intlayer і адаптер `@intlayer/ngx-translate`
 - переносить `@ngx-translate/core` до `devDependencies`, бо адаптер займає її місце в бандлі
-- створює `intlayer.config.ts` з плагіном `syncJSON`, що вказує на ваші наявні файли повідомлень
+- створює `intlayer.config.ts` з [правилом контенту](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/content_rules.md), що вказує на ваші наявні файли повідомлень
 - перемикає цілі `build`, `serve` і `test` в `angular.json` на збирачі Intlayer із плагіном ngx-translate
 - не чіпає ваші маршрути, провайдери та layouts
 
@@ -119,19 +122,19 @@ bunx intlayer init --interactive
 Встановіть пакети Intlayer та адаптер сумісності:
 
 ```bash packageManager="npm"
-npm install intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
+npm install intlayer angular-intlayer @intlayer/ngx-translate
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
+pnpm add intlayer angular-intlayer @intlayer/ngx-translate
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
+yarn add intlayer angular-intlayer @intlayer/ngx-translate
 ```
 
 ```bash packageManager="bun"
-bun add intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-plugin
+bun add intlayer angular-intlayer @intlayer/ngx-translate
 ```
 
 > Залиште `@ngx-translate/core` встановленим: він надає типи TypeScript. `@ngx-translate/http-loader` можна видалити.
@@ -139,24 +142,23 @@ bun add intlayer angular-intlayer @intlayer/ngx-translate @intlayer/sync-json-pl
 </Step>
 <Step number={3} title="Налаштування Intlayer">
 
-Вкажіть плагіну `syncJSON` ваші наявні файли перекладів. За одного файлу на namespace (`src/i18n/en/home.json`) кожен файл стає словником:
+Спрямуйте правило контенту на ваші наявні файли перекладів. За одного файлу на namespace (`src/i18n/en/home.json`) кожен файл стає словником:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncJSON({
+  content: [
+    {
       // matches ngx-translate placeholder syntax: {{name}}
       format: "i18next",
       // ./src/i18n/en/home.json → dictionary `home`
-      source: ({ key, locale }) => `./src/i18n/${locale}/${key}.json`,
-    }),
+      content: ({ key, locale }) => `./src/i18n/${locale}/${key}.json`,
+    },
   ],
 };
 
@@ -410,6 +412,6 @@ bun x intlayer fill
 ## Go Further
 
 - [Compat adapter для ngx-translate](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/compat/ngx-translate.md)
-- [Плагін sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/plugins/sync-json.md)
+- [Правила контенту](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/content_rules.md)
 - [Intlayer з Angular](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_with_angular_21.md)
 - [Візуальний редактор Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_visual_editor.md)

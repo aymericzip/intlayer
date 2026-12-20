@@ -62,16 +62,6 @@ export const logConfigDetails = (options?: GetConfigurationOptions) => {
             `${colorize('build.importMode', ANSIColors.BLUE)} is deprecated, use ${colorize('dictionary.importMode', ANSIColors.BLUE)} instead`
           );
         }
-        if (customConfiguration.compiler?.transformPattern) {
-          appLogger(
-            `${colorize('compiler.transformPattern', ANSIColors.BLUE)} is deprecated, use ${colorize('build.traversePattern', ANSIColors.BLUE)} instead`
-          );
-        }
-        if (customConfiguration.compiler?.excludePattern) {
-          appLogger(
-            `${colorize('compiler.excludePattern', ANSIColors.BLUE)} is deprecated, use ${colorize('build.traversePattern', ANSIColors.BLUE)} instead`
-          );
-        }
       }
     },
     {

@@ -1,0 +1,188 @@
+import { isAbsolute, relative } from 'node:path';
+import { normalizePath } from '@intlayer/config/utils';
+import {
+  compareSpecificity,
+  findMostSpecificMatch,
+  type PathPattern,
+} from './pathPattern';
+import {
+  type ContentRulesConfiguration,
+  type ResolvedContentPath,
+  type ResolvedContentRule,
+  type ContentRuleField,
+  resolveContentRules,
+} from './resolveContentRules';
+
+/** A rule applying to a file, with the pattern that matched. */
+export type ContentRuleMatch<
+  Pattern extends PathPattern = PathPattern,
+  Rule extends CodeRule = ResolvedContentRule,
+> = {
+  rule: Rule;
+  pattern: Pattern;
+};
+
+/** What tells the components a rule applies to. */
+type CodeRule = Pick<ResolvedContentRule, 'index' | 'code'>;
+
+/** A rule holding a content file. */
+export type ContentFileMatch = ContentRuleMatch<
+  ResolvedContentPath['patterns'][number]
+> & {
+  /** Field of the rule whose path designates the file. */
+  field: ContentRuleField;
+  contentPath: ResolvedContentPath;
+  /** Path of the file from the project root. */
+  relativePath: string;
+};
+
+const toRelativePath = (filePath: string, baseDir: string): string =>
+  normalizePath(isAbsolute(filePath) ? relative(baseDir, filePath) : filePath);
+
+/** Most precise rule first, the fallback one last. */
+const sortMatches = <Match extends ContentRuleMatch<PathPattern, CodeRule>>(
+  matches: Match[]
+): Match[] =>
+  [...matches].sort((first, second) => {
+    const isFirstFallback = first.rule.index === -1;
+
+    if (isFirstFallback !== (second.rule.index === -1)) {
+      return isFirstFallback ? 1 : -1;
+    }
+
+    return (
+      compareSpecificity(
+        second.pattern.specificity,
+        first.pattern.specificity
+      ) || second.rule.index - first.rule.index
+    );
+  });
+
+/** Whether the first two rules are equally precise: their order decided. */
+export const hasAmbiguousMatch = (
+  matches: ContentRuleMatch<PathPattern, CodeRule>[]
+): boolean => {
+  const [first, second] = matches;
+
+  return (
+    first !== undefined &&
+    second !== undefined &&
+    second.rule.index !== -1 &&
+    compareSpecificity(
+      first.pattern.specificity,
+      second.pattern.specificity
+    ) === 0
+  );
+};
+
+/**
+ * Rules applying to a component, the most precise first.
+ *
+ * @param componentPath - Path of the component, absolute or from the project
+ * root.
+ * @param rules - Rules of `resolveContentRules`.
+ * @param baseDir - Project root.
+ */
+export const findRulesForComponent = <Rule extends CodeRule>(
+  componentPath: string,
+  rules: Rule[],
+  baseDir: string
+): ContentRuleMatch<PathPattern, Rule>[] => {
+  const relativePath = toRelativePath(componentPath, baseDir);
+
+  return sortMatches(
+    rules.flatMap((rule) => {
+      const isExcluded = rule.code?.exclude.some(({ expression }) =>
+        expression.test(relativePath)
+      );
+      const pattern = isExcluded
+        ? undefined
+        : findMostSpecificMatch(relativePath, rule.code?.include ?? []);
+
+      return pattern ? [{ rule, pattern }] : [];
+    })
+  );
+};
+
+/**
+ * Rule receiving the content extracted from a component: the one whose
+ * `code` is the most precise, the fallback rule otherwise.
+ */
+export const findRuleForComponent = (
+  componentPath: string,
+  rules: ResolvedContentRule[],
+  baseDir: string
+): ResolvedContentRule =>
+  findRulesForComponent(componentPath, rules, baseDir)[0]?.rule ??
+  rules.at(-1)!;
+
+/**
+ * Rules whose `content` or `fill` designates a content file, the most precise
+ * first.
+ *
+ * @param filePath - Path of the file, absolute or from the project root.
+ * @param rules - Rules of `resolveContentRules`.
+ * @param baseDir - Project root.
+ */
+export const findRulesForContentFile = (
+  filePath: string,
+  rules: ResolvedContentRule[],
+  baseDir: string
+): ContentFileMatch[] => {
+  const relativePath = toRelativePath(filePath, baseDir);
+
+  return sortMatches(
+    rules.flatMap((rule) => {
+      const contentPaths = new Map<ResolvedContentPath, ContentRuleField>();
+
+      if (rule.content) contentPaths.set(rule.content, 'content');
+
+      for (const fill of Object.values(rule.fill)) {
+        if (fill) contentPaths.set(fill, 'fill');
+      }
+
+      const matches = [...contentPaths].flatMap(([contentPath, field]) => {
+        const pattern = findMostSpecificMatch(
+          relativePath,
+          contentPath.patterns
+        );
+
+        return pattern
+          ? [{ rule, pattern, field, contentPath, relativePath }]
+          : [];
+      });
+
+      return sortMatches(matches).slice(0, 1);
+    })
+  );
+};
+
+/** Rule a content file belongs to, the fallback one excluded. */
+export const findRuleForContentFile = (
+  filePath: string,
+  rules: ResolvedContentRule[],
+  baseDir: string
+): ContentFileMatch | undefined =>
+  findRulesForContentFile(filePath, rules, baseDir).find(
+    ({ rule }) => rule.index !== -1
+  );
+
+/**
+ * Whether a file is a content declaration Intlayer may add metadata to (`id`
+ * of the CMS…): message files hold none, and `readOnly` ones are left as is.
+ */
+export const isWritableDeclaration = async (
+  filePath: string | undefined,
+  configuration: ContentRulesConfiguration
+): Promise<boolean> => {
+  if (!filePath || !/\.content\.[^./\\]+$/.test(filePath)) return false;
+
+  const rules = await resolveContentRules(configuration);
+  const match = findRuleForContentFile(
+    filePath,
+    rules,
+    configuration.system.baseDir
+  );
+
+  return !match?.rule.isReadOnly;
+};

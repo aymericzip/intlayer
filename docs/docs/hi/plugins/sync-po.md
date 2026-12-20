@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-10
-updatedAt: 2026-09-27
+updatedAt: 2026-12-20
 priority: 6
 title: "Sync PO प्लगइन: Intlayer के साथ Gettext फ़ाइलें"
 description: Intlayer शब्दकोशों को Gettext PO फ़ाइलों के साथ सिंक करें। अपने संदेशों को प्रबंधित करने, अनुवाद करने और परीक्षण करने के लिए Intlayer का उपयोग करते हुए अपने मौजूदा i18n को बनाए रखें।
@@ -16,6 +16,9 @@ slugs:
   - sync-po
 youtubeVideo: https://www.youtube.com/watch?v=MpGMxniDHNg
 history:
+  - version: 10.0.0
+    date: 2026-12-20
+    changes: "Content rules के पक्ष में plugin deprecated"
   - version: 8.9.4
     date: 2026-05-10
     changes: "Sync PO प्लगइन का प्रारंभिक दस्तावेज़ीकरण"
@@ -23,6 +26,20 @@ author: aymericzip
 ---
 
 # Sync PO (i18n ब्रिज) - ICU / i18next समर्थन के साथ Sync PO
+
+> **v10 में deprecated, v11 में हटाया जाएगा।** इसके बजाय अपनी PO फ़ाइलों को एक [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md) से declare करें: कोई अतिरिक्त package नहीं, वही फ़ाइलें। `npx intlayer config migrate` आपके plugins को बदल देता है।
+>
+> ```ts
+> // v9
+> plugins: [syncPO({ source: ({ locale }) => `./locales/${locale}.po` })],
+>
+> // v10
+> content: { content: ({ locale }) => `/locales/${locale}.po` }, // Lingui प्रोजेक्ट के लिए format: "lingui"
+> ```
+>
+> `loadPO` `readOnly: true` वाला rule बन जाता है, और `location` option `name` बन जाता है।
+>
+> Plugin v10 में नीचे बताए अनुसार काम करता रहता है, एक warning के साथ। अगर आपका ऐप PO फ़ाइलें खुद पढ़ता है और उसे केवल `.content` फ़ाइलों में declare की गई keys चाहिए, तो फ़िलहाल इसे रहने दें: content rule उन्हें copy नहीं करता।
 
 अपने मौजूदा i18n स्टैक के ऐड-ऑन के रूप में Intlayer का उपयोग करें। यह प्लगइन आपके Gettext PO संदेशों को Intlayer शब्दकोशों के साथ सिंक में रखता है ताकि आप:
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 5
 title: "intlayer init: thiết lập Intlayer trong dự án"
 description: "Chạy intlayer init để thêm Intlayer vào một dự án có sẵn: lệnh phát hiện framework hoặc thư viện i18n hiện tại của bạn, cài đặt các gói, ghi cấu hình và kết nối bundler."
@@ -15,6 +15,9 @@ slugs:
   - cli
   - init
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Ghi content rules thay vì `compiler.output` và các plugin sync"
   - version: 9.12.1
     date: 2026-12-18
     changes: "Thêm init editor"
@@ -105,9 +108,9 @@ Cấu hình được tạo chỉ khai báo tiếng Anh. Thêm các locale của 
 
 Nếu dự án đã dùng một thư viện i18n (i18next, react-i18next, next-intl, next-i18next, vue-i18n, `@nuxtjs/i18n`, react-intl, Lingui, svelte-i18n, ngx-translate, …), `init` sẽ kết nối Intlayer phía sau thư viện đó:
 
-- cài adapter tương thích `@intlayer/*` phù hợp và plugin `syncJSON` (hoặc `syncPO`)
+- cài compat adapter `@intlayer/*` tương ứng
 - chuyển thư viện gốc sang `devDependencies`, vì adapter thay thế nó trong bundle
-- tạo `intlayer.config.ts` với các locale tìm được và plugin đồng bộ trỏ tới các tệp message của bạn
+- tạo `intlayer.config.ts` với các locale tìm thấy và một [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md) trỏ đến các file thông điệp của bạn, ví dụ `{ format: 'next-intl' }`
 - thêm plugin của adapter vào `vite.config.ts`, `next.config.ts` hoặc `nuxt.config.ts`
 - giữ nguyên các route, provider và layout của bạn
 
@@ -144,12 +147,12 @@ Các câu hỏi về routing và nội dung được bỏ qua khi phát hiện m
   - `search-params`: `/about?locale=fr`
   - `none`: không có proxy, không có segment locale, bạn tự quản lý locale
 - `--content <layout>`: cách bạn khai báo nội dung:
-  - `multilingual`: `{fileName}.content.{ts,json}` cạnh component, tất cả locale trong một tệp (thiết lập `compiler.output`)
-  - `per-locale`: `{fileName}.{locale}.content.{ts,json}` cạnh component (thiết lập `compiler.output` và `dictionary.locale`)
-  - `centralized`: một catalog `/locales/{locale}.{json,po}` cho mỗi locale (thêm plugin `syncJSON` / `syncPO`)
-  - `namespaces`: các catalog `/locales/{locale}/{namespace}.{json,po}` (thêm plugin `syncJSON` / `syncPO`)
+  - `multilingual`: `{fileName}.content.{ts,json}` cạnh component, tất cả locale trong một file (mặc định cho `ts`, một content rule cho `json`)
+  - `per-locale`: `{fileName}.{locale}.content.{ts,json}` cạnh component (thêm một content rule)
+  - `centralized`: một file `/locales/{locale}.{json,po}` cho mỗi locale (thêm một content rule)
+  - `namespaces`: các file `/locales/{locale}/{namespace}.{json,po}` (thêm một content rule)
 - `--content-format <format>`: dùng với `--content`. `ts` hoặc `json` cho `multilingual` / `per-locale`, `json` hoặc `po` cho `centralized` / `namespaces`. Mặc định là giá trị đầu.
-- `--message-format <format>`: dùng với `--content centralized` hoặc `namespaces` ở dạng JSON. Cú pháp message của catalog: `icu` (mặc định), `i18next`, `vue-i18n` hoặc `intlayer`.
+- `--message-format <format>`: với `--content centralized` hoặc `namespaces` trong JSON. Cú pháp thông điệp của các file, được ghi vào `format` của rule: `icu` (mặc định), `i18next`, `vue-i18n` hoặc `intlayer`.
 - `--no-gitignore`: không thêm `.intlayer` vào `.gitignore`.
 - `--no-framework-setup`: chỉ cài đặt các gói.
 - `--no-eslint`: không bật các quy tắc lint của Intlayer.

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-09-02
+updatedAt: 2026-12-19
 priority: 8
 title: "Cara Menguji Terjemahan Tanpa Menulis Tes yang Rapuh"
 description: Apa yang layak diuji dalam aplikasi i18n dan apa yang tidak. Pengujian rendering berbasis provider, pseudolokalisasi, cakupan RTL dan bentuk jamak, serta jebakan snapshot.
@@ -29,9 +29,9 @@ Sebagian besar suite pengujian i18n gagal karena salah satu dari dua alasan. Ent
 
 Setiap pola di bawah ini berfungsi pada stack i18n mana pun. Ganti provider dengan `I18nextProvider`, `NextIntlClientProvider`, atau `IntlProvider` dan pengujian tetap identik, karena mereka memvalidasi output render alih-alih API library tertentu.
 
-Perangkat pengujian cakupan juga dapat dipindahkan: dengan [plugin Sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/plugins/sync-json.md) yang diarahkan ke katalog yang ada, atau [adapter kompatibilitas](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compat/index.md) yang membuat alias pada import saat ini, asersi cakupan berjalan langsung terhadap file JSON yang sudah Anda miliki.
+Tooling coverage juga portabel: arahkan [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md) ke katalog yang sudah ada, atau gunakan [adapter kompatibilitas](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compat/index.md) untuk membuat alias import Anda saat ini, dan pemeriksaan coverage berjalan pada JSON yang sudah Anda miliki.
 
-- [plugin Sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/plugins/sync-json.md)
+- [Aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md)
 - [adapter kompatibilitas](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compat/index.md)
 
 ## Tentukan apa yang sebenarnya Anda uji

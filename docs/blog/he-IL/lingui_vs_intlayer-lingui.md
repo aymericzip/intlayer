@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-11-03
+updatedAt: 2026-12-19
 priority: 8
 title: "Lingui מול @intlayer/lingui: אותם מאקרואים, זמן ריצה שונה"
 description: "יישום React שומר על מאקרואי Lingui שלו, המוגשים באמצעות מתאם @intlayer/lingui. מדידת גודל קומפוננטה, הידרציה (hydration), דליפות ו-JavaScript לכל דף."
@@ -43,7 +43,7 @@ Lingui היא שילוב של קומפיילר וזמן ריצה (runtime). מא
 `@intlayer/lingui` שומרת על המאקרואים ועל ה-API ומחליפה את מנגנון אחזור הקטלוג:
 
 1. **כינויי ייבוא (Import aliasing):** התוסף `lingui()` מתוך `@intlayer/lingui/plugin` עוטף את `vite-intlayer` ומוסיף רשומות ב-`resolve.alias` כך ש-`@lingui/core` ו-`@lingui/react` מנותבים ל-`@intlayer/lingui`. הייבואים שלכם אינם משתנים.
-2. **קטלוגים כמקור האמת:** תוסף `syncJSON` (או `syncPO` עבור קובצי `.po`) קורא את הקטלוגים הקיימים שלכם והופך אותם למילוני Intlayer, תוך כתיבת תרגומים בחזרה אליהם כאשר ה-CLI או ה-CMS מעדכנים אותם. באמצעות `splitKeys: "key-prefix"`, קטלוג שטוח של מזהים עם נקודות (`footer.github`, `hero.title`) הופך למילון קטן נפרד לכל קידומת במקום קובץ יחיד של 244 KB.
+2. **קטלוגים כמקור האמת.** כלל תוכן קורא את הקטלוגים הקיימים שלכם והופך אותם למילוני Intlayer, וכותב את התרגומים בחזרה כשה-CLI או ה-CMS מעדכנים אותם. עם `splitKeys: "key-prefix"`, קטלוג שטוח עם מזהים מנוקדים (`footer.github`, `hero.title`) הופך למילון קטן לכל קידומת במקום קובץ אחד של 244 KB.
 3. **קישור ברמת מוקד הקריאה (Call-site binding):** שלב האופטימיזציה של Intlayer אוסף את המזהים המועברים לפונקציות `_`, `t` ו-`<Trans>` בכל קובץ, ומעביר את המילונים התואמים לקומפוננטה. `<Trans id="hero.title">` נקשר בעצמו; `useLingui()` נקשר לכל קידומת המשמשת בקובץ. מזהים ללא נקודה (מזהים מוצפנים ב-hash, ‏`mockBanner`) מנותבים חזרה למילון `messages` הבודד של Lingui.
 
 ```tsx fileName="src/components/Hero.tsx"
@@ -91,13 +91,13 @@ const Hero = () => {
 | מאקרואי `` t`...` ``, `msg`, `plural`, `select`, `<Trans>` | ✅ נשמרים. השאירו את `@lingui/babel-plugin-lingui-macro` או `@lingui/swc-plugin` בבנייה, לפני שלב Intlayer |
 | `useLingui()` → `{ i18n, _, t }`                           | ✅ נשמר. עובד גם מחוץ ל-provider (השפה נגזרת מ-`react-intlayer`)                                           |
 | `i18n._(id, values)`, `i18n.t()`                           | ✅ נשמר. מזהים מפורשים ומזהי hash מפוענחים שניהם                                                           |
-| צורות רבים ב-ICU, ‏`select`, ‏`selectordinal`, ‏`#`        | ✅ נשמרים, באמצעות מפענח ה-ICU של Intlayer                                                                 |
+| צורות רבים ב-ICU, ‏`select`, ‏`selectordinal`, ‏`#`           | ✅ נשמרים, באמצעות מפענח ה-ICU של Intlayer                                                                 |
 | `i18n.date()`, `i18n.number()`, `formats`                  | ✅ נשמרים, מגובים ב-`Intl` המקורי                                                                          |
 | `I18nProvider`                                             | ✅ נשמר. עוטף `IntlayerProvider`; מאזין ל-`i18n.on("change")` כך ש-`activate()` עדיין מפעיל רינדור מחדש    |
 | `i18n.activate(locale)`                                    | ✅ נשמר                                                                                                    |
 | `i18n.load(locale, messages)` / `loadAndActivate()`        | ⚠️ מתקבל כ-**ברירת מחדל בזמן ריצה**. מילונים מקומפלים קודמים; אזהרת פיתוח מציעה להסיר את הייבוא            |
-| `setupI18n({ messages, missing })`                         | ⚠️ ‏`messages` ממוזגים כברירת מחדל בזמן ריצה; מ-`missing` מתעלמים                                          |
-| `lingui extract` / `lingui compile`                        | ✅ עדיין זרימת העבודה שלכם. כוונו את `syncPO` / `syncJSON` אל הקטלוגים שחולצו                              |
+| `setupI18n({ messages, missing })`                         | ⚠️ ‏`messages` ממוזגים כברירת מחדל בזמן ריצה; מ-`missing` מתעלמים                                           |
+| `lingui extract` / `lingui compile`                        | ✅ תהליך העבודה שלכם לא משתנה. הפנו כלל תוכן לקטלוגים שחולצו                                               |
 | `defaultComponent` ב-`I18nProvider`                        | ⚠️ נשמר ב-context, אך אינו מוחל בעת רינדור                                                                 |
 | Next.js                                                    | ❌ התוסף עוטף את `vite-intlayer`. מיועד ל-Vite, TanStack Start ו-React Router בלבד                         |
 
@@ -164,7 +164,7 @@ Lingui נבנתה בארבע אסטרטגיות טעינה שונות, החל מ
 
 ```bash
 .
-├── intlayer.config.ts                   # syncJSON({ splitKeys: "key-prefix" })
+├── intlayer.config.ts                   # content: { format: "lingui", splitKeys: "key-prefix" }
 ├── .intlayer/                           # נוצר אוטומטית: מילון אחד לכל קידומת מזהה, לכל שפה
 └── src
     ├── locales
@@ -197,7 +197,7 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-הפקודה מזהה את Lingui, קוראת את `lingui.config.ts` כדי לבחור בין `syncPO` (עבור קטלוגי `.po`) או `syncJSON` (עבור קטלוגי JSON), מתקינה את `intlayer`, `react-intlayer`, `@intlayer/lingui` ואת תוסף הסנכרון התואם, ומחליפה את `@lingui/vite-plugin` בתוסף המתאם ב-`vite.config.ts` אם אתם משתמשים בו. השאירו את `@lingui/core`, `@lingui/react` ותוסף המאקרו מותקנים: המאקרואים ממשיכים להתקמפל, והמתאם משתמש בטיפוסים של Lingui.
+הפקודה מזהה את Lingui, קוראת את `lingui.config.ts` כדי להפנות כלל תוכן לקטלוגי ה-`.po` או ה-JSON שלכם, מתקינה את `intlayer`, `react-intlayer` ו-`@intlayer/lingui`, ומחליפה את `@lingui/vite-plugin` בתוסף של המתאם ב-`vite.config.ts` אם אתם משתמשים בו. השאירו את `@lingui/core`, `@lingui/react` ואת תוסף המאקרו מותקנים: המאקרו עדיין עוברים compile, והמתאם משתמש בטיפוסים של Lingui.
 
 </Step>
 <Step number={2} title="כיוון Intlayer אל הקטלוגים שלכם">
@@ -206,7 +206,6 @@ bunx intlayer init --interactive
 
 ```ts fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
@@ -217,22 +216,22 @@ const config: IntlayerConfig = {
     importMode: "dynamic",
     format: "icu",
   },
-  plugins: [
-    syncJSON({
-      format: "icu",
-      source: ({ locale, key }) => `./src/locales/${locale}/${key}.json`,
+  content: [
+    {
+      format: "lingui",
+      content: ({ locale, key }) => `./src/locales/${locale}/${key}.json`,
       // קיבוץ מזהים עם נקודות לפי המקטע הראשון: `footer.github` ← מילון `footer`
       splitKeys: "key-prefix",
-    }),
+    },
   ],
 };
 
 export default config;
 ```
 
-עבור קטלוגי `.po`, החליפו את `syncJSON` ב-`syncPO` מתוך `@intlayer/sync-po-plugin` עם אותה תבנית `source` וסיומת `.po`. ראו את [תיעוד תוסף Sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-po.md).
+עבור קטלוגי `.po`, השתמשו באותה תבנית `content` עם הסיומת `.po`. ראו [כללי תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md).
 
-- [תיעוד תוסף Sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-po.md)
+- [כללי תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md)
 
 ההגדרה `splitKeys: "key-prefix"` היא הגורם לירידה הדרמטית בגודל הקומפוננטה. קובץ הקטלוג שומר על מבנהו השטוח; הפיצול קיים אך ורק במילונים שנוצרו, ופעולת הכתיבה בחזרה מאחדת מחדש את המזהים.
 

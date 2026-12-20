@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-10-08
+updatedAt: 2026-12-19
 priority: 8
 title: "vue-i18n vs @intlayer/vue-i18n：相同的 API，不同的 Bundle"
 description: "Vue 3 应用保留 vue-i18n 调用，由 @intlayer/vue-i18n 适配器提供内容。测量每页 JavaScript、运行时与组件大小以及内容泄漏。"
@@ -43,7 +43,7 @@ author: aymericzip
 `@intlayer/vue-i18n` 保持 API 并替换树：
 
 1. **导入别名。** `@intlayer/vue-i18n/plugin` 中的 `vueI18nVitePlugin()` 包装 `vite-intlayer` 并添加一个 `resolve.alias`，使得 `vue-i18n` 解析为 `@intlayer/vue-i18n`。没有导入被重命名。
-2. **JSON 作为真实来源。** `syncJSON` 插件读取你现有的 `locales/{locale}.json`（使用 `format: "vue-i18n"`，以便正确解析 `{name}`、`{0}` 列表插值和 `"car | cars"` 管道复数），当 CLI 或 CMS 更新它们时，会将翻译写回。
+2. **以 JSON 为唯一可信源。** 内容规则以 `format: "vue-i18n"` 读取你现有的 `locales/{locale}.json`（因此 `{name}`、`{0}` 列表插值和 `"car | cars"` 管道复数都能被正确解析），并在 CLI 或 CMS 更新翻译时写回。
 3. **调用点绑定。** Intlayer 优化通过重写 `useI18n()` 调用点，使组件接收其键名在活跃locale中的字典，作为bundler可以追踪和分割的imports。
 
 ```vue fileName="src/components/Footer.vue"
@@ -164,11 +164,11 @@ style="border:none;"
         └── Footer.vue             # useI18n(); t("footer.github")
 ```
 
-**使用 `@intlayer/vue-i18n`**，绑定是字典。`syncJSON` 将 `en.json` 的每个顶级键转换为字典；优化过程将组件所需的那些作为导入提供给 bundler 追踪并按页面拆分。
+**使用 `@intlayer/vue-i18n` 时**，绑定就是字典。内容规则把 `en.json` 的每个顶层键转成一个字典；优化步骤把组件的键所指向的字典，作为 bundler 追踪并按页面拆分的 import 交给组件。
 
 ```bash
 .
-├── intlayer.config.ts             # syncJSON({ format: "vue-i18n", source: ... })
+├── intlayer.config.ts             # content: { format: "vue-i18n" }
 ├── locales
 │   ├── en.json                    # 未更改，仍为真实来源
 │   └── fr.json
@@ -203,14 +203,13 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-该命令检测 `vue-i18n`，安装 `intlayer`、`vue-intlayer`、`@intlayer/vue-i18n` 和 `@intlayer/sync-json-plugin`，并预填充 `intlayer.config.ts`。保持 `vue-i18n` 已安装：它是一个对等依赖项，并提供类型。
+该命令会检测 `vue-i18n`，安装 `intlayer`、`vue-intlayer` 和 `@intlayer/vue-i18n`，并预填 `intlayer.config.ts`。请保留 `vue-i18n`：它是 peer dependency，并提供类型。
 
 </Step>
 <Step number={2} title="将 Intlayer 指向您的 locale 文件">
 
 ```ts fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
@@ -222,13 +221,12 @@ const config: IntlayerConfig = {
     importMode: "dynamic",
     format: "vue-i18n",
   },
-  plugins: [
-    syncJSON({
+  content: [
+    {
       // vue-i18n 方言: {name}, {0}, "car | cars"
       format: "vue-i18n",
-      source: ({ locale }) => `./locales/${locale}.json`,
-      location: "locales",
-    }),
+      content: ({ locale }) => `./locales/${locale}.json`,
+    },
   ],
 };
 

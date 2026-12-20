@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-09-02
+updatedAt: 2026-12-19
 priority: 8
 title: "如何在用户发现之前检测缺失的翻译"
 description: 缺失的翻译通常会静默失败。为什么回退机制会掩盖问题，真正有效的四层检测机制，以及如何在遇到未翻译键时阻断构建。
@@ -29,24 +29,23 @@ author: aymericzip
 
 本文介绍的内容不局限于某一个特定技术栈。下面介绍的检测层在 i18next、react-i18next、next-intl、react-intl、vue-i18n、next-translate 或 Lingui 中均可同样工作，因为它们都以相同的方式解析键，并以相同的方式产生缺陷。
 
-工具链同样具备很强的可移植性。如果你的翻译消息当前保存在 JSON 字典目录中，[Sync JSON 插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-json.md) 可以直接将 Intlayer 接入这些文件，从而让你无需移动内容或修改导入路径即可使用审计、填充和测试命令：
+工具同样可以直接迁移。如果你的消息目前存放在 JSON 目录中，用[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)让 Intlayer 指向这些文件即可，无需移动内容或修改任何 import，就能使用 audit、fill 和 test 命令：
 
 ```ts fileName="intlayer.config.ts"
-import { syncJSON } from "@intlayer/sync-json-plugin";
-
 const config = {
-  plugins: [
-    syncJSON({
-      source: ({ key, locale }) => `./locales/${locale}/${key}.json`,
-      format: "i18next", // 或针对 next-intl / react-intl 的 "icu"
-    }),
+  content: [
+    {
+      content: ({ key, locale }) => `./locales/${locale}/${key}.json`,
+      // next-intl / react-intl 则用 "icu"
+      format: "i18next",
+    },
   ],
 };
 
 export default config;
 ```
 
-- [Sync JSON 插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-json.md)
+- [内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)
 
 如果你希望同时保留运行时的 API，[兼容适配器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compat/index.md) 可以在打包工具层对 `useTranslation`、`$t` 等进行别名替换。无论采用哪种方式，都可以将下文的命令视作这一思想的具体实践，而非强制要求。
 

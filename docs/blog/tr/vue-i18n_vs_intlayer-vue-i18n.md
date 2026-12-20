@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-09-22
+updatedAt: 2026-12-19
 priority: 8
 title: "vue-i18n vs @intlayer/vue-i18n: Aynı API, Farklı Bundle"
 description: "Bir Vue 3 uygulaması vue-i18n çağrılarını korur, @intlayer/vue-i18n adaptörüyle sunulur. Sayfa başına JavaScript, runtime ve bileşen boyutu, sızıntı ölçüldü."
@@ -43,7 +43,7 @@ Bu makale, aynı Vite + Vue 3 uygulamasında bu değişimi ölçer; bir kez `vue
 `@intlayer/vue-i18n` API'yi korur ve ağacı değiştirir:
 
 1. **İçe aktarma takma adı.** `@intlayer/vue-i18n/plugin` içindeki `vueI18nVitePlugin()`, `vite-intlayer`'ı sarmalanır ve `vue-i18n`'in `@intlayer/vue-i18n` olarak çözülmesi için bir `resolve.alias` ekler. Hiçbir içe aktarma yeniden adlandırılmaz.
-2. **JSON as source of truth.** The `syncJSON` plugin reads your existing `locales/{locale}.json` with `format: "vue-i18n"` (so `{name}`, `{0}` list interpolation and `"car | cars"` pipe plurals are parsed correctly) and writes translations back when the CLI or the CMS updates them.
+2. **Doğruluk kaynağı olarak JSON.** Bir içerik kuralı mevcut `locales/{locale}.json` dosyalarınızı `format: "vue-i18n"` ile okur (böylece `{name}`, `{0}` liste interpolasyonu ve `"car | cars"` pipe çoğulları doğru ayrıştırılır) ve CLI ya da CMS çevirileri güncellediğinde bunları geri yazar.
 3. **Call-site binding.** The Intlayer optimize pass rewrites `useI18n()` call sites so the component receives the dictionaries its keys name, in the active locale, as imports the bundler can trace and split.
 
 ```vue fileName="src/components/Footer.vue"
@@ -164,11 +164,11 @@ style="border:none;"
         └── Footer.vue             # useI18n(); t("footer.github")
 ```
 
-**`@intlayer/vue-i18n` ile**, binding sözlüktür. `syncJSON` her `en.json` dosyasının üst düzey anahtarını bir sözlüğe dönüştürür; optimize işlemi komponente adlarını verdiği anahtarları, bundler'ın izlediği ve sayfa başına böldüğü importlar olarak geçirir.
+**`@intlayer/vue-i18n` ile** binding sözlüğün kendisidir. İçerik kuralı `en.json` dosyasının her üst düzey anahtarını bir sözlüğe dönüştürür; optimizasyon adımı bileşene, anahtarlarının adını verdiği sözlükleri bundler'ın izleyip sayfa bazında böldüğü import'lar olarak verir.
 
 ```bash
 .
-├── intlayer.config.ts             # syncJSON({ format: "vue-i18n", source: ... })
+├── intlayer.config.ts             # content: { format: "vue-i18n" }
 ├── locales
 │   ├── en.json                    # unchanged, still the source of truth
 │   └── fr.json
@@ -203,14 +203,13 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-Komut `vue-i18n`'i algılar, `intlayer`, `vue-intlayer`, `@intlayer/vue-i18n` ve `@intlayer/sync-json-plugin`'i kurar ve `intlayer.config.ts`'i önceden doldurur. `vue-i18n`'i kurulu tutun: bu bir peer bağımlılığıdır ve türleri sağlar.
+Komut `vue-i18n`'i algılar, `intlayer`, `vue-intlayer` ve `@intlayer/vue-i18n`'i kurar ve `intlayer.config.ts` dosyasını önceden doldurur. `vue-i18n`'i kurulu bırakın: peer dependency'dir ve tipleri sağlar.
 
 </Step>
 <Step number={2} title="Intlayer'ı yerel dosyalarınıza yönlendirin">
 
 ```ts fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
@@ -222,13 +221,12 @@ const config: IntlayerConfig = {
     importMode: "dynamic",
     format: "vue-i18n",
   },
-  plugins: [
-    syncJSON({
+  content: [
+    {
       // vue-i18n lehçesi: {name}, {0}, "car | cars"
       format: "vue-i18n",
-      source: ({ locale }) => `./locales/${locale}.json`,
-      location: "locales",
-    }),
+      content: ({ locale }) => `./locales/${locale}.json`,
+    },
   ],
 };
 

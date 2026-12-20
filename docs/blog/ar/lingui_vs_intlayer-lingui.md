@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 8
 title: "Lingui مقابل @intlayer/lingui: نفس وحدات الماكرو، بيئة تشغيل مختلفة"
 description: "تطبيق React يحتفظ بماكروهات Lingui التي يخدمها محوّل @intlayer/lingui. قياس حجم المكوّنات والإماهة والتسرّب وJavaScript لكل صفحة."
@@ -43,7 +43,7 @@ author: aymericzip
 يحافظ `@intlayer/lingui` على وحدات الماكرو وواجهة برمجة التطبيقات ويستبدل آلية البحث في الفهارس:
 
 1. **الأسماء المستعارة للاستيراد (Import aliasing).** تغلف إضافة `lingui()` من `@intlayer/lingui/plugin` إضافة `vite-intlayer` وتضيف مدخلات `resolve.alias` بحيث يتم توجيه `@lingui/core` و `@lingui/react` إلى `@intlayer/lingui`. استيراداتك الحالية لا تتغير إطلاقا.
-2. **الفهارس كمصدر وحيد للحقيقة.** تقرأ إضافة `syncJSON` (أو `syncPO` لملفات `.po`) فهارسك الحالية وتحولها إلى قواميس Intlayer، مع إعادة كتابة الترجمات عند تحديثها بواسطة أداة CLI أو نظام إدارة المحتوى CMS. مع خيار `splitKeys: "key-prefix"`، يتحول الفهرس المسطح ذو المعرفات المنقطة (`footer.github`, `hero.title`) إلى قواميس صغيرة مقسمة حسب البادئة بدلا من ملف واحد ضخم بحجم 244 كيلوبايت.
+2. **الكتالوجات كمصدر للحقيقة.** تقرأ قاعدة محتوى كتالوجاتك الحالية وتحوّلها إلى قواميس Intlayer، وتكتب الترجمات مرة أخرى عندما يحدّثها CLI أو CMS. مع `splitKeys: "key-prefix"`، يصبح الكتالوج المسطّح ذو المعرّفات المنقّطة (`footer.github`، `hero.title`) قاموسًا صغيرًا لكل بادئة بدلًا من ملف واحد بحجم 244 كيلوبايت.
 3. **الربط حسب موقع الاستدعاء.** يجمع مسار التحسين في Intlayer المعرفات الممررة إلى `_` و `t` و `<Trans>` في كل ملف، ويسلم القواميس المطابقة فقط إلى المكون. يرتبط `<Trans id="hero.title">` بشكل مستقل؛ بينما يرتبط `useLingui()` بجميع البادئات المستخدمة في الملف. المعرفات التي لا تحتوي على نقاط (المعرفات المجزأة، `mockBanner`) ترجع تلقائيا إلى قاموس `messages` الاحتياطي الفردي في Lingui.
 
 ```tsx fileName="src/components/Hero.tsx"
@@ -86,18 +86,18 @@ const Hero = () => {
 
 ## ما يحتفظ به المحول، وما يتجاهله، وما لا يستبدله
 
-| واجهة برمجة تطبيقات Lingui                                         | مع `@intlayer/lingui`                                                                                          |
-| ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
-| وحدات ماكرو `` t`...` `` و `msg` و `plural` و `select` و `<Trans>` | ✅ محتفظ بها. احتفظ بإضافة `@lingui/babel-plugin-lingui-macro` أو `@lingui/swc-plugin` قبل معالجة Intlayer     |
-| `useLingui()` → `{ i18n, _, t }`                                   | ✅ محتفظ بها. تعمل خارج الـ Provider أيضا (تستنتج اللغة من `react-intlayer`)                                   |
-| `i18n._(id, values)` و `i18n.t()`                                  | ✅ محتفظ بها. تحل المعرفات الصريحة والمجزأة على حد سواء                                                        |
+| واجهة برمجة تطبيقات Lingui                                         | مع `@intlayer/lingui`                                                                                         |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| وحدات ماكرو `` t`...` `` و `msg` و `plural` و `select` و `<Trans>` | ✅ محتفظ بها. احتفظ بإضافة `@lingui/babel-plugin-lingui-macro` أو `@lingui/swc-plugin` قبل معالجة Intlayer    |
+| `useLingui()` → `{ i18n, _, t }`                                   | ✅ محتفظ بها. تعمل خارج الـ Provider أيضا (تستنتج اللغة من `react-intlayer`)                                  |
+| `i18n._(id, values)` و `i18n.t()`                                  | ✅ محتفظ بها. تحل المعرفات الصريحة والمجزأة على حد سواء                                                       |
 | صيغ الجمع في ICU و `select` و `selectordinal` و `#`                | ✅ محتفظ بها، من خلال محلل ICU المدمج في Intlayer                                                              |
 | `i18n.date()` و `i18n.number()` و `formats`                        | ✅ محتفظ بها، مدعومة بمحرك `Intl` الأصلي                                                                       |
 | `I18nProvider`                                                     | ✅ محتفظ بها. تغلف `IntlayerProvider` وتستمع إلى `i18n.on("change")` لإعادة التصيير مع `activate()`            |
-| `i18n.activate(locale)`                                            | ✅ محتفظ بها                                                                                                   |
+| `i18n.activate(locale)`                                            | ✅ محتفظ بها                                                                                                  |
 | `i18n.load(locale, messages)` / `loadAndActivate()`                | ⚠️ مقبولة كـ **حل احتياطي لوقت التشغيل**. القواميس المجمعة لها الأولوية؛ يظهر تحذير للمطور باقتراح إزالة الكود |
-| `setupI18n({ messages, missing })`                                 | ⚠️ يتم دمج `messages` كحل احتياطي؛ ويتم تجاهل `missing`                                                        |
-| `lingui extract` / `lingui compile`                                | ✅ يظل سير عملك المعتاد كما هو. وجه `syncPO` / `syncJSON` إلى الفهارس المستخرجة                                |
+| `setupI18n({ messages, missing })`                                 | ⚠️ يتم دمج `messages` كحل احتياطي؛ ويتم تجاهل `missing`                                                       |
+| `lingui extract` / `lingui compile`                                | ✅ سير عملك لا يتغير. وجّه قاعدة محتوى إلى الكتالوجات المستخرجة                                                 |
 | `defaultComponent` على `I18nProvider`                              | ⚠️ يتم تخزينه في السياق ولكن لا يطبق أثناء التصيير                                                             |
 | Next.js                                                            | ❌ تغلف الإضافة `vite-intlayer`. تدعم فقط Vite و TanStack Start و React Router                                 |
 
@@ -123,15 +123,15 @@ const Hero = () => {
 
 ### النتائج على TanStack Start
 
-| الإعداد                     | الاستراتيجية   | حجم المكتبة (gz) | متوسط JS للصفحة (gz) | تسرب اللغة | تسرب الصفحات | متوسط المكون (gz) | استجابة E2E |      الترطيب |
-| --------------------------- | -------------- | ---------------: | -------------------: | ---------: | -----------: | ----------------: | ----------: | -----------: |
+| الإعداد                     | الاستراتيجية    | حجم المكتبة (gz) | متوسط JS للصفحة (gz) | تسرب اللغة | تسرب الصفحات | متوسط المكون (gz) | استجابة E2E |      الترطيب |
+| -------------------------- | -------------- | ---------------: | -------------------: | ---------: | -----------: | ----------------: | ----------: | -----------: |
 | **الأساس** (بدون i18n)      | -              |          0.0 ك.ب |            111.0 ك.ب |       0.0% |         0.0% |           0.7 ك.ب |     8.1 م.ث |     21.6 م.ث |
-| Lingui                      | static         |         11.2 ك.ب |            152.2 ك.ب |      50.0% |        90.0% |          58.0 ك.ب |     3.9 م.ث |     19.9 م.ث |
-| Lingui                      | dynamic        |         11.2 ك.ب |        **115.2 ك.ب** |       9.3% |         0.0% |          85.5 ك.ب |     5.9 م.ث |     28.0 م.ث |
-| Lingui                      | scoped-static  |         11.2 ك.ب |            120.8 ك.ب |       4.0% |         0.0% |         147.9 ك.ب |     7.1 م.ث |     33.9 م.ث |
-| Lingui                      | scoped-dynamic |         11.2 ك.ب |            120.2 ك.ب |       8.6% |         0.0% |          83.7 ك.ب |    42.1 م.ث |     32.9 م.ث |
-| **`@intlayer/lingui`**      | static         |     **10.3 ك.ب** |            140.5 ك.ب |      50.0% |     **0.0%** |      **14.9 ك.ب** | **3.3 م.ث** | **11.3 م.ث** |
-| **`@intlayer/lingui`**      | dynamic        |     **10.3 ك.ب** |            137.0 ك.ب |       9.9% |     **0.0%** |      **12.8 ك.ب** | **2.9 م.ث** | **19.7 م.ث** |
+| Lingui                     | static         |         11.2 ك.ب |            152.2 ك.ب |      50.0% |        90.0% |          58.0 ك.ب |     3.9 م.ث |     19.9 م.ث |
+| Lingui                     | dynamic        |         11.2 ك.ب |        **115.2 ك.ب** |       9.3% |         0.0% |          85.5 ك.ب |     5.9 م.ث |     28.0 م.ث |
+| Lingui                     | scoped-static  |         11.2 ك.ب |            120.8 ك.ب |       4.0% |         0.0% |         147.9 ك.ب |     7.1 م.ث |     33.9 م.ث |
+| Lingui                     | scoped-dynamic |         11.2 ك.ب |            120.2 ك.ب |       8.6% |         0.0% |          83.7 ك.ب |    42.1 م.ث |     32.9 م.ث |
+| **`@intlayer/lingui`**     | static         |     **10.3 ك.ب** |            140.5 ك.ب |      50.0% |     **0.0%** |      **14.9 ك.ب** | **3.3 م.ث** | **11.3 م.ث** |
+| **`@intlayer/lingui`**     | dynamic        |     **10.3 ك.ب** |            137.0 ك.ب |       9.9% |     **0.0%** |      **12.8 ك.ب** | **2.9 م.ث** | **19.7 م.ث** |
 | `intlayer` (النسخة الأصلية) | static         |          5.0 ك.ب |            125.8 ك.ب |      50.0% |         0.0% |           8.1 ك.ب |     3.2 م.ث |     11.5 م.ث |
 | `intlayer` (النسخة الأصلية) | dynamic        |          5.0 ك.ب |            118.6 ك.ب |       0.0% |         0.0% |           6.3 ك.ب |     3.6 م.ث |     14.1 م.ث |
 
@@ -164,7 +164,7 @@ const Hero = () => {
 
 ```bash
 .
-├── intlayer.config.ts                   # syncJSON({ splitKeys: "key-prefix" })
+├── intlayer.config.ts                   # content: { format: "lingui", splitKeys: "key-prefix" }
 ├── .intlayer/                           # منشأ تلقائيا: قاموس لكل بادئة معرف، لكل لغة
 └── src
     ├── locales
@@ -197,7 +197,7 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-يكتشف الأمر بيئة Lingui تلقائيا، ويقرأ `lingui.config.ts` لاختيار `syncPO` (لفهارس `.po`) أو `syncJSON` (لفهارس JSON)، ويثبت `intlayer` و `react-intlayer` و `@intlayer/lingui` وإضافة المزامنة المطابقة، كما يستبدل `@lingui/vite-plugin` بإضافة المحول في `vite.config.ts`. احتفظ بالحزم `@lingui/core` و `@lingui/react` وإضافة الماكرو مثبتة: حيث تستمر وحدات الماكرو في العمل ويعتمد المحول على أنواع Lingui البرمجية.
+يكتشف الأمر Lingui، ويقرأ `lingui.config.ts` لتوجيه قاعدة محتوى إلى كتالوجات `.po` أو JSON، ويثبّت `intlayer` و`react-intlayer` و`@intlayer/lingui`، ويستبدل `@lingui/vite-plugin` بإضافة المحوّل في `vite.config.ts` إذا كنت تستخدمها. أبقِ `@lingui/core` و`@lingui/react` وإضافة الماكرو مثبّتة: لا تزال الماكرو تُترجَم (compile)، ويستخدم المحوّل أنواع Lingui.
 
 </Step>
 <Step number={2} title="ربط Intlayer بفهارسك الحالية">
@@ -206,7 +206,6 @@ bunx intlayer init --interactive
 
 ```ts fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
@@ -217,22 +216,22 @@ const config: IntlayerConfig = {
     importMode: "dynamic",
     format: "icu",
   },
-  plugins: [
-    syncJSON({
-      format: "icu",
-      source: ({ locale, key }) => `./src/locales/${locale}/${key}.json`,
+  content: [
+    {
+      format: "lingui",
+      content: ({ locale, key }) => `./src/locales/${locale}/${key}.json`,
       // تجميع المعرفات المنقطة حسب أول مقطع: `footer.github` ← قاموس `footer`
       splitKeys: "key-prefix",
-    }),
+    },
   ],
 };
 
 export default config;
 ```
 
-لفهارس `.po`، استبدل `syncJSON` بـ `syncPO` من حزمة `@intlayer/sync-po-plugin` واستخدم نفس نمط `source` مع امتداد `.po`. راجع [توثيق إضافة Sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/plugins/sync-po.md).
+بالنسبة لكتالوجات `.po`، استخدم نمط `content` نفسه مع الامتداد `.po`. راجع [قواعد المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md).
 
-- [توثيق إضافة Sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/plugins/sync-po.md)
+- [قواعد المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md)
 
 خيار `splitKeys: "key-prefix"` هو المفتاح الفعلي لتقليص أحجام المكونات. يحافظ ملف الفهرس على بنيته المسطحة؛ والتقسيم يظهر فقط في القواميس المنشأة، وتقوم المزامنة العكسية بإعادة دمج المفاتيح بسلاسة.
 

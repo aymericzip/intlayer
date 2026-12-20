@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-12
-updatedAt: 2026-12-16
+updatedAt: 2026-12-19
 priority: 8
 title: "Cara kerja Intlayer: gambaran arsitektur"
 description: Pelajari bagaimana Intlayer beroperasi secara internal. Pahami arsitektur dan komponen yang membuat Intlayer kuat.
@@ -15,6 +15,9 @@ slugs:
   - concept
   - how-works-intlayer
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "File pesan dibaca dengan aturan konten, plugin sync deprecated"
   - version: 9.11.0
     date: 2026-12-12
     changes: "Gunakan `await getIntlayer` sebagai pengganti `getIntlayerAsync` yang deprecated"
@@ -496,18 +499,7 @@ Mencakup perintah dan plugin `react-scripts-intlayer` untuk mengintegrasikan Int
 
 Plugin ditambahkan ke field `plugins` pada file konfigurasi Anda.
 
-<Tabs group="plugins">
-  <Tab label="@intlayer/sync-json-plugin" value="sync-json-plugin">
-
-Paket `@intlayer/sync-json-plugin` menjaga file terjemahan JSON Anda tetap sinkron dengan kamus Intlayer. Lihat [plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/plugins/sync-json.md).
-
-  </Tab>
-  <Tab label="@intlayer/sync-po-plugin" value="sync-po-plugin">
-
-Paket `@intlayer/sync-po-plugin` melakukan hal yang sama untuk file gettext `.po`. Lihat [plugin sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/plugins/sync-po.md).
-
-  </Tab>
-</Tabs>
+Plugin terhubung ke build kamus. Membaca file pesan JSON atau PO (next-intl, i18next, vue-i18n, react-intl, Lingui) tidak lagi memerlukan plugin: deklarasikan dengan [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md). Paket `@intlayer/sync-json-plugin` dan `@intlayer/sync-po-plugin` sudah deprecated di v10.
 
 ## Obrolan dengan dokumentasi pintar kami
 

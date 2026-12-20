@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-10
-updatedAt: 2026-12-10
+updatedAt: 2026-12-19
 priority: 8
 title: "Herramientas de localización de software para apps JavaScript (2027)"
 description: "Las herramientas de localización que necesita una app JavaScript: librería i18n, extracción de strings, traducción con IA o automática, TMS o CMS, checks en CI y auditorías SEO."
@@ -136,7 +136,7 @@ Para un equipo con una librería existente y un TMS que usa marketing.
 Reduce la factura por palabra en los strings de la app sin reescribir nada.
 
 - [adaptadores de compatibilidad](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/compat/index.md)
-- [plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/plugins/sync-json.md)
+- [Reglas de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/content_rules.md)
 
   </Tab>
 

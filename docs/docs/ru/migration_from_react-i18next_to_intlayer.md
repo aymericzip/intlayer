@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-09
+updatedAt: 2026-12-19
 priority: 7
 title: "Миграция с react-i18next на Intlayer"
 description: "Пошагово перенесите приложение React или Next.js с react-i18next на Intlayer, начав с адаптеров совместимости, чтобы ничего не сломать."
@@ -19,6 +19,9 @@ slugs:
   - migration
   - react-i18next
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Файлы сообщений читаются правилом контента вместо плагина `syncJSON` / `syncPO`"
   - version: 9.0.0
     date: 2026-06-05
     changes: "Init history"
@@ -118,9 +121,9 @@ bunx intlayer init --interactive
 
 Она находит `react-i18next` и подключает Intlayer за ней, не меняя ваши компоненты:
 
-- устанавливает Intlayer, адаптеры `@intlayer/react-i18next` и `@intlayer/i18next` и плагин `syncJSON`
+- устанавливает Intlayer и адаптеры `@intlayer/react-i18next` и `@intlayer/i18next`
 - переносит `react-i18next` в `devDependencies`, так как адаптер занимает её место в бандле
-- создаёт `intlayer.config.ts` с плагином `syncJSON`, указывающим на ваши существующие файлы сообщений
+- создаёт `intlayer.config.ts` с [правилом контента](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/content_rules.md), указывающим на ваши существующие файлы сообщений
 - добавляет плагин адаптера в `vite.config.ts` или `next.config.ts`
 - не трогает ваши маршруты, провайдеры и layouts
 
@@ -140,19 +143,19 @@ bunx intlayer init --interactive
 Установите основные пакеты Intlayer и адаптер совместимости:
 
 ```bash packageManager="npm"
-npm install intlayer react-intlayer @intlayer/react-i18next @intlayer/i18next @intlayer/sync-json-plugin
+npm install intlayer react-intlayer @intlayer/react-i18next @intlayer/i18next
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer react-intlayer @intlayer/react-i18next @intlayer/i18next @intlayer/sync-json-plugin
+pnpm add intlayer react-intlayer @intlayer/react-i18next @intlayer/i18next
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer react-intlayer @intlayer/react-i18next @intlayer/i18next @intlayer/sync-json-plugin
+yarn add intlayer react-intlayer @intlayer/react-i18next @intlayer/i18next
 ```
 
 ```bash packageManager="bun"
-bun add intlayer react-intlayer @intlayer/react-i18next @intlayer/i18next @intlayer/sync-json-plugin
+bun add intlayer react-intlayer @intlayer/react-i18next @intlayer/i18next
 ```
 
 > Вы можете смело оставить установленными `react-i18next` и `i18next`, адаптер совместимости использует их как `devDependencies` / `peerDependencies` для типов TypeScript. Вам не нужно удалять какие-либо peer зависимости в `package.json`.
@@ -160,11 +163,10 @@ bun add intlayer react-intlayer @intlayer/react-i18next @intlayer/i18next @intla
 </Step>
 <Step number={3} title="Настройка Intlayer">
 
-Команда `intlayer init` создает базовый файл `intlayer.config.ts`. Обновите его, указав ваши текущие локали, и настройте плагин `syncJSON` на ваши файлы сообщений:
+Команда `intlayer init` создаёт начальный файл `intlayer.config.ts`. Обновите его, указав ваши текущие локали, и направьте правило контента на ваши файлы сообщений:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
@@ -176,20 +178,20 @@ const config: IntlayerConfig = {
     ],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncJSON({
+  content: [
+    {
       // соответствует синтаксису плейсхолдеров react-i18next: {{name}}
       format: "i18next",
-      source: ({ locale }) => `./src/locales/${locale}.json`,
-      location: "src/locales",
-    }),
+      content: ({ locale }) => `./src/locales/${locale}.json`,
+      splitKeys: true,
+    },
   ],
 };
 
 export default config;
 ```
 
-> **`source`** сопоставляет локаль с путем к соответствующему JSON-файлу. **`location`** сообщает вотчеру (watcher) Intlayer, за какой папкой нужно следить для отслеживания изменений. Настройка `format: 'i18next'` гарантирует правильную обработку плейсхолдеров вроде `{{name}}`.
+> **`content`** сопоставляет локаль с путём к её JSON-файлу от корня проекта. Intlayer отслеживает эти файлы в режиме разработки. Опция `format: 'i18next'` гарантирует корректный разбор плейсхолдеров вроде `{{name}}`.
 
 </Step>
 <Step number={4} title="Добавление плагинов Intlayer в сборщик">
@@ -312,25 +314,24 @@ bun x intlayer fill
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncJSON({
-      format: "i18next",
-      source: ({ locale }) => `./src/locales/${locale}.json`,
-      location: "src/locales",
-    }),
-  ],
   ai: {
     apiKey: process.env.OPENAI_API_KEY,
     // provider: "openai",     // по умолчанию
     // model: "gpt-5.6-terra",   // по умолчанию
   },
+  content: [
+    {
+      format: "i18next",
+      content: ({ locale }) => `./src/locales/${locale}.json`,
+      splitKeys: true,
+    },
+  ],
 };
 
 export default config;
@@ -348,11 +349,11 @@ export default config;
 
 После настройки адаптера совместимости следующий стандартный бойлерплейт `react-i18next` / `i18next` можно удалить:
 
-| Файл / Паттерн                         | Почему это больше не нужно                                                                                                                                                    |
-| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Вызовы `i18next.init()`                | Провайдер Intlayer всё инициализирует автоматически; шага загрузки "на лету" больше нет.                                                                                      |
-| `I18nextProvider` / `initReactI18next` | Плагин Intlayer самостоятельно обрабатывает инъекцию и загрузку.                                                                                                              |
-| JSON бандлы локалей (`locales/*.json`) | JSON бандлы необходимы только в случае, если вы продолжаете использовать плагин `syncJSON`. После завершения перевода файлов в формат `.content.ts` папку JSON можно удалить. |
+| Файл / Паттерн                         | Почему это больше не нужно                                                                                                              |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Вызовы `i18next.init()`                | Провайдер Intlayer всё инициализирует автоматически; шага загрузки "на лету" больше нет.                                                |
+| `I18nextProvider` / `initReactI18next` | Плагин Intlayer самостоятельно обрабатывает инъекцию и загрузку.                                                                        |
+| JSON бандлы локалей (`locales/*.json`) | JSON-бандлы нужны только до тех пор, пока их читает правило контента. После перехода на файлы `.content.ts` папку с JSON можно удалить. |
 
 Когда вы будете готовы двигаться дальше, Intlayer **автоматически обнаружит все файлы `.content.ts` и `.content.json` в любом месте вашей кодовой базы** (по умолчанию, в любом месте внутри `./src`). Вы можете поместить файл `my-component.content.ts` прямо рядом с вашим кодом `MyComponent.tsx`, и Intlayer обнаружит его на этапе сборки без дополнительной настройки, не нужно никаких импортов, регистрации или центрального index-файла. Это делает совместное размещение переводов невероятно удобным.
 

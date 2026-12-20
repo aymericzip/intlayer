@@ -79,7 +79,18 @@ export default defineConfig(({ mode }) => {
             outDirs: 'dist/types',
             beforeWriteFile: (filePath, content) => ({
               filePath: filePath.replace('/dist/types/src/', '/dist/types/'),
-              content,
+              // The `solid-js-v1` path of tsconfig.json only exists in this
+              // repository: published types import the Solid of the app.
+              // `solid-js/types` is not a public entry, `solid-js` exports it.
+              content: content
+                .replace(
+                  /(?:\.\.?\/)+node_modules\/solid-js-v1\/types(?=['"])/g,
+                  'solid-js'
+                )
+                .replace(
+                  /(?:\.\.?\/)+node_modules\/solid-js-v1(?=['"/])/g,
+                  'solid-js'
+                ),
             }),
           }),
         ],

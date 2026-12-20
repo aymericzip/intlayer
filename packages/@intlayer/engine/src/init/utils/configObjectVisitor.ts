@@ -36,9 +36,9 @@ export const genericRecastVisit = (
       n.Identifier.check(expr.callee) &&
       callNames.includes(expr.callee.name)
     ) {
-      if (n.ObjectExpression.check(expr.arguments[0])) {
-        updateConfigObject(expr.arguments[0]);
-      }
+      applyToConfigExpression(expr.arguments[0]);
+    } else if (n.Identifier.check(expr)) {
+      resolveIdentifierConfig(expr.name);
     }
   };
 
@@ -49,8 +49,12 @@ export const genericRecastVisit = (
    */
   const resolveIdentifierConfig = (name: string) => {
     ast.program.body.forEach((stmt: any) => {
-      if (n.VariableDeclaration.check(stmt)) {
-        stmt.declarations.forEach((vdecl: any) => {
+      const declaration = n.ExportNamedDeclaration.check(stmt)
+        ? stmt.declaration
+        : stmt;
+
+      if (n.VariableDeclaration.check(declaration)) {
+        declaration.declarations.forEach((vdecl: any) => {
           if (
             n.VariableDeclarator.check(vdecl) &&
             n.Identifier.check(vdecl.id) &&
@@ -65,13 +69,7 @@ export const genericRecastVisit = (
 
   recast.visit(ast, {
     visitExportDefaultDeclaration(path) {
-      const decl = path.node.declaration;
-
-      if (n.Identifier.check(decl)) {
-        resolveIdentifierConfig(decl.name);
-      } else {
-        applyToConfigExpression(decl);
-      }
+      applyToConfigExpression(path.node.declaration);
       return false;
     },
     visitAssignmentExpression(path) {
@@ -81,11 +79,7 @@ export const genericRecastVisit = (
         n.MemberExpression.check(left) &&
         recast.print(left).code === 'module.exports'
       ) {
-        if (n.Identifier.check(right)) {
-          resolveIdentifierConfig(right.name);
-        } else {
-          applyToConfigExpression(right);
-        }
+        applyToConfigExpression(right);
       }
       return false;
     },

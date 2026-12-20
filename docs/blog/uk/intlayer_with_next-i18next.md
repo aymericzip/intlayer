@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-16
+updatedAt: 2026-12-19
 priority: 8
 title: Intlayer та next-i18next
 description: Інтегруйте Intlayer з next-i18next для комплексного рішення інтернаціоналізації в Next.js
@@ -102,64 +102,63 @@ bunx intlayer init --interactive
 > Ця команда виявить ваше середовище та встановить необхідні пакети. Наприклад:
 
 ```bash packageManager="npm"
-npm install intlayer @intlayer/sync-json-plugin --save-dev
+npm install intlayer --save-dev
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer @intlayer/sync-json-plugin --save-dev
+pnpm add intlayer --save-dev
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer @intlayer/sync-json-plugin --dev
+yarn add intlayer --dev
 ```
 
 ```bash packageManager="bun"
-bun add intlayer @intlayer/sync-json-plugin --dev
+bun add intlayer --dev
 ```
 
 **Пояснення пакетів:**
 
 - **intlayer**: Основна бібліотека для декларації та управління контентом
-- **@intlayer/sync-json-plugin**: Плагін для синхронізації декларацій контенту Intlayer у формат JSON для i18next
 
 </Step>
-<Step number={2} title="Реалізація плагіна Intlayer для обгортання JSON">
+<Step number={2} title="Спрямуйте Intlayer на ваші JSON-файли">
 
 Створіть файл конфігурації Intlayer, щоб визначити підтримувані локалі:
 
-**Якщо ви також хочете експортувати JSON-словники для i18next**, додайте плагін `syncJSON`:
+Оголосіть JSON-файли i18next за допомогою [правила контенту](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/content_rules.md):
 
 ```typescript fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncJSON({
-      source: ({ key, locale }) => `./public/locales/${locale}/${key}.json`,
-    }),
+  content: [
+    {
+      content: ({ key, locale }) => `./public/locales/${locale}/${key}.json`,
+    },
   ],
 };
 
 export default config;
 ```
 
-Плагін `syncJSON` автоматично обгортає JSON. Він читає та записує JSON-файли без зміни архітектури контенту.
+Intlayer читає та записує ці JSON-файли у форматі бібліотеки, не змінюючи їхньої структури.
 
 Якщо ви хочете, щоб ці JSON-файли співіснували з файлами декларації контенту Intlayer (`.content` файли), Intlayer працюватиме таким чином:
 
     1. завантажити як JSON-файли, так і файли декларації контенту й перетворити їх на словник Intlayer.
-    2. якщо виникають конфлікти між JSON та файлами декларації контенту, Intlayer виконає злиття всіх словників. Результат залежить від пріоритету плагінів та пріоритету файлу декларації контенту, обидва параметри конфігуровані.
+
+2. якщо виникнуть конфлікти між JSON і файлами декларацій контенту, Intlayer об'єднає всі ці словники з урахуванням `priority` правил і файлів декларацій контенту.
 
 Якщо зміни вносяться за допомогою CLI для перекладу JSON або через CMS, Intlayer оновить JSON-файл новими перекладами.
 
-Щоб дізнатися більше про плагін `syncJSON`, див. [документацію плагіна syncJSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/plugins/sync-json.md).
+Див. [документацію з правил контенту](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/content_rules.md).
 
-- [документацію плагіна syncJSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/plugins/sync-json.md)
+- [Документація з правил контенту](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/content_rules.md)
 
 </Step>
 <Step number={3} title="Налаштування AI-провайдера">
@@ -178,7 +177,6 @@ Intlayer відкриває набір розширених автоматиза
 
 ```ts fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-import { loadJSON, syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
@@ -190,10 +188,10 @@ const config: IntlayerConfig = {
     model: "gpt-5.6-terra",
     apiKey: process.env.OPENAI_API_KEY,
   },
-  plugins: [
-    syncJSON({
-      source: ({ key, locale }) => `./public/locales/${locale}/${key}.json`,
-    }),
+  content: [
+    {
+      content: ({ key, locale }) => `./public/locales/${locale}/${key}.json`,
+    },
   ],
 };
 

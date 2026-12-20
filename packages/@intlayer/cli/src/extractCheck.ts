@@ -12,7 +12,7 @@ import {
   getConfiguration,
 } from '@intlayer/config/node';
 import { logConfigDetails } from '@intlayer/engine/cli';
-import { buildComponentFilesList } from '@intlayer/engine/utils';
+import { buildExtractableFilesList } from '@intlayer/engine/utils';
 import { getUnmergedDictionaries } from '@intlayer/entry/unmerged';
 import type { Dictionary } from '@intlayer/types/dictionary';
 
@@ -51,7 +51,7 @@ export const checkExtraction = async (
   const files =
     options.files && options.files.length > 0
       ? options.files.map((file) => resolve(baseDir, file))
-      : buildComponentFilesList(configuration);
+      : buildExtractableFilesList(configuration);
   const issues: ExtractCheckIssue[] = [];
 
   for (const filePath of files) {

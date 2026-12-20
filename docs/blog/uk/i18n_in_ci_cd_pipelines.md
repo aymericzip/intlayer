@@ -27,28 +27,27 @@ author: aymericzip
 
 ## Для автоматизації не потрібно проводити міграцію
 
-Наведені нижче схеми пайплайнів не залежать від бібліотеки, як і самі інструменти. Якщо ваші повідомлення зберігаються у JSON-каталогах для i18next, next-intl, react-intl, vue-i18n або next-translate, [плагін Sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/plugins/sync-json.md) читає та записує ці файли прямо на місці:
+Наведені нижче схеми пайплайнів не залежать від бібліотеки, як і інструменти. Якщо ваші повідомлення зберігаються в JSON-каталогах для i18next, next-intl, react-intl, vue-i18n або next-translate, [правила контенту](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/content_rules.md) читають і записують ці файли на місці:
 
 ```ts fileName="intlayer.config.ts"
-import { syncJSON } from "@intlayer/sync-json-plugin";
-
 const config = {
-  plugins: [
-    syncJSON({
-      source: ({ key, locale }) => `./locales/${locale}/${key}.json`,
-      format: "i18next", // або "icu" для next-intl / react-intl
-    }),
+  content: [
+    {
+      content: ({ key, locale }) => `./locales/${locale}/${key}.json`,
+      // або "icu" для next-intl / react-intl
+      format: "i18next",
+    },
   ],
 };
 
 export default config;
 ```
 
-- [плагін Sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/plugins/sync-json.md)
+- [Правила контенту](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/content_rules.md)
 
-Ваш додаток продовжує імпортувати те, що імпортував раніше. Завдання CI потім заповнюють та перевіряють наявні каталоги, а різниця (diff), яку бачить рецензент, це звичайна зміна файлу `locales/fr/checkout.json`, а не складна міграція архітектури. Також є [плагін Sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/plugins/sync-po.md) для робочих процесів gettext та [адаптери сумісності](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/compat/index.md) для збереження незмінного runtime API.
+Застосунок і далі імпортує те саме, що й зараз. Наведені нижче CI-завдання заповнюють і перевіряють наявні каталоги, а diff, який бачить рев'юер, це зміна в `locales/fr/checkout.json`, а не міграція. [Правила контенту](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/content_rules.md) підтримують і workflow на gettext, а [адаптери сумісності](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/compat/index.md) залишають runtime API без змін, якщо вам це теж потрібно.
 
-- [плагін Sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/plugins/sync-po.md)
+- [Правила контенту](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/content_rules.md)
 - [адаптери сумісності](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/compat/index.md)
 
 ## Розділяйте блокувальний бар'єр (gate) та заповнення (fill)

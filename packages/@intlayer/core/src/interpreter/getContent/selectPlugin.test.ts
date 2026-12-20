@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'bun:test';
-import { enu, select } from '../../transpiler';
+import { enu, gender, insert, select } from '../../transpiler';
 import { deepTransformNode } from './deepTransform';
 import {
   enumerationPlugin,
+  genderPlugin,
+  insertionPlugin,
   type NodeProps,
   type Plugins,
   selectPlugin,
@@ -90,5 +92,42 @@ describe('callable rendered nodes', () => {
     ]);
 
     expect(resolve({ value: 'a' })).toBe(renderedNode);
+  });
+});
+
+describe('callables read from a message', () => {
+  it('selects on the variable the select was read from', () => {
+    const resolve = transform(
+      select({ draft: 'Draft', fallback: 'Other' }, 'status')
+    );
+
+    expect(resolve({ status: 'draft' } as never)).toBe('Draft');
+    expect(resolve({ status: 'live' } as never)).toBe('Other');
+    expect(resolve('draft')).toBe('Draft');
+  });
+
+  it('reads the gender from the values of the message', () => {
+    const resolve = transform(
+      gender({ male: 'He', female: insert('She {{name}}'), fallback: 'They' }),
+      [genderPlugin, insertionPlugin]
+    );
+
+    expect(resolve('male')).toBe('He');
+    expect(resolve({ gender: 'female', name: 'Ada' } as never)).toBe('She Ada');
+    expect(resolve({ gender: 'other' } as never)).toBe('They');
+  });
+
+  it('passes the values to a case awaiting them', () => {
+    const resolve = transform(
+      select(
+        { draft: insert('Draft by {{author}}'), fallback: 'Other' },
+        'status'
+      ),
+      [selectPlugin, insertionPlugin]
+    );
+
+    expect(resolve({ status: 'draft', author: 'Ada' } as never)).toBe(
+      'Draft by Ada'
+    );
   });
 });

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-10
-updatedAt: 2026-09-27
+updatedAt: 2026-12-20
 priority: 6
 title: "Sync PO 플러그인: Intlayer로 Gettext 파일 사용"
 description: Intlayer 딕셔너리를 Gettext PO 파일과 동기화합니다. Intlayer를 사용하여 메시지를 관리, 번역 및 테스트하면서 기존 i18n을 유지하세요.
@@ -16,6 +16,9 @@ slugs:
   - sync-po
 youtubeVideo: https://www.youtube.com/watch?v=MpGMxniDHNg
 history:
+  - version: 10.0.0
+    date: 2026-12-20
+    changes: "콘텐츠 규칙을 위해 플러그인 지원 중단"
   - version: 8.9.4
     date: 2026-05-10
     changes: "Sync PO 플러그인 초기 문서"
@@ -23,6 +26,20 @@ author: aymericzip
 ---
 
 # Sync PO (i18n 브릿지) - ICU / i18next 지원 Sync PO
+
+> **v10에서 지원 중단, v11에서 제거.** 대신 PO 파일을 [콘텐츠 규칙](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)으로 선언하세요: 추가 패키지 없이 같은 파일을 씁니다. `npx intlayer config migrate`가 플러그인을 변환합니다.
+>
+> ```ts
+> // v9
+> plugins: [syncPO({ source: ({ locale }) => `./locales/${locale}.po` })],
+>
+> // v10
+> content: { content: ({ locale }) => `/locales/${locale}.po` }, // Lingui 프로젝트라면 format: "lingui"
+> ```
+>
+> `loadPO`은 `readOnly: true`가 설정된 규칙이 되고, `location` 옵션은 `name`이 됩니다.
+>
+> 플러그인은 v10에서도 아래 설명대로 동작하며 경고가 표시됩니다. 앱이 PO 파일을 직접 읽고 `.content` 파일에만 선언된 키가 필요하다면 당분간 유지하세요: 콘텐츠 규칙은 그 키를 복사하지 않습니다.
 
 기존 i18n 스택의 애드온으로 Intlayer를 사용하세요. 이 플러그인은 Gettext PO 메시지를 Intlayer 딕셔너리와 동기화 상태로 유지하여 다음을 수행할 수 있도록 합니다.
 

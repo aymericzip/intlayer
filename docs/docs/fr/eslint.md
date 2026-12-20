@@ -334,7 +334,7 @@ export default {
 };
 ```
 
-Contrairement aux autres règles, celle-ci ne peut pas répondre uniquement à partir du fichier en cours d'analyse, un champ n'est inutilisé que par rapport à l'ensemble du projet. Dès la première déclaration de contenu d'une exécution de lint, elle charge votre configuration Intlayer, recherche les fichiers sources définis par cette configuration (`build.traversePattern`, `compiler.transformPattern`) et exécute le même analyseur d'utilisation qui alimente `@intlayer/lsp` et le barré « inutilisé » dans l'extension VS Code. Le résultat est mis en cache pendant `cacheTtl` millisecondes, de sorte que l'analyse est effectuée une fois par exécution plutôt qu'une fois par fichier.
+Contrairement aux autres règles, celle-ci ne peut pas répondre à partir du seul fichier analysé : un champ n'est inutilisé que par rapport à l'ensemble du projet. À la première déclaration de contenu d'une exécution du lint, elle charge votre configuration Intlayer, parcourt les fichiers source que cette configuration déclare (`build.traversePattern`, les globs `code` des règles de contenu) et lance le même analyseur d'usage que celui de `@intlayer/lsp` et du texte barré « unused » dans l'extension VS Code. Le résultat est mis en cache pendant `cacheTtl` millisecondes : le scan a donc lieu une fois par exécution et non une fois par fichier.
 
 **Options**
 

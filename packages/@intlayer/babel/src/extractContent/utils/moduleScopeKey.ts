@@ -22,14 +22,3 @@ export const getModuleScopeDictionaryKey = (baseKey: string): string =>
  */
 export const isModuleScopeDictionaryKey = (key: string): boolean =>
   MODULE_SCOPE_KEY_PATTERN.test(key);
-
-/** Key of the component dictionary a module-scope key is paired with. */
-export const getModuleScopeBaseKey = (moduleScopeKey: string): string =>
-  moduleScopeKey.replace(MODULE_SCOPE_KEY_PATTERN, '');
-
-/**
- * Suffix added to the file name of a module-scope dictionary when the
- * `compiler.output` pattern does not depend on the key, so both dictionaries
- * of a component do not resolve to the same file.
- */
-export const MODULE_SCOPE_FILE_SUFFIX = '.module';

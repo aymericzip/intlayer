@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-05
-updatedAt: 2026-12-09
+updatedAt: 2026-12-19
 priority: 7
 title: "Migrare da next-intl a Intlayer"
 description: "Migra un'app Next.js da next-intl a Intlayer passo dopo passo, partendo dall'adattatore @intlayer/next-intl per non rompere nulla."
@@ -18,6 +18,9 @@ slugs:
   - migration
   - next-intl
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Leggere i file di messaggi con una regola di contenuto al posto del plugin `syncJSON` / `syncPO`"
   - version: 9.0.0
     date: 2026-06-05
     changes: "Init history"
@@ -115,9 +118,9 @@ bunx intlayer init --interactive
 
 Rileva `next-intl` e collega Intlayer dietro di essa, senza modificare i tuoi componenti:
 
-- installa Intlayer, l'adapter `@intlayer/next-intl` e il plugin `syncJSON`
+- installa Intlayer e l'adapter `@intlayer/next-intl`
 - sposta `next-intl` nelle `devDependencies`, perché l'adapter ne prende il posto nel bundle
-- crea `intlayer.config.ts` con il plugin `syncJSON` che punta ai tuoi file di messaggi esistenti
+- crea `intlayer.config.ts` con una [regola di contenuto](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/content_rules.md) che punta ai tuoi file di messaggi esistenti
 - avvolge `next.config.ts` con il plugin dell'adapter
 - lascia intatti route, provider e layout
 
@@ -137,19 +140,19 @@ Se hai eseguito `init`, i passi da 2 a 4 sono già fatti: controlla i file gener
 Installa i pacchetti principali di Intlayer e l'adattatore di compatibilità `@intlayer/next-intl`:
 
 ```bash packageManager="npm"
-npm install intlayer next-intlayer @intlayer/next-intl @intlayer/sync-json-plugin
+npm install intlayer next-intlayer @intlayer/next-intl
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer next-intlayer @intlayer/next-intl @intlayer/sync-json-plugin
+pnpm add intlayer next-intlayer @intlayer/next-intl
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer next-intlayer @intlayer/next-intl @intlayer/sync-json-plugin
+yarn add intlayer next-intlayer @intlayer/next-intl
 ```
 
 ```bash packageManager="bun"
-bun add intlayer next-intlayer @intlayer/next-intl @intlayer/sync-json-plugin
+bun add intlayer next-intlayer @intlayer/next-intl
 ```
 
 > Tieni installato `next-intl`, è ancora richiesto per il **routing degli URL** (`createNavigation`, `createMiddleware`, `Link`, `redirect`, `usePathname`, `useRouter`). L'adattatore di compatibilità **non** sostituisce il layer di routing.
@@ -157,11 +160,10 @@ bun add intlayer next-intlayer @intlayer/next-intl @intlayer/sync-json-plugin
 </Step>
 <Step number={3} title="Configurare Intlayer">
 
-Il comando `intlayer init` crea un file iniziale `intlayer.config.ts`. Aggiornalo affinché corrisponda alle tue lingue esistenti e indirizza il plugin `syncJSON` ai tuoi file di messaggi:
+Il comando `intlayer init` crea un file iniziale `intlayer.config.ts`. Aggiornalo affinché corrisponda ai tuoi locale esistenti e punta una regola di contenuto ai tuoi file di messaggi:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
@@ -173,20 +175,19 @@ const config: IntlayerConfig = {
     ],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncJSON({
+  content: [
+    {
       // 'icu' corrisponde alla sintassi dei placeholder ICU di next-intl: {name}, {count, plural, ...}
-      format: "icu",
-      source: ({ locale }) => `./messages/${locale}.json`,
-      location: "messages",
-    }),
+      format: "next-intl",
+      content: ({ locale }) => `./messages/${locale}.json`,
+    },
   ],
 };
 
 export default config;
 ```
 
-> **`source`** mappa un locale al percorso del suo file JSON. **`location`** dice al watcher di Intlayer quale cartella monitorare per le modifiche. L'opzione `format: 'icu'` assicura che i placeholder ICU come `{name}` e `{count, plural, one {# item} other {# items}}` vengano analizzati correttamente.
+> **`content`** associa un locale al percorso del suo file JSON, dalla root del progetto. Intlayer osserva questi file in sviluppo. L'opzione `format: 'next-intl'` garantisce che i placeholder ICU come `{name}` e `{count, plural, one {# item} other {# items}}` vengano analizzati correttamente.
 
 > Vedi la [Documentazione di Configurazione](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/configuration.md) per un elenco completo delle opzioni disponibili.
 
@@ -297,25 +298,23 @@ Aggiungi `OPENAI_API_KEY` (o la chiave del tuo fornitore preferito) al tuo file 
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncJSON({
-      format: "icu",
-      source: ({ locale }) => `./messages/${locale}.json`,
-      location: "messages",
-    }),
-  ],
   ai: {
     apiKey: process.env.OPENAI_API_KEY,
     // provider: "openai",     // default
     // model: "gpt-5.6-terra",   // default
   },
+  content: [
+    {
+      format: "next-intl",
+      content: ({ locale }) => `./messages/${locale}.json`,
+    },
+  ],
 };
 
 export default config;
@@ -337,7 +336,7 @@ Una volta configurato `@intlayer/next-intl`, il seguente boilerplate standard di
 | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | L'export di `getRequestConfig` in `src/i18n.ts`           | Intlayer compila i dizionari a tempo di build; nessun caricamento di messaggi per-richiesta. Mantieni il file solo se esporta anche gli helper di routing di `createNavigation`. |
 | La chiamata `loadMessages()` / `getMessages()` nel layout | `NextIntlClientProvider` da `@intlayer/next-intl` legge dall'output compilato; la prop `messages` non è richiesta.                                                               |
-| Le importazioni di `locales/{locale}/*.json` nel layout   | I bundle JSON sono necessari solo se si continua a utilizzare il plugin `syncJSON`. Una volta migrati verso file `.content.ts`, puoi rimuovere la cartella JSON.                 |
+| Le importazioni di `locales/{locale}/*.json` nel layout   | I bundle JSON servono solo finché una regola di contenuto li legge. Una volta passato ai file `.content.ts`, puoi eliminare la cartella JSON.                                    |
 
 Quando sei pronto per andare oltre, Intlayer **scopre automaticamente ogni file `.content.ts` e `.content.json` ovunque nella tua codebase** (per impostazione predefinita, in qualsiasi punto all'interno di `./src`). Puoi posizionare un file `about.content.ts` proprio accanto al tuo `about/page.tsx`, ed Intlayer lo rileverà a tempo di build senza alcuna configurazione aggiuntiva, nessuna importazione, nessuna registrazione, nessun file index centrale necessario. Questo rende la co-localizzazione delle traduzioni con pagine e componenti completamente fluida.
 

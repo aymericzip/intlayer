@@ -1,8 +1,9 @@
 import { existsSync } from 'node:fs';
-import { mkdir, readFile } from 'node:fs/promises';
-import { dirname, extname, join, relative } from 'node:path';
+import { readFile } from 'node:fs/promises';
+import { extname, join, relative } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { normalizePath } from '@intlayer/config/utils';
+import { getUnescapableSyntax } from '@intlayer/core/messageFormat';
 import { insertContentInDictionary } from '@intlayer/core/plugins';
 import {
   buildDictionary,
@@ -13,9 +14,18 @@ import {
   loadContentDeclaration,
   writeContentDeclaration,
 } from '@intlayer/engine/build';
+import {
+  getCatalogFile,
+  loadCatalogDictionaries,
+} from '@intlayer/engine/catalog';
+import { resolveContentRules } from '@intlayer/engine/contentRules';
 import type { Locale } from '@intlayer/types/allLocales';
 import type { IntlayerConfig } from '@intlayer/types/config';
-import type { Dictionary, DictionaryKey } from '@intlayer/types/dictionary';
+import type {
+  Dictionary,
+  DictionaryFormat,
+  DictionaryKey,
+} from '@intlayer/types/dictionary';
 import * as NodeTypes from '@intlayer/types/nodeType';
 import { resolveContentFilePaths } from './utils/extractDictionaryInfo';
 import {
@@ -322,7 +332,7 @@ const moveTranslationsToKey = async ({
             unmergedDictionaries
           ));
         } catch {
-          // Output disabled for this locale
+          // No file for this locale
           return undefined;
         }
 
@@ -362,7 +372,6 @@ const moveTranslationsToKey = async ({
           },
           configuration,
           {
-            newDictionariesPath: relative(baseDir, dirname(localeFilePath)),
             localeList: [locale],
             skipFormat,
             unmergedDictionaries,
@@ -437,29 +446,123 @@ const isDeclarationUpToDate = (
 };
 
 /**
- * A file written with `compiler.noMetadata` holds the content alone: wraps it
- * back into a dictionary, so its fields are not mistaken for dictionary ones.
- */
-const withoutMetadataWrapper = (
-  declaration: Dictionary | null,
-  dictionaryKey: DictionaryKey,
-  configuration: IntlayerConfig
-): Dictionary | null =>
-  declaration && configuration.compiler?.noMetadata
-    ? ({ key: dictionaryKey, content: declaration } as Dictionary)
-    : declaration;
-
-/**
- * Message format of a per-locale declaration: its own `format`, else the
- * project's `dictionary.format`. `undefined` for the intlayer format.
+ * Message format a per-locale declaration is written in: its own `format`,
+ * the one of its content rule, else the project's `dictionary.format`.
+ * `undefined` for the intlayer format.
  */
 const getMessageFormat = (
   existingDictionary: Dictionary | null,
+  ruleSyntax: DictionaryFormat,
   configuration: IntlayerConfig
 ): Dictionary['format'] | undefined => {
-  const format = existingDictionary?.format ?? configuration.dictionary?.format;
+  const format =
+    existingDictionary?.format ??
+    (ruleSyntax === 'intlayer' ? undefined : ruleSyntax) ??
+    configuration.dictionary?.format;
 
   return format && format !== 'intlayer' ? format : undefined;
+};
+
+/**
+ * Fields each component last extracted to a message file, by file and key.
+ * The file holds no metadata, so only these are known to be its own, and may
+ * be removed once the component does not hold them anymore.
+ */
+const extractedCatalogFields = new Map<string, Set<string>>();
+
+/**
+ * Merges extracted content into a message file. The messages this process did
+ * not extract are kept: they may be read by hand-written code.
+ */
+const writeExtractedCatalog = async (
+  extractedContent: Record<string, string>,
+  dictionaryKey: DictionaryKey,
+  absolutePath: string,
+  componentFilePath: string,
+  configuration: IntlayerConfig,
+  {
+    isPruned,
+    keptFields,
+    unmergedDictionaries,
+  }: {
+    isPruned: boolean;
+    keptFields: ReadonlySet<string>;
+    unmergedDictionaries?: Record<string, Dictionary[]>;
+  }
+): Promise<WriteExtractedContentResult> => {
+  const rules = await resolveContentRules(configuration);
+  const file = getCatalogFile(absolutePath, rules, configuration)!;
+  const loadDictionary = async (): Promise<Dictionary | null> =>
+    (await loadCatalogDictionaries(configuration, [file])).find(
+      ({ key }) => key === dictionaryKey
+    ) ?? null;
+
+  for (const [field, text] of Object.entries(extractedContent)) {
+    // Variables are written `{{name}}`: only the rest of the text is shown as is
+    const unescapableSyntax = getUnescapableSyntax(
+      text.replace(/\{\{\w+\}\}/g, ''),
+      file.contentPath.syntax
+    );
+
+    if (unescapableSyntax) {
+      throw new Error(
+        `"${text}" (${dictionaryKey}.${field}) holds \`${unescapableSyntax}\`, which ${file.contentPath.syntax} reads as syntax and cannot escape: skip it with an \`intlayer-ignore-next-line\` comment, or extract it to a \`.content\` file.`
+      );
+    }
+  }
+
+  const existingDictionary = await loadDictionary();
+  const fieldsId = `${absolutePath}::${dictionaryKey}`;
+  const previousFields = extractedCatalogFields.get(fieldsId);
+  const existingFields = Object.keys(existingDictionary?.content ?? {});
+  const content = mergeWithExistingPerLocaleDictionary(
+    extractedContent,
+    existingDictionary,
+    isPruned,
+    new Set(
+      existingFields.filter(
+        (field) => !previousFields?.has(field) || keptFields.has(field)
+      )
+    )
+  );
+
+  const { status } = await writeContentDeclaration(
+    {
+      key: dictionaryKey,
+      locale: file.locale,
+      filePath: file.relativePath,
+      content,
+    } as Dictionary,
+    configuration,
+    { unmergedDictionaries }
+  );
+
+  extractedCatalogFields.set(
+    fieldsId,
+    new Set([
+      ...(isPruned ? [] : (previousFields ?? [])),
+      ...Object.keys(extractedContent),
+    ])
+  );
+
+  const isBuilt = existsSync(
+    join(configuration.system.dictionariesDir, `${dictionaryKey}.json`)
+  );
+
+  if (status === 'up-to-date' && isBuilt) {
+    return { absolutePath, dictionaryToBuild: null, movedDictionaries: [] };
+  }
+
+  const writtenDictionary = await loadDictionary();
+
+  return {
+    absolutePath,
+    dictionaryToBuild: writtenDictionary && {
+      ...writtenDictionary,
+      componentFilePath,
+    },
+    movedDictionaries: [],
+  };
 };
 
 /**
@@ -476,25 +579,18 @@ export const writeExtractedContent = async (
 ): Promise<WriteExtractedContentResult> => {
   const { prune = true, skipFormat = false, unmergedDictionaries } = options;
 
-  const { absolutePath, isPerLocale } = await resolveContentFilePaths(
-    filePath,
-    dictionaryKey,
-    configuration,
-    undefined,
-    undefined,
-    unmergedDictionaries
-  );
+  const { absolutePath, isPerLocale, isCatalog, syntax } =
+    await resolveContentFilePaths(
+      filePath,
+      dictionaryKey,
+      configuration,
+      undefined,
+      undefined,
+      unmergedDictionaries
+    );
 
   const { defaultLocale } = configuration.internationalization;
   const { baseDir } = configuration.system;
-
-  const outputDir = dirname(absolutePath);
-
-  const existingDictionary = withoutMetadataWrapper(
-    await loadExistingDeclaration(absolutePath, configuration),
-    dictionaryKey,
-    configuration
-  );
 
   // Fields the component still reads through its hook survive the prune
   const readFields = prune
@@ -502,6 +598,22 @@ export const writeExtractedContent = async (
     : new Set<string>();
   const isPruned = prune && readFields !== 'all';
   const keptFields = readFields === 'all' ? new Set<string>() : readFields;
+
+  if (isCatalog) {
+    return await writeExtractedCatalog(
+      extractedContent,
+      dictionaryKey,
+      absolutePath,
+      getComponentFilePath(filePath, configuration),
+      configuration,
+      { isPruned, keptFields, unmergedDictionaries }
+    );
+  }
+
+  const existingDictionary = await loadExistingDeclaration(
+    absolutePath,
+    configuration
+  );
 
   const relativeContentFilePath = normalizePath(
     relative(baseDir, absolutePath)
@@ -518,7 +630,7 @@ export const writeExtractedContent = async (
    * have no plain-string form.
    */
   const messageFormat = isPerLocale
-    ? getMessageFormat(existingDictionary, configuration)
+    ? getMessageFormat(existingDictionary, syntax, configuration)
     : undefined;
 
   let mergedDictionary: Dictionary;
@@ -580,15 +692,10 @@ export const writeExtractedContent = async (
     return { absolutePath, dictionaryToBuild: null, movedDictionaries: [] };
   }
 
-  await mkdir(outputDir, { recursive: true });
-
-  const relativeDir = relative(baseDir, outputDir);
-
   const writeResult = await writeContentDeclaration(
     writtenDictionary ?? mergedDictionary,
     configuration,
     {
-      newDictionariesPath: relativeDir,
       localeList: [defaultLocale],
       skipFormat,
       unmergedDictionaries,

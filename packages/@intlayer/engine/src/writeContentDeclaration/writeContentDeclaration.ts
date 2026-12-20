@@ -2,13 +2,22 @@ import { existsSync } from 'node:fs';
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { basename, dirname, extname, join, resolve } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
-import { COMPILER_NO_METADATA } from '@intlayer/config/defaultValues';
-import { normalizePath } from '@intlayer/config/utils';
+import { assertPathWithin, normalizePath } from '@intlayer/config/utils';
+import { getPerLocaleDictionary } from '@intlayer/core/plugins';
 import type { Locale } from '@intlayer/types/allLocales';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import type { LocalesValues } from '@intlayer/types/module_augmentation';
+import { getCatalogFile } from '../catalog/listCatalogFiles';
+import { updateCatalogFile } from '../catalog/updateCatalogFile';
+import {
+  getNewDictionaryFile,
+  getTranslationFiles,
+} from '../contentRules/contentLocation';
+import { findRuleForContentFile } from '../contentRules/findContentRule';
+import { resolveContentRules } from '../contentRules/resolveContentRules';
 import { runFormatCommand } from '../detectFormatCommand';
+import { isEmptyContent } from '../utils/isEmptyContent';
 import { readDictionariesFromDisk } from '../utils/readDictionariesFromDisk';
 import type { DictionaryStatus } from './dictionaryStatus';
 import { formatContentDeclaration } from './renderContentDeclaration';
@@ -18,6 +27,10 @@ import { writeMarkdownFile } from './writeMarkdownFile';
 import { writeYamlFile } from './writeYamlFile';
 
 type WriteContentDeclarationOptions = {
+  /**
+   * Directory of the dictionaries no file declares yet. Default: the files of
+   * a content rule without `code`, `intlayer-dictionaries` otherwise.
+   */
   newDictionariesPath?: string;
   localeList?: LocalesValues[];
   fallbackLocale?: Locale;
@@ -33,10 +46,103 @@ type WriteContentDeclarationOptions = {
   unmergedDictionaries?: Record<string, Dictionary[]>;
 };
 
-const defaultOptions = {
-  newDictionariesPath: 'intlayer-dictionaries',
-} satisfies WriteContentDeclarationOptions;
+const DEFAULT_NEW_DICTIONARIES_PATH = 'intlayer-dictionaries';
 
+/**
+ * Writes a dictionary to a message file, each locale of a multilingual one to
+ * the file of this locale. Only the messages that changed are.
+ */
+const writeCatalogDictionary = async (
+  dictionary: Dictionary,
+  filePath: string,
+  configuration: IntlayerConfig,
+  { localeList }: Pick<WriteContentDeclarationOptions, 'localeList'>
+): Promise<boolean> => {
+  const { baseDir } = configuration.system;
+  const rules = await resolveContentRules(configuration);
+  const file = getCatalogFile(filePath, rules, configuration)!;
+  const otherLocales = (
+    localeList ?? configuration.internationalization.locales
+  ).filter((locale) => locale !== file.locale) as Locale[];
+
+  // A dictionary with a locale only holds the content of its file
+  const otherFiles =
+    dictionary.locale || !file.contentPath.isPerLocale
+      ? []
+      : await getTranslationFiles(
+          { key: dictionary.key, filePath },
+          otherLocales,
+          configuration
+        );
+  const files = [
+    file,
+    ...otherFiles.flatMap((translationFile) => {
+      const catalogFile = getCatalogFile(
+        translationFile.filePath,
+        rules,
+        configuration
+      );
+
+      return catalogFile ? [catalogFile] : [];
+    }),
+  ];
+
+  const areWritten = await Promise.all(
+    files.map(async (catalogFile) => {
+      const { content } = getPerLocaleDictionary(
+        dictionary,
+        catalogFile.locale
+      );
+
+      // A locale without content has nothing to say about its file
+      if (catalogFile !== file && isEmptyContent(content)) return false;
+
+      // The deprecated plugins could write anywhere
+      if (!catalogFile.rule.plugin) {
+        assertPathWithin(catalogFile.filePath, baseDir);
+      }
+
+      return await updateCatalogFile(
+        catalogFile,
+        [{ key: dictionary.key, content }],
+        configuration
+      );
+    })
+  );
+
+  return areWritten.some(Boolean);
+};
+
+/** Files of a dictionary that has none yet. */
+const getNewFilePath = async (
+  { key, locale }: Dictionary,
+  configuration: IntlayerConfig,
+  newDictionariesPath: string | undefined
+): Promise<string> => {
+  const rulePath =
+    newDictionariesPath === undefined
+      ? await getNewDictionaryFile(key, locale, configuration)
+      : undefined;
+  const directory = join(
+    configuration.system.baseDir,
+    newDictionariesPath ?? DEFAULT_NEW_DICTIONARIES_PATH
+  );
+  const filePath = rulePath ?? join(directory, `${key}.content.json`);
+
+  if (!rulePath) assertPathWithin(filePath, directory);
+
+  return filePath;
+};
+
+/**
+ * Writes a dictionary to the file that declares it: the only way content is
+ * written, whatever its source and format.
+ *
+ * - A `.content` file receives the dictionary with its metadata.
+ * - A message file (JSON, PO) receives its messages only, in its own syntax.
+ *
+ * @throws When the file is read-only, malformed, or outside of the project.
+ */
 export const writeContentDeclaration = async (
   dictionary: Dictionary,
   configuration: IntlayerConfig,
@@ -50,107 +156,74 @@ export const writeContentDeclaration = async (
     );
   }
 
-  const { system, compiler } = configuration;
-  const { baseDir } = system;
-
-  const noMetadata = compiler?.noMetadata ?? COMPILER_NO_METADATA;
-  const { newDictionariesPath, localeList, skipFormat } = {
-    ...defaultOptions,
-    ...options,
-  };
-
-  const newDictionaryLocationPath = join(baseDir, newDictionariesPath);
+  const { baseDir } = configuration.system;
+  const { newDictionariesPath, localeList, skipFormat } = options ?? {};
 
   const unmergedDictionariesRecord =
     options?.unmergedDictionaries ??
     readDictionariesFromDisk<Record<string, Dictionary[]>>(
       configuration.system.unmergedDictionariesDir
     );
-  const unmergedDictionaries = unmergedDictionariesRecord[
-    dictionary.key
-  ] as Dictionary[];
-
-  const existingDictionary = unmergedDictionaries?.find(
-    (el) => el.localId === dictionary.localId
+  const existingDictionary = unmergedDictionariesRecord[dictionary.key]?.find(
+    ({ localId }) => localId === dictionary.localId
   );
 
-  const formattedContentDeclaration = await formatContentDeclaration(
-    dictionary,
-    { configuration, localeList }
-  );
+  const declaredFilePath =
+    existingDictionary?.filePath ?? dictionary.filePath ?? undefined;
+  // A dictionary pushed from Windows may carry `\\` separators: on POSIX
+  // they would end up in the file name instead of creating directories
+  const filePath = declaredFilePath
+    ? resolve(baseDir, normalizePath(declaredFilePath))
+    : await getNewFilePath(dictionary, configuration, newDictionariesPath);
+  const writtenStatus: DictionaryStatus = existingDictionary?.filePath
+    ? 'updated'
+    : dictionary.filePath
+      ? 'created'
+      : 'imported';
 
-  if (existingDictionary?.filePath) {
-    // Compare existing dictionary content with new dictionary content
-    const isSameContent = isDeepStrictEqual(existingDictionary, dictionary);
+  const rules = await resolveContentRules(configuration);
 
-    const filePath = resolve(
-      configuration.system.baseDir,
-      normalizePath(existingDictionary.filePath)
-    );
-
-    // Up to date, nothing to do
-    if (isSameContent) {
-      return {
-        status: 'up-to-date',
-        path: filePath,
-      };
-    }
-
-    await writeFileWithDirectories(
+  if (getCatalogFile(filePath, rules, configuration)) {
+    const isWritten = await writeCatalogDictionary(
+      dictionary,
       filePath,
-      formattedContentDeclaration,
       configuration,
-      noMetadata,
-      skipFormat
+      options ?? {}
     );
 
-    return { status: 'updated', path: filePath };
+    return { status: isWritten ? writtenStatus : 'up-to-date', path: filePath };
   }
 
-  if (dictionary.filePath) {
-    // A dictionary pushed from Windows may carry `\` separators: on POSIX
-    // they would end up in the file name instead of creating directories
-    const filePath = resolve(
-      configuration.system.baseDir,
-      normalizePath(dictionary.filePath)
-    );
-
-    await writeFileWithDirectories(
-      filePath,
-      formattedContentDeclaration,
-      configuration,
-      noMetadata,
-      skipFormat
-    );
-
-    return { status: 'created', path: filePath };
+  // Up to date, nothing to do
+  if (
+    existingDictionary?.filePath &&
+    isDeepStrictEqual(existingDictionary, dictionary)
+  ) {
+    return { status: 'up-to-date', path: filePath };
   }
 
-  // No existing dictionary, write to new location
-  const contentDeclarationPath = join(
-    newDictionaryLocationPath,
-    `${dictionary.key}.content.json`
-  );
+  const match = findRuleForContentFile(filePath, rules, baseDir);
+
+  if (match?.rule.isReadOnly && match.field === 'content') {
+    throw new Error(
+      `${match.relativePath} is read-only (\`readOnly\` of ${match.rule.label}): set a \`fill\` to write the translations elsewhere.`
+    );
+  }
 
   await writeFileWithDirectories(
-    contentDeclarationPath,
-    formattedContentDeclaration,
+    filePath,
+    await formatContentDeclaration(dictionary, { configuration, localeList }),
     configuration,
-    noMetadata,
     skipFormat
   );
 
-  return {
-    status: 'imported',
-    path: contentDeclarationPath,
-  };
+  return { status: writtenStatus, path: filePath };
 };
 
 const writeFileWithDirectories = async (
   absoluteFilePath: string,
   dictionary: Dictionary,
   configuration: IntlayerConfig,
-  noMetadata?: boolean,
   skipFormat = false
 ): Promise<void> => {
   // Extract the directory from the file path
@@ -188,11 +261,7 @@ const writeFileWithDirectories = async (
     // Keep the existing end-of-file newline (new files get one): a build that
     // skips the formatter must not rewrite every declaration over it.
     const shouldEndWithNewline = isNewFile || fileContent.endsWith('\n');
-    const rawTransformedContent = transformJSONFile(
-      fileContent,
-      dictionary,
-      noMetadata
-    );
+    const rawTransformedContent = transformJSONFile(fileContent, dictionary);
     const transformedContent =
       shouldEndWithNewline && !rawTransformedContent.endsWith('\n')
         ? `${rawTransformedContent}\n`
@@ -238,18 +307,12 @@ const writeFileWithDirectories = async (
   ]);
 
   if (!knownJsExtensions.has(extension)) {
-    // Unknown extension (e.g. .po managed by a plugin) — skip; the plugin
-    // owns this file format and writeJSFile / prettier would corrupt it.
-    return;
+    throw new Error(
+      `${absoluteFilePath} cannot be written: no content rule describes it.`
+    );
   }
 
-  await writeJSFile(
-    absoluteFilePath,
-    dictionary,
-    configuration,
-    noMetadata,
-    skipFormat
-  );
+  await writeJSFile(absoluteFilePath, dictionary, configuration, skipFormat);
 
   // remove the cache as content has changed
   // Will force a new preparation of the intlayer on next build

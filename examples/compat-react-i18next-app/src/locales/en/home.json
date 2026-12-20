@@ -1,0 +1,10 @@
+{
+  "title": "React + react-i18next",
+  "greeting": "Hello {{name}}, this page is powered by Intlayer",
+  "features": [
+    "Keep your react-i18next code",
+    "Messages compiled at build time",
+    "Unused keys purged from the bundle"
+  ],
+  "docs": "Read the <1>documentation</1>"
+}

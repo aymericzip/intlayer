@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-12
-updatedAt: 2026-12-16
+updatedAt: 2026-12-19
 priority: 8
 title: "Intlayer の仕組み：アーキテクチャ概要"
 description: Intlayerが内部でどのように機能するかを学びます。Intlayerを強力にするアーキテクチャとコンポーネントを理解しましょう。
@@ -15,6 +15,9 @@ slugs:
   - concept
   - how-works-intlayer
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "メッセージファイルはコンテンツルールで読み込み、sync プラグインは非推奨に"
   - version: 9.11.0
     date: 2026-12-12
     changes: "非推奨の `getIntlayerAsync` の代わりに `await getIntlayer` を使用"
@@ -501,18 +504,7 @@ Viteバンドラー([Vite](https://vite.dev/guide/why.html#why-bundle-for-produc
 
 プラグインは、設定ファイルの`plugins`フィールドに追加します。
 
-<Tabs group="plugins">
-  <Tab label="@intlayer/sync-json-plugin" value="sync-json-plugin">
-
-`@intlayer/sync-json-plugin`パッケージは、JSON翻訳ファイルをIntlayerの辞書と同期します。[sync JSONプラグイン](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/plugins/sync-json.md)を参照してください。
-
-  </Tab>
-  <Tab label="@intlayer/sync-po-plugin" value="sync-po-plugin">
-
-`@intlayer/sync-po-plugin`パッケージは、gettextの`.po`ファイルに対して同じことを行います。[sync POプラグイン](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/plugins/sync-po.md)を参照してください。
-
-  </Tab>
-</Tabs>
+プラグインは辞書のビルドにフックします。JSON や PO のメッセージファイル（next-intl、i18next、vue-i18n、react-intl、Lingui）を読み込むのに、もうプラグインは不要です：[コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)で宣言してください。`@intlayer/sync-json-plugin` と `@intlayer/sync-po-plugin` パッケージは v10 で非推奨です。
 
 ## スマートドキュメントとチャットする
 

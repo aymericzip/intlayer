@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-10-08
+updatedAt: 2026-12-20
 priority: 6
 title: "Sync JSON プラグイン：i18n の JSON ファイルを維持"
 description: "Intlayer の辞書を i18next、next-intl、react-intl、vue-i18n の JSON ファイルと同期し、Intlayer で管理・翻訳・テストします。"
@@ -25,6 +25,9 @@ slugs:
   - sync-json
 youtubeVideo: https://www.youtube.com/watch?v=MpGMxniDHNg
 history:
+  - version: 10.0.0
+    date: 2026-12-20
+    changes: "コンテンツルールを優先し、プラグインを非推奨に"
   - version: 9.0.0
     date: 2026-06-21
     changes: "splitKeys オプションを追加（next-intl / react-intl の単一ファイルレイアウト向けに、トップレベルの名前空間キーごとに1つの辞書）"
@@ -38,6 +41,20 @@ author: aymericzip
 ---
 
 # Sync JSON（i18nブリッジ）- ICU / i18nextサポート付きSync JSON
+
+> **v10 で非推奨、v11 で削除。** 代わりに JSON ファイルを[コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)で宣言してください：追加パッケージは不要で、ファイルも同じです。`npx intlayer config migrate` がプラグインを変換します。
+>
+> ```ts
+> // v9
+> plugins: [syncJSON({ format: "i18next", source: ({ locale, key }) => `./locales/${locale}/${key}.json` })],
+>
+> // v10
+> content: { format: "i18next", content: ({ locale, key }) => `/locales/${locale}/${key}.json` },
+> ```
+>
+> `loadJSON` は `readOnly: true` のルールになり、`location` オプションは `name` になります。
+>
+> プラグインは v10 でも以下のとおり動作しますが、警告が出ます。アプリが JSON ファイルを自分で読み込み、`.content` ファイルでのみ宣言されたキーを必要とする場合は、当面プラグインを残してください：コンテンツルールはそれらをコピーしません。
 
 <iframe title="IntlayerでJSON翻訳を同期状態に保つ方法" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 

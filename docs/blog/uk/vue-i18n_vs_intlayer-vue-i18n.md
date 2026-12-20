@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-10-08
+updatedAt: 2026-12-19
 priority: 8
 title: "vue-i18n vs @intlayer/vue-i18n: Однаковий API, різний Bundle"
 description: "Застосунок Vue 3 зберігає виклики vue-i18n, які обслуговує адаптер @intlayer/vue-i18n. Виміряно JavaScript на сторінку, розмір рантайму та компонентів, витоки."
@@ -43,7 +43,7 @@ author: aymericzip
 `@intlayer/vue-i18n` зберігає API та замінює дерево:
 
 1. **Import aliasing.** `vueI18nVitePlugin()` з `@intlayer/vue-i18n/plugin` обгортає `vite-intlayer` та додає `resolve.alias` так що `vue-i18n` розпізнається як `@intlayer/vue-i18n`. Жоден імпорт не перейменовується.
-2. **JSON як джерело істини.** Плагін `syncJSON` читає ваш існуючий `locales/{locale}.json` з `format: "vue-i18n"` (тому `{name}`, `{0}` інтерполяція списку та `"car | cars"` pipe множини аналізуються правильно) і записує переклади назад, коли CLI або CMS їх оновлюють.
+2. **JSON як джерело істини.** Правило контенту читає наявні `locales/{locale}.json` з `format: "vue-i18n"` (тож `{name}`, інтерполяція списків `{0}` і множина через pipe `"car | cars"` розбираються коректно) і записує переклади назад, коли їх оновлює CLI або CMS.
 3. **Call-site binding.** Пройти оптимізації Intlayer переписує call sites `useI18n()` так, щоб компонент отримував словники своїх ключів у активній локалі, як імпорти, які bundler може відслідкувати та розділити.
 
 ```vue fileName="src/components/Footer.vue"
@@ -164,11 +164,11 @@ style="border:none;"
         └── Footer.vue             # useI18n(); t("footer.github")
 ```
 
-**З `@intlayer/vue-i18n`**, binding, це словник. `syncJSON` перетворює кожен top-level ключ `en.json` у словник; оптимізаційний проход передає компоненту ті, чиї ключи він назначує, імпортуючи bundler відстежує та розділяє за сторінкою.
+**З `@intlayer/vue-i18n`** binding це словник. Правило контенту перетворює кожен ключ верхнього рівня `en.json` на словник; етап оптимізації передає компоненту ті словники, які називають його ключі, у вигляді import, які bundler відстежує й розбиває за сторінками.
 
 ```bash
 .
-├── intlayer.config.ts             # syncJSON({ format: "vue-i18n", source: ... })
+├── intlayer.config.ts             # content: { format: "vue-i18n" }
 ├── locales
 │   ├── en.json                    # без змін, все ще джерело істини
 │   └── fr.json
@@ -203,14 +203,13 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-Команда виявляє `vue-i18n`, встановлює `intlayer`, `vue-intlayer`, `@intlayer/vue-i18n` і `@intlayer/sync-json-plugin`, та попередньо заповнює `intlayer.config.ts`. Залишіть `vue-i18n` встановленим: це peer dependency і надає типи.
+Команда виявляє `vue-i18n`, встановлює `intlayer`, `vue-intlayer` і `@intlayer/vue-i18n`, а також попередньо заповнює `intlayer.config.ts`. Залиште `vue-i18n` встановленим: це peer dependency, і він надає типи.
 
 </Step>
 <Step number={2} title="Вкажіть Intlayer на ваші файли локалей">
 
 ```ts fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
@@ -222,13 +221,12 @@ const config: IntlayerConfig = {
     importMode: "dynamic",
     format: "vue-i18n",
   },
-  plugins: [
-    syncJSON({
+  content: [
+    {
       // vue-i18n діалект: {name}, {0}, "car | cars"
       format: "vue-i18n",
-      source: ({ locale }) => `./locales/${locale}.json`,
-      location: "locales",
-    }),
+      content: ({ locale }) => `./locales/${locale}.json`,
+    },
   ],
 };
 

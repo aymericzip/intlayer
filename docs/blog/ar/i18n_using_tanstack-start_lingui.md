@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 9
 title: "تدويل TanStack Start مع Lingui: دليل الإعداد الكامل لعام 2026"
 description: "ترجم تطبيق TanStack Start الخاص بك باستخدام Lingui: وحدات الماكرو، كتالوجات PO، العرض من جانب الخادم (SSR)، توجيه اللغات، hreflang، ملف sitemap و robots.txt، بالإضافة إلى بيانات مقارنة أداء حجم الحزمة الحقيقية."
@@ -71,11 +71,11 @@ author: aymericzip
 الأرقام الرئيسية لحزمة `@lingui/core@6.6.0`، المقاسة بتاريخ 2026-09-26 (gzip):
 
 | الإعداد                            | حجم المكتبة | حجم JS لكل صفحة | تسريب اللغات الأخرى | تسريب الصفحات الأخرى |
-| :--------------------------------- | ----------: | --------------: | ------------------: | -------------------: |
-| بدون تدويل (التطبيق الأساسي)       |           - |        111.0 KB |                  0% |                   0% |
-| Lingui (إعداد هذا الدليل)          |     56.7 KB |        115.2 KB |                9.3% |                   0% |
-| `@intlayer/lingui` (التوافق)       |      9.8 KB |        136.7 KB |                9.9% |                   0% |
-| `react-intlayer` (Intlayer الأصلي) |      4.5 KB |        126.8 KB |                  0% |                   0% |
+| :-------------------------------- | ----------: | --------------: | -----------------: | ------------------: |
+| بدون تدويل (التطبيق الأساسي)       |           - |        111.0 KB |                 0% |                  0% |
+| Lingui (إعداد هذا الدليل)         |     56.7 KB |        115.2 KB |               9.3% |                  0% |
+| `@intlayer/lingui` (التوافق)      |      9.8 KB |        136.7 KB |               9.9% |                  0% |
+| `react-intlayer` (Intlayer الأصلي) |      4.5 KB |        126.8 KB |                 0% |                  0% |
 
 النقاط الأساسية المستفادة:
 
@@ -90,23 +90,23 @@ author: aymericzip
 
 كيف يقارن Lingui بالمكتبات الأخرى شائعة الاستخدام في TanStack Start:
 
-| الميزة                                      | `react-intlayer` (Intlayer)              | `use-intl`                        | Paraglide JS                          | Lingui                       |
-| ------------------------------------------- | ---------------------------------------- | --------------------------------- | ------------------------------------- | ---------------------------- |
-| **الترجمات بجانب المكونات**                 | ✅ في نفس الموضع (Co-located)            | ❌ ملف JSON مركزي                 | ❌ ملف JSON واحد لكل لغة              | ⚠️ النص المصدر داخل المكونات |
+| الميزة                                      | `react-intlayer` (Intlayer)             | `use-intl`                        | Paraglide JS                          | Lingui                       |
+| ------------------------------------------- | --------------------------------------- | --------------------------------- | ------------------------------------- | ---------------------------- |
+| **الترجمات بجانب المكونات**                 | ✅ في نفس الموضع (Co-located)           | ❌ ملف JSON مركزي                 | ❌ ملف JSON واحد لكل لغة              | ⚠️ النص المصدر داخل المكونات |
 | **التكامل مع TypeScript**                   | ✅ أنواع منشأة تلقائياً                  | ✅ عبر `AppConfig`                | ✅ دوال رسائل محددة النوع             | ⚠️ وحدات ماكرو فقط           |
-| **اكتشاف الترجمات المفقودة**                | ✅ أخطاء أثناء فحص الأنواع وتحذيرات بناء | ⚠️ استرجاع احتياطي في وقت التشغيل | ⚠️ الرجوع إلى اللغة الأساسية          | ⚠️ الرجوع إلى النص المصدر    |
-| **المحتوى الغني (JSX, Markdown)**           | ✅ دعم مباشر                             | ⚠️ وسوم عبر `t.rich`              | ⚠️ نصوص فقط                           | ✅ JSX داخل `<Trans>`        |
-| **التوجيه المترجم للغات**                   | ✅ مدمج                                  | ❌ يدوي عبر `{-$locale}`          | ✅ `urlPatterns` + إعادة كتابة الموجه | ❌ يدوي عبر `{-$locale}`     |
-| **تبديل اللغة بدون إعادة تحميل**            | ✅ نعم                                   | ✅ نعم                            | ❌ إعادة تحميل الصفحة بالكامل         | ✅ نعم                       |
-| **صيغ الجمع (Pluralization)**               | ✅ معتمد على التعداد                     | ✅ ICU                            | ✅ متغيرات (Variants)                 | ✅ ICU                       |
-| **ICU MessageFormat**                       | ✅ عبر `format: "icu"`                   | ✅ أصلي                           | ⚠️ عبر إضافة inlang                   | ✅ أصلي                      |
-| **تنسيقات المحتوى**                         | ✅ `.ts`, `.json`, `.md`, `.yaml`...     | ⚠️ `.json`                        | ⚠️ inlang JSON                        | ✅ PO, JSON, CSV             |
-| **الترجمة بالذكاء الاصطناعي**               | ✅ المزود والمفتاح الخاص بك              | ❌ لا                             | ❌ لا                                 | ❌ لا                        |
-| **المحرر المرئي / CMS**                     | ✅ محرر محلي + CMS اختياري               | ❌ منصات خارجية                   | ⚠️ تطبيقات منظومة inlang              | ❌ منصات خارجية              |
-| **أدوات مساعدة لـ SEO (hreflang, sitemap)** | ✅ مدمج                                  | ❌ يدوي                           | ⚠️ عناوين URL مترجمة، والباقي يدوي    | ❌ يدوي                      |
-| **حجم وقت التشغيل (gzip, benchmark)**       | 4.5 KB                                   | 75.9 KB                           | 1.8 KB                                | 56.7 KB                      |
-| **التسريب، أفضل إعداد (لغة / صفحة)**        | 0% / 0%                                  | 0% / 0%                           | 49.7% / 0%                            | 8.6% / 0%                    |
-| **الترجمات المفقودة في CI**                 | ✅ `npx intlayer test`                   | ⚠️ غير مدمج                       | ⚠️ غير مدمج                           | ✅ `lingui compile --strict` |
+| **اكتشاف الترجمات المفقودة**                | ✅ أخطاء أثناء فحص الأنواع وتحذيرات بناء | ⚠️ استرجاع احتياطي في وقت التشغيل | ⚠️ الرجوع إلى اللغة الأساسية           | ⚠️ الرجوع إلى النص المصدر    |
+| **المحتوى الغني (JSX, Markdown)**           | ✅ دعم مباشر                            | ⚠️ وسوم عبر `t.rich`              | ⚠️ نصوص فقط                           | ✅ JSX داخل `<Trans>`        |
+| **التوجيه المترجم للغات**                   | ✅ مدمج                                 | ❌ يدوي عبر `{-$locale}`          | ✅ `urlPatterns` + إعادة كتابة الموجه | ❌ يدوي عبر `{-$locale}`     |
+| **تبديل اللغة بدون إعادة تحميل**            | ✅ نعم                                  | ✅ نعم                            | ❌ إعادة تحميل الصفحة بالكامل         | ✅ نعم                       |
+| **صيغ الجمع (Pluralization)**               | ✅ معتمد على التعداد                    | ✅ ICU                            | ✅ متغيرات (Variants)                 | ✅ ICU                       |
+| **ICU MessageFormat**                       | ✅ عبر `format: "icu"`                  | ✅ أصلي                           | ⚠️ عبر إضافة inlang                   | ✅ أصلي                      |
+| **تنسيقات المحتوى**                         | ✅ `.ts`, `.json`, `.md`, `.yaml`...    | ⚠️ `.json`                        | ⚠️ inlang JSON                        | ✅ PO, JSON, CSV             |
+| **الترجمة بالذكاء الاصطناعي**                | ✅ المزود والمفتاح الخاص بك             | ❌ لا                              | ❌ لا                                  | ❌ لا                         |
+| **المحرر المرئي / CMS**                     | ✅ محرر محلي + CMS اختياري              | ❌ منصات خارجية                   | ⚠️ تطبيقات منظومة inlang              | ❌ منصات خارجية              |
+| **أدوات مساعدة لـ SEO (hreflang, sitemap)** | ✅ مدمج                                 | ❌ يدوي                           | ⚠️ عناوين URL مترجمة، والباقي يدوي    | ❌ يدوي                      |
+| **حجم وقت التشغيل (gzip, benchmark)**       | 4.5 KB                                  | 75.9 KB                           | 1.8 KB                                | 56.7 KB                      |
+| **التسريب، أفضل إعداد (لغة / صفحة)**        | 0% / 0%                                 | 0% / 0%                           | 49.7% / 0%                            | 8.6% / 0%                    |
+| **الترجمات المفقودة في CI**                 | ✅ `npx intlayer test`                  | ⚠️ غير مدمج                       | ⚠️ غير مدمج                           | ✅ `lingui compile --strict` |
 
 > أرقام حجم وقت التشغيل ونسبة التسريب مأخوذة من [اختبار أداء TanStack Start](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/benchmark/tanstack.md). يتم قياس التسريب بناءً على أفضل إعداد لكل مكتبة.
 
@@ -943,22 +943,22 @@ export const Route = createFileRoute("/{-$locale}/$")({
 - [`@intlayer/lingui`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compat/lingui.md)
 
 ```bash packageManager="npm"
-npm install @intlayer/lingui intlayer @intlayer/sync-json-plugin
+npm install @intlayer/lingui intlayer
 npx intlayer init
 ```
 
 ```bash packageManager="pnpm"
-pnpm add @intlayer/lingui intlayer @intlayer/sync-json-plugin
+pnpm add @intlayer/lingui intlayer
 pnpm intlayer init
 ```
 
 ```bash packageManager="yarn"
-yarn add @intlayer/lingui intlayer @intlayer/sync-json-plugin
+yarn add @intlayer/lingui intlayer
 yarn intlayer init
 ```
 
 ```bash packageManager="bun"
-bun add @intlayer/lingui intlayer @intlayer/sync-json-plugin
+bun add @intlayer/lingui intlayer
 bunx intlayer init
 ```
 
@@ -982,10 +982,10 @@ export default defineConfig({
 });
 ```
 
-تتم مزامنة الكتالوجات باستخدام [إضافة مزامنة JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/plugins/sync-json.md) (كتالوجات JSON) أو [إضافة مزامنة PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/plugins/sync-po.md) (كتالوجات PO). راجع الإعداد الكامل في [دليل توافق Lingui](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compat/lingui.md)، والمقارنة المفصلة في [Lingui مقابل @intlayer/lingui](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ar/lingui_vs_intlayer-lingui.md).
+تتم مزامنة الكتالوجات عبر [قواعد المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md) (كتالوجات JSON) أو [قواعد المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md) (كتالوجات PO). راجع [دليل توافق Lingui](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compat/lingui.md) للإعداد الكامل و[Lingui مقابل @intlayer/lingui](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ar/lingui_vs_intlayer-lingui.md) للمقارنة جنبًا إلى جنب.
 
-- [إضافة مزامنة JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/plugins/sync-json.md)
-- [إضافة مزامنة PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/plugins/sync-po.md)
+- [قواعد المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md)
+- [قواعد المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md)
 - [دليل توافق Lingui](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compat/lingui.md)
 - [Lingui مقابل @intlayer/lingui](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ar/lingui_vs_intlayer-lingui.md)
 
@@ -995,7 +995,7 @@ export default defineConfig({
 يقوم Lingui باستخراج الرسائل، ولكن ملء عشرات الكتالوجات يدوياً هو ما يستهلك معظم الوقت. Intlayer **مجاني** و**مفتوح المصدر**، وتعمل أدواته جنباً إلى جنب مع Lingui:
 
 - **الترجمة باستخدام الذكاء الاصطناعي** باستخدام مفتاح API والمزود الخاص بك. راجع [الملء التلقائي (auto fill)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/autoFill.md) و[واجهة سطر الأوامر (CLI)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/index.md).
-- **الاحتفاظ بملفات PO** كمصدر وحيد للحقيقة باستخدام [إضافة مزامنة PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/plugins/sync-po.md).
+- **احتفظ بملفات PO** كمصدر للحقيقة عبر [قواعد المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md).
 - **اختبار الترجمات المفقودة** في CI. راجع [اختبار ترجماتك](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/testing.md).
 - **تدقيق موقعك المنشور** للتحقق من عدم وجود `hreflang` مفقود أو روابط أساسية غير صحيحة أو تسريب للغات باستخدام [أمر scan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/scan.md).
 

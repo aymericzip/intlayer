@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-20
-updatedAt: 2026-11-03
+updatedAt: 2026-12-19
 priority: 6
 title: "Storybook i18n - מדריך מלא לתרגום האפליקציה שלך"
 description: "הגדירו את Intlayer ב-Storybook: decorators רב-לשוניים לסיפורים והחלפת שפות, תוך שימוש באותו תוכן בעל טיפוסיות מלאה כמו באפליקציה שלכם."
@@ -18,6 +18,9 @@ slugs:
   - doc
   - storybook
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "שימוש בכללי תוכן במקום `contentDir` ו-`compiler.output`"
   - version: 8.9.0
     date: 2026-05-04
     changes: "עדכון השימוש ב-API של useIntlayer ב-Solid לגישה ישירה למאפיינים"
@@ -120,11 +123,11 @@ bun add intlayer react-intlayer
 bun add vite-intlayer --dev
 ```
 
-| חבילה            | תפקיד                                                          |
-| ---------------- | -------------------------------------------------------------- |
-| `intlayer`       | ליבה - הגדרות תצורה, הידור תוכן, CLI                           |
+| חבילה            | תפקיד                                                         |
+| ---------------- | ------------------------------------------------------------- |
+| `intlayer`       | ליבה - הגדרות תצורה, הידור תוכן, CLI                          |
 | `react-intlayer` | חיבורי React - הרכיב `IntlayerProvider`, ה-hook ‏`useIntlayer` |
-| `vite-intlayer`  | תוסף Vite - מעקב והידור של קובצי הצהרת תוכן                    |
+| `vite-intlayer`  | תוסף Vite - מעקב והידור של קובצי הצהרת תוכן                   |
 
 </Step>
 <Step number={2} title="יצירת תצורת Intlayer">
@@ -144,9 +147,8 @@ const config: IntlayerConfig = {
     ],
     defaultLocale: Locales.ENGLISH,
   },
-  content: {
-    contentDir: ["./src"], // היכן שנמצאים קובצי ה-*.content.ts שלכם
-  },
+  // אופציונלי: חיפוש קבצי *.content.ts רק תחת ./src
+  content: [{ content: "/src/**/*.content.*" }],
 };
 
 export default config;
@@ -297,9 +299,7 @@ const config: IntlayerConfig = {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  content: {
-    contentDir: ["./src"],
-  },
+  content: [{ content: "/src/**/*.content.*" }],
 };
 
 export default config;

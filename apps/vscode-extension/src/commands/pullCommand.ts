@@ -46,10 +46,8 @@ export const pullCommand = async (source?: CommandSource) => {
 
     // Preselect the dictionary named after the active content file
     const activeFilePath = window.activeTextEditor?.document.uri.fsPath ?? '';
-    const fileExtensions =
-      configuration.content?.fileExtensions ?? FILE_EXTENSIONS;
     const isActiveContentFile = (dictionaryKey: string) =>
-      fileExtensions.some((extension) =>
+      FILE_EXTENSIONS.some((extension) =>
         activeFilePath.endsWith(`${dictionaryKey}${extension}`)
       );
 

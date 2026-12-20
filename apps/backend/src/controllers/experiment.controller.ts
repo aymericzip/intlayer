@@ -94,7 +94,7 @@ export const addExperiment = async (
 
     const experiment = await experimentService.createExperiment(
       context.scope,
-      request.body,
+      request.body as experimentService.ExperimentInput,
       context.session.user.id
     );
 
@@ -117,7 +117,7 @@ export const updateExperiment = async (
       await experimentService.updateExperiment(
         context.scope,
         request.params.experimentKey,
-        request.body,
+        request.body as Partial<experimentService.ExperimentInput>,
         context.session.user.id
       );
 
@@ -256,7 +256,10 @@ export const preflightExperiment = async (
 
     context.assertPermission('experiment:read');
 
-    const preflight = await runPreflight(context.scope, request.body);
+    const preflight = await runPreflight(
+      context.scope,
+      request.body as experimentService.ExperimentInput
+    );
 
     reply.send(formatResponse<ExperimentPreflightData>({ data: preflight }));
   });

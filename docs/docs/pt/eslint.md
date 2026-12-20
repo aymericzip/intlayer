@@ -334,7 +334,7 @@ export default {
 };
 ```
 
-Ao contrário das outras regras, esta não pode responder apenas com base no arquivo analisado, um campo só é considerado não utilizado em relação ao projeto inteiro. Na primeira declaração de conteúdo de uma execução do linter, ela carrega a sua configuração do Intlayer, busca os arquivos de código declarados por essa configuração (`build.traversePattern`, `compiler.transformPattern`) e executa o mesmo analisador de uso que alimenta o `@intlayer/lsp` e o tachado de "não utilizado" na extensão do VS Code. O resultado é armazenado em cache por `cacheTtl` milissegundos, para que a varredura ocorra uma vez por execução e não a cada arquivo.
+Diferente das outras regras, esta não consegue responder a partir do arquivo à sua frente: um campo só é não utilizado em relação ao projeto inteiro. Na primeira declaração de conteúdo de uma execução do lint, ela carrega sua configuração do Intlayer, percorre os arquivos-fonte que essa configuração declara (`build.traversePattern`, os globs `code` das regras de conteúdo) e executa o mesmo analisador de uso que alimenta o `@intlayer/lsp` e o tachado "unused" na extensão do VS Code. O resultado fica em cache por `cacheTtl` milissegundos, então a varredura acontece uma vez por execução, e não uma vez por arquivo.
 
 **Opções**
 

@@ -18,6 +18,9 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-19
+    changes: "Chuyển `content`, `compiler`, `dictionary.fill` và các plugin sync thành content rules trong `configuration migrate`, và thêm `configuration explain`"
+  - version: 10.0.0
+    date: 2026-12-19
     changes: "Thêm lệnh `configuration migrate`"
 author: aymericzip
 ---
@@ -96,7 +99,16 @@ Bằng cách đẩy cấu hình, dự án của bạn được tích hợp hoàn
 
 ## Migrate Cấu hình
 
-Lệnh `configuration migrate` di chuyển các key v9 trong file cấu hình của bạn đến vị trí của chúng trong v10: `editor` sang `auth`, `cms` và `liveSync`. Lệnh sửa file tại chỗ và giữ nguyên từng giá trị như đã viết, kể cả các tham chiếu `process.env`. `npx intlayer upgrade` sẽ chạy lệnh này cho bạn.
+Lệnh `configuration migrate` chuyển các key v9 trong file cấu hình sang vị trí của chúng ở v10. Lệnh chỉnh sửa file tại chỗ và giữ nguyên mỗi giá trị như đã viết, bao gồm các tham chiếu `process.env` và comment. Lệnh đọc các file TypeScript, JavaScript và JSON (`.json`, `.jsonc`, `.json5`, `.intlayerrc`), và cũng migrate các file của các workspace bên trong dự án.
+
+Khi nâng cấp từ v9, hãy chạy `npx intlayer@latest upgrade` thay thế: lệnh này nâng cấp các package rồi chạy migration này.
+
+- Các key `editor` chuyển sang `auth`, `cms` và `liveSync`.
+- `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix` và `dictionary.fill` trở thành [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md). `content.codeDir`, `excludedPath`, `watch` và `formatCommand` chuyển sang `build`.
+- Các plugin `syncJSON`, `syncPO`, `loadJSON` và `loadPO` trở thành content rules, import của chúng bị xóa, và các package cần gỡ cài đặt được liệt kê. `format: 'icu'` trở thành `next-intl`, `react-intl` hoặc `lingui` khi chỉ một trong số đó được cài.
+- Những gì không thể chuyển đổi, như một `contentDir` được tính toán lúc runtime, được giữ nguyên và báo cáo kèm lý do.
+
+Cấu hình không có `content` sẽ không được thêm: tất cả file `.content.*` được đọc theo mặc định. Chạy lại lệnh không thay đổi gì.
 
 ```bash packageManager="npm"
 npx intlayer configuration migrate
@@ -121,6 +133,45 @@ bun x intlayer configuration migrate
 
 ## Tham số:
 
-- **`--file`**: File cấu hình cần migrate, tương đối với thư mục gốc, ví dụ một preset (mặc định: `intlayer.config.*`).
-- **`--dry-run`**: Liệt kê các key sẽ được di chuyển mà không ghi file.
+- **`--file`**: File cấu hình cần migrate, tương đối với thư mục gốc, ví dụ một preset (mặc định: file cấu hình của dự án và các workspace của nó).
+- **`--dry-run`**: Liệt kê các thay đổi mà không ghi file.
+- **`--base-dir`**: Chỉ định thư mục gốc cho dự án.
+
+## Giải thích một file
+
+Lệnh `configuration explain` hiển thị [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md) nào áp dụng cho một component hoặc file nội dung, các rule nào bị loại và vì sao, và nội dung của nó đi đâu. Các rule được chọn theo độ chính xác, không theo thứ tự: dùng lệnh này khi hai rule chồng lấn.
+
+```bash packageManager="npm"
+npx intlayer configuration explain src/pages/home/Hero.tsx
+```
+
+```bash packageManager="yarn"
+yarn intlayer configuration explain src/pages/home/Hero.tsx
+```
+
+```bash packageManager="pnpm"
+pnpm intlayer configuration explain src/pages/home/Hero.tsx
+```
+
+```bash packageManager="bun"
+bun x intlayer configuration explain src/pages/home/Hero.tsx
+```
+
+```text
+src/pages/home/Hero.tsx (component)
+Rules:
+  ✓ content[1]: src/pages/home/**/*.tsx
+  - content[0]: src/**/*.tsx (kém chính xác hơn)
+  - rule dự phòng: **/* (rule dự phòng áp dụng sau cùng)
+Dictionary key: hero
+Content written to:
+  locales/en/home.json (en)
+  locales/fr/home.json (fr)
+```
+
+Với file thông điệp, lệnh in ra rule của nó, cú pháp thông điệp, và mỗi key cấp cao nhất có phải là một dictionary hay không.
+
+## Tham số:
+
+- **`<file>`**: Một component hoặc file nội dung, tương đối với thư mục gốc.
 - **`--base-dir`**: Chỉ định thư mục gốc cho dự án.

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-03-07
-updatedAt: 2026-12-12
+updatedAt: 2026-12-19
 priority: 9
 title: "Astro + Vue i18n - מדריך מלא לתרגום האפליקציה שלכם"
 description: "הגדירו את Intlayer ב-Astro עם islands של Vue: רכיבים מתורגמים, נתיבים מותאמי שפה ו-hreflang, עם תוכן בעל טיפוסיות לכל רכיב."
@@ -20,6 +20,9 @@ slugs:
 applicationTemplate: https://github.com/aymericzip/intlayer-astro-template
 applicationShowcase: https://intlayer-astro-template.vercel.app
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "שימוש בכללי תוכן במקום `contentDir` ו-`compiler.output`"
   - version: 9.12.0
     date: 2026-12-12
     changes: "הוספת קישורים מותאמים לשפה: `localizeHref`, `localize` והאפשרות `navigation`"
@@ -295,7 +298,7 @@ const appContent = {
 export default appContent;
 ```
 
-> ניתן להגדיר את הצהרות התוכן שלכם בכל מקום באפליקציה כל עוד הן כלולות בספריית `contentDir` (כברירת מחדל, `./src`), ומתאימות לסיומת קובץ הצהרת התוכן (כברירת מחדל, `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}`).
+> ניתן להגדיר הצהרות תוכן בכל מקום באפליקציה: כל קבצי `.content.{json,ts,tsx,js,jsx,mjs,cjs,md,mdx,yaml,yml}` בפרויקט נקראים. כדי להגביל היכן מחפשים אותם, השתמשו ב[כללי תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md).
 
 > לפרטים נוספים, עיינו ב-[תיעוד הצהרת תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/content_file.md).
 
@@ -656,11 +659,6 @@ const config: IntlayerConfig = {
     enabled: true,
 
     /**
-     * מגדיר את נתיב קובצי הפלט
-     */
-    output: ({ fileName, extension }) => `./${fileName}${extension}`,
-
-    /**
      * מציין אם יש לשמור את הרכיבים לאחר ההמרה.
      *
      * - אם `true`, המהדר ישכתב את קובץ הרכיב בדיסק. כך ההמרה תהיה קבועה, והמהדר ידלג על ההמרה בעיבוד הבא. בדרך זו, המהדר יכול להמיר את האפליקציה ולאחר מכן ניתן להסירו.
@@ -668,11 +666,6 @@ const config: IntlayerConfig = {
      * - אם `false`, המהדר יזריק את קריאת הפונקציה `useIntlayer()` לתוך הקוד בפלט הבנייה בלבד, וישמור על בסיס הקוד המקורי ללא שינוי. ההמרה תבוצע בזיכרון בלבד.
      */
     saveComponents: false,
-
-    /**
-     * קידומת מפתח מילון
-     */
-    dictionaryKeyPrefix: "",
   },
 };
 

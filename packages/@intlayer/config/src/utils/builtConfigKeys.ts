@@ -23,7 +23,6 @@ export const BUILT_CONFIG_KEYS = [
   'internationalization',
   'dictionary',
   'routing',
-  'content',
   'system',
   'auth',
   'editor',

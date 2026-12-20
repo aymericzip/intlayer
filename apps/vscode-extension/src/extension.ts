@@ -80,10 +80,7 @@ import {
 } from './utils/cacheInvalidation';
 import { initializeEnvironmentStore } from './utils/envStore';
 import { findProjectRoot } from './utils/findProjectRoot';
-import {
-  getCachedConfig,
-  isContentDeclarationFile,
-} from './utils/intlayerCache';
+import { isContentDeclarationFile } from './utils/intlayerCache';
 import { REMOTE_DICTIONARY_SCHEME } from './utils/remoteDictionaryDocument';
 import { contentFileSaveWatcher } from './watchers/contentFileSaveWatcher';
 
@@ -228,14 +225,7 @@ const registerDictionaryExplorer = (context: ExtensionContext): void => {
   };
 
   const revealActiveContentFile = async (filePath: string): Promise<void> => {
-    const projectDir = findProjectRoot(filePath);
-
-    if (
-      projectDir &&
-      !isContentDeclarationFile(filePath, await getCachedConfig(projectDir))
-    ) {
-      return;
-    }
+    if (!isContentDeclarationFile(filePath)) return;
 
     const fileNode =
       await treeDataProvider.findFileNodeByAbsolutePath(filePath);

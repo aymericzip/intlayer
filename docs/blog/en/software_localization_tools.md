@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-10
-updatedAt: 2026-12-10
+updatedAt: 2026-12-19
 priority: 8
 title: "Software Localization Tools for JavaScript Apps (2027)"
 description: "The localization tools a JavaScript app needs: i18n library, string extraction, AI or machine translation, TMS or CMS, CI checks and SEO audits."
@@ -136,7 +136,7 @@ For a team with an existing library and a TMS used by marketing.
 It cuts the per-word bill on app strings without a rewrite.
 
 - [compat adapters](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/compat/index.md)
-- [sync JSON plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/plugins/sync-json.md)
+- [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md)
 
   </Tab>
 

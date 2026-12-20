@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-12
-updatedAt: 2026-12-16
+updatedAt: 2026-12-19
 priority: 8
 title: "Як працює Intlayer: огляд архітектури"
 description: Дізнайтеся, як Intlayer працює всередині. Зрозумійте архітектуру та компоненти, що роблять Intlayer потужним.
@@ -15,6 +15,9 @@ slugs:
   - concept
   - how-works-intlayer
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Файли повідомлень читаються за допомогою правил контенту, sync-плагіни застаріли"
   - version: 9.11.0
     date: 2026-12-12
     changes: "Використовувати `await getIntlayer` замість застарілого `getIntlayerAsync`"
@@ -498,18 +501,7 @@ Intlayer складається з кількох пакетів, кожен і�
 
 Плагіни додаються в поле `plugins` вашого файлу конфігурації.
 
-<Tabs group="plugins">
-  <Tab label="@intlayer/sync-json-plugin" value="sync-json-plugin">
-
-Пакет `@intlayer/sync-json-plugin` синхронізує ваші JSON-файли перекладів зі словниками Intlayer. Див. [плагін sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/plugins/sync-json.md).
-
-  </Tab>
-  <Tab label="@intlayer/sync-po-plugin" value="sync-po-plugin">
-
-Пакет `@intlayer/sync-po-plugin` робить те саме для файлів gettext `.po`. Див. [плагін sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/plugins/sync-po.md).
-
-  </Tab>
-</Tabs>
+Плагіни вбудовуються в build словників. Щоб читати файли повідомлень JSON або PO (next-intl, i18next, vue-i18n, react-intl, Lingui), плагін більше не потрібен: оголосіть їх за допомогою [правил контенту](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/content_rules.md). Пакети `@intlayer/sync-json-plugin` і `@intlayer/sync-po-plugin` застаріли у v10.
 
 ## Чат з нашою розумною документацією
 

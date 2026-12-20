@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-12
+updatedAt: 2026-12-19
 priority: 5
 title: intlayer Vite 플러그인 문서 | vite-intlayer
 description: vite-intlayer 패키지에서 intlayer 플러그인을 사용하는 방법을 확인하세요
@@ -18,6 +18,9 @@ slugs:
   - vite-intlayer
   - intlayer
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "컴파일러에 더 이상 `compiler.output`이 필요 없음"
   - version: 9.12.0
     date: 2026-12-11
     changes: "`navigation` 옵션 추가"
@@ -148,7 +151,7 @@ intlayer({ proxy: { ignore: (req) => req.url?.startsWith("/api") } });
 
 ### 5. Bundled compiler (v9+)
 
-`compiler.enabled`가 `true`이고 **그리고** Intlayer 설정에서 `compiler.output`이 설정되어 있으면, `intlayer()`는 `intlayerCompiler`을 자동으로 등록합니다. 컴파일러는 component 파일 내에 직접 작성된 인라인 content 선언을 추출하고 변환 시간에 dictionaries에 작성합니다. [intlayerCompiler documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/vite-intlayer/intlayerCompiler.md)을 참조하세요.
+Intlayer 설정에서 `compiler.enabled`가 `true`이면 `intlayer()`가 `intlayerCompiler`를 자동으로 등록합니다. 컴파일러는 컴포넌트 파일 안에 직접 작성된 콘텐츠 선언을 추출해 [콘텐츠 규칙](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)이 지정한 곳(기본값 `./{{fileName}}.content.ts`)에 씁니다. [intlayerCompiler 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/vite-intlayer/intlayerCompiler.md)를 참고하세요.
 
 - [intlayerCompiler documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/vite-intlayer/intlayerCompiler.md)
 

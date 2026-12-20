@@ -22,7 +22,6 @@ export const writeJSFile = async (
   filePath: string,
   dictionary: Dictionary,
   configuration: IntlayerConfig,
-  noMetadata?: boolean,
   skipFormat = false
 ): Promise<void> => {
   const mergedDictionary = {
@@ -49,19 +48,18 @@ export const writeJSFile = async (
       // Filter out undefined values
       Object.fromEntries(
         Object.entries({
-          id: noMetadata ? undefined : dictionary.id,
-          locale: noMetadata ? undefined : dictionary.locale,
-          filled: noMetadata ? undefined : dictionary.filled,
-          fill: noMetadata ? undefined : dictionary.fill,
-          description: noMetadata ? undefined : dictionary.description,
-          title: noMetadata ? undefined : dictionary.title,
-          tags: noMetadata ? undefined : dictionary.tags,
-          version: noMetadata ? undefined : dictionary.version,
-          priority: noMetadata ? undefined : dictionary.priority,
-          importMode: noMetadata ? undefined : dictionary.importMode,
+          id: dictionary.id,
+          locale: dictionary.locale,
+          filled: dictionary.filled,
+          fill: dictionary.fill,
+          description: dictionary.description,
+          title: dictionary.title,
+          tags: dictionary.tags,
+          version: dictionary.version,
+          priority: dictionary.priority,
+          importMode: dictionary.importMode,
         }).filter(([, value]) => value !== undefined)
-      ),
-      noMetadata
+      )
     );
 
     const tempDir = configuration.system?.tempDir;
@@ -94,16 +92,14 @@ export const writeJSFile = async (
     fileContent = await getContentDeclarationFileTemplate(
       mergedDictionary.key,
       format,
-      {},
-      noMetadata
+      {}
     );
   }
 
   const finalCode = await transformJSFile(
     fileContent,
     dictionary,
-    dictionary.locale as any,
-    noMetadata
+    dictionary.locale as any
   );
 
   // Write the modified code back to the file

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-05-10
-updatedAt: 2026-09-27
+updatedAt: 2026-12-20
 priority: 6
 title: "Sync PO eklentisi: Intlayer ile Gettext dosyaları"
 description: Intlayer sözlüklerini Gettext PO dosyalarıyla senkronize edin. Mesajlarınızı yönetmek, çevirmek ve test etmek için Intlayer'ı kullanırken mevcut i18n yapınızı koruyun.
@@ -16,6 +16,9 @@ slugs:
   - sync-po
 youtubeVideo: https://www.youtube.com/watch?v=MpGMxniDHNg
 history:
+  - version: 10.0.0
+    date: 2026-12-20
+    changes: "Eklenti, içerik kuralları lehine kullanımdan kaldırıldı"
   - version: 8.9.4
     date: 2026-05-10
     changes: "Sync PO eklentisi ilk dokümantasyonu"
@@ -23,6 +26,20 @@ author: aymericzip
 ---
 
 # Sync PO (i18n köprüleri) - ICU / i18next desteğiyle Sync PO
+
+> **v10'da kullanımdan kaldırıldı, v11'de silinecek.** Bunun yerine PO dosyalarınızı bir [içerik kuralı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) ile tanımlayın: ek paket yok, aynı dosyalar. `npx intlayer config migrate` eklentilerinizi dönüştürür.
+>
+> ```ts
+> // v9
+> plugins: [syncPO({ source: ({ locale }) => `./locales/${locale}.po` })],
+>
+> // v10
+> content: { content: ({ locale }) => `/locales/${locale}.po` }, // Lingui projesi için format: "lingui"
+> ```
+>
+> `loadPO`, `readOnly: true` içeren bir kurala dönüşür ve `location` seçeneği `name` olur.
+>
+> Eklenti v10'da aşağıda açıklandığı gibi, bir uyarıyla çalışmaya devam eder. Uygulamanız PO dosyalarını kendisi okuyor ve yalnızca `.content` dosyalarında tanımlanan anahtarlara ihtiyaç duyuyorsa şimdilik tutun: içerik kuralı bunları kopyalamaz.
 
 Intlayer'ı mevcut i18n yığınınız için bir eklenti olarak kullanın. Bu eklenti, Gettext PO mesajlarınızı Intlayer sözlükleriyle senkronize tutar, böylece şunları yapabilirsiniz:
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-24
-updatedAt: 2026-12-11
+updatedAt: 2026-12-19
 priority: 8
 title: "مقارنة ngx-translate وAngular i18n وTransloco وIntlayer ‏(2026)"
 description: "أي مكتبة تختار لتدويل Angular؟ مقارنة ngx-translate و@angular/localize وTransloco وIntlayer في تبديل اللغة وقت التشغيل وأمان الأنواع والتحميل الكسول والجمع وSSR."
@@ -429,17 +429,17 @@ Intlayer وحده يوفر أنواع المفاتيح افتراضيًا. في 
 - **`@angular/localize`**: بناء ونشر لكل إعداد محلي، وإعادة تحميل عند تغيير اللغة، ومعرّفات hash تفصل الترجمات عند تعديل الأصل. تحميل ترجمات من CMS بعد البناء يحتاج حيلًا في الإقلاع.
 - **`ngx-translate`**: مفاتيح بلا أنواع، والجمع وICU عبر إضافة، وملف اللغة كاملًا لكل صفحة. الـ pipe غير النقي يعيد التقييم مع كل كشف تغييرات، ولا معالجة لـ `LOCALE_ID` للتواريخ والأرقام.
 - **Transloco**: مفاتيح بلا أنواع، وICU عبر إضافة، ونطاقات تعتمد على اتفاقية لا ضمان. يلزم تجميع عدة إضافات لما يوفره `@angular/localize` مباشرة.
-- **Intlayer**: أدوات بناء خاصة به في `angular.json`، ومجتمع Angular أصغر من الثلاثة، ودعم ICU جزئي. المحتوى موزع عمدًا في الشيفرة؛ لذا يحتاج تصدير ملف واحد للمترجم إلى [إضافة مزامنة JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/plugins/sync-json.md) أو CLI.
+- **Intlayer**: builders خاصة في `angular.json`، ومجتمع Angular أصغر من الثلاثة الآخرين، ودعم جزئي لـ ICU، ومحتوى موزّع عبر الـ codebase بحكم التصميم، لذا يتطلب تصدير ملف واحد للمترجمين [قواعد المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md) أو CLI.
 
-- [إضافة مزامنة JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/plugins/sync-json.md)
+- [قواعد المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md)
 
 ## الانتقال من ngx-translate
 
-يحافظ [محوّل التوافق `@intlayer/ngx-translate`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compat/ngx-translate.md) على عمل `TranslateService` وpipe ‏`translate` وdirective ‏`[translate]` بينما يوفر Intlayer المحتوى، فتستطيع نقل القوالب واحدًا تلو الآخر. اتبع [دليل الانتقال](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/migration_from_ngx-translate_to_intlayer.md). مع Transloco أو `@angular/localize`، يمكن [لإضافة مزامنة JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/plugins/sync-json.md) إبقاء الكتالوجات الحالية مصدرًا معتمدًا أثناء الانتقال.
+يحافظ [محوّل التوافق `@intlayer/ngx-translate`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compat/ngx-translate.md) على عمل `TranslateService` وأنبوب `translate` وتوجيه `[translate]` بينما يقدّم Intlayer المحتوى، لذا يمكن نقل القوالب واحدًا تلو الآخر. يشرح [دليل الترحيل](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/migration_from_ngx-translate_to_intlayer.md) العملية. بالنسبة لـ Transloco أو `@angular/localize`، تحافظ [قواعد المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md) على كتالوجات JSON الحالية كمصدر للحقيقة أثناء الانتقال.
 
 - [محوّل التوافق `@intlayer/ngx-translate`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/compat/ngx-translate.md)
 - [دليل الانتقال](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/migration_from_ngx-translate_to_intlayer.md)
-- [إضافة مزامنة JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/plugins/sync-json.md)
+- [قواعد المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md)
 
 ## أسئلة شائعة
 

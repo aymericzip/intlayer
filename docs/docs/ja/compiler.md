@@ -23,6 +23,9 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-19
+    changes: "抽出したコンテンツの書き込み先をコンテンツルールで選択。`compiler.output`、`compiler.noMetadata`、`compiler.dictionaryKeyPrefix` は置き換えられます。抽出は出力パスなしでも、next-intl、i18next、vue-i18n、react-intl、Lingui のメッセージファイルに対しても動作します"
+  - version: 10.0.0
+    date: 2026-12-19
     changes: 'Angular テンプレートと Vue の Pug テンプレートを抽出、`translate="no"` をスキップ、Flow ファイルを解析、`intlayer extract --check` を追加'
   - version: 9.11.0
     date: 2026-12-09
@@ -91,7 +94,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1230s
 
 ## 使い方
 
-> コンパイラを最も手早く組み込むには `npx intlayer init --interactive` を使います。コンテンツの宣言方法を聞かれたら `.content` ファイルを使う構成（多言語またはロケールごと）を選ぶと、`compiler.output` が自動で設定されます。詳しくは [`init` コマンドのリファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/init.md) を参照してください。Next.js と Vite では、`compiler.enabled` を設定し `compiler.output` のパスを指定すると、コンパイラが自動で有効になります。
+> コンパイラーを最も手早く組み込むには `npx intlayer init --interactive` を使います：コンテンツの宣言方法を聞かれたら構成を選ぶと、対応するコンテンツルールが書き込まれます。[`init` コマンドのリファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/init.md)を参照してください。Next.js と Vite では、`compiler.enabled` を設定するとコンパイラーが有効になります。ルールがない場合、抽出したコンテンツは各コンポーネントの隣の `./{{fileName}}.content.ts` に書き込まれます。
 
 <Tabs>
  <Tab value='vite'>
@@ -108,7 +111,7 @@ npm install vite-intlayer
 
 #### 設定
 
-`vite.config.ts` を更新して `intlayerCompiler` プラグインを含めます：
+`intlayer()` プラグインにはすでにコンパイラーが含まれています。`intlayer.config.ts` で `compiler.enabled` を設定すると有効になります（後述の[カスタム設定](#カスタム設定)を参照）：
 
 ```ts fileName="vite.config.ts"
 import { defineConfig } from "vite";
@@ -210,12 +213,28 @@ module.exports = {
 
 ### カスタム設定
 
-コンパイラーの動作をカスタマイズするには、プロジェクトのルートにある `intlayer.config.ts` ファイルを更新します。
+コンパイラーの動作をカスタマイズするには、プロジェクトのルートにある `intlayer.config.ts` ファイルを更新します。各コンポーネントのコンテンツの書き込み先、辞書キー、出力形式は[コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)で設定します。コンポーネントに適用されるルールを確認するには `npx intlayer config explain <component>` を実行します。
 
-````ts fileName="intlayer.config.ts"
+```ts fileName="intlayer.config.ts"
 import { type IntlayerConfig, Locales } from "intlayer";
 
 const config: IntlayerConfig = {
+  /**
+   * 抽出したコンテンツの書き込み先：最も精度の高い `code` の glob が優先されます。
+   * ルールがない場合は、各コンポーネントの隣の `./{{fileName}}.content.ts`。
+   */
+  content: [
+    {
+      code: "src/**/*.tsx",
+      content: ({ fileName }) => `./${fileName}.content.ts`,
+    },
+    {
+      // ページは next-intl のメッセージファイルへ、コンポーネントごとに 1 キー
+      code: "src/app/**/*.tsx",
+      format: "next-intl",
+    },
+  ],
+
   compiler: {
     /**
      * コンパイラーを有効にするかどうかを示します。
@@ -224,62 +243,10 @@ const config: IntlayerConfig = {
     enabled: true,
 
     /**
-     * 出力ファイルのパスを定義します。 `outputDir` を置き換えます。
-     *
-     * - `./` で始まるパスは、コンポーネントディレクトリを基準に解決されます。
-     * - `/` で始まるパスは、プロジェクトのルート (`baseDir`) を基準に解決されます。
-     *
-     * - パスに `{{locale}}` 変数を含めると、言語ごとに分離された辞書の生成が有効になります。
-     *
-     * 例:
-     * ```ts
-     * {
-     *   // コンポーネントの隣に多言語対応の .content.ts ファイルを作成
-     *   output: ({ fileName, extension }) => `./${fileName}${extension}`,
-     *
-     *   // output: './{{fileName}}{{extension}}', // 文字列テンプレートを使用した同等の記述
-     * }
-     * ```
-     *
-     * ```ts
-     * {
-     *   // プロジェクトのルートに言語ごとに集約された JSON ファイルを作成
-     *   output: ({ key, locale }) => `/locales/${locale}/${key}.content.json`,
-     *
-     *   // output: '/locales/{{locale}}/{{key}}.content.json', // 文字列テンプレートを使用した同等の記述
-     * }
-     * ```
-     *
-     * 変数リスト:
-     *   - `fileName`: ファイル名。
-     *   - `key`: コンテンツのキー。
-     *   - `locale`: コンテンツのロケール。
-     *   - `extension`: ファイル拡張子。
-     *   - `componentFileName`: コンポーネントファイル名。
-     *   - `componentExtension`: コンポーネント拡張子。
-     *   - `format`: 辞書の形式。
-     *   - `componentFormat`: コンポーネント辞書の形式。
-     *   - `componentDirPath`: コンポーネントのディレクトリパス。
-     */
-    output: ({ fileName, extension }) => `./${fileName}${extension}`,
-
-    /**
      * 変換後にコンポーネントを保存するかどうかを示します。
      * これにより、コンパイラーを1回だけ実行してアプリを変換し、その後削除することができます。
      */
     saveComponents: false,
-
-    /**
-     * 生成されたファイルにコンテンツのみを挿入します。ロケールごとの i18next または ICU MessageFormat JSON 出力に有用です。
-     *
-     * - `output: ({ locale, key }) => `./locale/${locale}/${key}.json`,`
-     */
-    noMetadata: false,
-
-    /**
-     * 辞書キーのプレフィックス
-     */
-    dictionaryKeyPrefix: "", // 抽出された辞書キーにオプションのプレフィックスを追加
 
     /**
      * 組み込みの `title`、`description`、`placeholder`、`alt`、`aria-label`、`label` に加えて、
@@ -301,7 +268,7 @@ const config: IntlayerConfig = {
 };
 
 export default config;
-````
+```
 
 ### コンパイラー設定リファレンス
 
@@ -311,51 +278,6 @@ export default config;
   - _タイプ_: `boolean | 'build-only'`
   - _デフォルト_: `true`
   - _説明_: コンパイラーを有効にするかどうかを示します。
-
-- **dictionaryKeyPrefix**:
-  - _タイプ_: `string`
-  - _デフォルト_: `''`
-  - _説明_: 抽出された辞書キーのプレフィックス。
-
-- **transformPattern**:
-  - _タイプ_: `string | string[]`
-  - _デフォルト_: `['**/*.{js,ts,mjs,cjs,jsx,tsx,vue,svelte}', '!**/node_modules/**']`
-  - _説明_: (非推奨: 代わりに `build.traversePattern` を使用) 最適化のためにコードをトラバースするパターン。
-
-- **excludePattern**:
-  - _タイプ_: `string | string[]`
-  - _デフォルト_: `['**/node_modules/**']`
-  - _説明_: (非推奨: 代わりに `build.traversePattern` を使用) 最適化から除外するパターン。
-
-- **output**:
-  - _型_: `FilePathPattern`
-  - _デフォルト_: `({ key }) => 'compiler/${key}.content.json'`
-  - _説明_: 出力ファイルのパスを定義します。 `outputDir` を置き換えます。 `{{locale}}`、 `{{key}}`、 `{{fileName}}`、 `{{extension}}`、 `{{format}}`、 `{{dirPath}}`、 `{{componentFileName}}`、 `{{componentExtension}}`、 `{{componentFormat}}` などの動的変数を処理します。 `'my/{{var}}/path'` 形式の文字列または関数として設定できます。
-  - _注_: `./**/*` パスはコンポーネントを基準に解決されます。 `/**/*` パスは Intlayer の `baseDir` を基準に解決されます。
-  - _注_: パスにロケールが定義されている場合、辞書はロケールごとに生成されます。
-  - _例_: `output: ({ locale, key }) => 'compiler/${locale}/${key}.json'`
-
-- **noMetadata**:
-  - _タイプ_: `boolean`
-  - _デフォルト_: `false`
-  - _説明_: メタデータをファイルに保存するかどうかを示します。trueの場合、コンパイラーは辞書のメタデータ（キー、コンテンツラッパー）を保存しません。
-  - _注_: `loadJSON`プラグインを使用する場合に便利です。
-  - _例_:
-    `true`の場合:
-    ```json
-    {
-      "key": "value"
-    }
-    ```
-    `false`の場合:
-    ```json
-    {
-      "key": "value",
-      "content": {
-        "key": "value"
-      }
-    }
-    ```
 
 - **saveComponents**:
   - _タイプ_: `boolean`

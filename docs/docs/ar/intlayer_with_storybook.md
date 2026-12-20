@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-20
-updatedAt: 2026-10-08
+updatedAt: 2026-12-19
 priority: 6
 title: "تدويل Storybook - الدليل الكامل لترجمة تطبيقك"
 description: "إعداد Intlayer في Storybook: مزخرفات قصص متعددة اللغات وتبديل اللغة، بالمحتوى المُنمَّط نفسه الموجود في تطبيقك."
@@ -18,6 +18,9 @@ slugs:
   - doc
   - storybook
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "استخدام قواعد المحتوى بدلًا من `contentDir` و`compiler.output`"
   - version: 8.9.0
     date: 2026-05-04
     changes: "تحديث استخدام واجهة برمجة تطبيقات useIntlayer في Solid للوصول المباشر إلى الخصائص"
@@ -120,11 +123,11 @@ bun add intlayer react-intlayer
 bun add vite-intlayer --dev
 ```
 
-| الحزمة           | الدور                                                    |
-| ---------------- | -------------------------------------------------------- |
+| الحزمة           | الدور                                                  |
+| ---------------- | ------------------------------------------------------ |
 | `intlayer`       | الأساس - التكوين، تجميع المحتوى، واجهة سطر الأوامر (CLI) |
-| `react-intlayer` | روابط React - `IntlayerProvider` و `useIntlayer` hook    |
-| `vite-intlayer`  | إضافة Vite - تراقب وتجمع ملفات إعلان المحتوى             |
+| `react-intlayer` | روابط React - `IntlayerProvider` و `useIntlayer` hook  |
+| `vite-intlayer`  | إضافة Vite - تراقب وتجمع ملفات إعلان المحتوى            |
 
 </Step>
 <Step number={2} title="إنشاء تكوين Intlayer">
@@ -144,9 +147,8 @@ const config: IntlayerConfig = {
     ],
     defaultLocale: Locales.ENGLISH,
   },
-  content: {
-    contentDir: ["./src"], // مكان وجود ملفات *.content.ts الخاصة بك
-  },
+  // اختياري: البحث عن ملفات *.content.ts داخل ./src فقط
+  content: [{ content: "/src/**/*.content.*" }],
 };
 
 export default config;
@@ -297,9 +299,7 @@ const config: IntlayerConfig = {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  content: {
-    contentDir: ["./src"],
-  },
+  content: [{ content: "/src/**/*.content.*" }],
 };
 
 export default config;

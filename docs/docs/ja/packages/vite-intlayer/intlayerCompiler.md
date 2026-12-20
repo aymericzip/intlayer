@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-06-25
+updatedAt: 2026-12-19
 priority: 5
 title: intlayerCompiler Viteプラグインドキュメント | vite-intlayer
 description: コンポーネントファイルからインラインのIntlayerコンテンツ宣言を抽出し、ビルド/変換時に辞書JSONファイルに書き込むViteプラグイン。
@@ -19,6 +19,12 @@ slugs:
   - vite-intlayer
   - intlayerCompiler
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "抽出したコンテンツをコンテンツルールが示す場所に書き込む"
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "`contentDir` と `compiler.output` の代わりにコンテンツルールを使用"
   - version: 9.0.0
     date: 2026-06-25
     changes: "intlayer()にバンドル。ドキュメント初期化"
@@ -29,7 +35,7 @@ author: aymericzip
 
 `intlayerCompiler`は、コンポーネントのソースファイルをスキャンして**インラインのIntlayerコンテンツ宣言**（別個の`.content.ts`ファイルではなく、コンポーネント内に直接定義されたコンテンツ）を探し、変換（transform）フェーズ中にそれらを辞書JSONファイルに書き込むViteプラグインです。
 
-> **Intlayer v9以降**、`compiler.enabled`が`true`かつ`compiler.output`がIntlayer設定で指定されている場合、`intlayerCompiler`はメインの[`intlayer()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/vite-intlayer/intlayer.md)プラグインに自動的に組み込まれます。コンパイラ固有の設定を完全に制御したい場合にのみ、個別に登録する必要があります。
+> **Intlayer v9 以降**、Intlayer の設定で `compiler.enabled` が `true` の場合、`intlayerCompiler` はメインの [`intlayer()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/vite-intlayer/intlayer.md) プラグインに自動的に含まれます。個別に登録する必要があるのは、コンパイラー固有の設定を完全に制御したい場合だけです。
 
 - [`intlayer()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/vite-intlayer/intlayer.md)
 
@@ -45,7 +51,6 @@ import { defineConfig } from "intlayer";
 export default defineConfig({
   compiler: {
     enabled: true,
-    output: "./src/dictionaries", // 抽出された辞書が書き込まれる場所
   },
 });
 ```
@@ -99,7 +104,7 @@ intlayerCompiler({
 `compiler.filesList`に一致するすべてのソースファイルに対して、コンパイラプラグインは以下を実行します：
 
 1. ファイルコンテンツを`@intlayer/babel`の`extractContent`に渡します。
-2. 検出された各宣言に対して`onExtract`を呼び出し、結果の辞書JSONを`compiler.output`に書き込みます。
+2. 見つかった宣言ごとに `onExtract` を呼び出し、コンポーネントの[コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)が選んだファイルにコンテンツを書き込みます。
 3. インライン宣言が標準の`useIntlayer('key')` / `getIntlayer('key')`呼び出しに置き換えられた、変換後のソースコードを返します。
 
 サポートされているファイルタイプ：`.ts`、`.tsx`、`.js`、`.jsx`、`.vue`、`.svelte`、`.astro`。

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-04
+updatedAt: 2026-12-19
 priority: 8
 title: "استحوذت GT على Paraglide: هل يجب أن تهاجر في 2027؟"
 description: "أصبحت Paraglide JS الآن جزءًا من General Translation. إذا اخترتها من أجل الحزم الصغيرة، فإليك كيفية الانتقال إلى Intlayer: أعد رسائلك إلى داخل المكونات، ودع المترجم يستخرجها، ولا ترسل سوى اللغة الحالية."
@@ -196,9 +196,14 @@ const config: IntlayerConfig = {
   },
   compiler: {
     enabled: true,
-    // Write the extracted content next to each component
-    output: ({ fileName, extension }) => `./${fileName}${extension}`,
   },
+  content: [
+    // Write the extracted content next to each component
+    {
+      code: "**/*",
+      content: ({ fileName, extension }) => `./${fileName}${extension}`,
+    },
+  ],
 };
 
 export default config;
@@ -408,9 +413,9 @@ export const Hero = ({ name }: { name: string }) => {
 
 <Question title="هل يمكنني الإبقاء على ملفات messages/*.json بدلًا من ترحيلها؟">
 
-جزئيًا. تقرأ [إضافة syncJSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/plugins/sync-json.md) مع `format: "icu"` ملفات `messages/{locale}.json` كقواميس Intlayer، وتعمل رسائل `{param}` البسيطة كما هي. أما متغيرات الجمع في Paraglide فلها بنية مختلفة وتحتاج إلى إعادة كتابتها باستخدام [`plural()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/plurial.md). كما ستحتفظ بقاموس ضخم واحد، فتخسر التقسيم حسب الصفحة.
+جزئيًا. تقرأ [قاعدة محتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md) مع `format: "icu"` ملفات `messages/{locale}.json` كقواميس Intlayer، وتعمل رسائل `{param}` البسيطة كما هي. متغيرات الجمع في Paraglide لها شكل مختلف ويجب إعادة كتابتها باستخدام [`plural()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/plurial.md). كما ستحتفظ بقاموس واحد كبير، فتفقد التقسيم حسب الصفحة.
 
-- [إضافة syncJSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/plugins/sync-json.md)
+- [قواعد المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md)
 - [`plural()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/dictionary/plurial.md)
 
 </Question>

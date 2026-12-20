@@ -98,13 +98,6 @@ export const extractContentAtCommand = async (
 
   const configuration = await getCachedConfig(projectDir);
 
-  if (!configuration.compiler?.output) {
-    window.showErrorMessage(
-      `Intlayer: add a 'compiler.output' to your configuration to choose where extracted content is written.`
-    );
-    return;
-  }
-
   const sourceText = document.getText();
   const sourceVersion = document.version;
 

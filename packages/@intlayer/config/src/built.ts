@@ -19,7 +19,6 @@ const builtConfiguration: BuiltConfiguration =
 export const internationalization = builtConfiguration.internationalization;
 export const dictionary = builtConfiguration.dictionary;
 export const routing = builtConfiguration.routing;
-export const content = builtConfiguration.content;
 export const system = builtConfiguration.system;
 export const auth = builtConfiguration.auth;
 export const editor = builtConfiguration.editor;
@@ -44,7 +43,6 @@ export const plugins = builtConfiguration.plugins;
   internationalization,
   dictionary,
   routing,
-  content,
   system,
   auth,
   editor,

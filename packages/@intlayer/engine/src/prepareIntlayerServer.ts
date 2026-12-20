@@ -158,7 +158,7 @@ export const prepareIntlayerServer = (
 ): void => {
   prepareIntlayer(configuration)
     .then(async () => {
-      if (!configuration.content.watch) return;
+      if (!configuration.build.watch) return;
 
       const shouldWatch = watch ?? (await getIsServerDevelopmentOnce());
 

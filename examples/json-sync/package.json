@@ -3,7 +3,6 @@
   "version": "0.1.0",
   "private": true,
   "dependencies": {
-    "@intlayer/sync-json-plugin": "workspace:*",
     "intlayer": "workspace:*"
   },
   "devDependencies": {

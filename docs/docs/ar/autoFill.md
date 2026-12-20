@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 8
 title: "Auto Fill: ترجمة المحتوى الناقص تلقائيًا"
 description: "استخدم auto fill في Intlayer لتوليد الترجمات الناقصة من لغة المصدر وكتابتها في ملفات المحتوى الصحيحة."
@@ -17,6 +17,9 @@ slugs:
   - concept
   - auto-fill
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "استبدال `dictionary.fill` بـ `fill` في قواعد المحتوى. ملفات الرسائل (next-intl، i18next…) تُملأ أيضًا"
   - version: 6.0.0
     date: 2025-09-20
     changes: "إضافة التهيئة العامة"
@@ -41,17 +44,17 @@ author: aymericzip
 - **Review**: ملء **جميع** المحتوى تلقائياً لكل لغة وإنشاء ملف معين، أو ملف آخر إذا تم تحديده.
 
 سيعالج أمر `fill` جميع ملفات إعلان المحتوى حسب اللغة. أي أنه لن يعالج محتواك البعيد من نظام إدارة المحتوى (CMS). يتضمن نظام إدارة المحتوى إدارة ترجمات خاصة به.
-إذا استخدمت مكونات إضافية مثل `@intlayer/sync-json-plugin`، فسيحول Intlayer ملفات JSON إلى ملفات إعلان محتوى حسب اللغة. أي أنها ستتم معالجتها بواسطة أمر `fill`.
+ملفات الرسائل التي تُقرأ عبر [قواعد المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md) (next-intl، i18next، vue-i18n، react-intl، Lingui…) تُملأ أيضًا، بصيغتها الخاصة.
 
 تتضمن الملفات المُنشأة حديثاً تعليمة `filled` كبيانات وصفية للقاموس. ستُستخدم هذه التعليمة بواسطة Intlayer لمعرفة ما إذا كان الملف قد تم ملؤه تلقائياً أم لا، وتخطيه من الترجمة مرة أخرى إذا كانت موجودة.
 
 سيأخذ Intlayer في الاعتبار أيضاً التعليمة التالية للملء التلقائي:
 
 - من `.content.{ts|js|json}` الخاص بك → تعليمة `fill`
-- من ملف الإعدادات `.intlayer.config.ts` → تعليمة `dictionary.fill`
+- من ملف الإعداد `intlayer.config.ts` → `fill` في قاعدة المحتوى الخاصة بالملف
 - سيتم تعيينها إلى `true` بشكل افتراضي وإلا
 
-بالنسبة لملفات إعلان المحتوى حسب اللغة، ستتم استبدال تعليمة `true` بـ `./{{fileName}}.fill.content.json`. هذا لأن ملف إعلان المحتوى حسب اللغة لا يمكن أن يتلقى محتوى محلياً إضافياً. لذا سينشئ ملفاً جديداً لعدم الكتابة فوق الملف الموجود.
+بالنسبة لملف إعلان محتوى لكل لغة، تُكتب كل لغة أخرى بجانبه: ينتج `example.en.content.ts` الملفات `example.fr.content.json` و`example.es.content.json`…
 
 ## السلوك الافتراضي
 
@@ -82,18 +85,17 @@ author: aymericzip
 
 ```ts fileName="intlayer.config.ts"
 const config: IntlayerConfig = {
-  content: {
-    internationalization: {
-      locales: [Locales.ENGLISH, Locales.FRENCH, Locales.POLISH],
-      defaultLocale: Locales.ENGLISH,
-      requiredLocales: [Locales.ENGLISH], // يُنصح به لتجنب Property 'pl' is missing in type '{ en: string; xxx } على دالة t الخاصة بك إذا
-    },
+  internationalization: {
+    locales: [Locales.ENGLISH, Locales.FRENCH, Locales.POLISH],
+    defaultLocale: Locales.ENGLISH,
+    requiredLocales: [Locales.ENGLISH], // يُنصح به لتجنب Property 'pl' is missing in type '{ en: string; xxx } على دالة t الخاصة بك إذا
   },
-  dictionary: {
+  content: {
+    content: "**/*.content.*",
     fill: {
       en: true, // ملء وتعديل الملف الحالي للغة الإنجليزية
       fr: "./translations/fr.json", // إنشاء ملف منفصل للفرنسية
-      es: false, // تعطيل الملء للإسبانية
+      pl: false, // تعطيل fill للبولندية
     },
   },
 };
@@ -159,7 +161,7 @@ bun x intlayer fill --file 'src/components/example/example.content.ts'
 
 ## الإعدادات العامة
 
-يمكنك تكوين إعداد الملء التلقائي العام في ملف `intlayer.config.ts`.
+يُحدَّد مكان كتابة الترجمات عبر الحقل `fill` في [قواعد المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md) داخل `intlayer.config.ts`. القيمة الافتراضية `fill: true`، و`fill: false` يعطّل fill.
 
 ```ts fileName="intlayer.config.ts"
 import { type IntlayerConfig, Locales } from "intlayer";
@@ -170,26 +172,33 @@ const config: IntlayerConfig = {
     defaultLocale: Locales.ENGLISH,
     requiredLocales: [Locales.ENGLISH, Locales.FRENCH],
   },
-  dictionary: {
-    // إنشاء الترجمات المفقودة تلقائياً لجميع القواميس
-    fill: "./{{fileName}}Filled.content.ts",
-    //
-    // fill: "/messages/{{locale}}/{{key}}/{{fileName}}.content.json",
-    //
-    // fill: true, // إنشاء الترجمات المفقودة تلقائياً لجميع القواامس مثل استخدام "./{{fileName}}.content.json"
-    //
-    // fill: {
-    //   en: "./{{fileName}}.en.content.json",
-    //   fr: "./{{fileName}}.fr.content.json",
-    //   es: "./{{fileName}}.es.content.json",
-    // },
-  },
+  content: [
+    {
+      // كل ملفات .content: تُكتب الترجمات في ملف آخر
+      content: "**/*.content.*",
+      fill: ({ fileName }) => `./${fileName}Filled.content.ts`,
+    },
+    {
+      // ملفات رسائل مكتبة: ملف واحد لكل لغة
+      format: "i18next",
+      content: ({ locale, key }) => `/locales/${locale}/${key}.json`,
+    },
+    {
+      // مصدر للقراءة فقط، والترجمات في مجلد آخر
+      content: ({ key }) => `/vendor/en/${key}.json`,
+      readOnly: true,
+      fill: {
+        fr: ({ key }) => `/locales/fr/${key}.json`,
+        es: false, // بدون الإسبانية
+      },
+    },
+  ],
 };
 
 export default config;
 ```
 
-يمكنك بالفعل ضبط دقيق لكل قاموس باستخدام حقل `fill` في ملفات المحتوى. سيأخذ Intlayer في الاعتبار أولاً التكوين الخاص بكل قاموس ثم يعود إلى الإعدادات العامة.
+تُكتب الترجمات، بهذا الترتيب، في `fill` ملف المحتوى، ثم `fill` قاعدته، ثم `content` القاعدة إذا كان يعتمد على `{{locale}}`، وإلا في الملف نفسه.
 
 ## تنسيق الملف المعبأ تلقائيًا
 

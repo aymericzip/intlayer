@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-12
+updatedAt: 2026-12-19
 priority: 5
 title: Документация плагина intlayer для Vite | vite-intlayer
 description: Узнайте, как использовать плагин intlayer для пакета vite-intlayer
@@ -18,6 +18,9 @@ slugs:
   - vite-intlayer
   - intlayer
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Компилятору больше не нужен `compiler.output`"
   - version: 9.12.0
     date: 2026-12-11
     changes: "Добавлена опция `navigation`"
@@ -149,7 +152,7 @@ intlayer({ proxy: { ignore: (req) => req.url?.startsWith("/api") } });
 
 ### 5. Встроенный компилятор (v9+)
 
-Когда `compiler.enabled` установлено на `true` **и** `compiler.output` указан в вашей конфигурации Intlayer, `intlayer()` автоматически регистрирует `intlayerCompiler`. Компилятор извлекает встроенные объявления контента, написанные непосредственно в файлах компонентов, и записывает их в словари во время трансформации. See [intlayerCompiler documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/vite-intlayer/intlayerCompiler.md).
+Когда в конфигурации Intlayer `compiler.enabled` равно `true`, `intlayer()` автоматически регистрирует `intlayerCompiler`. Компилятор извлекает декларации контента, написанные прямо в файлах компонентов, и записывает их туда, куда указывают [правила контента](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/content_rules.md), по умолчанию в `./{{fileName}}.content.ts`. См. [документацию intlayerCompiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/vite-intlayer/intlayerCompiler.md).
 
 - [intlayerCompiler documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/vite-intlayer/intlayerCompiler.md)
 

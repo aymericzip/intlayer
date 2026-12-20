@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-09-02
+updatedAt: 2026-12-19
 priority: 8
 title: "如何测试翻译而不写出脆弱的测试"
 description: 在多语言（i18n）应用中什么值得测试，什么不值得测试。基于 Provider 的渲染测试、伪本地化、RTL 与复数覆盖率，以及快照测试的陷阱。
@@ -29,9 +29,9 @@ author: aymericzip
 
 以下每个模式都适用于任何 i18n 技术栈。将 Provider 替换为 `I18nextProvider`、`NextIntlClientProvider` 或 `IntlProvider`，测试代码保持完全一致，因为它们断言的是渲染输出，而不是特定的库 API。
 
-覆盖率工具也同样可以迁移：通过将 [Sync JSON 插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-json.md) 指向现有字典目录，或使用 [兼容适配器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compat/index.md) 别名化当前的导入，覆盖率断言可以直接针对你现有的 JSON 文件运行。
+覆盖率工具同样适用：让[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)指向现有目录，或用[兼容适配器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compat/index.md)为当前的 import 设置别名，覆盖率断言就会在你已有的 JSON 上运行。
 
-- [Sync JSON 插件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/plugins/sync-json.md)
+- [内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)
 - [兼容适配器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compat/index.md)
 
 ## 明确你到底在测试什么

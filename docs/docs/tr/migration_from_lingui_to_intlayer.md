@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-09
+updatedAt: 2026-12-20
 priority: 7
 title: "Lingui'den Intlayer'a geçiş"
 description: "Bir React uygulamasını adım adım Lingui'den Intlayer'a taşıyın. Lingui makrolarınız, useLingui ve <Trans> çağrılarınız @intlayer/lingui compat adapter'ı ile çalışmaya devam eder."
@@ -19,6 +19,12 @@ slugs:
   - migration
   - lingui
 history:
+  - version: 10.0.0
+    date: 2026-12-20
+    changes: "`@vitejs/plugin-react` 6 için makroları `@rolldown/plugin-babel` ile kurma"
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Mesaj dosyalarını `syncJSON` / `syncPO` eklentisi yerine bir içerik kuralıyla okuma"
   - version: 9.8.5
     date: 2026-11-23
     changes: "Init history"
@@ -93,9 +99,9 @@ bunx intlayer init --interactive
 
 Komut Lingui kütüphanesini algılar ve bileşenlerinizi değiştirmeden Intlayer'ı arkasına bağlar:
 
-- Intlayer'ı, `@intlayer/lingui` adaptörünü ve `syncPO` (veya `syncJSON`) plugin'ini yükler
+- Intlayer'ı ve `@intlayer/lingui` adaptörünü kurar
 - Lingui kütüphanesini `devDependencies` içine taşır, çünkü bundle'da onun yerini adaptör alır
-- mevcut mesaj dosyalarınızı gösteren `syncPO` (veya `syncJSON`) plugin'i ile `intlayer.config.ts` dosyasını oluşturur
+- mevcut mesaj dosyalarınızı gösteren bir [içerik kuralı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) ile `intlayer.config.ts` oluşturur
 - Lingui Vite plugin'inin import'unu `@intlayer/lingui/plugin` adresine yönlendirir
 - route'larınıza, provider'larınıza ve layout'larınıza dokunmaz
 
@@ -115,19 +121,19 @@ Komut zaten kurulu olanı atlar, bu yüzden güvenle yeniden çalıştırabilirs
 Intlayer paketlerini ve uyumluluk adaptörünü yükleyin:
 
 ```bash packageManager="npm"
-npm install intlayer react-intlayer @intlayer/lingui @intlayer/sync-po-plugin
+npm install intlayer react-intlayer @intlayer/lingui
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer react-intlayer @intlayer/lingui @intlayer/sync-po-plugin
+pnpm add intlayer react-intlayer @intlayer/lingui
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer react-intlayer @intlayer/lingui @intlayer/sync-po-plugin
+yarn add intlayer react-intlayer @intlayer/lingui
 ```
 
 ```bash packageManager="bun"
-bun add intlayer react-intlayer @intlayer/lingui @intlayer/sync-po-plugin
+bun add intlayer react-intlayer @intlayer/lingui
 ```
 
 > `@lingui/core`, `@lingui/react` ve makro plugin'inizi (`@lingui/babel-plugin-lingui-macro` veya `@lingui/swc-plugin`) kurulu tutun. Makrolar çalışmaya devam eder ve Lingui package'ları TypeScript tiplerini sağlar.
@@ -135,22 +141,22 @@ bun add intlayer react-intlayer @intlayer/lingui @intlayer/sync-po-plugin
 </Step>
 <Step number={3} title="Intlayer'ı yapılandırın">
 
-Intlayer, Lingui kataloglarınızı tek doğruluk kaynağı olarak okur. Lingui'nin varsayılan yapısıyla (`src/locales/{locale}/messages.po`), `syncPO` plugin'ini bu dosyalara yönlendirin:
+Intlayer, Lingui kataloglarınızı doğruluk kaynağı olarak okur. Lingui'nin varsayılan düzeninde (`src/locales/{locale}/messages.po`) bir içerik kuralını onlara yönlendirin:
 
 ```typescript fileName="intlayer.config.ts" codeFormat={["typescript", "esm", "commonjs"]}
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncPO } from "@intlayer/sync-po-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  plugins: [
-    syncPO({
+  content: [
+    {
+      format: "lingui",
       // ./src/locales/en/messages.po → dictionary `messages`
-      source: ({ key, locale }) => `./src/locales/${locale}/${key}.po`,
-    }),
+      content: ({ key, locale }) => `./src/locales/${locale}/${key}.po`,
+    },
   ],
 };
 
@@ -159,18 +165,14 @@ export default config;
 
 <Accordion header="JSON katalogları kullanma">
 
-`@lingui/format-json` ile ICU formatında `syncJSON` kullanın:
+`@lingui/format-json` ile kuralı JSON dosyalarına yönlendirin:
 
 ```typescript fileName="intlayer.config.ts"
-import { syncJSON } from "@intlayer/sync-json-plugin";
-
 // ...
-plugins: [
-  syncJSON({
-    format: "icu",
-    source: ({ key, locale }) => `./src/locales/${locale}/${key}.json`,
-  }),
-],
+content: {
+  format: "lingui",
+  content: ({ key, locale }) => `./src/locales/${locale}/${key}.json`,
+},
 ```
 
 </Accordion>
@@ -198,6 +200,25 @@ export default defineConfig({
 ```
 
 > Makro plugin'ini React plugin'inde tutun (Babel veya `@lingui/swc-plugin`), böylece makrolar Intlayer tarafından çözümlenmeden önce `i18n._()` çağrılarına derlenir.
+
+`@vitejs/plugin-react` 6 (Vite 8) içinde `babel` seçeneği yok. Bunun yerine makro eklentisini `@rolldown/plugin-babel` üzerinden çalıştırın:
+
+```typescript fileName="vite.config.ts"
+import babel from "@rolldown/plugin-babel";
+import react from "@vitejs/plugin-react";
+import { defineConfig } from "vite";
+import { lingui } from "@intlayer/lingui/plugin";
+
+export default defineConfig({
+  plugins: [
+    react(),
+    babel({ plugins: ["@lingui/babel-plugin-lingui-macro"] }),
+    lingui(),
+  ],
+});
+```
+
+> Makro eklentisi `lingui.config.js` dosyasını okur ve o olmadan başarısız olur: `lingui extract` ve `lingui compile` artık gerekmese bile bu dosyayı tutun.
 
 </Step>
 </Steps>
@@ -330,7 +351,7 @@ Doldurulan çeviriler Lingui kataloglarınıza geri yazılır. Yapay zeka yapıl
 ## Go Further
 
 - [Lingui compat adapter](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/compat/lingui.md)
-- [Sync PO plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/plugins/sync-po.md)
+- [İçerik kuralları](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md)
 - [Vite ve React ile Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_vite+react.md)
 - [Intlayer görsel editör](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md)
 - [Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/index.md)

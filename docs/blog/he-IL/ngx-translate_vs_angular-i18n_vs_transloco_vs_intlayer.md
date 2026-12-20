@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-24
-updatedAt: 2026-12-11
+updatedAt: 2026-12-19
 priority: 8
 title: "השוואת ngx-translate, Angular i18n, Transloco ו-Intlayer ‏(2026)"
 description: "באיזו ספריית i18n ל-Angular לבחור? השוואת ngx-translate, @angular/localize, Transloco ו-Intlayer בהחלפת שפה בזמן ריצה, בטיחות טיפוסים, טעינה עצלה, רבים ו-SSR."
@@ -426,17 +426,17 @@ Scopes של Transloco או Intlayer. שתיהן נמנעות משליחת מחר
 - **`@angular/localize`**: בנייה ופריסה לכל לוקאל, טעינה מחדש בהחלפת שפה, ומזהי hash שמנתקים תרגומים בשינוי המקור. טעינת תרגומים מ-CMS אחרי הבנייה דורשת התאמות אתחול מיוחדות.
 - **`ngx-translate`**: מפתחות ללא טיפוסים, רבים ו-ICU דרך תוסף, קובץ לוקאל מלא בכל דף, pipe לא טהור שמוערך מחדש בכל זיהוי שינויים, וללא טיפול ב-`LOCALE_ID` לתאריכים ולמספרים.
 - **Transloco**: מפתחות ללא טיפוסים, ICU דרך תוסף ו-scopes שהם מוסכמה ולא הבטחה. צריך להרכיב כמה תוספים כדי לקבל מה ש-`@angular/localize` מספקת מובנה.
-- **Intlayer**: builders משלה ב-`angular.json`, קהילת Angular קטנה יותר ותמיכת ICU חלקית. התוכן מפוזר בכוונה בקוד, ולכן ייצוא קובץ אחד למתרגם דורש [תוסף סנכרון JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-json.md) או CLI.
+- **Intlayer**: builders משלו ב-`angular.json`, קהילת Angular קטנה יותר משל שלושת האחרים, תמיכה חלקית ב-ICU, ותוכן שמפוזר לאורך ה-codebase מעצם התכנון, כך שייצוא קובץ אחד למתרגמים דורש [כללי תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md) או את ה-CLI.
 
-- [תוסף סנכרון JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-json.md)
+- [כללי תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md)
 
 ## מעבר מ-ngx-translate
 
-[מתאם התאימות `@intlayer/ngx-translate`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compat/ngx-translate.md) משאיר את `TranslateService`, ה-pipe ‏`translate` וה-directive ‏`[translate]` פעילים בזמן ש-Intlayer מספקת את התוכן, כך שאפשר להעביר תבנית אחת בכל פעם. ההוראות ב[מדריך המעבר](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/migration_from_ngx-translate_to_intlayer.md). עבור Transloco או `@angular/localize`, [תוסף סנכרון JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-json.md) מאפשר להשאיר את הקטלוגים הקיימים כמקור האמת במהלך המעבר.
+[מתאם התאימות `@intlayer/ngx-translate`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compat/ngx-translate.md) שומר על `TranslateService`, ה-pipe `translate` וההנחיה `[translate]` פועלים בזמן ש-Intlayer מגיש את התוכן, כך שאפשר להעביר תבניות אחת אחת. [מדריך המיגרציה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/migration_from_ngx-translate_to_intlayer.md) מסביר את התהליך. עבור Transloco או `@angular/localize`, [כללי תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md) שומרים את קטלוגי ה-JSON הקיימים כמקור האמת במהלך המעבר.
 
 - [מתאם התאימות `@intlayer/ngx-translate`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compat/ngx-translate.md)
 - [מדריך המעבר](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/migration_from_ngx-translate_to_intlayer.md)
-- [תוסף סנכרון JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-json.md)
+- [כללי תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md)
 
 ## שאלות נפוצות
 

@@ -15,7 +15,6 @@
     "svelte-i18n": "4.0.1"
   },
   "devDependencies": {
-    "@intlayer/sync-json-plugin": "workspace:*",
     "@sveltejs/vite-plugin-svelte": "7.3.3",
     "@tsconfig/svelte": "5.0.9",
     "@types/node": "^26",

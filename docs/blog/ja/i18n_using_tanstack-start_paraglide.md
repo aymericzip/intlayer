@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-10-08
+updatedAt: 2026-12-19
 priority: 9
 title: "Paraglide JS を使用した TanStack Start の i18n：2026年セットアップガイド"
 description: "Paraglide JS を使用して TanStack Start アプリを多言語化：URL 戦略、ルーターリライト、SSR ミドルウェア、hreflang、サイトマップ、robots.txt、さらに実際のベンチマークデータ。"
@@ -858,7 +858,7 @@ Paraglide 以外のライブラリから移行する場合は、[互換アダプ
 Paraglide は翻訳のレンダリングを行いますが、翻訳の**生成**はサポートしていません。Intlayer は**無料**かつ**オープンソース**であり、そのツール群は Paraglide プロジェクトでも活用できます：
 
 - 独自の API キーとプロバイダーを使用して **AI で翻訳**します。[自動入力](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/autoFill.md)および [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/index.md) をご覧ください。
-- [JSON 同期プラグイン](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/plugins/sync-json.md)を使用して、**JSON ファイルを信頼できる情報源として維持**します。
+- [コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)で **JSON ファイルを信頼できる情報源として維持**します。
 - CI で**不足している翻訳をテスト**します。[翻訳のテスト](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/testing.md)をご覧ください。
 - [スキャンコマンド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/scan.md)を使用して、デプロイ済みサイトの `hreflang` 欠落、誤った canonical、ロケール漏洩を**スキャン**します。
 
@@ -903,9 +903,9 @@ Paraglide は翻訳のレンダリングを行いますが、翻訳の**生成**
 </Question>
 <Question title="Paraglide から Intlayer に移行できますか？">
 
-はい、移行可能です。どちらもコンパイラベースであるため、メンタルモデルは非常に近いです。[JSON 同期プラグイン](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/plugins/sync-json.md)を使用して既存の JSON ファイルを維持し、ページごとに `m.key()` の呼び出しを `useIntlayer` に置き換えていきます。詳しくは [Intlayer TanStack Start ガイド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_with_tanstack.md)をご覧ください。
+はい。どちらもコンパイラーベースなので、考え方は近いです。[コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)で JSON ファイルを維持し、ページごとに `m.key()` の呼び出しを `useIntlayer` に置き換えます。[Intlayer TanStack Start ガイド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_with_tanstack.md)を参照してください。
 
-- [JSON 同期プラグイン](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/plugins/sync-json.md)
+- [コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)
 - [Intlayer TanStack Start ガイド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_with_tanstack.md)
 
 </Question>

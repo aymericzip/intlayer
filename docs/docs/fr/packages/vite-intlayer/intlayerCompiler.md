@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-06-25
+updatedAt: 2026-12-19
 priority: 5
 title: Documentation du plugin Vite intlayerCompiler | vite-intlayer
 description: Plugin Vite qui extrait les déclarations de contenu Intlayer en ligne des fichiers de composants et les écrit dans des fichiers JSON de dictionnaire lors du build ou de la phase de transformation.
@@ -19,6 +19,12 @@ slugs:
   - vite-intlayer
   - intlayerCompiler
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Écrire le contenu extrait là où les règles de contenu l'indiquent"
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Utiliser les règles de contenu à la place de `contentDir` et `compiler.output`"
   - version: 9.0.0
     date: 2026-06-25
     changes: "Intégré dans intlayer() ; initialisation de la doc"
@@ -29,7 +35,7 @@ author: aymericzip
 
 `intlayerCompiler` est un plugin Vite qui scanne les fichiers sources des composants à la recherche de **déclarations de contenu Intlayer en ligne**, du contenu défini directement à l'intérieur d'un composant plutôt que dans un fichier `.content.ts` séparé, et les écrit dans des fichiers JSON de dictionnaire pendant la phase de transformation.
 
-> **Depuis Intlayer v9**, `intlayerCompiler` est automatiquement inclus dans le plugin principal [`intlayer()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/packages/vite-intlayer/intlayer.md) lorsque `compiler.enabled` est à `true` et que `compiler.output` est défini dans votre configuration Intlayer. Vous n'avez besoin de l'enregistrer séparément que si vous souhaitez un contrôle total sur la configuration spécifique au compilateur.
+> **Depuis Intlayer v9**, `intlayerCompiler` est automatiquement inclus dans le plugin principal [`intlayer()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/packages/vite-intlayer/intlayer.md) quand `compiler.enabled` vaut `true` dans votre config Intlayer. Vous ne devez l'enregistrer séparément que si vous voulez un contrôle total sur la configuration propre au compilateur.
 
 - [`intlayer()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/packages/vite-intlayer/intlayer.md)
 
@@ -45,7 +51,6 @@ import { defineConfig } from "intlayer";
 export default defineConfig({
   compiler: {
     enabled: true,
-    output: "./src/dictionaries", // où les dictionnaires extraits sont écrits
   },
 });
 ```
@@ -99,7 +104,7 @@ intlayerCompiler({
 Pour chaque fichier source qui correspond à `compiler.filesList`, le plugin du compilateur :
 
 1. Passe le contenu du fichier via `extractContent` de `@intlayer/babel`.
-2. Appelle `onExtract` pour chaque déclaration trouvée, ce qui écrit le JSON du dictionnaire résultant dans `compiler.output`.
+2. Appelle `onExtract` pour chaque déclaration trouvée, ce qui écrit le contenu dans le fichier choisi par les [règles de contenu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/content_rules.md) du composant.
 3. Renvoie le code source transformé avec les déclarations en ligne remplacées par des appels standard `useIntlayer('key')` / `getIntlayer('key')`.
 
 Types de fichiers pris en charge : `.ts`, `.tsx`, `.js`, `.jsx`, `.vue`, `.svelte`, `.astro`.

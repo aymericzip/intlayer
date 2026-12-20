@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 9
 title: "Lingui를 활용한 Next.js 16 i18n: App Router 설정 가이드"
 description: "Next.js 16 App Router에서 Lingui 설정하기: Server Components, SWC 매크로, 프록시 라우팅, generateMetadata, hreflang, sitemap 및 robots.txt, 벤치마크 데이터 포함."
@@ -1063,7 +1063,7 @@ Next.js에서는 `next.config.ts`(webpack 및 Turbopack)에서 `@lingui/core`와
 Lingui는 메시지를 추출하지만, 수십 개의 카탈로그를 직접 채우는 작업에 대부분의 시간이 소요됩니다. Intlayer는 **무료** 및 **오픈 소스**이며, 그 도구들은 Lingui와 함께 사용할 수 있습니다:
 
 - 자체 API 키와 공급자를 사용하여 **AI로 번역**할 수 있습니다. [자동 완성](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/autoFill.md) 및 [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/index.md)를 확인하세요.
-- [PO 동기화 플러그인](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/plugins/sync-po.md)을 사용하여 **PO 파일을 단일 진실 공급원(Source of Truth)**으로 유지할 수 있습니다.
+- [콘텐츠 규칙](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)으로 **PO 파일을 신뢰할 수 있는 소스로 유지**하세요.
 - CI에서 **누락된 번역을 테스트**할 수 있습니다. [번역 테스트 가이드](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/testing.md)를 참고하세요.
 - [scan 명령어](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/scan.md)를 사용하여 배포된 사이트에서 누락된 `hreflang`, 잘못된 canonical, 로케일 누출 등을 **감사(Audit)**할 수 있습니다.
 

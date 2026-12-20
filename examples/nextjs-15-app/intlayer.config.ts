@@ -18,9 +18,6 @@ const config: IntlayerConfig = {
       },
     }),
   },
-  content: {
-    // contentDir: ['./', '../../apps'],
-  },
   dictionary: {
     contentAutoTransformation: true,
   },
@@ -32,10 +29,6 @@ const config: IntlayerConfig = {
   },
   ai: {
     apiKey: process.env.OPENAI_API_KEY,
-  },
-
-  compiler: {
-    output: ({ fileName }) => `./${fileName}.content.ts`,
   },
 };
 

@@ -24,9 +24,9 @@ vi.mock('@intlayer/api', () => ({
 }));
 
 const createConfiguration = (
-  editor: Partial<IntlayerConfig['editor']> = {}
+  auth: Partial<IntlayerConfig['auth']> = {}
 ): IntlayerConfig =>
-  ({ editor, log: { mode: 'silent' } }) as unknown as IntlayerConfig;
+  ({ auth, log: { mode: 'silent' } }) as unknown as IntlayerConfig;
 
 const project = { id: 'project-id' };
 const user = { id: 'user-id', name: 'Ada', email: 'ada@example.com' };

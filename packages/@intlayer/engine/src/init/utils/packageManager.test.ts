@@ -183,7 +183,8 @@ describe('detectMissingIntlayerPackages', () => {
       const result = detectMissingIntlayerPackages({ 'svelte-i18n': '^4.0.0' });
 
       expect(result.compatSyncConfig).toBeDefined();
-      expect(result.devPackagesToInstall).toContain(
+      // Catalogs are read by a content rule: no plugin to install
+      expect(result.devPackagesToInstall).not.toContain(
         '@intlayer/sync-json-plugin'
       );
     });
@@ -303,8 +304,7 @@ describe('detectMissingIntlayerPackages', () => {
         splitKeys: true,
       });
 
-      // syncJSON plugin is a dev dependency once a compat sync config is set
-      expect(result.devPackagesToInstall).toContain(
+      expect(result.devPackagesToInstall).not.toContain(
         '@intlayer/sync-json-plugin'
       );
     });
@@ -433,7 +433,7 @@ describe('detectMissingIntlayerPackages', () => {
   });
 
   describe('lingui compat', () => {
-    it('uses syncPO when the project ships .po catalogs (lingui default)', () => {
+    it('reads .po catalogs when the project ships them (lingui default)', () => {
       const result = detectMissingIntlayerPackages(
         {
           react: '^19.0.0',
@@ -451,13 +451,12 @@ describe('detectMissingIntlayerPackages', () => {
         // `${key}` captures the `messages` filename → dictionary key `messages`
         sourceTemplate: './src/locales/${locale}/${key}.po',
       });
-      expect(result.devPackagesToInstall).toContain('@intlayer/sync-po-plugin');
       expect(result.devPackagesToInstall).not.toContain(
-        '@intlayer/sync-json-plugin'
+        '@intlayer/sync-po-plugin'
       );
     });
 
-    it('uses syncJSON when the project ships .json catalogs', () => {
+    it('reads .json catalogs when the project ships them', () => {
       const result = detectMissingIntlayerPackages(
         {
           react: '^19.0.0',
@@ -472,9 +471,6 @@ describe('detectMissingIntlayerPackages', () => {
         format: 'icu',
         sourceTemplate: './src/locales/${locale}/${key}.json',
       });
-      expect(result.devPackagesToInstall).toContain(
-        '@intlayer/sync-json-plugin'
-      );
     });
 
     it('defaults to syncJSON when no catalog format was detected', () => {

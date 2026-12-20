@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-23
-updatedAt: 2026-11-13
+updatedAt: 2026-12-19
 priority: 5
 title: CLI - ترقية حزم Intlayer
 description: تعرف على كيفية استخدام أمر upgrade في Intlayer CLI لسرد كل حزمة Intlayer في مشروعك أو monorepo وترقيتها إلى أحدث إصدار.
@@ -17,6 +17,9 @@ slugs:
   - cli
   - upgrade
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "ترحيل ملفات الإعداد إلى v10"
   - version: 9.8.1
     date: 2026-11-13
     changes: "تثبيت إضافات lint / Prettier وتسجيلها، وتحديث إدخالات خادم MCP"
@@ -44,12 +47,14 @@ pnpm intlayer upgrade
 bun x intlayer upgrade
 ```
 
-يعرض الأمر `upgrade` حزم Intlayer المعرّفة في كل ملف `package.json` في مشروعك، بما في ذلك مساحات العمل في monorepo، ويرقّيها إلى أحدث إصدار منشور: تكاملات أطر العمل، و`eslint-plugin-intlayer`، و`prettier-plugin-intlayer`، و`intlayer-editor`، و`@intlayer/mcp`، وكل حزم `@intlayer/*` الأخرى. ثم يحدّث الأدوات المرتبطة بها.
+يسرد الأمر `upgrade` حزم Intlayer المعلنة في كل `package.json` في مشروعك، بما في ذلك workspaces الـ monorepo، ويرقّيها إلى أحدث إصدار منشور: تكاملات أطر العمل، و`eslint-plugin-intlayer`، و`prettier-plugin-intlayer`، و`intlayer-editor`، و`@intlayer/mcp`، وكل حزم `@intlayer/*` الأخرى. ثم يرحّل ملفات الإعداد ويحدّث الأدوات المحيطة بها.
+
+> **هل تنتقل من v9 إلى v10؟** شغّل `npx intlayer@latest upgrade`. بدون `@latest` يعمل CLI الإصدار v9 المثبّت، وهو لا يرحّل الإعداد. راجع [ملاحظات الترحيل إلى v10](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/releases/v10.md#الترحيل-بأمر-واحد).
 
 ## الوسيطات:
 
 - `--project-root [projectRoot]` - اختياري. دليل جذر المشروع. افتراضيًا، يبدأ الأمر من أقرب `package.json` أعلى دليل العمل الحالي.
-- `--dry-run` - اختياري. يسرد الحزم وإصدارها المستهدف دون تعديل أي ملف.
+- `--dry-run` - اختياري. يسرد الحزم مع إصدارها المستهدف، ومفاتيح الإعداد المراد ترحيلها، دون تعديل أي ملف.
 - `--tag <tag>` - اختياري. npm dist-tag للترقية إليه (على سبيل المثال `canary`). الافتراضي هو `latest`.
 - `--no-eslint` - اختياري. لا يثبّت ولا يسجّل قواعد lint الخاصة بـ Intlayer.
 - `--no-prettier` - اختياري. لا يثبّت ولا يسجّل إضافة Prettier الخاصة بـ Intlayer.
@@ -72,8 +77,9 @@ bun x intlayer upgrade
 
 النطاقات التي لا تشير إلى السجل، مثل `workspace:*` أو `file:` أو `link:` أو `catalog:` أو عناوين git URL، لا يتم تعديلها أبدًا.
 
-5. **إضافات lint وPrettier** - عندما يستخدم المشروع ESLint / oxlint أو Prettier، يثبّت `eslint-plugin-intlayer` / `prettier-plugin-intlayer` إن كانت مفقودة ويسجّلها: `...intlayer.configs.recommended` في إعداد ESLint flat، والقواعد في `.oxlintrc.json`، والإضافة في إعداد Prettier (JSON أو YAML أو JavaScript أو TypeScript). إذا تعذّر تعديل الإعداد بأمان، يُعرض المقتطف لتلصقه بنفسك.
-6. **خادم MCP** - يوجّه إدخالات MCP من نوع stdio الخاصة بـ Intlayer في المشروع (`.mcp.json`، `.cursor/mcp.json`، `.vscode/mcp.json`…) إلى `@intlayer/mcp@<tag>`، حتى يشغّل `npx` الخادم المحدَّث بدلًا من نسخة مخزنة مؤقتًا.
+5. **ملفات الإعداد** - يرحّل ملف `intlayer.config.*` أو `.intlayerrc` الخاص بالمشروع وبكل workspace إلى المفاتيح الحالية، كما يفعل [`intlayer config migrate`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/configuration.md#ترحيل-التكوين).
+6. **إضافات lint وPrettier** - عندما يستخدم المشروع ESLint / oxlint للـ lint أو Prettier للتنسيق، يثبّت `eslint-plugin-intlayer` / `prettier-plugin-intlayer` إن كانا غير موجودين ويسجّلهما: `...intlayer.configs.recommended` في flat config الخاص بـ ESLint، والقواعد في `.oxlintrc.json`، والإضافة في إعداد Prettier (JSON أو YAML أو JavaScript أو TypeScript). أما الإعداد الذي لا يمكن تعديل شكله بأمان، فيعرض snippet للصقه.
+7. **خادم MCP** - يوجّه مدخلات Intlayer MCP من نوع stdio في المشروع (`.mcp.json`، `.cursor/mcp.json`، `.vscode/mcp.json`…) إلى `@intlayer/mcp@<tag>`، ليشغّل `npx` الخادم المحدَّث بدلًا من نسخة مخزّنة مؤقتًا.
 
 ## أمثلة:
 

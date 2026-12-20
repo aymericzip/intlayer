@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-09-22
+updatedAt: 2026-12-19
 priority: 8
 title: "vue-i18n बनाम @intlayer/vue-i18n: समान API, विभिन्न Bundle"
 description: "एक Vue 3 ऐप अपने vue-i18n कॉल रखता है, जिन्हें @intlayer/vue-i18n एडैप्टर परोसता है। प्रति पेज JavaScript, रनटाइम और कंपोनेंट आकार, लीकेज मापे गए।"
@@ -43,7 +43,7 @@ author: aymericzip
 `@intlayer/vue-i18n` API को keep करता है और tree को replace करता है:
 
 1. **Import aliasing.** `@intlayer/vue-i18n/plugin` से `vueI18nVitePlugin()` `vite-intlayer` को wrap करता है और एक `resolve.alias` add करता है ताकि `vue-i18n` `@intlayer/vue-i18n` को resolve करे। कोई import rename नहीं है।
-2. **JSON as source of truth.** The `syncJSON` plugin reads your existing `locales/{locale}.json` with `format: "vue-i18n"` (so `{name}`, `{0}` list interpolation and `"car | cars"` pipe plurals are parsed correctly) and writes translations back when the CLI or the CMS updates them.
+2. **JSON ही source of truth।** एक content rule आपके मौजूदा `locales/{locale}.json` को `format: "vue-i18n"` के साथ पढ़ता है (ताकि `{name}`, `{0}` list interpolation और `"car | cars"` pipe plurals सही तरह parse हों), और जब CLI या CMS अनुवाद अपडेट करते हैं तो उन्हें वापस लिखता है।
 3. **Call-site binding.** The Intlayer optimize pass rewrites `useI18n()` call sites so the component receives the dictionaries its keys name, in the active locale, as imports the bundler can trace and split.
 
 ```vue fileName="src/components/Footer.vue"
@@ -72,19 +72,19 @@ const { t } = useI18n(_dicHash_footer);
 
 ## एडेप्टर क्या रखता है, अनदेखा करता है, और प्रतिस्थापित नहीं करता है
 
-| `vue-i18n` API                                                      | `@intlayer/vue-i18n` के साथ                                                                                                             |
-| ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `useI18n()` → `{ t, d, n, te, tm, rt, locale, availableLocales }`   | ✅ संरक्षित। `t` keys आपके dictionaries के विरुद्ध typed हैं                                                                            |
-| `t("key", { name })`, `t("key", [a, b])`, `t("key", count)`         | ✅ संरक्षित। `{name}`, `{0}` और pipe-separated plurals पहले की तरह resolve होते हैं                                                     |
-| `d(date, "long")`, `n(value, "currency")`                           | ✅ संरक्षित। `createI18n()` से `datetimeFormats` / `numberFormats` को सम्मानित किया जाता है, native `Intl` द्वारा backed                |
-| `i18n.global.locale.value = "fr"`                                   | ✅ रखा गया। एक `WritableComputedRef` जो Intlayer के क्लाइंट द्वारा समर्थित है; reactivity पहले की तरह व्यवहार करता है                   |
-| `$t`, `$tc`, `$te`, `$tm`, `$rt`, `$d`, `$n`, `$i18n` (Options API) | ✅ रखा गया। `app.use(i18n)` द्वारा `app.config.globalProperties` पर पंजीकृत                                                             |
-| `v-t` निर्देश                                                       | ✅ रखा गया                                                                                                                              |
-| `legacy: true`                                                      | ✅ स्वीकार किया गया                                                                                                                     |
+| `vue-i18n` API                                                      | `@intlayer/vue-i18n` के साथ                                                                                                    |
+| ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `useI18n()` → `{ t, d, n, te, tm, rt, locale, availableLocales }`   | ✅ संरक्षित। `t` keys आपके dictionaries के विरुद्ध typed हैं                                                                          |
+| `t("key", { name })`, `t("key", [a, b])`, `t("key", count)`         | ✅ संरक्षित। `{name}`, `{0}` और pipe-separated plurals पहले की तरह resolve होते हैं                                                 |
+| `d(date, "long")`, `n(value, "currency")`                           | ✅ संरक्षित। `createI18n()` से `datetimeFormats` / `numberFormats` को सम्मानित किया जाता है, native `Intl` द्वारा backed            |
+| `i18n.global.locale.value = "fr"`                                   | ✅ रखा गया। एक `WritableComputedRef` जो Intlayer के क्लाइंट द्वारा समर्थित है; reactivity पहले की तरह व्यवहार करता है                  |
+| `$t`, `$tc`, `$te`, `$tm`, `$rt`, `$d`, `$n`, `$i18n` (Options API) | ✅ रखा गया। `app.use(i18n)` द्वारा `app.config.globalProperties` पर पंजीकृत                                                      |
+| `v-t` निर्देश                                                         | ✅ रखा गया                                                                                                                    |
+| `legacy: true`                                                      | ✅ स्वीकार किया गया                                                                                                            |
 | `createI18n({ messages })`                                          | ⚠️ `messages` को **runtime fallback** के रूप में उपयोग किया जाता है जिसमें एक dev warning है। Bundle gains के लिए JSON imports को हटाएं |
-| `setLocaleMessage()`, `mergeLocaleMessage()`                        | ❌ चेतावनी दें और कुछ न करें। Runtime message loading को build-time dictionaries से बदल दिया गया है                                     |
-| SFC `<i18n>` custom blocks                                          | ❌ नहीं पढ़े गए। उन messages को locale JSON में (या component के बगल में `.content.ts` में) स्थानांतरित करें                            |
-| `@nuxtjs/i18n`                                                      | ⚠️ अलग adapter, [Nuxt compat doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compat/nuxtjs-i18n.md) देखें            |
+| `setLocaleMessage()`, `mergeLocaleMessage()`                        | ❌ चेतावनी दें और कुछ न करें। Runtime message loading को build-time dictionaries से बदल दिया गया है                                   |
+| SFC `<i18n>` custom blocks                                          | ❌ नहीं पढ़े गए। उन messages को locale JSON में (या component के बगल में `.content.ts` में) स्थानांतरित करें                                |
+| `@nuxtjs/i18n`                                                      | ⚠️ अलग adapter, [Nuxt compat doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compat/nuxtjs-i18n.md) देखें     |
 
 ## बेंचमार्क
 
@@ -114,7 +114,7 @@ const { t } = useI18n(_dicHash_footer);
 
 | Setup                    | Strategy | Lib size (gz) | Lib size (min) | Page JS avg (gz) | Locale leak | Page leak | Component avg (gz) | E2E reactivity |  Page load |
 | ------------------------ | -------- | ------------: | -------------: | ---------------: | ----------: | --------: | -----------------: | -------------: | ---------: |
-| **base** (कोई i18n नहीं) | -        |        0.0 KB |         0.0 KB |          41.3 KB |        0.0% |         - |             1.1 KB |         1.8 ms |    10.8 ms |
+| **base** (कोई i18n नहीं)  | -        |        0.0 KB |         0.0 KB |          41.3 KB |        0.0% |         - |             1.1 KB |         1.8 ms |    10.8 ms |
 | `vue-i18n`               | static   |       24.3 KB |        83.2 KB |         134.9 KB |       50.0% |     90.0% |           196.0 KB |         2.8 ms |    13.6 ms |
 | **`@intlayer/vue-i18n`** | static   |    **7.9 KB** |    **23.2 KB** |      **47.0 KB** |   **15.0%** |  **0.0%** |         **8.4 KB** |     **1.5 ms** | **9.3 ms** |
 | `vue-intlayer` (native)  | static   |        3.9 KB |        11.1 KB |          57.1 KB |       56.8% |      0.0% |             7.7 KB |         4.5 ms |    13.8 ms |
@@ -164,11 +164,11 @@ style="border:none;"
         └── Footer.vue             # useI18n(); t("footer.github")
 ```
 
-**`@intlayer/vue-i18n` के साथ**, binding dictionary है। `syncJSON` `en.json` की प्रत्येक top-level key को एक dictionary में बदल देता है; optimize pass component को उन्हें देता है जिनकी keys का नाम है, जैसे imports जिन्हें bundler trace करता है और प्रति पृष्ठ split करता है।
+**`@intlayer/vue-i18n` के साथ** binding ही dictionary है। Content rule `en.json` की हर top-level key को एक dictionary में बदलता है; optimize चरण component को वे dictionaries देता है जिनका नाम उसकी keys लेती हैं, ऐसे imports के रूप में जिन्हें bundler ट्रेस करता है और पेज के हिसाब से split करता है।
 
 ```bash
 .
-├── intlayer.config.ts             # syncJSON({ format: "vue-i18n", source: ... })
+├── intlayer.config.ts             # content: { format: "vue-i18n" }
 ├── locales
 │   ├── en.json                    # unchanged, still the source of truth
 │   └── fr.json
@@ -203,14 +203,13 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-कमांड `vue-i18n` का पता लगाता है, `intlayer`, `vue-intlayer`, `@intlayer/vue-i18n` और `@intlayer/sync-json-plugin` इंस्टॉल करता है, और `intlayer.config.ts` को पहले से भरता है। `vue-i18n` को इंस्टॉल रखें: यह एक peer dependency है और types प्रदान करता है।
+यह command `vue-i18n` का पता लगाता है, `intlayer`, `vue-intlayer` और `@intlayer/vue-i18n` इंस्टॉल करता है, और `intlayer.config.ts` को पहले से भर देता है। `vue-i18n` को इंस्टॉल रहने दें: यह peer dependency है और types प्रदान करता है।
 
 </Step>
 <Step number={2} title="Intlayer को अपनी लोकेल फाइलों की ओर इंगित करें">
 
 ```ts fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
@@ -222,13 +221,12 @@ const config: IntlayerConfig = {
     importMode: "dynamic",
     format: "vue-i18n",
   },
-  plugins: [
-    syncJSON({
+  content: [
+    {
       // vue-i18n dialect: {name}, {0}, "car | cars"
       format: "vue-i18n",
-      source: ({ locale }) => `./locales/${locale}.json`,
-      location: "locales",
-    }),
+      content: ({ locale }) => `./locales/${locale}.json`,
+    },
   ],
 };
 
@@ -264,12 +262,12 @@ export const i18n = createI18n({ locale: "en" });
 
 ### आप बाद में क्या हटा सकते हैं
 
-| File / pattern                                  | Why                                                                                   |
-| ----------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `import en from "./locales/en.json"` और friends | Adapter द्वारा केवल फॉलबैक के रूप में उपयोग किया जाता है। यह वह जगह है जहां 88 KB था  |
-| `setLocaleMessage()` in router guards           | No-op। प्रति-route लोडिंग अब compiler का काम है                                       |
+| File / pattern                                  | Why                                                                             |
+| ----------------------------------------------- | ------------------------------------------------------------------------------- |
+| `import en from "./locales/en.json"` और friends | Adapter द्वारा केवल फॉलबैक के रूप में उपयोग किया जाता है। यह वह जगह है जहां 88 KB था      |
+| `setLocaleMessage()` in router guards           | No-op। प्रति-route लोडिंग अब compiler का काम है                                    |
 | `@intlify/unplugin-vue-i18n`                    | आवश्यक नहीं: यह messages को precompile करता है और SFC blocks को adapter नहीं पढ़ता है |
-| SFC `<i18n>` ब्लॉक्स                            | पढ़े नहीं जाते; उन्हें locale JSON या प्रति component `.content.ts` में ले जाएं       |
+| SFC `<i18n>` ब्लॉक्स                              | पढ़े नहीं जाते; उन्हें locale JSON या प्रति component `.content.ts` में ले जाएं             |
 
 ### आप बाइट्स से परे क्या हासिल करते हैं
 

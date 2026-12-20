@@ -1,0 +1,10 @@
+{
+  "title": "React + react-i18next",
+  "greeting": "Hola {{name}}, esta página funciona con Intlayer",
+  "features": [
+    "Conserva tu código react-i18next",
+    "Mensajes compilados en el build",
+    "Claves sin usar eliminadas del bundle"
+  ],
+  "docs": "Lee la <1>documentación</1>"
+}

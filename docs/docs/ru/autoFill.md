@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 8
 title: "Auto Fill: автоматический перевод недостающего контента"
 description: "Используйте auto fill в Intlayer, чтобы сгенерировать недостающие переводы из исходной локали и записать их в нужные файлы контента."
@@ -17,6 +17,9 @@ slugs:
   - concept
   - auto-fill
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "`dictionary.fill` заменён на `fill` правил контента. Файлы сообщений (next-intl, i18next…) тоже заполняются"
   - version: 6.0.0
     date: 2025-09-20
     changes: "Добавлена глобальная конфигурация"
@@ -41,17 +44,17 @@ author: aymericzip
 - **Review**: Автоматически заполняет **все** содержимое для каждой локали и генерирует для конкретного файла или другого файла, если он указан.
 
 Команда fill будет обрабатывать все ваши файлы объявления содержимого локали. То есть она не будет обрабатывать ваше удаленное содержимое из CMS. CMS включает собственное управление переводами.
-Если вы используете плагины, такие как `@intlayer/sync-json-plugin`, Intlayer преобразует файлы JSON в файлы объявления содержимого локали. То есть они будут обработаны командой `fill`.
+Файлы сообщений, которые читаются через [правила контента](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/content_rules.md) (next-intl, i18next, vue-i18n, react-intl, Lingui…), тоже заполняются, в своём собственном формате.
 
 Новые сгенерированные файлы включают инструкцию `filled` в качестве метаданных словаря. Эта инструкция будет использоваться Intlayer для определения того, был ли файл автоматически заполнен или нет, и пропустит этот файл от повторного перевода, если она присутствует.
 
 Intlayer также будет учитывать следующую инструкцию для автоматического заполнения:
 
 - Из вашего `.content.{ts|js|json}` → инструкция `fill`
-- Из вашего файла конфигурации `.intlayer.config.ts` → инструкция `dictionary.fill`
+- Из вашего файла конфигурации `intlayer.config.ts` → `fill` правила контента для этого файла
 - По умолчанию будет установлено значение `true`
 
-Для файлов объявления содержимого для каждой локали инструкция `true` будет заменена на `./{{fileName}}.fill.content.json`. Это потому, что файл объявления содержимого для каждой локали не может получать дополнительное локализованное содержимое. Поэтому он будет генерировать новый файл, чтобы не перезаписать существующий файл.
+Для файла декларации контента на одну локаль каждая другая локаль записывается рядом с ним: из `example.en.content.ts` получаются `example.fr.content.json`, `example.es.content.json`…
 
 ## Поведение по умолчанию
 
@@ -82,18 +85,17 @@ Intlayer также будет учитывать следующую инстр�
 
 ```ts fileName="intlayer.config.ts"
 const config: IntlayerConfig = {
-  content: {
-    internationalization: {
-      locales: [Locales.ENGLISH, Locales.FRENCH, Locales.POLISH],
-      defaultLocale: Locales.ENGLISH,
-      requiredLocales: [Locales.ENGLISH], // Рекомендуется, чтобы избежать Property 'pl' is missing in type '{ en: string; xxx } on your t function if
-    },
+  internationalization: {
+    locales: [Locales.ENGLISH, Locales.FRENCH, Locales.POLISH],
+    defaultLocale: Locales.ENGLISH,
+    requiredLocales: [Locales.ENGLISH], // Рекомендуется, чтобы избежать Property 'pl' is missing in type '{ en: string; xxx } on your t function if
   },
-  dictionary: {
+  content: {
+    content: "**/*.content.*",
     fill: {
       en: true, // Заполнить и отредактировать текущий файл для английского языка
       fr: "./translations/fr.json", // Создать отдельный файл для французского языка
-      es: false, // Отключить заполнение для испанского языка
+      pl: false, // Отключить fill для польского
     },
   },
 };
@@ -159,7 +161,7 @@ Intlayer автоматически создаст производный фай
 
 ## Глобальная конфигурация
 
-Вы можете настроить глобальную конфигурацию автозаполнения в файле `intlayer.config.ts`.
+Куда попадают переводы, задаётся полем `fill` [правил контента](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/content_rules.md) в `intlayer.config.ts`. `fill: true` используется по умолчанию, `fill: false` отключает fill.
 
 ```ts fileName="intlayer.config.ts"
 import { type IntlayerConfig, Locales } from "intlayer";
@@ -170,26 +172,33 @@ const config: IntlayerConfig = {
     defaultLocale: Locales.ENGLISH,
     requiredLocales: [Locales.ENGLISH, Locales.FRENCH],
   },
-  dictionary: {
-    // Автогенерация отсутствующих переводов для всех словарей
-    fill: "./{{fileName}}Filled.content.ts",
-    //
-    // fill: "/messages/{{locale}}/{{key}}/{{fileName}}.content.json",
-    //
-    // fill: true, // автогенерация отсутствующих переводов для всех словарей, как при использовании "./{{fileName}}.content.json"
-    //
-    // fill: {
-    //   en: "./{{fileName}}.en.content.json",
-    //   fr: "./{{fileName}}.fr.content.json",
-    //   es: "./{{fileName}}.es.content.json",
-    // },
-  },
+  content: [
+    {
+      // Все файлы .content: переводы записываются в другой файл
+      content: "**/*.content.*",
+      fill: ({ fileName }) => `./${fileName}Filled.content.ts`,
+    },
+    {
+      // Файлы сообщений библиотеки: один файл на локаль
+      format: "i18next",
+      content: ({ locale, key }) => `/locales/${locale}/${key}.json`,
+    },
+    {
+      // Источник только для чтения, переводы в другой папке
+      content: ({ key }) => `/vendor/en/${key}.json`,
+      readOnly: true,
+      fill: {
+        fr: ({ key }) => `/locales/fr/${key}.json`,
+        es: false, // Без испанского
+      },
+    },
+  ],
 };
 
 export default config;
 ```
 
-Вы по-прежнему можете настраивать каждый словарь отдельно, используя поле `fill` в файлах содержимого. Intlayer сначала рассмотрит конфигурацию каждого словаря, а затем вернётся к глобальной конфигурации.
+Переводы попадают, в таком порядке, в `fill` файла контента, `fill` его правила, `content` правила, если он зависит от `{{locale}}`, иначе в тот же файл.
 
 ## Формат автозаполненного файла
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-12
+updatedAt: 2026-12-19
 priority: 5
 title: intlayer Vite プラグイン ドキュメント | vite-intlayer
 description: vite-intlayer パッケージの intlayer プラグインの使い方を確認します
@@ -18,6 +18,9 @@ slugs:
   - vite-intlayer
   - intlayer
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "コンパイラーに `compiler.output` は不要に"
   - version: 9.12.0
     date: 2026-12-11
     changes: "`navigation` オプションを追加"
@@ -148,7 +151,7 @@ intlayer({ proxy: { ignore: (req) => req.url?.startsWith("/api") } });
 
 ### 5. Bundled compiler (v9+)
 
-`compiler.enabled` が `true` **かつ** `compiler.output` が Intlayer config で設定されている場合、`intlayer()` は `intlayerCompiler` を自動的に登録します。コンパイラはコンポーネントファイル内に直接記述されたインラインコンテンツ宣言を抽出し、トランスフォーム時に辞書に書き込みます。[intlayerCompiler ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/vite-intlayer/intlayerCompiler.md)を参照してください。
+Intlayer の設定で `compiler.enabled` が `true` の場合、`intlayer()` は `intlayerCompiler` を自動的に登録します。コンパイラーはコンポーネントファイル内に直接書かれたコンテンツ宣言を抽出し、[コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)が示す場所（デフォルトは `./{{fileName}}.content.ts`）に書き込みます。[intlayerCompiler のドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/vite-intlayer/intlayerCompiler.md)を参照してください。
 
 - [intlayerCompiler ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/vite-intlayer/intlayerCompiler.md)
 

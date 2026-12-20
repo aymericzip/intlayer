@@ -18,6 +18,9 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-19
+    changes: "تحويل `content` و`compiler` و`dictionary.fill` وإضافات sync إلى قواعد محتوى في `configuration migrate`، وإضافة `configuration explain`"
+  - version: 10.0.0
+    date: 2026-12-19
     changes: "إضافة الأمر `configuration migrate`"
 author: aymericzip
 ---
@@ -96,7 +99,16 @@ bun x intlayer configuration push
 
 ## ترحيل التكوين
 
-ينقل الأمر `configuration migrate` مفاتيح v9 في ملف التكوين إلى مكانها في v10: من `editor` إلى `auth` و`cms` و`liveSync`. يعدّل الملف في مكانه ويحافظ على كل قيمة كما كُتبت، بما في ذلك مراجع `process.env`. يشغّله `npx intlayer upgrade` نيابة عنك.
+ينقل الأمر `configuration migrate` مفاتيح v9 في ملف الإعداد إلى أماكنها في v10. يعدّل الملف في مكانه ويحافظ على كل قيمة كما كُتبت، بما في ذلك مراجع `process.env` والتعليقات. يقرأ ملفات TypeScript وJavaScript وJSON (`.json`، `.jsonc`، `.json5`، `.intlayerrc`)، ويرحّل أيضًا ملفات workspaces داخل المشروع.
+
+عند الترقية من v9، شغّل بدلًا من ذلك `npx intlayer@latest upgrade`: فهو يرقّي الحزم ثم ينفّذ هذا الترحيل.
+
+- تنتقل مفاتيح `editor` إلى `auth` و`cms` و`liveSync`.
+- تصبح `content.contentDir` و`compiler.output` و`compiler.dictionaryKeyPrefix` و`dictionary.fill` [قواعد محتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md). وتنتقل `content.codeDir` و`excludedPath` و`watch` و`formatCommand` إلى `build`.
+- تصبح إضافات `syncJSON` و`syncPO` و`loadJSON` و`loadPO` قواعد محتوى، وتُحذف عمليات import الخاصة بها، وتُعرض قائمة بالحزم الواجب إزالتها. تصبح `format: 'icu'` هي `next-intl` أو `react-intl` أو `lingui` عندما تكون واحدة فقط منها مثبّتة.
+- ما لا يمكن تحويله، مثل `contentDir` المحسوب وقت التشغيل، يبقى في مكانه ويُبلَّغ عنه مع السبب.
+
+الإعداد الذي لا يحتوي على `content` لا يُضاف إليه شيء: تُقرأ جميع ملفات `.content.*` افتراضيًا. إعادة تشغيل الأمر لا تغيّر شيئًا.
 
 ```bash packageManager="npm"
 npx intlayer configuration migrate
@@ -121,6 +133,45 @@ bun x intlayer configuration migrate
 
 ## الوسائط:
 
-- **`--file`**: ملف التكوين المراد ترحيله، نسبةً إلى الدليل الأساسي، مثل preset (الافتراضي: `intlayer.config.*`).
-- **`--dry-run`**: يعرض المفاتيح التي سيتم نقلها دون كتابة الملف.
+- **`--file`**: ملف الإعداد المراد ترحيله، بالنسبة للمجلد الأساسي، مثل preset (الافتراضي: ملف إعداد المشروع وworkspaces الخاصة به).
+- **`--dry-run`**: يعرض التغييرات دون كتابة الملف.
+- **`--base-dir`**: تحديد الدليل الأساسي للمشروع.
+
+## شرح ملف
+
+يعرض الأمر `configuration explain` أي [قاعدة محتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md) تنطبق على مكوّن أو ملف محتوى، والقواعد المستبعدة ولماذا، وأين يذهب محتواه. تُختار القواعد حسب الدقة وليس الترتيب: استخدمه عندما تتداخل قاعدتان.
+
+```bash packageManager="npm"
+npx intlayer configuration explain src/pages/home/Hero.tsx
+```
+
+```bash packageManager="yarn"
+yarn intlayer configuration explain src/pages/home/Hero.tsx
+```
+
+```bash packageManager="pnpm"
+pnpm intlayer configuration explain src/pages/home/Hero.tsx
+```
+
+```bash packageManager="bun"
+bun x intlayer configuration explain src/pages/home/Hero.tsx
+```
+
+```text
+src/pages/home/Hero.tsx (component)
+Rules:
+  ✓ content[1]: src/pages/home/**/*.tsx
+  - content[0]: src/**/*.tsx (أقل دقة)
+  - القاعدة الاحتياطية: **/* (تُطبَّق القاعدة الاحتياطية أخيرًا)
+Dictionary key: hero
+Content written to:
+  locales/en/home.json (en)
+  locales/fr/home.json (fr)
+```
+
+بالنسبة لملف رسائل، يطبع قاعدته وصيغة رسائله وما إذا كان كل مفتاح علوي قاموسًا.
+
+## الوسائط:
+
+- **`<file>`**: مكوّن أو ملف محتوى، بالنسبة للمجلد الأساسي.
 - **`--base-dir`**: تحديد الدليل الأساسي للمشروع.

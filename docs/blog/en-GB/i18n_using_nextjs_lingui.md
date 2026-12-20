@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 9
 title: "Next.js 16 i18n with Lingui: App Router Setup Guide"
 description: "Set up Lingui in the Next.js 16 App Router: Server Components, SWC macros, proxy routing, generateMetadata, hreflang, sitemap and robots.txt, with benchmark data."
@@ -1066,7 +1066,7 @@ As the benchmark table shows, the adapter reduces the runtime but not yet the ca
 Lingui extracts messages, but filling dozens of catalogues by hand is where most of the time goes. Intlayer is **free** and **open source**, and its tooling works alongside Lingui:
 
 - **Translate with AI** using your own API key and provider. See [auto fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/autoFill.md) and the [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/cli/index.md).
-- **Keep your PO files** as the source of truth with the [sync PO plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/plugins/sync-po.md).
+- **Keep your PO files** as the source of truth with the [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/content_rules.md).
 - **Test missing translations** in CI. See [testing your translations](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/testing.md).
 - **Audit your deployed site** for missing `hreflang`, wrong canonicals and locale leaks with the [scan command](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/cli/scan.md).
 

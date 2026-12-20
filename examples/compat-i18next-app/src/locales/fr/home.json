@@ -1,0 +1,9 @@
+{
+  "title": "Vite + i18next",
+  "greeting": "Bonjour {{name}}, cette page est propulsée par Intlayer",
+  "features": [
+    "Gardez votre code i18next",
+    "Messages compilés au build",
+    "Clés inutilisées retirées du bundle"
+  ]
+}

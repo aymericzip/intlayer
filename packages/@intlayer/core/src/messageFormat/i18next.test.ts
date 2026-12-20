@@ -322,10 +322,29 @@ describe('i18next', () => {
       expect(result).toEqual({ steps: [{ id: 1 }, { id: 2 }] });
     });
 
-    it('should map and concatenate arrays representing composite i18next strings', () => {
-      const input = { message: ['Hello ', insert('{{name}}')] };
+    it('should keep the items of an array holding variables apart', () => {
+      const input = { list: ['First', insert('Hello {{name}}')] };
       const result = intlayerToI18nextFormatter(input as any);
-      expect(result).toEqual({ message: 'Hello {{name}}' });
+      expect(result).toEqual({ list: ['First', 'Hello {{name}}'] });
+    });
+
+    it('should store the Markdown source as a string', () => {
+      const input = {
+        body: { nodeType: 'markdown', markdown: '**Hi** {{name}}' },
+      };
+      const result = intlayerToI18nextFormatter(input as any);
+      expect(result).toEqual({ body: '**Hi** {{name}}' });
+    });
+
+    it('should write a nested reference as an i18next one', () => {
+      const input = {
+        label: {
+          nodeType: 'nested',
+          nested: { dictionaryKey: 'common', path: 'button.save' },
+        },
+      };
+      const result = intlayerToI18nextFormatter(input as any);
+      expect(result).toEqual({ label: '$t(common:button.save)' });
     });
 
     it('should preserve arrays of already formatted i18next strings', () => {

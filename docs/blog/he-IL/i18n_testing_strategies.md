@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-11-03
+updatedAt: 2026-12-19
 priority: 8
 title: "כיצד לבדוק תרגומים מבלי לכתוב בדיקות שבריריות"
 description: מה כדאי לבדוק באפליקציית i18n ומה לא. בדיקות רינדור מבוססות Provider, פסאודו-לוקליזציה, כיסוי RTL וריבוי (plurals), ומלכודת ה-snapshots.
@@ -29,9 +29,9 @@ author: aymericzip
 
 כל תבנית להלן פועלת בכל סטאק של i18n. החליפו את ה-provider ב-`I18nextProvider`, `NextIntlClientProvider` או `IntlProvider` והבדיקות יישארו זהות לחלוטין, מכיוון שהן בודקות את הפלט המרונדר ולא את ה-API של הספרייה.
 
-גם כלי בדיקת הכיסוי ניתנים להתאמה: עם [תוסף Sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-json.md) המכוון לקטלוגים הקיימים שלכם, או [compat adapter](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compat/index.md) שיוצר alias לייבוא הנוכחי שלכם, בדיקת הכיסוי מתבצעת ישירות מול ה-JSON שכבר קיים אצלכם.
+גם כלי הכיסוי ניידים: הפנו [כללי תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md) לקטלוגים הקיימים שלכם, או השתמשו ב[מתאם תאימות](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compat/index.md) כ-alias ל-imports הנוכחיים, ובדיקות הכיסוי ירוצו על ה-JSON שכבר יש לכם.
 
-- [תוסף Sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-json.md)
+- [כללי תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md)
 - [compat adapter](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compat/index.md)
 
 ## החליטו מה אתם באמת בודקים

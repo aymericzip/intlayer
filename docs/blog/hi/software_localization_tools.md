@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-10
-updatedAt: 2026-12-10
+updatedAt: 2026-12-19
 priority: 8
 title: "JavaScript ऐप्स के लिए सॉफ़्टवेयर लोकलाइज़ेशन टूल (2027)"
 description: "एक JavaScript ऐप को जिन लोकलाइज़ेशन टूल्स की ज़रूरत होती है: i18n लाइब्रेरी, string एक्सट्रैक्शन, AI या मशीन ट्रांसलेशन, TMS या CMS, CI चेक और SEO ऑडिट।"
@@ -136,7 +136,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=1230s
 यह बिना rewrite के ऐप strings पर प्रति शब्द का बिल घटा देता है।
 
 - [compat adapters](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compat/index.md)
-- [sync JSON प्लगइन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/plugins/sync-json.md)
+- [Content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md)
 
   </Tab>
 

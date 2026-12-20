@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-18
+updatedAt: 2026-12-19
 priority: 5
 title: "intlayer init: projenize Intlayer kurun"
 description: "Mevcut bir projeye Intlayer eklemek için intlayer init çalıştırın: framework'ünüzü veya mevcut i18n kütüphanenizi algılar, paketleri yükler, yapılandırmayı yazar ve bundler'ınızı bağlar."
@@ -15,6 +15,9 @@ slugs:
   - cli
   - init
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "`compiler.output` ve sync eklentileri yerine içerik kuralları yazma"
   - version: 9.12.1
     date: 2026-12-18
     changes: "init editor eklendi"
@@ -105,9 +108,9 @@ Oluşturulan yapılandırma yalnızca İngilizceyi tanımlar. Locale'lerinizi `i
 
 Proje zaten bir i18n kütüphanesi kullanıyorsa (i18next, react-i18next, next-intl, next-i18next, vue-i18n, `@nuxtjs/i18n`, react-intl, Lingui, svelte-i18n, ngx-translate, …), `init` bunun yerine Intlayer'ı onun arkasına bağlar:
 
-- uygun `@intlayer/*` uyumluluk adaptörünü ve `syncJSON` (veya `syncPO`) plugin'ini yükler
+- eşleşen `@intlayer/*` uyumluluk adaptörünü kurar
 - orijinal kütüphaneyi `devDependencies` içine taşır, çünkü bundle'da onun yerini adaptör alır
-- bulunan locale'ler ve mesaj dosyalarınızı gösteren senkronizasyon plugin'i ile `intlayer.config.ts` dosyasını oluşturur
+- bulunan locale'ler ve mesaj dosyalarınızı gösteren bir [içerik kuralı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) ile `intlayer.config.ts` oluşturur, örneğin `{ format: 'next-intl' }`
 - adaptör plugin'ini `vite.config.ts`, `next.config.ts` veya `nuxt.config.ts` dosyasına ekler
 - route'larınıza, provider'larınıza ve layout'larınıza dokunmaz
 
@@ -144,12 +147,12 @@ Mevcut bir i18n kütüphanesi algılandığında routing ve içerik soruları at
   - `search-params`: `/about?locale=fr`
   - `none`: proxy ve locale segmenti yok, locale'i kendiniz yönetirsiniz
 - `--content <layout>`: içeriğinizi nasıl tanımladığınız:
-  - `multilingual`: bileşenin yanında `{fileName}.content.{ts,json}`, tüm locale'ler tek dosyada (`compiler.output` ayarlar)
-  - `per-locale`: bileşenin yanında `{fileName}.{locale}.content.{ts,json}` (`compiler.output` ve `dictionary.locale` ayarlar)
-  - `centralized`: locale başına bir `/locales/{locale}.{json,po}` kataloğu (`syncJSON` / `syncPO` plugin'ini ekler)
-  - `namespaces`: `/locales/{locale}/{namespace}.{json,po}` katalogları (`syncJSON` / `syncPO` plugin'ini ekler)
+  - `multilingual`: bileşenin yanında `{fileName}.content.{ts,json}`, tüm locale'ler tek dosyada (`ts` için varsayılan, `json` için bir içerik kuralı)
+  - `per-locale`: bileşenin yanında `{fileName}.{locale}.content.{ts,json}` (bir içerik kuralı ekler)
+  - `centralized`: locale başına bir `/locales/{locale}.{json,po}` dosyası (bir içerik kuralı ekler)
+  - `namespaces`: `/locales/{locale}/{namespace}.{json,po}` dosyaları (bir içerik kuralı ekler)
 - `--content-format <format>`: `--content` ile. `multilingual` / `per-locale` için `ts` veya `json`, `centralized` / `namespaces` için `json` veya `po`. Varsayılan ilkidir.
-- `--message-format <format>`: JSON'da `--content centralized` veya `namespaces` ile. Katalogların mesaj sözdizimi: `icu` (varsayılan), `i18next`, `vue-i18n` veya `intlayer`.
+- `--message-format <format>`: JSON'da `--content centralized` veya `namespaces` ile. Dosyaların mesaj sözdizimi, kuralın `format` alanına yazılır: `icu` (varsayılan), `i18next`, `vue-i18n` veya `intlayer`.
 - `--no-gitignore`: `.intlayer` klasörünü `.gitignore` dosyasına eklemez.
 - `--no-framework-setup`: yalnızca paketleri yükler.
 - `--no-eslint`: Intlayer lint kurallarını etkinleştirmez.

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-04
+updatedAt: 2026-12-19
 priority: 8
 title: "Paraglide racheté par GT : faut-il migrer en 2027 ?"
 description: "Paraglide JS fait désormais partie de General Translation. Si vous l’avez choisi pour ses petits bundles, découvrez comment passer à Intlayer : replacez vos messages dans vos composants, laissez le compiler les extraire et ne livrez que la locale courante."
@@ -196,9 +196,14 @@ const config: IntlayerConfig = {
   },
   compiler: {
     enabled: true,
-    // Write the extracted content next to each component
-    output: ({ fileName, extension }) => `./${fileName}${extension}`,
   },
+  content: [
+    // Write the extracted content next to each component
+    {
+      code: "**/*",
+      content: ({ fileName, extension }) => `./${fileName}${extension}`,
+    },
+  ],
 };
 
 export default config;
@@ -406,9 +411,9 @@ Oui. General Translation indique que Paraglide reste gratuit sous licence MIT et
 
 <Question title="Puis-je conserver mes fichiers messages/*.json sans les migrer ?">
 
-En partie. Le [plugin syncJSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/plugins/sync-json.md) avec `format: "icu"` lit les fichiers `messages/{locale}.json` comme des dictionnaires Intlayer, et les messages simples contenant `{param}` fonctionnent tels quels. Les variantes plurielles de Paraglide ont une structure différente et doivent être réécrites avec [`plural()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/dictionary/plurial.md). Vous conserveriez aussi un gros dictionnaire unique, sans découpage par page.
+En partie. Les [règles de contenu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/content_rules.md) avec `format: "icu"` lisent `messages/{locale}.json` comme des dictionnaires Intlayer, et les messages `{param}` simples fonctionnent tels quels. Les variantes de pluriel de Paraglide ont une forme différente et doivent être réécrites avec [`plural()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/dictionary/plurial.md). Vous garderiez aussi un seul gros dictionnaire, ce qui fait perdre le découpage par page.
 
-- [syncJSON plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/plugins/sync-json.md)
+- [Règles de contenu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/content_rules.md)
 - [`plural()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/dictionary/plurial.md)
 
 </Question>

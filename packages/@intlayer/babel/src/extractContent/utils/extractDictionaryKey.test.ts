@@ -1,5 +1,8 @@
+import type { IntlayerConfig } from '@intlayer/types/config';
+import type { ContentRule } from '@intlayer/types/contentRule';
 import { describe, expect, it } from 'bun:test';
 import {
+  extractComponentName,
   extractDictionaryKey,
   extractDictionaryKeyFromPath,
 } from './extractDictionaryKey';
@@ -17,11 +20,19 @@ describe('extractDictionaryKeyFromPath', () => {
   ])('%s -> %s', (filePath, expectedKey) => {
     expect(extractDictionaryKeyFromPath(filePath)).toBe(expectedKey);
   });
+});
 
-  it('applies the prefix', () => {
-    expect(extractDictionaryKeyFromPath('src/Header.tsx', 'comp-')).toBe(
-      'comp-header'
-    );
+describe('extractComponentName', () => {
+  it.each([
+    [
+      'src/Card.tsx',
+      'export default memo(function ProductCard() {})',
+      'ProductCard',
+    ],
+    ['src/user-card.vue', '<template />', 'user-card'],
+    ['app/[locale]/about-us/page.tsx', 'export default () => null;', 'AboutUs'],
+  ])('%s -> %s', (filePath, fileText, expectedName) => {
+    expect(extractComponentName(filePath, fileText)).toBe(expectedName);
   });
 });
 
@@ -49,5 +60,30 @@ describe('extractDictionaryKey', () => {
     ],
   ])('%s -> %s', (filePath, fileText, expectedKey) => {
     expect(extractDictionaryKey(filePath, fileText)).toBe(expectedKey);
+  });
+
+  it('applies the key of the most precise content rule', () => {
+    const configuration = {
+      system: { baseDir: '/project' },
+      content: [
+        { code: 'src/**', key: 'app-{{key}}' },
+        {
+          code: 'src/shop/**',
+          key: ({ componentDirPath, componentName }) =>
+            `${componentDirPath.replaceAll('/', '-')}-${componentName}`,
+        },
+      ] satisfies ContentRule[],
+    } as unknown as IntlayerConfig;
+
+    const getKey = (filePath: string) =>
+      extractDictionaryKey(
+        filePath,
+        'export const Cart = () => null;',
+        configuration
+      );
+
+    expect(getKey('/project/src/Cart.tsx')).toBe('app-cart');
+    expect(getKey('/project/src/shop/Cart.tsx')).toBe('src-shop-Cart');
+    expect(getKey('/project/lib/Cart.tsx')).toBe('cart');
   });
 });

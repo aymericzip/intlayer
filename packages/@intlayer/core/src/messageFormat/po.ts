@@ -2,6 +2,7 @@ import type { Dictionary } from '@intlayer/types/dictionary';
 import * as NodeTypes from '@intlayer/types/nodeType';
 import { deepTransformNode } from '../interpreter';
 import { enu, gender, html, insert, plural } from '../transpiler';
+import { isCompositeMessage } from './compositeMessage';
 import type { JsonValue } from './ICU';
 
 export type PortableObject = {
@@ -31,6 +32,7 @@ const intlayerToPoPlugin = {
       typeof node === 'object' &&
       (node.nodeType === NodeTypes.INSERTION ||
         node.nodeType === NodeTypes.HTML ||
+        node.nodeType === NodeTypes.MARKDOWN ||
         node.nodeType === NodeTypes.ENUMERATION ||
         node.nodeType === NodeTypes.PLURAL ||
         node.nodeType === NodeTypes.GENDER ||
@@ -39,34 +41,7 @@ const intlayerToPoPlugin = {
       return true;
     }
 
-    // Handle structural string arrays (composite phrases)
-    if (Array.isArray(node)) {
-      if (node.length === 0) return false;
-      let hasNode = false;
-      let hasPlainObjectOrArray = false;
-
-      for (const item of node) {
-        if (typeof item === 'string') {
-        } else if (
-          item &&
-          typeof item === 'object' &&
-          (item.nodeType === NodeTypes.INSERTION ||
-            item.nodeType === NodeTypes.HTML ||
-            item.nodeType === NodeTypes.ENUMERATION ||
-            item.nodeType === NodeTypes.PLURAL ||
-            item.nodeType === NodeTypes.GENDER ||
-            item.nodeType === 'composite')
-        ) {
-          hasNode = true;
-        } else {
-          hasPlainObjectOrArray = true;
-        }
-      }
-
-      if (hasPlainObjectOrArray) return false;
-      if (!hasNode) return false;
-      return true;
-    }
+    if (Array.isArray(node)) return isCompositeMessage(node);
 
     return false;
   },
@@ -86,6 +61,10 @@ const intlayerToPoPlugin = {
     if (node.nodeType === NodeTypes.HTML) {
       const val = node[NodeTypes.HTML];
       return { msgid: val, msgstr: [val] };
+    }
+
+    if (node.nodeType === NodeTypes.MARKDOWN) {
+      return next(node[NodeTypes.MARKDOWN], props);
     }
 
     // 4. Plurals & Enumerations

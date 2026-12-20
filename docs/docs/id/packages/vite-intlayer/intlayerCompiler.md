@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-06-25
+updatedAt: 2026-12-19
 priority: 5
 title: Dokumentasi Plugin Vite intlayerCompiler | vite-intlayer
 description: Plugin Vite yang mengekstrak deklarasi konten Intlayer inline dari file komponen dan menulisnya ke file JSON kamus pada waktu build/transform.
@@ -19,6 +19,12 @@ slugs:
   - vite-intlayer
   - intlayerCompiler
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Menulis konten hasil ekstraksi ke tempat yang ditunjuk aturan konten"
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Gunakan aturan konten sebagai ganti `contentDir` dan `compiler.output`"
   - version: 9.0.0
     date: 2026-06-25
     changes: "Dibundel ke dalam intlayer(); inisialisasi dokumen"
@@ -29,7 +35,7 @@ author: aymericzip
 
 `intlayerCompiler` adalah plugin Vite yang memindai file sumber komponen untuk **deklarasi konten Intlayer inline**, konten yang ditentukan secara langsung di dalam komponen alih-alih di file `.content.ts` terpisah, dan menulisnya ke file JSON kamus selama fase transform.
 
-> **Sejak Intlayer v9** `intlayerCompiler` secara otomatis disertakan di dalam plugin utama [`intlayer()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/vite-intlayer/intlayer.md) ketika `compiler.enabled` bernilai `true` dan `compiler.output` diatur dalam konfigurasi Intlayer Anda. Anda hanya perlu mendaftarkannya secara terpisah ketika Anda ingin kontrol penuh atas konfigurasi khusus kompilator.
+> **Sejak Intlayer v9**, `intlayerCompiler` otomatis disertakan dalam plugin utama [`intlayer()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/vite-intlayer/intlayer.md) saat `compiler.enabled` bernilai `true` dalam konfigurasi Intlayer. Anda hanya perlu mendaftarkannya secara terpisah jika ingin kontrol penuh atas pengaturan khusus compiler.
 
 - [`intlayer()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/packages/vite-intlayer/intlayer.md)
 
@@ -45,7 +51,6 @@ import { defineConfig } from "intlayer";
 export default defineConfig({
   compiler: {
     enabled: true,
-    output: "./src/dictionaries", // tempat kamus yang diekstrak ditulis
   },
 });
 ```
@@ -99,7 +104,7 @@ intlayerCompiler({
 Untuk setiap file sumber yang cocok dengan `compiler.filesList`, plugin kompilator:
 
 1. Meneruskan konten file melalui `extractContent` dari `@intlayer/babel`.
-2. Memanggil `onExtract` untuk setiap deklarasi yang ditemukan, yang menulis JSON kamus yang dihasilkan ke `compiler.output`.
+2. Memanggil `onExtract` untuk setiap deklarasi yang ditemukan, yang menulis konten ke file yang dipilih oleh [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md) komponen.
 3. Mengembalikan kode sumber yang ditransformasikan dengan deklarasi inline yang digantikan oleh panggilan standar `useIntlayer('key')` / `getIntlayer('key')`.
 
 Jenis file yang didukung: `.ts`, `.tsx`, `.js`, `.jsx`, `.vue`, `.svelte`, `.astro`.

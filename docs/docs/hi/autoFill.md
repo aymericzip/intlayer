@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 8
 title: "Auto Fill: छूटा हुआ कंटेंट अपने आप अनुवाद करें"
 description: "Intlayer auto fill से अपने स्रोत लोकेल से छूटे अनुवाद बनाएँ और उन्हें सही कंटेंट फ़ाइलों में लिखें।"
@@ -17,6 +17,9 @@ slugs:
   - concept
   - auto-fill
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "`dictionary.fill` को content rules के `fill` से बदला गया। Message फ़ाइलें (next-intl, i18next…) भी भरी जाती हैं"
   - version: 6.0.0
     date: 2025-09-20
     changes: "वैश्विक कॉन्फ़िगरेशन जोड़ें"
@@ -41,17 +44,17 @@ author: aymericzip
 - **Review**: प्रत्येक locale के लिए **सभी** content को स्वचालित रूप से भरें और एक विशिष्ट फ़ाइल के लिए generate करें, या यदि निर्दिष्ट हो तो दूसरी फ़ाइल के लिए generate करें।
 
 `fill` कमांड आपकी सभी locale content declaration files को process करेगा। यानी, यह CMS से आपकी remote content को process नहीं करेगा। CMS के पास अपना स्वयं का translations management है।
-यदि आप `@intlayer/sync-json-plugin` जैसे plugins का उपयोग करते हैं, तो Intlayer JSON files को locale content declaration files में transform करेगा। यानी, वे `fill` कमांड द्वारा process किए जाएंगे।
+[content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md) के ज़रिए पढ़ी जाने वाली message फ़ाइलें (next-intl, i18next, vue-i18n, react-intl, Lingui…) भी अपने ही format में भरी जाती हैं।
 
 नई generated files में एक `filled` instruction को dictionary metadata के रूप में शामिल है। यह instruction Intlayer को यह जानने के लिए उपयोग किया जाएगा कि फ़ाइल को autofilled किया गया है या नहीं, और यदि मौजूद है तो इस फ़ाइल को फिर से translate किए जाने से छोड़ दें।
 
 Intlayer autofill के लिए निम्नलिखित instruction पर भी विचार करेगा:
 
 - आपकी `.content.{ts|js|json}` → `fill` instruction से
-- आपकी configuration file `.intlayer.config.ts` → `dictionary.fill` instruction से
+- आपकी configuration फ़ाइल `intlayer.config.ts` से → उस फ़ाइल के content rule का `fill`
 - अन्यथा `true` पर set किया जाएगा
 
-Per-locale content declaration files के लिए, `true` instruction को `./{{fileName}}.fill.content.json` से replace किया जाएगा। यह इसलिए है क्योंकि एक per-locale content declaration file अतिरिक्त localized content प्राप्त नहीं कर सकता है। इसलिए यह मौजूदा फ़ाइल को overwrite न करने के लिए एक नई फ़ाइल generate करेगा।
+प्रति-locale content declaration फ़ाइल के लिए, हर दूसरा locale उसके बगल में लिखा जाता है: `example.en.content.ts` से `example.fr.content.json`, `example.es.content.json`… बनते हैं।
 
 ## डिफ़ॉल्ट व्यवहार
 
@@ -82,18 +85,17 @@ v7 में, `fill` कमांड का व्यवहार अपडे�
 
 ```ts fileName="intlayer.config.ts"
 const config: IntlayerConfig = {
-  content: {
-    internationalization: {
-      locales: [Locales.ENGLISH, Locales.FRENCH, Locales.POLISH],
-      defaultLocale: Locales.ENGLISH,
-      requiredLocales: [Locales.ENGLISH], // अनुशंसित है Property 'pl' is missing in type '{ en: string; xxx } on your t function if से बचने के लिए
-    },
+  internationalization: {
+    locales: [Locales.ENGLISH, Locales.FRENCH, Locales.POLISH],
+    defaultLocale: Locales.ENGLISH,
+    requiredLocales: [Locales.ENGLISH], // अनुशंसित है Property 'pl' is missing in type '{ en: string; xxx } on your t function if से बचने के लिए
   },
-  dictionary: {
+  content: {
+    content: "**/*.content.*",
     fill: {
       en: true, // अंग्रेजी के लिए वर्तमान फ़ाइल को भरें और संपादित करें
       fr: "./translations/fr.json", // फ्रेंच के लिए अलग फ़ाइल बनाएं
-      es: false, // स्पैनिश के लिए fill को अक्षम करें
+      pl: false, // Polish के लिए fill बंद करें
     },
   },
 };
@@ -159,7 +161,7 @@ Intlayer स्वचालित रूप से `src/components/example/examp
 
 ## Global Configuration
 
-आप `intlayer.config.ts` फ़ाइल में global auto fill configuration को कॉन्फ़िगर कर सकते हैं।
+अनुवाद कहाँ जाते हैं, यह `intlayer.config.ts` में [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md) के `fill` field से सेट होता है। `fill: true` डिफ़ॉल्ट है, और `fill: false` fill को बंद करता है।
 
 ```ts fileName="intlayer.config.ts"
 import { type IntlayerConfig, Locales } from "intlayer";
@@ -170,26 +172,33 @@ const config: IntlayerConfig = {
     defaultLocale: Locales.ENGLISH,
     requiredLocales: [Locales.ENGLISH, Locales.FRENCH],
   },
-  dictionary: {
-    // सभी dictionaries के लिए लापता translations को auto-generate करें
-    fill: "./{{fileName}}Filled.content.ts",
-    //
-    // fill: "/messages/{{locale}}/{{key}}/{{fileName}}.content.json",
-    //
-    // fill: true, // सभी dictionaries के लिए लापता translations को auto-generate करें जैसे "./{{fileName}}.content.json" का उपयोग करना
-    //
-    // fill: {
-    //   en: "./{{fileName}}.en.content.json",
-    //   fr: "./{{fileName}}.fr.content.json",
-    //   es: "./{{fileName}}.es.content.json",
-    // },
-  },
+  content: [
+    {
+      // सभी .content फ़ाइलें: अनुवाद किसी दूसरी फ़ाइल में लिखे जाते हैं
+      content: "**/*.content.*",
+      fill: ({ fileName }) => `./${fileName}Filled.content.ts`,
+    },
+    {
+      // किसी लाइब्रेरी की message फ़ाइलें: हर locale के लिए एक फ़ाइल
+      format: "i18next",
+      content: ({ locale, key }) => `/locales/${locale}/${key}.json`,
+    },
+    {
+      // Read-only स्रोत, अनुवाद किसी दूसरे फ़ोल्डर में
+      content: ({ key }) => `/vendor/en/${key}.json`,
+      readOnly: true,
+      fill: {
+        fr: ({ key }) => `/locales/fr/${key}.json`,
+        es: false, // Spanish नहीं
+      },
+    },
+  ],
 };
 
 export default config;
 ```
 
-आप content files में `fill` field का उपयोग करके प्रति dictionary को fine-tune कर सकते हैं। Intlayer पहले per dictionary configuration पर विचार करेगा और फिर global configuration पर fallback करेगा।
+अनुवाद इस क्रम में जाते हैं: content फ़ाइल का `fill`, उसके rule का `fill`, rule का `content` अगर वह `{{locale}}` पर निर्भर है, वरना वही फ़ाइल।
 
 ## ऑटोफिल की गई फ़ाइल प्रारूप
 

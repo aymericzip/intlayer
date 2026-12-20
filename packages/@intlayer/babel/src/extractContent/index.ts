@@ -8,5 +8,6 @@ export * from './utils/extractDictionaryInfo';
 export * from './utils/extractDictionaryKey';
 export * from './utils/generateKey';
 export * from './utils/getComponentName';
+export { getModuleScopeDictionaryKey } from './utils/moduleScopeKey';
 export { getUndeclaredTexts } from './utils/getStableContentKeys';
 export { hasAngularClass } from './angular/processAngularFile';

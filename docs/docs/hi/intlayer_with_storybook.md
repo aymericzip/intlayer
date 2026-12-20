@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 6
 title: "Storybook i18n - अपने ऐप को अनुवाद करने का पूर्ण गाइड"
 description: "Storybook में Intlayer सेट करें: बहुभाषी स्टोरी डेकोरेटर और लोकेल बदलना, आपके ऐप वाले ही टाइप्ड कंटेंट के साथ।"
@@ -18,6 +18,9 @@ slugs:
   - doc
   - storybook
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "`contentDir` और `compiler.output` के बजाय content rules का उपयोग करें"
   - version: 8.9.0
     date: 2026-05-04
     changes: "सॉलिड useIntlayer API उपयोग को सीधे प्रॉपर्टी एक्सेस में अपडेट करें"
@@ -120,10 +123,10 @@ bun add intlayer react-intlayer
 bun add vite-intlayer --dev
 ```
 
-| पैकेज            | भूमिका                                                         |
-| ---------------- | -------------------------------------------------------------- |
-| `intlayer`       | कोर - कॉन्फ़िगरेशन, सामग्री संकलन, CLI                         |
-| `react-intlayer` | React बाइंडिंग्स - `IntlayerProvider`, `useIntlayer` हुक       |
+| पैकेज              | भूमिका                                                   |
+| ---------------- | ------------------------------------------------------- |
+| `intlayer`       | कोर - कॉन्फ़िगरेशन, सामग्री संकलन, CLI                       |
+| `react-intlayer` | React बाइंडिंग्स - `IntlayerProvider`, `useIntlayer` हुक    |
 | `vite-intlayer`  | Vite प्लगइन - सामग्री घोषणा फ़ाइलों को देखता और संकलित करता है |
 
 </Step>
@@ -144,9 +147,8 @@ const config: IntlayerConfig = {
     ],
     defaultLocale: Locales.ENGLISH,
   },
-  content: {
-    contentDir: ["./src"], // जहाँ आपकी *.content.ts फ़ाइलें रहती हैं
-  },
+  // वैकल्पिक: *.content.ts फ़ाइलें केवल ./src में खोजें
+  content: [{ content: "/src/**/*.content.*" }],
 };
 
 export default config;
@@ -297,9 +299,7 @@ const config: IntlayerConfig = {
     locales: [Locales.ENGLISH, Locales.FRENCH, Locales.SPANISH],
     defaultLocale: Locales.ENGLISH,
   },
-  content: {
-    contentDir: ["./src"],
-  },
+  content: [{ content: "/src/**/*.content.*" }],
 };
 
 export default config;

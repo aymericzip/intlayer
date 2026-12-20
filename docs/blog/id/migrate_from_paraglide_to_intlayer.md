@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-04
+updatedAt: 2026-12-19
 priority: 8
 title: "Paraglide diakuisisi GT: perlukah migrasi pada 2027?"
 description: "Paraglide JS kini menjadi bagian dari General Translation. Pelajari cara pindah ke Intlayer, mengekstrak pesan dari komponen, dan hanya mengirim locale saat ini."
@@ -196,9 +196,14 @@ const config: IntlayerConfig = {
   },
   compiler: {
     enabled: true,
-    // Write the extracted content next to each component
-    output: ({ fileName, extension }) => `./${fileName}${extension}`,
   },
+  content: [
+    // Write the extracted content next to each component
+    {
+      code: "**/*",
+      content: ({ fileName, extension }) => `./${fileName}${extension}`,
+    },
+  ],
 };
 
 export default config;
@@ -408,9 +413,9 @@ Ya. General Translation menyatakan Paraglide tetap gratis dengan lisensi MIT dan
 
 <Question title="Bisakah mempertahankan file messages/*.json tanpa migrasi?">
 
-Sebagian. [Plugin syncJSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/plugins/sync-json.md) dengan `format: "icu"` membaca `messages/{locale}.json` sebagai kamus Intlayer, dan pesan sederhana `{param}` langsung bekerja. Varian plural Paraglide berbeda dan harus ditulis ulang dengan [`plural()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/plurial.md). Anda juga tetap memakai satu kamus besar tanpa pemisahan per halaman.
+Sebagian. Sebuah [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md) dengan `format: "icu"` membaca `messages/{locale}.json` sebagai kamus Intlayer, dan pesan `{param}` sederhana berfungsi apa adanya. Varian plural Paraglide memiliki bentuk yang berbeda dan perlu ditulis ulang dengan [`plural()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/plurial.md). Anda juga tetap memiliki satu kamus besar, sehingga kehilangan pemecahan per halaman.
 
-- [Plugin syncJSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/plugins/sync-json.md)
+- [Aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md)
 - [`plural()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/plurial.md)
 
 </Question>

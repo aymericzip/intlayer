@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 8
 title: "i18next vs @intlayer/i18next: 同じAPI、異なるバンドルサイズ"
 description: "React や Next.js アプリが i18next の呼び出しをそのまま残し、@intlayer/i18next アダプター経由で配信。ページごとの JavaScript、コンポーネントサイズ、リークを計測。"
@@ -48,7 +48,7 @@ author: aymericzip
 互換アダプターはAPIを維持しつつ、そのインスタンスを置き換えます。
 
 1. **インポートのエイリアス化。** `@intlayer/next-i18next/plugin` の `createNextI18nPlugin()`（または `withI18next`）が `withIntlayer` をラップし、Webpack / Turbopack のエイリアスを追加することで、`next-i18next`、`react-i18next`、`i18next` がそれぞれの `@intlayer/*` パッケージに解決されるようにします。Vite環境では `@intlayer/react-i18next/plugin` の `reactI18nextVitePlugin()` が同様の処理を行います。インポート文を変更する必要はありません。
-2. **信頼できる唯一の情報源としてのJSON。** `syncJSON` プラグインが既存の `locales/{lng}/{ns}.json` を `format: "i18next"` で読み込み（`{{name}}`、`$t()` のネスト、`_one` / `_other`、コンテキストサフィックスを正常に解析）、CLIやCMSによる更新時に翻訳を書き戻します。
+2. **JSON を信頼できる情報源に。** コンテンツルールが既存の `locales/{lng}/{ns}.json` を `format: "i18next"` で読み込み（`{{name}}`、`$t()` のネスト、`_one` / `_other`、コンテキストのサフィックスが正しくパースされます）、CLI や CMS が更新したときに翻訳を書き戻します。
 3. **コールサイト（呼び出し箇所）でのバインディング。** Intlayerの最適化パスが `useTranslation("about")` を書き換え、アクティブなロケールにおける `about` 辞書を直接受け取る呼び出しに変換します。これにより、コンポーネントはグローバルストアを参照しなくなります。
 
 ```tsx fileName="components/About.tsx"
@@ -198,11 +198,11 @@ style="border:none;"
 
 ![Theoretical content leakage by architecture](https://github.com/aymericzip/intlayer/blob/main/docs/assets/theorical_content_leakage.webp?raw=true)
 
-**`@intlayer/next-i18next` の場合**、コンポーネントは辞書ファイルに直接バインドされます。`syncJSON` が各名前空間ファイルを辞書に変換し、最適化パスが指定された辞書だけを直接インポートとしてコンポーネントに渡すため、バンドラーはページごと・ロケールごとに過不足なくコード分割できます。
+**`@intlayer/next-i18next` では**、バインディングは辞書です。コンテンツルールが各 namespace ファイルを辞書に変換し、最適化パスがコンポーネントの指定した辞書を、bundler が追跡してページとロケールごとに分割できる import として渡します。
 
 ```bash
 .
-├── intlayer.config.ts                # syncJSON({ format: "i18next", source: ... })
+├── intlayer.config.ts                # content: { format: "i18next" }
 ├── public/locales
 │   ├── en/translation.json           # 変更不要、信頼できる情報源のまま
 │   └── fr/translation.json
@@ -235,14 +235,13 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-このコマンドは `i18next` / `react-i18next` / `next-i18next` を自動検出し、`intlayer`、フレームワークパッケージ（`next-intlayer` または `react-intlayer`）、対応する `@intlayer/*` アダプター、および `@intlayer/sync-json-plugin` をインストールして `intlayer.config.ts` を初期設定します。元のパッケージは型定義の提供およびピア依存関係として必要となるため、インストールしたままにしておきます。
+このコマンドは `i18next` / `react-i18next` / `next-i18next` を検出し、`intlayer`、フレームワークのパッケージ（`next-intlayer` または `react-intlayer`）、対応する `@intlayer/*` アダプターをインストールし、`intlayer.config.ts` を事前に記入します。元のパッケージはインストールしたままにしてください：peer dependency であり、型を提供します。
 
 </Step>
 <Step number={2} title="ロケールファイルを指定する">
 
 ```ts fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
@@ -253,14 +252,13 @@ const config: IntlayerConfig = {
     importMode: "dynamic",
     format: "i18next",
   },
-  plugins: [
-    syncJSON({
+  content: [
+    {
       // i18nextの方言: {{name}}, $t(key), key_one / key_other, key_male
       format: "i18next",
       // 名前空間ごとのファイル構成: `useTranslation("about")` → about.json
-      source: ({ locale, key }) => `./public/locales/${locale}/${key}.json`,
-      location: "public/locales",
-    }),
+      content: ({ locale, key }) => `./public/locales/${locale}/${key}.json`,
+    },
   ],
 };
 
@@ -436,7 +434,7 @@ export default defineConfig({
 
 <Question title="言語ごとに単一の translation.json を使用している場合はどうなりますか？">
 
-`syncJSON` プラグインで `splitKeys: false` を設定してください。ファイル全体が1つの辞書として保持され、シンプルな `useTranslation()` が引き続きそれに対して解決されます。
+コンテンツルールに `splitKeys: false` を設定します。ファイル全体が 1 つの辞書のままになり、引数なしの `useTranslation()` も引き続きそこから解決されます。
 
 </Question>
 
@@ -448,7 +446,7 @@ export default defineConfig({
 
 <Question title="翻訳者は現在の作業フローを維持できますか？">
 
-はい。`locales/{lng}/{ns}.json` が信頼できる唯一の情報源として維持されます。`syncJSON` が i18next 構文で読み取り、CLI または CMS が更新したときに翻訳を書き戻します。
+はい。`locales/{lng}/{ns}.json` は引き続き信頼できる情報源です：コンテンツルールが i18next の方言で読み込み、CLI や CMS が更新したときに翻訳を書き戻します。
 
 </Question>
 

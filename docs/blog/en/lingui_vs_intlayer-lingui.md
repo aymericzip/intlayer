@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-19
 priority: 8
 title: "Lingui vs @intlayer/lingui: Same Macros, Different Runtime"
 description: "A React app keeps its Lingui macros, served through the @intlayer/lingui adapter. Component size, hydration, leakage and per-page JavaScript measured."
@@ -43,7 +43,7 @@ Lingui is a compiler plus a runtime. Macros in your source are extracted to a `.
 `@intlayer/lingui` keeps the macros and the API and replaces the catalog lookup:
 
 1. **Import aliasing.** The `lingui()` plugin from `@intlayer/lingui/plugin` wraps `vite-intlayer` and adds `resolve.alias` entries so that `@lingui/core` and `@lingui/react` resolve to `@intlayer/lingui`. Your imports do not change.
-2. **Catalogs as source of truth.** The `syncJSON` plugin (or `syncPO` for `.po` files) reads your existing catalogs and turns them into Intlayer dictionaries, writing translations back when the CLI or the CMS updates them. With `splitKeys: "key-prefix"`, a flat catalog of dotted ids (`footer.github`, `hero.title`) becomes one small dictionary per prefix instead of one 244 KB file.
+2. **Catalogs as source of truth.** A content rule reads your existing catalogs and turns them into Intlayer dictionaries, writing translations back when the CLI or the CMS updates them. With `splitKeys: "key-prefix"`, a flat catalog of dotted ids (`footer.github`, `hero.title`) becomes one small dictionary per prefix instead of one 244 KB file.
 3. **Call-site binding.** The Intlayer optimize pass collects the ids passed to `_`, `t` and `<Trans>` in each file, and hands the matching dictionaries to the component. `<Trans id="hero.title">` binds on its own; `useLingui()` binds to every prefix used in the file. Ids with no dot (hashed ids, `mockBanner`) fall back to Lingui's single `messages` dictionary.
 
 ```tsx fileName="src/components/Hero.tsx"
@@ -97,7 +97,7 @@ The component no longer reaches the global instance and the catalog behind it. I
 | `i18n.activate(locale)`                                   | ✅ Kept                                                                                                        |
 | `i18n.load(locale, messages)` / `loadAndActivate()`       | ⚠️ Accepted as a **runtime fallback**. Compiled dictionaries win; a dev warning suggests removing the import   |
 | `setupI18n({ messages, missing })`                        | ⚠️ `messages` are merged as a runtime fallback; `missing` is ignored                                           |
-| `lingui extract` / `lingui compile`                       | ✅ Still your workflow. Point `syncPO` / `syncJSON` at the extracted catalogs                                  |
+| `lingui extract` / `lingui compile`                       | ✅ Still your workflow. Point a content rule at the extracted catalogs                                         |
 | `defaultComponent` on `I18nProvider`                      | ⚠️ Stored in context, not applied when rendering                                                               |
 | Next.js                                                   | ❌ The plugin wraps `vite-intlayer`. Vite, TanStack Start and React Router only                                |
 
@@ -164,7 +164,7 @@ Two things determine those columns: **what a component is bound to**, and **what
 
 ```bash
 .
-├── intlayer.config.ts                   # syncJSON({ splitKeys: "key-prefix" })
+├── intlayer.config.ts                   # content: { format: "lingui", splitKeys: "key-prefix" }
 ├── .intlayer/                           # generated: one dictionary per id prefix, per locale
 └── src
     ├── locales
@@ -197,7 +197,7 @@ yarn dlx intlayer init --interactive
 bunx intlayer init --interactive
 ```
 
-The command detects Lingui, reads `lingui.config.ts` to pick `syncPO` (`.po` catalogs) or `syncJSON` (JSON catalogs), installs `intlayer`, `react-intlayer`, `@intlayer/lingui` and the matching sync plugin, and swaps `@lingui/vite-plugin` for the adapter plugin in `vite.config.ts` if you use it. Keep `@lingui/core`, `@lingui/react` and your macro plugin installed: the macros still compile, and the adapter uses Lingui's types.
+The command detects Lingui, reads `lingui.config.ts` to point a content rule at your `.po` or JSON catalogs, installs `intlayer`, `react-intlayer` and `@intlayer/lingui`, and swaps `@lingui/vite-plugin` for the adapter plugin in `vite.config.ts` if you use it. Keep `@lingui/core`, `@lingui/react` and your macro plugin installed: the macros still compile, and the adapter uses Lingui's types.
 
 </Step>
 <Step number={2} title="Point Intlayer at your catalogs">
@@ -206,7 +206,6 @@ For JSON catalogs (`format: "minimal"` in `lingui.config.ts`):
 
 ```ts fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 
 const config: IntlayerConfig = {
   internationalization: {
@@ -217,22 +216,22 @@ const config: IntlayerConfig = {
     importMode: "dynamic",
     format: "icu",
   },
-  plugins: [
-    syncJSON({
-      format: "icu",
-      source: ({ locale, key }) => `./src/locales/${locale}/${key}.json`,
+  content: [
+    {
+      format: "lingui",
+      content: ({ locale, key }) => `./src/locales/${locale}/${key}.json`,
       // Group dotted ids by their first segment: `footer.github` → dictionary `footer`
       splitKeys: "key-prefix",
-    }),
+    },
   ],
 };
 
 export default config;
 ```
 
-For `.po` catalogs, replace `syncJSON` with `syncPO` from `@intlayer/sync-po-plugin` and the same `source` pattern with a `.po` extension. See the [Sync PO plugin doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/plugins/sync-po.md).
+For `.po` catalogs, use the same `content` pattern with a `.po` extension. See the [Content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md).
 
-- [Sync PO plugin doc](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/plugins/sync-po.md)
+- [Content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md)
 
 `splitKeys: "key-prefix"` is what makes the component-size column drop. The catalog file keeps its flat shape; the split only exists in the generated dictionaries, and write-back re-joins the ids.
 

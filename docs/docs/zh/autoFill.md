@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-10-08
+updatedAt: 2026-12-19
 priority: 8
 title: "Auto Fill：自动翻译缺失的内容"
 description: "使用 Intlayer 的 auto fill 从源语言生成缺失的翻译，并写入正确的内容文件。"
@@ -17,6 +17,9 @@ slugs:
   - concept
   - auto-fill
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "用内容规则的 `fill` 替代 `dictionary.fill`。消息文件（next-intl、i18next…）也会被填充"
   - version: 6.0.0
     date: 2025-09-20
     changes: "添加全局配置"
@@ -41,17 +44,17 @@ author: aymericzip
 - **Review**: 自动为每个区域设置填充**所有**内容，并为特定文件或指定的另一个文件生成。
 
 fill 命令将处理您的所有区域内容声明文件。也就是说，它不会处理来自 CMS 的远程内容。CMS 包含其自己的翻译管理。
-如果您使用插件，如 `@intlayer/sync-json-plugin`，Intlayer 将把 JSON 文件转换为区域内容声明文件。也就是说，它们将由 `fill` 命令处理。
+通过[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)读取的消息文件（next-intl、i18next、vue-i18n、react-intl、Lingui…）也会按各自格式被填充。
 
 新生成的文件包含一个 `filled` 指令作为字典元数据。此指令将由 Intlayer 用来判断文件是否已自动填充，以及如果存在则跳过此文件不再进行翻译。
 
 Intlayer 还将考虑以下自动填充指令：
 
 - 来自您的 `.content.{ts|js|json}` → `fill` 指令
-- 来自您的配置文件 `.intlayer.config.ts` → `dictionary.fill` 指令
+- 来自配置文件 `intlayer.config.ts` → 该文件所属内容规则的 `fill`
 - 否则将默认设置为 `true`
 
-对于按区域设置的内容声明文件，`true` 指令将被替换为 `./{{fileName}}.fill.content.json`。这是因为按区域设置的内容声明文件无法接收额外的本地化内容。因此它将生成一个新文件，以不覆盖现有文件。
+对于按 locale 拆分的内容声明文件，其他每个 locale 都写在它旁边：`example.en.content.ts` 会生成 `example.fr.content.json`、`example.es.content.json`…
 
 ## 默认行为
 
@@ -82,18 +85,17 @@ Intlayer 还将考虑以下自动填充指令：
 
 ```ts fileName="intlayer.config.ts"
 const config: IntlayerConfig = {
-  content: {
-    internationalization: {
-      locales: [Locales.ENGLISH, Locales.FRENCH, Locales.POLISH],
-      defaultLocale: Locales.ENGLISH,
-      requiredLocales: [Locales.ENGLISH], // 建议设置以避免在 t 函数中出现"Property 'pl' is missing in type '{ en: string; xxx }"错误
-    },
+  internationalization: {
+    locales: [Locales.ENGLISH, Locales.FRENCH, Locales.POLISH],
+    defaultLocale: Locales.ENGLISH,
+    requiredLocales: [Locales.ENGLISH], // 建议设置以避免在 t 函数中出现"Property 'pl' is missing in type '{ en: string; xxx }"错误
   },
-  dictionary: {
+  content: {
+    content: "**/*.content.*",
     fill: {
       en: true, // 为英文填充并编辑当前文件
       fr: "./translations/fr.json", // 为法文创建单独的文件
-      es: false, // 禁用西班牙文的填充
+      pl: false, // 禁用波兰语的 fill
     },
   },
 };
@@ -159,7 +161,7 @@ Intlayer 将自动在 `src/components/example/example.content.json` 生成派生
 
 ## 全局配置
 
-您可以在 `intlayer.config.ts` 文件中配置全局自动填充配置。
+在 `intlayer.config.ts` 中用[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)的 `fill` 字段设置翻译的写入位置。`fill: true` 是默认值，`fill: false` 会禁用 fill。
 
 ```ts fileName="intlayer.config.ts"
 import { type IntlayerConfig, Locales } from "intlayer";
@@ -170,26 +172,33 @@ const config: IntlayerConfig = {
     defaultLocale: Locales.ENGLISH,
     requiredLocales: [Locales.ENGLISH, Locales.FRENCH],
   },
-  dictionary: {
-    // 为所有字典自动生成缺失的翻译
-    fill: "./{{fileName}}Filled.content.ts",
-    //
-    // fill: "/messages/{{locale}}/{{key}}/{{fileName}}.content.json",
-    //
-    // fill: true, // 为所有字典自动生成缺失的翻译，如使用 "./{{fileName}}.content.json"
-    //
-    // fill: {
-    //   en: "./{{fileName}}.en.content.json",
-    //   fr: "./{{fileName}}.fr.content.json",
-    //   es: "./{{fileName}}.es.content.json",
-    // },
-  },
+  content: [
+    {
+      // 所有 .content 文件：翻译写入另一个文件
+      content: "**/*.content.*",
+      fill: ({ fileName }) => `./${fileName}Filled.content.ts`,
+    },
+    {
+      // 某个库的消息文件：每个 locale 一个文件
+      format: "i18next",
+      content: ({ locale, key }) => `/locales/${locale}/${key}.json`,
+    },
+    {
+      // 只读来源，翻译放在另一个文件夹
+      content: ({ key }) => `/vendor/en/${key}.json`,
+      readOnly: true,
+      fill: {
+        fr: ({ key }) => `/locales/fr/${key}.json`,
+        es: false, // 不要西班牙语
+      },
+    },
+  ],
 };
 
 export default config;
 ```
 
-您仍然可以使用内容文件中的 `fill` 字段按字典进行微调。Intlayer 将首先考虑每个字典的配置，然后回退到全局配置。
+翻译按以下顺序写入：内容文件的 `fill`、其规则的 `fill`、规则依赖 `{{locale}}` 时的 `content`，否则写入同一文件。
 
 ## 自动填充文件格式
 

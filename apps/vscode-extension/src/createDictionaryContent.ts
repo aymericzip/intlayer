@@ -19,7 +19,6 @@ import {
   window,
   workspace,
 } from 'vscode';
-import { invalidateConfigurationCaches } from './utils/cacheInvalidation';
 import { findProjectRoot } from './utils/findProjectRoot';
 import { getConfigurationOptions } from './utils/getConfiguration';
 
@@ -75,31 +74,29 @@ export const generateDictionaryContent = async (format: ContentFileFormat) => {
   const configOptions = await getConfigurationOptions(projectDir);
   const configuration = getConfiguration(configOptions);
 
-  const { output } = configuration.compiler;
-
-  if (!output) {
-    // The user is asked to edit the configuration before retrying
-    invalidateConfigurationCaches();
-
-    await window.showErrorMessage(
-      `No output configuration found. Add a 'compiler.output' in your configuration, then retry.`
-    );
-
-    return;
-  }
-
   // Grab the entire file text to parse for an exported component name
   const fileText = editor.document.getText();
 
   // Derive base name (without extension) from something like 'MyComponent.tsx' => 'MyComponent'
   //    or from 'index.jsx' => 'index'
-  const { dictionaryKey, absolutePath: rawAbsolutePath } =
-    await extractDictionaryInfo(
-      editor.document.uri.fsPath,
-      fileText,
-      configuration,
-      format
+  const {
+    dictionaryKey,
+    absolutePath: rawAbsolutePath,
+    isCatalog,
+  } = await extractDictionaryInfo(
+    editor.document.uri.fsPath,
+    fileText,
+    configuration,
+    format
+  );
+
+  if (isCatalog) {
+    await window.showErrorMessage(
+      `The content of this component is declared in ${relative(configuration.system.baseDir, rawAbsolutePath)}, under "${dictionaryKey}": the \`content\` rules of your configuration set it.`
     );
+
+    return;
+  }
 
   let absolutePath = rawAbsolutePath;
   const currentExtension = extname(rawAbsolutePath);

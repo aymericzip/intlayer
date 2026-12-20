@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Intlayer 配置（intlayer.config.ts）"
 description: 了解如何为您的应用程序配置 Intlayer。了解可用于根据您的需求自定义 Intlayer 的各种设置和选项。
@@ -15,6 +15,12 @@ slugs:
   - concept
   - configuration
 history:
+  - version: 10.0.0
+    date: 2026-12-20
+    changes: "`build.excludedPath` 默认排除 `out` 及其他 build 输出，按 `.gitignore` 的方式解析名称，并且同样适用于提取"
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "用内容规则取代 `content.contentDir`、`content.fileExtensions`、`compiler.output`、`compiler.noMetadata`、`compiler.dictionaryKeyPrefix`、`dictionary.fill` 和 sync 插件。`codeDir`、`excludedPath`、`watch` 和 `formatCommand` 移到 `build`"
   - version: 10.0.0
     date: 2026-12-19
     changes: "`editor` 拆分为 `auth`、`editor`、`cms` 和 `liveSync`：凭据和 `applicationURL` 移至 `auth`，`cmsURL` 和 `backendURL` 移至 `cms`，`liveSync*` 字段移至 `liveSync`，`editorURL` 改为 `editor.url`。运行 `npx intlayer config migrate` 以更新配置文件"
@@ -157,10 +163,9 @@ Intlayer 接受 JSON、JS、MJS 和 TS 配置文件格式：
 
 ## 配置文件示例
 
-````typescript fileName="intlayer.config.ts" codeFormat="typescript"
+```typescript fileName="intlayer.config.ts" codeFormat="typescript"
 import { Locales, type IntlayerConfig } from "intlayer";
 import { nextjsRewrite } from "intlayer/routing";
-import { syncJSON } from "@intlayer/sync-json-plugin";
 import { z } from "zod";
 
 /**
@@ -217,13 +222,6 @@ const config: IntlayerConfig = {
      * 默认值："static"
      */
     importMode: "static",
-
-    /**
-     * 使用 AI 自动填充缺失翻译的策略。
-     * 可以是布尔值或用于保存填充内容的路径模式。
-     * 默认值：true
-     */
-    fill: true,
 
     /**
      * 字典文件的物理位置。
@@ -304,45 +302,23 @@ const config: IntlayerConfig = {
   },
 
   /**
-   * 用于发现和处理内容文件的设置。
+   * 内容所在位置：`.content` 文件、某个库的消息文件、
+   * 提取目标以及 AI 翻译的写入位置。
+   * 默认：项目中所有 `.content.*` 文件。
    */
-  content: {
-    /**
-     * 扫描字典的文件扩展名。
-     * 默认值：['.content.ts', '.content.js', '.content.json' 等]
-     */
-    fileExtensions: [".content.ts", ".content.js", ".content.json"],
-
-    /**
-     * .content 文件所在的目录。
-     * 默认值：["."]
-     */
-    contentDir: ["src"],
-
-    /**
-     * 源代码目录。
-     * 用于构建优化和代码转换。
-     * 默认值：["."]
-     */
-    codeDir: ["src"],
-
-    /**
-     * 扫描中排除的模式。
-     * 默认值：['node_modules', '.intlayer' 等]
-     */
-    excludedPath: ["node_modules"],
-
-    /**
-     * 是否在开发过程中监控更改并重新生成字典。
-     * 默认值：开发模式下为 true
-     */
-    watch: true,
-
-    /**
-     * 格式化新创建 / 更新的 .content 文件的命令。
-     */
-    formatCommand: 'npx prettier --write "{{file}}"',
-  },
+  content: [
+    {
+      // 组件提取出的内容放在组件旁边
+      code: "src/**/*.tsx",
+      content: ({ fileName }) => `./${fileName}.content.ts`,
+    },
+    {
+      // 现有库的消息文件
+      format: "next-intl",
+      content: ({ locale }) => `/messages/${locale}.json`,
+      key: "common",
+    },
+  ],
 
   /**
    * 将项目连接到 Intlayer 平台的凭据。
@@ -486,6 +462,29 @@ const config: IntlayerConfig = {
     mode: "auto",
 
     /**
+     * 源代码目录。
+     * 用于构建优化和代码转换。
+     * 默认值：["."]
+     */
+    codeDir: ["src"],
+
+    /**
+     * 从内容搜索和代码扫描中排除的模式。
+     */
+    excludedPath: ["**/node_modules/**"],
+
+    /**
+     * 是否在开发过程中监控更改并重新生成字典。
+     * 默认值：开发模式下为 true
+     */
+    watch: true,
+
+    /**
+     * 用于格式化 Intlayer 写入的内容文件的命令。
+     */
+    formatCommand: 'npx prettier --write "{{file}}"',
+
+    /**
      * 是否通过删除未使用的字典来优化应用程序包。
      * 默认值：生产环境中为 true
      */
@@ -617,46 +616,6 @@ const config: IntlayerConfig = {
     enabled: true,
 
     /**
-     * 确定输出文件路径。替换 `outputDir`。
-     *
-     * - 以 `./` 开头的路径相对于组件目录解析。
-     * - 以 `/` 开头的路径相对于项目基础目录 (`baseDir`) 解析。
-     *
-     * - 路径中存在 `{{locale}}` 变量时，会启用按区域设置生成字典。
-     *
-     * 示例：
-     * ```ts
-     * {
-     *   // 在组件旁边生成多语言 .content.ts 文件
-     *   output: ({ fileName, extension }) => `./${fileName}${extension}`,
-     *
-     *   // output: './{{fileName}}{{extension}}', // 通过模板字符串等效
-     * }
-     * ```
-     *
-     * ```ts
-     * {
-     *   // 在项目基础目录中生成按区域设置的集中式 JSON
-     *   output: ({ key, locale }) => `/locales/${locale}/${key}.content.json`,
-     *
-     *   // output: '/locales/{{locale}}/{{key}}.content.json', // 通过模板字符串等效
-     * }
-     * ```
-     *
-     * 变量列表：
-     *   - `fileName`: 文件名。
-     *   - `key`: 内容键。
-     *   - `locale`: 内容区域设置。
-     *   - `extension`: 文件扩展名。
-     *   - `componentFileName`: 组件文件名。
-     *   - `componentExtension`: 组件文件扩展名。
-     *   - `format`: 字典格式。
-     *   - `componentFormat`: 组件字典格式。
-     *   - `componentDirPath`: 组件目录路径。
-     */
-    output: ({ locale, key }) => `compiler/${locale}/${key}.json`,
-
-    /**
      * 转换组件后是否保存它们。
      *
      * - 如果为 `true`，编译器将重写磁盘中的组件文件。因此转换将是永久性的，编译器将跳过下一次进程的转换。这样，编译器可以在转换应用后被移除。
@@ -664,16 +623,6 @@ const config: IntlayerConfig = {
      * - 如果为 `false`，编译器仅在构建输出中将 `useIntlayer()` 函数调用注入代码中，并保持基础代码库不变。转换将仅在内存中进行。
      */
     saveComponents: false,
-
-    /**
-     * 生成的文件中仅保留内容。适用于按区域设置的 i18next 格式或 ICU MessageFormat JSON 输出。
-     */
-    noMetadata: false,
-
-    /**
-     * 字典键前缀
-     */
-    dictionaryKeyPrefix: "", // 为提取的字典键添加可选前缀
   },
 
   /**
@@ -707,20 +656,10 @@ const config: IntlayerConfig = {
      */
     format: "icu",
   },
-
-  /**
-   * 插件配置。
-   */
-  plugins: [
-    syncJSON({
-      format: "icu",
-      source: ({ locale }) => `./messages/${locale}.json`,
-    }),
-  ],
 };
 
 export default config;
-````
+```
 
 ## 配置参考指南
 
@@ -995,16 +934,16 @@ export default config;
 
 ### 内容配置 (Content)
 
-有关应用程序中如何管理内容、目录名称、文件扩展名以及派生配置的设置。
+`content` 列出内容规则：你的 `.content` 文件和消息文件在哪里、编译器把提取的内容写到哪里，以及 AI 翻译写到哪里。未设置时，读取项目中所有 `.content.*` 文件。
 
-| 字段             | 说明                                                         | 类型       | 默认值                                                                                                                                                                                                                                        | 示例                                                                                                                                                                                                                                                   | 备注                                                                                                                 |
-| ---------------- | ------------------------------------------------------------ | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
-| `watch`          | 指示 Intlayer 是否应监控内容声明文件中的更改以重新生成字典。 | `boolean`  | `true`                                                                                                                                                                                                                                        |                                                                                                                                                                                                                                                        |                                                                                                                      |
-| `fileExtensions` | 编译字典期间扫描的文件扩展名。                               | `string[]` | `['.content.ts', '.content.js', '.content.cjs', '.content.mjs', '.content.json', '.content.json5', '.content.jsonc', '.content.tsx', '.content.jsx']`                                                                                         | `['.data.ts', '.data.js', '.data.json']`                                                                                                                                                                                                               | 可帮助避免自定义冲突。                                                                                               |
-| `contentDir`     | 内容定义文件 (`.content.*`) 所在目录的路径。                 | `string[]` | `['.']`                                                                                                                                                                                                                                       | `['src', '../../ui-library', require.resolve("@my-package/content"), '@my-package/content']`                                                                                                                                                           | 用于内容文件跟踪和字典重新生成。                                                                                     |
-| `codeDir`        | 代码所在的路径目录，相对于基础目录。                         | `string[]` | `['.']`                                                                                                                                                                                                                                       | `['src', '../../ui-library']`                                                                                                                                                                                                                          | • 用于跟踪代码文件转换（删除不必要的部分、优化）。<br/>• 与 `contentDir` 分离可提高性能。                            |
-| `excludedPath`   | 从内容搜索和代码扫描中排除的 glob 模式。                     | `string[]` | `['**/node_modules/**', '**/dist/**', '**/build/**', '**/.intlayer/**', '**/.next/**', '**/.nuxt/**', '**/.expo/**', '**/.vercel/**', '**/.turbo/**', '**/.tanstack/**', '**/.output/**', '**/.svelte-kit/**', '**/*.test.*', '**/*.spec.*']` | `['**/node_modules/**', '**/*.stories.*']`                                                                                                                                                                                                             | • 匹配的文件不会被读取为内容定义文件。<br/>• VS Code 扩展不会建议从这些文件中提取内容。<br/>• 设置后将替换默认列表。 |
-| `formatCommand`  | Intlayer 本地写入内容文件时对其进行格式化的命令。            | `string`   | `undefined`                                                                                                                                                                                                                                   | `'npx oxfmt "{{file}}"'` (oxfmt), `'vp fmt "{{file}}"'` (Vite+), `'npx prettier --write "{{file}}" --log-level silent'` (Prettier), `'npx biome format "{{file}}" --write --log-level none'` (Biome), `'npx eslint --fix "{{file}}" --quiet'` (ESLint) | • `{{file}}` 将被替换为文件路径。<br/>• 如果未定义，Intlayer 会尝试推断（测试 prettier, biome, eslint）。            |
+```ts
+content: [
+  { code: "src/**/*.tsx", content: ({ fileName }) => `./${fileName}.content.ts` },
+  { format: "next-intl" },
+],
+```
+
+所有字段、路径变量、格式和示例，参见[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)。
 
 ### 系统配置
 
@@ -1023,7 +962,7 @@ export default config;
 
 ### 字典配置 (Dictionary)
 
-控制字典操作的设置，包括自动填充行为和内容生成。
+控制字典操作和内容生成的设置。AI 翻译的写入位置由[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)的 `fill` 字段设置。
 
 这个字典配置有两个主要目的：
 
@@ -1034,33 +973,20 @@ export default config;
 
 - [内容文件文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md)
 
-| 字段                        | 说明                                                                                         | 类型                                                                                                            | 默认值       | 示例                                                                                        | 备注                                                                                                                                                                                                                                                                                                        |
-| --------------------------- | -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ------------ | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `fill`                      | 控制自动填充 (AI 翻译) 输出文件的生成方式。                                                  | `boolean` &#124; <br/> `FilePathPattern` &#124; <br/> `Partial<Record<Locale, boolean &#124; FilePathPattern>>` | `true`       | `{ en: '/locales/en/{{key}}.json', fr: ({ key }) => '/locales/fr/${key}.json', es: false }` | • `true`: 默认路径（与源文件相同）。<br/>• `false`: 禁用。<br/>• 模板字符串/函数启用按区域设置生成。<br/>• 按区域设置对象：每个区域设置对应其自己的模板；`false` 排除该区域设置。<br/>• 包含 `{{locale}}` 启用按区域设置生成。<br/>• 字典级别的 `fill` 始终优先于此全局设置。                               |
-| `description`               | 帮助编辑器和 CMS 理解字典的目的。也用作 AI 生成翻译的上下文。                                | `string`                                                                                                        | `undefined`  | `'User profile section'`                                                                    |                                                                                                                                                                                                                                                                                                             |
-| `locale`                    | 将字典转换为特定区域设置格式。每个声明的字段变为一个翻译节点。如果缺少，则字典被视为多语言。 | `LocalesValues`                                                                                                 | `undefined`  | `'en'`                                                                                      | 如果字典是针对特定区域设置而非包含多种翻译，请使用此项。                                                                                                                                                                                                                                                    |
-| `contentAutoTransformation` | 是否将内容字符串自动转换为类型化的节点（Markdown、HTML 或插入内容）。                        | `boolean` &#124; <br/> `{ markdown?: boolean; html?: boolean; insertion?: boolean }`                            | `false`      | `true`                                                                                      | • Markdown : `### Title` → `md('### Title')` 。<br/>• HTML : `<div>Title</div>` → `html('<div>Title</div>')` 。<br/>• 插入内容 : `Hello {{name}}` → `insert('Hello {{name}}')` 。                                                                                                                           |
-| `location`                  | 指出字典文件存储在哪里以及如何与 CMS 同步。                                                  | `'local'` &#124; <br/> `'remote'` &#124; <br/> `'hybrid'` &#124; <br/> `'plugin'` &#124; <br/> `string`         | `'local'`    | `'hybrid'`                                                                                  | • `'local'`: 仅本地管理。<br/>• `'remote'`: 仅远程管理 (CMS)。<br/>• `'hybrid'`: 本地和远程管理。<br/>• `'plugin'` 或自定义字符串：通过插件或自定义源管理。                                                                                                                                                 |
-| `importMode`                | 控制字典的导入方式。                                                                         | `'static'` &#124; <br/> `'dynamic'` &#124; <br/> `'fetch'`                                                      | `'static'`   | `'dynamic'`                                                                                 | • `'static'`: 静态导入。<br/>• `'dynamic'`: 通过 Suspense 动态导入。<br/>• `'fetch'`: 通过 Live Sync API 获取；失败后回退到 `'dynamic'`。<br/>• 需要 `@intlayer/babel` 和 `@intlayer/swc` 插件。<br/>• 键必须静态声明。<br/>• 如果 `optimize` 关闭则忽略。<br/>• 不影响 `getIntlayer`, `getDictionary` 等。 |
-| `format`                    | 项目中所有字典的默认消息格式。                                                               | `'intlayer'` &#124; <br/> `'icu'` &#124; <br/> `'i18next'` &#124; <br/> `'vue-i18n'` &#124; <br/> `'po'`        | `'intlayer'` | `'icu'`                                                                                     | • `'intlayer'`: 原生 intlayer 格式。<br/>• `'icu'`: ICU 消息格式。<br/>• `'i18next'`: i18next 格式。<br/>• `'vue-i18n'`: Vue I18n 格式。<br/>• `'po'`: GNU Gettext PO 格式。                                                                                                                                |
-| `priority`                  | 字典优先级。在解决字典之间的冲突时，较高的值比较低的值具有优先级。                           | `number`                                                                                                        | `undefined`  | `1`                                                                                         |                                                                                                                                                                                                                                                                                                             |
-| `live`                      | 已弃用 - 请使用 `importMode: 'fetch'`。曾指示是否应通过 Live Sync API 动态获取字典内容。     | `boolean`                                                                                                       | `undefined`  |                                                                                             | 在 v8.0.0 中重命名为 `importMode: 'fetch'`。                                                                                                                                                                                                                                                                |
-| `schema`                    | 由 Intlayer 自动生成，用于 JSON 架构验证。                                                   | `'https://intlayer.org/schema.json'`                                                                            | 自动生成     |                                                                                             | 请勿手动编辑。                                                                                                                                                                                                                                                                                              |
-| `title`                     | 帮助在编辑器和 CMS 中识别字典。                                                              | `string`                                                                                                        | `undefined`  | `'User Profile'`                                                                            |                                                                                                                                                                                                                                                                                                             |
-| `tags`                      | 对字典进行分类并为编辑器和 AI 提供上下文或指令。                                             | `string[]`                                                                                                      | `undefined`  | `['user', 'profile']`                                                                       |                                                                                                                                                                                                                                                                                                             |
-| `version`                   | 远程字典版本；帮助跟踪当前正在使用的版本。                                                   | `string`                                                                                                        | `undefined`  | `'1.0.0'`                                                                                   | • 在 CMS 中管理。<br/>• 请勿本地编辑。                                                                                                                                                                                                                                                                      |
-
-**`fill` 示例**:
-
-```ts
-dictionary: {
-  fill: {
-    en: "/locales/en/{{key}}.content.json",
-    fr: ({ key }) => `/locales/fr/${key}.content.json`,
-    es: false,
-  },
-};
-```
+| 字段                        | 说明                                                                                         | 类型                                                                                                     | 默认值       | 示例                     | 备注                                                                                                                                                                                                                                                                                                        |
+| --------------------------- | -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ------------ | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `description`               | 帮助编辑器和 CMS 理解字典的目的。也用作 AI 生成翻译的上下文。                                | `string`                                                                                                 | `undefined`  | `'User profile section'` |                                                                                                                                                                                                                                                                                                             |
+| `locale`                    | 将字典转换为特定区域设置格式。每个声明的字段变为一个翻译节点。如果缺少，则字典被视为多语言。 | `LocalesValues`                                                                                          | `undefined`  | `'en'`                   | 如果字典是针对特定区域设置而非包含多种翻译，请使用此项。                                                                                                                                                                                                                                                    |
+| `contentAutoTransformation` | 是否将内容字符串自动转换为类型化的节点（Markdown、HTML 或插入内容）。                        | `boolean` &#124; <br/> `{ markdown?: boolean; html?: boolean; insertion?: boolean }`                     | `false`      | `true`                   | • Markdown : `### Title` → `md('### Title')` 。<br/>• HTML : `<div>Title</div>` → `html('<div>Title</div>')` 。<br/>• 插入内容 : `Hello {{name}}` → `insert('Hello {{name}}')` 。                                                                                                                           |
+| `location`                  | 指出字典文件存储在哪里以及如何与 CMS 同步。                                                  | `'local'` &#124; <br/> `'remote'` &#124; <br/> `'hybrid'` &#124; <br/> `'plugin'` &#124; <br/> `string`  | `'hybrid'`   | `'local'`                | • `'local'`: 仅本地管理。<br/>• `'remote'`: 仅远程管理 (CMS)。<br/>• `'hybrid'`: 本地和远程管理。<br/>• `'plugin'` 或自定义字符串：通过插件或自定义源管理。                                                                                                                                                 |
+| `importMode`                | 控制字典的导入方式。                                                                         | `'static'` &#124; <br/> `'dynamic'` &#124; <br/> `'fetch'`                                               | `'static'`   | `'dynamic'`              | • `'static'`: 静态导入。<br/>• `'dynamic'`: 通过 Suspense 动态导入。<br/>• `'fetch'`: 通过 Live Sync API 获取；失败后回退到 `'dynamic'`。<br/>• 需要 `@intlayer/babel` 和 `@intlayer/swc` 插件。<br/>• 键必须静态声明。<br/>• 如果 `optimize` 关闭则忽略。<br/>• 不影响 `getIntlayer`, `getDictionary` 等。 |
+| `format`                    | 项目中所有字典的默认消息格式。                                                               | `'intlayer'` &#124; <br/> `'icu'` &#124; <br/> `'i18next'` &#124; <br/> `'vue-i18n'` &#124; <br/> `'po'` | `'intlayer'` | `'icu'`                  | • `'intlayer'`: 原生 intlayer 格式。<br/>• `'icu'`: ICU 消息格式。<br/>• `'i18next'`: i18next 格式。<br/>• `'vue-i18n'`: Vue I18n 格式。<br/>• `'po'`: GNU Gettext PO 格式。                                                                                                                                |
+| `priority`                  | 字典优先级。在解决字典之间的冲突时，较高的值比较低的值具有优先级。                           | `number`                                                                                                 | `undefined`  | `1`                      |                                                                                                                                                                                                                                                                                                             |
+| `live`                      | 已弃用 - 请使用 `importMode: 'fetch'`。曾指示是否应通过 Live Sync API 动态获取字典内容。     | `boolean`                                                                                                | `undefined`  |                          | 在 v8.0.0 中重命名为 `importMode: 'fetch'`。                                                                                                                                                                                                                                                                |
+| `schema`                    | 由 Intlayer 自动生成，用于 JSON 架构验证。                                                   | `'https://intlayer.org/schema.json'`                                                                     | 自动生成     |                          | 请勿手动编辑。                                                                                                                                                                                                                                                                                              |
+| `title`                     | 帮助在编辑器和 CMS 中识别字典。                                                              | `string`                                                                                                 | `undefined`  | `'User Profile'`         |                                                                                                                                                                                                                                                                                                             |
+| `tags`                      | 对字典进行分类并为编辑器和 AI 提供上下文或指令。                                             | `string[]`                                                                                               | `undefined`  | `['user', 'profile']`    |                                                                                                                                                                                                                                                                                                             |
+| `version`                   | 远程字典版本；帮助跟踪当前正在使用的版本。                                                   | `string`                                                                                                 | `undefined`  | `'1.0.0'`                | • 在 CMS 中管理。<br/>• 请勿本地编辑。                                                                                                                                                                                                                                                                      |
 
 ### 日志记录器配置 (Log)
 
@@ -1120,33 +1046,34 @@ Intlayer 支持多个 AI 提供商，以提供最大的灵活性。当前支持�
 
 > 在优化期间，Intlayer 将替换字典调用以优化分块 (chunking)，使生成的包仅导入实际使用的字典。
 
-| 字段                  | 说明                                                           | 类型                             | 默认值                                                                                                                                                                            | 示例                                                                          | 备注                                                                                                                                                                                                                                                                                                                            |
-| --------------------- | -------------------------------------------------------------- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `mode`                | 控制构建模式。                                                 | `'auto'` &#124; <br/> `'manual'` | `'auto'`                                                                                                                                                                          | `'manual'`                                                                    | • `'auto'`: 构建在应用程序构建期间自动启动。<br/>• `'manual'`: 仅通过显式构建命令触发。<br/>• 可用于防止字典构建（例如避免在 Node.js 环境中运行）。                                                                                                                                                                             |
-| `optimize`            | 控制是否应执行构建优化。                                       | `boolean`                        | `undefined`                                                                                                                                                                       | `process.env.NODE_ENV === 'production'`                                       | • 如果未定义，则在框架构建 (Vite/Next.js) 期间启动优化。<br/>• `true` 在开发模式下也会强制执行优化。<br/>• `false` 将其禁用。<br/>• 如果启用，则会替换字典调用以优化分块。<br/>• 需要 `@intlayer/babel` 和 `@intlayer/swc` 插件。                                                                                               |
-| `minify`              | 压缩字典以减小包体大小。                                       | `boolean`                        | `false`                                                                                                                                                                           |                                                                               | • 指定是否应最小化包内容。<br/>• 默认值：生产环境中为 `true`。<br/>• 如果禁用了 `optimize`，该选项将被忽略。<br/>• 如果 `editor.enabled` 为 true，该选项将被忽略。                                                                                                                                                              |
-| `purge`               | 清除字典中未使用的键。                                         | `boolean`                        | `false`                                                                                                                                                                           |                                                                               | • 指定是否应清理包内容。<br/>• 默认值：生产环境中为 `true`。<br/>• 如果禁用了 `optimize`，该选项将被忽略。                                                                                                                                                                                                                      |
-| `checkTypes`          | 指示构建是否应检查 TypeScript 类型并记录错误。                 | `boolean`                        | `false`                                                                                                                                                                           |                                                                               | 可能会减慢构建过程。                                                                                                                                                                                                                                                                                                            |
-| `chunkGrouping`       | 是否按使用它们的代码分割边界对各语言的字典分块进行分组。       | `boolean`                        | `true`                                                                                                                                                                            |                                                                               | • 不分组时，由众多组件构成的页面会为每个字典发出一次请求。<br/>• 从多个边界访问的字典会移入共享分块，因此任何页面都不会携带其他页面的内容。<br/>• 仅适用于使用 `importMode: 'dynamic'` 的字典。<br/>• 仅适用于客户端构建，且仅在打包时生效（开发模式除外）。                                                                    |
-| `dictionariesPreload` | 字典是否应与使用它的分块一起加载，而不是等该分块渲染后再获取。 | `boolean`                        | `true`                                                                                                                                                                            |                                                                               | • 生成的入口点在顶层等待浏览语言，因此懒加载路由在其内容就绪前不会被视为已加载。<br/>• 读取将同步渲染而不是挂起，因此导航时不再闪烁加载状态。<br/>• 仅等待已解析的语言，因此页面只会下载它所呈现的语言。<br/>• 仅适用于客户端构建中使用 `importMode: 'dynamic'` 的字典。<br/>• 需要支持顶层 await 的打包工具（Vite、esbuild）。 |
-| `outputFormat`        | 控制字典的输出格式。                                           | `('esm' &#124; 'cjs')[]`         | `['esm', 'cjs']`                                                                                                                                                                  | `['cjs']`                                                                     |                                                                                                                                                                                                                                                                                                                                 |
-| `traversePattern`     | 优化期间指定要扫描的文件的模式。                               | `string[]`                       | `['**/*.{tsx,ts,js,mjs,cjs,jsx,vue,svelte,svte}', '!**/node_modules/**', '!**/dist/**', '!**/.intlayer/**', '!**/*.config.*', '!**/*.test.*', '!**/*.spec.*', '!**/*.stories.*']` | `['src/**/*.{ts,tsx}', '../ui-library/**/*.{ts,tsx}', '!**/node_modules/**']` | • 通过将优化限制在相关文件来提高构建性能。<br/>• 如果 `optimize` 关闭则忽略。<br/>• 使用 glob 模式。                                                                                                                                                                                                                            |
+| 字段                  | 说明                                                           | 类型                             | 默认值                                                                                                                                                                                                                       | 示例                                                                                                                                                                                                                                                   | 备注                                                                                                                                                                                                                                                                                                                                            |
+| --------------------- | -------------------------------------------------------------- | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `mode`                | 控制构建模式。                                                 | `'auto'` &#124; <br/> `'manual'` | `'auto'`                                                                                                                                                                                                                     | `'manual'`                                                                                                                                                                                                                                             | • `'auto'`: 构建在应用程序构建期间自动启动。<br/>• `'manual'`: 仅通过显式构建命令触发。<br/>• 可用于防止字典构建（例如避免在 Node.js 环境中运行）。                                                                                                                                                                                             |
+| `optimize`            | 控制是否应执行构建优化。                                       | `boolean`                        | `undefined`                                                                                                                                                                                                                  | `process.env.NODE_ENV === 'production'`                                                                                                                                                                                                                | • 如果未定义，则在框架构建 (Vite/Next.js) 期间启动优化。<br/>• `true` 在开发模式下也会强制执行优化。<br/>• `false` 将其禁用。<br/>• 如果启用，则会替换字典调用以优化分块。<br/>• 需要 `@intlayer/babel` 和 `@intlayer/swc` 插件。                                                                                                               |
+| `minify`              | 压缩字典以减小包体大小。                                       | `boolean`                        | `false`                                                                                                                                                                                                                      |                                                                                                                                                                                                                                                        | • 指定是否应最小化包内容。<br/>• 默认值：生产环境中为 `true`。<br/>• 如果禁用了 `optimize`，该选项将被忽略。<br/>• 如果 `editor.enabled` 为 true，该选项将被忽略。                                                                                                                                                                              |
+| `purge`               | 清除字典中未使用的键。                                         | `boolean`                        | `false`                                                                                                                                                                                                                      |                                                                                                                                                                                                                                                        | • 指定是否应清理包内容。<br/>• 默认值：生产环境中为 `true`。<br/>• 如果禁用了 `optimize`，该选项将被忽略。                                                                                                                                                                                                                                      |
+| `checkTypes`          | 指示构建是否应检查 TypeScript 类型并记录错误。                 | `boolean`                        | `false`                                                                                                                                                                                                                      |                                                                                                                                                                                                                                                        | 可能会减慢构建过程。                                                                                                                                                                                                                                                                                                                            |
+| `chunkGrouping`       | 是否按使用它们的代码分割边界对各语言的字典分块进行分组。       | `boolean`                        | `true`                                                                                                                                                                                                                       |                                                                                                                                                                                                                                                        | • 不分组时，由众多组件构成的页面会为每个字典发出一次请求。<br/>• 从多个边界访问的字典会移入共享分块，因此任何页面都不会携带其他页面的内容。<br/>• 仅适用于使用 `importMode: 'dynamic'` 的字典。<br/>• 仅适用于客户端构建，且仅在打包时生效（开发模式除外）。                                                                                    |
+| `dictionariesPreload` | 字典是否应与使用它的分块一起加载，而不是等该分块渲染后再获取。 | `boolean`                        | `true`                                                                                                                                                                                                                       |                                                                                                                                                                                                                                                        | • 生成的入口点在顶层等待浏览语言，因此懒加载路由在其内容就绪前不会被视为已加载。<br/>• 读取将同步渲染而不是挂起，因此导航时不再闪烁加载状态。<br/>• 仅等待已解析的语言，因此页面只会下载它所呈现的语言。<br/>• 仅适用于客户端构建中使用 `importMode: 'dynamic'` 的字典。<br/>• 需要支持顶层 await 的打包工具（Vite、esbuild）。                 |
+| `outputFormat`        | 控制字典的输出格式。                                           | `('esm' &#124; 'cjs')[]`         | `['esm', 'cjs']`                                                                                                                                                                                                             | `['cjs']`                                                                                                                                                                                                                                              |                                                                                                                                                                                                                                                                                                                                                 |
+| `traversePattern`     | 优化期间指定要扫描的文件的模式。                               | `string[]`                       | `['**/*.{tsx,ts,js,mjs,cjs,jsx,vue,svelte,svte}', '!**/node_modules/**', '!**/dist/**', '!**/.intlayer/**', '!**/*.config.*', '!**/*.test.*', '!**/*.spec.*', '!**/*.stories.*']`                                            | `['src/**/*.{ts,tsx}', '../ui-library/**/*.{ts,tsx}', '!**/node_modules/**']`                                                                                                                                                                          | • 通过将优化限制在相关文件来提高构建性能。<br/>• 如果 `optimize` 关闭则忽略。<br/>• 使用 glob 模式。                                                                                                                                                                                                                                            |
+| `codeDir`             | 代码所在的路径目录，相对于基础目录。                           | `string[]`                       | `['.']`                                                                                                                                                                                                                      | `['src', '../../ui-library']`                                                                                                                                                                                                                          | • 用于监听需要转换的代码文件（prune、optimize）。<br/>• 不用于选择要提取的组件：参见内容规则的 `code`。                                                                                                                                                                                                                                         |
+| `excludedPath`        | 从内容搜索和代码扫描中排除的 glob 模式。                       | `string[]`                       | `['**/node_modules/**', '**/dist/**', '**/build/**', '**/out/**', '**/.intlayer/**', '**/.next/**', '**/.nuxt/**', '**/.output/**', '**/.svelte-kit/**', '**/.angular/**', '**/.astro/**', …, '**/*.test.*', '**/*.spec.*']` | `['**/node_modules/**', '**/*.stories.*']`                                                                                                                                                                                                             | • 匹配到的文件不会被当作内容读取，编译器、`intlayer extract` 和 VS Code 扩展也不会从中提取内容。<br/>• 与 `.gitignore` 一样，名称（`generated`）或 `**/generated/**` 适用于任意层级，路径（`src/legacy/**`）则从项目根目录开始匹配。<br/>• 内容规则或 `codeDir` 指定的文件夹即使位于被排除的文件夹内，也会被读取。<br/>• 设置后会替换默认列表。 |
+| `watch`               | 指示 Intlayer 是否应监控内容声明文件中的更改以重新生成字典。   | `boolean`                        | `true`                                                                                                                                                                                                                       |                                                                                                                                                                                                                                                        |                                                                                                                                                                                                                                                                                                                                                 |
+| `formatCommand`       | Intlayer 本地写入内容文件时对其进行格式化的命令。              | `string`                         | `undefined`                                                                                                                                                                                                                  | `'npx oxfmt "{{file}}"'` (oxfmt), `'vp fmt "{{file}}"'` (Vite+), `'npx prettier --write "{{file}}" --log-level silent'` (Prettier), `'npx biome format "{{file}}" --write --log-level none'` (Biome), `'npx eslint --fix "{{file}}" --quiet'` (ESLint) | • `{{file}}` 将被替换为文件路径。<br/>• 如果未定义，Intlayer 会尝试推断（测试 prettier, biome, eslint）。                                                                                                                                                                                                                                       |
 
 ### 编译器配置 (Compiler)
 
 控制 Intlayer 编译器的设置，该编译器直接从组件中收集字典。
+提取内容的写入位置由[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)（`code` 和 `content`）设置，字典键由其 `key` 字段设置。
 
-| 字段                    | 说明                                                                                                                                                                                                                                                                          | 类型                                                                                                            | 默认值      | 示例                                                                                                                                                     | 备注                                                                                                                                                    |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `enabled`               | 指示编译器是否应处于活动状态以收集字典。                                                                                                                                                                                                                                      | `boolean` &#124; <br/> `'build-only'`                                                                           | `true`      | `'build-only'`                                                                                                                                           | `'build-only'` 在开发过程中跳过编译器以实现更快构建；仅在构建命令期间运行。                                                                             |
-| `dictionaryKeyPrefix`   | 收集的字典键的前缀。                                                                                                                                                                                                                                                          | `string`                                                                                                        | `''`        | `'my-prefix-'`                                                                                                                                           | 加在生成的键（基于文件名）之前以避免冲突。                                                                                                              |
-| `saveComponents`        | 转换组件后是否应将其保存。                                                                                                                                                                                                                                                    | `boolean`                                                                                                       | `false`     |                                                                                                                                                          | • 如果为 `true`，原始文件将被转换后的版本覆盖。<br/>• 允许运行一次编译器后将其删除。                                                                    |
-| `output`                | 确定输出文件路径。替换 `outputDir`。支持模板变量：`{{fileName}}`, <br/> `{{key}}`, <br/> `{{locale}}`, <br/> `{{extension}}`, <br/> `{{componentFileName}}`, <br/> `{{componentExtension}}`, <br/> `{{format}}`, <br/> `{{componentFormat}}`, <br/> `{{componentDirPath}}` 。 | `boolean` &#124; <br/> `FilePathPattern` &#124; <br/> `Partial<Record<Locale, boolean &#124; FilePathPattern>>` | `undefined` | `'./{{fileName}}{{extension}}'` <br/> `'/locales/{{locale}}/{{key}}.json'` <br/> `{ en: ({ key }) => './locales/en/${key}.json', fr: '...', es: false }` | • `./` 路径相对于组件目录解析。<br/>• `/` 路径相对于项目基础。 <br/>• `{{locale}}` 启用按区域设置生成。<br/>• 支持按区域设置的对象表示法。              |
-| `noMetadata`            | 如果为 `true`，编译器会从输出中删除字典元数据（键、内容包装器）。                                                                                                                                                                                                             | `boolean`                                                                                                       | `false`     | `false` → `{"key":"my-key","content":{"key":"value"}}` <br/> `true` → `{"key":"value"}`                                                                  | • 对于 i18next 格式或 ICU MessageFormat JSON 输出非常有用。<br/>• 与 `loadJSON` 插件很好地配合。                                                        |
-| `extractAttributes`     | 除内置的 `title`、`description`、`placeholder`、`alt`、`aria-label` 和 `label` 外，在每个元素上额外提取的属性。                                                                                                                                                               | `string[]`                                                                                                      | `undefined` | `['subtitle', 'tooltip']`                                                                                                                                | • 适用于 React、Vue 和 Svelte 组件。                                                                                                                    |
-| `extractComponentProps` | 同时提取组件中类似文案的字符串 props（`<SettingsRow hint="Shown in the sidebar" />`）。                                                                                                                                                                                       | `boolean`                                                                                                       | `false`     | `true`                                                                                                                                                   | • 仅适用于首字母大写的元素，且值包含两个或更多单词。<br/>• 标识符和样式类 props 永远不会被提取：`className`、`variant`、`href`、`*Id`、`data-*`、`on*`… |
-| `cache`                 | 当组件的源码、编译器配置及其内容声明自上次构建以来均未更改时，复用该组件的提取结果。                                                                                                                                                                                          | `boolean`                                                                                                       | `true`      | `false`                                                                                                                                                  | • 结果存储在 `.intlayer/cache/compiler` 中。<br/>• 编辑组件或其内容文件只会重新提取该组件。                                                             |
-| `dictionaryKeyPrefix`   | 字典键前缀                                                                                                                                                                                                                                                                    | `string`                                                                                                        | `''`        |                                                                                                                                                          | 为提取的字典键添加可选前缀                                                                                                                              |
+| 字段                    | 说明                                                                                                            | 类型                                  | 默认值      | 示例                      | 备注                                                                                                                                                    |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------- | ----------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled`               | 指示编译器是否应处于活动状态以收集字典。                                                                        | `boolean` &#124; <br/> `'build-only'` | `true`      | `'build-only'`            | `'build-only'` 在开发过程中跳过编译器以实现更快构建；仅在构建命令期间运行。                                                                             |
+| `saveComponents`        | 转换组件后是否应将其保存。                                                                                      | `boolean`                             | `false`     |                           | • 如果为 `true`，原始文件将被转换后的版本覆盖。<br/>• 允许运行一次编译器后将其删除。                                                                    |
+| `extractAttributes`     | 除内置的 `title`、`description`、`placeholder`、`alt`、`aria-label` 和 `label` 外，在每个元素上额外提取的属性。 | `string[]`                            | `undefined` | `['subtitle', 'tooltip']` | • 适用于 React、Vue 和 Svelte 组件。                                                                                                                    |
+| `extractComponentProps` | 同时提取组件中类似文案的字符串 props（`<SettingsRow hint="Shown in the sidebar" />`）。                         | `boolean`                             | `false`     | `true`                    | • 仅适用于首字母大写的元素，且值包含两个或更多单词。<br/>• 标识符和样式类 props 永远不会被提取：`className`、`variant`、`href`、`*Id`、`data-*`、`on*`… |
+| `cache`                 | 当组件的源码、编译器配置及其内容声明自上次构建以来均未更改时，复用该组件的提取结果。                            | `boolean`                             | `true`      | `false`                   | • 结果存储在 `.intlayer/cache/compiler` 中。<br/>• 编辑组件或其内容文件只会重新提取该组件。                                                             |
 
 ### 自定义架构 (Custom Schemas)
 
@@ -1156,9 +1083,9 @@ Intlayer 支持多个 AI 提供商，以提供最大的灵活性。当前支持�
 
 ### 插件 (Plugins)
 
-| 字段      | 说明                         | 类型               |
-| --------- | ---------------------------- | ------------------ |
-| `plugins` | 要包含的 Intlayer 插件列表。 | `IntlayerPlugin[]` |
+| 字段      | 说明                                                                                                                                                          | 类型               |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
+| `plugins` | 要启用的 Intlayer 插件。`syncJSON` 和 `syncPO` 插件已弃用：请使用[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)。 | `IntlayerPlugin[]` |
 
 ## 常见问题
 

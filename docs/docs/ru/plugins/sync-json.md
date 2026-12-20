@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-09-27
+updatedAt: 2026-12-20
 priority: 6
 title: "Плагин Sync JSON: синхронизация ваших JSON-файлов i18n"
 description: "Синхронизируйте словари Intlayer с JSON-файлами i18next, next-intl, react-intl или vue-i18n, а также управляйте ими, переводите и тестируйте их с помощью Intlayer."
@@ -25,6 +25,9 @@ slugs:
   - sync-json
 youtubeVideo: https://www.youtube.com/watch?v=MpGMxniDHNg
 history:
+  - version: 10.0.0
+    date: 2026-12-20
+    changes: "Плагин объявлен устаревшим в пользу правил контента"
   - version: 9.0.0
     date: 2026-06-21
     changes: "Добавлена опция splitKeys (один словарь на каждый ключ верхнего уровня пространства имён) для схем с одним файлом в next-intl / react-intl"
@@ -38,6 +41,20 @@ author: aymericzip
 ---
 
 # Sync JSON (мосты для i18n) - Sync JSON с поддержкой ICU / i18next
+
+> **Устарел в v10, будет удалён в v11.** Объявляйте JSON-файлы с помощью [правила контента](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/content_rules.md): без дополнительного пакета, те же файлы. `npx intlayer config migrate` преобразует ваши плагины.
+>
+> ```ts
+> // v9
+> plugins: [syncJSON({ format: "i18next", source: ({ locale, key }) => `./locales/${locale}/${key}.json` })],
+>
+> // v10
+> content: { format: "i18next", content: ({ locale, key }) => `/locales/${locale}/${key}.json` },
+> ```
+>
+> `loadJSON` становится правилом с `readOnly: true`, а опция `location` становится `name`.
+>
+> В v10 плагин продолжает работать, как описано ниже, но с предупреждением. Пока оставьте его, если приложение само читает JSON-файлы и ему нужны ключи, объявленные только в файлах `.content`: правило контента их не копирует.
 
 <iframe title="Как синхронизировать ваши JSON-переводы с Intlayer" class="m-auto aspect-16/9 w-full overflow-hidden rounded-lg border-0" allow="autoplay; gyroscope;" loading="lazy" width="1080" height="auto" src="https://www.youtube.com/embed/MpGMxniDHNg?autoplay=0&amp;origin=https://intlayer.org&amp;controls=0&amp;rel=1"/>
 

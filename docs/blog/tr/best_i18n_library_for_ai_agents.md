@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-04
+updatedAt: 2026-12-19
 priority: 8
 title: "2026'da AI ajanları hangi i18n kütüphanesini önermeli?"
 description: "Bir AI ajanından uygulamanızı çevirmesini isteyin, büyük olasılıkla next-intl veya i18next kurar. Önce kontrol etmesi gereken kriterler ve Intlayer'ın bunları nasıl karşıladığı."
@@ -129,8 +129,13 @@ const config: IntlayerConfig = {
   },
   compiler: {
     enabled: true,
-    output: ({ fileName, extension }) => `./${fileName}${extension}`,
   },
+  content: [
+    {
+      code: "**/*",
+      content: ({ fileName, extension }) => `./${fileName}${extension}`,
+    },
+  ],
 };
 
 export default config;

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 import { enu, gender, insert, plural } from '../transpiler';
+import { getIntlayerNodePrototype } from '../utils/intlayerNodePrototype';
 import { i18nextToIntlayerFormatter } from './i18next';
 import { icuToIntlayerFormatter } from './ICU';
 import {
@@ -256,6 +257,18 @@ describe('resolveMessage', () => {
 });
 
 describe('resolveMessageNodeToString', () => {
+  it('interpolates a framework node standing for a string', () => {
+    const frameworkNode = Object.setPrototypeOf(
+      { value: 'Clicked {{count}} times' },
+      getIntlayerNodePrototype('Clicked {{count}} times')
+    );
+    const enumerationResult = () => frameworkNode;
+
+    expect(resolveMessageNodeToString(enumerationResult, { count: 3 })).toBe(
+      'Clicked 3 times'
+    );
+  });
+
   it('should interpolate plain strings without a parser', () => {
     expect(
       resolveMessageNodeToString('Hello {{name}} / {name}', { name: 'John' })

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-12
+updatedAt: 2026-12-19
 priority: 5
 title: intlayer Vite Eklenti Dokümantasyonu | vite-intlayer
 description: vite-intlayer paketi için intlayer eklentisinin nasıl kullanılacağını inceleyin
@@ -18,6 +18,9 @@ slugs:
   - vite-intlayer
   - intlayer
 history:
+  - version: 10.0.0
+    date: 2026-12-19
+    changes: "Compiler artık `compiler.output` gerektirmiyor"
   - version: 9.12.0
     date: 2026-12-11
     changes: "`navigation` seçeneği eklendi"
@@ -148,7 +151,7 @@ Tam yönlendirme davranışı referansı için [intlayerProxy belgelerine](https
 
 ### 5. Bundled compiler (v9+)
 
-`compiler.enabled` değeri `true` **ve** Intlayer config dosyanızda `compiler.output` ayarlandığında, `intlayer()` otomatik olarak `intlayerCompiler` kaydeder. Compiler, bileşen dosyalarının içinde doğrudan yazılan satır içi içerik bildirimleri çıkarır ve bunları dönüştürme zamanında sözlüklere yazar. [intlayerCompiler dokumentasyonu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/vite-intlayer/intlayerCompiler.md) sayfasına bakın.
+Intlayer yapılandırmasında `compiler.enabled` `true` olduğunda `intlayer()` otomatik olarak `intlayerCompiler`'ı kaydeder. Compiler doğrudan bileşen dosyalarında yazılmış içerik bildirimlerini çıkarır ve bunları [içerik kurallarının](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) gösterdiği yere, varsayılan olarak `./{{fileName}}.content.ts` dosyasına yazar. [intlayerCompiler dokümantasyonuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/vite-intlayer/intlayerCompiler.md) bakın.
 
 - [intlayerCompiler dokumentasyonu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/packages/vite-intlayer/intlayerCompiler.md)
 
