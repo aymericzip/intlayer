@@ -37,7 +37,7 @@ const config = {
   },
   auth: {
     /**
-     * URL of your application, allowed to talk to the visual editor and the CMS.
+     * URL of your application, allowed to talk to the visual editor and Intlayer Studio.
      */
     applicationURL: 'http://localhost:3000',
   },
@@ -115,7 +115,7 @@ const config = {
      * Controls how dictionaries are imported.
      * - "static":   Statically imported at build time.
      * - "dynamic":  Dynamically imported using Suspense.
-     * - "fetch":    Fetched dynamically via the live sync API.
+     * - "fetch":    Fetched at runtime from Live Content.
 
      */
     importMode: 'static',

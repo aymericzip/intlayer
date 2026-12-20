@@ -222,6 +222,48 @@ describe('Configuration Validation', () => {
     expect(issues[0]?.message).toContain('npx intlayer config migrate');
   });
 
+  it('should reject the renamed liveSync section', async () => {
+    expect(
+      await validateConfiguration({
+        liveSync: { enabled: true },
+      } as Parameters<typeof validateConfiguration>[0])
+    ).toEqual([
+      {
+        path: 'liveSync',
+        message: expect.stringContaining('Renamed to `liveContent`'),
+      },
+    ]);
+  });
+
+  it('should reject the build options moved to system', async () => {
+    const issues = await validateConfiguration({
+      build: { codeDir: ['src'], excludedPath: [], outputFormat: ['esm'] },
+    } as Parameters<typeof validateConfiguration>[0]);
+
+    expect(issues).toEqual([
+      {
+        path: 'build.codeDir',
+        message: expect.stringContaining('`system.codeDir`'),
+      },
+      {
+        path: 'build.excludedPath',
+        message: expect.stringContaining('`system.excludedPath`'),
+      },
+      {
+        path: 'build.outputFormat',
+        message: expect.stringContaining('`system.outputFormat`'),
+      },
+    ]);
+  });
+
+  it('should accept codeDir, excludedPath and outputFormat in system', async () => {
+    expect(
+      await validateConfiguration({
+        system: { codeDir: ['src'], excludedPath: [], outputFormat: ['esm'] },
+      })
+    ).toEqual([]);
+  });
+
   describe('content rules', () => {
     it('should accept one rule or a list of rules', async () => {
       expect(

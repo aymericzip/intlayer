@@ -228,7 +228,7 @@ export const noUnusedContent = createRule<
           locations: duplicates
             .map((duplicate) =>
               duplicate.location === 'remote'
-                ? 'the CMS'
+                ? 'Intlayer Studio'
                 : `\`${duplicate.filePath}\``
             )
             .join(', '),

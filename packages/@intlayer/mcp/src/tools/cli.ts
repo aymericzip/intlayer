@@ -375,7 +375,7 @@ export const loadCLITools: LoadCLITools = async (server) => {
     'intlayer-pull',
     {
       title: 'Pull Dictionaries',
-      description: 'Pull dictionaries from the CMS',
+      description: 'Pull dictionaries from Intlayer Studio',
       inputSchema: {
         dictionaries: z
           .optional(z.array(z.string()))

@@ -17,7 +17,7 @@ const editorProfileContent = {
         zh: '登录 Intlayer Studio（运行 intlayer login）',
         'en-GB': 'Log in to Intlayer Studio (runs intlayer login)',
         ar: 'تسجيل الدخول إلى Intlayer Studio (يشغّل intlayer login)',
-        'he-IL': 'התחברות ל-CMS של Intlayer (מריץ intlayer login)',
+        'he-IL': 'התחברות ל-Intlayer Studio (מריץ intlayer login)',
         hi: 'Intlayer Studio में लॉग इन करें (intlayer login चलाता है)',
       }),
       title: t({
