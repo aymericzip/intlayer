@@ -1,6 +1,6 @@
 import { buttonVariants } from '@intlayer/design-system/button';
 import { Checkbox } from '@intlayer/design-system/input';
-import { PopoverStatic } from '@intlayer/design-system/popover';
+import { Popover } from '@intlayer/design-system/popover';
 import { Settings } from 'lucide-react';
 import { useId } from 'react';
 import { useIntlayer } from 'react-intlayer';
@@ -22,11 +22,10 @@ export const SidebarSettings = () => {
   };
 
   return (
-    <PopoverStatic identifier={identifier}>
-      <PopoverStatic.Trigger
+    <Popover identifier={identifier}>
+      <Popover.Trigger
         identifier={identifier}
         aria-label={visibleSections.value}
-        title={visibleSections.value}
         className={buttonVariants({
           variant: 'hoverable',
           color: 'text',
@@ -35,8 +34,8 @@ export const SidebarSettings = () => {
         })}
       >
         <Settings className="size-4" aria-hidden />
-      </PopoverStatic.Trigger>
-      <PopoverStatic.Detail
+      </Popover.Trigger>
+      <Popover.Panel
         identifier={identifier}
         aria-label={visibleSections.value}
         className="w-60 gap-1 p-2 shadow-lg"
@@ -59,7 +58,7 @@ export const SidebarSettings = () => {
             />
           )
         )}
-      </PopoverStatic.Detail>
-    </PopoverStatic>
+      </Popover.Panel>
+    </Popover>
   );
 };
