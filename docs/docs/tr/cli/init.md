@@ -176,7 +176,7 @@ Mevcut bir i18n kütüphanesi algılandığında routing ve içerik soruları at
 | `intlayer init skills [--platform <platform>] [--skills <skills…>]`            | AI agent skill'leri olarak Intlayer dokümantasyonu                                                              |
 | `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]`          | Intlayer MCP sunucusu                                                                                           |
 | `intlayer init extension [--browser <chrome/firefox>]`                         | Intlayer tarayıcı eklentisinin mağaza sayfasını açar                                                            |
-| `intlayer init cms`                                                            | Tarayıcınız üzerinden Intlayer Studio'e giriş yapar ve kimlik bilgilerini `.env` dosyasına kaydeder             |
+| `intlayer init studio`                                                         | Tarayıcınız üzerinden Intlayer Studio'e giriş yapar ve kimlik bilgilerini `.env` dosyasına kaydeder             |
 | `intlayer init editor`                                                         | `intlayer-editor` paketini geliştirme bağımlılığı olarak kurar ve yapılandırmada düzenleyiciyi etkinleştirir    |
 | `intlayer init analytics`                                                      | Hangi içeriğin gösterildiğini izlemek ve üzerinde A/B testleri yapmak için `@intlayer/analytics` paketini kurar |
 | `intlayer init database`                                                       | Uygulama verilerini çok dilli tablolarda saklamak için `@intlayer/db` ve `zod` paketlerini kurar                |

@@ -51,28 +51,28 @@ intlayer login [options]
 
 ## Seçenekler
 
-### `--cms-url <url>`
+### `--studio-url <url>`
 
 Intlayer Studio ile kimlik doğrulaması için bağlanılacak URL'yi belirtin.
 
 - **Type**: `string`
-- **Default**: `intlayer.config.*` içinde yapılandırılmış değer veya `https://intlayer.org`
+- **Default**: `studio.url` içinde yapılandırılmış değer veya `https://studio.intlayer.org`
 - **Example**:
 
 ```bash packageManager="npm"
-npx intlayer login --cms-url https://intlayer.org
+npx intlayer login --studio-url https://studio.intlayer.org
 ```
 
 ```bash packageManager="yarn"
-yarn intlayer login --cms-url https://intlayer.org
+yarn intlayer login --studio-url https://studio.intlayer.org
 ```
 
 ```bash packageManager="pnpm"
-pnpm intlayer login --cms-url https://intlayer.org
+pnpm intlayer login --studio-url https://studio.intlayer.org
 ```
 
 ```bash packageManager="bun"
-bun x intlayer login --cms-url https://intlayer.org
+bun x intlayer login --studio-url https://studio.intlayer.org
 ```
 
 ### Yapılandırma Seçenekleri
@@ -113,8 +113,8 @@ INTLAYER_CLIENT_SECRET=your_client_secret
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
-  cms: {
-    url: 'https://intlayer.org',
+  studio: {
+    url: 'https://studio.intlayer.org',
   },
 }
 ```
@@ -156,19 +156,19 @@ Tarayıcı otomatik olarak açılmıyorsa, terminalde gösterilen URL'yi kopyala
 ### Özel Studio URL'si ile Giriş
 
 ```bash packageManager="npm"
-npx intlayer login --cms-url https://custom-cms.example.com
+npx intlayer login --studio-url https://custom-cms.example.com
 ```
 
 ```bash packageManager="yarn"
-yarn intlayer login --cms-url https://custom-cms.example.com
+yarn intlayer login --studio-url https://custom-cms.example.com
 ```
 
 ```bash packageManager="pnpm"
-pnpm intlayer login --cms-url https://custom-cms.example.com
+pnpm intlayer login --studio-url https://custom-cms.example.com
 ```
 
 ```bash packageManager="bun"
-bun x intlayer login --cms-url https://custom-cms.example.com
+bun x intlayer login --studio-url https://custom-cms.example.com
 ```
 
 ### Belirli Bir Ortam Dosyası ile Giriş

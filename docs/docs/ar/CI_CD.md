@@ -52,7 +52,7 @@ const config: IntlayerConfig = {
     clientId: process.env.INTLAYER_CLIENT_ID, // بيانات اعتماد نظام إدارة المحتوى
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
-  cms: {
+  studio: {
     dictionaryPriorityStrategy: "distant_first", // المحتوى البعيد له الأولوية
   },
   ai: {

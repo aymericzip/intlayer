@@ -37,7 +37,7 @@ describe('initAnalytics', () => {
   });
 
   it('leaves the reminder out when the CMS step runs in the same flow', async () => {
-    await initAnalytics('app', { hasCmsStep: true });
+    await initAnalytics('app', { hasStudioStep: true });
 
     expect(logInfoMock).not.toHaveBeenCalled();
   });

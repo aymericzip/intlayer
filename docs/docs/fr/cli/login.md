@@ -51,28 +51,28 @@ intlayer login [options]
 
 ## Options
 
-### `--cms-url <url>`
+### `--studio-url <url>`
 
 Spécifie l'URL d’Intlayer Studio auquel se connecter pour l'authentification.
 
 - **Type**: `string`
-- **Par défaut**: la valeur configurée dans `intlayer.config.*` ou `https://intlayer.org`
+- **Par défaut**: la valeur configurée dans `studio.url` ou `https://studio.intlayer.org`
 - **Exemple**:
 
 ```bash packageManager="npm"
-npx intlayer login --cms-url https://intlayer.org
+npx intlayer login --studio-url https://studio.intlayer.org
 ```
 
 ```bash packageManager="yarn"
-yarn intlayer login --cms-url https://intlayer.org
+yarn intlayer login --studio-url https://studio.intlayer.org
 ```
 
 ```bash packageManager="pnpm"
-pnpm intlayer login --cms-url https://intlayer.org
+pnpm intlayer login --studio-url https://studio.intlayer.org
 ```
 
 ```bash packageManager="bun"
-bun x intlayer login --cms-url https://intlayer.org
+bun x intlayer login --studio-url https://studio.intlayer.org
 ```
 
 ### Options de configuration
@@ -113,12 +113,8 @@ INTLAYER_CLIENT_SECRET=your_client_secret
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
-  cms: {
-    url: 'https://intlayer.org',
-  },
-}
-    clientId: process.env.INTLAYER_CLIENT_ID,
-    clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+  studio: {
+    url: 'https://studio.intlayer.org',
   },
 }
 ```
@@ -160,19 +156,19 @@ Si le navigateur ne s'ouvre pas automatiquement, vous pouvez visiter manuellemen
 ### Connexion avec une URL Studio personnalisée
 
 ```bash packageManager="npm"
-npx intlayer login --cms-url https://custom-cms.example.com
+npx intlayer login --studio-url https://custom-cms.example.com
 ```
 
 ```bash packageManager="yarn"
-yarn intlayer login --cms-url https://custom-cms.example.com
+yarn intlayer login --studio-url https://custom-cms.example.com
 ```
 
 ```bash packageManager="pnpm"
-pnpm intlayer login --cms-url https://custom-cms.example.com
+pnpm intlayer login --studio-url https://custom-cms.example.com
 ```
 
 ```bash packageManager="bun"
-bun x intlayer login --cms-url https://custom-cms.example.com
+bun x intlayer login --studio-url https://custom-cms.example.com
 ```
 
 ### Connexion avec un fichier d'environnement spécifique

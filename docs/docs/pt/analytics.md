@@ -140,7 +140,7 @@ const config: IntlayerConfig = {
     clientId: "your-client-id", // Também usado como chave de projeto de análises
     clientSecret: "your-client-secret",
   },
-  cms: {
+  studio: {
     backendURL: "https://back.intlayer.org", // Também usado como endpoint de ingestão de análises
   },
 };
@@ -148,10 +148,10 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-- `cms.backendURL`: a URL base para a qual os eventos de analytics são enviados (`POST {backendURL}/api/analytics/events`).
+- `studio.backendURL`: a URL base para a qual os eventos de analytics são enviados (`POST {backendURL}/api/analytics/events`).
 - `auth.clientId`: a chave pública do projeto atribuída a todo evento ingerido. Ele também atua como a **chave de ativação**: as análises permanecem totalmente desativadas (e eliminadas pelo tree-shaking, veja abaixo) até que o `clientId` seja configurado.
 
-Se você hospeda o Intlayer por conta própria (self-host), a análise aponta automaticamente para a sua própria instância, já que compartilha o `cms.backendURL`.
+Se você hospeda o Intlayer por conta própria (self-host), a análise aponta automaticamente para a sua própria instância, já que compartilha o `studio.backendURL`.
 
 ### Como desativar
 

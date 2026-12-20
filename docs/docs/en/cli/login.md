@@ -51,28 +51,28 @@ intlayer login [options]
 
 ## Options
 
-### `--cms-url <url>`
+### `--studio-url <url>`
 
 Specify the URL of Intlayer Studio to connect to for authentication.
 
 - **Type**: `string`
-- **Default**: The value configured in `intlayer.config.*` or `https://intlayer.org`
+- **Default**: The value configured in `studio.url` or `https://studio.intlayer.org`
 - **Example**:
 
 ```bash packageManager="npm"
-npx intlayer login --cms-url https://intlayer.org
+npx intlayer login --studio-url https://studio.intlayer.org
 ```
 
 ```bash packageManager="yarn"
-yarn intlayer login --cms-url https://intlayer.org
+yarn intlayer login --studio-url https://studio.intlayer.org
 ```
 
 ```bash packageManager="pnpm"
-pnpm intlayer login --cms-url https://intlayer.org
+pnpm intlayer login --studio-url https://studio.intlayer.org
 ```
 
 ```bash packageManager="bun"
-bun x intlayer login --cms-url https://intlayer.org
+bun x intlayer login --studio-url https://studio.intlayer.org
 ```
 
 ### Configuration Options
@@ -113,8 +113,8 @@ INTLAYER_CLIENT_SECRET=your_client_secret
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
-  cms: {
-    url: 'https://intlayer.org',
+  studio: {
+    url: 'https://studio.intlayer.org',
   },
 }
 ```
@@ -156,19 +156,19 @@ If the browser doesn't open automatically, you can manually visit the URL displa
 ### Login with Custom Studio URL
 
 ```bash packageManager="npm"
-npx intlayer login --cms-url https://custom-cms.example.com
+npx intlayer login --studio-url https://custom-cms.example.com
 ```
 
 ```bash packageManager="yarn"
-yarn intlayer login --cms-url https://custom-cms.example.com
+yarn intlayer login --studio-url https://custom-cms.example.com
 ```
 
 ```bash packageManager="pnpm"
-pnpm intlayer login --cms-url https://custom-cms.example.com
+pnpm intlayer login --studio-url https://custom-cms.example.com
 ```
 
 ```bash packageManager="bun"
-bun x intlayer login --cms-url https://custom-cms.example.com
+bun x intlayer login --studio-url https://custom-cms.example.com
 ```
 
 ### Login with Specific Environment File

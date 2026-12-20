@@ -206,7 +206,7 @@ Intlayer Studio ──▶ intlayer live (in memory)
 </Step>
 <Step number={3} title="اسمح له بالوصول إلى الـ backend الخاص بـ Intlayer">
 
-يُبقي `intlayer live` اتصال HTTPS مفتوحًا مع `cms.backendURL` (القيمة الافتراضية `https://back.intlayer.org`) لاستقبال تغييرات Studio. اسمح بهذا الاتصال الصادر.
+يُبقي `intlayer live` اتصال HTTPS مفتوحًا مع `studio.backendURL` (القيمة الافتراضية `https://back.intlayer.org`) لاستقبال تغييرات Studio. اسمح بهذا الاتصال الصادر.
 
 </Step>
 </Steps>

@@ -50,7 +50,7 @@ const findRelatedContentFiles = async (
     await getAllCachedUnmergedDictionaries(configuration),
     toComponentFilePath(configuration.system.baseDir, filePath),
     configuration.system.baseDir,
-    configuration.cms?.url
+    configuration.studio?.url
   );
 };
 

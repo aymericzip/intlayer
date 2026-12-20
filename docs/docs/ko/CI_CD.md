@@ -52,7 +52,7 @@ const config: IntlayerConfig = {
     clientId: process.env.INTLAYER_CLIENT_ID, // Studio 자격 증명
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
-  cms: {
+  studio: {
     dictionaryPriorityStrategy: "distant_first", // 원격 콘텐츠가 우선순위를 가집니다
   },
   ai: {

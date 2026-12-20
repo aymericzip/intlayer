@@ -23,7 +23,7 @@ history:
     changes: "`content.contentDir`, `content.fileExtensions`, `compiler.output`, `compiler.noMetadata`, `compiler.dictionaryKeyPrefix`, `dictionary.fill`, sync 플러그인을 콘텐츠 규칙으로 대체. `codeDir`, `excludedPath`, `watch`, `formatCommand`는 `build`로 이동"
   - version: 10.0.0
     date: 2026-12-19
-    changes: "`editor`가 `auth`, `editor`, `cms`, `liveSync`로 나뉩니다: 인증 정보와 `applicationURL`은 `auth`로, `cmsURL`과 `backendURL`은 `cms`로, `liveSync*` 필드는 `liveSync`로 이동하며, `editorURL`은 `editor.url`이 됩니다. 설정 파일을 업데이트하려면 `npx intlayer config migrate`를 실행하세요"
+    changes: "`editor`가 `auth`, `editor`, `studio`, `liveSync`로 나뉩니다: 인증 정보와 `applicationURL`은 `auth`로, `cmsURL`과 `backendURL`은 `studio`로, `liveSync*` 필드는 `liveSync`로 이동하며, `editorURL`은 `editor.url`이 됩니다. 설정 파일을 업데이트하려면 `npx intlayer config migrate`를 실행하세요"
   - version: 10.0.0
     date: 2026-12-17
     changes: "`liveSyncURL`은 선택 사항이며 origin만 받습니다. live 라우트는 `/_intlayer` 아래에 있으며, 설정하지 않으면 페이지의 origin에 있습니다. `liveSyncPort`의 기본값은 `liveSyncURL`의 포트입니다"
@@ -358,7 +358,7 @@ const config: IntlayerConfig = {
   /**
    * Intlayer Studio 구성.
    */
-  cms: {
+  studio: {
     /**
      * Intlayer Studio URL.
      * 기본값: "https://studio.intlayer.org"

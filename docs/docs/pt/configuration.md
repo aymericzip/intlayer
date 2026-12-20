@@ -23,7 +23,7 @@ history:
     changes: "Substituir `content.contentDir`, `content.fileExtensions`, `compiler.output`, `compiler.noMetadata`, `compiler.dictionaryKeyPrefix`, `dictionary.fill` e os plugins sync por regras de conteúdo. `codeDir`, `excludedPath`, `watch` e `formatCommand` passam para `build`"
   - version: 10.0.0
     date: 2026-12-19
-    changes: "`editor` é dividido em `auth`, `editor`, `cms` e `liveSync`: as credenciais e `applicationURL` passam para `auth`, `cmsURL` e `backendURL` para `cms`, os campos `liveSync*` para `liveSync`, e `editorURL` passa a ser `editor.url`. Execute `npx intlayer config migrate` para atualizar um ficheiro de configuração"
+    changes: "`editor` é dividido em `auth`, `editor`, `studio` e `liveSync`: as credenciais e `applicationURL` passam para `auth`, `cmsURL` e `backendURL` para `studio`, os campos `liveSync*` para `liveSync`, e `editorURL` passa a ser `editor.url`. Execute `npx intlayer config migrate` para atualizar um ficheiro de configuração"
   - version: 10.0.0
     date: 2026-12-17
     changes: "`liveSyncURL` é opcional e aceita apenas uma origin: as rotas live ficam em `/_intlayer`, na origin da página quando não definido. `liveSyncPort` usa por padrão a porta de `liveSyncURL`"
@@ -358,7 +358,7 @@ const config: IntlayerConfig = {
   /**
    * Configuração do Intlayer Studio.
    */
-  cms: {
+  studio: {
     /**
      * URL do Intlayer Studio.
      * Padrão: "https://studio.intlayer.org"

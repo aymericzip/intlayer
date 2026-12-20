@@ -51,28 +51,28 @@ intlayer login [options]
 
 ## Opcje
 
-### `--cms-url <url>`
+### `--studio-url <url>`
 
 Określa URL Intlayer Studio, z którym należy się połączyć w celu uwierzytelnienia.
 
 - **Typ**: `string`
-- **Domyślnie**: Wartość skonfigurowana w `intlayer.config.*` lub `https://intlayer.org`
+- **Domyślnie**: Wartość skonfigurowana w `studio.url` lub `https://studio.intlayer.org`
 - **Przykład**:
 
 ```bash packageManager="npm"
-npx intlayer login --cms-url https://intlayer.org
+npx intlayer login --studio-url https://studio.intlayer.org
 ```
 
 ```bash packageManager="yarn"
-yarn intlayer login --cms-url https://intlayer.org
+yarn intlayer login --studio-url https://studio.intlayer.org
 ```
 
 ```bash packageManager="pnpm"
-pnpm intlayer login --cms-url https://intlayer.org
+pnpm intlayer login --studio-url https://studio.intlayer.org
 ```
 
 ```bash packageManager="bun"
-bun x intlayer login --cms-url https://intlayer.org
+bun x intlayer login --studio-url https://studio.intlayer.org
 ```
 
 ### Opcje konfiguracyjne
@@ -113,8 +113,8 @@ INTLAYER_CLIENT_SECRET=your_client_secret
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
-  cms: {
-    url: 'https://intlayer.org',
+  studio: {
+    url: 'https://studio.intlayer.org',
   },
 }
     clientId: process.env.INTLAYER_CLIENT_ID,
@@ -160,19 +160,19 @@ Jeśli przeglądarka nie otworzy się automatycznie, możesz ręcznie odwiedzić
 ### Logowanie z niestandardowym URL Studio
 
 ```bash packageManager="npm"
-npx intlayer login --cms-url https://custom-cms.example.com
+npx intlayer login --studio-url https://custom-cms.example.com
 ```
 
 ```bash packageManager="yarn"
-yarn intlayer login --cms-url https://custom-cms.example.com
+yarn intlayer login --studio-url https://custom-cms.example.com
 ```
 
 ```bash packageManager="pnpm"
-pnpm intlayer login --cms-url https://custom-cms.example.com
+pnpm intlayer login --studio-url https://custom-cms.example.com
 ```
 
 ```bash packageManager="bun"
-bun x intlayer login --cms-url https://custom-cms.example.com
+bun x intlayer login --studio-url https://custom-cms.example.com
 ```
 
 ### Logowanie z określonym plikiem środowiskowym

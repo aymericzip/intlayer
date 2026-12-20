@@ -140,7 +140,7 @@ const config: IntlayerConfig = {
     clientId: "your-client-id", // Utilizzato anche come chiave progetto analytics
     clientSecret: "your-client-secret",
   },
-  cms: {
+  studio: {
     backendURL: "https://back.intlayer.org", // Utilizzato anche come endpoint di acquisizione analytics
   },
 };
@@ -148,10 +148,10 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-- `cms.backendURL`: l'URL base a cui vengono inviati gli eventi analytics (`POST {backendURL}/api/analytics/events`).
+- `studio.backendURL`: l'URL base a cui vengono inviati gli eventi analytics (`POST {backendURL}/api/analytics/events`).
 - `auth.clientId`: la chiave pubblica del progetto attribuita a ogni evento acquisito. Funge anche da **interruttore di abilitazione**: l'analisi rimane completamente disabilitata (e scartata dal tree-shaking, vedi sotto) finché `clientId` non viene configurato.
 
-Se gestisci Intlayer in self-hosting, le analytics puntano automaticamente alla tua istanza poiché condivide `cms.backendURL`.
+Se gestisci Intlayer in self-hosting, le analytics puntano automaticamente alla tua istanza poiché condivide `studio.backendURL`.
 
 ### Come disattivarli
 

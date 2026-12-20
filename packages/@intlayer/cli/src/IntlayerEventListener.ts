@@ -1,6 +1,6 @@
 import type { DictionaryAPI, FlagAPI, MessageEventData } from '@intlayer/api';
 import { getIntlayerAPIProxy } from '@intlayer/api';
-import { auth, cms, log } from '@intlayer/config/built';
+import { auth, studio, log } from '@intlayer/config/built';
 import { getAppLogger } from '@intlayer/config/logger';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import { EventSource } from 'eventsource';
@@ -78,10 +78,10 @@ export class IntlayerEventListener {
   public onConnectionError?: (error: Event) => any;
 
   constructor(
-    private intlayerConfig: Pick<IntlayerConfig, 'log' | 'auth' | 'cms'> = {
+    private intlayerConfig: Pick<IntlayerConfig, 'log' | 'auth' | 'studio'> = {
       log,
       auth,
-      cms,
+      studio,
     }
   ) {
     this.appLogger = getAppLogger(this.intlayerConfig);
@@ -101,7 +101,7 @@ export class IntlayerEventListener {
    */
   private async connect(): Promise<void> {
     try {
-      const backendURL = this.intlayerConfig.cms.backendURL;
+      const backendURL = this.intlayerConfig.studio.backendURL;
 
       // Retrieve the access token via proxy
       const accessToken = await getIntlayerAPIProxy(

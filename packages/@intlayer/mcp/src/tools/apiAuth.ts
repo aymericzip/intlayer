@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { getIntlayerAPI } from '@intlayer/api';
-import { auth, cms } from '@intlayer/config/built';
+import { auth, studio } from '@intlayer/config/built';
 import { getClientSecret } from '@intlayer/config/secrets';
 import {
   type McpClientCredentials,
@@ -94,7 +94,7 @@ export const getAccessToken = async (
 
   const tokenResult = await getIntlayerAPI(
     {},
-    { auth: credentials, cms }
+    { auth: credentials, studio }
   ).oAuth.getOAuth2AccessToken();
 
   const accessToken = tokenResult?.data?.accessToken;
@@ -150,6 +150,6 @@ export const getAuthenticatedAPI = async (
 
   return getIntlayerAPI(
     { headers: { Authorization: `Bearer ${accessToken}` } },
-    { cms }
+    { studio }
   );
 };

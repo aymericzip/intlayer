@@ -140,7 +140,7 @@ const config: IntlayerConfig = {
     clientId: "your-client-id", // 也用作分析项目密钥
     clientSecret: "your-client-secret",
   },
-  cms: {
+  studio: {
     backendURL: "https://back.intlayer.org", // 也用作分析数据摄取端点
   },
 };
@@ -148,10 +148,10 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-- `cms.backendURL`：发送分析事件的基本 URL (`POST {backendURL}/api/analytics/events`)。
+- `studio.backendURL`：发送分析事件的基本 URL (`POST {backendURL}/api/analytics/events`)。
 - `auth.clientId`：归因于每个摄取事件的公共项目密钥。它也充当**启用开关**：在配置 `clientId` 之前，分析将保持完全禁用（并被摇树优化去除，见下文）。
 
-如果您自托管 Intlayer，分析会自动指向您自己的实例，因为它共享 `cms.backendURL`。
+如果您自托管 Intlayer，分析会自动指向您自己的实例，因为它共享 `studio.backendURL`。
 
 ### 如何关闭
 

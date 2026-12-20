@@ -4,7 +4,7 @@ import { INIT_STEP_COMMANDS, type InitStep } from './init';
 
 const initStepsMock = vi.hoisted(() => vi.fn());
 const initMock = vi.hoisted(() => vi.fn());
-const initCmsMock = vi.hoisted(() => vi.fn());
+const initStudioMock = vi.hoisted(() => vi.fn());
 const initRepositoryMock = vi.hoisted(() => vi.fn());
 const initSkillsMock = vi.hoisted(() => vi.fn());
 const initMCPMock = vi.hoisted(() => vi.fn());
@@ -18,7 +18,7 @@ vi.mock('./init', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./init')>()),
   init: initMock,
   initSteps: initStepsMock,
-  initCms: initCmsMock,
+  initStudio: initStudioMock,
   initRepository: initRepositoryMock,
 }));
 
@@ -68,7 +68,7 @@ const runCli = async (args: string[]): Promise<Command> => {
     const calls = [
       initStepsMock,
       initMock,
-      initCmsMock,
+      initStudioMock,
       initRepositoryMock,
       initSkillsMock,
       initMCPMock,
@@ -178,9 +178,9 @@ describe('intlayer init subcommands', () => {
   });
 
   it('runs the CMS login', async () => {
-    await runCli(['init', 'cms']);
+    await runCli(['init', 'studio']);
 
-    expect(initCmsMock).toHaveBeenCalledOnce();
+    expect(initStudioMock).toHaveBeenCalledOnce();
   });
 
   it('installs the analytics package at the CLI version', async () => {

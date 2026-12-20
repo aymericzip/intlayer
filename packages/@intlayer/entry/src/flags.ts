@@ -40,11 +40,11 @@ const NO_FLAG_DEFINITIONS: FlagDefinitions = Object.freeze(
   {}
 ) as FlagDefinitions;
 
-/** Extensions of the generated entry, one per `build.outputFormat`. */
+/** Extensions of the generated entry, one per `system.outputFormat`. */
 const ENTRY_EXTENSIONS = ['cjs', 'mjs'] as const;
 
 /**
- * Paths the generated entry can have, one per `build.outputFormat`.
+ * Paths the generated entry can have, one per `system.outputFormat`.
  *
  * @param configuration - Configuration holding `system.mainDir`.
  */

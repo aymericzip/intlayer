@@ -123,9 +123,9 @@ const createHybridSyncReporter = () => {
 /** Configuration of the SSE listener: console logs only, no notifications. */
 const getListenerConfiguration = (
   configuration: IntlayerConfig
-): Pick<IntlayerConfig, 'log' | 'auth' | 'cms'> => ({
+): Pick<IntlayerConfig, 'log' | 'auth' | 'studio'> => ({
   auth: configuration.auth,
-  cms: configuration.cms,
+  studio: configuration.studio,
   log: {
     ...configuration.log,
     log: console.log,

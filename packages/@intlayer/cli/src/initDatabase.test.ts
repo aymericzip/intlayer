@@ -42,7 +42,7 @@ describe('initDatabase', () => {
   });
 
   it('leaves the CMS reminder out when the CMS step runs in the same flow', async () => {
-    await initDatabase('app', { hasCmsStep: true });
+    await initDatabase('app', { hasStudioStep: true });
 
     expect(logInfoMock).toHaveBeenCalledWith(DATABASE_NEXT_STEPS_MESSAGE);
     expect(logInfoMock).not.toHaveBeenCalledWith(DATABASE_CMS_MESSAGE);

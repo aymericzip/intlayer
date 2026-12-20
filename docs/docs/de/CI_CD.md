@@ -52,7 +52,7 @@ const config: IntlayerConfig = {
     clientId: process.env.INTLAYER_CLIENT_ID, // Studio-Zugangsdaten
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
-  cms: {
+  studio: {
     dictionaryPriorityStrategy: "distant_first", // Remote-Inhalte haben Vorrang
   },
   ai: {

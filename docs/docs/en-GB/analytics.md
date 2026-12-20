@@ -140,7 +140,7 @@ const config: IntlayerConfig = {
     clientId: "your-client-id", // Also used as the analytics project key
     clientSecret: "your-client-secret",
   },
-  cms: {
+  studio: {
     backendURL: "https://back.intlayer.org", // Also used as the analytics ingestion endpoint
   },
 };
@@ -148,11 +148,11 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-- `cms.backendURL` - the base URL analytics events are sent to (`POST {backendURL}/api/analytics/events`).
+- `studio.backendURL` - the base URL analytics events are sent to (`POST {backendURL}/api/analytics/events`).
 - `auth.clientId` - the **public** project key. It identifies the project when the SDK requests an ingest token, and acts as an **enable switch**: analytics stays fully disabled (and tree-shaken, see below) until `clientId` is configured.
 - `auth.clientSecret` - **never used by analytics, and never sent to the browser.** It is a server-only credential.
 
-If you self-host Intlayer, analytics automatically points at your own instance since it shares `cms.backendURL`.
+If you self-host Intlayer, analytics automatically points at your own instance since it shares `studio.backendURL`.
 
 ### Opting out
 

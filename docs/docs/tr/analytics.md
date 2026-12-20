@@ -140,7 +140,7 @@ const config: IntlayerConfig = {
     clientId: "your-client-id", // Analytics proje anahtarı olarak da kullanılır
     clientSecret: "your-client-secret",
   },
-  cms: {
+  studio: {
     backendURL: "https://back.intlayer.org", // Analytics veri alma uç noktası (ingestion endpoint) olarak da kullanılır
   },
 };
@@ -148,10 +148,10 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-- `cms.backendURL`: analitik olaylarının gönderildiği temel URL (`POST {backendURL}/api/analytics/events`).
+- `studio.backendURL`: analitik olaylarının gönderildiği temel URL (`POST {backendURL}/api/analytics/events`).
 - `auth.clientId`: yutulan her olaya atfedilen genel proje anahtarı. Aynı zamanda bir **etkinleştirme anahtarı (enable switch)** işlevi görür: `clientId` yapılandırılana kadar analizler tamamen devre dışı bırakılır (ve ölü kod olarak atılır (tree-shaken), aşağıya bakın).
 
-Intlayer'ı kendi başınıza barındırıyorsanız (self-host), analiz otomatik olarak `cms.backendURL`'yi paylaştığı için kendi örneğinize (instance) işaret eder.
+Intlayer'ı kendi başınıza barındırıyorsanız (self-host), analiz otomatik olarak `studio.backendURL`'yi paylaştığı için kendi örneğinize (instance) işaret eder.
 
 ### Devre dışı bırakma
 

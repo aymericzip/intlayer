@@ -33,7 +33,7 @@ describe('getConfigEnvVars: live sync', () => {
         storage: {},
       },
       editor: {},
-      liveSync: { enabled },
+      liveContent: { enabled },
     } as unknown as Parameters<typeof getConfigEnvVars>[0]).INTLAYER_LIVE_SYNC;
 
   it('drops live sync from the bundle unless it is enabled', () => {

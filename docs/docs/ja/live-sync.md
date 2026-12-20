@@ -206,7 +206,7 @@ Intlayer Studio ──▶ intlayer live (in memory)
 </Step>
 <Step number={3} title="Intlayerのバックエンドに接続できるようにする">
 
-`intlayer live`は、Studioの変更を受け取るために`cms.backendURL`（デフォルトは`https://back.intlayer.org`）へのHTTPS接続を開いたままにします。この外向きの接続を許可してください。
+`intlayer live`は、Studioの変更を受け取るために`studio.backendURL`（デフォルトは`https://back.intlayer.org`）へのHTTPS接続を開いたままにします。この外向きの接続を許可してください。
 
 </Step>
 </Steps>

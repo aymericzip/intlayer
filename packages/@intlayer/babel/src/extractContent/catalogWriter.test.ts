@@ -20,11 +20,11 @@ const createConfiguration = (rule: ContentRule): IntlayerConfig =>
     internationalization: { locales: ['en', 'fr'], defaultLocale: 'en' },
     content: [{ code: 'src/**', ...rule }],
     compiler: {},
-    build: { excludedPath: [] },
     dictionary: {},
     editor: { enabled: false },
     log: { mode: 'disabled' },
     system: {
+      excludedPath: [],
       baseDir,
       cacheDir: join(baseDir, '.intlayer/cache'),
       tempDir: join(baseDir, '.intlayer/tmp'),

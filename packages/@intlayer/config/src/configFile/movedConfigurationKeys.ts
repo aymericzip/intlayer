@@ -1,5 +1,9 @@
 /** Sections of the configuration the v9 `editor` keys moved to. */
-export type MovedEditorKeySection = 'auth' | 'editor' | 'cms' | 'liveSync';
+export type MovedEditorKeySection =
+  | 'auth'
+  | 'editor'
+  | 'studio'
+  | 'liveContent';
 
 /** New location of a v9 `editor` key: section, then field. */
 export type MovedEditorKeyTarget = readonly [MovedEditorKeySection, string];
@@ -13,12 +17,12 @@ export const MOVED_EDITOR_KEYS = {
   clientId: ['auth', 'clientId'],
   clientSecret: ['auth', 'clientSecret'],
   editorURL: ['editor', 'url'],
-  cmsURL: ['cms', 'url'],
-  backendURL: ['cms', 'backendURL'],
-  dictionaryPriorityStrategy: ['cms', 'dictionaryPriorityStrategy'],
-  liveSync: ['liveSync', 'enabled'],
-  liveSyncURL: ['liveSync', 'url'],
-  liveSyncPort: ['liveSync', 'port'],
+  cmsURL: ['studio', 'url'],
+  backendURL: ['studio', 'backendURL'],
+  dictionaryPriorityStrategy: ['studio', 'dictionaryPriorityStrategy'],
+  liveSync: ['liveContent', 'enabled'],
+  liveSyncURL: ['liveContent', 'url'],
+  liveSyncPort: ['liveContent', 'port'],
 } as const satisfies Record<string, MovedEditorKeyTarget>;
 
 /** A v9 `editor` key moved to another place in v10. */
@@ -49,7 +53,7 @@ const MIGRATION_HINT =
   'Run `npx intlayer config migrate` to update the configuration file.';
 
 /**
- * v9 options of the `content`, `compiler` and `dictionary` sections that v10
+ * v9 options of the `content`, `compiler`, `dictionary` and `build` sections that v10
  * replaces, and what replaces them.
  */
 const REPLACED_KEYS = {
@@ -58,8 +62,8 @@ const REPLACED_KEYS = {
       'Removed in v10: every `.content` file extension is read by default.',
     contentDir:
       "Replaced by a content rule in v10: `content: [{ content: '/src/**/*.content.*' }]`.",
-    codeDir: 'Moved to `build.codeDir` in v10.',
-    excludedPath: 'Moved to `build.excludedPath` in v10.',
+    codeDir: 'Moved to `system.codeDir` in v10.',
+    excludedPath: 'Moved to `system.excludedPath` in v10.',
     watch: 'Moved to `build.watch` in v10.',
     formatCommand: 'Moved to `build.formatCommand` in v10.',
   },
@@ -75,6 +79,11 @@ const REPLACED_KEYS = {
   },
   dictionary: {
     fill: 'Replaced by the `fill` of a content rule in v10.',
+  },
+  build: {
+    codeDir: 'Moved to `system.codeDir` in v10.',
+    excludedPath: 'Moved to `system.excludedPath` in v10.',
+    outputFormat: 'Moved to `system.outputFormat` in v10.',
   },
 } as const satisfies Record<string, Record<string, string>>;
 

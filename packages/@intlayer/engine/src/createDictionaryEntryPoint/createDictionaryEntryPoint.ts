@@ -52,7 +52,7 @@ export const createDictionaryEntryPoint = async (
   options: CreateDictionaryEntryPointOptions = {}
 ) => {
   const { formats, excludeKeys = [] } = options;
-  const outputFormats = formats ?? configuration.build.outputFormat;
+  const outputFormats = formats ?? configuration.system.outputFormat;
   const { mainDir } = configuration.system;
 
   await mkdir(mainDir, { recursive: true });

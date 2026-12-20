@@ -140,7 +140,7 @@ const config: IntlayerConfig = {
     clientId: "your-client-id", // Analytics 프로젝트 키로도 사용됨
     clientSecret: "your-client-secret",
   },
-  cms: {
+  studio: {
     backendURL: "https://back.intlayer.org", // Analytics 이벤트 수집 엔드포인트로도 사용됨
   },
 };
@@ -148,10 +148,10 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-- `cms.backendURL`: 분석 이벤트가 전송되는 기본 URL (`POST {backendURL}/api/analytics/events`).
+- `studio.backendURL`: 분석 이벤트가 전송되는 기본 URL (`POST {backendURL}/api/analytics/events`).
 - `auth.clientId`: 수집되는 모든 이벤트에 기여하는 퍼블릭 프로젝트 키. 이는 **활성화 스위치**의 역할도 합니다: `clientId`가 구성될 때까지 분석 기능은 완전히 비활성화(tree-shake 됨) 상태로 유지됩니다.
 
-직접 Intlayer를 호스팅(self-host)하는 경우, `cms.backendURL`을 공유하므로 분석은 자동으로 사용자 자체 인스턴스를 가리킵니다.
+직접 Intlayer를 호스팅(self-host)하는 경우, `studio.backendURL`을 공유하므로 분석은 자동으로 사용자 자체 인스턴스를 가리킵니다.
 
 ### 옵트아웃하기
 

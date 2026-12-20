@@ -176,7 +176,7 @@ Mỗi bước trong checklist của `--interactive` có lệnh con riêng. Chún
 | `intlayer init skills [--platform <platform>] [--skills <skills…>]`            | Tài liệu Intlayer dưới dạng skills cho AI agent                                           |
 | `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]`          | Máy chủ MCP của Intlayer                                                                  |
 | `intlayer init extension [--browser <chrome/firefox>]`                         | Mở trang cửa hàng của extension trình duyệt Intlayer                                      |
-| `intlayer init cms`                                                            | Đăng nhập Intlayer Studio qua trình duyệt và lưu thông tin xác thực vào `.env`            |
+| `intlayer init studio`                                                         | Đăng nhập Intlayer Studio qua trình duyệt và lưu thông tin xác thực vào `.env`            |
 | `intlayer init editor`                                                         | Cài đặt `intlayer-editor` làm phụ thuộc phát triển và bật editor trong cấu hình           |
 | `intlayer init analytics`                                                      | Cài đặt `@intlayer/analytics` để theo dõi nội dung được hiển thị và chạy A/B test trên đó |
 | `intlayer init database`                                                       | Cài đặt `@intlayer/db` và `zod` để lưu dữ liệu ứng dụng trong các bảng đa ngôn ngữ        |

@@ -1,7 +1,7 @@
 import * as ANSIColors from '@intlayer/config/colors';
 import { colorize, colorizePath, logger, v } from '@intlayer/config/logger';
 import { AiProviders } from '@intlayer/types/config';
-import { setAiInConfig, writeEnvVariables } from './cms';
+import { setAiInConfig, writeEnvVariables } from './studio';
 import { installMissingPackages } from './utils/installMissingPackages';
 
 /** Package running the AI commands locally with the user's own key. */

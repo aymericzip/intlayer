@@ -29,9 +29,11 @@ export default config;
     expect(content).toBe(`import type { IntlayerConfig } from 'intlayer';
 
 const config: IntlayerConfig = {
-  build: {
+  system: {
     // Purged code
     codeDir: ['./src', '../../packages/@intlayer/design-system/dist'],
+  },
+  build: {
     formatCommand: 'bun x oxfmt "{{file}}"',
   },
   content: [{

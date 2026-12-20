@@ -307,7 +307,7 @@ Opcje `createDB`
 | `variant`                  | Domyślny wariant dla każdego odczytu (zobacz [Warianty rekordów](#warianty-rekordow))                |
 | `schemas`                  | Schematy Zod do wstępnej lokalnej walidacji zapisu, w tym `refine` i `transform`                     |
 | `auth`                     | Zalogowany użytkownik z `createEndUserAuth()` (zobacz [Rekordy użytkowników](#rekordy-użytkownikow)) |
-| `backendURL`               | URL backendu, domyślnie `cms.backendURL`                                                             |
+| `backendURL`               | URL backendu, domyślnie `studio.backendURL`                                                          |
 | `clientId`, `clientSecret` | Klucz dostępu, domyślnie `auth.clientId` i `INTLAYER_CLIENT_SECRET`                                  |
 
 ## Rekordy użytkowników

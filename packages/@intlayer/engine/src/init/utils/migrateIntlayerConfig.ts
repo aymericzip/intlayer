@@ -52,8 +52,8 @@ export type MigrateIntlayerConfigOptions = Pick<
 const SECTION_ORDER: MovedEditorKeySection[] = [
   'auth',
   'editor',
-  'cms',
-  'liveSync',
+  'studio',
+  'liveContent',
 ];
 
 /** Prefix turning a JSON configuration into a parsable module. */
@@ -115,14 +115,31 @@ const ensureSectionObject = (
 };
 
 /**
- * Moves the v9 `editor` keys of one configuration object to their v10
- * section, keeping each value node (and its comments) as written.
+ * Renames `cms` to `studio` and moves v9 editor fields to their v10 sections.
+ * Keeps each value node and its comments as written.
  */
 const migrateConfigObject = (
   configObject: ObjectExpression,
   isJSON: boolean,
   result: Pick<MigrateIntlayerConfigResult, 'movedKeys' | 'skippedKeys'>
 ): void => {
+  const cmsProperty = findProperty(configObject, 'cms');
+
+  if (cmsProperty && 'key' in cmsProperty) {
+    if (findProperty(configObject, 'studio')) {
+      result.skippedKeys.push({
+        path: 'cms',
+        reason: 'studio is already set, merge the sections by hand',
+      });
+    } else {
+      cmsProperty.key = isJSON
+        ? b.stringLiteral('studio')
+        : b.identifier('studio');
+      if ('shorthand' in cmsProperty) cmsProperty.shorthand = false;
+      result.movedKeys.push({ from: 'cms', to: 'studio' });
+    }
+  }
+
   const editorProperty = findProperty(configObject, 'editor');
 
   if (!editorProperty || !('value' in editorProperty)) return;
@@ -274,7 +291,7 @@ const removeInsertedBlankLines = (source: string, output: string): string => {
 
 /**
  * Migrates an Intlayer configuration file from v9 to v10: moves the keys of
- * `editor` that now live in `auth`, `cms` and `liveSync`, renames
+ * `editor` that now live in `auth`, `studio` and `liveContent`, renames
  * `editor.editorURL` to `editor.url`, and turns `content`, `compiler.output`,
  * `dictionary.fill` and the sync plugins into content rules. Running it again
  * changes nothing.

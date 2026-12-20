@@ -206,7 +206,7 @@ In modalità proxy, la tua app e le route live condividono la porta pubblica (`3
 </Step>
 <Step number={3} title="Fai in modo che raggiunga il backend di Intlayer">
 
-`intlayer live` mantiene aperta una connessione HTTPS verso `cms.backendURL` (`https://back.intlayer.org` per impostazione predefinita) per ricevere le modifiche di Studio. Consenti questa connessione in uscita.
+`intlayer live` mantiene aperta una connessione HTTPS verso `studio.backendURL` (`https://back.intlayer.org` per impostazione predefinita) per ricevere le modifiche di Studio. Consenti questa connessione in uscita.
 
 </Step>
 </Steps>

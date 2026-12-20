@@ -12,10 +12,9 @@ import type {
   OAuth2Routes,
   oAuth2Contract,
 } from '@intlayer/backend-contract/oAuth2';
-import { cms } from '@intlayer/config/built';
-import { BACKEND_URL } from '@intlayer/config/defaultValues';
-import type { IntlayerConfig } from '@intlayer/types/config';
+import type { CustomIntlayerConfig } from '@intlayer/types/config';
 import { type FetcherOptions, fetcher } from '../fetcher';
+import { getBackendURL } from '../getBackendURL';
 
 /** OAuth2 routes, checked against the backend contract. */
 const oAuth2Group = {
@@ -37,10 +36,9 @@ const cliSessionEndpoints = {
 
 export const getOAuthAPI = (
   authAPIOptions: FetcherOptions = {},
-  intlayerConfig?: Partial<Pick<IntlayerConfig, 'auth' | 'cms'>>
+  intlayerConfig?: Pick<CustomIntlayerConfig, 'auth' | 'studio'>
 ) => {
-  const backendURL =
-    intlayerConfig?.cms?.backendURL ?? cms.backendURL ?? BACKEND_URL;
+  const backendURL = getBackendURL(intlayerConfig);
   const { clientId, clientSecret } = intlayerConfig?.auth ?? {};
 
   /**

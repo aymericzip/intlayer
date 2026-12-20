@@ -113,7 +113,7 @@ export const getConfigEnvVars = (
   wrapKey = (key: string) => key,
   wrapValue = (value: string) => value
 ): Record<string, string> => {
-  const { routing, editor, liveSync, auth, analytics, experiments } = config;
+  const { routing, editor, liveContent, auth, analytics, experiments } = config;
 
   const envVars: Record<string, string> = {
     [wrapKey('INTLAYER_ROUTING_MODE')]: wrapValue(routing.mode),
@@ -165,7 +165,7 @@ export const getConfigEnvVars = (
   }
 
   // Drops the live sync overlay and its connection from the bundle
-  if (!liveSync?.enabled) {
+  if (!liveContent?.enabled) {
     envVars[wrapKey('INTLAYER_LIVE_SYNC')] = wrapValue('false');
   }
 

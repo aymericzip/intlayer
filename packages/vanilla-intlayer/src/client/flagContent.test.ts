@@ -8,7 +8,7 @@ vi.mock('@intlayer/config/built', () => {
       storage: { cookies: [], localStorage: [], sessionStorage: [] },
     },
     editor: { enabled: false },
-    liveSync: { enabled: false },
+    liveContent: { enabled: false },
   };
   return { ...config, default: config };
 });

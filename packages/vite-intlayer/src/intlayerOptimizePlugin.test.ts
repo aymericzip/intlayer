@@ -27,7 +27,7 @@ const config = {
   build: { optimize: true, purge: false, minify: false, importMode: 'dynamic' },
   dictionary: {},
   editor: { enabled: false },
-  liveSync: { enabled: false },
+  liveContent: { enabled: false },
   log: { mode: 'disabled' },
   system: {
     baseDir: BASE_DIR,

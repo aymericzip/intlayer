@@ -206,7 +206,7 @@ Im Proxy-Modus teilen sich Ihre App und die Live-Routen den öffentlichen Port (
 </Step>
 <Step number={3} title="Zugriff auf das Intlayer-Backend erlauben">
 
-`intlayer live` hält eine HTTPS-Verbindung zu `cms.backendURL` (standardmäßig `https://back.intlayer.org`) offen, um die Studio-Änderungen zu empfangen. Erlauben Sie diese ausgehende Verbindung.
+`intlayer live` hält eine HTTPS-Verbindung zu `studio.backendURL` (standardmäßig `https://back.intlayer.org`) offen, um die Studio-Änderungen zu empfangen. Erlauben Sie diese ausgehende Verbindung.
 
 </Step>
 </Steps>

@@ -23,7 +23,7 @@ history:
     changes: "`content.contentDir`, `content.fileExtensions`, `compiler.output`, `compiler.noMetadata`, `compiler.dictionaryKeyPrefix`, `dictionary.fill` ותוספי sync הוחלפו בכללי תוכן. `codeDir`, `excludedPath`, `watch` ו-`formatCommand` עברו ל-`build`"
   - version: 10.0.0
     date: 2026-12-19
-    changes: "`editor` מפוצל ל-`auth`, `editor`, `cms` ו-`liveSync`: פרטי ההתחברות ו-`applicationURL` עוברים ל-`auth`, `cmsURL` ו-`backendURL` ל-`cms`, שדות `liveSync*` ל-`liveSync`, ו-`editorURL` הופך ל-`editor.url`. הריצו `npx intlayer config migrate` כדי לעדכן קובץ הגדרות"
+    changes: "`editor` מפוצל ל-`auth`, `editor`, `studio` ו-`liveSync`: פרטי ההתחברות ו-`applicationURL` עוברים ל-`auth`, `cmsURL` ו-`backendURL` ל-`studio`, שדות `liveSync*` ל-`liveSync`, ו-`editorURL` הופך ל-`editor.url`. הריצו `npx intlayer config migrate` כדי לעדכן קובץ הגדרות"
   - version: 10.0.0
     date: 2026-12-17
     changes: "`liveSyncURL` הוא אופציונלי ומקבל origin בלבד: נתיבי ה-live נמצאים תחת `/_intlayer`, על ה-origin של העמוד כשלא מוגדר. ברירת המחדל של `liveSyncPort` היא ה-port של `liveSyncURL`"
@@ -359,7 +359,7 @@ const config: IntlayerConfig = {
   /**
    * הגדרות Intlayer Studio.
    */
-  cms: {
+  studio: {
     /**
      * כתובת URL של ה-Studio של Intlayer.
      * ברירת מחדל: "https://studio.intlayer.org"

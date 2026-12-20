@@ -307,7 +307,7 @@ Các tùy chọn của `createDB` gồm có:
 | `variant`                  | Biến thể mặc định cho mỗi lần đọc (xem [Biến thể của bản ghi](#biến-thể-của-bản-ghi))                           |
 | `schemas`                  | Schema Zod của bạn. Client kiểm tra dữ liệu ghi tại chỗ trước, bao gồm cả `refine` và `transform`               |
 | `auth`                     | Người dùng đang đăng nhập, lấy từ `createEndUserAuth()` (xem [Bản ghi của người dùng](#bản-ghi-của-người-dung)) |
-| `backendURL`               | URL của backend, mặc định là `cms.backendURL`                                                                   |
+| `backendURL`               | URL của backend, mặc định là `studio.backendURL`                                                                |
 | `clientId`, `clientSecret` | Khóa truy cập, mặc định là `auth.clientId` và `INTLAYER_CLIENT_SECRET`                                          |
 
 ## Bản ghi của người dùng

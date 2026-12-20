@@ -7,8 +7,8 @@ const credentials = { clientId: 'client-id', clientSecret: 'client-secret' };
 const createConfiguration = (
   auth: IntlayerConfig['auth'],
   enabled?: boolean
-): Pick<IntlayerConfig, 'auth' | 'cms'> =>
-  ({ auth, cms: { enabled } }) as Pick<IntlayerConfig, 'auth' | 'cms'>;
+): Pick<IntlayerConfig, 'auth' | 'studio'> =>
+  ({ auth, studio: { enabled } }) as Pick<IntlayerConfig, 'auth' | 'studio'>;
 
 describe('isRemoteDictionariesEnabled', () => {
   it('loads the CMS dictionaries when both credentials are set', () => {
@@ -20,7 +20,7 @@ describe('isRemoteDictionariesEnabled', () => {
     ).toBe(true);
   });
 
-  it('skips them when cms.enabled is false', () => {
+  it('skips them when studio.enabled is false', () => {
     expect(
       isRemoteDictionariesEnabled(createConfiguration(credentials, false))
     ).toBe(false);

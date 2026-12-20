@@ -179,7 +179,7 @@ export const intlayerOptimize = async (
     // keyPath-neutral part of minification stay active while the editor is on.
     // Live sync serves content with the original field names.
     const isFieldRenameEnabled =
-      !editorEnabled && !intlayerConfig.liveSync.enabled && !!minify;
+      !editorEnabled && !intlayerConfig.liveContent.enabled && !!minify;
 
     const isAnalysisEnabled = (_config: unknown, env: { command: string }) =>
       (!!purge || !!minify) && isBuildOptimizeEnabled(_config, env);

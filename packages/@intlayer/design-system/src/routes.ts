@@ -260,8 +260,6 @@ export const getAppOnboardingFlowAbsoluteRoute = (
 // ============================================================
 export const Website_Home_Path = '/' as const;
 export const Website_Studio_Path = '/studio' as const;
-/** @deprecated Use Website_Studio_Path. */
-export const Website_CMS_Path = Website_Studio_Path;
 export const Website_TMS_Path = '/tms' as const;
 export const Website_Translate_Path = '/translate' as const;
 export const Website_Markdown_Path = '/markdown' as const;
@@ -292,8 +290,6 @@ export const Website_Doc_Chat_Path = '/doc/chat' as const;
 export const Website_Doc_IntlayerVisualEditor_Path =
   '/doc/concept/editor' as const;
 export const Website_Doc_IntlayerStudio_Path = '/doc/concept/studio' as const;
-/** @deprecated Use Website_Doc_IntlayerStudio_Path. */
-export const Website_Doc_IntlayerCMS_Path = Website_Doc_IntlayerStudio_Path;
 export const Website_Doc_SelfHosting_Path = '/doc/self-hosting' as const;
 export const Website_Doc_Database_Path = '/doc/concept/database' as const;
 export const Website_Doc_Analytics_Path = '/doc/concept/analytics' as const;
@@ -398,8 +394,6 @@ export const Website_Contributors_Path = '/contributors' as const;
 export const Website_Home = `${Website_Origin}${Website_Home_Path}` as const;
 export const Website_Studio =
   `${Website_Origin}${Website_Studio_Path}` as const;
-/** @deprecated Use Website_Studio. */
-export const Website_CMS = Website_Studio;
 export const Website_TMS = `${Website_Origin}${Website_TMS_Path}` as const;
 export const Website_Translate =
   `${Website_Origin}${Website_Translate_Path}` as const;
@@ -460,8 +454,6 @@ export const Website_Doc_IntlayerVisualEditor =
   `${Website_Origin}${Website_Doc_IntlayerVisualEditor_Path}` as const;
 export const Website_Doc_IntlayerStudio =
   `${Website_Origin}${Website_Doc_IntlayerStudio_Path}` as const;
-/** @deprecated Use Website_Doc_IntlayerStudio. */
-export const Website_Doc_IntlayerCMS = Website_Doc_IntlayerStudio;
 export const Website_Doc_SelfHosting =
   `${Website_Origin}${Website_Doc_SelfHosting_Path}` as const;
 export const Website_Doc_Markdown =
@@ -569,8 +561,6 @@ export const Doc_Search_Path = '/search' as const;
 export const Doc_Chat_Path = '/chat' as const;
 export const Doc_IntlayerVisualEditor_Path = '/concept/editor' as const;
 export const Doc_IntlayerStudio_Path = '/concept/studio' as const;
-/** @deprecated Use Doc_IntlayerStudio_Path. */
-export const Doc_IntlayerCMS_Path = Doc_IntlayerStudio_Path;
 
 export const Doc_ReleasesV6_Path = '/releases/v6' as const;
 export const Doc_ReleasesV7_Path = '/releases/v7' as const;

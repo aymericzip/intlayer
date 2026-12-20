@@ -58,7 +58,7 @@ const getConfigFileExtension = (filePath: string): string => {
 
 /**
  * Migrates an Intlayer configuration file from v9 to v10 in place: the keys
- * of `editor` that moved to `auth`, `cms` and `liveSync` are moved, and the
+ * of `editor` that moved to `auth`, `studio` and `liveContent` are moved, and the
  * content sources become content rules, values kept as written. The formatter
  * detected in the project then runs on the file.
  *

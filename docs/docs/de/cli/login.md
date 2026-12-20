@@ -51,28 +51,28 @@ intlayer login [options]
 
 ## Optionen
 
-### `--cms-url <url>`
+### `--studio-url <url>`
 
 Geben Sie die URL von Intlayer Studio an, zu dem die Verbindung zur Authentifizierung hergestellt werden soll.
 
 - **Typ**: `string`
-- **Standardwert**: Der in `intlayer.config.*` konfigurierte Wert oder `https://intlayer.org`
+- **Standardwert**: Der in `studio.url` konfigurierte Wert oder `https://studio.intlayer.org`
 - **Beispiel**:
 
 ```bash packageManager="npm"
-npx intlayer login --cms-url https://intlayer.org
+npx intlayer login --studio-url https://studio.intlayer.org
 ```
 
 ```bash packageManager="yarn"
-yarn intlayer login --cms-url https://intlayer.org
+yarn intlayer login --studio-url https://studio.intlayer.org
 ```
 
 ```bash packageManager="pnpm"
-pnpm intlayer login --cms-url https://intlayer.org
+pnpm intlayer login --studio-url https://studio.intlayer.org
 ```
 
 ```bash packageManager="bun"
-bun x intlayer login --cms-url https://intlayer.org
+bun x intlayer login --studio-url https://studio.intlayer.org
 ```
 
 ### Konfigurationsoptionen
@@ -113,8 +113,8 @@ INTLAYER_CLIENT_SECRET=your_client_secret
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
-  cms: {
-    url: 'https://intlayer.org',
+  studio: {
+    url: 'https://studio.intlayer.org',
   },
 }
 ```
@@ -156,19 +156,19 @@ Wenn der Browser nicht automatisch geöffnet wird, können Sie die im Terminal a
 ### Login mit benutzerdefinierter Studio-URL
 
 ```bash packageManager="npm"
-npx intlayer login --cms-url https://custom-cms.example.com
+npx intlayer login --studio-url https://custom-cms.example.com
 ```
 
 ```bash packageManager="yarn"
-yarn intlayer login --cms-url https://custom-cms.example.com
+yarn intlayer login --studio-url https://custom-cms.example.com
 ```
 
 ```bash packageManager="pnpm"
-pnpm intlayer login --cms-url https://custom-cms.example.com
+pnpm intlayer login --studio-url https://custom-cms.example.com
 ```
 
 ```bash packageManager="bun"
-bun x intlayer login --cms-url https://custom-cms.example.com
+bun x intlayer login --studio-url https://custom-cms.example.com
 ```
 
 ### Anmeldung mit spezifischer Umgebungsdatei

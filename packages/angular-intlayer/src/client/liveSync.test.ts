@@ -3,7 +3,7 @@ import { Injector, runInInjectionContext, signal } from '@angular/core';
 import type { Dictionary } from '@intlayer/types/dictionary';
 
 const mockConfig = vi.hoisted(() => ({
-  liveSync: { enabled: true, url: 'http://localhost:4000' },
+  liveContent: { enabled: true, url: 'http://localhost:4000' },
   internationalization: { defaultLocale: 'en', locales: ['en', 'fr'] },
   routing: { mode: 'prefix-no-default', storage: [] },
   analytics: { enabled: false },

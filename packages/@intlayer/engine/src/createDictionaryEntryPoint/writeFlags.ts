@@ -132,7 +132,7 @@ export type WriteFlagsOptions = {
    * `intlayer live`.
    */
   prioritySources?: readonly FlagValueSource[];
-  /** Output formats of the entry. Default: `build.outputFormat`. */
+  /** Output formats of the entry. Default: `system.outputFormat`. */
   formats?: readonly OutputFormat[];
 };
 
@@ -160,7 +160,7 @@ export const writeFlags = async (
   { prioritySources = [], formats }: WriteFlagsOptions = {}
 ): Promise<FlagValues> => {
   const { flagsDir, mainDir } = configuration.system;
-  const outputFormats = formats ?? configuration.build.outputFormat;
+  const outputFormats = formats ?? configuration.system.outputFormat;
   const declarations = configuration.flags ?? {};
   const hasFlags = Object.keys(declarations).length > 0;
   const appLogger = getAppLogger(configuration);

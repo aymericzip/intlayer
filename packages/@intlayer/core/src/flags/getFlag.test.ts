@@ -5,7 +5,7 @@ const liveSyncConfiguration = vi.hoisted(() => ({
 }));
 
 vi.mock('@intlayer/config/built', () => ({
-  get liveSync() {
+  get liveContent() {
     return liveSyncConfiguration.current;
   },
 }));

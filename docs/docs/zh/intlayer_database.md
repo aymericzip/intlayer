@@ -307,7 +307,7 @@ await db.batch([
 | `variant`                  | 每次读取时默认使用的变体（参见[记录变体](#记录变体)）                                |
 | `schemas`                  | 你的 Zod schema。写入前先在本地校验，包括 `refine` 和 `transform`                    |
 | `auth`                     | 由 `createEndUserAuth()` 提供的当前登录用户（参见[用户自己的记录](#用户自己的记录)） |
-| `backendURL`               | 后端地址，默认为 `cms.backendURL`                                                    |
+| `backendURL`               | 后端地址，默认为 `studio.backendURL`                                                 |
 | `clientId`、`clientSecret` | 访问密钥，默认使用 `auth.clientId` 和 `INTLAYER_CLIENT_SECRET`                       |
 
 ## 用户自己的记录

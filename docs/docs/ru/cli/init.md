@@ -176,7 +176,7 @@ npx intlayer init --interactive
 | `intlayer init skills [--platform <platform>] [--skills <skills…>]`            | Документацию Intlayer в виде skills для ИИ-агентов                                                               |
 | `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]`          | MCP-сервер Intlayer                                                                                              |
 | `intlayer init extension [--browser <chrome/firefox>]`                         | Открывает страницу браузерного расширения Intlayer в магазине                                                    |
-| `intlayer init cms`                                                            | Выполняет вход в Intlayer Studio через браузер и сохраняет учётные данные в `.env`                               |
+| `intlayer init studio`                                                         | Выполняет вход в Intlayer Studio через браузер и сохраняет учётные данные в `.env`                               |
 | `intlayer init editor`                                                         | Устанавливает `intlayer-editor` как зависимость для разработки и включает редактор в конфигурации                |
 | `intlayer init analytics`                                                      | Устанавливает `@intlayer/analytics`, чтобы отслеживать, какой контент показывается, и проводить на нём A/B-тесты |
 | `intlayer init database`                                                       | Устанавливает `@intlayer/db` и `zod` для хранения данных приложения в многоязычных таблицах                      |

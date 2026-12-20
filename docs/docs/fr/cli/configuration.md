@@ -103,7 +103,8 @@ La commande `configuration migrate` déplace les clés v9 de votre fichier de co
 
 Depuis la v9, lancez plutôt `npx intlayer@latest upgrade` : la commande met à jour les packages, puis lance cette migration.
 
-- Les clés de `editor` passent dans `auth`, `cms` et `liveSync`.
+- La migration renomme `studio` en `studio`. Si les deux sections existent, elle vous laisse les fusionner manuellement.
+- Les clés de `editor` passent dans `auth`, `studio` et `liveSync`.
 - `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix` et `dictionary.fill` deviennent des [règles de contenu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/content_rules.md). `content.codeDir`, `excludedPath`, `watch` et `formatCommand` passent dans `build`.
 - Les plugins `syncJSON`, `syncPO`, `loadJSON` et `loadPO` deviennent des règles de contenu, leurs imports sont supprimés et les packages à désinstaller sont listés. `format: 'icu'` devient `next-intl`, `react-intl` ou `lingui` quand un seul d'entre eux est installé.
 - Ce qui ne peut pas être converti, comme un `contentDir` calculé au runtime, est laissé en place et signalé avec la raison.

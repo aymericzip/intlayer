@@ -17,11 +17,11 @@ const config: IntlayerConfig = {
   editor: {
     enabled: true,
   },
-  cms: {
+  studio: {
     url: 'http://localhost:3000',
     backendURL: 'http://localhost:3100',
   },
-  liveSync: {
+  liveContent: {
     // `intlayer live` streams the CMS changes (dictionaries, feature flags)
     enabled: true,
   },

@@ -206,7 +206,7 @@ Intlayer Studio ──▶ intlayer live (in memory)
 </Step>
 <Step number={3} title="Разрешите доступ к бэкенду Intlayer">
 
-`intlayer live` держит открытым HTTPS-соединение с `cms.backendURL` (по умолчанию `https://back.intlayer.org`), чтобы получать изменения из Studio. Разрешите это исходящее соединение.
+`intlayer live` держит открытым HTTPS-соединение с `studio.backendURL` (по умолчанию `https://back.intlayer.org`), чтобы получать изменения из Studio. Разрешите это исходящее соединение.
 
 </Step>
 </Steps>

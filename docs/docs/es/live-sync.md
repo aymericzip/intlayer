@@ -206,7 +206,7 @@ En modo proxy, tu aplicación y las rutas live comparten el puerto público (`30
 </Step>
 <Step number={3} title="Permite que llegue al backend de Intlayer">
 
-`intlayer live` mantiene abierta una conexión HTTPS con `cms.backendURL` (`https://back.intlayer.org` por defecto) para recibir los cambios de Studio. Permite esta conexión saliente.
+`intlayer live` mantiene abierta una conexión HTTPS con `studio.backendURL` (`https://back.intlayer.org` por defecto) para recibir los cambios de Studio. Permite esta conexión saliente.
 
 </Step>
 </Steps>

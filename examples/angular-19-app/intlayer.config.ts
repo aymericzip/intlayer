@@ -17,7 +17,7 @@ const config: IntlayerConfig = {
     enabled: true,
     url: 'http://localhost:8000',
   },
-  cms: {
+  studio: {
     url: 'http://localhost:3000',
     backendURL: 'http://localhost:3100',
   },

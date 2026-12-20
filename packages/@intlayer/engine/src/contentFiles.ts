@@ -39,7 +39,7 @@ export const getContentFileMatcher = async (
   configuration: IntlayerConfig
 ): Promise<ContentFileMatcher> => {
   const { baseDir } = configuration.system;
-  const excludedPath = configuration.build?.excludedPath ?? EXCLUDED_PATHS;
+  const excludedPath = configuration.system?.excludedPath ?? EXCLUDED_PATHS;
   const rules = await resolveContentRules(configuration);
   const sources = getContentSources(rules, baseDir);
   const catalogDirectories = getCatalogPaths(rules).flatMap(({ contentPath }) =>

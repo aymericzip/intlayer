@@ -3,7 +3,7 @@ import type { IntlayerConfig } from '@intlayer/types/config';
 import { pushConfig } from './pushConfig';
 
 let configuration: Partial<
-  Pick<IntlayerConfig, 'database' | 'flags' | 'auth' | 'cms'>
+  Pick<IntlayerConfig, 'database' | 'flags' | 'auth' | 'studio'>
 >;
 const pushProjectConfiguration = vi.fn(async () => ({ data: {} }));
 
@@ -82,7 +82,7 @@ describe('config push sidebar defaults', () => {
         clientSecret: 'client-secret',
         applicationURL: 'http://localhost:3000',
       },
-      cms: {
+      studio: {
         enabled: true,
         url: 'https://cms.example.com',
         dictionaryPriorityStrategy: 'local_first',

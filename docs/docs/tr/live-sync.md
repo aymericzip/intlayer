@@ -206,7 +206,7 @@ Proxy modunda uygulamanız ve live rotaları herkese açık portu paylaşır (yu
 </Step>
 <Step number={3} title="Intlayer backend'ine ulaşmasına izin verin">
 
-`intlayer live`, Studio değişikliklerini almak için `cms.backendURL` adresine (varsayılan `https://back.intlayer.org`) açık bir HTTPS bağlantısı tutar. Bu giden bağlantıya izin verin.
+`intlayer live`, Studio değişikliklerini almak için `studio.backendURL` adresine (varsayılan `https://back.intlayer.org`) açık bir HTTPS bağlantısı tutar. Bu giden bağlantıya izin verin.
 
 </Step>
 </Steps>

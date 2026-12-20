@@ -15,7 +15,7 @@ import {
   logInitSuccessMessage,
   PRETTIER_CONFIG_FILES,
   type RoutingMode,
-  setupCmsCredentials,
+  setupStudioCredentials,
 } from '@intlayer/engine/cli';
 import { login } from './auth/login';
 import { setupRepository } from './auth/setupRepository';
@@ -70,7 +70,7 @@ export type InitStep =
   | 'skills'
   | 'mcp'
   | 'infra'
-  | 'cms'
+  | 'studio'
   | 'visualEditor'
   | 'analytics'
   | 'database'
@@ -130,7 +130,7 @@ export const INIT_STEP_COMMANDS: Record<InitStep, string> = {
   skills: 'intlayer init skills [--platform <platform>] [--skills <skills...>]',
   mcp: 'intlayer init mcp [--platform <platform>] [--transport <stdio|sse>]',
   lsp: 'intlayer init lsp',
-  cms: 'intlayer init cms',
+  studio: 'intlayer init studio',
   visualEditor: 'intlayer init editor',
   analytics: 'intlayer init analytics',
   database: 'intlayer init database',
@@ -213,14 +213,14 @@ const confirmBrowserStep = async (
  * Logs in to Intlayer Studio through the browser, then stores the access-key
  * credentials in `.env` and enables the editor in the config file.
  */
-export const initCms = async (projectRoot?: string): Promise<void> => {
+export const initStudio = async (projectRoot?: string): Promise<void> => {
   const root = resolveProjectRoot(projectRoot);
   const p = await loadPrompts();
 
   const shouldOpenBrowser = await confirmBrowserStep(
     'Studio',
     'Log in to Intlayer Studio',
-    INIT_STEP_COMMANDS.cms
+    INIT_STEP_COMMANDS.studio
   );
 
   if (!shouldOpenBrowser) return;
@@ -230,7 +230,7 @@ export const initCms = async (projectRoot?: string): Promise<void> => {
   // credentials are persisted to `.env` and the editor enabled in the config.
   await login({
     exitAfter: false,
-    onCredentials: (credentials) => setupCmsCredentials(root, credentials),
+    onCredentials: (credentials) => setupStudioCredentials(root, credentials),
   });
 };
 
@@ -336,7 +336,7 @@ export const INIT_STEP_GROUPS: Record<string, InitStepOption[]> = {
   ],
   Studio: [
     {
-      value: 'cms',
+      value: 'studio',
       label: 'Studio',
       hint: 'log in through your browser, then store the credentials in your .env',
     },
@@ -778,7 +778,7 @@ const runInteractiveInit = async (
   if (steps.includes('database')) {
     await initDatabase(root, {
       intlayerVersion: baseOptions?.upgradeToVersion,
-      hasCmsStep: steps.includes('cms'),
+      hasStudioStep: steps.includes('studio'),
     });
   }
 
@@ -812,15 +812,15 @@ const runInteractiveInit = async (
   if (steps.includes('analytics')) {
     await initAnalytics(root, {
       intlayerVersion: baseOptions?.upgradeToVersion,
-      hasCmsStep: steps.includes('cms'),
+      hasStudioStep: steps.includes('studio'),
     });
   }
 
   // Studio / visual editor runs last: the browser login persists the access-key
   // credentials to `.env` and enables the editor in the config file. Kept last
   // so the browser flow does not interrupt setup.
-  if (steps.includes('cms')) {
-    await initCms(root);
+  if (steps.includes('studio')) {
+    await initStudio(root);
   }
 
   // After the Studio login, so the browser is already signed in

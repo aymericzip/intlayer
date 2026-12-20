@@ -5,13 +5,13 @@ export * from './init/analyticsSetup';
 export * from './init/databaseSetup';
 export * from './init/editorSetup';
 export {
-  type CmsCredentials,
+  type StudioCredentials,
   enableEditorInConfig,
   setAiInConfig,
-  setupCmsCredentials,
-  writeCmsCredentialsToEnv,
+  setupStudioCredentials,
+  writeStudioCredentialsToEnv,
   writeEnvVariables,
-} from './init/cms';
+} from './init/studio';
 export * from './init/index';
 export * from './init/migrateConfig';
 export * from './init/upgradeIntlayerPackages';

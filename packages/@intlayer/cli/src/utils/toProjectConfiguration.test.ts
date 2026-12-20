@@ -11,7 +11,7 @@ describe('toProjectConfiguration', () => {
       applicationURL: 'http://localhost:3000',
     },
     editor: { enabled: true, url: 'http://localhost:8000', port: 8000 },
-    cms: { enabled: true, url: 'https://cms.example.com' },
+    studio: { enabled: true, url: 'https://cms.example.com' },
   } as unknown as IntlayerConfig;
 
   it('sends the project settings under the keys the backend stores', () => {

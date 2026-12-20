@@ -176,7 +176,7 @@ npx intlayer init --interactive
 | `intlayer init skills [--platform <platform>] [--skills <skills…>]`            | 以 AI 代理 skills 形式提供的 Intlayer 文档                        |
 | `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]`          | Intlayer MCP 服务器                                               |
 | `intlayer init extension [--browser <chrome/firefox>]`                         | 打开 Intlayer 浏览器扩展的商店页面                                |
-| `intlayer init cms`                                                            | 通过浏览器登录 Intlayer Studio，并将凭据保存到 `.env`             |
+| `intlayer init studio`                                                         | 通过浏览器登录 Intlayer Studio，并将凭据保存到 `.env`             |
 | `intlayer init editor`                                                         | 将 `intlayer-editor` 安装为开发依赖项，并在配置中启用编辑器       |
 | `intlayer init analytics`                                                      | 安装 `@intlayer/analytics`，统计实际展示的内容并对其进行 A/B 测试 |
 | `intlayer init database`                                                       | 安装 `@intlayer/db` 和 `zod`，将应用数据存储在多语言表中          |

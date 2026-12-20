@@ -308,7 +308,7 @@ Other writes from the browser fail with `SERVER_ONLY` before any request. With s
 | `variant`                  | Default variant of every read (see [Record variants](#record-variants))                        |
 | `schemas`                  | Your zod schemas: writes are validated locally first, `refine` and `transform` included        |
 | `auth`                     | The signed-in user, from `createEndUserAuth()` (see [User-owned records](#user-owned-records)) |
-| `backendURL`               | Backend URL, `cms.backendURL` by default                                                       |
+| `backendURL`               | Backend URL, `studio.backendURL` by default                                                    |
 | `clientId`, `clientSecret` | Access key, `auth.clientId` and `INTLAYER_CLIENT_SECRET` by default                            |
 
 ## User-owned records

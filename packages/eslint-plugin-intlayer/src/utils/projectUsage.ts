@@ -97,8 +97,12 @@ type Glob = {
  * rule depends on stays visible in one place.
  */
 export type IntlayerProjectConfig = {
-  build: { traversePattern?: string[]; codeDir?: string[] };
-  system: { baseDir: string; unmergedDictionariesDir: string };
+  build: { traversePattern?: string[] };
+  system: {
+    baseDir: string;
+    unmergedDictionariesDir: string;
+    codeDir?: string[];
+  };
 };
 
 /** A field path read from one dictionary, as the analyser reports it. */
@@ -366,7 +370,7 @@ const getScanTargets = (configuration: IntlayerProjectConfig): ScanTargets => {
 
   const roots = [
     configuration.system.baseDir,
-    ...(configuration.build.codeDir ?? []),
+    ...(configuration.system.codeDir ?? []),
   ].map((root) => resolve(root));
 
   return {

@@ -180,7 +180,7 @@ const config: IntlayerConfig = {
      */
     enabled: true,
   },
-  cms: {
+  studio: {
     /**
      * 선택 사항
      *
@@ -353,7 +353,7 @@ export const cmsAuthenticator = createIntlayerCMS({
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
-  cms: {
+  studio: {
     // 선택 사항, 자체 호스팅 백엔드의 경우:
     // backendURL: process.env.INTLAYER_BACKEND_URL,
   },

@@ -3,7 +3,7 @@
 import { useConfiguration } from '@editor/index';
 import { getOAuthAPI } from '@intlayer/api';
 import type { OAuth2Token } from '@intlayer/backend-contract/oAuth2';
-import { auth, cms } from '@intlayer/config/built';
+import { auth, studio } from '@intlayer/config/built';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import { useQuery } from '@tanstack/react-query';
 import { defu } from 'defu';
@@ -21,12 +21,12 @@ export type UseOAuth2Result = {
  * a `DeferredAuthProvider` — until the page has finished loading.
  */
 export const useOAuth2 = (
-  intlayerConfiguration?: Partial<Pick<IntlayerConfig, 'auth' | 'cms'>>
+  intlayerConfiguration?: Partial<Pick<IntlayerConfig, 'auth' | 'studio'>>
 ): UseOAuth2Result => {
   const configuration = useConfiguration();
   const config = defu(intlayerConfiguration, configuration, {
     auth,
-    cms,
+    studio,
   }) as IntlayerConfig;
 
   const intlayerAPI = getOAuthAPI(undefined, config);

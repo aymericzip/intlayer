@@ -5,7 +5,7 @@ const mockLiveSync = vi.hoisted(() => ({
   url: 'http://localhost:4000',
 }));
 
-vi.mock('@intlayer/config/built', () => ({ liveSync: mockLiveSync }));
+vi.mock('@intlayer/config/built', () => ({ liveContent: mockLiveSync }));
 
 import { resetLiveConnection } from './liveConnection';
 import {

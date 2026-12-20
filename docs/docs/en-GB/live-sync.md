@@ -205,7 +205,7 @@ In proxy mode, your app and the live routes share the public port (`3000` above)
 </Step>
 <Step number={3} title="Let it reach the Intlayer backend">
 
-`intlayer live` keeps an HTTPS connection open to `cms.backendURL` (`https://back.intlayer.org` by default) to receive Studio changes. Allow this outbound connection.
+`intlayer live` keeps an HTTPS connection open to `studio.backendURL` (`https://back.intlayer.org` by default) to receive Studio changes. Allow this outbound connection.
 
 </Step>
 </Steps>

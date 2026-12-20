@@ -27,8 +27,8 @@ export const extractCommand = async (resource?: Uri): Promise<void> => {
     await getConfigurationOptions(projectDir);
   const configuration = getConfiguration(configOptions);
 
-  const { baseDir } = configuration.system;
-  const { codeDir, excludedPath, traversePattern } = configuration.build;
+  const { baseDir, codeDir, excludedPath } = configuration.system;
+  const { traversePattern } = configuration.build;
 
   const packageName: PackageName = detectPackageName(baseDir);
 

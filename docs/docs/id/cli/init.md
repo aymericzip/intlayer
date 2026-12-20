@@ -176,7 +176,7 @@ Setiap langkah dalam checklist `--interactive` punya subperintah sendiri. Subper
 | `intlayer init skills [--platform <platform>] [--skills <skills…>]`            | Dokumentasi Intlayer dalam bentuk skills untuk agen AI                                                     |
 | `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]`          | Server MCP Intlayer                                                                                        |
 | `intlayer init extension [--browser <chrome/firefox>]`                         | Membuka halaman store ekstensi browser Intlayer                                                            |
-| `intlayer init cms`                                                            | Login ke Intlayer Studio melalui browser Anda dan menyimpan kredensial di `.env`                           |
+| `intlayer init studio`                                                         | Login ke Intlayer Studio melalui browser Anda dan menyimpan kredensial di `.env`                           |
 | `intlayer init editor`                                                         | Memasang `intlayer-editor` sebagai dependensi pengembangan dan mengaktifkan editor di konfigurasi          |
 | `intlayer init analytics`                                                      | Memasang `@intlayer/analytics` untuk melacak konten yang ditampilkan dan menjalankan tes A/B padanya       |
 | `intlayer init database`                                                       | Memasang `@intlayer/db` dan `zod` untuk menyimpan data aplikasi dalam tabel multibahasa                    |

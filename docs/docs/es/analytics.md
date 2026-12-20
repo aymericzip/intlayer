@@ -140,7 +140,7 @@ const config: IntlayerConfig = {
     clientId: "your-client-id", // También usado como clave de proyecto de analíticas
     clientSecret: "your-client-secret",
   },
-  cms: {
+  studio: {
     backendURL: "https://back.intlayer.org", // También usado como endpoint de ingesta de analíticas
   },
 };
@@ -148,10 +148,10 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-- `cms.backendURL`: la URL base a la que se envían los eventos de analíticas (`POST {backendURL}/api/analytics/events`).
+- `studio.backendURL`: la URL base a la que se envían los eventos de analíticas (`POST {backendURL}/api/analytics/events`).
 - `auth.clientId`: la clave pública del proyecto atribuida a cada evento ingerido. También actúa como el **interruptor de encendido**: las analíticas permanecen totalmente desactivadas (y eliminadas del código final) hasta que se configura el `clientId`.
 
-Si autoalojas Intlayer, las analíticas apuntan automáticamente a tu propia instancia, ya que comparte `cms.backendURL`.
+Si autoalojas Intlayer, las analíticas apuntan automáticamente a tu propia instancia, ya que comparte `studio.backendURL`.
 
 ### Cómo desactivarlas
 

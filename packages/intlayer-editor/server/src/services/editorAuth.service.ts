@@ -129,7 +129,7 @@ const resolveAccessKeyAuth = async (
   try {
     const result = await getOAuthAPI(undefined, {
       auth: { ...configuration.auth, ...credentials },
-      cms: configuration.cms,
+      studio: configuration.studio,
     }).getOAuth2AccessToken();
 
     const token = result.data;

@@ -140,7 +140,7 @@ const config: IntlayerConfig = {
     clientId: "your-client-id", // アナリティクスプロジェクトキーとしても使用されます
     clientSecret: "your-client-secret",
   },
-  cms: {
+  studio: {
     backendURL: "https://back.intlayer.org", // アナリティクスデータ収集エンドポイントとしても使用されます
   },
 };
@@ -148,10 +148,10 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-- `cms.backendURL`：アナリティクスイベントが送信されるベースURL（`POST {backendURL}/api/analytics/events`）。
+- `studio.backendURL`：アナリティクスイベントが送信されるベースURL（`POST {backendURL}/api/analytics/events`）。
 - `auth.clientId`：収集されたすべてのイベントに紐付けられる公開プロジェクトキー。これは**有効化スイッチ**としても機能します：`clientId`が設定されるまで、アナリティクスは完全に無効化されます（後述のようにツリーシェイキングで削除されます）。
 
-Intlayerをセルフホスト（self-host）している場合、`cms.backendURL`を共有しているため、アナリティクスは自動的にご自身のインスタンスを指します。
+Intlayerをセルフホスト（self-host）している場合、`studio.backendURL`を共有しているため、アナリティクスは自動的にご自身のインスタンスを指します。
 
 ### オプトアウトする
 

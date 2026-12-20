@@ -306,7 +306,7 @@ export const createProgram = (): Command => {
   const loginCmd = program
     .command('login')
     .description('Login to Intlayer')
-    .option('--cms-url [cmsUrl]', 'Studio URL');
+    .option('--studio-url [studioUrl]', 'Studio URL');
 
   applyConfigOptions(loginCmd);
 
@@ -322,7 +322,7 @@ export const createProgram = (): Command => {
     };
 
     return login({
-      cmsUrl: options.cmsUrl,
+      studioUrl: options.studioUrl,
       configOptions,
     });
   });
@@ -589,14 +589,14 @@ export const createProgram = (): Command => {
     });
 
   initCmd
-    .command('cms')
+    .command('studio')
     .description(
       'Log in to Intlayer Studio through your browser, then store the credentials in your .env'
     )
     .option('--project-root [projectRoot]', 'Project root directory')
     .action(async (options) => {
-      const { initCms } = await import('./init');
-      return initCms(options.projectRoot);
+      const { initStudio } = await import('./init');
+      return initStudio(options.projectRoot);
     });
 
   initCmd

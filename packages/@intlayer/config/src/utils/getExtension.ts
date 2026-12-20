@@ -4,7 +4,7 @@ export const getExtension = (
   configuration: IntlayerConfig,
   format?: 'esm' | 'cjs' | undefined
 ) => {
-  const outputFormats = configuration.build.outputFormat;
+  const outputFormats = configuration.system.outputFormat;
 
   if (format === 'cjs') return 'cjs';
   if (format === 'esm') return 'mjs';

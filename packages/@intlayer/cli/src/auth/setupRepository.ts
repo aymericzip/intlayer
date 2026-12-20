@@ -56,7 +56,7 @@ export const getRepositorySearchParams = (
 };
 
 type SetupRepositoryOptions = {
-  cmsUrl?: string;
+  studioUrl?: string;
   configOptions?: GetConfigurationOptions;
   /** Local repository pre-filling the page */
   detectedRepository?: DetectedGitRepository | null;
@@ -68,7 +68,7 @@ export type SetupRepositoryResult = {
 };
 
 /**
- * Opens the CMS repository page (`/auth/cli-repository`) and waits for it to
+ * Opens the Studio repository page (`/auth/cli-repository`) and waits for it to
  * call back the local server once the repository and build settings are set.
  */
 export const setupRepository = async (
@@ -76,9 +76,9 @@ export const setupRepository = async (
 ): Promise<SetupRepositoryResult> => {
   const configuration = getConfiguration(options.configOptions);
   const logger = getAppLogger(configuration);
-  const cmsUrl =
-    options.cmsUrl ??
-    configuration.cms.url ??
+  const studioUrl =
+    options.studioUrl ??
+    configuration.studio.url ??
     process.env.INTLAYER_SITE_URL ??
     'http://localhost:3000';
   const state = randomBytes(16).toString('hex');
@@ -101,7 +101,7 @@ export const setupRepository = async (
 
       logger(
         linkedRepository
-          ? `Repository ${colorize(linkedRepository, ANSIColors.BLUE)} connected to the CMS project.`
+          ? `Repository ${colorize(linkedRepository, ANSIColors.BLUE)} connected to the Studio project.`
           : 'Repository setup skipped.'
       );
 
@@ -126,7 +126,7 @@ export const setupRepository = async (
       searchParams.set('port', String(port));
       searchParams.set('state', state);
 
-      const pageUrl = `${cmsUrl}/auth/cli-repository?${searchParams.toString()}`;
+      const pageUrl = `${studioUrl}/auth/cli-repository?${searchParams.toString()}`;
 
       logger(`If the browser does not open, visit: ${colorizePath(pageUrl)}`);
 

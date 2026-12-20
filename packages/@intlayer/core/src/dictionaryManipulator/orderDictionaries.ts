@@ -1,23 +1,21 @@
-import { cms } from '@intlayer/config/built';
+import { studio } from '@intlayer/config/built';
+import type { CustomIntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary } from '@intlayer/types/dictionary';
 
 /**
  * Orders dictionaries based on the dictionary priority strategy.
  *
  * @param dictionaries - Array of dictionaries to order
- * @param priorityStrategy - The priority strategy ('local_first' or 'distant_first')
+ * @param config - Optional Studio dictionary priority override.
  * @returns Ordered array of dictionaries
  */
 export const orderDictionaries = (
   dictionaries: Dictionary[],
-  config?: {
-    cms: {
-      dictionaryPriorityStrategy: 'local_first' | 'distant_first';
-    };
-  }
+  config?: Pick<CustomIntlayerConfig, 'studio'>
 ): Dictionary[] => {
   const dictionaryPriorityStrategy =
-    config?.cms?.dictionaryPriorityStrategy ?? cms.dictionaryPriorityStrategy;
+    config?.studio?.dictionaryPriorityStrategy ??
+    studio.dictionaryPriorityStrategy;
 
   if (dictionaries.length <= 1) {
     return dictionaries;

@@ -88,7 +88,7 @@ export const listProjectSourceFiles = async (
   ];
 
   const searchRoots = new Set(
-    [system.baseDir, ...(build.codeDir ?? [])].map((directory) =>
+    [system.baseDir, ...(system.codeDir ?? [])].map((directory) =>
       resolve(directory)
     )
   );

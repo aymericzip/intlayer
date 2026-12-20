@@ -27,6 +27,7 @@ const createConfiguration = (baseDir: string): IntlayerConfig => {
 
   return {
     system: {
+      outputFormat: ['esm'],
       baseDir,
       mainDir: join(intlayerDir, 'main'),
       dictionariesDir: join(intlayerDir, 'dictionary'),
@@ -36,7 +37,6 @@ const createConfiguration = (baseDir: string): IntlayerConfig => {
       remoteDictionariesDir: join(intlayerDir, 'remote_dictionary'),
       typesDir: join(intlayerDir, 'types'),
     },
-    build: { outputFormat: ['esm'] },
     log: { mode: 'disabled' },
   } as unknown as IntlayerConfig;
 };

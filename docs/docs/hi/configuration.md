@@ -23,7 +23,7 @@ history:
     changes: "`content.contentDir`, `content.fileExtensions`, `compiler.output`, `compiler.noMetadata`, `compiler.dictionaryKeyPrefix`, `dictionary.fill` और sync plugins को content rules से बदला गया। `codeDir`, `excludedPath`, `watch` और `formatCommand` `build` में चले गए"
   - version: 10.0.0
     date: 2026-12-19
-    changes: "`editor` को `auth`, `editor`, `cms` और `liveSync` में बाँटा गया: क्रेडेंशियल्स और `applicationURL` `auth` में, `cmsURL` और `backendURL` `cms` में, `liveSync*` फ़ील्ड `liveSync` में जाते हैं, और `editorURL` अब `editor.url` है। कॉन्फ़िगरेशन फ़ाइल अपडेट करने के लिए `npx intlayer config migrate` चलाएँ"
+    changes: "`editor` को `auth`, `editor`, `studio` और `liveSync` में बाँटा गया: क्रेडेंशियल्स और `applicationURL` `auth` में, `cmsURL` और `backendURL` `studio` में, `liveSync*` फ़ील्ड `liveSync` में जाते हैं, और `editorURL` अब `editor.url` है। कॉन्फ़िगरेशन फ़ाइल अपडेट करने के लिए `npx intlayer config migrate` चलाएँ"
   - version: 10.0.0
     date: 2026-12-17
     changes: "`liveSyncURL` वैकल्पिक है और केवल origin लेता है: live routes `/_intlayer` के अंतर्गत होते हैं, और सेट न होने पर पेज के origin पर होते हैं। `liveSyncPort` डिफ़ॉल्ट रूप से `liveSyncURL` का port होता है"
@@ -358,7 +358,7 @@ const config: IntlayerConfig = {
   /**
    * Intlayer Studio कॉन्फ़िगरेशन।
    */
-  cms: {
+  studio: {
     /**
      * Intlayer Studio का URL।
      * डिफ़ॉल्ट: "https://studio.intlayer.org"

@@ -103,7 +103,8 @@ The `configuration migrate` command moves the v9 keys of your configuration file
 
 From v9, run `npx intlayer@latest upgrade` instead: it upgrades the packages, then runs this migration.
 
-- `editor` keys move to `auth`, `cms` and `liveSync`.
+- The migration renames `studio` to `studio`. If both sections exist, it leaves them in place for you to merge.
+- `editor` keys move to `auth`, `studio` and `liveSync`.
 - `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix` and `dictionary.fill` become [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md). `content.codeDir`, `excludedPath`, `watch` and `formatCommand` move to `build`.
 - `syncJSON`, `syncPO`, `loadJSON` and `loadPO` plugins become content rules, their imports are removed and the packages to uninstall are listed. `format: 'icu'` becomes `next-intl`, `react-intl` or `lingui` when only one of them is installed.
 - What cannot be converted, such as a `contentDir` computed at runtime, is left in place and reported with the reason.

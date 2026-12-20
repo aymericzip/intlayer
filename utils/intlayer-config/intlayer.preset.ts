@@ -45,11 +45,11 @@ const preset: IntlayerConfig = {
   editor: {
     enabled: process.env.NODE_ENV === 'development',
   },
-  cms: {
+  studio: {
     dictionaryPriorityStrategy: 'local_first',
     backendURL: process.env.VITE_BACKEND_URL,
   },
-  liveSync: {
+  liveContent: {
     enabled: false,
   },
   dictionary: {
@@ -62,10 +62,12 @@ const preset: IntlayerConfig = {
     // chunk instead of suspending once that chunk renders.
     importMode: 'dynamic',
   },
+  system: {
+    codeDir: ['./src', '../../packages/@intlayer/design-system/dist'],
+  },
   build: {
     minify: true,
     purge: true,
-    codeDir: ['./src', '../../packages/@intlayer/design-system/dist'],
     formatCommand: 'bun fmt "{{file}}"',
   },
   log: {

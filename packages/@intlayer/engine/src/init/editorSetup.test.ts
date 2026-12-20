@@ -8,7 +8,7 @@ vi.mock('./utils/installMissingPackages', () => ({
   installMissingPackages: installMissingPackagesMock,
 }));
 
-vi.mock('./cms', () => ({ enableEditorInConfig: enableEditorInConfigMock }));
+vi.mock('./studio', () => ({ enableEditorInConfig: enableEditorInConfigMock }));
 
 describe('setupVisualEditor', () => {
   afterEach(() => {

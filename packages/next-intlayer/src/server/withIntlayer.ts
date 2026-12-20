@@ -1030,7 +1030,7 @@ export const withIntlayerSync = <T extends Partial<NextConfig>>(
   // and the browser refreshes the Server Components on change
   env = {
     ...env,
-    INTLAYER_LIVE_SYNC: intlayerConfig.liveSync.enabled ? 'true' : 'false',
+    INTLAYER_LIVE_SYNC: intlayerConfig.liveContent.enabled ? 'true' : 'false',
   };
 
   const getNewConfig = (): Partial<NextConfig> => {

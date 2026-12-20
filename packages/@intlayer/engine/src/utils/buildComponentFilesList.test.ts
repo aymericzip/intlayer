@@ -16,8 +16,8 @@ const createFile = async (filePath: string): Promise<void> => {
 
 const createConfig = (baseDir: string, codeDir: string[]): IntlayerConfig =>
   ({
-    system: { baseDir },
-    build: { traversePattern: TRAVERSE_PATTERN, codeDir },
+    system: { baseDir, codeDir },
+    build: { traversePattern: TRAVERSE_PATTERN },
   }) as unknown as IntlayerConfig;
 
 describe('buildComponentFilesList', () => {
@@ -87,7 +87,7 @@ describe('buildComponentFilesList', () => {
       baseDir,
       join(baseDir, 'dist/esm'),
     ]);
-    configuration.build.excludedPath = ['**/dist/**', 'src/legacy/**'];
+    configuration.system.excludedPath = ['**/dist/**', 'src/legacy/**'];
 
     // Still read, to know which content is used
     expect(buildComponentFilesList(configuration)).toContain(

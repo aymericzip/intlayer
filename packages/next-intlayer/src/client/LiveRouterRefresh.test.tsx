@@ -7,7 +7,7 @@ const router = vi.hoisted(() => ({ refresh: () => undefined }));
 vi.mock('next/navigation.js', () => ({ useRouter: () => router }));
 
 vi.mock('@intlayer/config/built', () => ({
-  liveSync: { enabled: true, url: 'http://localhost:4000' },
+  liveContent: { enabled: true, url: 'http://localhost:4000' },
 }));
 
 import {

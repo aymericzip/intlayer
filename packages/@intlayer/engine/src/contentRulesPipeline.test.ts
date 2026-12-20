@@ -360,7 +360,7 @@ describe('preparation after a production build', () => {
     });
     const configuration = getConfiguration({
       editor: { enabled: false },
-      liveSync: { enabled: false },
+      liveContent: { enabled: false },
       compiler: { enabled: false },
     });
     const listDeclarations = () =>

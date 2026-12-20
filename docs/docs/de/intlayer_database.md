@@ -307,7 +307,7 @@ Optionen von `createDB`:
 | `variant`                  | Standardvariante für jeden Lesevorgang (siehe [Datensatzvarianten](#datensatzvarianten))                        |
 | `schemas`                  | Deine zod-Schemas: Schreibvorgänge werden zuerst lokal validiert, einschließlich `refine` und `transform`       |
 | `auth`                     | Angemeldeter Benutzer aus `createEndUserAuth()` (siehe [Benutzereigene Datensätze](#benutzereigene-datensatze)) |
-| `backendURL`               | Backend-URL, standardmäßig `cms.backendURL`                                                                     |
+| `backendURL`               | Backend-URL, standardmäßig `studio.backendURL`                                                                  |
 | `clientId`, `clientSecret` | Zugriffsschlüssel, standardmäßig `auth.clientId` und `INTLAYER_CLIENT_SECRET`                                   |
 
 ## Benutzereigene Datensätze

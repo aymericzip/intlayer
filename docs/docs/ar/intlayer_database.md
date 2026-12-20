@@ -307,7 +307,7 @@ await db.batch([
 | `variant`                  | النسخة الافتراضية لكل قراءة (راجع [نسخ السجلات](#نسخ-السجلات))                                |
 | `schemas`                  | مخططات Zod الخاصة بك. تُفحص الكتابات محليًا أولًا بما في ذلك `refine` و`transform`             |
 | `auth`                     | المستخدم المسجّل دخوله عبر `createEndUserAuth()` (راجع [سجلات المستخدمين](#سجلات-المستخدمين)) |
-| `backendURL`               | عنوان الخادم الخلفي وقيمته الافتراضية `cms.backendURL`                                      |
+| `backendURL`               | عنوان الخادم الخلفي وقيمته الافتراضية `studio.backendURL`                                   |
 | `clientId` و`clientSecret` | مفتاح الوصول وقيمتاه الافتراضيتان `auth.clientId` و`INTLAYER_CLIENT_SECRET`                 |
 
 ## سجلات المستخدمين

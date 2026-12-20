@@ -23,7 +23,7 @@ history:
     changes: "`content.contentDir`, `content.fileExtensions`, `compiler.output`, `compiler.noMetadata`, `compiler.dictionaryKeyPrefix`, `dictionary.fill` ve sync eklentileri içerik kurallarıyla değiştirildi. `codeDir`, `excludedPath`, `watch` ve `formatCommand` `build`'e taşındı"
   - version: 10.0.0
     date: 2026-12-19
-    changes: "`editor`, `auth`, `editor`, `cms` ve `liveSync` olarak bölündü: kimlik bilgileri ve `applicationURL` `auth`'a, `cmsURL` ve `backendURL` `cms`'e, `liveSync*` alanları `liveSync`'e taşındı ve `editorURL` `editor.url` oldu. Bir yapılandırma dosyasını güncellemek için `npx intlayer config migrate` komutunu çalıştırın"
+    changes: "`editor`, `auth`, `editor`, `studio` ve `liveSync` olarak bölündü: kimlik bilgileri ve `applicationURL` `auth`'a, `cmsURL` ve `backendURL` `studio`'e, `liveSync*` alanları `liveSync`'e taşındı ve `editorURL` `editor.url` oldu. Bir yapılandırma dosyasını güncellemek için `npx intlayer config migrate` komutunu çalıştırın"
   - version: 10.0.0
     date: 2026-12-17
     changes: "`liveSyncURL` isteğe bağlıdır ve yalnızca bir origin alır: live rotaları `/_intlayer` altındadır, ayarlanmadığında sayfanın origin'indedir. `liveSyncPort` varsayılan olarak `liveSyncURL` portunu kullanır"
@@ -358,7 +358,7 @@ const config: IntlayerConfig = {
   /**
    * Intlayer Studio yapılandırması.
    */
-  cms: {
+  studio: {
     /**
      * Intlayer Studio URL'si.
      * Varsayılan: "https://studio.intlayer.org"

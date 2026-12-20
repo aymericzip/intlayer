@@ -1,4 +1,4 @@
-import { analytics, auth, cms } from '@intlayer/config/built';
+import { analytics, auth, studio } from '@intlayer/config/built';
 import {
   getBrowserVisitorId,
   getExperimentParticipations,
@@ -22,7 +22,7 @@ import {
  *
  * Behavior comes from the `analytics` config block (`flushInterval`,
  * `sampleRate`); attribution reuses the existing `editor` config
- * (`cms.backendURL` for the endpoint, `auth.clientId` for the project).
+ * (`studio.backendURL` for the endpoint, `auth.clientId` for the project).
  *
  * Safe to call multiple times: returns the existing client and increments a
  * `window`-shared reference count so nested providers (or duplicated module
@@ -37,7 +37,7 @@ export const initAnalyticsClient = (): AnalyticsClient => {
   if (existing) return existing;
 
   const client = createAnalyticsClient({
-    backendURL: cms?.backendURL ?? '',
+    backendURL: studio?.backendURL ?? '',
     clientId: auth?.clientId,
     flushInterval: analytics?.flushInterval ?? DEFAULT_FLUSH_INTERVAL,
     maxBufferSize: DEFAULT_MAX_BUFFER_SIZE,

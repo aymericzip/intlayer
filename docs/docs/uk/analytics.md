@@ -140,7 +140,7 @@ const config: IntlayerConfig = {
     clientId: "your-client-id", // Також використовується як ключ проекту аналітики
     clientSecret: "your-client-secret",
   },
-  cms: {
+  studio: {
     backendURL: "https://back.intlayer.org", // Також використовується як кінцева точка для збору аналітики
   },
 };
@@ -148,10 +148,10 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-- `cms.backendURL`: базовий URL, на який надсилаються події аналітики (`POST {backendURL}/api/analytics/events`).
+- `studio.backendURL`: базовий URL, на який надсилаються події аналітики (`POST {backendURL}/api/analytics/events`).
 - `auth.clientId`: публічний ключ проекту, що присвоюється кожній прийнятій події. Він також діє як **перемикач увімкнення**: аналітика залишається повністю вимкненою (і видаляється при tree-shaking, див. нижче), доки не налаштовано `clientId`.
 
-Якщо ви самостійно розміщуєте (self-host) Intlayer, аналітика автоматично вказує на ваш власний екземпляр, оскільки вона використовує спільний `cms.backendURL`.
+Якщо ви самостійно розміщуєте (self-host) Intlayer, аналітика автоматично вказує на ваш власний екземпляр, оскільки вона використовує спільний `studio.backendURL`.
 
 ### Як вимкнути
 

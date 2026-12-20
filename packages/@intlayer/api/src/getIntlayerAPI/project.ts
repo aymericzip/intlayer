@@ -32,11 +32,10 @@ import type {
   UpdateProjectResult,
 } from '@intlayer/backend-contract/project';
 import type { ResponseData } from '@intlayer/backend-contract/responseData';
-import { cms } from '@intlayer/config/built';
-import { BACKEND_URL } from '@intlayer/config/defaultValues';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import { createEndpoint } from '../cms/createIntlayerCMS';
 import { type FetcherOptions, fetcher } from '../fetcher';
+import { getBackendURL } from '../getBackendURL';
 
 /** Prefix of the project routes, checked against the backend contract. */
 const projectGroup = {
@@ -73,8 +72,7 @@ export const getProjectAPI = (
   authAPIOptions: FetcherOptions = {},
   intlayerConfig?: IntlayerConfig
 ) => {
-  const backendURL =
-    intlayerConfig?.cms?.backendURL ?? cms.backendURL ?? BACKEND_URL;
+  const backendURL = getBackendURL(intlayerConfig);
 
   /**
    * Retrieves a list of projects based on filters and pagination.

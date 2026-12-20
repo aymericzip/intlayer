@@ -176,7 +176,7 @@ Ogni passo della checklist di `--interactive` ha il proprio sottocomando. Non fa
 | `intlayer init skills [--platform <platform>] [--skills <skills…>]`            | La documentazione di Intlayer come skill per agenti IA                                                              |
 | `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]`          | Il server MCP di Intlayer                                                                                           |
 | `intlayer init extension [--browser <chrome/firefox>]`                         | Apre la pagina dello store dell'estensione browser di Intlayer                                                      |
-| `intlayer init cms`                                                            | Esegue il login a Intlayer Studio dal tuo browser e salva le credenziali in `.env`                                  |
+| `intlayer init studio`                                                         | Esegue il login a Intlayer Studio dal tuo browser e salva le credenziali in `.env`                                  |
 | `intlayer init editor`                                                         | Installa `intlayer-editor` come dipendenza di sviluppo e attiva l'editor nella configurazione                       |
 | `intlayer init analytics`                                                      | Installa `@intlayer/analytics` per tracciare quali contenuti vengono mostrati ed eseguire test A/B su di essi       |
 | `intlayer init database`                                                       | Installa `@intlayer/db` e `zod` per archiviare i dati dell'app in tabelle multilingue                               |

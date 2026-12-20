@@ -119,6 +119,9 @@ export const systemSchema = z.object({
   cacheDir: z.optional(z.string()),
   tempDir: z.optional(z.string()),
   flagsDir: z.optional(z.string()),
+  codeDir: z.optional(z.array(z.string())),
+  excludedPath: z.optional(z.array(z.string())),
+  outputFormat: z.optional(z.array(z.enum(['cjs', 'esm']))),
 });
 
 /** Receives the issues of a `superRefine` check. */
@@ -318,7 +321,7 @@ export const editorSchema = z
     })
   );
 
-export const cmsSchema = z.object({
+export const studioSchema = z.object({
   enabled: z.optional(z.boolean()),
   url: optionalURLSchema,
   backendURL: optionalURLSchema,
@@ -327,7 +330,7 @@ export const cmsSchema = z.object({
   ),
 });
 
-export const liveSyncSchema = z.object({
+export const liveContentSchema = z.object({
   enabled: z.optional(z.boolean()),
   // An origin only: the live routes are always under `/_intlayer`
   url: z.optional(
@@ -369,20 +372,24 @@ export const aiSchema = z.object({
   dataSerialization: z.optional(z.enum(['json', 'toon'])),
 });
 
-export const buildSchema = z.object({
-  mode: z.optional(z.enum(['auto', 'manual'])),
-  optimize: z.optional(z.boolean()),
-  importMode: z.optional(z.enum(['static', 'dynamic', 'fetch'])),
-  traversePattern: z.optional(z.array(z.string())),
-  outputFormat: z.optional(z.array(z.enum(['cjs', 'esm']))),
-  cache: z.optional(z.boolean()),
-  require: z.optional(z.unknown()),
-  checkTypes: z.optional(z.boolean()),
-  codeDir: z.optional(z.array(z.string())),
-  excludedPath: z.optional(z.array(z.string())),
-  watch: z.optional(z.boolean()),
-  formatCommand: z.optional(z.string()),
-});
+/** Loose so that the options moved to `system` are reported, not dropped. */
+export const buildSchema = z
+  .looseObject({
+    mode: z.optional(z.enum(['auto', 'manual'])),
+    optimize: z.optional(z.boolean()),
+    importMode: z.optional(z.enum(['static', 'dynamic', 'fetch'])),
+    traversePattern: z.optional(z.array(z.string())),
+    cache: z.optional(z.boolean()),
+    require: z.optional(z.unknown()),
+    checkTypes: z.optional(z.boolean()),
+    watch: z.optional(z.boolean()),
+    formatCommand: z.optional(z.string()),
+  })
+  .check(
+    z.superRefine((build, context) =>
+      checkReplacedKeys('build', build, context)
+    )
+  );
 
 export const compilerSchema = z
   .looseObject({
@@ -723,8 +730,20 @@ export const intlayerConfigSchema = z
     system: z.optional(systemSchema),
     auth: z.optional(authSchema),
     editor: z.optional(editorSchema),
-    cms: z.optional(cmsSchema),
-    liveSync: z.optional(liveSyncSchema),
+    studio: z.optional(studioSchema),
+    cms: z.optional(
+      z.never({
+        error:
+          'Renamed to `studio` in v10. Run `npx intlayer config migrate` to update the configuration file.',
+      })
+    ),
+    liveContent: z.optional(liveContentSchema),
+    liveSync: z.optional(
+      z.never({
+        error:
+          'Renamed to `liveContent` in v10. Run `npx intlayer config migrate` to update the configuration file.',
+      })
+    ),
     analytics: z.optional(analyticsSchema),
     log: z.optional(logSchema),
     ai: z.optional(aiSchema),

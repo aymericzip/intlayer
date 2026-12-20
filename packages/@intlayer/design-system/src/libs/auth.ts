@@ -1,7 +1,7 @@
 import { passkeyClient } from '@better-auth/passkey/client';
 import { ssoClient } from '@better-auth/sso/client';
 import { resolveInternalBackendUrl } from '@intlayer/api';
-import { cms } from '@intlayer/config/built';
+import { studio } from '@intlayer/config/built';
 import { BACKEND_URL } from '@intlayer/config/defaultValues';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import { createAuthClient } from 'better-auth/client';
@@ -107,9 +107,9 @@ export interface AuthAPI {
 }
 
 export const getAuthAPI = (
-  intlayerConfig?: Partial<Pick<IntlayerConfig, 'cms'>>
+  intlayerConfig?: Partial<Pick<IntlayerConfig, 'studio'>>
 ): AuthAPI => {
-  let backendURL = intlayerConfig?.cms?.backendURL ?? cms?.backendURL;
+  let backendURL = intlayerConfig?.studio?.backendURL ?? studio?.backendURL;
 
   if (!backendURL) {
     backendURL = BACKEND_URL;
