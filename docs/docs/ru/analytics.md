@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Intlayer Analytics: показы контента и A/B-тесты"
 description: Узнайте, как @intlayer/analytics отслеживает просмотры страниц/локалей и показы контента, а также как использовать это для проведения A/B-тестирования вашего контента Intlayer.
@@ -438,7 +438,7 @@ export default config;
 
 ## Дашборд: Страница Analytics
 
-Как только ваш проект соберет события, страница **Analytics** в [дашборде Intlayer](https://app.intlayer.org/analytics) (видна в боковой панели после выбора проекта) покажет:
+Как только ваш проект соберет события, страница **Analytics** в [Intlayer Studio](https://studio.intlayer.org/analytics) (видна в боковой панели после выбора проекта) покажет:
 
 - **Активные пользователи**: уникальные посетители за выбранное скользящее окно (7 / 30 / 90 дней).
 - **Пользователи сегодня** и **пользователи за последние 7 дней**.
@@ -450,7 +450,7 @@ export default config;
 ## Полезные ссылки
 
 - [Динамические словари - Коллекции и варианты](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/dynamic_dictionaries/index.md)
-- [Intlayer CMS - CMS SDK](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_CMS.md)
+- [Intlayer Studio SDK](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md)
 - [Визуальный редактор Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md)
 - [Справочник по конфигурации](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/configuration.md)
 - [Руководство по самостоятельному хостингу (Self-Hosting)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/self_hosting.md)

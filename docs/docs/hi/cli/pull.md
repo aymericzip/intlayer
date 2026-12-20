@@ -1,16 +1,16 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-20
 priority: 5
-title: "intlayer pull: CMS से डिक्शनरी खींचें"
-description: "Intlayer विज़ुअल एडिटर या CMS में बदली गई डिक्शनरी अपने प्रोजेक्ट में डाउनलोड करें, ताकि रिमोट बदलाव कोड में आ जाएँ।"
+title: "intlayer pull: Studio से डिक्शनरी खींचें"
+description: "Intlayer विज़ुअल एडिटर या Studio में बदली गई डिक्शनरी अपने प्रोजेक्ट में डाउनलोड करें, ताकि रिमोट बदलाव कोड में आ जाएँ।"
 keywords:
   - खींचें
   - शब्दकोश
   - CLI
   - Intlayer
   - संपादक
-  - CMS
+  - Studio
 slugs:
   - doc
   - concept

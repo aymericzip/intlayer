@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-12-05
+updatedAt: 2026-12-20
 priority: 8
 title: Tối ưu hóa dung lượng Bundle & Hiệu suất i18n
 description: Giảm dung lượng bundle của ứng dụng bằng cách tối ưu hóa nội dung quốc tế hóa (i18n). Tìm hiểu cách tận dụng tree shaking và tải 지연 (lazy loading) cho các từ điển với Intlayer.
@@ -67,7 +67,7 @@ Một giải pháp i18n làm tăng dung lượng bundle của bạn theo năm c�
 
 4. **Nội dung dư thừa và dài dòng.** Trên Vite và Next.js, Intlayer [loại bỏ rác (purges)](#hệ-chức-năng-gạt-bỏ-rac-purging-xoa-trắng-cac-khoa-thuộc-tinh-trống-hoặc-dư) các trường từ điển mà mã của bạn không bao giờ đọc và [rút gọn (minifies)](#chức-năng-rut-gọn-minification-cắt-ngắn-độ-lớn-định-danh-trường-tham-chiếu) các khóa còn lại.
 
-5. **Nội dung trùng lặp.** Các từ điển dùng chung một khóa, dù chúng đến từ nhiều file `.content` hay từ nguồn cục bộ và từ xa ([CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_CMS.md)), đều được hợp nhất thành một từ điển duy nhất.
+5. **Nội dung trùng lặp.** Các từ điển dùng chung một khóa, dù chúng đến từ nhiều file `.content` hay từ nguồn cục bộ và từ xa ([Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)), đều được hợp nhất thành một từ điển duy nhất.
 
 ## Nó hoạt động như thế nào
 
@@ -511,7 +511,7 @@ const content = useDictionaryAsync({
 
 ### 3. Fetch Mode (Kéo Về Trực Tiếp Nguồn Code Chạy Tại Trình Web Server)
 
-Quy chuẩn xài thì gần giống loại Dynamic, có điều quy trình lại rẽ trái sang việc xin bảng dịch lấy về qua nền cấu trúc cấp dữ liệu qua API từ Intlayer Live Sync. Trong một rủi ro đường truyền bị gãy hoặc là chẳng cài cho tính năng Live Updates bên trang CMS, code cũng khôn khéo thoái lui rơi ngược quay trở lại dùng chế độ nạp tải bằng Dynamic Mode như trước.
+Quy chuẩn xài thì gần giống loại Dynamic, có điều quy trình lại rẽ trái sang việc xin bảng dịch lấy về qua nền cấu trúc cấp dữ liệu qua API từ Intlayer Live Sync. Trong một rủi ro đường truyền bị gãy hoặc là chẳng cài cho tính năng Live Updates bên trang Studio, code cũng khôn khéo thoái lui rơi ngược quay trở lại dùng chế độ nạp tải bằng Dynamic Mode như trước.
 
 **Chuyển Form Khi Sử Dụng Phương Thức Cho Quá Trình Hoàn Chỉnh:**
 
@@ -532,11 +532,11 @@ const content = useDictionaryAsync({
 });
 ```
 
-> Thêm kiến thức nền tham quan thêm bên kho thông tin cho CMS thì nhấp vào: [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_CMS.md)
+> Thêm kiến thức nền tham quan thêm bên kho thông tin cho Studio thì nhấp vào: [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)
 
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)
 
-> Lên giao thức fetch này thì chuyện gạt rác hay cắt ghép rút gọn (purge & minify) là bị khóa kín chốt vĩnh viễn luôn vì cái bảng JSON được kéo xuống bằng dạng nguyên sơ y nguyên với đống thuộc tính chả đổi tên nào gửi trực tiếp bằng dữ liệu nguồn API Remote xa xôi từ máy chủ nội bộ trên Cloud CMS do user gõ sao nó phản chiếu ngược trở lại đúng như cũ.
+> Lên giao thức fetch này thì chuyện gạt rác hay cắt ghép rút gọn (purge & minify) là bị khóa kín chốt vĩnh viễn luôn vì cái bảng JSON được kéo xuống bằng dạng nguyên sơ y nguyên với đống thuộc tính chả đổi tên nào gửi trực tiếp bằng dữ liệu nguồn API Remote xa xôi từ máy chủ nội bộ trên Cloud Studio do user gõ sao nó phản chiếu ngược trở lại đúng như cũ.
 
 ### Đọc nội dung bên ngoài component
 

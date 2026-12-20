@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Intlayer Analytics：コンテンツ表示と A/B テスト"
 description: "@intlayer/analyticsがページ/ロケールビューとコンテンツ露出をどのように追跡するか、そしてそれを活用してIntlayerコンテンツでA/Bテストを実行する方法について説明します。"
@@ -438,7 +438,7 @@ Intlayer ビジュアルエディター内のセッションはカウントさ�
 
 ## ダッシュボード：アナリティクスページ
 
-プロジェクトがイベントを収集すると、[Intlayerダッシュボード](https://app.intlayer.org/analytics)の**Analytics**ページ（プロジェクトを選択するとサイドバーに表示されます）に以下が表示されます：
+プロジェクトがイベントを収集すると、[Intlayer Studio](https://studio.intlayer.org/analytics)の**Analytics**ページ（プロジェクトを選択するとサイドバーに表示されます）に以下が表示されます：
 
 - **アクティブユーザー**：選択したローリングウィンドウ（7日 / 30日 / 90日）内のユニーク訪問者数。
 - **今日のユーザー** および **過去7日間のユーザー**。
@@ -450,7 +450,7 @@ Intlayer ビジュアルエディター内のセッションはカウントさ�
 ## 便利なリンク
 
 - [ダイナミック辞書 - コレクションとバリアント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dynamic_dictionaries/index.md)
-- [Intlayer CMS - CMS SDK](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_CMS.md)
+- [Intlayer Studio SDK](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)
 - [Intlayer ビジュアルエディタ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)
 - [設定リファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)
 - [セルフホスティングガイド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/self_hosting.md)

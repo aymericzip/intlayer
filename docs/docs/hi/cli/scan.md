@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-20
 priority: 5
 title: "intlayer scan: वेबसाइट के i18n और SEO की जाँच"
 description: किसी भी वेबसाइट के पेज आकार को मापने और i18n/SEO स्वास्थ्य का ऑडिट करने के लिए Intlayer CLI scan कमांड का उपयोग करने का तरीका जानें।
@@ -141,43 +141,43 @@ puppeteer उपलब्ध होने पर भी मूल मोड क�
 
 पेज के hreflang विकल्पों द्वारा साझा किया गया भाषा पैटर्न यह दर्शाता है कि साइट अपनी भाषाओं को कैसे रूट करती है। विकल्पों के बिना, केवल स्कैन किए गए URL का उपयोग किया जाता है (कम विश्वसनीयता)।
 
-| रणनीति              | उदाहरण                                  |
-| ------------------- | --------------------------------------- |
-| `prefix-all`        | `/en/about`, `/fr/about`                |
-| `prefix-no-default` | `/about` (डिफ़ॉल्ट भाषा), `/fr/about`   |
-| `search-params`     | `/about?lang=fr`                        |
-| `subdomain`         | `fr.example.com`                        |
-| `domain`            | `example.fr`, `example.de`              |
+| रणनीति              | उदाहरण                              |
+| ------------------- | ----------------------------------- |
+| `prefix-all`        | `/en/about`, `/fr/about`            |
+| `prefix-no-default` | `/about` (डिफ़ॉल्ट भाषा), `/fr/about` |
+| `search-params`     | `/about?lang=fr`                    |
+| `subdomain`         | `fr.example.com`                    |
+| `domain`            | `example.fr`, `example.de`          |
 | `no-prefix`         | प्रत्येक भाषा के लिए एक ही URL (cookie) |
 
 लिंक, कैनोनिकल, robots.txt और साइटमैप की जाँच इस रणनीति के माध्यम से प्रत्येक URL का विश्लेषण करती है। उदाहरण के लिए, एक बिना उपसर्ग वाला लिंक `prefix-no-default` साइट की डिफ़ॉल्ट भाषा पर सही है, और बिना `?lang=` वाला लिंक `search-params` साइट पर भाषा से बाहर निकलता है।
 
 ## पहचाना गया स्टैक
 
-फ्रेमवर्क, i18n लाइब्रेरीज़ (Intlayer, i18next, react-i18next, next-i18next, next-intl, use-intl, react-intl, vue-i18n, @nuxtjs/i18n, Lingui, svelte-i18n, Paraglide, ngx-translate, Transloco, Polylang, WPML…), अनुवाद प्रबंधन प्रणालियाँ (Crowdin, Phrase, Lokalise, locize, Transifex, Tolgee, Localazy, SimpleLocalize, Localizely, Smartling, Intlayer CMS) और अनुवाद प्रॉक्सी (Weglot, Localize, GTranslate…) HTML, लोड किए गए संसाधनों और JavaScript बंडलों से पहचाने जाते हैं। डीप मोड window ग्लोबल वेरिएबल्स और कुकीज़ को भी पढ़ता है।
+फ्रेमवर्क, i18n लाइब्रेरीज़ (Intlayer, i18next, react-i18next, next-i18next, next-intl, use-intl, react-intl, vue-i18n, @nuxtjs/i18n, Lingui, svelte-i18n, Paraglide, ngx-translate, Transloco, Polylang, WPML…), अनुवाद प्रबंधन प्रणालियाँ (Crowdin, Phrase, Lokalise, locize, Transifex, Tolgee, Localazy, SimpleLocalize, Localizely, Smartling, Intlayer Studio) और अनुवाद प्रॉक्सी (Weglot, Localize, GTranslate…) HTML, लोड किए गए संसाधनों और JavaScript बंडलों से पहचाने जाते हैं। डीप मोड window ग्लोबल वेरिएबल्स और कुकीज़ को भी पढ़ता है।
 
 ## क्या जाँच की जाती है
 
-| जाँच                            | विवरण                                                                                                     | स्कोर भार |
-| ------------------------------- | --------------------------------------------------------------------------------------------------------- | --------- |
-| `html lang`                     | `<html lang>` मौजूद है और एक मान्य BCP 47 टैग है                                                          | 9         |
-| `html dir`                      | दाएँ से बाएँ लिखी जाने वाली भाषाओं के लिए `dir="rtl"` सेट है (`ltr` डिफ़ॉल्ट है)                          | 3         |
-| `locale signals consistent`     | `<html lang>`, URL की भाषा और स्वयं-संदर्भ hreflang प्रविष्टि एक दूसरे से मेल खाते हैं                    | 5         |
-| `og:locale`                     | `og:locale` सेट है और `<html lang>` से मेल खाता है                                                        | 3         |
-| `canonical`                     | एक कैनोनिकल लिंक मौजूद है और किसी अन्य भाषा संस्करण की ओर इंगित नहीं करता है                              | 10        |
-| `hreflang`                      | मान्य कोड, पूर्ण URL, बिना दोहराव और स्वयं-संदर्भ के साथ hreflang टैग मौजूद हैं                           | 9         |
-| `x-default hreflang`            | एक `x-default` hreflang विकल्प मौजूद है                                                                   | 7         |
-| `hreflang alternates link back` | विकल्प 200 के साथ उत्तर देते हैं, पुनर्निर्देशित नहीं होते हैं, वापस लिंक करते हैं और भाषा घोषित करते हैं | 8         |
-| `localized links`               | आंतरिक लिंक पेज की भाषा की ओर इंगित करते हैं                                                              | 8         |
-| `all links keep the locale`     | कोई भी आंतरिक लिंक भाषा को बदलता या हटाता नहीं है                                                         | 6         |
-| `language switcher`             | अन्य भाषा संस्करणों के लिए क्रॉल करने योग्य `<a href>` लिंक मौजूद हैं                                     | 6         |
-| `robots.txt present`            | `/robots.txt` एक 200 प्रतिक्रिया देता है                                                                  | 10        |
-| `robots.txt localized URLs`     | न तो साइट और न ही इसके स्थानीयकृत URL Googlebot के लिए अवरुद्ध हैं                                        | 8         |
-| `sitemap present`               | एक साइटमैप पाया जाता है (robots.txt `Sitemap:` निर्देश, `/sitemap.xml`, `/sitemap_index.xml`)             | 10        |
-| `sitemap locale coverage`       | प्रत्येक भाषा सूचीबद्ध है, और विकल्पों वाली प्रविष्टियाँ स्वयं को भी सूचीबद्ध करती हैं                    | 9         |
-| `sitemap alternates`            | साइटमैप में `hreflang` वैकल्पिक लिंक शामिल हैं                                                            | 8         |
-| `sitemap x-default`             | साइटमैप में एक `x-default` hreflang शामिल है                                                              | 7         |
-| `unused bundle content`         | मुख्य JS बंडल अन्य भाषाओं के अनुवाद नहीं ले जाता है                                                       | 8         |
+| जाँच                             | विवरण                                                                                     | स्कोर भार |
+| ------------------------------- | ----------------------------------------------------------------------------------------- | -------- |
+| `html lang`                     | `<html lang>` मौजूद है और एक मान्य BCP 47 टैग है                                               | 9        |
+| `html dir`                      | दाएँ से बाएँ लिखी जाने वाली भाषाओं के लिए `dir="rtl"` सेट है (`ltr` डिफ़ॉल्ट है)                     | 3        |
+| `locale signals consistent`     | `<html lang>`, URL की भाषा और स्वयं-संदर्भ hreflang प्रविष्टि एक दूसरे से मेल खाते हैं                 | 5        |
+| `og:locale`                     | `og:locale` सेट है और `<html lang>` से मेल खाता है                                             | 3        |
+| `canonical`                     | एक कैनोनिकल लिंक मौजूद है और किसी अन्य भाषा संस्करण की ओर इंगित नहीं करता है                        | 10       |
+| `hreflang`                      | मान्य कोड, पूर्ण URL, बिना दोहराव और स्वयं-संदर्भ के साथ hreflang टैग मौजूद हैं                       | 9        |
+| `x-default hreflang`            | एक `x-default` hreflang विकल्प मौजूद है                                                      | 7        |
+| `hreflang alternates link back` | विकल्प 200 के साथ उत्तर देते हैं, पुनर्निर्देशित नहीं होते हैं, वापस लिंक करते हैं और भाषा घोषित करते हैं       | 8        |
+| `localized links`               | आंतरिक लिंक पेज की भाषा की ओर इंगित करते हैं                                                     | 8        |
+| `all links keep the locale`     | कोई भी आंतरिक लिंक भाषा को बदलता या हटाता नहीं है                                             | 6        |
+| `language switcher`             | अन्य भाषा संस्करणों के लिए क्रॉल करने योग्य `<a href>` लिंक मौजूद हैं                                 | 6        |
+| `robots.txt present`            | `/robots.txt` एक 200 प्रतिक्रिया देता है                                                      | 10       |
+| `robots.txt localized URLs`     | न तो साइट और न ही इसके स्थानीयकृत URL Googlebot के लिए अवरुद्ध हैं                                | 8        |
+| `sitemap present`               | एक साइटमैप पाया जाता है (robots.txt `Sitemap:` निर्देश, `/sitemap.xml`, `/sitemap_index.xml`) | 10       |
+| `sitemap locale coverage`       | प्रत्येक भाषा सूचीबद्ध है, और विकल्पों वाली प्रविष्टियाँ स्वयं को भी सूचीबद्ध करती हैं                     | 9        |
+| `sitemap alternates`            | साइटमैप में `hreflang` वैकल्पिक लिंक शामिल हैं                                                    | 8        |
+| `sitemap x-default`             | साइटमैप में एक `x-default` hreflang शामिल है                                                  | 7        |
+| `unused bundle content`         | मुख्य JS बंडल अन्य भाषाओं के अनुवाद नहीं ले जाता है                                                 | 8        |
 
 चेतावनी को आधा भार मिलता है। अंतिम स्कोर चलाए गए परीक्षणों का भारित योग प्रतिशत (0-100) के रूप में होता है। असफल परीक्षण पहली मिली समस्याओं को प्रिंट करते हैं; पूर्ण विवरण के लिए `--json` का उपयोग करें।
 

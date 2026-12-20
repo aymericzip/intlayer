@@ -1,16 +1,16 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-20
 priority: 5
-title: "intlayer pull: kéo từ điển từ CMS"
-description: "Tải về dự án các từ điển đã sửa trong trình chỉnh sửa trực quan hoặc Intlayer CMS, đưa thay đổi từ xa vào mã nguồn."
+title: "intlayer pull: kéo từ điển từ Studio"
+description: "Tải về dự án các từ điển đã sửa trong trình chỉnh sửa trực quan hoặc Intlayer Studio, đưa thay đổi từ xa vào mã nguồn."
 keywords:
   - Kéo
   - Từ điển
   - CLI
   - Intlayer
   - Trình chỉnh sửa
-  - CMS
+  - Studio
 slugs:
   - doc
   - concept

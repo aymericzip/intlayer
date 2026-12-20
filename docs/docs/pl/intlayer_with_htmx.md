@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-08-29
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 9
 title: "htmx i18n - Kompletny przewodnik tłumaczenia Twojej aplikacji"
 description: "Intlayer z htmx: renderowanie przetłumaczonych fragmentów HTML na serwerze, wykrywanie locale dla każdego żądania i zmiana języka bez SPA."
@@ -669,9 +669,9 @@ Aby uzyskać więcej szczegółów na temat korzystania z rozszerzenia, zapoznaj
 
 ### Idź dalej
 
-Aby pójść dalej, możesz eksternalizować swoją zawartość za pomocą [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_CMS.md), aby tłumacze mogli zmieniać kopię bez wdrażania.
+Aby pójść dalej, możesz eksternalizować swoją zawartość za pomocą [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md), aby tłumacze mogli zmieniać kopię bez wdrażania.
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md)
 
 ## Frequently Asked Questions
 
@@ -767,9 +767,9 @@ Pięć elementów, wszystkie opcjonalne:
 </Question>
 <Question title="Czy Intlayer jest darmowy i open source?">
 
-Tak, na licencji Apache 2.0, komercyjne użycie włączone. Hostowany [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_CMS.md) jest opcjonalną płatną usługą, którą można również [hostować samodzielnie](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/self_hosting.md).
+Tak, na licencji Apache 2.0, komercyjne użycie włączone. Hostowany [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md) jest opcjonalną płatną usługą, którą można również [hostować samodzielnie](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/self_hosting.md).
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md)
 - [hostować samodzielnie](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/self_hosting.md)
 
 </Question>

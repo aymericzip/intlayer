@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-09
+updatedAt: 2026-12-20
 priority: 9
 title: "Hono i18n - আপনার অ্যাপ অনুবাদের সম্পূর্ণ গাইড"
 description: "আর i18next নয়। 2026 সালে Hono অ্যাপ কে বহুভাষিক (i18n) করার গাইড। AI এজেন্ট দিয়ে অনুবাদ করুন এবং বান্ডেল সাইজ, SEO ও পারফরম্যান্স অপ্টিমাইজ করুন।"
@@ -87,7 +87,7 @@ bunx intlayer init --interactive
 - আপনার সার্ভারের এন্ট্রি ফাইলে Intlayer middleware রেজিস্টার করে (`app.use("*", intlayer())`)
 - আপনার প্রজেক্ট ESLint, oxlint বা Prettier ব্যবহার করলে Intlayer-এর lint ও Prettier প্লাগইন রেজিস্টার করে
 
-`--interactive` দিলে এটি আরও জানতে চায় আপনি কীভাবে কন্টেন্ট ডিক্লেয়ার করেন, তারপর ঐচ্ছিক টুল যোগ করার সুযোগ দেয়: AI অনুবাদ, GitHub Actions workflows, এজেন্ট skills, MCP সার্ভার, VS Code এক্সটেনশন এবং CMS।
+`--interactive` দিলে এটি আরও জানতে চায় আপনি কীভাবে কন্টেন্ট ডিক্লেয়ার করেন, তারপর ঐচ্ছিক টুল যোগ করার সুযোগ দেয়: AI অনুবাদ, GitHub Actions workflows, এজেন্ট skills, MCP সার্ভার, VS Code এক্সটেনশন এবং Studio।
 
 > AI এজেন্ট এবং CI job প্রশ্নের উত্তর দিতে পারে না: `--interactive` ছাড়া `npx intlayer init` চালান।
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-04
+updatedAt: 2026-12-20
 priority: 7
 title: "i18n 보안: 콘텐츠 변조, XSS와 공급망 위험"
 description: "사이트의 텍스트는 누가 바꿀 수 있을까요? i18n 라이브러리 10개의 공격 표면, 보안 권고, 패치 속도, 공급망 데이터를 살펴보고 Intlayer의 컴파일 방식과 비교합니다."
@@ -202,7 +202,7 @@ Paraglide나 Lingui 같은 컴파일 방식도 일부 특성을 공유합니다.
 
 ### CMS와 라이브 동기화
 
-[CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_CMS.md)는 원격 모델을 다시 도입하며, 운영 환경으로 가는 경로가 두 가지입니다.
+[CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)는 원격 모델을 다시 도입하며, 운영 환경으로 가는 경로가 두 가지입니다.
 
 - **빌드 시 가져오기.** 빌드에 CMS 자격 증명이 있으면 원격 사전이 로컬 사전과 병합됩니다. 수정은 커밋 없이 다음 배포 때 사용자에게 전달됩니다.
 - **런타임에 가져오기.** `importMode: "fetch"`와 라이브 동기화 서버를 쓰면 빌드 없이 수정이 전달됩니다. HTTPS로 제공하고 운영 인프라로 관리하세요.

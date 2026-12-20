@@ -6,8 +6,10 @@
 
 // `import.meta.env` is optional-chained: this module is also loaded by plain
 // Node (a `vite.config.ts` importing it, the CLI), where `env` is undefined.
-export const App_Origin = ((import.meta as any).env?.VITE_CMS_URL ||
-  'https://app.intlayer.org') as 'https://app.intlayer.org';
+export const Studio_Origin = ((import.meta as any).env?.VITE_CMS_URL ||
+  'https://studio.intlayer.org') as 'https://studio.intlayer.org';
+/** Backwards-compatible origin for the existing App_* routes. */
+export const App_Origin = Studio_Origin;
 export const Backend_Origin = ((import.meta as any).env?.VITE_BACKEND_URL ||
   'https://back.intlayer.org') as 'https://back.intlayer.org';
 export const Showcase_Origin = 'https://showcase.intlayer.org' as const;
@@ -48,7 +50,7 @@ export const Website_Domain = 'intlayer.org' as const;
 export const Website_Origin = `https://${Website_Domain}` as const;
 
 // ============================================================
-// App paths — relative (app.intlayer.org)
+// Studio paths — relative (studio.intlayer.org)
 // ============================================================
 export const App_Home_Path = '/' as const;
 export const App_NotFound_Path = '/404' as const;
@@ -158,7 +160,7 @@ export const getAppOnboardingFlowRoute = (step: string) =>
   `${App_Onboarding_Path}/${step}` as const;
 
 // ============================================================
-// App absolute URLs — https://app.intlayer.org
+// Studio absolute URLs — https://studio.intlayer.org
 // ============================================================
 export const App_Dashboard = App_Origin;
 export const App_Dashboard_Editor =
@@ -257,7 +259,9 @@ export const getAppOnboardingFlowAbsoluteRoute = (
 // Website paths — relative (intlayer.org)
 // ============================================================
 export const Website_Home_Path = '/' as const;
-export const Website_CMS_Path = '/cms' as const;
+export const Website_Studio_Path = '/studio' as const;
+/** @deprecated Use Website_Studio_Path. */
+export const Website_CMS_Path = Website_Studio_Path;
 export const Website_TMS_Path = '/tms' as const;
 export const Website_Translate_Path = '/translate' as const;
 export const Website_Markdown_Path = '/markdown' as const;
@@ -287,7 +291,9 @@ export const Website_Doc_Search_Path = '/doc/search' as const;
 export const Website_Doc_Chat_Path = '/doc/chat' as const;
 export const Website_Doc_IntlayerVisualEditor_Path =
   '/doc/concept/editor' as const;
-export const Website_Doc_IntlayerCMS_Path = '/doc/concept/cms' as const;
+export const Website_Doc_IntlayerStudio_Path = '/doc/concept/studio' as const;
+/** @deprecated Use Website_Doc_IntlayerStudio_Path. */
+export const Website_Doc_IntlayerCMS_Path = Website_Doc_IntlayerStudio_Path;
 export const Website_Doc_SelfHosting_Path = '/doc/self-hosting' as const;
 export const Website_Doc_Database_Path = '/doc/concept/database' as const;
 export const Website_Doc_Analytics_Path = '/doc/concept/analytics' as const;
@@ -390,7 +396,10 @@ export const Website_Contributors_Path = '/contributors' as const;
 // Website absolute URLs — https://intlayer.org
 // ============================================================
 export const Website_Home = `${Website_Origin}${Website_Home_Path}` as const;
-export const Website_CMS = `${Website_Origin}${Website_CMS_Path}` as const;
+export const Website_Studio =
+  `${Website_Origin}${Website_Studio_Path}` as const;
+/** @deprecated Use Website_Studio. */
+export const Website_CMS = Website_Studio;
 export const Website_TMS = `${Website_Origin}${Website_TMS_Path}` as const;
 export const Website_Translate =
   `${Website_Origin}${Website_Translate_Path}` as const;
@@ -449,8 +458,10 @@ export const Website_Doc_Chat =
   `${Website_Origin}${Website_Doc_Chat_Path}` as const;
 export const Website_Doc_IntlayerVisualEditor =
   `${Website_Origin}${Website_Doc_IntlayerVisualEditor_Path}` as const;
-export const Website_Doc_IntlayerCMS =
-  `${Website_Origin}${Website_Doc_IntlayerCMS_Path}` as const;
+export const Website_Doc_IntlayerStudio =
+  `${Website_Origin}${Website_Doc_IntlayerStudio_Path}` as const;
+/** @deprecated Use Website_Doc_IntlayerStudio. */
+export const Website_Doc_IntlayerCMS = Website_Doc_IntlayerStudio;
 export const Website_Doc_SelfHosting =
   `${Website_Origin}${Website_Doc_SelfHosting_Path}` as const;
 export const Website_Doc_Markdown =
@@ -557,7 +568,9 @@ export const Doc_Why_Path = '/why' as const;
 export const Doc_Search_Path = '/search' as const;
 export const Doc_Chat_Path = '/chat' as const;
 export const Doc_IntlayerVisualEditor_Path = '/concept/editor' as const;
-export const Doc_IntlayerCMS_Path = '/concept/cms' as const;
+export const Doc_IntlayerStudio_Path = '/concept/studio' as const;
+/** @deprecated Use Doc_IntlayerStudio_Path. */
+export const Doc_IntlayerCMS_Path = Doc_IntlayerStudio_Path;
 
 export const Doc_ReleasesV6_Path = '/releases/v6' as const;
 export const Doc_ReleasesV7_Path = '/releases/v7' as const;

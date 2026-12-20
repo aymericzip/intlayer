@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-16
-updatedAt: 2026-12-10
+updatedAt: 2026-12-20
 priority: 8
 title: "Vue i18n और Nuxt i18n: 2027 की सबसे अच्छी लाइब्रेरी"
 description: "Vue 3 और Nuxt के लिए vue-i18n, @nuxtjs/i18n, fluent-vue, Tolgee, Paraglide और Intlayer की तुलना: bundle साइज़, key types और SSR, बेंचमार्क डेटा के साथ।"
@@ -469,14 +469,14 @@ Catalogs केवल बढ़ते हैं। Intlayer का build इस�
 
 **Developer experience।**
 
-ऐसा [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/lsp.md) या [VS Code extension](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/vs_code_extension.md) देखें जो hover पर अनुवाद दिखाए, content fill और test करने के लिए एक [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/index.md), hard-coded strings निकालने वाला एक [compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compiler.md), और non-developers के लिए pull request के बिना content edit करने का तरीका ([visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md) या [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_CMS.md))।
+ऐसा [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/lsp.md) या [VS Code extension](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/vs_code_extension.md) देखें जो hover पर अनुवाद दिखाए, content fill और test करने के लिए एक [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/index.md), hard-coded strings निकालने वाला एक [compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compiler.md), और non-developers के लिए pull request के बिना content edit करने का तरीका ([visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md) या [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md))।
 
 - [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/lsp.md)
 - [VS Code extension](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/vs_code_extension.md)
 - [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/index.md)
 - [compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/compiler.md)
 - [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md)
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_CMS.md)
+- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md)
 
 ## अक्सर पूछे जाने वाले प्रश्न
 

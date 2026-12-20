@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-10
-updatedAt: 2026-12-10
+updatedAt: 2026-12-20
 priority: 8
 title: "ما هو نظام إدارة الترجمة (TMS)؟ دليل 2027"
 description: "ما الذي يفعله نظام إدارة الترجمة، وكيف تُسعَّر أنظمة TMS، وأيها مفتوح المصدر، ومتى يمكن لفريق تطوير يترجم بالذكاء الاصطناعي الاستغناء عنه."
@@ -116,9 +116,9 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=69s
 
 <Question title="ما الفرق بين TMS وCMS؟">
 
-يدير CMS المحتوى: الصفحات والمقالات وبيانات المنتجات، وعادةً بلغة واحدة أولًا. أما TMS فيدير ترجمة محتوى موجود في مكان آخر. أنظمة CMS من نوع headless ذات التوطين المدمج، مثل Intlayer CMS، تجعل هذا الحد أقل وضوحًا بالنسبة لمحتوى التطبيقات.
+يدير CMS المحتوى: الصفحات والمقالات وبيانات المنتجات، وعادةً بلغة واحدة أولًا. أما TMS فيدير ترجمة محتوى موجود في مكان آخر. أنظمة CMS من نوع headless ذات التوطين المدمج، مثل Intlayer Studio، تجعل هذا الحد أقل وضوحًا بالنسبة لمحتوى التطبيقات.
 
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md)
 
 </Question>
 

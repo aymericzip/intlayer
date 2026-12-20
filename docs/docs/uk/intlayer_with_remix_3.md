@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-09
-updatedAt: 2026-12-12
+updatedAt: 2026-12-20
 priority: 9
 title: "Remix 3 i18n - Повний посібник з перекладу вашого застосунку"
 description: "Налаштування Intlayer у Remix 3: визначення локалі в middleware роутера, перекладені обробники маршрутів і представлення, локалізовані URL."
@@ -79,10 +79,10 @@ Intlayer розміщує оголошення контенту (`.content.ts`) 
 </Accordion>
 <Accordion header="Візуальний редактор та інтеграція з CMS">
 
-Окрім роботи через код, Intlayer надає автономний [Візуальний редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_visual_editor.md) та [Віддалену CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_CMS.md), дозволяючи редакторам та перекладачам оновлювати вміст без повторного розгортання проєкту.
+Окрім роботи через код, Intlayer надає автономний [Візуальний редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_visual_editor.md) та [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_studio.md), дозволяючи редакторам та перекладачам оновлювати вміст без повторного розгортання проєкту.
 
 - [Візуальний редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_visual_editor.md)
-- [Віддалену CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_CMS.md)
+- [Віддалену CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>

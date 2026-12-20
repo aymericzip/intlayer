@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-10
-updatedAt: 2026-12-10
+updatedAt: 2026-12-20
 priority: 8
 title: "Hệ thống quản lý bản dịch (TMS) là gì? Hướng dẫn 2027"
 description: "Hệ thống quản lý bản dịch làm gì, TMS tính phí ra sao, TMS nào là mã nguồn mở, và khi nào một đội phát triển dịch bằng AI có thể không cần đến nó."
@@ -116,9 +116,9 @@ Công cụ CAT (dịch có máy tính hỗ trợ) là trình biên tập mà ng�
 
 <Question title="TMS khác CMS ở điểm nào?">
 
-CMS quản lý nội dung: trang, bài viết, dữ liệu sản phẩm, thường trước tiên bằng một ngôn ngữ. TMS quản lý việc dịch nội dung nằm ở nơi khác. Các headless CMS có sẵn tính năng bản địa hóa, như Intlayer CMS, làm mờ ranh giới này đối với nội dung ứng dụng.
+CMS quản lý nội dung: trang, bài viết, dữ liệu sản phẩm, thường trước tiên bằng một ngôn ngữ. TMS quản lý việc dịch nội dung nằm ở nơi khác. Các headless CMS có sẵn tính năng bản địa hóa, như Intlayer Studio, làm mờ ranh giới này đối với nội dung ứng dụng.
 
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)
 
 </Question>
 

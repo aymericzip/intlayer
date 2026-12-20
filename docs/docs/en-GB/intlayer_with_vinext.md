@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 title: "vinext i18n - Complete guide to translate your Next.js app on Vite"
 description: "Set up Intlayer with vinext, the Next.js API on Vite: locale routing with proxy.ts, Server and Client Components, localised metadata, sitemap and Cloudflare Workers deployment."
 keywords:
@@ -74,17 +74,17 @@ Co-locating content **reduces the context needed** by LLMs. Intlayer ships a **C
 </Accordion>
 <Accordion header="Automation">
 
-Translate in your CI/CD pipeline with the LLM of your choice, at the cost of your AI provider. Intlayer also offers a **compiler** to automate content extraction, and a [web platform](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_CMS.md) to **translate in the background**.
+Translate in your CI/CD pipeline with the LLM of your choice, at the cost of your AI provider. Intlayer also offers a **compiler** to automate content extraction, and [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_studio.md) to **translate in the background**.
 
-- [web platform](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_CMS.md)
+- [web platform](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="Scaling with non-developers">
 
-Intlayer provides a **self-hosted [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_visual_editor.md)** and a **[full CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_CMS.md)** to manage multilingual content in **real time** with translators and copywriters. Content can be stored locally and/or remotely.
+Intlayer provides a **self-hosted [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_visual_editor.md)** and a **[full CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_studio.md)** to manage multilingual content in **real time** with translators and copywriters. Content can be stored locally and/or remotely.
 
 - [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_visual_editor.md)
-- [full CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_CMS.md)
+- [full CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>
@@ -1017,10 +1017,10 @@ Install the official **[Intlayer VS Code Extension](https://marketplace.visualst
 
 ### Go Further
 
-Add the [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_visual_editor.md) or externalize your content with the [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_CMS.md).
+Add the [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_visual_editor.md) or externalize your content with [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_studio.md).
 
 - [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_visual_editor.md)
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_studio.md)
 
 ## Frequently Asked Questions
 
@@ -1091,7 +1091,7 @@ Run `npx intlayer test` in CI. It fails the build when a declared locale is miss
 </Question>
 <Question title="Is Intlayer free and open source?">
 
-Yes. Intlayer is open source under the Apache 2.0 license, and the library, CLI, visual editor and compiler are free to use, including commercially. The hosted CMS is an optional paid service, and it can also be [self hosted](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/self_hosting.md).
+Yes. Intlayer is open source under the Apache 2.0 license, and the library, CLI, visual editor and compiler are free to use, including commercially. Hosted Intlayer Studio is an optional paid service, and it can also be [self hosted](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/self_hosting.md).
 
 - [self hosted](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/self_hosting.md)
 

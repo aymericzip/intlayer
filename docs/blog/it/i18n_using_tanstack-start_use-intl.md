@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 9
 title: "i18n per TanStack Start con use-intl: Guida completa alla configurazione 2026"
 description: "Traduci la tua app TanStack Start con use-intl: routing per lingua, messaggi tipizzati, SSR, hreflang, sitemap e robots.txt, oltre a dati reali di benchmark sulle dimensioni del bundle."
@@ -1149,7 +1149,7 @@ use-intl gestisce il rendering delle traduzioni, ma non ti aiuta a **produrle**.
 - **Testa le traduzioni mancanti** in CI o nei test unitari. Vedi [testare le traduzioni](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/testing.md).
 - **Traduci con l'IA** usando la tua chiave API e il tuo provider preferito: `npx intlayer fill` traduce le chiavi mancanti con il contesto della tua applicazione. Vedi [auto fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/autoFill.md) e la [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/cli/index.md).
 - **Mantieni i tuoi file JSON** come fonte di verità con le [regole di contenuto](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/content_rules.md).
-- **Modifica i contenuti visivamente** con l'[editor visuale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_visual_editor.md) e il [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_CMS.md), consentendo a chi non è sviluppatore di aggiornare le traduzioni.
+- **Modifica i contenuti visivamente** con l'[editor visuale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_visual_editor.md) e il [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_studio.md), consentendo a chi non è sviluppatore di aggiornare le traduzioni.
 - **Fornisci contesto al tuo agente IA** con il [server MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/mcp_server.md) e le [agent skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/agent_skills.md).
 - **Scansiona il tuo sito distribuito** alla ricerca di `hreflang` mancanti, canonical errati e perdite di lingua con il [comando scan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/cli/scan.md).
 

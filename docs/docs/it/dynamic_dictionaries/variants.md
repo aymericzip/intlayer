@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-07
+updatedAt: 2026-12-20
 priority: 8
 title: "Varianti: test A/B e contenuti alternativi"
 description: "Dichiara alternative di contenuto con nome tramite le varianti di Intlayer per test A/B, banner stagionali, feature flag o testi per utente."
@@ -10,7 +10,7 @@ keywords:
   - Feature Flag
   - Contenuto dinamico
   - Record dinamici
-  - CMS
+  - Studio
   - Intlayer
   - Internazionalizzazione
 slugs:
@@ -43,7 +43,7 @@ Una **variante** è un insieme di file di contenuto che condividono la stessa ch
 Il valore di `variant` può assumere **due forme**:
 
 - **Una stringa**: una singola alternativa con nome (test A/B, banner stagionali, feature flag).
-- **Un oggetto**: un discriminatore strutturato indirizzato da un insieme di campi (record di CMS, contenuti specifici per utente, qualsiasi contenuto con chiave un ID opaco). L'intero oggetto è l'identità: il selettore deve fornire un oggetto **uguale** per risolvere la voce.
+- **Un oggetto**: un discriminatore strutturato indirizzato da un insieme di campi (record di Studio, contenuti specifici per utente, qualsiasi contenuto con chiave un ID opaco). L'intero oggetto è l'identità: il selettore deve fornire un oggetto **uguale** per risolvere la voce.
 
 > La forma a oggetto sostituisce il precedente campo `meta`. Ovunque scrivessi `meta: { id, … }`, scrivi `variant: { id, … }` e selezionala con `{ variant: { id, … } }`.
 
@@ -281,7 +281,7 @@ const content = useIntlayer("hero-banner", {
 
 ## Varianti oggetto (strutturate)
 
-Una variante oggetto indirizza il contenuto tramite un insieme arbitrario di coppie chiave-valore dichiarate nel campo `variant`, rendendo possibile modellare record di CMS, contenuti specifici per utente o qualsiasi contenuto la cui chiave è un ID opaco. L'**intero oggetto** è l'identità: il selettore deve fornire un oggetto uguale affinché la voce venga risolta.
+Una variante oggetto indirizza il contenuto tramite un insieme arbitrario di coppie chiave-valore dichiarate nel campo `variant`, rendendo possibile modellare record di Studio, contenuti specifici per utente o qualsiasi contenuto la cui chiave è un ID opaco. L'**intero oggetto** è l'identità: il selettore deve fornire un oggetto uguale affinché la voce venga risolta.
 
 ```ts fileName="product.abc.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, type Dictionary } from "intlayer";
@@ -724,6 +724,6 @@ Vedi [ottimizzazione del bundle](https://github.com/aymericzip/intlayer/blob/mai
 - Banner stagionali o promozionali
 - Messaggistica con feature flag
 - Campagne di marketing specifiche per locale
-- Testo di marketing per prodotto gestito in un CMS
+- Testo di marketing per prodotto gestito in un Studio
 - Contenuti specifici per utente o account
 - Qualsiasi contenuto indicizzato da un ID opaco a runtime

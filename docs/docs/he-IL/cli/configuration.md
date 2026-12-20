@@ -1,16 +1,16 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 5
 title: "intlayer configuration: קבלה והעלאה של תצורה"
-description: "השתמש ב-Intlayer CLI כדי להדפיס את התצורה המפוענחת שלך ולהעלות אותה ל-Intlayer CMS, כך שלוח הבקרה והפרויקט שלך יישארו מסונכרנים."
+description: "השתמש ב-Intlayer CLI כדי להדפיס את התצורה המפוענחת שלך ולהעלות אותה ל-Intlayer Studio, כך שלוח הבקרה והפרויקט שלך יישארו מסונכרנים."
 keywords:
   - Configuration
   - תצורה
   - Config
   - CLI
   - Intlayer
-  - CMS
+  - Studio
 slugs:
   - doc
   - concept
@@ -64,7 +64,7 @@ bun x intlayer configuration get
 
 ## העלאת תצורה (Push Configuration)
 
-הפקודה `configuration push` מעלה את התצורה שלך ל-Intlayer CMS ולעורך. שלב זה נחוץ כדי לאפשר שימוש במילונים מרוחקים בעורך הוויזואלי של Intlayer (Visual Editor).
+הפקודה `configuration push` מעלה את התצורה שלך ל-Intlayer Studio ולעורך. שלב זה נחוץ כדי לאפשר שימוש במילונים מרוחקים בעורך הוויזואלי של Intlayer (Visual Editor).
 
 ```bash packageManager="npm"
 npx intlayer configuration push
@@ -96,7 +96,7 @@ bun x intlayer configuration push
 - **`--no-cache`**: השבתת המטמון (cache).
 - **`--ci`**: הרצת הפקודה בכל פרויקט Intlayer במונוריפו (או רק בפרויקט הנוכחי כאשר מופעלת מתוך תיקיית פרויקט). ניתן להזריק אישורי גישה לכל פרויקט דרך `INTLAYER_PROJECT_CREDENTIALS`, מפת JSON של נתיב פרויקט ל-`{ "clientId", "clientSecret" }`.
 
-על ידי העלאת התצורה, הפרויקט שלך משולב באופן מלא עם ה-Intlayer CMS, מה שמאפשר ניהול מילונים חלק בין צוותים.
+על ידי העלאת התצורה, הפרויקט שלך משולב באופן מלא עם ה-Intlayer Studio, מה שמאפשר ניהול מילונים חלק בין צוותים.
 
 ## העברת תצורה (Migrate Configuration)
 

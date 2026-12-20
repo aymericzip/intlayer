@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-12-05
+updatedAt: 2026-12-20
 priority: 8
 title: i18n 번들 크기 및 성능 최적화
 description: 국제화(i18n) 콘텐츠를 최적화하여 애플리케이션 번들 크기를 줄이세요. Intlayer를 통해 사전(dictionary)의 트리 쉐이킹(tree shaking)과 지연 로딩(lazy loading)을 활용하는 방법을 알아봅니다.
@@ -67,7 +67,7 @@ i18n 솔루션은 5가지 방식으로 번들 용량을 증가시킵니다. Intl
 
 4. **사용되지 않거나 장황한 콘텐츠.** Vite 및 Next.js에서 Intlayer는 코드에서 읽지 않는 사전 필드를 [제거(파지)](#파지-사용하지-않는-필드-제거)하고 나머지 키를 [최소화](#최소화-필드-키-이름-변경)합니다.
 
-5. **중복된 콘텐츠.** 동일한 키를 공유하는 사전은 여러 `.content` 파일에서 가져왔든 로컬 및 원격([CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_CMS.md)) 소스에서 가져왔든 상관없이 단일 사전으로 병합됩니다.
+5. **중복된 콘텐츠.** 동일한 키를 공유하는 사전은 여러 `.content` 파일에서 가져왔든 로컬 및 원격([Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)) 소스에서 가져왔든 상관없이 단일 사전으로 병합됩니다.
 
 ## 작동 방식
 
@@ -532,9 +532,9 @@ const content = useDictionaryAsync({
 });
 ```
 
-> 자세한 내용은 CMS 설명서를 참조하세요: [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_CMS.md)
+> 자세한 내용은 Studio 설명서를 참조하세요: [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)
 
 > fetch 모드에서는 JSON이 원본 필드 이름을 사용하여 원격 API에서 제공되므로 purge(파지) 및 minify(최소화)가 적용되지 않습니다.
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 7
 title: "react-intl (FormatJS)에서 Intlayer로 마이그레이션"
 description: "React 앱을 react-intl에서 Intlayer로 단계별로 마이그레이션하세요. compat adapter @intlayer/react-intl로 useIntl, FormattedMessage, 모든 Formatted* 컴포넌트가 그대로 동작합니다."
@@ -50,12 +50,12 @@ react-intl에서는 로케일의 모든 메시지가 `IntlProvider`에 전달되
 </Accordion>
 <Accordion header="자동화">
 
-원하는 LLM으로 CI/CD 파이프라인에서 누락된 메시지를 번역하거나, [웹 플랫폼](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_CMS.md)에서 백그라운드로 번역하세요.
+원하는 LLM으로 CI/CD 파이프라인에서 누락된 메시지를 번역하거나, [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)에서 백그라운드로 번역하세요.
 
 </Accordion>
 <Accordion header="비개발자와 함께 확장">
 
-Intlayer는 셀프 호스팅 **[비주얼 에디터](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_visual_editor.md)**와 **[완전한 CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_CMS.md)**를 제공하여 번역가와 카피라이터가 실시간으로 콘텐츠를 편집할 수 있습니다.
+Intlayer는 셀프 호스팅 **[비주얼 에디터](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_visual_editor.md)**와 **[완전한 CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)**를 제공하여 번역가와 카피라이터가 실시간으로 콘텐츠를 편집할 수 있습니다.
 
 </Accordion>
 </AccordionGroup>
@@ -102,7 +102,7 @@ bunx intlayer init --interactive
 - `vite.config.ts`에 `reactIntlVitePlugin`을 추가합니다
 - 라우트, provider, 레이아웃은 그대로 둡니다
 
-`--interactive`를 사용하면 선택 도구도 추가할 수 있습니다: AI 번역, GitHub Actions 워크플로, 에이전트 skills, MCP 서버, VS Code 확장 프로그램, CMS.
+`--interactive`를 사용하면 선택 도구도 추가할 수 있습니다: AI 번역, GitHub Actions 워크플로, 에이전트 skills, MCP 서버, VS Code 확장 프로그램, Studio.
 
 > AI 에이전트와 CI 작업은 프롬프트에 응답할 수 없습니다. `--interactive` 없이 `npx intlayer init`을 실행하세요.
 

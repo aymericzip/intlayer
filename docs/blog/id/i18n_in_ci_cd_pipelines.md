@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Mengotomatiskan Terjemahan di CI/CD Tanpa Mengirim Teks yang Buruk"
 description: Tiga tempat untuk mengotomatiskan i18n, pre-push, pull request, dan runtime. Cara membatasi build berdasarkan cakupan, mengisi otomatis dengan aman, dan menghindari loop commit CI tanpa akhir.
@@ -216,9 +216,9 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-Ini cocok untuk tim di mana non-developer mengelola konten. Ini adalah kompromi: Anda mendapatkan otonomi editor namun kehilangan jaminan bahwa git checkout secara mandiri mendeskripsikan secara tepat apa yang dirender aplikasi. Detailnya di [dokumentasi CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_CMS.md).
+Ini cocok untuk tim di mana non-developer mengelola konten. Ini adalah kompromi: Anda mendapatkan otonomi editor namun kehilangan jaminan bahwa git checkout secara mandiri mendeskripsikan secara tepat apa yang dirender aplikasi. Detailnya di [dokumentasi CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md).
 
-- [dokumentasi CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_CMS.md)
+- [dokumentasi CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)
 
 Harap dicatat bahwa `clientSecret` adalah kredensial sisi server. Kunci ini harus berada di rahasia CI dan variabel lingkungan server Anda, tidak boleh masuk ke bundle klien.
 

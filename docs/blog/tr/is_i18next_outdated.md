@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-09-28
+updatedAt: 2026-12-20
 priority: 8
 title: i18next 2026'da Güncelliğini Yitirdi mi?
 description: i18next milyonlarca web sitesine güç veriyor, ancak 2011 yapımı çalışma zamanı mimarisi eskimeye başladı. Paket boyutu, tree-shaking sınırları ve duraksayan inovasyon üzerine bir inceleme.
@@ -275,7 +275,7 @@ Locize, i18next yapımcılarının ticari servisidir. Açık kaynağın sürdür
 Intlayer açık yaklaşımı benimser:
 
 - [`intlayer fill`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/autoFill.md), eksik çevirileri terminalinizde veya CI süreçlerinizde kendi OpenAI, Anthropic, Mistral ya da Gemini API anahtarlarınızla tamamlar.
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_CMS.md) açık kaynaklıdır ve Docker Compose ile yerel olarak barındırılabilir.
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md) açık kaynaklıdır ve Docker Compose ile yerel olarak barındırılabilir.
 - Derleyici, CLI, editör ve CMS tamamen Apache 2.0 lisanslıdır.
 
 ## i18next Hangi Durumlarda Halen Uygundur?

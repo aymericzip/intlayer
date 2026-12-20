@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-02-09
-updatedAt: 2026-12-18
+updatedAt: 2026-12-20
 priority: 6
 title: "Agent Skills do Intlayer para agentes de código com IA"
 description: "Dê ao seu agente de código com IA as skills do Intlayer: guias de configuração para conteúdo, metadados, sitemaps e server actions."
@@ -102,7 +102,7 @@ npx skills add aymericzip/intlayer-skills
 
 **intlayer-remote-content**
 
-- Permite ao agente integrar e gerir conteúdos remotos, permitindo-lhe lidar com fluxos de trabalho de sincronização em tempo real e tradução remota através do CMS Intlayer.
+- Permite ao agente integrar e gerir conteúdos remotos, permitindo-lhe lidar com fluxos de trabalho de sincronização em tempo real e tradução remota através do Intlayer Studio.
 
 **intlayer-usage**
 
@@ -162,4 +162,4 @@ npx skills add aymericzip/intlayer-skills
 
 **intlayer-feature-flags**
 
-- Ensina o agente a declarar feature flags tipadas em `intlayer.config.ts`, a ler os seus valores com `useFlag` ou `getFlag` em qualquer framework e a alterá-los no CMS através do Live Sync sem repetir o build.
+- Ensina o agente a declarar feature flags tipadas em `intlayer.config.ts`, a ler os seus valores com `useFlag` ou `getFlag` em qualquer framework e a alterá-los no Studio através do Live Sync sem repetir o build.

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-25
-updatedAt: 2026-11-25
+updatedAt: 2026-12-20
 priority: 8
 title: "スキーマで辞書を検証する (Zod)"
 description: "intlayer.config.ts で Zod スキーマを宣言して辞書に紐づけ、ビルド時にすべてのロケールを検証し、エディタでコンテンツに型を付けます。"
@@ -33,7 +33,7 @@ author: aymericzip
 - 辞書のビルド時に、すべてのロケールについて辞書を**検証**し、各エラーをロケールとフィールドパス付きで報告します。
 - エディタで辞書のコンテンツに**型を付け**、フィールドの欠落や型の誤りをビルド前に検出します。
 
-スキーマは、複数の辞書が同じ構造を共有する必要がある場合（SEO メタデータ、商品カード、CMS 風のエントリなど）や、各翻訳の最大文字数のように TypeScript では表現できない制約をコンテンツに課したい場合に役立ちます。
+スキーマは、複数の辞書が同じ構造を共有する必要がある場合（SEO メタデータ、商品カード、Studio 風のエントリなど）や、各翻訳の最大文字数のように TypeScript では表現できない制約をコンテンツに課したい場合に役立ちます。
 
 <AccordionGroup>
 <Accordion header="Markdown のフロントマター">
@@ -208,7 +208,7 @@ export default productCardContent;
 
 - **欠落している翻訳**: デフォルトの `strictMode` では、欠落した翻訳は検証前にデフォルトロケールへフォールバックします。`strictMode: "strict"` では、欠落した翻訳により必須フィールドが失敗します。
 - **その他のコンテンツノード**: `enu()`、`plural()`、`cond()`、`gender()`、`select()`、`insert()` は関数に解決され、`md()` や `html()` はノードに解決されます。これらのフィールドは `z.any()` で宣言し、制約はプレーンな値に解決されるフィールドに設定してください。
-- **検証されないもの**: 関数や Promise で提供されるコンテンツ（[function fetching](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/function_fetching.md)）と、[Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_CMS.md) から取得される辞書。
+- **検証されないもの**: 関数や Promise で提供されるコンテンツ（[function fetching](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/function_fetching.md)）と、[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md) から取得される辞書。
 
 ## 別のバリデーションライブラリを使う
 

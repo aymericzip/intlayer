@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 title: "vinext i18n - دليل كامل لترجمة تطبيق Next.js الخاص بك على Vite"
 description: "قم بإعداد Intlayer مع vinext، وهو واجهة Next.js البرمجية على Vite: توجيه اللغات عبر proxy.ts، ومكونات الخادم والعميل، وبيانات وصفية مترجمة، وخريطة الموقع، والنشر على Cloudflare Workers."
 keywords:
@@ -74,17 +74,17 @@ author: aymericzip
 </Accordion>
 <Accordion header="الأتمتة">
 
-ترجم داخل مسار CI/CD الخاص بك باستخدام نموذج LLM الذي تختاره، على نفقة مزوّد الذكاء الاصطناعي الخاص بك. يقدم Intlayer أيضاً **مترجماً برمجياً (compiler)** لأتمتة استخراج المحتوى، و[منصة ويب](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_CMS.md) **للترجمة في الخلفية**.
+ترجم داخل مسار CI/CD الخاص بك باستخدام نموذج LLM الذي تختاره، على نفقة مزوّد الذكاء الاصطناعي الخاص بك. يقدم Intlayer أيضاً **مترجماً برمجياً (compiler)** لأتمتة استخراج المحتوى، و[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md) **للترجمة في الخلفية**.
 
-- [منصة الويب](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_CMS.md)
+- [منصة الويب](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="التوسع مع غير المطورين">
 
-يوفر Intlayer **[محرراً مرئياً](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md) يمكن استضافته ذاتياً** و**[نظام إدارة محتوى كاملاً](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_CMS.md)** لإدارة المحتوى متعدد اللغات **في الوقت الفعلي** مع المترجمين وكتّاب المحتوى. يمكن تخزين المحتوى محلياً و/أو عن بُعد.
+يوفر Intlayer **[محرراً مرئياً](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md) يمكن استضافته ذاتياً** و**[نظام إدارة محتوى كاملاً](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md)** لإدارة المحتوى متعدد اللغات **في الوقت الفعلي** مع المترجمين وكتّاب المحتوى. يمكن تخزين المحتوى محلياً و/أو عن بُعد.
 
 - [المحرر المرئي](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md)
-- [نظام إدارة المحتوى الكامل](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_CMS.md)
+- [نظام إدارة المحتوى الكامل](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>
@@ -1017,10 +1017,10 @@ bun run build # Or bun run dev
 
 ### للمزيد
 
-أضف [المحرر المرئي](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md) أو اجعل محتواك خارجياً عبر [نظام إدارة المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_CMS.md).
+أضف [المحرر المرئي](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md) أو اجعل محتواك خارجياً عبر [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md).
 
 - [المحرر المرئي](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md)
-- [نظام إدارة المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_CMS.md)
+- [نظام إدارة المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md)
 
 ## الأسئلة الشائعة
 

@@ -1,15 +1,15 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 5
 title: "intlayer configuration: отримання та надсилання конфігурації"
-description: "Виведіть підсумкову конфігурацію через CLI Intlayer і надішліть її в Intlayer CMS, щоб панель і проєкт залишалися синхронізованими."
+description: "Виведіть підсумкову конфігурацію через CLI Intlayer і надішліть її в Intlayer Studio, щоб панель і проєкт залишалися синхронізованими."
 keywords:
   - Конфігурація
   - Налаштування
   - CLI
   - Intlayer
-  - CMS
+  - Studio
 slugs:
   - doc
   - concept
@@ -63,7 +63,7 @@ bun x intlayer configuration get
 
 ## Надіслати конфігурацію
 
-Команда `configuration push` завантажує вашу конфігурацію в Intlayer CMS та редактор. Цей крок необхідний для увімкнення використання віддалених словників в Intlayer Visual Editor.
+Команда `configuration push` завантажує вашу конфігурацію в Intlayer Studio та редактор. Цей крок необхідний для увімкнення використання віддалених словників в Intlayer Visual Editor.
 
 ```bash packageManager="npm"
 npx intlayer configuration push
@@ -95,7 +95,7 @@ bun x intlayer configuration push
 - **`--no-cache`**: Вимкнути кеш.
 - **`--ci`**: Виконує команду в кожному проєкті Intlayer монорепозиторію (або лише в поточному при запуску з директорії проєкту). Облікові дані для кожного проєкту можна підставити через `INTLAYER_PROJECT_CREDENTIALS`, JSON-об'єкт, що зіставляє шлях проєкту з `{ "clientId", "clientSecret" }`.
 
-Після пушу конфігурації ваш проєкт повністю інтегрується з Intlayer CMS, що дозволяє безшовне керування словниками між командами.
+Після пушу конфігурації ваш проєкт повністю інтегрується з Intlayer Studio, що дозволяє безшовне керування словниками між командами.
 
 ## Міграція конфігурації
 

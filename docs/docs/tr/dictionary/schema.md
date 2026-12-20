@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-25
-updatedAt: 2026-11-25
+updatedAt: 2026-12-20
 priority: 8
 title: "Sözlükleri Şemalarla Doğrulama (Zod)"
 description: "intlayer.config.ts içinde Zod şemaları tanımlayın ve bunları sözlüklerinize bağlayarak her locale'i build sırasında doğrulayın ve içeriği editörünüzde tipleyin."
@@ -33,7 +33,7 @@ Ardından Intlayer:
 - Sözlükleri build ederken her sözlüğü her locale için **doğrular** ve her hatayı locale ve alan yolu ile birlikte raporlar.
 - Sözlük içeriğini editörünüzde **tipler**, böylece eksik veya yanlış tipte bir alan build öncesinde yakalanır.
 
-Şemalar, birden fazla sözlüğün aynı yapıyı paylaşması gerektiğinde (SEO metadata, ürün kartları, CMS benzeri kayıtlar) veya içeriğin TypeScript'in ifade edemediği kısıtlamalara uyması gerektiğinde, örneğin her çeviri için maksimum uzunluk, işe yarar.
+Şemalar, birden fazla sözlüğün aynı yapıyı paylaşması gerektiğinde (SEO metadata, ürün kartları, Studio benzeri kayıtlar) veya içeriğin TypeScript'in ifade edemediği kısıtlamalara uyması gerektiğinde, örneğin her çeviri için maksimum uzunluk, işe yarar.
 
 <AccordionGroup>
 <Accordion header="Markdown üst bilgileri">
@@ -208,7 +208,7 @@ export default productCardContent;
 
 - **Eksik çeviriler**: varsayılan `strictMode` ile eksik bir çeviri, doğrulamadan önce varsayılan locale'e düşer. `strictMode: "strict"` ile eksik bir çeviri zorunlu bir alanın hata vermesine neden olur.
 - **Diğer içerik düğümleri**: `enu()`, `plural()`, `cond()`, `gender()`, `select()` ve `insert()` fonksiyonlara, `md()` veya `html()` ise düğümlere çözümlenir. Bu alanları `z.any()` ile tanımlayın ve kısıtlamaları düz değerlere çözümlenen alanlarda tutun.
-- **Doğrulanmayanlar**: bir fonksiyon veya Promise tarafından sağlanan içerik ([function fetching](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/function_fetching.md)) ve [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_CMS.md) üzerinden çekilen sözlükler.
+- **Doğrulanmayanlar**: bir fonksiyon veya Promise tarafından sağlanan içerik ([function fetching](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/dictionary/function_fetching.md)) ve [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md) üzerinden çekilen sözlükler.
 
 ## Başka bir doğrulama kütüphanesi kullanma
 

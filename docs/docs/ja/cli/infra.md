@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-09-21
-updatedAt: 2026-09-27
+updatedAt: 2026-12-20
 priority: 5
-title: "intlayer init infra：Intlayer CMS をセルフホスト"
-description: "Intlayer デスクトップアプリをインストールするか、Docker（オールインワンコンテナまたは Docker Compose）で Intlayer CMS をセルフホストします。"
+title: "intlayer init infra：Intlayer Studio をセルフホスト"
+description: "Intlayer デスクトップアプリをインストールするか、Docker（オールインワンコンテナまたは Docker Compose）で Intlayer Studio をセルフホストします。"
 keywords:
   - CLI
   - インフラストラクチャ
@@ -11,7 +11,7 @@ keywords:
   - デスクトップアプリ
   - Docker
   - Docker Compose
-  - CMS
+  - Studio
   - Intlayer
 slugs:
   - doc
@@ -119,7 +119,7 @@ npx intlayer init infra --mode compose
     Upgrade   docker compose pull && docker compose up -d
 ```
 
-ドメイン（例: `example.org`）を指定すると、インストーラーはダッシュボード、API、オブジェクトストレージ用にそれぞれ `https://cms.example.org`、`https://back.example.org`、`https://s3.example.org/intlayer` を提案し、それらを環境ファイルに書き込みます。また、公開されているダッシュボードイメージは `localhost` でしか動作しないため、起動コマンドをリポジトリからのビルドに切り替えます。[カスタムドメイン](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/self_hosting.md#custom-domain) を参照してください。
+ドメイン（例: `example.org`）を指定すると、インストーラーはダッシュボード、API、オブジェクトストレージ用にそれぞれ `https://studio.example.org`、`https://back.example.org`、`https://s3.example.org/intlayer` を提案し、それらを環境ファイルに書き込みます。また、公開されているダッシュボードイメージは `localhost` でしか動作しないため、起動コマンドをリポジトリからのビルドに切り替えます。[カスタムドメイン](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/self_hosting.md#custom-domain) を参照してください。
 
 - [カスタムドメイン](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/self_hosting.md#custom-domain)
 
@@ -166,4 +166,4 @@ INTLAYER_COMPOSE_DIR=./cms npx intlayer init infra --mode compose
 
 - [セルフホスティングガイド](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/self_hosting.md)
 - [Intlayer の初期化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/init.md)
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)

@@ -68,7 +68,7 @@ export const Cta = () => {
 
 ## Read the results
 
-The **Analytics** page of the dashboard shows visitors, page views, locales and countries. Results are also available from code, server-side only (the CMS client signs in with `clientSecret`):
+The **Analytics** page of the dashboard shows visitors, page views, locales and countries. Results are also available from code, server-side only (Studio client signs in with `clientSecret`):
 
 ```ts fileName="scripts/analytics.ts"
 import { createIntlayerCMS } from "@intlayer/api";
@@ -87,5 +87,5 @@ With an access key, the [MCP server](https://intlayer.org/doc/mcp-server.md) giv
 - [Intlayer Analytics](https://intlayer.org/doc/concept/analytics.md)
 - [Variants](https://intlayer.org/doc/concept/variants.md)
 - [Configuration](https://intlayer.org/doc/concept/configuration.md)
-- [CMS](https://intlayer.org/doc/concept/cms.md)
+- [Studio](https://intlayer.org/doc/concept/studio.md)
 - [MCP Server](https://intlayer.org/doc/mcp-server.md)

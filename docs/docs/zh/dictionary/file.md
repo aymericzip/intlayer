@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-08
+updatedAt: 2026-12-20
 priority: 8
 title: "文件内容：嵌入外部文件"
 description: "使用 file() 函数将 Markdown 或文本等外部文件嵌入 Intlayer 字典，并与源文件保持同步。"
@@ -26,11 +26,11 @@ author: aymericzip
 
 # 文件内容 / 在 Intlayer 中嵌入文件
 
-在 Intlayer 中，`file` 函数允许将外部文件内容嵌入到字典中。这种方法确保 Intlayer 识别源文件，从而与 Intlayer Visual Editor 和 CMS 实现无缝集成。
+在 Intlayer 中，`file` 函数允许将外部文件内容嵌入到字典中。这种方法确保 Intlayer 识别源文件，从而与 Intlayer Visual Editor 和 Studio 实现无缝集成。
 
 ## 文件嵌入的工作原理
 
-在 Intlayer 中，`file` 函数允许将外部文件内容嵌入到字典中。这种方法确保 Intlayer 识别源文件，实现与 Intlayer 可视化编辑器和 CMS 的无缝集成。与直接使用 `import`、`require` 或 `fs` 文件读取方法不同，使用 `file` 会将文件与字典关联，使 Intlayer 能够在文件被编辑时动态跟踪和更新内容。
+在 Intlayer 中，`file` 函数允许将外部文件内容嵌入到字典中。这种方法确保 Intlayer 识别源文件，实现与 Intlayer 可视化编辑器和 Studio 的无缝集成。与直接使用 `import`、`require` 或 `fs` 文件读取方法不同，使用 `file` 会将文件与字典关联，使 Intlayer 能够在文件被编辑时动态跟踪和更新内容。
 
 ## 设置文件内容
 
@@ -257,11 +257,11 @@ const myMultilingualContent = {
 export default myMultilingualContent;
 ```
 
-此设置允许根据用户的语言偏好动态检索内容。当在 Intlayer 可视化编辑器或 CMS 中使用时，系统将识别内容来自指定的 Markdown 文件，并确保它们保持可编辑状态。
+此设置允许根据用户的语言偏好动态检索内容。当在 Intlayer 可视化编辑器或 Studio 中使用时，系统将识别内容来自指定的 Markdown 文件，并确保它们保持可编辑状态。
 
 ## Intlayer 如何处理文件内容
 
-`file` 函数基于 Node.js 的 `fs` 模块，用于读取指定文件的内容并将其插入到字典中。当与 Intlayer 可视化编辑器或 CMS 结合使用时，Intlayer 可以跟踪字典与文件之间的关系。这使得 Intlayer 能够：
+`file` 函数基于 Node.js 的 `fs` 模块，用于读取指定文件的内容并将其插入到字典中。当与 Intlayer 可视化编辑器或 Studio 结合使用时，Intlayer 可以跟踪字典与文件之间的关系。这使得 Intlayer 能够：
 
 - 识别内容来源于特定文件。
 - 当关联文件被编辑时，自动更新字典内容。

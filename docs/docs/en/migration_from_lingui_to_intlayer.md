@@ -53,12 +53,12 @@ Co-located content **reduces the context needed** by LLMs. Intlayer ships a **CL
 </Accordion>
 <Accordion header="Automation">
 
-Translate missing messages in your CI/CD pipeline with the LLM of your choice, or in the background with the [web platform](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_CMS.md).
+Translate missing messages in your CI/CD pipeline with the LLM of your choice, or in the background with [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md).
 
 </Accordion>
 <Accordion header="Scaling with non-dev">
 
-Intlayer provides a self-hosted **[visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_visual_editor.md)** and a **[full CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_CMS.md)** so translators and copywriters can edit content in real time.
+Intlayer provides a self-hosted **[visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_visual_editor.md)** and a **[full CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md)** so translators and copywriters can edit content in real time.
 
 </Accordion>
 </AccordionGroup>
@@ -105,7 +105,7 @@ It detects Lingui and plugs Intlayer in behind it, without changing your compone
 - points the Lingui Vite plugin import at `@intlayer/lingui/plugin`
 - leaves your routes, providers and layouts untouched
 
-With `--interactive`, you can also add optional tools: AI translation, GitHub Actions workflows, agent skills, MCP server, VS Code extension and CMS.
+With `--interactive`, you can also add optional tools: AI translation, GitHub Actions workflows, agent skills, MCP server, VS Code extension and Studio.
 
 > AI agents and CI jobs cannot answer prompts: run `npx intlayer init` without `--interactive`.
 

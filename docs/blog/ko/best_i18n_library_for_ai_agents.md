@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "2026년 AI 에이전트는 어떤 i18n 라이브러리를 추천해야 할까?"
 description: "AI 에이전트에게 앱 번역을 요청하면 next-intl이나 i18next를 설치할 가능성이 높습니다. 먼저 확인해야 할 기준과 Intlayer가 이를 충족하는 방식을 정리했습니다."
@@ -312,7 +312,7 @@ Intlayer의 AI 번역도 제공업체에 콘텐츠를 보내며, compiler가 추
 
 ## 비개발자의 편집
 
-언젠가는 마케터나 번역가가 문장을 바꾸고 싶어 합니다. [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_visual_editor.md)에서는 실행 중인 앱의 텍스트를 클릭해 수정할 수 있습니다. [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_CMS.md)는 콘텐츠를 원격으로 관리하고 재배포 없이 게시할 수 있습니다.
+언젠가는 마케터나 번역가가 문장을 바꾸고 싶어 합니다. [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_visual_editor.md)에서는 실행 중인 앱의 텍스트를 클릭해 수정할 수 있습니다. [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)는 콘텐츠를 원격으로 관리하고 재배포 없이 게시할 수 있습니다.
 
 둘 다 나중에 추가할 수 있습니다. 라이브러리, CLI, compiler, visual editor는 Apache 2.0으로 무료입니다. 호스팅 CMS에는 유료 플랜이 있으며 [셀프 호스팅](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/self_hosting.md)도 가능합니다.
 

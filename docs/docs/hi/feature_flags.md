@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-12-16
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
-title: "Feature flags: CMS से बिना rebuild बदले जाने वाले टाइप्ड flags"
-description: "intlayer.config.ts में boolean और टाइप्ड string feature flags घोषित करें, उन्हें React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit या vanilla JS में useFlag से पढ़ें, और Intlayer CMS से बिना rebuild के बदलें।"
+title: "Feature flags: Studio से बिना rebuild बदले जाने वाले टाइप्ड flags"
+description: "intlayer.config.ts में boolean और टाइप्ड string feature flags घोषित करें, उन्हें React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit या vanilla JS में useFlag से पढ़ें, और Intlayer Studio से बिना rebuild के बदलें।"
 keywords:
   - Feature Flags
   - Feature Toggles
@@ -12,7 +12,7 @@ keywords:
   - A/B Testing
   - Progressive Rollout
   - Live Sync
-  - CMS
+  - Studio
   - React
   - Next.js
   - Vue
@@ -41,7 +41,7 @@ author: aymericzip
 
 # Intlayer Feature Flags
 
-Feature flags आपको कोड बदले बिना किसी फ़ीचर को चालू या बंद करने, या कोई variant चुनने देते हैं। आप हर flag को `intlayer.config.ts` में घोषित करते हैं, `useFlag` से पढ़ते हैं, और [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_CMS.md) से बदलते हैं। चल रहे ऐप [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/live-sync.md) के ज़रिए कुछ सेकंड में नया मान पा लेते हैं।
+Feature flags आपको कोड बदले बिना किसी फ़ीचर को चालू या बंद करने, या कोई variant चुनने देते हैं। आप हर flag को `intlayer.config.ts` में घोषित करते हैं, `useFlag` से पढ़ते हैं, और [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md) से बदलते हैं। चल रहे ऐप [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/live-sync.md) के ज़रिए कुछ सेकंड में नया मान पा लेते हैं।
 
 > Feature flags प्रीव्यू में हैं: उनका API अभी बदल सकता है।
 
@@ -59,12 +59,12 @@ boolean flag `boolean` लौटाता है। string flag अपने घ
 </Accordion>
 <Accordion header="बिना rebuild के बदले जाते हैं">
 
-CMS में कोई मान बदलें और `intlayer live` के साथ चल रहा हर ऐप उसे कुछ सेकंड में लागू कर लेता है। इसका उपयोग किसी फ़ीचर को धीरे-धीरे रोलआउट करने, या production में किसी ख़राब फ़ीचर को बंद करने के लिए करें।
+Studio में कोई मान बदलें और `intlayer live` के साथ चल रहा हर ऐप उसे कुछ सेकंड में लागू कर लेता है। इसका उपयोग किसी फ़ीचर को धीरे-धीरे रोलआउट करने, या production में किसी ख़राब फ़ीचर को बंद करने के लिए करें।
 
 </Accordion>
-<Accordion header="CMS के बिना भी काम करते हैं">
+<Accordion header="Studio के बिना भी काम करते हैं">
 
-मान आपके प्रोजेक्ट की एक JSON फ़ाइल में रहते हैं। access key के बिना उस फ़ाइल को एडिट करें और आपका ऐप उसे पढ़ लेता है। CMS केवल रिमोट एडिटिंग और लाइव अपडेट जोड़ता है।
+मान आपके प्रोजेक्ट की एक JSON फ़ाइल में रहते हैं। access key के बिना उस फ़ाइल को एडिट करें और आपका ऐप उसे पढ़ लेता है। Studio केवल रिमोट एडिटिंग और लाइव अपडेट जोड़ता है।
 
 </Accordion>
 </AccordionGroup>
@@ -282,9 +282,9 @@ const isNewCheckout = getFlag("new-checkout"); // boolean
 `useFlag` इस्तेमाल करने वाले कॉम्पोनेंट मान बदलने पर दोबारा render होते हैं।
 
 </Step>
-<Step number={3} title="flags को CMS पर push करें">
+<Step number={3} title="flags को Studio पर push करें">
 
-[Intlayer CMS](https://app.intlayer.org/projects#access-keys) में एक access key बनाएँ (नई keys डिफ़ॉल्ट रूप से flags पढ़ और लिख सकती हैं), उसे अपनी `.env` में जोड़ें, फिर कॉन्फ़िगरेशन push करें:
+[Intlayer Studio](https://studio.intlayer.org/projects#access-keys) में एक access key बनाएँ (नई keys डिफ़ॉल्ट रूप से flags पढ़ और लिख सकती हैं), उसे अपनी `.env` में जोड़ें, फिर कॉन्फ़िगरेशन push करें:
 
 ```bash fileName=".env"
 INTLAYER_CLIENT_ID=your-client-id
@@ -307,7 +307,7 @@ yarn intlayer config push
 bun intlayer config push
 ```
 
-flags CMS के **Feature flags** पेज पर उनके डिफ़ॉल्ट मान के साथ दिखते हैं। हर CMS environment के अपने मान होते हैं।
+flags Studio के **Feature flags** पेज पर उनके डिफ़ॉल्ट मान के साथ दिखते हैं। हर Studio environment के अपने मान होते हैं।
 
 </Step>
 <Step number={4} title="बदलाव लाइव लागू करें">
@@ -336,7 +336,7 @@ const config: IntlayerConfig = {
 }
 ```
 
-CMS में कोई flag बदलें: पेज बिना reload के अपडेट हो जाता है।
+Studio में कोई flag बदलें: पेज बिना reload के अपडेट हो जाता है।
 
 `intlayer live 3000:4143` आपके ऐप को port `3000` पर और live routes को `/_intlayer` के अंतर्गत परोसता है। Next.js और अन्य सर्वरों के लिए [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/live-sync.md) देखें।
 
@@ -352,7 +352,7 @@ CMS में कोई flag बदलें: पेज बिना reload क�
 | `type`        | `"boolean" \| "string"` | ज़रूरी।                                                                                    |
 | `values`      | `string[]`              | `string` flag के लिए ज़रूरी: वे मान जो वह ले सकता है, कम से कम एक, कोई दोहराव नहीं।              |
 | `default`     | `boolean \| string`     | जब तक कोई बदलता नहीं, तब तक इस्तेमाल होने वाला मान। डिफ़ॉल्ट `false`, या `values` का पहला मान। |
-| `description` | `string`                | CMS में दिखाया जाता है।                                                                     |
+| `description` | `string`                | Studio में दिखाया जाता है।                                                                  |
 
 string flag केवल अपने घोषित मान स्वीकार करता है: free text समर्थित नहीं है, इसलिए आपका कोड जो भी मान संभालता है वह पहले से ज्ञात होता है।
 
@@ -448,7 +448,7 @@ getFlagDecision("pricing-layout");
 
 घोषणा से नतीजों तक, चरण-दर-चरण A/B टेस्ट के लिए [A/B Testing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/ab_testing.md) देखें।
 
-> CMS में सेट किए गए नियम `intlayer.config.ts` के नियमों से पहले लागू होते हैं। ये `intlayer live` के ज़रिए, या access key वाले अगले `intlayer build` के साथ आपके ऐप तक पहुँचते हैं।
+> Studio में सेट किए गए नियम `intlayer.config.ts` के नियमों से पहले लागू होते हैं। ये `intlayer live` के ज़रिए, या access key वाले अगले `intlayer build` के साथ आपके ऐप तक पहुँचते हैं।
 
 ## कंटेंट चुनने वाले flags
 
@@ -520,7 +520,7 @@ setFlagContextResolver(() => ({
 
 Intlayer इस क्रम में पहला मान्य मान चुनता है:
 
-1. environment का CMS मान, जब तक `intlayer live` किसी access key के साथ चल रहा हो, या access key के साथ `intlayer build` द्वारा लाया गया मान।
+1. environment का Studio मान, जब तक `intlayer live` किसी access key के साथ चल रहा हो, या access key के साथ `intlayer build` द्वारा लाया गया मान।
 2. `.intlayer/flag/flags.json`, जिसे आप हाथ से एडिट कर सकते हैं।
 3. घोषणा का `default`।
 
@@ -532,7 +532,7 @@ Intlayer इस क्रम में पहला मान्य मान �
 }
 ```
 
-Access key के बिना `intlayer build` सिर्फ़ फ़ाइल और default मान पढ़ता है। Access key होने पर यह CMS में सेट किए गए मान और नियम भी लाता है और उन्हें build में लिखता है, `flags.json` में कभी नहीं। जो मान अपनी घोषणा से मेल नहीं खाता (JSON में टाइपो, हटाया गया string मान), उसे टर्मिनल में चेतावनी के साथ अनदेखा किया जाता है और default लागू होता है। फ़ाइल वैसी ही रहती है जैसी आपने लिखी थी।
+Access key के बिना `intlayer build` सिर्फ़ फ़ाइल और default मान पढ़ता है। Access key होने पर यह Studio में सेट किए गए मान और नियम भी लाता है और उन्हें build में लिखता है, `flags.json` में कभी नहीं। जो मान अपनी घोषणा से मेल नहीं खाता (JSON में टाइपो, हटाया गया string मान), उसे टर्मिनल में चेतावनी के साथ अनदेखा किया जाता है और default लागू होता है। फ़ाइल वैसी ही रहती है जैसी आपने लिखी थी।
 
 अगर आपकी टीम को वही स्थानीय मान साझा करने हैं तो `flags.json` को commit करें, या उसे ignore करें ताकि हर डेवलपर अपने मान रखे। `npx intlayer build --clean` उसे सुरक्षित रखता है।
 
@@ -550,9 +550,9 @@ bundle किया गया ऐप अपने build के मान रख�
 
 proxy मोड (`intlayer live 3000:4143`) में आपका ऐप और Live Sync एक ही port साझा करते हैं: न subdomain चाहिए, न अतिरिक्त route। [Live Sync को deploy करना](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/live-sync.md#live-sync-को-deploy-करना) देखें।
 
-## CMS से flags बदलना
+## Studio से flags बदलना
 
-CMS का **Feature flags** पेज चुने गए environment के flags सूचीबद्ध करता है। environment ऊपर की बार से बदलें।
+Studio का **Feature flags** पेज चुने गए environment के flags सूचीबद्ध करता है। environment ऊपर की बार से बदलें।
 
 - एक switch boolean flag बदलता है, एक सूची string flag बदलती है।
 - production में बदलाव पहले पुष्टि माँगता है।
@@ -565,14 +565,14 @@ CMS का **Feature flags** पेज चुने गए environment के fl
 
 <FAQ>
 
-<Question title="क्या मुझे Intlayer CMS की ज़रूरत है?">
+<Question title="क्या मुझे Intlayer Studio की ज़रूरत है?">
 
 नहीं। access key के बिना `.intlayer/flag/flags.json` को एडिट करें और आपका ऐप उसे पढ़ लेता है। Live Sync चालू होने और `npx intlayer live` चलने पर फ़ाइल एडिट करने से खुले पेज भी अपडेट होते हैं।
 
 </Question>
 <Question title="क्या मैं किसी यूज़र, locale या विज़िटर्स के प्रतिशत को टार्गेट कर सकता हूँ?">
 
-हाँ, `experiments` के साथ: locale, देश, URL, डिवाइस, विज़िटर्स का प्रतिशत या A/B टेस्ट। [टारगेटिंग और प्रयोग](#टारगेटिंग-और-प्रयोग) देखें। आप CMS से भी A/B test शुरू कर सकते हैं: देखें [A/B Testing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/ab_testing.md)।
+हाँ, `experiments` के साथ: locale, देश, URL, डिवाइस, विज़िटर्स का प्रतिशत या A/B टेस्ट। [टारगेटिंग और प्रयोग](#टारगेटिंग-और-प्रयोग) देखें। आप Studio से भी A/B test शुरू कर सकते हैं: देखें [A/B Testing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/ab_testing.md)।
 
 </Question>
 <Question title="क्या flag का बदलाव पहले से deploy किए गए ऐप पर लागू होता है?">

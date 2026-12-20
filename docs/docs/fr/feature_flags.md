@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-12-16
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
-title: "Feature flags : des flags typés que vous activez depuis le CMS, sans rebuild"
-description: "Déclarez des feature flags booléens et string typés dans intlayer.config.ts, lisez-les avec useFlag dans React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit ou vanilla JS, et activez-les depuis le CMS Intlayer sans rebuild."
+title: "Feature flags : des flags typés que vous activez depuis Studio, sans rebuild"
+description: "Déclarez des feature flags booléens et string typés dans intlayer.config.ts, lisez-les avec useFlag dans React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit ou vanilla JS, et activez-les depuis Intlayer Studio sans rebuild."
 keywords:
   - Feature Flags
   - Feature Toggles
@@ -12,7 +12,7 @@ keywords:
   - A/B Testing
   - Progressive Rollout
   - Live Sync
-  - CMS
+  - Studio
   - React
   - Next.js
   - Vue
@@ -41,7 +41,7 @@ author: aymericzip
 
 # Feature flags Intlayer
 
-Les feature flags vous permettent d'activer ou de désactiver une fonctionnalité, ou de choisir une variante, sans modifier votre code. Vous déclarez chaque flag dans `intlayer.config.ts`, vous le lisez avec `useFlag` et vous le modifiez depuis le [CMS Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_CMS.md). Les applications en cours d'exécution reçoivent la nouvelle valeur en quelques secondes grâce à [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/live-sync.md).
+Les feature flags vous permettent d'activer ou de désactiver une fonctionnalité, ou de choisir une variante, sans modifier votre code. Vous déclarez chaque flag dans `intlayer.config.ts`, vous le lisez avec `useFlag` et vous le modifiez depuis [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_studio.md). Les applications en cours d'exécution reçoivent la nouvelle valeur en quelques secondes grâce à [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/live-sync.md).
 
 > Les feature flags sont en préversion : leur API peut encore changer.
 
@@ -59,12 +59,12 @@ Un flag booléen retourne un `boolean`. Un flag string retourne l'union de ses v
 </Accordion>
 <Accordion header="Modifiés sans rebuild">
 
-Changez une valeur dans le CMS et chaque application lancée avec `intlayer live` l'applique en quelques secondes. Utilisez-le pour déployer progressivement une fonctionnalité, ou pour désactiver en production une fonctionnalité défectueuse.
+Changez une valeur dans Studio et chaque application lancée avec `intlayer live` l'applique en quelques secondes. Utilisez-le pour déployer progressivement une fonctionnalité, ou pour désactiver en production une fonctionnalité défectueuse.
 
 </Accordion>
-<Accordion header="Fonctionnent sans le CMS">
+<Accordion header="Fonctionnent sans Studio">
 
-Les valeurs vivent dans un fichier JSON de votre projet. Sans clé d'accès, modifiez ce fichier et votre application le lit. Le CMS ajoute seulement l'édition à distance et les mises à jour en direct.
+Les valeurs vivent dans un fichier JSON de votre projet. Sans clé d'accès, modifiez ce fichier et votre application le lit. Studio ajoute seulement l'édition à distance et les mises à jour en direct.
 
 </Accordion>
 </AccordionGroup>
@@ -282,9 +282,9 @@ Dans un îlot, utilisez le `useFlag` de son framework.
 Les composants qui utilisent `useFlag` se rendent à nouveau lorsque la valeur change.
 
 </Step>
-<Step number={3} title="Envoyez les flags au CMS">
+<Step number={3} title="Envoyez les flags à Studio">
 
-Créez une clé d'accès dans le [CMS Intlayer](https://app.intlayer.org/projects#access-keys) (les nouvelles clés peuvent lire et écrire les flags par défaut), ajoutez-la à votre `.env`, puis envoyez la configuration :
+Créez une clé d'accès dans [Intlayer Studio](https://studio.intlayer.org/projects#access-keys) (les nouvelles clés peuvent lire et écrire les flags par défaut), ajoutez-la à votre `.env`, puis envoyez la configuration :
 
 ```bash fileName=".env"
 INTLAYER_CLIENT_ID=your-client-id
@@ -307,7 +307,7 @@ yarn intlayer config push
 bun intlayer config push
 ```
 
-Les flags apparaissent sur la page **Feature flags** du CMS, avec leur valeur par défaut. Chaque environnement du CMS a ses propres valeurs.
+Les flags apparaissent sur la page **Feature flags** de Studio, avec leur valeur par défaut. Chaque environnement de Studio a ses propres valeurs.
 
 </Step>
 <Step number={4} title="Appliquez les changements en direct">
@@ -336,7 +336,7 @@ const config: IntlayerConfig = {
 }
 ```
 
-Changez un flag dans le CMS : la page se met à jour sans rechargement.
+Changez un flag dans Studio : la page se met à jour sans rechargement.
 
 `intlayer live 3000:4143` sert votre application sur le port `3000` et les routes live sous `/_intlayer`. Voir [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/live-sync.md) pour Next.js et les autres serveurs.
 
@@ -352,7 +352,7 @@ Chaque clé de `flags` est un flag. Les clés utilisent des lettres, des chiffre
 | `type`        | `"boolean" \| "string"` | Obligatoire.                                                                                    |
 | `values`      | `string[]`              | Obligatoire pour un flag `string` : les valeurs qu'il peut prendre, au moins une, sans doublon. |
 | `default`     | `boolean \| string`     | Valeur utilisée tant que personne ne la change. Par défaut `false`, ou la première de `values`. |
-| `description` | `string`                | Affichée dans le CMS.                                                                           |
+| `description` | `string`                | Affichée dans Studio.                                                                           |
 
 Un flag string n'accepte que ses valeurs déclarées : le texte libre n'est pas pris en charge, donc chaque valeur que votre code gère est connue à l'avance.
 
@@ -448,7 +448,7 @@ getFlagDecision("pricing-layout");
 
 Pour un test A/B pas à pas, de la déclaration aux résultats, voir [A/B testing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/ab_testing.md).
 
-> Les règles définies dans le CMS s'appliquent avant celles de `intlayer.config.ts`. Elles arrivent dans votre application via `intlayer live`, ou au prochain `intlayer build` disposant d'une clé d'accès.
+> Les règles définies dans Studio s'appliquent avant celles de `intlayer.config.ts`. Elles arrivent dans votre application via `intlayer live`, ou au prochain `intlayer build` disposant d'une clé d'accès.
 
 ## Des flags qui choisissent le contenu
 
@@ -516,7 +516,7 @@ Votre application ne paie pour ces fonctionnalités que si elle les utilise : un
 
 Intlayer choisit la première valeur valide, dans cet ordre :
 
-1. La valeur du CMS pour l'environnement, tant que `intlayer live` tourne avec une clé d'accès, ou telle que récupérée par `intlayer build` avec une clé d'accès.
+1. La valeur de Studio pour l'environnement, tant que `intlayer live` tourne avec une clé d'accès, ou telle que récupérée par `intlayer build` avec une clé d'accès.
 2. `.intlayer/flag/flags.json`, que vous pouvez modifier à la main.
 3. Le `default` de la déclaration.
 
@@ -528,7 +528,7 @@ Intlayer choisit la première valeur valide, dans cet ordre :
 }
 ```
 
-Sans clé d'accès, `intlayer build` ne lit que le fichier et les valeurs par défaut. Avec une clé, il récupère aussi les valeurs et les règles définies dans le CMS et les écrit dans le build, jamais dans `flags.json`. Une valeur qui ne correspond pas à sa déclaration (une faute de frappe dans le JSON, une valeur string supprimée) est ignorée avec un avertissement dans le terminal, et la valeur par défaut s'applique. Le fichier lui-même reste tel que vous l'avez écrit.
+Sans clé d'accès, `intlayer build` ne lit que le fichier et les valeurs par défaut. Avec une clé, il récupère aussi les valeurs et les règles définies dans Studio et les écrit dans le build, jamais dans `flags.json`. Une valeur qui ne correspond pas à sa déclaration (une faute de frappe dans le JSON, une valeur string supprimée) est ignorée avec un avertissement dans le terminal, et la valeur par défaut s'applique. Le fichier lui-même reste tel que vous l'avez écrit.
 
 Commitez `flags.json` si votre équipe doit partager les mêmes valeurs locales, ou ignorez-le pour que chaque développeur garde les siennes. `npx intlayer build --clean` le conserve.
 
@@ -546,9 +546,9 @@ Une application bundlée garde les valeurs de son build. Pour changer les flags 
 
 En mode proxy (`intlayer live 3000:4143`), votre application et Live Sync partagent un seul port : aucun sous-domaine ni route supplémentaire n'est nécessaire. Voir [Déployer Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/live-sync.md#deployer-live-sync).
 
-## Modifier les flags depuis le CMS
+## Modifier les flags depuis Studio
 
-La page **Feature flags** du CMS liste les flags de l'environnement sélectionné. Changez d'environnement depuis la barre du haut.
+La page **Feature flags** de Studio liste les flags de l'environnement sélectionné. Changez d'environnement depuis la barre du haut.
 
 - Un interrupteur modifie un flag booléen, une liste modifie un flag string.
 - Un changement en production demande d'abord une confirmation.
@@ -561,14 +561,14 @@ Les admins et les membres du projet peuvent modifier les flags. Les reviewers pe
 
 <FAQ>
 
-<Question title="Ai-je besoin du CMS Intlayer ?">
+<Question title="Ai-je besoin d’Intlayer Studio ?">
 
 Non. Sans clé d'accès, modifiez `.intlayer/flag/flags.json` et votre application le lit. Avec Live Sync activé et `npx intlayer live` en cours d'exécution, modifier le fichier met aussi à jour les pages ouvertes.
 
 </Question>
 <Question title="Puis-je cibler un utilisateur, une locale ou un pourcentage de visiteurs ?">
 
-Oui, avec `experiments` : une locale, un pays, une URL, un appareil, un pourcentage de visiteurs ou un test A/B. Voir [Ciblage et expériences](#ciblage-et-experiences). Vous pouvez aussi lancer un A/B test depuis le CMS : voir [A/B testing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/ab_testing.md).
+Oui, avec `experiments` : une locale, un pays, une URL, un appareil, un pourcentage de visiteurs ou un test A/B. Voir [Ciblage et expériences](#ciblage-et-experiences). Vous pouvez aussi lancer un A/B test depuis Studio : voir [A/B testing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/ab_testing.md).
 
 </Question>
 <Question title="Un changement de flag s'applique-t-il à une application déjà déployée ?">

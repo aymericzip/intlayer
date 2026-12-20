@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 9
 title: "i18n TanStack Start dengan use-intl: Panduan Penyiapan Lengkap 2026"
 description: "Terjemahkan aplikasi TanStack Start Anda dengan use-intl: perutean lokal, pesan bertipe, SSR, hreflang, sitemap dan robots.txt, serta data benchmark ukuran bundle nyata."
@@ -1149,7 +1149,7 @@ use-intl merender terjemahan, tetapi tidak membantu Anda **membuatnya**. Intlaye
 - **Uji terjemahan yang hilang** di CI atau unit test. Lihat [menguji terjemahan Anda](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/testing.md).
 - **Terjemahkan dengan AI** menggunakan API key dan penyedia Anda sendiri: `npx intlayer fill` menerjemahkan kunci yang hilang dengan konteks aplikasi Anda. Lihat [auto fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/autoFill.md) dan [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/index.md).
 - **Pertahankan file JSON Anda** sebagai sumber kebenaran melalui [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md).
-- **Edit konten secara visual** dengan [editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md) dan [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_CMS.md), sehingga non-developer dapat memperbarui terjemahan.
+- **Edit konten secara visual** dengan [editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md) dan [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md), sehingga non-developer dapat memperbarui terjemahan.
 - **Berikan konteks pada AI agent Anda** dengan [server MCP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/mcp_server.md) dan [skill agent](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/agent_skills.md).
 - **Pindai situs Anda yang telah di-deploy** untuk mencari `hreflang` yang hilang, canonical yang salah, dan kebocoran lokal dengan [perintah scan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/scan.md).
 

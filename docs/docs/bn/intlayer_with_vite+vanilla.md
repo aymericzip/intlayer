@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-03-23
-updatedAt: 2026-12-09
+updatedAt: 2026-12-20
 priority: 9
 title: "Vite + Vanilla JS i18n - আপনার অ্যাপ অনুবাদের সম্পূর্ণ গাইড"
 description: "আর i18next নয়। 2026 সালে Vite + Vanilla JS অ্যাপ কে বহুভাষিক (i18n) করার গাইড। AI এজেন্ট দিয়ে অনুবাদ করুন এবং বান্ডেল সাইজ, SEO ও পারফরম্যান্স অপ্টিমাইজ করুন।"
@@ -101,7 +101,7 @@ bunx intlayer init --interactive
 - `vite.config.ts`-এ `intlayer()` প্লাগইন যোগ করে
 - আপনার প্রজেক্ট ESLint, oxlint বা Prettier ব্যবহার করলে Intlayer-এর lint ও Prettier প্লাগইন রেজিস্টার করে
 
-`--interactive` দিলে এটি আরও জানতে চায় আপনার URL-এ লোকাল কীভাবে দেখাবে এবং আপনি কীভাবে কন্টেন্ট ডিক্লেয়ার করেন, তারপর ঐচ্ছিক টুল যোগ করার সুযোগ দেয়: AI অনুবাদ, GitHub Actions workflows, এজেন্ট skills, MCP সার্ভার, VS Code এক্সটেনশন এবং CMS।
+`--interactive` দিলে এটি আরও জানতে চায় আপনার URL-এ লোকাল কীভাবে দেখাবে এবং আপনি কীভাবে কন্টেন্ট ডিক্লেয়ার করেন, তারপর ঐচ্ছিক টুল যোগ করার সুযোগ দেয়: AI অনুবাদ, GitHub Actions workflows, এজেন্ট skills, MCP সার্ভার, VS Code এক্সটেনশন এবং Studio।
 
 > AI এজেন্ট এবং CI job প্রশ্নের উত্তর দিতে পারে না: `--interactive` ছাড়া `npx intlayer init` চালান।
 
@@ -737,7 +737,7 @@ Intlayer এর সাথে আপনার ডেভেলপমেন্ট �
 
 ### আরও এগিয়ে যান
 
-আরও গভীরে যেতে, আপনি [ভিসুয়াল এডিটর](https://github.com/aymericzip/intlayer/blob/main/docs/docs/bn/intlayer_visual_editor.md) প্রয়োগ করতে পারেন অথবা [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/bn/intlayer_CMS.md) ব্যবহার করে আপনার কন্টেন্টকে এক্সটার্নালাইজ করতে পারেন।
+আরও গভীরে যেতে, আপনি [ভিসুয়াল এডিটর](https://github.com/aymericzip/intlayer/blob/main/docs/docs/bn/intlayer_visual_editor.md) প্রয়োগ করতে পারেন অথবা [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/bn/intlayer_studio.md) ব্যবহার করে আপনার কন্টেন্টকে এক্সটার্নালাইজ করতে পারেন।
 
 - [ভিসুয়াল এডিটর](https://github.com/aymericzip/intlayer/blob/main/docs/docs/bn/intlayer_visual_editor.md)
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/bn/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/bn/intlayer_studio.md)

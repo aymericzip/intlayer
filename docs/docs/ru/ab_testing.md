@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-17
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "A/B-тестирование: эксперименты с контентом на feature flags"
 description: "Запускайте A/B-тесты контента с Intlayer: объявите эксперимент в intlayer.config.ts и показывайте свой вариант словаря в каждой ветке в React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit или vanilla JS, без мерцания и ошибок гидратации."
@@ -314,7 +314,7 @@ getFlagDecision("cta-copy");
 Да. Каждый эксперимент распределяет посетителей независимо, поэтому ветка в одном эксперименте ничего не говорит о ветке в другом.
 
 </Question>
-<Question title="Можно ли запустить или остановить эксперимент из CMS?">
+<Question title="Можно ли запустить или остановить эксперимент из Studio?">
 
 Да, на странице **Experiments** дашборда. Приложение получает изменение через [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/live-sync.md) (`intlayer live`), без пересборки. Эксперимент из дашборда применяется раньше правил из `intlayer.config.ts`. Без `intlayer live` изменение применит следующий `intlayer build` с ключом доступа.
 

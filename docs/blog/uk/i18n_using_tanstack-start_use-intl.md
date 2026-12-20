@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 9
 title: "Інтернаціоналізація TanStack Start за допомогою use-intl: повний посібник з налаштування у 2026 році"
 description: "Перекладіть ваш застосунок TanStack Start за допомогою use-intl: локалізована маршрутизація, типізовані повідомлення, SSR, hreflang, sitemap та robots.txt, а також реальні дані бенчмарку розміру бандла."
@@ -1149,7 +1149,7 @@ use-intl відображає переклади, але не допомагає
 - **Тестуйте відсутні переклади** в CI або юніт-тестах. Дивіться [тестування перекладів](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/testing.md).
 - **Перекладайте за допомогою ШІ**, використовуючи власний API-ключ та провайдера: команда `npx intlayer fill` перекладає відсутні ключі з урахуванням контексту вашого застосунку. Дивіться [автозаповнення](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/autoFill.md) та [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/index.md).
 - **Зберігайте ваші JSON-файли** як джерело істини за допомогою [правил контенту](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/content_rules.md).
-- **Редагуйте вміст візуально** за допомогою [візуального редактора](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_visual_editor.md) та [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_CMS.md), щоб нетехнічні спеціалісти могли оновлювати переклади.
+- **Редагуйте вміст візуально** за допомогою [візуального редактора](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_visual_editor.md) та [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_studio.md), щоб нетехнічні спеціалісти могли оновлювати переклади.
 - **Надайте контекст вашому ШІ-агенту** за допомогою [MCP-сервера](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/mcp_server.md) та [навичок агентів](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/agent_skills.md).
 - **Скануйте ваш розгорнутий сайт** на наявність відсутніх `hreflang`, некоректних канонічних посилань та витоків локалей за допомогою [команди scan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/scan.md).
 

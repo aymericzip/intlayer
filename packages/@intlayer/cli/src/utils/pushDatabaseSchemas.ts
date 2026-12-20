@@ -213,7 +213,7 @@ export const pushDatabaseSchemas = async (
   if (pushResult?.applied) {
     appLogger(
       migrations.length > 0
-        ? `Database tables pushed successfully; pending migrations run in the background (see the Schema page of each table in the CMS)`
+        ? `Database tables pushed successfully; pending migrations run in the background (see the Schema page of each table in Studio)`
         : 'Database tables pushed successfully'
     );
     return true;

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 title: "vinext i18n - 在 Vite 上翻译 Next.js 应用的完整指南"
 description: "在 vinext（基于 Vite 的 Next.js API）中配置 Intlayer：通过 proxy.ts 进行语言路由、Server 与 Client Components、本地化元数据、站点地图以及部署到 Cloudflare Workers。"
 keywords:
@@ -74,17 +74,17 @@ Intlayer 通过两个包接入这一配置：`next-intlayer` 提供你的组件�
 </Accordion>
 <Accordion header="自动化">
 
-在你的 CI/CD 流水线中使用你选择的 LLM 进行翻译，费用由你的 AI 提供商承担。Intlayer 还提供用于自动提取内容的**编译器**，以及可以**在后台翻译**的[网页平台](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_CMS.md)。
+在你的 CI/CD 流水线中使用你选择的 LLM 进行翻译，费用由你的 AI 提供商承担。Intlayer 还提供用于自动提取内容的**编译器**，以及可以**在后台翻译**的[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)。
 
-- [网页平台](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="与非开发人员协作扩展">
 
-Intlayer 提供**可自托管的[可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)**和**[完整的 CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_CMS.md)**，让你与译者和文案**实时**管理多语言内容。内容可以存储在本地和/或远程。
+Intlayer 提供**可自托管的[可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)**和**[完整的 CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)**，让你与译者和文案**实时**管理多语言内容。内容可以存储在本地和/或远程。
 
 - [可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)
-- [完整的 CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_CMS.md)
+- [完整的 CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>
@@ -1017,10 +1017,10 @@ Intlayer 使用模块增强（module augmentation）为你的内容键和值提�
 
 ### 进一步了解
 
-添加[可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)，或使用 [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_CMS.md) 将内容外部化。
+添加[可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)，或使用 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md) 将内容外部化。
 
 - [可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)
 
 ## 常见问题
 
@@ -1091,7 +1091,7 @@ vinext 是由 Cloudflare 维护的开源 Vite 插件，它重新实现了 Next.j
 </Question>
 <Question title="Intlayer 是免费且开源的吗？">
 
-是的。Intlayer 以 Apache 2.0 许可证开源，库、CLI、可视化编辑器和编译器均可免费使用，包括商业用途。托管的 CMS 是可选的付费服务，也可以[自托管](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/self_hosting.md)。
+是的。Intlayer 以 Apache 2.0 许可证开源，库、CLI、可视化编辑器和编译器均可免费使用，包括商业用途。托管的 Studio 是可选的付费服务，也可以[自托管](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/self_hosting.md)。
 
 - [自托管](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/self_hosting.md)
 

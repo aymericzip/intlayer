@@ -226,8 +226,8 @@ const config: IntlayerConfig = {
     /**
      * 字典文件的物理位置。
      * - "local": 存储在本地文件系统中。
-     * - "remote": 存储在 Intlayer CMS 中。
-     * - "hybrid": 同时存储在本地和 Intlayer CMS 中。
+     * - "remote": 存储在 Intlayer Studio 中。
+     * - "hybrid": 同时存储在本地和 Intlayer Studio 中。
      * - "plugin" (或任何自定义字符串): 由插件或自定义源提供。
      * 默认值："local"
      */
@@ -355,14 +355,14 @@ const config: IntlayerConfig = {
   },
 
   /**
-   * Intlayer CMS 配置。
+   * Intlayer Studio 配置。
    */
   cms: {
     /**
-     * Intlayer CMS 的 URL。
-     * 默认值："https://app.intlayer.org"
+     * Intlayer Studio 的 URL。
+     * 默认值："https://studio.intlayer.org"
      */
-    url: "https://app.intlayer.org",
+    url: "https://studio.intlayer.org",
 
     /**
      * 后端 API 服务器的 URL。
@@ -678,13 +678,13 @@ export default config;
 
 ### 认证配置 (Auth)
 
-定义将项目连接到 Intlayer 平台（CMS、Live Sync、Intlayer Database、analytics）的凭据，以及应用的 URL。
+定义将项目连接到 Intlayer 平台（Studio、Live Sync、Intlayer Database、analytics）的凭据，以及应用的 URL。
 
-| 字段             | 说明                                                                                                                             | 类型                              | 默认值      | 示例                                                                                            | 备注                                                                                  |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | ----------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `clientId`       | 允许 intlayer 包通过 oAuth2 向后端进行身份验证。访问 [intlayer.org/project](https://app.intlayer.org/project) 获取您的访问令牌。 | `string` &#124; <br/> `undefined` | `undefined` |                                                                                                 | 应保持私密；使用环境变量。                                                            |
-| `clientSecret`   | 允许 intlayer 包通过 oAuth2 向后端进行身份验证。访问 [intlayer.org/project](https://app.intlayer.org/project) 获取您的访问令牌。 | `string` &#124; <br/> `undefined` | `undefined` |                                                                                                 | 应保持私密；使用环境变量。                                                            |
-| `applicationURL` | 您的应用程序 URL。                                                                                                               | `string`                          | `undefined` | `'http://localhost:3000'` <br/> `'https://example.com'` <br/> `process.env.INTLAYER_EDITOR_URL` | • 用于出于安全原因限制编辑器的源。<br/>• 如果设置为 `'*'`，则可以从任何源访问编辑器。 |
+| 字段             | 说明                                                                                                                            | 类型                              | 默认值      | 示例                                                                                            | 备注                                                                                  |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | ----------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `clientId`       | 允许 intlayer 包通过 oAuth2 向后端进行身份验证。访问 [Intlayer Studio](https://studio.intlayer.org/projects) 获取您的访问令牌。 | `string` &#124; <br/> `undefined` | `undefined` |                                                                                                 | 应保持私密；使用环境变量。                                                            |
+| `clientSecret`   | 允许 intlayer 包通过 oAuth2 向后端进行身份验证。访问 [Intlayer Studio](https://studio.intlayer.org/projects) 获取您的访问令牌。 | `string` &#124; <br/> `undefined` | `undefined` |                                                                                                 | 应保持私密；使用环境变量。                                                            |
+| `applicationURL` | 您的应用程序 URL。                                                                                                              | `string`                          | `undefined` | `'http://localhost:3000'` <br/> `'https://example.com'` <br/> `process.env.INTLAYER_EDITOR_URL` | • 用于出于安全原因限制编辑器的源。<br/>• 如果设置为 `'*'`，则可以从任何源访问编辑器。 |
 
 ### 编辑器配置 (Editor)
 
@@ -696,26 +696,26 @@ export default config;
 | `port`    | 可视化编辑器服务器的端口。         | `number`  | `8000`                    |                                                                                                 |                                                                                                                                            |
 | `url`     | 编辑器服务器的 URL。               | `string`  | `'http://localhost:8000'` | `'http://localhost:3000'` <br/> `'https://example.com'` <br/> `process.env.INTLAYER_EDITOR_URL` | • 用于限制可以与应用程序通信的源。<br/>• 如果设置为 `'*'`，则可以从任何源访问。<br/>• 如果端口已更改或编辑器托管在其他域，则需要设置此项。 |
 
-### CMS 配置 (CMS)
+### Studio 配置 (Studio)
 
-定义 Intlayer CMS 的运行位置，以及其字典如何与本地字典合并。
+定义 Intlayer Studio 的运行位置，以及其字典如何与本地字典合并。
 
-| 字段                         | 说明                                         | 类型      | 默认值                       | 示例                         | 备注                                                                                          |
-| ---------------------------- | -------------------------------------------- | --------- | ---------------------------- | ---------------------------- | --------------------------------------------------------------------------------------------- |
-| `enabled`                    | 在 build 时加载 CMS 的字典。                 | `boolean` | `true`                       | `false`                      | 需要 `auth.clientId` 和 `auth.clientSecret`。                                                 |
-| `url`                        | Intlayer CMS 的 URL。                        | `string`  | `'https://app.intlayer.org'` | `'https://app.intlayer.org'` |                                                                                               |
-| `backendURL`                 | 后端服务器的 URL。                           | `string`  | `https://back.intlayer.org`  | `http://localhost:4000`      |                                                                                               |
-| `dictionaryPriorityStrategy` | 当同时存在本地和远程字典时的字典优先级策略。 | `string`  | `'local_first'`              | `'distant_first'`            | • `'distant_first'`: 远程字典优先于本地字典。<br/>• `'local_first'`: 本地字典优先于远程字典。 |
+| 字段                         | 说明                                         | 类型      | 默认值                          | 示例                            | 备注                                                                                          |
+| ---------------------------- | -------------------------------------------- | --------- | ------------------------------- | ------------------------------- | --------------------------------------------------------------------------------------------- |
+| `enabled`                    | 在 build 时加载 Studio 的字典。              | `boolean` | `true`                          | `false`                         | 需要 `auth.clientId` 和 `auth.clientSecret`。                                                 |
+| `url`                        | Intlayer Studio 的 URL。                     | `string`  | `'https://studio.intlayer.org'` | `'https://studio.intlayer.org'` |                                                                                               |
+| `backendURL`                 | 后端服务器的 URL。                           | `string`  | `https://back.intlayer.org`     | `http://localhost:4000`         |                                                                                               |
+| `dictionaryPriorityStrategy` | 当同时存在本地和远程字典时的字典优先级策略。 | `string`  | `'local_first'`                 | `'distant_first'`               | • `'distant_first'`: 远程字典优先于本地字典。<br/>• `'local_first'`: 本地字典优先于远程字典。 |
 
 ### Live Sync 配置 (Live Sync)
 
-定义 Live Sync，它无需 rebuild 即可将 CMS 的更改推送到正在运行的应用。参见 [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/live-sync.md)。
+定义 Live Sync，它无需 rebuild 即可将 Studio 的更改推送到正在运行的应用。参见 [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/live-sync.md)。
 
-| 字段      | 说明                                                                                                 | 类型      | 默认值                       | 示例                      | 备注                                                                                                                                            |
-| --------- | ---------------------------------------------------------------------------------------------------- | --------- | ---------------------------- | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `enabled` | 当在 CMS <br/> 可视化编辑器 <br/> 后端服务器中检测到更改时，应用程序服务器是否立即构建内容重新加载。 | `boolean` | `false`                      | `true`                    | • 添加/更新字典时刷新应用程序页面内容。<br/>• Live Sync 接受来自另一台服务器的内容，这可能会稍微影响性能。<br/>• 建议将两者托管在同一台机器上。 |
-| `port`    | 不带端口启动（无代理）时 `intlayer live` 监听的端口。                                                | `number`  | `url` 的端口，否则为 `4000`  | `4000`                    |                                                                                                                                                 |
-| `url`     | `intlayer live` 的 origin，不含路径。live 路由始终位于 `/_intlayer` 下。                             | `string`  | `undefined`（页面的 origin） | `'http://localhost:4000'` | • 使用代理模式（`intlayer live 3000:4143`）时请不要设置。<br/>• 当 `intlayer live` 在独立端口上运行时，以及用于 React Native 时，请设置它。     |
+| 字段      | 说明                                                                                                    | 类型      | 默认值                       | 示例                      | 备注                                                                                                                                            |
+| --------- | ------------------------------------------------------------------------------------------------------- | --------- | ---------------------------- | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled` | 当在 Studio <br/> 可视化编辑器 <br/> 后端服务器中检测到更改时，应用程序服务器是否立即构建内容重新加载。 | `boolean` | `false`                      | `true`                    | • 添加/更新字典时刷新应用程序页面内容。<br/>• Live Sync 接受来自另一台服务器的内容，这可能会稍微影响性能。<br/>• 建议将两者托管在同一台机器上。 |
+| `port`    | 不带端口启动（无代理）时 `intlayer live` 监听的端口。                                                   | `number`  | `url` 的端口，否则为 `4000`  | `4000`                    |                                                                                                                                                 |
+| `url`     | `intlayer live` 的 origin，不含路径。live 路由始终位于 `/_intlayer` 下。                                | `string`  | `undefined`（页面的 origin） | `'http://localhost:4000'` | • 使用代理模式（`intlayer live 3000:4143`）时请不要设置。<br/>• 当 `intlayer live` 在独立端口上运行时，以及用于 React Native 时，请设置它。     |
 
 ### 分析配置 (Analytics)
 
@@ -975,18 +975,18 @@ content: [
 
 | 字段                        | 说明                                                                                         | 类型                                                                                                     | 默认值       | 示例                     | 备注                                                                                                                                                                                                                                                                                                        |
 | --------------------------- | -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ------------ | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `description`               | 帮助编辑器和 CMS 理解字典的目的。也用作 AI 生成翻译的上下文。                                | `string`                                                                                                 | `undefined`  | `'User profile section'` |                                                                                                                                                                                                                                                                                                             |
+| `description`               | 帮助编辑器和 Studio 理解字典的目的。也用作 AI 生成翻译的上下文。                             | `string`                                                                                                 | `undefined`  | `'User profile section'` |                                                                                                                                                                                                                                                                                                             |
 | `locale`                    | 将字典转换为特定区域设置格式。每个声明的字段变为一个翻译节点。如果缺少，则字典被视为多语言。 | `LocalesValues`                                                                                          | `undefined`  | `'en'`                   | 如果字典是针对特定区域设置而非包含多种翻译，请使用此项。                                                                                                                                                                                                                                                    |
 | `contentAutoTransformation` | 是否将内容字符串自动转换为类型化的节点（Markdown、HTML 或插入内容）。                        | `boolean` &#124; <br/> `{ markdown?: boolean; html?: boolean; insertion?: boolean }`                     | `false`      | `true`                   | • Markdown : `### Title` → `md('### Title')` 。<br/>• HTML : `<div>Title</div>` → `html('<div>Title</div>')` 。<br/>• 插入内容 : `Hello {{name}}` → `insert('Hello {{name}}')` 。                                                                                                                           |
-| `location`                  | 指出字典文件存储在哪里以及如何与 CMS 同步。                                                  | `'local'` &#124; <br/> `'remote'` &#124; <br/> `'hybrid'` &#124; <br/> `'plugin'` &#124; <br/> `string`  | `'hybrid'`   | `'local'`                | • `'local'`: 仅本地管理。<br/>• `'remote'`: 仅远程管理 (CMS)。<br/>• `'hybrid'`: 本地和远程管理。<br/>• `'plugin'` 或自定义字符串：通过插件或自定义源管理。                                                                                                                                                 |
+| `location`                  | 指出字典文件存储在哪里以及如何与 Studio 同步。                                               | `'local'` &#124; <br/> `'remote'` &#124; <br/> `'hybrid'` &#124; <br/> `'plugin'` &#124; <br/> `string`  | `'hybrid'`   | `'local'`                | • `'local'`: 仅本地管理。<br/>• `'remote'`: 仅远程管理 (Studio)。<br/>• `'hybrid'`: 本地和远程管理。<br/>• `'plugin'` 或自定义字符串：通过插件或自定义源管理。                                                                                                                                              |
 | `importMode`                | 控制字典的导入方式。                                                                         | `'static'` &#124; <br/> `'dynamic'` &#124; <br/> `'fetch'`                                               | `'static'`   | `'dynamic'`              | • `'static'`: 静态导入。<br/>• `'dynamic'`: 通过 Suspense 动态导入。<br/>• `'fetch'`: 通过 Live Sync API 获取；失败后回退到 `'dynamic'`。<br/>• 需要 `@intlayer/babel` 和 `@intlayer/swc` 插件。<br/>• 键必须静态声明。<br/>• 如果 `optimize` 关闭则忽略。<br/>• 不影响 `getIntlayer`, `getDictionary` 等。 |
 | `format`                    | 项目中所有字典的默认消息格式。                                                               | `'intlayer'` &#124; <br/> `'icu'` &#124; <br/> `'i18next'` &#124; <br/> `'vue-i18n'` &#124; <br/> `'po'` | `'intlayer'` | `'icu'`                  | • `'intlayer'`: 原生 intlayer 格式。<br/>• `'icu'`: ICU 消息格式。<br/>• `'i18next'`: i18next 格式。<br/>• `'vue-i18n'`: Vue I18n 格式。<br/>• `'po'`: GNU Gettext PO 格式。                                                                                                                                |
 | `priority`                  | 字典优先级。在解决字典之间的冲突时，较高的值比较低的值具有优先级。                           | `number`                                                                                                 | `undefined`  | `1`                      |                                                                                                                                                                                                                                                                                                             |
 | `live`                      | 已弃用 - 请使用 `importMode: 'fetch'`。曾指示是否应通过 Live Sync API 动态获取字典内容。     | `boolean`                                                                                                | `undefined`  |                          | 在 v8.0.0 中重命名为 `importMode: 'fetch'`。                                                                                                                                                                                                                                                                |
 | `schema`                    | 由 Intlayer 自动生成，用于 JSON 架构验证。                                                   | `'https://intlayer.org/schema.json'`                                                                     | 自动生成     |                          | 请勿手动编辑。                                                                                                                                                                                                                                                                                              |
-| `title`                     | 帮助在编辑器和 CMS 中识别字典。                                                              | `string`                                                                                                 | `undefined`  | `'User Profile'`         |                                                                                                                                                                                                                                                                                                             |
+| `title`                     | 帮助在编辑器和 Studio 中识别字典。                                                           | `string`                                                                                                 | `undefined`  | `'User Profile'`         |                                                                                                                                                                                                                                                                                                             |
 | `tags`                      | 对字典进行分类并为编辑器和 AI 提供上下文或指令。                                             | `string[]`                                                                                               | `undefined`  | `['user', 'profile']`    |                                                                                                                                                                                                                                                                                                             |
-| `version`                   | 远程字典版本；帮助跟踪当前正在使用的版本。                                                   | `string`                                                                                                 | `undefined`  | `'1.0.0'`                | • 在 CMS 中管理。<br/>• 请勿本地编辑。                                                                                                                                                                                                                                                                      |
+| `version`                   | 远程字典版本；帮助跟踪当前正在使用的版本。                                                   | `string`                                                                                                 | `undefined`  | `'1.0.0'`                | • 在 Studio 中管理。<br/>• 请勿本地编辑。                                                                                                                                                                                                                                                                   |
 
 ### 日志记录器配置 (Log)
 
@@ -1001,10 +1001,10 @@ content: [
 
 控制 Intlayer AI 功能的设置，包括提供商、模型和 API 密钥。
 
-如果您在 [Intlayer Dashboard](https://app.intlayer.org/project) 中注册访问密钥，则此配置是可选的。Intlayer 将根据您的需求自动为您管理最具成本效益且最高效的 AI 解决方案。使用默认选项可确保获得最佳的长期支持，因为 Intlayer 会不断更新以使用最新模型。
+如果您在 [Intlayer Studio](https://studio.intlayer.org/projects) 中注册访问密钥，则此配置是可选的。Intlayer 将根据您的需求自动为您管理最具成本效益且最高效的 AI 解决方案。使用默认选项可确保获得最佳的长期支持，因为 Intlayer 会不断更新以使用最新模型。
 
 如果您更喜欢使用自己的 API 密钥或特定模型，则可以定义自己的 AI 配置。
-此 AI 配置将在您的 Intlayer 环境中全局使用。CLI 命令（如 `fill`）将默认使用这些设置，同样 SDK、可视化编辑器和 CMS 也是如此。您可以通过命令参数在特定情况下覆盖这些默认值。
+此 AI 配置将在您的 Intlayer 环境中全局使用。CLI 命令（如 `fill`）将默认使用这些设置，同样 SDK、可视化编辑器和 Studio 也是如此。您可以通过命令参数在特定情况下覆盖这些默认值。
 
 Intlayer 支持多个 AI 提供商，以提供最大的灵活性。当前支持的提供商有：
 

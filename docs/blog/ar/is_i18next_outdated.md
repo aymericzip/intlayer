@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-09-28
+updatedAt: 2026-12-20
 priority: 8
 title: هل أصبحت مكتبة i18next قديمة في عام 2026؟
 description: تدير i18next ملايين المواقع، لكن بنية وقت التشغيل التي صُممت في عام 2011 بدأت تظهر عليها علامات القدم. تحليل لحجم الحزم وقيود Tree-shaking وركود التطوير.
@@ -275,7 +275,7 @@ export const Hero = () => {
 تتبنى Intlayer نهجاً مفتوحاً بالكامل:
 
 - أمر [`intlayer fill`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/autoFill.md) يتكفل بملء الترجمات الناقصة في الطرفية أو أدوات CI باستخدام مفاتيحك الخاصة من OpenAI أو Anthropic أو Mistral أو Gemini.
-- [نظام Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_CMS.md) مفتوح المصدر ويمكن استضافته ذاتياً عبر Docker Compose.
+- [نظام Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md) مفتوح المصدر ويمكن استضافته ذاتياً عبر Docker Compose.
 - المترجم، والـ CLI، والمحرر، ونظام إدارة المحتوى جميعها مرخصة تحت رخصة Apache 2.0.
 
 ## متى تظل i18next خياراً ملائماً؟

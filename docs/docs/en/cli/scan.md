@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-20
 priority: 5
 title: "intlayer scan: Audit a Website's i18n and SEO"
 description: Learn how to use the Intlayer CLI scan command to measure page size and audit the i18n/SEO health of any website.
@@ -154,7 +154,7 @@ Link, canonical, robots.txt and sitemap checks read every URL through this strat
 
 ## Detected stack
 
-Frameworks, i18n libraries (Intlayer, i18next, react-i18next, next-i18next, next-intl, use-intl, react-intl, vue-i18n, @nuxtjs/i18n, Lingui, svelte-i18n, Paraglide, ngx-translate, Transloco, Polylang, WPML…), translation management systems (Crowdin, Phrase, Lokalise, locize, Transifex, Tolgee, Localazy, SimpleLocalize, Localizely, Smartling, Intlayer CMS) and translation proxies (Weglot, Localize, GTranslate…) are identified from the HTML, the loaded resources and the JavaScript bundles. Deep mode also reads window globals and cookies.
+Frameworks, i18n libraries (Intlayer, i18next, react-i18next, next-i18next, next-intl, use-intl, react-intl, vue-i18n, @nuxtjs/i18n, Lingui, svelte-i18n, Paraglide, ngx-translate, Transloco, Polylang, WPML…), translation management systems (Crowdin, Phrase, Lokalise, locize, Transifex, Tolgee, Localazy, SimpleLocalize, Localizely, Smartling, Intlayer Studio) and translation proxies (Weglot, Localize, GTranslate…) are identified from the HTML, the loaded resources and the JavaScript bundles. Deep mode also reads window globals and cookies.
 
 ## What is checked
 

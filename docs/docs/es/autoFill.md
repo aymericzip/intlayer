@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-13
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Auto Fill: traduce el contenido que falta automáticamente"
 description: "Usa el auto fill de Intlayer para generar las traducciones que faltan desde tu locale de origen y escribirlas en los archivos de contenido correctos."
@@ -43,7 +43,7 @@ El comando `fill` incluye dos modos:
 - **Complete**: Completa automáticamente todo el contenido faltante para cada locale y edita el archivo actual, u otro archivo si se especifica. Es decir, el modo complete omitirá la traducción del contenido existente, si ya está traducido.
 - **Review**: Completa automáticamente **todo** el contenido para cada locale y genera para un archivo específico, u otro archivo si se especifica.
 
-El comando will procesará todos tus archivos de declaración de contenido por locale. Es decir, no procesará tu contenido remoto del CMS. El CMS incluye su propia gestión de traducciones.
+El comando will procesará todos tus archivos de declaración de contenido por locale. Es decir, no procesará tu contenido remoto de Studio. Studio incluye su propia gestión de traducciones.
 Los archivos de mensajes leídos con las [reglas de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/content_rules.md) (next-intl, i18next, vue-i18n, react-intl, Lingui…) también se rellenan, en su propio formato.
 
 Los archivos generados recientemente incluyen una instrucción `filled` como metadatos del diccionario. Esta instrucción será utilizada por Intlayer para saber si el archivo ha sido rellenado automáticamente o no, y omitirá este archivo de ser traducido nuevamente si está presente.

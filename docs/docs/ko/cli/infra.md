@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-09-21
-updatedAt: 2026-09-27
+updatedAt: 2026-12-20
 priority: 5
-title: "intlayer init infra: Intlayer CMS 셀프 호스팅"
-description: "Intlayer 데스크톱 앱을 설치하거나 Docker(올인원 컨테이너 또는 Docker Compose 스택)로 Intlayer CMS를 셀프 호스팅합니다."
+title: "intlayer init infra: Intlayer Studio 셀프 호스팅"
+description: "Intlayer 데스크톱 앱을 설치하거나 Docker(올인원 컨테이너 또는 Docker Compose 스택)로 Intlayer Studio를 셀프 호스팅합니다."
 keywords:
   - CLI
   - 인프라
@@ -11,7 +11,7 @@ keywords:
   - 데스크톱 앱
   - Docker
   - Docker Compose
-  - CMS
+  - Studio
   - Intlayer
 slugs:
   - doc
@@ -119,7 +119,7 @@ npx intlayer init infra --mode compose
     Upgrade   docker compose pull && docker compose up -d
 ```
 
-도메인(예: `example.org`)이 주어지면 설치 프로그램은 대시보드, API, 객체 스토리지용으로 `https://cms.example.org`, `https://back.example.org`, `https://s3.example.org/intlayer`를 제안하고 이를 환경 파일에 기록합니다. 또한 게시된 대시보드 이미지는 `localhost`에서만 작동하므로 시작 명령을 저장소에서 빌드하는 방식으로 전환합니다. [사용자 지정 도메인](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/self_hosting.md#custom-domain)을 참조하세요.
+도메인(예: `example.org`)이 주어지면 설치 프로그램은 대시보드, API, 객체 스토리지용으로 `https://studio.example.org`, `https://back.example.org`, `https://s3.example.org/intlayer`를 제안하고 이를 환경 파일에 기록합니다. 또한 게시된 대시보드 이미지는 `localhost`에서만 작동하므로 시작 명령을 저장소에서 빌드하는 방식으로 전환합니다. [사용자 지정 도메인](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/self_hosting.md#custom-domain)을 참조하세요.
 
 - [사용자 지정 도메인](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/self_hosting.md#custom-domain)
 
@@ -166,4 +166,4 @@ INTLAYER_COMPOSE_DIR=./cms npx intlayer init infra --mode compose
 
 - [셀프 호스팅 가이드](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/self_hosting.md)
 - [Intlayer 초기화](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/init.md)
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)

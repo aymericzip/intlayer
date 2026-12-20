@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "i18next vs @intlayer/i18next: API yang Sama, Bundle Berbeda"
 description: "Aplikasi React atau Next.js tetap memakai panggilan i18next yang dilayani adaptor @intlayer/i18next. JavaScript per halaman, ukuran komponen, dan kebocoran diukur."
@@ -347,9 +347,9 @@ export default defineConfig({
 <AccordionGroup>
 <Accordion header="Backend dan detektor tidak aktif">
 
-`i18n.use(HttpBackend)` memanggil init plugin dan tidak melakukan hal lain. Jika aplikasi Anda mengandalkan pengambilan terjemahan dari CMS saat runtime, alur tersebut tidak ada lagi; gunakan [CMS Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_CMS.md) atau perintah `intlayer pull` / `push`. Deteksi bahasa menjadi konfigurasi perutean Intlayer (prefiks URL, cookie, header).
+`i18n.use(HttpBackend)` memanggil init plugin dan tidak melakukan hal lain. Jika aplikasi Anda mengandalkan pengambilan terjemahan dari CMS saat runtime, alur tersebut tidak ada lagi; gunakan [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md) atau perintah `intlayer pull` / `push`. Deteksi bahasa menjadi konfigurasi perutean Intlayer (prefiks URL, cookie, header).
 
-- [CMS Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="resources diabaikan, bukan digabungkan">
@@ -474,7 +474,7 @@ Dokumentasi referensi:
 - [Bundle optimization](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/bundle_optimization.md)
 - [the Intlayer compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compiler.md)
 - [Visual Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md)
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_CMS.md)
+- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)
 - [AI translation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/autoFill.md)
 
 Compat adapters:

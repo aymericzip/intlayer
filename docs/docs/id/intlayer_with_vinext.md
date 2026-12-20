@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 title: "vinext i18n - Panduan lengkap menerjemahkan aplikasi Next.js Anda di Vite"
 description: "Siapkan Intlayer dengan vinext, API Next.js di atas Vite: routing berdasarkan bahasa dengan proxy.ts, Server dan Client Components, metadata terlokalisasi, sitemap, dan deployment ke Cloudflare Workers."
 keywords:
@@ -74,17 +74,17 @@ Menempatkan konten berdekatan dengan komponen **mengurangi konteks yang dibutuhk
 </Accordion>
 <Accordion header="Otomatisasi">
 
-Terjemahkan di pipeline CI/CD Anda dengan LLM pilihan Anda, dengan biaya ditanggung penyedia AI Anda. Intlayer juga menawarkan **compiler** untuk mengotomatiskan ekstraksi konten, dan [platform web](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_CMS.md) untuk **menerjemahkan di latar belakang**.
+Terjemahkan di pipeline CI/CD Anda dengan LLM pilihan Anda, dengan biaya ditanggung penyedia AI Anda. Intlayer juga menawarkan **compiler** untuk mengotomatiskan ekstraksi konten, dan [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md) untuk **menerjemahkan di latar belakang**.
 
-- [Platform web](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_CMS.md)
+- [Platform web](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="Skalabilitas bersama non-developer">
 
-Intlayer menyediakan **[visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md) yang dapat di-host sendiri** dan **[CMS lengkap](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_CMS.md)** untuk mengelola konten multibahasa secara **real time** bersama penerjemah dan copywriter. Konten dapat disimpan secara lokal dan/atau jarak jauh.
+Intlayer menyediakan **[visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md) yang dapat di-host sendiri** dan **[CMS lengkap](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)** untuk mengelola konten multibahasa secara **real time** bersama penerjemah dan copywriter. Konten dapat disimpan secara lokal dan/atau jarak jauh.
 
 - [Visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md)
-- [CMS lengkap](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_CMS.md)
+- [CMS lengkap](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>
@@ -1017,10 +1017,10 @@ Instal **[Ekstensi VS Code Intlayer](https://marketplace.visualstudio.com/items?
 
 ### Langkah Selanjutnya
 
-Tambahkan [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md) atau eksternalisasikan konten Anda dengan [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_CMS.md).
+Tambahkan [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md) atau eksternalisasikan konten Anda dengan [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md).
 
 - [Visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md)
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)
 
 ## Pertanyaan yang Sering Diajukan
 
@@ -1091,7 +1091,7 @@ Jalankan `npx intlayer test` di CI. Build akan gagal jika sebuah bahasa yang did
 </Question>
 <Question title="Apakah Intlayer gratis dan open source?">
 
-Ya. Intlayer open source di bawah lisensi Apache 2.0, dan library, CLI, visual editor, serta compiler gratis digunakan, termasuk untuk keperluan komersial. CMS terkelola adalah layanan berbayar opsional, dan juga dapat [di-host sendiri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/self_hosting.md).
+Ya. Intlayer open source di bawah lisensi Apache 2.0, dan library, CLI, visual editor, serta compiler gratis digunakan, termasuk untuk keperluan komersial. Studio terkelola adalah layanan berbayar opsional, dan juga dapat [di-host sendiri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/self_hosting.md).
 
 - [Di-host sendiri](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/self_hosting.md)
 

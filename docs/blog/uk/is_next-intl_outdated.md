@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-09-28
+updatedAt: 2026-12-20
 priority: 8
 title: Чи застарів next-intl у 2026 році?
 description: next-intl став популярним рішенням для Next.js App Router. Проте він все ще створює оверхед у бандлі під час виконання та вимагає ручного керування неймспейсами.
@@ -321,9 +321,9 @@ Intlayer пропонує ці можливості безпосередньо:
 
 **Автономна візуальна CMS:**
 
-Застосовуйте [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_CMS.md), щоб команда могла візуально редагувати контент із прямим збереженням у Git.
+Застосовуйте [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_studio.md), щоб команда могла візуально редагувати контент із прямим збереженням у Git.
 
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_studio.md)
 
 **Відкрита ліцензія:**
 

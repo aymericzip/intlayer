@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-11-23
+updatedAt: 2026-12-20
 priority: 4
 title: "Intlayer 稳定吗？可以用于生产环境吗？"
 description: "Intlayer 处于什么开发阶段？Intlayer 自 v9 起已稳定，完全支持 React、Next.js、Vue、Svelte、Solid、Angular 和原生 JS，且没有计划任何破坏性的 API 变更。"
@@ -44,7 +44,7 @@ author: aymericzip
 核心稳定之后，开发重点转向其周边：
 
 - **开发者工具**：[MCP 服务器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/mcp_server.md)、[VS Code 扩展](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/vs_code_extension.md)、[LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/lsp.md)、[ESLint](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/eslint.md) 和 [Prettier](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/prettier.md) 插件。
-- **[CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_CMS.md)**，让非开发人员也能与团队其他成员一起编辑内容。
+- **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)**，让非开发人员也能与团队其他成员一起编辑内容。
 - **[编译器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compiler.md) 和 [兼容适配器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compat/index.md)**，自动提取内容，并以更少的工作量从其他 i18n 库迁移。
 - **新的平台功能**：博客管理、数据分析和 A/B 测试。
 

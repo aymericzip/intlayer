@@ -1,14 +1,14 @@
 ---
 createdAt: 2025-12-16
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 5
-title: "intlayer login：登录 CMS"
-description: 了解如何使用 Intlayer CLI 的 login 命令与 Intlayer CMS 进行身份验证并获取访问凭证。
+title: "intlayer login：登录 Studio"
+description: 了解如何使用 Intlayer CLI 的 login 命令与 Intlayer Studio 进行身份验证并获取访问凭证。
 keywords:
   - CLI
   - 登录
   - 认证
-  - CMS
+  - Studio
   - Intlayer
   - 凭证
 slugs:
@@ -23,7 +23,7 @@ author: aymericzip
 
 ## 描述
 
-Intlayer CLI 的 `login` 命令允许您对 Intlayer CMS 进行身份验证。该命令会自动打开您的默认浏览器以完成身份验证流程，并接收使用 Intlayer 服务所需的凭证（Client ID 和 Client Secret）。
+Intlayer CLI 的 `login` 命令允许您对 Intlayer Studio 进行身份验证。该命令会自动打开您的默认浏览器以完成身份验证流程，并接收使用 Intlayer 服务所需的凭证（Client ID 和 Client Secret）。
 
 ## 用法
 
@@ -53,7 +53,7 @@ intlayer login [options]
 
 ### `--cms-url <url>`
 
-指定用于身份验证的 Intlayer CMS 的 URL。
+指定用于身份验证的 Intlayer Studio 的 URL。
 
 - **类型**: `string`
 - **默认**: 在 `intlayer.config.*` 中配置的值，或 `https://intlayer.org`
@@ -87,10 +87,10 @@ bun x intlayer login --cms-url https://intlayer.org
 
 ## 工作原理
 
-1. **启动本地服务器**：该命令在随机端口启动一个本地 HTTP 服务器以接收来自 CMS 的凭证
-2. **Browser Opening**：该命令会自动在你的默认浏览器中打开 CMS 的登录 URL
+1. **启动本地服务器**：该命令在随机端口启动一个本地 HTTP 服务器以接收来自 Studio 的凭证
+2. **Browser Opening**：该命令会自动在你的默认浏览器中打开 Studio 的登录 URL
 3. **Authentication**：在浏览器中使用你的 Intlayer 帐户完成身份验证
-4. **Credentials Reception**：本地服务器从 CMS 接收 Client ID 和 Client Secret
+4. **Credentials Reception**：本地服务器从 Studio 接收 Client ID 和 Client Secret
 5. **Instructions**：该命令显示在项目中配置凭证的说明
 
 ## 输出
@@ -143,7 +143,7 @@ Intlayer 强制执行此操作，而不仅仅是记录它：
 - `clientSecret` **从您的 bundler 内联的配置中被删除**，因此无论您使用何种框架集成，它都无法到达浏览器包。它仅在服务器端、运行时从环境中读取。
 - `clientId` 不同：它是**公开的**项目密钥，可以安全地交付，并由 [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/analytics.md#configuration) 使用以获取短期的、仅供摄取的 token。
 
-注释掉 `clientId` 足以禁用每个需要凭证的行为（远程字典获取、CMS 访问、分析）即使环境变量仍然已定义。
+注释掉 `clientId` 足以禁用每个需要凭证的行为（远程字典获取、Studio 访问、分析）即使环境变量仍然已定义。
 
 对于 CI 管道，推荐使用 `--ci` 标志，它在单次运行期间注入凭证，而不是持久化它们。
 
@@ -153,7 +153,7 @@ Intlayer 强制执行此操作，而不仅仅是记录它：
 
 ## 示例
 
-### 使用自定义 CMS URL 登录
+### 使用自定义 Studio URL 登录
 
 ```bash packageManager="npm"
 npx intlayer login --cms-url https://custom-cms.example.com
@@ -217,7 +217,7 @@ bun x intlayer login --verbose
 
 如果遇到连接问题，请验证：
 
-1. 确认 CMS URL 是否正确
+1. 确认 Studio URL 是否正确
 2. 确认您的网络连接正常工作
 3. 确认没有防火墙阻止连接
 
@@ -245,4 +245,4 @@ bun x intlayer login --verbose
 
 - [CLI 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/index.md)
 - [Intlayer 配置](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)

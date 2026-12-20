@@ -1,9 +1,9 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-11-03
+updatedAt: 2026-12-20
 priority: 5
-title: "intlayer pull: משיכת מילונים מה-CMS"
-description: "הורד את המילונים שנערכו בעורך הוויזואלי או ב-CMS של Intlayer לתוך הפרויקט שלך, כך ששינויי תוכן מרוחקים יגיעו לבסיס הקוד שלך."
+title: "intlayer pull: משיכת מילונים מה-Studio"
+description: "הורד את המילונים שנערכו בעורך הוויזואלי או ב-Studio של Intlayer לתוך הפרויקט שלך, כך ששינויי תוכן מרוחקים יגיעו לבסיס הקוד שלך."
 keywords:
   - Pull
   - משיכה
@@ -13,7 +13,7 @@ keywords:
   - Intlayer
   - Editor
   - עורך
-  - CMS
+  - Studio
 slugs:
   - doc
   - concept

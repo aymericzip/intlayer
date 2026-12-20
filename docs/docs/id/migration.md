@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-09
+updatedAt: 2026-12-20
 priority: 7
 title: "Migrasi ke Intlayer dari i18next, next-intl, react-intl, Lingui, vue-i18n, dan lainnya"
 description: "Pindahkan aplikasi yang sudah ada ke Intlayer tanpa menulis ulang pemanggilan terjemahan. Compat adapter mempertahankan API i18next, react-i18next, next-intl, react-intl, Lingui, vue-i18n, svelte-i18n, dan ngx-translate."
@@ -38,7 +38,7 @@ Menulis ulang setiap pemanggilan terjemahan di aplikasi besar jarang menjadi pil
 2. **Pertahankan file pesan Anda.** [Plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/plugins/sync-json.md) (atau [plugin sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/plugins/sync-po.md)) membaca file Anda yang sudah ada dan menulis kembali terjemahan ke dalamnya.
 3. **Ganti plugin bundler.** Setiap adapter menyertakan plugin yang mem-build kamus Anda dan mengarahkan import dari library asli ke adapter. Tidak perlu mengubah import apa pun.
 
-Anda mendapatkan key bertipe, pemuatan kamus per halaman, terjemahan AI melalui [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/index.md), [editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md), dan [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_CMS.md). Setelah itu Anda dapat beralih ke file `.content.ts` native, satu komponen demi satu komponen.
+Anda mendapatkan key bertipe, pemuatan kamus per halaman, terjemahan AI melalui [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/index.md), [editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md), dan [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md). Setelah itu Anda dapat beralih ke file `.content.ts` native, satu komponen demi satu komponen.
 
 > Untuk memahami asal-usul library ini, baca [sejarah i18n JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/id/history_of_i18n.md).
 

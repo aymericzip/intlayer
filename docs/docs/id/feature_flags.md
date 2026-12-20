@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-12-16
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
-title: "Feature flag: flag bertipe yang Anda ubah dari CMS, tanpa rebuild"
-description: "Deklarasikan feature flag boolean dan string bertipe di intlayer.config.ts, baca dengan useFlag di React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit, atau vanilla JS, dan ubah dari Intlayer CMS tanpa rebuild."
+title: "Feature flag: flag bertipe yang Anda ubah dari Studio, tanpa rebuild"
+description: "Deklarasikan feature flag boolean dan string bertipe di intlayer.config.ts, baca dengan useFlag di React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit, atau vanilla JS, dan ubah dari Intlayer Studio tanpa rebuild."
 keywords:
   - Feature Flags
   - Feature Toggles
@@ -12,7 +12,7 @@ keywords:
   - A/B Testing
   - Progressive Rollout
   - Live Sync
-  - CMS
+  - Studio
   - React
   - Next.js
   - Vue
@@ -41,7 +41,7 @@ author: aymericzip
 
 # Feature Flag Intlayer
 
-Feature flag memungkinkan Anda menyalakan atau mematikan fitur, atau memilih varian, tanpa mengubah kode. Anda mendeklarasikan setiap flag di `intlayer.config.ts`, membacanya dengan `useFlag`, dan mengubahnya dari [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_CMS.md). Aplikasi yang berjalan menerima nilai baru dalam hitungan detik melalui [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/live-sync.md).
+Feature flag memungkinkan Anda menyalakan atau mematikan fitur, atau memilih varian, tanpa mengubah kode. Anda mendeklarasikan setiap flag di `intlayer.config.ts`, membacanya dengan `useFlag`, dan mengubahnya dari [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md). Aplikasi yang berjalan menerima nilai baru dalam hitungan detik melalui [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/live-sync.md).
 
 > Feature flag masih berupa pratinjau: API-nya masih dapat berubah.
 
@@ -59,12 +59,12 @@ Flag boolean mengembalikan `boolean`. Flag string mengembalikan union dari nilai
 </Accordion>
 <Accordion header="Diubah tanpa rebuild">
 
-Ubah nilai di CMS dan setiap aplikasi yang berjalan dengan `intlayer live` menerapkannya dalam hitungan detik. Gunakan untuk meluncurkan fitur secara bertahap, atau untuk mematikan fitur yang rusak di production.
+Ubah nilai di Studio dan setiap aplikasi yang berjalan dengan `intlayer live` menerapkannya dalam hitungan detik. Gunakan untuk meluncurkan fitur secara bertahap, atau untuk mematikan fitur yang rusak di production.
 
 </Accordion>
 <Accordion header="Bekerja tanpa CMS">
 
-Nilai disimpan di file JSON dalam proyek Anda. Tanpa access key, edit file itu dan aplikasi Anda membacanya. CMS hanya menambahkan pengeditan jarak jauh dan pembaruan live.
+Nilai disimpan di file JSON dalam proyek Anda. Tanpa access key, edit file itu dan aplikasi Anda membacanya. Studio hanya menambahkan pengeditan jarak jauh dan pembaruan live.
 
 </Accordion>
 </AccordionGroup>
@@ -282,9 +282,9 @@ Di dalam island, gunakan `useFlag` dari framework-nya.
 Komponen yang menggunakan `useFlag` di-render ulang saat nilainya berubah.
 
 </Step>
-<Step number={3} title="Kirim flag ke CMS">
+<Step number={3} title="Kirim flag ke Studio">
 
-Buat access key di [Intlayer CMS](https://app.intlayer.org/projects#access-keys) (key baru dapat membaca dan menulis flag secara default), tambahkan ke `.env` Anda, lalu kirim konfigurasi:
+Buat access key di [Intlayer Studio](https://studio.intlayer.org/projects#access-keys) (key baru dapat membaca dan menulis flag secara default), tambahkan ke `.env` Anda, lalu kirim konfigurasi:
 
 ```bash fileName=".env"
 INTLAYER_CLIENT_ID=your-client-id
@@ -336,7 +336,7 @@ const config: IntlayerConfig = {
 }
 ```
 
-Ubah flag di CMS: halaman diperbarui tanpa reload.
+Ubah flag di Studio: halaman diperbarui tanpa reload.
 
 `intlayer live 3000:4143` menyajikan aplikasi Anda di port `3000` dan rute live di bawah `/_intlayer`. Lihat [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/live-sync.md) untuk Next.js dan server lain.
 
@@ -352,7 +352,7 @@ Setiap key dari `flags` adalah sebuah flag. Key menggunakan huruf, angka, `.`, `
 | `type`        | `"boolean" \| "string"` | Wajib.                                                                                             |
 | `values`      | `string[]`              | Wajib untuk flag `string`: nilai yang dapat diambil, minimal satu, tanpa duplikat.                 |
 | `default`     | `boolean \| string`     | Nilai yang dipakai sampai seseorang mengubahnya. Default `false`, atau yang pertama dari `values`. |
-| `description` | `string`                | Ditampilkan di CMS.                                                                                |
+| `description` | `string`                | Ditampilkan di Studio.                                                                             |
 
 Flag string hanya menerima nilai yang dideklarasikan: teks bebas tidak didukung, sehingga setiap nilai yang ditangani kode Anda sudah diketahui sebelumnya.
 
@@ -448,7 +448,7 @@ getFlagDecision("pricing-layout");
 
 Untuk uji A/B langkah demi langkah, dari deklarasi hingga hasil, lihat [A/B Testing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/ab_testing.md).
 
-> Aturan yang diatur di CMS berlaku sebelum aturan dari `intlayer.config.ts`. Aturan ini sampai ke aplikasi Anda melalui `intlayer live`, atau pada `intlayer build` berikutnya yang memiliki access key.
+> Aturan yang diatur di Studio berlaku sebelum aturan dari `intlayer.config.ts`. Aturan ini sampai ke aplikasi Anda melalui `intlayer live`, atau pada `intlayer build` berikutnya yang memiliki access key.
 
 ## Flag yang memilih konten
 
@@ -520,7 +520,7 @@ Aplikasi Anda hanya menanggung biaya fitur ini saat memakainya: proyek tanpa `ex
 
 Intlayer memilih nilai valid pertama, dengan urutan ini:
 
-1. Nilai CMS untuk environment, selama `intlayer live` berjalan dengan access key, atau yang diambil oleh `intlayer build` dengan access key.
+1. Nilai Studio untuk environment, selama `intlayer live` berjalan dengan access key, atau yang diambil oleh `intlayer build` dengan access key.
 2. `.intlayer/flag/flags.json`, yang dapat Anda edit secara manual.
 3. `default` dari deklarasi.
 
@@ -532,7 +532,7 @@ Intlayer memilih nilai valid pertama, dengan urutan ini:
 }
 ```
 
-Tanpa access key, `intlayer build` hanya membaca file dan nilai default. Dengan access key, ia juga mengambil nilai dan aturan yang diatur di CMS lalu menuliskannya ke build, tidak pernah ke `flags.json`. Nilai yang tidak cocok dengan deklarasinya (salah ketik di JSON, nilai string yang dihapus) diabaikan dengan peringatan di terminal, dan nilai default berlaku. File itu sendiri tetap seperti yang Anda tulis.
+Tanpa access key, `intlayer build` hanya membaca file dan nilai default. Dengan access key, ia juga mengambil nilai dan aturan yang diatur di Studio lalu menuliskannya ke build, tidak pernah ke `flags.json`. Nilai yang tidak cocok dengan deklarasinya (salah ketik di JSON, nilai string yang dihapus) diabaikan dengan peringatan di terminal, dan nilai default berlaku. File itu sendiri tetap seperti yang Anda tulis.
 
 Commit `flags.json` jika tim Anda perlu berbagi nilai lokal yang sama, atau abaikan agar setiap developer menyimpan nilainya sendiri. `npx intlayer build --clean` mempertahankannya.
 
@@ -550,9 +550,9 @@ Aplikasi yang di-bundle mempertahankan nilai dari build-nya. Untuk mengubah flag
 
 Dalam mode proxy (`intlayer live 3000:4143`), aplikasi Anda dan Live Sync berbagi satu port: tidak perlu subdomain atau rute tambahan. Lihat [Men-deploy Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/live-sync.md#men-deploy-live-sync).
 
-## Mengubah flag dari CMS
+## Mengubah flag dari Studio
 
-Halaman **Feature flags** di CMS mencantumkan flag dari environment yang dipilih. Ganti environment dari bilah atas.
+Halaman **Feature flags** di Studio mencantumkan flag dari environment yang dipilih. Ganti environment dari bilah atas.
 
 - Sebuah switch mengubah flag boolean, sebuah daftar mengubah flag string.
 - Perubahan di production meminta konfirmasi terlebih dahulu.
@@ -565,14 +565,14 @@ Admin dan anggota proyek dapat mengubah flag. Reviewer hanya dapat melihatnya.
 
 <FAQ>
 
-<Question title="Apakah saya membutuhkan Intlayer CMS?">
+<Question title="Apakah saya membutuhkan Intlayer Studio?">
 
 Tidak. Tanpa access key, edit `.intlayer/flag/flags.json` dan aplikasi Anda membacanya. Dengan Live Sync aktif dan `npx intlayer live` berjalan, mengedit file juga memperbarui halaman yang terbuka.
 
 </Question>
 <Question title="Bisakah saya menargetkan pengguna, locale, atau persentase pengunjung?">
 
-Ya, dengan `experiments`: locale, negara, URL, perangkat, persentase pengunjung, atau uji A/B. Lihat [Penargetan dan eksperimen](#penargetan-dan-eksperimen). Anda juga bisa memulai A/B test dari CMS: lihat [A/B Testing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/ab_testing.md).
+Ya, dengan `experiments`: locale, negara, URL, perangkat, persentase pengunjung, atau uji A/B. Lihat [Penargetan dan eksperimen](#penargetan-dan-eksperimen). Anda juga bisa memulai A/B test dari Studio: lihat [A/B Testing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/ab_testing.md).
 
 </Question>
 <Question title="Apakah perubahan flag berlaku untuk aplikasi yang sudah di-deploy?">

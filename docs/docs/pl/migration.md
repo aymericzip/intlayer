@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-09
+updatedAt: 2026-12-20
 priority: 7
 title: "Migracja do Intlayer z i18next, next-intl, react-intl, Lingui, vue-i18n i innych"
 description: "Przenieś istniejącą aplikację do Intlayer bez przepisywania wywołań tłumaczeń. Compat adaptery zachowują API i18next, react-i18next, next-intl, react-intl, Lingui, vue-i18n, svelte-i18n i ngx-translate."
@@ -38,7 +38,7 @@ Przepisanie każdego wywołania tłumaczenia w dużej aplikacji rzadko wchodzi w
 2. **Zachowaj pliki z komunikatami.** [Plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/plugins/sync-json.md) (lub [plugin sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/plugins/sync-po.md)) czyta Twoje istniejące pliki i zapisuje do nich tłumaczenia.
 3. **Podmień plugin bundlera.** Każdy adapter zawiera plugin, który buduje Twoje słowniki i przekierowuje importy oryginalnej biblioteki na adapter. Nie trzeba zmieniać żadnych importów.
 
-Zyskujesz typowane klucze, ładowanie słowników per strona, tłumaczenie przez AI za pomocą [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/index.md), [edytor wizualny](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_visual_editor.md) i [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_CMS.md). Potem możesz przechodzić na natywne pliki `.content.ts`, komponent po komponencie.
+Zyskujesz typowane klucze, ładowanie słowników per strona, tłumaczenie przez AI za pomocą [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/index.md), [edytor wizualny](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_visual_editor.md) i [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md). Potem możesz przechodzić na natywne pliki `.content.ts`, komponent po komponencie.
 
 > Aby zrozumieć, skąd wzięły się te biblioteki, przeczytaj [historię i18n w JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/pl/history_of_i18n.md).
 

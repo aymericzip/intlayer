@@ -1,15 +1,15 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 5
 title: "intlayer configuration：获取与推送配置"
-description: "使用 Intlayer CLI 输出解析后的配置并推送到 Intlayer CMS，让控制台与项目保持同步。"
+description: "使用 Intlayer CLI 输出解析后的配置并推送到 Intlayer Studio，让控制台与项目保持同步。"
 keywords:
   - 配置
   - Config
   - CLI
   - Intlayer
-  - CMS
+  - Studio
 slugs:
   - doc
   - concept
@@ -63,7 +63,7 @@ bun x intlayer configuration get
 
 ## 推送配置
 
-`configuration push` 命令将您的配置上传到 Intlayer CMS 和编辑器。此步骤对于启用 Intlayer 可视化编辑器中远程词典的使用是必要的。
+`configuration push` 命令将您的配置上传到 Intlayer Studio 和编辑器。此步骤对于启用 Intlayer 可视化编辑器中远程词典的使用是必要的。
 
 ```bash packageManager="npm"
 npx intlayer configuration push
@@ -95,7 +95,7 @@ bun x intlayer configuration push
 - **`--no-cache`**：禁用缓存。
 - **`--ci`**：在 monorepo 的每个 Intlayer 项目中执行该命令（在项目目录内运行时仅处理当前项目）。可通过 `INTLAYER_PROJECT_CREDENTIALS`（将项目路径映射到 `{ "clientId", "clientSecret" }` 的 JSON 对象）为每个项目注入凭据。
 
-通过推送配置，您的项目将完全集成到 Intlayer CMS 中，实现团队间无缝的词典管理。
+通过推送配置，您的项目将完全集成到 Intlayer Studio 中，实现团队间无缝的词典管理。
 
 ## 迁移配置
 

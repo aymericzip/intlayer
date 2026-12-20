@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-12-05
+updatedAt: 2026-12-20
 priority: 8
 title: i18n Bundle Size & Performance Optimisation
 description: Reduce your application bundle size by optimising internationalisation (i18n) content. Learn how to leverage tree shaking and lazy loading for dictionaries with Intlayer.
@@ -67,7 +67,7 @@ An i18n solution adds weight to your bundle in five ways. Intlayer addresses eac
 
 4. **Unused and verbose content.** On Vite and Next.js, Intlayer [purges](#purging-unused-field-removal) the dictionary fields your code never reads and [minifies](#minification-field-key-rename) the remaining keys.
 
-5. **Duplicated content.** Dictionaries sharing the same key, whether they come from multiple `.content` files or from local and remote ([CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_CMS.md)) sources, are merged into a single dictionary.
+5. **Duplicated content.** Dictionaries sharing the same key, whether they come from multiple `.content` files or from local and remote ([Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_studio.md)) sources, are merged into a single dictionary.
 
 ## How it works
 
@@ -532,9 +532,9 @@ const content = useDictionaryAsync({
 });
 ```
 
-> See CMS documentation for more details: [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_CMS.md)
+> See Studio documentation for more details: [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_studio.md)
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_studio.md)
 
 > In fetch mode, purge and minification are not applied because the JSON is served from a remote API using the original field names.
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-12-05
+updatedAt: 2026-12-20
 priority: 8
 title: Optimización del tamaño y rendimiento del paquete i18n
 description: Reduce el tamaño del paquete de tu aplicación optimizando el contenido de internacionalización (i18n). Aprende cómo aprovechar el tree shaking y el lazy loading para diccionarios con Intlayer.
@@ -67,7 +67,7 @@ Una solución i18n añade peso a tu bundle de cinco formas. Intlayer aborda cada
 
 4. **Contenido no utilizado y redundante.** En Vite y Next.js, Intlayer [purga](#purga-eliminacion-de-campos-no-utilizados) los campos del diccionario que tu código nunca lee y [minifica](#minificacion-renombramiento-de-campos) las claves restantes.
 
-5. **Contenido duplicado.** Los diccionarios que comparten la misma clave, ya sea que provengan de múltiples archivos `.content` o de fuentes locales y remotas ([CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_CMS.md)), se fusionan en un único diccionario.
+5. **Contenido duplicado.** Los diccionarios que comparten la misma clave, ya sea que provengan de múltiples archivos `.content` o de fuentes locales y remotas ([Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md)), se fusionan en un único diccionario.
 
 ## Cómo funciona
 
@@ -532,9 +532,9 @@ const content = useDictionaryAsync({
 });
 ```
 
-> Aprende más desde la guía del CMS: [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_CMS.md)
+> Aprende más desde la guía de Studio: [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md)
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md)
 
 > Recordamos que con el modo "Fetch", el código original prevalecerá y sus elementos no se purgarán ni formarán parte de una minificación preestablecida.
 

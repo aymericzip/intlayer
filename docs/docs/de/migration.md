@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-09
+updatedAt: 2026-12-20
 priority: 7
 title: "Zu Intlayer migrieren von i18next, next-intl, react-intl, Lingui, vue-i18n und mehr"
 description: "Migriere eine bestehende App zu Intlayer, ohne Übersetzungsaufrufe neu zu schreiben. Compat Adapter behalten die API von i18next, react-i18next, next-intl, react-intl, Lingui, vue-i18n, svelte-i18n und ngx-translate bei."
@@ -38,7 +38,7 @@ Jeden Übersetzungsaufruf einer großen App neu zu schreiben, ist selten eine Op
 2. **Behalte deine Nachrichtendateien.** Das [Sync-JSON-Plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/plugins/sync-json.md) (oder das [Sync-PO-Plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/plugins/sync-po.md)) liest deine bestehenden Dateien und schreibt Übersetzungen dorthin zurück.
 3. **Tausche das Bundler-Plugin aus.** Jeder Adapter liefert ein Plugin, das deine Dictionaries baut und Imports der ursprünglichen Bibliothek auf den Adapter umleitet. Es sind keine Import-Änderungen nötig.
 
-Du erhältst typisierte Keys, Dictionary-Loading pro Seite, KI-Übersetzung über die [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/cli/index.md), den [visuellen Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_visual_editor.md) und das [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_CMS.md). Danach kannst du Komponente für Komponente auf native `.content.ts`-Dateien umsteigen.
+Du erhältst typisierte Keys, Dictionary-Loading pro Seite, KI-Übersetzung über die [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/cli/index.md), den [visuellen Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_visual_editor.md) und [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md). Danach kannst du Komponente für Komponente auf native `.content.ts`-Dateien umsteigen.
 
 > Um zu verstehen, woher diese Bibliotheken kommen, lies [die Geschichte von JavaScript-i18n](https://github.com/aymericzip/intlayer/blob/main/docs/blog/de/history_of_i18n.md).
 

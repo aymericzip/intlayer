@@ -10,7 +10,7 @@
   <a href="https://intlayer.org/doc/concept/content" rel="">Docs</a> •
   <a href="https://intlayer.org/doc/environment/nextjs" rel="">Next.js</a> •
   <a href="https://intlayer.org/doc/environment/vite-and-react" rel="">React + Vite</a> •
-  <a href="https://intlayer.org/doc/concept/cms" rel="">CMS</a> •
+  <a href="https://intlayer.org/doc/concept/studio" rel="">Studio</a> •
   <a href="https://discord.gg/7uxamYVeCk" rel="noopener noreferrer nofollow">Discord</a>
 </p>
 
@@ -297,7 +297,7 @@ Explore our comprehensive documentation to get started with Intlayer and learn h
   <li><a href="https://intlayer.org/doc/concept/cli" rel=''>Intlayer CLI</a></li>
   <li><a href="https://intlayer.org/doc/compiler" rel=''>Compiler</a></li>
   <li><a href="https://intlayer.org/doc/concept/editor" rel=''>Intlayer Editor</a></li>
-  <li><a href="https://intlayer.org/doc/concept/cms" rel=''>Intlayer CMS</a></li>
+  <li><a href="https://intlayer.org/doc/concept/studio" rel=''>Intlayer Studio</a></li>
   <li><a href="https://intlayer.org/doc/concept/content" rel=''>Dictionary</a>
     <ul>
       <li><a href="https://intlayer.org/doc/concept/per-locale-file" rel=''>Per-Locale Content Declaration File</a></li>

@@ -1,13 +1,13 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
-title: Live Sync | שיקוף שינויי תוכן ב-CMS בזמן ריצה
-description: אפשרו לאפליקציה שלכם לשקף שינויי תוכן מ-Intlayer CMS בזמן ריצה, ללא צורך בבנייה מחדש או בפריסה מחדש.
+title: Live Sync | שיקוף שינויי תוכן ב-Studio בזמן ריצה
+description: אפשרו לאפליקציה שלכם לשקף שינויי תוכן מ-Intlayer Studio בזמן ריצה, ללא צורך בבנייה מחדש או בפריסה מחדש.
 keywords:
   - סנכרון חי
   - Live Sync
-  - CMS
+  - Studio
   - עורך ויזואלי
   - בינאום
   - תיעוד
@@ -38,9 +38,9 @@ author: aymericzip
 
 # Intlayer Live Sync (סנכרון חי)
 
-Live Sync מחיל שינויים מ-[Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md) על אפליקציה שרצה, בלי rebuild או deploy מחדש. דפים פתוחים מתעדכנים בלי רענון, והשרת שלכם מרנדר את התוכן החדש.
+Live Sync מחיל שינויים מ-[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md) על אפליקציה שרצה, בלי rebuild או deploy מחדש. דפים פתוחים מתעדכנים בלי רענון, והשרת שלכם מרנדר את התוכן החדש.
 
-האפליקציה שלכם שומרת את התוכן של ה-build שלה. ‏`intlayer live` רץ לצדה, שומר את שינויי ה-CMS בזיכרון ומגיש רק את המילונים ששונו מאז ה-build. הוא אף פעם לא כותב ל-`.intlayer`, ולכן הוא רץ בקונטיינרים לקריאה בלבד.
+האפליקציה שלכם שומרת את התוכן של ה-build שלה. ‏`intlayer live` רץ לצדה, שומר את שינויי ה-Studio בזיכרון ומגיש רק את המילונים ששונו מאז ה-build. הוא אף פעם לא כותב ל-`.intlayer`, ולכן הוא רץ בקונטיינרים לקריאה בלבד.
 
 ## תוכן עניינים
 
@@ -56,7 +56,7 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   auth: {
-    // מפתח הגישה של הפרויקט שלכם, לקבלת שינויי ה-CMS
+    // מפתח הגישה של הפרויקט שלכם, לקבלת שינויי ה-Studio
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
@@ -160,9 +160,9 @@ liveSync: {
 `intlayer live` נעצר בעת ההפעלה כש-`liveSync.url` מקומי לא מצביע על ה-port שעליו הוא מאזין, כמו `http://localhost:4000` עם `intlayer live 3000:4143`. מאחורי reverse proxy, שבו ל-URL הציבורי יש port אחר, הגדירו את `liveSync.port` ל-port שעליו `intlayer live` מאזין.
 
 </Step>
-<Step number={3} title="ערכו מילון ב-CMS">
+<Step number={3} title="ערכו מילון ב-Studio">
 
-פתחו את האפליקציה ושמרו שינוי ב-CMS: הקומפוננטות שמציגות את המילון הזה מתעדכנות תוך שניות.
+פתחו את האפליקציה ושמרו שינוי ב-Studio: הקומפוננטות שמציגות את המילון הזה מתעדכנות תוך שניות.
 
 </Step>
 </Steps>
@@ -170,7 +170,7 @@ liveSync: {
 ## איך התוכן מתעדכן
 
 ```
-Intlayer CMS ──▶ intlayer live (in memory)
+Intlayer Studio ──▶ intlayer live (in memory)
                    ├── /_intlayer/events ──▶ browsers
                    └── /_intlayer/state ───▶ your server, React Native
 ```
@@ -189,7 +189,7 @@ Intlayer CMS ──▶ intlayer live (in memory)
 | דפי Astro, ‏loaders, נתיבי API (`getIntlayer`)             | קורא את התוכן החדש.                                                                 | ה-islands עוקבים אחר ה-framework שלהם שלמעלה.                |
 | React Native                                              | אין.                                                                                | מציג את התוכן החדש.                                          |
 
-[Feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/feature_flags.md) משתמשים באותו חיבור. בלי Live Sync, `intlayer build` כולל את ערכי ה-flags והניסויים מה-CMS כשמוגדר מפתח גישה.
+[Feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/feature_flags.md) משתמשים באותו חיבור. בלי Live Sync, `intlayer build` כולל את ערכי ה-flags והניסויים מה-Studio כשמוגדר מפתח גישה.
 
 ## פריסת Live Sync
 
@@ -206,7 +206,7 @@ Intlayer CMS ──▶ intlayer live (in memory)
 </Step>
 <Step number={3} title="אפשרו לו להגיע ל-backend של Intlayer">
 
-`intlayer live` שומר חיבור HTTPS פתוח אל `cms.backendURL` (כברירת מחדל `https://back.intlayer.org`) כדי לקבל את שינויי ה-CMS. אפשרו את החיבור היוצא הזה.
+`intlayer live` שומר חיבור HTTPS פתוח אל `cms.backendURL` (כברירת מחדל `https://back.intlayer.org`) כדי לקבל את שינויי ה-Studio. אפשרו את החיבור היוצא הזה.
 
 </Step>
 </Steps>
@@ -216,7 +216,7 @@ Intlayer CMS ──▶ intlayer live (in memory)
 - דף Next.js שמרונדר בזמן ה-build (סטטי) שומר ב-Server Components את התוכן של ה-build שלו: הפכו אותו לדינמי כדי להציג את השינויים. קומפוננטות client מתעדכנות בכל דף.
 - `liveSync.url` ב-origin שונה מזה של האתר שלכם חייב להיות מותר ב-`connect-src` של מדיניות האבטחה (CSP) שלכם.
 - אם אי אפשר להגיע ל-`intlayer live`, דפים פתוחים שומרים את התוכן האחרון שקיבלו ומתחברים מחדש מעצמם.
-- ה-routes תחת `/_intlayer` הם ציבוריים ולקריאה בלבד. תוכן ו-flags משתנים רק ב-CMS, עם חשבון או מפתח גישה שמורשים לכתוב. `clientSecret` אף פעם לא מגיע לדפדפן.
+- ה-routes תחת `/_intlayer` הם ציבוריים ולקריאה בלבד. תוכן ו-flags משתנים רק ב-Studio, עם חשבון או מפתח גישה שמורשים לכתוב. `clientSecret` אף פעם לא מגיע לדפדפן.
 - מבקרים יכולים לקרוא כל flag ומילון שמוגשים. אף פעם אל תשימו בהם סוד, ובדקו הרשאות בשרת שלכם, לא עם flag.
 
 ## FAQ
@@ -225,7 +225,7 @@ Intlayer CMS ──▶ intlayer live (in memory)
 
 <Question title="האם intlayer live כותב לתיקייה .intlayer?">
 
-לא. הוא קורא את `.intlayer` בעת ההפעלה ושומר את שינויי ה-CMS בזיכרון. הקונטיינר שלכם יכול לעשות לה mount לקריאה בלבד.
+לא. הוא קורא את `.intlayer` בעת ההפעלה ושומר את שינויי ה-Studio בזיכרון. הקונטיינר שלכם יכול לעשות לה mount לקריאה בלבד.
 
 </Question>
 <Question title="האם Live Sync מאט את הדפים שלי?">
@@ -235,7 +235,7 @@ Intlayer CMS ──▶ intlayer live (in memory)
 </Question>
 <Question title="האם אני צריך importMode: 'fetch'?">
 
-לא. כל מצב import עוקב אחר שינויי ה-CMS.
+לא. כל מצב import עוקב אחר שינויי ה-Studio.
 
 </Question>
 
@@ -243,7 +243,7 @@ Intlayer CMS ──▶ intlayer live (in memory)
 
 ## קישורים שימושיים
 
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 - [עורך ויזואלי של Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
 - [מדריך תצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md)
 - [מדריך אירוח עצמי (Self-Hosting)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/self_hosting.md)

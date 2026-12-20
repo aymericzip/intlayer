@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-25
-updatedAt: 2026-11-25
+updatedAt: 2026-12-20
 priority: 8
 title: "Walidacja słowników za pomocą schematów (Zod)"
 description: "Zadeklaruj schematy Zod w intlayer.config.ts i podepnij je do słowników, aby walidować każdą lokalizację podczas builda i typować treść w edytorze."
@@ -33,7 +33,7 @@ Intlayer wtedy:
 - **Waliduje** słownik dla każdej lokalizacji podczas budowania słowników i zgłasza każdy błąd wraz z lokalizacją i ścieżką pola.
 - **Typuje** zawartość słownika w edytorze, dzięki czemu brakujące pole lub pole o złym typie zostaje wykryte przed buildem.
 
-Schematy przydają się, gdy kilka słowników musi mieć tę samą strukturę (metadane SEO, karty produktów, wpisy w stylu CMS), albo gdy treść musi spełniać ograniczenia, których TypeScript nie potrafi wyrazić, na przykład maksymalną długość każdego tłumaczenia.
+Schematy przydają się, gdy kilka słowników musi mieć tę samą strukturę (metadane SEO, karty produktów, wpisy w stylu Studio), albo gdy treść musi spełniać ograniczenia, których TypeScript nie potrafi wyrazić, na przykład maksymalną długość każdego tłumaczenia.
 
 <AccordionGroup>
 <Accordion header="Metadane Markdown">
@@ -208,7 +208,7 @@ Dla każdej lokalizacji z `internationalization.locales` Intlayer rozwiązuje za
 
 - **Brakujące tłumaczenia**: przy domyślnym `strictMode` brakujące tłumaczenie przed walidacją jest zastępowane domyślną lokalizacją. Przy `strictMode: "strict"` brakujące tłumaczenie powoduje błąd wymaganego pola.
 - **Inne węzły zawartości**: `enu()`, `plural()`, `cond()`, `gender()`, `select()` i `insert()` są rozwiązywane do funkcji, a `md()` lub `html()` do węzłów. Deklaruj takie pola przez `z.any()`, a ograniczenia trzymaj na polach rozwiązywanych do zwykłych wartości.
-- **Nie walidowane**: zawartość zwracana przez funkcję lub Promise ([function fetching](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dictionary/function_fetching.md)) oraz słowniki pobierane z [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_CMS.md).
+- **Nie walidowane**: zawartość zwracana przez funkcję lub Promise ([function fetching](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dictionary/function_fetching.md)) oraz słowniki pobierane z [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md).
 
 ## Użycie innej biblioteki walidacji
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-09-28
+updatedAt: 2026-12-20
 priority: 8
 title: क्या 2026 में i18next पुराना हो चुका है?
 description: i18next लाखों वेबसाइट्स को सपोर्ट करता है, लेकिन इसका 2011 का रनटाइम आर्किटेक्चर अब पुराना लगने लगा है। बंडल साइज, ट्री-शेकिंग की सीमाएं और विकास की सुस्ती का विश्लेषण।
@@ -275,7 +275,7 @@ Locize, i18next के रचनाकारों का कमर्शिय�
 Intlayer एक खुला दृष्टिकोण अपनाता है:
 
 - [`intlayer fill`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/autoFill.md) आपकी अपनी OpenAI, Anthropic, Mistral या Gemini API कीज का उपयोग करके टर्मिनल या CI में छूटे हुए ट्रांसलेशन भरता है।
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_CMS.md) ओपन सोर्स है और इसे Docker Compose से सेल्फ-होस्ट किया जा सकता है।
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md) ओपन सोर्स है और इसे Docker Compose से सेल्फ-होस्ट किया जा सकता है।
 - कंपाइलर, सीएलआई, एडिटर और सीएमएस पूरी तरह Apache 2.0 लाइसेंस के तहत उपलब्ध हैं।
 
 ## i18next किन परिस्थितियों में आज भी उपयुक्त है?

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-18
-updatedAt: 2026-12-10
+updatedAt: 2026-12-20
 priority: 8
 title: "JS 앱을 위한 오픈소스 Phrase Strings 대안"
 description: "JavaScript 앱 관점에서 Phrase Strings와 Intlayer 비교: 가격 모델, 개발자 워크플로, 자신의 키로 하는 AI 번역, 셀프 호스팅과 한계."
@@ -145,4 +145,4 @@ JavaScript 앱이라면 Intlayer가 Phrase Strings를 대체하며 Apache-2.0으
 - [Crowdin 대안](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ko/l10n_platform_alternative/crowdin.md)
 - [Lokalise 대안](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ko/l10n_platform_alternative/Lokalise.md)
 - [CI/CD에서 번역 자동화하기](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ko/i18n_in_ci_cd_pipelines.md)
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-17
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Testy A/B: eksperymenty na treści z feature flagami"
 description: "Uruchamiaj testy A/B treści z Intlayer: zadeklaruj eksperyment w intlayer.config.ts i serwuj osobny wariant słownika dla każdego ramienia w React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit lub vanilla JS, bez migotania i niezgodności hydratacji."
@@ -314,7 +314,7 @@ Odwiedzający dostaje nowe id, więc może trafić do innego ramienia. To samo d
 Tak. Każdy eksperyment dzieli odwiedzających niezależnie, więc ramię w jednym eksperymencie nic nie mówi o ramieniu w innym.
 
 </Question>
-<Question title="Czy mogę uruchomić lub zatrzymać eksperyment z CMS?">
+<Question title="Czy mogę uruchomić lub zatrzymać eksperyment z Studio?">
 
 Tak, na stronie **Experiments** w dashboardzie. Aplikacja dostaje zmianę przez [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/live-sync.md) (`intlayer live`), bez rebuilda. Eksperyment z dashboardu jest stosowany przed regułami z `intlayer.config.ts`. Bez `intlayer live` zmianę zastosuje następny `intlayer build` z kluczem dostępu.
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-19
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "内容规则：Intlayer 在哪里读写你的翻译"
 description: "用内容规则配置内容所在位置：.content 文件，next-intl、i18next、vue-i18n、react-intl 或 Lingui 消息文件，提取目标以及 AI fill 的写入位置。"
@@ -87,7 +87,7 @@ export default config;
 | `locale`    | 路径中没有 `{{locale}}` 的文件的 locale。                                                             | `defaultLocale`       |
 | `readOnly`  | 从不改写这些文件。此时翻译需要一个 `fill` 路径。                                                      | `false`               |
 | `priority`  | 多个来源声明同一个键时的合并顺序。                                                                    | `0`                   |
-| `name`      | 日志和 CMS 中的来源名称。                                                                             | 由路径推导            |
+| `name`      | 日志和 Studio 中的来源名称。                                                                          | 由路径推导            |
 | `splitKeys` | 文件的每个顶层键是否各自成为一个字典。`'key-prefix'` 会按第一段拆分 Lingui 的 id。                    | `format` 的约定       |
 
 ## 路径与变量

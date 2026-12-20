@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-11-03
+updatedAt: 2026-12-20
 priority: 8
 title: האם next-intl מיושנת ב-2026?
 description: next-intl הפכה לבחירת ברירת המחדל עבור Next.js App Router. אך מתחת לפני השטח, היא עדיין נושאת עומס bundle בזמן ריצה ותקורה ידנית של ניהול namespaces.
@@ -323,9 +323,9 @@ Intlayer מספקת כלים מובנים:
 
 **CMS חזותי הניתן לאירוח עצמי:**
 
-השתמשו ב-[Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md) כדי לאפשר ליוצרי תוכן שאינם אנשי פיתוח לערוך תוכן ויזואלית עם ביצוע commit בחזרה ל-Git.
+השתמשו ב-[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md) כדי לאפשר ליוצרי תוכן שאינם אנשי פיתוח לערוך תוכן ויזואלית עם ביצוע commit בחזרה ל-Git.
 
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 
 **רישיון קוד פתוח מתירני:**
 

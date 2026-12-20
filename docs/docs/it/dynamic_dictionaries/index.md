@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-07
+updatedAt: 2026-12-20
 priority: 8
 title: "Dizionari dinamici: collezioni e varianti"
 description: Panoramica delle funzionalità dei dizionari dinamici di Intlayer, collezioni e varianti, per creare contenuti i18n flessibili e guidati a runtime.
@@ -43,7 +43,7 @@ Entrambi si combinano con l'argomento locale e supportano il caricamento seletti
 - **Collezioni**: elenco ordinato di elementi gestiti in file separati (voci di FAQ, articoli di blog, prodotti).
 - **Varianti**: alternative di contenuto con nome o strutturate:
   - una variante **stringa** per test A/B, banner stagionali o feature flag;
-  - una variante **oggetto** per record di CMS, contenuti specifici per utente o qualsiasi contenuto indirizzato da un insieme di campi (i precedenti «record dinamici»).
+  - una variante **oggetto** per record di Studio, contenuti specifici per utente o qualsiasi contenuto indirizzato da un insieme di campi (i precedenti «record dinamici»).
 
 > Le versioni precedenti esponevano un campo `meta` separato per i contenuti indicizzati per record. È stato unito in `variant`: passa un **oggetto** a `variant` invece di usare `meta`.
 

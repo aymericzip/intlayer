@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-12-05
+updatedAt: 2026-12-20
 priority: 8
 title: Optimierung der i18n-Bundle-Größe & Leistung
 description: Reduzieren Sie die Bundle-Größe Ihrer Anwendung, indem Sie den Inhalt der Internationalisierung (i18n) optimieren. Erfahren Sie, wie Sie Tree Shaking und Lazy Loading für Wörterbücher mit Intlayer nutzen.
@@ -67,7 +67,7 @@ Eine i18n-Lösung erhöht das Gewicht Ihres Bundles auf fünf Arten. Intlayer ad
 
 4. **Ungenutzter und weitschweifiger Inhalt.** Unter Vite und Next.js [bereinigt](#purging-entfernen-ungenutzter-felder) Intlayer die Wörterbuchfelder, die Ihr Code niemals liest, und [minifiziert](#minifizierung-feld-schlussel-umbennung) die verbleibenden Schlüssel.
 
-5. **Duplizierter Inhalt.** Wörterbücher, die denselben Schlüssel teilen – egal ob sie aus mehreren `.content`-Dateien oder aus lokalen und entfernten Quellen ([CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_CMS.md)) stammen –, werden zu einem einzigen Wörterbuch zusammengeführt.
+5. **Duplizierter Inhalt.** Wörterbücher, die denselben Schlüssel teilen – egal ob sie aus mehreren `.content`-Dateien oder aus lokalen und entfernten Quellen ([Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md)) stammen –, werden zu einem einzigen Wörterbuch zusammengeführt.
 
 ## Wie es funktioniert
 
@@ -532,9 +532,9 @@ const content = useDictionaryAsync({
 });
 ```
 
-> Weitere Details finden Sie in der CMS-Dokumentation: [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_CMS.md)
+> Weitere Details finden Sie in der Studio-Dokumentation: [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md)
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md)
 
 > Im Fetch-Modus werden Purge und Minifizierung nicht angewendet, da das JSON von einer Remote-API mit den ursprünglichen Feldnamen bereitgestellt wird.
 

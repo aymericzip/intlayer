@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-12-16
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
-title: "Feature Flags: Typed Flags You Switch from the CMS, No Rebuild"
-description: "Declare boolean and typed string feature flags in intlayer.config.ts, read them with useFlag in React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit or vanilla JS, and switch them from the Intlayer CMS without a rebuild."
+title: "Feature Flags: Typed Flags You Switch from Studio, No Rebuild"
+description: "Declare boolean and typed string feature flags in intlayer.config.ts, read them with useFlag in React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit or vanilla JS, and switch them from Intlayer Studio without a rebuild."
 keywords:
   - Feature Flags
   - Feature Toggles
@@ -12,7 +12,7 @@ keywords:
   - A/B Testing
   - Progressive Rollout
   - Live Sync
-  - CMS
+  - Studio
   - React
   - Next.js
   - Vue
@@ -41,7 +41,7 @@ author: aymericzip
 
 # Intlayer Feature Flags
 
-Feature flags let you turn a feature on or off, or pick a variant, without changing your code. You declare each flag in `intlayer.config.ts`, read it with `useFlag`, and switch it from the [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_CMS.md). Running apps receive the new value within seconds through [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/live-sync.md).
+Feature flags let you turn a feature on or off, or pick a variant, without changing your code. You declare each flag in `intlayer.config.ts`, read it with `useFlag`, and switch it from [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_studio.md). Running apps receive the new value within seconds through [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/live-sync.md).
 
 > Feature flags are in preview: their API can still change.
 
@@ -59,12 +59,12 @@ A boolean flag returns a `boolean`. A string flag returns the union of its decla
 </Accordion>
 <Accordion header="Switched without a rebuild">
 
-Change a value in the CMS and every app running `intlayer live` applies it within seconds. Use it to roll out a feature, or to turn off a broken one in production.
+Change a value in Studio and every app running `intlayer live` applies it within seconds. Use it to roll out a feature, or to turn off a broken one in production.
 
 </Accordion>
-<Accordion header="Works without the CMS">
+<Accordion header="Works without Studio">
 
-Values live in a JSON file of your project. Without an access key, edit that file and your app reads it. The CMS only adds remote editing and live updates.
+Values live in a JSON file of your project. Without an access key, edit that file and your app reads it. Studio only adds remote editing and live updates.
 
 </Accordion>
 </AccordionGroup>
@@ -282,9 +282,9 @@ In an island, use the `useFlag` of its framework.
 Components using `useFlag` render again when the value changes.
 
 </Step>
-<Step number={3} title="Push the flags to the CMS">
+<Step number={3} title="Push the flags to Studio">
 
-Create an access key in the [Intlayer CMS](https://app.intlayer.org/projects#access-keys) (new keys can read and write flags by default), add it to your `.env`, then push the configuration:
+Create an access key in [Intlayer Studio](https://studio.intlayer.org/projects#access-keys) (new keys can read and write flags by default), add it to your `.env`, then push the configuration:
 
 ```bash fileName=".env"
 INTLAYER_CLIENT_ID=your-client-id
@@ -307,7 +307,7 @@ yarn intlayer config push
 bun intlayer config push
 ```
 
-The flags appear on the **Feature flags** page of the CMS, with their default value. Each CMS environment has its own values.
+The flags appear on the **Feature flags** page of Studio, with their default value. Each Studio environment has its own values.
 
 </Step>
 <Step number={4} title="Apply changes live">
@@ -336,7 +336,7 @@ const config: IntlayerConfig = {
 }
 ```
 
-Switch a flag in the CMS: the page updates without a reload.
+Switch a flag in Studio: the page updates without a reload.
 
 `intlayer live 3000:4143` serves your app on port `3000` and the live routes under `/_intlayer`. See [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/live-sync.md) for Next.js and other servers.
 
@@ -352,7 +352,7 @@ Each key of `flags` is a flag. Keys use letters, digits, `.`, `_` and `-`, up to
 | `type`        | `"boolean" \| "string"` | Required.                                                                              |
 | `values`      | `string[]`              | Required for a `string` flag: the values it can take, at least one, no duplicate.      |
 | `default`     | `boolean \| string`     | Value used until someone changes it. Defaults to `false`, or to the first of `values`. |
-| `description` | `string`                | Shown in the CMS.                                                                      |
+| `description` | `string`                | Shown in Studio.                                                                       |
 
 A string flag only accepts its declared values: free text is not supported, so every value your code handles is known in advance.
 
@@ -448,7 +448,7 @@ getFlagDecision("pricing-layout");
 
 For a step-by-step A/B test, from the declaration to the results, see [A/B Testing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/ab_testing.md).
 
-> Rules set in the CMS apply before those of `intlayer.config.ts`. They reach your app through `intlayer live`, or with the next `intlayer build` that has an access key.
+> Rules set in Studio apply before those of `intlayer.config.ts`. They reach your app through `intlayer live`, or with the next `intlayer build` that has an access key.
 
 ## Flags that pick content
 
@@ -520,7 +520,7 @@ Your app only pays for these features when it uses them: a project without `expe
 
 Intlayer picks the first valid value, in this order:
 
-1. The CMS value of the environment, while `intlayer live` runs with an access key, or as fetched by `intlayer build` with an access key.
+1. Studio value of the environment, while `intlayer live` runs with an access key, or as fetched by `intlayer build` with an access key.
 2. `.intlayer/flag/flags.json`, which you can edit by hand.
 3. The `default` of the declaration.
 
@@ -532,7 +532,7 @@ Intlayer picks the first valid value, in this order:
 }
 ```
 
-Without an access key, `intlayer build` reads the file and the defaults only. With one, it also fetches the values and rules set in the CMS and writes them into the build, never into `flags.json`. A value that does not match its declaration (a typo in the JSON, a removed string value) is ignored with a warning in the terminal, and the default applies. The file itself is left as you wrote it.
+Without an access key, `intlayer build` reads the file and the defaults only. With one, it also fetches the values and rules set in Studio and writes them into the build, never into `flags.json`. A value that does not match its declaration (a typo in the JSON, a removed string value) is ignored with a warning in the terminal, and the default applies. The file itself is left as you wrote it.
 
 Commit `flags.json` if your team should share the same local values, or ignore it to let each developer keep their own. `npx intlayer build --clean` keeps it.
 
@@ -550,9 +550,9 @@ A bundled app keeps the values of its build. To switch flags without rebuilding,
 
 In proxy mode (`intlayer live 3000:4143`), your app and Live Sync share one port: no subdomain or extra route is needed. See [Deploying Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/live-sync.md#deploying-live-sync).
 
-## Switching flags from the CMS
+## Switching flags from Studio
 
-The **Feature flags** page of the CMS lists the flags of the selected environment. Change the environment from the top bar.
+The **Feature flags** page of Studio lists the flags of the selected environment. Change the environment from the top bar.
 
 - A switch changes a boolean flag, a list changes a string flag.
 - A change in production asks for a confirmation first.
@@ -565,14 +565,14 @@ Project admins and members can switch flags. Reviewers can only see them.
 
 <FAQ>
 
-<Question title="Do I need the Intlayer CMS?">
+<Question title="Do I need Intlayer Studio?">
 
 No. Without an access key, edit `.intlayer/flag/flags.json` and your app reads it. With Live Sync enabled and `npx intlayer live` running, editing the file also updates open pages.
 
 </Question>
 <Question title="Can I target a user, a locale or a percentage of visitors?">
 
-Yes, with `experiments`: a locale, a country, a URL, a device, a percentage of visitors, or an A/B test. See [Targeting and experiments](#targeting-and-experiments). You can also start an A/B test from the CMS: see [A/B Testing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/ab_testing.md).
+Yes, with `experiments`: a locale, a country, a URL, a device, a percentage of visitors, or an A/B test. See [Targeting and experiments](#targeting-and-experiments). You can also start an A/B test from Studio: see [A/B Testing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/ab_testing.md).
 
 </Question>
 <Question title="Does a flag change apply to an app that is already deployed?">

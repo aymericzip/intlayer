@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-12-05
+updatedAt: 2026-12-20
 priority: 8
 title: Otimizando o Tamanho e a Performance do Bundle i18n
 description: Reduza o tamanho do bundle da sua aplicação otimizando o conteúdo de internacionalização (i18n). Aprenda como aproveitar o tree shaking e lazy loading para dicionários usando o Intlayer.
@@ -67,7 +67,7 @@ Uma solução de i18n adiciona peso ao seu bundle de cinco maneiras. O Intlayer 
 
 4. **Conteúdo não utilizado e verboso.** No Vite e no Next.js, o Intlayer [remove](#foco-modular-constante-relativo-em-extensoes-exclusoes-focadas) os campos de dicionário que seu código nunca lê e [minifica](#reducao-modular-atrelada-nas-extensoes-minificacao-de-estruturas-relacionadas) as chaves restantes.
 
-5. **Conteúdo duplicado.** Dicionários que compartilham a mesma chave, seja de múltiplos arquivos `.content` ou de fontes locais e remotas ([CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_CMS.md)), são mesclados em um único dicionário.
+5. **Conteúdo duplicado.** Dicionários que compartilham a mesma chave, seja de múltiplos arquivos `.content` ou de fontes locais e remotas ([Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_studio.md)), são mesclados em um único dicionário.
 
 ## Como a Base Opera
 
@@ -526,9 +526,9 @@ const content = useDictionaryAsync({
 });
 ```
 
-> Consulte premissas: [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_CMS.md)
+> Consulte premissas: [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_studio.md)
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_studio.md)
 
 > Bases purificadas e otimizadas false nas diretivas construtos atrelando no false nas exclusões JSON e minificadas base na formatação focado no formato com exclusões limitadas num ecossistema remoto focado em API nativa da estrutura matriz de dados referenciados.
 

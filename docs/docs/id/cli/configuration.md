@@ -1,15 +1,15 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 5
 title: "intlayer configuration: ambil dan kirim konfigurasi"
-description: "Gunakan CLI Intlayer untuk menampilkan konfigurasi yang sudah di-resolve dan mengirimnya ke Intlayer CMS agar dashboard dan proyek tetap sinkron."
+description: "Gunakan CLI Intlayer untuk menampilkan konfigurasi yang sudah di-resolve dan mengirimnya ke Intlayer Studio agar dashboard dan proyek tetap sinkron."
 keywords:
   - Konfigurasi
   - Config
   - CLI
   - Intlayer
-  - CMS
+  - Studio
 slugs:
   - doc
   - concept
@@ -63,7 +63,7 @@ bun x intlayer configuration get
 
 ## Kirim Konfigurasi
 
-Perintah `configuration push` mengunggah konfigurasi Anda ke Intlayer CMS dan editor. Langkah ini diperlukan untuk mengaktifkan penggunaan kamus jarak jauh di Intlayer Visual Editor.
+Perintah `configuration push` mengunggah konfigurasi Anda ke Intlayer Studio dan editor. Langkah ini diperlukan untuk mengaktifkan penggunaan kamus jarak jauh di Intlayer Visual Editor.
 
 ```bash packageManager="npm"
 npx intlayer configuration push
@@ -94,7 +94,7 @@ bun x intlayer configuration push
 - **`--no-cache`**: Nonaktifkan cache.
 - **`--ci`**: Menjalankan perintah di setiap proyek Intlayer dalam monorepo (atau hanya proyek saat ini jika dijalankan dari direktori proyek). Kredensial per proyek dapat disuntikkan melalui `INTLAYER_PROJECT_CREDENTIALS`, sebuah objek JSON yang memetakan path proyek ke `{ "clientId", "clientSecret" }`.
 
-Dengan mengirim konfigurasi, proyek Anda sepenuhnya terintegrasi dengan Intlayer CMS, memungkinkan manajemen kamus yang mulus di seluruh tim.
+Dengan mengirim konfigurasi, proyek Anda sepenuhnya terintegrasi dengan Intlayer Studio, memungkinkan manajemen kamus yang mulus di seluruh tim.
 
 ## Migrasi Konfigurasi
 

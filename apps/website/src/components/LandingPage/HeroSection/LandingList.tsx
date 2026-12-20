@@ -2,7 +2,7 @@ import { getPathWithoutLocale } from '@intlayer/core/localization';
 import {
   Website_ABTesting_Path,
   Website_Analytics_Path,
-  Website_CMS_Path,
+  Website_Studio_Path,
   Website_Database_Path,
   Website_FeatureFlags_Path,
   Website_Home_Path,
@@ -21,7 +21,7 @@ import { Link } from '~/components/Link/Link';
  * the matching label of the `landing-list` dictionary.
  */
 const products = [
-  { contentKey: 'cms', route: Website_CMS_Path },
+  { contentKey: 'studio', route: Website_Studio_Path },
   { contentKey: 'tms', route: Website_TMS_Path },
   { contentKey: 'abTest', route: Website_ABTesting_Path },
   { contentKey: 'featureFlags', route: Website_FeatureFlags_Path },
@@ -32,7 +32,7 @@ const products = [
   { contentKey: 'analytics', route: Website_Analytics_Path },
 ] as const;
 
-/** Drops the trailing slash so `/cms/` and `/cms` compare equal. */
+/** Drops the trailing slash so `/studio/` and `/studio` compare equal. */
 const normalizePath = (path: string): string =>
   path.length > 1 ? path.replace(/\/+$/, '') || Website_Home_Path : path;
 

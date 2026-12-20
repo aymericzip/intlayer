@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-09-28
+updatedAt: 2026-12-20
 priority: 8
 title: Apakah i18next Sudah Ketinggalan Zaman di Tahun 2026?
 description: i18next memberdayakan jutaan situs web, tetapi arsitektur runtime buatan 2011 mulai menunjukkan usianya. Analisis ukuran bundle, batas tree-shaking, dan laju inovasi.
@@ -275,7 +275,7 @@ Locize adalah layanan komersial yang dikelola oleh pembuat i18next. Keberlanjuta
 Intlayer memilih pendekatan terbuka:
 
 - Perintah [`intlayer fill`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/autoFill.md) melengkapi terjemahan yang hilang di terminal atau CI memakai API key OpenAI, Anthropic, Mistral, atau Gemini milik Anda sendiri.
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_CMS.md) bersifat open source dan dapat di-hosting mandiri melalui Docker Compose.
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md) bersifat open source dan dapat di-hosting mandiri melalui Docker Compose.
 - Kompiler, CLI, editor, dan CMS dirilis di bawah lisensi Apache 2.0.
 
 ## Kapan i18next Masih Menjadi Pilihan Tepat?

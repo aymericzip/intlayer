@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-02-09
-updatedAt: 2026-12-18
+updatedAt: 2026-12-20
 priority: 6
 title: "AI कोडिंग एजेंट के लिए Intlayer Agent Skills"
 description: "अपने AI कोडिंग एजेंट को Intlayer skills दें: कंटेंट, मेटाडेटा, साइटमैप और server actions के लिए सेटअप गाइड।"
@@ -102,7 +102,7 @@ npx skills add aymericzip/intlayer-skills
 
 **intlayer-remote-content**
 
-- एजेंट को दूरस्थ सामग्री को एकीकृत और प्रबंधित करने की अनुमति देता है, जिससे वह Intlayer CMS के माध्यम से लाइव-सिंकिंग और दूरस्थ अनुवाद वर्कफ़्लो को संभालने में सक्षम हो सके।
+- एजेंट को दूरस्थ सामग्री को एकीकृत और प्रबंधित करने की अनुमति देता है, जिससे वह Intlayer Studio के माध्यम से लाइव-सिंकिंग और दूरस्थ अनुवाद वर्कफ़्लो को संभालने में सक्षम हो सके।
 
 **intlayer-usage**
 
@@ -162,4 +162,4 @@ npx skills add aymericzip/intlayer-skills
 
 **intlayer-feature-flags**
 
-- एजेंट को `intlayer.config.ts` में टाइप के साथ फ़ीचर फ़्लैग घोषित करना, हर फ़्रेमवर्क में `useFlag` या `getFlag` से उनकी वैल्यू पढ़ना और दोबारा बिल्ड किए बिना Live Sync के ज़रिए CMS से उनकी वैल्यू बदलना सिखाता है।
+- एजेंट को `intlayer.config.ts` में टाइप के साथ फ़ीचर फ़्लैग घोषित करना, हर फ़्रेमवर्क में `useFlag` या `getFlag` से उनकी वैल्यू पढ़ना और दोबारा बिल्ड किए बिना Live Sync के ज़रिए Studio से उनकी वैल्यू बदलना सिखाता है।

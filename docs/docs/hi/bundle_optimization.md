@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-12-05
+updatedAt: 2026-12-20
 priority: 8
 title: i18n बंडल साइज़ और परफॉरमेंस ऑप्टिमाइज़ेशन
 description: अंतर्राष्ट्रीयकरण (i18n) कंटेंट को ऑप्टिमाइज़ करके अपने एप्लिकेशन के बंडल साइज़ को कम करें। जानें कि Intlayer के साथ डिक्शनरी के लिए ट्री शेकिंग (tree shaking) और लेज़ी लोडिंग (lazy loading) का उपयोग कैसे करें।
@@ -67,7 +67,7 @@ JSON फ़ाइलों पर निर्भर पारंपरिक i1
 
 4. **अप्रयुक्त और विस्तृत कंटेंट।** Vite और Next.js पर, Intlayer उन डिक्शनरी फ़ील्ड्स को [हटा देता है (purge)](#purging-अप्रयुक्त-फ़ील्ड-हटाना) जिन्हें आपका कोड कभी नहीं पढ़ता है और शेष कीज़ को [मिनिफ़ाई](#minification-फ़ील्ड-की-का-नाम-बदलना) करता है।
 
-5. **डुप्लिकेट कंटेंट।** एक ही की साझा करने वाली डिक्शनरी, चाहे वे कई `.content` फ़ाइलों से आई हों या स्थानीय और रिमोट ([CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_CMS.md)) स्रोतों से, एक एकल डिक्शनरी में मर्ज हो जाती हैं।
+5. **डुप्लिकेट कंटेंट।** एक ही की साझा करने वाली डिक्शनरी, चाहे वे कई `.content` फ़ाइलों से आई हों या स्थानीय और रिमोट ([Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md)) स्रोतों से, एक एकल डिक्शनरी में मर्ज हो जाती हैं।
 
 ## यह कैसे काम करता है
 
@@ -532,9 +532,9 @@ const content = useDictionaryAsync({
 });
 ```
 
-> अधिक विवरण के लिए CMS दस्तावेज़ देखें: [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_CMS.md)
+> अधिक विवरण के लिए Studio दस्तावेज़ देखें: [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md)
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md)
 
 > फ़ेच मोड में, पर्ज (purge) और मिनिफिकेशन (minification) लागू नहीं होते हैं क्योंकि JSON मूल फ़ील्ड नामों का उपयोग करके रिमोट API से परोसा (served) जाता है।
 

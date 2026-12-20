@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "אוטומציה של תרגומים בצינורות CI/CD מבלי לשלוח טקסט לקוי"
 description: שלושה מקומות לאוטומציה של i18n, pre-push, pull request וזמן ריצה. כיצד לחסום בנייה על כיסוי שפות, מילוי אוטומטי בטוח, והימנעות מלולאת CI שמבצעת commit לנצח.
@@ -216,9 +216,9 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-גישה זו מתאימה לצוותים שבהם אנשי תוכן ולא מפתחים מנהלים את הניסוחים. זוהי פשרה הנדסית: אתם מרוויחים אוטונומיה לעורכי תוכן, אך מאבדים את התכונה שבה בדיקת Git checkout מתארת במלואה את מה שהאפליקציה מרנדרת. פרטים מלאים ב-[תיעוד ה-CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md).
+גישה זו מתאימה לצוותים שבהם אנשי תוכן ולא מפתחים מנהלים את הניסוחים. זוהי פשרה הנדסית: אתם מרוויחים אוטונומיה לעורכי תוכן, אך מאבדים את התכונה שבה בדיקת Git checkout מתארת במלואה את מה שהאפליקציה מרנדרת. פרטים מלאים ב-[תיעוד ה-CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md).
 
-- [תיעוד מערכת ה-CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md)
+- [תיעוד מערכת ה-CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 
 שימו לב ש-`clientSecret` הוא אישור גישה (credential) ברמת השרת. מקומו בסודות ה-CI ובסביבת השרת בלבד, ולעולם לא בקוד שמגיע ל-bundle של הלקוח.
 

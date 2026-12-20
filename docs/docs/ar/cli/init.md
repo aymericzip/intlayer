@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 5
 title: "intlayer init: إعداد Intlayer في مشروعك"
 description: "شغّل intlayer init لإضافة Intlayer إلى مشروع موجود: يكتشف إطار العمل أو مكتبة i18n الحالية، ويثبّت الحزم، ويكتب الإعداد ويربط المُجمِّع (bundler)."
@@ -68,7 +68,7 @@ bunx intlayer init
 
 يضيف `intlayer init` مكتبة Intlayer إلى مشروع موجود. يكتشف إطار العمل ومدير الحزم ومكتبة i18n التي تستخدمها بالفعل، ثم يثبّت الحزم ويكتب الإعداد نيابةً عنك. بعد ذلك، اتبع دليل إطار العمل الخاص بك للتصريح عن المحتوى.
 
-كل ما عدا ذلك (الترجمة بالذكاء الاصطناعي، workflows الخاصة بـ CI، الـ skills للوكلاء، خادم MCP، أدوات المحرر، CMS، المحرر المرئي، التحليلات، قاعدة البيانات، البنية التحتية) اختياري: اختره من [قائمة `--interactive`](#الوضع-التفاعلي)، أو شغّل [الأمر الفرعي الخاص به](#الضبط-خطوة-بخطوة).
+كل ما عدا ذلك (الترجمة بالذكاء الاصطناعي، workflows الخاصة بـ CI، الـ skills للوكلاء، خادم MCP، أدوات المحرر، Studio، المحرر المرئي، التحليلات، قاعدة البيانات، البنية التحتية) اختياري: اختره من [قائمة `--interactive`](#الوضع-التفاعلي)، أو شغّل [الأمر الفرعي الخاص به](#الضبط-خطوة-بخطوة).
 
 ## جدول المحتويات
 
@@ -128,7 +128,7 @@ npx intlayer init --interactive
    - **Codebase**: الحزم، إعداد المشروع، الترجمة بالذكاء الاصطناعي، workflows الخاصة بـ GitHub Actions
    - **DevTools**: إضافة VS Code، قواعد lint، إضافة Prettier، إضافة Chrome
    - **مساعد البرمجة**: skills الذكاء الاصطناعي، خادم MCP، LSP للمحرر
-   - **CMS**: تسجيل الدخول إلى CMS، المحرر المرئي المحلي، التحليلات، قاعدة البيانات، مستودع git، البنية التحتية (تطبيق سطح المكتب أو الاستضافة الذاتية)
+   - **Studio**: تسجيل الدخول إلى Studio، المحرر المرئي المحلي، التحليلات، قاعدة البيانات، مستودع git، البنية التحتية (تطبيق سطح المكتب أو الاستضافة الذاتية)
 2. **توجيه اللغات** لتطبيقات الويب، كما في `--routing`.
 3. **طريقة التصريح عن المحتوى**، كما في `--content`: التنظيم وصيغته، وبالنسبة لكتالوجات JSON، صيغة الرسائل.
 
@@ -176,11 +176,11 @@ npx intlayer init --interactive
 | `intlayer init skills [--platform <platform>] [--skills <skills…>]`            | توثيق Intlayer على شكل skills لوكلاء الذكاء الاصطناعي                                    |
 | `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]`          | خادم MCP الخاص بـ Intlayer                                                             |
 | `intlayer init extension [--browser <chrome/firefox>]`                         | يفتح صفحة إضافة المتصفح الخاصة بـ Intlayer في المتجر                                   |
-| `intlayer init cms`                                                            | يسجّل دخولك إلى Intlayer CMS عبر المتصفح ويحفظ بيانات الاعتماد في `.env`                 |
+| `intlayer init cms`                                                            | يسجّل دخولك إلى Intlayer Studio عبر المتصفح ويحفظ بيانات الاعتماد في `.env`              |
 | `intlayer init editor`                                                         | يثبّت `intlayer-editor` كاعتماد تطوير ويفعّل المحرر في الإعدادات                          |
 | `intlayer init analytics`                                                      | يثبّت `@intlayer/analytics` لتتبّع المحتوى المعروض وإجراء اختبارات A/B عليه              |
 | `intlayer init database`                                                       | يثبّت `@intlayer/db` و`zod` لتخزين بيانات التطبيق في جداول متعددة اللغات                |
-| `intlayer init repository`                                                     | يربط مستودع git الخاص بك بمشروع CMS ويضبط إعدادات الـ build، عبر المتصفح               |
+| `intlayer init repository`                                                     | يربط مستودع git الخاص بك بمشروع Studio ويضبط إعدادات الـ build، عبر المتصفح            |
 | `intlayer init infra --mode <desktop/docker/compose>`                          | تطبيق سطح المكتب أو stack مستضاف ذاتيًا                                                 |
 
 ### من وكيل ذكاء اصطناعي أو مهمة CI

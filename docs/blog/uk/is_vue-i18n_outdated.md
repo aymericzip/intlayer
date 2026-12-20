@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-09-28
+updatedAt: 2026-12-20
 priority: 8
 title: Чи застарів vue-i18n у 2026 році?
 description: vue-i18n був стандартом для застосунків Vue та Nuxt ціле десятиліття. Проте в наших бенчмарках він виявився найважчим runtime i18n у вебі. Пояснюємо причини.
@@ -294,9 +294,9 @@ Intlayer пропонує вбудовані засоби:
 
 **Автономна візуальна CMS:**
 
-Розгортайте [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_CMS.md), щоб редактори могли змінювати тексти візуально зі збереженням безпосередньо в Git.
+Розгортайте [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_studio.md), щоб редактори могли змінювати тексти візуально зі збереженням безпосередньо в Git.
 
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_studio.md)
 
 **Відкрита ліцензія:**
 

@@ -9,12 +9,12 @@ import {
 } from './createAuthManager';
 
 /**
- * Options accepted when creating the Intlayer CMS authenticator.
+ * Options accepted when creating Intlayer Studio authenticator.
  */
 export type IntlayerCMSOptions = AuthManagerOptions;
 
 /**
- * The Intlayer CMS authenticator returned by {@link createIntlayerCMS}.
+ * Intlayer Studio authenticator returned by {@link createIntlayerCMS}.
  *
  * It is a lightweight object that holds the credentials and the managed token,
  * but knows nothing about individual domains. Pair it with a domain endpoint
@@ -23,7 +23,7 @@ export type IntlayerCMSOptions = AuthManagerOptions;
 export type IntlayerCMS = AuthManager;
 
 /**
- * Creates an Intlayer CMS authenticator handling authentication automatically
+ * Creates an Intlayer Studio authenticator handling authentication automatically
  * (OAuth2 `client_credentials`, or a CLI session token).
  *
  * This factory is intentionally lightweight: it does **not** bundle any domain

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-13
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Intlayer Database: vícejazyčné tabulky s překladem pomocí AI"
 description: "Ukládejte produkty, články a uživatelský obsah do typovaných tabulek definovaných pomocí Zod. Auto Fill překládá vícejazyčná pole a uživatelé mohou upravovat vlastní záznamy v prohlížeči nebo v aplikaci React Native."
@@ -12,7 +12,7 @@ keywords:
   - Záznamy uživatelů
   - A/B testování
   - Zod
-  - CMS
+  - Studio
   - Intlayer
 slugs:
   - doc
@@ -27,7 +27,7 @@ author: aymericzip
 
 # Intlayer Database
 
-Intlayer Database ukládá data aplikace (produkty, články, stránky restaurací) do typovaných tabulek. Vícejazyčná pole překládá [Auto Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/autoFill.md). Tabulky deklarujete pomocí Zod v souboru `intlayer.config.ts`, data čtete a zapisujete přes klienta `@intlayer/db` a upravujete je v [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_CMS.md).
+Intlayer Database ukládá data aplikace (produkty, články, stránky restaurací) do typovaných tabulek. Vícejazyčná pole překládá [Auto Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/autoFill.md). Tabulky deklarujete pomocí Zod v souboru `intlayer.config.ts`, data čtete a zapisujete přes klienta `@intlayer/db` a upravujete je v [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md).
 
 > Intlayer Database je k dispozici v předběžné verzi. Balíček `@intlayer/db` zatím nevyšel na npm a jeho API se ještě může změnit.
 
@@ -40,9 +40,9 @@ Intlayer Database ukládá data aplikace (produkty, články, stránky restaurac
 <AccordionGroup>
 <Accordion header="Obsah a data na jednom místě">
 
-Texty rozhraní deklarujete v kódu jako [slovníky](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/content_file.md). Produkty, články a příspěvky uživatelů se mění každý den, takže se do kódu nehodí. Obvykle je ukládáte do dalšího CMS nebo vlastní databáze se samostatným postupem překladu.
+Texty rozhraní deklarujete v kódu jako [slovníky](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/content_file.md). Produkty, články a příspěvky uživatelů se mění každý den, takže se do kódu nehodí. Obvykle je ukládáte do dalšího Studio nebo vlastní databáze se samostatným postupem překladu.
 
-S Intlayer Database patří texty i data do jednoho projektu. Sdílejí jazykové varianty, CMS, Auto Fill i přístupový klíč.
+S Intlayer Database patří texty i data do jednoho projektu. Sdílejí jazykové varianty, Studio, Auto Fill i přístupový klíč.
 
 </Accordion>
 <Accordion header="Automatický překlad">
@@ -141,7 +141,7 @@ export default config;
 </Step>
 <Step number={3} title="Nastavte přístupový klíč">
 
-Vytvořte přístupový klíč v [Intlayer CMS](https://app.intlayer.org/projects#access-keys) a přidejte ho do souboru `.env`.
+Vytvořte přístupový klíč v [Intlayer Studio](https://studio.intlayer.org/projects#access-keys) a přidejte ho do souboru `.env`.
 
 ```bash fileName=".env"
 INTLAYER_CLIENT_ID=your-client-id
@@ -169,7 +169,7 @@ yarn intlayer config push
 bun intlayer config push
 ```
 
-Přidejte `--dry-run`, pokud si chcete změny prohlédnout bez jejich použití. Každé prostředí CMS má vlastní tabulky a data.
+Přidejte `--dry-run`, pokud si chcete změny prohlédnout bez jejich použití. Každé prostředí Studio má vlastní tabulky a data.
 
 </Step>
 <Step number={5} title="Vytvořte klienta">
@@ -422,7 +422,7 @@ slug: translatable(z.string().regex(/^[a-z0-9-]+$/), { autoFill: false }),
 
 | Volba `translatable()`                                   | Účinek                                                                                           |
 | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `format` s hodnotou `'text'`, `'markdown'` nebo `'html'` | Určuje editor v CMS a pokyn pro AI                                                               |
+| `format` s hodnotou `'text'`, `'markdown'` nebo `'html'` | Určuje editor v Studio a pokyn pro AI                                                            |
 | `autoFill: false`                                        | Jedna hodnota pro každou jazykovou variantu, zadávaná pouze ručně (například lokalizované slugy) |
 
 Pokud zadáte `locale`, překládané pole má typ `string`. Jinak jde o objekt s hodnotou pro každou jazykovou variantu.

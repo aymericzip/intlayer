@@ -1,9 +1,9 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-20
 priority: 5
-title: "intlayer pull: سحب القواميس من CMS"
-description: "نزّل إلى مشروعك القواميس المعدّلة في المحرّر المرئي أو Intlayer CMS لتصل التغييرات البعيدة إلى شيفرتك."
+title: "intlayer pull: سحب القواميس من Studio"
+description: "نزّل إلى مشروعك القواميس المعدّلة في المحرّر المرئي أو Intlayer Studio لتصل التغييرات البعيدة إلى شيفرتك."
 keywords:
   - سحب
   - قواميس

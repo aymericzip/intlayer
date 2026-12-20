@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-10-08
+updatedAt: 2026-12-20
 priority: 5
 title: "intlayer standalone：为任意页面打包 Intlayer"
 description: "将 Intlayer 及所需包打包为单个 JavaScript 文件，用于没有包管理器或打包工具的页面。"
@@ -10,7 +10,7 @@ keywords:
   - CLI
   - Intlayer
   - Editor
-  - CMS
+  - Studio
 slugs:
   - doc
   - concept

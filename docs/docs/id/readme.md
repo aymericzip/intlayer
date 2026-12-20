@@ -17,7 +17,7 @@
   <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/content_file.md" rel="">Docs</a> •
   <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_with_nextjs_16.md" rel="">Next.js</a> •
   <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_with_vite+react.md" rel="">React + Vite</a> •
-  <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_CMS.md" rel="">CMS</a> •
+  <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md" rel="">Studio</a> •
   <a href="https://discord.gg/7uxamYVeCk" rel="noopener noreferrer nofollow">Discord</a>
 </p>
 <p align="center" style="margin-top:15px;">
@@ -59,7 +59,7 @@ Dengan **file konten per-locale**, **autocompletion TypeScript**, **kamus tree-s
 | <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/file_tree.png?raw=true" alt="Fitur" width="700">                           | **Codebase yang Terorganisir**<br><br>Jaga agar codebase Anda lebih terorganisir: 1 komponen = 1 kamus dalam folder yang sama. Terjemahan dekat dengan komponen masing-masing, meningkatkan pemeliharaan dan kejelasan. <br><br> - [Cara Kerja Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/how_works_intlayer.md)                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/url_routing.png?raw=true" alt="Fitur" width="700">                         | **Routing yang Ditingkatkan**<br><br>Dukungan penuh untuk routing aplikasi, menyesuaikan dengan mulus pada struktur aplikasi yang kompleks, untuk Next.js, React, Vite, Vue.js, dll.<br><br> - [Jelajahi integrasi Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_with_nextjs_16.md)                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/markdown.png?raw=true" alt="Fitur" width="700">                            | **Dukungan Markdown**<br><br>Impor dan interpretasi, file locale dan Markdown jarak jauh untuk konten multibahasa seperti kebijakan privasi, dokumentasi, dll. Interpretasikan dan buat metadata Markdown dapat diakses dalam kode Anda.<br><br> - [File konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/file.md)                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/visual_editor.webp?raw=true" alt="Fitur" width="700">                      | **Editor Visual & CMS Gratis**<br><br>Editor visual dan CMS gratis tersedia untuk penulis konten, menghilangkan kebutuhan akan platform lokalisasi. Jaga konten Anda tetap sinkron menggunakan Git, atau eksternalisasi secara total atau sebagian dengan CMS.<br><br> - [Editor Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md) <br> - [CMS Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_CMS.md)                                                                                                                                                                                                                                                                           |
+| <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/visual_editor.webp?raw=true" alt="Fitur" width="700">                      | **Editor Visual & CMS Gratis**<br><br>Editor visual dan CMS gratis tersedia untuk penulis konten, menghilangkan kebutuhan akan platform lokalisasi. Jaga konten Anda tetap sinkron menggunakan Git, atau eksternalisasi secara total atau sebagian dengan CMS.<br><br> - [Editor Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md) <br> - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)                                                                                                                                                                                                                                                                     |
 | <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/bundle.webp?raw=true" alt="Fitur" width="700">                             | **Konten Tree-shakable**<br><br>Konten tree-shakable, mengurangi ukuran bundle akhir. Memuat konten per komponen, mengecualikan konten yang tidak digunakan dari bundle Anda. Mendukung lazy loading untuk meningkatkan efisiensi pemuatan aplikasi. <br><br> - [Optimasi build aplikasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/how_works_intlayer.md#app-build-optimization)                                                                                                                                                                                                                                                                                                                                                              |
 | <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/static_rendering.webp?raw=true" alt="Fitur" width="700">                   | **Rendering Statis**<br><br>Tidak menghalangi Rendering Statis. <br><br> - [Integrasi Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_with_nextjs_16.md)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/AI_translation.png?raw=true" alt="Fitur" width="700">                      | **Terjemahan Berbasis AI**<br><br>Ubah situs web Anda ke dalam 231 bahasa hanya dengan satu klik menggunakan alat terjemahan canggih berbasis AI dari Intlayer dengan menggunakan penyedia AI / kunci API Anda sendiri. <br><br> - [Integrasi CI/CD](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/CI_CD.md) <br> - [Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/index.md) <br> - [Pengisian otomatis](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/autoFill.md)                                                                                                                                                                                                                              |
@@ -156,6 +156,18 @@ Jelajahi dokumentasi lengkap kami untuk memulai dengan Intlayer dan pelajari car
 </ul>
 </details>
 
+<details open>
+<summary style="font-size:16px; font-weight:bold;">🧩 Produk Intlayer</summary>
+<ul>
+  <li><a href="https://intlayer.org/id/tms" rel=''>TMS</a></li>
+  <li><a href="https://intlayer.org/id/ab-testing" rel=''>Tes A/B</a></li>
+  <li><a href="https://intlayer.org/id/database" rel=''>Database</a></li>
+  <li><a href="https://intlayer.org/id" rel=''>Pustaka i18n</a></li>
+  <li><a href="https://intlayer.org/id/translate" rel=''>CLI</a></li>
+  <li><a href="https://intlayer.org/id/markdown" rel=''>Markdown</a></li>
+</ul>
+</details>
+
 <details>
 <summary style="font-size:16px; font-weight:bold;">⚙️ Konsep</summary>
 <ul>
@@ -165,7 +177,7 @@ Jelajahi dokumentasi lengkap kami untuk memulai dengan Intlayer dan pelajari car
   <li><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/compiler.md" rel=''>Compiler</a></li>
 
   <li><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md" rel=''>Intlayer Editor</a></li>
-  <li><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_CMS.md" rel=''>Intlayer CMS</a></li>
+  <li><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md" rel=''>Intlayer Studio</a></li>
   <li><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/dictionary/content_file.md" rel=''>Kamus</a>
     <ul>
       <li><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/per_locale_file.md" rel=''>File Deklarasi Konten Per-Locale</a></li>
@@ -259,7 +271,7 @@ Jelajahi dokumentasi lengkap kami untuk memulai dengan Intlayer dan pelajari car
 
 ## Sistem Manajemen Konten Multibahasa
 
-Lebih dari sekadar pustaka i18n, Intlayer adalah **sistem manajemen konten multibahasa** yang lengkap. CMS lengkap tersedia secara gratis di [app.intlayer.org](https://app.intlayer.org/?utm_source=chatgpt.com).
+Kelola terjemahan dan basis data serta pantau analitik proyek di [Intlayer Studio](https://studio.intlayer.org).
 
 Intlayer menghubungkan **pengembang**, **penulis naskah**, dan **agen AI** dalam satu alur kerja untuk membuat dan memelihara situs web multibahasa dengan mudah. Intlayer menggantikan tumpukan teknologi berikut dalam satu solusi tunggal:
 
@@ -267,7 +279,7 @@ Intlayer menghubungkan **pengembang**, **penulis naskah**, dan **agen AI** dalam
 - TMS (Translation Management Systems) (misalnya Crowdin, Phrase, Lokalise)
 - Headless CMS (misalnya Contentful, Strapi, Sanity)
 
-![CMS Preview](https://github.com/aymericzip/intlayer/blob/main/docs/assets/CMS.webp?raw=true)
+![Studio Preview](https://github.com/aymericzip/intlayer/blob/main/docs/assets/Studio.webp?raw=true)
 
 ## 🌐 Readme dalam bahasa lain
 

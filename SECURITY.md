@@ -35,4 +35,4 @@ Please give us time to release a fix before disclosing the issue publicly.
 
 - The packages published from this repository: `intlayer`, `@intlayer/*`, the framework integrations (`react-intlayer`, `next-intlayer`, `vue-intlayer`, …) and the plugins
 - The CLI, the MCP server, the VS Code and Zed extensions, and the Chrome extension
-- The hosted Intlayer CMS and its API
+- The hosted Intlayer Studio and its API

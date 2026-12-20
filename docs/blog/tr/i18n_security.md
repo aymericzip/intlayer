@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-04
+updatedAt: 2026-12-20
 priority: 7
 title: "i18n güvenliği: içerik tahrifatı, XSS ve tedarik zinciri riskleri"
 description: "Sitenizdeki metni kim değiştirebilir? On i18n kütüphanesinin saldırı yüzeyleri, güvenlik duyuruları, patch hızı ve tedarik zinciri verileri, Intlayer'ın derlenen yaklaşımıyla karşılaştırma."
@@ -202,7 +202,7 @@ Bir `.content.ts` dosyası build sırasında çalışır. Düzenleyebilen herkes
 
 ### CMS ve live sync
 
-[CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_CMS.md), üretime iki yolla ulaşan uzak modeli geri getirir:
+[CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md), üretime iki yolla ulaşan uzak modeli geri getirir:
 
 - **Build sırasında çekme.** Build'de CMS kimlik bilgileri varsa uzak sözlükler yerellerle birleştirilir. Düzenleme, commit olmadan sonraki deployment'ta kullanıcıya ulaşır.
 - **Runtime'da getirme.** `importMode: "fetch"` ve live sync sunucusuyla düzenleme build olmadan ulaşır. Live sync'i HTTPS üzerinden sunun ve üretim altyapısı olarak yönetin.

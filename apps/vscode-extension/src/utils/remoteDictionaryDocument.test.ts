@@ -8,8 +8,8 @@ vi.mock('vscode', () => ({ Uri: { from: vi.fn() } }));
 describe('getCmsDictionaryUrl', () => {
   it('joins the CMS URL and the encoded key', () => {
     expect(
-      getCmsDictionaryUrl('https://app.intlayer.org/', 'hero section')
-    ).toBe('https://app.intlayer.org/dictionary/hero%20section');
+      getCmsDictionaryUrl('https://studio.intlayer.org/', 'hero section')
+    ).toBe('https://studio.intlayer.org/dictionary/hero%20section');
   });
 });
 
@@ -21,12 +21,12 @@ describe('renderRemoteDictionaryDocument', () => {
         title: { nodeType: 'translation', translation: { en: 'Hi' } },
       },
     },
-    'https://app.intlayer.org'
+    'https://studio.intlayer.org'
   );
 
   it('links the CMS page', () => {
     expect(JSON.parse(text).cmsUrl).toBe(
-      'https://app.intlayer.org/dictionary/hero-section'
+      'https://studio.intlayer.org/dictionary/hero-section'
     );
   });
 

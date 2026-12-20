@@ -1,14 +1,14 @@
 ---
 createdAt: 2025-12-16
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 5
-title: "intlayer login：CMS に認証する"
-description: Intlayer CLI の login コマンドを使用して Intlayer CMS に認証し、アクセス認証情報を取得する方法を学びます。
+title: "intlayer login：Studio に認証する"
+description: Intlayer CLI の login コマンドを使用して Intlayer Studio に認証し、アクセス認証情報を取得する方法を学びます。
 keywords:
   - CLI
   - Login
   - Authentication
-  - CMS
+  - Studio
   - Intlayer
   - Credentials
 slugs:
@@ -23,7 +23,7 @@ author: aymericzip
 
 ## 説明
 
-Intlayer CLI の `login` コマンドは Intlayer CMS に対して認証を行うためのコマンドです。このコマンドは既定のブラウザを自動的に開き、認証プロセスを完了して Intlayer サービスを利用するために必要な認証情報（Client ID と Client Secret）を受け取ります。
+Intlayer CLI の `login` コマンドは Intlayer Studio に対して認証を行うためのコマンドです。このコマンドは既定のブラウザを自動的に開き、認証プロセスを完了して Intlayer サービスを利用するために必要な認証情報（Client ID と Client Secret）を受け取ります。
 
 ## 使用方法
 
@@ -53,7 +53,7 @@ intlayer login [options]
 
 ### `--cms-url <url>`
 
-認証のために接続する Intlayer CMS の URL を指定します。
+認証のために接続する Intlayer Studio の URL を指定します。
 
 - **型**: `string`
 - **既定値**: `intlayer.config.*` に設定された値、または `https://intlayer.org`
@@ -87,10 +87,10 @@ bun x intlayer login --cms-url https://intlayer.org
 
 ## 動作の仕組み
 
-1. **ローカルサーバーの起動**: このコマンドは CMS から認証情報を受け取るためにランダムなポートでローカル HTTP サーバーを起動します
-2. **ブラウザの起動**: コマンドは既定のブラウザで CMS のログイン URL を自動的に開きます
+1. **ローカルサーバーの起動**: このコマンドは Studio から認証情報を受け取るためにランダムなポートでローカル HTTP サーバーを起動します
+2. **ブラウザの起動**: コマンドは既定のブラウザで Studio のログイン URL を自動的に開きます
 3. **認証**: ブラウザで Intlayer アカウントを使用して認証を完了します
-4. **認証情報の受信**: ローカルサーバーが CMS から Client ID と Client Secret を受け取ります
+4. **認証情報の受信**: ローカルサーバーが Studio から Client ID と Client Secret を受け取ります
 5. **手順**: コマンドはプロジェクトで認証情報を設定するための手順を表示します
 
 ## 出力
@@ -143,7 +143,7 @@ Intlayer はこれを単にドキュメント化するのではなく、強制�
 - `clientSecret` はバンドラーがインラインする設定から **削除される** ため、使用するフレームワーク統合に関わらず、ブラウザバンドルに到達することはできません。サーバー側でのみ、ランタイムで環境から読み込まれます。
 - `clientId` は異なります: これは **公開** プロジェクトキーで、安全に配布でき、[`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/analytics.md#configuration) で短時間有効な取り込み専用トークンを取得するために使用されます。
 
-`clientId` をコメントアウトするだけで、環境変数がまだ定義されていても、すべての認証済み動作（リモート辞書フェッチ、CMS アクセス、analytics）を無効にするのに十分です。
+`clientId` をコメントアウトするだけで、環境変数がまだ定義されていても、すべての認証済み動作（リモート辞書フェッチ、Studio アクセス、analytics）を無効にするのに十分です。
 
 CI パイプラインの場合、`--ci` フラグ を使用することをお勧めします。これは認証情報を永続化する代わりに、単一実行の期間中のみ注入します。
 
@@ -153,7 +153,7 @@ CI パイプラインの場合、`--ci` フラグ を使用することをお勧
 
 ## 例
 
-### カスタム CMS URL を使用してログイン
+### カスタム Studio URL を使用してログイン
 
 ```bash packageManager="npm"
 npx intlayer login --cms-url https://custom-cms.example.com
@@ -217,7 +217,7 @@ bun x intlayer login --verbose
 
 接続の問題が発生した場合、次を確認してください：
 
-1. CMS の URL が正しいこと
+1. Studio の URL が正しいこと
 2. インターネット接続が正常に動作していること
 3. 接続をブロックするファイアウォールがないこと
 4. インターネット接続が正常に機能していることを確認する
@@ -246,4 +246,4 @@ bun x intlayer login --verbose
 
 - [CLI ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/index.md)
 - [Intlayer 設定](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)

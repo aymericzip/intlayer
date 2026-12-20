@@ -8,7 +8,7 @@ import {
   App_Auth_Demo_Path,
   App_Auth_SignIn_Path,
   App_Auth_SignUp_Path,
-  App_Dashboard,
+  Studio_Origin,
   LlmsTxt_Path,
 } from '@intlayer/design-system/routes';
 import type { DocMetadata } from '@intlayer/docs';
@@ -62,7 +62,7 @@ const toSearchResult = (doc: DocMetadata) => ({
 /**
  * Site-wide tools exposed to browser agents on every page of intlayer.org:
  * documentation discovery, navigation, locale switching and the hand-off to
- * the dashboard's authentication.
+ * Studio authentication.
  */
 export const useWebsiteWebMCPTools = (): AnyWebMCPTool[] => {
   const { locale, availableLocales, setLocale } = useLocale();
@@ -162,7 +162,7 @@ export const useWebsiteWebMCPTools = (): AnyWebMCPTool[] => {
   const getDocumentationPage: AnyWebMCPTool = {
     name: 'getIntlayerDocumentationPage',
     description:
-      "Fetch a single page of Intlayer's documentation, blog or FAQ as markdown. Accepts a page path such as `/doc/why`, `/doc/concept/cms` or `/blog/intlayer-with-react-i18next`, with or without a locale prefix or `.md` extension.",
+      "Fetch a single page of Intlayer's documentation, blog or FAQ as markdown. Accepts a page path such as `/doc/why`, `/doc/concept/studio` or `/blog/intlayer-with-react-i18next`, with or without a locale prefix or `.md` extension.",
     inputSchema: {
       type: 'object',
       properties: {
@@ -289,7 +289,7 @@ export const useWebsiteWebMCPTools = (): AnyWebMCPTool[] => {
   const sendUserToAuthentication: AnyWebMCPTool = {
     name: 'sendUserToAuthentication',
     description:
-      'Send the user to the Intlayer dashboard (app.intlayer.org) to sign in, create an account, or try a read-only demo. An already signed-in user is taken straight to the dashboard. Leaves intlayer.org.',
+      'Send the user to Intlayer Studio (studio.intlayer.org) to sign in, create an account, or try a read-only demo. An already signed-in user is taken straight to Studio. Leaves intlayer.org.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -301,27 +301,27 @@ export const useWebsiteWebMCPTools = (): AnyWebMCPTool[] => {
         redirectPath: {
           type: 'string',
           description:
-            'Dashboard path to land on once authenticated, such as `/projects` or `/dictionary`.',
+            'Studio path to land on once authenticated, such as `/projects` or `/dictionary`.',
         },
       },
       additionalProperties: false,
     },
     annotations: { readOnlyHint: false, openWorldHint: true },
     execute: ({ mode = 'login', redirectPath }: OpenAuthenticationInput) => {
-      const dashboardUrl = new URL(App_Dashboard);
+      const studioUrl = new URL(Studio_Origin);
       const redirectTarget = redirectPath
-        ? new URL(redirectPath, dashboardUrl)
+        ? new URL(redirectPath, studioUrl)
         : undefined;
 
-      if (redirectTarget && redirectTarget.origin !== dashboardUrl.origin) {
-        return 'redirectPath must be a path on the Intlayer dashboard.';
+      if (redirectTarget && redirectTarget.origin !== studioUrl.origin) {
+        return 'redirectPath must be a path on Intlayer Studio.';
       }
 
       const destination = new URL(
         isAuthenticated
           ? (redirectTarget?.pathname ?? '/')
           : AUTHENTICATION_PATHS[mode],
-        dashboardUrl
+        studioUrl
       );
 
       if (!isAuthenticated && redirectTarget) {

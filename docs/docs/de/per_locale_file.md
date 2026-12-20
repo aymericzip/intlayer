@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-08
+updatedAt: 2026-12-20
 priority: 8
 title: "Inhaltsdeklarationsdateien pro Locale"
 description: Entdecken Sie, wie Inhalte pro Gebietsschema in Intlayer deklariert werden. Folgen Sie der Dokumentation, um die verschiedenen Formate und Anwendungsfälle zu verstehen.
@@ -40,9 +40,9 @@ Diese Flexibilität ermöglicht:
 Dieses Format ist ideal für:
 
 - Schnelle Iteration im Code.
-- Nahtlose Integration mit dem CMS.
+- Nahtlose Integration mit Studio.
 
-Dies ist der empfohlene Ansatz für die meisten Anwendungsfälle. Es zentralisiert die Übersetzungen, was die Iteration und Integration mit dem CMS erleichtert.
+Dies ist der empfohlene Ansatz für die meisten Anwendungsfälle. Es zentralisiert die Übersetzungen, was die Iteration und Integration mit Studio erleichtert.
 
 ```tsx fileName="hello-world.content.ts" contentDeclarationFormat={["typescript", "esm"]}
 import { t, type Dictionary } from "intlayer";
@@ -185,7 +185,7 @@ Sie können beide Deklarationsansätze für denselben Content-Schlüssel kombini
 Diese Konfiguration ist besonders nützlich, wenn:
 
 - Sie die anfängliche Inhaltsstruktur im Code definieren möchten.
-- Sie planen, Übersetzungen später mithilfe eines CMS oder automatisierter Tools zu erweitern oder zu vervollständigen.
+- Sie planen, Übersetzungen später mithilfe eines Studio oder automatisierter Tools zu erweitern oder zu vervollständigen.
 
 ```bash codeFormat="typescript"
 .

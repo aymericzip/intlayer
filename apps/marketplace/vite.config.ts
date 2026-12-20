@@ -228,7 +228,7 @@ export default defineConfig(({ mode }) => {
     'frame-ancestors': [
       "'self'",
       'intlayer.org',
-      'app.intlayer.org',
+      'studio.intlayer.org',
       'localhost:*',
     ],
     'manifest-src': ["'self'"],

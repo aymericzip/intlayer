@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-10-09
+updatedAt: 2026-12-20
 priority: 8
 title: i18n Bundelgrootte & Prestatie-optimalisatie
 description: Verklein de bundelgrootte van uw applicatie door internationalisatie (i18n) content te optimaliseren. Leer hoe u tree shaking en lazy loading kunt inzetten voor woordenboeken met Intlayer.
@@ -61,7 +61,7 @@ Een i18n-oplossing voegt op vijf manieren gewicht toe aan je bundle. Intlayer pa
 
 4. **Ongebruikte en breedsprakige inhoud.** Op Vite en Next.js [verwijdert](#purging-verwijderen-van-ongebruikte-velden) Intlayer de woordenboekvelden die je code nooit leest en [verkleint](#minificatie-veld-sleutel-hernoemen) het de resterende sleutels.
 
-5. **Dubbele inhoud.** Woordenboeken die dezelfde sleutel delen – of ze nu afkomstig zijn uit meerdere `.content`-bestanden of uit lokale en externe ([CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/nl/intlayer_CMS.md)) bronnen – worden samengevoegd tot één enkel woordenboek.
+5. **Dubbele inhoud.** Woordenboeken die dezelfde sleutel delen – of ze nu afkomstig zijn uit meerdere `.content`-bestanden of uit lokale en externe ([Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md)) bronnen – worden samengevoegd tot één enkel woordenboek.
 
 ## Hoe het werkt
 
@@ -524,9 +524,9 @@ const content = useDictionaryAsync({
 });
 ```
 
-> Zie CMS documentatie voor meer details: [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/nl/intlayer_CMS.md)
+> Zie Studio documentatie voor meer details: [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md)
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/nl/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md)
 
 > In de fetch modus worden purge en minificatie niet toegepast omdat de JSON wordt geserveerd vanuit een externe API die de originele veldnamen gebruikt.
 

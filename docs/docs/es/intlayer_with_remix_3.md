@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-09
-updatedAt: 2026-12-12
+updatedAt: 2026-12-20
 priority: 9
 title: "Remix 3 i18n - Guía completa para traducir tu aplicación"
 description: "Configura Intlayer en Remix 3: detección de la locale en el middleware del router, handlers y vistas traducidos, y URL localizadas."
@@ -79,10 +79,10 @@ Intlayer ubica las declaraciones de contenido (`.content.ts`) junto a la lógica
 </Accordion>
 <Accordion header="Editor visual e integración con CMS">
 
-Más allá de los flujos de trabajo basados en código, Intlayer ofrece un [Editor Visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_visual_editor.md) autohospedado y un [CMS Remoto](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_CMS.md), permitiendo a editores y traductores actualizar el contenido sin tener que volver a desplegar la aplicación.
+Más allá de los flujos de trabajo basados en código, Intlayer ofrece un [Editor Visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_visual_editor.md) autohospedado y un [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md), permitiendo a editores y traductores actualizar el contenido sin tener que volver a desplegar la aplicación.
 
 - [Editor Visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_visual_editor.md)
-- [CMS Remoto](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_CMS.md)
+- [CMS Remoto](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>

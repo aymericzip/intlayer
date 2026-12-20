@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-11-03
+updatedAt: 2026-12-20
 priority: 5
 title: "intlayer standalone: באנדל עצמאי של Intlayer לכל דף"
 description: "בנה באנדל JavaScript יחיד של Intlayer והחבילות הדרושות לך, כדי להשתמש בו בדפים ללא מנהל חבילות או באנדלר."
@@ -12,7 +12,7 @@ keywords:
   - CLI
   - Intlayer
   - Editor
-  - CMS
+  - Studio
 slugs:
   - doc
   - concept

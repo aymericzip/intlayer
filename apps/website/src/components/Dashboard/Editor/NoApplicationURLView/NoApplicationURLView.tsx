@@ -1,5 +1,5 @@
 import { H3 } from '@intlayer/design-system/headers';
-import { Website_Doc_IntlayerCMS_Path } from '@intlayer/design-system/routes';
+import { Website_Doc_IntlayerStudio_Path } from '@intlayer/design-system/routes';
 import type { FC } from 'react';
 import { useIntlayer } from 'react-intlayer';
 import { Link } from '~/components/Link/Link';
@@ -15,7 +15,7 @@ export const NoApplicationURLView: FC = () => {
       <p className="block text-muted-foreground">{description}</p>
       <Link
         label={documentationLink.label.value}
-        to={`${Website_Doc_IntlayerCMS_Path}#configuration`}
+        to={`${Website_Doc_IntlayerStudio_Path}#configuration`}
         color="text"
         className="ms-auto"
         variant="button"

@@ -1,13 +1,13 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
-title: Synchronizacja na żywo | Odzwierciedlaj zmiany treści CMS w czasie rzeczywistym
-description: Pozwól swojej aplikacji odzwierciedlać zmiany treści w Intlayer CMS w czasie działania, bez konieczności przebudowy czy ponownego wdrożenia.
+title: Synchronizacja na żywo | Odzwierciedlaj zmiany treści Studio w czasie rzeczywistym
+description: Pozwól swojej aplikacji odzwierciedlać zmiany treści w Intlayer Studio w czasie działania, bez konieczności przebudowy czy ponownego wdrożenia.
 keywords:
   - Synchronizacja na żywo
   - Live Sync
-  - CMS
+  - Studio
   - Edytor Wizualny
   - Internacjonalizacja
   - Dokumentacja
@@ -38,9 +38,9 @@ author: aymericzip
 
 # Synchronizacja na żywo
 
-Live Sync stosuje zmiany z [CMS Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_CMS.md) w działającej aplikacji, bez rebuildu i ponownego deployu. Otwarte strony aktualizują się bez przeładowania, a Twój serwer renderuje nową treść.
+Live Sync stosuje zmiany z [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md) w działającej aplikacji, bez rebuildu i ponownego deployu. Otwarte strony aktualizują się bez przeładowania, a Twój serwer renderuje nową treść.
 
-Aplikacja zachowuje treść swojego builda. `intlayer live` działa obok niej, trzyma zmiany z CMS w pamięci i serwuje tylko słowniki, które zmieniły się od builda. Nigdy nie zapisuje do `.intlayer`, więc działa w kontenerach tylko do odczytu.
+Aplikacja zachowuje treść swojego builda. `intlayer live` działa obok niej, trzyma zmiany z Studio w pamięci i serwuje tylko słowniki, które zmieniły się od builda. Nigdy nie zapisuje do `.intlayer`, więc działa w kontenerach tylko do odczytu.
 
 ## Spis treści
 
@@ -56,7 +56,7 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   auth: {
-    // Klucz dostępu Twojego projektu, do odbierania zmian z CMS
+    // Klucz dostępu Twojego projektu, do odbierania zmian z Studio
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
@@ -160,9 +160,9 @@ liveSync: {
 `intlayer live` zatrzymuje się przy starcie, gdy lokalny `liveSync.url` nie wskazuje portu, na którym nasłuchuje, na przykład `http://localhost:4000` z `intlayer live 3000:4143`. Za reverse proxy, gdzie publiczny URL ma inny port, ustaw `liveSync.port` na port, na którym nasłuchuje `intlayer live`.
 
 </Step>
-<Step number={3} title="Edytuj słownik w CMS">
+<Step number={3} title="Edytuj słownik w Studio">
 
-Otwórz aplikację i zapisz zmianę w CMS: komponenty wyświetlające ten słownik zaktualizują się w ciągu kilku sekund.
+Otwórz aplikację i zapisz zmianę w Studio: komponenty wyświetlające ten słownik zaktualizują się w ciągu kilku sekund.
 
 </Step>
 </Steps>
@@ -170,7 +170,7 @@ Otwórz aplikację i zapisz zmianę w CMS: komponenty wyświetlające ten słown
 ## Jak aktualizuje się treść
 
 ```
-Intlayer CMS ──▶ intlayer live (in memory)
+Intlayer Studio ──▶ intlayer live (in memory)
                    ├── /_intlayer/events ──▶ browsers
                    └── /_intlayer/state ───▶ your server, React Native
 ```
@@ -189,7 +189,7 @@ Każdy framework renderuje zmianę w następujący sposób:
 | Strony Astro, loadery, trasy API (`getIntlayer`)          | Czyta nową treść.                                                                     | Islands podążają za swoim frameworkiem powyżej.                    |
 | React Native                                              | Brak.                                                                                 | Pokazuje nową treść.                                               |
 
-[Feature flagi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/feature_flags.md) korzystają z tego samego połączenia. Bez Live Sync `intlayer build` dołącza wartości flag i eksperymenty z CMS, gdy skonfigurowany jest klucz dostępu.
+[Feature flagi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/feature_flags.md) korzystają z tego samego połączenia. Bez Live Sync `intlayer build` dołącza wartości flag i eksperymenty z Studio, gdy skonfigurowany jest klucz dostępu.
 
 ## Wdrażanie Live Sync
 
@@ -206,7 +206,7 @@ W trybie proxy Twoja aplikacja i trasy live dzielą publiczny port (`3000` powy�
 </Step>
 <Step number={3} title="Pozwól mu połączyć się z backendem Intlayer">
 
-`intlayer live` utrzymuje otwarte połączenie HTTPS z `cms.backendURL` (domyślnie `https://back.intlayer.org`), aby odbierać zmiany z CMS. Zezwól na to połączenie wychodzące.
+`intlayer live` utrzymuje otwarte połączenie HTTPS z `cms.backendURL` (domyślnie `https://back.intlayer.org`), aby odbierać zmiany z Studio. Zezwól na to połączenie wychodzące.
 
 </Step>
 </Steps>
@@ -216,7 +216,7 @@ W trybie proxy Twoja aplikacja i trasy live dzielą publiczny port (`3000` powy�
 - Strona Next.js renderowana w czasie builda (statyczna) zachowuje w Server Components treść swojego builda: uczyń ją dynamiczną, aby pokazywać zmiany. Komponenty klienckie aktualizują się na każdej stronie.
 - `liveSync.url` na innym origin niż Twoja witryna musi być dozwolony w `connect-src` Twojej polityki bezpieczeństwa (CSP).
 - Jeśli `intlayer live` jest niedostępny, otwarte strony zachowują ostatnio otrzymaną treść i łączą się ponownie same.
-- Trasy `/_intlayer` są publiczne i tylko do odczytu. Treść i flagi zmieniają się wyłącznie w CMS, z konta lub klucza dostępu z prawem zapisu. `clientSecret` nigdy nie trafia do przeglądarki.
+- Trasy `/_intlayer` są publiczne i tylko do odczytu. Treść i flagi zmieniają się wyłącznie w Studio, z konta lub klucza dostępu z prawem zapisu. `clientSecret` nigdy nie trafia do przeglądarki.
 - Odwiedzający mogą odczytać każdą serwowaną flagę i każdy serwowany słownik. Nigdy nie umieszczaj w nich sekretów, a uprawnienia sprawdzaj na swoim serwerze, nie za pomocą flagi.
 
 ## FAQ
@@ -225,7 +225,7 @@ W trybie proxy Twoja aplikacja i trasy live dzielą publiczny port (`3000` powy�
 
 <Question title="Czy intlayer live zapisuje do folderu .intlayer?">
 
-Nie. Czyta `.intlayer` przy starcie i trzyma zmiany z CMS w pamięci. Twój kontener może zamontować go tylko do odczytu.
+Nie. Czyta `.intlayer` przy starcie i trzyma zmiany z Studio w pamięci. Twój kontener może zamontować go tylko do odczytu.
 
 </Question>
 <Question title="Czy Live Sync spowalnia moje strony?">
@@ -235,7 +235,7 @@ Nie. Komponenty nigdy nie czekają na Live Sync: dopóki zmieniony słownik się
 </Question>
 <Question title="Czy potrzebuję importMode: 'fetch'?">
 
-Nie. Każdy tryb importu podąża za zmianami z CMS.
+Nie. Każdy tryb importu podąża za zmianami z Studio.
 
 </Question>
 
@@ -243,7 +243,7 @@ Nie. Każdy tryb importu podąża za zmianami z CMS.
 
 ## Przydatne linki
 
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md)
 - [Edytor Wizualny Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_visual_editor.md)
 - [Dokumentacja konfiguracji](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/configuration.md)
 - [Przewodnik po samodzielnym hostowaniu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/self_hosting.md)

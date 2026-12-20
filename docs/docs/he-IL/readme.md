@@ -17,7 +17,7 @@
   <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/content_file.md" rel="">תיעוד</a> •
   <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_nextjs_16.md" rel="">Next.js</a> •
   <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_vite+react.md" rel="">React + Vite</a> •
-  <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md" rel="">CMS</a> •
+  <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md" rel="">Studio</a> •
   <a href="https://discord.gg/7uxamYVeCk" rel="noopener noreferrer nofollow">דיסקורד</a>
 </p>
 <p align="center" style="margin-top:15px;">
@@ -59,7 +59,7 @@ Intlayer הוא **פתרון i18n מודרני** עבור יישומי ווב ו
 | <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/file_tree.png?raw=true" alt="Feature" width="700">                           | **בסיס קוד מאורגן ומסודר**<br><br>שמרו על בסיס קוד מאורגן יותר: רכיב 1 = מילון 1 באותה התיקייה. תרגומים קרובים לרכיבים המתאימים להם משפרים את התחזוקתיות והבהירות.<br><br> - [כיצד Intlayer עובד](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/how_works_intlayer.md)                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/url_routing.png?raw=true" alt="Feature" width="700">                         | **ניתוב משופר (Enhanced Routing)**<br><br>תמיכה מלאה בניתוב אפליקציה, תוך הסתגלות חלקה למבני יישומים מורכבים עבור Next.js, React, Vite, Vue.js ועוד.<br><br> - [גלו את השילוב עם Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_nextjs_16.md)                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/markdown.png?raw=true" alt="Feature" width="700">                            | **תמיכה ב-Markdown**<br><br>ייבאו ופענחו קובצי שפה ו-Markdown מרוחק עבור תוכן רב-לשוני כגון מדיניות פרטיות, תיעוד ועוד. פענחו והפכו מטא-נתונים של Markdown לנגישים בקוד שלכם.<br><br> - [קובצי תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/file.md)                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/visual_editor.webp?raw=true" alt="Feature" width="700">                      | **עורך ויזואלי ו-CMS חינמיים**<br><br>עורך ויזואלי ו-CMS חינמיים זמינים לכותבי תוכן, מה שמייתר את הצורך בפלטפורמת לוקליזציה חיצונית. שמרו על התוכן שלכם מסונכרן באמצעות Git, או הוציאו אותו באופן מלא או חלקי לניהול ב-CMS.<br><br> - [עורך Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)<br> - [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md)                                                                                                                                                                                                                                                                                                       |
+| <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/visual_editor.webp?raw=true" alt="Feature" width="700">                      | **עורך ויזואלי ו-CMS חינמיים**<br><br>עורך ויזואלי ו-CMS חינמיים זמינים לכותבי תוכן, מה שמייתר את הצורך בפלטפורמת לוקליזציה חיצונית. שמרו על התוכן שלכם מסונכרן באמצעות Git, או הוציאו אותו באופן מלא או חלקי לניהול ב-CMS.<br><br> - [עורך Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)<br> - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)                                                                                                                                                                                                                                                                                                 |
 | <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/bundle.webp?raw=true" alt="Feature" width="700">                             | **תוכן תומך Tree-shaking**<br><br>תוכן תומך Tree-shaking מקטין את גודל ה-bundle הסופי. טוען תוכן לפי רכיב, ומחריג כל תוכן שאינו בשימוש מה-bundle שלכם. תומך בטעינה עצלה (lazy loading) כדי לשפר את יעילות טעינת האפליקציה.<br><br> - [אופטימיזציית build של האפליקציה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/how_works_intlayer.md#app-build-optimization)                                                                                                                                                                                                                                                                                                                                                                          |
 | <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/static_rendering.webp?raw=true" alt="Feature" width="700">                   | **רינדור סטטי (Static Rendering)**<br><br>אינו חוסם רינדור סטטי כלל.<br><br> - [שילוב עם Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_with_nextjs_16.md)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/AI_translation.png?raw=true" alt="Feature" width="700">                      | **תרגום מבוסס בינה מלאכותית (AI)**<br><br>הפכו את האתר שלכם לזמין ב-231 שפות בלחיצה אחת בלבד באמצעות כלי התרגום המתקדמים מבוססי ה-AI של Intlayer, תוך שימוש בספק ה-AI או מפתח ה-API שלכם.<br><br> - [אינטגרציית CI/CD](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/CI_CD.md)<br> - [Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/index.md)<br> - [מילוי אוטומטי (Auto fill)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/autoFill.md)                                                                                                                                                                                                                                          |
@@ -157,6 +157,18 @@ const HomePage = () => {
 </ul>
 </details>
 
+<details open>
+<summary style="font-size:16px; font-weight:bold;">🧩 המוצרים של Intlayer</summary>
+<ul>
+  <li><a href="https://intlayer.org/he-IL/tms" rel=''>TMS</a></li>
+  <li><a href="https://intlayer.org/he-IL/ab-testing" rel=''>בדיקת A/B</a></li>
+  <li><a href="https://intlayer.org/he-IL/database" rel=''>מסד נתונים</a></li>
+  <li><a href="https://intlayer.org/he-IL" rel=''>ספריית i18n</a></li>
+  <li><a href="https://intlayer.org/he-IL/translate" rel=''>CLI</a></li>
+  <li><a href="https://intlayer.org/he-IL/markdown" rel=''>Markdown</a></li>
+</ul>
+</details>
+
 <details>
 <summary style="font-size:16px; font-weight:bold;">⚙️ קונספט</summary>
 <ul>
@@ -166,7 +178,7 @@ const HomePage = () => {
   <li><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/compiler.md" rel=''>קומפיילר</a></li>
 
   <li><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md" rel=''>עורך Intlayer</a></li>
-  <li><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md" rel=''>Intlayer CMS</a></li>
+  <li><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md" rel=''>Intlayer Studio</a></li>
   <li><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/content_file.md" rel=''>מילון</a>
     <ul>
       <li><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/per_locale_file.md" rel=''>קובץ הצהרת תוכן לפי שפה</a></li>
@@ -258,7 +270,7 @@ const HomePage = () => {
 
 ## מערכת ניהול תוכן רב-לשונית
 
-יותר מסתם ספריית i18n, Intlayer הוא **מערכת ניהול תוכן רב-לשונית (CMS)** שלמה. מערכת CMS מלאה זמינה בחינם ב-[app.intlayer.org](https://app.intlayer.org).
+נהלו תרגומים ומסדי נתונים ועקבו אחר נתוני השימוש בפרויקטים שלכם ב־[Intlayer Studio](https://studio.intlayer.org).
 
 Intlayer מחבר בין **מפתחים**, **אנשי תוכן ושיווק** ו**סוכני AI** בתהליך עבודה אחד ליצירה ותחזוקה של אתרים רב-לשוניים ללא מאמץ. Intlayer מחליף את ה-stack הבא בפתרון יחיד:
 
@@ -266,7 +278,7 @@ Intlayer מחבר בין **מפתחים**, **אנשי תוכן ושיווק** ו
 - מערכות ניהול תרגום (TMS - Translation Management Systems) (כגון Crowdin, Phrase, Lokalise)
 - מערכות ניהול תוכן Headless (כגון Contentful, Strapi, Sanity)
 
-![תצוגה מקדימה של ה-CMS](https://github.com/aymericzip/intlayer/blob/main/docs/assets/CMS.webp?raw=true)
+![תצוגה מקדימה של ה-CMS](https://github.com/aymericzip/intlayer/blob/main/docs/assets/Studio.webp?raw=true)
 
 ## 🌐 Readme בשפות אחרות
 

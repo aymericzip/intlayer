@@ -17,7 +17,7 @@
   <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md" rel="">Docs</a> •
   <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_with_nextjs_16.md" rel="">Next.js</a> •
   <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_with_vite+react.md" rel="">React + Vite</a> •
-  <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_CMS.md" rel="">CMS</a> •
+  <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md" rel="">Studio</a> •
   <a href="https://discord.gg/7uxamYVeCk" rel="noopener noreferrer nofollow">Discord</a>
 </p>
 <p align="center" style="margin-top:15px;">
@@ -59,7 +59,7 @@ Intlayer 是面向 Web 和移动应用程序的**现代国际化解决方案**�
 | <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/file_tree.png?raw=true" alt="Feature" width="700">                           | **有序的代码库**<br><br>保持代码库更有条理：1 个组件 = 同一文件夹中的 1 个词典。翻译内容靠近各自的组件，提高可维护性和清晰度。<br><br> - [Intlayer 如何工作](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/how_works_intlayer.md)                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/url_routing.png?raw=true" alt="Feature" width="700">                         | **增强的路由功能**<br><br>全面支持应用路由，能够无缝适应复杂的应用结构，适用于 Next.js、React、Vite、Vue.js 等框架。<br><br> - [探索 Next.js 集成](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_with_nextjs_16.md)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/markdown.png?raw=true" alt="Feature" width="700">                            | **Markdown 支持**<br><br>导入并解析本地文件和远程 Markdown，用于多语言内容，如隐私政策、文档等。解析并使 Markdown 元数据在代码中可访问。<br><br> - [内容文件](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/file.md)                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/visual_editor.webp?raw=true" alt="Feature" width="700">                      | **免费可视化编辑器和 CMS**<br><br>为内容创作者提供免费的可视化编辑器和 CMS，免去了使用本地化平台的需求。通过 Git 保持内容同步，或使用 CMS 完全或部分外部化内容。<br><br> - [Intlayer 编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md) <br> - [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_CMS.md)                                                                                                                                                                                                                                                                                                                                    |
+| <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/visual_editor.webp?raw=true" alt="Feature" width="700">                      | **免费可视化编辑器和 CMS**<br><br>为内容创作者提供免费的可视化编辑器和 CMS，免去了使用本地化平台的需求。通过 Git 保持内容同步，或使用 CMS 完全或部分外部化内容。<br><br> - [Intlayer 编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md) <br> - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)                                                                                                                                                                                                                                                                                                                              |
 | <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/bundle.webp?raw=true" alt="Feature" width="700">                             | **可摇树内容**<br><br>可摇树内容，减少最终包的大小。按组件加载内容，排除包中未使用的内容。支持延迟加载以提高应用程序加载效率。<br><br> - [应用构建优化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/how_works_intlayer.md#app-build-optimization)                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/static_rendering.webp?raw=true" alt="Feature" width="700">                   | **静态渲染**<br><br>不阻塞静态渲染。<br><br> - [Next.js 集成](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_with_nextjs_16.md)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/AI_translation.png?raw=true" alt="Feature" width="700">                      | **AI 驱动的翻译**<br><br>使用 Intlayer 先进的 AI 驱动翻译工具，结合您自己的 AI 提供商 / API 密钥，只需一键即可将您的网站转换为 231 种语言。<br><br> - [CI/CD 集成](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/CI_CD.md) <br> - [Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/index.md) <br> - [自动填充](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/autoFill.md)                                                                                                                                                                                                                                                                                     |
@@ -156,6 +156,18 @@ const HomePage = () => {
 </ul>
 </details>
 
+<details open>
+<summary style="font-size:16px; font-weight:bold;">🧩 Intlayer 产品</summary>
+<ul>
+  <li><a href="https://intlayer.org/zh/tms" rel=''>TMS</a></li>
+  <li><a href="https://intlayer.org/zh/ab-testing" rel=''>A/B 测试</a></li>
+  <li><a href="https://intlayer.org/zh/database" rel=''>数据库</a></li>
+  <li><a href="https://intlayer.org/zh" rel=''>i18n 库</a></li>
+  <li><a href="https://intlayer.org/zh/translate" rel=''>CLI</a></li>
+  <li><a href="https://intlayer.org/zh/markdown" rel=''>Markdown</a></li>
+</ul>
+</details>
+
 <details>
 <summary style="font-size:16px; font-weight:bold;">⚙️ 概念</summary>
 <ul>
@@ -165,7 +177,7 @@ const HomePage = () => {
   <li><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/compiler.md" rel=''>编译器</a></li>
 
   <li><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md" rel=''>Intlayer 编辑器</a></li>
-  <li><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_CMS.md" rel=''>Intlayer CMS</a></li>
+  <li><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md" rel=''>Intlayer Studio</a></li>
   <li><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/dictionary/content_file.md" rel=''>词典</a>
     <ul>
       <li><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/per_locale_file.md" rel=''>按语言区分的内容声明文件</a></li>
@@ -258,7 +270,7 @@ const HomePage = () => {
 
 ## 多语言内容管理系统
 
-不仅是一个 i18n 库，Intlayer 还是一个完整的 **多语言内容管理系统**。您可以在 [app.intlayer.cn](https://app.intlayer.cn) 免费使用完整的 CMS。
+在 [Intlayer Studio](https://studio.intlayer.org) 中管理翻译和数据库，查看项目分析数据。
 
 Intlayer 将 **开发人员**、**文案撰写人员** 和 **AI 代理** 连接在同一个工作流中，以轻松创建和维护多语言网站。Intlayer 在单个解决方案中替代了以下技术栈：
 
@@ -266,7 +278,7 @@ Intlayer 将 **开发人员**、**文案撰写人员** 和 **AI 代理** 连接�
 - TMS（翻译管理系统）（例如 Crowdin、Phrase、Lokalise）
 - 无头 CMS（例如 Contentful、Strapi、Sanity）
 
-![CMS Preview](https://github.com/aymericzip/intlayer/blob/main/docs/assets/CMS.webp?raw=true)
+![Studio Preview](https://github.com/aymericzip/intlayer/blob/main/docs/assets/Studio.webp?raw=true)
 
 ## 🌐 其他语言的 Readme
 

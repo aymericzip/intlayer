@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-13
-updatedAt: 2026-10-08
+updatedAt: 2026-12-20
 priority: 4
 title: "تقليل استهلاك رموز Claude Code عند الترجمة"
 description: "لماذا تستهلك الترجمة باستخدام Claude Code رموزًا كثيرة، وما الذي يفعله Intlayer بدلًا من ذلك، وكيف تعيد استخدام اشتراك Claude للترجمة."
@@ -139,15 +139,15 @@ CLAUDE_CODE_OAUTH_TOKEN=... claude -p "Run npx intlayer extract on src/component
 
 تقتصر هذه الجلسة على ذلك الموجه ومخرجات الأمر فقط، دون حمل سجل محادثتك السابق. يعمل نفس الرمز في [Claude Code GitHub Action](https://github.com/anthropics/claude-code-action) لتشغيل `intlayer fill` عند كل طلب سحب (Pull Request).
 
-> الرمز الصادر عن `claude setup-token` يوثق Claude Code فقط. ولا يمكن استخدامه كمفتاح Anthropic API في `ai.apiKey`. بالنسبة للترجمة نفسها، يستخدم `intlayer fill` [حساب Intlayer](https://app.intlayer.org) الخاص بك (الخطة المجانية مشمولة) أو مفتاح المزود الخاص بك المكوّن في [`ai`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md#ai-configuration).
+> الرمز الصادر عن `claude setup-token` يوثق Claude Code فقط. ولا يمكن استخدامه كمفتاح Anthropic API في `ai.apiKey`. بالنسبة للترجمة نفسها، يستخدم `intlayer fill` [حساب Intlayer](https://studio.intlayer.org) الخاص بك (الخطة المجانية مشمولة) أو مفتاح المزود الخاص بك المكوّن في [`ai`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md#ai-configuration).
 
 ## الملخص
 
 | المهمة                | المسؤول عنها             | الرموز (Tokens) في سياق الوكيل |
 | --------------------- | ------------------------ | ------------------------------ |
 | تحديد ما ينبغي تعريبه | Claude Code              | منخفض                          |
-| استخراج النصوص        | `intlayer extract`       | لا شيء                         |
-| ترجمة المحتوى         | `intlayer fill`          | لا شيء                         |
-| ترجمة التوثيق         | `intlayer doc translate` | لا شيء                         |
-| تحديث التوثيق         | `intlayer doc review`    | لا شيء                         |
-| تشغيل الأوامر         | Headless Claude Code     | الموجه + مخرجات الأمر          |
+| استخراج النصوص        | `intlayer extract`       | لا شيء                          |
+| ترجمة المحتوى         | `intlayer fill`          | لا شيء                          |
+| ترجمة التوثيق         | `intlayer doc translate` | لا شيء                          |
+| تحديث التوثيق         | `intlayer doc review`    | لا شيء                          |
+| تشغيل الأوامر          | Headless Claude Code     | الموجه + مخرجات الأمر           |

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-25
-updatedAt: 2026-11-25
+updatedAt: 2026-12-20
 priority: 8
 title: "Xác thực từ điển bằng schema (Zod)"
 description: "Khai báo schema Zod trong intlayer.config.ts và gắn chúng vào từ điển để xác thực mọi locale khi build và định kiểu nội dung ngay trong editor."
@@ -33,7 +33,7 @@ Sau đó Intlayer sẽ:
 - **Xác thực** từ điển cho mọi locale khi build các từ điển, và báo cáo từng lỗi kèm locale và đường dẫn trường.
 - **Định kiểu** nội dung từ điển trong editor của bạn, để một trường bị thiếu hoặc sai kiểu được phát hiện trước khi build.
 
-Schema hữu ích khi nhiều từ điển phải dùng chung một cấu trúc (metadata SEO, thẻ sản phẩm, mục dạng CMS), hoặc khi nội dung phải tuân thủ những ràng buộc mà TypeScript không thể biểu diễn, chẳng hạn độ dài tối đa cho mỗi bản dịch.
+Schema hữu ích khi nhiều từ điển phải dùng chung một cấu trúc (metadata SEO, thẻ sản phẩm, mục dạng Studio), hoặc khi nội dung phải tuân thủ những ràng buộc mà TypeScript không thể biểu diễn, chẳng hạn độ dài tối đa cho mỗi bản dịch.
 
 <AccordionGroup>
 <Accordion header="Metadata Markdown">
@@ -208,7 +208,7 @@ Với mỗi locale được liệt kê trong `internationalization.locales`, Int
 
 - **Bản dịch bị thiếu**: với `strictMode` mặc định, bản dịch bị thiếu sẽ dùng locale mặc định thay thế trước khi xác thực. Với `strictMode: "strict"`, bản dịch bị thiếu khiến trường bắt buộc bị lỗi.
 - **Các node nội dung khác**: `enu()`, `plural()`, `cond()`, `gender()`, `select()` và `insert()` được phân giải thành hàm, còn `md()` hoặc `html()` thành node. Hãy khai báo các trường này bằng `z.any()`, và giữ ràng buộc trên các trường được phân giải thành giá trị thường.
-- **Không được xác thực**: nội dung được cung cấp bởi một hàm hoặc một Promise ([function fetching](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/function_fetching.md)), và các từ điển được lấy từ [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_CMS.md).
+- **Không được xác thực**: nội dung được cung cấp bởi một hàm hoặc một Promise ([function fetching](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/dictionary/function_fetching.md)), và các từ điển được lấy từ [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md).
 
 ## Dùng thư viện xác thực khác
 

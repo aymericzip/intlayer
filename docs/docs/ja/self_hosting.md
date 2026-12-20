@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-30
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Docker で Intlayer をセルフホストする"
 description: "デスクトップアプリ、オールインワンの Docker コンテナ、Docker Compose スタックとして、クラウドアカウントなしで自前のインフラ上で Intlayer を運用します。"
@@ -10,7 +10,7 @@ keywords:
   - Docker Compose
   - デスクトップアプリ
   - Intlayer
-  - CMS
+  - Studio
   - インストール
   - インフラストラクチャ
 slugs:
@@ -51,7 +51,7 @@ Intlayer は独自のインフラストラクチャ上で実行でき、Intlayer
 <Tabs group="mode">
 <Tab label="デスクトップアプリ" value="desktop">
 
-Tauri で構築されたネイティブアプリケーションとしての Intlayer ダッシュボード。Intlayer Cloud (`https://app.intlayer.org`) にログインするため、ホスティングは不要です。ブラウザのタブではなくローカルクライアントを使用したい場合に最適な選択肢です。
+Tauri で構築されたネイティブアプリケーションとしての Intlayer Studio。Intlayer Cloud (`https://studio.intlayer.org`) にログインするため、ホスティングは不要です。ブラウザのタブではなくローカルクライアントを使用したい場合に最適な選択肢です。
 
 ### インストール
 
@@ -110,7 +110,7 @@ npx intlayer init infra --mode desktop
 
 | サービス    | ホストポート        | 用途                                                             |
 | ----------- | ------------------- | ---------------------------------------------------------------- |
-| **app**     | `3000`              | ダッシュボード（CMS UI）                                         |
+| **app**     | `3000`              | ダッシュボード（Studio）                                         |
 | **backend** | `3100`              | REST API（`/health` エンドポイント）                             |
 | **mongo**   | 内部                | MongoDB 8、シングルノードレプリカセット `rs0`                    |
 | **redis**   | 内部                | ジョブキュー（BullMQ）およびキャッシング                         |
@@ -159,7 +159,7 @@ npx intlayer init infra --mode docker
 
 インストーラーは次の項目を尋ねます（Enter を押すと提案値を受け入れます。どの回答も後からファイルで変更できます）:
 
-- Intlayer を提供する**ドメイン**。空のままにすると `localhost` のままになります。`example.org` のようなドメインを指定すると、ダッシュボードに `https://cms.example.org`、API に `https://back.example.org` を提案し、`DOMAIN`、`APP_URL`、`BACKEND_URL` を書き込みます。その後の手順は [カスタムドメイン](#カスタムドメイン) を参照してください。
+- Intlayer を提供する**ドメイン**。空のままにすると `localhost` のままになります。`example.org` のようなドメインを指定すると、ダッシュボードに `https://studio.example.org`、API に `https://back.example.org` を提案し、`DOMAIN`、`APP_URL`、`BACKEND_URL` を書き込みます。その後の手順は [カスタムドメイン](#カスタムドメイン) を参照してください。
 - **メーラー**: Resend（API キー）または SMTP リレー（ホスト、ポート、認証情報）と送信元アドレス。この項目はスキップして後から手動で設定できます。
 - AI 機能用の任意の **OpenAI API キー**。
 
@@ -444,7 +444,7 @@ Compose の `app` サービスは追加で `INTLAYER_BACKEND_INTERNAL_URL=http:/
 
    ```sh fileName="intlayer.env"
    DOMAIN=example.org                          # cookie domain, parent of the hosts below
-   APP_URL=https://cms.example.org
+   APP_URL=https://studio.example.org
    BACKEND_URL=https://back.example.org
    ```
 
@@ -457,14 +457,14 @@ Compose の `app` サービスは追加で `INTLAYER_BACKEND_INTERNAL_URL=http:/
    # All-in-one
    docker build -f docker/selfhost/Dockerfile \
      --build-arg VITE_DOMAIN=example.org \
-     --build-arg VITE_SITE_URL=https://cms.example.org \
-     --build-arg VITE_IDE_URL=https://cms.example.org \
+     --build-arg VITE_SITE_URL=https://studio.example.org \
+     --build-arg VITE_IDE_URL=https://studio.example.org \
      --build-arg VITE_BACKEND_URL=https://back.example.org \
      -t intlayer/cms-all:custom \
      https://github.com/aymericzip/intlayer.git#main
    ```
 
-次に、TLS 対応のリバースプロキシをコンテナの前に配置します: `cms.example.org` → ポート `3000`、`back.example.org` → `3100`。セッション Cookie のスコープが `DOMAIN` に限定されるため、2つのホストはこのサフィックスを共有する必要があります。
+次に、TLS 対応のリバースプロキシをコンテナの前に配置します: `studio.example.org` → ポート `3000`、`back.example.org` → `3100`。セッション Cookie のスコープが `DOMAIN` に限定されるため、2つのホストはこのサフィックスを共有する必要があります。
 
 ### オプション（設定しない場合でも機能は正常にフォールバックします）
 
@@ -553,8 +553,8 @@ const config: IntlayerConfig = {
   },
   cms: {
     /**
-     * URL of the self-hosted CMS dashboard.
-     * Default: https://app.intlayer.org
+     * URL of the self-hosted Studio.
+     * Default: https://studio.intlayer.org
      */
     url: process.env.INTLAYER_CMS_URL, // e.g. http://localhost:3000
 
@@ -610,9 +610,9 @@ const { data: dictionaries } = await dictionaryEndpoint(cms).getDictionaries();
 
 ## 便利なリンク
 
-- [Intlayer CMS ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)
 - [設定リファレンス](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)
-- [CMS SDK: `@intlayer/api`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_CMS.md#programmatic-access-with-the-intlayerapi-sdk)
+- [Studio SDK: `@intlayer/api`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md#programmatic-access-with-the-intlayerapi-sdk)
 - [デスクトップアプリのリリース](https://github.com/aymericzip/intlayer/releases/latest)
 - Docker Hub: [`intlayer/cms-all`](https://hub.docker.com/r/intlayer/cms-all), [`intlayer/cms-frontend`](https://hub.docker.com/r/intlayer/cms-frontend), [`intlayer/cms-backend`](https://hub.docker.com/r/intlayer/cms-backend)、GHCR ミラー: `ghcr.io/aymericzip/intlayer/`
 - [`docker/selfhost/`](https://github.com/aymericzip/intlayer/tree/main/docker/selfhost): Dockerfile、`docker-compose.yml`、`.env.template`

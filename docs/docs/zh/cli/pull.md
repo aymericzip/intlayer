@@ -1,16 +1,16 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-10-08
+updatedAt: 2026-12-20
 priority: 5
-title: "intlayer pull：从 CMS 拉取字典"
-description: "将在 Intlayer 可视化编辑器或 CMS 中编辑的字典下载到项目中，把远程修改同步到代码里。"
+title: "intlayer pull：从 Studio 拉取字典"
+description: "将在 Intlayer 可视化编辑器或 Studio 中编辑的字典下载到项目中，把远程修改同步到代码里。"
 keywords:
   - 拉取
   - 词典
   - CLI
   - Intlayer
   - 编辑器
-  - CMS
+  - Studio
 slugs:
   - doc
   - concept

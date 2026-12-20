@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-07
+updatedAt: 2026-12-20
 priority: 8
 title: "Varian: uji A/B dan konten alternatif"
 description: "Deklarasikan alternatif konten bernama dengan varian Intlayer untuk uji A/B, banner musiman, feature flag, atau teks khusus pengguna."
@@ -10,7 +10,7 @@ keywords:
   - Feature Flag
   - Konten Dinamis
   - Record Dinamis
-  - CMS
+  - Studio
   - Intlayer
   - Internasionalisasi
 slugs:
@@ -43,7 +43,7 @@ Sebuah **varian** adalah sekumpulan file konten yang berbagi `key` kamus yang sa
 Nilai `variant` dapat berupa **dua bentuk**:
 
 - **String**: satu alternatif bernama (pengujian A/B, banner musiman, feature flag).
-- **Objek**: diskriminator terstruktur yang dialamatkan oleh sekumpulan field (record CMS, konten khusus pengguna, konten apa pun yang dikunci oleh ID buram). Seluruh objek adalah identitasnya: selektor harus memberikan objek yang **sama** untuk menyelesaikan entri.
+- **Objek**: diskriminator terstruktur yang dialamatkan oleh sekumpulan field (record Studio, konten khusus pengguna, konten apa pun yang dikunci oleh ID buram). Seluruh objek adalah identitasnya: selektor harus memberikan objek yang **sama** untuk menyelesaikan entri.
 
 > Bentuk objek menggantikan field `meta` sebelumnya. Di mana pun Anda dulu menulis `meta: { id, … }`, tulis `variant: { id, … }`, dan pilih dengan `{ variant: { id, … } }`.
 
@@ -281,7 +281,7 @@ const content = useIntlayer("hero-banner", {
 
 ## Varian objek (terstruktur)
 
-Varian objek mengalamatkan konten dengan sekumpulan pasangan key-value sewenang-wenang yang dideklarasikan di field `variant`, memungkinkan pemodelan record CMS, konten khusus pengguna, atau konten apa pun yang kuncinya berupa ID buram. **Seluruh objek** adalah identitasnya: selektor harus memberikan objek yang sama agar entri diselesaikan.
+Varian objek mengalamatkan konten dengan sekumpulan pasangan key-value sewenang-wenang yang dideklarasikan di field `variant`, memungkinkan pemodelan record Studio, konten khusus pengguna, atau konten apa pun yang kuncinya berupa ID buram. **Seluruh objek** adalah identitasnya: selektor harus memberikan objek yang sama agar entri diselesaikan.
 
 ```ts fileName="product.abc.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, type Dictionary } from "intlayer";
@@ -724,6 +724,6 @@ Lihat [optimasi bundle](https://github.com/aymericzip/intlayer/blob/main/docs/do
 - Banner musiman atau promosi
 - Pesan ber-feature flag
 - Kampanye pemasaran spesifik locale
-- Teks pemasaran per-produk yang dikelola di CMS
+- Teks pemasaran per-produk yang dikelola di Studio
 - Konten khusus pengguna atau akun
 - Konten apa pun yang dikunci oleh ID buram saat runtime

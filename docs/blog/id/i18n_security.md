@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-04
+updatedAt: 2026-12-20
 priority: 7
 title: "Keamanan i18n: manipulasi konten, XSS, dan risiko rantai pasok"
 description: "Siapa yang bisa mengubah teks situs Anda? Permukaan serangan, advisori, kecepatan patch, dan rantai pasok sepuluh library i18n, dibandingkan dengan pendekatan kompilasi Intlayer."
@@ -202,7 +202,7 @@ Fungsi [`file()`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/
 
 ### CMS dan live sync
 
-[CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_CMS.md) mengembalikan model jarak jauh, dengan dua jalur menuju produksi:
+[CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md) mengembalikan model jarak jauh, dengan dua jalur menuju produksi:
 
 - **Diambil saat build.** Jika build memiliki kredensial CMS, dictionary jarak jauh digabungkan dengan yang lokal. Perubahan mencapai pengguna pada deployment berikutnya tanpa commit.
 - **Diambil saat runtime.** Dengan `importMode: "fetch"` dan server live sync, perubahan mencapai pengguna tanpa build. Sajikan live sync melalui HTTPS dan perlakukan sebagai infrastruktur produksi.

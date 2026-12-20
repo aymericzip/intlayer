@@ -2,8 +2,8 @@
 createdAt: 2026-09-21
 updatedAt: 2026-09-27
 priority: 5
-title: "intlayer init infra: Self-Host the Intlayer CMS"
-description: "Install the Intlayer desktop app or self-host the Intlayer CMS with Docker, as an all-in-one container or a Docker Compose stack."
+title: "intlayer init infra: Self-Host Intlayer Studio"
+description: "Install the Intlayer desktop app or self-host Intlayer Studio with Docker, as an all-in-one container or a Docker Compose stack."
 keywords:
   - CLI
   - Infrastructure
@@ -11,7 +11,7 @@ keywords:
   - Desktop app
   - Docker
   - Docker Compose
-  - CMS
+  - Studio
   - Intlayer
 slugs:
   - doc
@@ -130,7 +130,7 @@ npx intlayer init infra --mode compose
     Upgrade   docker compose pull && docker compose up -d
 ```
 
-Given a domain (for instance `example.org`), the installer suggests `https://cms.example.org`, `https://back.example.org` and `https://s3.example.org/intlayer` for the dashboard, the API and the object storage, writes them to the environment file, and switches the start command to a build from the repository, since the published dashboard image only works on `localhost`. See [Custom domain](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/self_hosting.md#custom-domain).
+Given a domain (for instance `example.org`), the installer suggests `https://studio.example.org`, `https://back.example.org` and `https://s3.example.org/intlayer` for the dashboard, the API and the object storage, writes them to the environment file, and switches the start command to a build from the repository, since the published dashboard image only works on `localhost`. See [Custom domain](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/self_hosting.md#custom-domain).
 
 - [Custom domain](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/self_hosting.md#custom-domain)
 
@@ -177,4 +177,4 @@ INTLAYER_COMPOSE_DIR=./cms npx intlayer init infra --mode compose
 
 - [Self-hosting guide](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/self_hosting.md)
 - [Initialize Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/cli/init.md)
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md)

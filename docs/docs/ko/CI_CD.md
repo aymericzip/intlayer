@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "번역을 위한 Intlayer CI/CD 통합"
 description: 자동화된 콘텐츠 관리 및 배포를 위해 Intlayer를 CI/CD 파이프라인에 통합하는 방법을 알아보세요.
@@ -31,9 +31,9 @@ Intlayer는 콘텐츠 선언 파일에 대한 번역을 자동으로 생성할 �
 
 <TOC/>
 
-## CMS 사용하기
+## Studio 사용하기
 
-Intlayer를 사용하면 로컬에서는 단일 로케일만 선언하고 모든 번역은 CMS를 통해 원격으로 관리하는 워크플로우를 채택할 수 있습니다. 이를 통해 콘텐츠와 번역이 코드베이스와 완전히 분리되어 콘텐츠 편집자에게 더 많은 유연성을 제공하며, 핫 콘텐츠 리로딩이 가능해져(변경 사항 적용을 위해 애플리케이션을 다시 빌드할 필요 없음) 편리합니다.
+Intlayer를 사용하면 로컬에서는 단일 로케일만 선언하고 모든 번역은 Studio를 통해 원격으로 관리하는 워크플로우를 채택할 수 있습니다. 이를 통해 콘텐츠와 번역이 코드베이스와 완전히 분리되어 콘텐츠 편집자에게 더 많은 유연성을 제공하며, 핫 콘텐츠 리로딩이 가능해져(변경 사항 적용을 위해 애플리케이션을 다시 빌드할 필요 없음) 편리합니다.
 
 ### 예제 구성
 
@@ -47,9 +47,9 @@ const config: IntlayerConfig = {
     defaultLocale: Locales.ENGLISH,
   },
   auth: {
-    applicationURL: process.env.APPLICATION_URL, // CMS에서 사용하는 애플리케이션 URL
+    applicationURL: process.env.APPLICATION_URL, // Studio에서 사용하는 애플리케이션 URL
 
-    clientId: process.env.INTLAYER_CLIENT_ID, // CMS 자격 증명
+    clientId: process.env.INTLAYER_CLIENT_ID, // Studio 자격 증명
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
   cms: {
@@ -63,9 +63,9 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-CMS에 대해 더 알아보려면 [공식 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_CMS.md)를 참조하세요.
+Studio에 대해 더 알아보려면 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)를 참조하세요.
 
-- [Intlayer CMS: 다국어 콘텐츠 외부화](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)
 
 ## Husky 사용하기
 

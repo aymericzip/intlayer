@@ -326,7 +326,7 @@ export const login = async (options: LoginOptions = {}) => {
             // The caller persists the credentials itself (e.g. interactive
             // init writing `.env` and enabling the editor in the config).
             logger('');
-            logger('Log in successful. Configuring Intlayer CMS...');
+            logger('Log in successful. Configuring Intlayer Studio...');
 
             try {
               await options.onCredentials({ clientId, clientSecret });

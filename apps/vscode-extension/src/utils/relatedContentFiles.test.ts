@@ -75,14 +75,14 @@ describe('getRelatedContentFiles', () => {
       ],
       'src/Hero.tsx',
       '/project',
-      'https://app.intlayer.org/'
+      'https://studio.intlayer.org/'
     );
 
     expect(relatedContentFiles).toEqual([
       {
         kind: 'remote',
         dictionaryKey: 'hero-section',
-        cmsDictionaryUrl: 'https://app.intlayer.org/dictionary/hero-section',
+        cmsDictionaryUrl: 'https://studio.intlayer.org/dictionary/hero-section',
       },
     ]);
   });

@@ -115,5 +115,5 @@ BlogCommentSubmittedEmailEN.PreviewProps = {
   parentAuthorName: 'John',
   postLink: 'https://intlayer.org/blog/what-is-internationalization',
   moderationLink:
-    'https://app.intlayer.org/admin/blog-comments?status=pending&blogSlug=what-is-internationalization',
+    'https://studio.intlayer.org/admin/blog-comments?status=pending&blogSlug=what-is-internationalization',
 } satisfies BlogCommentSubmittedEmailProps;

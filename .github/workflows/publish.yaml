@@ -514,7 +514,7 @@ jobs:
           VITE_DOMAIN=${{ secrets.VITE_DOMAIN || 'intlayer.cn' }}
           VITE_URL=${{ secrets.VITE_URL || 'https://intlayer.cn' }}
           VITE_EDITOR_URL=${{ secrets.VITE_EDITOR_URL || 'https://intlayer.cn' }}
-          VITE_CMS_URL=${{ secrets.VITE_CMS_URL || 'https://app.intlayer.org' }}
+          VITE_CMS_URL=${{ secrets.VITE_CMS_URL || 'https://studio.intlayer.org' }}
           VITE_BACKEND_DOMAIN=${{ secrets.VITE_BACKEND_DOMAIN || 'back.intlayer.org' }}
           VITE_BACKEND_URL=${{ secrets.VITE_BACKEND_URL || 'https://back.intlayer.org' }}
           VITE_ENABLE_SERVICE_WORKER=true
@@ -657,14 +657,14 @@ jobs:
 
       - uses: ./.github/actions/install-workspaces
         with:
-          workspace: app
+          workspace: studio
       - uses: ./.github/actions/restore-workspaces
 
-      - name: Get app version
+      - name: Get Studio version
         id: get_version
         shell: bash
         run: |
-          VERSION=$(bun -e "console.log(JSON.parse(require('fs').readFileSync('apps/app/package.json', 'utf-8')).version)")
+          VERSION=$(bun -e "console.log(JSON.parse(require('fs').readFileSync('apps/studio/package.json', 'utf-8')).version)")
           echo "version=v$VERSION" >> $GITHUB_OUTPUT
 
       # Windows: decode the base64 .pfx from the secret and import it into the
@@ -771,7 +771,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          projectPath: apps/app
+          projectPath: apps/studio
           tauriScript: bunx tauri
           # `--verbose` (Linux): at the default log level the bundler discards
           # linuxdeploy's stderr and only reports "failed to run linuxdeploy".

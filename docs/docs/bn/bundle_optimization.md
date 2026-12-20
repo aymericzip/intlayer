@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-10-09
+updatedAt: 2026-12-20
 priority: 8
 title: i18n বান্ডেল সাইজ ও পারফরম্যান্স অপ্টিমাইজেশন
 description: আপনার অ্যাপ্লিকেশনের বান্ডেল সাইজ কমান আন্তর্জাতিকীকরণ (i18n) কন্টেন্ট অপ্টিমাইজ করে। Intlayer-এর মাধ্যমে ডিকশনারির জন্য ট্রি শেকিং (tree shaking) এবং লেজি লোডিং (lazy loading) কীভাবে ব্যবহার করবেন তা জানুন।
@@ -61,7 +61,7 @@ JSON ফাইল ব্যবহার করে এমন প্রচলি�
 
 4. **অব্যবহৃত এবং অতিরিক্ত কনটেন্ট।** Vite এবং Next.js-এ, Intlayer আপনার কোড কখনোই পড়ে না এমন ডিকশনারি ফিল্ডগুলোকে [মুছে ফেলে (purge)](#purging-অব্যবহৃত-ফিল্ড-সরিয়ে-ফেলা) এবং অবশিষ্ট কী-গুলোকে [মিনিকরণ (minify)](#minification-ফিল্ডের-কী-রিনেম-করা) করে।
 
-5. **ডুপ্লিকেট কনটেন্ট।** একই কী শেয়ার করা ডিকশনারিগুলো, সেগুলি একাধিক `.content` ফাইল থেকে আসুক কিংবা লোকাল ও রিমোট ([CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/bn/intlayer_CMS.md)) উৎস থেকে আসুক, একটি একক ডিকশনারিতে মার্জ হয়ে যায়।
+5. **ডুপ্লিকেট কনটেন্ট।** একই কী শেয়ার করা ডিকশনারিগুলো, সেগুলি একাধিক `.content` ফাইল থেকে আসুক কিংবা লোকাল ও রিমোট ([Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/bn/intlayer_studio.md)) উৎস থেকে আসুক, একটি একক ডিকশনারিতে মার্জ হয়ে যায়।
 
 ## কীভাবে কাজ করে
 
@@ -524,9 +524,9 @@ const content = useDictionaryAsync({
 });
 ```
 
-> আরও বিস্তারিত জানতে CMS ডকুমেন্টেশন দেখুন: [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/bn/intlayer_CMS.md)
+> আরও বিস্তারিত জানতে Studio ডকুমেন্টেশন দেখুন: [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/bn/intlayer_studio.md)
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/bn/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/bn/intlayer_studio.md)
 
 > ফেচ মোডে purge বা minification প্রযোজ্য হয় না কারণ JSON একটি রিমোট API থেকে অরিজিনাল ফিল্ডের নামেই পরিবেশন করা হয়।
 

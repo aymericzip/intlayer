@@ -306,7 +306,7 @@ export const createProgram = (): Command => {
   const loginCmd = program
     .command('login')
     .description('Login to Intlayer')
-    .option('--cms-url [cmsUrl]', 'CMS URL');
+    .option('--cms-url [cmsUrl]', 'Studio URL');
 
   applyConfigOptions(loginCmd);
 
@@ -337,7 +337,7 @@ export const createProgram = (): Command => {
     // which declares the same options. Needs the root to be positional too.
     .enablePositionalOptions()
     .description(
-      'Install the Intlayer packages and set up the framework. Use --interactive, or the init subcommands, for the other setup steps (CI, skills, MCP, VS Code, LSP, lint, CMS, …)'
+      'Install the Intlayer packages and set up the framework. Use --interactive, or the init subcommands, for the other setup steps (CI, skills, MCP, VS Code, LSP, lint, Studio, …)'
     )
     .option('--project-root [projectRoot]', 'Project root directory')
     .option('--no-gitignore', 'Do not add .intlayer to .gitignore')
@@ -591,7 +591,7 @@ export const createProgram = (): Command => {
   initCmd
     .command('cms')
     .description(
-      'Log in to the Intlayer CMS through your browser, then store the credentials in your .env'
+      'Log in to Intlayer Studio through your browser, then store the credentials in your .env'
     )
     .option('--project-root [projectRoot]', 'Project root directory')
     .action(async (options) => {
@@ -641,7 +641,7 @@ export const createProgram = (): Command => {
   initCmd
     .command('repository')
     .description(
-      'Connect the git repository of the project (GitHub, GitLab, Bitbucket, Codeberg, Gitee) to its CMS project and set its build settings, through your browser'
+      'Connect the git repository of the project (GitHub, GitLab, Bitbucket, Codeberg, Gitee) to its Studio project and set its build settings, through your browser'
     )
     .option('--project-root [projectRoot]', 'Project root directory')
     .action(async (options) => {
@@ -1407,7 +1407,7 @@ export const createProgram = (): Command => {
   const liveCmd = program
     .command('live')
     .description(
-      'Live sync - Serve the content and feature flags changed in the CMS without a rebuild'
+      'Live sync - Serve the content and feature flags changed in Studio without a rebuild'
     )
     .argument(
       '[ports]',

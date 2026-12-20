@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-07
+updatedAt: 2026-12-20
 priority: 8
 title: "Warianty: testy A/B i alternatywne treści"
 description: "Deklaruj nazwane alternatywy treści za pomocą wariantów Intlayer do testów A/B, sezonowych banerów, feature flag czy tekstów per użytkownik."
@@ -10,7 +10,7 @@ keywords:
   - Feature flagi
   - Treść dynamiczna
   - Rekordy dynamiczne
-  - CMS
+  - Studio
   - Intlayer
   - Internacjonalizacja
 slugs:
@@ -43,7 +43,7 @@ author: aymericzip
 Wartość `variant` może przyjmować **dwie formy**:
 
 - **Ciąg znaków**: pojedyncza nazwana alternatywa (testy A/B, banery sezonowe, feature flagi).
-- **Obiekt**: strukturalny dyskryminator adresowany zestawem pól (rekordy CMS, treść zależna od użytkownika, dowolna treść z nieprzezroczystym ID jako kluczem). Tożsamością jest cały obiekt: selektor musi dostarczyć **równy** obiekt, aby rozwiązać wpis.
+- **Obiekt**: strukturalny dyskryminator adresowany zestawem pól (rekordy Studio, treść zależna od użytkownika, dowolna treść z nieprzezroczystym ID jako kluczem). Tożsamością jest cały obiekt: selektor musi dostarczyć **równy** obiekt, aby rozwiązać wpis.
 
 > Forma obiektowa zastępuje dawne pole `meta`. Wszędzie, gdzie wcześniej pisałeś `meta: { id, … }`, napisz `variant: { id, … }` i wybierz ją przez `{ variant: { id, … } }`.
 
@@ -281,7 +281,7 @@ const content = useIntlayer("hero-banner", {
 
 ## Warianty obiektowe (strukturalne)
 
-Wariant obiektowy adresuje treść dowolnym zestawem par klucz-wartość zadeklarowanych w polu `variant`, co umożliwia modelowanie rekordów CMS, treści zależnej od użytkownika lub dowolnej treści z nieprzezroczystym ID jako kluczem. Tożsamością jest **cały obiekt**: selektor musi dostarczyć równy obiekt, aby wpis został rozwiązany.
+Wariant obiektowy adresuje treść dowolnym zestawem par klucz-wartość zadeklarowanych w polu `variant`, co umożliwia modelowanie rekordów Studio, treści zależnej od użytkownika lub dowolnej treści z nieprzezroczystym ID jako kluczem. Tożsamością jest **cały obiekt**: selektor musi dostarczyć równy obiekt, aby wpis został rozwiązany.
 
 ```ts fileName="product.abc.content.ts" contentDeclarationFormat={["typescript", "esm", "commonjs"]}
 import { t, type Dictionary } from "intlayer";
@@ -724,6 +724,6 @@ Zobacz [optymalizację bundla](https://github.com/aymericzip/intlayer/blob/main/
 - Banery sezonowe lub promocyjne
 - Komunikaty z feature flag
 - Kampanie marketingowe specyficzne dla locale
-- Teksty marketingowe per produkt zarządzane w CMS
+- Teksty marketingowe per produkt zarządzane w Studio
 - Treść zależna od użytkownika lub konta
 - Dowolna treść adresowana nieprzezroczystym ID w czasie wykonywania

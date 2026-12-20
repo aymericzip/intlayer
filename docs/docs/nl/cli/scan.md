@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-11
-updatedAt: 2026-09-26
+updatedAt: 2026-12-20
 priority: 5
 title: Website Scannen
 description: Leer hoe u het Intlayer CLI scan-commando gebruikt om de paginagrootte te meten en de i18n/SEO-status van een website te controleren.
@@ -154,7 +154,7 @@ Controles van links, canonieke URL's, robots.txt en sitemaps interpreteren elke 
 
 ## Gedetecteerde stack
 
-Frameworks, i18n-bibliotheken (Intlayer, i18next, react-i18next, next-i18next, next-intl, use-intl, react-intl, vue-i18n, @nuxtjs/i18n, Lingui, svelte-i18n, Paraglide, ngx-translate, Transloco, Polylang, WPML…), vertaalbeheersystemen (Crowdin, Phrase, Lokalise, locize, Transifex, Tolgee, Localazy, SimpleLocalize, Localizely, Smartling, Intlayer CMS) en vertaalproxy's (Weglot, Localize, GTranslate…) worden geïdentificeerd vanuit de HTML, de geladen bronnen en de JavaScript-bundels. De diepe modus leest ook window globale variabelen en cookies.
+Frameworks, i18n-bibliotheken (Intlayer, i18next, react-i18next, next-i18next, next-intl, use-intl, react-intl, vue-i18n, @nuxtjs/i18n, Lingui, svelte-i18n, Paraglide, ngx-translate, Transloco, Polylang, WPML…), vertaalbeheersystemen (Crowdin, Phrase, Lokalise, locize, Transifex, Tolgee, Localazy, SimpleLocalize, Localizely, Smartling, Intlayer Studio) en vertaalproxy's (Weglot, Localize, GTranslate…) worden geïdentificeerd vanuit de HTML, de geladen bronnen en de JavaScript-bundels. De diepe modus leest ook window globale variabelen en cookies.
 
 ## Wat wordt er gecontroleerd
 

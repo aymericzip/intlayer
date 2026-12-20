@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-10
-updatedAt: 2026-12-10
+updatedAt: 2026-12-20
 priority: 8
 title: "번역 관리 시스템(TMS)이란? 2027 가이드"
 description: "번역 관리 시스템이 하는 일, TMS 요금 방식, 오픈 소스 TMS, 그리고 AI로 번역하는 개발 팀이 TMS 없이 지낼 수 있는 경우를 정리했습니다."
@@ -116,9 +116,9 @@ CAT(컴퓨터 보조 번역) 도구는 번역가가 작업하는 에디터로, �
 
 <Question title="TMS와 CMS의 차이는 무엇인가요?">
 
-CMS는 페이지, 글, 상품 데이터 같은 콘텐츠를 관리하며, 보통 한 언어로 먼저 작성합니다. TMS는 다른 곳에 있는 콘텐츠의 번역을 관리합니다. Intlayer CMS처럼 현지화 기능이 내장된 헤드리스 CMS에서는 앱 콘텐츠에 대해 이 경계가 흐려집니다.
+CMS는 페이지, 글, 상품 데이터 같은 콘텐츠를 관리하며, 보통 한 언어로 먼저 작성합니다. TMS는 다른 곳에 있는 콘텐츠의 번역을 관리합니다. Intlayer Studio처럼 현지화 기능이 내장된 헤드리스 CMS에서는 앱 콘텐츠에 대해 이 경계가 흐려집니다.
 
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)
 
 </Question>
 

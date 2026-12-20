@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-09-21
-updatedAt: 2026-10-08
+updatedAt: 2026-12-20
 priority: 5
-title: "intlayer init infra: استضافة Intlayer CMS ذاتيًا"
-description: "ثبّت تطبيق Intlayer لسطح المكتب أو استضف Intlayer CMS ذاتيًا عبر Docker، كحاوية متكاملة أو مجموعة Docker Compose."
+title: "intlayer init infra: استضافة Intlayer Studio ذاتيًا"
+description: "ثبّت تطبيق Intlayer لسطح المكتب أو استضف Intlayer Studio ذاتيًا عبر Docker، كحاوية متكاملة أو مجموعة Docker Compose."
 keywords:
   - CLI
   - البنية التحتية
@@ -11,7 +11,7 @@ keywords:
   - تطبيق سطح المكتب
   - Docker
   - Docker Compose
-  - CMS
+  - Studio
   - Intlayer
 slugs:
   - doc
@@ -119,7 +119,7 @@ npx intlayer init infra --mode compose
     Upgrade   docker compose pull && docker compose up -d
 ```
 
-عند تحديد نطاق (على سبيل المثال `example.org`)، تقترح أداة التثبيت `https://cms.example.org` و`https://back.example.org` و`https://s3.example.org/intlayer` للوحة التحكم وواجهة API وتخزين الكائنات، وتكتبها في ملف البيئة، وتحوّل أمر التشغيل إلى بناء من المستودع، لأن صورة لوحة التحكم المنشورة لا تعمل إلا على `localhost`. راجع [نطاق مخصص](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/self_hosting.md#custom-domain).
+عند تحديد نطاق (على سبيل المثال `example.org`)، تقترح أداة التثبيت `https://studio.example.org` و`https://back.example.org` و`https://s3.example.org/intlayer` للوحة التحكم وواجهة API وتخزين الكائنات، وتكتبها في ملف البيئة، وتحوّل أمر التشغيل إلى بناء من المستودع، لأن صورة لوحة التحكم المنشورة لا تعمل إلا على `localhost`. راجع [نطاق مخصص](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/self_hosting.md#custom-domain).
 
 - [نطاق مخصص](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/self_hosting.md#custom-domain)
 
@@ -131,9 +131,9 @@ npx intlayer init infra --mode compose
 INTLAYER_COMPOSE_DIR=./cms npx intlayer init infra --mode compose
 ```
 
-| المتغير                   | الافتراضي                 | ينطبق على | الوصف                                            |
+| المتغير                   | الافتراضي                  | ينطبق على | الوصف                                            |
 | ------------------------- | ------------------------- | --------- | ------------------------------------------------ |
-| `INTLAYER_MODE`           | _(يُسأل عنه)_             | الكل      | `desktop` أو `docker` أو `compose`، نفس `--mode` |
+| `INTLAYER_MODE`           | _(يُسأل عنه)_              | الكل      | `desktop` أو `docker` أو `compose`، نفس `--mode` |
 | `INTLAYER_DOWNLOAD_DIR`   | `~/Downloads`             | desktop   | مكان حفظ أداة تثبيت التطبيق                      |
 | `INTLAYER_IMAGE`          | `intlayer/cms-all:latest` | docker    | صورة الكل في واحد المراد سحبها                   |
 | `INTLAYER_ENV_FILE`       | `./intlayer.env`          | docker    | مكان كتابة ملف البيئة                            |
@@ -144,7 +144,7 @@ INTLAYER_COMPOSE_DIR=./cms npx intlayer init infra --mode compose
 | `INTLAYER_S3_PORT`        | `9000`                    | docker    | منفذ المضيف لـ MinIO S3 API                      |
 | `INTLAYER_CONSOLE_PORT`   | `9001`                    | docker    | منفذ المضيف لوحدة تحكم MinIO                     |
 | `INTLAYER_COMPOSE_DIR`    | `./intlayer`              | compose   | مكان كتابة `docker-compose.yml` و`.env`          |
-| `INTLAYER_SELFHOST_REF`   | `main`                    | كلاهما    | مرجع Git الذي يتم جلب ملف compose وقالب env منه  |
+| `INTLAYER_SELFHOST_REF`   | `main`                    | كلاهما     | مرجع Git الذي يتم جلب ملف compose وقالب env منه  |
 
 > تغير متغيرات المنافذ جانب **المضيف** فقط من التعيين. تحتوي الصور المنشورة على `http://localhost:3000` و`http://localhost:3100` و`http://localhost:9000` مجمعة في حزمة لوحة التحكم، لذا احتفظ بالإعدادات الافتراضية ما لم تقم ببناء صورك الخاصة: راجع [دليل الاستضافة الذاتية](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/self_hosting.md#limitations).
 
@@ -166,4 +166,4 @@ INTLAYER_COMPOSE_DIR=./cms npx intlayer init infra --mode compose
 
 - [دليل الاستضافة الذاتية](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/self_hosting.md)
 - [تهيئة Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/init.md)
-- [نظام إدارة المحتوى Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md)

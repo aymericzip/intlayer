@@ -1,15 +1,15 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 5
 title: "intlayer configuration: pobieranie i wysyłanie konfiguracji"
-description: "Wyświetl rozwiązaną konfigurację za pomocą CLI Intlayer i wyślij ją do Intlayer CMS, aby panel i projekt pozostały zsynchronizowane."
+description: "Wyświetl rozwiązaną konfigurację za pomocą CLI Intlayer i wyślij ją do Intlayer Studio, aby panel i projekt pozostały zsynchronizowane."
 keywords:
   - Konfiguracja
   - Config
   - CLI
   - Intlayer
-  - CMS
+  - Studio
 slugs:
   - doc
   - concept
@@ -63,7 +63,7 @@ bun x intlayer configuration get
 
 ## Prześlij konfigurację
 
-Polecenie `configuration push` przesyła Twoją konfigurację do Intlayer CMS i edytora. Ten krok jest niezbędny, aby umożliwić korzystanie z zewnętrznych słowników w Intlayer Visual Editor.
+Polecenie `configuration push` przesyła Twoją konfigurację do Intlayer Studio i edytora. Ten krok jest niezbędny, aby umożliwić korzystanie z zewnętrznych słowników w Intlayer Visual Editor.
 
 ```bash packageManager="npm"
 npx intlayer configuration push
@@ -95,7 +95,7 @@ bun x intlayer configuration push
 - **`--no-cache`**: Wyłącz pamięć podręczną.
 - **`--ci`**: Uruchamia polecenie w każdym projekcie Intlayer w monorepo (lub tylko w bieżącym, gdy uruchomione z katalogu projektu). Dane uwierzytelniające dla poszczególnych projektów można wstrzyknąć przez `INTLAYER_PROJECT_CREDENTIALS`, obiekt JSON mapujący ścieżkę projektu na `{ "clientId", "clientSecret" }`.
 
-Poprzez przesłanie konfiguracji, Twój projekt jest w pełni zintegrowany z Intlayer CMS, co umożliwia płynne zarządzanie słownikami w zespołach.
+Poprzez przesłanie konfiguracji, Twój projekt jest w pełni zintegrowany z Intlayer Studio, co umożliwia płynne zarządzanie słownikami w zespołach.
 
 ## Migracja konfiguracji
 

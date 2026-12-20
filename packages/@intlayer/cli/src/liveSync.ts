@@ -41,7 +41,7 @@ type LiveSyncOptions = {
 };
 
 /**
- * `intlayer live`: serves the content and flags changed in the CMS since the
+ * `intlayer live`: serves the content and flags changed in Studio since the
  * build, held in memory (`.intlayer` is only read).
  * - `intlayer live`: live routes on `liveSync.port`;
  * - `intlayer live 3000:4143 --with 'next start'`: one port. The application
@@ -111,7 +111,7 @@ export const liveSync = async (options?: LiveSyncOptions) => {
         'Cache-Control': 'no-store',
         ...LIVE_CORS_HEADERS,
       });
-      // Public fields only: never the CMS secret nor the AI key
+      // Public fields only: never Studio secret nor the AI key
       res.end(JSON.stringify(extractBrowserConfiguration(configuration)));
       return;
     }
@@ -163,7 +163,7 @@ export const liveSync = async (options?: LiveSyncOptions) => {
     else socket.destroy();
   });
 
-  // Open the public port first: the application must never wait for the CMS
+  // Open the public port first: the application must never wait for Studio
   server.on('error', (error: NodeJS.ErrnoException) => {
     appLogger(
       error.code === 'EADDRINUSE'
@@ -180,7 +180,7 @@ export const liveSync = async (options?: LiveSyncOptions) => {
   );
 
   // Dictionaries rebuilt by `intlayer build`, `intlayer watch` or the bundler
-  // plugin: followed from the start, not after the CMS answers
+  // plugin: followed from the start, not after Studio answers
   liveServerState.startWatching();
 
   if (options?.with) {
@@ -203,18 +203,18 @@ export const liveSync = async (options?: LiveSyncOptions) => {
     configuration.auth.clientSecret
   );
 
-  // Feature flags: CMS values first, then `.intlayer/flag/flags.json`
+  // Feature flags: Studio values first, then `.intlayer/flag/flags.json`
   await liveFlagSync.start({ pullFromBackend: canReachCMS });
 
   if (canReachCMS) {
-    // CMS changes made between the build and now
+    // Studio changes made between the build and now
     const remoteDictionaries = await loadRemoteDictionaries(
       configuration,
       undefined,
       {
         onError: (error) =>
           appLogger(
-            `Failed to fetch the dictionaries of the CMS, serving the build: ${error.message}`,
+            `Failed to fetch the dictionaries of Studio, serving the build: ${error.message}`,
             { level: 'warn' }
           ),
       }
@@ -247,20 +247,20 @@ export const liveSync = async (options?: LiveSyncOptions) => {
     };
 
     const applyDictionary = (dictionary: DictionaryAPI) => {
-      appLogger(`Dictionary ${dictionary.key} changed in the CMS`);
+      appLogger(`Dictionary ${dictionary.key} changed in Studio`);
       liveServerState.applyRemoteDictionaries([dictionary]);
     };
 
     eventListener.onDictionaryAdded = applyDictionary;
     eventListener.onDictionaryChange = applyDictionary;
     eventListener.onDictionaryDeleted = (dictionary) => {
-      appLogger(`Dictionary ${dictionary.key} deleted from the CMS`);
+      appLogger(`Dictionary ${dictionary.key} deleted from Studio`);
       liveServerState.removeRemoteDictionary(dictionary);
     };
     eventListener.onFlagChange = (flag) => liveFlagSync.applyFlagChange(flag);
     eventListener.onFlagDeleted = (flag) => {
       appLogger(
-        `Feature flag ${colorizeKey(flag.key)} deleted from the CMS: its current value stays`
+        `Feature flag ${colorizeKey(flag.key)} deleted from Studio: its current value stays`
       );
       liveFlagSync.applyFlagDeletion(flag).catch((error) =>
         appLogger(`Failed to apply a deleted flag: ${String(error)}`, {
@@ -273,7 +273,7 @@ export const liveSync = async (options?: LiveSyncOptions) => {
       await eventListener.initialize();
     } catch (error) {
       appLogger(
-        `Failed to connect to the CMS: ${error instanceof Error ? error.message : String(error)}`,
+        `Failed to connect to Studio: ${error instanceof Error ? error.message : String(error)}`,
         { level: 'error' }
       );
     }
@@ -317,7 +317,7 @@ export const liveSync = async (options?: LiveSyncOptions) => {
 
   let isCleanedUp = false;
 
-  // Stops the child process and the CMS connection with the main process
+  // Stops the child process and Studio connection with the main process
   const cleanup = () => {
     if (isCleanedUp) return;
 

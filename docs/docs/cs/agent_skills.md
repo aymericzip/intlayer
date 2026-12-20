@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-02-09
-updatedAt: 2026-12-18
+updatedAt: 2026-12-20
 priority: 6
 title: "Intlayer Agent Skills pro programovací agenty s AI"
 description: "Přidejte svému programovacímu agentovi dovednosti pro práci s Intlayer. Získá návody, jak v projektu nastavit obsah, metadata, soubory sitemap a serverové akce."
@@ -102,7 +102,7 @@ npx skills add aymericzip/intlayer-skills
 
 **intlayer-remote-content**
 
-- Umožňuje agentovi připojit a spravovat vzdálený obsah, synchronizovat ho v reálném čase a řídit překlady na dálku prostřednictvím Intlayer CMS.
+- Umožňuje agentovi připojit a spravovat vzdálený obsah, synchronizovat ho v reálném čase a řídit překlady na dálku prostřednictvím Intlayer Studio.
 
 **intlayer-usage**
 
@@ -162,4 +162,4 @@ npx skills add aymericzip/intlayer-skills
 
 **intlayer-feature-flags**
 
-- Učí agenta deklarovat typované přepínače funkcí v `intlayer.config.ts`, číst jejich hodnoty v libovolném frameworku pomocí `useFlag` nebo `getFlag` a měnit je z CMS přes Live Sync bez nového buildu.
+- Učí agenta deklarovat typované přepínače funkcí v `intlayer.config.ts`, číst jejich hodnoty v libovolném frameworku pomocí `useFlag` nebo `getFlag` a měnit je z Studio přes Live Sync bez nového buildu.

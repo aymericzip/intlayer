@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-19
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Content rules: where Intlayer reads and writes your translations"
 description: "Configure where your content lives with content rules: .content files, next-intl, i18next, vue-i18n, react-intl or Lingui message files, extraction targets and AI fill destinations."
@@ -87,7 +87,7 @@ A project's `content` replaces the one of its [preset](https://github.com/aymeri
 | `locale`    | Locale of a file whose path has no `{{locale}}`.                                                                        | `defaultLocale`             |
 | `readOnly`  | Never rewrite these files. Translations then need a `fill` path.                                                        | `false`                     |
 | `priority`  | Merge order when several sources declare the same key.                                                                  | `0`                         |
-| `name`      | Name of the source in logs and in the CMS.                                                                              | derived from the path       |
+| `name`      | Name of the source in logs and in Studio.                                                                               | derived from the path       |
 | `splitKeys` | Whether each first-level key of a file is its own dictionary. `'key-prefix'` splits Lingui ids on their first segment.  | convention of `format`      |
 
 ## Paths and variables

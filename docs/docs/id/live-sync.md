@@ -1,13 +1,13 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
-title: Sinkronisasi langsung | Refleksikan perubahan konten CMS saat runtime
-description: Biarkan aplikasi Anda merefleksikan perubahan konten Intlayer CMS saat runtime, tanpa perlu build ulang atau deploy ulang.
+title: Sinkronisasi langsung | Refleksikan perubahan konten Studio saat runtime
+description: Biarkan aplikasi Anda merefleksikan perubahan konten Intlayer Studio saat runtime, tanpa perlu build ulang atau deploy ulang.
 keywords:
   - Sinkronisasi langsung
   - Live Sync
-  - CMS
+  - Studio
   - Editor Visual
   - Internasionalisasi
   - Dokumentasi
@@ -38,9 +38,9 @@ author: aymericzip
 
 # Sinkronisasi langsung
 
-Live Sync menerapkan perubahan dari [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_CMS.md) ke aplikasi yang sedang berjalan, tanpa rebuild atau redeploy. Halaman yang terbuka diperbarui tanpa reload, dan server Anda me-render konten baru.
+Live Sync menerapkan perubahan dari [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md) ke aplikasi yang sedang berjalan, tanpa rebuild atau redeploy. Halaman yang terbuka diperbarui tanpa reload, dan server Anda me-render konten baru.
 
-Aplikasi Anda mempertahankan konten dari build-nya. `intlayer live` berjalan di sampingnya, menyimpan perubahan CMS di memori, dan hanya menyajikan dictionary yang berubah sejak build. Ia tidak pernah menulis ke `.intlayer`, sehingga dapat berjalan di container read-only.
+Aplikasi Anda mempertahankan konten dari build-nya. `intlayer live` berjalan di sampingnya, menyimpan perubahan Studio di memori, dan hanya menyajikan dictionary yang berubah sejak build. Ia tidak pernah menulis ke `.intlayer`, sehingga dapat berjalan di container read-only.
 
 ## Daftar Isi
 
@@ -56,7 +56,7 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   auth: {
-    // Access key proyek Anda, untuk menerima perubahan CMS
+    // Access key proyek Anda, untuk menerima perubahan Studio
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
@@ -160,9 +160,9 @@ liveSync: {
 `intlayer live` berhenti saat startup ketika `liveSync.url` lokal tidak menunjuk ke port yang didengarkannya, seperti `http://localhost:4000` dengan `intlayer live 3000:4143`. Di belakang reverse proxy, tempat URL publik memiliki port lain, atur `liveSync.port` ke port yang didengarkan `intlayer live`.
 
 </Step>
-<Step number={3} title="Edit dictionary di CMS">
+<Step number={3} title="Edit dictionary di Studio">
 
-Buka aplikasi Anda dan simpan perubahan di CMS: komponen yang menampilkan dictionary ini diperbarui dalam hitungan detik.
+Buka aplikasi Anda dan simpan perubahan di Studio: komponen yang menampilkan dictionary ini diperbarui dalam hitungan detik.
 
 </Step>
 </Steps>
@@ -170,7 +170,7 @@ Buka aplikasi Anda dan simpan perubahan di CMS: komponen yang menampilkan dictio
 ## Bagaimana konten diperbarui
 
 ```
-Intlayer CMS ──▶ intlayer live (in memory)
+Intlayer Studio ──▶ intlayer live (in memory)
                    ├── /_intlayer/events ──▶ browsers
                    └── /_intlayer/state ───▶ your server, React Native
 ```
@@ -189,7 +189,7 @@ Setiap framework me-render perubahan dengan cara berikut:
 | Halaman Astro, loader, rute API (`getIntlayer`)           | Membaca konten baru.                                                                                       | Island mengikuti framework-nya di atas.                                        |
 | React Native                                              | Tidak ada.                                                                                                 | Menampilkan konten baru.                                                       |
 
-[Feature flag](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/feature_flags.md) menggunakan koneksi yang sama. Tanpa Live Sync, `intlayer build` menyertakan nilai flag dan eksperimen dari CMS saat access key dikonfigurasi.
+[Feature flag](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/feature_flags.md) menggunakan koneksi yang sama. Tanpa Live Sync, `intlayer build` menyertakan nilai flag dan eksperimen dari Studio saat access key dikonfigurasi.
 
 ## Men-deploy Live Sync
 
@@ -206,7 +206,7 @@ Dalam mode proxy, aplikasi Anda dan rute live berbagi port publik (`3000` di ata
 </Step>
 <Step number={3} title="Izinkan akses ke backend Intlayer">
 
-`intlayer live` menjaga koneksi HTTPS tetap terbuka ke `cms.backendURL` (`https://back.intlayer.org` secara default) untuk menerima perubahan CMS. Izinkan koneksi keluar ini.
+`intlayer live` menjaga koneksi HTTPS tetap terbuka ke `cms.backendURL` (`https://back.intlayer.org` secara default) untuk menerima perubahan Studio. Izinkan koneksi keluar ini.
 
 </Step>
 </Steps>
@@ -216,7 +216,7 @@ Dalam mode proxy, aplikasi Anda dan rute live berbagi port publik (`3000` di ata
 - Halaman Next.js yang di-render saat build (statis) mempertahankan konten build-nya di Server Components: jadikan dinamis untuk menampilkan perubahan. Komponen client diperbarui di setiap halaman.
 - `liveSync.url` di origin yang berbeda dari situs Anda harus diizinkan di `connect-src` kebijakan keamanan (CSP) Anda.
 - Jika `intlayer live` tidak dapat dijangkau, halaman yang terbuka mempertahankan konten terakhir yang diterima dan tersambung kembali dengan sendirinya.
-- Route `/_intlayer` bersifat publik dan hanya-baca. Konten dan flag hanya berubah di CMS, dengan akun atau access key yang punya izin menulis. `clientSecret` tidak pernah sampai ke browser.
+- Route `/_intlayer` bersifat publik dan hanya-baca. Konten dan flag hanya berubah di Studio, dengan akun atau access key yang punya izin menulis. `clientSecret` tidak pernah sampai ke browser.
 - Pengunjung dapat membaca semua flag dan kamus yang disajikan. Jangan pernah menaruh secret di dalamnya, dan periksa izin di server Anda, bukan dengan flag.
 
 ## FAQ
@@ -225,7 +225,7 @@ Dalam mode proxy, aplikasi Anda dan rute live berbagi port publik (`3000` di ata
 
 <Question title="Apakah intlayer live menulis ke folder .intlayer?">
 
-Tidak. Ia membaca `.intlayer` saat startup dan menyimpan perubahan CMS di memori. Container Anda dapat me-mount-nya sebagai read-only.
+Tidak. Ia membaca `.intlayer` saat startup dan menyimpan perubahan Studio di memori. Container Anda dapat me-mount-nya sebagai read-only.
 
 </Question>
 <Question title="Apakah Live Sync membuat halaman saya lebih lambat?">
@@ -235,7 +235,7 @@ Tidak. Komponen tidak pernah menunggu Live Sync: sampai dictionary yang berubah 
 </Question>
 <Question title="Apakah saya membutuhkan importMode: 'fetch'?">
 
-Tidak. Setiap mode import mengikuti perubahan CMS.
+Tidak. Setiap mode import mengikuti perubahan Studio.
 
 </Question>
 
@@ -243,7 +243,7 @@ Tidak. Setiap mode import mengikuti perubahan CMS.
 
 ## Tautan berguna
 
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)
 - [Editor Visual Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md)
 - [Referensi Konfigurasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md)
 - [Panduan Self-Hosting](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/self_hosting.md)

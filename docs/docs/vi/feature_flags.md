@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-12-16
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
-title: "Feature flag: flag có kiểu mà bạn bật tắt từ CMS, không cần rebuild"
-description: "Khai báo feature flag boolean và string có kiểu trong intlayer.config.ts, đọc chúng bằng useFlag trong React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit hoặc vanilla JS, và bật tắt từ Intlayer CMS mà không cần rebuild."
+title: "Feature flag: flag có kiểu mà bạn bật tắt từ Studio, không cần rebuild"
+description: "Khai báo feature flag boolean và string có kiểu trong intlayer.config.ts, đọc chúng bằng useFlag trong React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit hoặc vanilla JS, và bật tắt từ Intlayer Studio mà không cần rebuild."
 keywords:
   - Feature Flags
   - Feature Toggles
@@ -12,7 +12,7 @@ keywords:
   - A/B Testing
   - Progressive Rollout
   - Live Sync
-  - CMS
+  - Studio
   - React
   - Next.js
   - Vue
@@ -41,7 +41,7 @@ author: aymericzip
 
 # Feature flag của Intlayer
 
-Feature flag cho phép bạn bật hoặc tắt một tính năng, hoặc chọn một variant, mà không cần đổi code. Bạn khai báo từng flag trong `intlayer.config.ts`, đọc nó bằng `useFlag` và bật tắt từ [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_CMS.md). Các ứng dụng đang chạy nhận giá trị mới trong vài giây thông qua [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/live-sync.md).
+Feature flag cho phép bạn bật hoặc tắt một tính năng, hoặc chọn một variant, mà không cần đổi code. Bạn khai báo từng flag trong `intlayer.config.ts`, đọc nó bằng `useFlag` và bật tắt từ [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md). Các ứng dụng đang chạy nhận giá trị mới trong vài giây thông qua [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/live-sync.md).
 
 > Feature flag đang ở dạng bản xem trước: API của chúng vẫn có thể thay đổi.
 
@@ -59,12 +59,12 @@ Flag boolean trả về `boolean`. Flag string trả về union của các giá 
 </Accordion>
 <Accordion header="Bật tắt mà không cần rebuild">
 
-Đổi một giá trị trong CMS và mọi ứng dụng đang chạy `intlayer live` sẽ áp dụng nó trong vài giây. Dùng nó để triển khai dần một tính năng, hoặc tắt một tính năng bị lỗi trên production.
+Đổi một giá trị trong Studio và mọi ứng dụng đang chạy `intlayer live` sẽ áp dụng nó trong vài giây. Dùng nó để triển khai dần một tính năng, hoặc tắt một tính năng bị lỗi trên production.
 
 </Accordion>
-<Accordion header="Hoạt động mà không cần CMS">
+<Accordion header="Hoạt động mà không cần Studio">
 
-Các giá trị nằm trong một file JSON của dự án. Khi không có access key, hãy chỉnh sửa file đó và ứng dụng sẽ đọc nó. CMS chỉ bổ sung việc chỉnh sửa từ xa và cập nhật trực tiếp.
+Các giá trị nằm trong một file JSON của dự án. Khi không có access key, hãy chỉnh sửa file đó và ứng dụng sẽ đọc nó. Studio chỉ bổ sung việc chỉnh sửa từ xa và cập nhật trực tiếp.
 
 </Accordion>
 </AccordionGroup>
@@ -282,9 +282,9 @@ Trong một island, hãy dùng `useFlag` của framework tương ứng.
 Các component dùng `useFlag` được render lại khi giá trị thay đổi.
 
 </Step>
-<Step number={3} title="Đẩy các flag lên CMS">
+<Step number={3} title="Đẩy các flag lên Studio">
 
-Tạo một access key trong [Intlayer CMS](https://app.intlayer.org/projects#access-keys) (key mới mặc định có thể đọc và ghi flag), thêm nó vào `.env`, rồi đẩy cấu hình:
+Tạo một access key trong [Intlayer Studio](https://studio.intlayer.org/projects#access-keys) (key mới mặc định có thể đọc và ghi flag), thêm nó vào `.env`, rồi đẩy cấu hình:
 
 ```bash fileName=".env"
 INTLAYER_CLIENT_ID=your-client-id
@@ -336,7 +336,7 @@ const config: IntlayerConfig = {
 }
 ```
 
-Bật tắt một flag trong CMS: trang cập nhật mà không cần tải lại.
+Bật tắt một flag trong Studio: trang cập nhật mà không cần tải lại.
 
 `intlayer live 3000:4143` phục vụ ứng dụng của bạn trên cổng `3000` và các route live dưới `/_intlayer`. Xem [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/live-sync.md) cho Next.js và các server khác.
 
@@ -352,7 +352,7 @@ Mỗi key của `flags` là một flag. Key dùng chữ cái, chữ số, `.`, `
 | `type`        | `"boolean" \| "string"` | Bắt buộc.                                                                                                 |
 | `values`      | `string[]`              | Bắt buộc với flag `string`: các giá trị nó có thể nhận, ít nhất một, không trùng lặp.                     |
 | `default`     | `boolean \| string`     | Giá trị được dùng cho đến khi có người thay đổi. Mặc định là `false`, hoặc giá trị đầu tiên của `values`. |
-| `description` | `string`                | Hiển thị trong CMS.                                                                                       |
+| `description` | `string`                | Hiển thị trong Studio.                                                                                    |
 
 Flag string chỉ chấp nhận các giá trị đã khai báo: văn bản tự do không được hỗ trợ, nên mọi giá trị mà code của bạn xử lý đều được biết trước.
 
@@ -448,7 +448,7 @@ getFlagDecision("pricing-layout");
 
 Để xem A/B test từng bước, từ khai báo đến kết quả, hãy đọc [A/B Testing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/ab_testing.md).
 
-> Các quy tắc đặt trong CMS được áp dụng trước các quy tắc của `intlayer.config.ts`. Chúng đến ứng dụng của bạn qua `intlayer live`, hoặc ở lần `intlayer build` tiếp theo có access key.
+> Các quy tắc đặt trong Studio được áp dụng trước các quy tắc của `intlayer.config.ts`. Chúng đến ứng dụng của bạn qua `intlayer live`, hoặc ở lần `intlayer build` tiếp theo có access key.
 
 ## Flag chọn nội dung
 
@@ -520,7 +520,7 @@ setFlagContextResolver(() => ({
 
 Intlayer chọn giá trị hợp lệ đầu tiên, theo thứ tự này:
 
-1. Giá trị CMS của môi trường, khi `intlayer live` chạy với một access key, hoặc do `intlayer build` lấy về với một access key.
+1. Giá trị Studio của môi trường, khi `intlayer live` chạy với một access key, hoặc do `intlayer build` lấy về với một access key.
 2. `.intlayer/flag/flags.json`, file bạn có thể chỉnh sửa thủ công.
 3. `default` của phần khai báo.
 
@@ -532,7 +532,7 @@ Intlayer chọn giá trị hợp lệ đầu tiên, theo thứ tự này:
 }
 ```
 
-Không có access key, `intlayer build` chỉ đọc file và các giá trị mặc định. Có access key, nó còn lấy các giá trị và quy tắc đặt trong CMS rồi ghi vào build, không bao giờ ghi vào `flags.json`. Một giá trị không khớp với khai báo (lỗi gõ trong JSON, một giá trị string đã bị xóa) sẽ bị bỏ qua kèm cảnh báo trong terminal, và giá trị mặc định được áp dụng. Bản thân file giữ nguyên như bạn đã viết.
+Không có access key, `intlayer build` chỉ đọc file và các giá trị mặc định. Có access key, nó còn lấy các giá trị và quy tắc đặt trong Studio rồi ghi vào build, không bao giờ ghi vào `flags.json`. Một giá trị không khớp với khai báo (lỗi gõ trong JSON, một giá trị string đã bị xóa) sẽ bị bỏ qua kèm cảnh báo trong terminal, và giá trị mặc định được áp dụng. Bản thân file giữ nguyên như bạn đã viết.
 
 Hãy commit `flags.json` nếu nhóm bạn cần dùng chung các giá trị cục bộ, hoặc bỏ qua nó để mỗi developer giữ giá trị riêng. `npx intlayer build --clean` giữ lại nó.
 
@@ -550,7 +550,7 @@ Một ứng dụng đã bundle giữ các giá trị của lần build. Để b�
 
 Ở chế độ proxy (`intlayer live 3000:4143`), ứng dụng và Live Sync dùng chung một cổng: không cần subdomain hay route bổ sung. Xem [Deploy Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/live-sync.md#deploy-live-sync).
 
-## Bật tắt flag từ CMS
+## Bật tắt flag từ Studio
 
 Trang **Feature flags** của CMS liệt kê các flag của môi trường đang chọn. Đổi môi trường từ thanh trên cùng.
 
@@ -565,14 +565,14 @@ Admin và thành viên dự án có thể bật tắt flag. Reviewer chỉ có t
 
 <FAQ>
 
-<Question title="Tôi có cần Intlayer CMS không?">
+<Question title="Tôi có cần Intlayer Studio không?">
 
 Không. Khi không có access key, hãy chỉnh sửa `.intlayer/flag/flags.json` và ứng dụng sẽ đọc nó. Khi Live Sync được bật và `npx intlayer live` đang chạy, việc sửa file cũng cập nhật các trang đang mở.
 
 </Question>
 <Question title="Tôi có thể nhắm đến một người dùng, một locale hay một tỷ lệ phần trăm khách truy cập không?">
 
-Có, với `experiments`: một locale, một quốc gia, một URL, một thiết bị, một phần trăm khách truy cập hoặc một A/B test. Xem [Nhắm mục tiêu và thử nghiệm](#nham-muc-tieu-va-thu-nghiem). Bạn cũng có thể chạy A/B test từ CMS: xem [A/B Testing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/ab_testing.md).
+Có, với `experiments`: một locale, một quốc gia, một URL, một thiết bị, một phần trăm khách truy cập hoặc một A/B test. Xem [Nhắm mục tiêu và thử nghiệm](#nham-muc-tieu-va-thu-nghiem). Bạn cũng có thể chạy A/B test từ Studio: xem [A/B Testing](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/ab_testing.md).
 
 </Question>
 <Question title="Thay đổi flag có áp dụng cho ứng dụng đã deploy không?">

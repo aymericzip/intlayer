@@ -1,5 +1,5 @@
 /**
- * Returns the remote dictionaries pulled from the Intlayer CMS.
+ * Returns the remote dictionaries pulled from Intlayer Studio.
  *
  * `@intlayer/entry/remote` is meant to be aliased by the bundler
  * configuration to the generated `.intlayer/main/remote_dictionaries` entry.

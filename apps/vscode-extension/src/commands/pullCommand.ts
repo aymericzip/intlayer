@@ -29,7 +29,7 @@ export const pullCommand = async (source?: CommandSource) => {
     // Uses the CLI session or access key, else opens the browser to log in
     if (!(await checkCMSAuth(configuration))) {
       window.showErrorMessage(
-        `${prefix}Not authenticated to the CMS. Run "Intlayer: Login".`
+        `${prefix}Not authenticated to Intlayer Studio. Run "Intlayer: Login".`
       );
       return;
     }

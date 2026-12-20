@@ -1,13 +1,13 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
-title: Đồng bộ trực tiếp (Live Sync) | Phản ánh thay đổi nội dung CMS theo thời gian thực
-description: Cho phép ứng dụng của bạn phản ánh các thay đổi nội dung của Intlayer CMS ngay khi chạy, không cần build lại hay triển khai lại.
+title: Đồng bộ trực tiếp (Live Sync) | Phản ánh thay đổi nội dung Studio theo thời gian thực
+description: Cho phép ứng dụng của bạn phản ánh các thay đổi nội dung của Intlayer Studio ngay khi chạy, không cần build lại hay triển khai lại.
 keywords:
   - Đồng bộ trực tiếp
   - Live Sync
-  - CMS
+  - Studio
   - Trình chỉnh sửa trực quan
   - Quốc tế hóa
   - Tài liệu
@@ -38,9 +38,9 @@ author: aymericzip
 
 # Đồng bộ trực tiếp (Live sync)
 
-Live Sync áp dụng các thay đổi của [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_CMS.md) cho một ứng dụng đang chạy, không cần rebuild hay deploy lại. Các trang đang mở cập nhật mà không cần tải lại, và server của bạn render nội dung mới.
+Live Sync áp dụng các thay đổi củ[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md) cho một ứng dụng đang chạy, không cần rebuild hay deploy lại. Các trang đang mở cập nhật mà không cần tải lại, và server của bạn render nội dung mới.
 
-Ứng dụng của bạn giữ nội dung của bản build. `intlayer live` chạy bên cạnh, giữ các thay đổi từ CMS trong bộ nhớ và chỉ phục vụ những dictionary đã thay đổi kể từ lần build. Nó không bao giờ ghi vào `.intlayer`, nên chạy được trong container chỉ đọc.
+Ứng dụng của bạn giữ nội dung của bản build. `intlayer live` chạy bên cạnh, giữ các thay đổi từ Studio trong bộ nhớ và chỉ phục vụ những dictionary đã thay đổi kể từ lần build. Nó không bao giờ ghi vào `.intlayer`, nên chạy được trong container chỉ đọc.
 
 ## Mục lục
 
@@ -56,7 +56,7 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   auth: {
-    // Access key của dự án, để nhận các thay đổi từ CMS
+    // Access key của dự án, để nhận các thay đổi từ Studio
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
@@ -160,9 +160,9 @@ liveSync: {
 `intlayer live` dừng khi khởi động nếu một `liveSync.url` cục bộ không trỏ tới cổng mà nó lắng nghe, ví dụ `http://localhost:4000` với `intlayer live 3000:4143`. Phía sau reverse proxy, nơi URL công khai có cổng khác, hãy đặt `liveSync.port` là cổng mà `intlayer live` lắng nghe.
 
 </Step>
-<Step number={3} title="Chỉnh sửa một dictionary trong CMS">
+<Step number={3} title="Chỉnh sửa một dictionary trong Studio">
 
-Mở ứng dụng và lưu một thay đổi trong CMS: các component hiển thị dictionary này sẽ cập nhật trong vài giây.
+Mở ứng dụng và lưu một thay đổi trong Studio: các component hiển thị dictionary này sẽ cập nhật trong vài giây.
 
 </Step>
 </Steps>
@@ -170,7 +170,7 @@ Mở ứng dụng và lưu một thay đổi trong CMS: các component hiển th
 ## Nội dung được cập nhật như thế nào
 
 ```
-Intlayer CMS ──▶ intlayer live (in memory)
+Intlayer Studio ──▶ intlayer live (in memory)
                    ├── /_intlayer/events ──▶ browsers
                    └── /_intlayer/state ───▶ your server, React Native
 ```
@@ -189,7 +189,7 @@ Mỗi framework render thay đổi theo cách sau:
 | Trang Astro, loader, route API (`getIntlayer`)            | Đọc nội dung mới.                                                                  | Các island theo framework của chúng ở trên.                    |
 | React Native                                              | Không.                                                                             | Hiển thị nội dung mới.                                         |
 
-[Feature flag](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/feature_flags.md) dùng cùng kết nối này. Không có Live Sync, `intlayer build` sẽ đưa giá trị flag và các thử nghiệm từ CMS vào khi đã cấu hình access key.
+[Feature flag](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/feature_flags.md) dùng cùng kết nối này. Không có Live Sync, `intlayer build` sẽ đưa giá trị flag và các thử nghiệm từ Studio vào khi đã cấu hình access key.
 
 ## Deploy Live Sync
 
@@ -206,7 +206,7 @@ Mỗi framework render thay đổi theo cách sau:
 </Step>
 <Step number={3} title="Cho phép nó truy cập backend của Intlayer">
 
-`intlayer live` giữ một kết nối HTTPS mở tới `cms.backendURL` (mặc định `https://back.intlayer.org`) để nhận các thay đổi từ CMS. Hãy cho phép kết nối đi ra này.
+`intlayer live` giữ một kết nối HTTPS mở tới `cms.backendURL` (mặc định `https://back.intlayer.org`) để nhận các thay đổi từ Studio. Hãy cho phép kết nối đi ra này.
 
 </Step>
 </Steps>
@@ -216,7 +216,7 @@ Mỗi framework render thay đổi theo cách sau:
 - Một trang Next.js được render lúc build (tĩnh) giữ nội dung của bản build trong Server Components: hãy chuyển nó sang dynamic để hiển thị thay đổi. Các component client cập nhật trên mọi trang.
 - Một `liveSync.url` ở origin khác với site của bạn phải được cho phép trong `connect-src` của chính sách bảo mật (CSP).
 - Nếu không thể truy cập `intlayer live`, các trang đang mở giữ nội dung nhận được gần nhất và tự kết nối lại.
-- Các route `/_intlayer` là công khai và chỉ đọc. Nội dung và flag chỉ thay đổi trong CMS, bằng tài khoản hoặc access key có quyền ghi. `clientSecret` không bao giờ đến trình duyệt.
+- Các route `/_intlayer` là công khai và chỉ đọc. Nội dung và flag chỉ thay đổi trong Studio, bằng tài khoản hoặc access key có quyền ghi. `clientSecret` không bao giờ đến trình duyệt.
 - Khách truy cập có thể đọc mọi flag và dictionary được phục vụ. Đừng bao giờ đặt secret trong đó, và hãy kiểm tra quyền trên server của bạn, không phải bằng flag.
 
 ## FAQ
@@ -225,7 +225,7 @@ Mỗi framework render thay đổi theo cách sau:
 
 <Question title="intlayer live có ghi vào thư mục .intlayer không?">
 
-Không. Nó đọc `.intlayer` khi khởi động và giữ các thay đổi từ CMS trong bộ nhớ. Container của bạn có thể mount nó ở chế độ chỉ đọc.
+Không. Nó đọc `.intlayer` khi khởi động và giữ các thay đổi từ Studio trong bộ nhớ. Container của bạn có thể mount nó ở chế độ chỉ đọc.
 
 </Question>
 <Question title="Live Sync có làm trang của tôi chậm hơn không?">
@@ -235,7 +235,7 @@ Không. Các component không bao giờ chờ Live Sync: cho đến khi dictiona
 </Question>
 <Question title="Tôi có cần importMode: 'fetch' không?">
 
-Không. Mọi chế độ import đều theo các thay đổi từ CMS.
+Không. Mọi chế độ import đều theo các thay đổi từ Studio.
 
 </Question>
 
@@ -243,7 +243,7 @@ Không. Mọi chế độ import đều theo các thay đổi từ CMS.
 
 ## Liên kết hữu ích
 
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)
 - [Trình chỉnh sửa trực quan Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md)
 - [Tài liệu tham khảo cấu hình](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md)
 - [Hướng dẫn Self-Hosting](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/self_hosting.md)

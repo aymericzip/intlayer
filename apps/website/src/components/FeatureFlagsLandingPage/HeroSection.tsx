@@ -23,7 +23,7 @@ type FlagSwitchProps = {
   onCheckedChange: (isChecked: boolean) => void;
 };
 
-/** Switch of a boolean flag, as on the flags page of the CMS. */
+/** Switch of a boolean flag, as on the flags page of Studio. */
 const FlagSwitch: FC<FlagSwitchProps> = ({
   flagKey,
   isChecked,
@@ -52,7 +52,7 @@ const FlagSwitch: FC<FlagSwitchProps> = ({
 );
 
 /**
- * Flags page of the CMS next to the app reading those flags: switching a value
+ * Flags page of Studio next to the app reading those flags: switching a value
  * updates the app preview, as Live Sync would.
  */
 const FlagsPreview: FC = () => {

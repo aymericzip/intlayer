@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-19
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Inhaltsregeln: wo Intlayer Ihre Übersetzungen liest und schreibt"
 description: "Legen Sie mit Inhaltsregeln fest, wo Ihre Inhalte liegen: .content-Dateien, Nachrichtendateien von next-intl, i18next, vue-i18n, react-intl oder Lingui, Extraktionsziele und Ziele des KI-Fill."
@@ -87,7 +87,7 @@ Das `content` eines Projekts ersetzt das seines [Presets](https://github.com/aym
 | `locale`    | Locale einer Datei, deren Pfad kein `{{locale}}` enthält.                                                                                    | `defaultLocale`                    |
 | `readOnly`  | Diese Dateien nie überschreiben. Übersetzungen brauchen dann einen `fill`-Pfad.                                                              | `false`                            |
 | `priority`  | Reihenfolge der Zusammenführung, wenn mehrere Quellen denselben Schlüssel deklarieren.                                                       | `0`                                |
-| `name`      | Name der Quelle in den Logs und im CMS.                                                                                                      | aus dem Pfad abgeleitet            |
+| `name`      | Name der Quelle in den Logs und in Studio.                                                                                                   | aus dem Pfad abgeleitet            |
 | `splitKeys` | Ob jeder Schlüssel der obersten Ebene einer Datei ein eigenes Wörterbuch ist. `'key-prefix'` teilt Lingui-Ids nach ihrem ersten Segment auf. | Konvention von `format`            |
 
 ## Pfade und Variablen

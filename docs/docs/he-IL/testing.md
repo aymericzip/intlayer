@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-01
-updatedAt: 2026-11-03
+updatedAt: 2026-12-20
 priority: 8
 title: "בדיקת התרגומים שלכם עם Intlayer"
 description: "בדקו את תוכן ה-Intlayer שלכם: זהו תרגומים חסרים, אמתו מילונים ב-CI ורנדרו רכיבים לפי שפה בבדיקות יחידה (unit tests)."
@@ -9,7 +9,7 @@ keywords:
   - Testing
   - Intlayer
   - בינאום
-  - CMS
+  - Studio
   - מערכת ניהול תוכן
   - עורך ויזואלי
 slugs:

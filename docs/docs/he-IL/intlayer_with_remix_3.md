@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-09
-updatedAt: 2026-12-12
+updatedAt: 2026-12-20
 priority: 9
 title: "בינאום (i18n) ב-Remix 3 - מדריך מלא לתרגום האפליקציה שלך"
 description: "הגדרת Intlayer ב-Remix 3: זיהוי שפה ב-router middleware, טיפול בנתיבים ותצוגות מתורגמות, וכתובות URL מותאמות לשפה."
@@ -79,10 +79,10 @@ Intlayer ממקמת את הגדרות התוכן (`.content.ts`) לצד לוגי
 </Accordion>
 <Accordion header="עורך חזותי ואינטגרציית CMS">
 
-מעבר לתהליכי עבודה מוטי-קוד (code-first), Intlayer מספקת [עורך חזותי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) באחסון עצמי ו-[Remote CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md) המאפשרים לעורכים, מתרגמים ואנשי תוכן ללא רקע טכני לעדכן תכנים מבלי לפרוס מחדש את הקוד.
+מעבר לתהליכי עבודה מוטי-קוד (code-first), Intlayer מספקת [עורך חזותי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) באחסון עצמי ו-[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md) המאפשרים לעורכים, מתרגמים ואנשי תוכן ללא רקע טכני לעדכן תכנים מבלי לפרוס מחדש את הקוד.
 
 - [עורך חזותי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
-- [Remote CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md)
+- [Remote CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>

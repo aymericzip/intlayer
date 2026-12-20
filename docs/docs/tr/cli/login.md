@@ -1,14 +1,14 @@
 ---
 createdAt: 2025-12-16
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 5
-title: "intlayer login: CMS'e giriş yapın"
-description: Intlayer CLI'nin login komutunu kullanarak Intlayer CMS ile nasıl kimlik doğrulaması yapacağınızı ve erişim kimlik bilgileri elde edeceğinizi öğrenin.
+title: "intlayer login: Studio'e giriş yapın"
+description: Intlayer CLI'nin login komutunu kullanarak Intlayer Studio ile nasıl kimlik doğrulaması yapacağınızı ve erişim kimlik bilgileri elde edeceğinizi öğrenin.
 keywords:
   - CLI
   - Login
   - Authentication
-  - CMS
+  - Studio
   - Intlayer
   - Credentials
 slugs:
@@ -23,7 +23,7 @@ author: aymericzip
 
 ## Açıklama
 
-Intlayer CLI'nin `login` komutu, Intlayer CMS ile kimlik doğrulaması yapmanıza olanak tanır. Bu komut, kimlik doğrulama işlemini tamamlamak ve Intlayer hizmetlerini kullanmak için gerekli kimlik bilgilerini (Client ID ve Client Secret) almak üzere varsayılan tarayıcınızı otomatik olarak açar.
+Intlayer CLI'nin `login` komutu, Intlayer Studio ile kimlik doğrulaması yapmanıza olanak tanır. Bu komut, kimlik doğrulama işlemini tamamlamak ve Intlayer hizmetlerini kullanmak için gerekli kimlik bilgilerini (Client ID ve Client Secret) almak üzere varsayılan tarayıcınızı otomatik olarak açar.
 
 ## Kullanım
 
@@ -53,7 +53,7 @@ intlayer login [options]
 
 ### `--cms-url <url>`
 
-Intlayer CMS ile kimlik doğrulaması için bağlanılacak URL'yi belirtin.
+Intlayer Studio ile kimlik doğrulaması için bağlanılacak URL'yi belirtin.
 
 - **Type**: `string`
 - **Default**: `intlayer.config.*` içinde yapılandırılmış değer veya `https://intlayer.org`
@@ -87,10 +87,10 @@ Ayrıca ortak yapılandırma seçeneklerini de kullanabilirsiniz:
 
 ## Nasıl Çalışır
 
-1. **Yerel Sunucu Başlatma**: Komut, CMS'den kimlik bilgilerini almak için rastgele bir portta yerel bir HTTP sunucusu başlatır
-2. **Tarayıcı Açma**: Komut varsayılan tarayıcınızı CMS giriş URL'siyle otomatik olarak açar
+1. **Yerel Sunucu Başlatma**: Komut, Studio'den kimlik bilgilerini almak için rastgele bir portta yerel bir HTTP sunucusu başlatır
+2. **Tarayıcı Açma**: Komut varsayılan tarayıcınızı Studio giriş URL'siyle otomatik olarak açar
 3. **Kimlik Doğrulama**: Tarayıcıda Intlayer hesabınızı kullanarak kimlik doğrulamayı tamamlayın
-4. **Kimlik Bilgilerinin Alınması**: Yerel sunucu, CMS'den Client ID ve Client Secret'i alır
+4. **Kimlik Bilgilerinin Alınması**: Yerel sunucu, Studio'den Client ID ve Client Secret'i alır
 5. **Talimatlar**: Komut, projenizde kimlik bilgilerini yapılandırmak için talimatlar gösterir
 
 ## Çıktı
@@ -143,7 +143,7 @@ Intlayer bunu yalnızca belgelemek yerine zorunlu kılar:
 - `clientSecret` **bundler tarafından satır içine alınan yapılandırmadan çıkarılır**, bu nedenle hangi framework entegrasyonunu kullanırsanız kullanın bir tarayıcı bundle'ına ulaşamaz. Yalnızca sunucu tarafında çalışma zamanında ortamdan okunur.
 - `clientId` farklıdır: bu **genel** proje anahtarıdır, göndermek için güvenlidir ve [`@intlayer/analytics`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/analytics.md#configuration) tarafından kısa ömürlü, yalnızca alım tokeni elde etmek için kullanılır.
 
-`clientId` yü açıklama satırına almak, ortam değişkenleri hala tanımlanmış olsa bile her kimlik doğrulamalı davranışı (uzak sözlük getirme, CMS erişimi, analitik) devre dışı bırakmak için yeterlidir.
+`clientId` yü açıklama satırına almak, ortam değişkenleri hala tanımlanmış olsa bile her kimlik doğrulamalı davranışı (uzak sözlük getirme, Studio erişimi, analitik) devre dışı bırakmak için yeterlidir.
 
 CI pipeline'ları için, `--ci` bayrağını tercih edin; bu, kimlik bilgilerini saklamanız yerine tek bir çalıştırmanın süresi boyunca enjekte eder.
 
@@ -153,7 +153,7 @@ Tarayıcı otomatik olarak açılmıyorsa, terminalde gösterilen URL'yi kopyala
 
 ## Örnekler
 
-### Özel CMS URL'si ile Giriş
+### Özel Studio URL'si ile Giriş
 
 ```bash packageManager="npm"
 npx intlayer login --cms-url https://custom-cms.example.com
@@ -217,7 +217,7 @@ Tarayıcı otomatik olarak açılmıyorsa, terminalde gösterilen URL'yi kopyala
 
 Bağlantı sorunlarıyla karşılaşırsanız, şunları doğrulayın:
 
-1. CMS URL'sinin doğru olduğunu
+1. Studio URL'sinin doğru olduğunu
 2. İnternet bağlantınızın düzgün çalıştığını
 3. Bağlantıyı engelleyen bir güvenlik duvarı olmadığını
 
@@ -244,4 +244,4 @@ Giriş işlemini tamamladıktan sonra:
 
 - [CLI Dokümantasyonu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/index.md)
 - [Intlayer Yapılandırması](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md)
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)

@@ -39,7 +39,7 @@ const metadataContent = {
         'JavaScript',
         'Vite',
         'React',
-        'CMS',
+        'Studio',
         'Content Management System',
       ],
       ar: [
@@ -54,7 +54,7 @@ const metadataContent = {
         'جافا سكريبت',
         'Vite',
         'React',
-        'CMS',
+        'Studio',
         'نظام إدارة المحتوى',
       ],
       de: [
@@ -69,7 +69,7 @@ const metadataContent = {
         'JavaScript',
         'Vite',
         'React',
-        'CMS',
+        'Studio',
         'Content-Management-System',
       ],
       'en-GB': [
@@ -83,7 +83,7 @@ const metadataContent = {
         'JavaScript',
         'Vite',
         'React',
-        'CMS',
+        'Studio',
         'Content Management System',
       ],
       es: [
@@ -98,7 +98,7 @@ const metadataContent = {
         'JavaScript',
         'Vite',
         'React',
-        'CMS',
+        'Studio',
         'Content Management System',
       ],
       fr: [
@@ -113,7 +113,7 @@ const metadataContent = {
         'JavaScript',
         'Vite',
         'React',
-        'CMS',
+        'Studio',
         'Content Management System',
       ],
       'he-IL': [
@@ -127,7 +127,7 @@ const metadataContent = {
         'JavaScript',
         'Vite',
         'React',
-        'CMS',
+        'Studio',
         'מערכת ניהול תוכן',
       ],
       hi: [
@@ -142,7 +142,7 @@ const metadataContent = {
         'जावास्क्रिप्ट',
         'Vite',
         'React',
-        'CMS',
+        'Studio',
         'सामग्री प्रबंधन प्रणाली',
       ],
       id: [
@@ -156,7 +156,7 @@ const metadataContent = {
         'JavaScript',
         'Vite',
         'React',
-        'CMS',
+        'Studio',
         'Sistem Manajemen Konten',
       ],
       it: [
@@ -171,7 +171,7 @@ const metadataContent = {
         'JavaScript',
         'Vite',
         'React',
-        'CMS',
+        'Studio',
         'Sistema di gestione dei contenuti',
       ],
       ja: [
@@ -186,7 +186,7 @@ const metadataContent = {
         'JavaScript',
         'Vite',
         'React',
-        'CMS',
+        'Studio',
         'コンテンツ管理システム',
       ],
       ko: [
@@ -201,7 +201,7 @@ const metadataContent = {
         'JavaScript',
         'Vite',
         'React',
-        'CMS',
+        'Studio',
         '콘텐츠 관리 시스템',
       ],
       pl: [
@@ -215,7 +215,7 @@ const metadataContent = {
         'JavaScript',
         'Vite',
         'React',
-        'CMS',
+        'Studio',
         'system zarządzania treścią',
       ],
       pt: [
@@ -230,7 +230,7 @@ const metadataContent = {
         'JavaScript',
         'Vite',
         'React',
-        'CMS',
+        'Studio',
         'Sistema de Gestão de Conteúdo',
       ],
       ru: [
@@ -245,7 +245,7 @@ const metadataContent = {
         'JavaScript',
         'Vite',
         'React',
-        'CMS',
+        'Studio',
         'Система управления контентом',
       ],
       tr: [
@@ -260,7 +260,7 @@ const metadataContent = {
         'JavaScript',
         'Vite',
         'React',
-        'CMS',
+        'Studio',
         'İçerik Yönetim Sistemi',
       ],
       uk: [
@@ -274,7 +274,7 @@ const metadataContent = {
         'JavaScript',
         'Vite',
         'React',
-        'CMS',
+        'Studio',
         'система управління контентом',
       ],
       vi: [
@@ -288,7 +288,7 @@ const metadataContent = {
         'JavaScript',
         'Vite',
         'React',
-        'CMS',
+        'Studio',
         'Content Management System',
       ],
       zh: [
@@ -303,7 +303,7 @@ const metadataContent = {
         'JavaScript',
         'Vite',
         'React',
-        'CMS',
+        'Studio',
         '内容管理系统',
       ],
     }),
@@ -333,7 +333,7 @@ const metadataContent = {
   },
   title: 'Landing page metadata',
   description:
-    'Metadata related to the landing page, including SEO fields such as title, description, and keywords. It highlights the internationalization and CMS capabilities of Intlayer.',
+    'Metadata related to the landing page, including SEO fields such as title, description, and keywords. It highlights the internationalization and Studio capabilities of Intlayer.',
   tags: ['page metadata', 'landing page', 'i18n', 'cms', 'seo'],
 } satisfies Dictionary;
 

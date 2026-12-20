@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-18
-updatedAt: 2026-12-10
+updatedAt: 2026-12-20
 priority: 8
 title: "Alternative open source à Crowdin pour les apps JavaScript"
 description: "Vous cherchez une alternative moins chère à Crowdin ? Intlayer est open source, auto-hébergeable gratuitement et traduit avec vos propres clés IA."
@@ -190,5 +190,5 @@ Oui. Les adaptateurs de compatibilité conservent leur API : vous pouvez adopter
 - [Alternative à Phrase](https://github.com/aymericzip/intlayer/blob/main/docs/blog/fr/l10n_platform_alternative/phrase.md)
 - [Alternative à Lokalise](https://github.com/aymericzip/intlayer/blob/main/docs/blog/fr/l10n_platform_alternative/Lokalise.md)
 - [Automatiser les traductions en CI/CD](https://github.com/aymericzip/intlayer/blob/main/docs/blog/fr/i18n_in_ci_cd_pipelines.md)
-- [CMS Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_studio.md)
 - [Meilleure bibliothèque i18n pour React](https://github.com/aymericzip/intlayer/blob/main/docs/blog/fr/how_to_pick_react_i18n_library.md)

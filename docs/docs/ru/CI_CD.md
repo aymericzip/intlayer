@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Интеграция Intlayer с CI/CD для переводов"
 description: Узнайте, как интегрировать Intlayer в ваш CI/CD конвейер для автоматизированного управления контентом и развертывания.
@@ -31,9 +31,9 @@ Intlayer позволяет автоматически генерировать 
 
 <TOC/>
 
-## Использование CMS
+## Использование Studio
 
-С Intlayer вы можете использовать рабочий процесс, при котором локально объявляется только одна локаль, а все переводы управляются удаленно через CMS. Это позволяет полностью отделить контент и переводы от кодовой базы, обеспечивая большую гибкость для редакторов контента и позволяя горячую перезагрузку контента (нет необходимости пересобирать приложение для применения изменений).
+С Intlayer вы можете использовать рабочий процесс, при котором локально объявляется только одна локаль, а все переводы управляются удаленно через Studio. Это позволяет полностью отделить контент и переводы от кодовой базы, обеспечивая большую гибкость для редакторов контента и позволяя горячую перезагрузку контента (нет необходимости пересобирать приложение для применения изменений).
 
 ### Пример конфигурации
 
@@ -47,9 +47,9 @@ const config: IntlayerConfig = {
     defaultLocale: Locales.ENGLISH,
   },
   auth: {
-    applicationURL: process.env.APPLICATION_URL, // URL приложения, используемый CMS
+    applicationURL: process.env.APPLICATION_URL, // URL приложения, используемый Studio
 
-    clientId: process.env.INTLAYER_CLIENT_ID, // Учетные данные CMS
+    clientId: process.env.INTLAYER_CLIENT_ID, // Учетные данные Studio
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
   cms: {
@@ -63,9 +63,9 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-Чтобы узнать больше о CMS, обратитесь к [официальной документации](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_CMS.md).
+Чтобы узнать больше о Studio, обратитесь к [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md).
 
-- [Intlayer CMS: вынесите многоязычный контент](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md)
 
 ## Использование Husky
 

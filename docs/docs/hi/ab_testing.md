@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-17
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "A/B Testing: feature flags से कंटेंट पर प्रयोग"
 description: "Intlayer से अपने कंटेंट पर A/B टेस्ट चलाएँ: intlayer.config.ts में एक प्रयोग घोषित करें और React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit या vanilla JS में हर arm के लिए dictionary का एक variant दें, बिना flicker या hydration mismatch के।"
@@ -314,7 +314,7 @@ Single-page app में नहीं: arm पहले render से पहल
 हाँ। हर प्रयोग विज़िटर्स को अपने हिसाब से बाँटता है, इसलिए एक प्रयोग का arm दूसरे प्रयोग के arm के बारे में कुछ नहीं बताता।
 
 </Question>
-<Question title="क्या CMS से प्रयोग शुरू या बंद किया जा सकता है?">
+<Question title="क्या Studio से प्रयोग शुरू या बंद किया जा सकता है?">
 
 हाँ, डैशबोर्ड के **Experiments** पेज से। आपके ऐप को बदलाव [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/live-sync.md) (`intlayer live`) से मिलता है, बिना rebuild के। डैशबोर्ड का प्रयोग `intlayer.config.ts` के नियमों से पहले लागू होता है। `intlayer live` के बिना, access key वाला अगला `intlayer build` इसे लागू करता है।
 

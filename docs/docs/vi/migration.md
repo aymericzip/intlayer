@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-09
+updatedAt: 2026-12-20
 priority: 7
 title: "Di chuyển sang Intlayer từ i18next, next-intl, react-intl, Lingui, vue-i18n và nhiều thư viện khác"
 description: "Chuyển một ứng dụng hiện có sang Intlayer mà không cần viết lại các lời gọi dịch. Các compat adapter giữ nguyên API của i18next, react-i18next, next-intl, react-intl, Lingui, vue-i18n, svelte-i18n và ngx-translate."
@@ -38,7 +38,7 @@ Viết lại mọi lời gọi dịch của một ứng dụng lớn hiếm khi 
 2. **Giữ nguyên các file thông điệp.** [Plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/plugins/sync-json.md) (hoặc [plugin sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/plugins/sync-po.md)) đọc các file hiện có của bạn và ghi bản dịch ngược lại vào đó.
 3. **Thay plugin của bundler.** Mỗi adapter đi kèm một plugin build các từ điển của bạn và chuyển hướng import của thư viện gốc sang adapter. Không cần thay đổi import nào.
 
-Bạn có các key được định kiểu, tải từ điển theo từng trang, dịch bằng AI qua [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/index.md), [trình chỉnh sửa trực quan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md) và [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_CMS.md). Sau đó bạn có thể chuyển sang các file `.content.ts` gốc, từng component một.
+Bạn có các key được định kiểu, tải từ điển theo từng trang, dịch bằng AI qua [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/index.md), [trình chỉnh sửa trực quan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md) và [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md). Sau đó bạn có thể chuyển sang các file `.content.ts` gốc, từng component một.
 
 > Để hiểu các thư viện này đến từ đâu, hãy đọc [lịch sử i18n trong JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/history_of_i18n.md).
 

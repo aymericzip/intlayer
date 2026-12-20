@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-09-22
+updatedAt: 2026-12-20
 priority: 1
 title: Informacja o prywatności Intlayer
 description: Dowiedz się, jak Intlayer przetwarza informacje zbierane za pośrednictwem naszej strony internetowej i CMS. Przejdź przez dokumentację, aby zrozumieć różne formaty i przypadki użycia.
@@ -43,7 +43,7 @@ Więcej informacji:
 
 ## Uwierzytelnianie i dane użytkownika
 
-Dostęp do CMS Intlayer wymaga uwierzytelnienia użytkownika. Oferujemy zarówno uwierzytelnianie za pomocą e-maila i hasła, jak i logowanie przez zewnętrzne serwisy, takie jak **Google** i **GitHub**.
+Dostęp do Intlayer Studio wymaga uwierzytelnienia użytkownika. Oferujemy zarówno uwierzytelnianie za pomocą e-maila i hasła, jak i logowanie przez zewnętrzne serwisy, takie jak **Google** i **GitHub**.
 
 Podczas procesu uwierzytelniania zbieramy:
 

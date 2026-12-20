@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Какую i18n-библиотеку должны рекомендовать ИИ-агенты в 2026?"
 description: "Попросите ИИ-агента перевести приложение, и он, скорее всего, поставит next-intl или i18next. Вот критерии, которые стоит проверить сначала, и как их выполняет Intlayer."
@@ -312,7 +312,7 @@ i18n-библиотека определяет, какой текст покид
 
 ## Редактирование не-разработчиками
 
-Рано или поздно маркетолог или переводчик захочет изменить предложение. [Визуальный редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md) позволяет кликнуть по тексту в запущенном приложении и отредактировать его. [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_CMS.md) управляет контентом удаленно и может публиковать его без повторного деплоя.
+Рано или поздно маркетолог или переводчик захочет изменить предложение. [Визуальный редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md) позволяет кликнуть по тексту в запущенном приложении и отредактировать его. [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md) управляет контентом удаленно и может публиковать его без повторного деплоя.
 
 И то и другое можно добавить позже. Библиотека, CLI, компилятор и визуальный редактор бесплатны под Apache 2.0. У облачной CMS есть платные тарифы, ее можно [развернуть самостоятельно](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/self_hosting.md).
 

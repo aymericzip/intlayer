@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-09-22
+updatedAt: 2026-12-20
 priority: 1
 title: Intlayer Datenschutzhinweis
 description: Entdecken Sie, wie Intlayer Informationen verarbeitet, die über unsere Website und das CMS gesammelt werden. Folgen Sie der Dokumentation, um die verschiedenen Formate und Anwendungsfälle zu verstehen.
@@ -43,7 +43,7 @@ Für weitere Informationen:
 
 ## Authentifizierung und Benutzerdaten
 
-Der Zugriff auf das Intlayer CMS erfordert eine Benutzerauthentifizierung. Wir bieten sowohl eine E-Mail/Passwort-Authentifizierung als auch eine Anmeldung über Drittanbieter wie **Google** und **GitHub** an.
+Der Zugriff auf das Intlayer Studio erfordert eine Benutzerauthentifizierung. Wir bieten sowohl eine E-Mail/Passwort-Authentifizierung als auch eine Anmeldung über Drittanbieter wie **Google** und **GitHub** an.
 
 Während des Authentifizierungsprozesses erfassen wir:
 

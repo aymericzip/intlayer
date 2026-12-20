@@ -1,16 +1,16 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-20
 priority: 5
-title: "intlayer pull: tarik kamus dari CMS"
-description: "Unduh kamus yang diedit di editor visual atau Intlayer CMS ke proyek Anda agar perubahan jarak jauh masuk ke kode."
+title: "intlayer pull: tarik kamus dari Studio"
+description: "Unduh kamus yang diedit di editor visual atau Intlayer Studio ke proyek Anda agar perubahan jarak jauh masuk ke kode."
 keywords:
   - Tarik
   - Kamus
   - CLI
   - Intlayer
   - Editor
-  - CMS
+  - Studio
 slugs:
   - doc
   - concept

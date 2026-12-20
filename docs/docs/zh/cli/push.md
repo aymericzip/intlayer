@@ -1,16 +1,16 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-10-08
+updatedAt: 2026-12-20
 priority: 5
-title: "intlayer push：将字典推送到 CMS"
-description: "将本地 Intlayer 字典上传到可视化编辑器和 CMS，方便译者和内容管理者编辑。"
+title: "intlayer push：将字典推送到 Studio"
+description: "将本地 Intlayer 字典上传到可视化编辑器和 Studio，方便译者和内容管理者编辑。"
 keywords:
   - 推送
   - 词典
   - CLI
   - Intlayer
   - 编辑器
-  - CMS
+  - Studio
 slugs:
   - doc
   - concept
@@ -37,7 +37,7 @@ pnpm intlayer dictionary push
 bun x intlayer dictionary push
 ```
 
-如果已安装 [intlayer 编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)，您也可以将词典推送到编辑器。此命令将使词典可用于[编辑器](https://app.intlayer.org/)。通过这种方式，您可以与团队共享词典，并在不修改应用代码的情况下编辑内容。
+如果已安装 [intlayer 编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)，您也可以将词典推送到编辑器。此命令将使词典可用于[编辑器](https://studio.intlayer.org/)。通过这种方式，您可以与团队共享词典，并在不修改应用代码的情况下编辑内容。
 
 - [intlayer 编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)
 

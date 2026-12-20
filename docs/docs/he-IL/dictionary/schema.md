@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-25
-updatedAt: 2026-11-25
+updatedAt: 2026-12-20
 priority: 8
 title: "אימות מילונים באמצעות סכמות (Zod)"
 description: "הגדירו סכמות Zod ב-intlayer.config.ts וחברו אותן למילונים שלכם כדי לאמת כל locale בזמן ה-build ולהוסיף טיפוסים לתוכן בעורך."
@@ -33,7 +33,7 @@ author: aymericzip
 - **מאמת** את המילון עבור כל locale בזמן בניית המילונים, ומדווח על כל שגיאה יחד עם ה-locale ונתיב השדה.
 - **מוסיף טיפוסים** לתוכן המילון בעורך שלכם, כך ששדה חסר או שדה עם טיפוס שגוי מתגלה עוד לפני ה-build.
 
-סכמות שימושיות כאשר כמה מילונים צריכים לחלוק את אותו מבנה (מטא-דאטה של SEO, כרטיסי מוצר, רשומות בסגנון CMS), או כאשר התוכן צריך לעמוד באילוצים ש-TypeScript לא יכול לבטא, כמו אורך מקסימלי לכל תרגום.
+סכמות שימושיות כאשר כמה מילונים צריכים לחלוק את אותו מבנה (מטא-דאטה של SEO, כרטיסי מוצר, רשומות בסגנון Studio), או כאשר התוכן צריך לעמוד באילוצים ש-TypeScript לא יכול לבטא, כמו אורך מקסימלי לכל תרגום.
 
 <AccordionGroup>
 <Accordion header="מטא-נתונים של Markdown">
@@ -208,7 +208,7 @@ export default productCardContent;
 
 - **תרגומים חסרים**: עם `strictMode` ברירת המחדל, תרגום חסר נופל ל-locale ברירת המחדל לפני האימות. עם `strictMode: "strict"`, תרגום חסר גורם לכשל של שדה חובה.
 - **צמתי תוכן אחרים**: `enu()`, `plural()`, `cond()`, `gender()`, `select()` ו-`insert()` נפתרים לפונקציות, ו-`md()` או `html()` נפתרים לצמתים. הגדירו שדות כאלה עם `z.any()`, ושמרו את האילוצים על שדות שנפתרים לערכים פשוטים.
-- **לא מאומת**: תוכן שמסופק על ידי פונקציה או Promise ([function fetching](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/function_fetching.md)), ומילונים שנמשכים מ-[Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md).
+- **לא מאומת**: תוכן שמסופק על ידי פונקציה או Promise ([function fetching](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/function_fetching.md)), ומילונים שנמשכים מ-[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md).
 
 ## שימוש בספריית אימות אחרת
 

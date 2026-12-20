@@ -1,6 +1,6 @@
 ---
 name: intlayer-remote-content
-description: Manages remote content and server-side dictionaries using the Intlayer CMS. Use when the user asks to "fetch remote translations", "use Intlayer CMS", or "handle server-side content".
+description: Manages remote content and server-side dictionaries using Intlayer Studio. Use when the user asks to "fetch remote translations", "use Intlayer Studio", or "handle server-side content".
 metadata:
   author: Intlayer
   url: https://intlayer.org
@@ -12,20 +12,20 @@ metadata:
   support: contact@intlayer.org
 ---
 
-# Intlayer Server Content & CMS
+# Intlayer Studio and remote content
 
-For managing server-side content and using the Intlayer CMS:
+Intlayer Studio includes a multilingual CMS for managing remote dictionaries, plus databases, feature flags and analytics.
 
-- [Intlayer CMS](https://app.intlayer.org)
+- [Intlayer Studio](https://studio.intlayer.org)
 
 ## References
 
 ### Concepts
 
-- [CMS Concept](https://intlayer.org/doc/concept/cms.md)
+- [Studio Concept](https://intlayer.org/doc/concept/studio.md)
 - [Editor Concept](https://intlayer.org/doc/concept/editor.md)
 
 ### Links
 
-- [CMS](https://intlayer.org/cms)
+- [Studio](https://intlayer.org/studio)
 - [TMS](https://intlayer.org/tms)

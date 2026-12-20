@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-09
+updatedAt: 2026-12-20
 priority: 7
 title: "i18next, next-intl, react-intl, Lingui, vue-i18n ve diğerlerinden Intlayer'a geçiş"
 description: "Mevcut bir uygulamayı çeviri çağrılarını yeniden yazmadan Intlayer'a taşıyın. Compat adapter'lar i18next, react-i18next, next-intl, react-intl, Lingui, vue-i18n, svelte-i18n ve ngx-translate API'sini korur."
@@ -38,7 +38,7 @@ Büyük bir uygulamadaki her çeviri çağrısını yeniden yazmak nadiren mümk
 2. **Mesaj dosyalarınızı koruyun.** [Sync JSON plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/plugins/sync-json.md) (veya [sync PO plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/plugins/sync-po.md)) mevcut dosyalarınızı okur ve çevirileri geri yazar.
 3. **Bundler plugin'ini değiştirin.** Her adapter, sözlüklerinizi build eden ve orijinal kütüphanenin import'larını adapter'a yönlendiren bir plugin ile gelir. Hiçbir import'u değiştirmeniz gerekmez.
 
-Tipli anahtarlar, sayfa başına sözlük yükleme, [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/index.md) üzerinden yapay zeka ile çeviri, [görsel editör](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md) ve [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_CMS.md) elde edersiniz. Ardından her seferinde bir bileşen olmak üzere yerel `.content.ts` dosyalarına geçebilirsiniz.
+Tipli anahtarlar, sayfa başına sözlük yükleme, [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/index.md) üzerinden yapay zeka ile çeviri, [görsel editör](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md) ve [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md) elde edersiniz. Ardından her seferinde bir bileşen olmak üzere yerel `.content.ts` dosyalarına geçebilirsiniz.
 
 > Bu kütüphanelerin nereden geldiğini anlamak için [JavaScript i18n tarihini](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/history_of_i18n.md) okuyun.
 

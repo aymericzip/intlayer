@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-09
+updatedAt: 2026-12-20
 priority: 7
 title: "Migrer vers Intlayer depuis i18next, next-intl, react-intl, Lingui, vue-i18n et plus"
 description: "Migrez une application existante vers Intlayer sans réécrire vos appels de traduction. Les compat adapters conservent l'API de i18next, react-i18next, next-intl, react-intl, Lingui, vue-i18n, svelte-i18n et ngx-translate."
@@ -38,7 +38,7 @@ Réécrire chaque appel de traduction d'une grosse application est rarement envi
 2. **Gardez vos fichiers de messages.** Le [plugin sync JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/plugins/sync-json.md) (ou le [plugin sync PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/plugins/sync-po.md)) lit vos fichiers existants et y réécrit les traductions.
 3. **Remplacez le plugin du bundler.** Chaque adapter fournit un plugin qui build vos dictionnaires et redirige les imports de la bibliothèque d'origine vers l'adapter. Aucun import à modifier.
 
-Vous obtenez des clés typées, un chargement des dictionnaires par page, la traduction par IA via la [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/cli/index.md), l'[éditeur visuel](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_visual_editor.md) et le [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_CMS.md). Vous pouvez ensuite passer aux fichiers `.content.ts` natifs, un composant à la fois.
+Vous obtenez des clés typées, un chargement des dictionnaires par page, la traduction par IA via la [CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/cli/index.md), l'[éditeur visuel](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_visual_editor.md) et [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_studio.md). Vous pouvez ensuite passer aux fichiers `.content.ts` natifs, un composant à la fois.
 
 > Pour comprendre d'où viennent ces bibliothèques, lisez [l'histoire de l'i18n en JavaScript](https://github.com/aymericzip/intlayer/blob/main/docs/blog/fr/history_of_i18n.md).
 

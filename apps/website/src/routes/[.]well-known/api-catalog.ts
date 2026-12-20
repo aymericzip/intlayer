@@ -3,7 +3,7 @@ import {
   Backend_Root,
   Mcp_Root,
   Mcp_Sse,
-  Website_Doc_IntlayerCMS,
+  Website_Doc_IntlayerStudio,
   Website_Doc_MCP,
   Website_Home,
 } from '@intlayer/design-system/routes';
@@ -27,9 +27,9 @@ const apiCatalog = {
       anchor: Backend_Root,
       'service-doc': [
         {
-          href: Website_Doc_IntlayerCMS,
+          href: Website_Doc_IntlayerStudio,
           type: 'text/html',
-          title: 'Intlayer CMS and backend API documentation',
+          title: 'Intlayer Studio and backend API documentation',
         },
       ],
       status: [{ href: Backend_Health, type: 'application/json' }],

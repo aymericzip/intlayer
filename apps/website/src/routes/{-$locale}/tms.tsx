@@ -82,7 +82,7 @@ export const Route = createFileRoute('/{-$locale}/tms')({
               name: 'Intlayer TMS',
               description: String(tmsContent.description),
               imageUrl:
-                'https://raw.githubusercontent.com/aymericzip/intlayer/main/docs/assets/CMS.webp',
+                'https://raw.githubusercontent.com/aymericzip/intlayer/main/docs/assets/Studio.webp',
               offers,
             })
           ),

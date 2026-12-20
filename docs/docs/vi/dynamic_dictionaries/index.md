@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-07
+updatedAt: 2026-12-20
 priority: 8
 title: "Từ điển động: collection và biến thể"
 description: Tổng quan về các tính năng từ điển động của Intlayer, bộ sưu tập và biến thể, để xây dựng nội dung i18n linh hoạt, được điều khiển trong thời gian chạy.
@@ -43,7 +43,7 @@ Cả hai đều kết hợp với đối số locale và hỗ trợ tải chọn
 - **Bộ sưu tập**: danh sách mục được sắp xếp, quản lý trong các tệp riêng (mục FAQ, bài blog, sản phẩm).
 - **Biến thể**: các lựa chọn nội dung được đặt tên hoặc có cấu trúc:
   - biến thể **chuỗi** cho thử nghiệm A/B, banner theo mùa hoặc feature flag;
-  - biến thể **đối tượng** cho bản ghi CMS, nội dung riêng theo người dùng, hoặc bất kỳ nội dung nào được định địa chỉ bằng một tập hợp trường ("bản ghi động" trước đây).
+  - biến thể **đối tượng** cho bản ghi Studio, nội dung riêng theo người dùng, hoặc bất kỳ nội dung nào được định địa chỉ bằng một tập hợp trường ("bản ghi động" trước đây).
 
 > Các phiên bản trước cung cấp một trường `meta` riêng cho nội dung được khóa theo bản ghi. Nó đã được hợp nhất vào `variant`: hãy truyền một **đối tượng** cho `variant` thay vì dùng `meta`.
 

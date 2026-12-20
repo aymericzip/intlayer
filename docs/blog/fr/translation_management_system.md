@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-10
-updatedAt: 2026-12-10
+updatedAt: 2026-12-20
 priority: 8
 title: "Qu'est-ce qu'un système de gestion des traductions (TMS) ? Guide 2027"
 description: "Ce que fait un système de gestion des traductions, comment les TMS facturent, lesquels sont open source, et quand une équipe dev qui traduit avec l'IA peut s'en passer."
@@ -118,7 +118,7 @@ Un outil de TAO (traduction assistée par ordinateur, ou CAT tool) est l'éditeu
 
 Un CMS gère du contenu : pages, articles, données produit, en général d'abord dans une seule langue. Un TMS gère la traduction d'un contenu qui vit ailleurs. Les CMS headless avec localisation intégrée, comme le CMS d'Intlayer, brouillent la frontière pour le contenu d'une app.
 
-- [CMS Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_studio.md)
 
 </Question>
 

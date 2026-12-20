@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-18
-updatedAt: 2026-12-10
+updatedAt: 2026-12-20
 priority: 8
 title: "JS Uygulamaları İçin Açık Kaynak Phrase Strings Alternatifi"
 description: "JavaScript uygulamaları için Phrase Strings ve Intlayer karşılaştırması: fiyat modeli, geliştirici iş akışı, kendi anahtarlarınızla AI çevirisi, self-hosting ve sınırlar."
@@ -145,4 +145,4 @@ Evet. Intlayer içeriğini Phrase Strings'in içe aktardığı JSON veya PO dosy
 - [Crowdin alternatifi](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/l10n_platform_alternative/crowdin.md)
 - [Lokalise alternatifi](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/l10n_platform_alternative/Lokalise.md)
 - [CI/CD'de çevirileri otomatikleştirme](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/i18n_in_ci_cd_pipelines.md)
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)

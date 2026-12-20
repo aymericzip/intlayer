@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-13
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Intlayer Database : tables multilingues traduites par l’IA"
 description: "Stockez vos produits, articles et contenus utilisateurs dans des tables typées déclarées avec zod. Auto Fill traduit les champs multilingues et chaque utilisateur peut modifier ses propres données depuis le navigateur ou une application React Native."
@@ -12,7 +12,7 @@ keywords:
   - Données utilisateur
   - Tests A/B
   - Zod
-  - CMS
+  - Studio
   - Intlayer
 slugs:
   - doc
@@ -27,7 +27,7 @@ author: aymericzip
 
 # Intlayer Database
 
-Intlayer Database stocke les données de votre application (produits, articles, pages de restaurants) dans des tables typées dont les champs multilingues sont traduits par [Auto Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/autoFill.md). Déclarez vos tables avec zod dans `intlayer.config.ts`, lisez et modifiez leurs données avec le client `@intlayer/db`, puis gérez-les dans le [CMS Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_CMS.md).
+Intlayer Database stocke les données de votre application (produits, articles, pages de restaurants) dans des tables typées dont les champs multilingues sont traduits par [Auto Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/autoFill.md). Déclarez vos tables avec zod dans `intlayer.config.ts`, lisez et modifiez leurs données avec le client `@intlayer/db`, puis gérez-les dans [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_studio.md).
 
 > Intlayer Database est en aperçu : `@intlayer/db` n'est pas encore publié sur npm et son API peut évoluer.
 
@@ -40,9 +40,9 @@ Intlayer Database stocke les données de votre application (produits, articles, 
 <AccordionGroup>
 <Accordion header="Vos contenus et vos données au même endroit">
 
-Les textes de votre interface sont déclarés dans votre codebase sous forme de [dictionnaires](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/dictionary/content_file.md). Vos données (produits, articles ou publications de vos utilisateurs) changent quotidiennement et n'ont pas leur place dans le code. Elles nécessitent habituellement un autre CMS ou votre propre base de données, avec son propre processus de traduction.
+Les textes de votre interface sont déclarés dans votre codebase sous forme de [dictionnaires](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/dictionary/content_file.md). Vos données (produits, articles ou publications de vos utilisateurs) changent quotidiennement et n'ont pas leur place dans le code. Elles nécessitent habituellement un autre Studio ou votre propre base de données, avec son propre processus de traduction.
 
-Intlayer Database réunit les deux dans un même projet : mêmes locales, même CMS, même Auto Fill et même clé d'accès.
+Intlayer Database réunit les deux dans un même projet : mêmes locales, même Studio, même Auto Fill et même clé d'accès.
 
 </Accordion>
 <Accordion header="Traduction automatique">
@@ -141,7 +141,7 @@ export default config;
 </Step>
 <Step number={3} title="Définir votre clé d'accès">
 
-Créez une clé d'accès dans le [CMS Intlayer](https://app.intlayer.org/projects#access-keys), puis ajoutez-la à votre fichier `.env` :
+Créez une clé d'accès dans [Intlayer Studio](https://studio.intlayer.org/projects#access-keys), puis ajoutez-la à votre fichier `.env` :
 
 ```bash fileName=".env"
 INTLAYER_CLIENT_ID=your-client-id
@@ -169,7 +169,7 @@ yarn intlayer config push
 bun intlayer config push
 ```
 
-Ajoutez `--dry-run` pour voir les changements sans les appliquer. Chaque environnement du CMS possède ses propres tables et données.
+Ajoutez `--dry-run` pour voir les changements sans les appliquer. Chaque environnement de Studio possède ses propres tables et données.
 
 </Step>
 <Step number={5} title="Créer le client">
@@ -423,7 +423,7 @@ slug: translatable(z.string().regex(/^[a-z0-9-]+$/), { autoFill: false }),
 
 | Option de `translatable()`                    | Effet                                                                |
 | --------------------------------------------- | -------------------------------------------------------------------- |
-| `format` : `'text'`, `'markdown'` ou `'html'` | Éditeur utilisé dans le CMS et instruction donnée à l'IA             |
+| `format` : `'text'`, `'markdown'` ou `'html'` | Éditeur utilisé dans Studio et instruction donnée à l'IA             |
 | `autoFill: false`                             | Une valeur par locale, saisie uniquement à la main (slugs localisés) |
 
 Avec `locale`, un champ traduisible est une `string`. Sans ce paramètre, c'est un objet contenant une valeur par locale :

@@ -37,7 +37,7 @@ npm install @intlayer/cli
 | `npx intlayer init skills --platform <p> --skills <s…>`   | The Intlayer skills for an AI agent                       |
 | `npx intlayer init mcp --platform <p> --transport stdio`  | The Intlayer MCP server, inside the project               |
 | `npx intlayer init extension --browser chrome`            | Opens the browser extension store page                    |
-| `npx intlayer init cms`                                   | CMS login through the browser (needs a person)            |
+| `npx intlayer init cms`                                   | Studio login through the browser (needs a person)         |
 | `npx intlayer init analytics`                             | Installs `@intlayer/analytics` (content tracking, A/B)    |
 | `npx intlayer init infra --mode <desktop/docker/compose>` | Desktop app or self-hosted stack                          |
 
@@ -57,7 +57,7 @@ npm install @intlayer/cli
 | `npx intlayer build`          | Builds the Intlayer dictionaries.                                                                       |
 | `npx intlayer audit`          | Audits the dictionaries for missing translations.                                                       |
 | `npx intlayer live-sync`      | Synchronizes dictionaries in real-time.                                                                 |
-| `npx intlayer pull`           | Pulls dictionaries from a remote source (e.g., Intlayer CMS).                                           |
+| `npx intlayer pull`           | Pulls dictionaries from a remote source (e.g., Intlayer Studio).                                        |
 | `npx intlayer push`           | Pushes dictionaries to a remote source.                                                                 |
 | `npx intlayer test`           | Runs tests on dictionaries.                                                                             |
 | `npx intlayer extract`        | Extract content from component to create dictionary.                                                    |

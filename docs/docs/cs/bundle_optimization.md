@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-10-09
+updatedAt: 2026-12-20
 priority: 8
 title: Optimalizace Velikosti Bundle & Výkonu i18n
 description: Zmenšete velikost svého aplikačního bundlu optimalizací obsahu pro internacionalizaci (i18n). Zjistěte, jak v Intlayer využít tree shaking a líné načítání (lazy loading) pro slovníky.
@@ -61,7 +61,7 @@ Jednou z nejčastějších výzev u tradičních i18n řešení spoléhajících
 
 4. **Nepoužitý a zbytečně dlouhý obsah.** Na Vite a Next.js Intlayer [odstraňuje (purge)](#purge-odstraněni-nepoužitych-poli) pole slovníku, která váš kód nikdy nečte, a [minifikuje](#minifikace-přejmenovani-kličů) zbývající klíče.
 
-5. **Duplicitní obsah.** Slovníky sdílející stejný klíč, ať už pocházejí z více souborů `.content` nebo z lokálních a vzdálených ([CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/cs/intlayer_CMS.md)) zdrojů, jsou sloučeny do jednoho slovníku.
+5. **Duplicitní obsah.** Slovníky sdílející stejný klíč, ať už pocházejí z více souborů `.content` nebo z lokálních a vzdálených ([Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md)) zdrojů, jsou sloučeny do jednoho slovníku.
 
 ## Jak to funguje
 
@@ -524,9 +524,9 @@ const content = useDictionaryAsync({
 });
 ```
 
-> Další informace hledejte přímo v dokumentaci k CMS: [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/cs/intlayer_CMS.md)
+> Další informace hledejte přímo v dokumentaci k Studio: [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md)
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/cs/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md)
 
 > Při zapnutém Fetch režimu neprobíhá žádný purge (čištění) ani minifikace, jelikož JSON poskytuje samotné externí API pod jeho původními názvy atributů.
 

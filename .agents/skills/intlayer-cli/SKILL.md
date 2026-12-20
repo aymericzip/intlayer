@@ -24,16 +24,16 @@ npm install intlayer-cli
 
 ## Main CLI Commands
 
-| Command                  | Description                                                   |
-| ------------------------ | ------------------------------------------------------------- |
-| `npx intlayer build`     | Builds the Intlayer dictionaries.                             |
-| `npx intlayer audit`     | Audits the dictionaries for missing translations.             |
-| `npx intlayer live-sync` | Synchronizes dictionaries in real-time.                       |
-| `npx intlayer pull`      | Pulls dictionaries from a remote source (e.g., Intlayer CMS). |
-| `npx intlayer push`      | Pushes dictionaries to a remote source.                       |
-| `npx intlayer test`      | Runs tests on dictionaries.                                   |
-| `npx intlayer extract`   | Extract content from component to create dictionary.          |
-| `npx intlayer upgrade`   | Upgrades every Intlayer package of the repo to latest.        |
+| Command                  | Description                                                      |
+| ------------------------ | ---------------------------------------------------------------- |
+| `npx intlayer build`     | Builds the Intlayer dictionaries.                                |
+| `npx intlayer audit`     | Audits the dictionaries for missing translations.                |
+| `npx intlayer live-sync` | Synchronizes dictionaries in real-time.                          |
+| `npx intlayer pull`      | Pulls dictionaries from a remote source (e.g., Intlayer Studio). |
+| `npx intlayer push`      | Pushes dictionaries to a remote source.                          |
+| `npx intlayer test`      | Runs tests on dictionaries.                                      |
+| `npx intlayer extract`   | Extract content from component to create dictionary.             |
+| `npx intlayer upgrade`   | Upgrades every Intlayer package of the repo to latest.           |
 
 ## References
 

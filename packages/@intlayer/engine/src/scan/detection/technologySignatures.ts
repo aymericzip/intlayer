@@ -551,7 +551,7 @@ const i18nLibrarySignatures: TechnologySignature[] = [
 const tmsSignatures: TechnologySignature[] = [
   {
     id: 'intlayer-cms',
-    name: 'Intlayer CMS',
+    name: 'Intlayer Studio',
     category: 'tms',
     resourceUrls: [/\/\/back\.intlayer\.org\//],
     // The editor config always embeds the backend URL: require it enabled.

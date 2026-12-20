@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-09
+updatedAt: 2026-12-20
 priority: 7
 title: "i18next、next-intl、react-intl、Lingui、vue-i18n などから Intlayer への移行"
 description: "翻訳呼び出しを書き直さずに、既存のアプリを Intlayer に移行できます。compat adapter は i18next、react-i18next、next-intl、react-intl、Lingui、vue-i18n、svelte-i18n、ngx-translate の API をそのまま維持します。"
@@ -38,7 +38,7 @@ author: aymericzip
 2. **メッセージファイルもそのまま。** [sync JSON プラグイン](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/plugins/sync-json.md)（または [sync PO プラグイン](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/plugins/sync-po.md)）が既存のファイルを読み込み、翻訳をそのファイルに書き戻します。
 3. **バンドラープラグインを差し替える。** 各 adapter には、辞書をビルドし、元のライブラリの import を adapter へリダイレクトするプラグインが付属しています。import の変更は不要です。
 
-型付きのキー、ページ単位の辞書読み込み、[CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/index.md) による AI 翻訳、[ビジュアルエディター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)、[CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_CMS.md) が使えるようになります。その後、コンポーネントごとにネイティブの `.content.ts` ファイルへ移行できます。
+型付きのキー、ページ単位の辞書読み込み、[CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/index.md) による AI 翻訳、[ビジュアルエディター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)、[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md) が使えるようになります。その後、コンポーネントごとにネイティブの `.content.ts` ファイルへ移行できます。
 
 > これらのライブラリの成り立ちを知るには、[JavaScript i18n の歴史](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ja/history_of_i18n.md) をお読みください。
 

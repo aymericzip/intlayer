@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-30
-updatedAt: 2026-12-18
+updatedAt: 2026-12-20
 priority: 5
 title: "intlayer init: Intlayer instellen in uw project"
 description: "Voer intlayer init uit om Intlayer aan een bestaand project toe te voegen: het detecteert uw framework of huidige i18n-library, installeert de pakketten, schrijft de configuratie en koppelt uw bundler."
@@ -62,7 +62,7 @@ bunx intlayer init
 
 `intlayer init` voegt Intlayer toe aan een bestaand project. Het detecteert uw framework, uw package manager en de i18n-library die u al gebruikt, installeert daarna de pakketten en schrijft de setup voor u. Volg daarna de gids van uw framework om uw content te declareren.
 
-Al het andere (AI-vertaling, CI-workflows, agent skills, MCP-server, editor-tooling, CMS, visuele editor, analytics, database, infrastructuur) is optioneel: kies het in de [checklist van `--interactive`](#interactieve-modus), of voer het [bijbehorende subcommando](#stap-voor-stap-instellen) uit.
+Al het andere (AI-vertaling, CI-workflows, agent skills, MCP-server, editor-tooling, Studio, visuele editor, analytics, database, infrastructuur) is optioneel: kies het in de [checklist van `--interactive`](#interactieve-modus), of voer het [bijbehorende subcommando](#stap-voor-stap-instellen) uit.
 
 ## Inhoudsopgave
 
@@ -122,7 +122,7 @@ Met `--interactive` (`-i`) kiest u wat er wordt ingesteld:
    - **Codebase**: pakketten, projectsetup, AI-vertaling, GitHub Actions-workflows
    - **DevTools**: VS Code-extensie, lint-regels, Prettier-plugin, Chrome-extensie
    - **Coding-assistent**: AI-skills, MCP-server, editor-LSP
-   - **CMS**: inloggen bij het CMS, lokale visuele editor, analytics, database, git-repository, infrastructuur (desktop-app of self-hosting)
+   - **Studio**: inloggen bij het Studio, lokale visuele editor, analytics, database, git-repository, infrastructuur (desktop-app of self-hosting)
 2. **De locale-routing** van webapps, zoals met `--routing`.
 3. **Hoe u uw content declareert**, zoals met `--content`: de indeling, het formaat en, voor JSON-catalogi, de syntaxis van de berichten.
 
@@ -170,11 +170,11 @@ Elke stap van de checklist van `--interactive` heeft een eigen subcommando. Ze s
 | `intlayer init skills [--platform <platform>] [--skills <skills…>]`            | De Intlayer-documentatie als skills voor AI-agents                                                           |
 | `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]`          | De Intlayer MCP-server                                                                                       |
 | `intlayer init extension [--browser <chrome/firefox>]`                         | Opent de store-pagina van de Intlayer-browserextensie                                                        |
-| `intlayer init cms`                                                            | Logt via uw browser in bij het Intlayer CMS en slaat de inloggegevens op in `.env`                           |
+| `intlayer init cms`                                                            | Logt via uw browser in bij het Intlayer Studio en slaat de inloggegevens op in `.env`                        |
 | `intlayer init editor`                                                         | Installeert `intlayer-editor` als dev dependency en schakelt de editor in uw configuratie in                 |
 | `intlayer init analytics`                                                      | Installeert `@intlayer/analytics` om bij te houden welke content wordt getoond en er A/B-tests op te draaien |
 | `intlayer init database`                                                       | Installeert `@intlayer/db` en `zod` om appgegevens in meertalige tabellen op te slaan                        |
-| `intlayer init repository`                                                     | Koppelt via uw browser uw git-repository aan het CMS-project en stelt de build-instellingen in               |
+| `intlayer init repository`                                                     | Koppelt via uw browser uw git-repository aan het Studio-project en stelt de build-instellingen in            |
 | `intlayer init infra --mode <desktop/docker/compose>`                          | De desktop-app of een self-hosted stack                                                                      |
 
 ### Vanuit een AI-agent of een CI-job

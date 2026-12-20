@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-26
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 9
 title: "TanStack Start 使用 use-intl 实现 i18n：2026 完整配置指南"
 description: "使用 use-intl 为你的 TanStack Start 应用实现国际化：语言路由、类型安全消息、SSR、hreflang、sitemap 与 robots.txt，以及真实的打包体积基准测试数据。"
@@ -1149,7 +1149,7 @@ use-intl 负责渲染翻译，但无法帮助你**生成**翻译内容。Intlaye
 - **测试缺失翻译**：在 CI 或单元测试中进行检测。请参阅[测试翻译内容](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/testing.md)。
 - **AI 自动翻译**：使用你自己的 API Key 和提供商，`npx intlayer fill` 可结合应用上下文自动补全缺失的翻译键。请参阅[自动填充](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/autoFill.md)与 [CLI 文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/index.md)。
 - 通过[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)**保留你的 JSON 文件作为唯一可信源**。
-- **可视化编辑内容**：通过[可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)和 [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_CMS.md)，让非开发人员也能直接更新翻译。
+- **可视化编辑内容**：通过[可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)和 [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)，让非开发人员也能直接更新翻译。
 - **为 AI Agent 提供上下文支持**：通过 [MCP 服务器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/mcp_server.md)与 [Agent Skills](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/agent_skills.md)。
 - **扫描已部署的站点**：使用 [scan 命令](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/scan.md)检测缺失的 `hreflang`、错误的 canonical 以及多语言泄露。
 

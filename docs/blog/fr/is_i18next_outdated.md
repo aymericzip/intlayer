@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-09-28
+updatedAt: 2026-12-20
 priority: 8
 title: i18next est-il obsolète en 2026 ?
 description: i18next propulse des millions de sites web, mais son architecture runtime de 2011 accuse son âge. Analyse du surpoids des bundles, des limites de tree-shaking et du manque d'innovations.
@@ -275,7 +275,7 @@ Locize est la plateforme commerciale officielle créée par les auteurs d'i18nex
 Intlayer privilégie un modèle ouvert :
 
 - [`intlayer fill`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/autoFill.md) complète les traductions manquantes en local ou en CI avec vos propres clés API (OpenAI, Anthropic, Mistral, Gemini).
-- Le [CMS Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_CMS.md) est open source et auto-hébergeable via Docker Compose.
+- Le [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_studio.md) est open source et auto-hébergeable via Docker Compose.
 - Le compilateur, la CLI, l'éditeur et le CMS sont tous sous licence Apache 2.0.
 
 ## Dans quels cas i18next reste-t-il pertinent ?

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "שילוב Intlayer ב-CI/CD עבור תרגומים"
 description: למד כיצד לשלב את Intlayer בצינור ה-CI/CD שלך לניהול תוכן ופריסה אוטומטיים.
@@ -31,9 +31,9 @@ Intlayer מאפשר יצירה אוטומטית של תרגומים עבור ק�
 
 <TOC/>
 
-## שימוש ב-CMS
+## שימוש ב-Studio
 
-באמצעות Intlayer, תוכל לאמץ תהליך עבודה שבו שפה אחת בלבד מוצהרת מקומית, בעוד שכל שאר התרגומים מנוהלים מרחוק דרך ה-CMS. הדבר מאפשר לנתק את התוכן והתרגומים לחלוטין מבסיס הקוד, ומעניק גמישות רבה יותר לעורכי תוכן תוך הפעלת Live Sync (ללא צורך בבנייה מחדש של האפליקציה כדי להחיל שינויים).
+באמצעות Intlayer, תוכל לאמץ תהליך עבודה שבו שפה אחת בלבד מוצהרת מקומית, בעוד שכל שאר התרגומים מנוהלים מרחוק דרך ה-Studio. הדבר מאפשר לנתק את התוכן והתרגומים לחלוטין מבסיס הקוד, ומעניק גמישות רבה יותר לעורכי תוכן תוך הפעלת Live Sync (ללא צורך בבנייה מחדש של האפליקציה כדי להחיל שינויים).
 
 ### דוגמה לתצורה
 
@@ -47,7 +47,7 @@ const config: IntlayerConfig = {
     defaultLocale: Locales.ENGLISH,
   },
   auth: {
-    // אישורי CMS אם אתה משתמש ב-CMS
+    // אישורי Studio אם אתה משתמש ב-Studio
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
@@ -62,9 +62,9 @@ const config: IntlayerConfig = {
 export default config;
 ```
 
-כדי ללמוד עוד על ה-CMS, עיין ב[תיעוד הרשמי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md).
+כדי ללמוד עוד על ה-Studio, עיין ב[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md).
 
-- [Intlayer CMS: החצנת התוכן הרב-לשוני שלך](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 
 ## שימוש ב-Husky
 

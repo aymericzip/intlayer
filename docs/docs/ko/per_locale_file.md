@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-08
+updatedAt: 2026-12-20
 priority: 8
 title: "로케일별 콘텐츠 선언 파일"
 description: Intlayer에서 지역별로 콘텐츠를 선언하는 방법을 알아보세요. 다양한 형식과 사용 사례를 이해하기 위해 문서를 따라가세요.
@@ -40,9 +40,9 @@ Intlayer는 다국어 콘텐츠를 선언하는 두 가지 방식을 지원합�
 이 형식은 다음에 적합합니다:
 
 - 코드 내 빠른 반복 작업
-- CMS와의 원활한 통합
+- Studio와의 원활한 통합
 
-대부분의 사용 사례에 권장되는 접근 방식입니다. 번역을 중앙 집중화하여 반복 작업과 CMS 통합을 쉽게 만듭니다.
+대부분의 사용 사례에 권장되는 접근 방식입니다. 번역을 중앙 집중화하여 반복 작업과 Studio 통합을 쉽게 만듭니다.
 
 ```tsx fileName="hello-world.content.ts" contentDeclarationFormat={["typescript", "esm"]}
 import { t, type Dictionary } from "intlayer";
@@ -185,7 +185,7 @@ export default helloWorldContent;
 이 설정은 특히 다음과 같은 경우에 유용합니다:
 
 - 코드에서 초기 콘텐츠 구조를 정의하려는 경우.
-- 나중에 CMS 또는 자동화 도구를 사용하여 번역을 보완하거나 완성하려는 경우.
+- 나중에 Studio 또는 자동화 도구를 사용하여 번역을 보완하거나 완성하려는 경우.
 
 ```bash codeFormat="typescript"
 .

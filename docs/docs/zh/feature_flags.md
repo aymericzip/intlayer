@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-12-16
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
-title: "Feature flags：在 CMS 中切换、无需 rebuild 的类型化 flag"
-description: "在 intlayer.config.ts 中声明 boolean 和类型化的 string feature flags，在 React、Next.js、Vue、Svelte、Solid、Preact、Angular、Lit 或 vanilla JS 中用 useFlag 读取，并在 Intlayer CMS 中无需 rebuild 即可切换。"
+title: "Feature flags：在 Studio 中切换、无需 rebuild 的类型化 flag"
+description: "在 intlayer.config.ts 中声明 boolean 和类型化的 string feature flags，在 React、Next.js、Vue、Svelte、Solid、Preact、Angular、Lit 或 vanilla JS 中用 useFlag 读取，并在 Intlayer Studio 中无需 rebuild 即可切换。"
 keywords:
   - Feature Flags
   - Feature Toggles
@@ -12,7 +12,7 @@ keywords:
   - A/B Testing
   - Progressive Rollout
   - Live Sync
-  - CMS
+  - Studio
   - React
   - Next.js
   - Vue
@@ -41,7 +41,7 @@ author: aymericzip
 
 # Intlayer Feature Flags
 
-Feature flags 让你无需修改代码就能开启或关闭功能，或选择某个变体。你在 `intlayer.config.ts` 中声明每个 flag，用 `useFlag` 读取，并在 [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_CMS.md) 中切换。运行中的应用会通过 [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/live-sync.md) 在几秒内收到新值。
+Feature flags 让你无需修改代码就能开启或关闭功能，或选择某个变体。你在 `intlayer.config.ts` 中声明每个 flag，用 `useFlag` 读取，并在 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md) 中切换。运行中的应用会通过 [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/live-sync.md) 在几秒内收到新值。
 
 > Feature flags 处于预览阶段：其 API 仍可能变化。
 
@@ -59,12 +59,12 @@ boolean flag 返回 `boolean`。string flag 返回其声明值的 union，因此
 </Accordion>
 <Accordion header="无需 rebuild 即可切换">
 
-在 CMS 中修改一个值，每个使用 `intlayer live` 运行的应用都会在几秒内应用它。可用于逐步发布功能，或在生产环境中关闭出问题的功能。
+在 Studio 中修改一个值，每个使用 `intlayer live` 运行的应用都会在几秒内应用它。可用于逐步发布功能，或在生产环境中关闭出问题的功能。
 
 </Accordion>
-<Accordion header="没有 CMS 也能工作">
+<Accordion header="没有 Studio 也能工作">
 
-值保存在项目中的一个 JSON 文件里。没有访问密钥时，编辑该文件，应用就会读取它。CMS 只是增加了远程编辑和实时更新。
+值保存在项目中的一个 JSON 文件里。没有访问密钥时，编辑该文件，应用就会读取它。Studio 只是增加了远程编辑和实时更新。
 
 </Accordion>
 </AccordionGroup>
@@ -282,9 +282,9 @@ const isNewCheckout = getFlag("new-checkout"); // boolean
 使用 `useFlag` 的组件会在值变化时重新渲染。
 
 </Step>
-<Step number={3} title="将 flags 推送到 CMS">
+<Step number={3} title="将 flags 推送到 Studio">
 
-在 [Intlayer CMS](https://app.intlayer.org/projects#access-keys) 中创建一个访问密钥（新密钥默认可以读取和写入 flags），把它添加到你的 `.env`，然后推送配置：
+在 [Intlayer Studio](https://studio.intlayer.org/projects#access-keys) 中创建一个访问密钥（新密钥默认可以读取和写入 flags），把它添加到你的 `.env`，然后推送配置：
 
 ```bash fileName=".env"
 INTLAYER_CLIENT_ID=your-client-id
@@ -307,7 +307,7 @@ yarn intlayer config push
 bun intlayer config push
 ```
 
-这些 flags 会连同默认值出现在 CMS 的 **Feature flags** 页面上。每个 CMS 环境都有各自的值。
+这些 flags 会连同默认值出现在 Studio 的 **Feature flags** 页面上。每个 Studio 环境都有各自的值。
 
 </Step>
 <Step number={4} title="实时应用变更">
@@ -336,7 +336,7 @@ const config: IntlayerConfig = {
 }
 ```
 
-在 CMS 中切换一个 flag：页面无需刷新即可更新。
+在 Studio 中切换一个 flag：页面无需刷新即可更新。
 
 `intlayer live 3000:4143` 在端口 `3000` 上提供你的应用，并在 `/_intlayer` 下提供 live 路由。有关 Next.js 和其他服务器，请参见 [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/live-sync.md)。
 
@@ -352,7 +352,7 @@ const config: IntlayerConfig = {
 | `type`        | `"boolean" \| "string"` | 必填。                                                             |
 | `values`      | `string[]`              | `string` flag 必填：它可以取的值，至少一个，不能重复。             |
 | `default`     | `boolean \| string`     | 在有人修改之前使用的值。默认为 `false`，或 `values` 中的第一个值。 |
-| `description` | `string`                | 显示在 CMS 中。                                                    |
+| `description` | `string`                | 显示在 Studio 中。                                                 |
 
 string flag 只接受其声明的值：不支持自由文本，因此你的代码处理的每个值都是事先已知的。
 
@@ -448,7 +448,7 @@ getFlagDecision("pricing-layout");
 
 从声明到结果的 A/B 测试分步指南，请参阅 [A/B 测试](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/ab_testing.md)。
 
-> 在 CMS 中设置的规则先于 `intlayer.config.ts` 的规则生效。它们通过 `intlayer live` 到达你的应用，或在下一次带访问密钥的 `intlayer build` 中生效。
+> 在 Studio 中设置的规则先于 `intlayer.config.ts` 的规则生效。它们通过 `intlayer live` 到达你的应用，或在下一次带访问密钥的 `intlayer build` 中生效。
 
 ## 选择内容的 flags
 
@@ -520,7 +520,7 @@ setFlagContextResolver(() => ({
 
 Intlayer 按以下顺序选择第一个有效的值：
 
-1. 该环境在 CMS 中的值：`intlayer live` 使用访问密钥运行时保存在内存中，或由带访问密钥的 `intlayer build` 获取。
+1. 该环境在 Studio 中的值：`intlayer live` 使用访问密钥运行时保存在内存中，或由带访问密钥的 `intlayer build` 获取。
 2. `.intlayer/flag/flags.json`，你可以手动编辑。
 3. 声明中的 `default`。
 
@@ -532,7 +532,7 @@ Intlayer 按以下顺序选择第一个有效的值：
 }
 ```
 
-没有访问密钥时，`intlayer build` 只读取该文件和默认值。有访问密钥时，它还会获取 CMS 中设置的值和规则，并写入 build，绝不写入 `flags.json`。与声明不匹配的值（JSON 中的拼写错误、已删除的 string 值）会被忽略，并在终端中给出警告，然后使用默认值。文件本身保持你写的样子。
+没有访问密钥时，`intlayer build` 只读取该文件和默认值。有访问密钥时，它还会获取 Studio 中设置的值和规则，并写入 build，绝不写入 `flags.json`。与声明不匹配的值（JSON 中的拼写错误、已删除的 string 值）会被忽略，并在终端中给出警告，然后使用默认值。文件本身保持你写的样子。
 
 如果团队需要共享相同的本地值，请 commit `flags.json`；如果希望每位开发者保留自己的值，则忽略它。`npx intlayer build --clean` 会保留它。
 
@@ -550,9 +550,9 @@ Intlayer 按以下顺序选择第一个有效的值：
 
 在代理模式（`intlayer live 3000:4143`）下，你的应用和 Live Sync 共用一个端口：不需要子域名或额外的路由。参见[部署 Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/live-sync.md#部署-live-sync)。
 
-## 在 CMS 中切换 flags
+## 在 Studio 中切换 flags
 
-CMS 的 **Feature flags** 页面会列出所选环境的 flags。可在顶部栏切换环境。
+Studio 的 **Feature flags** 页面会列出所选环境的 flags。可在顶部栏切换环境。
 
 - 开关用于切换 boolean flag，列表用于切换 string flag。
 - 在生产环境中的变更会先要求确认。
@@ -565,14 +565,14 @@ CMS 的 **Feature flags** 页面会列出所选环境的 flags。可在顶部栏
 
 <FAQ>
 
-<Question title="我需要 Intlayer CMS 吗？">
+<Question title="我需要 Intlayer Studio 吗？">
 
 不需要。没有访问密钥时，编辑 `.intlayer/flag/flags.json`，应用就会读取它。启用 Live Sync 并运行 `npx intlayer live` 时，编辑该文件也会更新已打开的页面。
 
 </Question>
 <Question title="我可以定向到某个用户、某个语言或一定比例的访客吗？">
 
-可以，使用 `experiments`：语言区域、国家、URL、设备、访客百分比或 A/B 测试。请参阅[定向与实验](#定向与实验)。你也可以从 CMS 启动 A/B 测试：参见 [A/B 测试](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/ab_testing.md)。
+可以，使用 `experiments`：语言区域、国家、URL、设备、访客百分比或 A/B 测试。请参阅[定向与实验](#定向与实验)。你也可以从 Studio 启动 A/B 测试：参见 [A/B 测试](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/ab_testing.md)。
 
 </Question>
 <Question title="flag 的变更会应用到已经部署的应用吗？">

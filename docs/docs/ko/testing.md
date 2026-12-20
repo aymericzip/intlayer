@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-01
-updatedAt: 2026-10-27
+updatedAt: 2026-12-20
 priority: 8
 title: "Intlayer로 번역 테스트하기"
 description: "Intlayer 콘텐츠를 테스트하세요: 누락된 번역 감지, CI에서 사전 검증, 단위 테스트에서 로케일별 컴포넌트 렌더링."
@@ -8,7 +8,7 @@ keywords:
   - 테스트
   - Intlayer
   - 국제화
-  - CMS
+  - Studio
   - 콘텐츠 관리 시스템
   - 비주얼 에디터
 slugs:

@@ -265,7 +265,7 @@ const prepareChanges = async (
 
 const buildCommitBody = (dictionaryKeys: string[]): string =>
   [
-    'Edited in the Intlayer CMS:',
+    'Edited in Intlayer Studio:',
     ...[...new Set(dictionaryKeys)].map(
       (dictionaryKey) => `- ${dictionaryKey}`
     ),

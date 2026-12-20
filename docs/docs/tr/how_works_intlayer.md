@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Intlayer nasıl çalışır: mimari genel bakış"
 description: Intlayer'ın dahili olarak nasıl çalıştığını öğrenin. Intlayer'ı güçlü kılan mimari ve bileşenleri anlayın.
@@ -99,11 +99,11 @@ Bu kanca yerel ayar algılamayı sizin için yönetecek ve mevcut yerel ayar iç
 
 ## Uzak içerik
 
-Intlayer, içeriğinizi yerel olarak bildirmenize ve ardından CMS'ye dışa aktararak teknik olmayan ekibiniz tarafından düzenlenebilir hale getirmenize izin verir.
+Intlayer, içeriğinizi yerel olarak bildirmenize ve ardından Studio'ye dışa aktararak teknik olmayan ekibiniz tarafından düzenlenebilir hale getirmenize izin verir.
 
-Bu şekilde, kodunuz için Git ile yaptığınız şeye benzer şekilde CMS'den içeriği itip çekebilirsiniz.
+Bu şekilde, kodunuz için Git ile yaptığınız şeye benzer şekilde Studio'den içeriği itip çekebilirsiniz.
 
-CMS'yi kullanarak dışa aktarılan sözlükler için, Intlayer uzak sözlükleri almak için temel bir getirme işlemi gerçekleştirir ve onları yerel olanlarınızla birleştirir. Projenizde yapılandırılmışsa, Intlayer uygulama başladığında (dev) / oluşturulduğunda (prod) CMS'den içeriğin getirilmesini otomatik olarak yönetir.
+Studio'yi kullanarak dışa aktarılan sözlükler için, Intlayer uzak sözlükleri almak için temel bir getirme işlemi gerçekleştirir ve onları yerel olanlarınızla birleştirir. Projenizde yapılandırılmışsa, Intlayer uygulama başladığında (dev) / oluşturulduğunda (prod) Studio'den içeriğin getirilmesini otomatik olarak yönetir.
 
 ## Görsel düzenleyici
 
@@ -399,7 +399,7 @@ Bu paketler diğer Intlayer paketlerini çalıştırır. Genellikle bunları ken
   </Tab>
   <Tab label="@intlayer/design-system" value="design-system">
 
-`@intlayer/design-system` paketi, CMS ve görsel düzenleyici arasında UI bileşenlerini paylaşır. Ayrıca bir uygulamayı görsel düzenleyiciye bağlayan React state'lerini, context'lerini ve hook'larını `@intlayer/design-system/editor` üzerinden sağlar.
+`@intlayer/design-system` paketi, Studio ve görsel düzenleyici arasında UI bileşenlerini paylaşır. Ayrıca bir uygulamayı görsel düzenleyiciye bağlayan React state'lerini, context'lerini ve hook'larını `@intlayer/design-system/editor` üzerinden sağlar.
 
   </Tab>
 </Tabs>
@@ -577,9 +577,9 @@ Oluşturulan çıktıdır: derlenmiş sözlükler ve üretilen TypeScript tipler
 </Question>
 <Question title="Yerel ve uzak sözlükler arasındaki fark nedir?">
 
-Yerel bir sözlük kod tabanınızda bildirilir ve uygulamanızla birlikte derlenir. Uzak bir sözlük ise [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_CMS.md) içinde yönetilir ve çalışma zamanında çözümlenir, böylece dağıtım yapmadan değişebilir. Her ikisi de aynı hook'lar aracılığıyla okunur ve uzak içerik kullanılamadığında yerel bildirime geri döner.
+Yerel bir sözlük kod tabanınızda bildirilir ve uygulamanızla birlikte derlenir. Uzak bir sözlük ise [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md) içinde yönetilir ve çalışma zamanında çözümlenir, böylece dağıtım yapmadan değişebilir. Her ikisi de aynı hook'lar aracılığıyla okunur ve uzak içerik kullanılamadığında yerel bildirime geri döner.
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)
 
 </Question>
 <Question title="Intlayer TypeScript olmadan çalışır mı?">
@@ -613,9 +613,9 @@ Locale'i yerinde değiştiren veya sunucuda render eden etkileşimli uygulamalar
 </Question>
 <Question title="Bir çeviri eklediğimde uygulamayı yeniden derlemem gerekir mi?">
 
-Geliştirme ortamında hayır: eklenti içerik dosyalarınızı izler ve kaydettiğinizde etkilenen sözlükleri yeniden oluşturur. Üretimde sözlükler derlemenin bir parçasıdır; içerik uzaksa bu durumda [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_CMS.md) ve [canlı senkronizasyon](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/live.md) değişikliği dağıtım yapmadan uygular.
+Geliştirme ortamında hayır: eklenti içerik dosyalarınızı izler ve kaydettiğinizde etkilenen sözlükleri yeniden oluşturur. Üretimde sözlükler derlemenin bir parçasıdır; içerik uzaksa bu durumd[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md) ve [canlı senkronizasyon](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/live.md) değişikliği dağıtım yapmadan uygular.
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)
 - [canlı senkronizasyon](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/live.md)
 
 </Question>

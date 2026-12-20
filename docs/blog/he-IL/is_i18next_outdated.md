@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-09-02
-updatedAt: 2026-11-03
+updatedAt: 2026-12-20
 priority: 8
 title: האם i18next מיושנת ב-2026?
 description: i18next מפעילה מיליוני אתרים, אך ארכיטקטורת זמן הריצה שלה מ-2011 מראה את אותות הזמן. מבט על ניפוח ה-bundle, מגבלות tree-shaking ועצירת החדשנות.
@@ -275,7 +275,7 @@ Locize הוא השירות המסחרי הרשמי שנוצר על ידי יוצ
 Intlayer נוקטת בגישה פתוחה:
 
 - [`intlayer fill`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/autoFill.md) ממלאת תרגומים חסרים בטרמינל או ב-CI שלכם באמצעות מפתחות ה-API האישיים שלכם מ-OpenAI, Anthropic, Mistral או Gemini.
-- ה-[Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md) הוא בקוד פתוח וניתן לאירוח עצמי (self-hostable) באמצעות Docker Compose.
+- ה-[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md) הוא בקוד פתוח וניתן לאירוח עצמי (self-hostable) באמצעות Docker Compose.
 - הקומפיילר, ה-CLI, העורך וה-CMS מופצים כולם תחת רישיון Apache 2.0.
 
 ## היכן i18next עדיין מתאימה

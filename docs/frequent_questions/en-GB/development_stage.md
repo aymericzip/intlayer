@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-11-23
+updatedAt: 2026-12-20
 priority: 4
 title: "Is Intlayer Stable and Production-Ready?"
 description: "What stage of development is Intlayer at? Intlayer is stable since v9, fully functional for React, Next.js, Vue, Svelte, Solid, Angular and vanilla JS, with no breaking API change planned."
@@ -44,7 +44,7 @@ You can adopt Intlayer from v9 onwards without fearing a rewrite. Upgrade notes 
 With the core stable, development focuses on what surrounds it:
 
 - **Developer tools**: [MCP server](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/mcp_server.md), [VS Code extension](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/vs_code_extension.md), [LSP](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/lsp.md), [ESLint](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/eslint.md) and [Prettier](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/prettier.md) plugins.
-- **The [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_CMS.md)**, so non-developers can edit content alongside the rest of their team.
+- **The [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_studio.md)**, so non-developers can edit content alongside the rest of their team.
 - **The [compiler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/compiler.md) and the [compat adapters](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/compat/index.md)**, to extract content automatically and to migrate from other i18n libraries with less effort.
 - **New platform features**: blog management, analytics and A/B testing.
 

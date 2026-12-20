@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-19
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "İçerik kuralları: Intlayer çevirilerinizi nerede okur ve yazar"
 description: "İçeriğin nerede olduğunu içerik kurallarıyla yapılandırın: .content dosyaları, next-intl, i18next, vue-i18n, react-intl veya Lingui mesaj dosyaları, çıkarma hedefleri ve AI fill hedefleri."
@@ -87,7 +87,7 @@ Bir projenin `content` alanı, [preset](https://github.com/aymericzip/intlayer/b
 | `locale`    | Yolu `{{locale}}` içermeyen bir dosyanın locale'i.                                                                         | `defaultLocale`            |
 | `readOnly`  | Bu dosyaları asla yeniden yazma. Bu durumda çevirilerin bir `fill` yoluna ihtiyacı vardır.                                 | `false`                    |
 | `priority`  | Birden fazla kaynak aynı anahtarı tanımladığında birleştirme sırası.                                                       | `0`                        |
-| `name`      | Loglarda ve CMS'te kaynağın adı.                                                                                           | yoldan türetilir           |
+| `name`      | Loglarda ve Studio'te kaynağın adı.                                                                                        | yoldan türetilir           |
 | `splitKeys` | Dosyanın her üst düzey anahtarının ayrı bir sözlük olup olmadığı. `'key-prefix'` Lingui id'lerini ilk segmente göre böler. | `format` kuralı            |
 
 ## Yollar ve değişkenler

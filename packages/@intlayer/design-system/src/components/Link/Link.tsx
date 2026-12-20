@@ -216,7 +216,7 @@ export const checkIsExternalLink = (
         url.startsWith('http') ? url : `https://${url}`
       ).hostname;
 
-      // Extract the root domain (e.g., 'app.intlayer.org' -> 'intlayer.org')
+      // Extract the root domain (e.g., 'studio.intlayer.org' -> 'intlayer.org')
       const getBaseDomain = (host: string) =>
         host.split('.').slice(-2).join('.');
 

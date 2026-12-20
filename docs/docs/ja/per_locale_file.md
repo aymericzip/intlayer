@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-04-18
-updatedAt: 2026-12-08
+updatedAt: 2026-12-20
 priority: 8
 title: "ロケールごとのコンテンツ宣言ファイル"
 description: Intlayerでロケール別にコンテンツを宣言する方法を解説します。異なるフォーマットやユースケースを理解するためのドキュメントに従ってください。
@@ -40,9 +40,9 @@ Intlayerは多言語コンテンツを宣言するために2つの方法をサ�
 このフォーマットは以下に最適です：
 
 - コード内での迅速な反復作業
-- CMSとのシームレスな統合
+- Studioとのシームレスな統合
 
-これはほとんどのユースケースで推奨されるアプローチです。翻訳を一元化することで、反復作業やCMSとの統合が容易になります。
+これはほとんどのユースケースで推奨されるアプローチです。翻訳を一元化することで、反復作業やStudioとの統合が容易になります。
 
 ```tsx fileName="hello-world.content.ts" contentDeclarationFormat={["typescript", "esm"]}
 import { t, type Dictionary } from "intlayer";
@@ -185,7 +185,7 @@ export default helloWorldContent;
 このセットアップは特に以下の場合に便利です：
 
 - 初期のコンテンツ構造をコード内で定義したい場合。
-- 後からCMSや自動化ツールを使って翻訳を充実させたり完成させたりする予定がある場合。
+- 後からStudioや自動化ツールを使って翻訳を充実させたり完成させたりする予定がある場合。
 
 ```bash codeFormat="typescript"
 .

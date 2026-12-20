@@ -39,7 +39,7 @@ describe('editor and cms fields', () => {
     });
     expect(buildCmsFields(undefined)).toEqual({
       enabled: true,
-      url: 'https://app.intlayer.org',
+      url: 'https://studio.intlayer.org',
       backendURL: 'https://back.intlayer.org',
       dictionaryPriorityStrategy: 'local_first',
     });

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-11-23
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 title: "vinext i18n - Повний посібник з перекладу вашого застосунку Next.js на Vite"
 description: "Налаштуйте Intlayer з vinext, API Next.js поверх Vite: маршрутизація за мовою через proxy.ts, Server і Client Components, локалізовані метадані, sitemap та розгортання на Cloudflare Workers."
 keywords:
@@ -74,17 +74,17 @@ Intlayer вбудовується в цю схему двома пакетами
 </Accordion>
 <Accordion header="Автоматизація">
 
-Перекладайте у своєму CI/CD-пайплайні за допомогою LLM на ваш вибір, за рахунок вашого ШІ-провайдера. Intlayer також пропонує **компілятор** для автоматичного витягування контенту та [вебплатформу](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_CMS.md) для **перекладу у фоновому режимі**.
+Перекладайте у своєму CI/CD-пайплайні за допомогою LLM на ваш вибір, за рахунок вашого ШІ-провайдера. Intlayer також пропонує **компілятор** для автоматичного витягування контенту та [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_studio.md) для **перекладу у фоновому режимі**.
 
-- [Вебплатформа](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_CMS.md)
+- [Вебплатформа](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_studio.md)
 
 </Accordion>
 <Accordion header="Масштабування разом з не-розробниками">
 
-Intlayer надає **[візуальний редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_visual_editor.md) для самостійного хостингу** та **[повноцінну CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_CMS.md)** для керування багатомовним контентом у **реальному часі** разом із перекладачами та копірайтерами. Контент можна зберігати локально та/або віддалено.
+Intlayer надає **[візуальний редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_visual_editor.md) для самостійного хостингу** та **[повноцінну CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_studio.md)** для керування багатомовним контентом у **реальному часі** разом із перекладачами та копірайтерами. Контент можна зберігати локально та/або віддалено.
 
 - [Візуальний редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_visual_editor.md)
-- [Повноцінна CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_CMS.md)
+- [Повноцінна CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>
@@ -1017,10 +1017,10 @@ Intlayer використовує розширення модулів (module au
 
 ### Що далі
 
-Додайте [візуальний редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_visual_editor.md) або винесіть контент назовні за допомогою [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_CMS.md).
+Додайте [візуальний редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_visual_editor.md) або винесіть контент назовні за допомогою [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_studio.md).
 
 - [Візуальний редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_visual_editor.md)
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_studio.md)
 
 ## Поширені запитання
 
@@ -1091,7 +1091,7 @@ vinext це open source плагін Vite, який підтримує Cloudflar
 </Question>
 <Question title="Чи Intlayer безкоштовний і з відкритим кодом?">
 
-Так. Intlayer має відкритий код за ліцензією Apache 2.0, а бібліотека, CLI, візуальний редактор і компілятор безкоштовні, зокрема для комерційного використання. Розміщена CMS це необов'язковий платний сервіс, і її також можна [розгорнути самостійно](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/self_hosting.md).
+Так. Intlayer має відкритий код за ліцензією Apache 2.0, а бібліотека, CLI, візуальний редактор і компілятор безкоштовні, зокрема для комерційного використання. Розміщена Studio це необов'язковий платний сервіс, і її також можна [розгорнути самостійно](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/self_hosting.md).
 
 - [Самостійний хостинг](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/self_hosting.md)
 

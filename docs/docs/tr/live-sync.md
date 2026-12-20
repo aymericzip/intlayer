@@ -1,13 +1,13 @@
 ---
 createdAt: 2026-07-08
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
-title: Canlı senkronizasyon | CMS içerik değişikliklerini çalışma zamanında yansıtın
-description: Uygulamanızın, yeniden derleme veya yeniden dağıtım gerektirmeden Intlayer CMS içerik değişikliklerini çalışma zamanında yansıtmasını sağlayın.
+title: Canlı senkronizasyon | Studio içerik değişikliklerini çalışma zamanında yansıtın
+description: Uygulamanızın, yeniden derleme veya yeniden dağıtım gerektirmeden Intlayer Studio içerik değişikliklerini çalışma zamanında yansıtmasını sağlayın.
 keywords:
   - Canlı senkronizasyon
   - Live Sync
-  - CMS
+  - Studio
   - Görsel Düzenleyici
   - Uluslararasılaştırma
   - Dokümantasyon
@@ -38,9 +38,9 @@ author: aymericzip
 
 # Canlı senkronizasyon
 
-Live Sync, [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_CMS.md) değişikliklerini çalışan bir uygulamaya rebuild veya yeniden deploy olmadan uygular. Açık sayfalar yeniden yüklenmeden güncellenir ve sunucunuz yeni içeriği render eder.
+Live Sync, [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md) değişikliklerini çalışan bir uygulamaya rebuild veya yeniden deploy olmadan uygular. Açık sayfalar yeniden yüklenmeden güncellenir ve sunucunuz yeni içeriği render eder.
 
-Uygulamanız build'inin içeriğini korur. `intlayer live` onun yanında çalışır, CMS değişikliklerini bellekte tutar ve yalnızca build'den sonra değişen sözlükleri sunar. `.intlayer` klasörüne asla yazmaz, bu yüzden salt okunur container'larda çalışır.
+Uygulamanız build'inin içeriğini korur. `intlayer live` onun yanında çalışır, Studio değişikliklerini bellekte tutar ve yalnızca build'den sonra değişen sözlükleri sunar. `.intlayer` klasörüne asla yazmaz, bu yüzden salt okunur container'larda çalışır.
 
 ## İçindekiler
 
@@ -56,7 +56,7 @@ import type { IntlayerConfig } from "intlayer";
 
 const config: IntlayerConfig = {
   auth: {
-    // CMS değişikliklerini almak için projenizin erişim anahtarı
+    // Studio değişikliklerini almak için projenizin erişim anahtarı
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
@@ -160,9 +160,9 @@ liveSync: {
 Yerel bir `liveSync.url`, `intlayer live`'ın dinlediği porta işaret etmiyorsa (örneğin `intlayer live 3000:4143` ile `http://localhost:4000`), `intlayer live` başlangıçta durur. Herkese açık URL'nin başka bir port kullandığı bir reverse proxy arkasında, `liveSync.port`'u `intlayer live`'ın dinlediği porta ayarlayın.
 
 </Step>
-<Step number={3} title="CMS'te bir sözlüğü düzenleyin">
+<Step number={3} title="Studio'te bir sözlüğü düzenleyin">
 
-Uygulamanızı açın ve CMS'te bir değişiklik kaydedin: bu sözlüğü gösteren bileşenler birkaç saniye içinde güncellenir.
+Uygulamanızı açın ve Studio'te bir değişiklik kaydedin: bu sözlüğü gösteren bileşenler birkaç saniye içinde güncellenir.
 
 </Step>
 </Steps>
@@ -170,7 +170,7 @@ Uygulamanızı açın ve CMS'te bir değişiklik kaydedin: bu sözlüğü göste
 ## İçerik nasıl güncellenir
 
 ```
-Intlayer CMS ──▶ intlayer live (in memory)
+Intlayer Studio ──▶ intlayer live (in memory)
                    ├── /_intlayer/events ──▶ browsers
                    └── /_intlayer/state ───▶ your server, React Native
 ```
@@ -189,7 +189,7 @@ Her framework değişikliği şu şekilde render eder:
 | Astro sayfaları, loader'lar, API rotaları (`getIntlayer`) | Yeni içeriği okur.                                                                                 | Island'lar yukarıdaki kendi framework'lerini izler.                     |
 | React Native                                              | Yok.                                                                                               | Yeni içeriği gösterir.                                                  |
 
-[Feature flag'ler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/feature_flags.md) aynı bağlantıyı kullanır. Live Sync olmadan, bir erişim anahtarı yapılandırıldığında `intlayer build` CMS'deki flag değerlerini ve deneyleri dahil eder.
+[Feature flag'ler](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/feature_flags.md) aynı bağlantıyı kullanır. Live Sync olmadan, bir erişim anahtarı yapılandırıldığında `intlayer build` Studio'deki flag değerlerini ve deneyleri dahil eder.
 
 ## Live Sync'i deploy etme
 
@@ -206,7 +206,7 @@ Proxy modunda uygulamanız ve live rotaları herkese açık portu paylaşır (yu
 </Step>
 <Step number={3} title="Intlayer backend'ine ulaşmasına izin verin">
 
-`intlayer live`, CMS değişikliklerini almak için `cms.backendURL` adresine (varsayılan `https://back.intlayer.org`) açık bir HTTPS bağlantısı tutar. Bu giden bağlantıya izin verin.
+`intlayer live`, Studio değişikliklerini almak için `cms.backendURL` adresine (varsayılan `https://back.intlayer.org`) açık bir HTTPS bağlantısı tutar. Bu giden bağlantıya izin verin.
 
 </Step>
 </Steps>
@@ -225,7 +225,7 @@ Proxy modunda uygulamanız ve live rotaları herkese açık portu paylaşır (yu
 
 <Question title="intlayer live .intlayer klasörüne yazar mı?">
 
-Hayır. Başlangıçta `.intlayer`'ı okur ve CMS değişikliklerini bellekte tutar. Container'ınız onu salt okunur olarak mount edebilir.
+Hayır. Başlangıçta `.intlayer`'ı okur ve Studio değişikliklerini bellekte tutar. Container'ınız onu salt okunur olarak mount edebilir.
 
 </Question>
 <Question title="Live Sync sayfalarımı yavaşlatır mı?">
@@ -235,7 +235,7 @@ Hayır. Bileşenler Live Sync'i asla beklemez: değişen bir sözlük yüklenene
 </Question>
 <Question title="importMode: 'fetch' gerekli mi?">
 
-Hayır. Her import modu CMS değişikliklerini izler.
+Hayır. Her import modu Studio değişikliklerini izler.
 
 </Question>
 
@@ -243,7 +243,7 @@ Hayır. Her import modu CMS değişikliklerini izler.
 
 ## Faydalı bağlantılar
 
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)
 - [Intlayer Görsel Düzenleyici](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md)
 - [Yapılandırma Referansı](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md)
 - [Kendi Sunucuda Barındırma Kılavuzu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/self_hosting.md)

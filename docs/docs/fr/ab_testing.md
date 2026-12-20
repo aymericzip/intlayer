@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-17
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "A/B testing : testez votre contenu avec les feature flags"
 description: "Lancez des tests A/B sur votre contenu avec Intlayer : déclarez une expérience dans intlayer.config.ts et servez une variante de dictionnaire par bras dans React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit ou vanilla JS, sans flash ni erreur d'hydratation."
@@ -312,7 +312,7 @@ Le visiteur reçoit un nouvel id, il peut donc tomber dans un autre bras. Il en 
 Oui. Chaque expérience répartit les visiteurs de son côté : être dans un bras d'une expérience ne dit rien du bras d'une autre.
 
 </Question>
-<Question title="Puis-je démarrer ou arrêter une expérience depuis le CMS ?">
+<Question title="Puis-je démarrer ou arrêter une expérience depuis Studio ?">
 
 Oui, depuis la page **Experiments** du dashboard. Votre application reçoit le changement via [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/live-sync.md) (`intlayer live`), sans rebuild. Une expérience du dashboard s'applique avant les règles de `intlayer.config.ts`. Sans `intlayer live`, le prochain `intlayer build` avec une clé d'accès l'applique.
 

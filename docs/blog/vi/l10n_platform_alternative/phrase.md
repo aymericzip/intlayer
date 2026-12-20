@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-12-18
-updatedAt: 2026-12-10
+updatedAt: 2026-12-20
 priority: 8
 title: "Giải pháp thay thế Phrase Strings mã nguồn mở cho ứng dụng JS"
 description: "So sánh Phrase Strings và Intlayer cho ứng dụng JavaScript: mô hình giá, quy trình của lập trình viên, dịch bằng AI với khóa của bạn, tự host và giới hạn."
@@ -145,4 +145,4 @@ Có. Intlayer có thể ghi nội dung ra tệp JSON hoặc PO, và Phrase Strin
 - [Giải pháp thay thế Crowdin](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/l10n_platform_alternative/crowdin.md)
 - [Giải pháp thay thế Lokalise](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/l10n_platform_alternative/Lokalise.md)
 - [Tự động hóa bản dịch trong CI/CD](https://github.com/aymericzip/intlayer/blob/main/docs/blog/vi/i18n_in_ci_cd_pipelines.md)
-- [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)

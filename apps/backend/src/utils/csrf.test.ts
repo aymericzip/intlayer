@@ -29,7 +29,7 @@ let savedAppUrl: string | undefined;
 
 beforeEach(() => {
   savedAppUrl = process.env.APP_URL;
-  process.env.APP_URL = 'https://app.intlayer.org';
+  process.env.APP_URL = 'https://studio.intlayer.org';
 });
 
 afterEach(() => {
@@ -59,19 +59,19 @@ describe('hasSessionCookie', () => {
 describe('getBrowserOrigin', () => {
   it('prefers the Origin header', () => {
     const request = buildRequest({
-      origin: 'https://app.intlayer.org',
+      origin: 'https://studio.intlayer.org',
       referer: 'https://evil.com/page',
     });
 
-    expect(getBrowserOrigin(request)).toBe('https://app.intlayer.org');
+    expect(getBrowserOrigin(request)).toBe('https://studio.intlayer.org');
   });
 
   it('falls back to the Referer, reduced to its origin', () => {
     const request = buildRequest({
-      referer: 'https://app.intlayer.org/a/b?c=1',
+      referer: 'https://studio.intlayer.org/a/b?c=1',
     });
 
-    expect(getBrowserOrigin(request)).toBe('https://app.intlayer.org');
+    expect(getBrowserOrigin(request)).toBe('https://studio.intlayer.org');
   });
 
   it('returns null when neither header is present', () => {
@@ -138,7 +138,7 @@ describe('verifyCsrf', () => {
   it('allows cookie-authenticated writes from a trusted origin', () => {
     const request = buildRequest({
       cookie: SESSION_COOKIE,
-      origin: 'https://app.intlayer.org',
+      origin: 'https://studio.intlayer.org',
     });
 
     expect(verifyCsrf(request)).toEqual({

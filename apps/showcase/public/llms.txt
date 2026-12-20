@@ -7,7 +7,7 @@ Intlayer is a comprehensive internationalization (i18n) framework designed to si
 - **Full Framework Support**: Native integration for popular frameworks including React, Next.js, Vue, Svelte, Solid, Nuxt, and Astro.
 - **Translation Tooling**: Powerful CLI and CI/CD tools to automate your translation workflows.
 - **Visual Editor**: A live editor connected directly to your codebase, allowing you to edit content in real-time.
-- **Headless CMS**: A specialized CMS to externalize and manage your content without losing developer control.
+- **Intlayer Studio**: Use the multilingual CMS, manage databases and feature flags, and review analytics.
 
 This file lists the documentation URLs available in Markdown format for AI agents and bots.
 
@@ -33,7 +33,7 @@ For more information, see the [Intlayer MCP Server documentation](https://intlay
 
 - [Home](https://intlayer.org/index.md)
 - [Contributors](https://intlayer.org/contributors.md)
-- [CMS](https://intlayer.org/cms.md)
+- [Studio](https://intlayer.org/studio)
 - [TMS](https://intlayer.org/tms.md)
 - [Demo](https://intlayer.org/demo.md)
 - [Playground](https://intlayer.org/playground.md)
@@ -84,7 +84,7 @@ For more information, see the [Intlayer MCP Server documentation](https://intlay
 - [Formatters](https://intlayer.org/doc/formatters.md)
 - [How Intlayer Works](https://intlayer.org/doc/concept/how-works-intlayer.md)
 - [Why Intlayer](https://intlayer.org/doc/why.md)
-- [CMS Concept](https://intlayer.org/doc/concept/cms.md)
+- [Studio Concept](https://intlayer.org/doc/concept/studio.md)
 - [Editor Concept](https://intlayer.org/doc/concept/editor.md)
 - [Per-locale File](https://intlayer.org/doc/concept/per-locale-file.md)
 

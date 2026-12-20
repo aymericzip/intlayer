@@ -429,7 +429,7 @@ export type AuthConfig = {
    * packages with the backend using OAuth2. Analytics also uses it alone, as a
    * public key, to identify the project from the browser.
    *
-   * Create a key from the project page of the CMS: https://app.intlayer.org/project
+   * Create a key from the project page of the CMS: https://studio.intlayer.org/projects
    *
    * Example: `process.env.INTLAYER_CLIENT_ID`
    *
@@ -497,7 +497,7 @@ export type EditorConfig = {
 };
 
 /**
- * Configuration of the Intlayer CMS: where it runs and how its dictionaries
+ * Configuration of Intlayer Studio: where it runs and how its dictionaries
  * merge with the local ones.
  */
 export type CmsConfig = {
@@ -510,9 +510,9 @@ export type CmsConfig = {
   enabled: boolean;
 
   /**
-   * URL of the Intlayer CMS. Change it when you self-host the CMS.
+   * URL of Intlayer Studio. Change it when you self-host the CMS.
    *
-   * Default: `'https://app.intlayer.org'`
+   * Default: `'https://studio.intlayer.org'`
    */
   url?: URLType;
 
@@ -1353,7 +1353,7 @@ export type CustomIntlayerConfig = {
   editor?: Partial<EditorConfig>;
 
   /**
-   * Intlayer CMS configuration
+   * Intlayer Studio configuration
    */
   cms?: Partial<CmsConfig>;
 
@@ -1647,7 +1647,7 @@ export type IntlayerConfig = {
   editor: EditorConfig;
 
   /**
-   * Intlayer CMS configuration
+   * Intlayer Studio configuration
    */
   cms: CmsConfig;
 

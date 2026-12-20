@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-30
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "استضافة Intlayer ذاتيًا عبر Docker"
 description: "شغّل Intlayer على بنيتك التحتية: تطبيق سطح مكتب، أو حاوية Docker متكاملة، أو مجموعة Docker Compose، دون حساب سحابي."
@@ -10,7 +10,7 @@ keywords:
   - Docker Compose
   - تطبيق سطح المكتب
   - Intlayer
-  - CMS
+  - Studio
   - تثبيت
   - بنية تحتية
 slugs:
@@ -51,7 +51,7 @@ author: aymericzip
 <Tabs group="mode">
 <Tab label="تطبيق سطح المكتب" value="desktop">
 
-لوحة تحكم Intlayer كتطبيق أصلي تم إنشاؤه باستخدام Tauri. يسجل الدخول إلى Intlayer Cloud (`https://app.intlayer.org`)، لذلك لا توجد حاجة للاستضافة. إنه الخيار المناسب عندما تفضل عميلاً محلياً بدلاً من علامة تبويب في المتصفح.
+Intlayer Studio كتطبيق أصلي تم إنشاؤه باستخدام Tauri. يسجل الدخول إلى Intlayer Cloud (`https://studio.intlayer.org`)، لذلك لا توجد حاجة للاستضافة. إنه الخيار المناسب عندما تفضل عميلاً محلياً بدلاً من علامة تبويب في المتصفح.
 
 ### التثبيت
 
@@ -110,7 +110,7 @@ npx intlayer init infra --mode desktop
 
 | الخدمة      | منفذ (منافذ) المضيف  | الغرض                                                        |
 | ----------- | -------------------- | ------------------------------------------------------------ |
-| **app**     | `3000`               | لوحة التحكم (واجهة مستخدم CMS)                               |
+| **app**     | `3000`               | لوحة التحكم (واجهة مستخدم Studio)                            |
 | **backend** | `3100`               | واجهة برمجة تطبيقات REST (نقطة نهاية `/health`)              |
 | **mongo**   | داخلي                | MongoDB 8، مجموعة نسخ متماثلة بعقدة واحدة `rs0`              |
 | **redis**   | داخلي                | قوائم انتظار المهام (BullMQ) والتخزين المؤقت                 |
@@ -159,7 +159,7 @@ npx intlayer init infra --mode docker
 
 يطلب برنامج التثبيت ما يلي (اضغط Enter لقبول الاقتراح، ويمكن تغيير أي إجابة في الملف لاحقًا):
 
-- **النطاق** الذي يُقدَّم عليه Intlayer. اتركه فارغًا للبقاء على `localhost`. مع نطاق مثل `example.org`، يقترح `https://cms.example.org` للوحة التحكم و `https://back.example.org` للواجهة الخلفية، ويكتب `DOMAIN` و `APP_URL` و `BACKEND_URL`. انظر [النطاق المخصص](#النطاق-المخصص) للخطوات التالية.
+- **النطاق** الذي يُقدَّم عليه Intlayer. اتركه فارغًا للبقاء على `localhost`. مع نطاق مثل `example.org`، يقترح `https://studio.example.org` للوحة التحكم و `https://back.example.org` للواجهة الخلفية، ويكتب `DOMAIN` و `APP_URL` و `BACKEND_URL`. انظر [النطاق المخصص](#النطاق-المخصص) للخطوات التالية.
 - **خادم البريد**: Resend (مفتاح API) أو مرحّل SMTP (المضيف، المنفذ، بيانات الاعتماد)، بالإضافة إلى عنوان المرسل. يمكن تخطي هذه الخطوة وإجراؤها يدويًا لاحقًا.
 - **مفتاح OpenAI API** اختياري لميزات الذكاء الاصطناعي.
 
@@ -444,7 +444,7 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
 
    ```sh fileName="intlayer.env"
    DOMAIN=example.org                          # cookie domain, parent of the hosts below
-   APP_URL=https://cms.example.org
+   APP_URL=https://studio.example.org
    BACKEND_URL=https://back.example.org
    ```
 
@@ -457,14 +457,14 @@ $env:INTLAYER_MODE = "compose"; $env:INTLAYER_COMPOSE_DIR = ".\cms"; irm https:/
    # All-in-one
    docker build -f docker/selfhost/Dockerfile \
      --build-arg VITE_DOMAIN=example.org \
-     --build-arg VITE_SITE_URL=https://cms.example.org \
-     --build-arg VITE_IDE_URL=https://cms.example.org \
+     --build-arg VITE_SITE_URL=https://studio.example.org \
+     --build-arg VITE_IDE_URL=https://studio.example.org \
      --build-arg VITE_BACKEND_URL=https://back.example.org \
      -t intlayer/cms-all:custom \
      https://github.com/aymericzip/intlayer.git#main
    ```
 
-ثم ضع وكيلًا عكسيًا (reverse proxy) مع TLS أمام الحاوية: `cms.example.org` → المنفذ `3000`، `back.example.org` → `3100`. يجب أن يشترك المضيفان في اللاحقة `DOMAIN`، لأن ملف تعريف ارتباط الجلسة مقيّد بها.
+ثم ضع وكيلًا عكسيًا (reverse proxy) مع TLS أمام الحاوية: `studio.example.org` → المنفذ `3000`، `back.example.org` → `3100`. يجب أن يشترك المضيفان في اللاحقة `DOMAIN`، لأن ملف تعريف ارتباط الجلسة مقيّد بها.
 
 ### اختياري (تتراجع الميزات بسلاسة عند غيابها)
 
@@ -553,8 +553,8 @@ const config: IntlayerConfig = {
   },
   cms: {
     /**
-     * URL of the self-hosted CMS dashboard.
-     * Default: https://app.intlayer.org
+     * URL of the self-hosted Studio.
+     * Default: https://studio.intlayer.org
      */
     url: process.env.INTLAYER_CMS_URL, // e.g. http://localhost:3000
 
@@ -610,9 +610,9 @@ const { data: dictionaries } = await dictionaryEndpoint(cms).getDictionaries();
 
 ## روابط مفيدة
 
-- [توثيق Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md)
 - [مرجع التكوين](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md)
-- [CMS SDK: `@intlayer/api`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_CMS.md#programmatic-access-with-the-intlayerapi-sdk)
+- [Studio SDK: `@intlayer/api`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md#programmatic-access-with-the-intlayerapi-sdk)
 - [إصدارات تطبيق سطح المكتب](https://github.com/aymericzip/intlayer/releases/latest)
 - Docker Hub: [`intlayer/cms-all`](https://hub.docker.com/r/intlayer/cms-all)، [`intlayer/cms-frontend`](https://hub.docker.com/r/intlayer/cms-frontend)، [`intlayer/cms-backend`](https://hub.docker.com/r/intlayer/cms-backend)، مرآة GHCR: `ghcr.io/aymericzip/intlayer/`
 - [`docker/selfhost/`](https://github.com/aymericzip/intlayer/tree/main/docker/selfhost): ملف Dockerfile، و `docker-compose.yml`، و `.env.template`

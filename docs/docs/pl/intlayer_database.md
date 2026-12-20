@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-13
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Intlayer Database: wielojęzyczne tabele tłumaczone przez AI"
 description: "Przechowuj produkty, artykuły i treści użytkowników w tabelach z typami zdefiniowanymi w Zod. Auto Fill tłumaczy pola wielojęzyczne, a użytkownicy mogą edytować własne rekordy w przeglądarce lub aplikacji React Native."
@@ -12,7 +12,7 @@ keywords:
   - Rekordy użytkowników
   - Testy A/B
   - Zod
-  - CMS
+  - Studio
   - Intlayer
 slugs:
   - doc
@@ -27,7 +27,7 @@ author: aymericzip
 
 # Intlayer Database
 
-Intlayer Database przechowuje dane aplikacji (produkty, artykuły, strony restauracji) w tabelach z określonymi typami. Pola wielojęzyczne tłumaczy [Auto Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/autoFill.md). Zdefiniuj tabele za pomocą Zod w pliku `intlayer.config.ts`, odczytuj i zapisuj dane przez klienta `@intlayer/db` i edytuj je w [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_CMS.md).
+Intlayer Database przechowuje dane aplikacji (produkty, artykuły, strony restauracji) w tabelach z określonymi typami. Pola wielojęzyczne tłumaczy [Auto Fill](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/autoFill.md). Zdefiniuj tabele za pomocą Zod w pliku `intlayer.config.ts`, odczytuj i zapisuj dane przez klienta `@intlayer/db` i edytuj je w [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md).
 
 > Intlayer Database jest dostępna w wersji wstępnej. Pakiet `@intlayer/db` nie trafił jeszcze do npm, a jego API może się zmienić.
 
@@ -40,9 +40,9 @@ Intlayer Database przechowuje dane aplikacji (produkty, artykuły, strony restau
 <AccordionGroup>
 <Accordion header="Treści i dane w jednym miejscu">
 
-Teksty interfejsu deklarujesz w kodzie jako [słowniki](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dictionary/content_file.md). Produkty, artykuły i wpisy użytkowników zmieniają się codziennie, więc trudno je utrzymywać w kodzie. Zwykle trafiają do osobnego CMS lub własnej bazy danych z oddzielnym procesem tłumaczenia.
+Teksty interfejsu deklarujesz w kodzie jako [słowniki](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/dictionary/content_file.md). Produkty, artykuły i wpisy użytkowników zmieniają się codziennie, więc trudno je utrzymywać w kodzie. Zwykle trafiają do osobnego Studio lub własnej bazy danych z oddzielnym procesem tłumaczenia.
 
-W Intlayer Database treści i dane są w jednym projekcie. Korzystają z tych samych ustawień regionalnych, CMS, Auto Fill i klucza dostępu.
+W Intlayer Database treści i dane są w jednym projekcie. Korzystają z tych samych ustawień regionalnych, Studio, Auto Fill i klucza dostępu.
 
 </Accordion>
 <Accordion header="Tłumaczenie automatyczne">
@@ -141,7 +141,7 @@ export default config;
 </Step>
 <Step number={3} title="Ustaw klucz dostępu">
 
-Utwórz klucz dostępu w [Intlayer CMS](https://app.intlayer.org/projects#access-keys) i dodaj go do pliku `.env`.
+Utwórz klucz dostępu w [Intlayer Studio](https://studio.intlayer.org/projects#access-keys) i dodaj go do pliku `.env`.
 
 ```bash fileName=".env"
 INTLAYER_CLIENT_ID=your-client-id
@@ -169,7 +169,7 @@ yarn intlayer config push
 bun intlayer config push
 ```
 
-Dodaj `--dry-run`, aby obejrzeć zmiany bez ich wprowadzania. Każde środowisko CMS ma własne tabele i dane.
+Dodaj `--dry-run`, aby obejrzeć zmiany bez ich wprowadzania. Każde środowisko Studio ma własne tabele i dane.
 
 </Step>
 <Step number={5} title="Utwórz klienta">
@@ -422,7 +422,7 @@ slug: translatable(z.string().regex(/^[a-z0-9-]+$/), { autoFill: false }),
 
 | Opcja `translatable()`                                  | Działanie                                                                          |
 | ------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `format` o wartości `'text'`, `'markdown'` lub `'html'` | Określa edytor w CMS i instrukcję dla AI                                           |
+| `format` o wartości `'text'`, `'markdown'` lub `'html'` | Określa edytor w Studio i instrukcję dla AI                                        |
 | `autoFill: false`                                       | Jedna wartość na wersję językową, wpisywana tylko ręcznie (np. lokalizowane slugi) |
 
 Jeśli podasz `locale`, pole do tłumaczenia ma typ `string`. W przeciwnym razie jest obiektem z wartością dla każdej wersji językowej.

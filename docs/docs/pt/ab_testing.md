@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-17
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "Testes A/B: experimentos de conteúdo com feature flags"
 description: "Execute testes A/B no seu conteúdo com o Intlayer: declare um experimento em intlayer.config.ts e sirva uma variante de dicionário por braço em React, Next.js, Vue, Svelte, Solid, Preact, Angular, Lit ou vanilla JS, sem flicker nem erro de hidratação."
@@ -314,7 +314,7 @@ O visitante recebe um novo id e pode cair em outro braço. O mesmo vale entre na
 Sim. Cada experimento divide os visitantes por conta própria, então estar em um braço de um experimento não diz nada sobre o braço de outro.
 
 </Question>
-<Question title="Posso iniciar ou parar um experimento pelo CMS?">
+<Question title="Posso iniciar ou parar um experimento pelo Studio?">
 
 Sim, na página **Experiments** do dashboard. Seu app recebe a mudança pelo [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/live-sync.md) (`intlayer live`), sem rebuild. Um experimento do dashboard é aplicado antes das regras de `intlayer.config.ts`. Sem `intlayer live`, o próximo `intlayer build` com uma chave de acesso a aplica.
 

@@ -1,16 +1,16 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-20
 priority: 5
-title: "intlayer pull：CMS から辞書を取得"
-description: "Intlayer のビジュアルエディターや CMS で編集された辞書をプロジェクトにダウンロードし、リモートの変更をコードに取り込みます。"
+title: "intlayer pull：Studio から辞書を取得"
+description: "Intlayer のビジュアルエディターや Studio で編集された辞書をプロジェクトにダウンロードし、リモートの変更をコードに取り込みます。"
 keywords:
   - プル
   - 辞書
   - CLI
   - Intlayer
   - エディター
-  - CMS
+  - Studio
 slugs:
   - doc
   - concept

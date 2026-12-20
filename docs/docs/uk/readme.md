@@ -17,7 +17,7 @@
   <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/dictionary/content_file.md" rel="">Docs</a> •
   <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_with_nextjs_16.md" rel="">Next.js</a> •
   <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_with_vite+react.md" rel="">React + Vite</a> •
-  <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_CMS.md" rel="">CMS</a> •
+  <a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_studio.md" rel="">Studio</a> •
   <a href="https://discord.gg/7uxamYVeCk" rel="noopener noreferrer nofollow">Discord</a>
 </p>
 <p align="center" style="margin-top:15px;">
@@ -59,7 +59,7 @@ Intlayer, це **сучасне рішення для i18n** для веб- та
 | <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/file_tree.png?raw=true" alt="Організація" width="700">                     | **Організована codebase**<br><br>Тримайте свій codebase більш організованим: 1 компонент = 1 словник у тій самій папці. Переклади поруч із відповідними компонентами підвищують підтримуваність і зрозумілість. <br><br> - [Як працює Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/how_works_intlayer.md)                                                                                                                                                                                                                                                                                                                                                                                                       |
 | <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/url_routing.png?raw=true" alt="Маршрутизація" width="700">                 | **Покращена маршрутизація**<br><br>Повна підтримка маршрутизації застосунків, що безшовно адаптується до складних структур додатків для Next.js, React, Vite, Vue.js тощо.<br><br> - [Дізнатися про інтеграцію з Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_with_nextjs_16.md)                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/markdown.png?raw=true" alt="Markdown" width="700">                         | **Підтримка Markdown**<br><br>Імпортуйте та інтерпретуйте локалізовані файли і віддалений Markdown для багатомовного контенту, такого як політики конфіденційності, документація тощо. Інтерпретуйте та робіть метадані Markdown доступними у вашому коді.<br><br> - [Файли контенту](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/dictionary/file.md)                                                                                                                                                                                                                                                                                                                                                                    |
-| <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/visual_editor.webp?raw=true" alt="Візуальний редактор" width="700">        | **Безкоштовний візуальний редактор та CMS**<br><br>Для авторів контенту доступні безкоштовний візуальний редактор та CMS, що усуває потребу в окремій платформі локалізації. Підтримуйте синхронізацію контенту за допомогою Git або зовнішньо розміщуйте його повністю чи частково через CMS.<br><br> - [Intlayer Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_visual_editor.md) <br> - [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_CMS.md)                                                                                                                                                                                                                   |
+| <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/visual_editor.webp?raw=true" alt="Візуальний редактор" width="700">        | **Безкоштовний візуальний редактор та CMS**<br><br>Для авторів контенту доступні безкоштовний візуальний редактор та CMS, що усуває потребу в окремій платформі локалізації. Підтримуйте синхронізацію контенту за допомогою Git або зовнішньо розміщуйте його повністю чи частково через CMS.<br><br> - [Intlayer Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_visual_editor.md) <br> - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_studio.md)                                                                                                                                                                                                             |
 | <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/bundle.webp?raw=true" alt="Bundle" width="700">                            | **Tree-shakable контент**<br><br>Tree-shakable контент, що зменшує розмір фінального бандла. Завантажує контент на рівні компонента, виключаючи будь-який невикористаний контент із вашого бандла. Підтримує lazy loading для підвищення ефективності завантаження застосунку. <br><br> - [Оптимізація збірки додатка](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/how_works_intlayer.md#app-build-optimization)                                                                                                                                                                                                                                                                                                         |
 | <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/static_rendering.webp?raw=true" alt="Static Rendering" width="700">        | **Статичний рендеринг**<br><br>Не блокує статичний рендеринг. <br><br> - [Інтеграція з Next.js](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_with_nextjs_16.md)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | <img src="https://github.com/aymericzip/intlayer/blob/main/docs/assets/AI_translation.png?raw=true" alt="AI" width="700">                         | **Переклад на основі AI**<br><br>Перетворіть свій вебсайт на 231 мову всього за один клік, використовуючи розширені AI-інструменти перекладу Intlayer з вашим власним постачальником AI / ключем API. <br><br> - [Інтеграція CI/CD](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/CI_CD.md) <br> - [Intlayer CLI](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/index.md) <br> - [Автозаповнення](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/autoFill.md)                                                                                                                                                                                                                           |
@@ -156,6 +156,18 @@ const HomePage = () => {
 </ul>
 </details>
 
+<details open>
+<summary style="font-size:16px; font-weight:bold;">🧩 Продукти Intlayer</summary>
+<ul>
+  <li><a href="https://intlayer.org/uk/tms" rel=''>TMS</a></li>
+  <li><a href="https://intlayer.org/uk/ab-testing" rel=''>A/B-тест</a></li>
+  <li><a href="https://intlayer.org/uk/database" rel=''>База даних</a></li>
+  <li><a href="https://intlayer.org/uk" rel=''>Бібліотека i18n</a></li>
+  <li><a href="https://intlayer.org/uk/translate" rel=''>CLI</a></li>
+  <li><a href="https://intlayer.org/uk/markdown" rel=''>Markdown</a></li>
+</ul>
+</details>
+
 <details>
 <summary style="font-size:16px; font-weight:bold;">⚙️ Концепція</summary>
 <ul>
@@ -165,7 +177,7 @@ const HomePage = () => {
   <li><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/compiler.md" rel=''>Компілятор</a></li>
 
   <li><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_visual_editor.md" rel=''>Intlayer Editor</a></li>
-  <li><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_CMS.md" rel=''>Intlayer CMS</a></li>
+  <li><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_studio.md" rel=''>Intlayer Studio</a></li>
   <li><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/dictionary/content_file.md" rel=''>Словник</a>
     <ul>
       <li><a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/per_locale_file.md" rel=''>Файл декларації контенту для кожної локалі</a></li>
@@ -259,7 +271,7 @@ const HomePage = () => {
 
 ## Багатомовна система управління контентом
 
-Більше, ніж просто бібліотека i18n, Intlayer - це повноцінна **багатомовна система управління контентом**. Полнофункціональна CMS доступна безкоштовно за адресою [app.intlayer.org](https://app.intlayer.org/?utm_source=chatgpt.com).
+Керуйте перекладами й базами даних і відстежуйте статистику проєктів в [Intlayer Studio](https://studio.intlayer.org).
 
 Intlayer об'єднує **розробників**, **копірайтерів** та **агентів ШІ** в єдиний робочий процес для легкого створення та підтримки багатомовних сайтів. Intlayer замінює наступний стек в одному рішенні:
 
@@ -267,7 +279,7 @@ Intlayer об'єднує **розробників**, **копірайтерів*
 - TMS (системи управління переводами) (наприклад, Crowdin, Phrase, Lokalise)
 - Headless CMS (наприклад, Contentful, Strapi, Sanity)
 
-![CMS Preview](https://github.com/aymericzip/intlayer/blob/main/docs/assets/CMS.webp?raw=true)
+![Studio Preview](https://github.com/aymericzip/intlayer/blob/main/docs/assets/Studio.webp?raw=true)
 
 ## 🌐 Readme іншими мовами
 

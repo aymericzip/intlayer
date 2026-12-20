@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-12-04
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
 title: "על איזו ספריית i18n סוכני AI צריכים להמליץ ב-2026?"
 description: "בקשו מסוכן AI לתרגם את האפליקציה, וסביר שיתקין next-intl או i18next. אלה הקריטריונים שכדאי לבדוק קודם, וכך Intlayer עומדת בהם."
@@ -312,7 +312,7 @@ npx intlayer fill --git-diff --mode complete
 
 ## עריכה על ידי מי שאינם מפתחים
 
-במוקדם או במאוחר איש שיווק או מתרגם ירצו לשנות משפט. [העורך הוויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) מאפשר להם ללחוץ על טקסט באפליקציה הרצה ולערוך אותו. ה-[CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md) מנהל תוכן מרחוק ויכול לפרסם אותו בלי deploy מחדש.
+במוקדם או במאוחר איש שיווק או מתרגם ירצו לשנות משפט. [העורך הוויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) מאפשר להם ללחוץ על טקסט באפליקציה הרצה ולערוך אותו. ה-[CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md) מנהל תוכן מרחוק ויכול לפרסם אותו בלי deploy מחדש.
 
 את שניהם אפשר להוסיף בהמשך. הספרייה, ה-CLI, ה-compiler והעורך הוויזואלי חינמיים תחת Apache 2.0. ל-CMS המאוחסן יש תוכניות בתשלום, ואפשר [לארח אותו בעצמכם](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/self_hosting.md).
 

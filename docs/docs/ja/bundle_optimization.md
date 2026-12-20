@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-25
-updatedAt: 2026-12-05
+updatedAt: 2026-12-20
 priority: 8
 title: i18nバンドルサイズとパフォーマンスの最適化
 description: 国際化（i18n）コンテンツを最適化し、アプリケーションのバンドルサイズを削減します。Intlayerを使用して辞書のツリーシェイキングと遅延読み込みを活用する方法を学びます。
@@ -67,7 +67,7 @@ i18nソリューションは、主に5つの要因によってバンドルサイ
 
 4. **未使用および冗長なコンテンツ。** ViteおよびNext.jsにおいて、Intlayerはコードが読み取らない辞書フィールドを[パージ](#パージpurging---未使用フィールドの削除)し、残りのキーを[最小化](#最小化minification---フィールドキーの名前変更)します。
 
-5. **重複したコンテンツ。** 複数の`.content`ファイルに由来する場合でも、ローカルやリモート（[CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_CMS.md)）ソースに由来する場合でも、同じキーを共有する辞書は1つの辞書に統合されます。
+5. **重複したコンテンツ。** 複数の`.content`ファイルに由来する場合でも、ローカルやリモート（[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)）ソースに由来する場合でも、同じキーを共有する辞書は1つの辞書に統合されます。
 
 ## 仕組み
 
@@ -532,9 +532,9 @@ const content = useDictionaryAsync({
 });
 ```
 
-> 詳細については、CMSのドキュメントを参照してください：[CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_CMS.md)
+> 詳細については、Studioのドキュメントを参照してください：[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)
 
-- [CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_CMS.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)
 
 > fetchモードでは、JSONが元のフィールド名を使用してリモートAPIから提供されるため、purgeとminifyは適用されません。
 

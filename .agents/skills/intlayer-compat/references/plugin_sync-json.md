@@ -44,12 +44,12 @@ author: aymericzip
 Use Intlayer as an add‑on to your existing i18n stack. This plugin keeps your JSON messages in sync with Intlayer dictionaries so you can:
 
 - Keep i18next, next‑intl, react‑intl, vue‑i18n, next‑translate, nuxt‑i18n, Solid‑i18next, svelte‑i18n, etc.
-- Manage and translate your messages with Intlayer (CLI, CI, providers, CMS), without refactoring your app.
+- Manage and translate your messages with Intlayer (CLI, CI, providers, Studio), without refactoring your app.
 - Ship tutorials and SEO content targeting each ecosystem, while suggesting Intlayer as the JSON management layer.
 
 Notes and current scope:
 
-- Externalization to the CMS works for translations and classic text.
+- Externalization to Studio works for translations and classic text.
 - No support yet for insertions, plurals/ICU, or advanced runtime features of other libraries.
 - The visual editor is not supported yet for third‑party i18n outputs.
 

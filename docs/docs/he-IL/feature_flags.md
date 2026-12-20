@@ -1,9 +1,9 @@
 ---
 createdAt: 2026-12-16
-updatedAt: 2026-12-19
+updatedAt: 2026-12-20
 priority: 8
-title: "Feature flags: flags עם טיפוסים שמחליפים מה-CMS, בלי rebuild"
-description: "הגדירו feature flags בוליאניים ומסוג string עם טיפוסים ב-intlayer.config.ts, קראו אותם עם useFlag ב-React, ‏Next.js, ‏Vue, ‏Svelte, ‏Solid, ‏Preact, ‏Angular, ‏Lit או vanilla JS, והחליפו אותם מתוך Intlayer CMS בלי rebuild."
+title: "Feature flags: flags עם טיפוסים שמחליפים מה-Studio, בלי rebuild"
+description: "הגדירו feature flags בוליאניים ומסוג string עם טיפוסים ב-intlayer.config.ts, קראו אותם עם useFlag ב-React, ‏Next.js, ‏Vue, ‏Svelte, ‏Solid, ‏Preact, ‏Angular, ‏Lit או vanilla JS, והחליפו אותם מתוך Intlayer Studio בלי rebuild."
 keywords:
   - Feature Flags
   - Feature Toggles
@@ -12,7 +12,7 @@ keywords:
   - A/B Testing
   - Progressive Rollout
   - Live Sync
-  - CMS
+  - Studio
   - React
   - Next.js
   - Vue
@@ -41,7 +41,7 @@ author: aymericzip
 
 # Intlayer Feature Flags
 
-Feature flags מאפשרים להפעיל או לכבות פיצ'ר, או לבחור וריאנט, בלי לשנות את הקוד. מגדירים כל flag ב-`intlayer.config.ts`, קוראים אותו עם `useFlag` ומחליפים אותו מתוך [Intlayer CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_CMS.md). אפליקציות שרצות מקבלות את הערך החדש תוך שניות דרך [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/live-sync.md).
+Feature flags מאפשרים להפעיל או לכבות פיצ'ר, או לבחור וריאנט, בלי לשנות את הקוד. מגדירים כל flag ב-`intlayer.config.ts`, קוראים אותו עם `useFlag` ומחליפים אותו מתוך [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md). אפליקציות שרצות מקבלות את הערך החדש תוך שניות דרך [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/live-sync.md).
 
 > Feature flags נמצאים בתצוגה מקדימה: ה-API שלהם עדיין עשוי להשתנות.
 
@@ -59,12 +59,12 @@ flag בוליאני מחזיר `boolean`. ‏flag מסוג string מחזיר א�
 </Accordion>
 <Accordion header="מוחלפים בלי rebuild">
 
-שנו ערך ב-CMS וכל אפליקציה שרצה עם `intlayer live` מחילה אותו תוך שניות. השתמשו בזה כדי להשיק פיצ'ר בהדרגה, או כדי לכבות פיצ'ר תקול ב-production.
+שנו ערך ב-Studio וכל אפליקציה שרצה עם `intlayer live` מחילה אותו תוך שניות. השתמשו בזה כדי להשיק פיצ'ר בהדרגה, או כדי לכבות פיצ'ר תקול ב-production.
 
 </Accordion>
-<Accordion header="עובדים גם בלי ה-CMS">
+<Accordion header="עובדים גם בלי ה-Studio">
 
-הערכים נמצאים בקובץ JSON בפרויקט שלכם. בלי מפתח גישה, ערכו את הקובץ והאפליקציה שלכם תקרא אותו. ה-CMS רק מוסיף עריכה מרחוק ועדכונים חיים.
+הערכים נמצאים בקובץ JSON בפרויקט שלכם. בלי מפתח גישה, ערכו את הקובץ והאפליקציה שלכם תקרא אותו. ה-Studio רק מוסיף עריכה מרחוק ועדכונים חיים.
 
 </Accordion>
 </AccordionGroup>
@@ -282,9 +282,9 @@ const isNewCheckout = getFlag("new-checkout"); // boolean
 קומפוננטות שמשתמשות ב-`useFlag` מתרנדרות מחדש כשהערך משתנה.
 
 </Step>
-<Step number={3} title="דחפו את ה-flags ל-CMS">
+<Step number={3} title="דחפו את ה-flags ל-Studio">
 
-צרו מפתח גישה ב-[Intlayer CMS](https://app.intlayer.org/projects#access-keys) (מפתחות חדשים יכולים לקרוא ולכתוב flags כברירת מחדל), הוסיפו אותו ל-`.env` ואז דחפו את הקונפיגורציה:
+צרו מפתח גישה ב-[Intlayer Studio](https://studio.intlayer.org/projects#access-keys) (מפתחות חדשים יכולים לקרוא ולכתוב flags כברירת מחדל), הוסיפו אותו ל-`.env` ואז דחפו את הקונפיגורציה:
 
 ```bash fileName=".env"
 INTLAYER_CLIENT_ID=your-client-id
@@ -307,7 +307,7 @@ yarn intlayer config push
 bun intlayer config push
 ```
 
-ה-flags מופיעים בעמוד **Feature flags** ב-CMS, עם ערך ברירת המחדל שלהם. לכל סביבת CMS יש ערכים משלה.
+ה-flags מופיעים בעמוד **Feature flags** ב-Studio, עם ערך ברירת המחדל שלהם. לכל סביבת Studio יש ערכים משלה.
 
 </Step>
 <Step number={4} title="החילו שינויים בזמן אמת">
@@ -336,7 +336,7 @@ const config: IntlayerConfig = {
 }
 ```
 
-החליפו flag ב-CMS: העמוד מתעדכן בלי רענון.
+החליפו flag ב-Studio: העמוד מתעדכן בלי רענון.
 
 `intlayer live 3000:4143` מגיש את האפליקציה שלכם על port ‏`3000` ואת נתיבי ה-live תחת `/_intlayer`. ראו [Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/live-sync.md) עבור Next.js ושרתים אחרים.
 
@@ -352,7 +352,7 @@ const config: IntlayerConfig = {
 | `type`        | `"boolean" \| "string"` | חובה.                                                                            |
 | `values`      | `string[]`              | חובה עבור flag מסוג `string`: הערכים שהוא יכול לקבל, לפחות אחד, ללא כפילויות.    |
 | `default`     | `boolean \| string`     | הערך שבשימוש עד שמישהו משנה אותו. ברירת המחדל היא `false`, או הראשון ב-`values`. |
-| `description` | `string`                | מוצג ב-CMS.                                                                      |
+| `description` | `string`                | מוצג ב-Studio.                                                                   |
 
 flag מסוג string מקבל רק את הערכים שהוגדרו בו: טקסט חופשי אינו נתמך, ולכן כל ערך שהקוד שלכם מטפל בו ידוע מראש.
 
@@ -448,7 +448,7 @@ getFlagDecision("pricing-layout");
 
 לבדיקת A/B שלב אחר שלב, מההגדרה ועד התוצאות, ראו [בדיקות A/B](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/ab_testing.md).
 
-> כללים שמוגדרים ב-CMS חלים לפני הכללים של `intlayer.config.ts`. הם מגיעים לאפליקציה דרך `intlayer live`, או עם ה-`intlayer build` הבא שיש לו מפתח גישה.
+> כללים שמוגדרים ב-Studio חלים לפני הכללים של `intlayer.config.ts`. הם מגיעים לאפליקציה דרך `intlayer live`, או עם ה-`intlayer build` הבא שיש לו מפתח גישה.
 
 ## flags שבוחרים תוכן
 
@@ -520,7 +520,7 @@ setFlagContextResolver(() => ({
 
 Intlayer בוחר את הערך התקין הראשון, בסדר הזה:
 
-1. ערך ה-CMS של הסביבה, כל עוד `intlayer live` רץ עם מפתח גישה, או כפי ש-`intlayer build` מושך אותו עם מפתח גישה.
+1. ערך ה-Studio של הסביבה, כל עוד `intlayer live` רץ עם מפתח גישה, או כפי ש-`intlayer build` מושך אותו עם מפתח גישה.
 2. ‏`.intlayer/flag/flags.json`, שאפשר לערוך ביד.
 3. ה-`default` של ההגדרה.
 
@@ -532,7 +532,7 @@ Intlayer בוחר את הערך התקין הראשון, בסדר הזה:
 }
 ```
 
-בלי מפתח גישה, `intlayer build` קורא רק את הקובץ ואת ערכי ברירת המחדל. עם מפתח, הוא מושך גם את הערכים והכללים שהוגדרו ב-CMS וכותב אותם ל-build, אף פעם לא ל-`flags.json`. ערך שלא תואם להגדרה שלו (שגיאת הקלדה ב-JSON, ערך string שהוסר) נדחה עם אזהרה בטרמינל, וברירת המחדל חלה. הקובץ עצמו נשאר כפי שכתבתם אותו.
+בלי מפתח גישה, `intlayer build` קורא רק את הקובץ ואת ערכי ברירת המחדל. עם מפתח, הוא מושך גם את הערכים והכללים שהוגדרו ב-Studio וכותב אותם ל-build, אף פעם לא ל-`flags.json`. ערך שלא תואם להגדרה שלו (שגיאת הקלדה ב-JSON, ערך string שהוסר) נדחה עם אזהרה בטרמינל, וברירת המחדל חלה. הקובץ עצמו נשאר כפי שכתבתם אותו.
 
 בצעו commit ל-`flags.json` אם הצוות שלכם צריך לחלוק את אותם ערכים מקומיים, או התעלמו ממנו כדי שכל מפתח ישמור את שלו. ‏`npx intlayer build --clean` שומר עליו.
 
@@ -550,9 +550,9 @@ Intlayer בוחר את הערך התקין הראשון, בסדר הזה:
 
 במצב proxy (`intlayer live 3000:4143`) האפליקציה שלכם ו-Live Sync חולקים port אחד: אין צורך בתת-דומיין או בנתיב נוסף. ראו [פריסת Live Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/live-sync.md#פריסת-live-sync).
 
-## החלפת flags מה-CMS
+## החלפת flags מה-Studio
 
-עמוד **Feature flags** ב-CMS מציג את ה-flags של הסביבה שנבחרה. החליפו סביבה מהסרגל העליון.
+עמוד **Feature flags** ב-Studio מציג את ה-flags של הסביבה שנבחרה. החליפו סביבה מהסרגל העליון.
 
 - מתג משנה flag בוליאני, ורשימה משנה flag מסוג string.
 - שינוי ב-production מבקש קודם אישור.
@@ -565,14 +565,14 @@ Intlayer בוחר את הערך התקין הראשון, בסדר הזה:
 
 <FAQ>
 
-<Question title="האם אני צריך את Intlayer CMS?">
+<Question title="האם אני צריך את Intlayer Studio?">
 
 לא. בלי מפתח גישה, ערכו את `.intlayer/flag/flags.json` והאפליקציה שלכם תקרא אותו. כש-Live Sync מופעל ו-`npx intlayer live` רץ, עריכת הקובץ מעדכנת גם דפים פתוחים.
 
 </Question>
 <Question title="האם אפשר למקד משתמש, locale או אחוז מהמבקרים?">
 
-כן, עם `experiments`: ‏locale, מדינה, URL, מכשיר, אחוז מהמבקרים או בדיקת A/B. ראו [טרגוט וניסויים](#טרגוט-וניסויים). אפשר גם להפעיל בדיקת A/B מה-CMS: ראו [בדיקות A/B](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/ab_testing.md).
+כן, עם `experiments`: ‏locale, מדינה, URL, מכשיר, אחוז מהמבקרים או בדיקת A/B. ראו [טרגוט וניסויים](#טרגוט-וניסויים). אפשר גם להפעיל בדיקת A/B מה-Studio: ראו [בדיקות A/B](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/ab_testing.md).
 
 </Question>
 <Question title="האם שינוי flag חל על אפליקציה שכבר נפרסה?">

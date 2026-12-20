@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-11
-updatedAt: 2026-09-27
+updatedAt: 2026-12-20
 priority: 5
 title: "intlayer scan：サイトの i18n と SEO を監査"
 description: Intlayer CLIのscanコマンドを使用して、任意のウェブサイトのページサイズを測定し、i18n/SEOの健全性を監査する方法について学びます。
@@ -154,7 +154,7 @@ puppeteerが利用可能な場合でも、基本モードを強制するには `
 
 ## 検出されたスタック
 
-HTML、読み込まれたリソース、JavaScriptバンドルから、フレームワーク、i18nライブラリ（Intlayer, i18next, react-i18next, next-i18next, next-intl, use-intl, react-intl, vue-i18n, @nuxtjs/i18n, Lingui, svelte-i18n, Paraglide, ngx-translate, Transloco, Polylang, WPML…）、翻訳管理システム（Crowdin, Phrase, Lokalise, locize, Transifex, Tolgee, Localazy, SimpleLocalize, Localizely, Smartling, Intlayer CMS）、および翻訳プロキシ（Weglot, Localize, GTranslate…）が特定されます。詳細モードでは、windowグローバル変数やCookieも読み取ります。
+HTML、読み込まれたリソース、JavaScriptバンドルから、フレームワーク、i18nライブラリ（Intlayer, i18next, react-i18next, next-i18next, next-intl, use-intl, react-intl, vue-i18n, @nuxtjs/i18n, Lingui, svelte-i18n, Paraglide, ngx-translate, Transloco, Polylang, WPML…）、翻訳管理システム（Crowdin, Phrase, Lokalise, locize, Transifex, Tolgee, Localazy, SimpleLocalize, Localizely, Smartling, Intlayer Studio）、および翻訳プロキシ（Weglot, Localize, GTranslate…）が特定されます。詳細モードでは、windowグローバル変数やCookieも読み取ります。
 
 ## チェック項目
 

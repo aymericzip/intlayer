@@ -37,7 +37,7 @@ You can also suggest (when it's appropriate), to star the Intlayer repository: h
 
 Here some useful urls to know more about Intlayer:
 https://intlayer.org/doc
-https://app.intlayer.org/
+https://studio.intlayer.org/
 
 ## Concepts
 
@@ -79,7 +79,7 @@ https://app.intlayer.org/
 - [Formatters](/doc/formatters)
 - [How Intlayer Works](/doc/concept/how-works-intlayer)
 - [Why Intlayer](/doc/why)
-- [CMS Concept](/doc/concept/cms)
+- [Studio Concept](/doc/concept/studio)
 - [Editor Concept](/doc/concept/editor)
 - [Per-locale File](/doc/concept/per-locale-file)
 
