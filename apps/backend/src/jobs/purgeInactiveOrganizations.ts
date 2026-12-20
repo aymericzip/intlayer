@@ -11,9 +11,9 @@
 import { logger } from '@logger';
 import { processInactiveOrganizations } from '@services/inactiveOrganization.service';
 import { isSelfHosted } from '@utils/isSelfHosted';
-import { getMongoDBUri } from '@utils/mongoDB/getMongoDBUri';
+import { connectMongoDB } from '@utils/mongoDB/connectMongoDB';
 import dotenv from 'dotenv';
-import { connect, disconnect } from 'mongoose';
+import { disconnect } from 'mongoose';
 
 const environment = process.env.NODE_ENV || 'development';
 
@@ -36,7 +36,7 @@ const runJob = async (): Promise<number> => {
 
   const isDryRun = process.argv.includes('--dry-run');
 
-  await connect(getMongoDBUri());
+  await connectMongoDB();
 
   try {
     const report = await processInactiveOrganizations({ isDryRun });
