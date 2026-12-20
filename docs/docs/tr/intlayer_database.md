@@ -307,7 +307,7 @@ Tarayıcıdaki diğer yazma işlemleri henüz istek gönderilmeden `SERVER_ONLY`
 | `variant`                  | Tüm okumalarda kullanılan varsayılan varyant (bkz. [Kayıt varyantları](#kayıt-varyantları))                 |
 | `schemas`                  | Yazma işlemlerini önce yerel olarak doğrulayan Zod şemalarınız. `refine` ve `transform` da uygulanır        |
 | `auth`                     | `createEndUserAuth()` ile alınan, oturum açmış kullanıcı (bkz. [Kullanıcı kayıtları](#kullanıcı-kayıtları)) |
-| `backendURL`               | Backend URL'si, varsayılan olarak `cms.backendURL`                                                          |
+| `backendURL`               | Backend URL'si, varsayılan olarak `studio.backendURL`                                                       |
 | `clientId`, `clientSecret` | Erişim anahtarı, varsayılan olarak `auth.clientId` ve `INTLAYER_CLIENT_SECRET`                              |
 
 ## Kullanıcı kayıtları

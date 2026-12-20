@@ -17,7 +17,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-19
-    changes: "`editor` je rozdělen na `auth`, `editor`, `cms` a `liveSync`: přihlašovací údaje a `applicationURL` se přesouvají do `auth`, `cmsURL` a `backendURL` do `cms`, pole `liveSync*` do `liveSync` a z `editorURL` se stává `editor.url`. Spusťte `npx intlayer config migrate` pro aktualizaci konfiguračního souboru"
+    changes: "`editor` je rozdělen na `auth`, `editor`, `studio` a `liveSync`: přihlašovací údaje a `applicationURL` se přesouvají do `auth`, `cmsURL` a `backendURL` do `studio`, pole `liveSync*` do `liveSync` a z `editorURL` se stává `editor.url`. Spusťte `npx intlayer config migrate` pro aktualizaci konfiguračního souboru"
   - version: 9.11.0
     date: 2026-12-08
     changes: "Ve výchozím nastavení vyloučit soubory test a spec v `excludedPath`"
@@ -379,7 +379,7 @@ const config: IntlayerConfig = {
   /**
    * Konfigurace Intlayer Studio.
    */
-  cms: {
+  studio: {
     /**
      * URL Intlayer Studio.
      * Výchozí: "https://studio.intlayer.org"

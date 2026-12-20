@@ -98,7 +98,7 @@ export const EditorProvider: FC<PropsWithChildren<EditorProviderProps>> = ({
     return (
       <ApplicationNotRunningView
         applicationUrl={applicationURL}
-        editorUrl={intlayerConfig?.cms?.url}
+        editorUrl={intlayerConfig?.studio?.url}
         errors={connectionError ? [connectionError] : undefined}
       />
     );

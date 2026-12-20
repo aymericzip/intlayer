@@ -307,7 +307,7 @@ Opções de `createDB`
 | `variant`                  | Variante padrão para todas as leituras (veja [Variantes de registros](#variantes-de-registros))                  |
 | `schemas`                  | Schemas do Zod usados para validar as gravações localmente antes do envio, incluindo `refine` e `transform`      |
 | `auth`                     | Usuário autenticado fornecido por `createEndUserAuth()` (veja [Registros dos usuários](#registros-dos-usuarios)) |
-| `backendURL`               | URL do backend, por padrão `cms.backendURL`                                                                      |
+| `backendURL`               | URL do backend, por padrão `studio.backendURL`                                                                   |
 | `clientId`, `clientSecret` | Chave de acesso, por padrão `auth.clientId` e `INTLAYER_CLIENT_SECRET`                                           |
 
 ## Registros dos usuários

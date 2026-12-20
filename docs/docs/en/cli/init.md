@@ -176,7 +176,7 @@ Every step of the `--interactive` checklist has its own sub-command. They never 
 | `intlayer init skills [--platform <platform>] [--skills <skills…>]`            | The Intlayer documentation as AI agent skills                                                    |
 | `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]`          | The Intlayer MCP server                                                                          |
 | `intlayer init extension [--browser <chrome/firefox>]`                         | Opens the store page of the Intlayer browser extension                                           |
-| `intlayer init cms`                                                            | Logs in to Intlayer Studio through your browser and stores the credentials in `.env`             |
+| `intlayer init studio`                                                         | Logs in to Intlayer Studio through your browser and stores the credentials in `.env`             |
 | `intlayer init editor`                                                         | Installs `intlayer-editor` as a dev dependency and enables the editor in your config             |
 | `intlayer init analytics`                                                      | Installs `@intlayer/analytics` to track which content is shown and run A/B tests on it           |
 | `intlayer init database`                                                       | Installs `@intlayer/db` and `zod` to store app data in multilingual tables                       |

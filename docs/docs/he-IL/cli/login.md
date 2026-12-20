@@ -54,28 +54,28 @@ intlayer login [options]
 
 ## אפשרויות
 
-### `--cms-url <url>`
+### `--studio-url <url>`
 
 ציון כתובת ה-URL של Intlayer Studio שאליה יש להתחבר לאימות.
 
 - **סוג**: `string`
-- **ברירת מחדל**: הערך המוגדר ב-`intlayer.config.*` או `https://intlayer.org`
+- **ברירת מחדל**: הערך המוגדר ב-`studio.url` או `https://studio.intlayer.org`
 - **דוגמה**:
 
 ```bash packageManager="npm"
-npx intlayer login --cms-url https://intlayer.org
+npx intlayer login --studio-url https://studio.intlayer.org
 ```
 
 ```bash packageManager="yarn"
-yarn intlayer login --cms-url https://intlayer.org
+yarn intlayer login --studio-url https://studio.intlayer.org
 ```
 
 ```bash packageManager="pnpm"
-pnpm intlayer login --cms-url https://intlayer.org
+pnpm intlayer login --studio-url https://studio.intlayer.org
 ```
 
 ```bash packageManager="bun"
-bun x intlayer login --cms-url https://intlayer.org
+bun x intlayer login --studio-url https://studio.intlayer.org
 ```
 
 ### אפשרויות תצורה
@@ -116,8 +116,8 @@ INTLAYER_CLIENT_SECRET=your_client_secret
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
-  cms: {
-    url: 'https://intlayer.org',
+  studio: {
+    url: 'https://studio.intlayer.org',
   },
 }
 ```
@@ -159,19 +159,19 @@ Intlayer אוכף זאת מעבר לתיעוד גרידא:
 ### התחברות עם כתובת Studio מותאמת אישית
 
 ```bash packageManager="npm"
-npx intlayer login --cms-url https://custom-cms.example.com
+npx intlayer login --studio-url https://custom-cms.example.com
 ```
 
 ```bash packageManager="yarn"
-yarn intlayer login --cms-url https://custom-cms.example.com
+yarn intlayer login --studio-url https://custom-cms.example.com
 ```
 
 ```bash packageManager="pnpm"
-pnpm intlayer login --cms-url https://custom-cms.example.com
+pnpm intlayer login --studio-url https://custom-cms.example.com
 ```
 
 ```bash packageManager="bun"
-bun x intlayer login --cms-url https://custom-cms.example.com
+bun x intlayer login --studio-url https://custom-cms.example.com
 ```
 
 ### התחברות עם קובץ סביבה ספציפי

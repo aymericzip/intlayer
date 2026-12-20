@@ -62,10 +62,10 @@ export {
   buildAnalyticsFields,
   buildAuthFields,
   buildBrowserConfiguration,
-  buildCmsFields,
+  buildStudioFields,
   buildEditorFields,
   buildInternationalizationFields,
-  buildLiveSyncFields,
+  buildLiveContentFields,
   buildLogFields,
   buildRoutingFields,
   extractBrowserConfiguration,
@@ -135,6 +135,11 @@ const buildSystemFields = (
     cacheDir: optionalJoinBaseDir(customConfiguration?.cacheDir ?? CACHE_DIR),
     tempDir: optionalJoinBaseDir(customConfiguration?.tempDir ?? TEMP_DIR),
     flagsDir: optionalJoinBaseDir(customConfiguration?.flagsDir ?? FLAGS_DIR),
+    codeDir: (customConfiguration?.codeDir ?? CODE_DIR).map(
+      optionalJoinBaseDir
+    ),
+    excludedPath: customConfiguration?.excludedPath ?? EXCLUDED_PATHS,
+    outputFormat: customConfiguration?.outputFormat ?? OUTPUT_FORMAT,
   };
 };
 
@@ -206,12 +211,10 @@ const buildAiFields = (customConfiguration?: Partial<AiConfig>): AiConfig => ({
 /**
  * Build the `build` section of the Intlayer configuration.
  *
- * @param systemConfig - Already-built system configuration (provides `baseDir`).
  * @param customConfiguration - Partial user-supplied build config.
  * @returns A fully-defaulted {@link BuildConfig}.
  */
 const buildBuildFields = (
-  systemConfig: SystemConfig,
   customConfiguration?: Partial<BuildConfig>
 ): BuildConfig => ({
   /**
@@ -245,35 +248,6 @@ const buildBuildFields = (
    * - Ensure all keys are declared statically in the `useIntlayer` calls. e.g. `useIntlayer('navbar')`.
    */
   optimize: customConfiguration?.optimize,
-
-  /**
-   * Indicates the mode of import to use for the dictionaries.
-   *
-   * Available modes:
-   * - "static": The dictionaries are imported statically.
-   *   In that case, Intlayer will replace all calls to `useIntlayer` with `useDictionary`.
-   * - "dynamic": The dictionaries are imported dynamically in a synchronous component using the suspense API.
-   *   In that case, Intlayer will replace all calls to `useIntlayer` with `useDictionaryDynamic`.
-   * - "live": The dictionaries are imported dynamically using the live sync API.
-   *   In that case, Intlayer will replace all calls to `useIntlayer` with `useDictionaryDynamic`.
-   *   Live mode will use the live sync API to fetch the dictionaries. If the API call fails, the dictionaries will be imported dynamically as "dynamic" mode.
-   *
-   * Default: "static"
-   *
-   * By default, when a dictionary is loaded, it imports content for all locales as it's imported statically.
-   *
-   * Note:
-   * - Dynamic imports rely on Suspense and may slightly impact rendering performance.
-   * - If disabled all locales will be loaded at once, even if they are not used.
-   * - This option relies on the `@intlayer/babel` and `@intlayer/swc` plugins.
-   * - Ensure all keys are declared statically in the `useIntlayer` calls. e.g. `useIntlayer('navbar')`.
-   * - This option will be ignored if `optimize` is disabled.
-   * - This option will not impact the `getIntlayer`, `getDictionary`, `useDictionary`, `useDictionaryAsync` and `useDictionaryDynamic` functions. You can still use them to refine you code on manual optimization.
-   * - The "live" allows to sync the dictionaries to the live sync server.
-   *
-   * @deprecated Use `dictionary.importMode` instead.
-   */
-  importMode: customConfiguration?.importMode,
 
   /**
    * Minify the dictionaries to reduce the bundle size.
@@ -342,19 +316,6 @@ const buildBuildFields = (
   traversePattern: customConfiguration?.traversePattern ?? TRAVERSE_PATTERN,
 
   /**
-   * Output format of the dictionaries
-   *
-   * Can be set on large projects to improve build performance.
-   *
-   * Default: ['cjs', 'esm']
-   *
-   * The output format of the dictionaries. It can be either 'cjs' or 'esm'.
-   * - 'cjs': The dictionaries are outputted as CommonJS modules.
-   * - 'esm': The dictionaries are outputted as ES modules.
-   */
-  outputFormat: customConfiguration?.outputFormat ?? OUTPUT_FORMAT,
-
-  /**
    * Cache
    */
   cache: customConfiguration?.cache ?? CACHE,
@@ -373,20 +334,6 @@ const buildBuildFields = (
    * Note: This can slow down the build.
    */
   checkTypes: customConfiguration?.checkTypes ?? TYPE_CHECKING,
-
-  /**
-   * Directories of the code to optimize
-   *
-   * Default: ['.']
-   */
-  codeDir: (customConfiguration?.codeDir ?? CODE_DIR).map((directory) =>
-    resolveDirectory(directory, systemConfig.baseDir)
-  ),
-
-  /**
-   * Glob patterns excluded from the lookup of content and components
-   */
-  excludedPath: customConfiguration?.excludedPath ?? EXCLUDED_PATHS,
 
   /**
    * Indicates if content changes rebuild the related dictionaries
@@ -504,14 +451,29 @@ const buildDictionaryFields = (
     priority: customConfiguration?.priority,
 
     /**
-     * Indicates the mode of import to use for the dictionary.
+     * Indicates the mode of import to use for the dictionaries.
      *
      * Available modes:
      * - "static": The dictionaries are imported statically.
+     *   In that case, Intlayer will replace all calls to `useIntlayer` with `useDictionary`.
      * - "dynamic": The dictionaries are imported dynamically in a synchronous component using the suspense API.
+     *   In that case, Intlayer will replace all calls to `useIntlayer` with `useDictionaryDynamic`.
      * - "live": The dictionaries are imported dynamically using the live sync API.
+     *   In that case, Intlayer will replace all calls to `useIntlayer` with `useDictionaryDynamic`.
+     *   Live mode will use the live sync API to fetch the dictionaries. If the API call fails, the dictionaries will be imported dynamically as "dynamic" mode.
      *
-     * Default: `"static"`
+     * Default: "static"
+     *
+     * By default, when a dictionary is loaded, it imports content for all locales as it's imported statically.
+     *
+     * Note:
+     * - Dynamic imports rely on Suspense and may slightly impact rendering performance.
+     * - If disabled all locales will be loaded at once, even if they are not used.
+     * - This option relies on the `@intlayer/babel` and `@intlayer/swc` plugins.
+     * - Ensure all keys are declared statically in the `useIntlayer` calls. e.g. `useIntlayer('navbar')`.
+     * - This option will be ignored if `optimize` is disabled.
+     * - This option will not impact the `getIntlayer`, `getDictionary`, `useDictionary`, `useDictionaryAsync` and `useDictionaryDynamic` functions. You can still use them to refine you code on manual optimization.
+     * - The "live" allows to sync the dictionaries to the live sync server.
      */
     importMode: customConfiguration?.importMode ?? IMPORT_MODE,
 
@@ -581,7 +543,7 @@ const logConfigurationIssues = (
  *
  * Internally this function:
  * 1. Calls {@link buildBrowserConfiguration} to produce the browser-safe
- *    subset (internationalization, routing, editor, CMS, Live Sync, public
+ *    subset (internationalization, routing, editor, Studio, Live Content, public
  *    auth fields, log, metadata).
  * 2. Extends the result with full server-side fields:
  *    - `internationalization` — adds `requiredLocales` and `strictMode`.
@@ -623,8 +585,8 @@ export const buildConfigurationFields = (
     internationalization: internationalizationConfig,
     auth: buildAuthFields(customConfiguration?.auth),
     editor: browserConfig.editor,
-    cms: browserConfig.cms,
-    liveSync: browserConfig.liveSync,
+    studio: browserConfig.studio,
+    liveContent: browserConfig.liveContent,
     analytics: buildAnalyticsFields(
       customConfiguration?.analytics,
       isPackageInstalled(ANALYTICS_PACKAGE_NAME, systemConfig.baseDir)
@@ -634,7 +596,7 @@ export const buildConfigurationFields = (
     system: systemConfig,
     content: normalizeContentRules(customConfiguration?.content),
     ai: buildAiFields(customConfiguration?.ai),
-    build: buildBuildFields(systemConfig, customConfiguration?.build),
+    build: buildBuildFields(customConfiguration?.build),
     compiler: buildCompilerFields(customConfiguration?.compiler),
     dictionary: buildDictionaryFields(customConfiguration?.dictionary),
     plugins: customConfiguration?.plugins,

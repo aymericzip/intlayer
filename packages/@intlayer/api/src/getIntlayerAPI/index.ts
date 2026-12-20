@@ -1,5 +1,8 @@
-import { auth, cms, editor } from '@intlayer/config/built';
-import type { IntlayerConfig } from '@intlayer/types/config';
+import { auth, studio, editor } from '@intlayer/config/built';
+import type {
+  CustomIntlayerConfig,
+  IntlayerConfig,
+} from '@intlayer/types/config';
 import { defu } from 'defu';
 import type { FetcherOptions } from '../fetcher';
 import { getAiAPI } from './ai';
@@ -64,11 +67,11 @@ interface IntlayerAPIReturn {
 
 export const getIntlayerAPI = (
   authAPIOptions: FetcherOptions = {},
-  intlayerConfig?: Partial<Pick<IntlayerConfig, 'auth' | 'cms' | 'editor'>>
+  intlayerConfig?: Pick<CustomIntlayerConfig, 'auth' | 'studio' | 'editor'>
 ): IntlayerAPIReturn => {
   const resolvedConfig = defu(intlayerConfig ?? {}, {
     auth,
-    cms,
+    studio,
     editor,
   }) as unknown as IntlayerConfig;
 

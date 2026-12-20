@@ -307,7 +307,7 @@ await db.batch([
 | `variant`                  | גרסת ברירת המחדל לכל קריאה (ראו [גרסאות של רשומות](#גרסאות-של-רשומות))                             |
 | `schemas`                  | סכמות Zod שלכם. הכתיבות נבדקות תחילה מקומית, כולל `refine` ו־`transform`                           |
 | `auth`                     | המשתמש המחובר שמתקבל מ־`createEndUserAuth()` (ראו [רשומות בבעלות משתמשים](#רשומות-בבעלות-משתמשים)) |
-| `backendURL`               | כתובת השרת, כברירת מחדל `cms.backendURL`                                                           |
+| `backendURL`               | כתובת השרת, כברירת מחדל `studio.backendURL`                                                        |
 | `clientId`, `clientSecret` | מפתח הגישה, כברירת מחדל `auth.clientId` ו־`INTLAYER_CLIENT_SECRET`                                 |
 
 ## רשומות בבעלות משתמשים

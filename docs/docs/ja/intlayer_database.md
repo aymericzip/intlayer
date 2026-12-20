@@ -307,7 +307,7 @@ await db.batch([
 | `variant`                  | 読み取り時の既定のバリアント（「[レコードのバリアント](#レコードのバリアント)」を参照）                               |
 | `schemas`                  | Zod スキーマ。書き込み時にまずローカルで `refine` と `transform` も含めて検証                                         |
 | `auth`                     | `createEndUserAuth()` から取得したログイン中のユーザー（「[ユーザー所有のレコード](#ユーザー所有のレコード)」を参照） |
-| `backendURL`               | バックエンドの URL。既定値は `cms.backendURL`                                                                         |
+| `backendURL`               | バックエンドの URL。既定値は `studio.backendURL`                                                                      |
 | `clientId`、`clientSecret` | アクセスキー。既定では `auth.clientId` と `INTLAYER_CLIENT_SECRET` を使用                                             |
 
 ## ユーザー所有のレコード

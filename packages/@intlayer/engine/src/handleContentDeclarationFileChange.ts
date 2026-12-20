@@ -170,7 +170,7 @@ export const handleContentDeclarationFilesChange = async (
   // and often runs before the new .intlayer/types/*.ts files are on disk.
   const { mainDir } = config.system;
 
-  for (const extension of config.build.outputFormat) {
+  for (const extension of config.system.outputFormat) {
     const entryPointPath = join(mainDir, `dictionaries.${extension}`);
 
     if (existsSync(entryPointPath)) {

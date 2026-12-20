@@ -444,7 +444,7 @@ export const watch = async (options?: WatchOptions) => {
         await subscribe(directory, contentHandler, {
           // Relative to the watched directory, as the matcher of the events
           ignore: getExclusionGlobs(
-            configuration.build.excludedPath ?? EXCLUDED_PATHS
+            configuration.system.excludedPath ?? EXCLUDED_PATHS
           ),
         })
       );

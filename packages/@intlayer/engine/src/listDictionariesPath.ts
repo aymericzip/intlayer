@@ -21,7 +21,7 @@ export const listDictionaries = async (
 
   return await listContentDeclarations(getContentSources(rules, baseDir), {
     baseDir,
-    excludedPath: configuration.build?.excludedPath ?? EXCLUDED_PATHS,
+    excludedPath: configuration.system?.excludedPath ?? EXCLUDED_PATHS,
   });
 };
 

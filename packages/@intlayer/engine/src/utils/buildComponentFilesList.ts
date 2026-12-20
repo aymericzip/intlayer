@@ -106,7 +106,7 @@ export const buildComponentFilesList = (
     .map(normalizePath);
 
   const roots = getDistinctRootDirs(
-    [config.system.baseDir, ...(config.build.codeDir ?? [])],
+    [config.system.baseDir, ...(config.system.codeDir ?? [])],
     baseExcludePatterns
   );
 
@@ -126,14 +126,14 @@ export const buildComponentFilesList = (
 
 /**
  * Source files content is extracted from: those of
- * {@link buildComponentFilesList}, without the ones `build.excludedPath` leaves
+ * {@link buildComponentFilesList}, without the ones `system.excludedPath` leaves
  * out. The content written next to them would never be read back.
  */
 export const buildExtractableFilesList = (config: IntlayerConfig): string[] => {
   const { baseDir } = config.system;
-  const excludedPath = config.build.excludedPath ?? EXCLUDED_PATHS;
+  const excludedPath = config.system.excludedPath ?? EXCLUDED_PATHS;
   // The closest code directory wins over the exclusion that contains it
-  const codeDirectories = [baseDir, ...(config.build.codeDir ?? [])]
+  const codeDirectories = [baseDir, ...(config.system.codeDir ?? [])]
     .map((directory) => resolve(baseDir, directory))
     .sort((first, second) => second.length - first.length);
 

@@ -206,7 +206,7 @@ O `intlayer live` responde a `/_intlayer/events` com `X-Accel-Buffering: no`, qu
 </Step>
 <Step number={3} title="Permita que ele alcance o backend do Intlayer">
 
-O `intlayer live` mantém uma conexão HTTPS aberta com `cms.backendURL` (`https://back.intlayer.org` por padrão) para receber as mudanças do Studio. Permita essa conexão de saída.
+O `intlayer live` mantém uma conexão HTTPS aberta com `studio.backendURL` (`https://back.intlayer.org` por padrão) para receber as mudanças do Studio. Permita essa conexão de saída.
 
 </Step>
 </Steps>

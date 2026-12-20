@@ -22,11 +22,13 @@ const config: CustomIntlayerConfig = {
   dictionary: {
     importMode: 'static',
   },
+  system: {
+    codeDir: ['.'],
+  },
   build: {
     optimize: false,
     minify: false,
     purge: false,
-    codeDir: ['.'],
   },
 };
 

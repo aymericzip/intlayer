@@ -176,7 +176,7 @@ npx intlayer init --interactive
 | `intlayer init skills [--platform <platform>] [--skills <skills…>]`            | AI 에이전트용 skills 형태의 Intlayer 문서                                                |
 | `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]`          | Intlayer MCP 서버                                                                        |
 | `intlayer init extension [--browser <chrome/firefox>]`                         | Intlayer 브라우저 확장 프로그램의 스토어 페이지를 엽니다                                 |
-| `intlayer init cms`                                                            | 브라우저를 통해 Intlayer Studio에 로그인하고 자격 증명을 `.env`에 저장합니다             |
+| `intlayer init studio`                                                         | 브라우저를 통해 Intlayer Studio에 로그인하고 자격 증명을 `.env`에 저장합니다             |
 | `intlayer init editor`                                                         | `intlayer-editor`를 개발 의존성으로 설치하고 구성에서 에디터를 활성화합니다              |
 | `intlayer init analytics`                                                      | `@intlayer/analytics`를 설치해 어떤 콘텐츠가 표시되는지 추적하고 A/B 테스트를 실행합니다 |
 | `intlayer init database`                                                       | `@intlayer/db`와 `zod`를 설치해 앱 데이터를 다국어 테이블에 저장할 수 있도록 합니다      |

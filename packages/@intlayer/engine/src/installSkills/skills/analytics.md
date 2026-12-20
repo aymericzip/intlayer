@@ -23,13 +23,13 @@ Events are batched into one request about every 20 seconds. No cookies, no IP st
 
 ## Enable and configure
 
-`@intlayer/analytics` is an optional dependency of every framework package: add it explicitly if the install skips optional dependencies. It reuses the `auth` and `cms` blocks.
+`@intlayer/analytics` is an optional dependency of every framework package: add it explicitly if the install skips optional dependencies. It reuses the `auth` and `studio` blocks.
 
 ```ts fileName="intlayer.config.ts"
 auth: {
   clientId: process.env.INTLAYER_CLIENT_ID, // public project key: analytics stays off without it
 },
-cms: {
+studio: {
   // backendURL: ingestion endpoint, already points at a self-hosted instance
 },
 analytics: {

@@ -170,7 +170,7 @@ npx intlayer init --interactive
 | `intlayer init skills [--platform <platform>] [--skills <skills…>]`            | AI ایجنٹ skills کی شکل میں Intlayer ڈاکیومنٹیشن                                                           |
 | `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]`          | Intlayer MCP سرور                                                                                         |
 | `intlayer init extension [--browser <chrome/firefox>]`                         | Intlayer براؤزر ایکسٹینشن کا اسٹور پیج کھولتی ہے                                                          |
-| `intlayer init cms`                                                            | آپ کے براؤزر سے Intlayer Studio میں لاگ ان کرتی ہے اور کریڈینشلز `.env` میں محفوظ کرتی ہے                  |
+| `intlayer init studio`                                                         | آپ کے براؤزر سے Intlayer Studio میں لاگ ان کرتی ہے اور کریڈینشلز `.env` میں محفوظ کرتی ہے                  |
 | `intlayer init editor`                                                         | `intlayer-editor` کو dev dependency کے طور پر انسٹال کرتی ہے اور کنفیگریشن میں ایڈیٹر فعال کرتی ہے        |
 | `intlayer init analytics`                                                      | `@intlayer/analytics` انسٹال کرتی ہے تاکہ دکھایا جانے والا کانٹینٹ ٹریک ہو اور اس پر A/B ٹیسٹ چلائے جا سکیں |
 | `intlayer init database`                                                       | ایپ کا ڈیٹا کثیر لسانی ٹیبلز میں رکھنے کے لیے `@intlayer/db` اور `zod` انسٹال کرتی ہے                     |

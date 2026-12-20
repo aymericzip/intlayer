@@ -307,7 +307,7 @@ await db.batch([
 | `variant`                  | ہر بار پڑھنے کا ڈیفالٹ ورژن ([ریکارڈ کے ورژن](#ریکارڈ-کے-ورژن) دیکھیں)                              |
 | `schemas`                  | آپ کے Zod اسکیمے۔ لکھنے سے پہلے مقامی طور پر `refine` اور `transform` سمیت جانچ ہوتی ہے             |
 | `auth`                     | `createEndUserAuth()` سے ملا ہوا لاگ ان صارف ([صارفین کے اپنے ریکارڈ](#صارفین-کے-اپنے-ریکارڈ) دیکھیں) |
-| `backendURL`               | بیک اینڈ کا URL، ڈیفالٹ `cms.backendURL`                                                            |
+| `backendURL`               | بیک اینڈ کا URL، ڈیفالٹ `studio.backendURL`                                                         |
 | `clientId`، `clientSecret` | رسائی کی کلید، ڈیفالٹ `auth.clientId` اور `INTLAYER_CLIENT_SECRET`                                  |
 
 ## صارفین کے اپنے ریکارڈ

@@ -1,6 +1,9 @@
-import { auth, cms } from '@intlayer/config/built';
+import { auth, studio } from '@intlayer/config/built';
 import { getClientSecret } from '@intlayer/config/secrets';
-import type { IntlayerConfig } from '@intlayer/types/config';
+import type {
+  CustomIntlayerConfig,
+  IntlayerConfig,
+} from '@intlayer/types/config';
 import { defu } from 'defu';
 import type { FetcherOptions } from '../fetcher';
 import { getOAuthAPI } from '../getIntlayerAPI/oAuth';
@@ -60,10 +63,10 @@ export const clearAccessTokenCache = (): void => {
 
 /** Returns the shared token state for the given credentials, creating it if missing. */
 const getAccessTokenState = (
-  intlayerConfig: Partial<Pick<IntlayerConfig, 'auth' | 'cms'>> | undefined
+  intlayerConfig: Pick<CustomIntlayerConfig, 'auth' | 'studio'> | undefined
 ): AccessTokenState => {
   const stateKey = [
-    intlayerConfig?.cms?.backendURL,
+    intlayerConfig?.studio?.backendURL,
     intlayerConfig?.auth?.clientId,
     intlayerConfig?.auth?.clientSecret,
   ].join('\0');
@@ -219,14 +222,14 @@ export type AuthManager = {
  * state, so a process never exchanges credentials more than needed.
  *
  * @param intlayerConfig - Intlayer configuration carrying the `auth`
- * credentials and the `cms` backend URL. Defaults to the build-time
+ * credentials and the `studio` backend URL. Defaults to the build-time
  * configuration.
  * @param options - Optional session token and base fetcher options.
  */
 export const createAuthManager = (
-  intlayerConfig: Partial<Pick<IntlayerConfig, 'auth' | 'cms'>> = {
+  intlayerConfig: Pick<CustomIntlayerConfig, 'auth' | 'studio'> = {
     auth,
-    cms,
+    studio,
   },
   options: AuthManagerOptions = {}
 ): AuthManager => {
@@ -246,7 +249,7 @@ export const createAuthManager = (
       ...auth,
       clientSecret: auth?.clientId ? getClientSecret() : undefined,
     },
-    cms,
+    studio,
   }) as unknown as IntlayerConfig;
 
   // `credentials: 'omit'` prevents the browser from attaching session cookies;

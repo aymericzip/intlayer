@@ -176,7 +176,7 @@ const config: IntlayerConfig = {
      */
     enabled: true,
   },
-  cms: {
+  studio: {
     /**
      * اختياري
      *
@@ -349,7 +349,7 @@ export const cmsAuthenticator = createIntlayerCMS({
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
-  cms: {
+  studio: {
     // اختياري، للخوادم الذاتية الاستضافة:
     // backendURL: process.env.INTLAYER_BACKEND_URL,
   },

@@ -6,7 +6,7 @@ import {
   type PathPattern,
 } from './pathPattern';
 
-/** An entry of `build.excludedPath`, ready to be matched. */
+/** An entry of `system.excludedPath`, ready to be matched. */
 type ExclusionPattern = {
   /** Glob, from the project root unless it starts with `**`. */
   source: string;
@@ -71,12 +71,12 @@ export type ExclusionContext = {
   baseDir: string;
   /** Directory the search names. Default: the project root. */
   directory?: string;
-  /** `build.excludedPath` */
+  /** `system.excludedPath` */
   excludedPath: string[];
 };
 
 /**
- * Whether a file is left out by `build.excludedPath`.
+ * Whether a file is left out by `system.excludedPath`.
  *
  * A directory named explicitly wins over the exclusion that contains it (a
  * package in `node_modules`, a `dist`), which then applies below it only. What

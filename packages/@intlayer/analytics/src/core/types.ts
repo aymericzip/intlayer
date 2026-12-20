@@ -134,7 +134,7 @@ export type AnalyticsIngestBody = {
  * defaults so the client can run with only a `backendURL`.
  */
 export type AnalyticsClientConfig = {
-  /** Base URL of the Intlayer backend — reused from `cms.backendURL`. */
+  /** Base URL of the Intlayer backend — reused from `studio.backendURL`. */
   backendURL: string;
   /** Public project key — reused from `auth.clientId`. */
   clientId?: string;

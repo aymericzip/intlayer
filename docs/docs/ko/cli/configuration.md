@@ -103,7 +103,7 @@ bun x intlayer configuration push
 
 v9에서 올라온다면 대신 `npx intlayer@latest upgrade`를 실행하세요: 패키지를 업그레이드한 뒤 이 마이그레이션을 실행합니다.
 
-- `editor` 키는 `auth`, `cms`, `liveSync`로 이동합니다.
+- `editor` 키는 `auth`, `studio`, `liveSync`로 이동합니다.
 - `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix`, `dictionary.fill`은 [콘텐츠 규칙](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)이 됩니다. `content.codeDir`, `excludedPath`, `watch`, `formatCommand`는 `build`로 이동합니다.
 - `syncJSON`, `syncPO`, `loadJSON`, `loadPO` 플러그인은 콘텐츠 규칙이 되고, 해당 import는 제거되며, 제거할 패키지 목록이 표시됩니다. `format: 'icu'`는 `next-intl`, `react-intl`, `lingui` 중 하나만 설치된 경우 그것으로 바뀝니다.
 - 런타임에 계산되는 `contentDir`처럼 변환할 수 없는 항목은 그대로 두고 이유와 함께 보고합니다.

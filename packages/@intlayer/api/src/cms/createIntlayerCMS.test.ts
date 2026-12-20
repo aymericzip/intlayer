@@ -1,5 +1,4 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
-import type { IntlayerConfig } from '@intlayer/types/config';
 import { dictionaryEndpoint } from '../getIntlayerAPI/dictionary';
 import { clearAccessTokenCache, createAuthManager } from './createAuthManager';
 import { createIntlayerCMS } from './createIntlayerCMS';
@@ -8,8 +7,8 @@ const BACKEND_URL = 'https://back.test.intlayer.org';
 
 const config = {
   auth: { clientId: 'client-id', clientSecret: 'client-secret' },
-  cms: { backendURL: BACKEND_URL },
-} as unknown as Pick<IntlayerConfig, 'auth' | 'cms'>;
+  studio: { backendURL: BACKEND_URL },
+} as const;
 
 /**
  * Builds a `fetch` mock that answers the OAuth2 token endpoint with a fresh
@@ -69,8 +68,8 @@ describe('createIntlayerCMS', () => {
       call.url.includes('/api/dictionary')
     );
 
-    expect(tokenCall).toBeDefined();
-    expect(dictionaryCall).toBeDefined();
+    expect(tokenCall?.url).toBe(`${BACKEND_URL}/oauth2/token`);
+    expect(dictionaryCall?.url).toStartWith(`${BACKEND_URL}/api/dictionary`);
     expect(getAuthorizationHeader(dictionaryCall?.init)).toBe(
       'Bearer access-token'
     );
@@ -114,8 +113,8 @@ describe('createIntlayerCMS', () => {
     vi.stubGlobal('fetch', fetchMock);
 
     const cms = createIntlayerCMS({
-      cms: { backendURL: BACKEND_URL },
-    } as Pick<IntlayerConfig, 'cms'>);
+      studio: { backendURL: BACKEND_URL },
+    });
     await dictionaryEndpoint(cms).getDictionaries();
 
     const tokenCall = calls.find((call) => call.url.includes('/oauth2/token'));
@@ -124,7 +123,7 @@ describe('createIntlayerCMS', () => {
     );
 
     expect(tokenCall).toBeUndefined();
-    expect(dictionaryCall).toBeDefined();
+    expect(dictionaryCall?.url).toStartWith(`${BACKEND_URL}/api/dictionary`);
     expect(getAuthorizationHeader(dictionaryCall?.init)).toBeUndefined();
   });
 

@@ -11,7 +11,7 @@ vi.hoisted(() => {
 
 const mockConfig = vi.hoisted(() => ({
   editor: { enabled: false },
-  liveSync: { enabled: true, url: 'http://localhost:4000' },
+  liveContent: { enabled: true, url: 'http://localhost:4000' },
   analytics: { enabled: false },
   internationalization: { defaultLocale: 'en', locales: ['en', 'fr'] },
 }));

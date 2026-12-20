@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
 
 vi.mock('@intlayer/config/built', () => ({
-  liveSync: { enabled: true, url: 'http://localhost:4000' },
+  liveContent: { enabled: true, url: 'http://localhost:4000' },
   internationalization: { locales: ['en', 'fr'], defaultLocale: 'en' },
 }));
 

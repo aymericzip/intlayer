@@ -152,8 +152,8 @@ export const intlayerPlugin = (
         const isPreviewCommand =
           env.command === 'serve' && env.mode === 'production';
 
-        // But if liveSync is enabled, ensure the data are fresh
-        const isLiveSyncEnabled = intlayerConfig.liveSync.enabled;
+        // But if Live Content is enabled, ensure the data are fresh
+        const isLiveSyncEnabled = intlayerConfig.liveContent.enabled;
 
         return !isPreviewCommand || isLiveSyncEnabled;
       },

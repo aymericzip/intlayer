@@ -23,7 +23,7 @@ history:
     changes: "`content.contentDir`, `content.fileExtensions`, `compiler.output`, `compiler.noMetadata`, `compiler.dictionaryKeyPrefix`, `dictionary.fill` và các plugin sync được thay bằng content rules. `codeDir`, `excludedPath`, `watch` và `formatCommand` chuyển sang `build`"
   - version: 10.0.0
     date: 2026-12-19
-    changes: "`editor` được tách thành `auth`, `editor`, `cms` và `liveSync`: thông tin xác thực và `applicationURL` chuyển sang `auth`, `cmsURL` và `backendURL` sang `cms`, các trường `liveSync*` sang `liveSync`, và `editorURL` trở thành `editor.url`. Chạy `npx intlayer config migrate` để cập nhật file cấu hình"
+    changes: "`editor` được tách thành `auth`, `editor`, `studio` và `liveSync`: thông tin xác thực và `applicationURL` chuyển sang `auth`, `cmsURL` và `backendURL` sang `studio`, các trường `liveSync*` sang `liveSync`, và `editorURL` trở thành `editor.url`. Chạy `npx intlayer config migrate` để cập nhật file cấu hình"
   - version: 10.0.0
     date: 2026-12-17
     changes: "`liveSyncURL` là tùy chọn và chỉ nhận một origin: các route live nằm dưới `/_intlayer`, trên origin của trang khi không đặt. `liveSyncPort` mặc định là port của `liveSyncURL`"
@@ -357,7 +357,7 @@ const config: IntlayerConfig = {
   /**
    * Cấu hình Intlayer Studio.
    */
-  cms: {
+  studio: {
     /**
      * URL của Intlayer Studio.
      * Mặc định: "https://studio.intlayer.org"

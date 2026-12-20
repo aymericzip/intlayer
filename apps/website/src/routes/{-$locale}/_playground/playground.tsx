@@ -1,4 +1,4 @@
-import { cms, editor, internationalization } from '@intlayer/config/built';
+import { studio, editor, internationalization } from '@intlayer/config/built';
 import { Loader } from '@intlayer/design-system/loader';
 import {
   Website_Demo_Path,
@@ -94,7 +94,7 @@ function PlaygroundPage() {
   const configuration = {
     auth: { applicationURL },
     editor,
-    cms,
+    studio,
     internationalization,
   };
 

@@ -69,6 +69,7 @@ beforeEach(() => {
   baseDir = mkdtempSync(join(tmpdir(), 'pull-'));
   state.configuration = {
     system: {
+      excludedPath: [],
       baseDir,
       mainDir: join(baseDir, '.intlayer/main'),
       tempDir: join(baseDir, '.intlayer/tmp'),
@@ -77,7 +78,7 @@ beforeEach(() => {
     },
     internationalization: { locales: ['en', 'fr', 'de'], defaultLocale: 'en' },
     content: [{ format: 'next-intl' }],
-    build: { excludedPath: [], formatCommand: 'true' },
+    build: { formatCommand: 'true' },
     dictionary: {},
     log: { mode: 'disabled' },
   } as unknown as IntlayerConfig;

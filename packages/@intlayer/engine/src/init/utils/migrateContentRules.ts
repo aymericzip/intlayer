@@ -46,13 +46,13 @@ export type MigrateContentRulesOptions = {
   declarationFormat?: 'ts' | 'js';
 };
 
-/** v9 keys of `content` that moved to `build`. */
-const CONTENT_KEYS_MOVED_TO_BUILD = [
-  'codeDir',
-  'excludedPath',
-  'watch',
-  'formatCommand',
-] as const;
+/** v9 keys of `content` that moved, by the section they moved to. */
+const MOVED_CONTENT_KEY_SECTIONS: Record<string, 'build' | 'system'> = {
+  codeDir: 'system',
+  excludedPath: 'system',
+  watch: 'build',
+  formatCommand: 'build',
+};
 
 /** Packages of the deprecated sync plugins, by function. */
 export const SYNC_PLUGIN_PACKAGES: Record<string, string> = {
@@ -238,29 +238,33 @@ const migrateContentSection = (
       continue;
     }
 
-    if ((CONTENT_KEYS_MOVED_TO_BUILD as readonly string[]).includes(name)) {
-      const buildObject = ensureObjectProperty(
+    const targetSection = Object.hasOwn(MOVED_CONTENT_KEY_SECTIONS, name)
+      ? MOVED_CONTENT_KEY_SECTIONS[name]
+      : undefined;
+
+    if (targetSection) {
+      const sectionObject = ensureObjectProperty(
         configObject,
-        'build',
+        targetSection,
         options.isJSON
       );
 
-      if (!buildObject) {
+      if (!sectionObject) {
         report.skippedKeys.push({
           path: `content.${name}`,
-          reason: '`build` is not an object literal',
+          reason: `\`${targetSection}\` is not an object literal`,
         });
-      } else if (findProperty(buildObject, name)) {
+      } else if (findProperty(sectionObject, name)) {
         report.skippedKeys.push({
           path: `content.${name}`,
-          reason: `\`build.${name}\` is already set`,
+          reason: `\`${targetSection}.${name}\` is already set`,
         });
       } else {
         removeProperty(contentObject, property);
-        buildObject.properties.push(property as never);
+        sectionObject.properties.push(property as never);
         report.movedKeys.push({
           from: `content.${name}`,
-          to: `build.${name}`,
+          to: `${targetSection}.${name}`,
         });
       }
       continue;

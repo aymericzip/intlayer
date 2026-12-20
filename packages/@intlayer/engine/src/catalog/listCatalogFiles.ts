@@ -173,7 +173,7 @@ export const listCatalogFiles = async (
   if (patterns.size === 0) return [];
 
   const { baseDir } = configuration.system;
-  const excludedPath = configuration.build?.excludedPath ?? EXCLUDED_PATHS;
+  const excludedPath = configuration.system?.excludedPath ?? EXCLUDED_PATHS;
   const ignore = getExclusionGlobs(excludedPath);
   const globsByDirectory = new Map<string, string[]>();
 

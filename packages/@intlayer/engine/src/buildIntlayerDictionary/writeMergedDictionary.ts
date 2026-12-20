@@ -82,7 +82,7 @@ export const writeMergedDictionaries = async (
 
       const mergedDictionary = withDictionaryRevision(
         mergeQualifiedDictionaries(normalizedDictionaries),
-        configuration.liveSync?.enabled
+        configuration.liveContent?.enabled
       );
 
       const outputFileName = `${key}.json`;

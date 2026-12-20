@@ -307,7 +307,7 @@ Volby `createDB`
 | `variant`                  | Výchozí varianta pro každé čtení (viz [Varianty záznamů](#varianty-zaznamů))              |
 | `schemas`                  | Schémata Zod pro úvodní místní validaci zápisů včetně `refine` a `transform`              |
 | `auth`                     | Přihlášený uživatel z `createEndUserAuth()` (viz [Záznamy uživatelů](#zaznamy-uživatelů)) |
-| `backendURL`               | URL backendu, ve výchozím nastavení `cms.backendURL`                                      |
+| `backendURL`               | URL backendu, ve výchozím nastavení `studio.backendURL`                                   |
 | `clientId`, `clientSecret` | Přístupový klíč, ve výchozím nastavení `auth.clientId` a `INTLAYER_CLIENT_SECRET`         |
 
 ## Záznamy uživatelů

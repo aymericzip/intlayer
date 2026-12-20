@@ -23,7 +23,7 @@ history:
     changes: "`content.contentDir`、`content.fileExtensions`、`compiler.output`、`compiler.noMetadata`、`compiler.dictionaryKeyPrefix`、`dictionary.fill`、sync プラグインをコンテンツルールに置き換え。`codeDir`、`excludedPath`、`watch`、`formatCommand` は `build` に移動"
   - version: 10.0.0
     date: 2026-12-19
-    changes: "`editor` を `auth`、`editor`、`cms`、`liveSync` に分割: 認証情報と `applicationURL` は `auth` に、`cmsURL` と `backendURL` は `cms` に、`liveSync*` フィールドは `liveSync` に移動し、`editorURL` は `editor.url` になります。設定ファイルを更新するには `npx intlayer config migrate` を実行してください"
+    changes: "`editor` を `auth`、`editor`、`studio`、`liveSync` に分割: 認証情報と `applicationURL` は `auth` に、`cmsURL` と `backendURL` は `studio` に、`liveSync*` フィールドは `liveSync` に移動し、`editorURL` は `editor.url` になります。設定ファイルを更新するには `npx intlayer config migrate` を実行してください"
   - version: 10.0.0
     date: 2026-12-17
     changes: "`liveSyncURL` は任意で、origin のみを受け付けます。live ルートは `/_intlayer` 以下にあり、未設定の場合はページの origin 上になります。`liveSyncPort` のデフォルトは `liveSyncURL` のポートです"
@@ -358,7 +358,7 @@ const config: IntlayerConfig = {
   /**
    * Intlayer Studio の設定。
    */
-  cms: {
+  studio: {
     /**
      * Intlayer Studio の URL。
      * デフォルト: "https://studio.intlayer.org"

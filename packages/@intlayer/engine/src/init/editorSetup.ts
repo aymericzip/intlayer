@@ -1,4 +1,4 @@
-import { enableEditorInConfig } from './cms';
+import { enableEditorInConfig } from './studio';
 import { installMissingPackages } from './utils/installMissingPackages';
 
 /** Local visual editor (server and interface), only used in development. */

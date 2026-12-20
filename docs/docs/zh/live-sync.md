@@ -206,7 +206,7 @@ Intlayer Studio ──▶ intlayer live (in memory)
 </Step>
 <Step number={3} title="允许它访问 Intlayer 后端">
 
-`intlayer live` 会保持一个到 `cms.backendURL`（默认为 `https://back.intlayer.org`）的 HTTPS 连接，以接收 Studio 的变更。请允许这一出站连接。
+`intlayer live` 会保持一个到 `studio.backendURL`（默认为 `https://back.intlayer.org`）的 HTTPS 连接，以接收 Studio 的变更。请允许这一出站连接。
 
 </Step>
 </Steps>

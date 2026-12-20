@@ -23,7 +23,7 @@ history:
     changes: "استبدال `content.contentDir` و`content.fileExtensions` و`compiler.output` و`compiler.noMetadata` و`compiler.dictionaryKeyPrefix` و`dictionary.fill` وإضافات sync بقواعد المحتوى. انتقال `codeDir` و`excludedPath` و`watch` و`formatCommand` إلى `build`"
   - version: 10.0.0
     date: 2026-12-19
-    changes: "تم تقسيم `editor` إلى `auth` و`editor` و`cms` و`liveSync`: تنتقل بيانات الاعتماد و`applicationURL` إلى `auth`، و`cmsURL` و`backendURL` إلى `cms`، وحقول `liveSync*` إلى `liveSync`، ويصبح `editorURL` هو `editor.url`. شغّل `npx intlayer config migrate` لتحديث ملف الإعدادات"
+    changes: "تم تقسيم `editor` إلى `auth` و`editor` و`studio` و`liveSync`: تنتقل بيانات الاعتماد و`applicationURL` إلى `auth`، و`cmsURL` و`backendURL` إلى `studio`، وحقول `liveSync*` إلى `liveSync`، ويصبح `editorURL` هو `editor.url`. شغّل `npx intlayer config migrate` لتحديث ملف الإعدادات"
   - version: 10.0.0
     date: 2026-12-17
     changes: "أصبح `liveSyncURL` اختياريًا ويقبل origin فقط: توجد مسارات live تحت `/_intlayer`، على origin الصفحة عند عدم تعيينه. القيمة الافتراضية لـ `liveSyncPort` هي منفذ `liveSyncURL`"
@@ -358,7 +358,7 @@ const config: IntlayerConfig = {
   /**
    * إعدادات Intlayer Studio.
    */
-  cms: {
+  studio: {
     /**
      * رابط Intlayer Studio.
      * الافتراضي: "https://studio.intlayer.org"

@@ -11,7 +11,7 @@ import {
   INIT_STEP_COMMANDS,
   INIT_STEP_GROUPS,
   init,
-  initCms,
+  initStudio,
   isEslintInstalled,
   isPrettierInstalled,
   LOCALE_ROUTING_CHOICES,
@@ -320,13 +320,13 @@ describe('init', () => {
   });
 });
 
-describe('initCms', () => {
+describe('initStudio', () => {
   afterEach(() => {
     vi.clearAllMocks();
   });
 
   it('logs in without asking when there is no terminal', async () => {
-    await initCms(process.cwd());
+    await initStudio(process.cwd());
 
     expect(selectMock).not.toHaveBeenCalled();
     expect(loginMock).toHaveBeenCalledOnce();
@@ -336,11 +336,11 @@ describe('initCms', () => {
     isInteractiveTerminalMock.mockReturnValueOnce(true);
     selectMock.mockResolvedValueOnce(SKIP_VALUE);
 
-    await initCms(process.cwd());
+    await initStudio(process.cwd());
 
     expect(loginMock).not.toHaveBeenCalled();
     expect(logInfoMock).toHaveBeenCalledWith(
-      'Studio skipped. Run `intlayer init cms` to set it up later.'
+      'Studio skipped. Run `intlayer init studio` to set it up later.'
     );
   });
 });

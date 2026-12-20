@@ -41,7 +41,7 @@ export type MinifyPluginOptions = {
 
   /**
    * When `true` the plugin is a no-op: content served by `intlayer live` keeps
-   * the original field names.  Mirrors `liveSync.enabled`.
+   * the original field names.  Mirrors `liveContent.enabled`.
    */
   liveSyncEnabled?: boolean;
 };

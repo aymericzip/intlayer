@@ -119,12 +119,12 @@ export type FlagContentBinding = {
 export type BooleanFlagDeclaration = {
   type: 'boolean';
   /**
-   * Value served when neither `.intlayer` nor the CMS sets one.
+   * Value served when neither `.intlayer` nor Intlayer Studio sets one.
    *
    * Default: `false`
    */
   default?: boolean;
-  /** Purpose of the flag, shown in the CMS. */
+  /** Purpose of the flag, shown in Intlayer Studio. */
   description?: string;
 };
 
@@ -141,12 +141,12 @@ export type StringFlagDeclaration<Value extends string = string> = {
   /** Allowed values: not empty, no duplicates. */
   values: readonly Value[];
   /**
-   * Value served when neither `.intlayer` nor the CMS sets one. One of `values`.
+   * Value served when neither `.intlayer` nor Intlayer Studio sets one. One of `values`.
    *
    * Default: the first of `values`
    */
   default?: Value;
-  /** Purpose of the flag, shown in the CMS. */
+  /** Purpose of the flag, shown in Intlayer Studio. */
   description?: string;
 };
 
@@ -220,7 +220,7 @@ export type FlagDefinition = {
   rules?: readonly FlagRule[];
   content?: FlagContentBinding;
   /**
-   * Rules and content set in the CMS when the app was built. Replaced by
+   * Rules and content set in Intlayer Studio when the app was built. Replaced by
    * those of `intlayer live` while it is connected.
    */
   remote?: Omit<FlagDefinition, 'remote'>;

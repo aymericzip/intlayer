@@ -180,8 +180,8 @@ const createRemoteDeclarationLinks = async (
 
   if (!remoteDictionary) return [];
 
-  const { cms } = await getCachedConfig(projectDir);
-  const text = renderRemoteDictionaryDocument(remoteDictionary, cms?.url);
+  const { studio } = await getCachedConfig(projectDir);
+  const text = renderRemoteDictionaryDocument(remoteDictionary, studio?.url);
   const span = findFieldDeclaration(
     text,
     `${resolved.dictionaryKey}.content.json`,

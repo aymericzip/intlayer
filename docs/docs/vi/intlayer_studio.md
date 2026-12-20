@@ -174,7 +174,7 @@ const config: IntlayerConfig = {
      */
     enabled: true,
   },
-  cms: {
+  studio: {
     /**
      * Tùy chọn
      *
@@ -347,7 +347,7 @@ export const cmsAuthenticator = createIntlayerCMS({
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
-  cms: {
+  studio: {
     // Tùy chọn, cho các backend tự lưu trữ:
     // backendURL: process.env.INTLAYER_BACKEND_URL,
   },

@@ -34,10 +34,10 @@ const resolveFallbackLoaders = (
 
 /**
  * Template literal of the live route of a dictionary. Without
- * `liveSync.url`, it resolves on the origin of the page.
+ * `liveContent.url`, it resolves on the origin of the page.
  */
 const liveDictionaryURL = (key: string, locale: string): string =>
-  `\`\${liveSync.url ?? ''}${LIVE_ROUTE_PREFIX}/dictionaries/${key}/${locale}\``;
+  `\`\${liveContent.url ?? ''}${LIVE_ROUTE_PREFIX}/dictionaries/${key}/${locale}\``;
 
 /**
  * Fetches one dictionary for a locale from the live-sync server, falling back
@@ -140,7 +140,7 @@ export const generateDictionaryEntryPoint = (
 
   if (format === 'esm') {
     return (
-      `import { liveSync } from 'intlayer';\n` +
+      `import { liveContent } from 'intlayer';\n` +
       `const dynContent = () => import('${relativePrefix}/${key}.${extension}').then((module) => module.default);\n` +
       `${nestedImports}\n\n` +
       `const content = {\n${localeEntries}\n};\n\n` +
@@ -148,7 +148,7 @@ export const generateDictionaryEntryPoint = (
     );
   }
   return (
-    `const { liveSync } = require('intlayer');\n` +
+    `const { liveContent } = require('intlayer');\n` +
     `const dynContent = require('${relativePrefix}/${key}.${extension}');\n` +
     `${nestedImports}\n\n` +
     `module.exports = {\n${localeEntries}\n};\n`

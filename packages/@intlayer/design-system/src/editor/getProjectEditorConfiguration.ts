@@ -6,7 +6,7 @@ import type { IntlayerConfig } from '@intlayer/types/config';
  *
  * The backend stores the project settings as `editor.applicationURL` and
  * `editor.cmsURL`, the shape every CLI version pushes. The editor reads the
- * Intlayer configuration shape instead: `auth.applicationURL` and `cms.url`.
+ * Intlayer configuration shape instead: `auth.applicationURL` and `studio.url`.
  *
  * @param projectConfiguration - Configuration stored on the CMS project.
  * @returns The configuration handed to the editor, or `undefined` without one.
@@ -21,6 +21,6 @@ export const getProjectEditorConfiguration = (
   return {
     ...configuration,
     auth: { applicationURL: projectSettings?.applicationURL },
-    cms: { url: projectSettings?.cmsURL },
+    studio: { url: projectSettings?.cmsURL },
   } as unknown as IntlayerConfig;
 };

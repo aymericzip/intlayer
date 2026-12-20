@@ -103,7 +103,7 @@ bun x intlayer configuration push
 
 v9 से अपग्रेड करते समय, इसके बजाय `npx intlayer@latest upgrade` चलाएँ: यह packages अपग्रेड करता है और फिर यह migration चलाता है।
 
-- `editor` keys `auth`, `cms` और `liveSync` में चली जाती हैं।
+- `editor` keys `auth`, `studio` और `liveSync` में चली जाती हैं।
 - `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix` और `dictionary.fill` [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md) बन जाते हैं। `content.codeDir`, `excludedPath`, `watch` और `formatCommand` `build` में चले जाते हैं।
 - `syncJSON`, `syncPO`, `loadJSON` और `loadPO` plugins content rules बन जाते हैं, उनके imports हटा दिए जाते हैं, और हटाने वाले packages की सूची दिखाई जाती है। जब `next-intl`, `react-intl` या `lingui` में से केवल एक इंस्टॉल हो, तो `format: 'icu'` वही बन जाता है।
 - जो बदला नहीं जा सकता, जैसे runtime पर गणना किया गया `contentDir`, वह अपनी जगह रहता है और कारण के साथ रिपोर्ट किया जाता है।

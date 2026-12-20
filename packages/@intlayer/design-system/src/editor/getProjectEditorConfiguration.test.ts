@@ -13,7 +13,7 @@ describe('getProjectEditorConfiguration', () => {
     } as ProjectConfiguration);
 
     expect(configuration?.auth.applicationURL).toBe('http://localhost:3000');
-    expect(configuration?.cms.url).toBe('https://cms.example.com');
+    expect(configuration?.studio.url).toBe('https://cms.example.com');
     expect(configuration?.internationalization.locales).toEqual(['en', 'fr']);
     expect(configuration).not.toHaveProperty('editor');
   });

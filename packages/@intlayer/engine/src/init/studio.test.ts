@@ -5,9 +5,9 @@ import { join } from 'node:path';
 import {
   enableEditorInConfig,
   findEnvFile,
-  setupCmsCredentials,
-  writeCmsCredentialsToEnv,
-} from './cms';
+  setupStudioCredentials,
+  writeStudioCredentialsToEnv,
+} from './studio';
 
 const CREDENTIALS = {
   clientId: 'client-id-123',
@@ -30,11 +30,11 @@ const config: IntlayerConfig = {
 export default config;
 `;
 
-describe('cms', () => {
+describe('studio', () => {
   let rootDir: string;
 
   beforeEach(async () => {
-    rootDir = await mkdtemp(join(tmpdir(), 'intlayer-cms-'));
+    rootDir = await mkdtemp(join(tmpdir(), 'intlayer-studio-'));
   });
 
   afterEach(async () => {
@@ -58,9 +58,9 @@ describe('cms', () => {
     });
   });
 
-  describe('writeCmsCredentialsToEnv', () => {
+  describe('writeStudioCredentialsToEnv', () => {
     it('should create a .env file with the credentials', async () => {
-      const envFile = await writeCmsCredentialsToEnv(rootDir, CREDENTIALS);
+      const envFile = await writeStudioCredentialsToEnv(rootDir, CREDENTIALS);
       expect(envFile).toBe('.env');
 
       const content = await readFile(join(rootDir, '.env'), 'utf8');
@@ -71,7 +71,7 @@ describe('cms', () => {
     it('should append to an existing .env without dropping content', async () => {
       await writeFile(join(rootDir, '.env'), 'EXISTING=value', 'utf8');
 
-      await writeCmsCredentialsToEnv(rootDir, CREDENTIALS);
+      await writeStudioCredentialsToEnv(rootDir, CREDENTIALS);
 
       const content = await readFile(join(rootDir, '.env'), 'utf8');
       expect(content).toContain('EXISTING=value');
@@ -85,7 +85,7 @@ describe('cms', () => {
         'utf8'
       );
 
-      await writeCmsCredentialsToEnv(rootDir, CREDENTIALS);
+      await writeStudioCredentialsToEnv(rootDir, CREDENTIALS);
 
       const content = await readFile(join(rootDir, '.env'), 'utf8');
       expect(content).toContain('INTLAYER_CLIENT_ID=client-id-123');
@@ -116,11 +116,11 @@ describe('cms', () => {
     });
   });
 
-  describe('setupCmsCredentials', () => {
+  describe('setupStudioCredentials', () => {
     it('should write credentials and enable the editor', async () => {
       await writeFile(join(rootDir, 'intlayer.config.ts'), TS_CONFIG, 'utf8');
 
-      await setupCmsCredentials(rootDir, CREDENTIALS);
+      await setupStudioCredentials(rootDir, CREDENTIALS);
 
       const envContent = await readFile(join(rootDir, '.env'), 'utf8');
       expect(envContent).toContain('INTLAYER_CLIENT_ID=client-id-123');

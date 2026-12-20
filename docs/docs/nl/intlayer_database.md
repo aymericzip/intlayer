@@ -307,7 +307,7 @@ Opties van `createDB`
 | `variant`                  | Standaardvariant voor elke leesactie (zie [Varianten van records](#varianten-van-records))                           |
 | `schemas`                  | Je Zod-schema's voor lokale validatie vóór het schrijven, inclusief `refine` en `transform`                          |
 | `auth`                     | De ingelogde gebruiker uit `createEndUserAuth()` (zie [Eigen records van gebruikers](#eigen-records-van-gebruikers)) |
-| `backendURL`               | URL van de backend, standaard `cms.backendURL`                                                                       |
+| `backendURL`               | URL van de backend, standaard `studio.backendURL`                                                                    |
 | `clientId`, `clientSecret` | Toegangssleutel, standaard `auth.clientId` en `INTLAYER_CLIENT_SECRET`                                               |
 
 ## Eigen records van gebruikers

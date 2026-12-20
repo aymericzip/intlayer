@@ -307,7 +307,7 @@ await db.batch([
 | `variant`                  | 읽을 때마다 사용하는 기본 변형([레코드 변형](#레코드-변형) 참고)                               |
 | `schemas`                  | Zod 스키마. 쓰기 전에 `refine`과 `transform`까지 포함해 로컬에서 먼저 검증                     |
 | `auth`                     | `createEndUserAuth()`에서 가져온 로그인 사용자([사용자 소유 레코드](#사용자-소유-레코드) 참고) |
-| `backendURL`               | 백엔드 URL. 기본값은 `cms.backendURL`                                                          |
+| `backendURL`               | 백엔드 URL. 기본값은 `studio.backendURL`                                                       |
 | `clientId`, `clientSecret` | 액세스 키. 기본값은 `auth.clientId`와 `INTLAYER_CLIENT_SECRET`                                 |
 
 ## 사용자 소유 레코드

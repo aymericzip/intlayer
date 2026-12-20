@@ -307,7 +307,7 @@ await db.batch([
 | `variant`                  | Вариант по умолчанию для всех операций чтения (см. [Варианты записей](#варианты-записей))          |
 | `schemas`                  | Схемы Zod для предварительной локальной проверки данных при записи, включая `refine` и `transform` |
 | `auth`                     | Текущий пользователь из `createEndUserAuth()` (см. [Записи пользователей](#записи-пользователей))  |
-| `backendURL`               | URL бэкенда, по умолчанию `cms.backendURL`                                                         |
+| `backendURL`               | URL бэкенда, по умолчанию `studio.backendURL`                                                      |
 | `clientId`, `clientSecret` | Ключ доступа, по умолчанию `auth.clientId` и `INTLAYER_CLIENT_SECRET`                              |
 
 ## Записи пользователей

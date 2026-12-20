@@ -22,8 +22,8 @@ export const routing = builtConfiguration.routing;
 export const system = builtConfiguration.system;
 export const auth = builtConfiguration.auth;
 export const editor = builtConfiguration.editor;
-export const cms = builtConfiguration.cms;
-export const liveSync = builtConfiguration.liveSync;
+export const studio = builtConfiguration.studio;
+export const liveContent = builtConfiguration.liveContent;
 export const analytics = builtConfiguration.analytics;
 export const log = builtConfiguration.log;
 export const ai = builtConfiguration.ai;
@@ -46,8 +46,8 @@ export const plugins = builtConfiguration.plugins;
   system,
   auth,
   editor,
-  cms,
-  liveSync,
+  studio,
+  liveContent,
   analytics,
   log,
   ai,

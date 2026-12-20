@@ -14,7 +14,7 @@ type EditorProviderProps = {
   iframeRef: RefObject<HTMLIFrameElement | null>;
   configuration?: Pick<
     IntlayerConfig,
-    'auth' | 'cms' | 'editor' | 'internationalization'
+    'auth' | 'studio' | 'editor' | 'internationalization'
   >;
 };
 
@@ -98,7 +98,7 @@ export const EditorProvider: FC<PropsWithChildren<EditorProviderProps>> = ({
     return (
       <ApplicationNotRunningView
         applicationUrl={applicationURL}
-        editorUrl={intlayerConfig?.cms?.url}
+        editorUrl={intlayerConfig?.studio?.url}
         errors={connectionError ? [connectionError] : undefined}
       />
     );

@@ -4,11 +4,10 @@ import type {
   BitbucketRoutes,
   bitbucketContract,
 } from '@intlayer/backend-contract/gitProviders';
-import { cms } from '@intlayer/config/built';
-import { BACKEND_URL } from '@intlayer/config/defaultValues';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import { createEndpoint } from '../cms/createIntlayerCMS';
 import { type FetcherOptions, fetcher } from '../fetcher';
+import { getBackendURL } from '../getBackendURL';
 
 export type BitbucketRepository = {
   uuid: string;
@@ -107,8 +106,7 @@ export const getBitbucketAPI = (
   authAPIOptions: FetcherOptions = {},
   intlayerConfig?: IntlayerConfig
 ) => {
-  const backendURL =
-    intlayerConfig?.cms?.backendURL ?? cms.backendURL ?? BACKEND_URL;
+  const backendURL = getBackendURL(intlayerConfig);
 
   /**
    * Get Bitbucket OAuth authorization URL

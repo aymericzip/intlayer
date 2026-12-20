@@ -170,7 +170,7 @@ Každý krok checklistu `--interactive` má vlastní podpříkaz. Když jim pře
 | `intlayer init skills [--platform <platform>] [--skills <skills…>]`            | Dokumentaci Intlayeru jako skills pro AI agenty                                                      |
 | `intlayer init mcp [--platform <platform>] [--transport <stdio/sse>]`          | MCP server Intlayeru                                                                                 |
 | `intlayer init extension [--browser <chrome/firefox>]`                         | Otevře stránku prohlížečového rozšíření Intlayer v obchodě                                           |
-| `intlayer init cms`                                                            | Přihlásí vás přes prohlížeč do Studio Intlayeru a uloží přihlašovací údaje do `.env`                 |
+| `intlayer init studio`                                                         | Přihlásí vás přes prohlížeč do Studio Intlayeru a uloží přihlašovací údaje do `.env`                 |
 | `intlayer init editor`                                                         | Nainstaluje `intlayer-editor` jako vývojovou závislost a zapne editor v konfiguraci                  |
 | `intlayer init analytics`                                                      | Nainstaluje `@intlayer/analytics`, který sleduje, jaký obsah se zobrazuje, a umožní na něm A/B testy |
 | `intlayer init database`                                                       | Nainstaluje `@intlayer/db` a `zod` pro ukládání dat aplikace do vícejazyčných tabulek                |

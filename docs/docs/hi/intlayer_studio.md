@@ -177,7 +177,7 @@ const config: IntlayerConfig = {
      */
     enabled: true,
   },
-  cms: {
+  studio: {
     /**
      * वैकल्पिक
      *
@@ -350,7 +350,7 @@ export const cmsAuthenticator = createIntlayerCMS({
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
-  cms: {
+  studio: {
     // वैकल्पिक, self-hosted backends के लिए:
     // backendURL: process.env.INTLAYER_BACKEND_URL,
   },

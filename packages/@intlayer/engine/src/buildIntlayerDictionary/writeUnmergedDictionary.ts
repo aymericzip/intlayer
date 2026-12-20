@@ -36,7 +36,7 @@ export const shouldPersistUnmergedDictionaries = (
 ): boolean =>
   env === 'dev' ||
   configuration.editor?.enabled === true ||
-  configuration.liveSync?.enabled === true ||
+  configuration.liveContent?.enabled === true ||
   Boolean(configuration.compiler?.enabled);
 
 export type UnmergedDictionaryResult = {

@@ -52,9 +52,9 @@ const componentPath = join(baseDir, 'src', 'Home.tsx');
 const configuration = {
   internationalization: { locales: ['en', 'fr'], defaultLocale: 'en' },
   content: [{ code: 'src/**', content: './{{fileName}}.content.json' }],
-  build: { excludedPath: [] },
   log: { mode: 'disabled' },
   system: {
+    excludedPath: [],
     baseDir,
     dictionariesDir,
     unmergedDictionariesDir: join(baseDir, '.intlayer', 'unmerged_dictionary'),

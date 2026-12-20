@@ -23,11 +23,11 @@ export const getDictionaryRevision = (
 };
 
 /**
- * Adds the `revision` read by live sync, only when `liveSync.enabled` is
+ * Adds the `revision` read by live sync, only when `liveContent.enabled` is
  * enabled: other builds keep their output unchanged.
  *
  * @param dictionary - The merged dictionary or qualified group.
- * @param isLiveSyncEnabled - `configuration.liveSync.enabled`.
+ * @param isLiveSyncEnabled - `configuration.liveContent.enabled`.
  */
 export const withDictionaryRevision = <
   T extends Dictionary | QualifiedDictionaryGroup,

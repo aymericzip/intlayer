@@ -1,4 +1,4 @@
-import { liveSync } from '@intlayer/config/built';
+import { liveContent } from '@intlayer/config/built';
 
 /**
  * Set by `intlayer live` for the `--with` process: the origin the application
@@ -18,12 +18,12 @@ export const LIVE_DICTIONARIES_PATH = '/dictionaries';
 const trimTrailingSlashes = (url: string): string => url.replace(/\/+$/, '');
 
 /**
- * The `liveSync` of the built configuration. Read in a try: a test double of
+ * The `liveContent` of the built configuration. Read in a try: a test double of
  * `@intlayer/config/built` (vitest) throws on a missing export.
  */
-const readLiveSyncConfiguration = (): typeof liveSync | undefined => {
+const readLiveContentConfiguration = (): typeof liveContent | undefined => {
   try {
-    return liveSync;
+    return liveContent;
   } catch {
     return undefined;
   }
@@ -47,17 +47,17 @@ export const readInternalLiveSyncURL = (): string | undefined => {
 
 /**
  * Base URL of the live routes (`<origin>/_intlayer`), or `undefined` when
- * live sync is off. Without `liveSync.url`, the browser uses the origin
+ * live sync is off. Without `liveContent.url`, the browser uses the origin
  * of the page; a server uses the origin set by `intlayer live`.
  *
  * @example
- * // liveSync.url unset, in the browser
+ * // liveContent.url unset, in the browser
  * getLiveSyncBaseURL(); // '/_intlayer'
- * // liveSync.url: 'http://localhost:4000'
+ * // liveContent.url: 'http://localhost:4000'
  * getLiveSyncBaseURL(); // 'http://localhost:4000/_intlayer'
  */
 export const getLiveSyncBaseURL = (): string | undefined => {
-  const liveSyncConfiguration = readLiveSyncConfiguration();
+  const liveSyncConfiguration = readLiveContentConfiguration();
 
   if (!liveSyncConfiguration?.enabled) return undefined;
 

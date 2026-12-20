@@ -206,7 +206,7 @@ Dalam mode proxy, aplikasi Anda dan rute live berbagi port publik (`3000` di ata
 </Step>
 <Step number={3} title="Izinkan akses ke backend Intlayer">
 
-`intlayer live` menjaga koneksi HTTPS tetap terbuka ke `cms.backendURL` (`https://back.intlayer.org` secara default) untuk menerima perubahan Studio. Izinkan koneksi keluar ini.
+`intlayer live` menjaga koneksi HTTPS tetap terbuka ke `studio.backendURL` (`https://back.intlayer.org` secara default) untuk menerima perubahan Studio. Izinkan koneksi keluar ini.
 
 </Step>
 </Steps>

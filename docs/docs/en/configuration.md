@@ -23,7 +23,7 @@ history:
     changes: "Replace `content.contentDir`, `content.fileExtensions`, `compiler.output`, `compiler.noMetadata`, `compiler.dictionaryKeyPrefix`, `dictionary.fill` and the sync plugins with content rules. `codeDir`, `excludedPath`, `watch` and `formatCommand` move to `build`"
   - version: 10.0.0
     date: 2026-12-19
-    changes: "Split `editor` into `auth`, `editor`, `cms` and `liveSync`: the credentials and `applicationURL` move to `auth`, `cmsURL` and `backendURL` to `cms`, the `liveSync*` fields to `liveSync`, and `editorURL` becomes `editor.url`. Run `npx intlayer config migrate` to update a configuration file"
+    changes: "Split `editor` into `auth`, `editor`, `studio` and `liveSync`: the credentials and `applicationURL` move to `auth`, `cmsURL` and `backendURL` to `studio`, the `liveSync*` fields to `liveSync`, and `editorURL` becomes `editor.url`. Run `npx intlayer config migrate` to update a configuration file"
   - version: 10.0.0
     date: 2026-12-17
     changes: "`liveSyncURL` is optional and takes an origin only: the live routes are under `/_intlayer`, on the origin of the page when unset. `liveSyncPort` defaults to the port of `liveSyncURL`"

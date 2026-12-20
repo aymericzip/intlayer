@@ -307,7 +307,7 @@ await db.batch([
 | `variant`                  | প্রতিবার পড়ার ডিফল্ট সংস্করণ ([রেকর্ডের সংস্করণ](#রেকর্ডের-সংস্করণ) দেখুন)                                       |
 | `schemas`                  | আপনার Zod স্কিমা। লেখার আগে স্থানীয়ভাবে `refine` ও `transform` সহ সব যাচাই হয়                                   |
 | `auth`                     | `createEndUserAuth()` থেকে পাওয়া লগইন করা ব্যবহারকারী ([ব্যবহারকারীর নিজস্ব রেকর্ড](#ব্যবহারকারীর-নিজস্ব-রেকর্ড) দেখুন) |
-| `backendURL`               | ব্যাকএন্ডের URL, ডিফল্ট `cms.backendURL`                                                                   |
+| `backendURL`               | ব্যাকএন্ডের URL, ডিফল্ট `studio.backendURL`                                                                |
 | `clientId`, `clientSecret` | অ্যাক্সেস কী, ডিফল্ট `auth.clientId` ও `INTLAYER_CLIENT_SECRET`                                            |
 
 ## ব্যবহারকারীর নিজস্ব রেকর্ড

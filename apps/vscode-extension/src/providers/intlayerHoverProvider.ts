@@ -134,7 +134,7 @@ export const intlayerHoverProvider: HoverProvider = {
       section.isTrusted = true;
 
       if (dictionary.location === 'remote') {
-        const cmsURL = configuration.cms?.url;
+        const cmsURL = configuration.studio?.url;
 
         if (!cmsURL) return;
 

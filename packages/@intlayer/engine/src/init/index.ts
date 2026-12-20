@@ -6,17 +6,17 @@ import { getConfiguration } from '@intlayer/config/node';
 import { getAlias } from '@intlayer/config/utils';
 import { initConfig } from '../initConfig';
 import {
-  addContentRuleInConfig,
-  setEnableProxyInConfig,
-  setRoutingModeInConfig,
-  setRoutingStorageOnlyInConfig,
-} from './cms';
-import {
   DocumentationRouter,
   type DocumentationRouterType,
   getDocumentationUrl,
 } from './documentationRouter';
 import { setupFramework } from './frameworkSetup';
+import {
+  addContentRuleInConfig,
+  setEnableProxyInConfig,
+  setRoutingModeInConfig,
+  setRoutingStorageOnlyInConfig,
+} from './studio';
 import { upgradeIntlayerPackages } from './upgradeIntlayerPackages';
 import type { CompatSyncConfig, RoutingMode } from './utils';
 import {

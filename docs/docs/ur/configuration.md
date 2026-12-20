@@ -19,7 +19,7 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-19
-    changes: "`editor` کو `auth`، `editor`، `cms` اور `liveSync` میں تقسیم کیا گیا: کریڈنشلز اور `applicationURL` `auth` میں، `cmsURL` اور `backendURL` `cms` میں، `liveSync*` فیلڈز `liveSync` میں منتقل ہوتے ہیں، اور `editorURL` اب `editor.url` ہے۔ کنفیگریشن فائل اپ ڈیٹ کرنے کے لیے `npx intlayer config migrate` چلائیں"
+    changes: "`editor` کو `auth`، `editor`، `studio` اور `liveSync` میں تقسیم کیا گیا: کریڈنشلز اور `applicationURL` `auth` میں، `cmsURL` اور `backendURL` `studio` میں، `liveSync*` فیلڈز `liveSync` میں منتقل ہوتے ہیں، اور `editorURL` اب `editor.url` ہے۔ کنفیگریشن فائل اپ ڈیٹ کرنے کے لیے `npx intlayer config migrate` چلائیں"
   - version: 9.11.0
     date: 2026-12-08
     changes: "`excludedPath` میں test اور spec فائلوں کو بطور ڈیفالٹ خارج کریں"
@@ -381,7 +381,7 @@ const config: IntlayerConfig = {
   /**
    * Intlayer Studio کنفیگریشن۔
    */
-  cms: {
+  studio: {
     /**
      * Intlayer Studio URL۔
      * ڈیفالٹ: "https://studio.intlayer.org"

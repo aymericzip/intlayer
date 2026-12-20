@@ -206,7 +206,7 @@ proxy मोड में आपका ऐप और live routes एक ही p
 </Step>
 <Step number={3} title="इसे Intlayer backend तक पहुँचने दें">
 
-`intlayer live` Studio के बदलाव पाने के लिए `cms.backendURL` (डिफ़ॉल्ट `https://back.intlayer.org`) से एक HTTPS कनेक्शन खुला रखता है। इस outbound कनेक्शन की अनुमति दें।
+`intlayer live` Studio के बदलाव पाने के लिए `studio.backendURL` (डिफ़ॉल्ट `https://back.intlayer.org`) से एक HTTPS कनेक्शन खुला रखता है। इस outbound कनेक्शन की अनुमति दें।
 
 </Step>
 </Steps>

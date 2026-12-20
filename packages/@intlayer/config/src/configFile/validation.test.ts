@@ -156,29 +156,43 @@ describe('Configuration Validation', () => {
     ]);
   });
 
-  it('should accept an origin as liveSync.url', async () => {
+  it('should accept an origin as liveContent.url', async () => {
     for (const url of [
       'http://localhost:4000',
       'https://live.example.com/',
       '',
     ]) {
-      expect(await validateConfiguration({ liveSync: { url } })).toEqual([]);
+      expect(await validateConfiguration({ liveContent: { url } })).toEqual([]);
     }
   });
 
-  it('should reject a liveSync.url with a path or without origin', async () => {
+  it('should reject a liveContent.url with a path or without origin', async () => {
     for (const url of [
       '/_intlayer',
       'http://localhost:4000/_intlayer',
       '_intlayer',
       '//cdn.example.com',
     ]) {
-      expect(await validateConfiguration({ liveSync: { url } })).toEqual([
+      expect(await validateConfiguration({ liveContent: { url } })).toEqual([
         expect.objectContaining({
-          path: expect.stringContaining('liveSync.url'),
+          path: expect.stringContaining('liveContent.url'),
         }),
       ]);
     }
+  });
+
+  it('reports invalid Studio URLs and the removed cms section', async () => {
+    const issues = await validateConfiguration({
+      studio: { url: 'invalid', backendURL: 'invalid' },
+      cms: { enabled: true },
+    });
+
+    expect(issues.map(({ path }) => path)).toEqual([
+      'studio.url',
+      'studio.backendURL',
+      'cms',
+    ]);
+    expect(issues[2]?.message).toContain('npx intlayer config migrate');
   });
 
   it('should reject the v9 editor keys with their new path', async () => {
@@ -198,11 +212,11 @@ describe('Configuration Validation', () => {
       },
       {
         path: 'editor.cmsURL',
-        message: expect.stringContaining('`cms.url`'),
+        message: expect.stringContaining('`studio.url`'),
       },
       {
         path: 'editor.liveSync',
-        message: expect.stringContaining('`liveSync.enabled`'),
+        message: expect.stringContaining('`liveContent.enabled`'),
       },
     ]);
     expect(issues[0]?.message).toContain('npx intlayer config migrate');

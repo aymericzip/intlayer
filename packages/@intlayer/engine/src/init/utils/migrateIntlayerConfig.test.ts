@@ -42,7 +42,7 @@ describe('migrateIntlayerConfig', () => {
     });
     expect(movedKeys).toContainEqual({
       from: 'editor.liveSync',
-      to: 'liveSync.enabled',
+      to: 'liveContent.enabled',
     });
     expect(movedKeys).toHaveLength(10);
 
@@ -68,10 +68,10 @@ describe('migrateIntlayerConfig', () => {
     expect(content).toContain('build: { minify: true }');
   });
 
-  it('orders the sections auth, editor, cms, liveSync', () => {
+  it('orders the sections auth, editor, studio, liveContent', () => {
     const { content } = migrateIntlayerConfig(V9_TS_CONFIG, 'ts');
 
-    const sectionIndexes = ['auth:', 'editor:', 'cms:', 'liveSync:'].map(
+    const sectionIndexes = ['auth:', 'editor:', 'studio:', 'liveContent:'].map(
       (section) => content.indexOf(section)
     );
 
@@ -104,7 +104,7 @@ describe('migrateIntlayerConfig', () => {
     applicationURL: 'http://localhost:3000',
     clientId: process.env.INTLAYER_CLIENT_ID,
   },
-  liveSync: {`
+  liveContent: {`
     );
   });
 
@@ -207,7 +207,7 @@ describe('migrateIntlayerConfig', () => {
       'cjs'
     );
 
-    expect(satisfiesConfig.content).toContain('liveSync: {');
+    expect(satisfiesConfig.content).toContain('liveContent: {');
     expect(satisfiesConfig.content).toContain('} satisfies IntlayerConfig;');
     expect(definedConfig.content).toContain("auth: {\n    clientId: 'id'");
   });
@@ -230,7 +230,7 @@ describe('migrateIntlayerConfig', () => {
     expect(content).toContain('// Visual editor');
     expect(content).toContain('"auth": {');
     expect(content).toContain('"applicationURL": "http://localhost:3000"');
-    expect(content).toContain('"liveSync": {');
+    expect(content).toContain('"liveContent": {');
     expect(content).toContain('"url": "http://localhost:4000"');
     expect(content).not.toContain('liveSyncURL');
   });
@@ -270,6 +270,33 @@ export default { editor: { liveSyncURL } };
     );
 
     expect(content).toContain('url: liveSyncURL');
+  });
+
+  it('renames the Studio section before moving v9 editor fields into it', () => {
+    const { content, movedKeys } = migrateIntlayerConfig(
+      '{"cms":{"enabled":false},"editor":{"backendURL":"https://api.example.com"}}',
+      'json'
+    );
+
+    expect(JSON.parse(content)).toEqual({
+      studio: { enabled: false, backendURL: 'https://api.example.com' },
+    });
+    expect(movedKeys).toContainEqual({ from: 'cms', to: 'studio' });
+    expect(migrateIntlayerConfig(content, 'json').content).toBe(content);
+  });
+
+  it('preserves the value of a shorthand cms property', () => {
+    const { content } = migrateIntlayerConfig('export default { cms };', 'ts');
+
+    expect(content).toContain('studio: cms');
+  });
+
+  it('reports conflicting sections without overwriting either', () => {
+    const source = 'export default { cms: oldSettings, studio: newSettings };';
+    const { content, skippedKeys } = migrateIntlayerConfig(source, 'ts');
+
+    expect(content).toBe(source);
+    expect(skippedKeys[0]?.path).toBe('cms');
   });
 
   it('leaves a v10 configuration untouched', () => {

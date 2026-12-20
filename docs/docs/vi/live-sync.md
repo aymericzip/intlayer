@@ -206,7 +206,7 @@ Mỗi framework render thay đổi theo cách sau:
 </Step>
 <Step number={3} title="Cho phép nó truy cập backend của Intlayer">
 
-`intlayer live` giữ một kết nối HTTPS mở tới `cms.backendURL` (mặc định `https://back.intlayer.org`) để nhận các thay đổi từ Studio. Hãy cho phép kết nối đi ra này.
+`intlayer live` giữ một kết nối HTTPS mở tới `studio.backendURL` (mặc định `https://back.intlayer.org`) để nhận các thay đổi từ Studio. Hãy cho phép kết nối đi ra này.
 
 </Step>
 </Steps>

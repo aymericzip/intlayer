@@ -24,7 +24,7 @@ const config: IntlayerConfig = {
   auth: {
     applicationURL: 'http://localhost:3000',
   },
-  liveSync: {
+  liveContent: {
     enabled: false,
   },
   ai: {

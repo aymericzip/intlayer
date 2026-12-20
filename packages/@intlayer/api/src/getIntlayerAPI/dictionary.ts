@@ -22,11 +22,10 @@ import type {
   UpdateDictionaryBody,
   UpdateDictionaryResult,
 } from '@intlayer/backend-contract/dictionary';
-import { cms } from '@intlayer/config/built';
-import { BACKEND_URL } from '@intlayer/config/defaultValues';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import { createEndpoint } from '../cms/createIntlayerCMS';
 import { type FetcherOptions, fetcher } from '../fetcher';
+import { getBackendURL } from '../getBackendURL';
 
 /** Prefix of the routes, checked against the backend contract. */
 const dictionaryGroup = {
@@ -54,8 +53,7 @@ export const getDictionaryAPI = (
   authAPIOptions: FetcherOptions = {},
   intlayerConfig?: IntlayerConfig
 ) => {
-  const backendURL =
-    intlayerConfig?.cms?.backendURL ?? cms.backendURL ?? BACKEND_URL;
+  const backendURL = getBackendURL(intlayerConfig);
 
   /**
    * Retrieves a list of dictionaries based on filters and pagination.

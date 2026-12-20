@@ -11,7 +11,7 @@ type PushProjectConfigurationBody = Parameters<
  *
  * The backend stores the project settings as `editor.applicationURL` and
  * `editor.cmsURL`, the shape every CLI version pushes, so the v10 `auth` and
- * `cms` values are sent under those keys. `auth` itself is left out: the
+ * `studio` values are sent under those keys. `auth` itself is left out: the
  * backend has no use for the access key it authenticates with.
  *
  * @param configuration - The resolved Intlayer configuration.
@@ -20,14 +20,14 @@ type PushProjectConfigurationBody = Parameters<
 export const toProjectConfiguration = (
   configuration: IntlayerConfig
 ): Omit<PushProjectConfigurationBody, 'sidebarSections'> => {
-  const { auth, cms, editor, ...sections } = configuration;
+  const { auth, studio, editor, ...sections } = configuration;
 
   return {
     ...sections,
     editor: {
       ...editor,
       applicationURL: auth?.applicationURL,
-      cmsURL: cms?.url,
+      cmsURL: studio?.url,
     },
   } as Omit<PushProjectConfigurationBody, 'sidebarSections'>;
 };

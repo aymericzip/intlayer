@@ -31,11 +31,11 @@ type ProjectConfigInternationalization = Partial<
 
 /**
  * Project settings stored under `editor`, the shape every CLI version pushes:
- * `auth.applicationURL` and `cms.url` of the configuration.
+ * `auth.applicationURL` and `studio.url` of the configuration.
  */
 type ProjectConfigEditor = {
   applicationURL?: IntlayerConfig['auth']['applicationURL'];
-  cmsURL?: IntlayerConfig['cms']['url'];
+  cmsURL?: IntlayerConfig['studio']['url'];
 };
 
 type ProjectConfigAI = Partial<IntlayerConfig['ai']> & {

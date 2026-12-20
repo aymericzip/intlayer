@@ -7,7 +7,7 @@ import { IframeController } from './IframeController';
 type EditorProps = {
   configuration?: Pick<
     IntlayerConfig,
-    'auth' | 'cms' | 'editor' | 'internationalization'
+    'auth' | 'studio' | 'editor' | 'internationalization'
   >;
   DictionariesLoader: FC;
 };

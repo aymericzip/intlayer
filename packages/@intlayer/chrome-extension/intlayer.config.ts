@@ -15,10 +15,12 @@ const config: IntlayerConfig = {
   dictionary: {
     importMode: 'static',
   },
+  system: {
+    codeDir: ['./src', '@intlayer/design-system'],
+  },
   build: {
     minify: false,
     purge: false,
-    codeDir: ['./src', '@intlayer/design-system'],
   },
 };
 

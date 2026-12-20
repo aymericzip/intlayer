@@ -62,7 +62,7 @@ export const getAlias = ({
 }: GetAliasOptions) => {
   const extension = getExtension(
     configuration,
-    format ?? configuration.build.outputFormat[0] ?? 'esm'
+    format ?? configuration.system.outputFormat[0] ?? 'esm'
   );
 
   const { baseDir, mainDir, configDir } = configuration.system;

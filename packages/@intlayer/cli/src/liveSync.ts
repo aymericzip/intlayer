@@ -43,7 +43,7 @@ type LiveSyncOptions = {
 /**
  * `intlayer live`: serves the content and flags changed in Studio since the
  * build, held in memory (`.intlayer` is only read).
- * - `intlayer live`: live routes on `liveSync.port`;
+ * - `intlayer live`: live routes on `liveContent.port`;
  * - `intlayer live 3000:4143 --with 'next start'`: one port. The application
  *   listens on 4143 (`PORT`), port 3000 serves it and the live routes under
  *   `/_intlayer`.
@@ -51,7 +51,7 @@ type LiveSyncOptions = {
 export const liveSync = async (options?: LiveSyncOptions) => {
   const configuration = getConfiguration(options?.configOptions);
   const appLogger = getAppLogger(configuration);
-  const { port: liveSyncPort } = configuration.liveSync;
+  const { port: liveSyncPort } = configuration.liveContent;
 
   const proxyPorts = parseLiveProxyPorts(options?.ports);
 
@@ -63,8 +63,8 @@ export const liveSync = async (options?: LiveSyncOptions) => {
     process.exit(1);
   }
 
-  const liveSyncURLIssue = configuration.liveSync.enabled
-    ? checkLiveSyncURL(configuration.liveSync.url, proxyPorts, liveSyncPort)
+  const liveSyncURLIssue = configuration.liveContent.enabled
+    ? checkLiveSyncURL(configuration.liveContent.url, proxyPorts, liveSyncPort)
     : undefined;
 
   if (liveSyncURLIssue) {
@@ -197,8 +197,8 @@ export const liveSync = async (options?: LiveSyncOptions) => {
   }
 
   const canReachCMS = Boolean(
-    configuration.liveSync.enabled &&
-    configuration.cms.backendURL &&
+    configuration.liveContent.enabled &&
+    configuration.studio.backendURL &&
     configuration.auth.clientId &&
     configuration.auth.clientSecret
   );
@@ -277,9 +277,9 @@ export const liveSync = async (options?: LiveSyncOptions) => {
         { level: 'error' }
       );
     }
-  } else if (!configuration.liveSync.enabled) {
+  } else if (!configuration.liveContent.enabled) {
     appLogger(
-      `Live sync is ${colorize('disabled', ANSIColors.RED)}. Please enable it in the configuration (${colorize('liveSync.enabled', ANSIColors.BLUE)}).`
+      `Live Content is ${colorize('disabled', ANSIColors.RED)}. Please enable it in the configuration (${colorize('liveContent.enabled', ANSIColors.BLUE)}).`
     );
   } else if (!configuration.auth.clientId || !configuration.auth.clientSecret) {
     appLogger(
@@ -288,7 +288,7 @@ export const liveSync = async (options?: LiveSyncOptions) => {
   }
 
   const getLiveSyncParam = () =>
-    configuration.liveSync.enabled
+    configuration.liveContent.enabled
       ? '\x1b[32m✓ Enabled\x1b[0m'
       : '\x1b[31m✗ Disabled\x1b[0m';
 
@@ -307,7 +307,7 @@ export const liveSync = async (options?: LiveSyncOptions) => {
       Live routes:                     \x1b[90mhttp://localhost:${proxyPorts.publicPort}${LIVE_ROUTE_PREFIX}\x1b[0m`
           : `Live routes:                     \x1b[90mhttp://localhost:${liveSyncPort}${LIVE_ROUTE_PREFIX}\x1b[0m`
       }
-      - Backend URL:                   \x1b[90m${configuration.cms.backendURL ?? '-'}\x1b[0m
+      - Backend URL:                   \x1b[90m${configuration.studio.backendURL ?? '-'}\x1b[0m
       - Live sync:                     ${getLiveSyncParam()}
       - Dictionaries:                  ${dictionaryCount || '-'}
       - Feature flags:                 ${Object.keys(liveFlagSync.getValues()).length || '-'}

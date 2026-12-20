@@ -155,7 +155,7 @@ export const useLocalizationScan = (globalErrorMessage: string) => {
     abortControllerRef.current = abortController;
 
     const auditAPI = getAuditAPI({}, {
-      cms: { backendURL: BACKEND_URL },
+      studio: { backendURL: BACKEND_URL },
     } as any);
 
     try {

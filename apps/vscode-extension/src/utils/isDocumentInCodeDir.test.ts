@@ -39,7 +39,7 @@ const createConfiguration = (
   codeDir: string[],
   excludedPath: string[] = EXCLUDED_PATHS
 ): IntlayerConfig =>
-  ({ build: { codeDir, excludedPath } }) as unknown as IntlayerConfig;
+  ({ system: { codeDir, excludedPath } }) as unknown as IntlayerConfig;
 
 describe('isDocumentInCodeDir', () => {
   const configuration = createConfiguration(['/app/src']);

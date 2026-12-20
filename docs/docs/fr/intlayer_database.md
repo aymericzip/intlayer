@@ -308,7 +308,7 @@ Options de `createDB` :
 | `variant`                  | Variante par défaut pour chaque lecture (voir [Variantes d'enregistrements](#variantes-denregistrements))                                                   |
 | `schemas`                  | Vos schémas zod : les écritures sont d'abord validées localement, y compris `refine` et `transform`                                                         |
 | `auth`                     | Utilisateur connecté, fourni par `createEndUserAuth()` (voir [Enregistrements appartenant aux utilisateurs](#enregistrements-appartenant-aux-utilisateurs)) |
-| `backendURL`               | URL du backend, `cms.backendURL` par défaut                                                                                                                 |
+| `backendURL`               | URL du backend, `studio.backendURL` par défaut                                                                                                              |
 | `clientId`, `clientSecret` | Clé d'accès, `auth.clientId` et `INTLAYER_CLIENT_SECRET` par défaut                                                                                         |
 
 ## Enregistrements appartenant aux utilisateurs

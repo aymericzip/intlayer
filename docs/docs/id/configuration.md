@@ -23,7 +23,7 @@ history:
     changes: "`content.contentDir`, `content.fileExtensions`, `compiler.output`, `compiler.noMetadata`, `compiler.dictionaryKeyPrefix`, `dictionary.fill`, dan plugin sync digantikan oleh aturan konten. `codeDir`, `excludedPath`, `watch`, dan `formatCommand` dipindahkan ke `build`"
   - version: 10.0.0
     date: 2026-12-19
-    changes: "`editor` dipecah menjadi `auth`, `editor`, `cms`, dan `liveSync`: kredensial dan `applicationURL` pindah ke `auth`, `cmsURL` dan `backendURL` ke `cms`, field `liveSync*` ke `liveSync`, dan `editorURL` menjadi `editor.url`. Jalankan `npx intlayer config migrate` untuk memperbarui file konfigurasi"
+    changes: "`editor` dipecah menjadi `auth`, `editor`, `studio`, dan `liveSync`: kredensial dan `applicationURL` pindah ke `auth`, `cmsURL` dan `backendURL` ke `studio`, field `liveSync*` ke `liveSync`, dan `editorURL` menjadi `editor.url`. Jalankan `npx intlayer config migrate` untuk memperbarui file konfigurasi"
   - version: 10.0.0
     date: 2026-12-17
     changes: "`liveSyncURL` bersifat opsional dan hanya menerima origin: rute live berada di bawah `/_intlayer`, pada origin halaman jika tidak diatur. `liveSyncPort` secara default memakai port dari `liveSyncURL`"
@@ -358,7 +358,7 @@ const config: IntlayerConfig = {
   /**
    * Konfigurasi Intlayer Studio.
    */
-  cms: {
+  studio: {
     /**
      * URL Intlayer Studio.
      * Default: "https://studio.intlayer.org"

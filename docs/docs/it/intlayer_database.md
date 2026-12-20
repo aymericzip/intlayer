@@ -307,7 +307,7 @@ Opzioni di `createDB`:
 | `variant`                  | Variante predefinita per ogni lettura (vedi [Varianti dei record](#varianti-dei-record))          |
 | `schemas`                  | I tuoi schemi zod: le scritture vengono prima validate localmente, inclusi `refine` e `transform` |
 | `auth`                     | Utente autenticato, da `createEndUserAuth()` (vedi [Record degli utenti](#record-degli-utenti))   |
-| `backendURL`               | URL del backend, `cms.backendURL` per impostazione predefinita                                    |
+| `backendURL`               | URL del backend, `studio.backendURL` per impostazione predefinita                                 |
 | `clientId`, `clientSecret` | Chiave di accesso, `auth.clientId` e `INTLAYER_CLIENT_SECRET` per impostazione predefinita        |
 
 ## Record degli utenti

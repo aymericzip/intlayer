@@ -307,7 +307,7 @@ Berikut opsi `createDB`.
 | `variant`                  | Varian bawaan untuk setiap pembacaan (lihat [Varian baris data](#varian-baris-data))                                 |
 | `schemas`                  | Skema Zod Anda. Penulisan divalidasi secara lokal terlebih dahulu, termasuk `refine` dan `transform`                 |
 | `auth`                     | Pengguna yang sedang masuk, diperoleh dari `createEndUserAuth()` (lihat [Data milik pengguna](#data-milik-pengguna)) |
-| `backendURL`               | URL backend, secara bawaan menggunakan `cms.backendURL`                                                              |
+| `backendURL`               | URL backend, secara bawaan menggunakan `studio.backendURL`                                                           |
 | `clientId`, `clientSecret` | Kunci akses, secara bawaan menggunakan `auth.clientId` dan `INTLAYER_CLIENT_SECRET`                                  |
 
 ## Data milik pengguna

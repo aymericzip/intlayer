@@ -180,7 +180,7 @@ const config: IntlayerConfig = {
      */
     enabled: true,
   },
-  cms: {
+  studio: {
     /**
      * Необязательно
      *
@@ -353,7 +353,7 @@ export const cmsAuthenticator = createIntlayerCMS({
     clientId: process.env.INTLAYER_CLIENT_ID,
     clientSecret: process.env.INTLAYER_CLIENT_SECRET,
   },
-  cms: {
+  studio: {
     // Необязательно, для самостоятельно размещённых бэкендов:
     // backendURL: process.env.INTLAYER_BACKEND_URL,
   },

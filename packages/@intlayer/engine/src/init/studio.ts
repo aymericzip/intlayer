@@ -36,7 +36,7 @@ export const INTLAYER_CONFIG_FILE_CANDIDATES = [
 const ENV_FILE_CANDIDATES = ['.env', '.env.local', '.env.development'] as const;
 
 /** Credentials returned by the CMS login flow (access key pair). */
-export type CmsCredentials = {
+export type StudioCredentials = {
   clientId: string;
   clientSecret: string;
 };
@@ -104,9 +104,9 @@ const upsertEnvVariable = (
  * with {@link findEnvFile} and created when missing. Returns the relative path
  * of the file that was written.
  */
-export const writeCmsCredentialsToEnv = async (
+export const writeStudioCredentialsToEnv = async (
   rootDir: string,
-  { clientId, clientSecret }: CmsCredentials
+  { clientId, clientSecret }: StudioCredentials
 ): Promise<string> => {
   const envFile = await writeEnvVariables(rootDir, {
     INTLAYER_CLIENT_ID: clientId,
@@ -385,10 +385,10 @@ export const addContentRuleInConfig = async (
  * writes them to the environment file and enables the editor in the Intlayer
  * configuration file.
  */
-export const setupCmsCredentials = async (
+export const setupStudioCredentials = async (
   rootDir: string,
-  credentials: CmsCredentials
+  credentials: StudioCredentials
 ): Promise<void> => {
-  await writeCmsCredentialsToEnv(rootDir, credentials);
+  await writeStudioCredentialsToEnv(rootDir, credentials);
   await enableEditorInConfig(rootDir);
 };

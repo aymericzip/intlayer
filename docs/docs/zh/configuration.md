@@ -23,7 +23,7 @@ history:
     changes: "用内容规则取代 `content.contentDir`、`content.fileExtensions`、`compiler.output`、`compiler.noMetadata`、`compiler.dictionaryKeyPrefix`、`dictionary.fill` 和 sync 插件。`codeDir`、`excludedPath`、`watch` 和 `formatCommand` 移到 `build`"
   - version: 10.0.0
     date: 2026-12-19
-    changes: "`editor` 拆分为 `auth`、`editor`、`cms` 和 `liveSync`：凭据和 `applicationURL` 移至 `auth`，`cmsURL` 和 `backendURL` 移至 `cms`，`liveSync*` 字段移至 `liveSync`，`editorURL` 改为 `editor.url`。运行 `npx intlayer config migrate` 以更新配置文件"
+    changes: "`editor` 拆分为 `auth`、`editor`、`studio` 和 `liveSync`：凭据和 `applicationURL` 移至 `auth`，`cmsURL` 和 `backendURL` 移至 `studio`，`liveSync*` 字段移至 `liveSync`，`editorURL` 改为 `editor.url`。运行 `npx intlayer config migrate` 以更新配置文件"
   - version: 10.0.0
     date: 2026-12-17
     changes: "`liveSyncURL` 为可选项，且只接受 origin：live 路由位于 `/_intlayer` 下，未设置时位于页面的 origin 上。`liveSyncPort` 默认为 `liveSyncURL` 的端口"
@@ -357,7 +357,7 @@ const config: IntlayerConfig = {
   /**
    * Intlayer Studio 配置。
    */
-  cms: {
+  studio: {
     /**
      * Intlayer Studio 的 URL。
      * 默认值："https://studio.intlayer.org"

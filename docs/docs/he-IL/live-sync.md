@@ -206,7 +206,7 @@ Intlayer Studio ──▶ intlayer live (in memory)
 </Step>
 <Step number={3} title="אפשרו לו להגיע ל-backend של Intlayer">
 
-`intlayer live` שומר חיבור HTTPS פתוח אל `cms.backendURL` (כברירת מחדל `https://back.intlayer.org`) כדי לקבל את שינויי ה-Studio. אפשרו את החיבור היוצא הזה.
+`intlayer live` שומר חיבור HTTPS פתוח אל `studio.backendURL` (כברירת מחדל `https://back.intlayer.org`) כדי לקבל את שינויי ה-Studio. אפשרו את החיבור היוצא הזה.
 
 </Step>
 </Steps>

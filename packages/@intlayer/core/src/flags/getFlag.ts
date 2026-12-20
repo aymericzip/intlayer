@@ -71,7 +71,7 @@ const createLiveFlagStore = (): FlagStore => {
 /**
  * Store of the process: values of `.intlayer` (through
  * `@intlayer/entry/flags`), replaced by the values of `intlayer live` when
- * `liveSync.enabled` is enabled. A bundle holds the values of its build, so:
+ * `liveContent.enabled` is enabled. A bundle holds the values of its build, so:
  * - in a browser, the live connection stays open while someone listens;
  * - on a server, reads keep the values in step (see `onServerLiveRead`).
  */
