@@ -22,6 +22,17 @@ describe('intlayer entry point', () => {
     );
   });
 
+  it('exports no configuration section besides the locales', async () => {
+    const intlayer = await import('./index');
+
+    for (const sectionName of ['editor', 'liveContent', 'routing', 'system']) {
+      expect(intlayer).not.toHaveProperty(sectionName);
+    }
+    expect(intlayer).toHaveProperty('locales');
+    expect(intlayer).toHaveProperty('defaultLocale');
+    expect(intlayer).toHaveProperty('requiredLocales');
+  });
+
   it('exposes no undefined field in `configuration`', () => {
     expect(Object.values(configuration)).not.toContain(undefined);
   });

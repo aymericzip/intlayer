@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-09-27
+updatedAt: 2026-12-20
 priority: 5
 title: getConfiguration Function Documentation | intlayer
 description: "Use getConfiguration to read your resolved Intlayer configuration, including locales and routing, on the client or the server."
@@ -20,6 +20,9 @@ slugs:
   - intlayer
   - getConfiguration
 history:
+  - version: 10.0.0
+    date: 2026-12-20
+    changes: "`intlayer` exports only the locales of the configuration: read the other sections from `@intlayer/config/built`"
   - version: 9.5.9
     date: 2026-09-25
     changes: "Deprecate getConfiguration in favor of direct imports from intlayer"
@@ -32,10 +35,11 @@ author: aymericzip
 # Documentation: `getConfiguration` Function in `intlayer` (Deprecated)
 
 > [!WARNING]
-> **Deprecated**: The `getConfiguration` function is deprecated. The new recommended way is to import `{ availableLocale, defaultLocales, internationalization, routing, ... }` (such as `defaultLocale`, `locales`, `requiredLocales`, or `editor`) directly from `'intlayer'`:
+> **Deprecated**: import the locales directly from `intlayer`. The other sections of the configuration are read from `@intlayer/config/built` (add `@intlayer/config` to your dependencies):
 >
 > ```typescript
-> import { defaultLocale, locales, requiredLocales, editor } from "intlayer";
+> import { defaultLocale, locales, requiredLocales } from "intlayer";
+> import { editor, routing } from "@intlayer/config/built";
 > ```
 
 ## Description
@@ -49,11 +53,11 @@ The function does not take any parameters. Instead, it uses environment variable
 ### Returns
 
 - **Type**: `IntlayerConfig`
-- **Description**: An object containing the complete configuration for `intlayer`. The configuration includes the following sections:
-  - `internationalization`: Settings related to locales and strict mode.
-  - `middleware`: Settings related to URL and cookie management.
-  - `content`: Settings related to content files, directories, and patterns.
-  - `editor`: Editor-specific configurations.
+- **Description**: An object with the following sections of the configuration:
+  - `internationalization`: locales, default locale and required locales.
+  - `routing`: URL and locale storage settings.
+  - `editor`: visual editor settings.
+  - `log`: log settings.
 
 See [Intlayer configuration documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/configuration.md) for more details.
 
