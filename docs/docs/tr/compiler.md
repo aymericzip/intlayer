@@ -134,9 +134,9 @@ Vite eklentisi farklı dosya türlerini otomatik olarak algılar ve işler:
 
 - **React / JSX / TSX**: Yerel olarak desteklenir.
 
-- **Vue**: `vue-intlayer` içinde yer alan `vue-intlayer/compiler` tarafından işlenir.
+- **Vue**: `vue-intlayer` içinde yer alan `@intlayer/vue-compiler` tarafından işlenir.
 
-- **Svelte**: `svelte-intlayer` içinde yer alan `svelte-intlayer/compiler` tarafından işlenir.
+- **Svelte**: `svelte-intlayer` içinde yer alan `@intlayer/svelte-compiler` tarafından işlenir.
 
 - **Pug ile Vue** (`<template lang="pug">`): projenizin derlemek için zaten kurduğu `pug` paketi üzerinden okunur.
 

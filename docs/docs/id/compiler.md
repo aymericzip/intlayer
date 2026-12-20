@@ -134,9 +134,9 @@ Plugin Vite secara otomatis mendeteksi dan menangani berbagai jenis file:
 
 - **React / JSX / TSX**: Ditangani secara native.
 
-- **Vue**: Ditangani oleh `vue-intlayer/compiler`, yang disertakan dalam `vue-intlayer`.
+- **Vue**: Ditangani oleh `@intlayer/vue-compiler`, yang disertakan dalam `vue-intlayer`.
 
-- **Svelte**: Ditangani oleh `svelte-intlayer/compiler`, yang disertakan dalam `svelte-intlayer`.
+- **Svelte**: Ditangani oleh `@intlayer/svelte-compiler`, yang disertakan dalam `svelte-intlayer`.
 
 - **Vue dengan Pug** (`<template lang="pug">`): dibaca melalui paket `pug` yang sudah diinstal proyek Anda untuk mengompilasinya.
 

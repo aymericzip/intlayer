@@ -130,9 +130,9 @@ export default defineConfig({
 
 - **React / JSX / TSX**: Обробляються нативно.
 
-- **Vue**: Обробляється `vue-intlayer/compiler`, що входить до `vue-intlayer`.
+- **Vue**: Обробляється `@intlayer/vue-compiler`, що входить до `vue-intlayer`.
 
-- **Svelte**: Обробляється `svelte-intlayer/compiler`, що входить до `svelte-intlayer`.
+- **Svelte**: Обробляється `@intlayer/svelte-compiler`, що входить до `svelte-intlayer`.
 
 - **Vue з Pug** (`<template lang="pug">`): читається через пакет `pug`, який ваш проєкт уже встановлює для його компіляції.
 

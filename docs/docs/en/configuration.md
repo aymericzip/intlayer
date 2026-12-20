@@ -183,6 +183,7 @@ const config: IntlayerConfig = {
    * Paths are resolved from the file that declares them
    */
   preset: "../../packages/i18n/intlayer.config.ts",
+
   /**
    * Configuration for internationalization settings.
    */
@@ -365,11 +366,11 @@ const config: IntlayerConfig = {
   },
 
   /**
-   * Intlayer CMS configuration.
+   * Intlayer Studio configuration.
    */
-  cms: {
+  studio: {
     /**
-     * Intlayer CMS URL.
+     * Intlayer Studio URL.
      * Default: "https://app.intlayer.org"
      */
     url: "https://app.intlayer.org",

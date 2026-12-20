@@ -134,9 +134,9 @@ Vite 插件会自动检测并处理不同的文件类型：
 
 - **React / JSX / TSX**：原生支持。
 
-- **Vue**： 由 `vue-intlayer/compiler` 处理，它包含在 `vue-intlayer` 中。
+- **Vue**： 由 `@intlayer/vue-compiler` 处理，它包含在 `vue-intlayer` 中。
 
-- **Svelte**： 由 `svelte-intlayer/compiler` 处理，它包含在 `svelte-intlayer` 中。
+- **Svelte**： 由 `@intlayer/svelte-compiler` 处理，它包含在 `svelte-intlayer` 中。
 
 - **使用 Pug 的 Vue**（`<template lang="pug">`）：通过项目为编译它而已安装的 `pug` 包读取。
 

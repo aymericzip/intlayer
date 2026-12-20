@@ -73,9 +73,6 @@
       ],
       "package.json": [
         "./package.json"
-      ],
-      "compiler": [
-        "./dist/types/compiler/index.d.ts"
       ]
     }
   },
@@ -125,11 +122,6 @@
       "require": "./dist/cjs/flags/index.cjs",
       "import": "./dist/esm/flags/index.mjs"
     },
-    "./compiler": {
-      "types": "./dist/types/compiler/index.d.ts",
-      "require": "./dist/cjs/compiler/index.cjs",
-      "import": "./dist/esm/compiler/index.mjs"
-    },
     "./package.json": "./package.json"
   },
   "scripts": {
@@ -156,10 +148,10 @@
     "@intlayer/core": "workspace:*",
     "@intlayer/entry": "workspace:*",
     "@intlayer/types": "workspace:*",
+    "@intlayer/vue-compiler": "workspace:*",
     "@vue/compiler-sfc": ">=3.0.0",
     "@vue/devtools-api": "^8.2.1",
-    "@vue/devtools-kit": "^8.2.1",
-    "magic-string": "1.5.1"
+    "@vue/devtools-kit": "^8.2.1"
   },
   "devDependencies": {
     "@types/node": "^26",
@@ -169,7 +161,6 @@
     "@vitejs/plugin-vue": "6.1.2",
     "ajv": "8.20.0",
     "fast-glob": "3.3.3",
-    "pug": "3.0.3",
     "rimraf": "6.1.5",
     "tsdown": "0.23.11",
     "typescript": "6.0.3",

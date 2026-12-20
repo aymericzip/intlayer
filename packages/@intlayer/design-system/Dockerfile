@@ -34,6 +34,7 @@ COPY \
   --exclude=packages/preact-intlayer \
   --exclude=packages/react-native-intlayer \
   --exclude=packages/react-scripts-intlayer \
+  --exclude=packages/remix-intlayer \
   --exclude=packages/solid-intlayer \
   --exclude=packages/svelte-intlayer \
   --exclude=packages/vanilla-intlayer \
