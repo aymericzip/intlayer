@@ -15,6 +15,7 @@ import type { Locale } from '@intlayer/types/allLocales';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary, LocalDictionaryId } from '@intlayer/types/dictionary';
 import { listMissingTranslationsWithConfig } from '../test';
+import type { FillJournal, SourceChange } from './fillJournal';
 
 export type TranslationTask = {
   dictionaryKey: string;
@@ -23,6 +24,7 @@ export type TranslationTask = {
   targetLocales: Locale[];
   dictionaryPreset: string;
   dictionaryFilePath: string;
+  changes?: Partial<Record<Locale, SourceChange[]>>;
 };
 
 export const listTranslationsTasks = (
@@ -30,7 +32,8 @@ export const listTranslationsTasks = (
   outputLocales: Locale[],
   mode: 'complete' | 'review',
   baseLocale: Locale,
-  configuration: IntlayerConfig
+  configuration: IntlayerConfig,
+  journal?: FillJournal
 ): TranslationTask[] => {
   const appLogger = getAppLogger(configuration);
 
@@ -130,6 +133,25 @@ export const listTranslationsTasks = (
           ?.locales.filter((locale) => outputLocales.includes(locale)) ?? [];
     }
 
+    const changes: TranslationTask['changes'] = {};
+    if (journal) {
+      // A per-locale target must not become a second, reverse translation source.
+      if (sourceLocale !== baseLocale) continue;
+      const source = targetUnmergedDictionary.locale
+        ? targetUnmergedDictionary.content
+        : getFilterTranslationsOnlyDictionary(
+            targetUnmergedDictionary,
+            sourceLocale
+          ).content;
+      const track = journal.track(dictionaryLocalId, sourceLocale, source);
+      outputLocalesList = outputLocales.filter((locale) => {
+        if (locale === sourceLocale) return false;
+        const changed = track(locale);
+        if (mode === 'complete' && changed.length) changes[locale] = changed;
+        return outputLocalesList.includes(locale) || changed.length > 0;
+      });
+    }
+
     if (outputLocalesList.length === 0) {
       appLogger(
         `${dictionaryPreset} ${colorize('No locales to fill, Skipping', ANSIColors.GREY_DARK)} ${colorizePath(basename(targetUnmergedDictionary.filePath))}`,
@@ -143,6 +165,7 @@ export const listTranslationsTasks = (
     translationTasks.push({
       dictionaryKey,
       dictionaryLocalId,
+      changes,
       sourceLocale,
       targetLocales: outputLocalesList,
       dictionaryPreset,

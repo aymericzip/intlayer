@@ -31,6 +31,7 @@ import {
   getTargetUnmergedDictionaries,
 } from '../getTargetDictionary';
 import { setupAI } from '../utils/setupAI';
+import { createFillJournal } from './fillJournal';
 import { getCompilerOutputFill } from './getCompilerOutputFill';
 import {
   listTranslationsTasks,
@@ -53,6 +54,8 @@ export type FillOptions = {
   nbConcurrentTasks?: number; // NEW: number of tasks that may run at once
   build?: boolean;
   skipMetadata?: boolean;
+  /** Persist source hashes to refresh edited strings on subsequent fills. */
+  trackChanges?: boolean;
   /**
    * Send the source component of compiler-extracted dictionaries to the AI as
    * translation context. Defaults to `true`.
@@ -185,12 +188,16 @@ export const fill = async (options?: FillOptions): Promise<FillResult> => {
    *
    * In 'complete' mode, filter only the missing locales to translate
    */
+  const journal = options?.trackChanges
+    ? createFillJournal(configuration.system.baseDir)
+    : undefined;
   const translationTasks: TranslationTask[] = listTranslationsTasks(
     targetUnmergedDictionaries.map((dictionary) => dictionary.localId!),
     outputLocales,
     mode,
     baseLocale,
-    configuration
+    configuration,
+    journal
   );
 
   // AI calls in flight at once (translateJSON + metadata audit)
@@ -290,7 +297,7 @@ export const fill = async (options?: FillOptions): Promise<FillResult> => {
         (typeof effectiveFill === 'object' && effectiveFill !== null);
 
       if (isFillOtherFile) {
-        await writeFill(
+        const writtenLocales = await writeFill(
           {
             ...dictionaryOutput,
             // Ensure fill is set on the dictionary for writeFill to use
@@ -300,6 +307,13 @@ export const fill = async (options?: FillOptions): Promise<FillResult> => {
           [sourceLocale],
           configuration
         );
+        if (
+          journal &&
+          !task.targetLocales.every((locale) =>
+            writtenLocales?.includes(locale)
+          )
+        )
+          return;
         writtenCount++;
       } else {
         await writeContentDeclaration(dictionaryOutput, configuration);
@@ -317,6 +331,7 @@ export const fill = async (options?: FillOptions): Promise<FillResult> => {
 
   await Promise.all(runners);
   await (globalLimiter as any).onIdle();
+  if (writtenCount === translationTasks.length) journal?.save();
 
   return {
     status: 'completed',
