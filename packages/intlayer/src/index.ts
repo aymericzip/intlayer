@@ -54,15 +54,8 @@ export type {
 };
 
 import {
-  /**
-   * The editor configuration defined in the configuration.
-   */
   editor,
   internationalization,
-  /**
-   * The Live Sync configuration defined in the configuration.
-   */
-  liveContent,
   log,
   routing,
 } from '@intlayer/config/built';
@@ -92,7 +85,7 @@ const requiredLocales =
 const defaultLocale = internationalization.defaultLocale as DeclaredLocales;
 
 /**
- * @deprecated Use `defaultLocale`, `locales`, `requiredLocales` or `editor` instead.
+ * @deprecated Use `defaultLocale`, `locales` or `requiredLocales` instead. Read the other sections from `@intlayer/config/built`.
  *
  * Configuration of Intlayer.
  *
@@ -222,19 +215,16 @@ export {
 // Fix ReferenceError: Cannot access 'xxx' before initialization
 export {
   /**
-   * @deprecated Use `defaultLocale`, `locales`, `requiredLocales` or `editor` instead.
+   * @deprecated Use `defaultLocale`, `locales` or `requiredLocales` instead. Read the other sections from `@intlayer/config/built`.
    */
   configuration,
   defaultLocale,
-  editor,
   /**
-   * @deprecated Use `defaultLocale`, `locales`, `requiredLocales` or `editor` instead.
+   * @deprecated Use `defaultLocale`, `locales` or `requiredLocales` instead. Read the other sections from `@intlayer/config/built`.
    */
   getConfiguration,
-  liveContent,
   locales,
   requiredLocales,
-  routing,
 };
 
 // --- Registries to be augmented by the generator ---

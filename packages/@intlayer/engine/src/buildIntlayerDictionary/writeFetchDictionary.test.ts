@@ -14,6 +14,30 @@ describe('generateDictionaryEntryPoint', () => {
     );
   });
 
+  it('reads liveContent from the built configuration, not from intlayer', () => {
+    const esmEntryPoint = generateDictionaryEntryPoint(
+      'home',
+      ['en'],
+      '../dynamic_dictionary'
+    );
+    const cjsEntryPoint = generateDictionaryEntryPoint(
+      'home',
+      ['en'],
+      '../dynamic_dictionary',
+      'cjs',
+      [],
+      '../../build/config'
+    );
+
+    expect(esmEntryPoint).toContain(
+      "import { liveContent } from '../config/configuration.mjs';"
+    );
+    expect(cjsEntryPoint).toContain(
+      "const { liveContent } = require('../../build/config/configuration.cjs');"
+    );
+    expect(esmEntryPoint).not.toContain("'intlayer'");
+  });
+
   it('fetches nested dictionaries on the same route', () => {
     const entryPoint = generateDictionaryEntryPoint(
       'home',

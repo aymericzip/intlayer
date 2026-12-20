@@ -43,27 +43,33 @@ Intlayer integrates with major AI providers (OpenAI, Anthropic, Gemini, etc.) to
 Manages how and where your translation files are handled.
 
 - **Content rules**: `content` lists where content lives, as rules `{ code, content, fill, key, format }`. Without it, every `.content.*` file is read and the compiler writes `./{{fileName}}.content.ts`. `content: { format: 'next-intl' }` reads the message files of a library (also `react-intl`, `i18next`, `vue-i18n`, `lingui`). The most precise rule wins; `npx intlayer config explain <file>` shows which one applies. See [Content rules](https://intlayer.org/doc/concept/content-rules.md).
-- **Build**: `build.codeDir`, `build.excludedPath`, `build.watch` and `build.formatCommand` (were under `content` in v9). Run `npx intlayer@latest upgrade` on a v9 project, or `npx intlayer config migrate` for the configuration only.
-- **Import Mode**: Choose between **Static** (faster performance), **Dynamic** (lazy loading), or **Fetch** (live updates from a CMS).
+- **Moved in v10**: `content.codeDir` and `content.excludedPath` are now `system.codeDir` and `system.excludedPath`, `build.outputFormat` is `system.outputFormat`, `content.watch` and `content.formatCommand` are `build.watch` and `build.formatCommand`, `editor.liveSync` is `liveContent.enabled`. Run `npx intlayer@latest upgrade` on a v9 project, or `npx intlayer config migrate` for the configuration only.
+- **Import Mode**: Choose between **Static** (faster performance), **Dynamic** (lazy loading), or **Fetch** (content served by Live Content).
 - **Auto-Transformation**: Automatically convert Markdown or HTML strings into processed components.
+
+### Studio, Live Content, flags, experiments and database
+
+- **`studio`**: connection to Intlayer Studio (`url`, `backendURL`, `dictionaryPriorityStrategy`); `auth.clientId` / `auth.clientSecret` hold the credentials.
+- **`liveContent`**: updates the content of a running application, in production too, without rebuilding or redeploying.
+- **`flags`** and **`experiments`**: feature flags read with `useFlag`, and the A/B tests that set them.
+- **`database`**: turns `schemas` into Intlayer Database tables.
 
 ### Editor & System
 
-Settings for the visual workflow and internal plumbing.
+Settings for the visual editor and internal plumbing. `system` also holds `codeDir`, `excludedPath` and `outputFormat`.
 
 ## Retrieving configuration into your app
 
 ```ts
-import { defaultLocale, getConfiguration, locales } from "intlayer";
+import { defaultLocale, locales } from "intlayer";
+import { routing } from "@intlayer/config/built";
 
 console.log(locales); // ['en', 'fr', ...]
 console.log(defaultLocale); // 'en'
-
-// Other sections: internationalization, routing, editor, content, log
-const { routing } = getConfiguration();
-
 console.log(routing.mode); // 'prefix-no-default'
 ```
+
+`intlayer` exports only the locales (`locales`, `defaultLocale`, `requiredLocales`). Read any other section from `@intlayer/config/built` (add `@intlayer/config` to the dependencies).
 
 ## References
 
