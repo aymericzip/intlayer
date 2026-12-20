@@ -12,7 +12,7 @@ import { useFlagSnapshot } from './flagSnapshot';
 
 /**
  * Value of a feature flag declared in `intlayer.config.ts`, as an accessor
- * updated when this flag changes: live sync (`intlayer live`) or CMS edit.
+ * updated when this flag changes: Live Content (`intlayer live`) or an Intlayer Studio edit.
  *
  * @param key - Key of the flag.
  *

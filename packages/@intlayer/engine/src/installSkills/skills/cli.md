@@ -82,7 +82,7 @@ npm install @intlayer/cli
 - [Initialize Intlayer](https://intlayer.org/doc/concept/cli/init.md)
 - [List Content Declaration Files](https://intlayer.org/doc/concept/cli/list.md)
 - [List Intlayer Projects](https://intlayer.org/doc/concept/cli/list-projects.md)
-- [Live Sync Commands](https://intlayer.org/doc/concept/cli/live.md)
+- [Live Content Commands](https://intlayer.org/doc/concept/cli/live.md)
 - [Login](https://intlayer.org/doc/concept/cli/login.md)
 - [Pull Dictionaries](https://intlayer.org/doc/concept/cli/pull.md)
 - [Push Dictionaries](https://intlayer.org/doc/concept/cli/push.md)

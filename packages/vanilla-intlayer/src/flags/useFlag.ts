@@ -44,8 +44,8 @@ const createFlagSnapshot = <Snapshot>(
 
 /**
  * Value of a feature flag declared in `intlayer.config.ts`, and a
- * `subscribe` function to react to its changes: live sync (`intlayer live`)
- * or CMS edit.
+ * `subscribe` function to react to its changes: Live Content (`intlayer live`)
+ * or an Intlayer Studio edit.
  *
  * @param key - Key of the flag.
  *

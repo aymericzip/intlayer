@@ -299,6 +299,58 @@ export default { editor: { liveSyncURL } };
     expect(skippedKeys[0]?.path).toBe('cms');
   });
 
+  it('renames the liveSync section to liveContent', () => {
+    const { content, movedKeys } = migrateIntlayerConfig(
+      '{"liveSync":{"enabled":true}}',
+      'json'
+    );
+
+    expect(JSON.parse(content)).toEqual({ liveContent: { enabled: true } });
+    expect(movedKeys).toEqual([{ from: 'liveSync', to: 'liveContent' }]);
+  });
+
+  it('moves the build paths to system and drops the emptied build', () => {
+    const { content, movedKeys } = migrateIntlayerConfig(
+      `export default {
+  build: { codeDir: ['./src'], outputFormat: ['esm'] },
+};
+`,
+      'ts'
+    );
+
+    expect(content).toBe(`export default {
+  system: {
+    codeDir: ['./src'],
+    outputFormat: ['esm'],
+  },
+};
+`);
+    expect(movedKeys).toEqual([
+      { from: 'build.codeDir', to: 'system.codeDir' },
+      { from: 'build.outputFormat', to: 'system.outputFormat' },
+    ]);
+  });
+
+  it('keeps the other build options and an existing system value', () => {
+    const { content, skippedKeys } = migrateIntlayerConfig(
+      `export default {
+  system: { excludedPath: [] },
+  build: { minify: true, excludedPath: ['**/node_modules/**'] },
+};
+`,
+      'ts'
+    );
+
+    expect(content).toContain('minify: true');
+    expect(content).toContain("excludedPath: ['**/node_modules/**']");
+    expect(skippedKeys).toEqual([
+      {
+        path: 'build.excludedPath',
+        reason: '`system.excludedPath` is already set',
+      },
+    ]);
+  });
+
   it('leaves a v10 configuration untouched', () => {
     const v10Config = `export default {
   auth: { clientId: process.env.INTLAYER_CLIENT_ID },

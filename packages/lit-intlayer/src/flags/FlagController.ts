@@ -101,7 +101,7 @@ export class FlagsController extends FlagSnapshotController<FlagRegistryValues> 
 
 /**
  * Value of a feature flag declared in `intlayer.config.ts`. The host
- * re-renders when this flag changes: live sync (`intlayer live`) or CMS edit.
+ * re-renders when this flag changes: Live Content (`intlayer live`) or an Intlayer Studio edit.
  *
  * @param host - The LitElement (or any ReactiveControllerHost).
  * @param key - Key of the flag.

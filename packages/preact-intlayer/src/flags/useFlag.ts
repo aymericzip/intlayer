@@ -14,7 +14,7 @@ const getFlagValues = () => getVisitorFlags();
 
 /**
  * Value of a feature flag declared in `intlayer.config.ts`. Re-renders when
- * this flag changes: live sync (`intlayer live`) or CMS edit.
+ * this flag changes: Live Content (`intlayer live`) or an Intlayer Studio edit.
  *
  * @param key - Key of the flag.
  *

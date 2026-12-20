@@ -13,7 +13,7 @@ metadata:
 
 # Intlayer Feature Flags
 
-Typed flags declared in `intlayer.config.ts`, read with `useFlag`, switched from Studio without a rebuild. For Studio setup, Live Sync and deployment, read the Feature flags and Live Sync docs.
+Typed flags declared in `intlayer.config.ts`, read with `useFlag`, switched from Studio without a rebuild. For Studio setup, Live Content and deployment, read the Feature flags and Live Sync docs.
 
 ## Declare
 
@@ -70,4 +70,4 @@ Edit `.intlayer/flag/flags.json`; remove a key to go back to its default. Studio
 ## Documentation
 
 - [Feature flags](https://intlayer.org/doc/concept/feature-flags.md)
-- [Live Sync](https://intlayer.org/doc/concept/live-sync.md)
+- [Live Content](https://intlayer.org/doc/concept/live-sync.md)

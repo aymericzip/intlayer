@@ -114,8 +114,128 @@ const ensureSectionObject = (
   return sectionObject;
 };
 
+/** Sections renamed during the v10 cycle, by their former name. */
+const RENAMED_SECTIONS = { cms: 'studio', liveSync: 'liveContent' } as const;
+
+/** Options of `build` that moved to `system`. */
+const BUILD_KEYS_MOVED_TO_SYSTEM = ['codeDir', 'excludedPath', 'outputFormat'];
+
 /**
- * Renames `cms` to `studio` and moves v9 editor fields to their v10 sections.
+ * Renames a section, unless the new name is already set.
+ *
+ * @param from - Former name of the section.
+ * @param to - New name of the section.
+ */
+const renameSection = (
+  configObject: ObjectExpression,
+  from: string,
+  to: string,
+  isJSON: boolean,
+  result: Pick<MigrateIntlayerConfigResult, 'movedKeys' | 'skippedKeys'>
+): void => {
+  const property = findProperty(configObject, from);
+
+  if (!property || !('key' in property)) return;
+
+  if (findProperty(configObject, to)) {
+    result.skippedKeys.push({
+      path: from,
+      reason: `${to} is already set, merge the sections by hand`,
+    });
+    return;
+  }
+
+  property.key = isJSON ? b.stringLiteral(to) : b.identifier(to);
+  if ('shorthand' in property) property.shorthand = false;
+  result.movedKeys.push({ from, to });
+};
+
+/**
+ * Moves `build.codeDir`, `build.excludedPath` and `build.outputFormat` to
+ * `system`, and drops `build` once emptied.
+ */
+const moveBuildKeysToSystem = (
+  configObject: ObjectExpression,
+  isJSON: boolean,
+  result: Pick<MigrateIntlayerConfigResult, 'movedKeys' | 'skippedKeys'>
+): void => {
+  const buildProperty = findProperty(configObject, 'build');
+
+  if (
+    !buildProperty ||
+    !('value' in buildProperty) ||
+    !n.ObjectExpression.check(buildProperty.value)
+  ) {
+    return;
+  }
+
+  const buildObject = buildProperty.value;
+  const movedProperties = buildObject.properties.filter((property) =>
+    BUILD_KEYS_MOVED_TO_SYSTEM.includes(getPropertyName(property) ?? '')
+  );
+
+  if (movedProperties.length === 0) return;
+
+  const systemProperty = findProperty(configObject, 'system');
+  let systemObject: ObjectExpression | undefined;
+
+  if (!systemProperty) {
+    systemObject = b.objectExpression([]);
+    configObject.properties.splice(
+      configObject.properties.indexOf(buildProperty),
+      0,
+      b.property(
+        'init',
+        isJSON ? b.stringLiteral('system') : b.identifier('system'),
+        systemObject
+      )
+    );
+  } else if (
+    'value' in systemProperty &&
+    n.ObjectExpression.check(systemProperty.value)
+  ) {
+    systemObject = systemProperty.value;
+  }
+
+  for (const property of movedProperties) {
+    const name = getPropertyName(property) ?? '';
+
+    if (!systemObject) {
+      result.skippedKeys.push({
+        path: `build.${name}`,
+        reason: '`system` is not an object literal',
+      });
+      continue;
+    }
+
+    if (findProperty(systemObject, name)) {
+      result.skippedKeys.push({
+        path: `build.${name}`,
+        reason: `\`system.${name}\` is already set`,
+      });
+      continue;
+    }
+
+    buildObject.properties.splice(buildObject.properties.indexOf(property), 1);
+    systemObject.properties.push(property);
+    result.movedKeys.push({ from: `build.${name}`, to: `system.${name}` });
+  }
+
+  const hasComments = Boolean(
+    (buildProperty as { comments?: unknown[] }).comments?.length
+  );
+
+  if (buildObject.properties.length === 0 && !hasComments) {
+    configObject.properties.splice(
+      configObject.properties.indexOf(buildProperty),
+      1
+    );
+  }
+};
+
+/**
+ * Renames `cms` to `studio` and `liveSync` to `liveContent`, moves the v9
+ * editor fields to their v10 sections and the `build` paths to `system`.
  * Keeps each value node and its comments as written.
  */
 const migrateConfigObject = (
@@ -123,22 +243,11 @@ const migrateConfigObject = (
   isJSON: boolean,
   result: Pick<MigrateIntlayerConfigResult, 'movedKeys' | 'skippedKeys'>
 ): void => {
-  const cmsProperty = findProperty(configObject, 'cms');
-
-  if (cmsProperty && 'key' in cmsProperty) {
-    if (findProperty(configObject, 'studio')) {
-      result.skippedKeys.push({
-        path: 'cms',
-        reason: 'studio is already set, merge the sections by hand',
-      });
-    } else {
-      cmsProperty.key = isJSON
-        ? b.stringLiteral('studio')
-        : b.identifier('studio');
-      if ('shorthand' in cmsProperty) cmsProperty.shorthand = false;
-      result.movedKeys.push({ from: 'cms', to: 'studio' });
-    }
+  for (const [from, to] of Object.entries(RENAMED_SECTIONS)) {
+    renameSection(configObject, from, to, isJSON, result);
   }
+
+  moveBuildKeysToSystem(configObject, isJSON, result);
 
   const editorProperty = findProperty(configObject, 'editor');
 

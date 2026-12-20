@@ -79,9 +79,9 @@ describe('cleanRemovedContentDeclaration', () => {
     configuration = createConfiguration(baseDir);
 
     await Promise.all(
-      Object.values(configuration.system).map((directory) =>
-        mkdir(directory, { recursive: true })
-      )
+      Object.values(configuration.system)
+        .filter((value): value is string => typeof value === 'string')
+        .map((directory) => mkdir(directory, { recursive: true }))
     );
 
     // Only the deferred artifact removal is faked; fs and glob internals must run
