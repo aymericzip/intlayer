@@ -1,7 +1,7 @@
 import { type Dictionary, t } from 'intlayer';
 
-const resetPasswordContent = {
-  key: 'reset-password-page',
+const askResetPasswordContent = {
+  key: 'ask-reset-password-page',
   content: {
     description: t({
       en: 'Enter your email to reset your password.',
@@ -248,4 +248,4 @@ const resetPasswordContent = {
   tags: ['authentication', 'password reset', 'landing page'],
 } satisfies Dictionary;
 
-export default resetPasswordContent;
+export default askResetPasswordContent;

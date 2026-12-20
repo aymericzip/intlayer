@@ -17,7 +17,7 @@ export const Route = createFileRoute(
   loader: async ({ params }) => {
     const { locale } = params;
 
-    return { content: await getIntlayer('reset-password-page', locale) };
+    return { content: await getIntlayer('ask-reset-password-page', locale) };
   },
   staleTime: Infinity,
   head: ({ params, loaderData }) => {
@@ -60,7 +60,7 @@ export const Route = createFileRoute(
 });
 
 function AskResetPasswordPage() {
-  const { title, title2, description } = useIntlayer('reset-password-page');
+  const { title, title2, description } = useIntlayer('ask-reset-password-page');
 
   return (
     <>
