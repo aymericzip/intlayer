@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest';
+import { expect, it } from 'bun:test';
 import { getNextSort } from './getNextSort';
 
 it('sorts a new column in ascending order', () => {

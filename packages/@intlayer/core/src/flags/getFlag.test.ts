@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
 
 const liveSyncConfiguration = vi.hoisted(() => ({
   current: {} as { enabled?: boolean; url?: string },

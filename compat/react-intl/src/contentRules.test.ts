@@ -1,8 +1,8 @@
 // @vitest-environment node
+import { beforeAll, describe, expect, it, vi } from 'bun:test';
 import { loadCatalogDictionaries } from '@intlayer/engine/catalog';
 import { buildMessageFileDictionaries } from '@utils/compat-api-parity/messageFiles';
 import { createIntl } from 'react-intl';
-import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 /**
  * End to end: the flat `src/i18n/{locale}.json` of react-intl, read by its content

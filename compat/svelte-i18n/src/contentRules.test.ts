@@ -1,9 +1,9 @@
 // @vitest-environment node
+import { beforeAll, describe, expect, it, vi } from 'bun:test';
 import { loadCatalogDictionaries } from '@intlayer/engine/catalog';
 import { buildMessageFileDictionaries } from '@utils/compat-api-parity/messageFiles';
 import * as upstream from 'svelte-i18n';
 import { get, writable } from 'svelte/store';
-import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 /**
  * End to end: the `src/locales/{locale}.json` of svelte-i18n, read by an ICU content

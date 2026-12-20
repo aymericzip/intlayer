@@ -1,8 +1,8 @@
 // @vitest-environment node
+import { beforeAll, describe, expect, it, vi } from 'bun:test';
 import { loadCatalogDictionaries } from '@intlayer/engine/catalog';
 import { buildMessageFileDictionaries } from '@utils/compat-api-parity/messageFiles';
 import { createTranslator } from 'use-intl/core';
-import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 /**
  * End to end: the `messages/{locale}.json` of next-intl, read by the
@@ -67,8 +67,8 @@ const CASES: [key: string, values?: Record<string, string | number>][] = [
   ['status', { status: 'draft', name: 'Ada' }],
   ['status', { status: 'live' }],
   ['apostrophe', { name: 'Ada' }],
-  ['escaped'],
-  ['nested.label'],
+  ['escaped', undefined],
+  ['nested.label', undefined],
 ];
 
 beforeAll(async () => {

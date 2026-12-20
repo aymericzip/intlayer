@@ -1,8 +1,8 @@
+import { describe, expect, it } from 'bun:test';
 import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Command } from 'commander';
-import { describe, expect, it } from 'vitest';
 import { createProgram } from './cli';
 import { renderManPages, writeManPages } from './manPages';
 

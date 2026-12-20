@@ -1,5 +1,5 @@
+import { describe, expect, it } from 'bun:test';
 import { removeColor } from '@intlayer/config/logger';
-import { describe, expect, it } from 'vitest';
 import { formatDictionaryStatusRows } from './formatDictionaryStatusRows';
 
 type Rows = Parameters<typeof formatDictionaryStatusRows>[0];

@@ -1,5 +1,5 @@
+import { describe, expect, it } from 'bun:test';
 import { computeEffectivePermission, type Roles } from '@utils/permissions';
-import { describe, expect, it } from 'vitest';
 import type { Session } from '@/types/session.types';
 import { canRevealAccessKeySecrets, mapSessionToAPI } from './session';
 

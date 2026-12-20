@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
+import { expect, it, onTestFinished, vi } from 'bun:test';
 import { fireEvent, screen, waitFor } from '@testing-library/dom';
 import type { ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
-import { expect, it, onTestFinished, vi } from 'vitest';
 import { ConfigSelectionModal } from './ConfigSelectionModal';
 
 const addProject = vi.fn(async () => ({ data: { id: 'new' } }));

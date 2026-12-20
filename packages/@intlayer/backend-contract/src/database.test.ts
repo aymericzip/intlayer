@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { z } from 'zod/mini';
 import { databaseContract, RESERVED_TABLE_NAMES } from './database';
 import { buildRouteURL } from './defineRoute';

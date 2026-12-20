@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
+import { beforeEach, expect, it, onTestFinished, vi } from 'bun:test';
 import { fireEvent, within } from '@testing-library/dom';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { IntlayerProvider } from 'react-intlayer';
-import { beforeEach, expect, it, onTestFinished, vi } from 'vitest';
 import { ExperimentWizard } from './ExperimentWizard';
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });

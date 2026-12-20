@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
+import { beforeEach, describe, expect, it, onTestFinished, vi } from 'bun:test';
 import type { ProjectAPI } from '@intlayer/backend-contract/project';
 import { createElement } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
-import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { useSidebarSections } from './useSidebarSections';
 
 const session = {

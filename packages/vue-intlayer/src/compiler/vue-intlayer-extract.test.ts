@@ -1,6 +1,6 @@
+import { describe, expect, it } from 'bun:test';
 import { join } from 'node:path';
 import vueSfc from '@vue/compiler-sfc';
-import { describe, expect, it } from 'bun:test';
 import { intlayerVueExtract } from './vue-intlayer-extract';
 
 // ── Shared test utilities ────────────────────────────────────────────────────

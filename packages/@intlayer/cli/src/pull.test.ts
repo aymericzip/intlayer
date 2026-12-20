@@ -1,3 +1,4 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
 import {
   mkdirSync,
   mkdtempSync,
@@ -9,7 +10,6 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary } from '@intlayer/types/dictionary';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { state } = vi.hoisted(() => ({
   state: {

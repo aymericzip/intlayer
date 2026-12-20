@@ -1,9 +1,9 @@
+import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { normalizePath } from '@intlayer/config/utils';
 import type { ContentFormat, ContentRule } from '@intlayer/types/contentRule';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { CONTENT_FORMATS, getContentFormatConvention } from './contentFormats';
 import { getContentRulesFingerprint } from './contentRulesFingerprint';
 import {

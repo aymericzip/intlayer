@@ -1,5 +1,5 @@
+import { describe, expect, it } from 'bun:test';
 import type { FlagAPI } from '@intlayer/api';
-import { describe, expect, it } from 'vitest';
 import { getRemoteFlagState, toRemoteFlagDefinition } from './remoteFlags';
 
 describe('toRemoteFlagDefinition', () => {

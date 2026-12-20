@@ -1,3 +1,4 @@
+import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
 import { existsSync } from 'node:fs';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -8,7 +9,6 @@ import {
 } from '@intlayer/config/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { ExperimentsConfig, FlagsConfig } from '@intlayer/types/flag';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   generateFlagsEntryContent,
   getFlagValuesPath,

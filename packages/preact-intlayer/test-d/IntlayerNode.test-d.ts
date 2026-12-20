@@ -1,5 +1,5 @@
-import type { VNode } from 'preact';
 import { expectTypeOf, it } from 'bun:test';
+import type { VNode } from 'preact';
 import { getDictionary } from '../src';
 import type { IntlayerNode } from '../src';
 

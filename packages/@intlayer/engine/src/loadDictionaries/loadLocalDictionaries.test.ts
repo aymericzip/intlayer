@@ -29,6 +29,7 @@ it('formats a reloaded declaration like the first load does', async () => {
   const [dictionary] = await loadLocalDictionaries(
     join(baseDir, 'src', 'cart.content.json'),
     {
+      internationalization: { locales: ['en'], defaultLocale: 'en' },
       system: { baseDir, dictionariesDir: join(baseDir, 'dictionary') },
     } as unknown as IntlayerConfig
   );

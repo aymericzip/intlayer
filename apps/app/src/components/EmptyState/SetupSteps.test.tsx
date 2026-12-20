@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
+import { describe, expect, it, onTestFinished, vi } from 'bun:test';
 import { within } from '@testing-library/dom';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { IntlayerProvider } from 'react-intlayer';
-import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { EmptyTables } from '../Database/TableList/EmptyTables';
 import { EmptyFlags } from '../Flags/EmptyFlags';
 

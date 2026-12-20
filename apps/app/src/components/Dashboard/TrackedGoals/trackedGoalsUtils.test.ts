@@ -1,5 +1,5 @@
+import { describe, expect, it } from 'bun:test';
 import type { AnalyticsReport } from '@intlayer/backend-contract/analytics';
-import { describe, expect, it } from 'vitest';
 import {
   buildGoalExperiments,
   buildTrackedGoals,

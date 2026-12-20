@@ -1,8 +1,8 @@
 // @vitest-environment node
+import { beforeAll, describe, expect, it, vi } from 'bun:test';
 import { loadCatalogDictionaries } from '@intlayer/engine/catalog';
 import { buildMessageFileDictionaries } from '@utils/compat-api-parity/messageFiles';
 import i18next from 'i18next';
-import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 /**
  * End to end: the `src/locales/{locale}/{namespace}.json` of i18next, read by its

@@ -1,6 +1,6 @@
+import { describe, expect, it } from 'bun:test';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { ContentRule } from '@intlayer/types/contentRule';
-import { describe, expect, it } from 'bun:test';
 import {
   extractComponentName,
   extractDictionaryKey,

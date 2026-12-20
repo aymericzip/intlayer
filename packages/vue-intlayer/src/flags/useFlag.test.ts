@@ -1,5 +1,5 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
 import type { FlagStore } from '@intlayer/core/flags';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { type App, createApp, defineComponent, h, nextTick } from 'vue';
 
 const flagStoreReference = vi.hoisted(() => ({

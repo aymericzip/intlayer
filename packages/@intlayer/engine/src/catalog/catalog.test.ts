@@ -1,3 +1,4 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
 import { existsSync } from 'node:fs';
 import {
   mkdir,
@@ -12,7 +13,6 @@ import { dirname, join, relative } from 'node:path';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { ContentRule } from '@intlayer/types/contentRule';
 import type { Dictionary } from '@intlayer/types/dictionary';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   getComponentContentLocation,
   getTranslationFiles,

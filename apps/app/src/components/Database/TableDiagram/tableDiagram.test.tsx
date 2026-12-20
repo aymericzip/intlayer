@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
 import type { DatabaseTableAPI } from '@intlayer/backend-contract/database';
 import {
   cleanup,
@@ -8,7 +9,6 @@ import {
   within,
 } from '@testing-library/react';
 import { createElement, Fragment, type ReactNode } from 'react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TableList } from '../TableList/TableList';
 import { blogPostTable } from '../utils/blogPostTable.fixture';
 

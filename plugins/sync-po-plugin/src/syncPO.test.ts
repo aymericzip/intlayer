@@ -1,3 +1,4 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -6,7 +7,6 @@ import { loadCatalogDictionaries } from '@intlayer/engine/catalog';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary } from '@intlayer/types/dictionary';
 import type { Plugin } from '@intlayer/types/plugin';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadPO } from './loadPO';
 import { syncPO } from './syncPO';
 

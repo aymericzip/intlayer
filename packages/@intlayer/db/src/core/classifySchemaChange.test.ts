@@ -1,5 +1,5 @@
+import { describe, expect, it } from 'bun:test';
 import type { DatabaseTableConfig } from '@intlayer/types/config';
-import { describe, expect, it } from 'vitest';
 import { type ZodType, z } from 'zod';
 import { id, translatable } from '../schema/metadata';
 import { serializeTableSchema } from '../schema/serializeTableSchema';

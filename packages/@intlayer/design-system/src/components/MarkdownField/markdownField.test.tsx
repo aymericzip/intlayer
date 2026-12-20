@@ -1,6 +1,6 @@
+import { describe, expect, it, vi } from 'bun:test';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
-import { describe, expect, it, vi } from 'vitest';
 import { MarkdownField } from './MarkdownField';
 
 vi.mock('react-intlayer', () => ({

@@ -111,7 +111,7 @@
     "@intlayer/config": "workspace:*",
     "@intlayer/core": "workspace:*",
     "@intlayer/types": "workspace:*",
-    "magic-string": "1.4.5"
+    "magic-string": "1.5.1"
   },
   "devDependencies": {
     "@sveltejs/adapter-auto": "10.0.0",

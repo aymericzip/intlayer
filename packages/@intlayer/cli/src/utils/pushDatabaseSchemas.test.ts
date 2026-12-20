@@ -1,7 +1,7 @@
+import { beforeEach, describe, expect, it, vi } from 'bun:test';
 import type { IntlayerAPIProxy } from '@intlayer/api';
 import { removeColor } from '@intlayer/config/logger';
 import type { IntlayerConfig } from '@intlayer/types/config';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { hasDatabaseTables, pushDatabaseSchemas } from './pushDatabaseSchemas';
 
 const { appLoggerMock, prepareDatabaseTablesMock } = vi.hoisted(() => ({

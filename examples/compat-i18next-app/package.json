@@ -12,11 +12,11 @@
   },
   "dependencies": {
     "@intlayer/i18next": "workspace:*",
-    "i18next": "27.2.9",
+    "i18next": "27.2.15",
     "intlayer": "workspace:*"
   },
   "devDependencies": {
-    "typescript": "7.0.2",
-    "vite": "8.3.8"
+    "typescript": "7.1.2",
+    "vite": "8.4.4"
   }
 }

@@ -1,9 +1,9 @@
+import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import * as angularCompiler from '@angular/compiler';
 import type { IntlayerConfig } from '@intlayer/types/config';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { AngularTemplateCompiler } from './angularTemplate';
 import { hasAngularClass, processAngularFile } from './processAngularFile';
 

@@ -1,5 +1,5 @@
-import type { ReactElement } from 'react';
 import { expectTypeOf, it } from 'bun:test';
+import type { ReactElement } from 'react';
 import { getDictionary, type IntlayerNode } from '../src';
 
 declare module 'intlayer' {

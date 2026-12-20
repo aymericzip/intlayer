@@ -1,5 +1,5 @@
+import { describe, expect, it, vi } from 'bun:test';
 import { render } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
 import { ShowingResultsNumberItems } from './ShowingResultsNumberItems';
 
 vi.mock('react-intlayer', () => ({

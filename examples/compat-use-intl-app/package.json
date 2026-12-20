@@ -16,13 +16,13 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-intlayer": "workspace:*",
-    "use-intl": "4.15.1"
+    "use-intl": "4.16.2"
   },
   "devDependencies": {
-    "@types/react": "19.3.3",
+    "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.1",
-    "typescript": "7.0.2",
-    "vite": "8.3.8"
+    "typescript": "7.1.2",
+    "vite": "8.4.4"
   }
 }

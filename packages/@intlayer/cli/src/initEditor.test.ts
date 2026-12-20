@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'bun:test';
 import { EDITOR_NEXT_STEPS_MESSAGE, initEditor } from './initEditor';
 
 const setupVisualEditorMock = vi.hoisted(() => vi.fn(async () => undefined));

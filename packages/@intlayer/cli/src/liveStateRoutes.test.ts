@@ -1,6 +1,6 @@
+import { afterEach, describe, expect, it, vi } from 'bun:test';
 import { EventEmitter } from 'node:events';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { LiveServerState } from './liveServerState';
 import { createLiveStateRoutes, type LiveStateRoutes } from './liveStateRoutes';
 

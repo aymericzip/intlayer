@@ -1,5 +1,5 @@
+import { describe, expect, it } from 'bun:test';
 import { getDictionary } from 'intlayer';
-import { describe, expect, it } from 'vitest';
 import translateDashboard from '../../Dashboard/TranslateDashboard/index.content';
 import experiments from '../../Experiments/experiments.content';
 import importModal from './importRecordsModal.content';

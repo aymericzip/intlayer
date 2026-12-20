@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { DEFAULT_VIEW_MODE, parseViewMode } from '#utils/viewMode';
 
 describe('parseViewMode', () => {

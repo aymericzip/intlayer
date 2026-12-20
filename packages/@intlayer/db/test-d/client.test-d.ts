@@ -2,7 +2,7 @@
  * Types of the SDK against a generated `__DatabaseRegistry`. Kept out of `src`
  * (own tsconfig) so the registry augmentation never reaches other files.
  */
-import { describe, expectTypeOf, it } from 'vitest';
+import { describe, expectTypeOf, it } from 'bun:test';
 import { z } from 'zod';
 import type {
   DatabaseLocale,

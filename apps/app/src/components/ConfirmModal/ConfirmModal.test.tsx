@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
+import { expect, it, onTestFinished, vi } from 'bun:test';
 import { fireEvent, within } from '@testing-library/dom';
 import type { ComponentProps, ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { IntlayerProvider } from 'react-intlayer';
-import { expect, it, onTestFinished, vi } from 'vitest';
 import { ConfirmModal } from './ConfirmModal';
 
 // jsdom has none, and the scroll area observes its size

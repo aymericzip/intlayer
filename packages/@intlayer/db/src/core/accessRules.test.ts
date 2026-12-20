@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { z } from 'zod';
 import { translatable } from '../schema/metadata';
 import { serializeTableSchema } from '../schema/serializeTableSchema';

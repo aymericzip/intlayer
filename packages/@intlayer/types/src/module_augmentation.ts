@@ -469,8 +469,9 @@ export type LocalizedUrl<
         > extends infer LocalPath extends string
       ? [LocaleDomainOrigin<L & string, Domains>] extends [never]
         ? `${UrlOrigin<Path>}${LocalPath}`
-        : | `${LocaleDomainOrigin<L & string, Domains>}${LocalPath}`
-          | `${UrlOrigin<Path>}${LocalPath}`
+        :
+            | `${LocaleDomainOrigin<L & string, Domains>}${LocalPath}`
+            | `${UrlOrigin<Path>}${LocalPath}`
       : never;
 
 /**
