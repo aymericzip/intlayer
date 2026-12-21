@@ -55,5 +55,9 @@ pub const GET_INTLAYER: &str = "getIntlayer";
 /// caller's package next to its `getDictionary`.
 pub const ASYNC_READ_HELPER: &str = "getDictionaryAsync";
 
+/// Helper a static `useIntlayer` call resolves to when its package import was
+/// renamed to `useDictionaryDynamic` for the file's dynamic or fetch calls.
+pub const STATIC_READ_HELPER: &str = "useDictionary";
+
 /// `Promise` combinators awaiting each element of their array argument.
 pub const PROMISE_COMBINATOR_NAMES: &[&str] = &["all", "allSettled", "any", "race"];

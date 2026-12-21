@@ -69,6 +69,12 @@ const DYNAMIC_PACKAGE_SET: ReadonlySet<string> = new Set(PACKAGE_LIST_DYNAMIC);
  */
 const ASYNC_READ_HELPER = 'getDictionaryAsync';
 
+/**
+ * Helper a static `useIntlayer` call resolves to when its package import was
+ * renamed to `useDictionaryDynamic` for the file's dynamic or fetch calls.
+ */
+const STATIC_READ_HELPER = 'useDictionary';
+
 const STATIC_IMPORT_FUNCTION = {
   getIntlayer: 'getDictionary',
   useIntlayer: 'useDictionary',
@@ -915,6 +921,30 @@ const optimizeBabelPlugin = (babel: {
             return identifier;
           };
 
+          /**
+           * Local identifier of the `useDictionary` import injected per
+           * package, for the static `useIntlayer` calls of a file whose
+           * import now points to `useDictionaryDynamic`.
+           */
+          const staticReadHelperIdentifiers = new Map<
+            string,
+            BabelTypes.Identifier
+          >();
+
+          const getStaticReadHelperIdentifier = (
+            packageName: string
+          ): BabelTypes.Identifier => {
+            let identifier = staticReadHelperIdentifiers.get(packageName);
+
+            if (!identifier) {
+              identifier =
+                programPath.scope.generateUidIdentifier(STATIC_READ_HELPER);
+              staticReadHelperIdentifiers.set(packageName, identifier);
+            }
+
+            return identifier;
+          };
+
           // ── Step 5 — rewrite the call sites and bound JSX elements.
           for (const callNode of compatCallNodes) {
             compat?.rewriteCall(callNode);
@@ -975,6 +1005,19 @@ const optimizeBabelPlugin = (babel: {
             }
 
             if (perCallMode === 'static' && !isAsyncRead) {
+              if (
+                isUseIntlayer &&
+                helperPlan === 'dynamic' &&
+                callerPackage !== undefined
+              ) {
+                // The import now serves `useDictionaryDynamic`, which needs a
+                // loader map: read this static dictionary with its own
+                // `useDictionary` import instead.
+                callNode.callee = t.identifier(
+                  getStaticReadHelperIdentifier(callerPackage).name
+                );
+              }
+
               // Static helper (useDictionary / getDictionary): replace the key
               // argument with the imported dictionary object.
               callNode.arguments[0] = t.identifier(ident.name);
@@ -1001,6 +1044,20 @@ const optimizeBabelPlugin = (babel: {
                   t.importSpecifier(
                     t.identifier(identifier.name),
                     t.identifier(ASYNC_READ_HELPER)
+                  ),
+                ],
+                t.stringLiteral(packageName)
+              )
+            );
+          }
+
+          for (const [packageName, identifier] of staticReadHelperIdentifiers) {
+            dictionaryImports.push(
+              t.importDeclaration(
+                [
+                  t.importSpecifier(
+                    t.identifier(identifier.name),
+                    t.identifier(STATIC_READ_HELPER)
                   ),
                 ],
                 t.stringLiteral(packageName)

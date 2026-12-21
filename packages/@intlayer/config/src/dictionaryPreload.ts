@@ -155,9 +155,17 @@ const PRELOAD_PREAMBLE = [
   'const __intlayerLocale = __intlayerGetPreloadLocale();',
   `const __intlayerLoader = ${DYNAMIC_ENTRY_LOADER_MAP_IDENTIFIER}[__intlayerLocale];`,
   "if (typeof window !== 'undefined' && typeof __intlayerLoader === 'function') {",
-  '  __intlayerLoader().then((dictionary) => {',
+  '  const __intlayerLoad = __intlayerLoader();',
+  '  // A read made while the preload is pending shares its request',
+  '  const __intlayerSharedLoader = () => __intlayerLoad;',
+  `  ${DYNAMIC_ENTRY_LOADER_MAP_IDENTIFIER}[__intlayerLocale] = __intlayerSharedLoader;`,
+  '  __intlayerLoad.then((dictionary) => {',
   `    ${DYNAMIC_ENTRY_LOADER_MAP_IDENTIFIER}['${PRELOADED_DYNAMIC_KEY}'] = { locale: __intlayerLocale, dictionary };`,
-  '  }, () => undefined);',
+  '  }, () => undefined).finally(() => {',
+  `    if (${DYNAMIC_ENTRY_LOADER_MAP_IDENTIFIER}[__intlayerLocale] === __intlayerSharedLoader) {`,
+  `      ${DYNAMIC_ENTRY_LOADER_MAP_IDENTIFIER}[__intlayerLocale] = __intlayerLoader;`,
+  '    }',
+  '  });',
   '}',
   '',
 ].join('\n');
@@ -308,11 +316,19 @@ export const registerDictionaryPreload = (chunkUrl, loaderMap) => {
     const loader = loaderMap[locale];
     if (typeof loader !== 'function') return;
 
-    const promise = loader().then((dictionary) => {
+    const load = loader();
+    // A read made while the preload is pending shares its request
+    const sharedLoader = () => load;
+    loaderMap[locale] = sharedLoader;
+
+    const promise = load.then((dictionary) => {
       if (locale === requestedLocale) {
         loaderMap['${PRELOADED_DYNAMIC_KEY}'] = { locale, dictionary };
       }
-    }, () => undefined).finally(() => pendingByLocale.delete(locale));
+    }, () => undefined).finally(() => {
+      pendingByLocale.delete(locale);
+      if (loaderMap[locale] === sharedLoader) loaderMap[locale] = loader;
+    });
     pendingByLocale.set(locale, promise);
     return promise;
   };

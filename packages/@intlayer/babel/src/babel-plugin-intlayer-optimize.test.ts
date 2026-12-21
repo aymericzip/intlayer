@@ -840,6 +840,44 @@ describe('babel-plugin-intlayer-optimize', () => {
       );
     });
 
+    it('should read a static dictionary with useDictionary in a file with dynamic overrides', () => {
+      const code = `
+        import { useIntlayer } from "react-intlayer";
+        const t = useIntlayer("locale-switcher");
+        const u = useIntlayer("app");
+      `;
+      const output = transform(
+        code,
+        { importMode: 'static', dictionaryModeMap: { app: 'dynamic' } },
+        '/app/src/page.tsx'
+      );
+      expect(output).toContain(
+        'import { useDictionaryDynamic as useIntlayer } from "react-intlayer";'
+      );
+      expect(output).toContain(
+        'import { useDictionary as _useDictionary } from "react-intlayer";'
+      );
+      expect(output).toContain('const t = _useDictionary(_dicHash);');
+      expect(output).toContain('const u = useIntlayer(_dicHash2_dyn, "app");');
+    });
+
+    it('should read a static override with useDictionary in dynamic mode', () => {
+      const code = `
+        import { useIntlayer } from "vue-intlayer";
+        const t = useIntlayer("locale-switcher");
+        const u = useIntlayer("app");
+      `;
+      const output = transform(
+        code,
+        { importMode: 'dynamic', dictionaryModeMap: { app: 'static' } },
+        '/app/src/page.tsx'
+      );
+      expect(output).toContain(
+        'const t = useIntlayer(_dicHash_dyn, "locale-switcher");'
+      );
+      expect(output).toContain('const u = _useDictionary(_dicHash2);');
+    });
+
     it('should keep the dynamic helper on SSR when a fetch override taints the package', () => {
       const code = `
         import { useIntlayer } from "solid-intlayer";
