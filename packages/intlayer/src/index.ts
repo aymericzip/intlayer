@@ -68,6 +68,7 @@ export {
   currency,
   date,
   Intl,
+  list,
   number,
   percentage,
   relativeTime,
