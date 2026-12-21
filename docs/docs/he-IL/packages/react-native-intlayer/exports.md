@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-12
+updatedAt: 2026-12-21
 priority: 5
 title: תיעוד חבילת react-native-intlayer
 description: תמיכת React Native עבור Intlayer, המספקת ספקים, הוקים, polyfills ותצורת Metro.
@@ -15,6 +15,9 @@ slugs:
   - react-native-intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "הסרת ה-exports שהוצאו משימוש"
   - version: 9.12.0
     date: 2026-12-12
     changes: "הוספת ה-subpath navigation והאפשרות navigation של configMetroIntlayer"
@@ -64,7 +67,7 @@ import { IntlayerProvider } from "react-native-intlayer";
 | `useIntl`                                                                       | אובייקט `Intl` הקשור לשפה הנוכחית, לעיצוב מספרים, תאריכים ורשימות. |
 | `t`                                                                             | כלי עזר לתרגום מוטבע (inline).                                     |
 | `getIntlayer`, `getDictionary`                                                  | Getters אימפרטיביים לתוכן.                                         |
-| `localeInStorage`, `setLocaleInStorage`, `useLocaleCookie`, `useLocaleStorage`  | כלי עזר לשמירה מתמשכת של השפה.                                     |
+| `localeInStorage`, `setLocaleInStorage`, `useLocaleStorage`                     | כלי עזר לשמירה מתמשכת של השפה.                                     |
 
 ```tsx
 import { useIntlayer, useLocale, t } from "react-native-intlayer";

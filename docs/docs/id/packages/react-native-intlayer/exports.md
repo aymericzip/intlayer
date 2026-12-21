@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-12
+updatedAt: 2026-12-21
 priority: 5
 title: Dokumentasi paket react-native-intlayer
 description: Dukungan React Native untuk Intlayer, menyediakan provider, hook, polyfill, dan konfigurasi Metro.
@@ -15,6 +15,9 @@ slugs:
   - react-native-intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Menghapus export yang sudah deprecated"
   - version: 9.12.0
     date: 2026-12-12
     changes: "Menambahkan subpath navigation dan opsi navigation dari configMetroIntlayer"
@@ -64,7 +67,7 @@ Berikut ini diekspor ulang dari `react-intlayer`, sehingga Anda dapat mengimporn
 | `useIntl`                                                                       | Objek `Intl` yang terikat ke locale, untuk memformat angka, tanggal, dan daftar. |
 | `t`                                                                             | Helper terjemahan inline.                                                        |
 | `getIntlayer`, `getDictionary`                                                  | Getter konten secara imperatif.                                                  |
-| `localeInStorage`, `setLocaleInStorage`, `useLocaleCookie`, `useLocaleStorage`  | Helper persistensi locale.                                                       |
+| `localeInStorage`, `setLocaleInStorage`, `useLocaleStorage`                     | Helper persistensi locale.                                                       |
 
 ```tsx
 import { useIntlayer, useLocale, t } from "react-native-intlayer";

@@ -393,7 +393,6 @@ export const buildSchema = z
   .looseObject({
     mode: z.optional(z.enum(['auto', 'manual'])),
     optimize: z.optional(z.boolean()),
-    importMode: z.optional(z.enum(['static', 'dynamic', 'fetch'])),
     traversePattern: z.optional(z.array(z.string())),
     cache: z.optional(z.boolean()),
     require: z.optional(z.unknown()),

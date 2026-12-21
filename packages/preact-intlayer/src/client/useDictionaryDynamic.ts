@@ -22,6 +22,7 @@ import { useLiveRead } from './useLiveRead';
 import {
   useLoadDynamic as loadDynamicChunk,
   peekDynamic,
+  startDynamic,
 } from './useLoadDynamic';
 
 /**
@@ -69,6 +70,7 @@ export const useDictionaryDynamic = <
       locale,
       selector,
       peekChunk: peekDynamic,
+      startChunk: startDynamic,
       loadChunk: (cacheKey, promise) => loadDynamicChunk(cacheKey, promise),
       transform: (dictionary, argument) => getDictionary(dictionary, argument),
     })

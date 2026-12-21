@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-21
 priority: 3
 title: "i18n Create React App: panduan terjemahan lengkap"
 description: "Siapkan Intlayer di proyek Create React App: konten bertipe di samping komponen, pengalih bahasa, dan terjemahan yang dimuat per locale."
@@ -353,7 +353,7 @@ Contoh:
 - https://example.com/fr/about
 ```
 
-> Secara default, rute tidak diberi prefix untuk locale default. Jika Anda ingin memberikan prefix pada locale default, Anda dapat mengatur opsi `middleware.prefixDefault` ke `true` dalam konfigurasi Anda. Lihat [dokumentasi konfigurasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md) untuk informasi lebih lanjut.
+> Secara default, rute tidak diberi prefix untuk locale default. Jika Anda ingin memberikan prefix pada locale default, Anda dapat mengatur opsi `routing.mode` ke `'prefix-all'` dalam konfigurasi Anda. Lihat [dokumentasi konfigurasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md) untuk informasi lebih lanjut.
 
 - [dokumentasi konfigurasi](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/configuration.md)
 
@@ -361,7 +361,13 @@ Untuk menambahkan routing yang dilokalisasi ke aplikasi Anda, Anda dapat membuat
 
 ```tsx fileName="src/components/LocaleRouter.tsx" codeFormat={["typescript", "esm"]}
 // Mengimpor dependensi dan fungsi yang diperlukan
-import { type Locales, configuration, getPathWithoutLocale } from "intlayer"; // Fungsi utilitas dan tipe dari 'intlayer'
+import {
+  type Locales,
+  defaultLocale,
+  getPathWithoutLocale,
+  locales,
+} from "intlayer"; // Fungsi utilitas dan tipe dari 'intlayer'
+import { routing } from "@intlayer/config/built";
 // Fungsi utilitas dan tipe dari 'intlayer'
 import type { FC, PropsWithChildren } from "react"; // Tipe React untuk komponen fungsional dan props
 import { IntlayerProvider } from "react-intlayer"; // Provider untuk konteks internasionalisasi
@@ -373,9 +379,8 @@ import {
   useLocation,
 } from "react-router-dom"; // Komponen router untuk mengelola navigasi
 
-// Mendestrukturisasi konfigurasi dari Intlayer
-const { internationalization, middleware } = configuration;
-const { locales, defaultLocale } = internationalization;
+// Locale default hanya diberi prefix pada mode routing `prefix-all`
+const prefixDefault = routing.mode === "prefix-all";
 
 /**
  * Komponen yang menangani lokalisasi dan membungkus children dengan konteks locale yang sesuai.
@@ -396,9 +401,9 @@ const AppLocalized: FC<PropsWithChildren<{ locale: Locales }>> = ({
   );
 
   /**
-   * Jika middleware.prefixDefault bernilai true, locale default harus selalu diberi prefix.
+   * Jika prefixDefault bernilai true, locale default harus selalu diberi prefix.
    */
-  if (middleware.prefixDefault) {
+  if (prefixDefault) {
     // Validasi locale
     if (!locale || !locales.includes(locale)) {
       // Redirect ke locale default dengan path yang diperbarui
@@ -416,7 +421,7 @@ const AppLocalized: FC<PropsWithChildren<{ locale: Locales }>> = ({
     );
   } else {
     /**
-     * Ketika middleware.prefixDefault adalah false, locale default tidak diprefiks.
+     * Ketika prefixDefault adalah false, locale default tidak diprefiks.
      * Pastikan locale saat ini valid dan bukan locale default.
      */
     if (
@@ -446,9 +451,7 @@ export const LocaleRouter: FC<PropsWithChildren> = ({ children }) => (
   <BrowserRouter>
     <Routes>
       {locales
-        .filter(
-          (locale) => middleware.prefixDefault || locale !== defaultLocale
-        )
+        .filter((locale) => prefixDefault || locale !== defaultLocale)
         .map((locale) => (
           <Route
             // Pola rute untuk menangkap locale (misalnya, /en/, /fr/) dan mencocokkan semua path berikutnya
@@ -460,7 +463,7 @@ export const LocaleRouter: FC<PropsWithChildren> = ({ children }) => (
 
       {
         // Jika prefix untuk locale default dinonaktifkan, render children langsung di path root
-        !middleware.prefixDefault && (
+        !prefixDefault && (
           <Route
             path="*"
             element={

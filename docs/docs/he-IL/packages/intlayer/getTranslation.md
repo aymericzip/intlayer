@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-11-03
+updatedAt: 2026-12-21
 priority: 5
 title: "תיעוד הפונקציה getTranslation | intlayer"
 description: "השתמש ב-getTranslation (כינוי: t) כדי לבחור את התוכן של שפה נתונה מתוך מפת תרגומים, עם חזרה לשפת ברירת המחדל."
@@ -20,17 +20,20 @@ slugs:
   - intlayer
   - getTranslation
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "הסרת ה-exports שהוצאו משימוש"
   - version: 5.5.10
     date: 2025-06-29
     changes: "היסטוריה ראשונית"
 author: aymericzip
 ---
 
-# תיעוד: הפונקציה `getTranslationContent` ב-`intlayer`
+# תיעוד: הפונקציה `getTranslation` ב-`intlayer`
 
 ## תיאור
 
-הפונקציה `getTranslation` (המוכרת גם בכינוי `t` או `getTranslationContent`) מאחזרת את התוכן המתאים לשפה ספציפית מתוך קבוצת תכנים מותאמת לשפות. אם השפה שצוינה אינה נמצאת, היא חוזרת כברירת מחדל ומחזירה את התוכן של שפת ברירת המחדל המוגדרת בפרויקט.
+הפונקציה `getTranslation` (המוכרת גם בכינוי `t` או `getTranslation`) מאחזרת את התוכן המתאים לשפה ספציפית מתוך קבוצת תכנים מותאמת לשפות. אם השפה שצוינה אינה נמצאת, היא חוזרת כברירת מחדל ומחזירה את התוכן של שפת ברירת המחדל המוגדרת בפרויקט.
 
 לפרטים נוספים על אופן הגדרת תרגומים, עיין ב-[תיעוד Translation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/translation.md).
 
@@ -57,9 +60,9 @@ author: aymericzip
 ### שימוש בסיסי
 
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
-import { getTranslationContent, Locales } from "intlayer";
+import { getTranslation, Locales } from "intlayer";
 
-const content = getTranslationContent(
+const content = getTranslation(
   {
     he: "שלום",
     en: "Hello",
@@ -74,9 +77,9 @@ console.log(content); // פלט: "Hello"
 ### שפה חסרה:
 
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
-import { getTranslationContent, Locales } from "intlayer";
+import { getTranslation, Locales } from "intlayer";
 
-const content = getTranslationContent(
+const content = getTranslation(
   {
     he: "שלום",
     en: "Hello",
@@ -91,9 +94,9 @@ console.log(content); // פלט: "Hello" (תוכן שפת ברירת המחדל)
 ### שימוש בטיפוסי תוכן מותאמים אישית:
 
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
-import { getTranslationContent, Locales } from "intlayer";
+import { getTranslation, Locales } from "intlayer";
 
-const customContent = getTranslationContent<Record<string, string>>(
+const customContent = getTranslation<Record<string, string>>(
   {
     he: { greeting: "שלום" },
     en: { greeting: "Hello" },

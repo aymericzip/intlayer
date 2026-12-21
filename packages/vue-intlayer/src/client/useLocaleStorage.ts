@@ -25,13 +25,6 @@ export const getLocaleInStorage = getCachedLocaleFromStorageClient;
 export const localeInStorage =
   /* @__PURE__ */ getLocaleFromStorageClient(localeStorageOptions);
 /**
- * @deprecated Use localeInStorage instead
- *
- * Get the locale cookie
- */
-export const localeCookie = localeInStorage;
-
-/**
  * Set the locale cookie
  */
 export const setLocaleInStorage = (
@@ -42,13 +35,6 @@ export const setLocaleInStorage = (
     ...localeStorageOptions,
     isCookieEnabled,
   });
-
-/**
- * @deprecated Use setLocaleInStorage instead
- *
- * Set the locale cookie
- */
-export const setLocaleCookie = setLocaleInStorage;
 
 /**
  * Composable that provides the locale storage and a function to set it
@@ -64,12 +50,3 @@ export const useLocaleStorage = (isCookieEnabled?: boolean) => {
     setLocaleStorage: storage.setLocale,
   };
 };
-
-/**
- * @deprecated Use useLocaleStorage instead
- *
- * For GDPR compliance, use useLocaleStorage instead
- *
- * Composable that provides the locale cookie and a function to set it
- */
-export const useLocaleCookie = useLocaleStorage;

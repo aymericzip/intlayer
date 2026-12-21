@@ -28,6 +28,7 @@ import {
   hasDynamicEntry,
   useLoadDynamic as loadDynamicChunk,
   peekDynamic,
+  startDynamic,
 } from './useLoadDynamic';
 import {
   createDynamicLocaleWarmer,
@@ -36,18 +37,18 @@ import {
 } from './warmDynamicLocale';
 
 /**
- * Reads a chunk; on a cache miss, first starts every rendered dictionary's
- * load for that locale so a locale switch costs one round trip, not one per
- * dictionary.
+ * Starts a chunk once; on a cache miss, first starts every rendered
+ * dictionary's load for that locale so a locale switch costs one round trip,
+ * not one per dictionary.
  */
-const readDynamicChunk = <T>(
+const startDynamicChunk = <T>(
   cacheKey: string,
-  promise: Promise<T>,
+  loader: () => Promise<T>,
   locale: string
-): T => {
+): Promise<T> => {
   if (!hasDynamicEntry(cacheKey)) warmDynamicLocale(locale);
 
-  return loadDynamicChunk<T>(cacheKey, promise);
+  return startDynamic<T>(cacheKey, loader);
 };
 
 /**
@@ -118,12 +119,10 @@ export const useDictionaryDynamic = <
               peekDynamic<Dictionary>(cacheKey)
             )
         : peekDynamic,
+      startChunk: (cacheKey, loader) =>
+        startDynamicChunk(cacheKey, loader, String(locale)),
       loadChunk: (cacheKey, promise) => {
-        const dictionary = readDynamicChunk<Dictionary>(
-          cacheKey,
-          promise,
-          String(locale)
-        );
+        const dictionary = loadDynamicChunk<Dictionary>(cacheKey, promise);
 
         return (
           dynamicDictionaryCollector?.record(cacheKey, dictionary) ?? dictionary

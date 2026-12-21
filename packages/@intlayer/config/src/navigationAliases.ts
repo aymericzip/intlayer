@@ -288,16 +288,6 @@ export const findNavigationAlias = (
 ): NavigationAlias | undefined =>
   aliases.find((alias) => alias.module === specifier);
 
-/**
- * Directory of the generated modules, for bundlers serving them as files
- * (webpack, Turbopack, Metro): next to `mainDir`, not inside, since builds
- * clean `mainDir` in other processes.
- *
- * @deprecated Read `configuration.system.navigationDir`.
- */
-export const getNavigationAliasesDir = (mainDir: string): string =>
-  join(dirname(mainDir), 'navigation');
-
 /** File name of the generated module of an alias: `next/link` → `next-link.mjs`. */
 export const getNavigationAliasFileName = (alias: NavigationAlias): string =>
   `${alias.module.replace(/^[@$]/, '').replace(/[^a-zA-Z0-9]+/g, '-')}.mjs`;

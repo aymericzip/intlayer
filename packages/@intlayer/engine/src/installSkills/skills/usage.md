@@ -79,13 +79,11 @@ To use Intlayer effectively:
 
 - [intlayer comparePaths](https://intlayer.org/doc/packages/intlayer/comparePaths.md)
 - [intlayer getCanonicalPath](https://intlayer.org/doc/packages/intlayer/getCanonicalPath.md)
-- [intlayer getConfiguration](https://intlayer.org/doc/packages/intlayer/getConfiguration.md)
 - [intlayer getDictionary](https://intlayer.org/doc/packages/intlayer/getDictionary.md)
 - [intlayer getDictionaryAsync](https://intlayer.org/doc/packages/intlayer/getDictionaryAsync.md)
 - [intlayer getEnumeration](https://intlayer.org/doc/packages/intlayer/getEnumeration.md)
 - [intlayer getHTMLTextDir](https://intlayer.org/doc/packages/intlayer/getHTMLTextDir.md)
 - [intlayer getIntlayer](https://intlayer.org/doc/packages/intlayer/getIntlayer.md)
-- [intlayer getIntlayerAsync](https://intlayer.org/doc/packages/intlayer/getIntlayerAsync.md)
 - [intlayer getLocale](https://intlayer.org/doc/packages/intlayer/getLocale.md)
 - [intlayer getLocaleLang](https://intlayer.org/doc/packages/intlayer/getLocaleLang.md)
 - [intlayer getLocaleName](https://intlayer.org/doc/packages/intlayer/getLocaleName.md)

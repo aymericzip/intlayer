@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-12
+updatedAt: 2026-12-21
 priority: 5
 title: react-native-intlayer Package Documentation
 description: React Native support for Intlayer, providing providers, hooks, polyfills, and Metro configuration.
@@ -15,6 +15,9 @@ slugs:
   - react-native-intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Remove the deprecated exports"
   - version: 9.12.0
     date: 2026-12-12
     changes: "Add the navigation subpath and the navigation option of configMetroIntlayer"
@@ -64,7 +67,7 @@ These are re-exported from `react-intlayer`, so you can import them straight fro
 | `useIntl`                                                                       | Locale-bound `Intl` object, for number, date and list formatting. |
 | `t`                                                                             | Inline translation helper.                                        |
 | `getIntlayer`, `getDictionary`                                                  | Imperative content getters.                                       |
-| `localeInStorage`, `setLocaleInStorage`, `useLocaleCookie`, `useLocaleStorage`  | Locale persistence helpers.                                       |
+| `localeInStorage`, `setLocaleInStorage`, `useLocaleStorage`                     | Locale persistence helpers.                                       |
 
 ```tsx
 import { useIntlayer, useLocale, t } from "react-native-intlayer";

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-19
+updatedAt: 2026-12-21
 priority: 5
 title: Dokumentacja wtyczki Vite intlayer | vite-intlayer
 description: Zobacz, jak używać wtyczki intlayer dla pakietu vite-intlayer
@@ -18,6 +18,9 @@ slugs:
   - vite-intlayer
   - intlayer
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Usunięcie przestarzałych eksportów"
   - version: 10.0.0
     date: 2026-12-19
     changes: "Kompilator nie potrzebuje już `compiler.output`"
@@ -164,10 +167,3 @@ Podczas budowania w trybie produkcji plugin dodaje:
 - **intlayerMinify** – kompresuje JSON słownika i opcjonalnie zmienia nazwy pól.
 
 Te funkcje są nieaktywne w trybie rozwojowym.
-
-## Przestarzałe aliasy
-
-| Przestarzały eksport | Zamiennik  |
-| -------------------- | ---------- |
-| `intlayerPlugin`     | `intlayer` |
-| `intLayerPlugin`     | `intlayer` |

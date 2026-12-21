@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-19
+updatedAt: 2026-12-21
 priority: 5
 title: intlayer Vite 플러그인 문서 | vite-intlayer
 description: vite-intlayer 패키지에서 intlayer 플러그인을 사용하는 방법을 확인하세요
@@ -18,6 +18,9 @@ slugs:
   - vite-intlayer
   - intlayer
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "더 이상 사용되지 않는 export 제거"
   - version: 10.0.0
     date: 2026-12-19
     changes: "컴파일러에 더 이상 `compiler.output`이 필요 없음"
@@ -164,10 +167,3 @@ Intlayer 설정에서 `compiler.enabled`가 `true`이면 `intlayer()`가 `intlay
 - **intlayerMinify** – dictionary JSON을 압축하고 선택적으로 필드 이름을 난독화합니다.
 
 이들은 development 모드에서는 비활성화됩니다.
-
-## 더 이상 사용되지 않는 별칭
-
-| 더 이상 사용되지 않는 export | 대체 항목  |
-| ---------------------------- | ---------- |
-| `intlayerPlugin`             | `intlayer` |
-| `intLayerPlugin`             | `intlayer` |

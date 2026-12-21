@@ -39,6 +39,15 @@ export const useLoadDynamic = <T>(key: string, promise: Promise<T>): T =>
   chunkCache.read(key, promise);
 
 /**
+ * Starts `key` from `loader` unless the cache holds it, and returns its load:
+ * a render suspended on a pending chunk runs again without a second request.
+ */
+export const startDynamic = <T>(
+  key: string,
+  loader: () => Promise<T>
+): Promise<T> => chunkCache.start(key, loader);
+
+/**
  * Fills the same cache {@link useLoadDynamic} reads, ahead of render.
  *
  * A component that reads a dictionary during render suspends whenever the entry

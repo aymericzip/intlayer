@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2025-06-29
+updatedAt: 2026-12-21
 priority: 5
 title: Documentación de la función getTranslation | intlayer
 description: "Usa getTranslation (alias t) para elegir el contenido de una locale en un mapa de traducciones, con respaldo a la locale por defecto."
@@ -20,17 +20,20 @@ slugs:
   - intlayer
   - getTranslation
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Eliminación de los exports obsoletos"
   - version: 5.5.10
     date: 2025-06-29
     changes: "Inicio del historial"
 author: aymericzip
 ---
 
-# Documentación: Función `getTranslationContent` en `intlayer`
+# Documentación: Función `getTranslation` en `intlayer`
 
 ## Descripción
 
-La función `getTranslationContent` recupera el contenido correspondiente a una localidad específica de un conjunto de contenido de idioma personalizable. Si no se encuentra la localidad especificada, devuelve por defecto el contenido de la localidad predeterminada configurada en el proyecto.
+La función `getTranslation` recupera el contenido correspondiente a una localidad específica de un conjunto de contenido de idioma personalizable. Si no se encuentra la localidad especificada, devuelve por defecto el contenido de la localidad predeterminada configurada en el proyecto.
 
 Para más detalles sobre cómo declarar traducciones, consulta la [documentación de traducción](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/dictionary/translation.md).
 
@@ -57,9 +60,9 @@ Para más detalles sobre cómo declarar traducciones, consulta la [documentació
 ### Uso básico
 
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
-import { getTranslationContent, Locales } from "intlayer";
+import { getTranslation, Locales } from "intlayer";
 
-const content = getTranslationContent(
+const content = getTranslation(
   {
     en: "Hello",
     fr: "Bonjour",
@@ -73,9 +76,9 @@ console.log(content); // Salida: "Bonjour"
 ### Localidad faltante:
 
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
-import { getTranslationContent, Locales } from "intlayer";
+import { getTranslation, Locales } from "intlayer";
 
-const content = getTranslationContent(
+const content = getTranslation(
   {
     en: "Hello",
     fr: "Bonjour",
@@ -89,9 +92,9 @@ console.log(content); // Salida: "Hello" (contenido de la localidad predetermina
 ### Uso de Tipos de Contenido Personalizados:
 
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
-import { getTranslationContent, Locales } from "intlayer";
+import { getTranslation, Locales } from "intlayer";
 
-const customContent = getTranslationContent<Record<string, string>>(
+const customContent = getTranslation<Record<string, string>>(
   {
     en: { greeting: "Hello" },
     fr: { greeting: "Bonjour" },

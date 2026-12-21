@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-06-25
+updatedAt: 2026-12-21
 priority: 5
 title: intlayerProxy Vite-Plugin-Dokumentation | vite-intlayer
 description: Sprach-Routing-Middleware für Vite-Entwicklungs-/Vorschau-Server und Produktions-SSR. Verwaltet Spracherkennung, URL-Redirections und interne Rewrites.
@@ -20,6 +20,9 @@ slugs:
   - vite-intlayer
   - intlayerProxy
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Veraltete Exporte entfernt"
   - version: 9.0.0
     date: 2026-06-25
     changes: "configOptions in ein einzelnes Option-Objekt zusammengeführt; Proxy in intlayer() gebündelt"
@@ -166,7 +169,6 @@ Der Nitro-Handler verwendet das Web Fetch API-Ereignismodell von h3 v2 (nicht `f
 
 ## Veraltete Aliase
 
-| Veralteter Export          | Ersatz          |
-| -------------------------- | --------------- |
-| `intlayerMiddleware`       | `intlayerProxy` |
-| `intLayerMiddlewarePlugin` | `intlayerProxy` |
+| Veralteter Export    | Ersatz          |
+| -------------------- | --------------- |
+| `intlayerMiddleware` | `intlayerProxy` |

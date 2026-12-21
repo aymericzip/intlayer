@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-12
+updatedAt: 2026-12-21
 priority: 5
 title: תיעוד חבילת intlayer
 description: חבילת הליבה של Intlayer, המספקת את פונקציות הבסיס והטיפוסים לבינאום.
@@ -15,6 +15,9 @@ slugs:
   - intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "הסרת ה-exports שהוצאו משימוש"
   - version: 9.11.0
     date: 2026-12-12
     changes: "שימוש ב-`await getIntlayer` במקום `getIntlayerAsync` שהוצא משימוש"
@@ -62,13 +65,11 @@ bun add intlayer
 import "intlayer";
 ```
 
-| משתנה              | טיפוס                  | תיאור                                                                                                  | תיעוד קשור                                                                                                                 |
-| ------------------ | ---------------------- | ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| `configuration`    | `IntlayerConfig`       | אובייקט התצורה של Intlayer.                                                                            | [getConfiguration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getConfiguration.md) |
-| `getConfiguration` | `() => IntlayerConfig` | מחזיר את אובייקט התצורה של Intlayer. (**הוצא משימוש (Deprecated)**: השתמש ב-`configuration` במקום זאת) | [getConfiguration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getConfiguration.md) |
-| `locales`          | `Locales[]`            | רשימת כל השפות הנתמכות.                                                                                | -                                                                                                                          |
-| `requiredLocales`  | `Locales[]`            | רשימת כל שפות החובה.                                                                                   | -                                                                                                                          |
-| `defaultLocale`    | `Locales`              | שפת ברירת המחדל.                                                                                       | -                                                                                                                          |
+| משתנה             | טיפוס       | תיאור                   | תיעוד קשור |
+| ----------------- | ----------- | ----------------------- | ---------- |
+| `locales`         | `Locales[]` | רשימת כל השפות הנתמכות. | -          |
+| `requiredLocales` | `Locales[]` | רשימת כל שפות החובה.    | -          |
+| `defaultLocale`   | `Locales`   | שפת ברירת המחדל.        | -          |
 
 ### טיפוסים (Types)
 
@@ -78,15 +79,14 @@ import "intlayer";
 import "intlayer";
 ```
 
-| טיפוס                 | תיאור                                                |
-| --------------------- | ---------------------------------------------------- |
-| `Dictionary`          | טיפוס המילון המשמש להגדרת המבנה של מילון.            |
-| `DeclarationContent`  | (**הוצא משימוש**) השתמש ב-`Dictionary<T>` במקום זאת. |
-| `IntlayerConfig`      | הטיפוס המגדיר את תצורת Intlayer.                     |
-| `ContentNode`         | צומת בתוכן המילון.                                   |
-| `Locale`              | הטיפוס המייצג שפה (locale).                          |
-| `LocalesValues`       | הערכים האפשריים עבור שפה.                            |
-| `StrictModeLocaleMap` | מפת שפות עם בדיקת טיפוסים קפדנית.                    |
+| טיפוס                 | תיאור                                     |
+| --------------------- | ----------------------------------------- |
+| `Dictionary`          | טיפוס המילון המשמש להגדרת המבנה של מילון. |
+| `IntlayerConfig`      | הטיפוס המגדיר את תצורת Intlayer.          |
+| `ContentNode`         | צומת בתוכן המילון.                        |
+| `Locale`              | הטיפוס המייצג שפה (locale).               |
+| `LocalesValues`       | הערכים האפשריים עבור שפה.                 |
+| `StrictModeLocaleMap` | מפת שפות עם בדיקת טיפוסים קפדנית.         |
 
 ### פונקציות תוכן
 
@@ -110,7 +110,6 @@ import "intlayer";
 | `getDictionary`          | `Function` | מעבדת אובייקטים שנראים כמו מילונים (key, content). היא מעבדת תרגומי `t()`, ריבוי (enumerations) וכו'.                   | [getDictionary](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getDictionary.md)           |
 | `getDictionaryAsync`     | `Function` | טוענת מקטע (chunk) שפה בודד של מילון מתוך מפת טוענים לכל שפה, ולאחר מכן מעבדת אותו.                                     | [getDictionaryAsync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getDictionaryAsync.md) |
 | `getIntlayer`            | `Function` | מבוססת על `getDictionary`, אך מזריקה גרסה מותאמת של המילון מתוך ההצהרה שנוצרה. עם `await` היא טוענת רק את השפה המבוקשת. | [getIntlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getIntlayer.md)               |
-| `getIntlayerAsync`       | `Function` | הוצאה משימוש מאז v9.11: השתמשו ב-`await getIntlayer`.                                                                   | [getIntlayerAsync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/intlayer/getIntlayerAsync.md)     |
 
 ### כלי עזר לבינאום (Localization Utilities)
 
@@ -144,12 +143,12 @@ import "intlayer";
 import "intlayer";
 ```
 
-| פונקציה                | טיפוס      | תיאור                              |
-| ---------------------- | ---------- | ---------------------------------- |
-| `getBrowserLocale`     | `Function` | מזהה את השפה המועדפת בדפדפן.       |
-| `getCookie`            | `Function` | מאחזרת ערך של עוגייה (cookie).     |
-| `getLocaleFromStorage` | `Function` | מאחזרת את השפה מתוך האחסון המקומי. |
-| `setLocaleInStorage`   | `Function` | שומרת את השפה באחסון המקומי.       |
+| פונקציה                                                     | טיפוס      | תיאור                              |
+| ----------------------------------------------------------- | ---------- | ---------------------------------- |
+| `getBrowserLocale`                                          | `Function` | מזהה את השפה המועדפת בדפדפן.       |
+| `getCookie`                                                 | `Function` | מאחזרת ערך של עוגייה (cookie).     |
+| `getLocaleFromStorageClient` / `getLocaleFromStorageServer` | `Function` | מאחזרת את השפה מתוך האחסון המקומי. |
+| `setLocaleInStorageClient` / `setLocaleInStorageServer`     | `Function` | שומרת את השפה באחסון המקומי.       |
 
 ### מעצבים (Formatters)
 

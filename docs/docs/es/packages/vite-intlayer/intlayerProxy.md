@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-06-25
+updatedAt: 2026-12-21
 priority: 5
 title: Documentación del plugin Vite intlayerProxy | vite-intlayer
 description: Middleware de enrutamiento de idiomas para los servidores dev/preview de Vite y SSR de producción. Maneja la detección de idioma, redireccionamientos de URL y reescrituras internas.
@@ -20,6 +20,9 @@ slugs:
   - vite-intlayer
   - intlayerProxy
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Eliminación de los exports obsoletos"
   - version: 9.0.0
     date: 2026-06-25
     changes: "Se fusionó configOptions en un solo objeto de opciones; proxy integrado en intlayer()"
@@ -166,7 +169,6 @@ El controlador Nitro utiliza el modelo de eventos de la API Web Fetch de h3 v2 (
 
 ## Alias obsoletos
 
-| Exportación obsoleta       | Reemplazo       |
-| -------------------------- | --------------- |
-| `intlayerMiddleware`       | `intlayerProxy` |
-| `intLayerMiddlewarePlugin` | `intlayerProxy` |
+| Exportación obsoleta | Reemplazo       |
+| -------------------- | --------------- |
+| `intlayerMiddleware` | `intlayerProxy` |

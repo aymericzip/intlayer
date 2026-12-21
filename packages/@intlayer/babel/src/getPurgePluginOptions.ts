@@ -96,7 +96,7 @@ export const getPurgePluginOptions = (
   const { purge, minify, optimize } = config.build;
   const editorEnabled = config.editor.enabled;
 
-  const importMode = config.build.importMode ?? config.dictionary?.importMode;
+  const importMode = config.dictionary?.importMode;
 
   const componentFilesList = buildComponentFilesList(config);
 

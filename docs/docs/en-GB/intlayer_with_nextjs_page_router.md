@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-07
-updatedAt: 2026-12-20
+updatedAt: 2026-12-21
 priority: 9
 title: "Next.js Pages Router i18n: Complete Translation Guide"
 description: "Set up Intlayer in the Next.js Pages Router: localised routes with getStaticPaths, translated pages and components, hreflang and sitemap."
@@ -311,14 +311,11 @@ Implement dynamic routing to serve localised content based on the user's locale.
     ```tsx fileName="src/pages/[locale]/index.tsx" codeFormat="typescript"
     import type { FC } from "react";
     import type { GetStaticPaths, GetStaticProps } from "next";
-    import { type Locales, getConfiguration } from "intlayer";
+    import { type Locales, locales } from "intlayer";
 
     const HomePage: FC = () => <div>{/* Your content here */}</div>;
 
     export const getStaticPaths: GetStaticPaths = () => {
-      const { internationalization } = getConfiguration();
-      const { locales } = internationalization;
-
       const paths = locales.map((locale) => ({
         params: { locale },
       }));
@@ -340,15 +337,12 @@ Implement dynamic routing to serve localised content based on the user's locale.
     ```
 
     ```jsx fileName="src/pages/[locale]/index.mjx" codeFormat="esm"
-    import { getConfiguration } from "intlayer";
+    import { locales } from "intlayer";
     import { ComponentExample } from "@components/ComponentExample";
 
     const HomePage = () => <div>{/* Your content here */}</div>;
 
     export const getStaticPaths = () => {
-      const { internationalization } = getConfiguration();
-      const { locales } = internationalization;
-
       const paths = locales.map((locale) => ({
         params: { locale },
       }));
@@ -368,15 +362,12 @@ Implement dynamic routing to serve localised content based on the user's locale.
     ```
 
     ```jsx fileName="src/pages/[locale]/index.csx" codeFormat="commonjs"
-    const { getConfiguration } = require("intlayer");
+    const { locales } = require("intlayer");
     const { ComponentExample } = require("@components/ComponentExample");
 
     const HomePage = () => <div>{/* Your content here */}</div>;
 
     const getStaticPaths = async () => {
-      const { internationalization } = getConfiguration();
-      const { locales } = internationalization;
-
       const paths = locales.map((locale) => ({
         params: { locale },
       }));

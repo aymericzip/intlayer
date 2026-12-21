@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-20
+updatedAt: 2026-12-21
 priority: 3
 title: "i18n no Create React App: guia completo de tradução"
 description: "Configure o Intlayer em um projeto Create React App: conteúdo tipado ao lado dos componentes, seletor de idioma e traduções carregadas por locale."
@@ -355,7 +355,7 @@ Exemplo:
 - https://example.com/fr/about
 ```
 
-> Por padrão, as rotas não são prefixadas para o idioma padrão. Se você quiser prefixar o idioma padrão, pode definir a opção `middleware.prefixDefault` como `true` na sua configuração. Consulte a [documentação de configuração](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/configuration.md) para mais informações.
+> Por padrão, as rotas não são prefixadas para o idioma padrão. Se você quiser prefixar o idioma padrão, pode definir a opção `routing.mode` como `'prefix-all'` na sua configuração. Consulte a [documentação de configuração](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/configuration.md) para mais informações.
 
 - [documentação de configuração](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/configuration.md)
 
@@ -363,7 +363,13 @@ Para adicionar rotas localizadas à sua aplicação, você pode criar um compone
 
 ```tsx fileName="src/components/LocaleRouter.tsx" codeFormat={["typescript", "esm"]}
 // Importação de dependências e funções necessárias
-import { type Locales, configuration, getPathWithoutLocale } from "intlayer"; // Funções utilitárias e tipos do 'intlayer'
+import {
+  type Locales,
+  defaultLocale,
+  getPathWithoutLocale,
+  locales,
+} from "intlayer"; // Funções utilitárias e tipos do 'intlayer'
+import { routing } from "@intlayer/config/built";
 // Funções utilitárias e tipos do 'intlayer'
 import type { FC, PropsWithChildren } from "react"; // Tipos React para componentes funcionais e props
 import { IntlayerProvider } from "react-intlayer"; // Provedor para contexto de internacionalização
@@ -375,9 +381,8 @@ import {
   useLocation,
 } from "react-router-dom"; // Componentes de roteamento para gerenciar navegação
 
-// Desestruturação da configuração do Intlayer
-const { internationalization, middleware } = configuration;
-const { locales, defaultLocale } = internationalization;
+// A locale padrão só recebe prefixo no modo de routing `prefix-all`
+const prefixDefault = routing.mode === "prefix-all";
 
 /**
  * Um componente que gerencia a localização e encapsula os filhos com o contexto de idioma apropriado.
@@ -398,9 +403,9 @@ const AppLocalized: FC<PropsWithChildren<{ locale: Locales }>> = ({
   );
 
   /**
-   * Se middleware.prefixDefault for verdadeiro, o idioma padrão deve sempre ser prefixado.
+   * Se prefixDefault for verdadeiro, o idioma padrão deve sempre ser prefixado.
    */
-  if (middleware.prefixDefault) {
+  if (prefixDefault) {
     // Valida o idioma
     if (!locale || !locales.includes(locale)) {
       // Redireciona para o idioma padrão com o caminho atualizado
@@ -418,7 +423,7 @@ const AppLocalized: FC<PropsWithChildren<{ locale: Locales }>> = ({
     );
   } else {
     /**
-     * Quando middleware.prefixDefault é falso, o idioma padrão não é prefixado.
+     * Quando prefixDefault é falso, o idioma padrão não é prefixado.
      * Garante que o idioma atual seja válido e não o idioma padrão.
      */
     if (
@@ -448,9 +453,7 @@ export const LocaleRouter: FC<PropsWithChildren> = ({ children }) => (
   <BrowserRouter>
     <Routes>
       {locales
-        .filter(
-          (locale) => middleware.prefixDefault || locale !== defaultLocale
-        )
+        .filter((locale) => prefixDefault || locale !== defaultLocale)
         .map((locale) => (
           <Route
             // Padrão de rota para capturar o idioma (por exemplo, /en/, /fr/) e corresponder a todos os caminhos subsequentes
@@ -462,7 +465,7 @@ export const LocaleRouter: FC<PropsWithChildren> = ({ children }) => (
 
       {
         // Se o prefixo do idioma padrão estiver desativado, renderiza os filhos diretamente no caminho raiz
-        !middleware.prefixDefault && (
+        !prefixDefault && (
           <Route
             path="*"
             element={

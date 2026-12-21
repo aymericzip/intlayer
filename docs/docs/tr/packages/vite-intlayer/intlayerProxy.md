@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-06-25
+updatedAt: 2026-12-21
 priority: 5
 title: intlayerProxy Vite Eklenti Dokümantasyonu | vite-intlayer
 description: Vite dev/preview sunucuları ve üretim SSR için dil yönlendirme ara yazılımı (middleware). Dil algılama, URL yönlendirmeleri ve dahili yeniden yazmaları yönetir.
@@ -20,6 +20,9 @@ slugs:
   - vite-intlayer
   - intlayerProxy
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Kullanımdan kaldırılan export'lar silindi"
   - version: 9.0.0
     date: 2026-06-25
     changes: "configOptions tek bir seçenek nesnesinde birleştirildi; proxy intlayer() içine dahil edildi"
@@ -169,4 +172,3 @@ Nitro işleyicisi (handler), h3 v2'nin Web Fetch API olay modelini kullanır (`f
 | Kullanımdan kaldırılan dışa aktarım | Değişiklik      |
 | ----------------------------------- | --------------- |
 | `intlayerMiddleware`                | `intlayerProxy` |
-| `intLayerMiddlewarePlugin`          | `intlayerProxy` |

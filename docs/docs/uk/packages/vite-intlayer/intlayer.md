@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-19
+updatedAt: 2026-12-21
 priority: 5
 title: Документація Vite-плагіна intlayer | vite-intlayer
 description: Дізнайтеся, як використовувати плагін intlayer для пакета vite-intlayer
@@ -18,6 +18,9 @@ slugs:
   - vite-intlayer
   - intlayer
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Видалено застарілі експорти"
   - version: 10.0.0
     date: 2026-12-19
     changes: "Компілятору більше не потрібен `compiler.output`"
@@ -164,10 +167,3 @@ intlayer({ proxy: { ignore: (req) => req.url?.startsWith("/api") } });
 - **intlayerMinify** – стискує JSON словника та за потреби мангліфікує назви полів.
 
 Ці функції неактивні в режимі розробки.
-
-## Застарілі псевдоніми
-
-| Застарілий експорт | Заміна     |
-| ------------------ | ---------- |
-| `intlayerPlugin`   | `intlayer` |
-| `intLayerPlugin`   | `intlayer` |

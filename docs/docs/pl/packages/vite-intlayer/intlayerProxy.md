@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-06-25
+updatedAt: 2026-12-21
 priority: 5
 title: Dokumentacja wtyczki Vite intlayerProxy | vite-intlayer
 description: Oprogramowanie pośredniczące (middleware) do routingu języków dla serwerów deweloperskich i podglądu Vite oraz produkcyjnego SSR. Obsługuje wykrywanie języka, przekierowania URL i wewnętrzne przepisywanie ścieżek.
@@ -20,6 +20,9 @@ slugs:
   - vite-intlayer
   - intlayerProxy
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Usunięcie przestarzałych eksportów"
   - version: 9.0.0
     date: 2026-06-25
     changes: "Scalono configOptions w jeden obiekt opcji; proxy jest wbudowane w intlayer()"
@@ -166,7 +169,6 @@ Handler Nitro korzysta z modelu zdarzeń Web Fetch API h3 v2 (nie `fromNodeMiddl
 
 ## Zdeprecjonowane aliasy
 
-| Zdeprecjonowany eksport    | Zamiennik       |
-| -------------------------- | --------------- |
-| `intlayerMiddleware`       | `intlayerProxy` |
-| `intLayerMiddlewarePlugin` | `intlayerProxy` |
+| Zdeprecjonowany eksport | Zamiennik       |
+| ----------------------- | --------------- |
+| `intlayerMiddleware`    | `intlayerProxy` |

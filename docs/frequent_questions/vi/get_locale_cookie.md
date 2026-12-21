@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-21
 priority: 4
 title: Cách lấy locale từ cookie / headers?
 description: "Đọc locale hiện tại từ cookie hoặc header của request bằng Intlayer, trên server hoặc trong middleware, để hiển thị đúng ngôn ngữ."
@@ -11,7 +11,6 @@ keywords:
   - locale
   - hook
   - useLocale
-  - useLocaleCookie
   - next.js
   - react-intlayer
   - vue-intlayer
@@ -56,8 +55,6 @@ const Page = async ({ params }) => {
   );
 };
 ```
-
-Cũng có một hook `useLocaleCookie` chỉ giải quyết giá trị cookie.
 
 ## Cấu hình Cookie thủ công
 

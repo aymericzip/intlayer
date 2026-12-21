@@ -333,6 +333,31 @@ export default { editor: { liveSyncURL } };
     ]);
   });
 
+  it('moves build.importMode to dictionary', () => {
+    const { content, movedKeys } = migrateIntlayerConfig(
+      `export default {
+  dictionary: { priority: 1 },
+  build: { importMode: 'dynamic', optimize: true },
+};
+`,
+      'ts'
+    );
+
+    expect(content).toBe(`export default {
+  dictionary: {
+    priority: 1,
+    importMode: 'dynamic',
+  },
+  build: {
+    optimize: true,
+  },
+};
+`);
+    expect(movedKeys).toEqual([
+      { from: 'build.importMode', to: 'dictionary.importMode' },
+    ]);
+  });
+
   it('turns the code directories outside the project into rules', () => {
     const { content, movedKeys } = migrateIntlayerConfig(
       `export default {

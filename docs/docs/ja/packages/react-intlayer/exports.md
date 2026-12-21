@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-01-21
+updatedAt: 2026-12-21
 priority: 5
 title: react-intlayer パッケージのドキュメント
 description: React アプリケーション向けのフックとプロバイダーを提供する、Intlayer の React 専用実装。
@@ -15,6 +15,9 @@ slugs:
   - react-intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "非推奨のエクスポートを削除"
   - version: 10.0.0
     date: 2026-06-23
     changes: "usePathnameユーティリティを追加"
@@ -73,7 +76,6 @@ import "react-intlayer";
 | `useI18n`              | フック。キーでネストされたコンテンツにアクセスするための翻訳関数 `t()` を提供します。i18next/next-intl のパターンを模倣しています。      | [useI18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/packages/react-intlayer/useI18n.md)             |
 | `useIntl`              | フック。ロケールに結びついた `Intl` オブジェクトを提供します。現在のロケールを自動で注入し、最適化されたキャッシュを使用します。         | -                                                                                                                       |
 | `useLocaleStorage`     | ローカルストレージまたはクッキーで locale の永続化を提供するフック。getter と setter 関数を返します。                                    | -                                                                                                                       |
-| `useLocaleCookie`      | 非推奨。代わりに `useLocaleStorage` を使用してください。クッキーで locale の永続化を管理するフック。                                     | -                                                                                                                       |
 | `useLoadDynamic`       | React Suspenseを使用して動的辞書を読み込むためのフック。キーとPromiseを受け取り、結果をキャッシュします。                                | -                                                                                                                       |
 | `useIntlayerContext`   | 現在の Intlayer クライアントのコンテキスト値（locale、setLocale など）を提供するフック。                                                 | -                                                                                                                       |
 | `useHTMLContext`       | HTMLProvider コンテキストから HTML コンポーネントのオーバーライドにアクセスするフック。                                                  | -                                                                                                                       |
@@ -94,9 +96,7 @@ import "react-intlayer";
 | `getDictionary`      | 辞書オブジェクトを処理し、指定したロケールのコンテンツを返します。`t()` 翻訳、列挙型、markdown、HTML などを処理します。                        | -                                                                                               |
 | `getIntlayer`        | 生成された宣言からキーで辞書を取得し、指定したロケールのコンテンツを返します。`getDictionary` の最適化バージョン。                             | -                                                                                               |
 | `setLocaleInStorage` | ストレージ（local storage または cookie、設定に基づく）にロケールを設定します。                                                                | -                                                                                               |
-| `setLocaleCookie`    | 非推奨。代わりに `setLocaleInStorage` を使用してください。cookie にロケールを設定します。                                                      | -                                                                                               |
 | `localeInStorage`    | ストレージ（ローカルストレージまたはクッキー）からロケールを取得します。                                                                       | -                                                                                               |
-| `localeCookie`       | 非推奨。代わりに `localeInStorage` を使用してください。クッキーからロケールを取得します。                                                      | -                                                                                               |
 
 ### コンポーネント
 

@@ -89,9 +89,7 @@ describe('extractIntlayer', () => {
       content: { rules: [{ code: '**/*', content: '/{{key}}.content.ts' }] },
       compiler: {},
       log: { mode: 'disabled' },
-      build: {
-        importMode: 'esm',
-      },
+      build: {},
       system: {
         baseDir: tmpDir,
         unmergedDictionariesDir: join(
@@ -1291,9 +1289,7 @@ export function IgnoreFileTest() {
         content: { rules: [{ code: '**/*', content: '/{{key}}.content.ts' }] },
         compiler: {},
         log: { mode: 'disabled' },
-        build: {
-          importMode: 'esm',
-        },
+        build: {},
         system: {
           baseDir: tmpDir,
           unmergedDictionariesDir: join(
@@ -1590,9 +1586,7 @@ export function LocaleSwitcher() {
         content: { rules: [{ code: '**/*', content: '/{{key}}.content.ts' }] },
         compiler: {},
         log: { mode: 'disabled' },
-        build: {
-          importMode: 'esm',
-        },
+        build: {},
         system: {
           baseDir: tmpDir,
           unmergedDictionariesDir: join(

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-21
 priority: 3
 title: "i18n w Create React App: pełny przewodnik po tłumaczeniu"
 description: "Konfiguracja Intlayer w projekcie Create React App: typowana treść obok komponentów, przełącznik języka i tłumaczenia ładowane per locale."
@@ -353,7 +353,7 @@ Przykład:
 - https://example.com/fr/about
 ```
 
-> Domyślnie trasy nie mają prefiksu dla domyślnej lokalizacji. Jeśli chcesz dodać prefiks dla domyślnej lokalizacji, możesz ustawić opcję `middleware.prefixDefault` na `true` w swojej konfiguracji. Więcej informacji znajdziesz w [dokumentacji konfiguracji](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/configuration.md).
+> Domyślnie trasy nie mają prefiksu dla domyślnej lokalizacji. Jeśli chcesz dodać prefiks dla domyślnej lokalizacji, możesz ustawić opcję `routing.mode` na `'prefix-all'` w swojej konfiguracji. Więcej informacji znajdziesz w [dokumentacji konfiguracji](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/configuration.md).
 
 - [dokumentacji konfiguracji](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/configuration.md)
 
@@ -361,7 +361,13 @@ Aby dodać lokalizowane routingi do swojej aplikacji, możesz utworzyć komponen
 
 ```tsx fileName="src/components/LocaleRouter.tsx" codeFormat={["typescript", "esm"]}
 // Importowanie niezbędnych zależności i funkcji
-import { type Locales, configuration, getPathWithoutLocale } from "intlayer"; // Funkcje narzędziowe i typy z 'intlayer'
+import {
+  type Locales,
+  defaultLocale,
+  getPathWithoutLocale,
+  locales,
+} from "intlayer"; // Funkcje narzędziowe i typy z 'intlayer'
+import { routing } from "@intlayer/config/built";
 // Funkcje narzędziowe i typy z 'intlayer'
 import type { FC, PropsWithChildren } from "react"; // Typy React dla komponentów funkcyjnych i propsów
 import { IntlayerProvider } from "react-intlayer"; // Provider dla kontekstu internacjonalizacji
@@ -373,9 +379,8 @@ import {
   useLocation,
 } from "react-router-dom"; // Komponenty routera do zarządzania nawigacją
 
-// Destrukturyzacja konfiguracji z Intlayer
-const { internationalization, middleware } = configuration;
-const { locales, defaultLocale } = internationalization;
+// Domyślna locale ma prefiks tylko w trybie routingu `prefix-all`
+const prefixDefault = routing.mode === "prefix-all";
 
 /**
  * Komponent obsługujący lokalizację i opakowujący dzieci w odpowiedni kontekst lokalizacji.
@@ -396,9 +401,9 @@ const AppLocalized: FC<PropsWithChildren<{ locale: Locales }>> = ({
   );
 
   /**
-   * Jeśli middleware.prefixDefault jest prawdziwe, domyślna lokalizacja powinna zawsze mieć prefiks.
+   * Jeśli prefixDefault jest prawdziwe, domyślna lokalizacja powinna zawsze mieć prefiks.
    */
-  if (middleware.prefixDefault) {
+  if (prefixDefault) {
     // Waliduj lokalizację
     if (!locale || !locales.includes(locale)) {
       // Przekieruj do domyślnej lokalizacji z zaktualizowaną ścieżką
@@ -416,7 +421,7 @@ const AppLocalized: FC<PropsWithChildren<{ locale: Locales }>> = ({
     );
   } else {
     /**
-     * Gdy middleware.prefixDefault jest false, domyślna lokalizacja nie jest poprzedzona prefiksem.
+     * Gdy prefixDefault jest false, domyślna lokalizacja nie jest poprzedzona prefiksem.
      * Upewnij się, że bieżąca lokalizacja jest prawidłowa i nie jest domyślną lokalizacją.
      */
     if (
@@ -446,9 +451,7 @@ export const LocaleRouter: FC<PropsWithChildren> = ({ children }) => (
   <BrowserRouter>
     <Routes>
       {locales
-        .filter(
-          (locale) => middleware.prefixDefault || locale !== defaultLocale
-        )
+        .filter((locale) => prefixDefault || locale !== defaultLocale)
         .map((locale) => (
           <Route
             // Wzorzec ścieżki do przechwycenia lokalizacji (np. /en/, /fr/) i dopasowania wszystkich kolejnych ścieżek
@@ -460,7 +463,7 @@ export const LocaleRouter: FC<PropsWithChildren> = ({ children }) => (
 
       {
         // Jeśli prefiksowanie domyślnej lokalizacji jest wyłączone, renderuj dzieci bezpośrednio na ścieżce głównej
-        !middleware.prefixDefault && (
+        !prefixDefault && (
           <Route
             path="*"
             element={

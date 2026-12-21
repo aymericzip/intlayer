@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-19
+updatedAt: 2026-12-21
 priority: 5
 title: intlayer Vite Eklenti Dokümantasyonu | vite-intlayer
 description: vite-intlayer paketi için intlayer eklentisinin nasıl kullanılacağını inceleyin
@@ -18,6 +18,9 @@ slugs:
   - vite-intlayer
   - intlayer
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Kullanımdan kaldırılan export'lar silindi"
   - version: 10.0.0
     date: 2026-12-19
     changes: "Compiler artık `compiler.output` gerektirmiyor"
@@ -164,10 +167,3 @@ Bir üretim derlemesi sırasında eklenti şunları ekler:
 - **intlayerMinify** – sözlük JSON'unu sıkıştırır ve isteğe bağlı olarak alan adlarını karıştırır.
 
 Bunlar geliştirme modunda etkin değildir.
-
-## Kullanım Dışı Bırakılan Takma Adlar
-
-| Kullanım Dışı Bırakılan Export | Değiştirme |
-| ------------------------------ | ---------- |
-| `intlayerPlugin`               | `intlayer` |
-| `intLayerPlugin`               | `intlayer` |

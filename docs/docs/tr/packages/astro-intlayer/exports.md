@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-12
+updatedAt: 2026-12-21
 priority: 5
 title: astro-intlayer Paketi Dokümantasyonu
 description: Yerel ayar tabanlı yönlendirme, ara yazılım, hook'lar, istemci deposu ve sözlük yönetimi kurulumunu sağlayan Intlayer Astro entegrasyonu.
@@ -15,6 +15,9 @@ slugs:
   - astro-intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Kullanımdan kaldırılan export'lar silindi"
   - version: 9.12.0
     date: 2026-12-12
     changes: "`astro-intlayer/navigation` subpath'i eklendi"
@@ -113,14 +116,11 @@ import {
   useDictionaryDynamic,
   useLocale,
   useLocaleStorage,
-  useLocaleCookie,
   getIntlayer,
   getDictionary,
   installIntlayer,
   setLocaleInStorage,
-  setLocaleCookie,
   localeInStorage,
-  localeCookie,
 } from "astro-intlayer/client";
 ```
 

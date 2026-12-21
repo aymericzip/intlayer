@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-19
+updatedAt: 2026-12-21
 priority: 5
 title: Documentação do Plugin intlayer para Vite | vite-intlayer
 description: Veja como usar o plugin intlayer do package vite-intlayer
@@ -18,6 +18,9 @@ slugs:
   - vite-intlayer
   - intlayer
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Remoção dos exports obsoletos"
   - version: 10.0.0
     date: 2026-12-19
     changes: "O compilador não precisa mais de `compiler.output`"
@@ -164,10 +167,3 @@ Durante um build de produção, o plugin adiciona:
 - **intlayerMinify** – compacta dictionary JSON e opcionalmente faz mangling de nomes de campos.
 
 Estes estão inativos em modo de desenvolvimento.
-
-## Aliases Descontinuadas
-
-| Exportação Descontinuada | Substituição |
-| ------------------------ | ------------ |
-| `intlayerPlugin`         | `intlayer`   |
-| `intLayerPlugin`         | `intlayer`   |

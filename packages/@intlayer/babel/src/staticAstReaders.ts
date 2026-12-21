@@ -192,7 +192,7 @@ export const splitNamespace = (
 
 /**
  * Climbs past an enclosing `await` expression so that
- * `const t = await getTranslations('ns')` — or `await getIntlayerAsync('key')`
+ * `const t = await getTranslations('ns')` — or `await getIntlayer('key')`
  * — is resolved to its variable declarator the same way the synchronous form
  * is.
  */
@@ -373,7 +373,7 @@ export type ContentRootResolution =
  * or any expression evaluating to the same content) ends up.
  *
  * Looks through TypeScript casts, parentheses and `await`, and through
- * `const [a, { b }] = await Promise.all([getIntlayerAsync('x'), …])`, where the
+ * `const [a, { b }] = await Promise.all([getIntlayer('x'), …])`, where the
  * array-pattern element at the call's index is the binding target.
  *
  * Both the usage analyser and the field renamer resolve roots through this
@@ -419,7 +419,7 @@ export const resolveContentRoot = (
     }
   }
 
-  // const [a, b] = await Promise.all([getIntlayerAsync('a'), …])
+  // const [a, b] = await Promise.all([getIntlayer('a'), …])
   const promiseAllPath = rootPath.parentPath?.parentPath;
   if (
     !babelTypes.isArrayExpression(parentNode) ||

@@ -2,10 +2,10 @@
 //! recognised caller with a pre-imported dictionary object and re-points the
 //! import specifier at the matching `*Dictionary` helper.
 //!
-//! Only the native `useIntlayer` / `getIntlayer` / `getIntlayerAsync` rewrite
-//! lives here. A `getIntlayer` call consumed as a promise (`await`, `.then`,
-//! `Promise.all([…])`) is rewritten like `getIntlayerAsync`, through the
-//! package's `getDictionaryAsync`. Compat adapters plug in through [`ExtraCallerContext`], held as
+//! Only the native `useIntlayer` / `getIntlayer` rewrite lives here. A
+//! `getIntlayer` call consumed as a promise (`await`, `.then`,
+//! `Promise.all([…])`) loads one locale chunk through the package's
+//! `getDictionaryAsync`. Compat adapters plug in through [`ExtraCallerContext`], held as
 //! an `Option`: with no `extraCallers` configured it is `None`, every branch
 //! guarded by it is skipped, and the native rewrite runs exactly as if the
 //! adapters did not exist.
@@ -19,10 +19,7 @@ use crate::{
     },
     dictionary_imports::{ImportKind, InjectedImports},
     extra_caller::ExtraCallerContext,
-    packages::{
-        GET_INTLAYER, GET_INTLAYER_ASYNC, PACKAGE_LIST, PACKAGE_LIST_DYNAMIC,
-        PROMISE_COMBINATOR_NAMES,
-    },
+    packages::{GET_INTLAYER, PACKAGE_LIST, PACKAGE_LIST_DYNAMIC, PROMISE_COMBINATOR_NAMES},
     pre_pass::CallerMap,
 };
 use std::collections::{BTreeMap, HashSet};
@@ -93,8 +90,7 @@ impl<'a> TransformVisitor<'a> {
         )
     }
 
-    /// Rewrites a native `useIntlayer` / `getIntlayer` / `getIntlayerAsync`
-    /// call site.
+    /// Rewrites a native `useIntlayer` / `getIntlayer` call site.
     ///
     /// `caller_package` is the package the callee was imported from; `None`
     /// keeps the static helper, matching the Babel pass for a caller reaching
@@ -121,13 +117,7 @@ impl<'a> TransformVisitor<'a> {
         let uses_dynamic_helpers =
             caller_package.is_some_and(|package| self.package_uses_dynamic_helpers(package));
 
-        let is_get_intlayer_async = caller_name == GET_INTLAYER_ASYNC;
-
-        let import_kind = if is_get_intlayer_async {
-            // Follows the dictionary's import mode: static dictionaries have no
-            // per-locale chunks, so the bundled one is passed instead.
-            dictionary_override.unwrap_or(self.import_mode)
-        } else if caller_name != "useIntlayer" {
+        let import_kind = if caller_name != "useIntlayer" {
             ImportKind::Static
         } else if uses_dynamic_helpers {
             dictionary_override.unwrap_or(self.import_mode)
@@ -142,9 +132,8 @@ impl<'a> TransformVisitor<'a> {
             .injected_imports
             .ident_for(&dictionary_key, import_kind);
 
-        if import_kind.is_dynamic_helper() || is_get_intlayer_async {
-            // Dynamic helper, and `getDictionaryAsync` in every mode: first
-            // argument is the loader (or the bundled dictionary), second the key.
+        if import_kind.is_dynamic_helper() {
+            // Dynamic helper: first argument is the loader, second the key.
             call.args.insert(0, make_ident_arg(ident));
         } else {
             // Static helper (useDictionary / getDictionary): replace the key
@@ -158,8 +147,7 @@ impl<'a> TransformVisitor<'a> {
 
     /// Rewrites a native `getIntlayer` call consumed as a promise into a call to
     /// its package's `getDictionaryAsync`, reading the dictionary's per-locale
-    /// loader (or the bundled dictionary in static mode), like
-    /// `getIntlayerAsync`.
+    /// loader (or the bundled dictionary in static mode).
     ///
     /// The callee is renamed before the children are visited, so the regular
     /// call rewrite no longer recognises it. The `getIntlayer` import keeps
@@ -273,7 +261,6 @@ impl<'a> TransformVisitor<'a> {
             "useIntlayer" if should_use_dynamic_helpers => "useDictionaryDynamic",
             "useIntlayer" => "useDictionary",
             "getIntlayer" => "getDictionary",
-            GET_INTLAYER_ASYNC => "getDictionaryAsync",
             _ => return,
         };
 

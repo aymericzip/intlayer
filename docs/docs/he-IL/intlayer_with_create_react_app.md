@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-21
 priority: 3
 title: "בינאום (i18n) ב-Create React App: מדריך תרגום מלא"
 description: "הגדרת Intlayer בפרויקט Create React App: תוכן מוגדר טיפוסית לצד הרכיבים, בורר שפות ותרגומים הנטענים לפי שפה."
@@ -359,7 +359,7 @@ const LocaleSwitcher = () => {
 - https://example.com/fr/about
 ```
 
-> כברירת מחדל, הנתיבים אינם כוללים קידומת עבור שפת ברירת המחדל. אם ברצונכם להוסיף קידומת לשפת ברירת המחדל, תוכלו להגדיר את האפשרות `middleware.prefixDefault` ל-`true` בהגדרות שלכם. ראו את [תיעוד התצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md) למידע נוסף.
+> כברירת מחדל, הנתיבים אינם כוללים קידומת עבור שפת ברירת המחדל. אם ברצונכם להוסיף קידומת לשפת ברירת המחדל, תוכלו להגדיר את האפשרות `routing.mode` ל-`'prefix-all'` בהגדרות שלכם. ראו את [תיעוד התצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md) למידע נוסף.
 
 - [תיעוד התצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md)
 
@@ -367,7 +367,13 @@ const LocaleSwitcher = () => {
 
 ```tsx fileName="src/components/LocaleRouter.tsx" codeFormat={["typescript", "esm"]}
 // ייבוא תלויות ופונקציות נדרשות
-import { type Locales, configuration, getPathWithoutLocale } from "intlayer"; // פונקציות עזר וטיפוסים מ-intlayer
+import {
+  type Locales,
+  defaultLocale,
+  getPathWithoutLocale,
+  locales,
+} from "intlayer"; // פונקציות עזר וטיפוסים מ-intlayer
+import { routing } from "@intlayer/config/built";
 import type { FC, PropsWithChildren } from "react"; // טיפוסי React עבור רכיבים פונקציונליים ו-props
 import { IntlayerProvider } from "react-intlayer"; // Provider עבור הקשר בינאום
 import {
@@ -378,9 +384,8 @@ import {
   useLocation,
 } from "react-router-dom"; // רכיבי Router לניהול ניווט
 
-// חילוץ הגדרות מ-Intlayer
-const { internationalization, middleware } = configuration;
-const { locales, defaultLocale } = internationalization;
+// ה-locale ברירת המחדל מקבל prefix רק במצב ה-routing `prefix-all`
+const prefixDefault = routing.mode === "prefix-all";
 
 /**
  * רכיב המטפל בלוקליזציה ועוטף רכיבי ילד עם הקשר השפה המתאים.
@@ -401,9 +406,9 @@ const AppLocalized: FC<PropsWithChildren<{ locale: Locales }>> = ({
   );
 
   /**
-   * אם middleware.prefixDefault הוא true, שפת ברירת המחדל תמיד צריכה להיות עם קידומת.
+   * אם prefixDefault הוא true, שפת ברירת המחדל תמיד צריכה להיות עם קידומת.
    */
-  if (middleware.prefixDefault) {
+  if (prefixDefault) {
     // אימות השפה
     if (!locale || !locales.includes(locale)) {
       // ניתוב מחדש לשפת ברירת המחדל עם הנתיב המעודכן
@@ -421,7 +426,7 @@ const AppLocalized: FC<PropsWithChildren<{ locale: Locales }>> = ({
     );
   } else {
     /**
-     * כאשר middleware.prefixDefault הוא false, שפת ברירת המחדל אינה מקבלת קידומת.
+     * כאשר prefixDefault הוא false, שפת ברירת המחדל אינה מקבלת קידומת.
      * יש לוודא שהשפה הנוכחית תקפה ואינה שפת ברירת המחדל.
      */
     if (
@@ -451,9 +456,7 @@ export const LocaleRouter: FC<PropsWithChildren> = ({ children }) => (
   <BrowserRouter>
     <Routes>
       {locales
-        .filter(
-          (locale) => middleware.prefixDefault || locale !== defaultLocale
-        )
+        .filter((locale) => prefixDefault || locale !== defaultLocale)
         .map((locale) => (
           <Route
             // תבנית נתיב ללכידת השפה (למשל /en/, /fr/) והתאמה לכל הנתיבים שאחריה
@@ -465,7 +468,7 @@ export const LocaleRouter: FC<PropsWithChildren> = ({ children }) => (
 
       {
         // אם קידומת עבור שפת ברירת המחדל מבוטלת, רנדר את הילדים ישירות בנתיב השורש
-        !middleware.prefixDefault && (
+        !prefixDefault && (
           <Route
             path="*"
             element={

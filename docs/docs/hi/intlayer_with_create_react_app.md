@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-20
+updatedAt: 2026-12-21
 priority: 3
 title: "Create React App i18n: पूरी अनुवाद गाइड"
 description: "Create React App प्रोजेक्ट में Intlayer सेट करें: कंपोनेंट के पास टाइप्ड कंटेंट, भाषा स्विचर और लोकेल के अनुसार लोड होने वाले अनुवाद।"
@@ -354,7 +354,7 @@ const LocaleSwitcher = () => {
 - https://example.com/fr/about
 ```
 
-> डिफ़ॉल्ट रूप से, डिफ़ॉल्ट लोकेल के लिए रूट्स प्रीफिक्स नहीं होते हैं। यदि आप डिफ़ॉल्ट लोकेल को प्रीफिक्स करना चाहते हैं, तो आप अपनी कॉन्फ़िगरेशन में `middleware.prefixDefault` विकल्प को `true` पर सेट कर सकते हैं। अधिक जानकारी के लिए [कॉन्फ़िगरेशन डॉक्यूमेंटेशन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md) देखें।
+> डिफ़ॉल्ट रूप से, डिफ़ॉल्ट लोकेल के लिए रूट्स प्रीफिक्स नहीं होते हैं। यदि आप डिफ़ॉल्ट लोकेल को प्रीफिक्स करना चाहते हैं, तो आप अपनी कॉन्फ़िगरेशन में `routing.mode` विकल्प को `'prefix-all'` पर सेट कर सकते हैं। अधिक जानकारी के लिए [कॉन्फ़िगरेशन डॉक्यूमेंटेशन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md) देखें।
 
 - [कॉन्फ़िगरेशन डॉक्यूमेंटेशन](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md)
 
@@ -362,7 +362,8 @@ const LocaleSwitcher = () => {
 
 ```jsx fileName="src/components/LocaleRouter.cjx" codeFormat="commonjs"
 // आवश्यक निर्भरताओं और कार्यों को आयात करना
-const { configuration, getPathWithoutLocale } = require("intlayer"); // 'intlayer' से यूटिलिटी फ़ंक्शन और प्रकार
+const { defaultLocale, getPathWithoutLocale, locales } = require("intlayer"); // 'intlayer' से यूटिलिटी फ़ंक्शन और प्रकार
+const { routing } = require("@intlayer/config/built");
 const { IntlayerProvider, useLocale } = require("react-intlayer"); // अंतर्राष्ट्रीयकरण संदर्भ के लिए प्रदाता
 const {
   BrowserRouter,
@@ -372,9 +373,8 @@ const {
   useLocation,
 } = require("react-router-dom"); // नेविगेशन प्रबंधन के लिए राउटर घटक
 
-// Intlayer से कॉन्फ़िगरेशन को डीस्ट्रक्चर करना
-const { internationalization, middleware } = configuration;
-const { locales, defaultLocale } = internationalization;
+// डिफ़ॉल्ट locale पर prefix केवल `prefix-all` routing mode में लगता है
+const prefixDefault = routing.mode === "prefix-all";
 
 /**
  * एक घटक जो स्थानीयकरण को संभालता है और बच्चों को उपयुक्त स्थानीय संदर्भ के साथ लपेटता है।
@@ -392,9 +392,9 @@ const AppLocalized = ({ children, locale }) => {
   );
 
   /**
-   * यदि middleware.prefixDefault सत्य है, तो डिफ़ॉल्ट स्थानीय को हमेशा उपसर्गित किया जाना चाहिए।
+   * यदि prefixDefault सत्य है, तो डिफ़ॉल्ट स्थानीय को हमेशा उपसर्गित किया जाना चाहिए।
    */
-  if (middleware.prefixDefault) {
+  if (prefixDefault) {
     // स्थानीय को मान्य करें
     if (!locale || !locales.includes(locale)) {
       // अद्यतन पथ के साथ डिफ़ॉल्ट स्थानीय पर पुनर्निर्देशित करें
@@ -412,7 +412,7 @@ const AppLocalized = ({ children, locale }) => {
     );
   } else {
     /**
-     * जब middleware.prefixDefault झूठा है, तो डिफ़ॉल्ट स्थानीय उपसर्गित नहीं होता है।
+     * जब prefixDefault झूठा है, तो डिफ़ॉल्ट स्थानीय उपसर्गित नहीं होता है।
      * सुनिश्चित करें कि वर्तमान स्थानीय मान्य है और डिफ़ॉल्ट स्थानीय नहीं है।
      */
     if (
@@ -442,9 +442,7 @@ const LocaleRouter = ({ children }) => (
   <BrowserRouter>
     <Routes>
       {locales
-        .filter(
-          (locale) => middleware.prefixDefault || locale !== defaultLocale
-        )
+        .filter((locale) => prefixDefault || locale !== defaultLocale)
         .map((locale) => (
           <Route
             // मार्ग पैटर्न जो स्थानीय को कैप्चर करता है (जैसे, /en/, /fr/) और सभी बाद के पथों से मेल खाता है
@@ -456,7 +454,7 @@ const LocaleRouter = ({ children }) => (
 
       {
         // यदि डिफ़ॉल्ट स्थानीय को उपसर्गित करना अक्षम है, तो बच्चों को सीधे रूट पथ पर प्रस्तुत करें
-        !middleware.prefixDefault && (
+        !prefixDefault && (
           <Route
             path="*"
             element={

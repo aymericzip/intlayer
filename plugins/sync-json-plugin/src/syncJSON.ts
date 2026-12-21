@@ -4,9 +4,6 @@ import type { DictionaryLocation } from '@intlayer/types/dictionary';
 import type { FilePathPattern } from '@intlayer/types/filePathPattern';
 import type { Plugin } from '@intlayer/types/plugin';
 
-// Re-exported for backward compatibility: these helpers used to live here.
-export { extractKeyAndLocaleFromPath } from '@intlayer/engine/syncPluginKit';
-
 export type SyncJSONPluginOptions = {
   /**
    * The source of the plugin.

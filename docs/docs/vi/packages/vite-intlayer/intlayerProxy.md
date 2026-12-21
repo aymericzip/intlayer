@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-06-25
+updatedAt: 2026-12-21
 priority: 5
 title: Tài liệu Plugin Vite intlayerProxy | vite-intlayer
 description: Middleware định tuyến ngôn ngữ cho các máy chủ dev/preview của Vite và SSR production. Xử lý phát hiện locale, chuyển hướng URL và viết lại (rewrite) nội bộ.
@@ -20,6 +20,9 @@ slugs:
   - vite-intlayer
   - intlayerProxy
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Xóa các export đã lỗi thời"
   - version: 9.0.0
     date: 2026-06-25
     changes: "Gộp configOptions thành một đối tượng tùy chọn duy nhất; proxy được tích hợp trong intlayer()"
@@ -166,7 +169,6 @@ Trình xử lý Nitro sử dụng mô hình sự kiện Web Fetch API của h3 v
 
 ## Các bí danh lỗi thời
 
-| Xuất khẩu lỗi thời         | Thay thế        |
-| -------------------------- | --------------- |
-| `intlayerMiddleware`       | `intlayerProxy` |
-| `intLayerMiddlewarePlugin` | `intlayerProxy` |
+| Xuất khẩu lỗi thời   | Thay thế        |
+| -------------------- | --------------- |
+| `intlayerMiddleware` | `intlayerProxy` |

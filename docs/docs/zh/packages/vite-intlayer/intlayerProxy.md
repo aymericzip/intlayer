@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-10-08
+updatedAt: 2026-12-21
 priority: 5
 title: intlayerProxy Vite 插件文档 | vite-intlayer
 description: 适用于 Vite 开发/预览服务器和生产环境 SSR 的语言路由中间件。处理语言检测、URL 重定向和内部重写。
@@ -20,6 +20,9 @@ slugs:
   - vite-intlayer
   - intlayerProxy
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "移除已弃用的导出"
   - version: 9.0.0
     date: 2026-06-25
     changes: "将 configOptions 合并到单个 options 对象中；proxy 已包含 in intlayer() 中"
@@ -166,7 +169,6 @@ Nitro 处理器使用 h3 v2 的 Web Fetch API 事件模型（而不是 `fromNode
 
 ## 弃用的别名
 
-| 弃用的导出                 | 替代方案        |
-| -------------------------- | --------------- |
-| `intlayerMiddleware`       | `intlayerProxy` |
-| `intLayerMiddlewarePlugin` | `intlayerProxy` |
+| 弃用的导出           | 替代方案        |
+| -------------------- | --------------- |
+| `intlayerMiddleware` | `intlayerProxy` |

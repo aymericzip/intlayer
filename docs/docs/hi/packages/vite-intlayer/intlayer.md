@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-19
+updatedAt: 2026-12-21
 priority: 5
 title: intlayer Vite प्लगइन दस्तावेज़ीकरण | vite-intlayer
 description: vite-intlayer पैकेज के लिए intlayer प्लगइन का उपयोग कैसे करें देखें
@@ -18,6 +18,9 @@ slugs:
   - vite-intlayer
   - intlayer
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "deprecated exports हटाए गए"
   - version: 10.0.0
     date: 2026-12-19
     changes: "Compiler को अब `compiler.output` की ज़रूरत नहीं"
@@ -164,10 +167,3 @@ intlayer({ proxy: { ignore: (req) => req.url?.startsWith("/api") } });
 - **intlayerMinify** – डिक्शनरी JSON को कॉम्पैक्ट करता है और वैकल्पिक रूप से फील्ड नामों को बदलता है।
 
 ये डेवलपमेंट मोड में निष्क्रिय हैं।
-
-## Deprecated aliases
-
-| Deprecated export | Replacement |
-| ----------------- | ----------- |
-| `intlayerPlugin`  | `intlayer`  |
-| `intLayerPlugin`  | `intlayer`  |

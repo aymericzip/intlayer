@@ -204,8 +204,8 @@ const Iframe = (props: ComponentProps<'iframe'>) => (
   <MarkDownIframe {...props} />
 );
 
-// Static configuration object for static renderers
-const staticMarkdownComponents = {
+/** Markdown renderers that take no locale (headings, lists, tables…). */
+export const baseMarkdownComponents = {
   h1: H1Renderer,
   h2: H2Renderer,
   h3: H3Renderer,
@@ -232,13 +232,10 @@ const staticMarkdownComponents = {
 
 // Factory function to create components with dynamic props
 const createMarkdownComponents = (locale?: LocalesValues) => ({
-  ...staticMarkdownComponents,
+  ...baseMarkdownComponents,
   code: CodeRenderer,
   a: createLinkRenderer(locale),
 });
-
-// Export static renderers for backward compatibility
-export const baseMarkdownComponents = staticMarkdownComponents;
 
 type MarkdownRendererProps = {
   children: string | ParsedMarkdown;

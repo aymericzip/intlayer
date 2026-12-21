@@ -161,7 +161,7 @@ const getFirstAvailableLocale = (
  *
  * Detects the user's preferred locale by checking multiple sources in order:
  * 1. Query string parameter
- * 2. Storage (cookies, localStorage, sessionStorage) - uses getLocaleFromStorage
+ * 2. Storage (cookies, localStorage, sessionStorage) - uses getLocaleFromStorageClient
  * 3. Navigator languages - uses localeDetector
  * 4. HTML lang attribute - uses localeDetector
  *

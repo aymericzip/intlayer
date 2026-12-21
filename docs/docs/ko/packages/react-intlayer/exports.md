@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-01-21
+updatedAt: 2026-12-21
 priority: 5
 title: react-intlayer 패키지 문서
 description: React 애플리케이션을 위한 Intlayer의 React 전용 구현으로, 훅과 프로바이더를 제공합니다.
@@ -15,6 +15,9 @@ slugs:
   - react-intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "더 이상 사용되지 않는 export 제거"
   - version: 10.0.0
     date: 2026-06-23
     changes: "usePathname 유틸리티 추가"
@@ -70,7 +73,6 @@ import "react-intlayer";
 | `useI18n` | 키로 중첩된 콘텐츠에 접근할 수 있는 번역 함수 `t()`을 제공하는 훅. i18next/next-intl 패턴을 따름. | [useI18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/packages/react-intlayer/useI18n.md) |
 | `useIntl` | 로케일에 바인딩된 `Intl` 객체를 제공하는 훅. 현재 로케일을 자동으로 주입하고 최적화된 캐싱을 사용함. | - |
 | `useLocaleStorage` | 로컬 스토리지 또는 쿠키에 로케일을 저장해 지속성을 제공하는 훅입니다. getter 및 setter 함수를 반환합니다. | - |
-| `useLocaleCookie` | 더 이상 사용되지 않습니다. 대신 `useLocaleStorage`를 사용하세요. 쿠키에 로케일 지속성을 관리하는 훅입니다. | - |
 | `useLoadDynamic` | React Suspense를 사용하여 동적 딕셔너리를 로드하는 훅. 키와 Promise를 받아 결과를 캐시합니다. | - |
 | `useIntlayerContext` | 현재 Intlayer 클라이언트 컨텍스트 값(locale, setLocale 등)을 제공하는 훅. | - |
 | `useHTMLContext` | HTMLProvider 컨텍스트에서 HTML 컴포넌트 오버라이드를 접근하기 위한 훅. | - |
@@ -91,9 +93,7 @@ import "react-intlayer";
 | `getDictionary`      | 사전 객체를 처리하고 지정된 로케일에 대한 콘텐츠를 반환합니다. `t()` 번역, 열거형, 마크다운, HTML 등을 처리합니다.      | -                                                                                               |
 | `getIntlayer`        | 생성된 선언에서 키로 사전을 검색하고 지정된 로케일에 대한 콘텐츠를 반환합니다. `getDictionary`의 최적화된 버전입니다.   | -                                                                                               |
 | `setLocaleInStorage` | 구성에 따라 스토리지(로컬 스토리지 또는 쿠키)에 로케일을 설정합니다.                                                    | -                                                                                               |
-| `setLocaleCookie`    | 더 이상 사용되지 않음. 대신 `setLocaleInStorage`을 사용하세요. 쿠키에 로케일을 설정합니다.                              | -                                                                                               |
 | `localeInStorage`    | 저장소(local storage 또는 cookie)에서 locale을 가져옵니다.                                                              | -                                                                                               |
-| `localeCookie`       | 더 이상 사용되지 않음. 대신 `localeInStorage`을 사용하세요. 쿠키에서 locale을 가져옵니다.                               | -                                                                                               |
 
 ### 컴포넌트
 

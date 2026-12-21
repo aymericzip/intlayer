@@ -53,6 +53,15 @@ describe('redirects middleware', () => {
     );
   });
 
+  it('redirects the intlayer function docs removed in v10', () => {
+    expect(
+      getRedirectLocation('/fr/doc/packages/intlayer/getIntlayerAsync')
+    ).toBe('/fr/doc/packages/intlayer/getIntlayer');
+    expect(getRedirectLocation('/doc/packages/intlayer/getConfiguration')).toBe(
+      '/doc/concept/configuration'
+    );
+  });
+
   it('matches paths carrying a query string or trailing slash', () => {
     expect(getRedirectLocation('/blog/i18n-meaning?utm_source=x')).toBe(
       '/blog/what-is-internationalization?utm_source=x'

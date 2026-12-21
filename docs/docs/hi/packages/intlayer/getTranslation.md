@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2025-06-29
+updatedAt: 2026-12-21
 priority: 5
 title: getTranslation फ़ंक्शन दस्तावेज़ीकरण | intlayer
 description: "getTranslation (उपनाम t) से अनुवाद मैप में से किसी लोकेल का कंटेंट चुनें, न मिलने पर डिफ़ॉल्ट लोकेल पर लौटें।"
@@ -20,17 +20,20 @@ slugs:
   - intlayer
   - getTranslation
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "deprecated exports हटाए गए"
   - version: 5.5.10
     date: 2025-06-29
     changes: "प्रारंभिक इतिहास"
 author: aymericzip
 ---
 
-# दस्तावेज़ीकरण: `intlayer` में `getTranslationContent` फ़ंक्शन
+# दस्तावेज़ीकरण: `intlayer` में `getTranslation` फ़ंक्शन
 
 ## विवरण
 
-`getTranslationContent` फ़ंक्शन एक सेट से एक विशिष्ट लोकल के अनुरूप सामग्री प्राप्त करता है जिसे अनुकूलित भाषा सामग्री कहा जाता है। यदि निर्दिष्ट लोकल नहीं मिलता है, तो यह परियोजना में कॉन्फ़िगर किए गए डिफ़ॉल्ट लोकल की सामग्री लौटाता है।
+`getTranslation` फ़ंक्शन एक सेट से एक विशिष्ट लोकल के अनुरूप सामग्री प्राप्त करता है जिसे अनुकूलित भाषा सामग्री कहा जाता है। यदि निर्दिष्ट लोकल नहीं मिलता है, तो यह परियोजना में कॉन्फ़िगर किए गए डिफ़ॉल्ट लोकल की सामग्री लौटाता है।
 
 अनुवाद घोषित करने के तरीके के बारे में अधिक विवरण के लिए, [अनुवाद दस्तावेज़](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/dictionary/translation.md) देखें।
 
@@ -57,9 +60,9 @@ author: aymericzip
 ### बुनियादी उपयोग
 
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
-import { getTranslationContent, Locales } from "intlayer";
+import { getTranslation, Locales } from "intlayer";
 
-const content = getTranslationContent(
+const content = getTranslation(
   {
     en: "Hello",
     fr: "Bonjour",
@@ -73,9 +76,9 @@ console.log(content); // आउटपुट: "Bonjour"
 ### गायब लोकल:
 
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
-import { getTranslationContent, Locales } from "intlayer";
+import { getTranslation, Locales } from "intlayer";
 
-const content = getTranslationContent(
+const content = getTranslation(
   {
     en: "Hello",
     fr: "Bonjour",
@@ -89,9 +92,9 @@ console.log(content); // आउटपुट: "Hello" (डिफ़ॉल्ट �
 ### कस्टम कंटेंट प्रकारों का उपयोग:
 
 ```typescript codeFormat={["typescript", "esm", "commonjs"]}
-import { getTranslationContent, Locales } from "intlayer";
+import { getTranslation, Locales } from "intlayer";
 
-const customContent = getTranslationContent<Record<string, string>>(
+const customContent = getTranslation<Record<string, string>>(
   {
     en: { greeting: "Hello" },
     fr: { greeting: "Bonjour" },

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-21
 priority: 3
 title: "i18n в Create React App: полное руководство по переводу"
 description: "Настройка Intlayer в проекте Create React App: типизированный контент рядом с компонентами, переключатель языка и переводы, загружаемые по локали."
@@ -361,7 +361,7 @@ const LocaleSwitcher = () => {
 - https://example.com/fr/about
 ```
 
-> По умолчанию маршруты не имеют префикса для локали по умолчанию. Если вы хотите добавить префикс для локали по умолчанию, вы можете установить опцию `middleware.prefixDefault` в значение `true` в вашей конфигурации. Подробнее см. в [документации по конфигурации](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/configuration.md).
+> По умолчанию маршруты не имеют префикса для локали по умолчанию. Если вы хотите добавить префикс для локали по умолчанию, вы можете установить опцию `routing.mode` в значение `'prefix-all'` в вашей конфигурации. Подробнее см. в [документации по конфигурации](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/configuration.md).
 
 - [документации по конфигурации](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/configuration.md)
 
@@ -369,7 +369,13 @@ const LocaleSwitcher = () => {
 
 ```tsx fileName="src/components/LocaleRouter.tsx" codeFormat={["typescript", "esm"]}
 // Importing necessary dependencies and functions
-import { type Locales, configuration, getPathWithoutLocale } from "intlayer"; // Утилиты и типы из 'intlayer'
+import {
+  type Locales,
+  defaultLocale,
+  getPathWithoutLocale,
+  locales,
+} from "intlayer"; // Утилиты и типы из 'intlayer'
+import { routing } from "@intlayer/config/built";
 // Утилиты и типы из 'intlayer'
 import type { FC, PropsWithChildren } from "react"; // Типы React для функциональных компонентов и пропсов
 import { IntlayerProvider } from "react-intlayer"; // Провайдер для контекста интернационализации
@@ -381,9 +387,8 @@ import {
   useLocation,
 } from "react-router-dom"; // Компоненты роутера для управления навигацией
 
-// Деструктуризация конфигурации из Intlayer
-const { internationalization, middleware } = configuration;
-const { locales, defaultLocale } = internationalization;
+// Префикс для локали по умолчанию добавляется только в режиме маршрутизации `prefix-all`
+const prefixDefault = routing.mode === "prefix-all";
 
 /**
  * Компонент, который обрабатывает локализацию и оборачивает дочерние элементы в соответствующий контекст локали.
@@ -404,9 +409,9 @@ const AppLocalized: FC<PropsWithChildren<{ locale: Locales }>> = ({
   );
 
   /**
-   * Если middleware.prefixDefault равно true, локаль по умолчанию всегда должна иметь префикс.
+   * Если prefixDefault равно true, локаль по умолчанию всегда должна иметь префикс.
    */
-  if (middleware.prefixDefault) {
+  if (prefixDefault) {
     // Проверить локаль
     if (!locale || !locales.includes(locale)) {
       // Перенаправить на локаль по умолчанию с обновлённым путём
@@ -424,7 +429,7 @@ const AppLocalized: FC<PropsWithChildren<{ locale: Locales }>> = ({
     );
   } else {
     /**
-     * Когда middleware.prefixDefault равно false, локаль по умолчанию не имеет префикса.
+     * Когда prefixDefault равно false, локаль по умолчанию не имеет префикса.
      * Убедитесь, что текущая локаль действительна и не является локалью по умолчанию.
      */
     if (
@@ -454,9 +459,7 @@ export const LocaleRouter: FC<PropsWithChildren> = ({ children }) => (
   <BrowserRouter>
     <Routes>
       {locales
-        .filter(
-          (locale) => middleware.prefixDefault || locale !== defaultLocale
-        )
+        .filter((locale) => prefixDefault || locale !== defaultLocale)
         .map((locale) => (
           <Route
             // Шаблон маршрута для захвата локали (например, /en/, /fr/) и всех последующих путей
@@ -468,7 +471,7 @@ export const LocaleRouter: FC<PropsWithChildren> = ({ children }) => (
 
       {
         // Если префикс для локали по умолчанию отключен, рендерить дочерние элементы напрямую по корневому пути
-        !middleware.prefixDefault && (
+        !prefixDefault && (
           <Route
             path="*"
             element={

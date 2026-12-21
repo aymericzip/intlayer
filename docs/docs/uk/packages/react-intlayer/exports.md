@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-01-21
+updatedAt: 2026-12-21
 priority: 5
 title: Документація пакета react-intlayer
 description: Реалізація Intlayer для React, що надає хуки та провайдери для React-додатків.
@@ -15,6 +15,9 @@ slugs:
   - react-intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Видалено застарілі експорти"
   - version: 10.0.0
     date: 2026-06-23
     changes: "Додано утиліту usePathname"
@@ -73,7 +76,6 @@ import "react-intlayer";
 | `useI18n`              | Хук, що надає функцію перекладу `t()` для доступу до вкладених даних за ключем. Наслідує патерн i18next/next-intl.                   | [useI18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/react-intlayer/useI18n.md)             |
 | `useIntl`              | Хук, який надає об'єкт `Intl`, прив'язаний до локалі. Автоматично підставляє поточну локаль і використовує оптимізоване кешування.   | -                                                                                                                       |
 | `useLocaleStorage`     | Хук, який забезпечує збереження локалі у local storage або cookies. Повертає функції отримання та встановлення.                      | -                                                                                                                       |
-| `useLocaleCookie`      | Застарілий. Використовуйте натомість `useLocaleStorage`. Хук, який керує збереженням локалі в cookies.                               | -                                                                                                                       |
 | `useLoadDynamic`       | Хук для завантаження динамічних словників за допомогою React Suspense. Приймає ключ і проміс, кешує результати.                      | -                                                                                                                       |
 | `useIntlayerContext`   | Хук, який надає поточні значення контексту клієнта Intlayer (locale, setLocale тощо).                                                | -                                                                                                                       |
 | `useHTMLContext`       | Хук для доступу до перевизначень HTML-компонентів із контексту HTMLProvider.                                                         | -                                                                                                                       |
@@ -94,9 +96,7 @@ import "react-intlayer";
 | `getDictionary`      | Обробляє об'єкти словника та повертає вміст для вказаної локалі. Обробляє переклади `t()`, переліки, Markdown, HTML тощо.                    | -                                                                                                   |
 | `getIntlayer`        | Отримує словник за його ключем із згенерованої декларації та повертає його вміст для вказаної локалі. Оптимізована версія `getDictionary`.   | -                                                                                                   |
 | `setLocaleInStorage` | Встановлює локаль у сховищі (local storage або cookie залежно від конфігурації).                                                             | -                                                                                                   |
-| `setLocaleCookie`    | Застаріло. Використовуйте `setLocaleInStorage` натомість. Встановлює локаль у cookie.                                                        | -                                                                                                   |
 | `localeInStorage`    | Отримує локаль зі сховища (localStorage або cookie).                                                                                         | -                                                                                                   |
-| `localeCookie`       | Застаріле. Використовуйте `localeInStorage` натомість. Отримує локаль з cookie.                                                              | -                                                                                                   |
 
 ### Компоненти
 

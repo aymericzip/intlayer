@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-20
+updatedAt: 2026-12-21
 priority: 3
 title: "Create React App i18n: vollständiger Übersetzungsleitfaden"
 description: "Intlayer in einem Create-React-App-Projekt einrichten: typisierte Inhalte neben Komponenten, Sprachumschalter und Übersetzungen pro Locale geladen."
@@ -354,14 +354,20 @@ Beispiel:
 - https://example.com/fr/about
 ```
 
-> Standardmäßig werden die Routen nicht für die Standardsprache vorangestellt. Wenn Sie die Standardsprache voranstellen möchten, können Sie die Option `middleware.prefixDefault` in Ihrer Konfiguration auf `true` setzen. Weitere Informationen finden Sie in der [Konfigurationsdokumentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/configuration.md).
+> Standardmäßig werden die Routen nicht für die Standardsprache vorangestellt. Wenn Sie die Standardsprache voranstellen möchten, können Sie die Option `routing.mode` in Ihrer Konfiguration auf `'prefix-all'` setzen. Weitere Informationen finden Sie in der [Konfigurationsdokumentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/configuration.md).
 
 - [Konfigurationsdokumentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/configuration.md)
 
 Um lokalisierte Routen zu Ihrer Anwendung hinzuzufügen, können Sie eine `LocaleRouter`-Komponente erstellen, die die Routen Ihrer Anwendung umschließt und lokalisierungsbasierte Routen verwaltet. Hier ist ein Beispiel mit [React Router](https://reactrouter.com/home):
 
 ```tsx fileName="src/components/LocaleRouter.tsx" codeFormat={["typescript", "esm"]}
-import { Locales, configuration, getPathWithoutLocale } from "intlayer";
+import {
+  Locales,
+  defaultLocale,
+  getPathWithoutLocale,
+  locales,
+} from "intlayer";
+import { routing } from "@intlayer/config/built";
 import type { FC, PropsWithChildren } from "react";
 import { IntlayerProvider } from "react-intlayer";
 import {
@@ -372,9 +378,8 @@ import {
   useLocation,
 } from "react-router-dom";
 
-// Destrukturierung der Konfiguration aus Intlayer
-const { internationalization, middleware } = configuration;
-const { locales, defaultLocale } = internationalization;
+// Die Standard-Locale erhält nur im Routing-Modus `prefix-all` ein Präfix
+const prefixDefault = routing.mode === "prefix-all";
 
 /**
  * Eine Komponente, die die Lokalisierung verwaltet und Kinder mit dem entsprechenden Lokalisierungskontext umschließt.
@@ -395,9 +400,9 @@ const AppLocalized: FC<PropsWithChildren<{ locale: Locales }>> = ({
   );
 
   /**
-   * Wenn middleware.prefixDefault wahr ist, sollte die Standardsprache immer vorangestellt werden.
+   * Wenn prefixDefault wahr ist, sollte die Standardsprache immer vorangestellt werden.
    */
-  if (middleware.prefixDefault) {
+  if (prefixDefault) {
     // Validieren der Lokalisierung
     if (!locale || !locales.includes(locale)) {
       // Umleiten zur Standardsprache mit dem aktualisierten Pfad
@@ -415,7 +420,7 @@ const AppLocalized: FC<PropsWithChildren<{ locale: Locales }>> = ({
     );
   } else {
     /**
-     * Wenn middleware.prefixDefault falsch ist, wird die Standardsprache nicht vorangestellt.
+     * Wenn prefixDefault falsch ist, wird die Standardsprache nicht vorangestellt.
      * Sicherstellen, dass die aktuelle Lokalisierung gültig ist und nicht der Standardsprache entspricht.
      */
     if (
@@ -445,9 +450,7 @@ export const LocaleRouter: FC<PropsWithChildren> = ({ children }) => (
   <BrowserRouter>
     <Routes>
       {locales
-        .filter(
-          (locale) => middleware.prefixDefault || locale !== defaultLocale
-        )
+        .filter((locale) => prefixDefault || locale !== defaultLocale)
         .map((locale) => (
           <Route
             // Routenmuster zum Erfassen der Lokalisierung (z. B. /en/, /fr/) und zum Abgleichen aller nachfolgenden Pfade
@@ -459,7 +462,7 @@ export const LocaleRouter: FC<PropsWithChildren> = ({ children }) => (
 
       {
         // Wenn das Voranstellen der Standardsprache deaktiviert ist, rendern Sie die Kinder direkt am Stammverzeichnis
-        !middleware.prefixDefault && (
+        !prefixDefault && (
           <Route
             path="*"
             element={

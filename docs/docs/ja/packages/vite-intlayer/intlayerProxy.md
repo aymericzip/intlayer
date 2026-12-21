@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-06-25
+updatedAt: 2026-12-21
 priority: 5
 title: intlayerProxy Viteプラグインドキュメント | vite-intlayer
 description: Viteの開発/プレビューサーバーおよび本番SSR用の言語ルーティングミドルウェア。言語検出、URLリダイレクト、および内部書き換えを処理します。
@@ -20,6 +20,9 @@ slugs:
   - vite-intlayer
   - intlayerProxy
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "非推奨のエクスポートを削除"
   - version: 9.0.0
     date: 2026-06-25
     changes: "configOptionsを単一のoptionsオブジェクトにマージ。proxyをintlayer()にバンドル"
@@ -166,7 +169,6 @@ Nitroハンドラーは、h3 v2のWeb Fetch APIイベントモデルを使用し
 
 ## 非推奨のエイリアス
 
-| 非推奨のシグネチャ         | 代替品          |
-| -------------------------- | --------------- |
-| `intlayerMiddleware`       | `intlayerProxy` |
-| `intLayerMiddlewarePlugin` | `intlayerProxy` |
+| 非推奨のシグネチャ   | 代替品          |
+| -------------------- | --------------- |
+| `intlayerMiddleware` | `intlayerProxy` |

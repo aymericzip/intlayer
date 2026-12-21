@@ -24,7 +24,10 @@ import { getServerContext } from './serverContext';
 // `useLoadDynamic` wraps `react.use`, which may be called in loops /
 // conditionally — aliased to a non-hook name so a collection can load several
 // chunks at once.
-import { useLoadDynamic as loadDynamicChunk } from './useLoadDynamic';
+import {
+  useLoadDynamic as loadDynamicChunk,
+  startDynamic,
+} from './useLoadDynamic';
 
 /**
  * Server-side hook that lazily loads a dictionary and returns its content.
@@ -72,6 +75,7 @@ export const useDictionaryDynamic = <
     key: dictionaryKey,
     locale,
     selector,
+    startChunk: startDynamic,
     loadChunk: (cacheKey, promise) => loadDynamicChunk(cacheKey, promise),
     transform: (dictionary, argument) => getDictionary(dictionary, argument),
   });

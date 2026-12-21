@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-01-21
+updatedAt: 2026-12-21
 priority: 5
 title: Documentazione del pacchetto react-intlayer
 description: Implementazione specifica per React di Intlayer, che fornisce hook e provider per applicazioni React.
@@ -15,6 +15,9 @@ slugs:
   - react-intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Rimozione degli export deprecati"
   - version: 10.0.0
     date: 2026-06-23
     changes: "Aggiunta l'utilità usePathname"
@@ -73,7 +76,6 @@ import "react-intlayer";
 | `useI18n`              | Hook che fornisce una funzione di traduzione `t()` per accedere a contenuti nidificati tramite chiave. Imita il pattern di i18next/next-intl.                 | [useI18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/packages/react-intlayer/useI18n.md)             |
 | `useIntl`              | Hook che fornisce un oggetto `Intl` legato alla locale. Inietta automaticamente la locale corrente e utilizza caching ottimizzato.                            | -                                                                                                                       |
 | `useLocaleStorage`     | Hook che fornisce la persistenza della locale nel local storage o nei cookie. Restituisce funzioni getter e setter.                                           | -                                                                                                                       |
-| `useLocaleCookie`      | Deprecato. Usa `useLocaleStorage` invece. Hook che gestisce la persistenza della locale nei cookie.                                                           | -                                                                                                                       |
 | `useLoadDynamic`       | Hook per caricare dizionari dinamici usando React Suspense. Accetta una chiave e una promise, memorizza i risultati nella cache.                              | -                                                                                                                       |
 | `useIntlayerContext`   | Hook che fornisce i valori del contesto client Intlayer correnti (locale, setLocale, ecc.).                                                                   | -                                                                                                                       |
 | `useHTMLContext`       | Hook per accedere agli override dei componenti HTML dal contesto HTMLProvider.                                                                                | -                                                                                                                       |
@@ -93,9 +95,7 @@ import "react-intlayer";
 | `renderMarkdown` | Utility standalone per il rendering di Markdown all'esterno dei componenti. | -
 | `getIntlayer` | Recupera un dizionario tramite la sua chiave dalla dichiarazione generata e restituisce il suo contenuto per la locale specificata. Versione ottimizzata di `getDictionary`. | - |
 | `setLocaleInStorage` | Imposta la locale nello storage (local storage o cookie in base alla configurazione). | - |
-| `setLocaleCookie` | Deprecato. Usa `setLocaleInStorage` al suo posto. Imposta la locale in un cookie. | - |
 | `localeInStorage` | Recupera la locale dallo storage (local storage o cookie). | - |
-| `localeCookie` | Deprecato. Usa `localeInStorage` invece. Recupera la locale dal cookie. | - |
 
 ### Componenti
 

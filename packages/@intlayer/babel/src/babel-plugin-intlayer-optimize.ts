@@ -36,7 +36,7 @@ const PACKAGE_LIST = [
   'remix-intlayer',
 ];
 
-const CALLER_LIST = ['useIntlayer', 'getIntlayer', 'getIntlayerAsync'] as const;
+const CALLER_LIST = ['useIntlayer', 'getIntlayer'] as const;
 
 /** Membership sets for the tables above — hit once per import and per call. */
 const NATIVE_PACKAGE_SET: ReadonlySet<string> = new Set(PACKAGE_LIST);
@@ -71,9 +71,6 @@ const ASYNC_READ_HELPER = 'getDictionaryAsync';
 
 const STATIC_IMPORT_FUNCTION = {
   getIntlayer: 'getDictionary',
-  // `getDictionaryAsync` takes a loader map or the bundled dictionary, so its
-  // helper is the same on both sides of the static/dynamic split.
-  getIntlayerAsync: 'getDictionaryAsync',
   useIntlayer: 'useDictionary',
 } as const;
 
@@ -424,9 +421,8 @@ const buildDictionaryImportDeclarations = (
 /**
  * Babel plugin that transforms Intlayer function calls and auto-imports dictionaries.
  *
- * This plugin transforms calls to `useIntlayer()`, `getIntlayer()` and
- * `getIntlayerAsync()` from various Intlayer packages into optimized dictionary
- * access patterns, automatically importing the required dictionary files based
+ * This plugin transforms calls to `useIntlayer()` and `getIntlayer()` from
+ * various Intlayer packages into optimized dictionary access patterns, automatically importing the required dictionary files based
  * on the configured import mode.
  *
  * ## Supported Input Patterns
@@ -438,16 +434,16 @@ const buildDictionaryImportDeclarations = (
  * import { useIntlayer } from 'react-intlayer';
  * import { useIntlayer } from 'next-intlayer';
  *
- * // getIntlayer / getIntlayerAsync
- * import { getIntlayer, getIntlayerAsync } from 'intlayer';
+ * // getIntlayer
+ * import { getIntlayer } from 'intlayer';
  *
  * // Usage
  * const content = useIntlayer('app');
  * const content = getIntlayer('app');
- * const content = await getIntlayerAsync('app', locale);
+ * const content = await getIntlayer('app', locale);
  * ```
  *
- * `getIntlayerAsync` always resolves to `getDictionaryAsync`, keeping the key
+ * An awaited `getIntlayer` resolves to `getDictionaryAsync`, keeping the key
  * as second argument. Its first argument follows the dictionary's import mode:
  * the per-locale loader in dynamic / fetch mode, the bundled dictionary in
  * static mode — which has no per-locale chunks, and resolves without loading.
@@ -455,17 +451,17 @@ const buildDictionaryImportDeclarations = (
  * **Output (dynamic mode):**
  * ```ts
  * import _dicHash_dyn from '../../.intlayer/dynamic_dictionaries/app.mjs';
- * import { getDictionaryAsync as getIntlayerAsync } from 'intlayer';
+ * import { getDictionaryAsync as _getDictionaryAsync } from 'intlayer';
  *
- * const content = await getIntlayerAsync(_dicHash_dyn, 'app', locale);
+ * const content = await _getDictionaryAsync(_dicHash_dyn, 'app', locale);
  * ```
  *
  * **Output (static mode):**
  * ```ts
  * import _dicHash from '../../.intlayer/dictionaries/app.json' with { type: 'json' };
- * import { getDictionaryAsync as getIntlayerAsync } from 'intlayer';
+ * import { getDictionaryAsync as _getDictionaryAsync } from 'intlayer';
  *
- * const content = await getIntlayerAsync(_dicHash, 'app', locale);
+ * const content = await _getDictionaryAsync(_dicHash, 'app', locale);
  * ```
  *
  * ## Transformation Modes
@@ -675,8 +671,8 @@ const optimizeBabelPlugin = (babel: {
           const nativeCallNodes: BabelTypes.CallExpression[] = [];
           /**
            * `getIntlayer` calls consumed as a promise (`await getIntlayer(…)`):
-           * they load one locale chunk through `getDictionaryAsync`, like
-           * `getIntlayerAsync`, instead of reading the bundled dictionary.
+           * they load one locale chunk through `getDictionaryAsync` instead of
+           * reading the bundled dictionary.
            */
           const promiseConsumedCallNodes = new Set<BabelTypes.CallExpression>();
           const compatCallNodes: BabelTypes.CallExpression[] = [];
@@ -938,14 +934,10 @@ const optimizeBabelPlugin = (babel: {
             const callerPackage = callerPackageMap.get(callee.name);
             const importMode = state.opts.importMode;
             const isUseIntlayer = originalImportedName === 'useIntlayer';
-            const isGetIntlayerAsync =
-              originalImportedName === 'getIntlayerAsync';
-            const isPromiseConsumedGetIntlayer =
+            // An awaited `getIntlayer` loads the requested locale's chunk alone.
+            const isAsyncRead =
               callerPackage !== undefined &&
               promiseConsumedCallNodes.has(callNode);
-            // Both load the requested locale's chunk alone.
-            const isAsyncRead =
-              isGetIntlayerAsync || isPromiseConsumedGetIntlayer;
             const dictionaryOverrideMode = state.opts.dictionaryModeMap?.[key];
             const helperPlan =
               callerPackage === undefined
@@ -974,7 +966,7 @@ const optimizeBabelPlugin = (babel: {
 
             const ident = imports.identFor(key, perCallMode);
 
-            if (isPromiseConsumedGetIntlayer) {
+            if (isAsyncRead) {
               // `await getIntlayer('key')` → `await _getDictionaryAsync(…)`:
               // the `getIntlayer` specifier keeps serving the sync calls.
               callNode.callee = t.identifier(

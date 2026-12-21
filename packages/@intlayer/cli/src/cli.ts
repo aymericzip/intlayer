@@ -1,7 +1,7 @@
 import { dirname as pathDirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { AIOptions as BaseAIOptions } from '@intlayer/ai';
-import { logger, setPrefix } from '@intlayer/config/logger';
+import { setPrefix } from '@intlayer/config/logger';
 import {
   type GetConfigurationOptions,
   getConfiguration,
@@ -810,11 +810,6 @@ export const createProgram = (): Command => {
         'List of dictionary IDs to pull (alias for --dictionaries)',
       ],
       ['--new-dictionaries-path [path]', 'Path to save the new dictionaries'],
-      // Backward-compatibility for older tests/flags (camelCase)
-      [
-        '--newDictionariesPath [path]',
-        '[alias] Path to save the new dictionaries',
-      ],
     ],
   };
 
@@ -879,15 +874,6 @@ export const createProgram = (): Command => {
       [
         '-k, --keep-locale-dictionary',
         'Keep the local dictionaries after pushing',
-      ],
-      // Backward-compatibility for older tests/flags (camelCase)
-      [
-        '--deleteLocaleDictionary',
-        '[alias] Delete local files for successfully pushed remote dictionaries',
-      ],
-      [
-        '--keepLocaleDictionary',
-        '[alias] Keep the local dictionaries after pushing',
       ],
       [
         '--build [build]',
@@ -1561,23 +1547,6 @@ export const createProgram = (): Command => {
     const { runCI } = await import('./ci');
     process.exit(await runCI(process.argv.slice(2)));
   });
-
-  /**
-   * @deprecated `intlayer ci <command...>` is replaced by `intlayer <command> --ci`.
-   * Kept hidden so workflows scaffolded by older versions keep working.
-   */
-  program
-    .command('ci', { hidden: true })
-    .argument('<command...>', 'The intlayer command to execute')
-    .allowUnknownOption() // Forward flags like --verbose to the subcommand
-    .action(async (args: string[]) => {
-      logger(
-        '`intlayer ci <command>` is deprecated, use `intlayer <command> --ci` instead.',
-        { level: 'warn' }
-      );
-      const { runCI } = await import('./ci');
-      process.exit(await runCI(args));
-    });
 
   // Hand the arguments after a subcommand name to that subcommand in order, so
   // `init` can let its subcommands own the options it declares too (see

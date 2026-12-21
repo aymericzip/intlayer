@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-06-25
+updatedAt: 2026-12-21
 priority: 5
 title: Документація плагина Vite intlayerProxy | vite-intlayer
 description: Middleware локалізації роутингу для серверів dev/preview у Vite та серверного рендерингу (SSR) у продакшені. Обробляє визначення мови, перенаправлення URL та внутрішні перезаписи шляхів.
@@ -20,6 +20,9 @@ slugs:
   - vite-intlayer
   - intlayerProxy
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Видалено застарілі експорти"
   - version: 9.0.0
     date: 2026-06-25
     changes: "Параметр configOptions об'єднано в один об'єкт налаштувань; проксі вбудовано в intlayer()"
@@ -166,7 +169,6 @@ export default fromNodeMiddleware(
 
 ## Застарілі аліаси
 
-| Застарілий експорт         | Заміна          |
-| -------------------------- | --------------- |
-| `intlayerMiddleware`       | `intlayerProxy` |
-| `intLayerMiddlewarePlugin` | `intlayerProxy` |
+| Застарілий експорт   | Заміна          |
+| -------------------- | --------------- |
+| `intlayerMiddleware` | `intlayerProxy` |

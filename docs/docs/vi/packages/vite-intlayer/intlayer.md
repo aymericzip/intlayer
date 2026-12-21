@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-19
+updatedAt: 2026-12-21
 priority: 5
 title: Tài liệu Plugin intlayer cho Vite | vite-intlayer
 description: Xem cách sử dụng plugin intlayer cho package vite-intlayer
@@ -18,6 +18,9 @@ slugs:
   - vite-intlayer
   - intlayer
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Xóa các export đã lỗi thời"
   - version: 10.0.0
     date: 2026-12-19
     changes: "Compiler không còn cần `compiler.output`"
@@ -164,10 +167,3 @@ Trong quá trình build production, plugin thêm:
 - **intlayerMinify** – nén dictionary JSON và tùy chọn mangle tên các field.
 
 Những tính năng này không hoạt động trong chế độ development.
-
-## Các alias không được dùng nữa
-
-| Export không được dùng nữa | Thay thế   |
-| -------------------------- | ---------- |
-| `intlayerPlugin`           | `intlayer` |
-| `intLayerPlugin`           | `intlayer` |

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-12
+updatedAt: 2026-12-21
 priority: 5
 title: Документация пакета intlayer
 description: Ядро Intlayer, предоставляющее базовые функции и типы для интернационализации.
@@ -15,6 +15,9 @@ slugs:
   - intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Удалены устаревшие экспорты"
   - version: 9.11.0
     date: 2026-12-12
     changes: "Использовать `await getIntlayer` вместо устаревшего `getIntlayerAsync`"
@@ -62,13 +65,11 @@ bun add intlayer
 import "intlayer";
 ```
 
-| Переменная         | Тип                    | Описание                                                                                          | Связанный документ                                                                                                      |
-| ------------------ | ---------------------- | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `configuration`    | `IntlayerConfig`       | Объект конфигурации Intlayer.                                                                     | [getConfiguration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/intlayer/getConfiguration.md) |
-| `getConfiguration` | `() => IntlayerConfig` | Возвращает объект конфигурации Intlayer. (**Устарело**: используйте `configuration` вместо этого) | [getConfiguration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/intlayer/getConfiguration.md) |
-| `locales`          | `Locales[]`            | Список всех поддерживаемых локалей.                                                               | -                                                                                                                       |
-| `requiredLocales`  | `Locales[]`            | Список всех обязательных локалей.                                                                 | -                                                                                                                       |
-| `defaultLocale`    | `Locales`              | Локаль по умолчанию.                                                                              | -                                                                                                                       |
+| Переменная        | Тип         | Описание                            | Связанный документ |
+| ----------------- | ----------- | ----------------------------------- | ------------------ |
+| `locales`         | `Locales[]` | Список всех поддерживаемых локалей. | -                  |
+| `requiredLocales` | `Locales[]` | Список всех обязательных локалей.   | -                  |
+| `defaultLocale`   | `Locales`   | Локаль по умолчанию.                | -                  |
 
 ### Типы
 
@@ -81,7 +82,6 @@ import "intlayer";
 | Тип                   | Описание                                                     |
 | --------------------- | ------------------------------------------------------------ |
 | `Dictionary`          | Тип словаря, используемый для определения структуры словаря. |
-| `DeclarationContent`  | (**Устарело**) Используйте `Dictionary<T>` вместо этого.     |
 | `IntlayerConfig`      | Тип, определяющий конфигурацию Intlayer.                     |
 | `ContentNode`         | Узел в содержимом словаря.                                   |
 | `Locale`              | Тип, представляющий локаль.                                  |
@@ -110,7 +110,6 @@ import "intlayer";
 | `getDictionary`          | `Function` | Обрабатывает объекты, похожие на словари (ключ, содержимое). Обрабатывает переводы `t()`, перечисления и т. д.                                         | [getDictionary](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/intlayer/getDictionary.md)           |
 | `getDictionaryAsync`     | `Function` | Загружает отдельный фрагмент локали словаря из карты загрузчиков по локалям, затем обрабатывает его.                                                   | [getDictionaryAsync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/intlayer/getDictionaryAsync.md) |
 | `getIntlayer`            | `Function` | Основан на `getDictionary`, но внедряет оптимизированную версию словаря из сгенерированного объявления. С `await` загружает только запрошенную локаль. | [getIntlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/intlayer/getIntlayer.md)               |
-| `getIntlayerAsync`       | `Function` | Устарел с v9.11: используйте `await getIntlayer`.                                                                                                      | [getIntlayerAsync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/packages/intlayer/getIntlayerAsync.md)     |
 
 ### Утилиты локализации
 
@@ -144,12 +143,12 @@ import "intlayer";
 import "intlayer";
 ```
 
-| Функция                | Тип        | Описание                                     |
-| ---------------------- | ---------- | -------------------------------------------- |
-| `getBrowserLocale`     | `Function` | Определяет предпочтительную локаль браузера. |
-| `getCookie`            | `Function` | Получает значение cookie.                    |
-| `getLocaleFromStorage` | `Function` | Получает локаль из хранилища.                |
-| `setLocaleInStorage`   | `Function` | Сохраняет локаль в хранилище.                |
+| Функция                                                     | Тип        | Описание                                     |
+| ----------------------------------------------------------- | ---------- | -------------------------------------------- |
+| `getBrowserLocale`                                          | `Function` | Определяет предпочтительную локаль браузера. |
+| `getCookie`                                                 | `Function` | Получает значение cookie.                    |
+| `getLocaleFromStorageClient` / `getLocaleFromStorageServer` | `Function` | Получает локаль из хранилища.                |
+| `setLocaleInStorageClient` / `setLocaleInStorageServer`     | `Function` | Сохраняет локаль в хранилище.                |
 
 ### Форматтеры
 

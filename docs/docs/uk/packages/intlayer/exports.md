@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-12
+updatedAt: 2026-12-21
 priority: 5
 title: Документація пакета intlayer
 description: Ядровий пакет Intlayer, що надає базові функції та типи для інтернаціоналізації.
@@ -15,6 +15,9 @@ slugs:
   - intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Видалено застарілі експорти"
   - version: 9.11.0
     date: 2026-12-12
     changes: "Використовувати `await getIntlayer` замість застарілого `getIntlayerAsync`"
@@ -62,13 +65,11 @@ bun add intlayer
 import "intlayer";
 ```
 
-| Змінна             | Тип                    | Опис                                                                                              | Пов'язаний документ                                                                                                     |
-| ------------------ | ---------------------- | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `configuration`    | `IntlayerConfig`       | Об'єкт конфігурації Intlayer.                                                                     | [getConfiguration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/intlayer/getConfiguration.md) |
-| `getConfiguration` | `() => IntlayerConfig` | Повертає об'єкт конфігурації Intlayer. (**Deprecated**: Використовуйте `configuration` натомість) | [getConfiguration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/intlayer/getConfiguration.md) |
-| `locales`          | `Locales[]`            | Список усіх підтримуваних локалей.                                                                | -                                                                                                                       |
-| `requiredLocales`  | `Locales[]`            | Список усіх обов'язкових локалей.                                                                 | -                                                                                                                       |
-| `defaultLocale`    | `Locales`              | Локаль за замовчуванням.                                                                          | -                                                                                                                       |
+| Змінна            | Тип         | Опис                               | Пов'язаний документ |
+| ----------------- | ----------- | ---------------------------------- | ------------------- |
+| `locales`         | `Locales[]` | Список усіх підтримуваних локалей. | -                   |
+| `requiredLocales` | `Locales[]` | Список усіх обов'язкових локалей.  | -                   |
+| `defaultLocale`   | `Locales`   | Локаль за замовчуванням.           | -                   |
 
 ### Типи
 
@@ -81,7 +82,6 @@ import "intlayer";
 | Тип                   | Опис                                                                 |
 | --------------------- | -------------------------------------------------------------------- |
 | `Dictionary`          | Тип словника, що використовується для визначення структури словника. |
-| `DeclarationContent`  | (**Deprecated**) Використовуйте `Dictionary<T>` натомість.           |
 | `IntlayerConfig`      | Тип, який визначає конфігурацію Intlayer.                            |
 | `ContentNode`         | Вузол у вмісті словника.                                             |
 | `Locale`              | Тип, який представляє локаль.                                        |
@@ -110,7 +110,6 @@ import "intlayer";
 | `getDictionary`          | `Function` | Обробляє об'єкти, схожі на словники (ключ, вміст). Обробляє переклади `t()`, перерахування тощо.                                                  | [getDictionary](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/intlayer/getDictionary.md)           |
 | `getDictionaryAsync`     | `Function` | Завантажує окремий фрагмент словника для локалі з карти завантажувачів для кожної локалі, а потім обробляє його.                                  | [getDictionaryAsync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/intlayer/getDictionaryAsync.md) |
 | `getIntlayer`            | `Function` | Базується на `getDictionary`, але впроваджує оптимізовану версію словника зі згенерованого оголошення. З `await` завантажує лише запитану локаль. | [getIntlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/intlayer/getIntlayer.md)               |
-| `getIntlayerAsync`       | `Function` | Застарілий з v9.11: використовуйте `await getIntlayer`.                                                                                           | [getIntlayerAsync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/packages/intlayer/getIntlayerAsync.md)     |
 
 ### Локалізаційні утиліти
 
@@ -144,12 +143,12 @@ import "intlayer";
 import "intlayer";
 ```
 
-| Функція                | Тип        | Опис                                 |
-| ---------------------- | ---------- | ------------------------------------ |
-| `getBrowserLocale`     | `Function` | Визначає переважний locale браузера. |
-| `getCookie`            | `Function` | Отримує значення cookie.             |
-| `getLocaleFromStorage` | `Function` | Отримує locale зі сховища.           |
-| `setLocaleInStorage`   | `Function` | Зберігає locale в сховище.           |
+| Функція                                                     | Тип        | Опис                                 |
+| ----------------------------------------------------------- | ---------- | ------------------------------------ |
+| `getBrowserLocale`                                          | `Function` | Визначає переважний locale браузера. |
+| `getCookie`                                                 | `Function` | Отримує значення cookie.             |
+| `getLocaleFromStorageClient` / `getLocaleFromStorageServer` | `Function` | Отримує locale зі сховища.           |
+| `setLocaleInStorageClient` / `setLocaleInStorageServer`     | `Function` | Зберігає locale в сховище.           |
 
 ### Форматери
 

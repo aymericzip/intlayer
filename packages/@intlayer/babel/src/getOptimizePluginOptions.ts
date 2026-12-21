@@ -70,7 +70,7 @@ export const getOptimizePluginOptions = (
     dynamicDictionariesDir,
     fetchDictionariesDir,
   } = config.system;
-  const importMode = config.build.importMode ?? config.dictionary?.importMode;
+  const importMode = config.dictionary?.importMode;
   const optimize = config.build.optimize;
 
   const dictionariesEntryPath = join(mainDir, 'dictionaries.mjs');

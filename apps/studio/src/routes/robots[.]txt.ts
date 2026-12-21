@@ -18,7 +18,7 @@ import {
   App_Init_Path,
   App_NotFound_Path,
   App_Onboarding_Path,
-  App_Origin,
+  Studio_Origin,
 } from '@intlayer/design-system/routes';
 import { buildRobotsTxt } from '@intlayer/design-system/structured-data';
 import { createFileRoute } from '@tanstack/react-router';
@@ -54,7 +54,7 @@ const PRIVATE_PATHS = [
 ];
 
 /** Absolute origin of the dashboard, without a trailing slash. */
-const SITE_URL = (import.meta.env.VITE_SITE_URL || App_Origin).replace(
+const SITE_URL = (import.meta.env.VITE_SITE_URL || Studio_Origin).replace(
   /\/$/,
   ''
 );

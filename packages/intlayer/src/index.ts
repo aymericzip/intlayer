@@ -1,9 +1,6 @@
 /* oxlint-disable typescript/no-empty-interface -- Intlayer module augmentation registries */
 
-import type {
-  CustomIntlayerConfig,
-  IntlayerConfig,
-} from '@intlayer/types/config';
+import type { CustomIntlayerConfig } from '@intlayer/types/config';
 import type { Dictionary as DictionaryCore } from '@intlayer/types/dictionary';
 import type {
   DeclaredLocales,
@@ -27,16 +24,6 @@ type Dictionary<
   SchemaKey extends SchemaKeys | undefined = undefined,
 > = DictionaryCore<T, SchemaKey, true>;
 
-/**
- * The content of a dictionary.
- *
- * @deprecated Use `Dictionary<T>` instead.
- */
-type DeclarationContent<
-  T = undefined,
-  SchemaKey extends SchemaKeys | undefined = undefined,
-> = Dictionary<T, SchemaKey>;
-
 export { ALL_LOCALES, type Locale } from '@intlayer/types/allLocales';
 export type { ContentNode } from '@intlayer/types/dictionary';
 export * as Locales from '@intlayer/types/locales';
@@ -47,18 +34,9 @@ export type {
   StrictModeLocaleMap,
 } from '@intlayer/types/module_augmentation';
 
-export type {
-  CustomIntlayerConfig as IntlayerConfig,
-  DeclarationContent,
-  Dictionary,
-};
+export type { CustomIntlayerConfig as IntlayerConfig, Dictionary };
 
-import {
-  editor,
-  internationalization,
-  log,
-  routing,
-} from '@intlayer/config/built';
+import { internationalization } from '@intlayer/config/built';
 
 /**
  * `RequiredLocales` resolves to `never` when the project declares no required
@@ -84,27 +62,6 @@ const requiredLocales =
  */
 const defaultLocale = internationalization.defaultLocale as DeclaredLocales;
 
-/**
- * @deprecated Use `defaultLocale`, `locales` or `requiredLocales` instead. Read the other sections from `@intlayer/config/built`.
- *
- * Configuration of Intlayer.
- *
- */
-const configuration: Pick<
-  IntlayerConfig,
-  'editor' | 'internationalization' | 'log' | 'routing'
-> = {
-  editor,
-  internationalization,
-  log,
-  routing,
-};
-
-/**
- * Returns the configuration of Intlayer.
- */
-const getConfiguration = () => configuration;
-
 export { file } from '@intlayer/core/file'; // Include specific export for browser because of node js function that can't be used in browser
 export {
   compact,
@@ -122,21 +79,9 @@ export {
   getDictionary,
   getDictionaryAsync,
   getEnumeration,
-  /**
-   * @deprecated Use `getEnumeration` instead.
-   */
-  getEnumeration as getEnumerationContent,
   getIntlayer,
-  /**
-   * @deprecated `getIntlayer` is awaitable: use `await getIntlayer(key, locale)`.
-   */
-  getIntlayerAsync,
   getNesting,
   getTranslation,
-  /**
-   * @deprecated Use `getTranslation` instead.
-   */
-  getTranslation as getTranslationContent,
 } from '@intlayer/core/interpreter';
 export type {
   GenerateSitemapOptions,
@@ -195,37 +140,17 @@ export {
 } from '@intlayer/core/transpiler';
 export {
   getCookie,
-  /**
-   * @deprecated Use `getLocaleFromStorageClient` or `getLocaleFromStorageServer` instead.
-   */
-  getLocaleFromStorage,
   getLocaleFromStorageClient,
   getLocaleFromStorageServer,
   LocaleStorageClient,
   LocaleStorageServer,
-  /**
-   * @deprecated Use `setLocaleInStorageClient` or `setLocaleInStorageServer` instead.
-   */
-  setLocaleInStorage,
   setLocaleInStorageClient,
   setLocaleInStorageServer,
 } from '@intlayer/core/utils';
 
 // Reexport here for CJS compatibility
 // Fix ReferenceError: Cannot access 'xxx' before initialization
-export {
-  /**
-   * @deprecated Use `defaultLocale`, `locales` or `requiredLocales` instead. Read the other sections from `@intlayer/config/built`.
-   */
-  configuration,
-  defaultLocale,
-  /**
-   * @deprecated Use `defaultLocale`, `locales` or `requiredLocales` instead. Read the other sections from `@intlayer/config/built`.
-   */
-  getConfiguration,
-  locales,
-  requiredLocales,
-};
+export { defaultLocale, locales, requiredLocales };
 
 // --- Registries to be augmented by the generator ---
 export interface __DictionaryRegistry {} // id -> interfaceof ictionary

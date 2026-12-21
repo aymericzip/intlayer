@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-21
 priority: 4
 title: クッキー / ヘッダーからロケールを取得する方法
 description: "Intlayer で Cookie やリクエストヘッダーから現在のロケールを読み取り、サーバーやミドルウェアで正しい言語を表示します。"
@@ -11,7 +11,6 @@ keywords:
   - ロケール
   - フック
   - useLocale
-  - useLocaleCookie
   - next.js
   - react-intlayer
   - vue-intlayer
@@ -57,8 +56,6 @@ const Page = async ({ params }) => {
   );
 };
 ```
-
-クッキーの値のみを解決する `useLocaleCookie` フックもあります。
 
 ## 手動でのクッキー設定
 
