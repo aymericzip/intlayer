@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-21
 priority: 8
 title: "إعدادات Intlayer (intlayer.config.ts)"
 description: تعرف على كيفية إعداد Intlayer لتطبيقك. افهم الإعدادات والخيارات المختلفة المتاحة لتخصيص Intlayer وفقًا لاحتياجاتك.
@@ -15,6 +15,9 @@ slugs:
   - concept
   - configuration
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "استبدال مجلدات `system` (`dictionariesDir` و`mainDir` و`cacheDir`…) بـ `system.dir`: كل مجلد مُولَّد مشتق منه. شغّل `npx intlayer config migrate` لتحديث ملف الإعدادات"
   - version: 10.0.0
     date: 2026-12-20
     changes: "استبدال `system.codeDir` و`system.excludedPath` بالحقلين `code` و`exclude` في قواعد المحتوى"
@@ -591,39 +594,10 @@ const config: IntlayerConfig = {
     outputFormat: ["esm", "cjs"],
 
     /**
-     * المجلد لتخزين القواميس المترجمة.
+     * مجلد جميع الملفات التي يولدها Intlayer، نسبةً إلى `baseDir`.
+     * الافتراضي: ".intlayer"
      */
-    dictionariesDir: ".intlayer/dictionary",
-
-    /**
-     * المجلد لتوسيع الوحدات (module augmentation).
-     */
-    moduleAugmentationDir: ".intlayer/types",
-
-    /**
-     * المجلد لتخزين القواميس غير المدمجة.
-     */
-    unmergedDictionariesDir: ".intlayer/unmerged_dictionary",
-
-    /**
-     * المجلد لتخزين أنواع القواميس.
-     */
-    typesDir: ".intlayer/types",
-
-    /**
-     * المجلد حيث يتم الاحتفاظ بملفات التطبيق الرئيسية.
-     */
-    mainDir: ".intlayer/main",
-
-    /**
-     * المجلد حيث يتم الاحتفاظ بملفات الإعدادات المحولة برمجياً.
-     */
-    configDir: ".intlayer/config",
-
-    /**
-     * المجلد لملفات التخزين المؤقت (cache).
-     */
-    cacheDir: ".intlayer/cache",
+    dir: ".intlayer",
   },
 
   /**
@@ -991,22 +965,11 @@ content: [
 
 المسارات التي يقرأها Intlayer ويكتب فيها. هي داخلية ونادرًا ما تتغير. لقراءة كود خارج المشروع أو لاستبعاد مجلدات، استخدم `code` و`exclude` في [قواعد المحتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md).
 
-| الحقل                     | الوصف                                                                         | النوع                    | القيمة الافتراضية                  | مثال                 | ملاحظة                                                             |
-| ------------------------- | ----------------------------------------------------------------------------- | ------------------------ | --------------------------------- | -------------------- | ----------------------------------------------------------------- |
-| `baseDir`                 | المجلد الأساسي للمشروع.                                                        | `string`                 | `process.cwd()`                   | `'/path/to/project'` | يُستخدم لحل جميع المجلدات المتعلقة بـ Intlayer.                    |
-| `dictionariesDir`         | مسار المجلد لتخزين قواميس التوطين.                                            | `string`                 | `'.intlayer/dictionary'`          |                      |                                                                   |
-| `moduleAugmentationDir`   | المجلد المخصص لتعزيز الوحدات، مما يسمح بتحسين اقتراحات IDE والتحقق من الأنواع. | `string`                 | `'.intlayer/types'`               | `'intlayer-types'`   | تأكد من تضمينها في `tsconfig.json`.                               |
-| `unmergedDictionariesDir` | المجلد لتخزين القواامس غير المدمجة.                                           | `string`                 | `'.intlayer/unmerged_dictionary'` |                      |                                                                   |
-| `typesDir`                | المجلد لتخزين أنواع القاموس.                                                  | `string`                 | `'.intlayer/types'`               |                      |                                                                   |
-| `mainDir`                 | المجلد حيث يتم تخزين ملفات التطبيق الرئيسية.                                  | `string`                 | `'.intlayer/main'`                |                      |                                                                   |
-| `configDir`               | المجلد حيث يتم تخزين ملفات الإعدادات.                                          | `string`                 | `'.intlayer/config'`              |                      |                                                                   |
-| `cacheDir`                | المجلد حيث يتم تخزين ملفات الذاكرة المؤقتة.                                   | `string`                 | `'.intlayer/cache'`               |                      |                                                                   |
-| `remoteDictionariesDir`   | المجلد الذي تُخزَّن فيه القواميس المحمّلة من Studio.                              | `string`                 | `'.intlayer/remote_dictionary'`   |                      |                                                                   |
-| `dynamicDictionariesDir`  | مجلد القواميس لكل لغة الخاص بـ `importMode: 'dynamic'`.                       | `string`                 | `'.intlayer/dynamic_dictionary'`  |                      |                                                                   |
-| `fetchDictionariesDir`    | مجلد قواميس `importMode: 'fetch'`.                                            | `string`                 | `'.intlayer/fetch_dictionary'`    |                      |                                                                   |
-| `tempDir`                 | مجلد الملفات المؤقتة.                                                         | `string`                 | `'.intlayer/tmp'`                 |                      |                                                                   |
-| `flagsDir`                | مجلد القيم الحالية لأعلام الميزات (`flags.json`).                               | `string`                 | `'.intlayer/flag'`                |                      | يُحتفَظ به عند البناء النظيف: `flags.json` قابل للتعديل.            |
-| `outputFormat`            | صيغ نقاط الدخول المولَّدة للقواميس.                                             | `('esm' &#124; 'cjs')[]` | `['esm', 'cjs']`                  | `['esm']`            | احتفظ فقط بالصيغة التي يقرؤها أداة التجميع لديك لكتابة ملفات أقل. |
+| الحقل          | الوصف                                                                                   | النوع                    | القيمة الافتراضية | مثال                 | ملاحظة                                                             |
+| -------------- | --------------------------------------------------------------------------------------- | ------------------------ | ---------------- | -------------------- | ----------------------------------------------------------------- |
+| `baseDir`      | المجلد الأساسي للمشروع.                                                                  | `string`                 | `process.cwd()`  | `'/path/to/project'` | يُستخدم لحل جميع المجلدات المتعلقة بـ Intlayer.                    |
+| `dir`          | مجلد جميع الملفات التي يولدها Intlayer: القواميس، الأنواع، نقاط الدخول، الذاكرة المؤقتة. | `string`                 | `'.intlayer'`    | `'build/intlayer'`   | أضفه إلى `.gitignore`. المجلدات داخله ثابتة.                      |
+| `outputFormat` | صيغ نقاط الدخول المولَّدة للقواميس.                                                       | `('esm' &#124; 'cjs')[]` | `['esm', 'cjs']` | `['esm']`            | احتفظ فقط بالصيغة التي يقرؤها أداة التجميع لديك لكتابة ملفات أقل. |
 
 ### إعدادات القاموس (Dictionary)
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-21
 priority: 8
 title: "Configuration d'Intlayer (intlayer.config.ts)"
 description: Apprenez à configurer Intlayer pour votre application. Comprenez les différents paramètres et options disponibles pour personnaliser Intlayer selon vos besoins.
@@ -15,6 +15,9 @@ slugs:
   - concept
   - configuration
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Remplacer les dossiers de `system` (`dictionariesDir`, `mainDir`, `cacheDir`…) par `system.dir` : chaque dossier généré en dérive. Lancez `npx intlayer config migrate` pour mettre à jour un fichier de configuration"
   - version: 10.0.0
     date: 2026-12-20
     changes: "Remplacer `system.codeDir` et `system.excludedPath` par les `code` et `exclude` des règles de contenu"
@@ -601,39 +604,10 @@ const config: IntlayerConfig = {
     outputFormat: ["esm", "cjs"],
 
     /**
-     * Répertoire pour stocker les dictionnaires localisés.
+     * Répertoire de tous les fichiers générés par Intlayer, relatif à `baseDir`.
+     * Par défaut : ".intlayer"
      */
-    dictionariesDir: ".intlayer/dictionary",
-
-    /**
-     * Répertoire pour l'augmentation de modules TypeScript.
-     */
-    moduleAugmentationDir: ".intlayer/types",
-
-    /**
-     * Répertoire pour stocker les dictionnaires non fusionnés.
-     */
-    unmergedDictionariesDir: ".intlayer/unmerged_dictionary",
-
-    /**
-     * Répertoire pour stocker les types de dictionnaires.
-     */
-    typesDir: ".intlayer/types",
-
-    /**
-     * Répertoire où sont stockés les fichiers principaux de l'application.
-     */
-    mainDir: ".intlayer/main",
-
-    /**
-     * Répertoire où sont stockés les fichiers de configuration.
-     */
-    configDir: ".intlayer/config",
-
-    /**
-     * Répertoire où sont stockés les fichiers de cache.
-     */
-    cacheDir: ".intlayer/cache",
+    dir: ".intlayer",
   },
 
   /**
@@ -1004,21 +978,11 @@ Consultez les [règles de contenu](https://github.com/aymericzip/intlayer/blob/m
 
 Chemins que lit et écrit Intlayer. Ils sont internes et rarement modifiés. Pour lire du code hors du projet ou exclure des dossiers, utilisez les `code` et `exclude` des [règles de contenu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/content_rules.md).
 
-| Champ                     | Description                                                            | Type                     | Par défaut                        | Exemple   | Note                                                                        |
-| ------------------------- | ---------------------------------------------------------------------- | ------------------------ | --------------------------------- | --------- | --------------------------------------------------------------------------- |
-| `dictionariesDir`         | Répertoire des dictionnaires compilés.                                 | `string`                 | `'.intlayer/dictionary'`          |           |                                                                             |
-| `moduleAugmentationDir`   | Répertoire d'augmentation de modules TypeScript.                       | `string`                 | `'.intlayer/types'`               |           |                                                                             |
-| `unmergedDictionariesDir` | Répertoire des dictionnaires non fusionnés.                            | `string`                 | `'.intlayer/unmerged_dictionary'` |           |                                                                             |
-| `typesDir`                | Répertoire des types générés.                                          | `string`                 | `'.intlayer/types'`               |           |                                                                             |
-| `mainDir`                 | Répertoire du fichier principal d'Intlayer.                            | `string`                 | `'.intlayer/main'`                |           |                                                                             |
-| `configDir`               | Répertoire des fichiers de configuration compilés.                     | `string`                 | `'.intlayer/config'`              |           |                                                                             |
-| `cacheDir`                | Répertoire des fichiers de cache.                                      | `string`                 | `'.intlayer/cache'`               |           |                                                                             |
-| `remoteDictionariesDir`   | Le répertoire où sont stockés les dictionnaires chargés depuis Studio. | `string`                 | `'.intlayer/remote_dictionary'`   |           |                                                                             |
-| `dynamicDictionariesDir`  | Le répertoire des dictionnaires par locale de `importMode: 'dynamic'`. | `string`                 | `'.intlayer/dynamic_dictionary'`  |           |                                                                             |
-| `fetchDictionariesDir`    | Le répertoire des dictionnaires de `importMode: 'fetch'`.              | `string`                 | `'.intlayer/fetch_dictionary'`    |           |                                                                             |
-| `tempDir`                 | Le répertoire des fichiers temporaires.                                | `string`                 | `'.intlayer/tmp'`                 |           |                                                                             |
-| `flagsDir`                | Le répertoire des valeurs actuelles des feature flags (`flags.json`).  | `string`                 | `'.intlayer/flag'`                |           | Conservé par un build propre : `flags.json` est modifiable.                 |
-| `outputFormat`            | Formats des points d'entrée de dictionnaires générés.                  | `('esm' &#124; 'cjs')[]` | `['esm', 'cjs']`                  | `['esm']` | Ne gardez que le format lu par votre bundler pour écrire moins de fichiers. |
+| Champ          | Description                                                                                          | Type                     | Par défaut       | Exemple              | Note                                                                        |
+| -------------- | ---------------------------------------------------------------------------------------------------- | ------------------------ | ---------------- | -------------------- | --------------------------------------------------------------------------- |
+| `baseDir`      | Répertoire de base du projet.                                                                        | `string`                 | `process.cwd()`  | `'/path/to/project'` | Sert à résoudre tous les répertoires liés à Intlayer.                       |
+| `dir`          | Répertoire de tous les fichiers générés par Intlayer : dictionnaires, types, points d'entrée, cache. | `string`                 | `'.intlayer'`    | `'build/intlayer'`   | Ajoutez-le au `.gitignore`. Les dossiers qu'il contient sont fixes.         |
+| `outputFormat` | Formats des points d'entrée de dictionnaires générés.                                                | `('esm' &#124; 'cjs')[]` | `['esm', 'cjs']` | `['esm']`            | Ne gardez que le format lu par votre bundler pour écrire moins de fichiers. |
 
 ### Configuration du Dictionnaire (Dictionary Configuration)
 

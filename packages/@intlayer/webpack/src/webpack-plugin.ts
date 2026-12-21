@@ -5,10 +5,7 @@ import {
   getConfigEnvVars,
 } from '@intlayer/config/envVars';
 import { colorize, getAppLogger } from '@intlayer/config/logger';
-import {
-  getNavigationAliasesDir,
-  type NavigationAlias,
-} from '@intlayer/config/navigationAliases';
+import { type NavigationAlias } from '@intlayer/config/navigationAliases';
 import { getConfiguration } from '@intlayer/config/node';
 import {
   getHasDictionarySelector,
@@ -94,7 +91,7 @@ export class IntlayerPlugin {
     // Before any `await`: rules are read when the compilation starts
     const navigationRule = getNavigationRule(
       this.navigation,
-      getNavigationAliasesDir(this.configuration.system.mainDir)
+      this.configuration.system.navigationDir
     );
 
     if (navigationRule) {

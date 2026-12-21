@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-20
+updatedAt: 2026-12-21
 priority: 5
 title: "intlayer configuration: ambil dan kirim konfigurasi"
 description: "Gunakan CLI Intlayer untuk menampilkan konfigurasi yang sudah di-resolve dan mengirimnya ke Intlayer Studio agar dashboard dan proyek tetap sinkron."
@@ -16,6 +16,9 @@ slugs:
   - cli
   - configuration
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Mendokumentasikan `system.dir`, yang menggantikan folder `system`"
   - version: 10.0.0
     date: 2026-12-20
     changes: "Mengonversi `codeDir` dan `excludedPath` menjadi `code` dan `exclude` pada aturan konten di `configuration migrate`"
@@ -107,6 +110,7 @@ Saat upgrade dari v9, jalankan `npx intlayer@latest upgrade` sebagai gantinya: p
 
 - Migrasi mengganti nama `cms` menjadi `studio` dan `liveSync` menjadi `liveContent`. Jika kedua bagian ada, migrasi membiarkannya agar Anda gabungkan sendiri.
 - `build.outputFormat` dipindahkan ke `system`. `codeDir` dan `excludedPath`, di `content`, `build`, atau `system`, menjadi `code` dan `exclude` pada aturan konten: hanya direktori kode di luar proyek yang menjadi aturan, sisanya dihapus karena proyek selalu dibaca.
+- Folder `system` (`dictionariesDir`, `mainDir`, `cacheDir`…) menjadi `system.dir` jika berbagi induk yang sama, dan dihapus jika dibiarkan pada nilai default.
 - Kunci `editor` dipindahkan ke `auth`, `studio`, dan `liveContent`.
 - `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix`, dan `dictionary.fill` menjadi [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md). `watch` dan `formatCommand` dipindahkan ke `build`.
 - Plugin `syncJSON`, `syncPO`, `loadJSON`, dan `loadPO` menjadi aturan konten, import-nya dihapus, dan paket yang perlu di-uninstall ditampilkan. `format: 'icu'` menjadi `next-intl`, `react-intl`, atau `lingui` jika hanya salah satunya yang terinstal.

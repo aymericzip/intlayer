@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-20
+updatedAt: 2026-12-21
 priority: 5
 title: "intlayer configuration：获取与推送配置"
 description: "使用 Intlayer CLI 输出解析后的配置并推送到 Intlayer Studio，让控制台与项目保持同步。"
@@ -16,6 +16,9 @@ slugs:
   - cli
   - configuration
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "记录取代 `system` 各文件夹的 `system.dir`"
   - version: 10.0.0
     date: 2026-12-20
     changes: "在 `configuration migrate` 中把 `codeDir` 和 `excludedPath` 转换为内容规则的 `code` 和 `exclude`"
@@ -108,6 +111,7 @@ bun x intlayer configuration push
 
 - 迁移会将 `cms` 重命名为 `studio`，将 `liveSync` 重命名为 `liveContent`。如果两个部分都存在，它会保持原样，由您自行合并。
 - `build.outputFormat` 移到 `system`。`content`、`build` 或 `system` 中的 `codeDir` 和 `excludedPath` 变为内容规则的 `code` 和 `exclude`：只有项目之外的代码目录会变成规则，其他的会被丢弃，因为项目始终会被读取。
+- `system` 的各个文件夹（`dictionariesDir`、`mainDir`、`cacheDir`…）在共享同一父目录时变为 `system.dir`，保持默认值时则被删除。
 - `editor` 的键移到 `auth`、`studio` 和 `liveContent`。
 - `content.contentDir`、`compiler.output`、`compiler.dictionaryKeyPrefix` 和 `dictionary.fill` 变为[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)。`watch` 和 `formatCommand` 移到 `build`。
 - `syncJSON`、`syncPO`、`loadJSON` 和 `loadPO` 插件变为内容规则，它们的 import 会被删除，并列出需要卸载的包。当 `next-intl`、`react-intl`、`lingui` 中只安装了一个时，`format: 'icu'` 会变为该值。

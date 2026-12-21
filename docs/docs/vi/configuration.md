@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-21
 priority: 8
 title: "Cấu hình Intlayer (intlayer.config.ts)"
 description: Tìm hiểu cách cấu hình Intlayer cho ứng dụng của bạn. Hiểu các cài đặt và tùy chọn khác nhau có sẵn để tùy chỉnh Intlayer theo nhu cầu của bạn.
@@ -15,6 +15,9 @@ slugs:
   - concept
   - configuration
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Thay thế các thư mục của `system` (`dictionariesDir`, `mainDir`, `cacheDir`…) bằng `system.dir`: mọi thư mục được tạo đều suy ra từ nó. Chạy `npx intlayer config migrate` để cập nhật tệp cấu hình"
   - version: 10.0.0
     date: 2026-12-20
     changes: "Thay `system.codeDir` và `system.excludedPath` bằng `code` và `exclude` của content rules"
@@ -598,39 +601,10 @@ const config: IntlayerConfig = {
     outputFormat: ["esm", "cjs"],
 
     /**
-     * Thư mục lưu trữ các dictionary đã được địa phương hóa.
+     * Thư mục chứa mọi tệp do Intlayer tạo ra, tương đối với `baseDir`.
+     * Mặc định: ".intlayer"
      */
-    dictionariesDir: ".intlayer/dictionary",
-
-    /**
-     * Thư mục cho module augmentation (bổ sung module).
-     */
-    moduleAugmentationDir: ".intlayer/types",
-
-    /**
-     * Thư mục lưu trữ các dictionary chưa được hợp nhất (unmerged).
-     */
-    unmergedDictionariesDir: ".intlayer/unmerged_dictionary",
-
-    /**
-     * Thư mục lưu trữ các kiểu dữ liệu dictionary.
-     */
-    typesDir: ".intlayer/types",
-
-    /**
-     * Nơi chứa các tệp chính của ứng dụng.
-     */
-    mainDir: ".intlayer/main",
-
-    /**
-     * Thư mục chứa các tệp cấu hình đã được biên dịch.
-     */
-    configDir: ".intlayer/config",
-
-    /**
-     * Thư mục cho các tệp cache.
-     */
-    cacheDir: ".intlayer/cache",
+    dir: ".intlayer",
   },
 
   /**
@@ -998,22 +972,11 @@ Xem [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/v
 
 Các đường dẫn mà Intlayer đọc và ghi. Chúng là nội bộ và hiếm khi thay đổi. Để đọc code nằm ngoài dự án hoặc loại trừ thư mục, hãy dùng `code` và `exclude` của [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md).
 
-| Field                     | Description                                                                   | Type                     | Default                           | Example              | Note                                                                  |
-| ------------------------- | ----------------------------------------------------------------------------- | ------------------------ | --------------------------------- | -------------------- | --------------------------------------------------------------------- |
-| `baseDir`                 | Thư mục cơ sở cho dự án.                                                      | `string`                 | `process.cwd()`                   | `'/path/to/project'` | Được sử dụng để giải quyết tất cả các thư mục liên quan đến Intlayer. |
-| `dictionariesDir`         | Đường dẫn thư mục để lưu trữ từ điển bản địa hóa.                             | `string`                 | `'.intlayer/dictionary'`          |                      |                                                                       |
-| `moduleAugmentationDir`   | Thư mục để tăng cường module, cho phép có gợi ý IDE tốt hơn và kiểm tra loại. | `string`                 | `'.intlayer/types'`               | `'intlayer-types'`   | Hãy chắc chắn bao gồm điều này trong `tsconfig.json`.                 |
-| `unmergedDictionariesDir` | Thư mục để lưu trữ các từ điển chưa được hợp nhất.                            | `string`                 | `'.intlayer/unmerged_dictionary'` |                      |                                                                       |
-| `typesDir`                | Thư mục để lưu trữ các loại từ điển.                                          | `string`                 | `'.intlayer/types'`               |                      |                                                                       |
-| `mainDir`                 | Thư mục nơi lưu trữ các tệp ứng dụng chính.                                   | `string`                 | `'.intlayer/main'`                |                      |                                                                       |
-| `configDir`               | Thư mục nơi lưu trữ các tệp cấu hình.                                         | `string`                 | `'.intlayer/config'`              |                      |                                                                       |
-| `cacheDir`                | Thư mục nơi lưu trữ các tệp bộ nhớ đệm.                                       | `string`                 | `'.intlayer/cache'`               |                      |                                                                       |
-| `remoteDictionariesDir`   | Thư mục lưu các dictionary được tải từ Studio.                                | `string`                 | `'.intlayer/remote_dictionary'`   |                      |                                                                       |
-| `dynamicDictionariesDir`  | Thư mục chứa các dictionary theo locale của `importMode: 'dynamic'`.          | `string`                 | `'.intlayer/dynamic_dictionary'`  |                      |                                                                       |
-| `fetchDictionariesDir`    | Thư mục chứa các dictionary của `importMode: 'fetch'`.                        | `string`                 | `'.intlayer/fetch_dictionary'`    |                      |                                                                       |
-| `tempDir`                 | Thư mục chứa các file tạm.                                                    | `string`                 | `'.intlayer/tmp'`                 |                      |                                                                       |
-| `flagsDir`                | Thư mục chứa các giá trị feature flag hiện tại (`flags.json`).                | `string`                 | `'.intlayer/flag'`                |                      | Được giữ lại khi build sạch: `flags.json` có thể chỉnh sửa.           |
-| `outputFormat`            | Định dạng của các entry point dictionary được tạo.                            | `('esm' &#124; 'cjs')[]` | `['esm', 'cjs']`                  | `['esm']`            | Chỉ giữ định dạng mà bundler của bạn đọc để ghi ít file hơn.          |
+| Field          | Description                                                                 | Type                     | Default          | Example              | Note                                                                  |
+| -------------- | --------------------------------------------------------------------------- | ------------------------ | ---------------- | -------------------- | --------------------------------------------------------------------- |
+| `baseDir`      | Thư mục cơ sở cho dự án.                                                    | `string`                 | `process.cwd()`  | `'/path/to/project'` | Được sử dụng để giải quyết tất cả các thư mục liên quan đến Intlayer. |
+| `dir`          | Thư mục chứa mọi tệp do Intlayer tạo ra: từ điển, kiểu, entry point, cache. | `string`                 | `'.intlayer'`    | `'build/intlayer'`   | Thêm nó vào `.gitignore`. Các thư mục bên trong là cố định.           |
+| `outputFormat` | Định dạng của các entry point dictionary được tạo.                          | `('esm' &#124; 'cjs')[]` | `['esm', 'cjs']` | `['esm']`            | Chỉ giữ định dạng mà bundler của bạn đọc để ghi ít file hơn.          |
 
 ### Cấu hình Dictionary (Dictionary)
 

@@ -262,7 +262,7 @@ export const intlayerPrune = (
 
   const { optimize, purge } = intlayerConfig.build;
 
-  const { baseDir } = intlayerConfig.system;
+  const { cacheDir } = intlayerConfig.system;
   // Vite module ids use forward slashes, the configured dirs native separators
   const dictionariesDir = normalizePath(intlayerConfig.system.dictionariesDir);
   const dynamicDictionariesDir = normalizePath(
@@ -476,7 +476,7 @@ export const intlayerPrune = (
      */
     buildEnd: () => {
       runOnce(
-        join(baseDir, '.intlayer', 'cache', 'intlayer-prune-summary.lock'),
+        join(cacheDir, 'intlayer-prune-summary.lock'),
         () => {
           const totalPrunedFieldsCount = [
             ...prunedFieldsCountPerDictionary.values(),

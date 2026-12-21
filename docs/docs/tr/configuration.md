@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-21
 priority: 8
 title: "Intlayer yapılandırması (intlayer.config.ts)"
 description: Uygulamanız için Intlayer'ı nasıl yapılandıracağınızı öğrenin. Intlayer'ı ihtiyaçlarınıza göre özelleştirmek için çeşitli ayarları ve seçenekleri anlayın.
@@ -15,6 +15,9 @@ slugs:
   - concept
   - configuration
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "`system` klasörlerini (`dictionariesDir`, `mainDir`, `cacheDir`…) `system.dir` ile değiştirin: oluşturulan her klasör ondan türetilir. Bir yapılandırma dosyasını güncellemek için `npx intlayer config migrate` çalıştırın"
   - version: 10.0.0
     date: 2026-12-20
     changes: "`system.codeDir` ve `system.excludedPath`, içerik kurallarının `code` ve `exclude` alanlarıyla değiştirildi"
@@ -599,39 +602,10 @@ const config: IntlayerConfig = {
     outputFormat: ["esm", "cjs"],
 
     /**
-     * Yerelleştirilmiş sözlükleri saklamak için dizin.
+     * Intlayer'ın oluşturduğu tüm dosyaların dizini, `baseDir`'e göre.
+     * Varsayılan: ".intlayer"
      */
-    dictionariesDir: ".intlayer/dictionary",
-
-    /**
-     * Modül genişletme (module augmentation) dizini.
-     */
-    moduleAugmentationDir: ".intlayer/types",
-
-    /**
-     * Birleştirilmemiş sözlükleri saklamak için dizin.
-     */
-    unmergedDictionariesDir: ".intlayer/unmerged_dictionary",
-
-    /**
-     * Sözlük türlerini saklamak için dizin.
-     */
-    typesDir: ".intlayer/types",
-
-    /**
-     * Ana uygulama dosyalarının saklandığı dizin.
-     */
-    mainDir: ".intlayer/main",
-
-    /**
-     * Yapılandırma dosyalarının saklandığı dizin.
-     */
-    configDir: ".intlayer/config",
-
-    /**
-     * Önbellek dosyalarının saklandığı dizin.
-     */
-    cacheDir: ".intlayer/cache",
+    dir: ".intlayer",
   },
 
   /**
@@ -999,22 +973,11 @@ Tüm alanlar, yol değişkenleri, formatlar ve tarifler için [içerik kurallar�
 
 Intlayer'ın okuduğu ve yazdığı yollar. Bunlar dahilidir ve nadiren değiştirilir. Proje dışındaki kodu okumak veya klasörleri hariç tutmak için [içerik kurallarının](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) `code` ve `exclude` alanlarını kullanın.
 
-| Alan                      | Açıklama                                                                   | Tür                      | Varsayılan                        | Örnek                | Not                                                                     |
-| ------------------------- | -------------------------------------------------------------------------- | ------------------------ | --------------------------------- | -------------------- | ----------------------------------------------------------------------- |
-| `baseDir`                 | Proje için temel dizin.                                                    | `string`                 | `process.cwd()`                   | `'/path/to/project'` | Tüm Intlayer ile ilgili dizinleri çözmek için kullanılır.               |
-| `dictionariesDir`         | Yerelleştirme sözlüklerinin depolanması için dizin yolu.                   | `string`                 | `'.intlayer/dictionary'`          |                      |                                                                         |
-| `moduleAugmentationDir`   | Modül artırması için dizin, daha iyi IDE önerileri ve tür kontrolü sağlar. | `string`                 | `'.intlayer/types'`               | `'intlayer-types'`   | Bunu `tsconfig.json` dosyasına dahil ettiğinizden emin olun.            |
-| `unmergedDictionariesDir` | Birleştirilmemiş sözlükleri depolamak için dizin.                          | `string`                 | `'.intlayer/unmerged_dictionary'` |                      |                                                                         |
-| `typesDir`                | Sözlük türlerini depolamak için dizin.                                     | `string`                 | `'.intlayer/types'`               |                      |                                                                         |
-| `mainDir`                 | Ana uygulama dosyalarının depolandığı dizin.                               | `string`                 | `'.intlayer/main'`                |                      |                                                                         |
-| `configDir`               | Yapılandırma dosyalarının depolandığı dizin.                               | `string`                 | `'.intlayer/config'`              |                      |                                                                         |
-| `cacheDir`                | Önbellek dosyalarının depolandığı dizin.                                   | `string`                 | `'.intlayer/cache'`               |                      |                                                                         |
-| `remoteDictionariesDir`   | Studio'dan yüklenen sözlüklerin saklandığı dizin.                          | `string`                 | `'.intlayer/remote_dictionary'`   |                      |                                                                         |
-| `dynamicDictionariesDir`  | `importMode: 'dynamic'` için locale başına sözlüklerin dizini.             | `string`                 | `'.intlayer/dynamic_dictionary'`  |                      |                                                                         |
-| `fetchDictionariesDir`    | `importMode: 'fetch'` sözlüklerinin dizini.                                | `string`                 | `'.intlayer/fetch_dictionary'`    |                      |                                                                         |
-| `tempDir`                 | Geçici dosyaların dizini.                                                  | `string`                 | `'.intlayer/tmp'`                 |                      |                                                                         |
-| `flagsDir`                | Geçerli feature flag değerlerinin dizini (`flags.json`).                   | `string`                 | `'.intlayer/flag'`                |                      | Temiz bir build tarafından korunur: `flags.json` düzenlenebilir.        |
-| `outputFormat`            | Üretilen sözlük giriş noktalarının biçimleri.                              | `('esm' &#124; 'cjs')[]` | `['esm', 'cjs']`                  | `['esm']`            | Daha az dosya yazmak için yalnızca bundler'ınızın okuduğu biçimi tutun. |
+| Alan           | Açıklama                                                                                     | Tür                      | Varsayılan       | Örnek                | Not                                                                     |
+| -------------- | -------------------------------------------------------------------------------------------- | ------------------------ | ---------------- | -------------------- | ----------------------------------------------------------------------- |
+| `baseDir`      | Proje için temel dizin.                                                                      | `string`                 | `process.cwd()`  | `'/path/to/project'` | Tüm Intlayer ile ilgili dizinleri çözmek için kullanılır.               |
+| `dir`          | Intlayer'ın oluşturduğu tüm dosyaların dizini: sözlükler, tipler, entry point'ler, önbellek. | `string`                 | `'.intlayer'`    | `'build/intlayer'`   | `.gitignore`'a ekleyin. İçindeki klasörler sabittir.                    |
+| `outputFormat` | Üretilen sözlük giriş noktalarının biçimleri.                                                | `('esm' &#124; 'cjs')[]` | `['esm', 'cjs']` | `['esm']`            | Daha az dosya yazmak için yalnızca bundler'ınızın okuduğu biçimi tutun. |
 
 ### Sözlük Yapılandırması
 

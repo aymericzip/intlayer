@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-21
 priority: 8
 title: "Intlayer-Konfiguration (intlayer.config.ts)"
 description: Erfahren Sie, wie Sie Intlayer für Ihre Anwendung konfigurieren. Verstehen Sie die verschiedenen Einstellungen und Optionen, um Intlayer an Ihre Bedürfnisse anzupassen.
@@ -15,6 +15,9 @@ slugs:
   - concept
   - configuration
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Die `system`-Ordner (`dictionariesDir`, `mainDir`, `cacheDir`…) durch `system.dir` ersetzen: jeder generierte Ordner wird daraus abgeleitet. Führen Sie `npx intlayer config migrate` aus, um eine Konfigurationsdatei zu aktualisieren"
   - version: 10.0.0
     date: 2026-12-20
     changes: "`system.codeDir` und `system.excludedPath` durch `code` und `exclude` der Inhaltsregeln ersetzen"
@@ -600,39 +603,10 @@ const config: IntlayerConfig = {
     outputFormat: ["esm", "cjs"],
 
     /**
-     * Verzeichnis zum Speichern lokalisierter Wörterbücher.
+     * Verzeichnis aller von Intlayer generierten Dateien, relativ zu `baseDir`.
+     * Standard: ".intlayer"
      */
-    dictionariesDir: ".intlayer/dictionary",
-
-    /**
-     * Verzeichnis für die Modul-Augmentierung.
-     */
-    moduleAugmentationDir: ".intlayer/types",
-
-    /**
-     * Verzeichnis zum Speichern nicht zusammengeführter Wörterbücher.
-     */
-    unmergedDictionariesDir: ".intlayer/unmerged_dictionary",
-
-    /**
-     * Verzeichnis zum Speichern von Wörterbuchtypen.
-     */
-    typesDir: ".intlayer/types",
-
-    /**
-     * Verzeichnis, in dem die Hauptanwendungsdateien gespeichert sind.
-     */
-    mainDir: ".intlayer/main",
-
-    /**
-     * Verzeichnis, in dem die Konfigurationsdateien gespeichert sind.
-     */
-    configDir: ".intlayer/config",
-
-    /**
-     * Verzeichnis, in dem die Cache-Dateien gespeichert sind.
-     */
-    cacheDir: ".intlayer/cache",
+    dir: ".intlayer",
   },
 
   /**
@@ -1003,22 +977,11 @@ Unter [Inhaltsregeln](https://github.com/aymericzip/intlayer/blob/main/docs/docs
 
 Pfade, die Intlayer liest und schreibt. Sie sind intern und werden selten geändert. Um Code außerhalb des Projekts zu lesen oder Ordner auszuschließen, verwenden Sie `code` und `exclude` der [Inhaltsregeln](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/content_rules.md).
 
-| Field                     | Description                                                                               | Type                     | Default                           | Example              | Note                                                                                 |
-| ------------------------- | ----------------------------------------------------------------------------------------- | ------------------------ | --------------------------------- | -------------------- | ------------------------------------------------------------------------------------ |
-| `baseDir`                 | Das Basisverzeichnis für das Projekt.                                                     | `string`                 | `process.cwd()`                   | `'/path/to/project'` | Wird verwendet, um alle Intlayer-bezogenen Verzeichnisse aufzulösen.                 |
-| `dictionariesDir`         | Der Verzeichnispfad zum Speichern von Lokalisierungswörterbüchern.                        | `string`                 | `'.intlayer/dictionary'`          |                      |                                                                                      |
-| `moduleAugmentationDir`   | Verzeichnis für Modul-Augmentation, das bessere IDE-Vorschläge und Typprüfung ermöglicht. | `string`                 | `'.intlayer/types'`               | `'intlayer-types'`   | Stellen Sie sicher, dass dies in `tsconfig.json` enthalten ist.                      |
-| `unmergedDictionariesDir` | Das Verzeichnis zum Speichern von nicht zusammengeführten Wörterbüchern.                  | `string`                 | `'.intlayer/unmerged_dictionary'` |                      |                                                                                      |
-| `typesDir`                | Das Verzeichnis zum Speichern von Wörterbuchtypen.                                        | `string`                 | `'.intlayer/types'`               |                      |                                                                                      |
-| `mainDir`                 | Das Verzeichnis, in dem die Hauptanwendungsdateien gespeichert sind.                      | `string`                 | `'.intlayer/main'`                |                      |                                                                                      |
-| `configDir`               | Das Verzeichnis, in dem Konfigurationsdateien gespeichert sind.                           | `string`                 | `'.intlayer/config'`              |                      |                                                                                      |
-| `cacheDir`                | Das Verzeichnis, in dem Cache-Dateien gespeichert sind.                                   | `string`                 | `'.intlayer/cache'`               |                      |                                                                                      |
-| `remoteDictionariesDir`   | Das Verzeichnis, in dem die aus Studio geladenen Wörterbücher gespeichert werden.         | `string`                 | `'.intlayer/remote_dictionary'`   |                      |                                                                                      |
-| `dynamicDictionariesDir`  | Das Verzeichnis der Wörterbücher pro Locale für `importMode: 'dynamic'`.                  | `string`                 | `'.intlayer/dynamic_dictionary'`  |                      |                                                                                      |
-| `fetchDictionariesDir`    | Das Verzeichnis der Wörterbücher für `importMode: 'fetch'`.                               | `string`                 | `'.intlayer/fetch_dictionary'`    |                      |                                                                                      |
-| `tempDir`                 | Das Verzeichnis für temporäre Dateien.                                                    | `string`                 | `'.intlayer/tmp'`                 |                      |                                                                                      |
-| `flagsDir`                | Das Verzeichnis der aktuellen Feature-Flag-Werte (`flags.json`).                          | `string`                 | `'.intlayer/flag'`                |                      | Bleibt bei einem sauberen Build erhalten: `flags.json` ist editierbar.               |
-| `outputFormat`            | Formate der generierten Einstiegspunkte der Wörterbücher.                                 | `('esm' &#124; 'cjs')[]` | `['esm', 'cjs']`                  | `['esm']`            | Behalten Sie nur das Format, das Ihr Bundler liest, um weniger Dateien zu schreiben. |
+| Field          | Description                                                                                   | Type                     | Default          | Example              | Note                                                                                 |
+| -------------- | --------------------------------------------------------------------------------------------- | ------------------------ | ---------------- | -------------------- | ------------------------------------------------------------------------------------ |
+| `baseDir`      | Das Basisverzeichnis für das Projekt.                                                         | `string`                 | `process.cwd()`  | `'/path/to/project'` | Wird verwendet, um alle Intlayer-bezogenen Verzeichnisse aufzulösen.                 |
+| `dir`          | Verzeichnis aller von Intlayer generierten Dateien: Wörterbücher, Typen, Entry Points, Cache. | `string`                 | `'.intlayer'`    | `'build/intlayer'`   | Fügen Sie es zu `.gitignore` hinzu. Die Ordner darin sind fest.                      |
+| `outputFormat` | Formate der generierten Einstiegspunkte der Wörterbücher.                                     | `('esm' &#124; 'cjs')[]` | `['esm', 'cjs']` | `['esm']`            | Behalten Sie nur das Format, das Ihr Bundler liest, um weniger Dateien zu schreiben. |
 
 ### Wörterbuchkonfiguration
 

@@ -292,6 +292,8 @@ export const findNavigationAlias = (
  * Directory of the generated modules, for bundlers serving them as files
  * (webpack, Turbopack, Metro): next to `mainDir`, not inside, since builds
  * clean `mainDir` in other processes.
+ *
+ * @deprecated Read `configuration.system.navigationDir`.
  */
 export const getNavigationAliasesDir = (mainDir: string): string =>
   join(dirname(mainDir), 'navigation');

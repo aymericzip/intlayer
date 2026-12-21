@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-21
 priority: 8
 title: "Конфигурация Intlayer (intlayer.config.ts)"
 description: Узнайте, как настроить Intlayer для вашего приложения. Разберитесь в различных параметрах и опциях, доступных для настройки Intlayer в соответствии с вашими потребностями.
@@ -15,6 +15,9 @@ slugs:
   - concept
   - configuration
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Заменить папки `system` (`dictionariesDir`, `mainDir`, `cacheDir`…) на `system.dir`: каждая генерируемая папка выводится из него. Запустите `npx intlayer config migrate`, чтобы обновить файл конфигурации"
   - version: 10.0.0
     date: 2026-12-20
     changes: "Заменить `system.codeDir` и `system.excludedPath` полями `code` и `exclude` правил контента"
@@ -600,39 +603,10 @@ const config: IntlayerConfig = {
     outputFormat: ["esm", "cjs"],
 
     /**
-     * Директория для хранения локализованных словарей.
+     * Каталог всех файлов, генерируемых Intlayer, относительно `baseDir`.
+     * По умолчанию: ".intlayer"
      */
-    dictionariesDir: ".intlayer/dictionary",
-
-    /**
-     * Директория для расширения модулей (module augmentation).
-     */
-    moduleAugmentationDir: ".intlayer/types",
-
-    /**
-     * Директория для хранения неслитых (unmerged) словарей.
-     */
-    unmergedDictionariesDir: ".intlayer/unmerged_dictionary",
-
-    /**
-     * Директория для хранения типов словарей.
-     */
-    typesDir: ".intlayer/types",
-
-    /**
-     * Директория, где хранятся основные файлы приложения.
-     */
-    mainDir: ".intlayer/main",
-
-    /**
-     * Директория, где хранятся скомпилированные файлы конфигурации.
-     */
-    configDir: ".intlayer/config",
-
-    /**
-     * Директория для файлов кэша.
-     */
-    cacheDir: ".intlayer/cache",
+    dir: ".intlayer",
   },
 
   /**
@@ -1000,22 +974,11 @@ content: [
 
 Пути, которые Intlayer читает и записывает. Они внутренние и меняются редко. Чтобы читать код вне проекта или исключить папки, используйте `code` и `exclude` [правил контента](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/content_rules.md).
 
-| Field                     | Description                                                                                | Type                     | Default                           | Example              | Note                                                                                |
-| ------------------------- | ------------------------------------------------------------------------------------------ | ------------------------ | --------------------------------- | -------------------- | ----------------------------------------------------------------------------------- |
-| `baseDir`                 | Базовая директория для проекта.                                                            | `string`                 | `process.cwd()`                   | `'/path/to/project'` | Используется для разрешения всех директорий, связанных с Intlayer.                  |
-| `dictionariesDir`         | Путь директории для хранения словарей локализации.                                         | `string`                 | `'.intlayer/dictionary'`          |                      |                                                                                     |
-| `moduleAugmentationDir`   | Директория для расширения модулей, обеспечивающая лучшие предложения IDE и проверку типов. | `string`                 | `'.intlayer/types'`               | `'intlayer-types'`   | Убедитесь, что это включено в `tsconfig.json`.                                      |
-| `unmergedDictionariesDir` | Директория для хранения неслитых словарей.                                                 | `string`                 | `'.intlayer/unmerged_dictionary'` |                      |                                                                                     |
-| `typesDir`                | Директория для хранения типов словарей.                                                    | `string`                 | `'.intlayer/types'`               |                      |                                                                                     |
-| `mainDir`                 | Директория, где хранятся основные файлы приложения.                                        | `string`                 | `'.intlayer/main'`                |                      |                                                                                     |
-| `configDir`               | Директория, где хранятся файлы конфигурации.                                               | `string`                 | `'.intlayer/config'`              |                      |                                                                                     |
-| `cacheDir`                | Директория, где хранятся файлы кеша.                                                       | `string`                 | `'.intlayer/cache'`               |                      |                                                                                     |
-| `remoteDictionariesDir`   | Директория, где хранятся словари, загруженные из Studio.                                   | `string`                 | `'.intlayer/remote_dictionary'`   |                      |                                                                                     |
-| `dynamicDictionariesDir`  | Директория словарей по локалям для `importMode: 'dynamic'`.                                | `string`                 | `'.intlayer/dynamic_dictionary'`  |                      |                                                                                     |
-| `fetchDictionariesDir`    | Директория словарей для `importMode: 'fetch'`.                                             | `string`                 | `'.intlayer/fetch_dictionary'`    |                      |                                                                                     |
-| `tempDir`                 | Директория временных файлов.                                                               | `string`                 | `'.intlayer/tmp'`                 |                      |                                                                                     |
-| `flagsDir`                | Директория текущих значений feature flags (`flags.json`).                                  | `string`                 | `'.intlayer/flag'`                |                      | Сохраняется при чистой сборке: `flags.json` можно редактировать.                    |
-| `outputFormat`            | Форматы генерируемых точек входа словарей.                                                 | `('esm' &#124; 'cjs')[]` | `['esm', 'cjs']`                  | `['esm']`            | Оставьте только формат, который читает ваш бандлер, чтобы записывать меньше файлов. |
+| Field          | Description                                                                   | Type                     | Default          | Example              | Note                                                                                |
+| -------------- | ----------------------------------------------------------------------------- | ------------------------ | ---------------- | -------------------- | ----------------------------------------------------------------------------------- |
+| `baseDir`      | Базовая директория для проекта.                                               | `string`                 | `process.cwd()`  | `'/path/to/project'` | Используется для разрешения всех директорий, связанных с Intlayer.                  |
+| `dir`          | Каталог всех файлов, генерируемых Intlayer: словари, типы, entry points, кэш. | `string`                 | `'.intlayer'`    | `'build/intlayer'`   | Добавьте его в `.gitignore`. Папки внутри него фиксированы.                         |
+| `outputFormat` | Форматы генерируемых точек входа словарей.                                    | `('esm' &#124; 'cjs')[]` | `['esm', 'cjs']` | `['esm']`            | Оставьте только формат, который читает ваш бандлер, чтобы записывать меньше файлов. |
 
 ### Конфигурация словарей (Dictionary)
 

@@ -11,6 +11,7 @@ const INTLAYER_DIR = '/app/.intlayer';
 
 const config = {
   system: {
+    dir: INTLAYER_DIR,
     mainDir: `${INTLAYER_DIR}/main`,
     dictionariesDir: `${INTLAYER_DIR}/dictionary`,
     unmergedDictionariesDir: `${INTLAYER_DIR}/unmerged_dictionary`,

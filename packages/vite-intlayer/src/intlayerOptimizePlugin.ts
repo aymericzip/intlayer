@@ -107,6 +107,7 @@ export const intlayerOptimize = async (
       fetchDictionariesDir,
       mainDir,
       baseDir,
+      cacheDir,
     } = intlayerConfig.system;
 
     const dictionariesEntryPath = normalizePath(
@@ -561,12 +562,7 @@ export const intlayerOptimize = async (
 
             if (partiallyMinifiedDictionariesCount > 0) {
               runOnce(
-                join(
-                  baseDir,
-                  '.intlayer',
-                  'cache',
-                  'intlayer-partial-minify-summary.lock'
-                ),
+                join(cacheDir, 'intlayer-partial-minify-summary.lock'),
                 () => {
                   logger([
                     `Partially minified`,
@@ -594,12 +590,7 @@ export const intlayerOptimize = async (
           if (!isBuildCommand || !isEnabled) return false;
 
           runOnce(
-            join(
-              baseDir,
-              '.intlayer',
-              'cache',
-              'intlayer-optimize-plugin-enabled.lock'
-            ),
+            join(cacheDir, 'intlayer-optimize-plugin-enabled.lock'),
             () => {
               logger([
                 `Build optimization ${colorize('enabled', ANSIColors.GREEN)}`,

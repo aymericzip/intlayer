@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-20
+updatedAt: 2026-12-21
 priority: 5
 title: "intlayer configuration: leggere e inviare la config"
 description: "Usa la CLI di Intlayer per mostrare la configurazione risolta e inviarla a Intlayer Studio, così dashboard e progetto restano sincronizzati."
@@ -16,6 +16,9 @@ slugs:
   - cli
   - configuration
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Documentare `system.dir`, che sostituisce le cartelle di `system`"
   - version: 10.0.0
     date: 2026-12-20
     changes: "Convertire `codeDir` e `excludedPath` in `code` ed `exclude` delle regole di contenuto in `configuration migrate`"
@@ -108,6 +111,7 @@ Dalla v9, esegui invece `npx intlayer@latest upgrade`: aggiorna i pacchetti, poi
 
 - La migrazione rinomina `cms` in `studio` e `liveSync` in `liveContent`. Se esistono entrambe le sezioni, le lascia dov'erano perché tu possa unirle.
 - `build.outputFormat` passa in `system`. `codeDir` ed `excludedPath`, in `content`, `build` o `system`, diventano `code` ed `exclude` delle regole di contenuto: solo le directory di codice fuori dal progetto diventano regole, le altre vengono scartate perché il progetto viene sempre letto.
+- Le cartelle di `system` (`dictionariesDir`, `mainDir`, `cacheDir`…) diventano `system.dir` quando condividono lo stesso genitore, e vengono rimosse quando mantengono il valore predefinito.
 - Le chiavi di `editor` passano in `auth`, `studio` e `liveContent`.
 - `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix` e `dictionary.fill` diventano [regole di contenuto](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/content_rules.md). `watch` e `formatCommand` passano in `build`.
 - I plugin `syncJSON`, `syncPO`, `loadJSON` e `loadPO` diventano regole di contenuto, i loro import vengono rimossi e i pacchetti da disinstallare vengono elencati. `format: 'icu'` diventa `next-intl`, `react-intl` o `lingui` quando è installato solo uno di essi.

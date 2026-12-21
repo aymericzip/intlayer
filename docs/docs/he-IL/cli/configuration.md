@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-20
+updatedAt: 2026-12-21
 priority: 5
 title: "intlayer configuration: קבלה והעלאה של תצורה"
 description: "השתמש ב-Intlayer CLI כדי להדפיס את התצורה המפוענחת שלך ולהעלות אותה ל-Intlayer Studio, כך שלוח הבקרה והפרויקט שלך יישארו מסונכרנים."
@@ -17,6 +17,9 @@ slugs:
   - cli
   - configuration
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "תיעוד `system.dir`, שמחליף את תיקיות `system`"
   - version: 10.0.0
     date: 2026-12-20
     changes: "המרת `codeDir` ו-`excludedPath` ל-`code` ול-`exclude` של כללי התוכן ב-`configuration migrate`"
@@ -109,6 +112,7 @@ bun x intlayer configuration push
 
 - המיגרציה משנה את השם של `cms` ל-`studio` ושל `liveSync` ל-`liveContent`. אם שני המקטעים קיימים, היא משאירה אותם כפי שהם כדי שתמזגו אותם ידנית.
 - `build.outputFormat` עובר ל-`system`. ‏`codeDir` ו-`excludedPath`, ב-`content`, ב-`build` או ב-`system`, הופכים ל-`code` ול-`exclude` של כללי התוכן: רק תיקיות הקוד שמחוץ לפרויקט הופכות לכללים, והאחרות נמחקות כי הפרויקט תמיד נקרא.
+- תיקיות `system` (`dictionariesDir`, `mainDir`, `cacheDir`…) הופכות ל-`system.dir` כשהן חולקות אותה תיקיית אב, ונמחקות כשהן נשארות בערך ברירת המחדל.
 - מפתחות `editor` עוברים ל-`auth`, `studio` ו-`liveContent`.
 - `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix` ו-`dictionary.fill` הופכים ל[כללי תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md). ‏`watch` ו-`formatCommand` עוברים ל-`build`.
 - התוספים `syncJSON`, `syncPO`, `loadJSON` ו-`loadPO` הופכים לכללי תוכן, ה-imports שלהם נמחקים, והחבילות שיש להסיר מוצגות ברשימה. `format: 'icu'` הופך ל-`next-intl`, `react-intl` או `lingui` כשרק אחת מהן מותקנת.

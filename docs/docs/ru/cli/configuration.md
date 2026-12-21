@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-20
+updatedAt: 2026-12-21
 priority: 5
 title: "intlayer configuration: получение и отправка конфигурации"
 description: "Выведите итоговую конфигурацию через CLI Intlayer и отправьте её в Intlayer Studio, чтобы панель и проект оставались синхронизированными."
@@ -16,6 +16,9 @@ slugs:
   - cli
   - configuration
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Описать `system.dir`, заменяющий папки `system`"
   - version: 10.0.0
     date: 2026-12-20
     changes: "Преобразование `codeDir` и `excludedPath` в `code` и `exclude` правил контента в `configuration migrate`"
@@ -108,6 +111,7 @@ bun x intlayer configuration push
 
 - Миграция переименовывает `cms` в `studio` и `liveSync` в `liveContent`. Если существуют обе секции, она оставляет их на месте, чтобы вы объединили их вручную.
 - `build.outputFormat` переходит в `system`. `codeDir` и `excludedPath` в `content`, `build` или `system` становятся полями `code` и `exclude` правил контента: правилами становятся только каталоги кода вне проекта, остальные отбрасываются, поскольку проект читается всегда.
+- Папки `system` (`dictionariesDir`, `mainDir`, `cacheDir`…) становятся `system.dir`, если у них общий родитель, и удаляются, если оставлены по умолчанию.
 - Ключи `editor` переходят в `auth`, `studio` и `liveContent`.
 - `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix` и `dictionary.fill` становятся [правилами контента](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/content_rules.md). `watch` и `formatCommand` переходят в `build`.
 - Плагины `syncJSON`, `syncPO`, `loadJSON` и `loadPO` становятся правилами контента, их import удаляются, а пакеты для удаления выводятся списком. `format: 'icu'` превращается в `next-intl`, `react-intl` или `lingui`, если установлен только один из них.

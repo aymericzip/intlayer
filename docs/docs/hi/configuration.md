@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-21
 priority: 8
 title: "Intlayer कॉन्फ़िगरेशन (intlayer.config.ts)"
 description: जानें कि अपने एप्लिकेशन के लिए Intlayer को कैसे कॉन्फ़िगर करें। Intlayer को अपनी आवश्यकताओं के अनुसार अनुकूलित करने के लिए उपलब्ध विभिन्न सेटिंग्स और विकल्पों को समझें।
@@ -15,6 +15,9 @@ slugs:
   - concept
   - configuration
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "`system` फ़ोल्डरों (`dictionariesDir`, `mainDir`, `cacheDir`…) को `system.dir` से बदलें: हर जनरेट किया गया फ़ोल्डर इसी से बनता है। कॉन्फ़िगरेशन फ़ाइल अपडेट करने के लिए `npx intlayer config migrate` चलाएँ"
   - version: 10.0.0
     date: 2026-12-20
     changes: "`system.codeDir` और `system.excludedPath` की जगह content rules के `code` और `exclude` का उपयोग करें"
@@ -594,39 +597,10 @@ const config: IntlayerConfig = {
     outputFormat: ["esm", "cjs"],
 
     /**
-     * स्थानीयकृत डिक्शनरी संग्रहीत करने के लिए निर्देशिका।
+     * Intlayer द्वारा जनरेट की गई सभी फ़ाइलों की डायरेक्टरी, `baseDir` के सापेक्ष।
+     * डिफ़ॉल्ट: ".intlayer"
      */
-    dictionariesDir: ".intlayer/dictionary",
-
-    /**
-     * मॉड्यूल ऑगमेंटेशन (module augmentation) के लिए निर्देशिका।
-     */
-    moduleAugmentationDir: ".intlayer/types",
-
-    /**
-     * बिना मर्ज किए गए डिक्शनरी संग्रहीत करने के लिए निर्देशिका।
-     */
-    unmergedDictionariesDir: ".intlayer/unmerged_dictionary",
-
-    /**
-     * डिक्शनरी टाइप्स संग्रहीत करने के लिए निर्देशिका।
-     */
-    typesDir: ".intlayer/types",
-
-    /**
-     * एप्लिकेशन की मुख्य फ़ाइलें जहाँ रखी जाती हैं।
-     */
-    mainDir: ".intlayer/main",
-
-    /**
-     * संकलित कॉन्फ़िगरेशन फ़ाइलें जहाँ रखी जाती हैं।
-     */
-    configDir: ".intlayer/config",
-
-    /**
-     * कैश फ़ाइलों के लिए निर्देशिका।
-     */
-    cacheDir: ".intlayer/cache",
+    dir: ".intlayer",
   },
 
   /**
@@ -994,22 +968,11 @@ content: [
 
 वे पाथ जिन्हें Intlayer पढ़ता और लिखता है। ये आंतरिक हैं और शायद ही बदले जाते हैं। प्रोजेक्ट के बाहर का कोड पढ़ने या फ़ोल्डर बाहर रखने के लिए [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md) के `code` और `exclude` का उपयोग करें।
 
-| Field                     | Description                                                                       | Type                     | Default                           | Example              | Note                                                                |
-| ------------------------- | --------------------------------------------------------------------------------- | ------------------------ | --------------------------------- | -------------------- | ------------------------------------------------------------------- |
-| `baseDir`                 | प्रोजेक्ट के लिए बेस डायरेक्टरी।                                                         | `string`                 | `process.cwd()`                   | `'/path/to/project'` | सभी Intlayer-संबंधित डायरेक्टरी को resolve करने के लिए उपयोग किया जाता है। |
-| `dictionariesDir`         | लोकलाइजेशन डिक्शनरी को स्टोर करने के लिए डायरेक्टरी पथ।                                  | `string`                 | `'.intlayer/dictionary'`          |                      |                                                                     |
-| `moduleAugmentationDir`   | Module augmentation के लिए डायरेक्टरी, जो बेहतर IDE सुझाव और टाइप चेकिंग की अनुमति देती है। | `string`                 | `'.intlayer/types'`               | `'intlayer-types'`   | सुनिश्चित करें कि यह `tsconfig.json` में शामिल है।                         |
-| `unmergedDictionariesDir` | अनमर्ज्ड डिक्शनरी को स्टोर करने के लिए डायरेक्टरी।                                        | `string`                 | `'.intlayer/unmerged_dictionary'` |                      |                                                                     |
-| `typesDir`                | डिक्शनरी प्रकार को स्टोर करने के लिए डायरेक्टरी।                                         | `string`                 | `'.intlayer/types'`               |                      |                                                                     |
-| `mainDir`                 | डायरेक्टरी जहां मुख्य एप्लिकेशन फाइलें स्टोर की जाती हैं।                                     | `string`                 | `'.intlayer/main'`                |                      |                                                                     |
-| `configDir`               | डायरेक्टरी जहां कॉन्फ़िगरेशन फाइलें स्टोर की जाती हैं।                                       | `string`                 | `'.intlayer/config'`              |                      |                                                                     |
-| `cacheDir`                | डायरेक्टरी जहां कैश फाइलें स्टोर की जाती हैं।                                              | `string`                 | `'.intlayer/cache'`               |                      |                                                                     |
-| `remoteDictionariesDir`   | वह डायरेक्टरी जहाँ Studio से लोड की गई डिक्शनरी संग्रहीत होती हैं।                         | `string`                 | `'.intlayer/remote_dictionary'`   |                      |                                                                     |
-| `dynamicDictionariesDir`  | `importMode: 'dynamic'` की प्रति-locale डिक्शनरी की डायरेक्टरी।                       | `string`                 | `'.intlayer/dynamic_dictionary'`  |                      |                                                                     |
-| `fetchDictionariesDir`    | `importMode: 'fetch'` की डिक्शनरी की डायरेक्टरी।                                     | `string`                 | `'.intlayer/fetch_dictionary'`    |                      |                                                                     |
-| `tempDir`                 | अस्थायी फ़ाइलों की डायरेक्टरी।                                                         | `string`                 | `'.intlayer/tmp'`                 |                      |                                                                     |
-| `flagsDir`                | वर्तमान feature flag मानों (`flags.json`) की डायरेक्टरी।                              | `string`                 | `'.intlayer/flag'`                |                      | clean build में बनी रहती है: `flags.json` संपादन योग्य है।                |
-| `outputFormat`            | जनरेट किए गए डिक्शनरी एंट्री पॉइंट के फ़ॉर्मैट।                                            | `('esm' &#124; 'cjs')[]` | `['esm', 'cjs']`                  | `['esm']`            | कम फ़ाइलें लिखने के लिए केवल वही फ़ॉर्मैट रखें जिसे आपका bundler पढ़ता है।        |
+| Field          | Description                                                                      | Type                     | Default          | Example              | Note                                                                |
+| -------------- | -------------------------------------------------------------------------------- | ------------------------ | ---------------- | -------------------- | ------------------------------------------------------------------- |
+| `baseDir`      | प्रोजेक्ट के लिए बेस डायरेक्टरी।                                                        | `string`                 | `process.cwd()`  | `'/path/to/project'` | सभी Intlayer-संबंधित डायरेक्टरी को resolve करने के लिए उपयोग किया जाता है। |
+| `dir`          | Intlayer द्वारा जनरेट की गई सभी फ़ाइलों की डायरेक्टरी: डिक्शनरी, टाइप्स, एंट्री पॉइंट्स, कैश। | `string`                 | `'.intlayer'`    | `'build/intlayer'`   | इसे `.gitignore` में जोड़ें। इसके अंदर के फ़ोल्डर निश्चित हैं।                    |
+| `outputFormat` | जनरेट किए गए डिक्शनरी एंट्री पॉइंट के फ़ॉर्मैट।                                           | `('esm' &#124; 'cjs')[]` | `['esm', 'cjs']` | `['esm']`            | कम फ़ाइलें लिखने के लिए केवल वही फ़ॉर्मैट रखें जिसे आपका bundler पढ़ता है।        |
 
 ### डिक्शनरी कॉन्फ़िगरेशन (Dictionary)
 

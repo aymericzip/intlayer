@@ -4,7 +4,6 @@ import {
   ensureNavigationAliasModule,
   expoRouterNavigation,
   getIsApplicationFile,
-  getNavigationAliasesDir,
   type NavigationAlias,
 } from '@intlayer/config/navigationAliases';
 import { getConfiguration } from '@intlayer/config/node';
@@ -89,7 +88,7 @@ export const configMetroIntlayerSync = (
   { navigation }: ConfigMetroIntlayerOptions = {}
 ): MetroConfig => {
   const configuration = getConfiguration();
-  const navigationDir = getNavigationAliasesDir(configuration.system.mainDir);
+  const navigationDir = configuration.system.navigationDir;
 
   // Warns about Expo Router routes not fitting `routing.mode`
   checkLocaleRoutes(configuration);

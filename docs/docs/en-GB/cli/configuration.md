@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-20
+updatedAt: 2026-12-21
 priority: 5
 title: "intlayer configuration: Get and Push Config"
 description: "Use the Intlayer CLI to print your resolved configuration and push it to Intlayer Studio, so the dashboard and your project stay in sync."
@@ -16,6 +16,9 @@ slugs:
   - cli
   - configuration
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Document `system.dir`, which replaces the `system` folders"
   - version: 10.0.0
     date: 2026-12-20
     changes: "Convert `codeDir` and `excludedPath` to the `code` and `exclude` of the content rules in `configuration migrate`"
@@ -108,6 +111,7 @@ From v9, run `npx intlayer@latest upgrade` instead: it upgrades the packages, th
 
 - The migration renames `cms` to `studio` and `liveSync` to `liveContent`. If both sections exist, it leaves them in place for you to merge.
 - `build.outputFormat` moves to `system`. `codeDir` and `excludedPath`, in `content`, `build` or `system`, become the `code` and `exclude` of the content rules: only the code directories outside the project become rules, the others are dropped since the project is always read.
+- The `system` folders (`dictionariesDir`, `mainDir`, `cacheDir`…) become `system.dir` when they share a parent, and are dropped when left at their default.
 - `editor` keys move to `auth`, `studio` and `liveContent`.
 - `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix` and `dictionary.fill` become [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/content_rules.md). `watch` and `formatCommand` move to `build`.
 - `syncJSON`, `syncPO`, `loadJSON` and `loadPO` plugins become content rules, their imports are removed and the packages to uninstall are listed. `format: 'icu'` becomes `next-intl`, `react-intl` or `lingui` when only one of them is installed.

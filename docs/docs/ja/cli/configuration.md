@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-20
+updatedAt: 2026-12-21
 priority: 5
 title: "intlayer configuration：設定の取得とプッシュ"
 description: "Intlayer CLI で解決済みの設定を表示し、Intlayer Studio にプッシュして、ダッシュボードとプロジェクトを同期させます。"
@@ -16,6 +16,9 @@ slugs:
   - cli
   - configuration
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "`system` のフォルダを置き換える `system.dir` を記載"
   - version: 10.0.0
     date: 2026-12-20
     changes: "`configuration migrate` で `codeDir` と `excludedPath` をコンテンツルールの `code` と `exclude` に変換"
@@ -108,6 +111,7 @@ v9 からの場合は、代わりに `npx intlayer@latest upgrade` を実行し�
 
 - マイグレーションは `cms` を `studio` に、`liveSync` を `liveContent` に名前変更します。両方のセクションがある場合は、手動でマージできるようそのまま残します。
 - `build.outputFormat` は `system` に移動します。`content`、`build`、`system` にある `codeDir` と `excludedPath` は、コンテンツルールの `code` と `exclude` になります：プロジェクト外のコードのディレクトリだけがルールになり、それ以外はプロジェクトが常に読み込まれるため削除されます。
+- `system` のフォルダ（`dictionariesDir`、`mainDir`、`cacheDir`…）は、同じ親を共有する場合は `system.dir` になり、デフォルト値のままなら削除されます。
 - `editor` のキーは `auth`、`studio`、`liveContent` に移動します。
 - `content.contentDir`、`compiler.output`、`compiler.dictionaryKeyPrefix`、`dictionary.fill` は[コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)になります。`watch` と `formatCommand` は `build` に移動します。
 - `syncJSON`、`syncPO`、`loadJSON`、`loadPO` プラグインはコンテンツルールになり、その import は削除され、アンインストールすべきパッケージが一覧表示されます。`format: 'icu'` は、`next-intl`、`react-intl`、`lingui` のうち 1 つだけがインストールされている場合、それに置き換わります。

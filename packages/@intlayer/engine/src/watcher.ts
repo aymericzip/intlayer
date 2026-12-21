@@ -133,9 +133,9 @@ export const watch = async (options?: WatchOptions) => {
       .map(normalizePath)
   );
 
-  const { mainDir, baseDir } = configuration.system;
+  const { mainDir, baseDir, dir } = configuration.system;
   const normalizedMainDir = normalizePath(mainDir);
-  const normalizedIntlayerDir = normalizePath(dirname(mainDir));
+  const normalizedIntlayerDir = normalizePath(dir);
 
   const subscriptions: { unsubscribe: () => Promise<void> }[] = [];
 

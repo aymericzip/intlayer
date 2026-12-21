@@ -1,7 +1,12 @@
 import {
+  INTLAYER_DIR,
+  SYSTEM_DIRECTORIES,
+} from '@intlayer/config/defaultValues';
+import {
   isMovedEditorKey,
   MOVED_EDITOR_KEYS,
   type MovedEditorKeySection,
+  V9_SYSTEM_DIRECTORY_KEYS,
 } from '@intlayer/config/node';
 import * as recast from 'recast';
 import { typescriptParser } from '../../utils/babelParser';
@@ -234,6 +239,120 @@ const moveBuildKeysToSystem = (
 };
 
 /**
+ * Parent folder of a v9 `system` folder written as a string ending with its
+ * v10 folder name: `'build/intlayer/dictionary'` → `'build/intlayer'`.
+ *
+ * @param value - Value node of the v9 key.
+ * @param folderName - Name of the folder inside `system.dir`.
+ * @returns The parent folder, or `undefined` when it cannot be derived.
+ */
+const getParentOfSystemFolder = (
+  value: unknown,
+  folderName: string
+): string | undefined => {
+  if (!n.StringLiteral.check(value) && !n.Literal.check(value)) return;
+  if (typeof value.value !== 'string') return;
+
+  const segments = value.value
+    .replaceAll('\\', '/')
+    .replace(/\/+$/, '')
+    .split('/')
+    .filter((segment, index) => segment !== '.' || index > 0);
+
+  if (segments.length < 2 || segments.pop() !== folderName) return;
+
+  return segments.join('/');
+};
+
+/**
+ * Replaces the v9 `system` folders with `system.dir`, when they all sit in the
+ * same parent under their v10 names. The default parent, `.intlayer`, needs no
+ * `dir`.
+ */
+const migrateSystemFolders = (
+  configObject: ObjectExpression,
+  isJSON: boolean,
+  result: Pick<MigrateIntlayerConfigResult, 'movedKeys' | 'skippedKeys'>
+): void => {
+  const systemProperty = findProperty(configObject, 'system');
+
+  if (
+    !systemProperty ||
+    !('value' in systemProperty) ||
+    !n.ObjectExpression.check(systemProperty.value)
+  ) {
+    return;
+  }
+
+  const systemObject = systemProperty.value;
+  const folderProperties = systemObject.properties.filter((property) =>
+    (V9_SYSTEM_DIRECTORY_KEYS as readonly string[]).includes(
+      getPropertyName(property) ?? ''
+    )
+  );
+
+  if (folderProperties.length === 0) return;
+
+  const parents = new Set(
+    folderProperties.map((property) => {
+      const name = getPropertyName(
+        property
+      ) as (typeof V9_SYSTEM_DIRECTORY_KEYS)[number];
+
+      return 'value' in property
+        ? getParentOfSystemFolder(property.value, SYSTEM_DIRECTORIES[name])
+        : undefined;
+    })
+  );
+  const [parent] = parents;
+
+  if (parents.size !== 1 || parent === undefined) {
+    for (const property of folderProperties) {
+      result.skippedKeys.push({
+        path: `system.${getPropertyName(property)}`,
+        reason:
+          'replaced by `system.dir`: set it to the folder holding the generated files',
+      });
+    }
+    return;
+  }
+
+  if (parent !== INTLAYER_DIR && !findProperty(systemObject, 'dir')) {
+    systemObject.properties.splice(
+      systemObject.properties.indexOf(folderProperties[0]!),
+      0,
+      b.property(
+        'init',
+        isJSON ? b.stringLiteral('dir') : b.identifier('dir'),
+        b.stringLiteral(parent)
+      )
+    );
+  }
+
+  for (const property of folderProperties) {
+    systemObject.properties.splice(
+      systemObject.properties.indexOf(property),
+      1
+    );
+    result.movedKeys.push({
+      from: `system.${getPropertyName(property)}`,
+      to: 'system.dir',
+    });
+  }
+
+  const hasComments = Boolean(
+    (systemProperty as { comments?: unknown[] }).comments?.length
+  );
+
+  if (systemObject.properties.length === 0 && !hasComments) {
+    configObject.properties.splice(
+      configObject.properties.indexOf(systemProperty),
+      1
+    );
+  }
+};
+
+/**
  * Renames `cms` to `studio` and `liveSync` to `liveContent`, moves the v9
  * editor fields to their v10 sections and the `build` paths to `system`.
  * Keeps each value node and its comments as written.
@@ -248,6 +367,7 @@ const migrateConfigObject = (
   }
 
   moveBuildKeysToSystem(configObject, isJSON, result);
+  migrateSystemFolders(configObject, isJSON, result);
 
   const editorProperty = findProperty(configObject, 'editor');
 

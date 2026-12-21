@@ -433,6 +433,65 @@ export default { editor: { liveSyncURL } };
     ]);
   });
 
+  it('drops the v9 system folders left at their defaults', () => {
+    const { content, movedKeys } = migrateIntlayerConfig(
+      `export default {
+  system: {
+    dictionariesDir: '.intlayer/dictionary',
+    cacheDir: './.intlayer/cache/',
+  },
+};
+`,
+      'ts'
+    );
+
+    expect(content).toBe(`export default {};
+`);
+    expect(movedKeys).toEqual([
+      { from: 'system.dictionariesDir', to: 'system.dir' },
+      { from: 'system.cacheDir', to: 'system.dir' },
+    ]);
+  });
+
+  it('turns v9 system folders sharing a parent into system.dir', () => {
+    const { content } = migrateIntlayerConfig(
+      `export default {
+  system: {
+    outputFormat: ['esm'],
+    mainDir: 'build/intlayer/main',
+    typesDir: 'build/intlayer/types',
+  },
+};
+`,
+      'ts'
+    );
+
+    expect(content).toBe(`export default {
+  system: {
+    outputFormat: ['esm'],
+    dir: 'build/intlayer',
+  },
+};
+`);
+  });
+
+  it('reports v9 system folders it cannot turn into system.dir', () => {
+    const source = `export default {
+  system: {
+    mainDir: 'build/main',
+    cacheDir: '/tmp/intlayer-cache',
+  },
+};
+`;
+    const { content, skippedKeys } = migrateIntlayerConfig(source, 'ts');
+
+    expect(content).toBe(source);
+    expect(skippedKeys.map(({ path }) => path)).toEqual([
+      'system.mainDir',
+      'system.cacheDir',
+    ]);
+  });
+
   it('leaves a v10 configuration untouched', () => {
     const v10Config = `export default {
   auth: { clientId: process.env.INTLAYER_CLIENT_ID },

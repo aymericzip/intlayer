@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-21
 priority: 8
 title: "Konfiguracja Intlayer (intlayer.config.ts)"
 description: Dowiedz się, jak skonfigurować Intlayer dla swojej aplikacji. Zrozum różne ustawienia i opcje dostępne do dostosowania Intlayer do Twoich potrzeb.
@@ -15,6 +15,9 @@ slugs:
   - concept
   - configuration
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Zastąpienie folderów `system` (`dictionariesDir`, `mainDir`, `cacheDir`…) przez `system.dir`: każdy generowany folder jest z niego wyprowadzany. Uruchom `npx intlayer config migrate`, aby zaktualizować plik konfiguracyjny"
   - version: 10.0.0
     date: 2026-12-20
     changes: "Zastąpić `system.codeDir` i `system.excludedPath` polami `code` i `exclude` reguł treści"
@@ -600,39 +603,10 @@ const config: IntlayerConfig = {
     outputFormat: ["esm", "cjs"],
 
     /**
-     * Katalog, w którym przechowywane są zlokalizowane słowniki.
+     * Katalog wszystkich plików generowanych przez Intlayer, względem `baseDir`.
+     * Domyślnie: ".intlayer"
      */
-    dictionariesDir: ".intlayer/dictionary",
-
-    /**
-     * Katalog dla module augmentation.
-     */
-    moduleAugmentationDir: ".intlayer/types",
-
-    /**
-     * Katalog dla niepołączonych słowników.
-     */
-    unmergedDictionariesDir: ".intlayer/unmerged_dictionary",
-
-    /**
-     * Katalog typów słowników.
-     */
-    typesDir: ".intlayer/types",
-
-    /**
-     * Katalog głównych plików aplikacji.
-     */
-    mainDir: ".intlayer/main",
-
-    /**
-     * Katalog skompilowanych plików konfiguracyjnych.
-     */
-    configDir: ".intlayer/config",
-
-    /**
-     * Katalog plików cache.
-     */
-    cacheDir: ".intlayer/cache",
+    dir: ".intlayer",
   },
 
   /**
@@ -1000,22 +974,11 @@ Wszystkie pola, zmienne ścieżek, formaty i przepisy znajdziesz w [regułach tr
 
 Ścieżki, które Intlayer odczytuje i zapisuje. Są wewnętrzne i rzadko zmieniane. Aby odczytać kod spoza projektu lub pominąć foldery, użyj pól `code` i `exclude` [reguł treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/content_rules.md).
 
-| Field                     | Description                                                                              | Type                     | Default                           | Example              | Note                                                                     |
-| ------------------------- | ---------------------------------------------------------------------------------------- | ------------------------ | --------------------------------- | -------------------- | ------------------------------------------------------------------------ |
-| `baseDir`                 | Katalog bazowy dla projektu.                                                             | `string`                 | `process.cwd()`                   | `'/path/to/project'` | Używany do rozwiązywania wszystkich katalogów związanych z Intlayer.     |
-| `dictionariesDir`         | Ścieżka katalogu do przechowywania słowników lokalizacyjnych.                            | `string`                 | `'.intlayer/dictionary'`          |                      |                                                                          |
-| `moduleAugmentationDir`   | Katalog dla rozszerzenia modułów, umożliwiający lepsze sugestie IDE i sprawdzanie typów. | `string`                 | `'.intlayer/types'`               | `'intlayer-types'`   | Upewnij się, że jest to uwzględnione w `tsconfig.json`.                  |
-| `unmergedDictionariesDir` | Katalog do przechowywania niescalonych słowników.                                        | `string`                 | `'.intlayer/unmerged_dictionary'` |                      |                                                                          |
-| `typesDir`                | Katalog do przechowywania typów słowników.                                               | `string`                 | `'.intlayer/types'`               |                      |                                                                          |
-| `mainDir`                 | Katalog, w którym przechowywane są główne pliki aplikacji.                               | `string`                 | `'.intlayer/main'`                |                      |                                                                          |
-| `configDir`               | Katalog, w którym przechowywane są pliki konfiguracyjne.                                 | `string`                 | `'.intlayer/config'`              |                      |                                                                          |
-| `cacheDir`                | Katalog, w którym przechowywane są pliki cache'u.                                        | `string`                 | `'.intlayer/cache'`               |                      |                                                                          |
-| `remoteDictionariesDir`   | Katalog, w którym przechowywane są słowniki pobrane ze Studio.                           | `string`                 | `'.intlayer/remote_dictionary'`   |                      |                                                                          |
-| `dynamicDictionariesDir`  | Katalog słowników per locale dla `importMode: 'dynamic'`.                                | `string`                 | `'.intlayer/dynamic_dictionary'`  |                      |                                                                          |
-| `fetchDictionariesDir`    | Katalog słowników dla `importMode: 'fetch'`.                                             | `string`                 | `'.intlayer/fetch_dictionary'`    |                      |                                                                          |
-| `tempDir`                 | Katalog plików tymczasowych.                                                             | `string`                 | `'.intlayer/tmp'`                 |                      |                                                                          |
-| `flagsDir`                | Katalog bieżących wartości feature flag (`flags.json`).                                  | `string`                 | `'.intlayer/flag'`                |                      | Zachowywany przy czystym buildzie: `flags.json` można edytować.          |
-| `outputFormat`            | Formaty generowanych punktów wejścia słowników.                                          | `('esm' &#124; 'cjs')[]` | `['esm', 'cjs']`                  | `['esm']`            | Zachowaj tylko format czytany przez bundler, aby zapisywać mniej plików. |
+| Field          | Description                                                                                 | Type                     | Default          | Example              | Note                                                                     |
+| -------------- | ------------------------------------------------------------------------------------------- | ------------------------ | ---------------- | -------------------- | ------------------------------------------------------------------------ |
+| `baseDir`      | Katalog bazowy dla projektu.                                                                | `string`                 | `process.cwd()`  | `'/path/to/project'` | Używany do rozwiązywania wszystkich katalogów związanych z Intlayer.     |
+| `dir`          | Katalog wszystkich plików generowanych przez Intlayer: słowniki, typy, entry pointy, cache. | `string`                 | `'.intlayer'`    | `'build/intlayer'`   | Dodaj go do `.gitignore`. Foldery w nim są stałe.                        |
+| `outputFormat` | Formaty generowanych punktów wejścia słowników.                                             | `('esm' &#124; 'cjs')[]` | `['esm', 'cjs']` | `['esm']`            | Zachowaj tylko format czytany przez bundler, aby zapisywać mniej plików. |
 
 ### Konfiguracja słownika (Dictionary)
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-20
+updatedAt: 2026-12-21
 priority: 5
 title: "intlayer configuration: lấy và đẩy cấu hình"
 description: "Dùng CLI Intlayer để in cấu hình đã giải quyết và đẩy lên Intlayer Studio, giúp bảng điều khiển và dự án luôn đồng bộ."
@@ -16,6 +16,9 @@ slugs:
   - cli
   - configuration
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Tài liệu hóa `system.dir`, thay thế các thư mục của `system`"
   - version: 10.0.0
     date: 2026-12-20
     changes: "Chuyển `codeDir` và `excludedPath` thành `code` và `exclude` của content rules trong `configuration migrate`"
@@ -108,6 +111,7 @@ Khi nâng cấp từ v9, hãy chạy `npx intlayer@latest upgrade` thay thế: l
 
 - Lệnh migrate đổi tên `cms` thành `studio` và `liveSync` thành `liveContent`. Nếu cả hai section cùng tồn tại, lệnh giữ nguyên chúng để bạn tự gộp.
 - `build.outputFormat` chuyển sang `system`. `codeDir` và `excludedPath`, trong `content`, `build` hoặc `system`, trở thành `code` và `exclude` của content rules: chỉ các thư mục code nằm ngoài dự án trở thành rule, các thư mục khác bị bỏ vì dự án luôn được đọc.
+- Các thư mục của `system` (`dictionariesDir`, `mainDir`, `cacheDir`…) trở thành `system.dir` khi chúng có chung thư mục cha, và bị xóa khi giữ giá trị mặc định.
 - Các key `editor` chuyển sang `auth`, `studio` và `liveContent`.
 - `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix` và `dictionary.fill` trở thành [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md). `watch` và `formatCommand` chuyển sang `build`.
 - Các plugin `syncJSON`, `syncPO`, `loadJSON` và `loadPO` trở thành content rules, import của chúng bị xóa, và các package cần gỡ cài đặt được liệt kê. `format: 'icu'` trở thành `next-intl`, `react-intl` hoặc `lingui` khi chỉ một trong số đó được cài.
