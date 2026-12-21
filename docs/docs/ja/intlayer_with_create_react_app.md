@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-20
+updatedAt: 2026-12-21
 priority: 3
 title: "Create React App の i18n：翻訳の完全ガイド"
 description: "Create React App プロジェクトに Intlayer を導入：コンポーネント隣の型付きコンテンツ、言語切り替え、ロケールごとに読み込まれる翻訳。"
@@ -356,7 +356,7 @@ const LocaleSwitcher = () => {
 - https://example.com/fr/about
 ```
 
-> デフォルトでは、デフォルトロケールにはルートがプレフィックスされません。デフォルトロケールをプレフィックスしたい場合は、設定で`middleware.prefixDefault`オプションを`true`に設定できます。詳細については、[設定ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)を参照してください。
+> デフォルトでは、デフォルトロケールにはルートがプレフィックスされません。デフォルトロケールをプレフィックスしたい場合は、設定で`routing.mode`オプションを`'prefix-all'`に設定できます。詳細については、[設定ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)を参照してください。
 
 - [設定ドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)
 
@@ -365,7 +365,13 @@ const LocaleSwitcher = () => {
 ```tsx fileName="src/components/LocaleRouter.tsx"  codeFormat="typescript"
 // 必要な依存関係と関数をインポート
 // 必要な依存関係と関数をインポート
-import { type Locales, configuration, getPathWithoutLocale } from "intlayer"; // 'intlayer'からのユーティリティ関数と型
+import {
+  type Locales,
+  defaultLocale,
+  getPathWithoutLocale,
+  locales,
+} from "intlayer"; // 'intlayer'からのユーティリティ関数と型
+import { routing } from "@intlayer/config/built";
 import type { FC, PropsWithChildren } from "react"; // Reactの型
 import { IntlayerProvider } from "react-intlayer"; // 国際化コンテキスト用プロバイダー
 import {
@@ -376,9 +382,8 @@ import {
   useLocation,
 } from "react-router-dom"; // ナビゲーション管理用のルーターコンポーネント
 
-// Intlayerからの設定を分解
-const { internationalization, middleware } = configuration;
-const { locales, defaultLocale } = internationalization;
+// デフォルトロケールにプレフィックスが付くのは `prefix-all` ルーティングモードのみ
+const prefixDefault = routing.mode === "prefix-all";
 
 /**
  * ローカライズを処理し、適切なロケールコンテキストで子要素をラップするコンポーネント。
@@ -399,9 +404,9 @@ const AppLocalized: FC<PropsWithChildren<{ locale: Locales }>> = ({
   );
 
   /**
-   * middleware.prefixDefaultがtrueの場合、デフォルトロケールは常にプレフィックスされるべきです。
+   * prefixDefaultがtrueの場合、デフォルトロケールは常にプレフィックスされるべきです。
    */
-  if (middleware.prefixDefault) {
+  if (prefixDefault) {
     // ロケールを検証
     if (!locale || !locales.includes(locale)) {
       // 更新されたパスでデフォルトロケールにリダイレクト
@@ -419,7 +424,7 @@ const AppLocalized: FC<PropsWithChildren<{ locale: Locales }>> = ({
     );
   } else {
     /**
-     * middleware.prefixDefaultがfalseの場合、デフォルトロケールはプレフィックスされない。
+     * prefixDefaultがfalseの場合、デフォルトロケールはプレフィックスされない。
      * 現在のロケールが有効であり、デフォルトロケールでないことを確認。
      */
     if (
@@ -449,9 +454,7 @@ export const LocaleRouter: FC<PropsWithChildren> = ({ children }) => (
   <BrowserRouter>
     <Routes>
       {locales
-        .filter(
-          (locale) => middleware.prefixDefault || locale !== defaultLocale
-        )
+        .filter((locale) => prefixDefault || locale !== defaultLocale)
         .map((locale) => (
           <Route
             // ロケールをキャプチャするルートパターン（例：/en/、/fr/）とその後のすべてのパスを一致
@@ -463,7 +466,7 @@ export const LocaleRouter: FC<PropsWithChildren> = ({ children }) => (
 
       {
         // デフォルトロケールのプレフィックスが無効な場合、ルートパスで直接子要素をレンダリング
-        !middleware.prefixDefault && (
+        !prefixDefault && (
           <Route
             path="*"
             element={

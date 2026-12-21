@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-20
-updatedAt: 2026-12-20
+updatedAt: 2026-12-21
 priority: 9
 title: "SvelteKit i18n - Guia completo para traduzir seu aplicativo"
 description: "Configure o Intlayer no SvelteKit: roteamento por locale com hooks, conteúdo traduzido em funções load e componentes, hreflang e sitemap."
@@ -377,8 +377,8 @@ Em seguida, crie um helper para obter a localidade do usuário a partir do event
 
 ```typescript fileName="src/lib/getLocale.ts"
 import {
-  configuration,
-  getLocaleFromStorage,
+  defaultLocale,
+  getLocaleFromStorageServer,
   localeDetector,
   type Locale,
 } from "intlayer";
@@ -395,10 +395,8 @@ import type { RequestEvent } from "@sveltejs/kit";
  * @returns A localidade do usuário
  */
 export const getLocale = (event: RequestEvent): Locale => {
-  const defaultLocale = configuration?.internationalization?.defaultLocale;
-
   // Tenta obter a localidade do armazenamento do Intlayer (Cookies ou cabeçalhos)
-  const storedLocale = getLocaleFromStorage({
+  const storedLocale = getLocaleFromStorageServer({
     // Acesso aos cookies do SvelteKit
     getCookie: (name: string) => event.cookies.get(name) ?? null,
     // Acesso aos headers do SvelteKit
@@ -429,7 +427,7 @@ export const getLocale = (event: RequestEvent): Locale => {
 };
 ```
 
-> `getLocaleFromStorage` verificará o locale a partir do header ou cookie dependendo da sua configuração. Veja [Configuração](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/configuration.md) para mais detalhes.
+> `getLocaleFromStorageServer` verificará o locale a partir do header ou cookie dependendo da sua configuração. Veja [Configuração](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/configuration.md) para mais detalhes.
 
 - [Configuração](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/configuration.md)
 

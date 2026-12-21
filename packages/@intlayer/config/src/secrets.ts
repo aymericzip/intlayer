@@ -43,8 +43,3 @@ export const getClientSecret = (): string | undefined =>
   typeof process === 'undefined'
     ? undefined
     : process.env?.INTLAYER_CLIENT_SECRET;
-
-/**
- * @deprecated Use `getClientSecret` instead.
- */
-export const getEditorClientSecret = getClientSecret;

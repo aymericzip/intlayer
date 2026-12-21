@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'bun:test';
 import { getIntlayer } from './getIntlayer';
-import { getIntlayerAsync } from './getIntlayerAsync';
 import { registerAsyncAmbientLocaleResolver } from './resolveInterpreterLocale';
 
 vi.mock('@intlayer/config/built', () => {
@@ -84,11 +83,5 @@ describe('getIntlayer — awaitable result', () => {
     await expect(getIntlayer('greeting' as never)).rejects.toThrow(
       'dynamic usage'
     );
-  });
-
-  it('keeps the deprecated getIntlayerAsync working', async () => {
-    unregisterResolver = registerAsyncAmbientLocaleResolver(async () => 'fr');
-
-    expect((await getIntlayerAsync('greeting' as never)).title).toBe('Bonjour');
   });
 });

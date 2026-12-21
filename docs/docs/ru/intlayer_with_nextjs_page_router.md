@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-12-07
-updatedAt: 2026-12-20
+updatedAt: 2026-12-21
 priority: 9
 title: "i18n в Next.js Pages Router: полное руководство"
 description: "Настройка Intlayer в Pages Router Next.js: локализованные маршруты с getStaticPaths, переведённые страницы и компоненты, hreflang и sitemap."
@@ -311,14 +311,11 @@ export const config = {
     ```tsx fileName="src/pages/[locale]/index.tsx" codeFormat="typescript"
     import type { FC } from "react";
     import type { GetStaticPaths, GetStaticProps } from "next";
-    import { type Locales, getConfiguration } from "intlayer";
+    import { type Locales, locales } from "intlayer";
 
     const HomePage: FC = () => <div>{/* Ваш контент здесь */}</div>;
 
     export const getStaticPaths: GetStaticPaths = () => {
-      const { internationalization } = getConfiguration();
-      const { locales } = internationalization;
-
       const paths = locales.map((locale) => ({
         params: { locale },
       }));
@@ -340,15 +337,12 @@ export const config = {
     ```
 
     ```jsx fileName="src/pages/[locale]/index.mjx" codeFormat="esm"
-    import { getConfiguration } from "intlayer";
+    import { locales } from "intlayer";
     import { ComponentExample } from "@components/ComponentExample";
 
     const HomePage = () => <div>{/* Ваше содержимое здесь */}</div>;
 
     export const getStaticPaths = () => {
-      const { internationalization } = getConfiguration();
-      const { locales } = internationalization;
-
       const paths = locales.map((locale) => ({
         params: { locale },
       }));
@@ -368,15 +362,12 @@ export const config = {
     ```
 
     ```jsx fileName="src/pages/[locale]/index.csx" codeFormat="commonjs"
-    const { getConfiguration } = require("intlayer");
+    const { locales } = require("intlayer");
     const { ComponentExample } = require("@components/ComponentExample");
 
     const HomePage = () => <div>{/* Ваше содержимое здесь */}</div>;
 
     const getStaticPaths = async () => {
-      const { internationalization } = getConfiguration();
-      const { locales } = internationalization;
-
       const paths = locales.map((locale) => ({
         params: { locale },
       }));

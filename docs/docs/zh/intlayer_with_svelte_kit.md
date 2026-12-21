@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-20
-updatedAt: 2026-12-20
+updatedAt: 2026-12-21
 priority: 9
 title: "SvelteKit i18n - 翻译你的应用的完整指南"
 description: "在 SvelteKit 中配置 Intlayer：通过 hooks 实现语言路由，在 load 函数和组件中使用翻译内容，hreflang 与站点地图。"
@@ -378,8 +378,8 @@ export const handle: Handle = async ({ event, resolve }) => {
 
 ```typescript fileName="src/lib/getLocale.ts"
 import {
-  configuration,
-  getLocaleFromStorage,
+  defaultLocale,
+  getLocaleFromStorageServer,
   localeDetector,
   type Locale,
 } from "intlayer";
@@ -396,10 +396,8 @@ import type { RequestEvent } from "@sveltejs/kit";
  * @returns 用户的语言环境
  */
 export const getLocale = (event: RequestEvent): Locale => {
-  const defaultLocale = configuration?.internationalization?.defaultLocale;
-
   // 尝试从 Intlayer storage（Cookies 或 headers）获取语言环境
-  const storedLocale = getLocaleFromStorage({
+  const storedLocale = getLocaleFromStorageServer({
     // SvelteKit cookies 访问
     getCookie: (name: string) => event.cookies.get(name) ?? null,
     // SvelteKit headers 访问
@@ -430,7 +428,7 @@ export const getLocale = (event: RequestEvent): Locale => {
 };
 ```
 
-> `getLocaleFromStorage` 将根据你的配置从 header 或 cookie 检查语言环境。有关更多详情，请参阅[配置](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)。
+> `getLocaleFromStorageServer` 将根据你的配置从 header 或 cookie 检查语言环境。有关更多详情，请参阅[配置](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)。
 
 - [配置](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)
 

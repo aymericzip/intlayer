@@ -25,11 +25,6 @@ export const localeInStorage =
   /* @__PURE__ */ getLocaleFromStorageClient(localeStorageOptions);
 
 /**
- * @deprecated Use localeInStorage instead.
- */
-export const localeCookie = localeInStorage;
-
-/**
  * Persist the locale to storage (cookie and/or localStorage).
  */
 export const setLocaleInStorage = (
@@ -40,11 +35,6 @@ export const setLocaleInStorage = (
     ...localeStorageOptions,
     isCookieEnabled,
   });
-
-/**
- * @deprecated Use setLocaleInStorage instead.
- */
-export const setLocaleCookie = setLocaleInStorage;
 
 /**
  * Returns the current locale from storage and a setter.
@@ -60,8 +50,3 @@ export const useLocaleStorage = (isCookieEnabled?: boolean) => {
     setLocaleStorage: storage.setLocale,
   };
 };
-
-/**
- * @deprecated Use useLocaleStorage instead.
- */
-export const useLocaleCookie = useLocaleStorage;

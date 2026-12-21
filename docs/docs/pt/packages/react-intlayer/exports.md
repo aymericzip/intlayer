@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-01-21
+updatedAt: 2026-12-21
 priority: 5
 title: Documentação do pacote react-intlayer
 description: Implementação específica para React do Intlayer, fornecendo hooks e providers para aplicações React.
@@ -15,6 +15,9 @@ slugs:
   - react-intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Remoção dos exports obsoletos"
   - version: 10.0.0
     date: 2026-06-23
     changes: "Adicionado o utilitário usePathname"
@@ -73,7 +76,6 @@ import "react-intlayer";
 | `useI18n`              | Hook que fornece uma função de tradução `t()` para acessar conteúdo aninhado por chave. Imita o padrão do i18next/next-intl.                  | [useI18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/packages/react-intlayer/useI18n.md)             |
 | `useIntl`              | Hook que fornece um objeto `Intl` vinculado ao locale. Injeta automaticamente o locale atual e usa cache otimizado.                           | -                                                                                                                       |
 | `useLocaleStorage`     | Hook que fornece persistência do locale em localStorage ou em cookies. Retorna funções getter e setter.                                       | -                                                                                                                       |
-| `useLocaleCookie`      | Obsoleto. Use `useLocaleStorage` em vez disso. Hook que gerencia a persistência do locale em cookies.                                         | -                                                                                                                       |
 | `useLoadDynamic`       | Hook para carregar dicionários dinâmicos usando React Suspense. Aceita uma chave e uma Promise, faz cache dos resultados.                     | -                                                                                                                       |
 | `useIntlayerContext`   | Hook que fornece os valores do contexto do cliente Intlayer atual (locale, setLocale, etc.).                                                  | -                                                                                                                       |
 | `useHTMLContext`       | Hook para acessar substituições de componentes HTML a partir do contexto HTMLProvider.                                                        | -                                                                                                                       |
@@ -94,9 +96,7 @@ import "react-intlayer";
 | `getDictionary`      | Processa objetos de dicionário e retorna conteúdo para o locale especificado. Processa traduções `t()`, enumerações, markdown, HTML, etc.                   | -                                                                                                   |
 | `getIntlayer`        | Recupera um dicionário pela sua chave a partir da declaração gerada e retorna seu conteúdo para o locale especificado. Versão otimizada de `getDictionary`. | -                                                                                                   |
 | `setLocaleInStorage` | Define o locale no armazenamento (local storage ou cookie conforme a configuração).                                                                         | -                                                                                                   |
-| `setLocaleCookie`    | Depreciado. Use `setLocaleInStorage` em vez disso. Define o locale em um cookie.                                                                            | -                                                                                                   |
 | `localeInStorage`    | Obtém o locale do armazenamento (local storage ou cookie).                                                                                                  | -                                                                                                   |
-| `localeCookie`       | Depreciado. Use `localeInStorage` em vez disso. Obtém o locale do cookie.                                                                                   | -                                                                                                   |
 
 ### Componentes
 

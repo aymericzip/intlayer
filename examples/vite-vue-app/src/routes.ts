@@ -1,5 +1,4 @@
 import {
-  configuration,
   getCanonicalPath,
   getLocalizedUrl,
   type Locale,
@@ -10,10 +9,6 @@ import { createRouter, createWebHistory } from 'vue-router';
 import HomeView from './views/home/HomeView.vue';
 import RootView from './views/root/Root.vue';
 import TestView from './views/test/TestView.vue';
-
-// Get internationalization configuration
-const { internationalization } = configuration;
-const { defaultLocale } = internationalization;
 
 const routes = localeFlatMap((localizedData) => [
   {

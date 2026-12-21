@@ -21,13 +21,11 @@ export {
   useDictionaryAsync,
   useDictionaryDynamic,
   useI18n,
-  useIntl,
   useIntlayer,
   useIntlayerContext,
   useLoadDynamic,
   useLocale,
   useLocaleBase,
-  useLocaleCookie,
   useLocaleStorage,
   useRewriteURL,
 } from 'react-intlayer';

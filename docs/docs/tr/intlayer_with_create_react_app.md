@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-07
-updatedAt: 2026-12-20
+updatedAt: 2026-12-21
 priority: 3
 title: "Create React App i18n: eksiksiz çeviri rehberi"
 description: "Create React App projesinde Intlayer kurulumu: bileşenlerin yanında tipli içerik, dil seçici ve locale başına yüklenen çeviriler."
@@ -353,7 +353,7 @@ Bu adımın amacı, her dil için benzersiz rotalar oluşturmaktır. Bu, SEO ve 
 - https://example.com/fr/about
 ```
 
-> Varsayılan olarak, rotalar varsayılan yerel ayar için öneklenmez. Varsayılan yerel ayarı öneklemek istiyorsanız, yapılandırmanızda `middleware.prefixDefault` seçeneğini `true` olarak ayarlayabilirsiniz. Daha fazla bilgi için [yapılandırma dokümantasyonuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md) bakın.
+> Varsayılan olarak, rotalar varsayılan yerel ayar için öneklenmez. Varsayılan yerel ayarı öneklemek istiyorsanız, yapılandırmanızda `routing.mode` seçeneğini `'prefix-all'` olarak ayarlayabilirsiniz. Daha fazla bilgi için [yapılandırma dokümantasyonuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md) bakın.
 
 - [yapılandırma dokümantasyonuna](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/configuration.md)
 
@@ -361,7 +361,13 @@ Uygulamanıza yerelleştirilmiş yönlendirme eklemek için, uygulamanızın rot
 
 ```tsx fileName="src/components/LocaleRouter.tsx" codeFormat={["typescript", "esm"]}
 // Gerekli bağımlılıkları ve fonksiyonları içe aktar
-import { type Locales, configuration, getPathWithoutLocale } from "intlayer"; // Intlayer'dan yardımcı fonksiyonlar ve türler
+import {
+  type Locales,
+  defaultLocale,
+  getPathWithoutLocale,
+  locales,
+} from "intlayer"; // Intlayer'dan yardımcı fonksiyonlar ve türler
+import { routing } from "@intlayer/config/built";
 // Intlayer'dan yardımcı fonksiyonlar ve türler
 import type { FC, PropsWithChildren } from "react"; // React fonksiyonel bileşenler ve prop türleri
 import { IntlayerProvider } from "react-intlayer"; // Uluslararasılaştırma bağlam sağlayıcısı
@@ -373,9 +379,8 @@ import {
   useLocation,
 } from "react-router-dom"; // Navigasyon yönetimi için yönlendirici bileşenleri
 
-// Yapılandırmayı Intlayer'dan çıkar
-const { internationalization, middleware } = configuration;
-const { locales, defaultLocale } = internationalization;
+// Varsayılan locale yalnızca `prefix-all` routing modunda prefix alır
+const prefixDefault = routing.mode === "prefix-all";
 
 /**
  * Yerelleştirmeyi işleyen ve çocukları uygun yerel bağlamla saran bir bileşen.
@@ -396,9 +401,9 @@ const AppLocalized: FC<PropsWithChildren<{ locale: Locales }>> = ({
   );
 
   /**
-   * middleware.prefixDefault true ise, varsayılan yerel ayar her zaman öneklenmelidir.
+   * prefixDefault true ise, varsayılan yerel ayar her zaman öneklenmelidir.
    */
-  if (middleware.prefixDefault) {
+  if (prefixDefault) {
     // Yerel ayarı doğrula
     if (!locale || !locales.includes(locale)) {
       // Güncellenmiş yol ile varsayılan yerel ayara yönlendir
@@ -416,7 +421,7 @@ const AppLocalized: FC<PropsWithChildren<{ locale: Locales }>> = ({
     );
   } else {
     /**
-     * middleware.prefixDefault false olduğunda, varsayılan yerel ayar öneklenmez.
+     * prefixDefault false olduğunda, varsayılan yerel ayar öneklenmez.
      * Geçerli yerel ayar geçerli olduğundan ve varsayılan yerel ayar olmadığından emin ol.
      */
     if (
@@ -446,9 +451,7 @@ export const LocaleRouter: FC<PropsWithChildren> = ({ children }) => (
   <BrowserRouter>
     <Routes>
       {locales
-        .filter(
-          (locale) => middleware.prefixDefault || locale !== defaultLocale
-        )
+        .filter((locale) => prefixDefault || locale !== defaultLocale)
         .map((locale) => (
           <Route
             // Yerel ayarı yakalayan rota deseni (ör. /en/, /fr/) ve sonraki tüm yolları eşleştir
@@ -460,7 +463,7 @@ export const LocaleRouter: FC<PropsWithChildren> = ({ children }) => (
 
       {
         // Varsayılan yerel ayar önekleme devre dışıysa, çocukları doğrudan kök yolda işle
-        !middleware.prefixDefault && (
+        !prefixDefault && (
           <Route
             path="*"
             element={

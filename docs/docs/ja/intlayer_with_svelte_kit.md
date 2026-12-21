@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-20
-updatedAt: 2026-12-20
+updatedAt: 2026-12-21
 priority: 9
 title: "SvelteKit i18n - あなたのアプリを翻訳する完全ガイド"
 description: "SvelteKit に Intlayer を導入：hooks によるロケールルーティング、load 関数とコンポーネントでの翻訳コンテンツ、hreflang とサイトマップ。"
@@ -378,8 +378,8 @@ export const handle: Handle = async ({ event, resolve }) => {
 
 ```typescript fileName="src/lib/getLocale.ts"
 import {
-  configuration,
-  getLocaleFromStorage,
+  defaultLocale,
+  getLocaleFromStorageServer,
   localeDetector,
   type Locale,
 } from "intlayer";
@@ -396,10 +396,8 @@ import type { RequestEvent } from "@sveltejs/kit";
  * @returns ユーザーのロケール
  */
 export const getLocale = (event: RequestEvent): Locale => {
-  const defaultLocale = configuration?.internationalization?.defaultLocale;
-
   // Intlayer ストレージ（Cookies またはヘッダー）からロケールを取得してみます
-  const storedLocale = getLocaleFromStorage({
+  const storedLocale = getLocaleFromStorageServer({
     // SvelteKit cookies アクセス
     getCookie: (name: string) => event.cookies.get(name) ?? null,
     // SvelteKit headers アクセス
@@ -430,7 +428,7 @@ export const getLocale = (event: RequestEvent): Locale => {
 };
 ```
 
-> `getLocaleFromStorage` はあなたの設定に応じて、ヘッダーまたはクッキーからロケールをチェックします。詳細は [Configuration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md) を参照してください。
+> `getLocaleFromStorageServer` はあなたの設定に応じて、ヘッダーまたはクッキーからロケールをチェックします。詳細は [Configuration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md) を参照してください。
 
 - [Configuration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/configuration.md)
 

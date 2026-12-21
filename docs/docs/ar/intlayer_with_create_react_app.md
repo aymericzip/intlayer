@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-20
+updatedAt: 2026-12-21
 priority: 3
 title: "i18n في Create React App: دليل الترجمة الكامل"
 description: "إعداد Intlayer في مشروع Create React App: محتوى مُنمَّط بجانب المكوّنات، ومبدّل لغة، وترجمات تُحمَّل حسب اللغة."
@@ -356,7 +356,7 @@ const LocaleSwitcher = () => {
 - https://example.com/fr/about
 ```
 
-> بشكل افتراضي، لا يتم تفضيل المسارات للغة الافتراضية. إذا كنت ترغب في تفضيل اللغة الافتراضية، يمكنك تعيين الخيار `middleware.prefixDefault` إلى `true` في التكوين الخاص بك. راجع [توثيق التكوين](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md) لمزيد من المعلومات.
+> بشكل افتراضي، لا يتم تفضيل المسارات للغة الافتراضية. إذا كنت ترغب في تفضيل اللغة الافتراضية، يمكنك تعيين الخيار `routing.mode` إلى `'prefix-all'` في التكوين الخاص بك. راجع [توثيق التكوين](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md) لمزيد من المعلومات.
 
 - [توثيق التكوين](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/configuration.md)
 
@@ -366,7 +366,13 @@ const LocaleSwitcher = () => {
 // استيراد التبعيات والوظائف اللازمة
 tsx fileName="src/components/LocaleRouter.tsx"  codeFormat="typescript"
 // استيراد التبعيات والوظائف اللازمة
-import { type Locales, configuration, getPathWithoutLocale } from "intlayer"; // وظائف وأدوات من 'intlayer'
+import {
+  type Locales,
+  defaultLocale,
+  getPathWithoutLocale,
+  locales,
+} from "intlayer"; // وظائف وأدوات من 'intlayer'
+import { routing } from "@intlayer/config/built";
 import type { FC, PropsWithChildren } from "react"; // أنواع React للمكونات الوظيفية والخصائص
 import { IntlayerProvider } from "react-intlayer"; // مزود لسياق التدويل
 import {
@@ -377,9 +383,8 @@ import {
   useLocation,
 } from "react-router-dom"; // مكونات التوجيه لإدارة التنقل
 
-// استخراج التكوين من Intlayer
-const { internationalization, middleware } = configuration;
-const { locales, defaultLocale } = internationalization;
+// لا تُضاف بادئة إلى اللغة الافتراضية إلا في وضع التوجيه `prefix-all`
+const prefixDefault = routing.mode === "prefix-all";
 
 /**
  * مكون يتعامل مع التوطين ويلتف حول الأطفال بسياق اللغة المناسب.
@@ -400,9 +405,9 @@ const AppLocalized: FC<PropsWithChildren<{ locale: Locales }>> = ({
   );
 
   /**
-   * إذا كانت middleware.prefixDefault تساوي true، يجب دائمًا تفضيل اللغة الافتراضية.
+   * إذا كانت prefixDefault تساوي true، يجب دائمًا تفضيل اللغة الافتراضية.
    */
-  if (middleware.prefixDefault) {
+  if (prefixDefault) {
     // التحقق من صحة اللغة
     if (!locale || !locales.includes(locale)) {
       // إعادة التوجيه إلى اللغة الافتراضية مع المسار المحدث
@@ -420,7 +425,7 @@ const AppLocalized: FC<PropsWithChildren<{ locale: Locales }>> = ({
     );
   } else {
     /**
-     * عندما تكون middleware.prefixDefault تساوي false، لا يتم تفضيل اللغة الافتراضية.
+     * عندما تكون prefixDefault تساوي false، لا يتم تفضيل اللغة الافتراضية.
      * تأكد من أن اللغة الحالية صالحة وليست اللغة الافتراضية.
      */
     if (
@@ -451,7 +456,7 @@ export const LocaleRouter: FC<PropsWithChildren> = ({ children }) => (
     <Routes>
       {locales
         .filter(
-          (locale) => middleware.prefixDefault || locale !== defaultLocale
+          (locale) => prefixDefault || locale !== defaultLocale
         )
         .map((locale) => (
           <Route
@@ -464,7 +469,7 @@ export const LocaleRouter: FC<PropsWithChildren> = ({ children }) => (
 
       {
         // إذا تم تعطيل تفضيل اللغة الافتراضية، قم بعرض الأطفال مباشرة في المسار الجذر
-        !middleware.prefixDefault && (
+        !prefixDefault && (
           <Route
             path="*"
             element={

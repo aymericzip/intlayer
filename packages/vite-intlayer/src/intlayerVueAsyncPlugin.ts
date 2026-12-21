@@ -20,8 +20,7 @@ export const intlayerVueAsyncPlugin = (
 ): PluginOption => {
   const { optimize } = configuration.build;
   const normalizedFilesList = filesList.map(normalizePath);
-  const importMode =
-    configuration.build.importMode ?? configuration.dictionary?.importMode;
+  const importMode = configuration.dictionary?.importMode;
 
   return {
     /**

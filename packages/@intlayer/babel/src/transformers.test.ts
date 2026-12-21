@@ -21,15 +21,15 @@ vi.mock('@intlayer/engine/utils', () => ({
 
 /**
  * TanStack Start route shape: the dictionary is read from an async `head`,
- * through `getIntlayerAsync` alone — no `useIntlayer` anywhere in the file.
+ * through `getIntlayer` alone — no `useIntlayer` anywhere in the file.
  */
 const ROUTE_HEAD_SOURCE = `
   import { createFileRoute } from '@tanstack/react-router';
-  import { getIntlayerAsync } from 'intlayer';
+  import { getIntlayer } from 'intlayer';
 
   export const Route = createFileRoute('/{-$locale}')({
     head: async ({ params }) => {
-      const { title, keywords } = await getIntlayerAsync(
+      const { title, keywords } = await getIntlayer(
         'locale-metadata',
         params.locale
       );
@@ -50,7 +50,7 @@ describe('usage-check regexes', () => {
     }
   });
 
-  it('matches a file whose only caller is getIntlayerAsync', () => {
+  it('matches a file whose only caller is getIntlayer', () => {
     // A miss here opts the whole file out of the optimize / purge / minify
     // passes, leaving the call to resolve through the dictionary registry —
     // which is empty in browser bundles.
@@ -63,9 +63,7 @@ describe('usage-check regexes', () => {
     const usageCheckRegex = buildUsageCheckRegex(['useTranslation']);
 
     expect(usageCheckRegex.test(`const t = useTranslation('ns');`)).toBe(true);
-    expect(usageCheckRegex.test(`const t = getIntlayerAsync('key');`)).toBe(
-      true
-    );
+    expect(usageCheckRegex.test(`const t = getIntlayer('key');`)).toBe(true);
   });
 
   it('does not match unrelated identifiers', () => {
@@ -75,7 +73,7 @@ describe('usage-check regexes', () => {
 });
 
 describe('analyzeFieldUsageInFile', () => {
-  it('records the fields a getIntlayerAsync-only file consumes', async () => {
+  it('records the fields a getIntlayer-only file consumes', async () => {
     const pruneContext = createPruneContext();
 
     await analyzeFieldUsageInFile(

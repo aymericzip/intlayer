@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-12
+updatedAt: 2026-12-21
 priority: 5
 title: Tài liệu gói intlayer
 description: Gói lõi của Intlayer, cung cấp các hàm và kiểu cơ bản cho quốc tế hóa.
@@ -15,6 +15,9 @@ slugs:
   - intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Xóa các export đã lỗi thời"
   - version: 9.11.0
     date: 2026-12-12
     changes: "Dùng `await getIntlayer` thay cho `getIntlayerAsync` đã deprecated"
@@ -62,13 +65,11 @@ Nhập:
 import "intlayer";
 ```
 
-| Biến               | Kiểu                   | Mô tả                                                                                     | Tài liệu liên quan                                                                                                      |
-| ------------------ | ---------------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `configuration`    | `IntlayerConfig`       | Đối tượng cấu hình của Intlayer.                                                          | [getConfiguration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/intlayer/getConfiguration.md) |
-| `getConfiguration` | `() => IntlayerConfig` | Trả về đối tượng cấu hình Intlayer. (**Đã ngừng dùng**: Sử dụng `configuration` thay thế) | [getConfiguration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/intlayer/getConfiguration.md) |
-| `locales`          | `Locales[]`            | Danh sách tất cả các locales được hỗ trợ.                                                 | -                                                                                                                       |
-| `requiredLocales`  | `Locales[]`            | Danh sách tất cả các locales bắt buộc.                                                    | -                                                                                                                       |
-| `defaultLocale`    | `Locales`              | Locale mặc định.                                                                          | -                                                                                                                       |
+| Biến              | Kiểu        | Mô tả                                     | Tài liệu liên quan |
+| ----------------- | ----------- | ----------------------------------------- | ------------------ |
+| `locales`         | `Locales[]` | Danh sách tất cả các locales được hỗ trợ. | -                  |
+| `requiredLocales` | `Locales[]` | Danh sách tất cả các locales bắt buộc.    | -                  |
+| `defaultLocale`   | `Locales`   | Locale mặc định.                          | -                  |
 
 ### Kiểu
 
@@ -81,7 +82,6 @@ import "intlayer";
 | Kiểu                  | Mô tả                                                                |
 | --------------------- | -------------------------------------------------------------------- |
 | `Dictionary`          | Kiểu Dictionary được dùng để định nghĩa cấu trúc của một dictionary. |
-| `DeclarationContent`  | (**Đã lỗi thời**) Sử dụng `Dictionary<T>` thay thế.                  |
 | `IntlayerConfig`      | Kiểu định nghĩa cấu hình của Intlayer.                               |
 | `ContentNode`         | Một phần tử (node) trong nội dung của từ điển.                       |
 | `Locale`              | Kiểu đại diện cho một locale.                                        |
@@ -110,7 +110,6 @@ import "intlayer";
 | `getDictionary`          | `Function` | Xử lý các đối tượng giống từ điển (khóa, nội dung). Xử lý bản dịch `t()`, phép liệt kê, v.v.                                                       | [getDictionary](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/intlayer/getDictionary.md)           |
 | `getDictionaryAsync`     | `Function` | Tải một đoạn ngôn ngữ đơn lẻ của từ điển từ bản đồ trình tải theo ngôn ngữ, sau đó xử lý.                                                          | [getDictionaryAsync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/intlayer/getDictionaryAsync.md) |
 | `getIntlayer`            | `Function` | Dựa trên `getDictionary`, nhưng đưa vào phiên bản từ điển được tối ưu hóa từ khai báo đã tạo. Khi dùng với `await`, chỉ tải ngôn ngữ được yêu cầu. | [getIntlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/intlayer/getIntlayer.md)               |
-| `getIntlayerAsync`       | `Function` | Đã deprecated từ v9.11: hãy dùng `await getIntlayer`.                                                                                              | [getIntlayerAsync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/packages/intlayer/getIntlayerAsync.md)     |
 
 ### Tiện ích Bản địa hóa
 
@@ -144,12 +143,12 @@ Nhập:
 import "intlayer";
 ```
 
-| Hàm                    | Loại       | Mô tả                                     |
-| ---------------------- | ---------- | ----------------------------------------- |
-| `getBrowserLocale`     | `Function` | Phát hiện locale ưu tiên của trình duyệt. |
-| `getCookie`            | `Function` | Lấy giá trị cookie.                       |
-| `getLocaleFromStorage` | `Function` | Truy xuất locale từ storage.              |
-| `setLocaleInStorage`   | `Function` | Lưu locale vào storage.                   |
+| Hàm                                                         | Loại       | Mô tả                                     |
+| ----------------------------------------------------------- | ---------- | ----------------------------------------- |
+| `getBrowserLocale`                                          | `Function` | Phát hiện locale ưu tiên của trình duyệt. |
+| `getCookie`                                                 | `Function` | Lấy giá trị cookie.                       |
+| `getLocaleFromStorageClient` / `getLocaleFromStorageServer` | `Function` | Truy xuất locale từ storage.              |
+| `setLocaleInStorageClient` / `setLocaleInStorageServer`     | `Function` | Lưu locale vào storage.                   |
 
 ### Bộ định dạng
 

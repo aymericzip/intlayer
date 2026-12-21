@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-11-03
+updatedAt: 2026-12-21
 priority: 5
 title: תיעוד חבילת react-intlayer
 description: מימוש מותאם ל-React של Intlayer, המספק הוקים (hooks) וספקים (providers) עבור יישומי React.
@@ -15,6 +15,9 @@ slugs:
   - react-intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "הסרת ה-exports שהוצאו משימוש"
   - version: 9.4.0
     date: 2026-08-22
     changes: "עדכון לארכיטקטורת Next.js >= 9.4.0"
@@ -76,7 +79,6 @@ import "react-intlayer";
 | `useI18n`              | הוק המספק פונקציית תרגום `t()` לגישה לתוכן מקונן לפי מפתח. מדמה את התבנית של i18next/next-intl.              | [useI18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/packages/react-intlayer/useI18n.md)             |
 | `useIntl`              | הוק המספק אובייקט `Intl` המקושר לשפה הנוכחית. מזריק אוטומטית את השפה הנוכחית ומשתמש ב-caching מותאם.         | -                                                                                                                          |
 | `useLocaleStorage`     | הוק המספק שמירה מתמשכת של השפה ב-local storage או בקובצי cookies. מחזיר פונקציות getter ו-setter.            | -                                                                                                                          |
-| `useLocaleCookie`      | מיושן (Deprecated). השתמש ב-`useLocaleStorage` במקום. הוק המנהל את שמירת השפה ב-cookies.                     | -                                                                                                                          |
 | `useLoadDynamic`       | הוק לטעינת מילונים דינמיים באמצעות React Suspense. מקבל מפתח ו-promise, ושומר תוצאות בזיכרון מטמון.          | -                                                                                                                          |
 | `useIntlayerContext`   | הוק המספק את ערכי קונטקסט הלקוח הנוכחיים של Intlayer (כגון locale, setLocale וכו').                          | -                                                                                                                          |
 | `useHTMLContext`       | הוק לגישה לדריסות רכיבי HTML מתוך קונטקסט ה-HTMLProvider.                                                    | -                                                                                                                          |
@@ -97,9 +99,7 @@ import "react-intlayer";
 | `getDictionary`      | מעבדת אובייקטי מילון ומחזירה תוכן עבור השפה שצוינה. מעבדת תרגומי `t()`, ריבוי (enumerations), markdown, HTML ועוד.       | -                                                                                                         |
 | `getIntlayer`        | מאחזרת מילון לפי המפתח שלו מתוך ההצהרה שנוצרה ומחזירה את תוכנו עבור השפה שצוינה. גרסה מותאמת ביצועים של `getDictionary`. | -                                                                                                         |
 | `setLocaleInStorage` | מגדירה את השפה באחסון (local storage או cookie בהתאם להגדרה).                                                            | -                                                                                                         |
-| `setLocaleCookie`    | מיושן (Deprecated). השתמש ב-`setLocaleInStorage` במקום. מגדירה את השפה ב-cookie.                                         | -                                                                                                         |
 | `localeInStorage`    | מקבלת את השפה מתוך האחסון (local storage או cookie).                                                                     | -                                                                                                         |
-| `localeCookie`       | מיושן (Deprecated). השתמש ב-`localeInStorage` במקום. מקבלת את השפה מתוך ה-cookie.                                        | -                                                                                                         |
 
 ### רכיבים
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-12
+updatedAt: 2026-12-21
 priority: 5
 title: Документация пакета react-native-intlayer
 description: Поддержка React Native для Intlayer, предоставляющая провайдеры, хуки, полифилы и конфигурацию Metro.
@@ -15,6 +15,9 @@ slugs:
   - react-native-intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Удалены устаревшие экспорты"
   - version: 9.12.0
     date: 2026-12-12
     changes: "Добавлены subpath navigation и опция navigation в configMetroIntlayer"
@@ -64,7 +67,7 @@ import { IntlayerProvider } from "react-native-intlayer";
 | `useIntl`                                                                       | Объект `Intl`, привязанный к локали, для форматирования чисел, дат и списков. |
 | `t`                                                                             | Вспомогательная функция для встроенного перевода.                             |
 | `getIntlayer`, `getDictionary`                                                  | Императивные геттеры контента.                                                |
-| `localeInStorage`, `setLocaleInStorage`, `useLocaleCookie`, `useLocaleStorage`  | Вспомогательные функции для сохранения локали.                                |
+| `localeInStorage`, `setLocaleInStorage`, `useLocaleStorage`                     | Вспомогательные функции для сохранения локали.                                |
 
 ```tsx
 import { useIntlayer, useLocale, t } from "react-native-intlayer";

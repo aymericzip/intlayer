@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-20
-updatedAt: 2026-12-20
+updatedAt: 2026-12-21
 priority: 9
 title: "SvelteKit i18n - अपने ऐप को अनुवाद करने का पूर्ण गाइड"
 description: "SvelteKit में Intlayer सेट करें: hooks से लोकेल रूटिंग, load फ़ंक्शन और कंपोनेंट में अनुवादित कंटेंट, hreflang और साइटमैप।"
@@ -377,8 +377,8 @@ export const handle: Handle = async ({ event, resolve }) => {
 
 ```typescript fileName="src/lib/getLocale.ts"
 import {
-  configuration,
-  getLocaleFromStorage,
+  defaultLocale,
+  getLocaleFromStorageServer,
   localeDetector,
   type Locale,
 } from "intlayer";
@@ -395,10 +395,8 @@ import type { RequestEvent } from "@sveltejs/kit";
  * @returns उपयोगकर्ता की भाषा
  */
 export const getLocale = (event: RequestEvent): Locale => {
-  const defaultLocale = configuration?.internationalization?.defaultLocale;
-
   // Intlayer स्टोरेज (कुकीज़ या हेडर) से भाषा प्राप्त करने का प्रयास करें
-  const storedLocale = getLocaleFromStorage({
+  const storedLocale = getLocaleFromStorageServer({
     // SvelteKit कुकीज़ एक्सेस
     getCookie: (name: string) => event.cookies.get(name) ?? null,
     // SvelteKit हेडर एक्सेस
@@ -429,7 +427,7 @@ export const getLocale = (event: RequestEvent): Locale => {
 };
 ```
 
-> `getLocaleFromStorage` आपके कॉन्फ़िगरेशन के अनुसार हेडर या कुकी से locale की जांच करेगा। अधिक जानकारी के लिए देखें [Configuration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md)।
+> `getLocaleFromStorageServer` आपके कॉन्फ़िगरेशन के अनुसार हेडर या कुकी से locale की जांच करेगा। अधिक जानकारी के लिए देखें [Configuration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md)।
 
 - [Configuration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/configuration.md)
 

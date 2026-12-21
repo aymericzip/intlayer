@@ -19,7 +19,7 @@ const createConfig = (
   dictionariesPreload = true
 ): IntlayerConfig =>
   ({
-    build: { importMode, dictionariesPreload },
+    build: { dictionariesPreload },
     dictionary: { importMode },
     system: {
       dynamicDictionariesDir: DYNAMIC_DIR,

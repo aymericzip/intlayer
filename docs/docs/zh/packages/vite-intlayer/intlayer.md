@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-19
+updatedAt: 2026-12-21
 priority: 5
 title: intlayer Vite 插件文档 | vite-intlayer
 description: 查看如何在 vite-intlayer 包中使用 intlayer 插件
@@ -18,6 +18,9 @@ slugs:
   - vite-intlayer
   - intlayer
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "移除已弃用的导出"
   - version: 10.0.0
     date: 2026-12-19
     changes: "编译器不再需要 `compiler.output`"
@@ -164,10 +167,3 @@ intlayer({ proxy: { ignore: (req) => req.url?.startsWith("/api") } });
 - **intlayerMinify** – 压缩字典 JSON，并可选地混淆字段名。
 
 这些在开发模式下处于非活动状态。
-
-## 已弃用的别名
-
-| 已弃用的导出     | 替换项     |
-| ---------------- | ---------- |
-| `intlayerPlugin` | `intlayer` |
-| `intLayerPlugin` | `intlayer` |

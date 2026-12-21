@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-21
 priority: 4
 title: कुकीज़ / हेडर से लोकल कैसे प्राप्त करें?
 description: "Intlayer से कुकी या रिक्वेस्ट हेडर से मौजूदा लोकेल पढ़ें, सर्वर या मिडलवेयर में, ताकि सही भाषा दिखे।"
@@ -11,7 +11,6 @@ keywords:
   - लोकल
   - हुक
   - useLocale
-  - useLocaleCookie
   - next.js
   - react-intlayer
   - vue-intlayer
@@ -57,8 +56,6 @@ const Page = async ({ params }) => {
   );
 };
 ```
-
-एक `useLocaleCookie` हुक भी है जो केवल कुकी मान को हल करता है।
 
 ## मैनुअल कुकी कॉन्फ़िगरेशन
 

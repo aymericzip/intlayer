@@ -9,7 +9,6 @@ export * from './getGender';
 export * from './getHTML';
 export * from './getInsertion';
 export * from './getIntlayer';
-export * from './getIntlayerAsync';
 export * from './getNesting';
 export * from './getPlural';
 export * from './getSelect';

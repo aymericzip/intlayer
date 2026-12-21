@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-20
-updatedAt: 2026-12-20
+updatedAt: 2026-12-21
 priority: 9
 title: "SvelteKit i18n - מדריך מלא לתרגום האפליקציה שלך"
 description: "הגדרת Intlayer ב-SvelteKit: ניתוב שפות באמצעות hooks, תוכן מתורגם בפונקציות load וברכיבים, hreflang ומפת אתר."
@@ -378,8 +378,8 @@ export const handle: Handle = async ({ event, resolve }) => {
 
 ```typescript fileName="src/lib/getLocale.ts"
 import {
-  configuration,
-  getLocaleFromStorage,
+  defaultLocale,
+  getLocaleFromStorageServer,
   localeDetector,
   type Locale,
 } from "intlayer";
@@ -396,10 +396,8 @@ import type { RequestEvent } from "@sveltejs/kit";
  * @returns שפת המשתמש
  */
 export const getLocale = (event: RequestEvent): Locale => {
-  const defaultLocale = configuration?.internationalization?.defaultLocale;
-
   // ניסיון לקבל את השפה מאחסון Intlayer (עוגיות או כותרות)
-  const storedLocale = getLocaleFromStorage({
+  const storedLocale = getLocaleFromStorageServer({
     // גישה לעוגיות SvelteKit
     getCookie: (name: string) => event.cookies.get(name) ?? null,
     // גישה לכותרות SvelteKit
@@ -430,7 +428,7 @@ export const getLocale = (event: RequestEvent): Locale => {
 };
 ```
 
-> `getLocaleFromStorage` יבדוק את השפה מהכותרת או מהעוגייה בהתאם לתצורה שלך. עיין ב[תצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md) לפרטים נוספים.
+> `getLocaleFromStorageServer` יבדוק את השפה מהכותרת או מהעוגייה בהתאם לתצורה שלך. עיין ב[תצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md) לפרטים נוספים.
 
 - [תצורה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/configuration.md)
 

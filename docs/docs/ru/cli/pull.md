@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-20
+updatedAt: 2026-12-21
 priority: 5
 title: "intlayer pull: загрузка словарей из Studio"
 description: "Загрузите в проект словари, отредактированные в визуальном редакторе или Intlayer Studio, чтобы удалённые изменения попали в код."
@@ -94,17 +94,17 @@ bun x intlayer pull
 ## Пример:
 
 ```bash packageManager="npm"
-npx intlayer dictionary pull --newDictionariesPath ./my-dictionaries-dir/
+npx intlayer dictionary pull --new-dictionaries-path ./my-dictionaries-dir/
 ```
 
 ```bash packageManager="yarn"
-yarn intlayer dictionary pull --newDictionariesPath ./my-dictionaries-dir/
+yarn intlayer dictionary pull --new-dictionaries-path ./my-dictionaries-dir/
 ```
 
 ```bash packageManager="pnpm"
-pnpm intlayer dictionary pull --newDictionariesPath ./my-dictionaries-dir/
+pnpm intlayer dictionary pull --new-dictionaries-path ./my-dictionaries-dir/
 ```
 
 ```bash packageManager="bun"
-bun x intlayer dictionary pull --newDictionariesPath ./my-dictionaries-dir/
+bun x intlayer dictionary pull --new-dictionaries-path ./my-dictionaries-dir/
 ```

@@ -139,6 +139,21 @@ export const createIntlayerProxyHandler = (
   });
 
 /**
+ * Absolute path of the built Nitro middleware, relative to this module.
+ *
+ * Nitro inlines the path as an import specifier in its virtual routing module,
+ * so Windows backslashes must become forward slashes or the import breaks.
+ *
+ * @param moduleUrl - `import.meta.url` of the calling module
+ * @param toPath - `file:` URL to path converter (overridable for tests)
+ */
+export const resolveNitroHandlerPath = (
+  moduleUrl: string,
+  toPath: (url: URL) => string = fileURLToPath
+): string =>
+  normalizePath(toPath(new URL('./intlayerNitroHandler.mjs', moduleUrl)));
+
+/**
  * Vite plugin that provides locale-based routing middleware for **all environments**:
  * development, preview, and production SSR (Nitro / TanStack Start).
  *
@@ -177,23 +192,10 @@ export const createIntlayerProxyHandler = (
  * });
  * ```
  *
- * @deprecated Since Intlayer v9, `intlayerProxy()` is bundled directly into the `intlayer()` plugin and enabled by default through the `routing.enableProxy` option (unset by default, which selects auto mode). Registering it separately as shown below is now optional.
+ * Since Intlayer v9, `intlayerProxy()` is bundled into the `intlayer()` plugin
+ * and enabled through the `routing.enableProxy` option (unset by default, which
+ * selects auto mode). Registering it separately is optional.
  */
-/**
- * Absolute path of the built Nitro middleware, relative to this module.
- *
- * Nitro inlines the path as an import specifier in its virtual routing module,
- * so Windows backslashes must become forward slashes or the import breaks.
- *
- * @param moduleUrl - `import.meta.url` of the calling module
- * @param toPath - `file:` URL to path converter (overridable for tests)
- */
-export const resolveNitroHandlerPath = (
-  moduleUrl: string,
-  toPath: (url: URL) => string = fileURLToPath
-): string =>
-  normalizePath(toPath(new URL('./intlayerNitroHandler.mjs', moduleUrl)));
-
 export const intlayerProxy = (options?: IntlayerProxyPluginOptions): Plugin => {
   const intlayerConfig = getConfiguration(options?.configOptions);
   const logger = getAppLogger(intlayerConfig);
@@ -370,17 +372,3 @@ export const intlayerProxy = (options?: IntlayerProxyPluginOptions): Plugin => {
  * ```
  */
 export const intlayerMiddleware = intlayerProxy;
-
-/**
- * @deprecated Rename to intlayerProxy instead
- *
- * A Vite plugin that integrates a logic similar to the Next.js intlayer middleware.
- *
- * ```ts
- * // Example usage of the plugin in a Vite configuration
- * export default defineConfig({
- *   plugins: [ intlayerMiddleware() ],
- * });
- * ```
- */
-export const intLayerMiddlewarePlugin = intlayerProxy;

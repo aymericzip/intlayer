@@ -222,6 +222,30 @@ describe('plain loader maps', () => {
     expect(loadChunk).toHaveBeenCalledWith('greeting.en', expect.any(Promise));
   });
 
+  it('should start a chunk once across renders while it is pending', () => {
+    const { loaderMap, loader } = createPlainLoaderMap({
+      en: createChunk('Hello'),
+    });
+    const cache = createChunkSuspenseCache();
+    const render = () =>
+      resolveDynamicContent({
+        loaderMap,
+        key: 'greeting',
+        locale: 'en',
+        peekChunk: (cacheKey) => cache.peek(cacheKey),
+        startChunk: (cacheKey, chunkLoader) =>
+          cache.start(cacheKey, chunkLoader),
+        loadChunk: (cacheKey, promise) => cache.read(cacheKey, promise),
+        transform: readContent,
+      });
+
+    // Every render suspends again while the chunk is pending
+    expect(render).toThrow();
+    expect(render).toThrow();
+    expect(render).toThrow();
+    expect(loader).toHaveBeenCalledTimes(1);
+  });
+
   it('should pass metadataOnly on to the transform', async () => {
     const { loaderMap } = createPlainLoaderMap({
       en: createChunk('Hello', { title: 'Meta' }),
@@ -408,6 +432,28 @@ describe('createChunkSuspenseCache', () => {
     await cache.preload('key', () => promise);
 
     expect(cache.peek('key')).toBe('chunk');
+  });
+
+  it('should start a key once and hand back its promise', async () => {
+    const cache = createChunkSuspenseCache();
+    const loader = vi.fn(() => Promise.resolve('chunk'));
+
+    const firstPromise = cache.start('key', loader);
+    const secondPromise = cache.start('key', loader);
+
+    expect(secondPromise).toBe(firstPromise);
+    expect(loader).toHaveBeenCalledTimes(1);
+    expect(await firstPromise).toBe('chunk');
+  });
+
+  it('should share the entry started by preload', async () => {
+    const cache = createChunkSuspenseCache();
+    const loader = vi.fn(() => Promise.resolve('chunk'));
+
+    await cache.preload('key', loader);
+
+    expect(await cache.start('key', loader)).toBe('chunk');
+    expect(loader).toHaveBeenCalledTimes(1);
   });
 
   it('should throw the rejection once settled', async () => {

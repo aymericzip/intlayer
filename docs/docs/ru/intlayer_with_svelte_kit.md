@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-20
-updatedAt: 2026-12-20
+updatedAt: 2026-12-21
 priority: 9
 title: "SvelteKit i18n - Полное руководство по переводу вашего приложения"
 description: "Настройка Intlayer в SvelteKit: маршрутизация по локалям через hooks, переведённый контент в функциях load и компонентах, hreflang и sitemap."
@@ -377,8 +377,8 @@ export const handle: Handle = async ({ event, resolve }) => {
 
 ```typescript fileName="src/lib/getLocale.ts"
 import {
-  configuration,
-  getLocaleFromStorage,
+  defaultLocale,
+  getLocaleFromStorageServer,
   localeDetector,
   type Locale,
 } from "intlayer";
@@ -395,10 +395,8 @@ import type { RequestEvent } from "@sveltejs/kit";
  * @returns Локаль пользователя
  */
 export const getLocale = (event: RequestEvent): Locale => {
-  const defaultLocale = configuration?.internationalization?.defaultLocale;
-
   // Попытка получить локаль из хранилища Intlayer (Cookies или заголовки)
-  const storedLocale = getLocaleFromStorage({
+  const storedLocale = getLocaleFromStorageServer({
     // Доступ к cookies в SvelteKit
     getCookie: (name: string) => event.cookies.get(name) ?? null,
     // Доступ к заголовкам в SvelteKit
@@ -429,7 +427,7 @@ export const getLocale = (event: RequestEvent): Locale => {
 };
 ```
 
-> `getLocaleFromStorage` будет проверять локаль из заголовка или cookie в зависимости от вашей конфигурации. Подробнее смотрите в разделе [Configuration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/configuration.md).
+> `getLocaleFromStorageServer` будет проверять локаль из заголовка или cookie в зависимости от вашей конфигурации. Подробнее смотрите в разделе [Configuration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/configuration.md).
 
 - [Configuration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/configuration.md)
 

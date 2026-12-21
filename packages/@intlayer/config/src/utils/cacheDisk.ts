@@ -130,7 +130,6 @@ export const cacheDisk = (
       const payload = flag === 0x01 ? gunzipSync(raw) : raw;
       const deserialized = deserialize(payload) as unknown;
 
-      let value: unknown;
       const maybeObj = deserialized as Record<string, unknown> | null;
       const isEnvelope =
         !!maybeObj &&
@@ -138,41 +137,27 @@ export const cacheDisk = (
         typeof (maybeObj as any).version === 'string' &&
         typeof (maybeObj as any).timestamp === 'number' &&
         Object.hasOwn(maybeObj, 'data');
+      const entry = maybeObj as CacheEnvelope;
 
-      if (isEnvelope) {
-        const entry = maybeObj as CacheEnvelope;
+      // An entry without envelope, or written by another version, is stale.
+      if (!isEnvelope || entry.version !== configPackageJson.version) {
+        try {
+          await unlink(filePath);
+        } catch {}
+        return undefined;
+      }
 
-        if (entry.version !== configPackageJson.version) {
+      if (typeof maxTimeMs === 'number' && maxTimeMs > 0) {
+        const age = Date.now() - entry.timestamp;
+        if (age > maxTimeMs) {
           try {
             await unlink(filePath);
           } catch {}
           return undefined;
         }
-
-        if (typeof maxTimeMs === 'number' && maxTimeMs > 0) {
-          const age = Date.now() - entry.timestamp;
-          if (age > maxTimeMs) {
-            try {
-              await unlink(filePath);
-            } catch {}
-            return undefined;
-          }
-        }
-
-        value = entry.data;
-      } else {
-        // Backward compatibility: old entries had raw serialized value.
-        if (typeof maxTimeMs === 'number' && maxTimeMs > 0) {
-          const age = Date.now() - statValue.mtimeMs;
-          if (age > maxTimeMs) {
-            try {
-              await unlink(filePath);
-            } catch {}
-            return undefined;
-          }
-        }
-        value = deserialized;
       }
+
+      const value = entry.data;
 
       // hydrate memory cache as well
       cacheMap.set(id, value);
@@ -283,19 +268,13 @@ export const cacheDisk = (
           typeof maybeObj.timestamp === 'number' &&
           Object.hasOwn(maybeObj, 'data');
 
-        if (isEnvelope) {
-          const entry = maybeObj as CacheEnvelope;
-          if (entry.version !== configPackageJson.version) return false;
+        if (!isEnvelope) return false;
 
-          if (typeof maxTimeMs === 'number' && maxTimeMs > 0) {
-            const age = Date.now() - entry.timestamp;
-            if (age > maxTimeMs) return false;
-          }
-          return true;
-        }
+        const entry = maybeObj as CacheEnvelope;
+        if (entry.version !== configPackageJson.version) return false;
 
         if (typeof maxTimeMs === 'number' && maxTimeMs > 0) {
-          const age = Date.now() - statValue.mtimeMs;
+          const age = Date.now() - entry.timestamp;
           if (age > maxTimeMs) return false;
         }
         return true;

@@ -524,15 +524,13 @@ type ProjectMemberRole = 'admin' | 'member' | 'reviewer';
 type UserAndRole = { user: User; role: ProjectMemberRole };
 export type ProjectMemberByIdOption = {
   userId: string | Types.ObjectId;
-  /** @deprecated Use `role`. */
-  isAdmin?: boolean;
   role?: ProjectMemberRole;
 };
 
-/** Role of a member entry; `role` wins over the legacy `isAdmin` flag. */
+/** Role of a member entry, `member` when none is given. */
 const getProjectMemberRole = (
   member: ProjectMemberByIdOption
-): ProjectMemberRole => member.role ?? (member.isAdmin ? 'admin' : 'member');
+): ProjectMemberRole => member.role ?? 'member';
 
 export type UpdateProjectMembersBody = Partial<{
   membersIds: ProjectMemberByIdOption[];

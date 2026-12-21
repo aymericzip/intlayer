@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-19
+updatedAt: 2026-12-21
 priority: 5
 title: توثيق مكوّن Vite الخاص بـ intlayer | vite-intlayer
 description: اطلع على كيفية استخدام مكوّن intlayer لحزمة vite-intlayer
@@ -18,6 +18,9 @@ slugs:
   - vite-intlayer
   - intlayer
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "إزالة التصديرات المهملة"
   - version: 10.0.0
     date: 2026-12-19
     changes: "لم يعد المترجم يحتاج إلى `compiler.output`"
@@ -165,10 +168,3 @@ intlayer({ proxy: { ignore: (req) => req.url?.startsWith("/api") } });
 - **intlayerMinify** – يضغط قاموس JSON ويمكن أن يعيد تسمية أسماء الحقول اختياريًا.
 
 هذه غير نشطة في وضع التطوير.
-
-## الأسماء المستعارة المهجورة
-
-| الصادرات المهجورة | البديل     |
-| ----------------- | ---------- |
-| `intlayerPlugin`  | `intlayer` |
-| `intLayerPlugin`  | `intlayer` |

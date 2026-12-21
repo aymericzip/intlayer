@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-12
+updatedAt: 2026-12-21
 priority: 5
 title: react-native-intlayer Paket Dokümantasyonu
 description: Intlayer için React Native desteği, provider'lar, hook'lar, polyfill'ler ve Metro yapılandırması sağlar.
@@ -15,6 +15,9 @@ slugs:
   - react-native-intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Kullanımdan kaldırılan export'lar silindi"
   - version: 9.12.0
     date: 2026-12-12
     changes: "navigation subpath'i ve configMetroIntlayer'ın navigation seçeneği eklendi"
@@ -64,7 +67,7 @@ Bunlar `react-intlayer`'dan yeniden dışa aktarılmıştır, bu nedenle doğrud
 | `useIntl`                                                                       | Geçerli dile bağlı `Intl` nesnesi; sayı, tarih ve liste biçimlendirmesi için. |
 | `t`                                                                             | Satır içi çeviri yardımcısı.                                                  |
 | `getIntlayer`, `getDictionary`                                                  | Zorunlu içerik alıcıları.                                                     |
-| `localeInStorage`, `setLocaleInStorage`, `useLocaleCookie`, `useLocaleStorage`  | Yerel ayar kalıcılığı yardımcıları.                                           |
+| `localeInStorage`, `setLocaleInStorage`, `useLocaleStorage`                     | Yerel ayar kalıcılığı yardımcıları.                                           |
 
 ```tsx
 import { useIntlayer, useLocale, t } from "react-native-intlayer";

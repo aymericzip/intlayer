@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-06-25
+updatedAt: 2026-12-21
 priority: 5
 title: Dokumentasi Plugin Vite intlayerProxy | vite-intlayer
 description: Middleware perutean bahasa untuk server dev/preview Vite dan SSR produksi. Menangani deteksi bahasa, pengalihan URL, dan penulisan ulang internal.
@@ -20,6 +20,9 @@ slugs:
   - vite-intlayer
   - intlayerProxy
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Menghapus export yang sudah deprecated"
   - version: 9.0.0
     date: 2026-06-25
     changes: "Menggabungkan configOptions ke dalam satu objek options; proxy dibundel ke dalam intlayer()"
@@ -169,4 +172,3 @@ Handler Nitro menggunakan model event Web Fetch API h3 v2 (bukan `fromNodeMiddle
 | Ekspor yang tidak digunakan lagi | Pengganti       |
 | -------------------------------- | --------------- |
 | `intlayerMiddleware`             | `intlayerProxy` |
-| `intLayerMiddlewarePlugin`       | `intlayerProxy` |

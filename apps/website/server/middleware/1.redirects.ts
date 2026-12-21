@@ -83,6 +83,13 @@ const MOVED_PATHS = new Map<string, string>([
   // The `intlayer-cli` wrapper package was removed in favour of `@intlayer/cli`.
   ['/doc/packages/intlayer-cli', '/doc/packages/@intlayer/cli/exports'],
   ['/doc/packages/intlayer-cli/exports', '/doc/packages/@intlayer/cli/exports'],
+  // Removed in v10: `await getIntlayer` and the `defaultLocale` / `locales`
+  // exports replace them.
+  [
+    '/doc/packages/intlayer/getIntlayerAsync',
+    '/doc/packages/intlayer/getIntlayer',
+  ],
+  ['/doc/packages/intlayer/getConfiguration', '/doc/concept/configuration'],
   ['/blog/i18n-meaning', '/blog/what-is-internationalization'],
   // Same intent as the blog guides: Intlayer layered on top of the library.
   ['/doc/next-intl', '/blog/intlayer-with-next-intl'],

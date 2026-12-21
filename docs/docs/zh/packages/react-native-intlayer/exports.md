@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-12
+updatedAt: 2026-12-21
 priority: 5
 title: react-native-intlayer 包文档
 description: 为 Intlayer 提供的 React Native 支持，包含 provider、hook、polyfill 和 Metro 配置。
@@ -15,6 +15,9 @@ slugs:
   - react-native-intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "移除已弃用的导出"
   - version: 9.12.0
     date: 2026-12-12
     changes: "添加 navigation 子路径和 configMetroIntlayer 的 navigation 选项"
@@ -64,7 +67,7 @@ import { IntlayerProvider } from "react-native-intlayer";
 | `useIntl`                                                                       | 绑定当前语言环境的 `Intl` 对象，用于格式化数字、日期和列表。 |
 | `t`                                                                             | 内联翻译助手。                                               |
 | `getIntlayer`, `getDictionary`                                                  | 命令式内容获取器。                                           |
-| `localeInStorage`, `setLocaleInStorage`, `useLocaleCookie`, `useLocaleStorage`  | 语言环境持久化助手。                                         |
+| `localeInStorage`, `setLocaleInStorage`, `useLocaleStorage`                     | 语言环境持久化助手。                                         |
 
 ```tsx
 import { useIntlayer, useLocale, t } from "react-native-intlayer";

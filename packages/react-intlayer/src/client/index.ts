@@ -28,11 +28,8 @@ export { useLoadDynamic } from './useLoadDynamic';
 export { useLocale } from './useLocale';
 export { useLocaleBase } from './useLocaleBase';
 export {
-  localeCookie,
   localeInStorage,
-  setLocaleCookie,
   setLocaleInStorage,
-  useLocaleCookie,
   useLocaleStorage,
 } from './useLocaleStorage';
 export { usePathname } from './usePathname';

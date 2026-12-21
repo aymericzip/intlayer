@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-20
+updatedAt: 2026-12-21
 priority: 3
 title: "Create React App i18n: 완벽한 번역 가이드"
 description: "Create React App 프로젝트에 Intlayer 설정: 컴포넌트 옆의 타입 콘텐츠, 언어 전환기, 로케일별로 로드되는 번역."
@@ -354,7 +354,7 @@ const LocaleSwitcher = () => {
 - https://example.com/fr/about
 ```
 
-> 기본적으로, 기본 로케일에 대해서는 경로가 접두어로 설정되지 않습니다. 기본 로케일에 접두어를 설정하려면, 구성에서 `middleware.prefixDefault` 옵션을 `true`로 설정할 수 있습니다. 자세한 내용은 [구성 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md)를 참조하세요.
+> 기본적으로, 기본 로케일에 대해서는 경로가 접두어로 설정되지 않습니다. 기본 로케일에 접두어를 설정하려면, 구성에서 `routing.mode` 옵션을 `'prefix-all'`로 설정할 수 있습니다. 자세한 내용은 [구성 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md)를 참조하세요.
 
 - [구성 문서](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md)
 
@@ -362,7 +362,13 @@ const LocaleSwitcher = () => {
 
 ```tsx fileName="src/components/LocaleRouter.tsx" codeFormat={["typescript", "esm"]}
 // 필요한 종속성과 함수 가져오기
-import { type Locales, configuration, getPathWithoutLocale } from "intlayer"; // 'intlayer'에서 유틸리티 함수 및 타입 가져오기
+import {
+  type Locales,
+  defaultLocale,
+  getPathWithoutLocale,
+  locales,
+} from "intlayer"; // 'intlayer'에서 유틸리티 함수 및 타입 가져오기
+import { routing } from "@intlayer/config/built";
 import type { FC, PropsWithChildren } from "react"; // React의 함수형 컴포넌트 및 props 타입
 import { IntlayerProvider } from "react-intlayer"; // 국제화 컨텍스트를 위한 제공자
 import {
@@ -373,9 +379,8 @@ import {
   useLocation,
 } from "react-router-dom"; // 탐색 관리를 위한 라우터 컴포넌트
 
-// Intlayer에서 구성 해체
-const { internationalization, middleware } = configuration;
-const { locales, defaultLocale } = internationalization;
+// 기본 로케일은 `prefix-all` 라우팅 모드에서만 접두사가 붙습니다
+const prefixDefault = routing.mode === "prefix-all";
 
 /**
  * 로컬화를 처리하고 적절한 로케일 컨텍스트로 자식을 감싸는 컴포넌트.
@@ -396,9 +401,9 @@ const AppLocalized: FC<PropsWithChildren<{ locale: Locales }>> = ({
   );
 
   /**
-   * middleware.prefixDefault가 true인 경우, 기본 로케일은 항상 접두어로 설정되어야 합니다.
+   * prefixDefault가 true인 경우, 기본 로케일은 항상 접두어로 설정되어야 합니다.
    */
-  if (middleware.prefixDefault) {
+  if (prefixDefault) {
     // 로케일 유효성 검사
     if (!locale || !locales.includes(locale)) {
       // 기본 로케일과 업데이트된 경로로 리디렉션
@@ -416,7 +421,7 @@ const AppLocalized: FC<PropsWithChildren<{ locale: Locales }>> = ({
     );
   } else {
     /**
-     * middleware.prefixDefault가 false인 경우, 기본 로케일은 접두어로 설정되지 않습니다.
+     * prefixDefault가 false인 경우, 기본 로케일은 접두어로 설정되지 않습니다.
      * 현재 로케일이 유효하고 기본 로케일이 아닌지 확인합니다.
      */
     if (
@@ -446,9 +451,7 @@ export const LocaleRouter: FC<PropsWithChildren> = ({ children }) => (
   <BrowserRouter>
     <Routes>
       {locales
-        .filter(
-          (locale) => middleware.prefixDefault || locale !== defaultLocale
-        )
+        .filter((locale) => prefixDefault || locale !== defaultLocale)
         .map((locale) => (
           <Route
             // 로케일을 캡처하는 경로 패턴(e.g., /en/, /fr/) 및 모든 후속 경로와 일치
@@ -460,7 +463,7 @@ export const LocaleRouter: FC<PropsWithChildren> = ({ children }) => (
 
       {
         // 기본 로케일 접두어가 비활성화된 경우, 루트 경로에서 자식을 직접 렌더링
-        !middleware.prefixDefault && (
+        !prefixDefault && (
           <Route
             path="*"
             element={

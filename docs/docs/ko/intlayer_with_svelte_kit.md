@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-11-20
-updatedAt: 2026-12-20
+updatedAt: 2026-12-21
 priority: 9
 title: "SvelteKit i18n - 앱을 번역하는 완전 가이드"
 description: "SvelteKit에 Intlayer 설정: hooks로 로케일 라우팅, load 함수와 컴포넌트의 번역 콘텐츠, hreflang과 사이트맵."
@@ -377,8 +377,8 @@ export const handle: Handle = async ({ event, resolve }) => {
 
 ```typescript fileName="src/lib/getLocale.ts"
 import {
-  configuration,
-  getLocaleFromStorage,
+  defaultLocale,
+  getLocaleFromStorageServer,
   localeDetector,
   type Locale,
 } from "intlayer";
@@ -395,10 +395,8 @@ import type { RequestEvent } from "@sveltejs/kit";
  * @returns 사용자의 로케일
  */
 export const getLocale = (event: RequestEvent): Locale => {
-  const defaultLocale = configuration?.internationalization?.defaultLocale;
-
   // Intlayer 저장소(쿠키 또는 헤더)에서 로케일을 가져오려고 시도
-  const storedLocale = getLocaleFromStorage({
+  const storedLocale = getLocaleFromStorageServer({
     // SvelteKit 쿠키 접근
     getCookie: (name: string) => event.cookies.get(name) ?? null,
     // SvelteKit 헤더 접근
@@ -429,7 +427,7 @@ export const getLocale = (event: RequestEvent): Locale => {
 };
 ```
 
-> `getLocaleFromStorage`는 구성에 따라 헤더 또는 쿠키에서 로케일을 확인합니다. 자세한 내용은 [Configuration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md) 문서를 참조하세요.
+> `getLocaleFromStorageServer`는 구성에 따라 헤더 또는 쿠키에서 로케일을 확인합니다. 자세한 내용은 [Configuration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md) 문서를 참조하세요.
 
 - [Configuration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/configuration.md)
 

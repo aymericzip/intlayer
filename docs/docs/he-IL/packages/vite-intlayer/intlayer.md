@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-19
+updatedAt: 2026-12-21
 priority: 5
 title: תיעוד תוסף Vite intlayer | vite-intlayer
 description: מדריך מקיף לתוסף Vite intlayer() – הכנת מילונים, כינויים, מעקב פיתוח, פרוקסי לניתוב שפות ומהדר.
@@ -20,6 +20,9 @@ slugs:
   - vite-intlayer
   - intlayer
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "הסרת ה-exports שהוצאו משימוש"
   - version: 10.0.0
     date: 2026-12-19
     changes: "ה-compiler כבר לא צריך `compiler.output`"
@@ -169,10 +172,3 @@ intlayer({ proxy: { ignore: (req) => req.url?.startsWith("/api") } });
 - **intlayerMinify** – דוחס את ה-JSON של המילון ובאופן אופציונלי מקצר שמות שדות.
 
 אופטימיזציות אלו אינן פעילות במצב פיתוח.
-
-## כינויים מיושנים (Deprecated aliases)
-
-| ייצוא מיושן      | תחליף      |
-| ---------------- | ---------- |
-| `intlayerPlugin` | `intlayer` |
-| `intLayerPlugin` | `intlayer` |

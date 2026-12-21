@@ -110,7 +110,7 @@ describe('detectComponentContent', () => {
       content: { rules: [{ code: '**/*', content: '/{{key}}.content.ts' }] },
       compiler: {},
       log: { mode: 'disabled' },
-      build: { importMode: 'esm' },
+      build: {},
       system: {
         baseDir: tmpDir,
         unmergedDictionariesDir: join(tmpDir, '.intlayer/unmerged'),
@@ -239,7 +239,7 @@ describe('extractContent with a selection', () => {
       content: { rules: [{ code: '**/*', content: '/{{key}}.content.ts' }] },
       compiler: {},
       log: { mode: 'disabled' },
-      build: { importMode: 'esm' },
+      build: {},
       system: {
         baseDir: tmpDir,
         unmergedDictionariesDir: join(tmpDir, '.intlayer/unmerged'),

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-19
+updatedAt: 2026-12-21
 priority: 5
 title: Documentation du plugin Vite intlayer | vite-intlayer
 description: Découvrez comment utiliser le plugin intlayer pour le package vite-intlayer
@@ -18,6 +18,9 @@ slugs:
   - vite-intlayer
   - intlayer
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Suppression des exports dépréciés"
   - version: 10.0.0
     date: 2026-12-19
     changes: "Le compilateur n'a plus besoin de `compiler.output`"
@@ -164,10 +167,3 @@ Pendant un build de production, le plugin ajoute :
 - **intlayerMinify** – compacte le JSON du dictionnaire et optionnellement modifie les noms de champs.
 
 Ces derniers sont inactifs en mode développement.
-
-## Aliases dépréciés
-
-| Export déprécié  | Remplacement |
-| ---------------- | ------------ |
-| `intlayerPlugin` | `intlayer`   |
-| `intLayerPlugin` | `intlayer`   |

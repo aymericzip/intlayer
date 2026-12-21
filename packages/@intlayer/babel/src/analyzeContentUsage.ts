@@ -137,7 +137,7 @@ const getInlineMapCall = (
  *   useIntlayer('key')['fieldA']                    → records {fieldA}
  *   const { ...rest } = useIntlayer('key')          → records 'all' (spread)
  *   const result = useIntlayer('key')               → records the fields read on `result`
- *   const [a, { b }] = await Promise.all([getIntlayerAsync('x'), …])
+ *   const [a, { b }] = await Promise.all([getIntlayer('x'), …])
  *                                                   → each element tracked like a declarator
  *
  * TypeScript casts (`as`, `satisfies`, `!`) are looked through, and test-only
@@ -741,7 +741,7 @@ export const analyzeCallExpressionUsage = (
   ): void => {
     const resolution = resolveContentRoot(babelTypes, expressionPath);
 
-    // const [, b] = await Promise.all([getIntlayerAsync('skipped'), …])
+    // const [, b] = await Promise.all([getIntlayer('skipped'), …])
     if (resolution.kind === 'discarded') return;
 
     const { rootPath } = resolution;
@@ -835,7 +835,7 @@ export const analyzeCallExpressionUsage = (
     markUntrackedBinding();
   };
 
-  // `getIntlayerAsync('key')` is consumed through its `await`, so the content
+  // `getIntlayer('key')` is consumed through its `await`, so the content
   // root is the await expression — reading the call's own parent would see
   // only the `AwaitExpression` and give up on every field.
   analyzeContentRoot(callExpressionPath);

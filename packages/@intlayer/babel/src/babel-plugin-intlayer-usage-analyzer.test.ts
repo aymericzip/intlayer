@@ -283,12 +283,12 @@ describe('makeUsageAnalyzerBabelPlugin', () => {
     });
   });
 
-  describe('getIntlayerAsync support', () => {
+  describe('awaited getIntlayer support', () => {
     it('records fields destructured from the awaited result', () => {
       const ctx = analyze(`
-        import { getIntlayerAsync } from 'intlayer';
+        import { getIntlayer } from 'intlayer';
         export const load = async (locale) => {
-          const { title } = await getIntlayerAsync('homepage', locale);
+          const { title } = await getIntlayer('homepage', locale);
           return title;
         };
       `);
@@ -300,9 +300,9 @@ describe('makeUsageAnalyzerBabelPlugin', () => {
 
     it('records fields read off the awaited result', () => {
       const ctx = analyze(`
-        import { getIntlayerAsync } from 'intlayer';
+        import { getIntlayer } from 'intlayer';
         export const load = async (locale) =>
-          (await getIntlayerAsync('homepage', locale)).title;
+          (await getIntlayer('homepage', locale)).title;
       `);
 
       const usage = ctx.dictionaryKeyToFieldUsageMap.get('homepage');
@@ -312,9 +312,9 @@ describe('makeUsageAnalyzerBabelPlugin', () => {
 
     it('records fields read through the awaited binding', () => {
       const ctx = analyze(`
-        import { getIntlayerAsync } from 'intlayer';
+        import { getIntlayer } from 'intlayer';
         export const load = async (locale) => {
-          const content = await getIntlayerAsync('homepage', locale);
+          const content = await getIntlayer('homepage', locale);
           return content.title;
         };
       `);
@@ -366,12 +366,12 @@ describe('makeUsageAnalyzerBabelPlugin', () => {
   describe('Promise.all destructuring', () => {
     it('tracks each element of the destructured array pattern', () => {
       const ctx = analyze(`
-        import { getIntlayerAsync } from 'intlayer';
+        import { getIntlayer } from 'intlayer';
         export const load = async (locale) => {
           const [data, page, { description }] = await Promise.all([
             fetchData(),
-            getIntlayerAsync('page', locale),
-            getIntlayerAsync('product', locale),
+            getIntlayer('page', locale),
+            getIntlayer('product', locale),
           ]);
           return [data, page.metadata.title, description];
         };
@@ -388,11 +388,11 @@ describe('makeUsageAnalyzerBabelPlugin', () => {
 
     it('records nothing for an element skipped by a hole', () => {
       const ctx = analyze(`
-        import { getIntlayerAsync } from 'intlayer';
+        import { getIntlayer } from 'intlayer';
         export const load = async () => {
           const [, product] = await Promise.all([
-            getIntlayerAsync('page'),
-            getIntlayerAsync('product'),
+            getIntlayer('page'),
+            getIntlayer('product'),
           ]);
           return product.title;
         };
@@ -406,9 +406,9 @@ describe('makeUsageAnalyzerBabelPlugin', () => {
 
     it('marks "all" when the Promise.all result is not destructured', () => {
       const ctx = analyze(`
-        import { getIntlayerAsync } from 'intlayer';
+        import { getIntlayer } from 'intlayer';
         export const load = async () => {
-          const results = await Promise.all([getIntlayerAsync('page')]);
+          const results = await Promise.all([getIntlayer('page')]);
           return results[0].title;
         };
       `);
@@ -418,9 +418,9 @@ describe('makeUsageAnalyzerBabelPlugin', () => {
 
     it('marks "all" when a rest element covers the call', () => {
       const ctx = analyze(`
-        import { getIntlayerAsync } from 'intlayer';
+        import { getIntlayer } from 'intlayer';
         export const load = async () => {
-          const [...all] = await Promise.all([getIntlayerAsync('page')]);
+          const [...all] = await Promise.all([getIntlayer('page')]);
           return all;
         };
       `);

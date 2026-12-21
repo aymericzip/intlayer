@@ -5,8 +5,7 @@
 /// `NESTED_DICTIONARIES_SUBDIR` in `@intlayer/engine`.
 pub const NESTED_DICTIONARIES_SUBDIR: &str = "nested";
 
-/// Packages whose named imports (`useIntlayer` / `getIntlayer` /
-/// `getIntlayerAsync`) are rewritten.
+/// Packages whose named imports (`useIntlayer` / `getIntlayer`) are rewritten.
 pub const PACKAGE_LIST: &[&str] = &[
     "intlayer",
     "@intlayer/core",
@@ -46,14 +45,10 @@ pub const PACKAGE_LIST_DYNAMIC: &[&str] = &[
 ];
 
 /// Native intlayer callers whose first argument is a dictionary key.
-pub const NATIVE_CALLER_NAMES: &[&str] = &["useIntlayer", "getIntlayer", "getIntlayerAsync"];
-
-/// Caller reading a single locale chunk whatever the file's import mode is —
-/// loading one locale instead of the merged dictionary is what it exists for.
-pub const GET_INTLAYER_ASYNC: &str = "getIntlayerAsync";
+pub const NATIVE_CALLER_NAMES: &[&str] = &["useIntlayer", "getIntlayer"];
 
 /// Caller whose result is read synchronously or awaited: an awaited call
-/// (`await getIntlayer(…)`) is rewritten like [`GET_INTLAYER_ASYNC`].
+/// (`await getIntlayer(…)`) reads a single locale chunk.
 pub const GET_INTLAYER: &str = "getIntlayer";
 
 /// Helper an awaited [`GET_INTLAYER`] call resolves to, imported from the

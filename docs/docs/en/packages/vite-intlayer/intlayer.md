@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-19
+updatedAt: 2026-12-21
 priority: 5
 title: intlayer Vite Plugin Documentation | vite-intlayer
 description: Complete guide to the intlayer() Vite plugin – dictionary preparation, aliases, dev watcher, locale-routing proxy, and compiler.
@@ -19,6 +19,9 @@ slugs:
   - vite-intlayer
   - intlayer
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Remove the deprecated exports"
   - version: 10.0.0
     date: 2026-12-19
     changes: "The compiler no longer needs `compiler.output`"
@@ -168,10 +171,3 @@ During a production build the plugin adds:
 - **intlayerMinify** – compacts dictionary JSON and optionally mangles field names.
 
 These are inactive in development mode.
-
-## Deprecated aliases
-
-| Deprecated export | Replacement |
-| ----------------- | ----------- |
-| `intlayerPlugin`  | `intlayer`  |
-| `intLayerPlugin`  | `intlayer`  |

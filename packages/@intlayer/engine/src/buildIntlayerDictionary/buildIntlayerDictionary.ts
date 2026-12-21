@@ -63,10 +63,7 @@ export const buildDictionary = async (
   configuration: IntlayerConfig,
   options?: BuildDictionariesOptions
 ) => {
-  const importMode =
-    configuration?.build?.importMode ??
-    configuration?.dictionary?.importMode ??
-    IMPORT_MODE;
+  const importMode = configuration?.dictionary?.importMode ?? IMPORT_MODE;
 
   const { importOtherDictionaries, env, formats } = {
     ...defaultOptions,

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-06-25
+updatedAt: 2026-12-21
 priority: 5
 title: intlayerProxy Vite प्लगइन दस्तावेज़ | vite-intlayer
 description: Vite dev/preview सर्वर और उत्पादन SSR के लिए लोकेल-रूटिंग मिडलवेयर। लोकेल डिटेक्शन, URL रीडायरेक्ट और आंतरिक पुनर्लेखन को संभालता है।
@@ -20,6 +20,9 @@ slugs:
   - vite-intlayer
   - intlayerProxy
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "deprecated exports हटाए गए"
   - version: 9.0.0
     date: 2026-06-25
     changes: "configOptions को सिंगल ऑप्शंस ऑब्जेक्ट में मर्ज किया गया; प्रॉक्सी को intlayer() में बंडल किया गया"
@@ -166,7 +169,6 @@ Nitro हैंडलर h3 v2 के वेब फ़ेच API ईवेंट
 
 ## अप्रचलित उपनाम (Deprecated Aliases)
 
-| अप्रचलित निर्यात             | प्रतिस्थापन       |
-| -------------------------- | --------------- |
-| `intlayerMiddleware`       | `intlayerProxy` |
-| `intLayerMiddlewarePlugin` | `intlayerProxy` |
+| अप्रचलित निर्यात       | प्रतिस्थापन       |
+| -------------------- | --------------- |
+| `intlayerMiddleware` | `intlayerProxy` |

@@ -7,11 +7,7 @@
  */
 
 /** Canonical intlayer caller names that trigger usage analysis. */
-export const INTLAYER_CALLER_NAMES = [
-  'useIntlayer',
-  'getIntlayer',
-  'getIntlayerAsync',
-] as const;
+export const INTLAYER_CALLER_NAMES = ['useIntlayer', 'getIntlayer'] as const;
 
 export type IntlayerCallerName = (typeof INTLAYER_CALLER_NAMES)[number];
 

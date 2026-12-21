@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-20
+updatedAt: 2026-12-21
 priority: 3
 title: "i18n in Create React App: guida completa alla traduzione"
 description: "Configura Intlayer in un progetto Create React App: contenuti tipizzati accanto ai componenti, selettore di lingua e traduzioni caricate per locale."
@@ -356,7 +356,7 @@ Esempio:
 - https://example.com/fr/about
 ```
 
-> Di default, i percorsi non sono prefissati per la lingua predefinita. Se desideri prefissare la lingua predefinita, puoi impostare l'opzione `middleware.prefixDefault` su `true` nella tua configurazione. Consulta la [documentazione di configurazione](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/configuration.md) per maggiori informazioni.
+> Di default, i percorsi non sono prefissati per la lingua predefinita. Se desideri prefissare la lingua predefinita, puoi impostare l'opzione `routing.mode` su `'prefix-all'` nella tua configurazione. Consulta la [documentazione di configurazione](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/configuration.md) per maggiori informazioni.
 
 - [documentazione di configurazione](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/configuration.md)
 
@@ -364,7 +364,13 @@ Per aggiungere il routing localizzato alla tua applicazione, puoi creare un comp
 
 ```tsx fileName="src/components/LocaleRouter.tsx" codeFormat={["typescript", "esm"]}
 // Importing necessary dependencies and functions
-import { type Locales, configuration, getPathWithoutLocale } from "intlayer"; // Funzioni di utilità e tipi da 'intlayer'
+import {
+  type Locales,
+  defaultLocale,
+  getPathWithoutLocale,
+  locales,
+} from "intlayer"; // Funzioni di utilità e tipi da 'intlayer'
+import { routing } from "@intlayer/config/built";
 // Funzioni di utilità e tipi da 'intlayer'
 import type { FC, PropsWithChildren } from "react"; // Tipi React per componenti funzionali e props
 import { IntlayerProvider } from "react-intlayer"; // Provider per il contesto di internazionalizzazione
@@ -376,9 +382,8 @@ import {
   useLocation,
 } from "react-router-dom"; // Componenti router per la gestione della navigazione
 
-// Destrutturazione della configurazione da Intlayer
-const { internationalization, middleware } = configuration;
-const { locales, defaultLocale } = internationalization;
+// La locale predefinita ha il prefisso solo nella modalità di routing `prefix-all`
+const prefixDefault = routing.mode === "prefix-all";
 
 /**
  * Un componente che gestisce la localizzazione e avvolge i figli con il contesto locale appropriato.
@@ -399,9 +404,9 @@ const AppLocalized: FC<PropsWithChildren<{ locale: Locales }>> = ({
   );
 
   /**
-   * Se middleware.prefixDefault è true, la localizzazione di default deve essere sempre prefissata.
+   * Se prefixDefault è true, la localizzazione di default deve essere sempre prefissata.
    */
-  if (middleware.prefixDefault) {
+  if (prefixDefault) {
     // Valida la localizzazione
     if (!locale || !locales.includes(locale)) {
       // Reindirizza alla localizzazione di default con il percorso aggiornato
@@ -419,7 +424,7 @@ const AppLocalized: FC<PropsWithChildren<{ locale: Locales }>> = ({
     );
   } else {
     /**
-     * Quando middleware.prefixDefault è false, la locale predefinita non è prefissata.
+     * Quando prefixDefault è false, la locale predefinita non è prefissata.
      * Assicurarsi che la locale corrente sia valida e non la locale predefinita.
      */
     if (
@@ -449,9 +454,7 @@ export const LocaleRouter: FC<PropsWithChildren> = ({ children }) => (
   <BrowserRouter>
     <Routes>
       {locales
-        .filter(
-          (locale) => middleware.prefixDefault || locale !== defaultLocale
-        )
+        .filter((locale) => prefixDefault || locale !== defaultLocale)
         .map((locale) => (
           <Route
             // Pattern di percorso per catturare la locale (es. /en/, /fr/) e corrispondere a tutti i percorsi successivi
@@ -463,7 +466,7 @@ export const LocaleRouter: FC<PropsWithChildren> = ({ children }) => (
 
       {
         // Se il prefisso per la locale predefinita è disabilitato, renderizza i figli direttamente al percorso root
-        !middleware.prefixDefault && (
+        !prefixDefault && (
           <Route
             path="*"
             element={

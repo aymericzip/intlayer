@@ -1,13 +1,13 @@
 import {
   App_Demo_Path,
-  App_Origin,
   App_Pricing_Path,
+  Studio_Origin,
 } from '@intlayer/design-system/routes';
 import { createFileRoute } from '@tanstack/react-router';
 import { generateSitemap, type SitemapUrlEntry } from 'intlayer';
 import { IS_SELF_HOSTED } from '#utils/selfHosted';
 
-const siteUrl = (import.meta.env.VITE_SITE_URL || App_Origin).replace(
+const siteUrl = (import.meta.env.VITE_SITE_URL || Studio_Origin).replace(
   /\/$/,
   ''
 );

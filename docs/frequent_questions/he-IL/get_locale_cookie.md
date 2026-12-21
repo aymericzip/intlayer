@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-11-03
+updatedAt: 2026-12-21
 priority: 4
 title: כיצד לאחזר את ה-locale מתוך cookies / headers?
 description: "קרא את ה-locale הנוכחי מתוך עוגיות (cookies) או כותרות הבקשה (headers) באמצעות Intlayer, בצד השרת או ב-middleware, כדי לרנדר את השפה הנכונה."
@@ -13,7 +13,6 @@ keywords:
   - locale
   - hook
   - useLocale
-  - useLocaleCookie
   - next.js
   - react-intlayer
   - vue-intlayer
@@ -58,8 +57,6 @@ const Page = async ({ params }) => {
   );
 };
 ```
-
-קיים גם ה-hook‏ `useLocaleCookie` שפותר אך ורק את ערך ה-cookie.
 
 ## הגדרת Cookie ידנית
 

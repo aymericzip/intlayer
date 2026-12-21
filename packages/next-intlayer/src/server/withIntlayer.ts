@@ -446,8 +446,7 @@ const getPruneConfig = ({
   fieldRenameMap,
 }: GetPruneConfigParams): Partial<NextConfig> => {
   const { optimize, minify, purge } = intlayerConfig.build;
-  const importMode =
-    intlayerConfig.build.importMode ?? intlayerConfig.dictionary?.importMode;
+  const importMode = intlayerConfig.dictionary?.importMode;
   const {
     dictionariesDir,
     unmergedDictionariesDir,

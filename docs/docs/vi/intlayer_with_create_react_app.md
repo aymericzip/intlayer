@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-21
 priority: 3
 title: "i18n Create React App: hướng dẫn dịch đầy đủ"
 description: "Thiết lập Intlayer trong dự án Create React App: nội dung có kiểu cạnh component, bộ chuyển ngôn ngữ và bản dịch được tải theo locale."
@@ -353,7 +353,7 @@ Ví dụ:
 - https://example.com/fr/about
 ```
 
-> Theo mặc định, các đường dẫn không được thêm tiền tố cho locale mặc định. Nếu bạn muốn thêm tiền tố cho locale mặc định, bạn có thể đặt tùy chọn `middleware.prefixDefault` thành `true` trong cấu hình của bạn. Xem thêm trong [tài liệu cấu hình](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md) để biết thêm thông tin.
+> Theo mặc định, các đường dẫn không được thêm tiền tố cho locale mặc định. Nếu bạn muốn thêm tiền tố cho locale mặc định, bạn có thể đặt tùy chọn `routing.mode` thành `'prefix-all'` trong cấu hình của bạn. Xem thêm trong [tài liệu cấu hình](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md) để biết thêm thông tin.
 
 - [tài liệu cấu hình](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/configuration.md)
 
@@ -361,7 +361,13 @@ Ví dụ:
 
 ```tsx fileName="src/components/LocaleRouter.tsx" codeFormat={["typescript", "esm"]}
 // Import các dependencies và hàm cần thiết
-import { type Locales, configuration, getPathWithoutLocale } from "intlayer"; // Các hàm tiện ích và kiểu from 'intlayer'
+import {
+  type Locales,
+  defaultLocale,
+  getPathWithoutLocale,
+  locales,
+} from "intlayer"; // Các hàm tiện ích và kiểu from 'intlayer'
+import { routing } from "@intlayer/config/built";
 // Các hàm tiện ích và kiểu từ 'intlayer'
 import type { FC, PropsWithChildren } from "react"; // Kiểu React cho các functional component và props
 import { IntlayerProvider } from "react-intlayer"; // Provider cho ngữ cảnh quốc tế hóa
@@ -373,9 +379,8 @@ import {
   useLocation,
 } from "react-router-dom"; // Các component router để quản lý điều hướng
 
-// Lấy cấu hình từ Intlayer
-const { internationalization, middleware } = configuration;
-const { locales, defaultLocale } = internationalization;
+// Locale mặc định chỉ có tiền tố trong chế độ routing `prefix-all`
+const prefixDefault = routing.mode === "prefix-all";
 
 /**
  * Một component xử lý việc địa phương hóa và bao bọc các children với ngữ cảnh locale phù hợp.
@@ -396,9 +401,9 @@ const AppLocalized: FC<PropsWithChildren<{ locale: Locales }>> = ({
   );
 
   /**
-   * Nếu middleware.prefixDefault là true, locale mặc định luôn phải có tiền tố.
+   * Nếu prefixDefault là true, locale mặc định luôn phải có tiền tố.
    */
-  if (middleware.prefixDefault) {
+  if (prefixDefault) {
     // Xác thực locale
     if (!locale || !locales.includes(locale)) {
       // Chuyển hướng đến locale mặc định với đường dẫn đã cập nhật
@@ -416,7 +421,7 @@ const AppLocalized: FC<PropsWithChildren<{ locale: Locales }>> = ({
     );
   } else {
     /**
-     * Khi middleware.prefixDefault là false, locale mặc định không có tiền tố.
+     * Khi prefixDefault là false, locale mặc định không có tiền tố.
      * Đảm bảo locale hiện tại hợp lệ và không phải là locale mặc định.
      */
     if (
@@ -446,9 +451,7 @@ export const LocaleRouter: FC<PropsWithChildren> = ({ children }) => (
   <BrowserRouter>
     <Routes>
       {locales
-        .filter(
-          (locale) => middleware.prefixDefault || locale !== defaultLocale
-        )
+        .filter((locale) => prefixDefault || locale !== defaultLocale)
         .map((locale) => (
           <Route
             // Mẫu tuyến đường để bắt locale (ví dụ: /en/, /fr/) và khớp với tất cả các đường dẫn tiếp theo
@@ -460,7 +463,7 @@ export const LocaleRouter: FC<PropsWithChildren> = ({ children }) => (
 
       {
         // Nếu không bật tiền tố cho locale mặc định, render trực tiếp children tại đường dẫn gốc
-        !middleware.prefixDefault && (
+        !prefixDefault && (
           <Route
             path="*"
             element={

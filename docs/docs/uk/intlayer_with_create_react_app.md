@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-08-23
-updatedAt: 2026-12-20
+updatedAt: 2026-12-21
 priority: 3
 title: "i18n у Create React App: повний посібник з перекладу"
 description: "Налаштування Intlayer у проєкті Create React App: типізований контент поруч із компонентами, перемикач мови та переклади, що завантажуються за локаллю."
@@ -365,7 +365,7 @@ const LocaleSwitcher = () => {
 - https://example.com/fr/about
 ```
 
-> За замовчуванням маршрути не мають префікса для локалі за замовчуванням. Якщо ви хочете додати префікс і для локалі за замовчуванням, встановіть опцію `middleware.prefixDefault` в `true` у вашій конфігурації. Див. [документацію з конфігурації](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/configuration.md) для докладнішої інформації.
+> За замовчуванням маршрути не мають префікса для локалі за замовчуванням. Якщо ви хочете додати префікс і для локалі за замовчуванням, встановіть опцію `routing.mode` в `'prefix-all'` у вашій конфігурації. Див. [документацію з конфігурації](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/configuration.md) для докладнішої інформації.
 
 - [документацію з конфігурації](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/configuration.md)
 
@@ -373,7 +373,13 @@ const LocaleSwitcher = () => {
 
 ```tsx fileName="src/components/LocaleRouter.tsx" codeFormat={["typescript", "esm"]}
 // Імпорт необхідних залежностей та функцій
-import { type Locales, configuration, getPathWithoutLocale } from "intlayer"; // Утиліти та типи з 'intlayer'
+import {
+  type Locales,
+  defaultLocale,
+  getPathWithoutLocale,
+  locales,
+} from "intlayer"; // Утиліти та типи з 'intlayer'
+import { routing } from "@intlayer/config/built";
 // Утиліти та типи з 'intlayer'
 import type { FC, PropsWithChildren } from "react"; // Типи React для функціональних компонентів та пропсів
 import { IntlayerProvider } from "react-intlayer"; // Провайдер контексту інтернаціоналізації
@@ -385,9 +391,8 @@ import {
   useLocation,
 } from "react-router-dom"; // Компоненти роутера для керування навігацією
 
-// Деструктуризація конфігурації з Intlayer
-const { internationalization, middleware } = configuration;
-const { locales, defaultLocale } = internationalization;
+// Префікс для локалі за замовчуванням додається лише в режимі маршрутизації `prefix-all`
+const prefixDefault = routing.mode === "prefix-all";
 
 /**
  * Компонент, що обробляє локалізацію та обгортає дочірні елементи у відповідний контекст локалі.
@@ -409,9 +414,9 @@ const AppLocalized: FC<PropsWithChildren<{ locale: Locales }>> = ({
   );
 
   /**
-   * Якщо middleware.prefixDefault дорівнює true, локаль за замовчуванням завжди повинна мати префікс.
+   * Якщо prefixDefault дорівнює true, локаль за замовчуванням завжди повинна мати префікс.
    */
-  if (middleware.prefixDefault) {
+  if (prefixDefault) {
     // Перевірити локаль
     if (!locale || !locales.includes(locale)) {
       // Перенаправити на локаль за замовчуванням зі оновленим шляхом
@@ -429,7 +434,7 @@ const AppLocalized: FC<PropsWithChildren<{ locale: Locales }>> = ({
     );
   } else {
     /**
-     * Коли middleware.prefixDefault дорівнює false, за замовчуванням локаль не має префікса.
+     * Коли prefixDefault дорівнює false, за замовчуванням локаль не має префікса.
      * Переконайтеся, що поточна локаль є дійсною і не є локаллю за замовчуванням.
      */
     if (
@@ -460,7 +465,7 @@ export const LocaleRouter: FC<PropsWithChildren> = ({ children }) => (
     <Routes>
       {locales
         .filter(
-          (locale) => middleware.prefixDefault || locale !== defaultLocale
+          (locale) => prefixDefault || locale !== defaultLocale
         )
         .map((locale) => (
           <Route
@@ -473,7 +478,7 @@ export const LocaleRouter: FC<PropsWithChildren> = ({ children }) => (
 
       {
         // Якщо префіксування локалі за замовчуванням відключено, відобразити дочірні елементи безпосередньо за кореневим шляхом
-        !middleware.prefixDefault && (
+        !prefixDefault && (
           <Route
             path="*"
             element={

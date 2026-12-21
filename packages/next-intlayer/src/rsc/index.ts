@@ -22,12 +22,6 @@
  * `IntlayerServerProvider`…) are deliberately left out: this entry exposes the
  * same names in every layer, so moving a component between them cannot break
  * an import. They live on `next-intlayer/server`.
- *
- * The deprecated markdown aliases are the one part of the default entry that is
- * deliberately absent: re-exporting them pulls the whole `'use client'`
- * markdown renderer into the server graph, where Next.js turns it into a client
- * entry for the route. Import them from `next-intlayer/markdown`, as their
- * deprecation notice already asks.
  */
 export {
   getDictionary,
@@ -35,11 +29,8 @@ export {
   getIntlayer,
   IntlayerClientContext,
   type IntlayerNode,
-  localeCookie,
   localeInStorage,
-  setLocaleCookie,
   setLocaleInStorage,
-  useLocaleCookie,
   useLocaleStorage,
 } from 'react-intlayer';
 export { useLoadDynamic } from 'react-intlayer/server';
@@ -60,7 +51,6 @@ export { useDictionary } from '../server/useDictionary';
 export { useDictionaryAsync } from '../server/useDictionaryAsync';
 export { useDictionaryDynamic } from '../server/useDictionaryDynamic';
 export { useI18n } from '../server/useI18n';
-export { useIntl } from '../server/useIntl';
 export { useIntlayer } from '../server/useIntlayer';
 export { useLocale } from '../server/useLocale';
 export type {

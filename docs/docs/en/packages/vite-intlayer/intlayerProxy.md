@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-06-25
+updatedAt: 2026-12-21
 priority: 5
 title: intlayerProxy Vite Plugin Documentation | vite-intlayer
 description: Locale-routing middleware for Vite dev/preview servers and production SSR. Handles locale detection, URL redirects, and internal rewrites.
@@ -20,6 +20,9 @@ slugs:
   - vite-intlayer
   - intlayerProxy
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Remove the deprecated exports"
   - version: 9.0.0
     date: 2026-06-25
     changes: "Merged configOptions into single options object; proxy bundled into intlayer()"
@@ -166,7 +169,6 @@ The Nitro handler uses h3 v2's Web Fetch API event model (not `fromNodeMiddlewar
 
 ## Deprecated aliases
 
-| Deprecated export          | Replacement     |
-| -------------------------- | --------------- |
-| `intlayerMiddleware`       | `intlayerProxy` |
-| `intLayerMiddlewarePlugin` | `intlayerProxy` |
+| Deprecated export    | Replacement     |
+| -------------------- | --------------- |
+| `intlayerMiddleware` | `intlayerProxy` |

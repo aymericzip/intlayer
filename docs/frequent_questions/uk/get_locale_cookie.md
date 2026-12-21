@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-05-20
-updatedAt: 2026-09-27
+updatedAt: 2026-12-21
 priority: 4
 title: Як отримати локаль із cookie / заголовків?
 description: "Читайте поточну локаль із cookie чи заголовків запиту за допомогою Intlayer на сервері або в middleware, щоб показувати потрібну мову."
@@ -11,7 +11,6 @@ keywords:
   - locale
   - hook
   - useLocale
-  - useLocaleCookie
   - next.js
   - react-intlayer
   - vue-intlayer
@@ -56,8 +55,6 @@ const Page = async ({ params }) => {
   );
 };
 ```
-
-Також існує хук `useLocaleCookie`, який лише повертає значення cookie.
 
 ## Ручна конфігурація cookie
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-20
+updatedAt: 2026-12-21
 priority: 3
 title: "Create React App i18n：完整翻译指南"
 description: "在 Create React App 项目中配置 Intlayer：组件旁的类型化内容、语言切换器以及按语言加载的翻译。"
@@ -357,7 +357,7 @@ const LocaleSwitcher = () => {
 - https://example.com/fr/about
 ```
 
-> 默认情况下，默认语言的路由没有前缀。如果你想为默认语言添加前缀，可以在配置中将 `middleware.prefixDefault` 选项设置为 `true`。有关更多信息，请参考 [配置文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)。
+> 默认情况下，默认语言的路由没有前缀。如果你想为默认语言添加前缀，可以在配置中将 `routing.mode` 选项设置为 `'prefix-all'`。有关更多信息，请参考 [配置文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)。
 
 - [配置文档](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/configuration.md)
 
@@ -365,7 +365,13 @@ const LocaleSwitcher = () => {
 
 ```tsx fileName="src/components/LocaleRouter.tsx" codeFormat={["typescript", "esm"]}
 // 导入必要的依赖项和函数
-import { type Locales, configuration, getPathWithoutLocale } from "intlayer"; // 来自 'intlayer' 的实用函数和类型
+import {
+  type Locales,
+  defaultLocale,
+  getPathWithoutLocale,
+  locales,
+} from "intlayer"; // 来自 'intlayer' 的实用函数和类型
+import { routing } from "@intlayer/config/built";
 // 来自 'intlayer' 的实用函数和类型
 import type { FC, PropsWithChildren } from "react"; // React 函数组件和 props 的类型
 import { IntlayerProvider } from "react-intlayer"; // 国际化上下文的提供者
@@ -377,9 +383,8 @@ import {
   useLocation,
 } from "react-router-dom"; // 用于管理导航的路由组件
 
-// 从 Intlayer 解构配置
-const { internationalization, middleware } = configuration;
-const { locales, defaultLocale } = internationalization;
+// 仅在 `prefix-all` 路由模式下为默认语言添加前缀
+const prefixDefault = routing.mode === "prefix-all";
 
 /**
  * 一个处理本地化并用适当的语言环境上下文包装子组件的组件。
@@ -400,9 +405,9 @@ const AppLocalized: FC<PropsWithChildren<{ locale: Locales }>> = ({
   );
 
   /**
-   * 如果 middleware.prefixDefault 为真，默认语言应始终带有前缀。
+   * 如果 prefixDefault 为真，默认语言应始终带有前缀。
    */
-  if (middleware.prefixDefault) {
+  if (prefixDefault) {
     // 验证语言环境
     if (!locale || !locales.includes(locale)) {
       // 重定向到带有更新路径的默认语言
@@ -420,7 +425,7 @@ const AppLocalized: FC<PropsWithChildren<{ locale: Locales }>> = ({
     );
   } else {
     /**
-     * 当 middleware.prefixDefault 为假时，默认语言没有前缀。
+     * 当 prefixDefault 为假时，默认语言没有前缀。
      * 确保当前语言环境有效且不是默认语言。
      */
     if (
@@ -450,9 +455,7 @@ export const LocaleRouter: FC<PropsWithChildren> = ({ children }) => (
   <BrowserRouter>
     <Routes>
       {locales
-        .filter(
-          (locale) => middleware.prefixDefault || locale !== defaultLocale
-        )
+        .filter((locale) => prefixDefault || locale !== defaultLocale)
         .map((locale) => (
           <Route
             // 路由模式以捕获语言环境（例如 /en/、/fr/）并匹配所有后续路径
@@ -464,7 +467,7 @@ export const LocaleRouter: FC<PropsWithChildren> = ({ children }) => (
 
       {
         // 如果禁用了默认语言前缀，在根路径直接呈现子组件
-        !middleware.prefixDefault && (
+        !prefixDefault && (
           <Route
             path="*"
             element={

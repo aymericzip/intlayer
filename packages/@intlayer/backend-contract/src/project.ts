@@ -333,9 +333,6 @@ export const projectContract = defineRouteGroup({
             z.array(
               z.object({
                 userId: objectIdSchema,
-                /** @deprecated Use `role`. */
-                isAdmin: z.optional(z.boolean()),
-                /** Takes precedence over `isAdmin` when given. */
                 role: z.optional(projectMemberRoleSchema),
               })
             )

@@ -112,6 +112,7 @@ const REPLACED_KEYS = {
     excludedPath:
       'Replaced by the `exclude` of a content rule in v10: `content: { exclude: [...] }`.',
     outputFormat: 'Moved to `system.outputFormat` in v10.',
+    importMode: 'Moved to `dictionary.importMode` in v10.',
   },
   system: {
     codeDir:

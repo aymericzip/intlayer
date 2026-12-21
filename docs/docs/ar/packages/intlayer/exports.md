@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-12
+updatedAt: 2026-12-21
 priority: 5
 title: توثيق حزمة intlayer
 description: الحزمة الأساسية لـ Intlayer، التي توفر الدوال والأنواع الأساسية للتدويل.
@@ -15,6 +15,9 @@ slugs:
   - intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "إزالة التصديرات المهملة"
   - version: 9.11.0
     date: 2026-12-12
     changes: "استخدام `await getIntlayer` بدلًا من `getIntlayerAsync` المُهمَل"
@@ -62,13 +65,11 @@ bun add intlayer
 import "intlayer";
 ```
 
-| المتغير            | النوع                  | الوصف                                                                     | الوثيقة ذات الصلة                                                                                                       |
-| ------------------ | ---------------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `configuration`    | `IntlayerConfig`       | كائن تكوين Intlayer.                                                      | [getConfiguration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/getConfiguration.md) |
-| `getConfiguration` | `() => IntlayerConfig` | يعيد كائن تكوين Intlayer. (غير مستحسن: استخدم `configuration` بدلاً من ذلك) | [getConfiguration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/getConfiguration.md) |
-| `locales`          | `Locales[]`            | قائمة جميع اللغات المدعومة.                                               | -                                                                                                                       |
-| `requiredLocales`  | `Locales[]`            | قائمة جميع اللغات المطلوبة.                                               | -                                                                                                                       |
-| `defaultLocale`    | `Locales`              | المحلية الافتراضية.                                                        | -                                                                                                                       |
+| المتغير           | النوع       | الوصف                       | الوثيقة ذات الصلة |
+| ----------------- | ----------- | --------------------------- | ----------------- |
+| `locales`         | `Locales[]` | قائمة جميع اللغات المدعومة. | -                 |
+| `requiredLocales` | `Locales[]` | قائمة جميع اللغات المطلوبة. | -                 |
+| `defaultLocale`   | `Locales`   | المحلية الافتراضية.          | -                 |
 
 ### الأنواع
 
@@ -81,7 +82,6 @@ import "intlayer";
 | النوع                 | الوصف                                          |
 | --------------------- | ---------------------------------------------- |
 | `Dictionary`          | نوع `Dictionary` المستخدم لتعريف بنية القاموس. |
-| `DeclarationContent`  | (**مهمل**) استخدم `Dictionary<T>` بدلاً من ذلك.  |
 | `IntlayerConfig`      | النوع الذي يعرّف تكوين Intlayer.                |
 | `ContentNode`         | عنصر في محتوى القاموس.                         |
 | `Locale`              | النوع الذي يمثل الـ locale.                    |
@@ -110,7 +110,6 @@ import "intlayer";
 | `getDictionary`          | `Function` | يعالج الكائنات التي تشبه القواميس (المفتاح، المحتوى). يعالج ترجمات `t()`، والتعدادات (enumerations)، وما إلى ذلك.       | [getDictionary](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/getDictionary.md)           |
 | `getDictionaryAsync`     | `Function` | يُحمّل جزء لغة واحدة من القاموس من خريطة تحميل لكل لغة، ثم يعالجه.                                                        | [getDictionaryAsync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/getDictionaryAsync.md) |
 | `getIntlayer`            | `Function` | مبني على `getDictionary`، لكنه يحقن نسخة محسنة من القاموس مأخوذة من التصريح المولد. مع `await` يُحمّل فقط اللغة المطلوبة. | [getIntlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/getIntlayer.md)               |
-| `getIntlayerAsync`       | `Function` | مُهمَل منذ الإصدار 9.11: استخدم `await getIntlayer`.                                                                       | [getIntlayerAsync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/packages/intlayer/getIntlayerAsync.md)     |
 
 ### أدوات التوطين
 
@@ -144,12 +143,12 @@ import "intlayer";
 import "intlayer";
 ```
 
-| الدالة                 | النوع      | الوصف                          |
-| ---------------------- | ---------- | ------------------------------ |
-| `getBrowserLocale`     | `Function` | يكتشف اللغة المفضلة للمتصفح.   |
-| `getCookie`            | `Function` | يسترجع قيمة ملف تعريف الارتباط. |
-| `getLocaleFromStorage` | `Function` | يسترجع اللغة من التخزين.       |
-| `setLocaleInStorage`   | `Function` | يحفظ اللغة في التخزين.         |
+| الدالة                                                      | النوع      | الوصف                          |
+| ----------------------------------------------------------- | ---------- | ------------------------------ |
+| `getBrowserLocale`                                          | `Function` | يكتشف اللغة المفضلة للمتصفح.   |
+| `getCookie`                                                 | `Function` | يسترجع قيمة ملف تعريف الارتباط. |
+| `getLocaleFromStorageClient` / `getLocaleFromStorageServer` | `Function` | يسترجع اللغة من التخزين.       |
+| `setLocaleInStorageClient` / `setLocaleInStorageServer`     | `Function` | يحفظ اللغة في التخزين.         |
 
 ### أدوات التنسيق
 

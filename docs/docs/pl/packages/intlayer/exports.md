@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-12
+updatedAt: 2026-12-21
 priority: 5
 title: Dokumentacja pakietu intlayer
 description: Główny pakiet Intlayer, dostarczający podstawowe funkcje i typy do internacjonalizacji.
@@ -15,6 +15,9 @@ slugs:
   - intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Usunięcie przestarzałych eksportów"
   - version: 9.11.0
     date: 2026-12-12
     changes: "Używać `await getIntlayer` zamiast przestarzałego `getIntlayerAsync`"
@@ -62,13 +65,11 @@ Import:
 import "intlayer";
 ```
 
-| Zmienna            | Typ                    | Opis                                                                                       | Powiązany dokument                                                                                                      |
-| ------------------ | ---------------------- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
-| `configuration`    | `IntlayerConfig`       | Obiekt konfiguracji Intlayer.                                                              | [getConfiguration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/packages/intlayer/getConfiguration.md) |
-| `getConfiguration` | `() => IntlayerConfig` | Zwraca obiekt konfiguracji Intlayer. (**Przestarzałe**: użyj `configuration` zamiast tego) | [getConfiguration](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/packages/intlayer/getConfiguration.md) |
-| `locales`          | `Locales[]`            | Lista wszystkich obsługiwanych lokalizacji.                                                | -                                                                                                                       |
-| `requiredLocales`  | `Locales[]`            | Lista wszystkich wymaganych lokalizacji.                                                   | -                                                                                                                       |
-| `defaultLocale`    | `Locales`              | Domyślna wartość locale.                                                                   | -                                                                                                                       |
+| Zmienna           | Typ         | Opis                                        | Powiązany dokument |
+| ----------------- | ----------- | ------------------------------------------- | ------------------ |
+| `locales`         | `Locales[]` | Lista wszystkich obsługiwanych lokalizacji. | -                  |
+| `requiredLocales` | `Locales[]` | Lista wszystkich wymaganych lokalizacji.    | -                  |
+| `defaultLocale`   | `Locales`   | Domyślna wartość locale.                    | -                  |
 
 ### Typy
 
@@ -81,7 +82,6 @@ import "intlayer";
 | Typ                   | Opis                                                      |
 | --------------------- | --------------------------------------------------------- |
 | `Dictionary`          | Typ słownika używany do zdefiniowania struktury słownika. |
-| `DeclarationContent`  | (**Przestarzałe**) Użyj zamiast tego `Dictionary<T>`.     |
 | `IntlayerConfig`      | Typ definiujący konfigurację Intlayer.                    |
 | `ContentNode`         | Węzeł w treści słownika.                                  |
 | `Locale`              | Typ reprezentujący locale.                                |
@@ -110,7 +110,6 @@ import "intlayer";
 | `getDictionary`          | `Function` | Przetwarza obiekty przypominające słowniki (klucz, zawartość). Obsługuje tłumaczenia `t()`, wyliczenia itp.                                | [getDictionary](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/packages/intlayer/getDictionary.md)           |
 | `getDictionaryAsync`     | `Function` | Ładuje pojedynczy fragment słownika dla danego ustawienia regionalnego z mapy modułów ładujących, a następnie go przetwarza.               | [getDictionaryAsync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/packages/intlayer/getDictionaryAsync.md) |
 | `getIntlayer`            | `Function` | Oparty na `getDictionary`, ale wstrzykuje zoptymalizowaną wersję słownika z wygenerowanej deklaracji. Z `await` ładuje tylko żądany język. | [getIntlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/packages/intlayer/getIntlayer.md)               |
-| `getIntlayerAsync`       | `Function` | Przestarzały od v9.11: użyj `await getIntlayer`.                                                                                           | [getIntlayerAsync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/packages/intlayer/getIntlayerAsync.md)     |
 
 ### Narzędzia lokalizacji
 
@@ -144,12 +143,12 @@ Import:
 import "intlayer";
 ```
 
-| Funkcja                | Typ        | Opis                                          |
-| ---------------------- | ---------- | --------------------------------------------- |
-| `getBrowserLocale`     | `Function` | Wykrywa preferowaną lokalizację przeglądarki. |
-| `getCookie`            | `Function` | Pobiera wartość ciasteczka.                   |
-| `getLocaleFromStorage` | `Function` | Pobiera lokalizację ze storage.               |
-| `setLocaleInStorage`   | `Function` | Zapisuje lokalizację w storage.               |
+| Funkcja                                                     | Typ        | Opis                                          |
+| ----------------------------------------------------------- | ---------- | --------------------------------------------- |
+| `getBrowserLocale`                                          | `Function` | Wykrywa preferowaną lokalizację przeglądarki. |
+| `getCookie`                                                 | `Function` | Pobiera wartość ciasteczka.                   |
+| `getLocaleFromStorageClient` / `getLocaleFromStorageServer` | `Function` | Pobiera lokalizację ze storage.               |
+| `setLocaleInStorageClient` / `setLocaleInStorageServer`     | `Function` | Zapisuje lokalizację w storage.               |
 
 ### Formatery
 

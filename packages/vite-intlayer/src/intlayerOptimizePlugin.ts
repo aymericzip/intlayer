@@ -94,8 +94,7 @@ export const intlayerOptimize = async (
     const { optimize, purge, minify } = intlayerConfig.build;
     const editorEnabled = intlayerConfig.editor.enabled;
 
-    const importMode =
-      intlayerConfig.build.importMode ?? intlayerConfig.dictionary?.importMode;
+    const importMode = intlayerConfig.dictionary?.importMode;
     // Mirrors the condition under which `intlayerVueAsyncPlugin` awaits calls
     const isVueAwaitInjected =
       importMode === 'dynamic' || importMode === 'fetch';

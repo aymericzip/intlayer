@@ -107,7 +107,7 @@ Some framework APIs need the content as a value, for example a TanStack Start ro
 
 ```tsx
 loader: async ({ params }) => ({
-  content: await getIntlayerAsync("admin-metadata", params.locale),
+  content: await getIntlayer("admin-metadata", params.locale),
 }),
 head: ({ loaderData }) => ({
   meta: [{ title: loaderData?.content.title }],

@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-01-21
-updatedAt: 2026-12-12
+updatedAt: 2026-12-21
 priority: 5
 title: react-native-intlayer パッケージのドキュメント
 description: Intlayer のための React Native サポート。プロバイダー、フック、ポリフィル、Metro 設定を提供します。
@@ -15,6 +15,9 @@ slugs:
   - react-native-intlayer
   - exports
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "非推奨のエクスポートを削除"
   - version: 9.12.0
     date: 2026-12-12
     changes: "navigation サブパスと configMetroIntlayer の navigation オプションを追加"
@@ -64,7 +67,7 @@ import { IntlayerProvider } from "react-native-intlayer";
 | `useIntl`                                                                       | ロケールに紐づいた `Intl` オブジェクト。数値、日付、リストのフォーマット用。 |
 | `t`                                                                             | インライン翻訳ヘルパー。                                                     |
 | `getIntlayer`, `getDictionary`                                                  | 命令型コンテンツゲッター。                                                   |
-| `localeInStorage`, `setLocaleInStorage`, `useLocaleCookie`, `useLocaleStorage`  | ロケール永続化ヘルパー。                                                     |
+| `localeInStorage`, `setLocaleInStorage`, `useLocaleStorage`                     | ロケール永続化ヘルパー。                                                     |
 
 ```tsx
 import { useIntlayer, useLocale, t } from "react-native-intlayer";

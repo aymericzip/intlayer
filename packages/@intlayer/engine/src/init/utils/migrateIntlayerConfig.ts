@@ -122,8 +122,11 @@ const ensureSectionObject = (
 /** Sections renamed during the v10 cycle, by their former name. */
 const RENAMED_SECTIONS = { cms: 'studio', liveSync: 'liveContent' } as const;
 
-/** Options of `build` that moved to `system`. */
-const BUILD_KEYS_MOVED_TO_SYSTEM = ['codeDir', 'excludedPath', 'outputFormat'];
+/** Options of `build` that moved to another section, by target section. */
+const BUILD_KEYS_MOVED = {
+  system: ['codeDir', 'excludedPath', 'outputFormat'],
+  dictionary: ['importMode'],
+} as const satisfies Record<string, readonly string[]>;
 
 /**
  * Renames a section, unless the new name is already set.
@@ -156,10 +159,11 @@ const renameSection = (
 };
 
 /**
- * Moves `build.codeDir`, `build.excludedPath` and `build.outputFormat` to
- * `system`, and drops `build` once emptied.
+ * Moves the `build` options listed in {@link BUILD_KEYS_MOVED} to their
+ * section (`build.outputFormat` → `system.outputFormat`, `build.importMode` →
+ * `dictionary.importMode`…), and drops `build` once emptied.
  */
-const moveBuildKeysToSystem = (
+const moveBuildKeys = (
   configObject: ObjectExpression,
   isJSON: boolean,
   result: Pick<MigrateIntlayerConfigResult, 'movedKeys' | 'skippedKeys'>
@@ -175,55 +179,65 @@ const moveBuildKeysToSystem = (
   }
 
   const buildObject = buildProperty.value;
-  const movedProperties = buildObject.properties.filter((property) =>
-    BUILD_KEYS_MOVED_TO_SYSTEM.includes(getPropertyName(property) ?? '')
-  );
 
-  if (movedProperties.length === 0) return;
-
-  const systemProperty = findProperty(configObject, 'system');
-  let systemObject: ObjectExpression | undefined;
-
-  if (!systemProperty) {
-    systemObject = b.objectExpression([]);
-    configObject.properties.splice(
-      configObject.properties.indexOf(buildProperty),
-      0,
-      b.property(
-        'init',
-        isJSON ? b.stringLiteral('system') : b.identifier('system'),
-        systemObject
-      )
+  for (const [section, keys] of Object.entries(BUILD_KEYS_MOVED)) {
+    const movedKeys: readonly string[] = keys;
+    const movedProperties = buildObject.properties.filter((property) =>
+      movedKeys.includes(getPropertyName(property) ?? '')
     );
-  } else if (
-    'value' in systemProperty &&
-    n.ObjectExpression.check(systemProperty.value)
-  ) {
-    systemObject = systemProperty.value;
-  }
 
-  for (const property of movedProperties) {
-    const name = getPropertyName(property) ?? '';
+    if (movedProperties.length === 0) continue;
 
-    if (!systemObject) {
-      result.skippedKeys.push({
-        path: `build.${name}`,
-        reason: '`system` is not an object literal',
-      });
-      continue;
+    const sectionProperty = findProperty(configObject, section);
+    let sectionObject: ObjectExpression | undefined;
+
+    if (!sectionProperty) {
+      sectionObject = b.objectExpression([]);
+      configObject.properties.splice(
+        configObject.properties.indexOf(buildProperty),
+        0,
+        b.property(
+          'init',
+          isJSON ? b.stringLiteral(section) : b.identifier(section),
+          sectionObject
+        )
+      );
+    } else if (
+      'value' in sectionProperty &&
+      n.ObjectExpression.check(sectionProperty.value)
+    ) {
+      sectionObject = sectionProperty.value;
     }
 
-    if (findProperty(systemObject, name)) {
-      result.skippedKeys.push({
-        path: `build.${name}`,
-        reason: `\`system.${name}\` is already set`,
-      });
-      continue;
-    }
+    for (const property of movedProperties) {
+      const name = getPropertyName(property) ?? '';
 
-    buildObject.properties.splice(buildObject.properties.indexOf(property), 1);
-    systemObject.properties.push(property);
-    result.movedKeys.push({ from: `build.${name}`, to: `system.${name}` });
+      if (!sectionObject) {
+        result.skippedKeys.push({
+          path: `build.${name}`,
+          reason: `\`${section}\` is not an object literal`,
+        });
+        continue;
+      }
+
+      if (findProperty(sectionObject, name)) {
+        result.skippedKeys.push({
+          path: `build.${name}`,
+          reason: `\`${section}.${name}\` is already set`,
+        });
+        continue;
+      }
+
+      buildObject.properties.splice(
+        buildObject.properties.indexOf(property),
+        1
+      );
+      sectionObject.properties.push(property);
+      result.movedKeys.push({
+        from: `build.${name}`,
+        to: `${section}.${name}`,
+      });
+    }
   }
 
   const hasComments = Boolean(
@@ -366,7 +380,7 @@ const migrateConfigObject = (
     renameSection(configObject, from, to, isJSON, result);
   }
 
-  moveBuildKeysToSystem(configObject, isJSON, result);
+  moveBuildKeys(configObject, isJSON, result);
   migrateSystemFolders(configObject, isJSON, result);
 
   const editorProperty = findProperty(configObject, 'editor');

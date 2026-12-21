@@ -215,7 +215,7 @@ describe.skip('Intlayer CLI', () => {
         '--dictionaries',
         'id1',
         'id2',
-        '--deleteLocaleDictionary',
+        '--delete-locale-dictionary',
       ]);
 
       const { setAPI } = await import('./cli');
@@ -231,7 +231,7 @@ describe.skip('Intlayer CLI', () => {
     it('triggers push with keep flag and git options', async () => {
       setProcessArgv([
         'push',
-        '--keepLocaleDictionary',
+        '--keep-locale-dictionary',
         '--uncommitted',
         '--git-diff-base',
         'main',
@@ -270,7 +270,7 @@ describe.skip('Intlayer CLI', () => {
     });
 
     it('triggers pull with custom path for new dictionaries', async () => {
-      setProcessArgv(['pull', '--newDictionariesPath', '/custom/dict/path']);
+      setProcessArgv(['pull', '--new-dictionaries-path', '/custom/dict/path']);
 
       const { setAPI } = await import('./cli');
       setAPI();

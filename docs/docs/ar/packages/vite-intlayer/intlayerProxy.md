@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-25
-updatedAt: 2026-06-25
+updatedAt: 2026-12-21
 priority: 5
 title: توثيق إضافة intlayerProxy Vite | vite-intlayer
 description: برنامج وسيط لتوجيه اللغات لخوادم تطوير/معاينة Vite والـ SSR في الإنتاج. يتعامل مع اكتشاف اللغة، وإعادة توجيه عناوين URL، وإعادة الكتابة الداخلية.
@@ -20,6 +20,9 @@ slugs:
   - vite-intlayer
   - intlayerProxy
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "إزالة التصديرات المهملة"
   - version: 9.0.0
     date: 2026-06-25
     changes: "تم دمج configOptions في كائن خيارات واحد؛ البروكسي مدمج في intlayer()"
@@ -166,7 +169,6 @@ export default fromNodeMiddleware(
 
 ## الأسماء المستعارة المهملة
 
-| التصدير المهمل             | البديل          |
-| -------------------------- | --------------- |
-| `intlayerMiddleware`       | `intlayerProxy` |
-| `intLayerMiddlewarePlugin` | `intlayerProxy` |
+| التصدير المهمل       | البديل          |
+| -------------------- | --------------- |
+| `intlayerMiddleware` | `intlayerProxy` |
