@@ -84,16 +84,19 @@ const ANALYTICS_PACKAGE_NAME = '@intlayer/analytics';
  * Resolves `dir` from the project base directory, then every generated folder
  * from `dir`, following {@link SYSTEM_DIRECTORIES}.
  *
- * @param baseDir - Project root directory. Defaults to `process.cwd()`.
+ * @param baseDir - Project root directory, over `system.baseDir`. Defaults to
+ * `process.cwd()`.
  * @param customConfiguration - Partial user-supplied system config.
  * @returns A fully-resolved {@link SystemConfig}.
  */
-const buildSystemFields = (
+export const buildSystemFields = (
   baseDir?: string,
   customConfiguration?: CustomSystemConfig
 ): SystemConfig => {
   // A relative `--base-dir` is read from the working directory
-  const projectBaseDir = resolve(baseDir ?? process.cwd());
+  const projectBaseDir = resolve(
+    baseDir ?? customConfiguration?.baseDir ?? process.cwd()
+  );
   const intlayerDir = resolve(
     projectBaseDir,
     customConfiguration?.dir ?? INTLAYER_DIR
