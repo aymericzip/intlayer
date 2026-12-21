@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { extname, relative, resolve } from 'node:path';
-import { assertPathWithin, normalizePath } from '@intlayer/config/utils';
+import { assertPathInProject, normalizePath } from '@intlayer/config/utils';
 import { getCatalogFile } from '@intlayer/engine/catalog';
 import {
   findRuleForContentFile,
@@ -76,7 +76,7 @@ export const resolveContentFilePaths = async (
     // Nothing can be added to a read-only source
     if (match?.rule.isReadOnly) continue;
 
-    assertPathWithin(absolutePath, baseDir);
+    assertPathInProject(absolutePath, configuration);
 
     return {
       absolutePath,

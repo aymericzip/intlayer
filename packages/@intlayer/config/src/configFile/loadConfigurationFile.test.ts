@@ -97,7 +97,7 @@ describe('loadConfigurationFile presets', () => {
         baseDir: dirname(configPath),
         override: { content: { format: 'icu', content: '/{{key}}.json' } },
         cache: false,
-      }).configuration.content
+      }).configuration.content.rules
     ).toEqual([{ format: 'icu', content: '/{{key}}.json' }]);
   });
 

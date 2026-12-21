@@ -8,7 +8,11 @@ import {
   resolve,
 } from 'node:path';
 import { FILE_EXTENSIONS } from '@intlayer/config/defaultValues';
-import { assertPathWithin, normalizePath } from '@intlayer/config/utils';
+import {
+  assertPathInProject,
+  normalizePath,
+  type ProjectDirectories,
+} from '@intlayer/config/utils';
 import type { Locale } from '@intlayer/types/allLocales';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { ContentPath } from '@intlayer/types/contentRule';
@@ -64,8 +68,9 @@ const renderContentPath = async (
   path: ContentPath,
   values: ContentPathValues,
   directory: string,
-  baseDir: string
+  configuration: ProjectDirectories
 ): Promise<string> => {
+  const { baseDir } = configuration.system;
   const evaluatedPath = await evaluateContentPath(path, values);
 
   if (/[*{}]/.test(evaluatedPath)) {
@@ -85,7 +90,8 @@ const renderContentPath = async (
       ? resolve(directory, evaluatedPath)
       : resolve(baseDir, evaluatedPath.replace(/^\/+/, ''));
 
-  assertPathWithin(filePath, baseDir);
+  // The code of a rule may live outside of the project: a design system
+  assertPathInProject(filePath, configuration);
 
   return filePath;
 };
@@ -288,7 +294,7 @@ export const getComponentContentLocation = async (
       content.path,
       pathValues,
       dirname(componentPath),
-      baseDir
+      configuration
     );
 
   const location = {
@@ -396,7 +402,7 @@ export const getTranslationFiles = async (
         path,
         { ...values, key: fileKey, locale },
         dirname(sourceFilePath),
-        baseDir
+        configuration
       ),
       locales: [locale],
       isPerLocale,
@@ -530,7 +536,7 @@ export const getNewDictionaryFile = async (
           locale: locale ?? defaultLocale,
         },
         baseDir,
-        baseDir
+        configuration
       );
     } catch {
       // This rule cannot hold it: try the next one

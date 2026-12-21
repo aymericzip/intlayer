@@ -19,9 +19,6 @@ const config: CustomIntlayerConfig = {
       content: '**/*.content.*',
     },
   ],
-  system: {
-    codeDir: ['.'],
-  },
 };
 
 export default config;

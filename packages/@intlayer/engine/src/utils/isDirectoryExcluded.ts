@@ -23,7 +23,7 @@ const getExcludedDirectorySegments = (
  * Whether a directory path lies inside a directory matched by one of the
  * exclude patterns (e.g. `packages/ds/dist/esm` against `**\/dist/**`).
  *
- * Used to keep explicitly configured directories (`codeDir`, `contentDir`)
+ * Used to keep explicitly configured directories (a `code` or `content` glob)
  * from being dropped by an exclusion that only matches their ancestors.
  *
  * @example

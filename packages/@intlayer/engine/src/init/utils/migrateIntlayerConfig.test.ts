@@ -320,14 +320,96 @@ export default { editor: { liveSyncURL } };
 
     expect(content).toBe(`export default {
   system: {
-    codeDir: ['./src'],
     outputFormat: ['esm'],
   },
 };
 `);
     expect(movedKeys).toEqual([
-      { from: 'build.codeDir', to: 'system.codeDir' },
+      {
+        from: 'build.codeDir',
+        to: 'removed: the code of the project is always read',
+      },
       { from: 'build.outputFormat', to: 'system.outputFormat' },
+    ]);
+  });
+
+  it('turns the code directories outside the project into rules', () => {
+    const { content, movedKeys } = migrateIntlayerConfig(
+      `export default {
+  system: {
+    codeDir: ['.', '../../packages/ds/src', '@my-org/ui', 'my-icons', 'node_modules/x/dist'],
+    excludedPath: ['**/node_modules/**', '**/*.stories.*'],
+  },
+  content: { format: 'next-intl' },
+};
+`,
+      'ts',
+      { installedPackages: ['my-icons'] }
+    );
+
+    // `excludedPath` applied to the whole project: every rule keeps it
+    expect(content).toBe(`export default {
+  content: [{
+    format: 'next-intl',
+    exclude: ['**/node_modules/**', '**/*.stories.*'],
+  }, {
+    code: '../../packages/ds/src/**',
+    exclude: ['**/node_modules/**', '**/*.stories.*'],
+  }, {
+    code: '@my-org/ui/**',
+    exclude: ['**/node_modules/**', '**/*.stories.*'],
+  }, {
+    code: 'my-icons/**',
+    exclude: ['**/node_modules/**', '**/*.stories.*'],
+  }, {
+    code: 'node_modules/x/dist/**',
+    exclude: ['**/node_modules/**', '**/*.stories.*'],
+  }],
+};
+`);
+    expect(movedKeys).toEqual([
+      { from: 'system.codeDir', to: 'content: rules with `code`' },
+      { from: 'system.excludedPath', to: 'content: `exclude` of the rules' },
+    ]);
+  });
+
+  it('adds a rule for the rest of the project to keep its exclusions', () => {
+    const { content } = migrateIntlayerConfig(
+      `export default {
+  system: { excludedPath: ['generated'] },
+  content: { code: 'src/**', content: './{{fileName}}.content.json' },
+};
+`,
+      'ts'
+    );
+
+    expect(content).toBe(`export default {
+  content: [{
+    code: 'src/**',
+    content: './{{fileName}}.content.json',
+    exclude: ['generated'],
+  }, {
+    exclude: ['generated'],
+  }],
+};
+`);
+  });
+
+  it('keeps the code paths a non-literal content cannot receive', () => {
+    const { content, skippedKeys } = migrateIntlayerConfig(
+      `export default {
+  system: { codeDir: ['../ds'], excludedPath: ['dist'] },
+  content: getRules(),
+};
+`,
+      'ts'
+    );
+
+    expect(content).toContain("codeDir: ['../ds']");
+    expect(skippedKeys.map(({ path }) => path)).toEqual([
+      'content',
+      'system.codeDir',
+      'system.excludedPath',
     ]);
   });
 

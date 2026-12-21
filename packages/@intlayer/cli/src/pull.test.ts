@@ -69,7 +69,6 @@ beforeEach(() => {
   baseDir = mkdtempSync(join(tmpdir(), 'pull-'));
   state.configuration = {
     system: {
-      excludedPath: [],
       baseDir,
       mainDir: join(baseDir, '.intlayer/main'),
       tempDir: join(baseDir, '.intlayer/tmp'),
@@ -77,7 +76,7 @@ beforeEach(() => {
       unmergedDictionariesDir: join(baseDir, '.intlayer/unmerged'),
     },
     internationalization: { locales: ['en', 'fr', 'de'], defaultLocale: 'en' },
-    content: [{ format: 'next-intl' }],
+    content: { rules: [{ format: 'next-intl' }] },
     build: { formatCommand: 'true' },
     dictionary: {},
     log: { mode: 'disabled' },

@@ -1,11 +1,11 @@
 import { stat } from 'node:fs/promises';
-import { EXCLUDED_PATHS } from '@intlayer/config/defaultValues';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import { listCatalogFiles } from './catalog/listCatalogFiles';
 import {
   getContentSources,
   listContentDeclarations,
 } from './contentRules/contentSources';
+import { getExcludedPaths } from './contentRules/excludedPath';
 import { resolveContentRules } from './contentRules/resolveContentRules';
 
 /**
@@ -19,10 +19,12 @@ export const listDictionaries = async (
   const { baseDir } = configuration.system;
   const rules = await resolveContentRules(configuration);
 
-  return await listContentDeclarations(getContentSources(rules, baseDir), {
-    baseDir,
-    excludedPath: configuration.system?.excludedPath ?? EXCLUDED_PATHS,
-  });
+  const excludedPath = getExcludedPaths(configuration);
+
+  return await listContentDeclarations(
+    getContentSources(rules, baseDir, excludedPath),
+    { baseDir, rules }
+  );
 };
 
 /**

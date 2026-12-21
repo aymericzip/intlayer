@@ -1,6 +1,6 @@
 import { mkdir } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import { assertPathWithin } from '@intlayer/config/utils';
+import { assertPathInProject } from '@intlayer/config/utils';
 import {
   findUnsupportedContent,
   type UnsupportedContent,
@@ -199,7 +199,7 @@ const writeUpdates = async (
   }
 
   // The deprecated plugins could write anywhere
-  if (!rule.plugin) assertPathWithin(filePath, system.baseDir);
+  if (!rule.plugin) assertPathInProject(filePath, configuration);
 
   const lockPath = join(
     system.cacheDir,

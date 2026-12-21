@@ -235,7 +235,7 @@ describe('Configuration Validation', () => {
     ]);
   });
 
-  it('should reject the build options moved to system', async () => {
+  it('should reject the build options moved to content and system', async () => {
     const issues = await validateConfiguration({
       build: { codeDir: ['src'], excludedPath: [], outputFormat: ['esm'] },
     } as Parameters<typeof validateConfiguration>[0]);
@@ -243,11 +243,11 @@ describe('Configuration Validation', () => {
     expect(issues).toEqual([
       {
         path: 'build.codeDir',
-        message: expect.stringContaining('`system.codeDir`'),
+        message: expect.stringContaining('`code` of a content rule'),
       },
       {
         path: 'build.excludedPath',
-        message: expect.stringContaining('`system.excludedPath`'),
+        message: expect.stringContaining('`exclude` of a content rule'),
       },
       {
         path: 'build.outputFormat',
@@ -256,12 +256,21 @@ describe('Configuration Validation', () => {
     ]);
   });
 
-  it('should accept codeDir, excludedPath and outputFormat in system', async () => {
-    expect(
-      await validateConfiguration({
-        system: { codeDir: ['src'], excludedPath: [], outputFormat: ['esm'] },
-      })
-    ).toEqual([]);
+  it('should reject codeDir and excludedPath in system', async () => {
+    const issues = await validateConfiguration({
+      system: { codeDir: ['src'], excludedPath: [], outputFormat: ['esm'] },
+    } as Parameters<typeof validateConfiguration>[0]);
+
+    expect(issues).toEqual([
+      {
+        path: 'system.codeDir',
+        message: expect.stringContaining('`code` of a content rule'),
+      },
+      {
+        path: 'system.excludedPath',
+        message: expect.stringContaining('`exclude` of a content rule'),
+      },
+    ]);
   });
 
   describe('content rules', () => {
@@ -274,7 +283,8 @@ describe('Configuration Validation', () => {
           content: [
             {},
             {
-              code: ['src/**/*.tsx', '!src/admin/**'],
+              code: 'src/**/*.tsx',
+              exclude: ['src/admin/**'],
               content: ({ fileName }: { fileName: string }) =>
                 `./${fileName}.content.ts`,
               fill: { en: false, fr: './{{fileName}}.fr.content.ts' },
@@ -293,6 +303,32 @@ describe('Configuration Validation', () => {
           ],
         })
       ).toEqual([]);
+    });
+
+    it('should accept the excluded paths of a rule', async () => {
+      expect(
+        await validateConfiguration({
+          content: {
+            code: ['src/**', '../../packages/design-system/src/**'],
+            content: './{{fileName}}.content.ts',
+            exclude: ['**/node_modules/**', '**/*.stories.*'],
+          },
+        })
+      ).toEqual([]);
+      expect(
+        await validateConfiguration({ content: { exclude: ['generated'] } })
+      ).toEqual([]);
+    });
+
+    it('should send the exclusions of code to exclude', async () => {
+      const [issue] = await validateConfiguration({
+        content: [{ code: ['src/**', '!src/legacy/**'] }],
+      });
+
+      expect(issue).toEqual({
+        path: 'content.0.code',
+        message: expect.stringContaining('`exclude` of the rule'),
+      });
     });
 
     it('should name the unknown fields and formats', async () => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 import { resolve } from 'node:path';
-import { assertPathWithin } from './pathSecurity';
+import { assertPathInProject, assertPathWithin } from './pathSecurity';
 
 describe('assertPathWithin', () => {
   const baseDir = resolve('/project');
@@ -25,5 +25,33 @@ describe('assertPathWithin', () => {
     expect(() =>
       assertPathWithin(resolve('/tmp/project/a.json'), resolve('/'))
     ).not.toThrow();
+  });
+});
+
+describe('assertPathInProject', () => {
+  const configuration = {
+    system: { baseDir: resolve('/repo/apps/web') },
+    content: { codeDirectories: [resolve('/repo/packages/ds/src')] },
+  };
+
+  it('accepts the project and the code its rules name', () => {
+    expect(() =>
+      assertPathInProject(
+        resolve('/repo/apps/web/src/a.content.ts'),
+        configuration
+      )
+    ).not.toThrow();
+    expect(() =>
+      assertPathInProject(
+        resolve('/repo/packages/ds/src/button.content.ts'),
+        configuration
+      )
+    ).not.toThrow();
+  });
+
+  it('refuses the paths outside of them', () => {
+    expect(() =>
+      assertPathInProject(resolve('/repo/packages/ds/a.json'), configuration)
+    ).toThrow('Path traversal detected');
   });
 });

@@ -19,7 +19,6 @@ let baseDir: string;
 const createConfiguration = (content: ContentRule[]): IntlayerConfig =>
   ({
     system: {
-      excludedPath: [],
       baseDir,
       tempDir: join(baseDir, '.intlayer/tmp'),
       cacheDir: join(baseDir, '.intlayer/cache'),
@@ -29,7 +28,7 @@ const createConfiguration = (content: ContentRule[]): IntlayerConfig =>
       locales: ['en', 'fr', 'de'],
       defaultLocale: 'en',
     },
-    content,
+    content: { rules: content, exclude: [], codeDirectories: [] },
     build: { formatCommand: 'true' },
     dictionary: {},
     log: { mode: 'disabled' },

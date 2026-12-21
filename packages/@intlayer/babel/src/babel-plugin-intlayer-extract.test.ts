@@ -437,7 +437,11 @@ describe('babel-plugin-intlayer-extract', () => {
     const output = transform(code, {
       configuration: {
         ...getConfiguration(),
-        content: [{ code: '**/*', key: ({ key }) => `my-custom-${key}` }],
+        content: {
+          rules: [{ code: '**/*', key: ({ key }) => `my-custom-${key}` }],
+          exclude: [],
+          codeDirectories: [],
+        },
       },
     });
     expect(output).toContain('content.helloWorld');

@@ -1,3 +1,4 @@
+import { createRequire } from 'node:module';
 import type {
   CustomIntlayerConfig,
   IntlayerConfig,
@@ -11,7 +12,7 @@ import { getPackageJsonPath } from '../utils/getPackageJsonPath';
 import { buildConfigurationFields } from './buildConfigurationFields';
 import { applyEditorServerOverride } from './editorServerOverride';
 import { loadConfigurationFile } from './loadConfigurationFile';
-import { normalizeContentRules } from './normalizeContentRules';
+import { resolveContentConfig } from './normalizeContentRules';
 import { searchConfigurationFile } from './searchConfigurationFile';
 
 export type GetConfigurationOptions = {
@@ -96,7 +97,9 @@ export const getConfigurationAndFilePath = (
     // Load the custom configuration, merged over its presets
     ({ configuration: customConfiguration, presetFilePaths } =
       loadConfigurationFile(configurationFilePath, {
-        projectRequire: options?.require,
+        // Imports resolve from the file, not the working directory
+        projectRequire:
+          options?.require ?? createRequire(configurationFilePath),
         // Dotenv options
         envVarOptions: {
           env: options?.env,
@@ -148,7 +151,10 @@ export const getConfigurationAndFilePath = (
 
   // `defu` concatenates arrays, while overridden rules replace the others
   if (overriddenContent) {
-    configuration.content = normalizeContentRules(overriddenContent);
+    configuration.content = resolveContentConfig(
+      overriddenContent,
+      configuration.system.baseDir
+    );
   }
 
   cacheMemory.set(options, {

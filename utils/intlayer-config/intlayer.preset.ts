@@ -62,9 +62,6 @@ const preset: IntlayerConfig = {
     // chunk instead of suspending once that chunk renders.
     importMode: 'dynamic',
   },
-  system: {
-    codeDir: ['./src', '../../packages/@intlayer/design-system/dist'],
-  },
   build: {
     minify: true,
     purge: true,
@@ -81,6 +78,9 @@ const preset: IntlayerConfig = {
     },
     {
       content: '@intlayer/design-system/**/*.content.*',
+    },
+    {
+      code: '@intlayer/design-system/dist/**',
     },
     {
       code: '**/*',

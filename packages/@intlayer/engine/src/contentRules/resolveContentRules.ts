@@ -1,8 +1,16 @@
 import { existsSync } from 'node:fs';
 import { isAbsolute, join, relative } from 'node:path';
-import { FILE_EXTENSIONS } from '@intlayer/config/defaultValues';
+import {
+  EXCLUDED_PATHS,
+  FILE_EXTENSIONS,
+} from '@intlayer/config/defaultValues';
 import { getAppLogger } from '@intlayer/config/logger';
-import { normalizePath } from '@intlayer/config/utils';
+import {
+  getCodePatterns,
+  getProjectExclude,
+  normalizePath,
+  resolveCodePattern,
+} from '@intlayer/config/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type {
   CodePattern,
@@ -30,7 +38,9 @@ import {
 } from './pathPattern';
 
 /** Parts of the configuration the rules depend on. */
-export type ContentRulesConfiguration = Pick<IntlayerConfig, 'content'> & {
+export type ContentRulesConfiguration = {
+  content?: Pick<IntlayerConfig['content'], 'rules'> &
+    Partial<Pick<IntlayerConfig['content'], 'exclude'>>;
   plugins?: IntlayerConfig['plugins'];
   log?: IntlayerConfig['log'];
   system: Pick<IntlayerConfig['system'], 'baseDir'>;
@@ -81,7 +91,12 @@ export type ResolvedContentRule = {
   label: string;
   rule: ContentRule;
   /** Components whose content goes to this rule, undefined without `code`. */
-  code?: { include: PathPattern[]; exclude: PathPattern[] };
+  code?: { include: PathPattern[] };
+  /**
+   * Paths the rule leaves out, in its code and its content files. The
+   * fallback rule leaves out what the rest of the project does.
+   */
+  exclude: string[];
   /** Source that is not made of files. */
   adapter?: ContentAdapter;
   /** Where the content is, undefined for an adapter. */
@@ -165,30 +180,25 @@ const getRootRelativePath = (template: string, baseDir: string): string => {
   return joinPattern('', normalizedTemplate.replace(/^\/+/, ''));
 };
 
-const getCodePatterns = (code: CodePattern, baseDir: string): string[] => {
-  const patterns = typeof code === 'function' ? code({ baseDir }) : code;
-
-  return Array.isArray(patterns) ? patterns : [patterns];
-};
-
 /** Compiles the `code` of a rule. */
 export const resolveCode = (
   code: CodePattern,
   baseDir: string
 ): NonNullable<ResolvedContentRule['code']> => {
-  const include: PathPattern[] = [];
-  const exclude: PathPattern[] = [];
+  const include = getCodePatterns(code, baseDir).flatMap((codePattern) => {
+    if (codePattern.startsWith('!')) {
+      throw new Error(
+        `\`${codePattern}\`: a \`code\` pattern cannot start with \`!\`. List the paths to leave out in the \`exclude\` of the rule.`
+      );
+    }
 
-  for (const pattern of getCodePatterns(code, baseDir)) {
-    const isExcluded = pattern.startsWith('!');
-    const compiledPatterns = expandBraces(
-      getRootRelativePath(isExcluded ? pattern.slice(1) : pattern, baseDir)
+    // An installed package is matched from its path
+    return expandBraces(
+      getRootRelativePath(resolveCodePattern(codePattern, baseDir), baseDir)
     ).map(compilePathPattern);
+  });
 
-    (isExcluded ? exclude : include).push(...compiledPatterns);
-  }
-
-  return { include, exclude };
+  return { include };
 };
 
 const getSplitKeys = (
@@ -261,7 +271,11 @@ const resolvePath = async (
           // `/` is the root of the disk for a plugin, of the project for a rule
           isPlugin && isAbsolute(fileTemplate)
             ? normalizePath(relative(baseDir, fileTemplate))
-            : getRootRelativePath(fileTemplate, baseDir),
+            : // An installed package is matched from its path
+              getRootRelativePath(
+                resolveCodePattern(fileTemplate, baseDir),
+                baseDir
+              ),
         ];
 
     return [...new Set(rootTemplates)].flatMap(expandBraces).map((pattern) => ({
@@ -429,6 +443,10 @@ const resolveRule = async (
       label,
       rule,
       code,
+      exclude: isFallback
+        ? (configuration.content?.exclude ??
+          getProjectExclude(configuration.content?.rules ?? []))
+        : (rule.exclude ?? EXCLUDED_PATHS),
       fixedKey,
       defaultKey: plugin ? PLUGIN_DEFAULT_KEY : convention.defaultKey,
       isReadOnly: rule.readOnly ?? false,
@@ -558,13 +576,15 @@ const reportDeprecatedPlugin = async (
   if (reportedPlugins.has(message)) return;
 
   reportedPlugins.add(message);
-  getAppLogger({ log: configuration.log })(message, { level: 'warn' });
+  const { log } = configuration;
+
+  getAppLogger(log && { log })(message, { level: 'warn' });
 };
 
 const resolveAllRules = async (
   configuration: ContentRulesConfiguration
 ): Promise<ResolvedContentRule[]> => {
-  const rules: ContentRule[] = configuration.content ?? [];
+  const rules: ContentRule[] = configuration.content?.rules ?? [];
   const plugins = await Promise.all(configuration.plugins ?? []);
   const pluginRules = plugins.flatMap((plugin) =>
     plugin.contentRule ? [{ plugin, rule: plugin.contentRule }] : []
@@ -610,23 +630,24 @@ export const resolveContentRules = (
   configuration: ContentRulesConfiguration
 ): Promise<ResolvedContentRule[]> => {
   const { content, plugins, system, internationalization } = configuration;
+  const rules = content?.rules;
 
-  if (!content) return resolveAllRules(configuration);
+  if (!rules) return resolveAllRules(configuration);
 
   const cacheKey = JSON.stringify([
     system.baseDir,
     internationalization.defaultLocale,
     internationalization.locales,
   ]);
-  const cachedRules = resolvedRulesCache.get(content) ?? new Map();
+  const cachedRules = resolvedRulesCache.get(rules) ?? new Map();
   const cachedEntry = cachedRules.get(cacheKey);
 
   if (cachedEntry && cachedEntry.plugins === plugins) return cachedEntry.rules;
 
-  const rules = resolveAllRules(configuration);
+  const resolvedRules = resolveAllRules(configuration);
 
-  cachedRules.set(cacheKey, { plugins, rules });
-  resolvedRulesCache.set(content, cachedRules);
+  cachedRules.set(cacheKey, { plugins, rules: resolvedRules });
+  resolvedRulesCache.set(rules, cachedRules);
 
-  return rules;
+  return resolvedRules;
 };

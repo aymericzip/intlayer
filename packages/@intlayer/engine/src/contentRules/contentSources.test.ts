@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 import { normalizePath } from '@intlayer/config/utils';
 import type { ContentFormat, ContentRule } from '@intlayer/types/contentRule';
 import { CONTENT_FORMATS, getContentFormatConvention } from './contentFormats';
@@ -17,7 +17,7 @@ let baseDir: string;
 
 const resolveRules = (content: ContentRule[]) =>
   resolveContentRules({
-    content,
+    content: { rules: content },
     system: { baseDir },
     internationalization: { locales: ['en', 'fr'], defaultLocale: 'en' },
   });
@@ -30,21 +30,19 @@ const touch = async (...filePaths: string[]) => {
 };
 
 const list = async (content: ContentRule[]) => {
-  const sources = getContentSources(await resolveRules(content), baseDir);
-  const filePaths = await listContentDeclarations(sources, {
-    baseDir,
-    excludedPath: ['**/node_modules/**'],
-  });
+  const excludedPath = ['**/node_modules/**', '**/dist/**'];
+  const rules = await resolveRules(content);
+  const sources = getContentSources(rules, baseDir, excludedPath);
+  const filePaths = await listContentDeclarations(sources, { baseDir, rules });
 
   return filePaths
-    .map((filePath) =>
-      normalizePath(filePath).slice(normalizePath(baseDir).length + 1)
-    )
+    .map((filePath) => normalizePath(relative(baseDir, filePath)))
     .sort();
 };
 
 beforeEach(async () => {
-  baseDir = await mkdtemp(join(tmpdir(), 'content-sources-'));
+  // A project of a monorepo: its neighbours are out of the project
+  baseDir = join(await mkdtemp(join(tmpdir(), 'content-sources-')), 'app');
   await touch(
     'src/app.content.ts',
     'src/components/button.content.tsx',
@@ -55,7 +53,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  await rm(baseDir, { recursive: true, force: true });
+  await rm(dirname(baseDir), { recursive: true, force: true });
 });
 
 describe('getContentSources', () => {
@@ -89,6 +87,65 @@ describe('getContentSources', () => {
     ).toEqual(['i18n/app.content.json', 'lib/shared.content.json']);
   });
 
+  it('adds the declarations next to the code of a design system', async () => {
+    await touch(
+      '../design-system/src/button.content.ts',
+      '../design-system/src/Button.tsx',
+      // Compiled copies of the declarations
+      '../design-system/dist/button.content.mjs',
+      'node_modules/ui/dist/card.content.js'
+    );
+    const projectFilePaths = [
+      'lib/shared.content.json',
+      'src/app.content.ts',
+      'src/components/button.content.tsx',
+    ];
+
+    // The rest of the project keeps its default behaviour
+    expect(
+      await list([
+        { code: '../design-system/src/**' },
+        { code: '../design-system/dist/**' },
+        { code: 'node_modules/ui/dist/**' },
+      ])
+    ).toEqual(['../design-system/src/button.content.ts', ...projectFilePaths]);
+  });
+
+  it('follows the exclude of the rule below its directory', async () => {
+    expect(
+      await list([{ content: '/src/**/*.content.*', exclude: ['components'] }])
+    ).toEqual(['src/app.content.ts']);
+  });
+
+  it('reads compiled code a rule no longer excludes', async () => {
+    await touch('../design-system/dist/button.content.mjs');
+
+    expect(
+      await list([{ code: '../design-system/dist/**', exclude: [] }])
+    ).toContain('../design-system/dist/button.content.mjs');
+  });
+
+  it('reads the declarations of a rule the rest of the project leaves out', async () => {
+    await touch('src/admin/page.content.ts', 'src/legacy/old.content.ts');
+
+    const filePaths = await list([
+      { exclude: ['src/admin', 'src/legacy'] },
+      { code: 'src/admin/**' },
+    ]);
+
+    expect(filePaths).toContain('src/admin/page.content.ts');
+    expect(filePaths).not.toContain('src/legacy/old.content.ts');
+  });
+
+  it('leaves out the declarations the closest rule excludes', async () => {
+    await touch('src/admin/page.content.ts');
+
+    const filePaths = await list([{ code: 'src/**', exclude: ['src/admin'] }]);
+
+    expect(filePaths).toContain('src/app.content.ts');
+    expect(filePaths).not.toContain('src/admin/page.content.ts');
+  });
+
   it('ignores message files', async () => {
     await touch('messages/en.json');
 
@@ -100,14 +157,12 @@ describe('getContentSources', () => {
 
 describe('isContentDeclarationFile', () => {
   it('tells a declaration of the sources', async () => {
-    const sources = getContentSources(
-      await resolveRules([{ content: '/src/**/*.content.*' }]),
-      baseDir
-    );
+    const rules = await resolveRules([{ content: '/src/**/*.content.*' }]);
+    const sources = getContentSources(rules, baseDir);
     const isDeclaration = (filePath: string) =>
       isContentDeclarationFile(join(baseDir, filePath), sources, {
         baseDir,
-        excludedPath: ['**/node_modules/**'],
+        rules,
       });
 
     expect(isDeclaration('src/app.content.ts')).toBe(true);

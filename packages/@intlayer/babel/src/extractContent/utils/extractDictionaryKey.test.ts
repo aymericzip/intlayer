@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'bun:test';
 import type { IntlayerConfig } from '@intlayer/types/config';
-import type { ContentRule } from '@intlayer/types/contentRule';
 import {
   extractComponentName,
   extractDictionaryKey,
@@ -65,14 +64,18 @@ describe('extractDictionaryKey', () => {
   it('applies the key of the most precise content rule', () => {
     const configuration = {
       system: { baseDir: '/project' },
-      content: [
-        { code: 'src/**', key: 'app-{{key}}' },
-        {
-          code: 'src/shop/**',
-          key: ({ componentDirPath, componentName }) =>
-            `${componentDirPath.replaceAll('/', '-')}-${componentName}`,
-        },
-      ] satisfies ContentRule[],
+      content: {
+        rules: [
+          { code: 'src/**', key: 'app-{{key}}' },
+          {
+            code: 'src/shop/**',
+            key: ({ componentDirPath, componentName }) =>
+              `${componentDirPath.replaceAll('/', '-')}-${componentName}`,
+          },
+        ],
+        exclude: [],
+        codeDirectories: [],
+      } satisfies IntlayerConfig['content'],
     } as unknown as IntlayerConfig;
 
     const getKey = (filePath: string) =>

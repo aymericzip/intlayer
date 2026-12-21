@@ -101,8 +101,9 @@ export type IntlayerProjectConfig = {
   system: {
     baseDir: string;
     unmergedDictionariesDir: string;
-    codeDir?: string[];
   };
+  /** Directories the code lives in, the project root first. */
+  content?: { codeDirectories?: string[] };
 };
 
 /** A field path read from one dictionary, as the analyser reports it. */
@@ -370,7 +371,7 @@ const getScanTargets = (configuration: IntlayerProjectConfig): ScanTargets => {
 
   const roots = [
     configuration.system.baseDir,
-    ...(configuration.system.codeDir ?? []),
+    ...(configuration.content?.codeDirectories ?? []),
   ].map((root) => resolve(root));
 
   return {
