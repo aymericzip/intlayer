@@ -306,7 +306,8 @@ By default the locale is taken from the `INTLAYER_LOCALE` cookie, then the `x-in
 Write your fragment renderers as pure functions of a locale, and pass the locale the middleware resolved. Passing it explicitly keeps a fragment tied to the request that asked for it, whichever server you are on.
 
 ```typescript fileName="src/views.ts" codeFormat={["typescript", "esm"]}
-import { currency, getIntlayer, type Locale } from "intlayer";
+import { getIntlayer, type Locale } from "intlayer";
+import { currency } from "intlayer/format";
 
 const HTML_ENTITIES: Record<string, string> = {
   "&": "&amp;",

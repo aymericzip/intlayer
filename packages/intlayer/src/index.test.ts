@@ -38,4 +38,15 @@ describe('intlayer entry point', () => {
     expect(intlayer).toHaveProperty('defaultLocale');
     expect(intlayer).toHaveProperty('requiredLocales');
   });
+
+  it('keeps the deprecated formatters identical to intlayer/format', async () => {
+    const intlayer = await import('./index');
+    const deprecatedFormatters = await import('./deprecatedFormatters');
+    const format = await import('./format');
+
+    expect(Object.keys(deprecatedFormatters).sort()).toEqual(
+      Object.keys(format).sort()
+    );
+    expect(intlayer).toMatchObject({ ...format });
+  });
 });

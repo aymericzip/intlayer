@@ -20,6 +20,7 @@ bun fmt --check
 src/
   index.ts            Public API: re-exports from @intlayer/core + @intlayer/config + types
   routing/            URL/locale routing utilities (getLocalizedUrl, getPathWithoutLocale, …)
+  format/             Locale-aware formatters (number, currency, date, …)
   cli/
     index.ts          CLI entry (delegates to @intlayer/cli)
     script.ts         Script runner

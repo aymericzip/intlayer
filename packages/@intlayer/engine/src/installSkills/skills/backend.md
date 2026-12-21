@@ -75,6 +75,17 @@ The same helpers are exported by `fastify-intlayer`, `hono-intlayer` and `adonis
 
 > For jobs, queues or emails (no incoming request), resolve content for the recipient's stored locale: `getIntlayer("index", user.locale)`.
 
+### Format numbers, dates and currencies
+
+Import the formatters from `intlayer/format`. They use the request locale unless you pass a `locale`:
+
+```typescript
+import { currency, date } from "intlayer/format";
+
+currency(1234.5, { currency: "EUR" });
+date(new Date(), { dateStyle: "long", locale: "fr" });
+```
+
 ## References
 
 - [Website](https://intlayer.org)
@@ -94,6 +105,7 @@ The same helpers are exported by `fastify-intlayer`, `hono-intlayer` and `adonis
 
 - [Variants](https://intlayer.org/doc/concept/variants.md)
 - [Collections](https://intlayer.org/doc/concept/collections.md)
+- [Formatters (number, currency, date, …)](https://intlayer.org/doc/formatters.md)
 
 ### Packages
 

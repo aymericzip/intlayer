@@ -55,19 +55,19 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=864s
 
 ## अवलोकन
 
-Intlayer नेटिव `Intl` APIs के ऊपर बनाए गए हल्के हेल्पर्स का एक सेट प्रदान करता है, साथ ही भारी फॉर्मेटर्स को बार-बार बनाने से बचने के लिए एक कैश्ड `Intl` रैपर भी शामिल है। ये यूटिलिटीज पूरी तरह से लोकल-आधारित हैं और मुख्य `intlayer` पैकेज से उपयोग की जा सकती हैं।
+Intlayer नेटिव `Intl` APIs के ऊपर बनाए गए हल्के हेल्पर्स का एक सेट प्रदान करता है, साथ ही भारी फॉर्मेटर्स को बार-बार बनाने से बचने के लिए एक कैश्ड `Intl` रैपर भी शामिल है। ये यूटिलिटीज पूरी तरह से लोकल-आधारित हैं और `intlayer/format` से उपयोग की जा सकती हैं।
 
 **React, Vue, और अन्य frameworks के लिए**, अपने ऐप के locale context से स्वचालित रूप से जुड़ने वाले framework-specific hooks/composables का उपयोग करें:
 
-| Framework                | Import                               |
-| ------------------------ | ------------------------------------ |
-| **React** (client)       | `react-intlayer/format`              |
-| **React** (server)       | `react-intlayer/server/format`       |
-| **Next.js** (client)     | `next-intlayer/client/format`        |
-| **Next.js** (server)     | `next-intlayer/server/format`        |
-| **Vue**                  | `vue-intlayer/format`                |
-| **Preact**               | `preact-intlayer/format`             |
-| **Vanilla JS / Node.js** | `intlayer` (provider की आवश्यकता नहीं) |
+| Framework                | Import                                      |
+| ------------------------ | ------------------------------------------- |
+| **React** (client)       | `react-intlayer/format`                     |
+| **React** (server)       | `react-intlayer/server/format`              |
+| **Next.js** (client)     | `next-intlayer/client/format`               |
+| **Next.js** (server)     | `next-intlayer/server/format`               |
+| **Vue**                  | `vue-intlayer/format`                       |
+| **Preact**               | `preact-intlayer/format`                    |
+| **Vanilla JS / Node.js** | `intlayer/format` (provider की आवश्यकता नहीं) |
 
 ## कौन सा locale उपयोग होता है?
 
@@ -79,7 +79,7 @@ Intlayer नेटिव `Intl` APIs के ऊपर बनाए गए हल
 4. आपके configuration का **`defaultLocale`**।
 
 ```ts
-import { number, list } from "intlayer";
+import { number, list } from "intlayer/format";
 
 // Stored locale: fr
 number(1234.5); // "1 234,5"
@@ -96,15 +96,6 @@ Provider या server integration के बाहर, server `defaultLocale` �
 
 ```ts
 import {
-  Intl,
-  number,
-  percentage,
-  currency,
-  date,
-  relativeTime,
-  units,
-  compact,
-  list,
   getLocaleName,
   getLocaleLang,
   getLocaleFromPath,
@@ -115,6 +106,17 @@ import {
   getTranslation,
   getIntlayer,
 } from "intlayer";
+import {
+  Intl,
+  number,
+  percentage,
+  currency,
+  date,
+  relativeTime,
+  units,
+  compact,
+  list,
+} from "intlayer/format";
 ```
 
 ### उपलब्ध Hooks
@@ -177,7 +179,7 @@ const MyComponent = () => {
 भाषाओं, क्षेत्रों, मुद्राओं, और स्क्रिप्ट्स के स्थानीयकृत नामों के लिए:
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const languageNames = new Intl.DisplayNames("en", { type: "language" });
 // "fr" भाषा का स्थानीयकृत नाम प्राप्त करें
@@ -193,7 +195,7 @@ regionNames.of("US"); // "États-Unis"
 ### `Intl.Collator`
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const collator = new Intl.Collator("de", {
   sensitivity: "base", // तुलना की संवेदनशीलता
@@ -264,7 +266,7 @@ const unit = useUnit();
 विभिन्न स्थानीय भाषाओं में बहुवचन रूप निर्धारित करने के लिए:
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const pluralRules = new Intl.PluralRules("ar");
 pluralRules.select(0); // "zero" (शून्य)
@@ -276,7 +278,7 @@ pluralRules.select(11); // "many" (कई)
 
 ## Vanilla JS / Node.js Formatters
 
-गैर-framework संदर्भों के लिए, `intlayer` से सीधे formatters को import करें। `locale` option वैकल्पिक है: इसके बिना request का locale, फिर stored locale, फिर `defaultLocale` उपयोग होता है।
+गैर-framework संदर्भों के लिए, `intlayer/format` से सीधे formatters को import करें। `locale` option वैकल्पिक है: इसके बिना request का locale, फिर stored locale, फिर `defaultLocale` उपयोग होता है।
 
 ### Import
 
@@ -291,7 +293,7 @@ import {
   compact,
   list,
   Intl,
-} from "intlayer";
+} from "intlayer/format";
 ```
 
 ### Formatter Functions
@@ -404,10 +406,10 @@ list(["red", "green", "blue"], { locale: "fr", type: "disjunction" }); // "rouge
 
 ## Cached Intl
 
-`intlayer` से निर्यात किया गया `Intl` ग्लोबल `Intl` के चारों ओर एक cached wrapper है। यह formatter instances (`NumberFormat`, `DateTimeFormat`, आदि) को memoize करता है ताकि उन्हें बार-बार construct करने से बचा जा सके, जिससे performance में सुधार होता है।
+`intlayer/format` से निर्यात किया गया `Intl` ग्लोबल `Intl` के चारों ओर एक cached wrapper है। यह formatter instances (`NumberFormat`, `DateTimeFormat`, आदि) को memoize करता है ताकि उन्हें बार-बार construct करने से बचा जा सके, जिससे performance में सुधार होता है।
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 // संख्या फॉर्मेटिंग
 const numberFormat = new Intl.NumberFormat("en-GB", {
@@ -437,7 +439,7 @@ pluralRules.select(2); // "other"
 भाषाओं, क्षेत्रों, मुद्राओं और लिपियों के स्थानीयकृत नामों के लिए:
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const languageNames = new Intl.DisplayNames("en", { type: "language" });
 languageNames.of("fr"); // "French"
@@ -451,7 +453,7 @@ regionNames.of("US"); // "États-Unis"
 लोकेल-जागरूक स्ट्रिंग तुलना और सॉर्टिंग के लिए:
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const collator = new Intl.Collator("de", {
   sensitivity: "base",
@@ -467,7 +469,7 @@ words.sort(collator.compare); // ["20", "100", "äpfel", "zebra"]
 विभिन्न locales में plural forms निर्धारित करने के लिए:
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const pluralRules = new Intl.PluralRules("ar");
 pluralRules.select(0); // "zero"

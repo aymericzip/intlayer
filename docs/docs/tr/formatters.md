@@ -51,7 +51,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=864s
 
 ## Genel Bakış
 
-Intlayer, yerel `Intl` API'leri üzerine inşa edilmiş hafif yardımcılar kümesi sağlar, ayrıca ağır biçimlendiricileri tekrar tekrar oluşturmaktan kaçınmak için önbelleğe alınmış bir `Intl` sarmalayıcısı. Bu yardımcılar tamamen yerel ayar duyarlıdır ve ana `intlayer` paketinden kullanılabilir.
+Intlayer, yerel `Intl` API'leri üzerine inşa edilmiş hafif yardımcılar kümesi sağlar, ayrıca ağır biçimlendiricileri tekrar tekrar oluşturmaktan kaçınmak için önbelleğe alınmış bir `Intl` sarmalayıcısı. Bu yardımcılar tamamen yerel ayar duyarlıdır ve `intlayer/format` paketinden kullanılabilir.
 
 ## Hangi yerel ayar kullanılır?
 
@@ -63,7 +63,7 @@ Bir `locale` seçeneği verdiğinizde her zaman önceliklidir. Aksi halde biçim
 4. Yapılandırmanızdaki **`defaultLocale`**.
 
 ```ts
-import { number, list } from "intlayer";
+import { number, list } from "intlayer/format";
 
 // Saklanan yerel ayar: fr
 number(1234.5); // "1 234,5"
@@ -158,12 +158,12 @@ const nestedContent = getIntlayer("common", "fr", customPlugins);
 
 ## Biçimlendiriciler
 
-Aşağıdaki tüm yardımcılar `intlayer`'dan dışa aktarılır.
+Aşağıdaki tüm yardımcılar `intlayer/format`'dan dışa aktarılır.
 
 ### `percentage(value, options?)`
 
 ```ts
-import { percentage } from "intlayer";
+import { percentage } from "intlayer/format";
 
 percentage(0.25); // "25%"
 percentage(25); // "25%"
@@ -280,10 +280,10 @@ list(["red", "green", "blue"], { locale: "fr", type: "disjunction" }); // "rouge
 
 ## Cached Intl
 
-`intlayer`'dan dışa aktarılan `Intl`, global `Intl` etrafında bir cache wrapper'ıdır. Formatter örneklerini (`NumberFormat`, `DateTimeFormat`, vb.) memoize eder, bunları tekrar tekrar oluşturmaktan kaçınır ve performansı artırır.
+`intlayer/format`'dan dışa aktarılan `Intl`, global `Intl` etrafında bir cache wrapper'ıdır. Formatter örneklerini (`NumberFormat`, `DateTimeFormat`, vb.) memoize eder, bunları tekrar tekrar oluşturmaktan kaçınır ve performansı artırır.
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 // Sayı biçimlendirme
 const numberFormat = new Intl.NumberFormat("en-GB", {
@@ -313,7 +313,7 @@ pluralRules.select(2); // "other"
 Diller, bölgeler, para birimleri ve yazı sistemlerinin yerelleştirilmiş adları için:
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const languageNames = new Intl.DisplayNames("en", { type: "language" });
 languageNames.of("fr"); // "French"
@@ -327,7 +327,7 @@ regionNames.of("US"); // "États-Unis"
 Locale'a duyarlı string karşılaştırması ve sıralaması için:
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const collator = new Intl.Collator("de", {
   sensitivity: "base",
@@ -343,7 +343,7 @@ words.sort(collator.compare); // ["20", "100", "äpfel", "zebra"]
 Farklı yerel ayarlarda çoğul formlarını belirlemek için:
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const pluralRules = new Intl.PluralRules("ar");
 pluralRules.select(0); // "zero"
@@ -360,7 +360,7 @@ pluralRules.select(11); // "many"
 Örnekler:
 
 ```ts
-import { list } from "intlayer";
+import { list } from "intlayer/format";
 
 list(["apple", "banana", "orange"]); // "apple, banana, and orange"
 list(["red", "green", "blue"], { locale: "fr", type: "disjunction" }); // "rouge, vert ou bleu"

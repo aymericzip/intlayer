@@ -184,7 +184,7 @@ import {
   units,
   compact,
   list,
-} from "intlayer";
+} from "intlayer/format";
 
 number(1234.5); // "1.234,5"
 currency(1234.5, { currency: "EUR" }); // "€1.234,50"

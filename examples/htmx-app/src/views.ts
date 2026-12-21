@@ -1,11 +1,11 @@
 import {
-  currency,
   getHTMLTextDir,
   getIntlayer,
   getLocaleName,
   type Locale,
   locales,
 } from 'intlayer';
+import { currency } from 'intlayer/format';
 
 /** Unit price of a cart item, in the currency below. */
 const ITEM_PRICE = 12.5;
