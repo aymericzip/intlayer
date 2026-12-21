@@ -307,7 +307,8 @@ const app = new Elysia().use(intlayer());
 Напишите ваши рендереры фрагментов как чистые функции локали и передайте разрешённую middleware локаль. Передача её явно связывает фрагмент с запросом, который его запросил, независимо от того, на каком сервере вы находитесь.
 
 ```typescript fileName="src/views.ts" codeFormat={["typescript", "esm"]}
-import { currency, getIntlayer, type Locale } from "intlayer";
+import { getIntlayer, type Locale } from "intlayer";
+import { currency } from "intlayer/format";
 
 const HTML_ENTITIES: Record<string, string> = {
   "&": "&amp;",

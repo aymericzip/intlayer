@@ -1,6 +1,6 @@
 import { Button } from '@intlayer/design-system/button';
 import { splitCheckDetails } from '@intlayer/engine/scan/detection';
-import { relativeTime } from 'intlayer';
+import { relativeTime } from 'intlayer/format';
 import type { FunctionComponent } from 'preact';
 import { useIntlayer, useLocale } from 'preact-intlayer';
 import {

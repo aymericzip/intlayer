@@ -1,6 +1,6 @@
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
-import { relativeTime } from 'intlayer';
+import { relativeTime } from 'intlayer/format';
 import { History, RotateCw } from 'lucide-react';
 import type { FC } from 'react';
 import { useIntlayer, useLocale } from 'react-intlayer';

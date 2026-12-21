@@ -74,7 +74,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=864s
 4. **`defaultLocale`** вашої конфігурації.
 
 ```ts
-import { number, list } from "intlayer";
+import { number, list } from "intlayer/format";
 
 // Збережена локаль: fr
 number(1234.5); // "1 234,5"
@@ -135,7 +135,7 @@ const nestedContent = getIntlayer("common", "fr", customPlugins);
 ### `number(value, options?)`
 
 ```ts
-import { number } from "intlayer";
+import { number } from "intlayer/format";
 
 number(123456.789); // "123,456.789" (в en-US)
 number("1000000", { locale: "fr" }); // "1 000 000"
@@ -153,7 +153,7 @@ number(1234.5, { minimumFractionDigits: 2 }); // "1,234.50"
 ### `relativeTime(from, to = new Date(), options?)`
 
 ```ts
-import { relativeTime } from "intlayer";
+import { relativeTime } from "intlayer/format";
 
 const now = new Date();
 const in3Days = new Date(now.getTime() + 3 * 864e5);
@@ -171,7 +171,7 @@ relativeTime(now, twoHoursAgo, { unit: "hour", numeric: "auto" }); // "2 год�
   - За замовчуванням: `unit: 'day'`, `unitDisplay: 'short'`, `useGrouping: false`
 
 ```ts
-import { units } from "intlayer";
+import { units } from "intlayer/format";
 
 units(5, { unit: "kilometer", unitDisplay: "long", locale: "en-GB" }); // "5 кілометрів"
 units(1024, { unit: "byte", unitDisplay: "narrow" }); // "1,024B" (залежить від локалі)
@@ -179,12 +179,12 @@ units(1024, { unit: "byte", unitDisplay: "narrow" }); // "1,024B" (залежи�
 
 ## Vanilla JS / Node.js Formatters
 
-Для контекстів без фреймворку імпортуйте форматери безпосередньо з `intlayer`. Опція `locale` необов'язкова: без неї використовується локаль запиту, потім збережена локаль, потім `defaultLocale`.
+Для контекстів без фреймворку імпортуйте форматери безпосередньо з `intlayer/format`. Опція `locale` необов'язкова: без неї використовується локаль запиту, потім збережена локаль, потім `defaultLocale`.
 
 ### `list(values, options?)`
 
 ```ts
-import { list } from "intlayer";
+import { list } from "intlayer/format";
 
 list(["apple", "banana", "orange"]); // результат: "apple, banana, and orange"
 list(["red", "green", "blue"], { locale: "fr", type: "disjunction" }); // "rouge, vert ou bleu"
@@ -301,10 +301,10 @@ list(["red", "green", "blue"], { locale: "fr", type: "disjunction" }); // "rouge
 
 ## Cached Intl
 
-Експортований `Intl` з `intlayer` це кешований wrapper навколо глобального `Intl`. Він мемоізує екземпляри форматерів (`NumberFormat`, `DateTimeFormat` тощо), щоб уникнути їхнього повторного створення та поліпшити продуктивність.
+Експортований `Intl` з `intlayer/format` це кешований wrapper навколо глобального `Intl`. Він мемоізує екземпляри форматерів (`NumberFormat`, `DateTimeFormat` тощо), щоб уникнути їхнього повторного створення та поліпшити продуктивність.
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 // Форматування чисел
 const numberFormat = new Intl.NumberFormat("en-GB", {
@@ -334,7 +334,7 @@ pluralRules.select(2); // "other"
 Для локалізованих назв мов, регіонів, валют та письмових систем:
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const languageNames = new Intl.DisplayNames("en", { type: "language" });
 languageNames.of("fr"); // "French"
@@ -348,7 +348,7 @@ regionNames.of("US"); // "États-Unis"
 Для локалізованого порівняння та сортування рядків:
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const collator = new Intl.Collator("de", {
   sensitivity: "base",
@@ -364,7 +364,7 @@ words.sort(collator.compare); // ["20", "100", "äpfel", "zebra"]
 Для визначення форм множини в різних локалях:
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const pluralRules = new Intl.PluralRules("ar");
 pluralRules.select(0); // "zero"

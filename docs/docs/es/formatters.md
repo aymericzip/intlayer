@@ -57,7 +57,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=864s
 
 ## Resumen
 
-Intlayer proporciona un conjunto de helpers ligeros construidos sobre las APIs nativas de `Intl`, además de un wrapper `Intl` en caché para evitar construir repetidamente formateadores pesados. Estas utilidades son completamente conscientes del locale y pueden usarse desde el paquete principal `intlayer`.
+Intlayer proporciona un conjunto de helpers ligeros construidos sobre las APIs nativas de `Intl`, además de un wrapper `Intl` en caché para evitar construir repetidamente formateadores pesados. Estas utilidades son completamente conscientes del locale y pueden usarse desde `intlayer/format`.
 
 ## ¿Qué locale se utiliza?
 
@@ -69,7 +69,7 @@ Cuando pasas una opción `locale`, siempre tiene prioridad. Si no, los formatead
 4. **La `defaultLocale`** de tu configuración.
 
 ```ts
-import { number, list } from "intlayer";
+import { number, list } from "intlayer/format";
 
 // Locale almacenada: fr
 number(1234.5); // "1 234,5"
@@ -93,7 +93,7 @@ Ejemplos:
 ### `Intl.DisplayNames`
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const languageNames = new Intl.DisplayNames("en", { type: "language" });
 languageNames.of("fr"); // "Francés"
@@ -121,7 +121,7 @@ Todos los hooks utilizan automáticamente la configuración regional de `Intlaye
 ### `Intl.Collator`
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const collator = new Intl.Collator("de", {
   sensitivity: "base",
@@ -137,7 +137,7 @@ words.sort(collator.compare); // ["20", "100", "äpfel", "zebra"]
 Para determinar las formas plurales en diferentes locales:
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const pluralRules = new Intl.PluralRules("ar");
 pluralRules.select(0); // "zero"
@@ -228,7 +228,7 @@ getLocaleLang("de"); // "de"
 
 ## Formateadores Vanilla JS / Node.js
 
-Para contextos sin framework, importa formateadores directamente desde `intlayer`. La opción `locale` es opcional: sin ella, se usa la locale de la petición, luego la locale almacenada y por último la `defaultLocale`.
+Para contextos sin framework, importa formateadores directamente desde `intlayer/format`. La opción `locale` es opcional: sin ella, se usa la locale de la petición, luego la locale almacenada y por último la `defaultLocale`.
 
 ### `getLocaleFromPath(inputUrl)`
 
@@ -351,10 +351,10 @@ list(["red", "green", "blue"], { locale: "fr", type: "disjunction" }); // "rouge
 
 ## Formateadores
 
-Todos los helpers a continuación son exportados desde `intlayer`.
+Todos los helpers a continuación son exportados desde `intlayer/format`.
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 // Formato de números
 const numberFormat = new Intl.NumberFormat("en-GB", {
@@ -384,7 +384,7 @@ pluralRules.select(2); // "other"
 Para nombres localizados de idiomas, regiones, monedas y escrituras:
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const languageNames = new Intl.DisplayNames("en", { type: "language" });
 languageNames.of("fr"); // "French"
@@ -398,7 +398,7 @@ regionNames.of("US"); // "États-Unis"
 Para comparación y ordenamiento de cadenas sensibles a la configuración regional:
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const collator = new Intl.Collator("de", {
   sensitivity: "base",
@@ -414,7 +414,7 @@ words.sort(collator.compare); // ["20", "100", "äpfel", "zebra"]
 Para determinar formas plurales en diferentes locales:
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const pluralRules = new Intl.PluralRules("ar");
 pluralRules.select(0); // "zero"
@@ -431,7 +431,7 @@ pluralRules.select(11); // "many"
 Ejemplos:
 
 ```ts
-import { currency } from "intlayer";
+import { currency } from "intlayer/format";
 
 currency(1234.5, { currency: "EUR" }); // "€1,234.50"
 currency("5000", { locale: "fr", currency: "CAD", currencyDisplay: "code" }); // "5 000,00 CAD"
@@ -442,7 +442,7 @@ currency("5000", { locale: "fr", currency: "CAD", currencyDisplay: "code" }); //
 Ejemplos:
 
 ```ts
-import { date } from "intlayer";
+import { date } from "intlayer/format";
 
 date(new Date(), "short"); // p. ej., "08/02/25, 14:30"
 date("2025-08-02T14:30:00Z", { locale: "fr", month: "long", day: "numeric" }); // "2 août"
@@ -453,7 +453,7 @@ date("2025-08-02T14:30:00Z", { locale: "fr", month: "long", day: "numeric" }); /
 Ejemplos:
 
 ```ts
-import { relativeTime } from "intlayer";
+import { relativeTime } from "intlayer/format";
 
 const now = new Date();
 const in3Days = new Date(now.getTime() + 3 * 864e5);
@@ -468,7 +468,7 @@ relativeTime(now, twoHoursAgo, { unit: "hour", numeric: "auto" }); // "hace 2 ho
 Ejemplos:
 
 ```ts
-import { units } from "intlayer";
+import { units } from "intlayer/format";
 
 units(5, { unit: "kilometer", unitDisplay: "long", locale: "en-GB" }); // "5 kilometers"
 units(1024, { unit: "byte", unitDisplay: "narrow" }); // "1,024B" (dependiente del locale)
@@ -479,7 +479,7 @@ units(1024, { unit: "byte", unitDisplay: "narrow" }); // "1,024B" (dependiente d
 Ejemplos:
 
 ```ts
-import { compact } from "intlayer";
+import { compact } from "intlayer/format";
 
 compact(1200); // "1.2K"
 compact("1000000", { locale: "fr", compactDisplay: "long" }); // "1 million"
@@ -490,7 +490,7 @@ compact("1000000", { locale: "fr", compactDisplay: "long" }); // "1 million"
 Ejemplos:
 
 ```ts
-import { list } from "intlayer";
+import { list } from "intlayer/format";
 
 list(["apple", "banana", "orange"]); // "apple, banana, and orange"
 list(["red", "green", "blue"], { locale: "fr", type: "disjunction" }); // "rouge, vert ou bleu"

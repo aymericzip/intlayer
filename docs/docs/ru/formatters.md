@@ -51,7 +51,7 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=864s
 
 ## Обзор
 
-Intlayer предоставляет набор лёгких помощников, построенных поверх нативных API `Intl`, а также кешированный обёртку `Intl`, чтобы избежать многократного создания тяжёлых форматтеров. Эти утилиты полностью учитывают локаль и могут использоваться из основного пакета `intlayer`.
+Intlayer предоставляет набор лёгких помощников, построенных поверх нативных API `Intl`, а также кешированный обёртку `Intl`, чтобы избежать многократного создания тяжёлых форматтеров. Эти утилиты полностью учитывают локаль и могут использоваться из `intlayer/format`.
 
 ## Какая локаль используется?
 
@@ -63,7 +63,7 @@ Intlayer предоставляет набор лёгких помощников
 4. **`defaultLocale`** вашей конфигурации.
 
 ```ts
-import { number, list } from "intlayer";
+import { number, list } from "intlayer/format";
 
 // Сохранённая локаль: fr
 number(1234.5); // "1 234,5"
@@ -87,7 +87,7 @@ list(["яблоко", "банан"]); // "яблоко et банан"
 ### `Intl.DisplayNames`
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const languageNames = new Intl.DisplayNames("en", { type: "language" });
 languageNames.of("fr"); // "French"
@@ -115,7 +115,7 @@ regionNames.of("US"); // "États-Unis"
 ### `Intl.Collator`
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const collator = new Intl.Collator("de", {
   sensitivity: "base",
@@ -131,7 +131,7 @@ words.sort(collator.compare); // ["20", "100", "äpfel", "zebra"]
 Для определения форм множественного числа в разных локалях:
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const pluralRules = new Intl.PluralRules("ar");
 pluralRules.select(0); // "zero"
@@ -245,7 +245,7 @@ const languageName = displayNames.of("fr");
 
 ## Vanilla JS / Node.js Formatters
 
-Для контекстов без framework'а импортируйте форматтеры напрямую из `intlayer`. Опция `locale` необязательна: без неё используется локаль запроса, затем сохранённая локаль, затем `defaultLocale`.
+Для контекстов без framework'а импортируйте форматтеры напрямую из `intlayer/format`. Опция `locale` необязательна: без неё используется локаль запроса, затем сохранённая локаль, затем `defaultLocale`.
 
 ### `getLocaleLang(locale?)`
 
@@ -367,10 +367,10 @@ list(["red", "green", "blue"], { locale: "fr", type: "disjunction" }); // "rouge
 
 ## Кэшированный Intl
 
-Экспортируемый `Intl` из `intlayer` это кэшированная обёртка вокруг глобального `Intl`. Она мемоизирует экземпляры форматтеров (`NumberFormat`, `DateTimeFormat` и т. д.), чтобы избежать их повторного создания и улучшить производительность.
+Экспортируемый `Intl` из `intlayer/format` это кэшированная обёртка вокруг глобального `Intl`. Она мемоизирует экземпляры форматтеров (`NumberFormat`, `DateTimeFormat` и т. д.), чтобы избежать их повторного создания и улучшить производительность.
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 // Форматирование чисел
 const numberFormat = new Intl.NumberFormat("en-GB", {
@@ -400,7 +400,7 @@ pluralRules.select(2); // "other"
 Для локализованных названий языков, регионов, валют и письменностей:
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const languageNames = new Intl.DisplayNames("en", { type: "language" });
 languageNames.of("fr"); // "French"
@@ -414,7 +414,7 @@ regionNames.of("US"); // "États-Unis"
 Для локализованного сравнения и сортировки строк:
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const collator = new Intl.Collator("de", {
   sensitivity: "base",
@@ -430,7 +430,7 @@ words.sort(collator.compare); // ["20", "100", "äpfel", "zebra"]
 Для определения форм множественного числа в разных локалях:
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const pluralRules = new Intl.PluralRules("ar");
 pluralRules.select(0); // "zero"
@@ -447,7 +447,7 @@ pluralRules.select(11); // "many"
 Примеры:
 
 ```ts
-import { percentage } from "intlayer";
+import { percentage } from "intlayer/format";
 
 percentage(0.25); // "25%"
 percentage(25); // "25%"
@@ -459,7 +459,7 @@ percentage(0.237, { minimumFractionDigits: 1 }); // "23.7%"
 Примеры:
 
 ```ts
-import { currency } from "intlayer";
+import { currency } from "intlayer/format";
 
 currency(1234.5, { currency: "EUR" }); // "€1,234.50"
 currency("5000", { locale: "fr", currency: "CAD", currencyDisplay: "code" }); // "5 000,00 CAD"
@@ -470,7 +470,7 @@ currency("5000", { locale: "fr", currency: "CAD", currencyDisplay: "code" }); //
 Примеры:
 
 ```ts
-import { date } from "intlayer";
+import { date } from "intlayer/format";
 
 date(new Date(), "short"); // например, "08/02/25, 14:30"
 date("2025-08-02T14:30:00Z", { locale: "fr", month: "long", day: "numeric" }); // "2 août"
@@ -481,7 +481,7 @@ date("2025-08-02T14:30:00Z", { locale: "fr", month: "long", day: "numeric" }); /
 Примеры:
 
 ```ts
-import { relativeTime } from "intlayer";
+import { relativeTime } from "intlayer/format";
 
 const now = new Date();
 const in3Days = new Date(now.getTime() + 3 * 864e5);
@@ -496,7 +496,7 @@ relativeTime(now, twoHoursAgo, { unit: "hour", numeric: "auto" }); // "2 час�
 Примеры:
 
 ```ts
-import { units } from "intlayer";
+import { units } from "intlayer/format";
 
 units(5, { unit: "kilometer", unitDisplay: "long", locale: "en-GB" }); // "5 kilometers"
 units(1024, { unit: "byte", unitDisplay: "narrow" }); // "1,024B" (зависит от локали)
@@ -507,7 +507,7 @@ units(1024, { unit: "byte", unitDisplay: "narrow" }); // "1,024B" (зависи�
 Примеры:
 
 ```ts
-import { compact } from "intlayer";
+import { compact } from "intlayer/format";
 
 compact(1200); // "1.2K"
 compact("1000000", { locale: "fr", compactDisplay: "long" }); // "1 million"
@@ -520,7 +520,7 @@ compact("1000000", { locale: "fr", compactDisplay: "long" }); // "1 million"
 Примеры:
 
 ```ts
-import { list } from "intlayer";
+import { list } from "intlayer/format";
 
 list(["apple", "banana", "orange"]); // "apple, banana, and orange"
 list(["red", "green", "blue"], { locale: "fr", type: "disjunction" }); // "rouge, vert ou bleu"

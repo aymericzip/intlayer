@@ -58,19 +58,19 @@ youtubeVideo: https://www.youtube.com/watch?v=7VtLdbtV1us&t=864s
 
 ## Ikhtisar
 
-Intlayer menyediakan serangkaian pembantu ringan yang dibangun di atas API `Intl` asli, ditambah pembungkus `Intl` yang di-cache untuk menghindari pembuatan formatter berat berulang kali. Utilitas ini sepenuhnya sadar lokal dan dapat digunakan dari paket utama `intlayer`.
+Intlayer menyediakan serangkaian pembantu ringan yang dibangun di atas API `Intl` asli, ditambah pembungkus `Intl` yang di-cache untuk menghindari pembuatan formatter berat berulang kali. Utilitas ini sepenuhnya sadar lokal dan dapat digunakan dari `intlayer/format`.
 
 **Untuk React, Vue, dan framework lainnya**, gunakan hooks/composables spesifik framework yang secara otomatis terikat ke konteks lokal aplikasi Anda:
 
-| Framework                | Import                         |
-| ------------------------ | ------------------------------ |
-| **React** (client)       | `react-intlayer/format`        |
-| **React** (server)       | `react-intlayer/server/format` |
-| **Next.js** (client)     | `next-intlayer/client/format`  |
-| **Next.js** (server)     | `next-intlayer/server/format`  |
-| **Vue**                  | `vue-intlayer/format`          |
-| **Preact**               | `preact-intlayer/format`       |
-| **Vanilla JS / Node.js** | `intlayer` (tanpa provider)    |
+| Framework                | Import                             |
+| ------------------------ | ---------------------------------- |
+| **React** (client)       | `react-intlayer/format`            |
+| **React** (server)       | `react-intlayer/server/format`     |
+| **Next.js** (client)     | `next-intlayer/client/format`      |
+| **Next.js** (server)     | `next-intlayer/server/format`      |
+| **Vue**                  | `vue-intlayer/format`              |
+| **Preact**               | `preact-intlayer/format`           |
+| **Vanilla JS / Node.js** | `intlayer/format` (tanpa provider) |
 
 ## Locale mana yang digunakan?
 
@@ -82,7 +82,7 @@ Saat Anda memberikan opsi `locale`, opsi itu selalu diutamakan. Jika tidak, form
 4. **`defaultLocale`** dari konfigurasi Anda.
 
 ```ts
-import { number, list } from "intlayer";
+import { number, list } from "intlayer/format";
 
 // Locale tersimpan: fr
 number(1234.5); // "1 234,5"
@@ -213,7 +213,7 @@ const MyComponent = () => {
 ### `Intl.DisplayNames`
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const languageNames = new Intl.DisplayNames("en", { type: "language" });
 languageNames.of("fr"); // "French"
@@ -282,7 +282,7 @@ const unit = useUnit();
 Untuk perbandingan dan pengurutan string yang sadar lokal:
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const collator = new Intl.Collator("de", {
   sensitivity: "base",
@@ -295,12 +295,12 @@ words.sort(collator.compare); // ["20", "100", "äpfel", "zebra"]
 
 ## Vanilla JS / Node.js Formatters
 
-Untuk konteks non-framework, impor formatter langsung dari `intlayer`. Opsi `locale` bersifat opsional: tanpanya, digunakan locale request, lalu locale tersimpan, lalu `defaultLocale`.
+Untuk konteks non-framework, impor formatter langsung dari `intlayer/format`. Opsi `locale` bersifat opsional: tanpanya, digunakan locale request, lalu locale tersimpan, lalu `defaultLocale`.
 
 ### `Intl.PluralRules`
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const pluralRules = new Intl.PluralRules("ar");
 pluralRules.select(0); // "zero"
@@ -420,10 +420,10 @@ list(["red", "green", "blue"], { locale: "fr", type: "disjunction" }); // "rouge
 
 ## Cached Intl
 
-`Intl` yang diekspor dari `intlayer` adalah wrapper yang di-cache di sekitar `Intl` global. Ini memoizes instance formatter (`NumberFormat`, `DateTimeFormat`, dll.) untuk menghindari pengulangan konstruksinya, meningkatkan performance.
+`Intl` yang diekspor dari `intlayer/format` adalah wrapper yang di-cache di sekitar `Intl` global. Ini memoizes instance formatter (`NumberFormat`, `DateTimeFormat`, dll.) untuk menghindari pengulangan konstruksinya, meningkatkan performance.
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 // Pemformatan angka
 const numberFormat = new Intl.NumberFormat("en-GB", {
@@ -453,7 +453,7 @@ pluralRules.select(2); // "other"
 Untuk nama-nama terlokalisasi dari bahasa, region, mata uang, dan skrip:
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const languageNames = new Intl.DisplayNames("en", { type: "language" });
 languageNames.of("fr"); // "French"
@@ -467,7 +467,7 @@ regionNames.of("US"); // "États-Unis"
 Untuk perbandingan dan pengurutan string yang peka terhadap locale:
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const collator = new Intl.Collator("de", {
   sensitivity: "base",
@@ -483,7 +483,7 @@ words.sort(collator.compare); // ["20", "100", "äpfel", "zebra"]
 Untuk menentukan bentuk plural dalam lokal yang berbeda:
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const pluralRules = new Intl.PluralRules("ar");
 pluralRules.select(0); // "zero"

@@ -304,7 +304,8 @@ const app = new Elysia().use(intlayer());
 כתבו את פונקציות הרינדור של המקטעים שלכם כפונקציות טהורות של שפה (locale), והעבירו את השפה שה-middleware פענח. העברתה במפורש שומרת על המקטע קשור לבקשה שביקשה אותו, ללא תלות בסוג השרת שלכם.
 
 ```typescript fileName="src/views.ts" codeFormat={["typescript", "esm"]}
-import { currency, getIntlayer, type Locale } from "intlayer";
+import { getIntlayer, type Locale } from "intlayer";
+import { currency } from "intlayer/format";
 
 const HTML_ENTITIES: Record<string, string> = {
   "&": "&amp;",

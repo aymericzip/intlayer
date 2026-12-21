@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-10-02
+updatedAt: 2026-12-21
 priority: 8
 title: "Formatters: Numbers, Dates and Currency by Locale"
 description: "Format numbers, percentages, currency, dates, relative time and units by locale with Intlayer's cached Intl helpers."
@@ -20,6 +20,9 @@ slugs:
   - doc
   - formatters
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Import the formatters from `intlayer/format`, their exports from `intlayer` are deprecated"
   - version: 9.6.0
     date: 2026-10-02
     changes: "Formatters fall back to the request locale, then the stored locale, when no locale is passed"
@@ -68,15 +71,15 @@ Intlayer provides locale-aware formatting utilities built on top of the native `
 
 **For React, Vue, and other frameworks**, use the framework-specific hooks/composables that automatically bind to your app's locale context:
 
-| Framework                | Import                          |
-| ------------------------ | ------------------------------- |
-| **React** (client)       | `react-intlayer/format`         |
-| **React** (server)       | `react-intlayer/server/format`  |
-| **Next.js** (client)     | `next-intlayer/client/format`   |
-| **Next.js** (server)     | `next-intlayer/server/format`   |
-| **Vue**                  | `vue-intlayer/format`           |
-| **Preact**               | `preact-intlayer/format`        |
-| **Vanilla JS / Node.js** | `intlayer` (no provider needed) |
+| Framework                | Import                                 |
+| ------------------------ | -------------------------------------- |
+| **React** (client)       | `react-intlayer/format`                |
+| **React** (server)       | `react-intlayer/server/format`         |
+| **Next.js** (client)     | `next-intlayer/client/format`          |
+| **Next.js** (server)     | `next-intlayer/server/format`          |
+| **Vue**                  | `vue-intlayer/format`                  |
+| **Preact**               | `preact-intlayer/format`               |
+| **Vanilla JS / Node.js** | `intlayer/format` (no provider needed) |
 
 ## Which locale is used?
 
@@ -88,7 +91,7 @@ When you pass a `locale` option, it always wins. Otherwise, the formatters, thei
 4. **The `defaultLocale`** of your configuration.
 
 ```ts
-import { number, list } from "intlayer";
+import { number, list } from "intlayer/format";
 
 // Stored locale: fr
 number(1234.5); // "1 234,5"
@@ -342,7 +345,7 @@ const languageName = displayNames.of("fr");
 
 ## Vanilla JS / Node.js Formatters
 
-For non-framework contexts, import formatters directly from `intlayer`. The `locale` option is optional: without it, the request locale, then the stored locale, then the `defaultLocale` is used.
+For non-framework contexts, import formatters directly from `intlayer/format`. The `locale` option is optional: without it, the request locale, then the stored locale, then the `defaultLocale` is used.
 
 ### Import
 
@@ -357,7 +360,7 @@ import {
   compact,
   list,
   Intl,
-} from "intlayer";
+} from "intlayer/format";
 ```
 
 ### Formatter Functions
@@ -470,10 +473,10 @@ list(["red", "green", "blue"], { locale: "fr", type: "disjunction" }); // "rouge
 
 ## Cached Intl
 
-The exported `Intl` from `intlayer` is a cached wrapper around the global `Intl`. It memoizes formatter instances (`NumberFormat`, `DateTimeFormat`, etc.) to avoid repeatedly constructing them, improving performance.
+The exported `Intl` from `intlayer/format` is a cached wrapper around the global `Intl`. It memoizes formatter instances (`NumberFormat`, `DateTimeFormat`, etc.) to avoid repeatedly constructing them, improving performance.
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 // Number formatting
 const numberFormat = new Intl.NumberFormat("en-GB", {
@@ -503,7 +506,7 @@ pluralRules.select(2); // "other"
 For localized names of languages, regions, currencies, and scripts:
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const languageNames = new Intl.DisplayNames("en", { type: "language" });
 languageNames.of("fr"); // "French"
@@ -517,7 +520,7 @@ regionNames.of("US"); // "États-Unis"
 For locale-aware string comparison and sorting:
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const collator = new Intl.Collator("de", {
   sensitivity: "base",
@@ -533,7 +536,7 @@ words.sort(collator.compare); // ["20", "100", "äpfel", "zebra"]
 For determining plural forms in different locales:
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const pluralRules = new Intl.PluralRules("ar");
 pluralRules.select(0); // "zero"

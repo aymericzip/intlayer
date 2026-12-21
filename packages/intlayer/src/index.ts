@@ -73,7 +73,7 @@ export {
   percentage,
   relativeTime,
   units,
-} from '@intlayer/core/formatters';
+} from './deprecatedFormatters';
 export {
   type AwaitableContent,
   getCondition,

@@ -69,15 +69,15 @@ Intlayer מספק כלי עזר לעיצוב מודע-שפה הבנויים על
 
 **עבור React, Vue, ושלדי פיתוח נוספים**, השתמשו ב-hooks/composables הייעודיים לכל framework הנקשרים אוטומטית להקשר השפה של האפליקציה שלכם:
 
-| Framework                | ייבוא (Import)                   |
-| ------------------------ | -------------------------------- |
-| **React** (לקוח)         | `react-intlayer/format`          |
-| **React** (שרת)          | `react-intlayer/server/format`   |
-| **Next.js** (לקוח)       | `next-intlayer/client/format`    |
-| **Next.js** (שרת)        | `next-intlayer/server/format`    |
-| **Vue**                  | `vue-intlayer/format`            |
-| **Preact**               | `preact-intlayer/format`         |
-| **Vanilla JS / Node.js** | `intlayer` (אין צורך ב-provider) |
+| Framework                | ייבוא (Import)                          |
+| ------------------------ | --------------------------------------- |
+| **React** (לקוח)         | `react-intlayer/format`                 |
+| **React** (שרת)          | `react-intlayer/server/format`          |
+| **Next.js** (לקוח)       | `next-intlayer/client/format`           |
+| **Next.js** (שרת)        | `next-intlayer/server/format`           |
+| **Vue**                  | `vue-intlayer/format`                   |
+| **Preact**               | `preact-intlayer/format`                |
+| **Vanilla JS / Node.js** | `intlayer/format` (אין צורך ב-provider) |
 
 ## באיזו שפה נעשה שימוש?
 
@@ -89,7 +89,7 @@ Intlayer מספק כלי עזר לעיצוב מודע-שפה הבנויים על
 4. **ה-`defaultLocale`** של התצורה שלכם.
 
 ```ts
-import { number, list } from "intlayer";
+import { number, list } from "intlayer/format";
 
 // שפה שמורה: fr
 number(1234.5); // "1 234,5"
@@ -343,7 +343,7 @@ const languageName = displayNames.of("fr");
 
 ## מעצבי Vanilla JS / Node.js
 
-עבור הקשרים שאינם משתמשים ב-framework, ייבאו מעצבים ישירות מתוך `intlayer`. האפשרות `locale` היא אופציונלית: בלעדיה, נעשה שימוש בשפת הבקשה, לאחר מכן בשפה השמורה, ולבסוף ב-`defaultLocale`.
+עבור הקשרים שאינם משתמשים ב-framework, ייבאו מעצבים ישירות מתוך `intlayer/format`. האפשרות `locale` היא אופציונלית: בלעדיה, נעשה שימוש בשפת הבקשה, לאחר מכן בשפה השמורה, ולבסוף ב-`defaultLocale`.
 
 ### ייבוא (Import)
 
@@ -358,7 +358,7 @@ import {
   compact,
   list,
   Intl,
-} from "intlayer";
+} from "intlayer/format";
 ```
 
 ### פונקציות עיצוב
@@ -471,10 +471,10 @@ list(["red", "green", "blue"], { locale: "fr", type: "disjunction" }); // "rouge
 
 ## Intl שמור במטמון (Cached Intl)
 
-האובייקט `Intl` המיוצא מ-`intlayer` הוא מעטפת שמורה במטמון (cached wrapper) סביב `Intl` הגלובלי. הוא שומר ב-memoization מופעי מעצבים (`NumberFormat`, `DateTimeFormat` וכו') כדי למנוע את יצירתם מחדש שוב ושוב, ובכך משפר ביצועים.
+האובייקט `Intl` המיוצא מ-`intlayer/format` הוא מעטפת שמורה במטמון (cached wrapper) סביב `Intl` הגלובלי. הוא שומר ב-memoization מופעי מעצבים (`NumberFormat`, `DateTimeFormat` וכו') כדי למנוע את יצירתם מחדש שוב ושוב, ובכך משפר ביצועים.
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 // עיצוב מספרים ומטבע
 const numberFormat = new Intl.NumberFormat("en-GB", {
@@ -504,7 +504,7 @@ pluralRules.select(2); // "other"
 עבור שמות מקומיים של שפות, אזורים, מטבעות ומערכות כתב:
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const languageNames = new Intl.DisplayNames("en", { type: "language" });
 languageNames.of("fr"); // "French"
@@ -518,7 +518,7 @@ regionNames.of("US"); // "États-Unis"
 להשוואת מחרוזות ומיון מודע-שפה:
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const collator = new Intl.Collator("de", {
   sensitivity: "base",
@@ -534,7 +534,7 @@ words.sort(collator.compare); // ["20", "100", "äpfel", "zebra"]
 לקביעת צורות רבים בשפות שונות:
 
 ```ts
-import { Intl } from "intlayer";
+import { Intl } from "intlayer/format";
 
 const pluralRules = new Intl.PluralRules("ar");
 pluralRules.select(0); // "zero"

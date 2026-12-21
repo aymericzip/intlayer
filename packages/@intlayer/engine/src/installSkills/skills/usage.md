@@ -59,6 +59,7 @@ To use Intlayer effectively:
 
     **Common Packages:**
     - `intlayer`: Core package for content declaration and utility functions.
+    - `intlayer/format`: Locale-aware formatters (`number`, `currency`, `percentage`, `date`, `relativeTime`, `units`, `compact`, `list`, cached `Intl`). Do not import them from `intlayer` (deprecated). In components, prefer the hooks of the framework package (e.g., `useCurrency` from `react-intlayer/format`).
     - `react-intlayer`: React components and hooks (e.g., `useIntlayer`).
     - `vite-intlayer`: Vite plugin for integration.
 
@@ -72,6 +73,7 @@ To use Intlayer effectively:
 - [How Intlayer Works](https://intlayer.org/doc/concept/how-works-intlayer.md)
 - [Why Intlayer](https://intlayer.org/doc/why.md)
 - [Per-locale File](https://intlayer.org/doc/concept/per-locale-file.md)
+- [Formatters (number, currency, date, …)](https://intlayer.org/doc/formatters.md)
 - [Website](https://intlayer.org)
 - [Doc](https://intlayer.org/doc)
 

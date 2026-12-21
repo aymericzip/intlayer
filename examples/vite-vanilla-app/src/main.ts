@@ -6,7 +6,7 @@ import {
   percentage,
   relativeTime,
   units,
-} from 'intlayer';
+} from 'intlayer/format';
 import { useIntlayer } from 'vanilla-intlayer';
 import { setupFeatureFlagsDemo } from './components/FeatureFlagsDemo';
 import { setupQualifiedContentDemo } from './components/QualifiedContentDemo';
