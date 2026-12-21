@@ -251,6 +251,38 @@ fn per_dictionary_mode_overrides_global_static_mode() {
 }
 
 #[test]
+fn static_dictionary_reads_use_dictionary_next_to_a_dynamic_override() {
+    // The dynamic override renames the import to `useDictionaryDynamic`, which
+    // cannot read a bundled dictionary: the static call gets `useDictionary`.
+    let mut cfg = get_config("static");
+    cfg.dictionary_mode_map = Some(
+        [("locale-switcher".to_string(), "dynamic".to_string())]
+            .into_iter()
+            .collect(),
+    );
+
+    assert_transform(
+        |_| TestFolder {
+            cfg: cfg.clone(),
+            filename: "/app/src/page.tsx".to_string(),
+        },
+        r#"
+        import { useIntlayer } from "react-intlayer";
+        const t = useIntlayer("locale-switcher");
+        const u = useIntlayer("app");
+        "#,
+        r#"
+        import _4JGV3to5myG from "../.intlayer/dictionaries/app.json" with { type: "json" };
+        import _FsHhNfuhm85_dyn from "../.intlayer/dynamic_dictionaries/locale-switcher.mjs";
+        import { useDictionary as _useDictionary } from "react-intlayer";
+        import { useDictionaryDynamic as useIntlayer } from "react-intlayer";
+        const t = useIntlayer(_FsHhNfuhm85_dyn, "locale-switcher");
+        const u = _useDictionary(_4JGV3to5myG);
+        "#,
+    );
+}
+
+#[test]
 fn dictionary_key_holding_a_dot_is_not_split() {
     // Native callers look the dictionary up by the exact key string, so
     // `nav.links` is one dictionary — not the `links` field of `nav`.

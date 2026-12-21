@@ -140,7 +140,8 @@ describe('addDynamicEntryPreload', () => {
   it('appends a preload that records the resolved locale', () => {
     const result = addDynamicEntryPreload(generatedEntry, preloadModuleId);
 
-    expect(result.code).toMatch(/__intlayerLoader\(\)\s*\.then\(/);
+    expect(result.code).toContain('const __intlayerLoad = __intlayerLoader();');
+    expect(result.code).toMatch(/__intlayerLoad\.then\(/);
     expect(result.code).toContain(PRELOADED_DYNAMIC_KEY);
   });
 
@@ -190,6 +191,44 @@ describe('addDynamicEntryPreload', () => {
     const result = addDynamicEntryPreload(generatedEntry, preloadModuleId);
 
     expect(result.code).toContain('() => undefined');
+  });
+
+  it('serves its pending load to a reader instead of starting another one', async () => {
+    const asModule = (source: string) =>
+      `data:text/javascript;base64,${Buffer.from(source).toString('base64')}`;
+    const dictionary = createDeferred<string>();
+    const originalLoader = vi.fn(() => dictionary.promise);
+    vi.stubGlobal('window', {});
+    vi.stubGlobal('testLoader', originalLoader);
+    const localeModule = asModule(
+      "export const getPreloadLocale = () => 'fr';"
+    );
+    const entry = `const ${DYNAMIC_ENTRY_LOADER_MAP_IDENTIFIER} = {
+  'fr': () => globalThis.testLoader()
+};
+
+export default ${DYNAMIC_ENTRY_LOADER_MAP_IDENTIFIER};
+`;
+    const { code } = addDynamicEntryPreload(entry, localeModule);
+    const { default: loaderMap } = await import(
+      /* @vite-ignore */ asModule(code!)
+    );
+    const preloadedLoader = loaderMap.fr;
+
+    // A render reading the loader map while the preload is pending
+    const readerLoad = loaderMap.fr();
+    dictionary.resolve('bonjour');
+
+    await expect(readerLoad).resolves.toBe('bonjour');
+    expect(originalLoader).toHaveBeenCalledTimes(1);
+
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(loaderMap.fr).not.toBe(preloadedLoader);
+    expect(loaderMap[PRELOADED_DYNAMIC_KEY]).toEqual({
+      locale: 'fr',
+      dictionary: 'bonjour',
+    });
+    vi.unstubAllGlobals();
   });
 
   it('skips qualified entry points, whose loaders are a per-locale tree', () => {
@@ -413,6 +452,24 @@ describe('buildDictionaryPreloadRuntime', () => {
       crossOrigin: '',
       href: new URL('./fr.js', baseUrl).href,
     });
+  });
+
+  it('serves its pending load to a reader instead of starting another one', async () => {
+    const runtime = await createRuntime();
+    const dictionary = createDeferred<string>();
+    const originalLoader = vi.fn(() => dictionary.promise);
+    const loaders: Record<string, unknown> = { fr: originalLoader };
+    runtime.registerDictionaryPreload(targetUrl, loaders);
+
+    // A render reading the loader map while the preload is pending
+    const readerLoad = (loaders.fr as () => Promise<string>)();
+    dictionary.resolve('bonjour');
+
+    await expect(readerLoad).resolves.toBe('bonjour');
+    expect(originalLoader).toHaveBeenCalledTimes(1);
+
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(loaders.fr).toBe(originalLoader);
   });
 
   it('lets the reader retry failed dictionary loads and preserves import failures', async () => {

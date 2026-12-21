@@ -136,6 +136,16 @@ impl<'a> TransformVisitor<'a> {
             // Dynamic helper: first argument is the loader, second the key.
             call.args.insert(0, make_ident_arg(ident));
         } else {
+            if caller_name == "useIntlayer" && uses_dynamic_helpers {
+                // The import now serves `useDictionaryDynamic`, which needs a
+                // loader map: read this static dictionary with its own
+                // `useDictionary` import instead.
+                if let Some(package) = caller_package {
+                    let helper = self.injected_imports.static_read_helper_for(package);
+                    call.callee = Callee::Expr(Box::new(Expr::Ident(helper)));
+                }
+            }
+
             // Static helper (useDictionary / getDictionary): replace the key
             // argument with the imported dictionary object.
             let Some(first_arg) = call.args.first_mut() else {

@@ -7,7 +7,7 @@
 
 use crate::{
     ast::{make_hashed_ident, make_ident},
-    packages::ASYNC_READ_HELPER,
+    packages::{ASYNC_READ_HELPER, STATIC_READ_HELPER},
 };
 use std::collections::BTreeMap;
 use swc_core::ecma::ast::Ident;
@@ -61,6 +61,10 @@ pub struct InjectedImports {
     /// Package → local identifier of the `getDictionaryAsync` import serving
     /// that package's awaited `getIntlayer` calls.
     pub async_read_helpers: BTreeMap<String, Ident>,
+    /// Package → local identifier of the `useDictionary` import serving the
+    /// static `useIntlayer` calls of a file whose import was renamed to
+    /// `useDictionaryDynamic`.
+    pub static_read_helpers: BTreeMap<String, Ident>,
 }
 
 impl InjectedImports {
@@ -101,6 +105,26 @@ impl InjectedImports {
 
         let ident = make_ident(&name);
         self.async_read_helpers
+            .insert(package.to_string(), ident.clone());
+        ident
+    }
+
+    /// Returns the local identifier of `package`'s `useDictionary` import,
+    /// registering it on first use: `_useDictionary`, then `_useDictionary2`…
+    pub fn static_read_helper_for(&mut self, package: &str) -> Ident {
+        if let Some(ident) = self.static_read_helpers.get(package) {
+            return ident.clone();
+        }
+
+        let index = self.static_read_helpers.len();
+        let name = if index == 0 {
+            format!("_{STATIC_READ_HELPER}")
+        } else {
+            format!("_{STATIC_READ_HELPER}{}", index + 1)
+        };
+
+        let ident = make_ident(&name);
+        self.static_read_helpers
             .insert(package.to_string(), ident.clone());
         ident
     }
