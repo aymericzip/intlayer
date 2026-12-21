@@ -72,7 +72,7 @@ const contractSerializerCompiler: FastifySerializerCompiler<FastifySchema> =
 
       if (!result.success) {
         logger.warn(
-          `Response of ${method} ${url} does not match its contract: ${JSON.stringify(result.error.issues)}`
+          `Response of ${method} ${url} does not match its contract: ${result.error.issues.map(({ path, message }) => `${path.join('.')} (${message})`).join(', ')}`
         );
       }
     }

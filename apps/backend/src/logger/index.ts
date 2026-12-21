@@ -1,4 +1,5 @@
 import { createLogger, format, transports } from 'winston';
+import { formatLogLine } from './formatLogLine';
 
 export const logger = createLogger({
   format: format.combine(
@@ -6,15 +7,14 @@ export const logger = createLogger({
     format.timestamp({
       format: 'YYYY-MM-DD HH:mm:ss',
     }),
-    format.json()
+    format.printf(formatLogLine)
   ),
-  defaultMeta: { service: 'user-service' },
   transports: [
     //
     // - Write all logs with importance level of `error` or less to `error.log`
     // - Write all logs with importance level of `info` or less to `combined.log`
     //
-    new transports.Console({ format: format.simple() }),
+    new transports.Console(),
   ],
 });
 
