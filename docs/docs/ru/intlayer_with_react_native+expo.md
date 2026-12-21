@@ -105,10 +105,10 @@ Intlayer оптимизирован для идеальной работы с Re
 </Accordion>
 <Accordion header="Масштабирование с не-разработчиками">
 
-Будучи больше, чем просто решением для i18n, Intlayer предлагает **собственный [визуальный редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md)** и **[полноценную CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md)**, чтобы помочь вам управлять многоязычным контентом в **реальном времени**, делая сотрудничество с переводчиками, копирайтерами и другими членами команды бесперебойным. Контент может храниться локально и/или удалённо.
+Будучи больше, чем просто решением для i18n, Intlayer предлагает **собственный [визуальный редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md)** и **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md)**, чтобы помочь вам управлять многоязычным контентом в **реальном времени**, делая сотрудничество с переводчиками, копирайтерами и другими членами команды бесперебойным. Контент может храниться локально и/или удалённо.
 
 - [визуальный редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md)
-- [полноценную CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>
@@ -759,7 +759,7 @@ import "@formatjs/intl-listformat/locale-data/es";
 
 - **`i18n-js`** в паре с `expo-localization`: историческая связка, простой объект сообщений без типизации.
 - **`react-i18next`**: стандарт экосистемы React, с пространствами имён JSON, загружаемыми во время выполнения.
-- **`Intlayer`**: самое продвинутое решение. Контент объявляется в любом месте кодовой базы ([рядом с каждым компонентом или централизованно](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ru/per-component_vs_centralized_i18n.md)) и компилируется плагином Metro во время сборки, полностью типизирован, с ИИ-переводом, визуальным редактором и CMS.
+- **`Intlayer`**: самое продвинутое решение. Контент объявляется в любом месте кодовой базы ([рядом с каждым компонентом или централизованно](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ru/per-component_vs_centralized_i18n.md)) и компилируется плагином Metro во время сборки, полностью типизирован, с ИИ-переводом, визуальным редактором и Intlayer Studio.
 
 На мобильных устройствах весь контент попадает в бинарник приложения. Объявленный рядом со своим компонентом, контент исчезает вместе с функцией, когда вы её удаляете, а типизированные ключи ловят ошибочный ключ на этапе компиляции. См. [почему Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/interest_of_intlayer.md).
 

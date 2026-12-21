@@ -127,10 +127,10 @@ export const MyComponent: FC = () => {
 </Accordion>
 <Accordion header="הרחבת העבודה לאנשי תוכן שאינם מפתחים">
 
-יותר מסתם פתרון i18n,‏ Intlayer מספק **[עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) באירוח עצמי (self-hosted)** ו-**[CMS מלא](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)** שיעזרו לכם לנהל את התוכן הרב-לשוני שלכם ב**זמן אמת**, מה שהופך את שיתוף הפעולה עם מתרגמים, כותבי תוכן וחברי צוות אחרים לחלק ופשוט. ניתן לשמור תוכן מקומית ו/או מרחוק.
+יותר מסתם פתרון i18n,‏ Intlayer מספק **[עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) באירוח עצמי (self-hosted)** ו-**[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)** שיעזרו לכם לנהל את התוכן הרב-לשוני שלכם ב**זמן אמת**, מה שהופך את שיתוף הפעולה עם מתרגמים, כותבי תוכן וחברי צוות אחרים לחלק ופשוט. ניתן לשמור תוכן מקומית ו/או מרחוק.
 
 - [עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
-- [CMS מלא](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>
@@ -344,11 +344,11 @@ React, Next.js, Vite, TanStack Start, React Router, Remix, Vue, Nuxt, Svelte, Sv
 </Question>
 <Question title="כיצד מתרגמים ועורכי תוכן יכולים לעבוד מבלי לגעת בקוד?">
 
-ה-[עורך הוויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) רץ על התשתית שלכם ומאפשר לכל אחד ללחוץ על הטקסט באפליקציה הפועלת כדי לערוך אותו, תוך כתיבת השינוי ישירות בחזרה לבסיס הקוד. ה-[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md) מוציא את התוכן החוצה כך שיוכל להשתנות ללא צורך ב-deployment, כאשר [סנכרון חי (live sync)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/live.md) מחיל את העדכונים בזמן ריצה.
+ה-[עורך הוויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) רץ על התשתית שלכם ומאפשר לכל אחד ללחוץ על הטקסט באפליקציה הפועלת כדי לערוך אותו, תוך כתיבת השינוי ישירות בחזרה לבסיס הקוד. ה-[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md) מוציא את התוכן החוצה כך שיוכל להשתנות ללא צורך ב-deployment, כאשר [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/live.md) מחיל את העדכונים בזמן ריצה.
 
 - [עורך הוויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
-- [סנכרון חי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/live.md)
+- [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/live.md)
 
 </Question>
 <Question title="האם Intlayer הוא חינמי ובקוד פתוח?">

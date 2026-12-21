@@ -104,10 +104,10 @@ Intlayer оптимизирован для идеальной работы с Ta
 </Accordion>
 <Accordion header="Масштабирование с помощью не-разработчиками">
 
-Intlayer предлагает больше, чем просто решение i18n. Он предоставляет **автономный [визуальный редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md)** и **[полный CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md)**, чтобы помочь вам управлять многоязычным контентом в **реальном времени**, упрощая сотрудничество с переводчиками, копирайтерами и другими членами команды. Контент может храниться локально и/или удаленно.
+Intlayer предлагает больше, чем просто решение i18n. Он предоставляет **автономный [визуальный редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md)** и **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md)**, чтобы помочь вам управлять многоязычным контентом в **реальном времени**, упрощая сотрудничество с переводчиками, копирайтерами и другими членами команды. Контент может храниться локально и/или удаленно.
 
 - [визуальный редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md)
-- [полный CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>
@@ -1300,7 +1300,7 @@ TanStack Start не поставляется со слоем i18n, а вариа
 
 - **`@solid-primitives/i18n`**: плоский словарь, который вы собираете и подключаете к маршрутизатору сами.
 - **`i18next`** с обёрткой для Solid: зрелые каталоги, но без интеграции с маршрутизатором TanStack, функцией `head` или этапом пре-рендеринга.
-- **`Intlayer`**: контент, объявленный рядом с каждым компонентом и скомпилированный во время сборки, с маршрутизацией с учётом локали, генерацией карты сайта, ИИ-переводом, визуальным редактором и CMS.
+- **`Intlayer`**: контент, объявленный рядом с каждым компонентом и скомпилированный во время сборки, с маршрутизацией с учётом локали, генерацией карты сайта, ИИ-переводом, визуальным редактором и Intlayer Studio.
 
 См. [почему Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/interest_of_intlayer.md) и [бенчмарк i18n для TanStack Start](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/benchmark/tanstack.md).
 

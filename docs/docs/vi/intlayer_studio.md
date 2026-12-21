@@ -446,7 +446,7 @@ export const pushDictionaries = dictionary.pushDictionaries;
 await pushDictionaries([{ key: "home", content: { title: "Home" } }]);
 ```
 
-## Đồng bộ trực tiếp (Live sync)
+## Live Content
 
 Live Content cho phép ứng dụng của bạn phản ánh các thay đổi nội dung Studio trong thời gian chạy. Không cần xây dựng lại hoặc triển khai lại. Khi được bật, các cập nhật sẽ được truyền đến máy chủ Live Content để làm mới các từ điển mà ứng dụng của bạn đang đọc.
 
@@ -562,9 +562,9 @@ Có. Studio có thể chạy trên cơ sở hạ tầng của chính bạn cho c
 </Question>
 <Question title="Biên tập viên nội dung có cần nhà phát triển để xuất bản các thay đổi không?">
 
-Không. Đó chính là mục đích của từ điển từ xa: biên tập viên thay đổi văn bản trong Studio và trang web phản ánh thay đổi đó, với [đồng bộ trực tiếp](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/live.md) áp dụng cập nhật tại runtime thay vì chờ build.
+Không. Đó chính là mục đích của từ điển từ xa: biên tập viên thay đổi văn bản trong Studio và trang web phản ánh thay đổi đó, với [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/live.md) áp dụng cập nhật tại runtime thay vì chờ build.
 
-- [đồng bộ trực tiếp](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/live.md)
+- [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/live.md)
 
 </Question>
 <Question title="Tôi có thể tự động hóa CMS thay vì dùng giao diện người dùng không?">

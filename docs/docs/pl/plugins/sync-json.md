@@ -39,7 +39,7 @@ author: aymericzip
 
 # Sync JSON (mosty i18n) - Sync JSON z obsługą ICU / i18next
 
-> **Przestarzały w v10, zostanie usunięty w v11.** Zamiast tego zadeklaruj pliki JSON za pomocą [reguły treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/content_rules.md): bez dodatkowego pakietu, te same pliki. `npx intlayer config migrate` konwertuje Twoje pluginy.
+> **Przestarzały w v10, zostanie usunięty w v11.** Wtyczki nadal służą do łączenia Intlayer z zewnętrznym systemem, ale pliki komunikatów nie potrzebują już wtyczki. Zamiast tego zadeklaruj pliki JSON za pomocą [reguły treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/content_rules.md): bez dodatkowego pakietu, te same pliki. `npx intlayer config migrate` konwertuje Twoje pluginy.
 >
 > ```ts
 > // v9
@@ -58,19 +58,11 @@ author: aymericzip
 Użyj Intlayer jako dodatku do istniejącego stosu i18n. Ta wtyczka utrzymuje synchronizację Twoich komunikatów JSON ze słownikami Intlayer, dzięki czemu możesz:
 
 - Zachować i18next, next-intl, react-intl, vue-i18n, next-translate, nuxt-i18n, Solid-i18next, svelte-i18n itp.
-- Zarządzać i tłumaczyć swoje komunikaty za pomocą Intlayer (CLI, CI, dostawcy, CMS), bez konieczności refaktoryzacji aplikacji.
-- Dostarczać samouczki i treści SEO skierowane do każdego ekosystemu, jednocześnie sugerując Intlayer jako warstwę zarządzania JSON.
-
-Uwagi i obecny zakres:
-
-- Eksport do CMS działa dla tłumaczeń i klasycznego tekstu.
-- Brak jeszcze wsparcia dla wstawek, liczby mnogiej/ICU lub zaawansowanych funkcji czasu wykonywania innych bibliotek.
-- Edytor wizualny nie jest jeszcze obsługiwany dla wyjść i18n zewnętrznych bibliotek.
+- Zarządzać i tłumaczyć swoje komunikaty za pomocą Intlayer (CLI, CI, dostawcy AI, Intlayer Studio), bez konieczności refaktoryzacji aplikacji.
 
 ## Kiedy używać tej wtyczki
 
-- Już korzystasz z biblioteki i18n i przechowujesz komunikaty w plikach JSON.
-- Chcesz korzystać z wypełniania wspomaganego przez AI, testów w CI oraz operacji na treściach bez zmiany środowiska renderowania.
+Tylko wtedy, gdy aplikacja sama czyta pliki JSON i potrzebuje, aby klucze zadeklarowane w plikach `.content` były do nich kopiowane. W pozostałych przypadkach [reguły treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/content_rules.md) czyta i zapisuje te same pliki bez wtyczki.
 
 ## Instalacja
 
@@ -88,7 +80,7 @@ Ten pakiet dostarcza dwie wtyczki:
   - Ta wtyczka służy do wczytywania plików JSON ze źródła do słowników Intlayer. Może przeszukać całą bazę kodu w poszukiwaniu określonych plików JSON.
     Wtyczka ta jest przydatna:
     - gdy używasz biblioteki i18n narzucającej określoną lokalizację dla plików JSON (np. `next-intl`, `i18next`, `react-intl`, `vue-i18n` itp.), ale chcesz umieszczać deklaracje treści w dowolnym miejscu w bazie kodu.
-    - gdy chcesz pobierać komunikaty ze zdalnego źródła (np. CMS, API itp.) i przechowywać je w plikach JSON.
+    - gdy chcesz pobierać komunikaty ze zdalnego źródła (np. Intlayer Studio, API itp.) i przechowywać je w plikach JSON.
 
   > Pod maską wtyczka przeszukuje całą bazę kodu, odnajduje określone pliki JSON i ładuje je do słowników Intlayer.
   > Pamiętaj, że ta wtyczka nie zapisuje wyników ani tłumaczeń z powrotem do plików JSON.

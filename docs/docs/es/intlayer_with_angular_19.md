@@ -88,10 +88,10 @@ La conexión de archivos JSON masivos a componentes puede provocar problemas de 
 </Accordion>
 <Accordion header="Escalando sin ningún desarrollador">
 
-Más que una simple solución i18n, Intlayer proporciona un **[editor visual] autohospedado(https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_visual_editor.md)** y un **[CMS completo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md)** para ayudarle a administrar su contenido multilingüe en **tiempo real**, lo que facilita la colaboración con traductores, redactores y otros miembros del equipo. El contenido se puede almacenar de forma local y/o remota.
+Más que una simple solución i18n, Intlayer proporciona un **[editor visual] autohospedado(https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_visual_editor.md)** e **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md)** para ayudarle a administrar su contenido multilingüe en **tiempo real**, lo que facilita la colaboración con traductores, redactores y otros miembros del equipo. El contenido se puede almacenar de forma local y/o remota.
 
 - [Editor visual de Intlayer: edita el contenido en contexto](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_visual_editor.md)
-- [CMS completo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>
@@ -642,7 +642,7 @@ Para ir más allá, puedes implementar el [editor visual](https://github.com/aym
 
 - **`@angular/localize`**, la i18n integrada: los mensajes se extraen a XLIFF y cada idioma se compila en su propia build, lo que significa un artefacto de despliegue por idioma y sin cambio de idioma en tiempo de ejecución.
 - **`ngx-translate`** y **`Transloco`**: catálogos JSON en tiempo de ejecución cargados a través de un servicio, con cambio de idioma pero sin tipado en tiempo de compilación.
-- **`Intlayer`**: contenido declarado junto a cada componente y compilado en tiempo de compilación, totalmente tipado, con cambio de idioma en tiempo de ejecución, traducción con IA, un editor visual y un CMS.
+- **`Intlayer`**: contenido declarado junto a cada componente y compilado en tiempo de compilación, totalmente tipado, con cambio de idioma en tiempo de ejecución, traducción con IA, un editor visual e Intlayer Studio.
 
 Esta guía cubre Angular 19. Para Angular 21 y posteriores, sigue la [guía de Angular](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_with_angular_21.md). Consulta [por qué Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/interest_of_intlayer.md).
 

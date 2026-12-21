@@ -105,10 +105,10 @@ La conexión de archivos JSON masivos a componentes puede provocar problemas de 
 </Accordion>
 <Accordion header="Escalando sin ningún desarrollador">
 
-Más que una simple solución i18n, Intlayer proporciona un **[editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_visual_editor.md)** autohospedado y un **[CMS completo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md)** para ayudarle a administrar su contenido multilingüe en **tiempo real**, lo que facilita la colaboración con traductores, redactores y otros miembros del equipo. El contenido se puede almacenar de forma local y/o remota.
+Más que una simple solución i18n, Intlayer proporciona un **[editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_visual_editor.md)** autohospedado e **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md)** para ayudarle a administrar su contenido multilingüe en **tiempo real**, lo que facilita la colaboración con traductores, redactores y otros miembros del equipo. El contenido se puede almacenar de forma local y/o remota.
 
 - [editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_visual_editor.md)
-- [CMS completo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>
@@ -759,7 +759,7 @@ import "@formatjs/intl-listformat/locale-data/es";
 
 - **`i18n-js`** junto con `expo-localization`: la combinación histórica, un objeto plano de mensajes sin tipado.
 - **`react-i18next`**: el estándar del ecosistema de React, con espacios de nombres JSON cargados en tiempo de ejecución.
-- **`Intlayer`**: la solución más avanzada. Contenido declarado en cualquier parte de tu codebase ([junto a cada componente o centralizado](https://github.com/aymericzip/intlayer/blob/main/docs/blog/es/per-component_vs_centralized_i18n.md)) y compilado por el plugin de Metro en tiempo de build, totalmente tipado, con traducción con IA, un editor visual y un CMS.
+- **`Intlayer`**: la solución más avanzada. Contenido declarado en cualquier parte de tu codebase ([junto a cada componente o centralizado](https://github.com/aymericzip/intlayer/blob/main/docs/blog/es/per-component_vs_centralized_i18n.md)) y compilado por el plugin de Metro en tiempo de build, totalmente tipado, con traducción con IA, un editor visual e Intlayer Studio.
 
 En móvil, todo el contenido va dentro del binario de la aplicación. Declarado junto a su componente, el contenido desaparece con la funcionalidad cuando la borras, y las claves tipadas detectan una clave errónea al compilar. Consulta [por qué Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/interest_of_intlayer.md).
 

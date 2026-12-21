@@ -316,7 +316,7 @@ export default config;
 
 <Question title="国际化 Express 后端有哪些不同的解决方案？">
 
-传统方案是使用 `i18next` 配合 `i18next-http-middleware`，它按命名空间加载 JSON 目录并将语言环境存储在请求对象上。另一种选择是通过 `express-intlayer` 使用 `Intlayer`，它在与前端共享的类型化文件中声明内容，按请求解析语言环境，并提供 AI 翻译和 CMS 功能。
+传统方案是使用 `i18next` 配合 `i18next-http-middleware`，它按命名空间加载 JSON 目录并将语言环境存储在请求对象上。另一种选择是通过 `express-intlayer` 使用 `Intlayer`，它在与前端共享的类型化文件中声明内容，按请求解析语言环境，并提供 AI 翻译和 Intlayer Studio。
 
 后端国际化的核心原因在于，用户阅读的大量文本并不经过前端：API 错误消息、事务性邮件、推送通知、短信以及导出的 PDF 文件。这些内容都需要根据接收者的语言进行解析，且应针对每个请求独立解析，而非按会话存储。
 

@@ -2,8 +2,8 @@
 createdAt: 2026-07-08
 updatedAt: 2026-12-20
 priority: 8
-title: Sincronização ao vivo | Reflita as alterações de conteúdo do Studio em tempo real
-description: Permita que sua aplicação reflita as alterações de conteúdo do Intlayer Studio em tempo de execução, sem necessidade de rebuild ou reimplantação.
+title: Live Content | Atualize o conteúdo do seu app em produção sem rebuild
+description: Atualize o conteúdo de uma aplicação em execução, também em produção, a partir do Intlayer Studio ou do editor visual, sem reconstruí-la nem reimplantá-la.
 keywords:
   - Sincronização ao vivo
   - Live Content
@@ -22,6 +22,9 @@ slugs:
   - live-sync
 history:
   - version: 10.0.0
+    date: 2026-12-20
+    changes: "Renomeia a configuração `liveSync` para `liveContent`"
+  - version: 10.0.0
     date: 2026-12-17
     changes: "Modo proxy (`intlayer live 3000:4143`), rotas live em `/_intlayer`, `liveSyncURL` opcional (apenas origem), as páginas são atualizadas sem recarregar em todos os modos de import, nada é gravado em `.intlayer`"
   - version: 9.0.0
@@ -36,9 +39,9 @@ history:
 author: aymericzip
 ---
 
-# Sincronização ao vivo
+# Intlayer Live Content
 
-O Live Content aplica as mudanças do [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_studio.md) a uma aplicação em execução, sem rebuild nem novo deploy. As páginas abertas são atualizadas sem recarregar, e o seu servidor renderiza o novo conteúdo.
+O Live Content atualiza o conteúdo de um app em execução, também em produção, sem rebuild nem novo deploy: as alterações feitas no [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/intlayer_studio.md) ou no editor visual chegam até ele. As páginas abertas são atualizadas sem recarregar, e seu servidor renderiza o novo conteúdo.
 
 A sua aplicação mantém o conteúdo do seu build. O `intlayer live` roda ao lado dela, mantém as mudanças do Studio na memória e serve apenas os dicionários que mudaram desde o build. Ele nunca grava em `.intlayer`, então funciona em contêineres somente leitura.
 

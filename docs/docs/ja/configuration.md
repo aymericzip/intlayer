@@ -17,13 +17,13 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-20
-    changes: "`build.excludedPath` はデフォルトで `out` などの build 出力を除外し、名前を `.gitignore` のように解釈し、抽出にも適用されるように"
+    changes: "`codeDir`、`excludedPath`、`outputFormat` を `system` に移動し、`liveSync` を `liveContent` に名前変更。`excludedPath` はデフォルトで `out` などのビルド出力を除外し、`.gitignore` のように名前を解釈し、抽出にも適用される。`flags`、`experiments`、`database` を文書化"
   - version: 10.0.0
     date: 2026-12-19
-    changes: "`content.contentDir`、`content.fileExtensions`、`compiler.output`、`compiler.noMetadata`、`compiler.dictionaryKeyPrefix`、`dictionary.fill`、sync プラグインをコンテンツルールに置き換え。`codeDir`、`excludedPath`、`watch`、`formatCommand` は `build` に移動"
+    changes: "`content.contentDir`、`content.fileExtensions`、`compiler.output`、`compiler.noMetadata`、`compiler.dictionaryKeyPrefix`、`dictionary.fill` と同期プラグインをコンテンツルールに置き換え。`codeDir` と `excludedPath` は `system` に、`watch` と `formatCommand` は `build` に移動"
   - version: 10.0.0
     date: 2026-12-19
-    changes: "`editor` を `auth`、`editor`、`studio`、`liveSync` に分割: 認証情報と `applicationURL` は `auth` に、`cmsURL` と `backendURL` は `studio` に、`liveSync*` フィールドは `liveSync` に移動し、`editorURL` は `editor.url` になります。設定ファイルを更新するには `npx intlayer config migrate` を実行してください"
+    changes: "`editor` を `auth`、`editor`、`studio`、`liveContent` に分割: 認証情報と `applicationURL` は `auth` に、`cmsURL` と `backendURL` は `studio` に、`liveSync*` フィールドは `liveContent` に移動し、`editorURL` は `editor.url` になります。設定ファイルを更新するには `npx intlayer config migrate` を実行してください"
   - version: 10.0.0
     date: 2026-12-17
     changes: "`liveSyncURL` は任意で、origin のみを受け付けます。live ルートは `/_intlayer` 以下にあり、未設定の場合はページの origin 上になります。`liveSyncPort` のデフォルトは `liveSyncURL` のポートです"
@@ -218,10 +218,21 @@ const config: IntlayerConfig = {
      * 辞書のインポート方法を制御します。
      * - "static": ビルド時に静的にインポートされます。
      * - "dynamic": Suspense を使用して動的にインポートされます。
-     * - "fetch": Live Content API を介して動的に取得されます。
+     * - "fetch": 実行時に Live Content から取得されます。
      * デフォルト: "static"
      */
     importMode: "static",
+
+    /**
+     * 辞書のデフォルトのメッセージ形式。
+     * - "intlayer": Intlayer ネイティブ形式。
+     * - "icu": ICU メッセージ形式（next-intl、react-intl…）。
+     * - "i18next": i18next の補間形式。
+     * - "vue-i18n": vue-i18n 形式。
+     * - "po": GNU gettext 形式。
+     * デフォルト: "intlayer"
+     */
+    format: "intlayer",
 
     /**
      * 辞書ファイルの物理的な場所。
@@ -326,6 +337,12 @@ const config: IntlayerConfig = {
    */
   auth: {
     /**
+     * プロジェクトのアクセスキー（Intlayer Studio から取得）。
+     */
+    clientId: process.env.INTLAYER_CLIENT_ID,
+    clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+
+    /**
      * オリジン検証のためのアプリケーション URL。
      * デフォルト: ""
      */
@@ -360,6 +377,12 @@ const config: IntlayerConfig = {
    */
   studio: {
     /**
+     * ビルド時に Intlayer Studio の辞書を読み込みます。
+     * デフォルト: true
+     */
+    enabled: true,
+
+    /**
      * Intlayer Studio の URL。
      * デフォルト: "https://studio.intlayer.org"
      */
@@ -370,14 +393,23 @@ const config: IntlayerConfig = {
      * デフォルト: "https://back.intlayer.org"
      */
     backendURL: "https://back.intlayer.org",
+
+    /**
+     * 辞書がローカルと Studio の両方にある場合に優先される側。
+     * デフォルト: "local_first"
+     */
+    dictionaryPriorityStrategy: "local_first",
   },
 
   /**
    * Live Content の設定。
+   *
+   * 本番環境のアプリケーションのコンテンツを、
+   * 再ビルドや再デプロイなしで更新します。
    */
   liveContent: {
     /**
-     * リアルタイムコンテンツ同期を有効にするかどうか。
+     * 実行時のコンテンツ更新を有効にするかどうか。
      * デフォルト: false
      */
     enabled: true,
@@ -463,18 +495,6 @@ const config: IntlayerConfig = {
     mode: "auto",
 
     /**
-     * ソースコードが存在するディレクトリ。
-     * ビルドの最適化とコード変換に使用されます。
-     * デフォルト: ["."]
-     */
-    codeDir: ["src"],
-
-    /**
-     * コンテンツ検索とコードスキャンから除外するパターン。
-     */
-    excludedPath: ["**/node_modules/**"],
-
-    /**
      * 開発中に変更を監視し、辞書を再生成するかどうか。
      * デフォルト: 開発環境では true
      */
@@ -530,12 +550,6 @@ const config: IntlayerConfig = {
     dictionariesPreload: true,
 
     /**
-     * 生成された辞書ファイルの出力形式。
-     * デフォルト: ['cjs', 'esm']
-     */
-    outputFormat: ["cjs", "esm"],
-
-    /**
      * ビルド時に TypeScript の型チェックを行うかどうか。
      * デフォルト: false
      */
@@ -566,6 +580,26 @@ const config: IntlayerConfig = {
    * システム設定 (高度なユースケース)
    */
   system: {
+    /**
+     * 最適化とコンテンツ抽出の対象となるコードのディレクトリ。
+     * デザインシステムなど、プロジェクト外のコードのフォルダーを追加します。
+     * デフォルト: ["."]
+     */
+    codeDir: ["src", "../../packages/design-system/src"],
+
+    /**
+     * コンテンツの検索と抽出から除外するパターン。
+     * 設定するとデフォルトのリストを置き換えます。
+     * デフォルト: ["**/node_modules/**", "**/dist/**", "**/.next/**", …]
+     */
+    excludedPath: ["**/node_modules/**", "**/dist/**", "**/*.stories.*"],
+
+    /**
+     * 生成される辞書のエントリポイントの形式。
+     * デフォルト: ["esm", "cjs"]
+     */
+    outputFormat: ["esm", "cjs"],
+
     /**
      * ローカライズされた辞書を保存するディレクトリ。
      */
@@ -625,35 +659,52 @@ const config: IntlayerConfig = {
   },
 
   /**
-   * 辞書のコンテンツを検証するためのカスタムスキーマ。
+   * 名前付きの Zod スキーマ。
+   * - 辞書のコンテンツを検証します（`schema` フィールド）。
+   * - Intlayer Database のテーブルを定義します（`database` を参照）。
    */
   schemas: {
     "my-schema": z.object({
       title: z.string(),
     }),
+    product: z.object({
+      name: z.string(),
+      price: z.number(),
+    }),
   },
 
   /**
-   * 辞書設定。
+   * Intlayer Database: テーブルになるスキーマと、そのオプション。
    */
-  dictionary: {
-    /**
-     * 辞書のインポート方法を制御します。
-     * - "static": ビルド時に静的にインポート。
-     * - "dynamic": Suspenseを使用して動的にインポート。
-     * - "fetch": ライブ同期APIを介して動的に取得。
-     */
-    importMode: "static",
+  database: {
+    tables: {
+      product: { indexes: [["price"]], autoFill: true, publicRead: true },
+    },
+  },
 
-    /**
-     * プロジェクト内のすべての辞書のデフォルトのメッセージ形式。
-     * - 'intlayer': ネイティブの intlayer 形式 (デフォルト)。
-     * - 'icu': ICU メッセージ形式。
-     * - 'i18next': i18next 形式。
-     * - 'vue-i18n': Vue I18n 形式。
-     * - 'po': GNU Gettext PO 形式。
-     */
-    format: "icu",
+  /**
+   * キーごとの feature flag。`useFlag` または `getFlag` で読み取ります。
+   */
+  flags: {
+    "new-checkout": { type: "boolean", default: false },
+    "cta-copy": { type: "string", values: ["default", "urgent"] },
+  },
+
+  /**
+   * フラグに対する実験: 誰がどの値を受け取るか、
+   * およびフラグに追従する辞書とテーブル。
+   */
+  experiments: {
+    "cta-copy": {
+      flag: "cta-copy",
+      dictionaries: ["cta"],
+      rules: [
+        {
+          kind: "experiment",
+          arms: [{ value: "default" }, { value: "urgent" }],
+        },
+      ],
+    },
   },
 };
 
@@ -677,7 +728,7 @@ export default config;
 
 ### 認証設定 (Auth)
 
-プロジェクトを Intlayer プラットフォーム (Studio、Live Content、Intlayer Database、analytics) に接続する認証情報と、アプリケーションの URL を定義します。
+プロジェクトを Intlayer プラットフォーム（Studio、Live Content、Intlayer Database、feature flag、analytics）に接続する認証情報と、アプリケーションの URL を定義します。
 
 | フィールド       | 説明                                                                                                                                                                                        | 型                                | デフォルト  | 例                                                                                              | 備考                                                                                                                                                        |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | ----------- | ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -708,13 +759,13 @@ Intlayer Studio の実行場所と、その辞書をローカルの辞書とマ�
 
 ### Live Content 設定 (Live Content)
 
-Studio の変更を rebuild なしで実行中のアプリケーションに反映する Live Content を定義します。[Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/live-sync.md) を参照してください。
+Live Content は、実行中のアプリケーションのコンテンツを、本番環境でも、再ビルドや再デプロイなしで更新します。Intlayer Studio やビジュアルエディターで行った編集が、開いているページに反映されます。[Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/live-sync.md) を参照してください。
 
-| フィールド | 説明                                                                                                                         | 型        | デフォルト                      | 例                        | 備考                                                                                                                                                                                                                                                    |
-| ---------- | ---------------------------------------------------------------------------------------------------------------------------- | --------- | ------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `enabled`  | Studio、ビジュアルエディタ、バックエンドでの変更が検出されたときに、アプリサーバーがコンテンツを即座にリロードするかどうか。 | `boolean` | `false`                         | `true`                    | • 辞書が追加または更新されると、アプリはページコンテンツを更新します。<br/>• Live Content はコンテンツを別のサーバーにオフロードするため、パフォーマンスにわずかな影響を与える可能性があります。<br/>• 両方を同じマシンでホストすることをお勧めします。 |
-| `port`     | ポートなしで起動した場合（プロキシなし）に `intlayer live` がリッスンするポート。                                            | `number`  | `url` のポート、なければ `4000` | `4000`                    |                                                                                                                                                                                                                                                         |
-| `url`      | `intlayer live` の origin（パスなし）。live ルートは常に `/_intlayer` 以下にあります。                                       | `string`  | `undefined`（ページの origin）  | `'http://localhost:4000'` | • プロキシモード（`intlayer live 3000:4143`）では未設定のままにします。<br/>• `intlayer live` が独自のポートで動作する場合と React Native では設定します。                                                                                              |
+| フィールド | 説明                                                                                                   | 型        | デフォルト                      | 例                        | 備考                                                                                                                                                                                  |
+| ---------- | ------------------------------------------------------------------------------------------------------ | --------- | ------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled`  | Studio、ビジュアルエディター、バックエンドでコンテンツが変更されたとき、開いているページを更新します。 | `boolean` | `false`                         | `true`                    | • Live Content を使わないビルドでは、そのコードがバンドルから除外されます。<br/>• ページは `intlayer live` からコンテンツを読み取ります。アプリケーションの近くでホストしてください。 |
+| `port`     | ポートなしで起動した場合（プロキシなし）に `intlayer live` がリッスンするポート。                      | `number`  | `url` のポート、なければ `4000` | `4000`                    |                                                                                                                                                                                       |
+| `url`      | `intlayer live` の origin（パスなし）。live ルートは常に `/_intlayer` 以下にあります。                 | `string`  | `undefined`（ページの origin）  | `'http://localhost:4000'` | • プロキシモード（`intlayer live 3000:4143`）では未設定のままにします。<br/>• `intlayer live` が独自のポートで動作する場合と React Native では設定します。                            |
 
 ### アナリティクス設定 (Analytics)
 
@@ -946,18 +997,26 @@ content: [
 
 ### システム設定
 
-Intlayerの内部パスと出力結果に関連する設定。これらの設定は通常内部的なものであり、ユーザーが変更する必要はありません。
+Intlayer が読み書きするパス。コードの一部がプロジェクト外にある場合は `codeDir` を、フォルダーを除外する場合は `excludedPath` を設定します。その他のフィールドは内部用で、ほとんど変更しません。
 
-| Field                     | Description                                                           | Type     | Default                           | Example              | Note                                                         |
-| ------------------------- | --------------------------------------------------------------------- | -------- | --------------------------------- | -------------------- | ------------------------------------------------------------ |
-| `baseDir`                 | プロジェクトのベースディレクトリ。                                    | `string` | `process.cwd()`                   | `'/path/to/project'` | すべてのIntlayer関連ディレクトリを解決するために使用される。 |
-| `dictionariesDir`         | ローカライゼーション辞書を保存するディレクトリパス。                  | `string` | `'.intlayer/dictionary'`          |                      |                                                              |
-| `moduleAugmentationDir`   | モジュール拡張用ディレクトリ。IDEの提案とタイプチェックを向上させる。 | `string` | `'.intlayer/types'`               | `'intlayer-types'`   | `tsconfig.json`に含めることを確認する。                      |
-| `unmergedDictionariesDir` | マージされていない辞書を保存するディレクトリ。                        | `string` | `'.intlayer/unmerged_dictionary'` |                      |                                                              |
-| `typesDir`                | 辞書タイプを保存するディレクトリ。                                    | `string` | `'.intlayer/types'`               |                      |                                                              |
-| `mainDir`                 | メインアプリケーションファイルが保存されるディレクトリ。              | `string` | `'.intlayer/main'`                |                      |                                                              |
-| `configDir`               | 設定ファイルが保存されるディレクトリ。                                | `string` | `'.intlayer/config'`              |                      |                                                              |
-| `cacheDir`                | キャッシュファイルが保存されるディレクトリ。                          | `string` | `'.intlayer/cache'`               |                      |                                                              |
+| Field                     | Description                                                           | Type                     | Default                                                                                                                                                                                                                      | Example                                    | Note                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| ------------------------- | --------------------------------------------------------------------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `baseDir`                 | プロジェクトのベースディレクトリ。                                    | `string`                 | `process.cwd()`                                                                                                                                                                                                              | `'/path/to/project'`                       | すべてのIntlayer関連ディレクトリを解決するために使用される。                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `dictionariesDir`         | ローカライゼーション辞書を保存するディレクトリパス。                  | `string`                 | `'.intlayer/dictionary'`                                                                                                                                                                                                     |                                            |                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `moduleAugmentationDir`   | モジュール拡張用ディレクトリ。IDEの提案とタイプチェックを向上させる。 | `string`                 | `'.intlayer/types'`                                                                                                                                                                                                          | `'intlayer-types'`                         | `tsconfig.json`に含めることを確認する。                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `unmergedDictionariesDir` | マージされていない辞書を保存するディレクトリ。                        | `string`                 | `'.intlayer/unmerged_dictionary'`                                                                                                                                                                                            |                                            |                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `typesDir`                | 辞書タイプを保存するディレクトリ。                                    | `string`                 | `'.intlayer/types'`                                                                                                                                                                                                          |                                            |                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `mainDir`                 | メインアプリケーションファイルが保存されるディレクトリ。              | `string`                 | `'.intlayer/main'`                                                                                                                                                                                                           |                                            |                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `configDir`               | 設定ファイルが保存されるディレクトリ。                                | `string`                 | `'.intlayer/config'`                                                                                                                                                                                                         |                                            |                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `cacheDir`                | キャッシュファイルが保存されるディレクトリ。                          | `string`                 | `'.intlayer/cache'`                                                                                                                                                                                                          |                                            |                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `remoteDictionariesDir`   | Studio から読み込んだ辞書の保存先ディレクトリ。                       | `string`                 | `'.intlayer/remote_dictionary'`                                                                                                                                                                                              |                                            |                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `dynamicDictionariesDir`  | `importMode: 'dynamic'` のロケールごとの辞書のディレクトリ。          | `string`                 | `'.intlayer/dynamic_dictionary'`                                                                                                                                                                                             |                                            |                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `fetchDictionariesDir`    | `importMode: 'fetch'` の辞書のディレクトリ。                          | `string`                 | `'.intlayer/fetch_dictionary'`                                                                                                                                                                                               |                                            |                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `tempDir`                 | 一時ファイルのディレクトリ。                                          | `string`                 | `'.intlayer/tmp'`                                                                                                                                                                                                            |                                            |                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `flagsDir`                | 現在の feature flag の値（`flags.json`）のディレクトリ。              | `string`                 | `'.intlayer/flag'`                                                                                                                                                                                                           |                                            | クリーンビルドでも保持されます。`flags.json` は編集可能です。                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `codeDir`                 | 最適化とコンテンツ抽出の対象となるコードのディレクトリ。              | `string[]`               | `['.']`                                                                                                                                                                                                                      | `['src', '../../ui-library']`              | • デザインシステムなど、プロジェクト外のコードのフォルダーを追加します。<br/>• どのコンポーネントをどこで抽出するかは、コンテンツルールの `code` で設定します。                                                                                                                                                                                                                                                                                                      |
+| `excludedPath`            | コンテンツ検索とコードスキャンから除外する glob パターン。            | `string[]`               | `['**/node_modules/**', '**/dist/**', '**/build/**', '**/out/**', '**/.intlayer/**', '**/.next/**', '**/.nuxt/**', '**/.output/**', '**/.svelte-kit/**', '**/.angular/**', '**/.astro/**', …, '**/*.test.*', '**/*.spec.*']` | `['**/node_modules/**', '**/*.stories.*']` | • 一致したファイルはコンテンツとして読み込まれず、コンパイラー、`intlayer extract`、VS Code 拡張機能もそこからコンテンツを抽出しません。<br/>• `.gitignore` と同様に、名前（`generated`）や `**/generated/**` はどの階層にも適用され、パス（`src/legacy/**`）はプロジェクトのルートから適用されます。<br/>• コンテンツルールや `codeDir` が指定したフォルダーは、除外されたフォルダー内にあっても読み込まれます。<br/>• 設定するとデフォルトのリストを置き換えます。 |
+| `outputFormat`            | 生成される辞書のエントリポイントの形式。                              | `('esm' &#124; 'cjs')[]` | `['esm', 'cjs']`                                                                                                                                                                                                             | `['esm']`                                  | 書き込むファイルを減らすため、バンドラーが読み込む形式だけを残します。                                                                                                                                                                                                                                                                                                                                                                                               |
 
 ### 辞書設定 (Dictionary)
 
@@ -972,20 +1031,17 @@ Intlayerの内部パスと出力結果に関連する設定。これらの設定
 
 - [コンテンツファイルのドキュメント](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/content_file.md)
 
-| フィールド                  | 説明                                                                                                                                             | 型                                                                                                       | デフォルト   | 例                       | 備考                                                                                                                                                                                                                                                                                                                                                                                                       |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- | ------------ | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `description`               | エディタや Studio が辞書の目的を理解するのに役立ちます。AI による翻訳生成のコンテキストとしても使用されます。                                    | `string`                                                                                                 | `undefined`  | `'User profile section'` |                                                                                                                                                                                                                                                                                                                                                                                                            |
-| `locale`                    | 辞書をロケールごとの形式に変換します。宣言された各フィールドが翻訳ノードになります。存在しない場合、辞書は多言語対応として扱われます。           | `LocalesValues`                                                                                          | `undefined`  | `'en'`                   | 辞書が複数の言語の翻訳を含むのではなく、特定のロケール専用である場合に使用します。                                                                                                                                                                                                                                                                                                                         |
-| `contentAutoTransformation` | コンテンツの文字列を型付きノード (markdown, HTML, または insertion) に自動変換します。                                                           | `boolean` &#124; <br/> `{ markdown?: boolean; html?: boolean; insertion?: boolean }`                     | `false`      | `true`                   | • Markdown : `### Title` → `md('### Title')`。<br/>• HTML : `<div>Title</div>` → `html('<div>Title</div>')`。<br/>• 挿入 (Insertion) : `Hello {{name}}` → `insert('Hello {{name}}')`。                                                                                                                                                                                                                     |
-| `location`                  | 辞書ファイルの保存場所と Studio との同期方法を指定します。                                                                                       | `'local'` &#124; <br/> `'remote'` &#124; <br/> `'hybrid'` &#124; <br/> `'plugin'` &#124; <br/> `string`  | `'hybrid'`   | `'local'`                | • `'local'`: ローカルでのみ管理。<br/>• `'remote'`: リモート (Studio) でのみ管理。<br/>• `'hybrid'`: ローカルとリモートの両方で管理。<br/>• `'plugin'` またはカスタム文字列: プラグインやカスタムソースによって管理。                                                                                                                                                                                      |
-| `importMode`                | 辞書のインポート方法を制御します。                                                                                                               | `'static'` &#124; <br/> `'dynamic'` &#124; <br/> `'fetch'`                                               | `'static'`   | `'dynamic'`              | • `'static'`: 静的インポート。<br/>• `'dynamic'`: Suspense を介した動的インポート。<br/>• `'fetch'`: Live Content API を介して取得。失敗した場合は `'dynamic'` にフォールバック。<br/>• `@intlayer/babel` および `@intlayer/swc` プラグインが必要。<br/>• キーは静的に宣言される必要があります。<br/>• `optimize` がオフの場合は無視されます。<br/>• `getIntlayer`、`getDictionary` などには影響しません。 |
-| `format`                    | プロジェクト内のすべての辞書のデフォルトのメッセージ形式。                                                                                       | `'intlayer'` &#124; <br/> `'icu'` &#124; <br/> `'i18next'` &#124; <br/> `'vue-i18n'` &#124; <br/> `'po'` | `'intlayer'` | `'icu'`                  | • `'intlayer'`: ネイティブ intlayer 形式。<br/>• `'icu'`: ICU メッセージ形式。<br/>• `'i18next'`: i18next 形式。<br/>• `'vue-i18n'`: Vue I18n 形式。<br/>• `'po'`: GNU Gettext PO 形式。                                                                                                                                                                                                                   |
-| `priority`                  | 辞書の優先順位。辞書間の競合を解決する際、高い値が低い値に優先されます。                                                                         | `number`                                                                                                 | `undefined`  | `1`                      |                                                                                                                                                                                                                                                                                                                                                                                                            |
-| `live`                      | 非推奨 - 代わりに `importMode: 'fetch'` を使用してください。辞書コンテンツを Live Content API を介して動的に取得するかどうかを指定していました。 | `boolean`                                                                                                | `undefined`  |                          | v8.0.0 で `importMode: 'fetch'` に名前変更。                                                                                                                                                                                                                                                                                                                                                               |
-| `schema`                    | JSON スキーマ検証のために Intlayer によって自動生成されます。                                                                                    | `'https://intlayer.org/schema.json'`                                                                     | 自動生成     |                          | 手動で編集しないでください。                                                                                                                                                                                                                                                                                                                                                                               |
-| `title`                     | エディタや Studio で辞書を識別するのに役立ちます。                                                                                               | `string`                                                                                                 | `undefined`  | `'User Profile'`         |                                                                                                                                                                                                                                                                                                                                                                                                            |
-| `tags`                      | 辞書をカテゴリ化し、エディタや AI にコンテキストや指示を提供します。                                                                             | `string[]`                                                                                               | `undefined`  | `['user', 'profile']`    |                                                                                                                                                                                                                                                                                                                                                                                                            |
-| `version`                   | リモート辞書のバージョン。現在使用されているバージョンを追跡するのに役立ちます。                                                                 | `string`                                                                                                 | `undefined`  | `'1.0.0'`                | • Studio で管理可能。<br/>• ローカルで編集しないでください。                                                                                                                                                                                                                                                                                                                                               |
+| フィールド                  | 説明                                                                                                                                   | 型                                                                                                       | デフォルト   | 例                       | 備考                                                                                                                                                                                                                                                                                                                                                                                                              |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ------------ | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `description`               | エディタや Studio が辞書の目的を理解するのに役立ちます。AI による翻訳生成のコンテキストとしても使用されます。                          | `string`                                                                                                 | `undefined`  | `'User profile section'` |                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `locale`                    | 辞書をロケールごとの形式に変換します。宣言された各フィールドが翻訳ノードになります。存在しない場合、辞書は多言語対応として扱われます。 | `LocalesValues`                                                                                          | `undefined`  | `'en'`                   | 辞書が複数の言語の翻訳を含むのではなく、特定のロケール専用である場合に使用します。                                                                                                                                                                                                                                                                                                                                |
+| `contentAutoTransformation` | コンテンツの文字列を型付きノード (markdown, HTML, または insertion) に自動変換します。                                                 | `boolean` &#124; <br/> `{ markdown?: boolean; html?: boolean; insertion?: boolean }`                     | `false`      | `true`                   | • Markdown : `### Title` → `md('### Title')`。<br/>• HTML : `<div>Title</div>` → `html('<div>Title</div>')`。<br/>• 挿入 (Insertion) : `Hello {{name}}` → `insert('Hello {{name}}')`。                                                                                                                                                                                                                            |
+| `location`                  | 辞書ファイルの保存場所と Studio との同期方法を指定します。                                                                             | `'local'` &#124; <br/> `'remote'` &#124; <br/> `'hybrid'` &#124; <br/> `'plugin'` &#124; <br/> `string`  | `'hybrid'`   | `'local'`                | • `'local'`: ローカルでのみ管理。<br/>• `'remote'`: リモート (Studio) でのみ管理。<br/>• `'hybrid'`: ローカルとリモートの両方で管理。<br/>• `'plugin'` またはカスタム文字列: プラグインやカスタムソースによって管理。                                                                                                                                                                                             |
+| `importMode`                | 辞書のインポート方法を制御します。                                                                                                     | `'static'` &#124; <br/> `'dynamic'` &#124; <br/> `'fetch'`                                               | `'static'`   | `'dynamic'`              | • `'static'`: 静的インポート。<br/>• `'dynamic'`: Suspense を介した動的インポート。<br/>• `'fetch'`: 実行時に Live Content から取得。失敗した場合は `'dynamic'` にフォールバックします。<br/>• `@intlayer/babel` および `@intlayer/swc` プラグインが必要。<br/>• キーは静的に宣言される必要があります。<br/>• `optimize` がオフの場合は無視されます。<br/>• `getIntlayer`、`getDictionary` などには影響しません。 |
+| `format`                    | プロジェクト内のすべての辞書のデフォルトのメッセージ形式。                                                                             | `'intlayer'` &#124; <br/> `'icu'` &#124; <br/> `'i18next'` &#124; <br/> `'vue-i18n'` &#124; <br/> `'po'` | `'intlayer'` | `'icu'`                  | • `'intlayer'`: ネイティブ intlayer 形式。<br/>• `'icu'`: ICU メッセージ形式。<br/>• `'i18next'`: i18next 形式。<br/>• `'vue-i18n'`: Vue I18n 形式。<br/>• `'po'`: GNU Gettext PO 形式。                                                                                                                                                                                                                          |
+| `priority`                  | 辞書の優先順位。辞書間の競合を解決する際、高い値が低い値に優先されます。                                                               | `number`                                                                                                 | `undefined`  | `1`                      |                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `title`                     | エディタや Studio で辞書を識別するのに役立ちます。                                                                                     | `string`                                                                                                 | `undefined`  | `'User Profile'`         |                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `tags`                      | 辞書をカテゴリ化し、エディタや AI にコンテキストや指示を提供します。                                                                   | `string[]`                                                                                               | `undefined`  | `['user', 'profile']`    |                                                                                                                                                                                                                                                                                                                                                                                                                   |
 
 ### ロガー設定 (Logger)
 
@@ -1045,21 +1101,19 @@ Intlayer がアプリケーションの国際化をどのように最適化お�
 
 > 最適化中、Intlayer はチャンキングを最適化するために辞書の呼び出しを置き換え、最終的なバンドルが実際に使用される辞書のみをインポートするようにします。
 
-| フィールド            | 説明                                                                                                                   | 型                               | デフォルト                                                                                                                                                                                                                   | 例                                                                                                                                                                                                                                                     | 備考                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------- | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `mode`                | ビルドモードを制御します。                                                                                             | `'auto'` &#124; <br/> `'manual'` | `'auto'`                                                                                                                                                                                                                     | `'manual'`                                                                                                                                                                                                                                             | • `'auto'`: アプリのビルド中にビルドが自動的にトリガーされます。<br/>• `'manual'`: ビルドコマンドが明示的に呼び出されたときにのみ実行されます。<br/>• 辞書のビルドを無効にするためにも使用できます (例: Node.js 環境での実行を停止する場合)。                                                                                                                                                                                                                                                                                         |
-| `optimize`            | ビルドの最適化を行うかどうかを制御します。                                                                             | `boolean`                        | `undefined`                                                                                                                                                                                                                  | `process.env.NODE_ENV === 'production'`                                                                                                                                                                                                                | • 未定義の場合、フレームワークのビルド (Vite/Next.js) 時に最適化がトリガーされます。<br/>• `true` の場合、開発モードでも強制的に最適化を行います。<br/>• `false` の場合、無効化されます。<br/>• 有効な場合、チャンキングを最適化するために辞書の呼び出しを置き換えます。<br/>• `@intlayer/babel` および `@intlayer/swc` プラグインが必要。                                                                                                                                                                                            |
-| `minify`              | バンドルサイズを削減するために辞書を圧縮（Minify）する。                                                               | `boolean`                        | `false`                                                                                                                                                                                                                      |                                                                                                                                                                                                                                                        | • 最終的なバンドルを最小化するかどうかを指定します。<br/>• デフォルト：本番環境では `true`。<br/>• `optimize` が無効な場合、このオプションは無視されます。<br/>• `editor.enabled` が真の場合、このオプションは無視されます。                                                                                                                                                                                                                                                                                                          |
-| `purge`               | 辞書内の未使用のキーを削除（Purge）する。                                                                              | `boolean`                        | `false`                                                                                                                                                                                                                      |                                                                                                                                                                                                                                                        | • 最終的なバンドルをクリーンアップするかどうかを指定します。<br/>• デフォルト：本番環境では `true`。<br/>• `optimize` が無効な場合、このオプションは無視されます。                                                                                                                                                                                                                                                                                                                                                                    |
-| `checkTypes`          | ビルド時に TypeScript の型チェックを行い、エラーを記録するかどうかを指定します。                                       | `boolean`                        | `false`                                                                                                                                                                                                                      |                                                                                                                                                                                                                                                        | ビルドプロセスが遅くなる可能性があります。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| `chunkGrouping`       | ロケールごとの辞書チャンクを、それを使用するコード分割境界ごとにグループ化するかどうかを指定します。                   | `boolean`                        | `true`                                                                                                                                                                                                                       |                                                                                                                                                                                                                                                        | • グループ化しない場合、多数のコンポーネントで構成されるページは辞書ごとに 1 リクエストを発行します。<br/>• 複数の境界から到達する辞書は共有チャンクに移動するため、どのページも他ページのコンテンツを含みません。<br/>• `importMode: 'dynamic'` を使用する辞書にのみ適用されます。<br/>• クライアントビルドのみ、かつバンドル時のみ適用されます（開発時は対象外）。                                                                                                                                                                  |
-| `dictionariesPreload` | 辞書を、そのチャンクがレンダリングされてから取得するのではなく、使用するチャンクと一緒に読み込むかどうかを指定します。 | `boolean`                        | `true`                                                                                                                                                                                                                       |                                                                                                                                                                                                                                                        | • 生成されたエントリポイントはトップレベルで閲覧ロケールを待つため、遅延読み込みされるルートはコンテンツが揃うまで読み込み完了とみなされません。<br/>• 読み取りはサスペンドせず同期的にレンダリングされるため、ナビゲーション時にローディング状態がちらつかなくなります。<br/>• 解決されたロケールのみを待つため、ページは表示する言語だけをダウンロードします。<br/>• クライアントビルドで `importMode: 'dynamic'` を使用する辞書にのみ適用されます。<br/>• トップレベル await をサポートするバンドラー（Vite、esbuild）が必要です。 |
-| `outputFormat`        | 辞書の出力形式を制御します。                                                                                           | `('esm' &#124; 'cjs')[]`         | `['esm', 'cjs']`                                                                                                                                                                                                             | `['cjs']`                                                                                                                                                                                                                                              |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| `traversePattern`     | 最適化中にスキャンするファイルを定義するパターン。                                                                     | `string[]`                       | `['**/*.{tsx,ts,js,mjs,cjs,jsx,vue,svelte,svte}', '!**/node_modules/**', '!**/dist/**', '!**/.intlayer/**', '!**/*.config.*', '!**/*.test.*', '!**/*.spec.*', '!**/*.stories.*']`                                            | `['src/**/*.{ts,tsx}', '../ui-library/**/*.{ts,tsx}', '!**/node_modules/**']`                                                                                                                                                                          | • ビルドパフォーマンスを向上させるために、最適化対象を関連するファイルに限定します。<br/>• `optimize` がオフの場合は無視されます。<br/>• glob パターンを使用します。                                                                                                                                                                                                                                                                                                                                                                  |
-| `codeDir`             | コードが保存されているベースディレクトリからの相対ディレクトリパス。                                                   | `string[]`                       | `['.']`                                                                                                                                                                                                                      | `['src', '../../ui-library']`                                                                                                                                                                                                                          | • 変換するコードファイル（prune、optimize）の監視に使われます。<br/>• 抽出するコンポーネントの選択には使われません：コンテンツルールの `code` を参照してください。                                                                                                                                                                                                                                                                                                                                                                    |
-| `excludedPath`        | コンテンツ検索とコードスキャンから除外する glob パターン。                                                             | `string[]`                       | `['**/node_modules/**', '**/dist/**', '**/build/**', '**/out/**', '**/.intlayer/**', '**/.next/**', '**/.nuxt/**', '**/.output/**', '**/.svelte-kit/**', '**/.angular/**', '**/.astro/**', …, '**/*.test.*', '**/*.spec.*']` | `['**/node_modules/**', '**/*.stories.*']`                                                                                                                                                                                                             | • 一致したファイルはコンテンツとして読み込まれず、コンパイラー、`intlayer extract`、VS Code 拡張機能もそこからコンテンツを抽出しません。<br/>• `.gitignore` と同様に、名前（`generated`）や `**/generated/**` はどの階層にも適用され、パス（`src/legacy/**`）はプロジェクトのルートから適用されます。<br/>• コンテンツルールや `codeDir` が指定したフォルダーは、除外されたフォルダー内にあっても読み込まれます。<br/>• 設定するとデフォルトのリストを置き換えます。                                                                  |
-| `watch`               | Intlayer がコンテンツ宣言ファイルの変更を監視して辞書を再生成するかどうか。                                            | `boolean`                        | `true`                                                                                                                                                                                                                       |                                                                                                                                                                                                                                                        |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| `formatCommand`       | Intlayer がローカルにファイルを書き込む際のコンテンツファイルのフォーマッタコマンド。                                  | `string`                         | `undefined`                                                                                                                                                                                                                  | `'npx oxfmt "{{file}}"'` (oxfmt), `'vp fmt "{{file}}"'` (Vite+), `'npx prettier --write "{{file}}" --log-level silent'` (Prettier), `'npx biome format "{{file}}" --write --log-level none'` (Biome), `'npx eslint --fix "{{file}}" --quiet'` (ESLint) | • `{{file}}` はファイルパスに置き換えられます。<br/>• 未定義の場合、Intlayer は自動的に検出を試みます (prettier、biome、eslint をテスト)。                                                                                                                                                                                                                                                                                                                                                                                            |
+| フィールド            | 説明                                                                                                                   | 型                               | デフォルト                                                                                                                                                                        | 例                                                                                                                                                                                                                                                     | 備考                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `mode`                | ビルドモードを制御します。                                                                                             | `'auto'` &#124; <br/> `'manual'` | `'auto'`                                                                                                                                                                          | `'manual'`                                                                                                                                                                                                                                             | • `'auto'`: アプリのビルド中にビルドが自動的にトリガーされます。<br/>• `'manual'`: ビルドコマンドが明示的に呼び出されたときにのみ実行されます。<br/>• 辞書のビルドを無効にするためにも使用できます (例: Node.js 環境での実行を停止する場合)。                                                                                                                                                                                                                                                                                         |
+| `optimize`            | ビルドの最適化を行うかどうかを制御します。                                                                             | `boolean`                        | `undefined`                                                                                                                                                                       | `process.env.NODE_ENV === 'production'`                                                                                                                                                                                                                | • 未定義の場合、フレームワークのビルド (Vite/Next.js) 時に最適化がトリガーされます。<br/>• `true` の場合、開発モードでも強制的に最適化を行います。<br/>• `false` の場合、無効化されます。<br/>• 有効な場合、チャンキングを最適化するために辞書の呼び出しを置き換えます。<br/>• `@intlayer/babel` および `@intlayer/swc` プラグインが必要。                                                                                                                                                                                            |
+| `minify`              | バンドルサイズを削減するために辞書を圧縮（Minify）する。                                                               | `boolean`                        | `false`                                                                                                                                                                           |                                                                                                                                                                                                                                                        | • 最終的なバンドルを最小化するかどうかを指定します。<br/>• デフォルト：本番環境では `true`。<br/>• `optimize` が無効な場合、このオプションは無視されます。<br/>• `editor.enabled` が真の場合、このオプションは無視されます。                                                                                                                                                                                                                                                                                                          |
+| `purge`               | 辞書内の未使用のキーを削除（Purge）する。                                                                              | `boolean`                        | `false`                                                                                                                                                                           |                                                                                                                                                                                                                                                        | • 最終的なバンドルをクリーンアップするかどうかを指定します。<br/>• デフォルト：本番環境では `true`。<br/>• `optimize` が無効な場合、このオプションは無視されます。                                                                                                                                                                                                                                                                                                                                                                    |
+| `cache`               | 実行間でビルドキャッシュをディスク（`.intlayer/cache`）に保持します。                                                  | `boolean`                        | `true`                                                                                                                                                                            | `false`                                                                                                                                                                                                                                                |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `checkTypes`          | ビルド時に TypeScript の型チェックを行い、エラーを記録するかどうかを指定します。                                       | `boolean`                        | `false`                                                                                                                                                                           |                                                                                                                                                                                                                                                        | ビルドプロセスが遅くなる可能性があります。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `chunkGrouping`       | ロケールごとの辞書チャンクを、それを使用するコード分割境界ごとにグループ化するかどうかを指定します。                   | `boolean`                        | `true`                                                                                                                                                                            |                                                                                                                                                                                                                                                        | • グループ化しない場合、多数のコンポーネントで構成されるページは辞書ごとに 1 リクエストを発行します。<br/>• 複数の境界から到達する辞書は共有チャンクに移動するため、どのページも他ページのコンテンツを含みません。<br/>• `importMode: 'dynamic'` を使用する辞書にのみ適用されます。<br/>• クライアントビルドのみ、かつバンドル時のみ適用されます（開発時は対象外）。                                                                                                                                                                  |
+| `dictionariesPreload` | 辞書を、そのチャンクがレンダリングされてから取得するのではなく、使用するチャンクと一緒に読み込むかどうかを指定します。 | `boolean`                        | `true`                                                                                                                                                                            |                                                                                                                                                                                                                                                        | • 生成されたエントリポイントはトップレベルで閲覧ロケールを待つため、遅延読み込みされるルートはコンテンツが揃うまで読み込み完了とみなされません。<br/>• 読み取りはサスペンドせず同期的にレンダリングされるため、ナビゲーション時にローディング状態がちらつかなくなります。<br/>• 解決されたロケールのみを待つため、ページは表示する言語だけをダウンロードします。<br/>• クライアントビルドで `importMode: 'dynamic'` を使用する辞書にのみ適用されます。<br/>• トップレベル await をサポートするバンドラー（Vite、esbuild）が必要です。 |
+| `traversePattern`     | 最適化中にスキャンするファイルを定義するパターン。                                                                     | `string[]`                       | `['**/*.{tsx,ts,js,mjs,cjs,jsx,vue,svelte,svte}', '!**/node_modules/**', '!**/dist/**', '!**/.intlayer/**', '!**/*.config.*', '!**/*.test.*', '!**/*.spec.*', '!**/*.stories.*']` | `['src/**/*.{ts,tsx}', '../ui-library/**/*.{ts,tsx}', '!**/node_modules/**']`                                                                                                                                                                          | • ビルドパフォーマンスを向上させるために、最適化対象を関連するファイルに限定します。<br/>• `optimize` がオフの場合は無視されます。<br/>• glob パターンを使用します。                                                                                                                                                                                                                                                                                                                                                                  |
+| `watch`               | Intlayer がコンテンツ宣言ファイルの変更を監視して辞書を再生成するかどうか。                                            | `boolean`                        | `true`                                                                                                                                                                            |                                                                                                                                                                                                                                                        |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `formatCommand`       | Intlayer がローカルにファイルを書き込む際のコンテンツファイルのフォーマッタコマンド。                                  | `string`                         | `undefined`                                                                                                                                                                       | `'npx oxfmt "{{file}}"'` (oxfmt), `'vp fmt "{{file}}"'` (Vite+), `'npx prettier --write "{{file}}" --log-level silent'` (Prettier), `'npx biome format "{{file}}" --write --log-level none'` (Biome), `'npx eslint --fix "{{file}}" --quiet'` (ESLint) | • `{{file}}` はファイルパスに置き換えられます。<br/>• 未定義の場合、Intlayer は自動的に検出を試みます (prettier、biome、eslint をテスト)。                                                                                                                                                                                                                                                                                                                                                                                            |
 
 ### コンパイラ設定 (Compiler)
 
@@ -1068,7 +1122,7 @@ Intlayer がアプリケーションの国際化をどのように最適化お�
 
 | フィールド              | 説明                                                                                                                                     | 型                                    | デフォルト  | 例                        | 備考                                                                                                                                                              |
 | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | ----------- | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `enabled`               | 辞書の抽出のためにコンパイラを有効にするかどうかを指定します。                                                                           | `boolean` &#124; <br/> `'build-only'` | `true`      | `'build-only'`            | `'build-only'` は起動時間を短縮するため、開発中はコンパイラをスキップします。ビルドコマンドでのみ実行されます。                                                   |
+| `enabled`               | 辞書の抽出のためにコンパイラを有効にするかどうかを指定します。                                                                           | `boolean` &#124; <br/> `'build-only'` | `false`     | `'build-only'`            | `'build-only'` は起動時間を短縮するため、開発中はコンパイラをスキップします。ビルドコマンドでのみ実行されます。                                                   |
 | `saveComponents`        | 変換後のコンポーネントを保存するかどうか。                                                                                               | `boolean`                             | `false`     |                           | • `true` の場合、元のファイルを変換後のバージョンで上書きします。<br/>• 実行後、コンパイラを削除することが可能になります。                                        |
 | `extractAttributes`     | 組み込みの `title`、`description`、`placeholder`、`alt`、`aria-label`、`label` に加えて、すべての要素で抽出する属性。                    | `string[]`                            | `undefined` | `['subtitle', 'tooltip']` | • React、Vue、Svelte のコンポーネントに適用されます。                                                                                                             |
 | `extractComponentProps` | コンポーネントの文章のような文字列 props も抽出します (`<SettingsRow hint="Shown in the sidebar" />`)。                                  | `boolean`                             | `false`     | `true`                    | • 大文字で始まる要素で、2 語以上の値にのみ適用されます。<br/>• 識別子やスタイルの props は抽出されません: `className`、`variant`、`href`、`*Id`、`data-*`、`on*`… |
@@ -1076,15 +1130,98 @@ Intlayer がアプリケーションの国際化をどのように最適化お�
 
 ### カスタムスキーマ (Custom Schemas)
 
-| フィールド | 説明                                                    | 型                          |
-| ---------- | ------------------------------------------------------- | --------------------------- |
-| `schemas`  | 辞書の構造を検証するための Zod スキーマを定義できます。 | `Record<string, ZodSchema>` |
+| フィールド | 説明                                                                                                                                                  | 型                          |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| `schemas`  | 名前付きの Zod スキーマ。辞書の `schema` フィールドで関連付けると全ロケールのコンテンツを検証でき、`database.tables` に列挙するとテーブルになります。 | `Record<string, ZodSchema>` |
+
+同じスキーマが辞書を検証し、Intlayer Database のテーブルのフィールドも定義するため、コンテンツとレコードは単一の信頼できる情報源を共有します。[スキーマで辞書を検証する](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dictionary/schema.md)と [Intlayer Database](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_database.md) を参照してください。
+
+### データベース設定 (Database Configuration)
+
+`database` はスキーマを [Intlayer Database](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_database.md) のテーブルに変換します。多言語レコードを Studio で管理し、`@intlayer/db` で読み書きします。`database.tables` の各キーは `schemas` 内のスキーマ名です。`npx intlayer config push` を実行してテーブルを作成または更新します。
+
+```ts
+schemas: {
+  product: z.object({ name: z.string(), price: z.number() }),
+},
+database: {
+  tables: {
+    product: { indexes: [["price"]], autoFill: true, publicRead: true },
+  },
+},
+```
+
+| フィールド      | 説明                                                                                             | 型                                    | デフォルト          | 備考                                                                                        |
+| --------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------- |
+| `tables`        | 作成するテーブル。`schemas` 内のスキーマ名をキーにします。                                       | `Record<string, DatabaseTableConfig>` | `undefined`         | 下のテーブルオプションを参照してください。                                                  |
+| `auth`          | エンドユーザーのトークンの発行者（`{ jwt: { jwksURL, issuer, audience } }`）。`owner` ルール用。 | `DatabaseAuthConfig`                  | `undefined`         | 認証プロバイダーを切り替える間は、配列で複数の発行者を指定できます。                        |
+| `migrationsDir` | マイグレーションファイルのディレクトリ。プロジェクトルートからの相対パス。                       | `string`                              | `'./db/migrations'` |                                                                                             |
+| `functions`     | `query` と `mutation` 関数をエクスポートするモジュール。プロジェクトルートからの相対パス。       | `string`                              | `undefined`         | `@intlayer/db` の `functions.<name>()` で呼び出します。サーバーでもブラウザーでも同様です。 |
+
+テーブルオプション（`database.tables.<name>`）:
+
+| フィールド   | 説明                                                                                                                 | 型                                                             | デフォルト  |
+| ------------ | -------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | ----------- |
+| `indexes`    | テーブルのインデックス。                                                                                             | `(string[] &#124; { fields: string[] })[]`                     | `undefined` |
+| `autoFill`   | 書き込みのたびに、多言語フィールドを AI で翻訳します。                                                               | `boolean` &#124; <br/> `{ locales?, mode?, overwriteManual? }` | `false`     |
+| `publicRead` | ブラウザーが公開トークンでテーブルを読み取れるようにします。オブジェクト形式ではレコードとフィールドを制限できます。 | `boolean` &#124; <br/> `{ where?, fields? }`                   | `false`     |
+| `owner`      | エンドユーザーが自分のレコードを読み書きできるようにします（`{ field, allow, writableFields? }`）。                  | `DatabaseOwnerConfig`                                          | `undefined` |
+| `relations`  | `include` が読み込める名前付きリレーション。                                                                         | `Record<string, { table?, field }>`                            | `undefined` |
+| `variants`   | レコードのバリアント（A/B テスト、キャンペーン、テナントごとの上書き）。                                             | `boolean` &#124; <br/> `{ names?, objects? }`                  | `false`     |
+| `tags`       | Studio でテーブルをグループ化するタグ。                                                                              | `string[]`                                                     | `undefined` |
+
+### Feature Flag 設定 (Feature Flags Configuration)
+
+`flags` はプロジェクトの [feature flag](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/feature_flags.md) をキーごとに宣言します。`useFlag`（`react-intlayer/flags` など）または `getFlag`（`intlayer/flags`）で読み取り、Live Content が有効なら再ビルドなしで Studio から切り替えられます。現在の値は `.intlayer/flag/flags.json` にあります。
+
+```ts
+flags: {
+  "new-checkout": { type: "boolean", default: false },
+  "pricing-layout": { type: "string", values: ["grid", "list"] },
+},
+```
+
+| フィールド    | 説明                                     | 型                            | デフォルト                          |
+| ------------- | ---------------------------------------- | ----------------------------- | ----------------------------------- |
+| `type`        | 値の型。                                 | `'boolean'` &#124; `'string'` |                                     |
+| `values`      | string フラグで許可される値。            | `string[]`                    | `type: 'string'` では必須           |
+| `default`     | 他に何も値を設定しないときに返される値。 | `boolean` &#124; `string`     | `false`、または `values` の最初の値 |
+| `description` | フラグの目的。Studio に表示されます。    | `string`                      | `undefined`                         |
+
+### 実験設定 (Experiments Configuration)
+
+`experiments` は、訪問者ごとにフラグのどの値を返し、どのコンテンツがそれに追従するかを決めます。ターゲティング、段階的ロールアウト、[A/B テスト](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/ab_testing.md)が可能です。ルールは順に評価され、最初に適用されたものが優先されます。
+
+```ts
+experiments: {
+  "cta-copy": {
+    flag: "cta-copy",
+    dictionaries: ["cta"],
+    rules: [
+      { kind: "target", when: { countries: ["FR"] }, value: "urgent" },
+      { kind: "experiment", arms: [{ value: "default" }, { value: "urgent" }] },
+    ],
+  },
+},
+```
+
+| フィールド     | 説明                                                                                                                                                | 型         |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| `flag`         | 実験が設定するフラグのキー（`flags.<key>`）。                                                                                                       | `string`   |
+| `dictionaries` | バリアントがフラグに追従する辞書。string フラグは値と同じ名前のバリアントを、boolean フラグは `true` のときフラグと同じ名前のバリアントを返します。 | `string[]` |
+| `database`     | レコードのバリアントがフラグに追従するデータベーステーブル。                                                                                        | `string[]` |
+| `rules`        | 訪問者ごとのルール: `target`（オーディエンス）、`rollout`（訪問者の一定割合）、`experiment`（analytics で比較されるアーム）。                       | `Rule[]`   |
+| `description`  | 実験の目的。                                                                                                                                        | `string`   |
+
+オーディエンス（`when`）は `locales`、`countries`、`urlPatterns`（`/blog/*`）、`devices` に一致させられます。`experiment` ルールは `arms`（`{ value, weight? }`、最初がコントロール）と 0 から 100 の `allocation` を取ります。
 
 ### プラグイン (Plugins)
 
-| フィールド | 説明                                                                                                                                                                                                | 型                 |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
-| `plugins`  | 有効にする Intlayer プラグイン。`syncJSON` と `syncPO` プラグインは非推奨です：[コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)を使ってください。 | `IntlayerPlugin[]` |
+| フィールド | 説明                                                                                                | 型                 |
+| ---------- | --------------------------------------------------------------------------------------------------- | ------------------ |
+| `plugins`  | Intlayer のビルドの前後で、別のソースから辞書を取り込んだり、別の場所へ書き出したりするプラグイン。 | `IntlayerPlugin[]` |
+
+プラグインは、翻訳プラットフォームなどの外部システムに Intlayer を接続します。ライブラリのメッセージファイル（JSON、PO、Lingui カタログなど）を読み書きするには、代わりに[コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)を使ってください。プロジェクトには `content: { format: "next-intl" }` だけで十分です。[`syncJSON`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/plugins/sync-json.md) と [`syncPO`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/plugins/sync-po.md) プラグインも引き続き動作し、v9 の挙動を維持します。
 
 ## よくある質問
 
@@ -1120,10 +1257,9 @@ Intlayer がアプリケーションの国際化をどのように最適化お�
 </Question>
 <Question title="既存の JSON 翻訳ファイルを保持できますか？">
 
-はい。[sync JSON plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/plugins/sync-json.md)は、`/messages/{locale}/{namespace}.json` ファイルを信頼できる情報源として保持し、それらから Intlayer 辞書を双方向に生成します。[sync PO plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/plugins/sync-po.md)は gettext カタログに対しても同様の処理を行い、[per locale files](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/per_locale_file.md)を使用すると、ロケールを1つのファイルにまとめるのではなく、言語ごとにコンテンツを分割できます。
+はい。[コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)が、ファイルのある場所で読み込みます。`/messages/{locale}.json` には `content: { format: "next-intl" }` を使い、`i18next`、`react-intl`、`vue-i18n`、`lingui` のカタログ（JSON と PO）も同様です。ファイルが信頼できる情報源のままで、コンパイラが抽出したコンテンツや `fill` の AI 翻訳はそこに書き戻されます。[ロケールごとのファイル](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/per_locale_file.md)を使えば、`.content` ファイルを言語ごとに分割することもできます。
 
-- [sync JSON plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/plugins/sync-json.md)
-- [sync PO plugin](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/plugins/sync-po.md)
+- [コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)
 - [per locale files](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/per_locale_file.md)
 
 </Question>
@@ -1176,7 +1312,7 @@ Intlayer がアプリケーションの国際化をどのように最適化お�
 </Question>
 <Question title="`importMode` の `static`、`dynamic`、`fetch` の違いは何ですか？">
 
-デフォルトの `"static"` は、辞書を静的にインポートするため、`bundle` され同期的に読み込まれます。`"dynamic"` は `Suspense` を介してインポートするため、ロケールはコンポーネントがレンダリングするときにのみダウンロードされます。これは大規模なコンテンツセットに適しています。`"fetch"` はライブ同期 API から辞書を取得し、失敗した場合は `"dynamic"` にフォールバックします。[bundle optimization](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/bundle_optimization.md) および [dynamic dictionaries](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dynamic_dictionaries/index.md) を参照してください。
+デフォルトの `"static"` は辞書を静的にインポートするため、バンドルに含まれて同期的に読み取られます。`"dynamic"` は Suspense 経由でインポートするため、コンポーネントがレンダリングしたときだけロケールがダウンロードされ、大きなコンテンツセットに向いています。`"fetch"` は実行時に Live Content から取得し、失敗した場合は `"dynamic"` にフォールバックします。[バンドルの最適化](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/bundle_optimization.md)と[動的辞書](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dynamic_dictionaries/index.md)を参照してください。
 
 - [bundle optimization](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/bundle_optimization.md)
 - [dynamic dictionaries](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/dynamic_dictionaries/index.md)

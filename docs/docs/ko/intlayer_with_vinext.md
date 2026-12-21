@@ -81,10 +81,10 @@ Intlayer는 두 개의 패키지로 이 구성에 연결됩니다. Next.js에서
 </Accordion>
 <Accordion header="비개발자와 함께 확장하기">
 
-Intlayer는 **셀프 호스팅 가능한 [비주얼 에디터](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_visual_editor.md)**와 **[완전한 CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)**를 제공하여 번역가, 카피라이터와 **실시간**으로 다국어 콘텐츠를 관리할 수 있습니다. 콘텐츠는 로컬 및/또는 원격에 저장할 수 있습니다.
+Intlayer는 **셀프 호스팅 가능한 [비주얼 에디터](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_visual_editor.md)**와 **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)**를 제공하여 번역가, 카피라이터와 **실시간**으로 다국어 콘텐츠를 관리할 수 있습니다. 콘텐츠는 로컬 및/또는 원격에 저장할 수 있습니다.
 
 - [비주얼 에디터](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_visual_editor.md)
-- [완전한 CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>

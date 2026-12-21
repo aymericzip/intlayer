@@ -295,19 +295,20 @@ npx intlayer@latest upgrade
 
 إذا كانت حزمك بالفعل على v10، يرحّل `npx intlayer config migrate` الإعداد فقط. الإعداد بدون `content` لا يحتاج إلى أي قاعدة: تُقرأ كل ملفات `.content.*` افتراضيًا.
 
-| v9                                                          | v10                                     |
-| ----------------------------------------------------------- | --------------------------------------- |
-| `content.contentDir`                                        | قاعدة بدون `code`، مع glob              |
-| `content.fileExtensions`                                    | أُزيل: تُقرأ كل الامتدادات                 |
-| `content.codeDir`, `excludedPath`, `watch`, `formatCommand` | `build.codeDir`, `build.excludedPath`…  |
-| `compiler.output`                                           | `{ code: '**/*', content }`             |
-| `compiler.dictionaryKeyPrefix`                              | `` key: ({ key }) => `prefix-${key}` `` |
-| `compiler.noMetadata`                                       | أُزيل: ملفات الرسائل لا تحمل بيانات وصفية |
-| `dictionary.fill`                                           | `fill` القاعدة                          |
-| `syncJSON({ source, format })`                              | `{ content, format }`                   |
-| `syncPO({ source })`                                        | `{ content }` مع مسار `.po`             |
-| `loadJSON`, `loadPO`                                        | `{ content, readOnly: true }`           |
-| `location` الإضافة                                           | `name`                                  |
+| v9                                | v10                                     |
+| --------------------------------- | --------------------------------------- |
+| `content.contentDir`              | قاعدة بدون `code`، مع glob              |
+| `content.fileExtensions`          | أُزيل: تُقرأ كل الامتدادات                 |
+| `content.codeDir`, `excludedPath` | `system.codeDir`, `system.excludedPath` |
+| `content.watch`, `formatCommand`  | `build.watch`, `build.formatCommand`    |
+| `compiler.output`                 | `{ code: '**/*', content }`             |
+| `compiler.dictionaryKeyPrefix`    | `` key: ({ key }) => `prefix-${key}` `` |
+| `compiler.noMetadata`             | أُزيل: ملفات الرسائل لا تحمل بيانات وصفية |
+| `dictionary.fill`                 | `fill` القاعدة                          |
+| `syncJSON({ source, format })`    | `{ content, format }`                   |
+| `syncPO({ source })`              | `{ content }` مع مسار `.po`             |
+| `loadJSON`, `loadPO`              | `{ content, readOnly: true }`           |
+| `location` الإضافة                 | `name`                                  |
 
 لا تزال إضافات sync تعمل في v10، مع تحذير، وستُزال في v11. راجع [ملاحظات إصدار v10](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/releases/v10.md).
 

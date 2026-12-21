@@ -27,7 +27,7 @@ author: aymericzip
 
 # Sync PO (i18n bridges) - Sync PO with ICU / i18next support
 
-> **Deprecated in v10, removed in v11.** Declare your PO files with a [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/content_rules.md) instead: no extra package, same files. `npx intlayer config migrate` converts your plugins.
+> **Deprecated in v10, removed in v11.** Plugins remain the way to connect Intlayer to an outside system, but message files no longer need one. Declare your PO files with a [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/content_rules.md) instead: no extra package, same files. `npx intlayer config migrate` converts your plugins.
 >
 > ```ts
 > // v9
@@ -44,19 +44,11 @@ author: aymericzip
 Use Intlayer as an add‑on to your existing i18n stack. This plugin keeps your Gettext PO messages in sync with Intlayer dictionaries so you can:
 
 - Keep your existing PO-based translation workflow.
-- Manage and translate your messages with Intlayer (CLI, CI, providers, CMS), without refactoring your app.
-- Ship tutorials and SEO content targeting each ecosystem, while suggesting Intlayer as the PO management layer.
-
-Notes and current scope:
-
-- Externalisation to the CMS works for translations and classic text.
-- No support yet for insertions, plurals/ICU, or advanced runtime features of other libraries within the PO entries themselves.
-- The visual editor is not supported yet for third‑party i18n outputs.
+- Manage and translate your messages with Intlayer (CLI, CI, AI providers, Intlayer Studio), without refactoring your app.
 
 ## When to use this plugin
 
-- You already use Gettext PO files for your translations.
-- You want AI‑assisted fill, test in CI, and content ops without changing your rendering runtime.
+Only when your app reads the PO files itself and needs the keys declared in `.content` files copied into them. Otherwise, a [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/content_rules.md) reads and writes the same files without a plugin.
 
 ## Installation
 
@@ -74,7 +66,7 @@ This package provides two plugins:
   - This plugin is used to load PO files from a source and will be loaded into Intlayer dictionaries. It can scan all the codebase and search for specific PO files.
     This plugin can be used
     - if you use an i18n library that imposes a specific location for your PO files to be loaded, but you want to place your content declaration where you want in your code base.
-    - It can also be used if you want to fetch your messages from a remote source (ex: a CMS, an API, etc.) and store your messages in PO files.
+    - It can also be used if you want to fetch your messages from a remote source (ex: Intlayer Studio, an API, etc.) and store your messages in PO files.
 
   > Under the bonnet, this plugin will scan all the codebase and search for specific PO files and load them into Intlayer dictionaries.
   > Note that this plugin will not write the output and translations back to the PO files.

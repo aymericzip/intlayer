@@ -54,7 +54,7 @@ Dịch các thông điệp còn thiếu trong pipeline CI/CD bằng LLM bạn ch
 </Accordion>
 <Accordion header="Mở rộng cùng người không phải lập trình viên">
 
-Intlayer cung cấp **[trình chỉnh sửa trực quan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md)** tự host và **[CMS đầy đủ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)** để người dịch và copywriter chỉnh sửa nội dung theo thời gian thực.
+Intlayer cung cấp **[trình chỉnh sửa trực quan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md)** tự host và **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)** để người dịch và copywriter chỉnh sửa nội dung theo thời gian thực.
 
 </Accordion>
 </AccordionGroup>

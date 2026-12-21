@@ -81,10 +81,10 @@ Tłumacz w swoim pipeline CI/CD za pomocą wybranego LLM, na koszt Twojego dosta
 </Accordion>
 <Accordion header="Skalowanie z osobami niebędącymi programistami">
 
-Intlayer zapewnia **[edytor wizualny](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_visual_editor.md) do samodzielnego hostowania** oraz **[pełny CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md)** do zarządzania treściami wielojęzycznymi w **czasie rzeczywistym** z tłumaczami i copywriterami. Treści można przechowywać lokalnie i/lub zdalnie.
+Intlayer zapewnia **[edytor wizualny](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_visual_editor.md) do samodzielnego hostowania** oraz **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md)** do zarządzania treściami wielojęzycznymi w **czasie rzeczywistym** z tłumaczami i copywriterami. Treści można przechowywać lokalnie i/lub zdalnie.
 
 - [Edytor wizualny](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_visual_editor.md)
-- [Pełny CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>

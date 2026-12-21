@@ -295,19 +295,20 @@ npx intlayer@latest upgrade
 
 패키지가 이미 v10이라면 `npx intlayer config migrate`는 설정만 마이그레이션합니다. `content`가 없는 설정에는 규칙이 필요 없습니다: 기본적으로 모든 `.content.*` 파일을 읽습니다.
 
-| v9                                                          | v10                                       |
-| ----------------------------------------------------------- | ----------------------------------------- |
-| `content.contentDir`                                        | `code` 없이 glob을 쓴 규칙                |
-| `content.fileExtensions`                                    | 제거됨: 모든 확장자를 읽음                |
-| `content.codeDir`, `excludedPath`, `watch`, `formatCommand` | `build.codeDir`, `build.excludedPath`…    |
-| `compiler.output`                                           | `{ code: '**/*', content }`               |
-| `compiler.dictionaryKeyPrefix`                              | `` key: ({ key }) => `prefix-${key}` ``   |
-| `compiler.noMetadata`                                       | 제거됨: 메시지 파일에는 메타데이터가 없음 |
-| `dictionary.fill`                                           | 규칙의 `fill`                             |
-| `syncJSON({ source, format })`                              | `{ content, format }`                     |
-| `syncPO({ source })`                                        | `.po` 경로를 쓴 `{ content }`             |
-| `loadJSON`, `loadPO`                                        | `{ content, readOnly: true }`             |
-| 플러그인의 `location`                                       | `name`                                    |
+| v9                                | v10                                       |
+| --------------------------------- | ----------------------------------------- |
+| `content.contentDir`              | `code` 없이 glob을 쓴 규칙                |
+| `content.fileExtensions`          | 제거됨: 모든 확장자를 읽음                |
+| `content.codeDir`, `excludedPath` | `system.codeDir`, `system.excludedPath`   |
+| `content.watch`, `formatCommand`  | `build.watch`, `build.formatCommand`      |
+| `compiler.output`                 | `{ code: '**/*', content }`               |
+| `compiler.dictionaryKeyPrefix`    | `` key: ({ key }) => `prefix-${key}` ``   |
+| `compiler.noMetadata`             | 제거됨: 메시지 파일에는 메타데이터가 없음 |
+| `dictionary.fill`                 | 규칙의 `fill`                             |
+| `syncJSON({ source, format })`    | `{ content, format }`                     |
+| `syncPO({ source })`              | `.po` 경로를 쓴 `{ content }`             |
+| `loadJSON`, `loadPO`              | `{ content, readOnly: true }`             |
+| 플러그인의 `location`             | `name`                                    |
 
 sync 플러그인은 v10에서도 경고와 함께 동작하며, v11에서 제거됩니다. [v10 릴리스 노트](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/releases/v10.md)를 참고하세요.
 

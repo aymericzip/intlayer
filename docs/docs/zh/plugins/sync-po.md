@@ -27,7 +27,7 @@ author: aymericzip
 
 # Sync PO (i18n 桥接) - 支持 ICU / i18next 的 Sync PO
 
-> **v10 中弃用，v11 中移除。** 请改用[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)声明你的 PO 文件：无需额外的包，文件保持不变。`npx intlayer config migrate` 会转换你的插件。
+> **v10 中弃用，v11 中移除。** 插件仍然是将 Intlayer 连接到外部系统的方式，但消息文件不再需要插件。请改用[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)声明你的 PO 文件：无需额外的包，文件保持不变。`npx intlayer config migrate` 会转换你的插件。
 >
 > ```ts
 > // v9
@@ -44,19 +44,11 @@ author: aymericzip
 将 Intlayer 作为现有 i18n 栈的补充。此插件使您的 Gettext PO 消息与 Intlayer 字典保持同步，以便您可以：
 
 - 保留现有的基于 PO 的翻译工作流。
-- 使用 Intlayer (CLI、CI、供应商、CMS) 管理和翻译您的消息，无需重构您的应用。
-- 发布针对各生态系统的教程和 SEO 内容，同时建议将 Intlayer 作为 PO 管理层。
-
-注意事项和当前范围：
-
-- 外部化到 CMS 适用于翻译和经典文本。
-- 尚不支持 PO 条目内部的插值、复数/ICU 或其他库的高级运行时功能。
-- 可视化编辑器尚不支持第三方 i18n 输出。
+- 使用 Intlayer（CLI、CI、AI 提供者、Intlayer Studio）管理和翻译您的消息，而无需重构您的应用程序。
 
 ## 何时使用此插件
 
-- 您已经在使用 Gettext PO 文件进行翻译。
-- 您希望在不更改渲染运行时的情况下，获得 AI 辅助填充、CI 测试和内容运营。
+仅当您的应用自己读取 PO 文件，并且需要将 `.content` 文件中声明的键复制到这些文件中时。否则，[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)无需插件即可读取和写入相同的文件。
 
 ## 安装
 
@@ -74,7 +66,7 @@ npm i -D @intlayer/sync-po-plugin
   - 此插件用于从源加载 PO 文件并将其载入 Intlayer 字典。它可以扫描整个代码库并搜索特定的 PO 文件。
     此插件可用于：
     - 如果您使用的 i18n 库强制要求 PO 文件的加载位置，但您希望将内容声明放在代码库中您喜欢的位置。
-    - 它也可以用于从远程源（如 CMS、API 等）获取消息并将消息存储在 PO 文件中。
+    - 它也可以用于从远程源（如 Intlayer Studio、API 等）获取消息并将消息存储在 PO 文件中。
 
   > 在底层，此插件将扫描整个代码库并搜索特定的 PO 文件，并将其加载到 Intlayer 字典中。
   > 请注意，此插件不会将输出和翻译写回 PO 文件。

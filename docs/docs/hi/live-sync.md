@@ -2,8 +2,8 @@
 createdAt: 2026-07-08
 updatedAt: 2026-12-20
 priority: 8
-title: लाइव सिंक | रनटाइम पर Studio सामग्री परिवर्तनों को प्रतिबिंबित करें
-description: बिना पुनर्निर्माण या पुनः तैनाती के, अपने ऐप को रनटाइम पर Intlayer Studio सामग्री परिवर्तनों को प्रतिबिंबित करने दें।
+title: Live Content | Rebuild के बिना production में ऐप का content अपडेट करें
+description: चल रहे ऐप का content, production में भी, Intlayer Studio या visual editor से बिना दोबारा बिल्ड या redeploy किए अपडेट करें।
 keywords:
   - लाइव सिंक
   - Live Content
@@ -22,6 +22,9 @@ slugs:
   - live-sync
 history:
   - version: 10.0.0
+    date: 2026-12-20
+    changes: "`liveSync` कॉन्फ़िगरेशन का नाम बदलकर `liveContent` किया गया"
+  - version: 10.0.0
     date: 2026-12-17
     changes: "Proxy मोड (`intlayer live 3000:4143`), `/_intlayer` के अंतर्गत live routes, वैकल्पिक `liveSyncURL` (केवल origin), हर import मोड में पेज बिना reload के अपडेट होते हैं, `.intlayer` में कुछ नहीं लिखा जाता"
   - version: 9.0.0
@@ -36,9 +39,9 @@ history:
 author: aymericzip
 ---
 
-# लाइव सिंक
+# Intlayer Live Content
 
-Live Content [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md) के बदलावों को चल रहे ऐप पर बिना rebuild या redeploy के लागू करता है। खुले पेज बिना reload के अपडेट होते हैं, और आपका सर्वर नया कंटेंट render करता है।
+Live Content चल रहे ऐप का content, production में भी, बिना rebuild या redeploy के अपडेट करता है: [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md) या visual editor में किए गए बदलाव उस तक पहुँचते हैं। खुले पेज बिना reload के अपडेट होते हैं, और आपका सर्वर नया content रेंडर करता है।
 
 आपका ऐप अपने build का कंटेंट रखता है। `intlayer live` उसके बगल में चलता है, Studio के बदलाव मेमोरी में रखता है और केवल वही dictionaries परोसता है जो build के बाद बदली हैं। यह `.intlayer` में कभी नहीं लिखता, इसलिए read-only containers में चलता है।
 

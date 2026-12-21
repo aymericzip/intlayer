@@ -67,10 +67,10 @@ Intlayer היא גם הפתרון עם **הפיתוח הפעיל ביותר** ב
 </Accordion>
 <Accordion header="הרחבה לעבודה עם אנשי צוות שאינם מפתחים">
 
-מעבר להיותה פתרון i18n בלבד, Intlayer מספקת **[עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) באחסון עצמי** ו-**[CMS מלא](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)** שיעזרו לכם לנהל את התוכן הרב-לשוני שלכם ב**זמן אמת**, מה שהופך את שיתוף הפעולה עם מתרגמים, כותבי תוכן וחברי צוות אחרים לחלק. ניתן לאחסן תוכן באופן מקומי ו/או מרחוק.
+מעבר להיותה פתרון i18n בלבד, Intlayer מספקת **[עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) באחסון עצמי** ו-**[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)** שיעזרו לכם לנהל את התוכן הרב-לשוני שלכם ב**זמן אמת**, מה שהופך את שיתוף הפעולה עם מתרגמים, כותבי תוכן וחברי צוות אחרים לחלק. ניתן לאחסן תוכן באופן מקומי ו/או מרחוק.
 
 - [עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
-- [CMS מלא](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>
@@ -85,7 +85,7 @@ Intlayer היא גם הפתרון עם **הפיתוח הפעיל ביותר** ב
 
 אתם שומרים על קריאות ה-`useTranslations`, `getTranslations`, `NextIntlClientProvider` וכדומה הקיימות שלכם, **והשינוי היחיד הוא נתיב הייבוא**. אין צורך בשכתוב חתימות קריאה, מבני props או מבנה רכיבים.
 
-עם הזמן תוכלו להגר קבצים בודדים באופן אופציונלי לפורמט ה-`.content.ts` העשיר יותר של Intlayer כדי לפתוח את העורך הויזואלי, ה-CMS ותיחום התוכן לכל רכיב, אך שלב זה הוא אופציונלי לחלוטין וניתן לביצוע הדרגתי.
+עם הזמן תוכלו להגר קבצים בודדים באופן אופציונלי לפורמט ה-`.content.ts` העשיר יותר של Intlayer כדי לפתוח את העורך הויזואלי, Intlayer Studio ותיחום התוכן לכל רכיב, אך שלב זה הוא אופציונלי לחלוטין וניתן לביצוע הדרגתי.
 
 ## תוכן עניינים
 
@@ -236,7 +236,7 @@ export default withIntlayer(nextConfig);
 
 ## הגירה מלאה
 
-השלבים הבאים הם אופציונליים וניתן לבצע אותם בהדרגה. הם פותחים את מלוא סט התכונות של Intlayer: עורך ויזואלי, CMS, קובצי תוכן עם טיפוסים, תרגום מבוסס AI ועוד.
+השלבים הבאים הם אופציונליים וניתן לבצע אותם בהדרגה. הם פותחים את מלוא סט התכונות של Intlayer: עורך ויזואלי, Intlayer Studio, קובצי תוכן עם טיפוסים, תרגום מבוסס AI ועוד.
 
 <Steps>
 <Step number={5} title="שינוי שמות ייבוא מפורש (אופציונלי)" isOptional={true}>

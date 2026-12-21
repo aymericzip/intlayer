@@ -179,7 +179,7 @@ Untuk mempelajari cara mengonfigurasi bahasa yang tersedia atau parameter lainny
 ### Editor dan Live Content
 
 - [Editor Commands](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/editor.md)
-- [Live Content Commands](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/live.md)
+- [Perintah Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/live.md)
 
 ### Audit & Diagnostik
 

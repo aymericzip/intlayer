@@ -179,7 +179,7 @@ Intlayer는 여러 설정 파일 형식을 허용합니다:
 ### 에디터 및 라이브 동기화 (Live Content)
 
 - [에디터 명령어](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/editor.md)
-- [라이브 동기화 명령어](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/live.md)
+- [Live Content 명령어](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/live.md)
 
 ### 감사 및 진단
 

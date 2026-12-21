@@ -104,8 +104,10 @@ bun x intlayer configuration push
 
 בשדרוג מ-v9, הריצו במקום זאת `npx intlayer@latest upgrade`: הפקודה משדרגת את החבילות ואז מריצה את המיגרציה הזו.
 
+- המיגרציה משנה את השם של `cms` ל-`studio` ושל `liveSync` ל-`liveContent`. אם שני המקטעים קיימים, היא משאירה אותם כפי שהם כדי שתמזגו אותם ידנית.
+- `build.codeDir`, `build.excludedPath` ו-`build.outputFormat` עוברים ל-`system`.
 - מפתחות `editor` עוברים ל-`auth`, `studio` ו-`liveContent`.
-- `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix` ו-`dictionary.fill` הופכים ל[כללי תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md). `content.codeDir`, `excludedPath`, `watch` ו-`formatCommand` עוברים ל-`build`.
+- `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix` ו-`dictionary.fill` הופכים ל[כללי תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md). `content.codeDir` ו-`excludedPath` עוברים ל-`system`, ו-`watch` ו-`formatCommand` עוברים ל-`build`.
 - התוספים `syncJSON`, `syncPO`, `loadJSON` ו-`loadPO` הופכים לכללי תוכן, ה-imports שלהם נמחקים, והחבילות שיש להסיר מוצגות ברשימה. `format: 'icu'` הופך ל-`next-intl`, `react-intl` או `lingui` כשרק אחת מהן מותקנת.
 - מה שלא ניתן להמיר, כמו `contentDir` שמחושב בזמן ריצה, נשאר במקומו ומדווח יחד עם הסיבה.
 

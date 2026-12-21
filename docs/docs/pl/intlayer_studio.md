@@ -449,7 +449,7 @@ export const pushDictionaries = dictionary.pushDictionaries;
 await pushDictionaries([{ key: "home", content: { title: "Home" } }]);
 ```
 
-## Synchronizacja na żywo
+## Live Content
 
 Synchronizacja na żywo pozwala Twojej aplikacji odzwierciedlać zmiany treści Studio w czasie rzeczywistym. Nie jest wymagane ponowne budowanie ani wdrażanie. Po włączeniu aktualizacje są przesyłane do serwera synchronizacji na żywo, który odświeża słowniki odczytywane przez Twoją aplikację.
 
@@ -565,9 +565,9 @@ Tak. Studio może działać na Twojej własnej infrastrukturze, co jest idealnym
 </Question>
 <Question title="Czy edytorzy treści potrzebują programisty do publikacji zmian?">
 
-Nie. Taki jest cel zdalnych słowników: edytor zmienia tekst w Studio, a witryna odzwierciedla zmianę, ponieważ [synchronizacja na żywo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/live.md) stosuje aktualizację w runtime zamiast czekać na build.
+Nie. Taki jest cel zdalnych słowników: edytor zmienia tekst w Studio, a witryna odzwierciedla zmianę, ponieważ [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/live.md) stosuje aktualizację w runtime zamiast czekać na build.
 
-- [synchronizacja na żywo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/live.md)
+- [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/cli/live.md)
 
 </Question>
 <Question title="Czy mogę zautomatyzować Studio zamiast korzystać z interfejsu?">

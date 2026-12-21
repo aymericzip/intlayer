@@ -1025,7 +1025,7 @@ Extension का उपयोग कैसे करें, इस पर अध
 Vite का i18n पर कोई विशेष दृष्टिकोण नहीं है, इसलिए विकल्प Solid पारिस्थितिकी तंत्र वाले ही हैं:
 
 - **`@solid-primitives/i18n`**: Solid के लिए बुनियादी प्रिमिटिव्स।
-- **`Intlayer`**: Solid की प्रतिक्रियाशीलता के साथ पूरी तरह से एकीकृत, बिल्ड समय संकलन, AI अनुवाद, विज़ुअल एडिटर और CMS।
+- **`Intlayer`**: Solid की प्रतिक्रियाशीलता के साथ पूरी तरह से एकीकृत, बिल्ड समय संकलन, AI अनुवाद, विज़ुअल एडिटर और Intlayer Studio।
 
 [Intlayer क्यों चुनें](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/interest_of_intlayer.md) देखें।
 

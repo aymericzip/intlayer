@@ -617,10 +617,10 @@ Plugins dictionary build में hook करते हैं। JSON या PO
 </Question>
 <Question title="अनुवाद जोड़ते समय क्या मुझे फिर से रीबिल्ड करने की आवश्यकता है?">
 
-डेवलपमेंट में नहीं: प्लगइन आपकी सामग्री फ़ाइलों की निगरानी करता है और सहेजने पर प्रभावित शब्दकोशों को फिर से बनाता है। प्रोडक्शन में शब्दकोश बिल्ड का हिस्सा होते हैं, जब तक कि सामग्री रिमोट न हो, उस स्थिति में [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md) और [लाइव सिंक](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/live.md) बिना डिप्लॉयमेंट के बदलाव लागू करते हैं।
+डेवलपमेंट में नहीं: प्लगइन आपकी सामग्री फ़ाइलों की निगरानी करता है और सहेजने पर प्रभावित शब्दकोशों को फिर से बनाता है। प्रोडक्शन में शब्दकोश बिल्ड का हिस्सा होते हैं, जब तक कि सामग्री रिमोट न हो, उस स्थिति में [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md) और [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/live.md) बिना डिप्लॉयमेंट के बदलाव लागू करते हैं।
 
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md)
-- [लाइव सिंक](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/live.md)
+- [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/live.md)
 
 </Question>
 

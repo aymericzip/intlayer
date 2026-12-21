@@ -81,10 +81,10 @@ Inhalte direkt neben den Komponenten abzulegen **verringert den nötigen Kontext
 </Accordion>
 <Accordion header="Skalierung mit Nicht-Entwicklern">
 
-Intlayer bietet einen **selbst gehosteten [visuellen Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_visual_editor.md)** und ein **[vollständiges CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md)**, um mehrsprachige Inhalte in **Echtzeit** mit Übersetzern und Textern zu verwalten. Inhalte können lokal und/oder remote gespeichert werden.
+Intlayer bietet einen **selbst gehosteten [visuellen Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_visual_editor.md)** und **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md)**, um mehrsprachige Inhalte in **Echtzeit** mit Übersetzern und Textern zu verwalten. Inhalte können lokal und/oder remote gespeichert werden.
 
 - [Visueller Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_visual_editor.md)
-- [Vollständiges CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>

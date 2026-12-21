@@ -81,10 +81,10 @@ Intlayer משתלב בהגדרה הזו בשתי חבילות: `next-intlayer` �
 </Accordion>
 <Accordion header="התרחבות עם מי שאינם מפתחים">
 
-Intlayer מספק **[עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) לאירוח עצמי** ו-**[CMS מלא](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)** לניהול תוכן רב-לשוני ב**זמן אמת** עם מתרגמים וקופירייטרים. אפשר לאחסן את התוכן מקומית ו/או מרחוק.
+Intlayer מספק **[עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) לאירוח עצמי** ו-**[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)** לניהול תוכן רב-לשוני ב**זמן אמת** עם מתרגמים וקופירייטרים. אפשר לאחסן את התוכן מקומית ו/או מרחוק.
 
 - [עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
-- [CMS מלא](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>

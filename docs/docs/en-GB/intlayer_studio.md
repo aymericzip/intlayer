@@ -449,7 +449,7 @@ export const pushDictionaries = dictionary.pushDictionaries;
 await pushDictionaries([{ key: "home", content: { title: "Home" } }]);
 ```
 
-## Live sync
+## Live Content
 
 Live Content allows your app to reflect Studio content changes at runtime. No rebuild or redeploy is required. When enabled, updates are streamed to a Live Content server that refreshes the dictionaries your application reads.
 
@@ -565,9 +565,9 @@ Yes. Studio can run on your own infrastructure, which is the usual answer when c
 </Question>
 <Question title="Do content editors need a developer to publish a change?">
 
-No. That is the point of remote dictionaries: an editor changes the text in Studio and the site reflects it, with [live sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/cli/live.md) applying the update at runtime instead of waiting for a build.
+No. That is the point of remote dictionaries: an editor changes the text in Studio and the site reflects it, with [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/cli/live.md) applying the update at runtime instead of waiting for a build.
 
-- [live sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/cli/live.md)
+- [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/cli/live.md)
 
 </Question>
 <Question title="Can I automate Studio instead of using the interface?">

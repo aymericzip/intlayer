@@ -118,10 +118,10 @@ Intlayer מותאם במלואו עבור TanStack Start, ומספק **ניתו�
 </Accordion>
 <Accordion header="הרחבת היקף העבודה עם גורמים שאינם מפתחים">
 
-מעבר להיותו פתרון i18n בלבד, Intlayer מספק **[עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) באירוח עצמי** ו-**[CMS מלא](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)** שיעזרו לך לנהל את התוכן הרב-לשוני שלך ב**זמן אמת**, מה שהופך את שיתוף הפעולה עם מתרגמים, קופירייטרים ושאר חברי הצוות לחלק לחלוטין. ניתן לאחסן תוכן מקומית ו/או מרחוק.
+מעבר להיותו פתרון i18n בלבד, Intlayer מספק **[עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) באירוח עצמי** ו-**[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)** שיעזרו לך לנהל את התוכן הרב-לשוני שלך ב**זמן אמת**, מה שהופך את שיתוף הפעולה עם מתרגמים, קופירייטרים ושאר חברי הצוות לחלק לחלוטין. ניתן לאחסן תוכן מקומית ו/או מרחוק.
 
 - [עורך ויזואלי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
-- [CMS מלא](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>
@@ -1297,7 +1297,7 @@ TanStack Start אינה מגיעה עם שכבת i18n משלה, ולכן הבח�
 - **`i18next` / `react-i18next`** ו-**`react-intl`**: קטלוגי הודעות בלתי תלויים במסגרת, המחוברים ידנית לנתב.
 - **`Lingui`**: הודעות ICU עם שלב הידור.
 - **`Paraglide`**: הודעות מהודרות, המתמקדות בשכבת ההודעות בלבד.
-- **`Intlayer`**: הפתרון המתקדם ביותר. תוכן מוצהר בכל מקום בבסיס הקוד שלך ([לצד כל רכיב או באופן מרוכז](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/per-component_vs_centralized_i18n.md)) ומהודר בזמן בנייה, עם מפתחות בעלי טיפוסיות, ניתוב מודע-שפה, יצירת מפת אתר, תרגום באמצעות AI, עורך ויזואלי ו-CMS.
+- **`Intlayer`**: הפתרון המתקדם ביותר. תוכן מוצהר בכל מקום בבסיס הקוד שלך ([לצד כל רכיב או באופן מרוכז](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/per-component_vs_centralized_i18n.md)) ומהודר בזמן בנייה, עם מפתחות בעלי טיפוסיות, ניתוב מודע-שפה, יצירת מפת אתר, תרגום באמצעות AI, עורך ויזואלי ו-Intlayer Studio.
 
 ההבדל החשוב ב-TanStack Start הוא הניתוב ורינדור השרת. Intlayer משתלב עם הנתב המבוסס על קבצים, פונקציית ה-`head` ושלב הרינדור המוקדם, במקום להשאיר אותך להרכיב ספק (provider), גלאי שפה ומפת אתר באופן ידני. ראה [למה Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/interest_of_intlayer.md) ואת [מבחן הביצועים של TanStack Start i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/tanstack.md).
 

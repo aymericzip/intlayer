@@ -711,7 +711,7 @@ Sirva suas páginas sob um prefixo de locale (`/fr/cart`) e leia a locale do cam
 </Question>
 <Question title="Devo escapar valores traduzidos?">
 
-Sim, para qualquer coisa que você interpole em uma string de template, exatamente como para qualquer outro valor dinâmico. Conteúdo vindo do CMS ou de um tradutor não é markup que você controla. O passo 5 mostra um escapador minimal.
+Sim, para qualquer coisa que você interpole em uma string de template, exatamente como para qualquer outro valor dinâmico. Conteúdo vindo do Intlayer Studio ou de um tradutor não é markup que você controla. O passo 5 mostra um escapador minimal.
 
 </Question>
 <Question title="O mesmo conteúdo pode servir minhas respostas de API também?">

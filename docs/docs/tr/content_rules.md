@@ -295,19 +295,20 @@ npx intlayer@latest upgrade
 
 Paketleriniz zaten v10'daysa `npx intlayer config migrate` yalnızca yapılandırmayı taşır. `content` içermeyen bir yapılandırmanın kurala ihtiyacı yoktur: varsayılan olarak tüm `.content.*` dosyaları okunur.
 
-| v9                                                          | v10                                          |
-| ----------------------------------------------------------- | -------------------------------------------- |
-| `content.contentDir`                                        | `code` içermeyen, glob içeren kural          |
-| `content.fileExtensions`                                    | kaldırıldı: tüm uzantılar okunur             |
-| `content.codeDir`, `excludedPath`, `watch`, `formatCommand` | `build.codeDir`, `build.excludedPath`…       |
-| `compiler.output`                                           | `{ code: '**/*', content }`                  |
-| `compiler.dictionaryKeyPrefix`                              | `` key: ({ key }) => `prefix-${key}` ``      |
-| `compiler.noMetadata`                                       | kaldırıldı: mesaj dosyaları metadata taşımaz |
-| `dictionary.fill`                                           | kuralın `fill` alanı                         |
-| `syncJSON({ source, format })`                              | `{ content, format }`                        |
-| `syncPO({ source })`                                        | `.po` yolu ile `{ content }`                 |
-| `loadJSON`, `loadPO`                                        | `{ content, readOnly: true }`                |
-| eklentinin `location` alanı                                 | `name`                                       |
+| v9                                | v10                                          |
+| --------------------------------- | -------------------------------------------- |
+| `content.contentDir`              | `code` içermeyen, glob içeren kural          |
+| `content.fileExtensions`          | kaldırıldı: tüm uzantılar okunur             |
+| `content.codeDir`, `excludedPath` | `system.codeDir`, `system.excludedPath`      |
+| `content.watch`, `formatCommand`  | `build.watch`, `build.formatCommand`         |
+| `compiler.output`                 | `{ code: '**/*', content }`                  |
+| `compiler.dictionaryKeyPrefix`    | `` key: ({ key }) => `prefix-${key}` ``      |
+| `compiler.noMetadata`             | kaldırıldı: mesaj dosyaları metadata taşımaz |
+| `dictionary.fill`                 | kuralın `fill` alanı                         |
+| `syncJSON({ source, format })`    | `{ content, format }`                        |
+| `syncPO({ source })`              | `.po` yolu ile `{ content }`                 |
+| `loadJSON`, `loadPO`              | `{ content, readOnly: true }`                |
+| eklentinin `location` alanı       | `name`                                       |
 
 Sync eklentileri v10'da bir uyarıyla hâlâ çalışır ve v11'de silinecek. [v10 sürüm notlarına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/releases/v10.md) bakın.
 

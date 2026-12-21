@@ -114,10 +114,10 @@ La conexión de archivos JSON masivos a componentes puede provocar problemas de 
 </Accordion>
 <Accordion header="Escalando sin ningún desarrollador">
 
-Más que una simple solución i18n, Intlayer proporciona un **[editor visual] autohospedado(https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_visual_editor.md)** y un **[CMS completo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md)** para ayudarle a administrar su contenido multilingüe en **tiempo real**, lo que facilita la colaboración con traductores, redactores y otros miembros del equipo. El contenido se puede almacenar de forma local y/o remota.
+Más que una simple solución i18n, Intlayer proporciona un **[editor visual] autohospedado(https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_visual_editor.md)** e **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md)** para ayudarle a administrar su contenido multilingüe en **tiempo real**, lo que facilita la colaboración con traductores, redactores y otros miembros del equipo. El contenido se puede almacenar de forma local y/o remota.
 
 - [Editor visual de Intlayer: edita el contenido en contexto](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_visual_editor.md)
-- [CMS completo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>
@@ -761,7 +761,7 @@ Astro incluye una opción `i18n` a nivel de enrutamiento que gestiona los prefij
 
 - **La `i18n` integrada de Astro** más diccionarios JSON o TypeScript escritos a mano: sin dependencias, pero sin tipado, sin reglas de plural y sin herramientas.
 - **`i18next`** o **`vue-i18n` / `svelte-i18n`** dentro de las islas: una biblioteca completa por cada framework de isla, cada una con su propio catálogo.
-- **`Intlayer`**: una única capa de contenido compartida por las páginas de Astro y todos los frameworks de isla, compilada en tiempo de compilación, totalmente tipada, con traducción con IA, un editor visual y un CMS.
+- **`Intlayer`**: una única capa de contenido compartida por las páginas de Astro y todos los frameworks de isla, compilada en tiempo de compilación, totalmente tipada, con traducción con IA, un editor visual e Intlayer Studio.
 
 La ventaja específica de Astro es que el mismo diccionario sirve a una página `.astro` y a una isla de React, Vue, Svelte, Solid, Preact o Lit, en lugar de una biblioteca de i18n por cada runtime de isla. Consulta [por qué Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/interest_of_intlayer.md).
 

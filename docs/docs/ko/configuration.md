@@ -17,13 +17,13 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-20
-    changes: "`build.excludedPath`가 기본적으로 `out` 및 기타 build 출력을 제외하고, 이름을 `.gitignore`처럼 해석하며, 추출에도 적용됨"
+    changes: "`codeDir`, `excludedPath`, `outputFormat`을 `system`으로 이동하고 `liveSync`를 `liveContent`로 이름 변경. `excludedPath`는 기본적으로 `out`과 다른 빌드 출력을 제외하고, `.gitignore`처럼 이름을 해석하며 추출에도 적용됩니다. `flags`, `experiments`, `database` 문서화"
   - version: 10.0.0
     date: 2026-12-19
-    changes: "`content.contentDir`, `content.fileExtensions`, `compiler.output`, `compiler.noMetadata`, `compiler.dictionaryKeyPrefix`, `dictionary.fill`, sync 플러그인을 콘텐츠 규칙으로 대체. `codeDir`, `excludedPath`, `watch`, `formatCommand`는 `build`로 이동"
+    changes: "`content.contentDir`, `content.fileExtensions`, `compiler.output`, `compiler.noMetadata`, `compiler.dictionaryKeyPrefix`, `dictionary.fill` 및 sync 플러그인을 콘텐츠 규칙으로 교체. `codeDir`와 `excludedPath`는 `system`으로, `watch`와 `formatCommand`는 `build`로 이동"
   - version: 10.0.0
     date: 2026-12-19
-    changes: "`editor`가 `auth`, `editor`, `studio`, `liveSync`로 나뉩니다: 인증 정보와 `applicationURL`은 `auth`로, `cmsURL`과 `backendURL`은 `studio`로, `liveSync*` 필드는 `liveSync`로 이동하며, `editorURL`은 `editor.url`이 됩니다. 설정 파일을 업데이트하려면 `npx intlayer config migrate`를 실행하세요"
+    changes: "`editor`가 `auth`, `editor`, `studio`, `liveContent`로 나뉩니다: 인증 정보와 `applicationURL`은 `auth`로, `cmsURL`과 `backendURL`은 `studio`로, `liveSync*` 필드는 `liveContent`로 이동하며, `editorURL`은 `editor.url`이 됩니다. 설정 파일을 업데이트하려면 `npx intlayer config migrate`를 실행하세요"
   - version: 10.0.0
     date: 2026-12-17
     changes: "`liveSyncURL`은 선택 사항이며 origin만 받습니다. live 라우트는 `/_intlayer` 아래에 있으며, 설정하지 않으면 페이지의 origin에 있습니다. `liveSyncPort`의 기본값은 `liveSyncURL`의 포트입니다"
@@ -218,10 +218,21 @@ const config: IntlayerConfig = {
      * 딕셔너리 임포트 방법을 제어합니다.
      * - "static": 빌드 시 정적으로 임포트됩니다.
      * - "dynamic": Suspense를 사용하여 동적으로 임포트됩니다.
-     * - "fetch": Live Content API를 통해 동적으로 가져옵니다.
+     * - "fetch": 런타임에 Live Content에서 가져옵니다.
      * 기본값: "static"
      */
     importMode: "static",
+
+    /**
+     * 딕셔너리의 기본 메시지 형식.
+     * - "intlayer": 네이티브 Intlayer 형식.
+     * - "icu": ICU 메시지 형식 (next-intl, react-intl…).
+     * - "i18next": i18next 보간 형식.
+     * - "vue-i18n": vue-i18n 형식.
+     * - "po": GNU gettext 형식.
+     * 기본값: "intlayer"
+     */
+    format: "intlayer",
 
     /**
      * 딕셔너리 파일의 물리적 위치.
@@ -326,6 +337,12 @@ const config: IntlayerConfig = {
    */
   auth: {
     /**
+     * 프로젝트의 액세스 키 (Intlayer Studio에서 발급).
+     */
+    clientId: process.env.INTLAYER_CLIENT_ID,
+    clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+
+    /**
      * 오리진 검증을 위한 애플리케이션 URL.
      * 기본값: ""
      */
@@ -360,6 +377,12 @@ const config: IntlayerConfig = {
    */
   studio: {
     /**
+     * 빌드 시 Intlayer Studio의 딕셔너리를 불러옵니다.
+     * 기본값: true
+     */
+    enabled: true,
+
+    /**
      * Intlayer Studio URL.
      * 기본값: "https://studio.intlayer.org"
      */
@@ -370,14 +393,23 @@ const config: IntlayerConfig = {
      * 기본값: "https://back.intlayer.org"
      */
     backendURL: "https://back.intlayer.org",
+
+    /**
+     * 딕셔너리가 로컬과 Studio에 모두 있을 때 우선하는 쪽.
+     * 기본값: "local_first"
+     */
+    dictionaryPriorityStrategy: "local_first",
   },
 
   /**
-   * Live Content 구성.
+   * Live Content 설정.
+   *
+   * 프로덕션 애플리케이션의 콘텐츠를
+   * 재빌드나 재배포 없이 업데이트합니다.
    */
   liveContent: {
     /**
-     * 실시간 콘텐츠 동기화 활성화 여부.
+     * 런타임 콘텐츠 업데이트를 활성화할지 여부.
      * 기본값: false
      */
     enabled: true,
@@ -463,18 +495,6 @@ const config: IntlayerConfig = {
     mode: "auto",
 
     /**
-     * 소스 코드가 위치한 디렉토리.
-     * 빌드 최적화 및 코드 변환에 사용됩니다.
-     * 기본값: ["."]
-     */
-    codeDir: ["src"],
-
-    /**
-     * 콘텐츠 검색과 코드 스캔에서 제외할 패턴.
-     */
-    excludedPath: ["**/node_modules/**"],
-
-    /**
      * 개발 중 변경 사항을 감시하고 딕셔너리를 재생성할지 여부.
      * 기본값: 개발 모드에서 true
      */
@@ -531,12 +551,6 @@ const config: IntlayerConfig = {
     dictionariesPreload: true,
 
     /**
-     * 생성된 딕셔너리 파일의 출력 형식.
-     * 기본값: ['cjs', 'esm']
-     */
-    outputFormat: ["cjs", "esm"],
-
-    /**
      * 빌드 중에 TypeScript 타입 체크를 수행할지 여부.
      * 기본값: false
      */
@@ -567,6 +581,26 @@ const config: IntlayerConfig = {
    * 시스템 구성 (고급 용도)
    */
   system: {
+    /**
+     * 최적화하고 콘텐츠를 추출할 코드의 디렉터리.
+     * 디자인 시스템처럼 프로젝트 밖에 있는 코드 폴더를 추가합니다.
+     * 기본값: ["."]
+     */
+    codeDir: ["src", "../../packages/design-system/src"],
+
+    /**
+     * 콘텐츠 검색과 추출에서 제외할 패턴.
+     * 설정하면 기본 목록을 대체합니다.
+     * 기본값: ["**/node_modules/**", "**/dist/**", "**/.next/**", …]
+     */
+    excludedPath: ["**/node_modules/**", "**/dist/**", "**/*.stories.*"],
+
+    /**
+     * 생성되는 딕셔너리 엔트리 포인트의 형식.
+     * 기본값: ["esm", "cjs"]
+     */
+    outputFormat: ["esm", "cjs"],
+
     /**
      * 로컬라이즈된 딕셔너리가 저장되는 디렉토리.
      */
@@ -626,35 +660,52 @@ const config: IntlayerConfig = {
   },
 
   /**
-   * 딕셔너리 콘텐츠 검증을 위한 사용자 정의 스키마.
+   * 이름별 Zod 스키마.
+   * - 딕셔너리의 콘텐츠를 검증합니다 (`schema` 필드).
+   * - Intlayer Database의 테이블을 정의합니다 (`database` 참고).
    */
   schemas: {
     "my-schema": z.object({
       title: z.string(),
     }),
+    product: z.object({
+      name: z.string(),
+      price: z.number(),
+    }),
   },
 
   /**
-   * 사전 구성.
+   * Intlayer Database: 테이블이 되는 스키마와 그 옵션.
    */
-  dictionary: {
-    /**
-     * 사전 가져오기 방법을 제어합니다。
-     * - "static": 빌드 시 정적으로 가져옵니다。
-     * - "dynamic": Suspense를 사용하여 동적으로 가져옵니다。
-     * - "fetch": 라이브 동기화 API를 통해 동적으로 가져옵니다.
-     */
-    importMode: "static",
+  database: {
+    tables: {
+      product: { indexes: [["price"]], autoFill: true, publicRead: true },
+    },
+  },
 
-    /**
-     * 프로젝트의 모든 사전에 대한 기본 메시지 형식입니다。
-     * - 'intlayer': 기본 intlayer 형식(기본값)。
-     * - 'icu': ICU 메시지 형식。
-     * - 'i18next': i18next 형식。
-     * - 'vue-i18n': Vue I18n 형식。
-     * - 'po': GNU Gettext PO 형식。
-     */
-    format: "icu",
+  /**
+   * 키별 feature flag. `useFlag` 또는 `getFlag`로 읽습니다.
+   */
+  flags: {
+    "new-checkout": { type: "boolean", default: false },
+    "cta-copy": { type: "string", values: ["default", "urgent"] },
+  },
+
+  /**
+   * 플래그에 대한 실험: 누가 어떤 값을 받는지,
+   * 그리고 플래그를 따르는 딕셔너리와 테이블.
+   */
+  experiments: {
+    "cta-copy": {
+      flag: "cta-copy",
+      dictionaries: ["cta"],
+      rules: [
+        {
+          kind: "experiment",
+          arms: [{ value: "default" }, { value: "urgent" }],
+        },
+      ],
+    },
   },
 };
 
@@ -678,7 +729,7 @@ export default config;
 
 ### 인증 구성 (Auth)
 
-프로젝트를 Intlayer 플랫폼(Studio, Live Content, Intlayer Database, analytics)에 연결하는 인증 정보와 애플리케이션 URL을 정의합니다.
+프로젝트를 Intlayer 플랫폼(Studio, Live Content, Intlayer Database, feature flag, analytics)에 연결하는 자격 증명과 애플리케이션의 URL을 정의합니다.
 
 | 필드             | 설명                                                                                                                                                             | 타입                              | 기본값      | 예시                                                                                            | 참고                                                                                                                     |
 | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | ----------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
@@ -709,13 +760,13 @@ Intlayer Studio가 실행되는 위치와 그 사전이 로컬 사전과 병합�
 
 ### Live Content 구성 (Live Content)
 
-Studio 변경 사항을 rebuild 없이 실행 중인 애플리케이션에 전달하는 Live Content를 정의합니다. [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/live-sync.md)를 참고하세요.
+Live Content는 실행 중인 애플리케이션의 콘텐츠를 프로덕션에서도 재빌드나 재배포 없이 업데이트합니다. Intlayer Studio나 비주얼 에디터에서 한 편집이 열려 있는 페이지에 반영됩니다. [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/live-sync.md)를 참고하세요.
 
-| 필드      | 설명                                                                                                                 | 타입      | 기본값                        | 예시                      | 참고                                                                                                                                                                                                                    |
-| --------- | -------------------------------------------------------------------------------------------------------------------- | --------- | ----------------------------- | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `enabled` | Studio <br/> 비주얼 에디터 <br/> 백엔드 서버에서 변경 사항이 감지될 때 앱 서버가 콘텐츠를 핫 리로드해야 하는지 여부. | `boolean` | `false`                       | `true`                    | • 딕셔너리가 추가/업데이트되면 앱이 페이지 콘텐츠를 업데이트합니다.<br/>• Live Content는 콘텐츠를 다른 서버에 의존하므로 성능에 약간의 영향을 줄 수 있습니다.<br/>• 두 서버를 동일한 머신에 호스팅하는 것이 권장됩니다. |
-| `port`    | 포트 없이 시작할 때(프록시 없음) `intlayer live`가 수신하는 포트.                                                    | `number`  | `url`의 포트, 없으면 `4000`   | `4000`                    |                                                                                                                                                                                                                         |
-| `url`     | `intlayer live`의 origin(경로 없음). live 라우트는 항상 `/_intlayer` 아래에 있습니다.                                | `string`  | `undefined` (페이지의 origin) | `'http://localhost:4000'` | • 프록시 모드(`intlayer live 3000:4143`)에서는 설정하지 마세요.<br/>• `intlayer live`가 자체 포트에서 실행될 때와 React Native에서는 설정하세요.                                                                        |
+| 필드      | 설명                                                                                     | 타입      | 기본값                        | 예시                      | 참고                                                                                                                                                      |
+| --------- | ---------------------------------------------------------------------------------------- | --------- | ----------------------------- | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled` | Studio, 비주얼 에디터 또는 백엔드에서 콘텐츠가 바뀌면 열려 있는 페이지를 업데이트합니다. | `boolean` | `false`                       | `true`                    | • Live Content 없이 빌드하면 해당 코드가 번들에서 제외됩니다.<br/>• 페이지는 `intlayer live`에서 콘텐츠를 읽습니다. 애플리케이션 가까이에서 호스팅하세요. |
+| `port`    | 포트 없이 시작할 때(프록시 없음) `intlayer live`가 수신하는 포트.                        | `number`  | `url`의 포트, 없으면 `4000`   | `4000`                    |                                                                                                                                                           |
+| `url`     | `intlayer live`의 origin(경로 없음). live 라우트는 항상 `/_intlayer` 아래에 있습니다.    | `string`  | `undefined` (페이지의 origin) | `'http://localhost:4000'` | • 프록시 모드(`intlayer live 3000:4143`)에서는 설정하지 마세요.<br/>• `intlayer live`가 자체 포트에서 실행될 때와 React Native에서는 설정하세요.          |
 
 ### 애널리틱스 구성 (Analytics)
 
@@ -947,18 +998,26 @@ content: [
 
 ### 시스템 구성
 
-Intlayer의 내부 경로 및 출력 결과와 관련된 설정입니다. 이러한 설정은 일반적으로 내부용이며 사용자가 수정할 필요가 없습니다.
+Intlayer가 읽고 쓰는 경로. 코드 일부가 프로젝트 밖에 있으면 `codeDir`를, 폴더를 제외하려면 `excludedPath`를 설정하세요. 나머지 필드는 내부용이며 거의 바꾸지 않습니다.
 
-| Field                     | Description                                                          | Type     | Default                           | Example              | Note                                                  |
-| ------------------------- | -------------------------------------------------------------------- | -------- | --------------------------------- | -------------------- | ----------------------------------------------------- |
-| `baseDir`                 | 프로젝트의 기본 디렉토리입니다.                                      | `string` | `process.cwd()`                   | `'/path/to/project'` | 모든 Intlayer 관련 디렉토리를 해석하는 데 사용됩니다. |
-| `dictionariesDir`         | 로컬라이제이션 딕셔너리를 저장할 디렉토리 경로입니다.                | `string` | `'.intlayer/dictionary'`          |                      |                                                       |
-| `moduleAugmentationDir`   | 모듈 확대용 디렉토리이며, IDE 제안 및 타입 검사 기능을 향상시킵니다. | `string` | `'.intlayer/types'`               | `'intlayer-types'`   | `tsconfig.json`에 포함되어 있는지 확인하세요.         |
-| `unmergedDictionariesDir` | 병합되지 않은 딕셔너리를 저장할 디렉토리입니다.                      | `string` | `'.intlayer/unmerged_dictionary'` |                      |                                                       |
-| `typesDir`                | 딕셔너리 타입을 저장할 디렉토리입니다.                               | `string` | `'.intlayer/types'`               |                      |                                                       |
-| `mainDir`                 | 주요 애플리케이션 파일이 저장된 디렉토리입니다.                      | `string` | `'.intlayer/main'`                |                      |                                                       |
-| `configDir`               | 구성 파일이 저장된 디렉토리입니다.                                   | `string` | `'.intlayer/config'`              |                      |                                                       |
-| `cacheDir`                | 캐시 파일이 저장된 디렉토리입니다.                                   | `string` | `'.intlayer/cache'`               |                      |                                                       |
+| Field                     | Description                                                          | Type                     | Default                                                                                                                                                                                                                      | Example                                    | Note                                                                                                                                                                                                                                                                                                                                                                                                    |
+| ------------------------- | -------------------------------------------------------------------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `baseDir`                 | 프로젝트의 기본 디렉토리입니다.                                      | `string`                 | `process.cwd()`                                                                                                                                                                                                              | `'/path/to/project'`                       | 모든 Intlayer 관련 디렉토리를 해석하는 데 사용됩니다.                                                                                                                                                                                                                                                                                                                                                   |
+| `dictionariesDir`         | 로컬라이제이션 딕셔너리를 저장할 디렉토리 경로입니다.                | `string`                 | `'.intlayer/dictionary'`                                                                                                                                                                                                     |                                            |                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `moduleAugmentationDir`   | 모듈 확대용 디렉토리이며, IDE 제안 및 타입 검사 기능을 향상시킵니다. | `string`                 | `'.intlayer/types'`                                                                                                                                                                                                          | `'intlayer-types'`                         | `tsconfig.json`에 포함되어 있는지 확인하세요.                                                                                                                                                                                                                                                                                                                                                           |
+| `unmergedDictionariesDir` | 병합되지 않은 딕셔너리를 저장할 디렉토리입니다.                      | `string`                 | `'.intlayer/unmerged_dictionary'`                                                                                                                                                                                            |                                            |                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `typesDir`                | 딕셔너리 타입을 저장할 디렉토리입니다.                               | `string`                 | `'.intlayer/types'`                                                                                                                                                                                                          |                                            |                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `mainDir`                 | 주요 애플리케이션 파일이 저장된 디렉토리입니다.                      | `string`                 | `'.intlayer/main'`                                                                                                                                                                                                           |                                            |                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `configDir`               | 구성 파일이 저장된 디렉토리입니다.                                   | `string`                 | `'.intlayer/config'`                                                                                                                                                                                                         |                                            |                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `cacheDir`                | 캐시 파일이 저장된 디렉토리입니다.                                   | `string`                 | `'.intlayer/cache'`                                                                                                                                                                                                          |                                            |                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `remoteDictionariesDir`   | Studio에서 불러온 딕셔너리가 저장되는 디렉터리.                      | `string`                 | `'.intlayer/remote_dictionary'`                                                                                                                                                                                              |                                            |                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `dynamicDictionariesDir`  | `importMode: 'dynamic'`의 로케일별 딕셔너리 디렉터리.                | `string`                 | `'.intlayer/dynamic_dictionary'`                                                                                                                                                                                             |                                            |                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `fetchDictionariesDir`    | `importMode: 'fetch'`의 딕셔너리 디렉터리.                           | `string`                 | `'.intlayer/fetch_dictionary'`                                                                                                                                                                                               |                                            |                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `tempDir`                 | 임시 파일 디렉터리.                                                  | `string`                 | `'.intlayer/tmp'`                                                                                                                                                                                                            |                                            |                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `flagsDir`                | 현재 feature flag 값(`flags.json`)의 디렉터리.                       | `string`                 | `'.intlayer/flag'`                                                                                                                                                                                                           |                                            | 클린 빌드에서도 유지됩니다. `flags.json`은 편집할 수 있습니다.                                                                                                                                                                                                                                                                                                                                          |
+| `codeDir`                 | 최적화하고 콘텐츠를 추출할 코드의 디렉터리.                          | `string[]`               | `['.']`                                                                                                                                                                                                                      | `['src', '../../ui-library']`              | • 디자인 시스템처럼 프로젝트 밖에 있는 코드 폴더를 추가합니다.<br/>• 어떤 컴포넌트를 어디서 추출할지는 콘텐츠 규칙의 `code`로 설정합니다.                                                                                                                                                                                                                                                               |
+| `excludedPath`            | 콘텐츠 검색과 코드 스캔에서 제외할 glob 패턴.                        | `string[]`               | `['**/node_modules/**', '**/dist/**', '**/build/**', '**/out/**', '**/.intlayer/**', '**/.next/**', '**/.nuxt/**', '**/.output/**', '**/.svelte-kit/**', '**/.angular/**', '**/.astro/**', …, '**/*.test.*', '**/*.spec.*']` | `['**/node_modules/**', '**/*.stories.*']` | • 일치하는 파일은 콘텐츠로 읽지 않으며, 컴파일러, `intlayer extract`, VS Code 확장도 그 파일에서 콘텐츠를 추출하지 않습니다.<br/>• `.gitignore`처럼 이름(`generated`)이나 `**/generated/**`는 모든 깊이에 적용되고, 경로(`src/legacy/**`)는 프로젝트 루트 기준으로 적용됩니다.<br/>• 콘텐츠 규칙이나 `codeDir`이 지정한 폴더는 제외된 폴더 안에 있어도 읽습니다.<br/>• 설정하면 기본 목록을 대체합니다. |
+| `outputFormat`            | 생성되는 딕셔너리 엔트리 포인트의 형식.                              | `('esm' &#124; 'cjs')[]` | `['esm', 'cjs']`                                                                                                                                                                                                             | `['esm']`                                  | 더 적은 파일을 쓰려면 번들러가 읽는 형식만 남기세요.                                                                                                                                                                                                                                                                                                                                                    |
 
 ### 딕셔너리 구성 (Dictionary)
 
@@ -973,20 +1032,17 @@ content declaration 파일 및 configuration 값이 어떻게 적용되는지에
 
 - [Content File Documentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/content_file.md)
 
-| 필드                        | 설명                                                                                                                                                   | 타입                                                                                                     | 기본값       | 예시                     | 참고                                                                                                                                                                                                                                                                                                                                                                              |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- | ------------ | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `description`               | 에디터 및 Studio가 딕셔너리의 목적을 이해하는 데 도움이 됩니다. AI 번역 생성을 위한 컨텍스트로도 사용됩니다.                                           | `string`                                                                                                 | `undefined`  | `'User profile section'` |                                                                                                                                                                                                                                                                                                                                                                                   |
-| `locale`                    | 딕셔너리를 특정 로케일 전용 형식으로 전환합니다. 선언된 모든 필드가 번역 노드가 됩니다. 누락된 경우 딕셔너리는 다국어 번역을 포함할 것으로 간주됩니다. | `LocalesValues`                                                                                          | `undefined`  | `'en'`                   | 여러 번역이 포함된 형식이 아닌 특정 언어 전용 딕셔너리인 경우 사용하세요.                                                                                                                                                                                                                                                                                                         |
-| `contentAutoTransformation` | 콘텐츠 문자열을 타입화된 노드(Markdown, HTML 또는 삽입(insertion))로 자동 변환할지 여부.                                                               | `boolean` &#124; <br/> `{ markdown?: boolean; html?: boolean; insertion?: boolean }`                     | `false`      | `true`                   | • Markdown : `### Title` → `md('### Title')` .<br/>• HTML : `<div>Title</div>` → `html('<div>Title</div>')` .<br/>• Insertion : `Hello {{name}}` → `insert('Hello {{name}}')` .                                                                                                                                                                                                   |
-| `location`                  | 딕셔너리 파일이 저장되는 위치와 Studio와의 동기화 방식을 지정합니다.                                                                                   | `'local'` &#124; <br/> `'remote'` &#124; <br/> `'hybrid'` &#124; <br/> `'plugin'` &#124; <br/> `string`  | `'hybrid'`   | `'local'`                | • `'local'`: 로컬 관리만 해당.<br/>• `'remote'`: 원격 관리(Studio)만 해당.<br/>• `'hybrid'`: 로컬 및 원격 관리 모두 해당.<br/>• `'plugin'` 또는 사용자 정의 문자열: 플러그인이나 사용자 정의 소스를 통해 관리.                                                                                                                                                                    |
-| `importMode`                | 딕셔너리 임포트 방법을 제어합니다.                                                                                                                     | `'static'` &#124; <br/> `'dynamic'` &#124; <br/> `'fetch'`                                               | `'static'`   | `'dynamic'`              | • `'static'`: 정적 임포트.<br/>• `'dynamic'`: Suspense를 통한 동적 임포트.<br/>• `'fetch'`: Live Content API를 통한 페칭; 실패 시 `'dynamic'`으로 폴백.<br/>• `@intlayer/babel` 및 `@intlayer/swc` 플러그인이 필요합니다.<br/>• 키가 정적으로 선언되어야 합니다.<br/>• `optimize`가 비활성화된 경우 무시됩니다.<br/>• `getIntlayer`, `getDictionary` 등에는 영향을 주지 않습니다. |
-| `format`                    | 프로젝트의 모든 사전에 대한 기본 메시지 형식입니다.                                                                                                    | `'intlayer'` &#124; <br/> `'icu'` &#124; <br/> `'i18next'` &#124; <br/> `'vue-i18n'` &#124; <br/> `'po'` | `'intlayer'` | `'icu'`                  | • `'intlayer'`: 기본 intlayer 형식.<br/>• `'icu'`: ICU 메시지 형식.<br/>• `'i18next'`: i18next 형식.<br/>• `'vue-i18n'`: Vue I18n 형식.<br/>• `'po'`: GNU Gettext PO 형식.                                                                                                                                                                                                        |
-| `priority`                  | 딕셔너리의 우선순위. 딕셔너리 간의 충돌 해결 시 더 높은 값이 낮은 값보다 우선합니다.                                                                   | `number`                                                                                                 | `undefined`  | `1`                      |                                                                                                                                                                                                                                                                                                                                                                                   |
-| `live`                      | DEPRECATED - `importMode: 'fetch'`를 사용하세요. 딕셔너리 콘텐츠를 Live Content API를 통해 동적으로 가져올지 여부를 나타냈습니다.                      | `boolean`                                                                                                | `undefined`  |                          | v8.0.0에서 `importMode: 'fetch'`로 이름이 변경되었습니다.                                                                                                                                                                                                                                                                                                                         |
-| `schema`                    | JSON 스키마 검증을 위해 Intlayer에서 자동으로 생성합니다.                                                                                              | `'https://intlayer.org/schema.json'`                                                                     | 자동 생성됨  |                          | 수동으로 편집하지 마세요.                                                                                                                                                                                                                                                                                                                                                         |
-| `title`                     | 에디터 및 Studio에서 딕셔너리를 식별하는 데 도움이 됩니다.                                                                                             | `string`                                                                                                 | `undefined`  | `'User Profile'`         |                                                                                                                                                                                                                                                                                                                                                                                   |
-| `tags`                      | 딕셔너리를 분류하고 에디터 및 AI에게 컨텍스트나 지침을 제공합니다.                                                                                     | `string[]`                                                                                               | `undefined`  | `['user', 'profile']`    |                                                                                                                                                                                                                                                                                                                                                                                   |
-| `version`                   | 원격 딕셔너리의 버전. 현재 사용 중인 버전을 추적하는 데 도움이 됩니다.                                                                                 | `string`                                                                                                 | `undefined`  | `'1.0.0'`                | • Studio에서 관리됩니다.<br/>• 로컬에서 편집하지 마세요.                                                                                                                                                                                                                                                                                                                          |
+| 필드                        | 설명                                                                                                                                                   | 타입                                                                                                     | 기본값       | 예시                     | 참고                                                                                                                                                                                                                                                                                                                                                                                           |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- | ------------ | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `description`               | 에디터 및 Studio가 딕셔너리의 목적을 이해하는 데 도움이 됩니다. AI 번역 생성을 위한 컨텍스트로도 사용됩니다.                                           | `string`                                                                                                 | `undefined`  | `'User profile section'` |                                                                                                                                                                                                                                                                                                                                                                                                |
+| `locale`                    | 딕셔너리를 특정 로케일 전용 형식으로 전환합니다. 선언된 모든 필드가 번역 노드가 됩니다. 누락된 경우 딕셔너리는 다국어 번역을 포함할 것으로 간주됩니다. | `LocalesValues`                                                                                          | `undefined`  | `'en'`                   | 여러 번역이 포함된 형식이 아닌 특정 언어 전용 딕셔너리인 경우 사용하세요.                                                                                                                                                                                                                                                                                                                      |
+| `contentAutoTransformation` | 콘텐츠 문자열을 타입화된 노드(Markdown, HTML 또는 삽입(insertion))로 자동 변환할지 여부.                                                               | `boolean` &#124; <br/> `{ markdown?: boolean; html?: boolean; insertion?: boolean }`                     | `false`      | `true`                   | • Markdown : `### Title` → `md('### Title')` .<br/>• HTML : `<div>Title</div>` → `html('<div>Title</div>')` .<br/>• Insertion : `Hello {{name}}` → `insert('Hello {{name}}')` .                                                                                                                                                                                                                |
+| `location`                  | 딕셔너리 파일이 저장되는 위치와 Studio와의 동기화 방식을 지정합니다.                                                                                   | `'local'` &#124; <br/> `'remote'` &#124; <br/> `'hybrid'` &#124; <br/> `'plugin'` &#124; <br/> `string`  | `'hybrid'`   | `'local'`                | • `'local'`: 로컬 관리만 해당.<br/>• `'remote'`: 원격 관리(Studio)만 해당.<br/>• `'hybrid'`: 로컬 및 원격 관리 모두 해당.<br/>• `'plugin'` 또는 사용자 정의 문자열: 플러그인이나 사용자 정의 소스를 통해 관리.                                                                                                                                                                                 |
+| `importMode`                | 딕셔너리 임포트 방법을 제어합니다.                                                                                                                     | `'static'` &#124; <br/> `'dynamic'` &#124; <br/> `'fetch'`                                               | `'static'`   | `'dynamic'`              | • `'static'`: 정적 임포트.<br/>• `'dynamic'`: Suspense를 통한 동적 임포트.<br/>• `'fetch'`: 런타임에 Live Content에서 가져오며, 실패하면 `'dynamic'`으로 대체됩니다.<br/>• `@intlayer/babel` 및 `@intlayer/swc` 플러그인이 필요합니다.<br/>• 키가 정적으로 선언되어야 합니다.<br/>• `optimize`가 비활성화된 경우 무시됩니다.<br/>• `getIntlayer`, `getDictionary` 등에는 영향을 주지 않습니다. |
+| `format`                    | 프로젝트의 모든 사전에 대한 기본 메시지 형식입니다.                                                                                                    | `'intlayer'` &#124; <br/> `'icu'` &#124; <br/> `'i18next'` &#124; <br/> `'vue-i18n'` &#124; <br/> `'po'` | `'intlayer'` | `'icu'`                  | • `'intlayer'`: 기본 intlayer 형식.<br/>• `'icu'`: ICU 메시지 형식.<br/>• `'i18next'`: i18next 형식.<br/>• `'vue-i18n'`: Vue I18n 형식.<br/>• `'po'`: GNU Gettext PO 형식.                                                                                                                                                                                                                     |
+| `priority`                  | 딕셔너리의 우선순위. 딕셔너리 간의 충돌 해결 시 더 높은 값이 낮은 값보다 우선합니다.                                                                   | `number`                                                                                                 | `undefined`  | `1`                      |                                                                                                                                                                                                                                                                                                                                                                                                |
+| `title`                     | 에디터 및 Studio에서 딕셔너리를 식별하는 데 도움이 됩니다.                                                                                             | `string`                                                                                                 | `undefined`  | `'User Profile'`         |                                                                                                                                                                                                                                                                                                                                                                                                |
+| `tags`                      | 딕셔너리를 분류하고 에디터 및 AI에게 컨텍스트나 지침을 제공합니다.                                                                                     | `string[]`                                                                                               | `undefined`  | `['user', 'profile']`    |                                                                                                                                                                                                                                                                                                                                                                                                |
 
 ### 로거 구성 (Log)
 
@@ -1046,21 +1102,19 @@ Intlayer가 애플리케이션의 국제화를 최적화하고 컴파일하는 �
 
 > 최적화 시 Intlayer는 딕셔너리 호출을 코드 분할(chunking) 최적화로 대체하여 실제 사용되는 딕셔너리만 임포트되도록 합니다.
 
-| 필드                  | 설명                                                                                                | 타입                             | 기본값                                                                                                                                                                                                                       | 예시                                                                                                                                                                                                                                                   | 참고                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| --------------------- | --------------------------------------------------------------------------------------------------- | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `mode`                | 빌드 실행 모드를 제어합니다.                                                                        | `'auto'` &#124; <br/> `'manual'` | `'auto'`                                                                                                                                                                                                                     | `'manual'`                                                                                                                                                                                                                                             | • `'auto'`: 애플리케이션 빌드 중 자동으로 빌드가 트리거됩니다.<br/>• `'manual'`: 명시적인 빌드 명령을 통해서만 실행됩니다.<br/>• 딕셔너리 빌드를 원치 않을 때 유용할 수 있습니다(예: Node.js 환경에서 실행하지 않으려는 경우).                                                                                                                                                                                                                                          |
-| `optimize`            | 빌드 최적화 수행 여부를 제어합니다.                                                                 | `boolean`                        | `undefined`                                                                                                                                                                                                                  | `process.env.NODE_ENV === 'production'`                                                                                                                                                                                                                | • 정의되지 않은 경우 프레임워크 빌드(Vite/Next.js) 중에 트리거됩니다.<br/>• `true`인 경우 개발 모드에서도 최적화를 강제합니다.<br/>• `false`인 경우 비활성화합니다.<br/>• 활성화된 경우 딕셔너리 호출을 chunking 최적화로 대체합니다.<br/>• `@intlayer/babel` 및 `@intlayer/swc` 플래그인이 필요합니다.                                                                                                                                                                 |
-| `minify`              | 번들 크기를 줄이기 위해 딕셔너리를 압축(Minify)합니다.                                              | `boolean`                        | `false`                                                                                                                                                                                                                      |                                                                                                                                                                                                                                                        | • 최종 번들을 압축할지 여부를 지정합니다.<br/>• 기본값: 프로덕션에서 `true`.<br/>• `optimize`가 비활성화된 경우 이 옵션은 무시됩니다.<br/>• `editor.enabled`가 true인 경우 이 옵션은 무시됩니다.                                                                                                                                                                                                                                                                        |
-| `purge`               | 딕셔너리에서 사용하지 않는 키를 제거합니다.                                                         | `boolean`                        | `false`                                                                                                                                                                                                                      |                                                                                                                                                                                                                                                        | • 최종 번들을 제거할지 여부를 지정합니다.<br/>• 기본값: 프로덕션에서 `true`.<br/>• `optimize`가 비활성화된 경우 이 옵션은 무시됩니다.                                                                                                                                                                                                                                                                                                                                   |
-| `checkTypes`          | 빌드 시 TypeScript 타입 체크를 수행하고 오류를 기록할지 여부를 지정합니다.                          | `boolean`                        | `false`                                                                                                                                                                                                                      |                                                                                                                                                                                                                                                        | 빌드 속도가 느려질 수 있습니다.                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| `chunkGrouping`       | 로케일별 사전 청크를 해당 청크를 사용하는 코드 분할 경계 단위로 그룹화할지 여부를 지정합니다.       | `boolean`                        | `true`                                                                                                                                                                                                                       |                                                                                                                                                                                                                                                        | • 그룹화하지 않으면 여러 컴포넌트로 구성된 페이지가 사전마다 하나씩 요청을 보냅니다.<br/>• 여러 경계에서 도달하는 사전은 공유 청크로 이동하므로 어떤 페이지도 다른 페이지의 콘텐츠를 포함하지 않습니다.<br/>• `importMode: 'dynamic'`을 사용하는 사전에만 적용됩니다.<br/>• 클라이언트 빌드에만, 그리고 번들링 시에만 적용됩니다(개발 모드 제외).                                                                                                                       |
-| `dictionariesPreload` | 사전을 해당 청크가 렌더링된 후 가져오는 대신, 그 청크와 함께 로드할지 여부를 지정합니다.            | `boolean`                        | `true`                                                                                                                                                                                                                       |                                                                                                                                                                                                                                                        | • 생성된 진입점이 최상위에서 브라우징 로케일을 대기하므로, 지연 로딩된 라우트는 콘텐츠가 준비될 때까지 로드된 것으로 간주되지 않습니다.<br/>• 읽기는 지연되지 않고 동기적으로 렌더링되므로 탐색 시 로딩 상태가 더 이상 깜박이지 않습니다.<br/>• 해결된 로케일만 대기하므로 페이지는 표시하는 언어만 다운로드합니다.<br/>• 클라이언트 빌드에서 `importMode: 'dynamic'`을 사용하는 사전에만 적용됩니다.<br/>• 최상위 await를 지원하는 번들러(Vite, esbuild)가 필요합니다. |
-| `outputFormat`        | 딕셔너리 출력 형식을 제어합니다.                                                                    | `('esm' &#124; 'cjs')[]`         | `['esm', 'cjs']`                                                                                                                                                                                                             | `['cjs']`                                                                                                                                                                                                                                              |                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| `traversePattern`     | 최적화 중에 스캔할 파일 패턴.                                                                       | `string[]`                       | `['**/*.{tsx,ts,js,mjs,cjs,jsx,vue,svelte,svte}', '!**/node_modules/**', '!**/dist/**', '!**/.intlayer/**', '!**/*.config.*', '!**/*.test.*', '!**/*.spec.*', '!**/*.stories.*']`                                            | `['src/**/*.{ts,tsx}', '../ui-library/**/*.{ts,tsx}', '!**/node_modules/**']`                                                                                                                                                                          | • 최적화를 관련 파일로 제한하여 빌드 성능을 향상시킵니다.<br/>• `optimize`가 비활성화된 경우 무시됩니다.<br/>• glob 패턴을 사용합니다.                                                                                                                                                                                                                                                                                                                                  |
-| `codeDir`             | 기본 디렉토리를 기준으로 소스 코드가 위치한 디렉토리 경로.                                          | `string[]`                       | `['.']`                                                                                                                                                                                                                      | `['src', '../../ui-library']`                                                                                                                                                                                                                          | • 변환할 코드 파일(prune, optimize)을 감시하는 데 사용됩니다.<br/>• 추출할 컴포넌트를 고르는 데는 사용되지 않습니다: 콘텐츠 규칙의 `code`를 참고하세요.                                                                                                                                                                                                                                                                                                                 |
-| `excludedPath`        | 콘텐츠 검색과 코드 스캔에서 제외할 glob 패턴.                                                       | `string[]`                       | `['**/node_modules/**', '**/dist/**', '**/build/**', '**/out/**', '**/.intlayer/**', '**/.next/**', '**/.nuxt/**', '**/.output/**', '**/.svelte-kit/**', '**/.angular/**', '**/.astro/**', …, '**/*.test.*', '**/*.spec.*']` | `['**/node_modules/**', '**/*.stories.*']`                                                                                                                                                                                                             | • 일치하는 파일은 콘텐츠로 읽지 않으며, 컴파일러, `intlayer extract`, VS Code 확장도 그 파일에서 콘텐츠를 추출하지 않습니다.<br/>• `.gitignore`처럼 이름(`generated`)이나 `**/generated/**`는 모든 깊이에 적용되고, 경로(`src/legacy/**`)는 프로젝트 루트 기준으로 적용됩니다.<br/>• 콘텐츠 규칙이나 `codeDir`이 지정한 폴더는 제외된 폴더 안에 있어도 읽습니다.<br/>• 설정하면 기본 목록을 대체합니다.                                                                 |
-| `watch`               | Intlayer가 딕셔너리 재생성을 위해 콘텐츠 선언 파일의 변경 사항을 감시해야 하는지 여부를 지정합니다. | `boolean`                        | `true`                                                                                                                                                                                                                       |                                                                                                                                                                                                                                                        |                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| `formatCommand`       | Intlayer가 파일 내용을 로컬에 작성할 때 콘텐츠 파일을 포맷팅하는 명령.                              | `string`                         | `undefined`                                                                                                                                                                                                                  | `'npx oxfmt "{{file}}"'` (oxfmt), `'vp fmt "{{file}}"'` (Vite+), `'npx prettier --write "{{file}}" --log-level silent'` (Prettier), `'npx biome format "{{file}}" --write --log-level none'` (Biome), `'npx eslint --fix "{{file}}" --quiet'` (ESLint) | • `{{file}}`은 파일 경로로 대체됩니다.<br/>• 정의되지 않은 경우 Intlayer는 자동으로 감지를 시도합니다(prettier, biome, eslint 테스트).                                                                                                                                                                                                                                                                                                                                  |
+| 필드                  | 설명                                                                                                | 타입                             | 기본값                                                                                                                                                                            | 예시                                                                                                                                                                                                                                                   | 참고                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| --------------------- | --------------------------------------------------------------------------------------------------- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `mode`                | 빌드 실행 모드를 제어합니다.                                                                        | `'auto'` &#124; <br/> `'manual'` | `'auto'`                                                                                                                                                                          | `'manual'`                                                                                                                                                                                                                                             | • `'auto'`: 애플리케이션 빌드 중 자동으로 빌드가 트리거됩니다.<br/>• `'manual'`: 명시적인 빌드 명령을 통해서만 실행됩니다.<br/>• 딕셔너리 빌드를 원치 않을 때 유용할 수 있습니다(예: Node.js 환경에서 실행하지 않으려는 경우).                                                                                                                                                                                                                                          |
+| `optimize`            | 빌드 최적화 수행 여부를 제어합니다.                                                                 | `boolean`                        | `undefined`                                                                                                                                                                       | `process.env.NODE_ENV === 'production'`                                                                                                                                                                                                                | • 정의되지 않은 경우 프레임워크 빌드(Vite/Next.js) 중에 트리거됩니다.<br/>• `true`인 경우 개발 모드에서도 최적화를 강제합니다.<br/>• `false`인 경우 비활성화합니다.<br/>• 활성화된 경우 딕셔너리 호출을 chunking 최적화로 대체합니다.<br/>• `@intlayer/babel` 및 `@intlayer/swc` 플래그인이 필요합니다.                                                                                                                                                                 |
+| `minify`              | 번들 크기를 줄이기 위해 딕셔너리를 압축(Minify)합니다.                                              | `boolean`                        | `false`                                                                                                                                                                           |                                                                                                                                                                                                                                                        | • 최종 번들을 압축할지 여부를 지정합니다.<br/>• 기본값: 프로덕션에서 `true`.<br/>• `optimize`가 비활성화된 경우 이 옵션은 무시됩니다.<br/>• `editor.enabled`가 true인 경우 이 옵션은 무시됩니다.                                                                                                                                                                                                                                                                        |
+| `purge`               | 딕셔너리에서 사용하지 않는 키를 제거합니다.                                                         | `boolean`                        | `false`                                                                                                                                                                           |                                                                                                                                                                                                                                                        | • 최종 번들을 제거할지 여부를 지정합니다.<br/>• 기본값: 프로덕션에서 `true`.<br/>• `optimize`가 비활성화된 경우 이 옵션은 무시됩니다.                                                                                                                                                                                                                                                                                                                                   |
+| `cache`               | 실행 사이에 빌드 캐시를 디스크(`.intlayer/cache`)에 유지합니다.                                     | `boolean`                        | `true`                                                                                                                                                                            | `false`                                                                                                                                                                                                                                                |                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `checkTypes`          | 빌드 시 TypeScript 타입 체크를 수행하고 오류를 기록할지 여부를 지정합니다.                          | `boolean`                        | `false`                                                                                                                                                                           |                                                                                                                                                                                                                                                        | 빌드 속도가 느려질 수 있습니다.                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `chunkGrouping`       | 로케일별 사전 청크를 해당 청크를 사용하는 코드 분할 경계 단위로 그룹화할지 여부를 지정합니다.       | `boolean`                        | `true`                                                                                                                                                                            |                                                                                                                                                                                                                                                        | • 그룹화하지 않으면 여러 컴포넌트로 구성된 페이지가 사전마다 하나씩 요청을 보냅니다.<br/>• 여러 경계에서 도달하는 사전은 공유 청크로 이동하므로 어떤 페이지도 다른 페이지의 콘텐츠를 포함하지 않습니다.<br/>• `importMode: 'dynamic'`을 사용하는 사전에만 적용됩니다.<br/>• 클라이언트 빌드에만, 그리고 번들링 시에만 적용됩니다(개발 모드 제외).                                                                                                                       |
+| `dictionariesPreload` | 사전을 해당 청크가 렌더링된 후 가져오는 대신, 그 청크와 함께 로드할지 여부를 지정합니다.            | `boolean`                        | `true`                                                                                                                                                                            |                                                                                                                                                                                                                                                        | • 생성된 진입점이 최상위에서 브라우징 로케일을 대기하므로, 지연 로딩된 라우트는 콘텐츠가 준비될 때까지 로드된 것으로 간주되지 않습니다.<br/>• 읽기는 지연되지 않고 동기적으로 렌더링되므로 탐색 시 로딩 상태가 더 이상 깜박이지 않습니다.<br/>• 해결된 로케일만 대기하므로 페이지는 표시하는 언어만 다운로드합니다.<br/>• 클라이언트 빌드에서 `importMode: 'dynamic'`을 사용하는 사전에만 적용됩니다.<br/>• 최상위 await를 지원하는 번들러(Vite, esbuild)가 필요합니다. |
+| `traversePattern`     | 최적화 중에 스캔할 파일 패턴.                                                                       | `string[]`                       | `['**/*.{tsx,ts,js,mjs,cjs,jsx,vue,svelte,svte}', '!**/node_modules/**', '!**/dist/**', '!**/.intlayer/**', '!**/*.config.*', '!**/*.test.*', '!**/*.spec.*', '!**/*.stories.*']` | `['src/**/*.{ts,tsx}', '../ui-library/**/*.{ts,tsx}', '!**/node_modules/**']`                                                                                                                                                                          | • 최적화를 관련 파일로 제한하여 빌드 성능을 향상시킵니다.<br/>• `optimize`가 비활성화된 경우 무시됩니다.<br/>• glob 패턴을 사용합니다.                                                                                                                                                                                                                                                                                                                                  |
+| `watch`               | Intlayer가 딕셔너리 재생성을 위해 콘텐츠 선언 파일의 변경 사항을 감시해야 하는지 여부를 지정합니다. | `boolean`                        | `true`                                                                                                                                                                            |                                                                                                                                                                                                                                                        |                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `formatCommand`       | Intlayer가 파일 내용을 로컬에 작성할 때 콘텐츠 파일을 포맷팅하는 명령.                              | `string`                         | `undefined`                                                                                                                                                                       | `'npx oxfmt "{{file}}"'` (oxfmt), `'vp fmt "{{file}}"'` (Vite+), `'npx prettier --write "{{file}}" --log-level silent'` (Prettier), `'npx biome format "{{file}}" --write --log-level none'` (Biome), `'npx eslint --fix "{{file}}" --quiet'` (ESLint) | • `{{file}}`은 파일 경로로 대체됩니다.<br/>• 정의되지 않은 경우 Intlayer는 자동으로 감지를 시도합니다(prettier, biome, eslint 테스트).                                                                                                                                                                                                                                                                                                                                  |
 
 ### 컴파일러 구성 (Compiler)
 
@@ -1069,7 +1123,7 @@ Intlayer가 애플리케이션의 국제화를 최적화하고 컴파일하는 �
 
 | 필드                    | 설명                                                                                                                            | 타입                                  | 기본값      | 예시                      | 참고                                                                                                                                                                           |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | ----------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `enabled`               | 딕셔너리 수집을 위해 컴파일러 활성화 여부를 나타냅니다.                                                                         | `boolean` &#124; <br/> `'build-only'` | `true`      | `'build-only'`            | `'build-only'`는 개발 중 빠른 시작을 위해 컴파일러를 건너뛰며 빌드 명령 중에만 실행됩니다.                                                                                     |
+| `enabled`               | 딕셔너리 수집을 위해 컴파일러 활성화 여부를 나타냅니다.                                                                         | `boolean` &#124; <br/> `'build-only'` | `false`     | `'build-only'`            | `'build-only'`는 개발 중 빠른 시작을 위해 컴파일러를 건너뛰며 빌드 명령 중에만 실행됩니다.                                                                                     |
 | `saveComponents`        | 변환 후 컴포넌트를 저장할지 여부.                                                                                               | `boolean`                             | `false`     |                           | • `true`인 경우 원본 파일이 변환된 버전으로 덮어씌워집니다.<br/>• 컴파일러를 한 번 실행하고 나중에 제거할 수 있도록 합니다.                                                    |
 | `extractAttributes`     | 내장된 `title`, `description`, `placeholder`, `alt`, `aria-label`, `label` 외에 모든 요소에서 추출할 속성입니다.                | `string[]`                            | `undefined` | `['subtitle', 'tooltip']` | • React, Vue, Svelte 컴포넌트에 적용됩니다.                                                                                                                                    |
 | `extractComponentProps` | 컴포넌트의 문장형 문자열 props도 추출합니다(`<SettingsRow hint="Shown in the sidebar" />`).                                     | `boolean`                             | `false`     | `true`                    | • 대문자로 시작하는 요소에서, 두 단어 이상의 값에만 적용됩니다.<br/>• 식별자 및 스타일 props는 절대 추출되지 않습니다: `className`, `variant`, `href`, `*Id`, `data-*`, `on*`… |
@@ -1077,15 +1131,98 @@ Intlayer가 애플리케이션의 국제화를 최적화하고 컴파일하는 �
 
 ### 사용자 정의 스키마 (Custom Schemas)
 
-| 필드      | 설명                                                                     | 타입                        |
-| --------- | ------------------------------------------------------------------------ | --------------------------- |
-| `schemas` | 딕셔너리 콘텐츠 구조를 검증하기 위해 Zod 스키마를 정의할 수 있게 합니다. | `Record<string, ZodSchema>` |
+| 필드      | 설명                                                                                                                                       | 타입                        |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------- |
+| `schemas` | 이름이 있는 Zod 스키마. 딕셔너리의 `schema` 필드로 연결하면 모든 로케일의 콘텐츠를 검증하고, `database.tables`에 나열하면 테이블이 됩니다. | `Record<string, ZodSchema>` |
+
+같은 스키마가 딕셔너리를 검증하고 Intlayer Database 테이블의 필드를 정의하므로, 콘텐츠와 레코드가 하나의 신뢰할 수 있는 원천을 공유합니다. [스키마로 딕셔너리 검증하기](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dictionary/schema.md)와 [Intlayer Database](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_database.md)를 참고하세요.
+
+### 데이터베이스 설정 (Database Configuration)
+
+`database`는 스키마를 [Intlayer Database](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_database.md) 테이블로 바꿉니다. Studio에서 관리하는 다국어 레코드를 `@intlayer/db`로 읽고 씁니다. `database.tables`의 각 키는 `schemas`에 있는 스키마의 이름입니다. `npx intlayer config push`를 실행해 테이블을 만들거나 업데이트하세요.
+
+```ts
+schemas: {
+  product: z.object({ name: z.string(), price: z.number() }),
+},
+database: {
+  tables: {
+    product: { indexes: [["price"]], autoFill: true, publicRead: true },
+  },
+},
+```
+
+| 필드            | 설명                                                                                 | 타입                                  | 기본값              | 참고                                                                                     |
+| --------------- | ------------------------------------------------------------------------------------ | ------------------------------------- | ------------------- | ---------------------------------------------------------------------------------------- |
+| `tables`        | 생성할 테이블. `schemas`의 스키마 이름을 키로 사용합니다.                            | `Record<string, DatabaseTableConfig>` | `undefined`         | 아래의 테이블 옵션을 참고하세요.                                                         |
+| `auth`          | 최종 사용자 토큰의 발급자(`{ jwt: { jwksURL, issuer, audience } }`). `owner` 규칙용. | `DatabaseAuthConfig`                  | `undefined`         | 인증 공급자를 바꾸는 동안에는 배열로 여러 발급자를 지정할 수 있습니다.                   |
+| `migrationsDir` | 마이그레이션 파일의 디렉터리. 프로젝트 루트 기준 상대 경로.                          | `string`                              | `'./db/migrations'` |                                                                                          |
+| `functions`     | `query`와 `mutation` 함수를 내보내는 모듈. 프로젝트 루트 기준 상대 경로.             | `string`                              | `undefined`         | `@intlayer/db`의 `functions.<name>()`으로 호출하며, 서버와 브라우저에서 모두 동작합니다. |
+
+테이블 옵션 (`database.tables.<name>`):
+
+| 필드         | 설명                                                                                                   | 타입                                                           | 기본값      |
+| ------------ | ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------- | ----------- |
+| `indexes`    | 테이블의 인덱스.                                                                                       | `(string[] &#124; { fields: string[] })[]`                     | `undefined` |
+| `autoFill`   | 쓰기 후마다 다국어 필드를 AI로 번역합니다.                                                             | `boolean` &#124; <br/> `{ locales?, mode?, overwriteManual? }` | `false`     |
+| `publicRead` | 브라우저가 공개 토큰으로 테이블을 읽을 수 있게 합니다. 객체 형태로 레코드와 필드를 제한할 수 있습니다. | `boolean` &#124; <br/> `{ where?, fields? }`                   | `false`     |
+| `owner`      | 최종 사용자가 자신의 레코드를 읽고 쓸 수 있게 합니다 (`{ field, allow, writableFields? }`).            | `DatabaseOwnerConfig`                                          | `undefined` |
+| `relations`  | `include`가 불러올 수 있는 이름 있는 관계.                                                             | `Record<string, { table?, field }>`                            | `undefined` |
+| `variants`   | 레코드 변형 (A/B 테스트, 캠페인, 테넌트별 재정의).                                                     | `boolean` &#124; <br/> `{ names?, objects? }`                  | `false`     |
+| `tags`       | Studio에서 테이블을 그룹화하는 태그.                                                                   | `string[]`                                                     | `undefined` |
+
+### Feature Flag 설정 (Feature Flags Configuration)
+
+`flags`는 프로젝트의 [feature flag](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/feature_flags.md)를 키별로 선언합니다. `useFlag`(`react-intlayer/flags` 등) 또는 `getFlag`(`intlayer/flags`)로 읽고, Live Content가 켜져 있으면 재빌드 없이 Studio에서 전환할 수 있습니다. 현재 값은 `.intlayer/flag/flags.json`에 있습니다.
+
+```ts
+flags: {
+  "new-checkout": { type: "boolean", default: false },
+  "pricing-layout": { type: "string", values: ["grid", "list"] },
+},
+```
+
+| 필드          | 설명                                           | 타입                          | 기본값                             |
+| ------------- | ---------------------------------------------- | ----------------------------- | ---------------------------------- |
+| `type`        | 값의 타입.                                     | `'boolean'` &#124; `'string'` |                                    |
+| `values`      | string 플래그에 허용되는 값.                   | `string[]`                    | `type: 'string'`에서 필수          |
+| `default`     | 다른 곳에서 값을 정하지 않았을 때 제공되는 값. | `boolean` &#124; `string`     | `false` 또는 `values`의 첫 번째 값 |
+| `description` | 플래그의 목적. Studio에 표시됩니다.            | `string`                      | `undefined`                        |
+
+### 실험 설정 (Experiments Configuration)
+
+`experiments`는 방문자별로 플래그의 어떤 값을 제공하고 어떤 콘텐츠가 그를 따를지 결정합니다. 타기팅, 점진적 롤아웃, [A/B 테스트](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/ab_testing.md)를 지원합니다. 규칙은 순서대로 평가되며 처음 적용되는 규칙이 우선합니다.
+
+```ts
+experiments: {
+  "cta-copy": {
+    flag: "cta-copy",
+    dictionaries: ["cta"],
+    rules: [
+      { kind: "target", when: { countries: ["FR"] }, value: "urgent" },
+      { kind: "experiment", arms: [{ value: "default" }, { value: "urgent" }] },
+    ],
+  },
+},
+```
+
+| 필드           | 설명                                                                                                                                           | 타입       |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| `flag`         | 실험이 설정하는 플래그의 키(`flags.<key>`).                                                                                                    | `string`   |
+| `dictionaries` | 변형이 플래그를 따르는 딕셔너리. string 플래그는 값과 이름이 같은 변형을, boolean 플래그는 `true`일 때 플래그와 이름이 같은 변형을 제공합니다. | `string[]` |
+| `database`     | 레코드 변형이 플래그를 따르는 데이터베이스 테이블.                                                                                             | `string[]` |
+| `rules`        | 방문자별 규칙: `target`(오디언스), `rollout`(방문자의 고정 비율), `experiment`(analytics에서 비교되는 arm).                                    | `Rule[]`   |
+| `description`  | 실험의 목적.                                                                                                                                   | `string`   |
+
+오디언스(`when`)는 `locales`, `countries`, `urlPatterns`(`/blog/*`), `devices`와 일치시킬 수 있습니다. `experiment` 규칙은 `arms`(`{ value, weight? }`, 첫 번째가 대조군)와 0에서 100 사이의 `allocation`을 받습니다.
 
 ### 플러그인 (Plugins)
 
-| 필드      | 설명                                                                                                                                                                                          | 타입               |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
-| `plugins` | 활성화할 Intlayer 플러그인. `syncJSON`과 `syncPO` 플러그인은 지원 중단되었습니다: [콘텐츠 규칙](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)을 사용하세요. | `IntlayerPlugin[]` |
+| 필드      | 설명                                                                              | 타입               |
+| --------- | --------------------------------------------------------------------------------- | ------------------ |
+| `plugins` | Intlayer 빌드 전후에 다른 소스에서 딕셔너리를 가져오거나 다른 곳에 쓰는 플러그인. | `IntlayerPlugin[]` |
+
+플러그인은 번역 플랫폼 같은 외부 시스템에 Intlayer를 연결합니다. 라이브러리의 메시지 파일(JSON, PO, Lingui 카탈로그 등)을 읽고 쓰려면 대신 [콘텐츠 규칙](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)을 사용하세요. 프로젝트에는 `content: { format: "next-intl" }`이면 충분합니다. [`syncJSON`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/plugins/sync-json.md)과 [`syncPO`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/plugins/sync-po.md) 플러그인도 계속 동작하며 v9 동작을 유지합니다.
 
 ## 자주 묻는 질문
 
@@ -1121,10 +1258,9 @@ Intlayer가 애플리케이션의 국제화를 최적화하고 컴파일하는 �
 </Question>
 <Question title="기존 JSON 번역 파일을 유지할 수 있나요?">
 
-네. [sync JSON 플러그인](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/plugins/sync-json.md)은 `/messages/{locale}/{namespace}.json` 파일을 단일 진실 공급원(source of truth)으로 유지하면서 양방향으로 Intlayer 사전을 생성합니다. [sync PO 플러그인](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/plugins/sync-po.md)은 gettext 카탈로그에 대해 동일한 작업을 수행하며, [로케일별 파일](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/per_locale_file.md)을 통해 로케일을 한 파일에 모으는 대신 언어별로 콘텐츠를 분할할 수도 있습니다.
+네. [콘텐츠 규칙](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)이 파일이 있는 곳에서 그대로 읽습니다. `/messages/{locale}.json`에는 `content: { format: "next-intl" }`을 사용하고, `i18next`, `react-intl`, `vue-i18n`, `lingui` 카탈로그(JSON과 PO)도 마찬가지입니다. 파일이 계속 신뢰할 수 있는 원천이며, 컴파일러가 추출한 콘텐츠와 `fill`의 AI 번역은 그 파일에 다시 기록됩니다. [로케일별 파일](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/per_locale_file.md)을 사용하면 `.content` 파일을 언어별로 나눌 수도 있습니다.
 
-- [sync JSON 플러그인](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/plugins/sync-json.md)
-- [sync PO 플러그인](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/plugins/sync-po.md)
+- [콘텐츠 규칙](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)
 - [로케일별 파일](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/per_locale_file.md)
 
 </Question>
@@ -1177,7 +1313,7 @@ Intlayer가 애플리케이션의 국제화를 최적화하고 컴파일하는 �
 </Question>
 <Question title="importMode static, dynamic, fetch의 차이점은 무엇인가요?">
 
-기본값인 `"static"`은 사전을 정적으로 가져와 함께 번들링되고 동기식으로 읽힙니다. `"dynamic"`은 Suspense를 통해 가져오므로 컴포넌트가 렌더링할 때만 해당 로케일이 다운로드되어 대용량 콘텐츠에 이상적입니다. `"fetch"`는 실시간 동기화 API에서 사전을 검색하고 실패 시 `"dynamic"`으로 폴백합니다. [번들 최적화](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/bundle_optimization.md)와 [동적 사전](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dynamic_dictionaries/index.md)을 참조하세요.
+기본값인 `"static"`은 딕셔너리를 정적으로 import하므로 번들에 포함되고 동기적으로 읽힙니다. `"dynamic"`은 Suspense를 통해 import하므로 컴포넌트가 렌더링할 때만 로케일을 다운로드하며, 큰 콘텐츠 세트에 적합합니다. `"fetch"`는 런타임에 Live Content에서 가져오고 실패하면 `"dynamic"`으로 대체됩니다. [번들 최적화](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/bundle_optimization.md)와 [동적 딕셔너리](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dynamic_dictionaries/index.md)를 참고하세요.
 
 - [번들 최적화](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/bundle_optimization.md)
 - [동적 사전](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/dynamic_dictionaries/index.md)

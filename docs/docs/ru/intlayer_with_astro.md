@@ -114,10 +114,10 @@ Intlayer оптимизирован для идеальной работы с As
 </Accordion>
 <Accordion header="Масштабирование с помощью не-разработчиками">
 
-Intlayer это больше, чем просто решение i18n. Он предоставляет **автономный [визуальный редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md)** и **[полный CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md)**, чтобы помочь вам управлять многоязычным контентом в **реальном времени**, упрощая сотрудничество с переводчиками, копирайтерами и другими членами команды. Контент может храниться локально и/или удаленно.
+Intlayer это больше, чем просто решение i18n. Он предоставляет **автономный [визуальный редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md)** и **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md)**, чтобы помочь вам управлять многоязычным контентом в **реальном времени**, упрощая сотрудничество с переводчиками, копирайтерами и другими членами команды. Контент может храниться локально и/или удаленно.
 
 - [визуальный редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md)
-- [полный CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>
@@ -762,7 +762,7 @@ Astro поставляется с опцией `i18n` на уровне марш
 
 - **Встроенная `i18n` Astro** плюс написанные вручную словари JSON или TypeScript: без зависимостей, но без типизации, без правил множественного числа и без инструментов.
 - **`i18next`** или **`vue-i18n` / `svelte-i18n`** внутри островов: полноценная библиотека для каждого островного фреймворка, у каждой свой каталог.
-- **`Intlayer`**: один слой контента, общий для страниц Astro и всех островных фреймворков, скомпилированный во время сборки, полностью типизированный, с ИИ-переводом, визуальным редактором и CMS.
+- **`Intlayer`**: один слой контента, общий для страниц Astro и всех островных фреймворков, скомпилированный во время сборки, полностью типизированный, с ИИ-переводом, визуальным редактором и Intlayer Studio.
 
 Специфичный для Astro выигрыш в том, что один и тот же словарь обслуживает страницу `.astro` и остров React, Vue, Svelte, Solid, Preact или Lit, вместо одной библиотеки i18n на каждую островную среду выполнения. См. [почему Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/interest_of_intlayer.md).
 

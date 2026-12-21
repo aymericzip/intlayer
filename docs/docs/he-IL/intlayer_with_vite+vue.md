@@ -89,10 +89,10 @@ Intlayer מותאם לפעול בצורה מושלמת עם Vue על ידי מת
 </Accordion>
 <Accordion header="הרחבה עם אנשי צוות שאינם מפתחים">
 
-יותר מסתם פתרון i18n, Intlayer מספק **[עורך חזותי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) באחסון עצמי** ו**[CMS מלא](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)** שיעזרו לך לנהל את התוכן הרב-לשוני שלך **בזמן אמת**, מה שהופך את שיתוף הפעולה עם מתרגמים, קופירייטרים וחברי צוות אחרים לחלק. ניתן לאחסן תוכן באופן מקומי ו/או מרחוק.
+יותר מסתם פתרון i18n, Intlayer מספק **[עורך חזותי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) באחסון עצמי** ו**[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)** שיעזרו לך לנהל את התוכן הרב-לשוני שלך **בזמן אמת**, מה שהופך את שיתוף הפעולה עם מתרגמים, קופירייטרים וחברי צוות אחרים לחלק. ניתן לאחסן תוכן באופן מקומי ו/או מרחוק.
 
 - [עורך חזותי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
-- [CMS מלא](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>
@@ -1225,7 +1225,7 @@ Intlayer משתמש בהרחבת מודולים (module augmentation) כדי ל�
 <Question title="מהם הפתרונות השונים הזמינים לבינאום אפליקציית Vue?">
 
 - **`vue-i18n`**: ספריית הייחוס, עם קטלוגי הודעות הרשומים גלובלית ועיצוב בסגנון ICU. אין לה דרך לבודד מרחבי שמות (namespace) להודעות, כך שכל דף טוען את כל הקטלוגים וגודל ה-bundle ממשיך לגדול ככל שמתווספים דפים לאפליקציה.
-- **`Intlayer`**: הפתרון המתקדם ביותר. התוכן מוצהר בכל מקום בבסיס הקוד שלך ([לצד כל רכיב או מרוכז](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he/per-component_vs_centralized_i18n.md)) ומעובד על ידי תוסף ה-Vite בזמן הבנייה, עם טיפוסיות מלאה, תרגום באמצעות AI, עורך חזותי ו-CMS.
+- **`Intlayer`**: הפתרון המתקדם ביותר. התוכן מוצהר בכל מקום בבסיס הקוד שלך ([לצד כל רכיב או מרוכז](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he/per-component_vs_centralized_i18n.md)) ומעובד על ידי תוסף ה-Vite בזמן הבנייה, עם טיפוסיות מלאה, תרגום באמצעות AI, עורך חזותי ו-Intlayer Studio.
 
 ההבדל המעשי הוא תחום והגדרת טיפוסים (scope and typing). `vue-i18n` פותר מפתחות כמחרוזות בזמן ריצה, כך שמפתח ששמו שונה נכשל בשקט, בעוד ש-Intlayer יוצר טיפוסים מההצהרות שלך ומשמיט תוכן שאף רכיב אינו משתמש בו. עיין ב[למה Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/interest_of_intlayer.md) וב[השוואת ביצועים עבור Vue i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/vue.md).
 

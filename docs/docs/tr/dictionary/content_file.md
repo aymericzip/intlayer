@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-11-25
+updatedAt: 2026-12-20
 priority: 8
 title: "İçerik bildirim dosyaları (.content.ts)"
 description: "Çok dilli içeriği bileşenlerinizin yanındaki .content dosyalarında tanımlayın: desteklenen formatlar, dosya uzantıları ve Intlayer'ın bunları nasıl bulduğu."
@@ -590,7 +590,7 @@ Uzak sözlükler için sürüm tanımlayıcısı. Hangi sürümün kullanıldı�
 
 - `'static'`: Sözlük build zamanında statik olarak içe aktarılır. Bu varsayılan moddur.
 - `'dynamic'`: Sözlük, suspense API'sini kullanarak çalışma zamanında dinamik olarak içe aktarılır.
-- `'fetch'`: Sözlük, canlı senkronizasyon API'sini kullanarak dinamik olarak içe aktarılır.
+- `'fetch'`: Sözlük, Live Content API'sini kullanarak dinamik olarak içe aktarılır.
 
 Ayarlanırsa, bu özellik `intlayer.config.ts` içinde tanımlanan global `importMode`'u geçersiz kılar.
 

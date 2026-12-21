@@ -295,19 +295,20 @@ npx intlayer@latest upgrade
 
 अगर आपके packages पहले से v10 पर हैं, तो `npx intlayer config migrate` केवल configuration migrate करता है। `content` के बिना configuration को किसी rule की ज़रूरत नहीं: डिफ़ॉल्ट रूप से सभी `.content.*` फ़ाइलें पढ़ी जाती हैं।
 
-| v9                                                          | v10                                          |
-| ----------------------------------------------------------- | -------------------------------------------- |
-| `content.contentDir`                                        | `code` के बिना, glob वाला rule                |
-| `content.fileExtensions`                                    | हटाया गया: सभी extensions पढ़े जाते हैं           |
-| `content.codeDir`, `excludedPath`, `watch`, `formatCommand` | `build.codeDir`, `build.excludedPath`…       |
-| `compiler.output`                                           | `{ code: '**/*', content }`                  |
-| `compiler.dictionaryKeyPrefix`                              | `` key: ({ key }) => `prefix-${key}` ``      |
-| `compiler.noMetadata`                                       | हटाया गया: message फ़ाइलों में metadata नहीं होता |
-| `dictionary.fill`                                           | rule का `fill`                               |
-| `syncJSON({ source, format })`                              | `{ content, format }`                        |
-| `syncPO({ source })`                                        | `.po` path वाला `{ content }`                |
-| `loadJSON`, `loadPO`                                        | `{ content, readOnly: true }`                |
-| Plugin का `location`                                        | `name`                                       |
+| v9                                | v10                                          |
+| --------------------------------- | -------------------------------------------- |
+| `content.contentDir`              | `code` के बिना, glob वाला rule                |
+| `content.fileExtensions`          | हटाया गया: सभी extensions पढ़े जाते हैं           |
+| `content.codeDir`, `excludedPath` | `system.codeDir`, `system.excludedPath`      |
+| `content.watch`, `formatCommand`  | `build.watch`, `build.formatCommand`         |
+| `compiler.output`                 | `{ code: '**/*', content }`                  |
+| `compiler.dictionaryKeyPrefix`    | `` key: ({ key }) => `prefix-${key}` ``      |
+| `compiler.noMetadata`             | हटाया गया: message फ़ाइलों में metadata नहीं होता |
+| `dictionary.fill`                 | rule का `fill`                               |
+| `syncJSON({ source, format })`    | `{ content, format }`                        |
+| `syncPO({ source })`              | `.po` path वाला `{ content }`                |
+| `loadJSON`, `loadPO`              | `{ content, readOnly: true }`                |
+| Plugin का `location`              | `name`                                       |
 
 Sync plugins v10 में अब भी काम करते हैं, एक warning के साथ, और v11 में हटा दिए जाएँगे। [v10 release notes](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/releases/v10.md) देखें।
 

@@ -2,8 +2,8 @@
 createdAt: 2026-07-08
 updatedAt: 2026-12-20
 priority: 8
-title: Live Content | Reflect Studio content changes at runtime
-description: Let your app reflect Intlayer Studio content changes at runtime, with no rebuild or redeploy required.
+title: Live Content | Update your app's content in production without a rebuild
+description: Update the content of a running application, in production too, from Intlayer Studio or the visual editor, without rebuilding or redeploying it.
 keywords:
   - Live Content
   - Studio
@@ -21,6 +21,9 @@ slugs:
   - live-sync
 history:
   - version: 10.0.0
+    date: 2026-12-20
+    changes: "Rename the `liveSync` configuration to `liveContent`"
+  - version: 10.0.0
     date: 2026-12-17
     changes: "Proxy mode (`intlayer live 3000:4143`), live routes under `/_intlayer`, `liveSyncURL` optional (origin only), pages update without a reload in every import mode, nothing written to `.intlayer`"
   - version: 9.0.0
@@ -35,9 +38,9 @@ history:
 author: aymericzip
 ---
 
-# Live sync
+# Intlayer Live Content
 
-Live Content applies [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_studio.md) changes to a running app, with no rebuild or redeploy. Open pages update without a reload, and your server renders the new content.
+Live Content updates the content of a running app, in production too, with no rebuild or redeploy: changes made in [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_studio.md) or the visual editor reach it. Open pages update without a reload, and your server renders the new content.
 
 Your app keeps the content of its build. `intlayer live` runs next to it, keeps Studio changes in memory and serves only the dictionaries that changed since the build. It never writes to `.intlayer`, so it runs in read-only containers.
 

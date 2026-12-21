@@ -613,10 +613,10 @@ Giữ provider cho các ứng dụng tương tác đổi locale tại chỗ ho�
 </Question>
 <Question title="Tôi có cần rebuild khi thêm bản dịch không?">
 
-Trong môi trường phát triển thì không: plugin theo dõi các tệp nội dung của bạn và build lại các từ điển bị ảnh hưởng khi lưu. Trong production, các từ điển là một phần của bản build, trừ khi nội dung là từ xa, khi đó [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md) và [đồng bộ trực tiếp](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/live.md) áp dụng thay đổi mà không cần triển khai lại.
+Trong môi trường phát triển thì không: plugin theo dõi các tệp nội dung của bạn và build lại các từ điển bị ảnh hưởng khi lưu. Trong production, các từ điển là một phần của bản build, trừ khi nội dung là từ xa, khi đó [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md) và [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/live.md) áp dụng thay đổi mà không cần triển khai lại.
 
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)
-- [đồng bộ trực tiếp](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/live.md)
+- [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/cli/live.md)
 
 </Question>
 

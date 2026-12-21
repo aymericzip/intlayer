@@ -448,7 +448,7 @@ export const pushDictionaries = dictionary.pushDictionaries;
 await pushDictionaries([{ key: "home", content: { title: "Home" } }]);
 ```
 
-## التزامن الحي
+## Live Content
 
 يتيح التزامن الحي لتطبيقك عكس تغييرات محتوى نظام إدارة المحتوى أثناء وقت التشغيل. لا حاجة لإعادة البناء أو إعادة النشر. عند التمكين، يتم بث التحديثات إلى خادم التزامن الحي الذي يقوم بتحديث القواميس التي يقرأها تطبيقك.
 
@@ -564,9 +564,9 @@ curl -fsSL https://intlayer.org/install.sh | sh
 </Question>
 <Question title="هل يحتاج محررو المحتوى إلى مطور لنشر التغييرات؟">
 
-لا. هذا هو الهدف الأساسي من القواميس البعيدة: يغيّر المحرر النص في Studio ويعكس الموقع التغيير، إذ تطبّق [المزامنة المباشرة](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/live.md) التحديث أثناء التشغيل بدلاً من انتظار عملية بناء.
+لا. هذا هو الهدف الأساسي من القواميس البعيدة: يغيّر المحرر النص في Studio ويعكس الموقع التغيير، إذ تطبّق [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/live.md) التحديث أثناء التشغيل بدلاً من انتظار عملية بناء.
 
-- [المزامنة المباشرة](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/live.md)
+- [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/live.md)
 
 </Question>
 <Question title="هل يمكنني أتمتة Studio بدلاً من استخدام واجهة المستخدم؟">

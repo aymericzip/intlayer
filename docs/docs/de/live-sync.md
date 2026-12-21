@@ -2,8 +2,8 @@
 createdAt: 2026-07-08
 updatedAt: 2026-12-20
 priority: 8
-title: Live-Synchronisation | Studio-Inhaltsänderungen zur Laufzeit übernehmen
-description: Lassen Sie Ihre Anwendung Studio-Inhaltsänderungen zur Laufzeit widerspiegeln, ohne Neuerstellung oder erneutes Deployment.
+title: Live Content | Inhalte Ihrer App in Produktion ohne Rebuild aktualisieren
+description: Aktualisieren Sie die Inhalte einer laufenden Anwendung, auch in Produktion, über Intlayer Studio oder den visuellen Editor, ohne sie neu zu bauen oder neu zu deployen.
 keywords:
   - Live-Synchronisation
   - Live Content
@@ -22,6 +22,9 @@ slugs:
   - live-sync
 history:
   - version: 10.0.0
+    date: 2026-12-20
+    changes: "Die Konfiguration `liveSync` in `liveContent` umbenannt"
+  - version: 10.0.0
     date: 2026-12-17
     changes: "Proxy-Modus (`intlayer live 3000:4143`), Live-Routen unter `/_intlayer`, `liveSyncURL` optional (nur Origin), Seiten aktualisieren sich in jedem Import-Modus ohne Neuladen, es wird nichts nach `.intlayer` geschrieben"
   - version: 9.0.0
@@ -36,9 +39,9 @@ history:
 author: aymericzip
 ---
 
-# Live-Synchronisation
+# Intlayer Live Content
 
-Live Content wendet Änderungen aus [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md) auf eine laufende App an, ohne Rebuild oder erneutes Deployment. Geöffnete Seiten aktualisieren sich ohne Neuladen, und Ihr Server rendert den neuen Inhalt.
+Live Content aktualisiert die Inhalte einer laufenden App, auch in Produktion, ohne Rebuild oder erneutes Deployment: Änderungen in [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md) oder im visuellen Editor erreichen sie. Geöffnete Seiten aktualisieren sich ohne Neuladen, und Ihr Server rendert den neuen Inhalt.
 
 Ihre App behält den Inhalt ihres Builds. `intlayer live` läuft daneben, hält die Studio-Änderungen im Speicher und liefert nur die Dictionaries aus, die sich seit dem Build geändert haben. Es schreibt nie nach `.intlayer` und läuft daher in Read-only-Containern.
 

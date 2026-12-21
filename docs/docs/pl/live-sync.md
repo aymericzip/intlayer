@@ -2,8 +2,8 @@
 createdAt: 2026-07-08
 updatedAt: 2026-12-20
 priority: 8
-title: Synchronizacja na żywo | Odzwierciedlaj zmiany treści Studio w czasie rzeczywistym
-description: Pozwól swojej aplikacji odzwierciedlać zmiany treści w Intlayer Studio w czasie działania, bez konieczności przebudowy czy ponownego wdrożenia.
+title: Live Content | Aktualizuj treści aplikacji na produkcji bez rebuildu
+description: Aktualizuj treści działającej aplikacji, także na produkcji, z Intlayer Studio lub edytora wizualnego, bez przebudowy i ponownego wdrożenia.
 keywords:
   - Synchronizacja na żywo
   - Live Content
@@ -22,6 +22,9 @@ slugs:
   - live-sync
 history:
   - version: 10.0.0
+    date: 2026-12-20
+    changes: "Zmieniono nazwę konfiguracji `liveSync` na `liveContent`"
+  - version: 10.0.0
     date: 2026-12-17
     changes: "Tryb proxy (`intlayer live 3000:4143`), trasy live pod `/_intlayer`, opcjonalny `liveSyncURL` (tylko origin), strony aktualizują się bez przeładowania w każdym trybie importu, nic nie jest zapisywane w `.intlayer`"
   - version: 9.0.0
@@ -36,9 +39,9 @@ history:
 author: aymericzip
 ---
 
-# Synchronizacja na żywo
+# Intlayer Live Content
 
-Live Content stosuje zmiany z [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md) w działającej aplikacji, bez rebuildu i ponownego deployu. Otwarte strony aktualizują się bez przeładowania, a Twój serwer renderuje nową treść.
+Live Content aktualizuje treści działającej aplikacji, także na produkcji, bez rebuildu i ponownego deployu: zmiany wprowadzone w [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/intlayer_studio.md) lub edytorze wizualnym do niej docierają. Otwarte strony aktualizują się bez przeładowania, a serwer renderuje nowe treści.
 
 Aplikacja zachowuje treść swojego builda. `intlayer live` działa obok niej, trzyma zmiany z Studio w pamięci i serwuje tylko słowniki, które zmieniły się od builda. Nigdy nie zapisuje do `.intlayer`, więc działa w kontenerach tylko do odczytu.
 

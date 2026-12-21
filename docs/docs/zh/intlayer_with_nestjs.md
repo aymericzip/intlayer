@@ -289,7 +289,7 @@ export default config;
 
 <Question title="国际化 NestJS 后端有哪些不同的解决方案？">
 
-NestJS 拥有 `nestjs-i18n`，这是常见的选择，涵盖了具有请求作用域服务的 JSON 或 YAML 目录。另一种替代方案是通过 `express-intlayer` 使用 `Intlayer`，它使用与前端相同的声明内容，基于您的字典进行强类型校验，并自带 AI 翻译和 CMS 功能。
+NestJS 拥有 `nestjs-i18n`，这是常见的选择，涵盖了具有请求作用域服务的 JSON 或 YAML 目录。另一种替代方案是通过 `express-intlayer` 使用 `Intlayer`，它使用与前端相同的声明内容，基于您的字典进行强类型校验，并自带 AI 翻译和 Intlayer Studio。
 
 后端国际化的核心原因在于，用户阅读的大量文本并不经过前端：API 错误消息、事务性邮件、推送通知、短信以及导出的 PDF 文件。这些内容都需要根据接收者的语言进行解析，且应针对每个请求独立解析，而非按会话存储。
 

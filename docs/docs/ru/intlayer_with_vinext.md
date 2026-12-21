@@ -81,10 +81,10 @@ Intlayer встраивается в эту связку двумя пакета
 </Accordion>
 <Accordion header="Масштабирование вместе с не-разработчиками">
 
-Intlayer предоставляет **[визуальный редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md) для самостоятельного хостинга** и **[полноценную CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md)** для управления многоязычным контентом в **реальном времени** вместе с переводчиками и копирайтерами. Контент можно хранить локально и/или удалённо.
+Intlayer предоставляет **[визуальный редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md) для самостоятельного хостинга** и **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md)** для управления многоязычным контентом в **реальном времени** вместе с переводчиками и копирайтерами. Контент можно хранить локально и/или удалённо.
 
 - [Визуальный редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md)
-- [Полноценная CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>

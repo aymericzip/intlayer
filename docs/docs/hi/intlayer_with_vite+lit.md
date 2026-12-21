@@ -902,7 +902,7 @@ Intlayer के साथ अपने विकास अनुभव को �
 Vite का i18n पर कोई विशेष दृष्टिकोण नहीं है, इसलिए विकल्प Lit पारिस्थितिकी तंत्र वाले ही हैं:
 
 - **`@lit/localize`**: XLIFF टेम्पलेट्स पर आधारित Lit के लिए आधिकारिक समाधान।
-- **`Intlayer`**: घटक के बगल में घोषणा, Vite प्लगइन द्वारा बिल्ड समय पर संकलन, पूर्ण TypeScript प्रकार, AI अनुवाद, विज़ुअल एडिटर और CMS।
+- **`Intlayer`**: घटक के बगल में घोषणा, Vite प्लगइन द्वारा बिल्ड समय पर संकलन, पूर्ण TypeScript प्रकार, AI अनुवाद, विज़ुअल एडिटर और Intlayer Studio।
 
 [Intlayer क्यों चुनें](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/interest_of_intlayer.md) देखें।
 

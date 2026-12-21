@@ -103,8 +103,10 @@ El comando `configuration migrate` mueve las claves v9 de tu archivo de configur
 
 Desde la v9, ejecuta en su lugar `npx intlayer@latest upgrade`: actualiza los paquetes y después ejecuta esta migración.
 
+- La migración renombra `cms` a `studio` y `liveSync` a `liveContent`. Si existen ambas secciones, las deja como están para que las fusiones a mano.
+- `build.codeDir`, `build.excludedPath` y `build.outputFormat` pasan a `system`.
 - Las claves de `editor` pasan a `auth`, `studio` y `liveContent`.
-- `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix` y `dictionary.fill` se convierten en [reglas de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/content_rules.md). `content.codeDir`, `excludedPath`, `watch` y `formatCommand` pasan a `build`.
+- `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix` y `dictionary.fill` se convierten en [reglas de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/content_rules.md). `content.codeDir` y `excludedPath` pasan a `system`, y `watch` y `formatCommand` a `build`.
 - Los plugins `syncJSON`, `syncPO`, `loadJSON` y `loadPO` se convierten en reglas de contenido, se eliminan sus imports y se listan los paquetes que hay que desinstalar. `format: 'icu'` pasa a ser `next-intl`, `react-intl` o `lingui` cuando solo uno de ellos está instalado.
 - Lo que no se puede convertir, como un `contentDir` calculado en runtime, se deja en su sitio y se indica el motivo.
 

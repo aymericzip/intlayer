@@ -77,7 +77,7 @@ author: aymericzip
 يضع Intlayer تصريحات المحتوى (`.content.ts`) بجانب منطق المسار، مما يقلل سياق الرموز (Tokens) المطلوب للنماذج اللغوية الكبيرة (LLMs). تتيح لك أوامر CLI المضمنة مثل `intlayer fill` و `intlayer test` أتمتة الترجمات في خطوط أنابيب CI/CD بالتكلفة المباشرة لمزود الذكاء الاصطناعي الخاص بك.
 
 </Accordion>
-<Accordion header="محرر مرئي وتكامل مع أنظمة إدارة المحتوى">
+<Accordion header="محرر مرئي وIntlayer Studio">
 
 بالإضافة إلى سير العمل المعتمد على الكود، يوفر Intlayer [محررًا مرئيًا](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md) مستضافًا ذاتيًا و [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md) يسمح للمحررين والمترجمين بتحديث المحتوى دون إعادة نشر الكود.
 

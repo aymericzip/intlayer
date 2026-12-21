@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-07
+updatedAt: 2026-12-20
 priority: 8
 title: "Koleksi: daftar terlokalisasi berdasarkan posisi atau ID"
 description: "Bangun daftar terlokalisasi di Intlayer dengan satu file konten per item: FAQ, artikel blog, atau record database, dipilih berdasarkan posisi atau ID, dengan metadata untuk halaman daftar."
@@ -321,7 +321,7 @@ title: First post
 
 Dalam file `.content.ts`, isi field `metadata`, misalnya `metadata: { id: "65f1c0a2b3c4d5e6f7a8b9c0", date: "2026-11-24" }`. Pada deklarasi multibahasa, field ini berlaku untuk semua locale.
 
-Di editor visual dan CMS, tab **Metadata** pada sebuah kamus mengedit field ini dan menyimpannya kembali ke file deklarasi.
+Di editor visual dan Intlayer Studio, tab **Metadata** pada sebuah kamus mengedit field ini dan menyimpannya kembali ke file deklarasi.
 
 ### Halaman daftar dan detail
 

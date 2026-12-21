@@ -18,7 +18,7 @@ slugs:
 author: aymericzip
 ---
 
-# Canlı Senkronizasyon komutları
+# Live Content komutları
 
 Canlı Senkronizasyon, uygulamanızın Studio içerik değişikliklerini çalışma zamanında yansıtmasını sağlar. Yeniden derleme veya yeniden dağıtım gerekmez. Etkinleştirildiğinde, güncellemeler uygulamanızın okuduğu sözlükleri yenileyen bir Canlı Senkronizasyon sunucusuna aktarılır. Daha fazla detay için [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md) sayfasına bakın.
 

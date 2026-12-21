@@ -127,10 +127,10 @@ export const MyComponent: FC = () => {
 </Accordion>
 <Accordion header="غیر ڈیولپرز کے ساتھ اسکیلنگ (Scaling with non-dev)">
 
-صرف ایک i18n حل سے بڑھ کر، Intlayer ایک **خود میزبان (self-hosted) [بصری ایڈیٹر](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ur/intlayer_visual_editor.md)** اور ایک **[مکمل CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md)** فراہم کرتا ہے تاکہ آپ کو اپنے کثیر لسانی مواد کو **ریئل ٹائم** میں منظم کرنے میں مدد ملے، جس سے مترجمین، کاپی رائٹرز اور ٹیم کے دیگر اراکین کے ساتھ باہمی تعاون کو ہموار بنایا جا سکے۔ مواد کو مقامی طور پر اور/یا دور دراز سے محفوظ کیا جا سکتا ہے۔
+صرف ایک i18n حل سے بڑھ کر، Intlayer ایک **خود میزبان (self-hosted) [بصری ایڈیٹر](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ur/intlayer_visual_editor.md)** اور **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md)** فراہم کرتا ہے تاکہ آپ کو اپنے کثیر لسانی مواد کو **ریئل ٹائم** میں منظم کرنے میں مدد ملے، جس سے مترجمین، کاپی رائٹرز اور ٹیم کے دیگر اراکین کے ساتھ باہمی تعاون کو ہموار بنایا جا سکے۔ مواد کو مقامی طور پر اور/یا دور دراز سے محفوظ کیا جا سکتا ہے۔
 
 - [بصری ایڈیٹر](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ur/intlayer_visual_editor.md)
-- [مکمل CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>

@@ -42,7 +42,7 @@ author: aymericzip
 
 # 同步 JSON（i18n 桥接）- 支持 ICU / i18next 的同步 JSON
 
-> **v10 中弃用，v11 中移除。** 请改用[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)声明你的 JSON 文件：无需额外的包，文件保持不变。`npx intlayer config migrate` 会转换你的插件。
+> **v10 中弃用，v11 中移除。** 插件仍然是将 Intlayer 连接到外部系统的方式，但消息文件不再需要插件。请改用[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)声明你的 JSON 文件：无需额外的包，文件保持不变。`npx intlayer config migrate` 会转换你的插件。
 >
 > ```ts
 > // v9
@@ -61,19 +61,11 @@ author: aymericzip
 将 Intlayer 作为您现有 i18n 体系的附加组件使用。此插件可使您的 JSON 消息与 Intlayer 字典保持同步，从而您可以：
 
 - 继续使用 i18next、next-intl、react-intl、vue-i18n、next-translate、nuxt-i18n、Solid-i18next、svelte-i18n 等。
-- 使用 Intlayer（CLI、CI、提供者、CMS）管理和翻译您的消息，而无需重构您的应用程序。
-- 发布针对各生态系统的教程和 SEO 内容，同时推荐 Intlayer 作为 JSON 管理层。
-
-注意事项及当前范围：
-
-- 外部化到 CMS 适用于翻译和经典文本。
-- 目前尚不支持插入、复数/ICU 或其他库的高级运行时功能。
-- 视觉编辑器尚不支持第三方 i18n 输出。
+- 使用 Intlayer（CLI、CI、AI 提供者、Intlayer Studio）管理和翻译您的消息，而无需重构您的应用程序。
 
 ## 何时使用此插件
 
-- 您已经使用了一个 i18n 库并将消息存储在 JSON 文件中。
-- 您希望在不更改渲染运行时的情况下，实现 AI 辅助填充、CI 测试和内容运营。
+仅当您的应用自己读取 JSON 文件，并且需要将 `.content` 文件中声明的键复制到这些文件中时。否则，[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)无需插件即可读取和写入相同的文件。
 
 ## 安装
 
@@ -91,7 +83,7 @@ This package provides two plugins:
   - This plugin is used to load JSON files from a source and will be loaded into Intlayer dictionaries. It can scan all the codebase and search for specific JSON files.
     This plugin can be used
     - if you use an i18n library that impose a specific location for your JSON to be loaded (ex: `next-intl`, `i18next`, `react-intl`, `vue-i18n`, etc.), but you want to place your content declaration where you want in your code base.
-    - It can also be used if you want to fetch your messages from a remote source (ex: a CMS, a API, etc.) and store your messages in JSON files.
+    - It can also be used if you want to fetch your messages from a remote source (ex: Intlayer Studio, an API, etc.) and store your messages in JSON files.
 
   > Under the hood, this plugin will scan all the codebase and search for specific JSON files and load them into Intlayer dictionaries.
   > Note that this plugin will not write the output and translations back to the JSON files.

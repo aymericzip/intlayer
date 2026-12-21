@@ -42,7 +42,7 @@ author: aymericzip
 
 # Sync JSON (i18n 브리지) - ICU / i18next 지원이 포함된 Sync JSON
 
-> **v10에서 지원 중단, v11에서 제거.** 대신 JSON 파일을 [콘텐츠 규칙](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)으로 선언하세요: 추가 패키지 없이 같은 파일을 씁니다. `npx intlayer config migrate`가 플러그인을 변환합니다.
+> **v10에서 지원 중단, v11에서 제거.** 플러그인은 Intlayer를 외부 시스템에 연결하는 방법으로 남지만, 메시지 파일에는 더 이상 필요하지 않습니다. 대신 JSON 파일을 [콘텐츠 규칙](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)으로 선언하세요: 추가 패키지 없이 같은 파일을 씁니다. `npx intlayer config migrate`가 플러그인을 변환합니다.
 >
 > ```ts
 > // v9
@@ -61,19 +61,11 @@ author: aymericzip
 기존 i18n 스택에 Intlayer를 애드온으로 사용하세요. 이 플러그인은 JSON 메시지를 Intlayer 사전과 동기화하여 다음을 할 수 있습니다:
 
 - i18next, next-intl, react-intl, vue-i18n, next-translate, nuxt-i18n, Solid-i18next, svelte-i18n 등을 계속 사용할 수 있습니다.
-- 앱을 리팩토링하지 않고도 Intlayer(CLI, CI, 공급자, CMS)를 사용하여 메시지를 관리하고 번역할 수 있습니다.
-- 각 생태계를 대상으로 하는 튜토리얼과 SEO 콘텐츠를 배포하면서 Intlayer를 JSON 관리 계층으로 제안할 수 있습니다.
-
-참고 및 현재 범위:
-
-- CMS로의 외부화는 번역과 일반 텍스트에 대해 작동합니다.
-- 삽입, 복수형/ICU, 또는 다른 라이브러리의 고급 런타임 기능은 아직 지원하지 않습니다.
-- 서드파티 i18n 출력에 대한 시각적 편집기는 아직 지원하지 않습니다.
+- 앱을 리팩토링하지 않고도 Intlayer(CLI, CI, AI 공급자, Intlayer Studio)를 사용하여 메시지를 관리하고 번역할 수 있습니다.
 
 ## 이 플러그인을 사용해야 할 때
 
-- 이미 i18n 라이브러리를 사용하고 JSON 파일에 메시지를 저장하고 있습니다.
-- 렌더링 런타임을 변경하지 않고 AI 지원 채우기, CI에서 테스트, 콘텐츠 운영을 원합니다.
+앱이 JSON 파일을 직접 읽고, `.content` 파일에 선언된 키가 그 파일에 복사되어야 할 때만 사용하세요. 그 외에는 [콘텐츠 규칙](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)이 플러그인 없이 같은 파일을 읽고 씁니다.
 
 ## 설치
 
@@ -91,7 +83,7 @@ npm i -D @intlayer/sync-json-plugin
   - 이 플러그인은 소스에서 JSON 파일을 로드하고 Intlayer 사전으로 로드하는 데 사용됩니다. 모든 코드베이스를 스캔하고 특정 JSON 파일을 검색할 수 있습니다.
     이 플러그인은 다음 경우에 사용할 수 있습니다.
     - JSON 파일이 로드될 특정 위치를 강제하는 i18n 라이브러리(예: `next-intl`, `i18next`, `react-intl`, `vue-i18n` 등)를 사용하지만, 코드베이스의 원하는 위치에 콘텐츠 선언을 배치하려는 경우.
-    - 원격 소스(예: CMS, API 등)에서 메시지를 가져와 JSON 파일에 저장하려는 경우에도 사용할 수 있습니다.
+    - 원격 소스(예: Intlayer Studio, API 등)에서 메시지를 가져와 JSON 파일에 저장하려는 경우에도 사용할 수 있습니다.
 
   > 내부적으로 이 플러그인은 모든 코드베이스를 스캔하고 특정 JSON 파일을 검색하여 Intlayer 사전으로 로드합니다.
   > 이 플러그인은 출력 및 번역을 JSON 파일에 다시 쓰지 않습니다.

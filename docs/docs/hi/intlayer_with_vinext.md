@@ -81,10 +81,10 @@ Intlayer इस सेटअप में दो पैकेज के सा�
 </Accordion>
 <Accordion header="गैर-डेवलपर्स के साथ स्केल करना">
 
-Intlayer **सेल्फ-होस्टेड [विज़ुअल एडिटर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md)** और **[पूर्ण CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md)** देता है, ताकि आप अनुवादकों और कॉपीराइटर्स के साथ **रियल टाइम** में बहुभाषी कंटेंट प्रबंधित कर सकें। कंटेंट को लोकल और/या रिमोट रूप से स्टोर किया जा सकता है।
+Intlayer **सेल्फ-होस्टेड [विज़ुअल एडिटर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md)** और **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md)** देता है, ताकि आप अनुवादकों और कॉपीराइटर्स के साथ **रियल टाइम** में बहुभाषी कंटेंट प्रबंधित कर सकें। कंटेंट को लोकल और/या रिमोट रूप से स्टोर किया जा सकता है।
 
 - [विज़ुअल एडिटर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md)
-- [पूर्ण CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>

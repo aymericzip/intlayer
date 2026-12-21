@@ -1435,7 +1435,7 @@ Next.js में कोई इन-बिल्ट संदेश परत न
 
 - **`next-intl`**: App Router के लिए लोकप्रिय संदेश लाइब्रेरी, रनटाइम पर JSON फ़ाइलें लोड करती है।
 - **`next-i18next`**: Pages Router के लिए मानक समाधान।
-- **`Intlayer`**: सबसे उन्नत समाधान। सामग्री घटक के बगल में घोषित की जाती है, बिल्ड समय पर संकलित होती है, सख्त TypeScript प्रकार, AI अनुवाद, विज़ुअल एडिटर और CMS प्रदान करती है।
+- **`Intlayer`**: सबसे उन्नत समाधान। सामग्री घटक के बगल में घोषित की जाती है, बिल्ड समय पर संकलित होती है, सख्त TypeScript प्रकार, AI अनुवाद, विज़ुअल एडिटर और Intlayer Studio प्रदान करती है।
 
 प्रति-घटक घोषणा यह सुनिश्चित करती है कि एक पृष्ठ संपूर्ण कैटलॉग के बजाय केवल उन्हीं स्ट्रिंग्स को लोड करे जिन्हें वह प्रस्तुत करता है। [Intlayer क्यों चुनें](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/interest_of_intlayer.md) और [बेंचमार्क](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/benchmark/index.md) देखें।
 
@@ -1548,11 +1548,11 @@ Next.js के `generateMetadata` फ़ंक्शन का उपयोग I
 </Question>
 <Question title="अनुवादक और गैर-डेवलपर सामग्री को कैसे संपादित कर सकते हैं?">
 
-दो विकल्प हैं, दोनों वैकल्पिक। [विज़ुअल एडिटर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md) आपके अपने infrastructure पर चलता है और किसी को भी आपकी साइट के text पर क्लिक करके उसे वहीं संपादित करने देता है। [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md) content को externalize करता है ताकि उसे deployment के बिना अपडेट किया जा सके, और [live sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/live.md) बदलावों को runtime पर दर्शाता है।
+दो विकल्प हैं, दोनों वैकल्पिक। [विज़ुअल एडिटर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md) आपके अपने infrastructure पर चलता है और किसी को भी आपकी साइट के text पर क्लिक करके उसे वहीं संपादित करने देता है। [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md) content को externalize करता है ताकि उसे deployment के बिना अपडेट किया जा सके, और [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/live.md) बदलावों को runtime पर दर्शाता है।
 
 - [विज़ुअल एडिटर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md)
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md)
-- [live sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/live.md)
+- [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/live.md)
 
 </Question>
 <Question title="विज़ुअल एडिटर की क्या लागत है? यदि मुझे इसकी आवश्यकता नहीं है तो क्या यह ज़रूरत से ज़्यादा है?">

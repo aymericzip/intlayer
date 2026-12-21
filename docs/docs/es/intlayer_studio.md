@@ -449,7 +449,7 @@ export const pushDictionaries = dictionary.pushDictionaries;
 await pushDictionaries([{ key: "home", content: { title: "Home" } }]);
 ```
 
-## Live sync
+## Live Content
 
 Live Content permite que tu aplicación refleje los cambios de contenido de Studio en tiempo de ejecución, sin necesidad de reconstruir o redeplegar. Cuando está habilitado, las actualizaciones se transmiten a un servidor Live Content que actualiza los diccionarios que tu aplicación lee.
 
@@ -565,9 +565,9 @@ Sí. Studio puede ejecutarse en tu propia infraestructura, que es la respuesta h
 </Question>
 <Question title="¿Los editores de contenido necesitan a un desarrollador para publicar un cambio?">
 
-No. Ese es el objetivo de los diccionarios remotos: un editor cambia el texto en Studio y el sitio lo refleja, con la [sincronización en vivo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/live.md) aplicando la actualización en tiempo de ejecución en lugar de esperar a una build.
+No. Ese es el objetivo de los diccionarios remotos: un editor cambia el texto en Studio y el sitio lo refleja, con la [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/live.md) aplicando la actualización en tiempo de ejecución en lugar de esperar a una build.
 
-- [sincronización en vivo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/live.md)
+- [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/live.md)
 
 </Question>
 <Question title="¿Puedo automatizar Studio en lugar de usar la interfaz?">

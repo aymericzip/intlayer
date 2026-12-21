@@ -81,10 +81,10 @@ Terjemahkan di pipeline CI/CD Anda dengan LLM pilihan Anda, dengan biaya ditangg
 </Accordion>
 <Accordion header="Skalabilitas bersama non-developer">
 
-Intlayer menyediakan **[visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md) yang dapat di-host sendiri** dan **[CMS lengkap](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)** untuk mengelola konten multibahasa secara **real time** bersama penerjemah dan copywriter. Konten dapat disimpan secara lokal dan/atau jarak jauh.
+Intlayer menyediakan **[visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md) yang dapat di-host sendiri** dan **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)** untuk mengelola konten multibahasa secara **real time** bersama penerjemah dan copywriter. Konten dapat disimpan secara lokal dan/atau jarak jauh.
 
 - [Visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md)
-- [CMS lengkap](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>

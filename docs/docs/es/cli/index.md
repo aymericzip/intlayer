@@ -179,7 +179,7 @@ Para ver cómo configurar los locales disponibles u otros parámetros, consulte 
 ### Editor y Sincronización en vivo
 
 - [Comandos del editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/editor.md)
-- [Comandos de sincronización en vivo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/live.md)
+- [Comandos de Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/cli/live.md)
 
 ### Auditoría y Diagnósticos
 

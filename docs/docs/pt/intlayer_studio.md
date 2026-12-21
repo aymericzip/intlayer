@@ -565,9 +565,9 @@ Sim. O Studio pode rodar integralmente na sua própria infraestrutura com Docker
 </Question>
 <Question title="Editores de conteúdo precisam de um desenvolvedor para publicar alterações?">
 
-Não. Essa é a principal vantagem dos dicionários remotos: um editor altera o texto no painel do Studio e o site reflete a mudança, com o [live sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/cli/live.md) aplicando a atualização em tempo de execução sem esperar por uma nova compilação.
+Não. Essa é a principal vantagem dos dicionários remotos: um editor altera o texto no painel do Studio e o site reflete a mudança, com o [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/cli/live.md) aplicando a atualização em tempo de execução sem esperar por uma nova compilação.
 
-- [live sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/cli/live.md)
+- [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/cli/live.md)
 
 </Question>
 <Question title="Posso automatizar o Studio via scripts em vez de usar a interface web?">

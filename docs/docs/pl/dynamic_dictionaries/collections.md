@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-07
+updatedAt: 2026-12-20
 priority: 8
 title: "Kolekcje: zlokalizowane listy według pozycji lub ID"
 description: "Twórz zlokalizowane listy w Intlayer z jednym plikiem zawartości na element: FAQ, wpisy na blogu lub rekordy z bazy danych, wybierane według pozycji lub ID, z metadanymi dla stron list."
@@ -321,7 +321,7 @@ title: First post
 
 W pliku `.content.ts` ustaw pole `metadata`, na przykład `metadata: { id: "65f1c0a2b3c4d5e6f7a8b9c0", date: "2026-11-24" }`. W deklaracji wielojęzycznej dotyczy ono wszystkich lokalizacji.
 
-W edytorze wizualnym i w CMS-ie zakładka **Metadata** słownika edytuje te pola i zapisuje je w pliku deklaracji.
+W edytorze wizualnym i w Intlayer Studio zakładka **Metadata** słownika edytuje te pola i zapisuje je w pliku deklaracji.
 
 ### Strony listy i szczegółów
 

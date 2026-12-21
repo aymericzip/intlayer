@@ -2,8 +2,8 @@
 createdAt: 2026-07-08
 updatedAt: 2026-12-20
 priority: 8
-title: 라이브 동기화 | Studio 콘텐츠 변경 사항을 실시간으로 반영
-description: 재빌드나 재배포 없이 Intlayer Studio 콘텐츠 변경 사항을 앱에 실시간으로 반영하세요.
+title: Live Content | 재빌드 없이 프로덕션 앱의 콘텐츠 업데이트
+description: 실행 중인 애플리케이션의 콘텐츠를 프로덕션에서도 Intlayer Studio나 비주얼 에디터에서 재빌드나 재배포 없이 업데이트하세요.
 keywords:
   - 라이브 동기화
   - Live Content
@@ -22,6 +22,9 @@ slugs:
   - live-sync
 history:
   - version: 10.0.0
+    date: 2026-12-20
+    changes: "`liveSync` 설정을 `liveContent`로 이름 변경"
+  - version: 10.0.0
     date: 2026-12-17
     changes: "프록시 모드(`intlayer live 3000:4143`), `/_intlayer` 아래의 live 라우트, 선택 사항이 된 `liveSyncURL`(origin만), 모든 import 모드에서 새로고침 없이 페이지 업데이트, `.intlayer`에는 아무것도 쓰지 않음"
   - version: 9.0.0
@@ -36,9 +39,9 @@ history:
 author: aymericzip
 ---
 
-# 라이브 동기화
+# Intlayer Live Content
 
-Live Content는 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)의 변경 사항을 rebuild나 재배포 없이 실행 중인 앱에 적용합니다. 열려 있는 페이지는 새로고침 없이 업데이트되고, 서버는 새 콘텐츠를 렌더링합니다.
+Live Content는 실행 중인 앱의 콘텐츠를 프로덕션에서도 rebuild나 재배포 없이 업데이트합니다. [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_studio.md)나 비주얼 에디터에서 한 변경 사항이 앱에 반영됩니다. 열려 있는 페이지는 새로고침 없이 업데이트되고, 서버는 새 콘텐츠를 렌더링합니다.
 
 앱은 build 시점의 콘텐츠를 유지합니다. `intlayer live`는 그 옆에서 실행되며 Studio 변경 사항을 메모리에 보관하고, build 이후 변경된 딕셔너리만 제공합니다. `.intlayer`에는 쓰지 않으므로 읽기 전용 컨테이너에서도 동작합니다.
 

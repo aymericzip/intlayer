@@ -103,8 +103,10 @@ Yapılandırmayı göndererek, projeniz Intlayer Studio ile tamamen entegre olur
 
 v9'dan yükseltiyorsanız bunun yerine `npx intlayer@latest upgrade` çalıştırın: paketleri yükseltir, ardından bu migration'ı çalıştırır.
 
+- Taşıma, `cms` bölümünü `studio` ve `liveSync` bölümünü `liveContent` olarak yeniden adlandırır. İki bölüm de varsa, birleştirmeniz için olduğu gibi bırakır.
+- `build.codeDir`, `build.excludedPath` ve `build.outputFormat` `system`'e taşınır.
 - `editor` anahtarları `auth`, `studio` ve `liveContent`'e taşınır.
-- `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix` ve `dictionary.fill` [içerik kurallarına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) dönüşür. `content.codeDir`, `excludedPath`, `watch` ve `formatCommand` `build`'e taşınır.
+- `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix` ve `dictionary.fill` [içerik kurallarına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) dönüşür. `content.codeDir` ve `excludedPath` `system`'e, `watch` ve `formatCommand` ise `build`'e taşınır.
 - `syncJSON`, `syncPO`, `loadJSON` ve `loadPO` eklentileri içerik kurallarına dönüşür, import'ları silinir ve kaldırılması gereken paketler listelenir. `next-intl`, `react-intl` veya `lingui`'den yalnızca biri kuruluysa `format: 'icu'` ona dönüşür.
 - Runtime'da hesaplanan bir `contentDir` gibi dönüştürülemeyen şeyler yerinde kalır ve nedeniyle birlikte raporlanır.
 

@@ -42,7 +42,7 @@ author: aymericzip
 
 # Sync JSON（i18nブリッジ）- ICU / i18nextサポート付きSync JSON
 
-> **v10 で非推奨、v11 で削除。** 代わりに JSON ファイルを[コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)で宣言してください：追加パッケージは不要で、ファイルも同じです。`npx intlayer config migrate` がプラグインを変換します。
+> **v10 で非推奨、v11 で削除。** プラグインは Intlayer を外部システムに接続する手段として残りますが、メッセージファイルにはもう必要ありません。代わりに JSON ファイルを[コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)で宣言してください：追加パッケージは不要で、ファイルも同じです。`npx intlayer config migrate` がプラグインを変換します。
 >
 > ```ts
 > // v9
@@ -61,19 +61,11 @@ author: aymericzip
 既存のi18nスタックにIntlayerをアドオンとして使用します。このプラグインはJSONメッセージをIntlayerの辞書と同期させるので、以下が可能です：
 
 - i18next、next-intl、react-intl、vue-i18n、next-translate、nuxt-i18n、Solid-i18next、svelte-i18nなどをそのまま利用し続けることができます。
-- アプリのリファクタリングなしで、Intlayer（CLI、CI、プロバイダー、CMS）を使ってメッセージを管理・翻訳できます。
-- 各エコシステムをターゲットにしたチュートリアルやSEOコンテンツを配信しつつ、JSON管理レイヤーとしてIntlayerを提案できます。
-
-注意事項と現在の対応範囲：
-
-- CMSへの外部化は翻訳とクラシックテキストに対応しています。
-- 挿入、複数形/ICU、その他ライブラリの高度なランタイム機能にはまだ対応していません。
-- サードパーティのi18n出力に対するビジュアルエディターはまだサポートされていません。
+- アプリのリファクタリングなしで、Intlayer（CLI、CI、AI プロバイダー、Intlayer Studio）を使ってメッセージを管理・翻訳できます。
 
 ## このプラグインを使うべきタイミング
 
-- すでにi18nライブラリを使用しており、メッセージをJSONファイルに保存している場合。
-- レンダリングランタイムを変更せずに、AI支援による入力、CIでのテスト、コンテンツ運用を行いたい場合。
+アプリが JSON ファイルを自分で読み込み、`.content` ファイルで宣言したキーをそこにコピーする必要がある場合のみです。それ以外は、[コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)がプラグインなしで同じファイルを読み書きします。
 
 ## インストール
 
@@ -91,7 +83,7 @@ npm i -D @intlayer/sync-json-plugin
   - このプラグインは、ソースからJSONファイルをロードし、Intlayer辞書にロードするために使用されます。コードベース全体をスキャンし、特定のJSONファイルを検索できます。
     このプラグインは以下の場合に使用できます。
     - JSONのロードに特定の場所を課すi18nライブラリ（例：`next-intl`、`i18next`、`react-intl`、`vue-i18n`など）を使用しているが、コンテンツ宣言をコードベースの好きな場所に配置したい場合。
-    - リモートソース（例：CMS、APIなど）からメッセージをフェッチし、JSONファイルにメッセージを保存したい場合。
+    - リモートソース（例：Intlayer Studio、APIなど）からメッセージをフェッチし、JSONファイルにメッセージを保存したい場合。
 
   > 内部的には、このプラグインはコードベース全体をスキャンし、特定のJSONファイルを検索してIntlayer辞書にロードします。
   > このプラグインは出力と翻訳をJSONファイルに書き戻さないことに注意してください。

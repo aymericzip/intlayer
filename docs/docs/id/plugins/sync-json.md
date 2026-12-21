@@ -42,7 +42,7 @@ author: aymericzip
 
 # Sinkronisasi JSON (jembatan i18n) - Sinkronisasi JSON dengan dukungan ICU / i18next
 
-> **Deprecated di v10, akan dihapus di v11.** Deklarasikan file JSON Anda dengan [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md) sebagai gantinya: tanpa paket tambahan, file yang sama. `npx intlayer config migrate` mengonversi plugin Anda.
+> **Deprecated di v10, akan dihapus di v11.** Plugin tetap menjadi cara menghubungkan Intlayer ke sistem eksternal, tetapi file pesan tidak lagi membutuhkannya. Deklarasikan file JSON Anda dengan [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md) sebagai gantinya: tanpa paket tambahan, file yang sama. `npx intlayer config migrate` mengonversi plugin Anda.
 >
 > ```ts
 > // v9
@@ -61,19 +61,11 @@ author: aymericzip
 Gunakan Intlayer sebagai tambahan pada tumpukan i18n Anda yang sudah ada. Plugin ini menjaga pesan JSON Anda tetap sinkron dengan kamus Intlayer sehingga Anda dapat:
 
 - Mempertahankan i18next, next-intl, react-intl, vue-i18n, next-translate, nuxt-i18n, Solid-i18next, svelte-i18n, dll.
-- Mengelola dan menerjemahkan pesan Anda dengan Intlayer (CLI, CI, penyedia, CMS), tanpa perlu merombak aplikasi Anda.
-- Mengirimkan tutorial dan konten SEO yang menargetkan setiap ekosistem, sambil menyarankan Intlayer sebagai lapisan pengelolaan JSON.
-
-Catatan dan cakupan saat ini:
-
-- Eksternalisasi ke CMS berfungsi untuk terjemahan dan teks klasik.
-- Belum mendukung penyisipan, bentuk jamak/ICU, atau fitur runtime lanjutan dari pustaka lain.
-- Editor visual belum didukung untuk output i18n pihak ketiga.
+- Mengelola dan menerjemahkan pesan Anda dengan Intlayer (CLI, CI, penyedia AI, Intlayer Studio), tanpa perlu merombak aplikasi Anda.
 
 ## Kapan menggunakan plugin ini
 
-- Anda sudah menggunakan library i18n dan menyimpan pesan dalam file JSON.
-- Anda menginginkan pengisian berbantuan AI, pengujian di CI, dan operasi konten tanpa mengubah runtime rendering Anda.
+Hanya jika aplikasi Anda membaca file JSON sendiri dan membutuhkan key yang dideklarasikan di file `.content` disalin ke dalamnya. Jika tidak, sebuah [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md) membaca dan menulis file yang sama tanpa plugin.
 
 ## Instalasi
 
@@ -91,7 +83,7 @@ This package provides two plugins:
   - This plugin is used to load JSON files from a source and will be loaded into Intlayer dictionaries. It can scan all the codebase and search for specific JSON files.
     This plugin can be used
     - if you use an i18n library that impose a specific location for your JSON to be loaded (ex: `next-intl`, `i18next`, `react-intl`, `vue-i18n`, etc.), but you want to place your content declaration where you want in your code base.
-    - It can also be used if you want to fetch your messages from a remote source (ex: a CMS, a API, etc.) and store your messages in JSON files.
+    - It can also be used if you want to fetch your messages from a remote source (ex: Intlayer Studio, an API, etc.) and store your messages in JSON files.
 
   > Under the hood, this plugin will scan all the codebase and search for specific JSON files and load them into Intlayer dictionaries.
   > Note that this plugin will not write the output and translations back to the JSON files.

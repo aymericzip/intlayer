@@ -2,8 +2,8 @@
 createdAt: 2026-07-08
 updatedAt: 2026-12-20
 priority: 8
-title: Live Content | שיקוף שינויי תוכן ב-Studio בזמן ריצה
-description: אפשרו לאפליקציה שלכם לשקף שינויי תוכן מ-Intlayer Studio בזמן ריצה, ללא צורך בבנייה מחדש או בפריסה מחדש.
+title: Live Content | עדכנו את תוכן האפליקציה בפרודקשן בלי rebuild
+description: עדכנו את התוכן של אפליקציה שרצה, גם בפרודקשן, מתוך Intlayer Studio או מהעורך החזותי, בלי בנייה מחדש ובלי פריסה מחדש.
 keywords:
   - סנכרון חי
   - Live Content
@@ -22,6 +22,9 @@ slugs:
   - live-sync
 history:
   - version: 10.0.0
+    date: 2026-12-20
+    changes: "שינוי שם ההגדרה `liveSync` ל-`liveContent`"
+  - version: 10.0.0
     date: 2026-12-17
     changes: "מצב proxy (`intlayer live 3000:4143`), נתיבי live תחת `/_intlayer`, ‏`liveSyncURL` אופציונלי (origin בלבד), דפים מתעדכנים בלי רענון בכל מצב import, שום דבר לא נכתב ל-`.intlayer`"
   - version: 9.0.0
@@ -36,9 +39,9 @@ history:
 author: aymericzip
 ---
 
-# Intlayer Live Content (סנכרון חי)
+# Intlayer Live Content
 
-Live Content מחיל שינויים מ-[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md) על אפליקציה שרצה, בלי rebuild או deploy מחדש. דפים פתוחים מתעדכנים בלי רענון, והשרת שלכם מרנדר את התוכן החדש.
+Live Content מעדכן את התוכן של אפליקציה שרצה, גם בפרודקשן, בלי rebuild או deploy מחדש: שינויים שנעשו ב-[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md) או בעורך החזותי מגיעים אליה. דפים פתוחים מתעדכנים בלי רענון, והשרת שלכם מרנדר את התוכן החדש.
 
 האפליקציה שלכם שומרת את התוכן של ה-build שלה. ‏`intlayer live` רץ לצדה, שומר את שינויי ה-Studio בזיכרון ומגיש רק את המילונים ששונו מאז ה-build. הוא אף פעם לא כותב ל-`.intlayer`, ולכן הוא רץ בקונטיינרים לקריאה בלבד.
 

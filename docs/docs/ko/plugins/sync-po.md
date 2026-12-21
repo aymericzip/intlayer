@@ -27,7 +27,7 @@ author: aymericzip
 
 # Sync PO (i18n 브릿지) - ICU / i18next 지원 Sync PO
 
-> **v10에서 지원 중단, v11에서 제거.** 대신 PO 파일을 [콘텐츠 규칙](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)으로 선언하세요: 추가 패키지 없이 같은 파일을 씁니다. `npx intlayer config migrate`가 플러그인을 변환합니다.
+> **v10에서 지원 중단, v11에서 제거.** 플러그인은 Intlayer를 외부 시스템에 연결하는 방법으로 남지만, 메시지 파일에는 더 이상 필요하지 않습니다. 대신 PO 파일을 [콘텐츠 규칙](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)으로 선언하세요: 추가 패키지 없이 같은 파일을 씁니다. `npx intlayer config migrate`가 플러그인을 변환합니다.
 >
 > ```ts
 > // v9
@@ -44,19 +44,11 @@ author: aymericzip
 기존 i18n 스택의 애드온으로 Intlayer를 사용하세요. 이 플러그인은 Gettext PO 메시지를 Intlayer 딕셔너리와 동기화 상태로 유지하여 다음을 수행할 수 있도록 합니다.
 
 - 기존의 PO 기반 번역 워크플로우를 유지합니다.
-- 앱을 리팩토링하지 않고도 Intlayer(CLI, CI, 제공자, CMS)를 사용하여 메시지를 관리하고 번역합니다.
-- Intlayer를 PO 관리 레이어로 제안하면서 각 에코시스템을 타겟팅하는 튜토리얼과 SEO 콘텐츠를 배포합니다.
-
-참고 및 현재 범위:
-
-- CMS로의 외부화는 번역 및 일반 텍스트에서 작동합니다.
-- PO 항목 자체 내의 삽입, 복수형/ICU 또는 다른 라이브러리의 고급 런타임 기능은 아직 지원되지 않습니다.
-- 타사 i18n 출력에 대해서는 비주얼 에디터가 아직 지원되지 않습니다.
+- 앱을 리팩토링하지 않고도 Intlayer(CLI, CI, AI 공급자, Intlayer Studio)를 사용하여 메시지를 관리하고 번역할 수 있습니다.
 
 ## 이 플러그인을 사용하는 경우
 
-- 이미 번역에 Gettext PO 파일을 사용하고 있는 경우.
-- 렌더링 런타임을 변경하지 않고 AI 기반 채우기, CI에서의 테스트 및 콘텐츠 운영을 원하는 경우.
+앱이 PO 파일을 직접 읽고, `.content` 파일에 선언된 키가 그 파일에 복사되어야 할 때만 사용하세요. 그 외에는 [콘텐츠 규칙](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)이 플러그인 없이 같은 파일을 읽고 씁니다.
 
 ## 설치
 
@@ -74,7 +66,7 @@ npm i -D @intlayer/sync-po-plugin
   - 이 플러그인은 소스에서 PO 파일을 로드하여 Intlayer 딕셔너리에 불러오는 데 사용됩니다. 전체 코드베이스를 스캔하여 특정 PO 파일을 검색할 수 있습니다.
     이 플러그인은 다음과 같은 경우에 사용할 수 있습니다.
     - i18n 라이브러리가 PO 파일을 로드하기 위해 특정 위치를 강제하지만, 콘텐츠 선언을 코드베이스의 원하는 위치에 두고 싶은 경우.
-    - 원격 소스(예: CMS, API 등)에서 메시지를 가져와 PO 파일에 저장하고 싶은 경우.
+    - 원격 소스(예: Intlayer Studio, API 등)에서 메시지를 가져와 PO 파일에 저장하고 싶은 경우.
 
   > 내부적으로 이 플러그인은 전체 코드베이스를 스캔하여 특정 PO 파일을 찾아 Intlayer 딕셔너리로 로드합니다.
   > 이 플러그인은 출력 및 번역을 PO 파일에 다시 쓰지 않는다는 점에 유의하세요.

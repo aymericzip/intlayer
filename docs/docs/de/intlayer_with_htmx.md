@@ -710,7 +710,7 @@ Stellen Sie Ihre Seiten unter einem Locale-Präfix (`/fr/cart`) bereit und lesen
 </Question>
 <Question title="Muss ich übersetzte Werte escapen?">
 
-Ja, für alles, das du in einen Template-String interpolierst, genau wie für jeden anderen dynamischen Wert. Inhalte aus dem CMS oder von einem Übersetzer sind kein Markup, das du kontrollierst. Schritt 5 zeigt einen minimalen Escaper.
+Ja, für alles, das du in einen Template-String interpolierst, genau wie für jeden anderen dynamischen Wert. Inhalte aus Intlayer Studio oder von einem Übersetzer sind kein Markup, das du kontrollierst. Schritt 5 zeigt einen minimalen Escaper.
 
 </Question>
 <Question title="Kann derselbe Inhalt auch meine API-Antworten bedienen?">

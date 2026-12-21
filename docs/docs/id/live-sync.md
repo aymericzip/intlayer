@@ -2,8 +2,8 @@
 createdAt: 2026-07-08
 updatedAt: 2026-12-20
 priority: 8
-title: Sinkronisasi langsung | Refleksikan perubahan konten Studio saat runtime
-description: Biarkan aplikasi Anda merefleksikan perubahan konten Intlayer Studio saat runtime, tanpa perlu build ulang atau deploy ulang.
+title: Live Content | Perbarui konten aplikasi Anda di produksi tanpa rebuild
+description: Perbarui konten aplikasi yang sedang berjalan, termasuk di produksi, dari Intlayer Studio atau visual editor, tanpa build ulang atau deploy ulang.
 keywords:
   - Sinkronisasi langsung
   - Live Content
@@ -22,6 +22,9 @@ slugs:
   - live-sync
 history:
   - version: 10.0.0
+    date: 2026-12-20
+    changes: "Mengganti nama konfigurasi `liveSync` menjadi `liveContent`"
+  - version: 10.0.0
     date: 2026-12-17
     changes: "Mode proxy (`intlayer live 3000:4143`), rute live di bawah `/_intlayer`, `liveSyncURL` opsional (hanya origin), halaman diperbarui tanpa reload di setiap mode import, tidak ada yang ditulis ke `.intlayer`"
   - version: 9.0.0
@@ -36,9 +39,9 @@ history:
 author: aymericzip
 ---
 
-# Sinkronisasi langsung
+# Intlayer Live Content
 
-Live Content menerapkan perubahan dari [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md) ke aplikasi yang sedang berjalan, tanpa rebuild atau redeploy. Halaman yang terbuka diperbarui tanpa reload, dan server Anda me-render konten baru.
+Live Content memperbarui konten aplikasi yang sedang berjalan, termasuk di produksi, tanpa rebuild atau redeploy: perubahan yang dibuat di [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md) atau visual editor sampai ke aplikasi. Halaman yang terbuka diperbarui tanpa reload, dan server Anda merender konten baru.
 
 Aplikasi Anda mempertahankan konten dari build-nya. `intlayer live` berjalan di sampingnya, menyimpan perubahan Studio di memori, dan hanya menyajikan dictionary yang berubah sejak build. Ia tidak pernah menulis ke `.intlayer`, sehingga dapat berjalan di container read-only.
 

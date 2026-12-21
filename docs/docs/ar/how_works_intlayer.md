@@ -617,10 +617,10 @@ const MyComponent = () => {
 </Question>
 <Question title="هل أحتاج إلى إعادة البناء عند إضافة ترجمات؟">
 
-في بيئة التطوير لا: يراقب المكون الإضافي ملفات المحتوى الخاصة بك ويعيد بناء القواميس المتأثرة عند الحفظ. في الإنتاج تكون القواميس جزءًا من البناء، إلا إذا كان المحتوى بعيدًا، ففي هذه الحالة يطبق [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md) و[المزامنة الحية](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/live.md) التغيير دون الحاجة إلى نشر جديد.
+في بيئة التطوير لا: يراقب المكون الإضافي ملفات المحتوى الخاصة بك ويعيد بناء القواميس المتأثرة عند الحفظ. في الإنتاج تكون القواميس جزءًا من البناء، إلا إذا كان المحتوى بعيدًا، ففي هذه الحالة يطبق [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md) و[Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/live.md) التغيير دون الحاجة إلى نشر جديد.
 
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md)
-- [المزامنة الحية](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/live.md)
+- [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/live.md)
 
 </Question>
 

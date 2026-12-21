@@ -114,10 +114,10 @@ Việc kết nối các tệp JSON lớn với các thành phần có thể dẫ
 </Accordion>
 <Accordion header="Mở rộng quy mô không có nhà phát triển">
 
-Không chỉ là giải pháp i18n, Intlayer còn cung cấp **[trình chỉnh sửa trực quan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md)** và **[CMS đầy đủ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)** để giúp bạn quản lý nội dung đa ngôn ngữ của mình trong **thời gian thực**, giúp việc cộng tác với người dịch, người viết quảng cáo và các thành viên khác trong nhóm trở nên liền mạch. Nội dung có thể được lưu trữ cục bộ và/hoặc từ xa.
+Không chỉ là giải pháp i18n, Intlayer còn cung cấp **[trình chỉnh sửa trực quan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md)** và **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)** để giúp bạn quản lý nội dung đa ngôn ngữ của mình trong **thời gian thực**, giúp việc cộng tác với người dịch, người viết quảng cáo và các thành viên khác trong nhóm trở nên liền mạch. Nội dung có thể được lưu trữ cục bộ và/hoặc từ xa.
 
 - [trình chỉnh sửa trực quan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md)
-- [CMS đầy đủ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>
@@ -762,7 +762,7 @@ Astro cung cấp định tuyến `i18n` cho tiền tố URL, nhưng để việc
 
 - **`i18n` tích hợp của Astro** cùng các tệp JSON/TS thủ công: không có kiểm tra kiểu, quy tắc số nhiều hay công cụ kiểm tra bản dịch thiếu.
 - **`i18next`** hoặc các thư viện đảo riêng biệt (`vue-i18n`, `svelte-i18n`): mỗi loại đảo cần một thư viện đầy đủ với các catalog riêng.
-- **`Intlayer`**: một lớp nội dung chia sẻ duy nhất cho cả trang Astro và mọi framework đảo, biên dịch lúc build, có kiểu dữ liệu đầy đủ, AI dịch thuật, visual editor và CMS.
+- **`Intlayer`**: một lớp nội dung chia sẻ duy nhất cho cả trang Astro và mọi framework đảo, biên dịch lúc build, có kiểu dữ liệu đầy đủ, AI dịch thuật, visual editor và Intlayer Studio.
 
 Lợi thế then chốt là cùng một từ điển phục vụ cả trang `.astro` và các đảo React, Vue, Svelte, Solid, Preact hoặc Lit. Xem [lý do chọn Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/interest_of_intlayer.md).
 

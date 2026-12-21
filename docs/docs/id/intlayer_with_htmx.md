@@ -701,7 +701,7 @@ Layani halaman Anda di bawah awalan lokal (`/fr/cart`) dan baca lokal dari jalur
 </Question>
 <Question title="Apakah saya harus escape nilai yang diterjemahkan?">
 
-Ya, untuk apa pun yang Anda interpolasi ke dalam template string, persis seperti nilai dinamis lainnya. Konten yang berasal dari CMS atau dari penerjemah bukanlah markup yang Anda kontrol. Langkah 5 menunjukkan escaper minimal.
+Ya, untuk apa pun yang Anda interpolasi ke dalam template string, persis seperti nilai dinamis lainnya. Konten yang berasal dari Intlayer Studio atau dari penerjemah bukanlah markup yang Anda kontrol. Langkah 5 menunjukkan escaper minimal.
 
 </Question>
 <Question title="Bisakah konten yang sama melayani respons API saya juga?">

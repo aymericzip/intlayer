@@ -295,19 +295,20 @@ npx intlayer@latest upgrade
 
 Якщо ваші пакети вже на v10, `npx intlayer config migrate` мігрує лише конфігурацію. Конфігурації без `content` правила не потрібні: за замовчуванням читаються всі файли `.content.*`.
 
-| v9                                                          | v10                                              |
-| ----------------------------------------------------------- | ------------------------------------------------ |
-| `content.contentDir`                                        | правило без `code`, з glob                       |
-| `content.fileExtensions`                                    | видалено: читаються всі розширення               |
-| `content.codeDir`, `excludedPath`, `watch`, `formatCommand` | `build.codeDir`, `build.excludedPath`…           |
-| `compiler.output`                                           | `{ code: '**/*', content }`                      |
-| `compiler.dictionaryKeyPrefix`                              | `` key: ({ key }) => `prefix-${key}` ``          |
-| `compiler.noMetadata`                                       | видалено: файли повідомлень не містять метаданих |
-| `dictionary.fill`                                           | `fill` правила                                   |
-| `syncJSON({ source, format })`                              | `{ content, format }`                            |
-| `syncPO({ source })`                                        | `{ content }` зі шляхом `.po`                    |
-| `loadJSON`, `loadPO`                                        | `{ content, readOnly: true }`                    |
-| `location` плагіна                                          | `name`                                           |
+| v9                                | v10                                              |
+| --------------------------------- | ------------------------------------------------ |
+| `content.contentDir`              | правило без `code`, з glob                       |
+| `content.fileExtensions`          | видалено: читаються всі розширення               |
+| `content.codeDir`, `excludedPath` | `system.codeDir`, `system.excludedPath`          |
+| `content.watch`, `formatCommand`  | `build.watch`, `build.formatCommand`             |
+| `compiler.output`                 | `{ code: '**/*', content }`                      |
+| `compiler.dictionaryKeyPrefix`    | `` key: ({ key }) => `prefix-${key}` ``          |
+| `compiler.noMetadata`             | видалено: файли повідомлень не містять метаданих |
+| `dictionary.fill`                 | `fill` правила                                   |
+| `syncJSON({ source, format })`    | `{ content, format }`                            |
+| `syncPO({ source })`              | `{ content }` зі шляхом `.po`                    |
+| `loadJSON`, `loadPO`              | `{ content, readOnly: true }`                    |
+| `location` плагіна                | `name`                                           |
 
 Sync-плагіни й далі працюють у v10, з попередженням, і будуть видалені у v11. Див. [нотатки до випуску v10](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/releases/v10.md).
 

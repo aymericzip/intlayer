@@ -81,10 +81,10 @@ Dịch ngay trong pipeline CI/CD với LLM bạn chọn, chi phí do nhà cung c
 </Accordion>
 <Accordion header="Mở rộng cùng người không phải lập trình viên">
 
-Intlayer cung cấp một **[trình soạn thảo trực quan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md) có thể tự lưu trữ** và một **[CMS đầy đủ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)** để quản lý nội dung đa ngôn ngữ **theo thời gian thực** cùng biên dịch viên và copywriter. Nội dung có thể lưu cục bộ và/hoặc từ xa.
+Intlayer cung cấp một **[trình soạn thảo trực quan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md) có thể tự lưu trữ** và một **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)** để quản lý nội dung đa ngôn ngữ **theo thời gian thực** cùng biên dịch viên và copywriter. Nội dung có thể lưu cục bộ và/hoặc từ xa.
 
 - [Trình soạn thảo trực quan](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_visual_editor.md)
-- [CMS đầy đủ](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>

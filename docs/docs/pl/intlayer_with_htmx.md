@@ -707,7 +707,7 @@ Serwuj swoje strony pod prefixem lokalizacji (`/fr/cart`) i odczytuj lokalę ze 
 </Question>
 <Question title="Czy muszę escapować przetłumaczone wartości?">
 
-Tak, dla wszystkiego, co interpolujesz w string szablonowy, dokładnie jak dla każdej innej wartości dynamicznej. Zawartość pochodząca z CMS lub od tłumacza to nie markup, którym możesz manipulować. Krok 5 pokazuje minimalny escaper.
+Tak, dla wszystkiego, co interpolujesz w string szablonowy, dokładnie jak dla każdej innej wartości dynamicznej. Zawartość pochodząca z Intlayer Studio lub od tłumacza to nie markup, którym możesz manipulować. Krok 5 pokazuje minimalny escaper.
 
 </Question>
 <Question title="Czy ta sama zawartość może obsługiwać moje odpowiedzi API?">

@@ -2,8 +2,8 @@
 createdAt: 2026-07-08
 updatedAt: 2026-12-20
 priority: 8
-title: ライブ同期 | Studioコンテンツの変更をリアルタイムに反映
-description: リビルドや再デプロイなしで、Intlayer Studio のコンテンツ変更をアプリにリアルタイムで反映させます。
+title: Live Content | 再ビルドなしで本番アプリのコンテンツを更新
+description: 実行中のアプリケーションのコンテンツを、本番環境でも、Intlayer Studio やビジュアルエディターから再ビルドや再デプロイなしで更新します。
 keywords:
   - ライブ同期
   - Live Content
@@ -22,6 +22,9 @@ slugs:
   - live-sync
 history:
   - version: 10.0.0
+    date: 2026-12-20
+    changes: "`liveSync` 設定を `liveContent` に名前変更"
+  - version: 10.0.0
     date: 2026-12-17
     changes: "プロキシモード（`intlayer live 3000:4143`）、`/_intlayer`以下のliveルート、任意になった`liveSyncURL`（originのみ）、すべてのimportモードでリロードなしにページが更新、`.intlayer`には何も書き込まない"
   - version: 9.0.0
@@ -36,9 +39,9 @@ history:
 author: aymericzip
 ---
 
-# ライブ同期
+# Intlayer Live Content
 
-Live Contentは、[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)の変更を、rebuildや再デプロイなしで実行中のアプリに反映します。開いているページはリロードなしで更新され、サーバーは新しいコンテンツをレンダリングします。
+Live Content は、実行中のアプリのコンテンツを、本番環境でも rebuild や再デプロイなしで更新します。[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md) やビジュアルエディターで行った変更が反映されます。開いているページはリロードなしで更新され、サーバーは新しいコンテンツをレンダリングします。
 
 アプリはbuild時のコンテンツを保持します。`intlayer live`はその隣で動作し、Studioの変更をメモリに保持して、build以降に変更された辞書だけを提供します。`.intlayer`には書き込まないため、読み取り専用のコンテナでも動作します。
 

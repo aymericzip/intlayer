@@ -295,19 +295,20 @@ npx intlayer@latest upgrade
 
 Jika paket Anda sudah di v10, `npx intlayer config migrate` hanya memigrasikan konfigurasi. Konfigurasi tanpa `content` tidak memerlukan aturan: semua file `.content.*` dibaca secara default.
 
-| v9                                                          | v10                                        |
-| ----------------------------------------------------------- | ------------------------------------------ |
-| `content.contentDir`                                        | aturan tanpa `code`, dengan glob           |
-| `content.fileExtensions`                                    | dihapus: semua ekstensi dibaca             |
-| `content.codeDir`, `excludedPath`, `watch`, `formatCommand` | `build.codeDir`, `build.excludedPath`…     |
-| `compiler.output`                                           | `{ code: '**/*', content }`                |
-| `compiler.dictionaryKeyPrefix`                              | `` key: ({ key }) => `prefix-${key}` ``    |
-| `compiler.noMetadata`                                       | dihapus: file pesan tidak membawa metadata |
-| `dictionary.fill`                                           | `fill` aturan                              |
-| `syncJSON({ source, format })`                              | `{ content, format }`                      |
-| `syncPO({ source })`                                        | `{ content }` dengan path `.po`            |
-| `loadJSON`, `loadPO`                                        | `{ content, readOnly: true }`              |
-| `location` plugin                                           | `name`                                     |
+| v9                                | v10                                        |
+| --------------------------------- | ------------------------------------------ |
+| `content.contentDir`              | aturan tanpa `code`, dengan glob           |
+| `content.fileExtensions`          | dihapus: semua ekstensi dibaca             |
+| `content.codeDir`, `excludedPath` | `system.codeDir`, `system.excludedPath`    |
+| `content.watch`, `formatCommand`  | `build.watch`, `build.formatCommand`       |
+| `compiler.output`                 | `{ code: '**/*', content }`                |
+| `compiler.dictionaryKeyPrefix`    | `` key: ({ key }) => `prefix-${key}` ``    |
+| `compiler.noMetadata`             | dihapus: file pesan tidak membawa metadata |
+| `dictionary.fill`                 | `fill` aturan                              |
+| `syncJSON({ source, format })`    | `{ content, format }`                      |
+| `syncPO({ source })`              | `{ content }` dengan path `.po`            |
+| `loadJSON`, `loadPO`              | `{ content, readOnly: true }`              |
+| `location` plugin                 | `name`                                     |
 
 Plugin sync masih berfungsi di v10, dengan peringatan, dan akan dihapus di v11. Lihat [catatan rilis v10](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/releases/v10.md).
 

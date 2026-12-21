@@ -179,7 +179,7 @@ Intlayer कई कॉन्फ़िगरेशन फ़ाइल प्र�
 ### संपादक और लाइव सिंक (Editor and Live Content)
 
 - [Editor Commands](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/editor.md)
-- [Live Content Commands](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/live.md)
+- [Live Content कमांड्स](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/live.md)
 
 ### ऑडिटिंग और डायग्नोस्टिक्स
 

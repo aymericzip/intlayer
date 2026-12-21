@@ -2,8 +2,8 @@
 createdAt: 2026-07-08
 updatedAt: 2026-12-20
 priority: 8
-title: 实时同步（Live Content）| 让应用实时反映 Studio 内容变更
-description: 让您的应用在运行时实时反映 Intlayer Studio 的内容变更，无需重新构建或重新部署。
+title: Live Content | 无需 rebuild，即可更新生产环境中应用的内容
+description: 从 Intlayer Studio 或可视化编辑器更新正在运行的应用的内容（包括生产环境），无需重新构建或重新部署。
 keywords:
   - 实时同步
   - Live Content
@@ -22,6 +22,9 @@ slugs:
   - live-sync
 history:
   - version: 10.0.0
+    date: 2026-12-20
+    changes: "将 `liveSync` 配置重命名为 `liveContent`"
+  - version: 10.0.0
     date: 2026-12-17
     changes: "代理模式（`intlayer live 3000:4143`）、`/_intlayer` 下的 live 路由、`liveSyncURL` 变为可选（仅 origin）、所有 import 模式下页面无需刷新即可更新、不再向 `.intlayer` 写入任何内容"
   - version: 9.0.0
@@ -36,9 +39,9 @@ history:
 author: aymericzip
 ---
 
-# 实时同步
+# Intlayer Live Content
 
-Live Content 可以在不 rebuild、不重新部署的情况下，把 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md) 的变更应用到正在运行的应用。已打开的页面无需刷新即可更新，你的服务器会渲染新内容。
+Live Content 可以在不 rebuild、不重新部署的情况下更新正在运行的应用的内容，生产环境同样适用：在 [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md) 或可视化编辑器中所做的更改都会同步到应用。已打开的页面无需刷新即可更新，你的服务器会渲染新内容。
 
 你的应用保留其 build 时的内容。`intlayer live` 在它旁边运行，把 Studio 的变更保存在内存中，并且只提供自 build 以来发生变化的字典。它从不写入 `.intlayer`，因此可以在只读容器中运行。
 

@@ -2,8 +2,8 @@
 createdAt: 2026-07-08
 updatedAt: 2026-12-20
 priority: 8
-title: Đồng bộ trực tiếp (Live Content) | Phản ánh thay đổi nội dung Studio theo thời gian thực
-description: Cho phép ứng dụng của bạn phản ánh các thay đổi nội dung của Intlayer Studio ngay khi chạy, không cần build lại hay triển khai lại.
+title: Live Content | Cập nhật nội dung ứng dụng trên production mà không cần rebuild
+description: Cập nhật nội dung của một ứng dụng đang chạy, kể cả trên production, từ Intlayer Studio hoặc trình chỉnh sửa trực quan, không cần build lại hay deploy lại.
 keywords:
   - Đồng bộ trực tiếp
   - Live Content
@@ -22,6 +22,9 @@ slugs:
   - live-sync
 history:
   - version: 10.0.0
+    date: 2026-12-20
+    changes: "Đổi tên cấu hình `liveSync` thành `liveContent`"
+  - version: 10.0.0
     date: 2026-12-17
     changes: "Chế độ proxy (`intlayer live 3000:4143`), route live nằm dưới `/_intlayer`, `liveSyncURL` không bắt buộc (chỉ origin), trang cập nhật không cần tải lại ở mọi chế độ import, không ghi gì vào `.intlayer`"
   - version: 9.0.0
@@ -36,9 +39,9 @@ history:
 author: aymericzip
 ---
 
-# Đồng bộ trực tiếp (Live sync)
+# Intlayer Live Content
 
-Live Content áp dụng các thay đổi củ[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md) cho một ứng dụng đang chạy, không cần rebuild hay deploy lại. Các trang đang mở cập nhật mà không cần tải lại, và server của bạn render nội dung mới.
+Live Content cập nhật nội dung của một ứng dụng đang chạy, kể cả trên production, không cần rebuild hay deploy lại: các thay đổi thực hiện trong [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_studio.md) hoặc trình chỉnh sửa trực quan sẽ đến được ứng dụng. Các trang đang mở cập nhật mà không cần tải lại, và server của bạn render nội dung mới.
 
 Ứng dụng của bạn giữ nội dung của bản build. `intlayer live` chạy bên cạnh, giữ các thay đổi từ Studio trong bộ nhớ và chỉ phục vụ những dictionary đã thay đổi kể từ lần build. Nó không bao giờ ghi vào `.intlayer`, nên chạy được trong container chỉ đọc.
 

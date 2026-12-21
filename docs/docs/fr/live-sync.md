@@ -2,8 +2,8 @@
 createdAt: 2026-07-08
 updatedAt: 2026-12-20
 priority: 8
-title: Synchronisation en direct (Live Content) | Reflétez les changements de contenu de Studio en temps réel
-description: Laissez votre application refléter les modifications de contenu d’Intlayer Studio en temps réel, sans reconstruction ni redéploiement.
+title: Live Content | Mettez à jour le contenu de votre app en production sans rebuild
+description: Mettez à jour le contenu d'une application en cours d'exécution, en production aussi, depuis Intlayer Studio ou l'éditeur visuel, sans la reconstruire ni la redéployer.
 keywords:
   - Synchronisation en direct
   - Live Content
@@ -22,6 +22,9 @@ slugs:
   - live-sync
 history:
   - version: 10.0.0
+    date: 2026-12-20
+    changes: "Renommage de la configuration `liveSync` en `liveContent`"
+  - version: 10.0.0
     date: 2026-12-17
     changes: "Mode proxy (`intlayer live 3000:4143`), routes live sous `/_intlayer`, `liveSyncURL` optionnel (origine uniquement), pages mises à jour sans rechargement dans tous les modes d'import, plus aucune écriture dans `.intlayer`"
   - version: 9.0.0
@@ -36,9 +39,9 @@ history:
 author: aymericzip
 ---
 
-# Synchronisation en direct
+# Intlayer Live Content
 
-Live Content applique les changements de [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_studio.md) à une application en cours d'exécution, sans rebuild ni redéploiement. Les pages ouvertes se mettent à jour sans rechargement, et votre serveur rend le nouveau contenu.
+Live Content met à jour le contenu d'une application en cours d'exécution, en production aussi, sans rebuild ni redéploiement : les changements faits dans [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/intlayer_studio.md) ou dans l'éditeur visuel lui parviennent. Les pages ouvertes se mettent à jour sans rechargement, et votre serveur rend le nouveau contenu.
 
 Votre application garde le contenu de son build. `intlayer live` tourne à côté, garde les changements de Studio en mémoire et ne sert que les dictionnaires modifiés depuis le build. Il n'écrit jamais dans `.intlayer`, donc il fonctionne dans des conteneurs en lecture seule.
 

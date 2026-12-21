@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-11-25
+updatedAt: 2026-12-20
 priority: 8
 title: "内容声明文件（.content.ts）"
 description: "在组件旁的 .content 文件中声明多语言内容：支持的格式、文件扩展名，以及 Intlayer 如何发现它们。"
@@ -591,7 +591,7 @@ export default aboutPageMetaContent;
 
 - `'static'`: 字典在构建时 (build time)静态导入。这是默认模式。
 - `'dynamic'`: 字典在运行时使用 suspense API 动态导入。
-- `'fetch'`: 字典使用实时同步 API 动态导入。
+- `'fetch'`: 字典使用Live Content API 动态导入。
 
 如果设置，此属性将覆盖在 `intlayer.config.ts` 中定义的全局 `importMode`。
 

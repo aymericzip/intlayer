@@ -81,10 +81,10 @@ CI/CD hattınızda seçtiğiniz LLM ile çeviri yapın, maliyeti yapay zeka sağ
 </Accordion>
 <Accordion header="Geliştirici olmayanlarla ölçekleme">
 
-Intlayer, çevirmenler ve metin yazarlarıyla **gerçek zamanlı** olarak çok dilli içerik yönetmeniz için **kendi sunucunuzda barındırılabilen bir [görsel editör](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md)** ve **[tam bir CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)** sağlar. İçerik yerel ve/veya uzak olarak saklanabilir.
+Intlayer, çevirmenler ve metin yazarlarıyla **gerçek zamanlı** olarak çok dilli içerik yönetmeniz için **kendi sunucunuzda barındırılabilen bir [görsel editör](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md)** ve **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)** sağlar. İçerik yerel ve/veya uzak olarak saklanabilir.
 
 - [Görsel editör](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md)
-- [Tam CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>

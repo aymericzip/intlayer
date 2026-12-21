@@ -179,7 +179,7 @@ Intlayer 接受多种配置文件格式：
 ### 编辑器与实时同步 (Live Content)
 
 - [Editor Commands](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/editor.md)
-- [Live Content Commands](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/live.md)
+- [Live Content 命令](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/live.md)
 
 ### 审计与诊断
 

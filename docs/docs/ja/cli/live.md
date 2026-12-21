@@ -18,7 +18,7 @@ slugs:
 author: aymericzip
 ---
 
-# ライブ同期コマンド
+# Live Content コマンド
 
 ライブ同期を使うと、アプリがランタイムでStudioのコンテンツ変更を反映できます。再ビルドや再デプロイは不要です。有効にすると、更新はライブ同期サーバーにストリーミングされ、アプリケーションが読み込む辞書が更新されます。詳細は[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)を参照してください。
 

@@ -452,7 +452,7 @@ export const pushDictionaries = dictionary.pushDictionaries;
 await pushDictionaries([{ key: "home", content: { title: "Home" } }]);
 ```
 
-## 라이브 동기화
+## Live Content
 
 라이브 동기화는 앱이 런타임에 Studio 콘텐츠 변경 사항을 반영할 수 있게 합니다. 재빌드나 재배포가 필요 없습니다. 활성화되면 업데이트가 라이브 동기화 서버로 스트리밍되어 애플리케이션이 읽는 사전을 갱신합니다.
 
@@ -568,9 +568,9 @@ Studio에서 문제가 발생하면 다음을 확인하세요:
 </Question>
 <Question title="콘텐츠 편집자가 변경 사항을 게시하기 위해 개발자의 도움이 필요한가요?">
 
-아닙니다. 그것이 원격 사전의 핵심 목적입니다: 편집자가 Studio에서 텍스트를 변경하면 사이트에 즉시 반영되며, [실시간 동기화(live sync)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/live.md)를 통해 빌드를 기다리지 않고 런타임에 업데이트가 적용됩니다.
+아닙니다. 그것이 원격 사전의 핵심 목적입니다: 편집자가 Studio에서 텍스트를 변경하면 사이트에 즉시 반영되며, [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/live.md)를 통해 빌드를 기다리지 않고 런타임에 업데이트가 적용됩니다.
 
-- [실시간 동기화(live sync)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/live.md)
+- [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/cli/live.md)
 
 </Question>
 <Question title="인터페이스를 사용하는 대신 Studio 작업을 자동화할 수 있나요?">
