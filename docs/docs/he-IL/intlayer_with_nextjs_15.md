@@ -1087,6 +1087,33 @@ bun add @intlayer/swc --dev
 
 </Steps>
 
+### מעקב אחר שינויים במילונים ב-Turbopack
+
+<Tabs>
+ <Tab label='Intlayer >=9.5' value='intlayer>=9.5'>
+
+החל מ-next-intlayer v9.5, `withIntlayer` מפעיל בעצמו את ה-watcher של התוכן, ואין צורך בהגדרה נוספת.
+
+ </Tab>
+ <Tab label='Intlayer <9.5' value='intlayer<9.5'>
+
+כשמשתמשים ב-Turbopack כשרת הפיתוח עם הפקודה `next dev --turbopack`, שינויים במילונים אינם מזוהים אוטומטית כברירת מחדל.
+
+מגבלה זו קיימת מכיוון ש-Turbopack אינו יכול להריץ פלאגינים של webpack במקביל כדי לעקוב אחר שינויים בקובצי התוכן שלכם. כדי לעקוף זאת, השתמשו בפקודה `intlayer watch` כדי להריץ בו-זמנית את שרת הפיתוח ואת ה-watcher של ה-build של Intlayer.
+
+```json5 fileName="package.json"
+{
+  // ... Your existing package.json configurations
+  "scripts": {
+    // ... Your existing scripts configurations
+    "dev": "intlayer watch --with 'next dev --turbopack'",
+  },
+}
+```
+
+ </Tab>
+</Tabs>
+
 ### הגדרת TypeScript
 
 Intlayer עושה שימוש ב-module augmentation כדי להפיק תועלת מ-TypeScript ולהפוך את בסיס הקוד שלכם לחזק יותר.
