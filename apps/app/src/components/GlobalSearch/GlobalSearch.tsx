@@ -282,7 +282,7 @@ export const GlobalSearch: FC<GlobalSearchProps> = ({
             ? isCollapsed
               ? 'size-8 justify-center'
               : 'h-9 w-full justify-start gap-2 ps-3 pe-1.5'
-            : 'h-9 gap-2 ps-3 pe-1.5 md:min-w-48'
+            : 'h-9 gap-2 ps-3 pe-1.5 md:w-80'
         )}
       >
         <Search className="size-4 shrink-0" />

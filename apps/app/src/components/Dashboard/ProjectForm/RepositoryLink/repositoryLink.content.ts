@@ -908,6 +908,30 @@ const repositoryLinkContent = {
       }),
     }),
 
+    importFromProvider: insert(
+      t({
+        en: 'Import from {{provider}}',
+        ar: 'استيراد من {{provider}}',
+        de: 'Aus {{provider}} importieren',
+        'en-GB': 'Import from {{provider}}',
+        es: 'Importar desde {{provider}}',
+        fr: 'Importer depuis {{provider}}',
+        'he-IL': 'ייבוא מ-{{provider}}',
+        hi: '{{provider}} से आयात करें',
+        id: 'Impor dari {{provider}}',
+        it: 'Importa da {{provider}}',
+        ja: '{{provider}} からインポート',
+        ko: '{{provider}}에서 가져오기',
+        pl: 'Importuj z {{provider}}',
+        pt: 'Importar de {{provider}}',
+        ru: 'Импортировать из {{provider}}',
+        tr: '{{provider}} üzerinden içe aktar',
+        uk: 'Імпортувати з {{provider}}',
+        vi: 'Nhập từ {{provider}}',
+        zh: '从 {{provider}} 导入',
+      })
+    ),
+
     selectProvider: t({
       en: 'Select a repository provider',
       ar: 'اختر مزود المستودع',

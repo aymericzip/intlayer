@@ -43,14 +43,9 @@ export const ProjectList: FC = () => {
 
   if (!isPending && projectsResponse && projects.length === 0 && !search) {
     return (
-      <Container
-        roundedSize="3xl"
-        className="m-auto w-full max-w-xl p-6"
-        border
-        borderColor="neutral"
-      >
+      <div className="m-auto w-full max-w-2xl p-6">
         <ProjectCreation inline />
-      </Container>
+      </div>
     );
   }
 

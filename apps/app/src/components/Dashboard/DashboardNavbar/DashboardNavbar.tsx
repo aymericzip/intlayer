@@ -1,7 +1,6 @@
 import { useSession } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
-import { useDevice } from '@intlayer/design-system/hooks';
 import { Logo } from '@intlayer/design-system/logo';
 import { MaxHeightSmoother } from '@intlayer/design-system/max-height-smoother';
 import { Burger } from '@intlayer/design-system/navbar';
@@ -28,6 +27,7 @@ import {
   iconMap,
   type SidebarNavigationItem,
 } from '../DashboardSidebar/DashboardSidebar';
+import { SidebarBackButton } from '../DashboardSidebar/SidebarBackButton';
 import { SidebarSettings } from '../DashboardSidebar/SidebarSettings';
 import { DashboardNavbarProfile } from './DashboardNavbarProfile';
 import { EnvironmentDropdown } from './EnvironmentDropdown';
@@ -65,7 +65,7 @@ export const DashboardNavbar: FC<DashboardNavbarProps> = ({ items = [] }) => {
   const { session } = useSession();
   const { organization, project, environment, roles } = session ?? {};
   const { isCollapsed } = useDashboardSidebar();
-  const { isMobile } = useDevice('md');
+
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isBreadcrumbOpen, setIsBreadcrumbOpen] = useState(false);
   const { pathname } = useLocation();
@@ -125,8 +125,6 @@ export const DashboardNavbar: FC<DashboardNavbarProps> = ({ items = [] }) => {
           >
             <Logo className="size-6" />
           </Link>
-
-          {!isCollapsed && <DashboardNavbarProfile />}
         </div>
 
         <div className="flex min-w-0 flex-1 items-center gap-2 px-3 md:gap-4 md:px-4">
@@ -188,7 +186,7 @@ export const DashboardNavbar: FC<DashboardNavbarProps> = ({ items = [] }) => {
           </div>
         </div>
         <div className="flex min-w-0 items-center gap-2 px-4 md:shrink-0 md:gap-3">
-          {isMobile && <GlobalSearch pages={searchPages} />}
+          <GlobalSearch pages={searchPages} />
           <div className="flex items-center gap-1">
             {organization && (
               <Suspense fallback={null}>
@@ -228,9 +226,10 @@ export const DashboardNavbar: FC<DashboardNavbarProps> = ({ items = [] }) => {
             roundedSize="none"
             transparency="full"
           >
-            {project && (
-              <div className="flex justify-end">
-                <SidebarSettings />
+            {(organization || project) && (
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <SidebarBackButton />
+                {project && <SidebarSettings />}
               </div>
             )}
             {flatNavItems.map((item) => {
@@ -262,6 +261,9 @@ export const DashboardNavbar: FC<DashboardNavbarProps> = ({ items = [] }) => {
                 </Link>
               );
             })}
+            <div className="mt-8 border-t border-neutral/20 pt-4">
+              <DashboardNavbarProfile />
+            </div>
           </Container>
         </MaxHeightSmoother>
       </nav>

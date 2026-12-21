@@ -30,12 +30,12 @@ vi.mock('react-intlayer', () => ({
   useIntlayer: () => ({
     projectTrigger: { label: { value: 'Projects' } },
     environmentTrigger: { label: { value: 'Environments' } },
-    projectLogout: { label: { value: 'Leave' }, text: 'Leave' },
+
     createNewProject: { label: { value: 'New project' }, text: 'New project' },
     createProjectButton: { text: 'Create project' },
     orSeparator: 'or',
     organizationTrigger: { label: { value: 'Organizations' } },
-    organizationLogout: { label: { value: 'Leave' }, text: 'Leave' },
+
     createNewOrganization: { label: { value: 'Create' }, text: 'Create' },
   }),
 }));
@@ -132,11 +132,11 @@ it.each([
   );
 });
 
-it('offers manual creation before Git import without a dialog for the first project', async () => {
+it('offers Git import before manual creation without a dialog for the first project', async () => {
   renderComponent(<ProjectCreation inline />);
   const name = screen.getByLabelText('Project name');
   const github = await screen.findByText('GitHub');
-  expect(name.compareDocumentPosition(github)).toBe(
+  expect(github.compareDocumentPosition(name)).toBe(
     Node.DOCUMENT_POSITION_FOLLOWING
   );
   expect(screen.queryByRole('dialog')).toBeNull();

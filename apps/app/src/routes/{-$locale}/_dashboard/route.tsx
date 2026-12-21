@@ -32,6 +32,7 @@ import { DashboardFooter } from '#components/Dashboard/DashboardFooter';
 import { DashboardNavbar } from '#components/Dashboard/DashboardNavbar/DashboardNavbar';
 import {
   DashboardSidebar,
+  getCleanPath,
   type SidebarNavigationItem,
 } from '#components/Dashboard/DashboardSidebar';
 import { DashboardSkeleton } from '#components/Dashboard/DashboardSkeleton';
@@ -139,6 +140,14 @@ function DashboardLayout() {
   }, [hasProject, revalidateSession]);
 
   const pathWithoutLocale = getPathWithoutLocale(pathname);
+  const { sections: settingsSectionLabels } = useIntlayer(
+    'settings-section-layout'
+  );
+  const isOrganizationRoute =
+    getCleanPath(pathWithoutLocale) ===
+    getCleanPath(App_Dashboard_Organization_Path);
+  const isOrganizationAdmin =
+    session?.roles?.includes('org_admin') || session?.roles?.includes('admin');
 
   const tagDetailMatch = pathWithoutLocale.match(
     new RegExp(`^${App_Dashboard_Tags_Path}/(.+)$`)
@@ -184,6 +193,58 @@ function DashboardLayout() {
     [DashboardRightPanelId.DictionaryEdition]: nodeEditor.value,
     [DashboardRightPanelId.DictionaryList]: dictionaryList.value,
   };
+
+  const organizationSectionItems: SidebarNavigationItem[] =
+    isOrganizationRoute && session?.organization
+      ? [
+          {
+            key: 'organization-general',
+            href: `${App_Dashboard_Organization_Path}#general`,
+            icon: 'Settings',
+            label: settingsSectionLabels.general.value,
+            title: settingsSectionLabels.general.value,
+          },
+          {
+            key: 'organization-members',
+            href: `${App_Dashboard_Organization_Path}#members`,
+            icon: 'Users',
+            label: settingsSectionLabels.members.value,
+            title: settingsSectionLabels.members.value,
+          },
+          {
+            key: 'organization-plan',
+            href: `${App_Dashboard_Organization_Path}#plan`,
+            icon: 'CreditCard',
+            label: settingsSectionLabels.plan.value,
+            title: settingsSectionLabels.plan.value,
+          },
+          {
+            key: 'organization-security',
+            href: `${App_Dashboard_Organization_Path}#security`,
+            icon: 'ShieldCheck',
+            label: settingsSectionLabels.security.value,
+            title: settingsSectionLabels.security.value,
+          },
+          {
+            key: 'organization-email',
+            href: `${App_Dashboard_Organization_Path}#email`,
+            icon: 'Mail',
+            label: settingsSectionLabels.email.value,
+            title: settingsSectionLabels.email.value,
+          },
+          ...(isOrganizationAdmin
+            ? [
+                {
+                  key: 'organization-danger-zone',
+                  href: `${App_Dashboard_Organization_Path}#danger-zone`,
+                  icon: 'TriangleAlert' as const,
+                  label: settingsSectionLabels.dangerZone.value,
+                  title: settingsSectionLabels.dangerZone.value,
+                },
+              ]
+            : []),
+        ]
+      : [];
 
   const navigationItems: SidebarNavigationItem[] = [
     {
@@ -369,6 +430,10 @@ function DashboardLayout() {
       label: navigation.organization.label.value,
       title: navigation.organization.title.value,
       description: navigation.organization.description.value,
+      items:
+        organizationSectionItems.length > 0
+          ? organizationSectionItems
+          : undefined,
     },
     {
       key: 'admin',

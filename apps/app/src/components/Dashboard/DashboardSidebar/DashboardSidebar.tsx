@@ -42,6 +42,7 @@ import {
   BarChart3,
   Book,
   Building2,
+  CreditCard,
   Database,
   EllipsisVertical,
   FileText,
@@ -54,6 +55,7 @@ import {
   Layers,
   LayoutDashboard,
   type LucideIcon,
+  Mail,
   MessageSquare,
   PanelLeftClose,
   PanelLeftOpen,
@@ -62,12 +64,16 @@ import {
   Pin,
   PinOff,
   ScanLine,
+  Settings,
   Shapes,
   Shield,
+  ShieldCheck,
   SquareCode,
   Table2,
   Tags,
+  TriangleAlert,
   User,
+  Users,
   X,
 } from 'lucide-react';
 import {
@@ -79,10 +85,10 @@ import {
   useState,
 } from 'react';
 import { useIntlayer } from 'react-intlayer';
-import { GlobalSearch } from '#components/GlobalSearch';
 import { Link } from '#components/Link/Link';
 import { useDashboardSidebar } from '#hooks/useDashboardSidebar';
 import type { UseScopedSidebarEntriesReturn } from '#hooks/useScopedSidebarEntries';
+import { setUrlHash, useUrlHash } from '#hooks/useUrlHash';
 import { IS_SELF_HOSTED } from '#utils/selfHosted';
 import {
   parsePinnedItemKey,
@@ -90,6 +96,7 @@ import {
   type SidebarMove,
   type SidebarMoveResult,
 } from '#utils/sidebarLayout';
+import { DashboardNavbarProfile } from '../DashboardNavbar/DashboardNavbarProfile';
 import {
   getNavSectionId,
   getNavSectionRank,
@@ -97,6 +104,7 @@ import {
   type NavSection,
 } from './navItems';
 import { ReviewerMarketplaceBanner } from './ReviewerMarketplaceBanner';
+import { SidebarBackButton } from './SidebarBackButton';
 import { SidebarSettings } from './SidebarSettings';
 
 // Map icon names to components - must be done in client component
@@ -104,6 +112,7 @@ export const iconMap: Record<string, LucideIcon> = {
   LayoutDashboard,
   PenTool,
   Book,
+  Settings,
   FileText,
   Tags,
   Layers,
@@ -122,6 +131,11 @@ export const iconMap: Record<string, LucideIcon> = {
   Database,
   Flag,
   FlaskConical,
+  Users,
+  CreditCard,
+  ShieldCheck,
+  Mail,
+  TriangleAlert,
 };
 
 export const shouldHaveOrganizationRoutes = [
@@ -205,6 +219,13 @@ export type DashboardSidebarProps = {
   /** Called with a pinned item's new title; blank restores the original. */
   onRenameItem?: (itemKey: string, label: string) => void;
 };
+
+const getHrefHash = (href: string): string | null => {
+  const hashIndex = href.indexOf('#');
+  return hashIndex === -1 ? null : href.slice(hashIndex + 1);
+};
+
+const getHrefPath = (href: string): string => href.split('#')[0];
 
 export const getCleanPath = (path: string): string => {
   // Remove leading "/" if present
@@ -496,6 +517,9 @@ const SidebarTabItem = forwardRef<HTMLDivElement, SidebarTabItemProps>(
       }
     };
 
+    const [hrefPath, hrefHash] = item.href
+      ? item.href.split('#')
+      : ['#', undefined];
     const isPinnableItem = entry !== null;
     const actions =
       entry &&
@@ -572,7 +596,26 @@ const SidebarTabItem = forwardRef<HTMLDivElement, SidebarTabItemProps>(
           }}
         >
           <Link
-            to={item.href ?? '#'}
+            to={item.href ? hrefPath : '#'}
+            hash={hrefHash}
+            onClick={(event) => {
+              if (!item.href) return;
+              if (
+                event.metaKey ||
+                event.ctrlKey ||
+                event.shiftKey ||
+                event.altKey ||
+                event.button !== 0
+              )
+                return;
+              const targetPath = getCleanPath(getPathWithoutLocale(hrefPath));
+              const currentPath = getCleanPath(
+                getPathWithoutLocale(window.location.pathname)
+              );
+              if (targetPath !== currentPath) return;
+              event.preventDefault();
+              setUrlHash(hrefHash ?? '');
+            }}
             label={item.label}
             title={
               Array.from(item.title).length < 17
@@ -809,6 +852,7 @@ export const DashboardSidebar: FC<DashboardSidebarProps> = ({
   } | null>(null);
   const { isMobile } = useDevice();
   const { pathname } = useLocation();
+  const urlHash = useUrlHash();
   const { session } = useSession();
 
   const { organization, project, roles } = session ?? {};
@@ -838,22 +882,37 @@ export const DashboardSidebar: FC<DashboardSidebarProps> = ({
   const sectionGroups = groupFlatItemsBySection(flatNavItems);
 
   const cleanPath = getCleanPath(getPathWithoutLocale(pathname));
+  const pathMatchedItems = flatNavItems.filter(
+    (item) => item.href && getCleanPath(getHrefPath(item.href)) === cleanPath
+  );
+  const hashedItems = pathMatchedItems.filter(
+    (item) => item.href && getHrefHash(item.href) !== null
+  );
+  const defaultHash = hashedItems[0]?.href
+    ? getHrefHash(hashedItems[0].href)
+    : null;
+  const activeHash =
+    urlHash &&
+    hashedItems.some((item) => item.href && getHrefHash(item.href) === urlHash)
+      ? urlHash
+      : defaultHash;
   let activeKey = cleanPath;
   let maxLevel = -1;
 
   // Optimized active key lookup
-  for (const item of flatNavItems) {
-    if (item.href && getCleanPath(item.href) === cleanPath) {
-      if (item.level > maxLevel) {
-        maxLevel = item.level;
-        activeKey = item.key;
-      }
+  for (const item of pathMatchedItems) {
+    if (!item.href) continue;
+    const itemHash = getHrefHash(item.href);
+    if (hashedItems.length > 0) {
+      if (itemHash !== activeHash) continue;
+    } else if (itemHash) {
+      continue;
+    }
+    if (item.level > maxLevel) {
+      maxLevel = item.level;
+      activeKey = item.key;
     }
   }
-
-  const searchPages = flatNavItems.flatMap(({ key, title, href, icon }) =>
-    href ? [{ key, title, href, Icon: icon ? iconMap[icon] : undefined }] : []
-  );
 
   const getDropPlacement = (
     event: DragEvent<HTMLElement>,
@@ -964,22 +1023,13 @@ export const DashboardSidebar: FC<DashboardSidebarProps> = ({
       >
         <div
           className={cn(
-            'shrink-0 pt-2',
-            isCollapsed ? 'flex w-full justify-center' : 'me-2'
+            'flex shrink-0 gap-1',
+            isCollapsed
+              ? 'flex-col items-center py-1'
+              : 'me-2 h-10 items-center'
           )}
         >
-          <GlobalSearch
-            pages={searchPages}
-            variant="sidebar"
-            isCollapsed={isCollapsed}
-          />
-        </div>
-        <div
-          className={cn(
-            'flex h-10 shrink-0 items-start',
-            isCollapsed ? 'justify-center' : 'me-2 justify-end'
-          )}
-        >
+          <SidebarBackButton isCollapsed={isCollapsed} />
           {project && <SidebarSettings />}
         </div>
         <nav
@@ -1124,6 +1174,12 @@ export const DashboardSidebar: FC<DashboardSidebarProps> = ({
             </PopoverStatic.Detail>
           </PopoverStatic>
         </div>
+
+        {!isCollapsed && (
+          <div className="flex h-16 w-full shrink-0 items-center border-t border-text/10 px-2">
+            <DashboardNavbarProfile />
+          </div>
+        )}
       </Container>
     </aside>
   );

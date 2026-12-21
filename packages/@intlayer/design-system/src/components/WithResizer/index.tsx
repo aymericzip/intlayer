@@ -367,8 +367,10 @@ export const WithResizer: FC<PropsWithChildren<WithResizerProps>> = ({
     <div
       role="presentation"
       className={cn(
-        'relative z-10 h-full w-5 shrink-0',
-        isOpen !== false ? 'cursor-ew-resize' : 'cursor-default'
+        'group relative z-10 flex h-full w-5 shrink-0 items-center justify-center transition-colors',
+        handlePosition === 'right' && 'border-s border-border',
+        isOpen !== false ? 'cursor-ew-resize' : 'cursor-default',
+        isResizing ? 'bg-muted' : 'bg-card'
       )}
       onMouseDown={startResizing}
       onTouchStart={startResizing}
@@ -377,27 +379,12 @@ export const WithResizer: FC<PropsWithChildren<WithResizerProps>> = ({
       <span
         aria-hidden="true"
         className={cn(
-          'pointer-events-none absolute inset-0 transition-colors',
-          handlePosition === 'right' && 'border-s',
-          isResizing ? 'border-ring bg-muted' : 'border-border bg-card'
+          'pointer-events-none h-8 w-0.5 rounded-full transition-colors',
+          isResizing
+            ? 'bg-muted-foreground'
+            : 'bg-border group-hover:bg-muted-foreground'
         )}
       />
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 flex items-center justify-center"
-      >
-        <span className="grid grid-cols-2 gap-[3px]">
-          {Array.from({ length: 8 }).map((_, index) => (
-            <span
-              key={index}
-              className={cn(
-                'size-1 rounded-full transition-colors',
-                isResizing ? 'bg-foreground' : 'bg-muted-foreground'
-              )}
-            />
-          ))}
-        </span>
-      </span>
     </div>
   );
 

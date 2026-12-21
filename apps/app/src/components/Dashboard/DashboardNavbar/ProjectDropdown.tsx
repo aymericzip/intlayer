@@ -2,7 +2,6 @@ import {
   useGetProjects,
   useSelectProject,
   useSession,
-  useUnselectProject,
 } from '@intlayer/design-system/api';
 import { Button } from '@intlayer/design-system/button';
 import { Container } from '@intlayer/design-system/container';
@@ -27,21 +26,14 @@ export const ProjectDropdown: FC<ProjectDropdownProps> = (props) => {
     isPending: isSelectingProject,
     variables: selectedProjectId,
   } = useSelectProject();
-  const { mutate: unselectProject, isPending: isUnselectProjectLoading } =
-    useUnselectProject();
   const { project } = session ?? {};
   const [isCreationModalOpen, setIsCreationModalOpen] = useState(false);
   const {
     projectTrigger,
-    projectLogout,
     selectProjectInstruction,
     noOtherProjects,
     createNewProject,
   } = useIntlayer('dashboard-navbar');
-
-  const handleUnselectProject = async () => {
-    unselectProject(undefined);
-  };
 
   const otherProjects = isMounted
     ? (projects?.data ?? []).filter(({ id }) => id !== project?.id).slice(0, 10)
@@ -105,15 +97,6 @@ export const ProjectDropdown: FC<ProjectDropdownProps> = (props) => {
               className="mt-6"
             >
               {createNewProject.text}
-            </Button>
-            <Button
-              variant="outline"
-              color="text"
-              label={projectLogout.label.value}
-              onClick={handleUnselectProject}
-              isLoading={isUnselectProjectLoading}
-            >
-              {projectLogout.text}
             </Button>
           </Container>
         </DropDown.Panel>

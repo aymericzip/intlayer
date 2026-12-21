@@ -49,6 +49,7 @@ export const DashboardNavbarProfile: FC = () => {
         isFocusable
         isOverable
         align="start"
+        yAlign="above"
       >
         <Container
           className="max-h-[calc(100dvh-6rem)] w-72 max-w-[calc(100vw-1rem)] gap-0 overflow-y-auto rounded-xl border border-neutral/15 bg-card p-1.5 shadow-lg"

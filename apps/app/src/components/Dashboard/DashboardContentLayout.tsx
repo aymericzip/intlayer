@@ -7,23 +7,45 @@ import {
   useEffect,
   useRef,
 } from 'react';
+import { useTheme } from '#/providers/ThemeProvider';
 import { DashboardScrollContext } from './DashboardScrollContext';
 
-const BAND_HEIGHT = 44;
-const CELL = 2;
+const CELL = 5;
+const GAP = 1;
 
-// 4x4 Bayer ordered-dither thresholds, normalized to [0, 1).
-const BAYER_4 = [
-  [0, 8, 2, 10],
-  [12, 4, 14, 6],
-  [3, 11, 1, 9],
-  [15, 7, 13, 5],
-].map((row) => row.map((v) => (v + 0.5) / 16));
+/** Deterministic 2D hash in [0, 1), so the mosaic is stable across redraws. */
+const hash2d = (x: number, y: number, seed: number): number => {
+  let h =
+    Math.imul(x, 374761393) +
+    Math.imul(y, 668265263) +
+    Math.imul(seed, 1442695041);
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  h ^= h >>> 16;
+  return (h >>> 0) / 4294967296;
+};
+
+/** Smooth value noise in [0, 1) — clusters the squares into patches. */
+const valueNoise = (x: number, y: number, seed: number): number => {
+  const xi = Math.floor(x);
+  const yi = Math.floor(y);
+  const xf = x - xi;
+  const yf = y - yi;
+  const u = xf * xf * (3 - 2 * xf);
+  const v = yf * yf * (3 - 2 * yf);
+  const a = hash2d(xi, yi, seed);
+  const b = hash2d(xi + 1, yi, seed);
+  const c = hash2d(xi, yi + 1, seed);
+  const d = hash2d(xi + 1, yi + 1, seed);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+};
 
 const DitherBand: FC = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const { resolvedTheme } = useTheme();
 
   useEffect(() => {
+    // Wait until the theme is resolved so `--border` is the right palette.
+    if (!resolvedTheme) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -32,8 +54,9 @@ const DitherBand: FC = () => {
     const draw = () => {
       const dpr = window.devicePixelRatio || 1;
       const width = canvas.clientWidth;
-      const height = BAND_HEIGHT;
-      canvas.width = Math.max(1, Math.round(width * dpr));
+      const height = canvas.clientHeight;
+      if (width <= 0 || height <= 0) return;
+      canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, width, height);
@@ -46,28 +69,40 @@ const DitherBand: FC = () => {
       const rows = Math.ceil(height / CELL);
 
       for (let gy = 0; gy < rows; gy++) {
-        const t = (gy * CELL) / height;
-        const density = 0.72 * (1 - t) ** 1.6;
         for (let gx = 0; gx < cols; gx++) {
-          const threshold = BAYER_4[gy & 3][gx & 3];
-          if (threshold < density) {
-            ctx.fillRect(gx * CELL, gy * CELL, CELL, CELL);
-          }
+          const nx = (gx * CELL + CELL / 2) / width;
+          const ny = (gy * CELL + CELL / 2) / height;
+
+          // Squares: dense on the right, fading to the left. The top
+          // empties out faster than the bottom, anchoring the density
+          // at the bottom edge.
+          const base = 0.72 * nx ** 1.15;
+          const mask = ny ** (0.35 + 2.5 * (1 - nx));
+          const noise = valueNoise(gx / 5, gy / 2, 1337);
+          const grain = hash2d(gx, gy, 7331);
+          const level =
+            base * mask * (0.55 + 0.9 * noise) * (grain < 0.86 ? 1 : 0.4);
+          const alpha = Math.min(1, level * 1.9);
+          if (alpha < 0.05) continue;
+
+          ctx.globalAlpha = alpha;
+          ctx.fillRect(gx * CELL, gy * CELL, CELL - GAP, CELL - GAP);
         }
       }
+      ctx.globalAlpha = 1;
     };
 
     draw();
     const observer = new ResizeObserver(draw);
     observer.observe(canvas);
     return () => observer.disconnect();
-  }, []);
+  }, [resolvedTheme]);
 
   return (
     <canvas
       ref={canvasRef}
       aria-hidden
-      className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[44px] w-full"
+      className="pointer-events-none absolute inset-0 z-0 h-full w-full"
     />
   );
 };

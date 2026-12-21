@@ -12,15 +12,18 @@ import { type ProjectFormData, useProjectSchema } from './useProjectFormSchema';
 
 type ProjectCreationFormProps = {
   onProjectCreated?: (project: ProjectAPI) => void;
+  layout?: 'stacked' | 'inline';
 };
 
 export const ProjectCreationForm: FC<ProjectCreationFormProps> = ({
   onProjectCreated,
+  layout = 'stacked',
 }) => {
   const ProjectSchema = useProjectSchema();
   const { mutate: addProject, isPending } = useAddProject();
   const form = useForm(ProjectSchema);
   const { nameInput, createProjectButton } = useIntlayer('project-form');
+  const isInline = layout === 'inline';
 
   const onSubmitSuccess = (data: ProjectFormData) =>
     addProject(data, {
@@ -31,17 +34,40 @@ export const ProjectCreationForm: FC<ProjectCreationFormProps> = ({
     });
 
   return (
-    <Form onSubmitSuccess={onSubmitSuccess} form={form} className="w-full">
+    <Form
+      onSubmitSuccess={onSubmitSuccess}
+      form={form}
+      className={
+        isInline
+          ? 'flex w-full flex-col gap-2 sm:flex-row sm:items-start'
+          : 'w-full'
+      }
+    >
       <FormInput
         name="name"
         id="project-name-input"
         label={nameInput.label.value}
-        placeholder={nameInput.placeholder.value}
+        placeholder={
+          isInline
+            ? nameInput.shortPlaceholder.value
+            : nameInput.placeholder.value
+        }
         isRequired
+        className={isInline ? 'h-10 py-0 text-sm md:py-0' : undefined}
+        layoutClassName={
+          isInline
+            ? 'min-w-0 w-auto flex-1 gap-1 px-0 py-0 [&>div:first-child]:sr-only'
+            : undefined
+        }
       />
 
       <FormButton
-        className="mt-4 w-full"
+        className={
+          isInline
+            ? 'h-10 w-full shrink-0 px-5 text-sm sm:w-auto'
+            : 'mt-4 w-full'
+        }
+        size={isInline ? 'custom' : undefined}
         type="submit"
         color="text"
         isLoading={isPending}
