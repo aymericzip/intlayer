@@ -19,6 +19,9 @@ slugs:
   - content-rules
 history:
   - version: 10.0.0
+    date: 2026-12-20
+    changes: "`system.excludedPath`를 대체하는 `exclude`를 규칙에 추가하며, 가장 구체적인 규칙이 제외 대상을 결정. `code`로 프로젝트 밖이나 패키지 안의 코드를 지정할 수 있으며 `system.codeDir`를 대체"
+  - version: 10.0.0
     date: 2026-12-19
     changes: "`content.contentDir`, `compiler.output`, `dictionary.fill`, sync 플러그인을 대체하는 콘텐츠 규칙 추가"
 author: aymericzip
@@ -62,7 +65,38 @@ export default config;
 
 `content`가 없으면 Intlayer는 프로젝트의 모든 `.content.*` 파일(`.ts`, `.tsx`, `.js`, `.json`, `.jsonc`, `.json5`, `.md`, `.mdx`, `.yaml`…)을 읽고, 컴파일러는 각 컴포넌트 옆에 `./{{fileName}}.content.ts`를 작성합니다(TypeScript가 없는 프로젝트에서는 `.content.js`).
 
-`.content.*` 파일은 어떤 규칙을 추가하든 항상 읽힙니다.
+`.content.*` 파일은 어떤 규칙을 추가하든 항상 읽힙니다. `node_modules`, 빌드 출력(`dist`, `build`, `.next`…), 테스트 파일은 기본적으로 제외됩니다.
+
+## 디자인 시스템 추가
+
+프로젝트 밖에 있는 디자인 시스템의 컴포넌트를 사용하려면 해당 코드를 지정하는 규칙을 추가하세요. 프로젝트의 나머지 부분은 기본 동작을 유지합니다.
+
+```ts fileName="intlayer.config.ts"
+content: [{ code: "../../packages/design-system/src/**" }],
+```
+
+디자인 시스템 컴포넌트 옆의 `.content` 파일도 읽히며, 컴파일러는 그 옆에 콘텐츠를 추출합니다. 설치된 패키지도 같은 방식으로 동작합니다: `{ code: "@my-org/design-system/dist/**" }`. `dist`나 `node_modules`로 컴파일된 `.content` 파일은 읽지 않으므로 딕셔너리가 두 번 선언되지 않습니다.
+
+## 파일 제외
+
+`exclude`는 규칙의 코드와 콘텐츠에서 제외할 경로를 나열합니다. 없으면 기본 목록이 적용됩니다.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  // 프로젝트의 나머지 부분
+  { exclude: ["**/node_modules/**", "**/*.stories.*"] },
+  // 디자인 시스템은 기본 목록을 유지
+  { code: "../../packages/design-system/src/**" },
+],
+```
+
+- `exclude`를 설정하면 해당 규칙의 기본 목록을 대체합니다.
+- `code`가 없는 규칙은 프로젝트의 나머지 부분에서 제외할 것을 설정합니다.
+- `.gitignore`처럼 이름(`generated`)은 모든 깊이에 적용되고, 경로(`src/legacy/**`)는 프로젝트 루트 기준으로 적용됩니다.
+- `code` 또는 `content` glob이 시작되는 폴더는 제외된 폴더 안에 있어도 읽습니다(`node_modules/@my-org/ui`). 제외는 그 아래에 적용됩니다.
+- 여러 규칙이 파일과 일치하면 가장 구체적인 규칙이 적용되고 그 `exclude`가 결정합니다. 더 넓은 규칙이나 프로젝트의 나머지 부분은 제외된 파일을 다시 가져오지 않습니다.
+- 폴더를 따로 다루려면 전용 규칙을 지정하세요. { code: "src/**", exclude: ["src/admin"] }에 { code: "src/admin/public/**" }를 추가하면 그 폴더가 다시 포함됩니다.
+- `code`는 `!` 패턴을 허용하지 않습니다: 해당 경로는 `exclude`에 나열하세요.
 
 ## 허용되는 형태
 
@@ -77,18 +111,19 @@ export default config;
 
 ## 규칙 필드
 
-| 필드        | 설명                                                                                                                | 기본값                   |
-| ----------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------ |
-| `code`      | 추출된 콘텐츠가 이 규칙을 따르는 컴포넌트의 glob(또는 glob 목록).                                                   | 없음: 규칙은 읽기만 함   |
-| `content`   | 콘텐츠의 경로 또는 glob.                                                                                            | `format`의 관례          |
-| `fill`      | AI 번역이 갈 위치. `false`는 규칙 전체 또는 특정 로케일의 fill을 끕니다.                                            | `content` 또는 같은 파일 |
-| `key`       | 딕셔너리 키. 예: `` ({ key }) => `shop-${key}` `` 또는 `'common'`.                                                  | 컴포넌트 이름을 따름     |
-| `format`    | 파일을 작성할 대상 라이브러리: `next-intl`, `react-intl`, `i18next`, `vue-i18n`, `lingui`, `icu`, `po`, `intlayer`. | `intlayer`               |
-| `locale`    | 경로에 `{{locale}}`이 없는 파일의 로케일.                                                                           | `defaultLocale`          |
-| `readOnly`  | 이 파일을 절대 다시 쓰지 않음. 이 경우 번역에는 `fill` 경로가 필요합니다.                                           | `false`                  |
-| `priority`  | 여러 소스가 같은 키를 선언할 때의 병합 순서.                                                                        | `0`                      |
-| `name`      | 로그와 Studio에 표시되는 소스 이름.                                                                                 | 경로에서 파생            |
-| `splitKeys` | 파일의 각 최상위 키를 별도 딕셔너리로 할지 여부. `'key-prefix'`는 Lingui id를 첫 번째 세그먼트로 나눕니다.          | `format`의 관례          |
+| 필드        | 설명                                                                                                                | 기본값                       |
+| ----------- | ------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| `code`      | 추출된 콘텐츠가 이 규칙을 따르는 컴포넌트의 glob(또는 glob 목록). 프로젝트 밖이나 패키지 안에 있어도 됩니다.        | 없음: 규칙은 읽기만 함       |
+| `content`   | 콘텐츠의 경로 또는 glob.                                                                                            | `format`의 관례              |
+| `fill`      | AI 번역이 갈 위치. `false`는 규칙 전체 또는 특정 로케일의 fill을 끕니다.                                            | `content` 또는 같은 파일     |
+| `key`       | 딕셔너리 키. 예: `` ({ key }) => `shop-${key}` `` 또는 `'common'`.                                                  | 컴포넌트 이름을 따름         |
+| `format`    | 파일을 작성할 대상 라이브러리: `next-intl`, `react-intl`, `i18next`, `vue-i18n`, `lingui`, `icu`, `po`, `intlayer`. | `intlayer`                   |
+| `locale`    | 경로에 `{{locale}}`이 없는 파일의 로케일.                                                                           | `defaultLocale`              |
+| `readOnly`  | 이 파일을 절대 다시 쓰지 않음. 이 경우 번역에는 `fill` 경로가 필요합니다.                                           | `false`                      |
+| `priority`  | 여러 소스가 같은 키를 선언할 때의 병합 순서.                                                                        | `0`                          |
+| `name`      | 로그와 Studio에 표시되는 소스 이름.                                                                                 | 경로에서 파생                |
+| `splitKeys` | 파일의 각 최상위 키를 별도 딕셔너리로 할지 여부. `'key-prefix'`는 Lingui id를 첫 번째 세그먼트로 나눕니다.          | `format`의 관례              |
+| `exclude`   | 규칙의 코드와 콘텐츠에서 제외할 경로. 설정하면 기본 목록을 대체합니다.                                              | `node_modules`, 빌드, 테스트 |
 
 ## 경로와 변수
 
@@ -295,20 +330,21 @@ npx intlayer@latest upgrade
 
 패키지가 이미 v10이라면 `npx intlayer config migrate`는 설정만 마이그레이션합니다. `content`가 없는 설정에는 규칙이 필요 없습니다: 기본적으로 모든 `.content.*` 파일을 읽습니다.
 
-| v9                                | v10                                       |
-| --------------------------------- | ----------------------------------------- |
-| `content.contentDir`              | `code` 없이 glob을 쓴 규칙                |
-| `content.fileExtensions`          | 제거됨: 모든 확장자를 읽음                |
-| `content.codeDir`, `excludedPath` | `system.codeDir`, `system.excludedPath`   |
-| `content.watch`, `formatCommand`  | `build.watch`, `build.formatCommand`      |
-| `compiler.output`                 | `{ code: '**/*', content }`               |
-| `compiler.dictionaryKeyPrefix`    | `` key: ({ key }) => `prefix-${key}` ``   |
-| `compiler.noMetadata`             | 제거됨: 메시지 파일에는 메타데이터가 없음 |
-| `dictionary.fill`                 | 규칙의 `fill`                             |
-| `syncJSON({ source, format })`    | `{ content, format }`                     |
-| `syncPO({ source })`              | `.po` 경로를 쓴 `{ content }`             |
-| `loadJSON`, `loadPO`              | `{ content, readOnly: true }`             |
-| 플러그인의 `location`             | `name`                                    |
+| v9                               | v10                                                |
+| -------------------------------- | -------------------------------------------------- |
+| `content.contentDir`             | `code` 없이 glob을 쓴 규칙                         |
+| `content.fileExtensions`         | 제거됨: 모든 확장자를 읽음                         |
+| `content.codeDir`                | `code`가 있는 규칙, 예: `{ code: '../ui/src/**' }` |
+| `content.excludedPath`           | 규칙의 `exclude`                                   |
+| `content.watch`, `formatCommand` | `build.watch`, `build.formatCommand`               |
+| `compiler.output`                | `{ code: '**/*', content }`                        |
+| `compiler.dictionaryKeyPrefix`   | `` key: ({ key }) => `prefix-${key}` ``            |
+| `compiler.noMetadata`            | 제거됨: 메시지 파일에는 메타데이터가 없음          |
+| `dictionary.fill`                | 규칙의 `fill`                                      |
+| `syncJSON({ source, format })`   | `{ content, format }`                              |
+| `syncPO({ source })`             | `.po` 경로를 쓴 `{ content }`                      |
+| `loadJSON`, `loadPO`             | `{ content, readOnly: true }`                      |
+| 플러그인의 `location`            | `name`                                             |
 
 sync 플러그인은 v10에서도 경고와 함께 동작하며, v11에서 제거됩니다. [v10 릴리스 노트](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/releases/v10.md)를 참고하세요.
 

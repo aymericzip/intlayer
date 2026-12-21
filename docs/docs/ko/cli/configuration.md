@@ -17,6 +17,9 @@ slugs:
   - configuration
 history:
   - version: 10.0.0
+    date: 2026-12-20
+    changes: "`configuration migrate`에서 `codeDir`와 `excludedPath`를 콘텐츠 규칙의 `code`와 `exclude`로 변환"
+  - version: 10.0.0
     date: 2026-12-19
     changes: "`configuration migrate`에서 `content`, `compiler`, `dictionary.fill`, sync 플러그인을 콘텐츠 규칙으로 변환하고 `configuration explain` 추가"
   - version: 10.0.0
@@ -104,9 +107,9 @@ bun x intlayer configuration push
 v9에서 올라온다면 대신 `npx intlayer@latest upgrade`를 실행하세요: 패키지를 업그레이드한 뒤 이 마이그레이션을 실행합니다.
 
 - 마이그레이션은 `cms`를 `studio`로, `liveSync`를 `liveContent`로 이름을 바꿉니다. 두 섹션이 모두 있으면 직접 병합할 수 있도록 그대로 둡니다.
-- `build.codeDir`, `build.excludedPath`, `build.outputFormat`은 `system`으로 이동합니다.
+- `build.outputFormat`은 `system`으로 이동합니다. `content`, `build`, `system`의 `codeDir`와 `excludedPath`는 콘텐츠 규칙의 `code`와 `exclude`가 됩니다: 프로젝트 밖의 코드 디렉터리만 규칙이 되고, 나머지는 프로젝트가 항상 읽히므로 삭제됩니다.
 - `editor` 키는 `auth`, `studio`, `liveContent`로 이동합니다.
-- `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix`, `dictionary.fill`은 [콘텐츠 규칙](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)이 됩니다. `content.codeDir`와 `excludedPath`는 `system`으로, `watch`와 `formatCommand`는 `build`로 이동합니다.
+- `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix`, `dictionary.fill`은 [콘텐츠 규칙](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)이 됩니다. `watch`와 `formatCommand`는 `build`로 이동합니다.
 - `syncJSON`, `syncPO`, `loadJSON`, `loadPO` 플러그인은 콘텐츠 규칙이 되고, 해당 import는 제거되며, 제거할 패키지 목록이 표시됩니다. `format: 'icu'`는 `next-intl`, `react-intl`, `lingui` 중 하나만 설치된 경우 그것으로 바뀝니다.
 - 런타임에 계산되는 `contentDir`처럼 변환할 수 없는 항목은 그대로 두고 이유와 함께 보고합니다.
 

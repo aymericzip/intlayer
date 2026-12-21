@@ -16,8 +16,14 @@ slugs:
   - configuration
 history:
   - version: 10.0.0
+    date: 2026-12-20
+    changes: "`system.codeDir` en `system.excludedPath` vervangen door `code` en `exclude` van de contentregels"
+  - version: 10.0.0
+    date: 2026-12-20
+    changes: "`codeDir`, `excludedPath` en `outputFormat` verplaatst naar `system`, `liveSync` hernoemd naar `liveContent`. `excludedPath` laat standaard `out` en de andere buildoutputs weg, leest namen zoals een `.gitignore` en geldt ook voor extractie. `flags`, `experiments` en `database` gedocumenteerd"
+  - version: 10.0.0
     date: 2026-12-19
-    changes: "`editor` is opgesplitst in `auth`, `editor`, `studio` en `liveSync`: de credentials en `applicationURL` gaan naar `auth`, `cmsURL` en `backendURL` naar `studio`, de `liveSync*`-velden naar `liveSync`, en `editorURL` wordt `editor.url`. Voer `npx intlayer config migrate` uit om een configuratiebestand bij te werken"
+    changes: "`editor` is opgesplitst in `auth`, `editor`, `studio` en `liveContent`: de credentials en `applicationURL` gaan naar `auth`, `cmsURL` en `backendURL` naar `studio`, de `liveSync*`-velden naar `liveContent`, en `editorURL` wordt `editor.url`. Voer `npx intlayer config migrate` uit om een configuratiebestand bij te werken"
   - version: 9.11.0
     date: 2026-12-08
     changes: "Test- en spec-bestanden standaard uitsluiten in `excludedPath`"
@@ -210,10 +216,21 @@ const config: IntlayerConfig = {
      * Beheert de manier waarop woordenboeken worden geimporteerd.
      * - "static": Statische import tijdens de build.
      * - "dynamic": Dynamische import via Suspense.
-     * - "fetch": Dynamisch ophalen via de Live Content API.
+     * - "fetch": Tijdens runtime opgehaald via Live Content.
      * Standaard: "static"
      */
     importMode: "static",
+
+    /**
+     * Standaard berichtformaat van de dictionaries.
+     * - "intlayer": native Intlayer-formaat.
+     * - "icu": ICU-berichtformaat (next-intl, react-intl…).
+     * - "i18next": i18next-interpolatieformaat.
+     * - "vue-i18n": vue-i18n-formaat.
+     * - "po": GNU gettext-formaat.
+     * Standaard: "intlayer"
+     */
+    format: "intlayer",
 
     /**
      * De strategie voor het automatisch invullen van ontbrekende vertalingen met AI.
@@ -318,19 +335,6 @@ const config: IntlayerConfig = {
     contentDir: ["src"],
 
     /**
-     * Bronmap van de code.
-     * Gebruikt voor build-optimalisaties en codetransformatie.
-     * Standaard: ["."]
-     */
-    codeDir: ["src"],
-
-    /**
-     * Patronen om uit te sluiten van het scannen.
-     * Standaard: ['node_modules', '.intlayer', enz.]
-     */
-    excludedPath: ["node_modules"],
-
-    /**
      * Of wijzigingen moeten worden gevolgd en woordenboeken opnieuw moeten worden gegenereerd tijdens ontwikkeling.
      * Standaard: true in ontwikkelingsmodus
      */
@@ -346,6 +350,12 @@ const config: IntlayerConfig = {
    * Credentials die het project verbinden met het Intlayer-platform.
    */
   auth: {
+    /**
+     * Toegangssleutel van het project, uit Intlayer Studio.
+     */
+    clientId: process.env.INTLAYER_CLIENT_ID,
+    clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+
     /**
      * URL van uw applicatie voor origin-validatie.
      * Standaard: ""
@@ -381,6 +391,12 @@ const config: IntlayerConfig = {
    */
   studio: {
     /**
+     * Laadt de dictionaries van Intlayer Studio tijdens de build.
+     * Standaard: true
+     */
+    enabled: true,
+
+    /**
      * URL van de Intlayer Studio.
      * Standaard: "https://studio.intlayer.org"
      */
@@ -391,14 +407,23 @@ const config: IntlayerConfig = {
      * Standaard: "https://back.intlayer.org"
      */
     backendURL: "https://back.intlayer.org",
+
+    /**
+     * Welke kant wint als een dictionary lokaal en in Studio bestaat.
+     * Standaard: "local_first"
+     */
+    dictionaryPriorityStrategy: "local_first",
   },
 
   /**
-   * Configuratie van Live Content.
+   * Live Content-configuratie.
+   *
+   * Werk de content van je applicatie in productie bij
+   * zonder opnieuw te bouwen of te deployen.
    */
   liveContent: {
     /**
-     * Of content synchronisatie in real-time moet worden ingeschakeld.
+     * Of contentupdates tijdens runtime zijn ingeschakeld.
      * Standaard: false
      */
     enabled: true,
@@ -531,12 +556,6 @@ const config: IntlayerConfig = {
     dictionariesPreload: true,
 
     /**
-     * Uitvoerformaat voor gegenereerde woordenboekbestanden.
-     * Standaard: ['cjs', 'esm']
-     */
-    outputFormat: ["cjs", "esm"],
-
-    /**
      * Of de build TypeScript types moet controleren.
      * Standaard: false
      */
@@ -567,6 +586,12 @@ const config: IntlayerConfig = {
    * Systeemconfiguratie (geavanceerde use cases)
    */
   system: {
+    /**
+     * Formaten van de gegenereerde entrypoints van de dictionaries.
+     * Standaard: ["esm", "cjs"]
+     */
+    outputFormat: ["esm", "cjs"],
+
     /**
      * Map voor het opslaan van gelocaliseerde woordenboeken.
      */
@@ -676,35 +701,52 @@ const config: IntlayerConfig = {
   },
 
   /**
-   * Aangepaste schema's voor validatie van woordenboekinhoud.
+   * Zod-schema's, op naam.
+   * - Valideren de content van een dictionary (het veld `schema`).
+   * - Definiëren de tabellen van Intlayer Database (zie `database`).
    */
   schemas: {
     "my-schema": z.object({
       title: z.string(),
     }),
+    product: z.object({
+      name: z.string(),
+      price: z.number(),
+    }),
   },
 
   /**
-   * Woordenboekconfiguratie.
+   * Intlayer Database: de schema's die tabellen worden, en hun opties.
    */
-  dictionary: {
-    /**
-     * Bepaalt hoe woordenboeken worden geïmporteerd.
-     * - "static": Statisch geïmporteerd tijdens de build.
-     * - "dynamic": Dynamisch geïmporteerd via Suspense.
-     * - "fetch": Dynamisch opgehaald via de live sync API.
-     */
-    importMode: "static",
+  database: {
+    tables: {
+      product: { indexes: [["price"]], autoFill: true, publicRead: true },
+    },
+  },
 
-    /**
-     * Het standaard berichtformaat voor alle woordenboeken in het project.
-     * - 'intlayer': Native intlayer-formaat (standaard).
-     * - 'icu': ICU-berichtformaat.
-     * - 'i18next': i18next-formaat.
-     * - 'vue-i18n': Vue I18n-formaat.
-     * - 'po': GNU Gettext PO-formaat.
-     */
-    format: "icu",
+  /**
+   * Feature flags, op sleutel. Lees ze met `useFlag` of `getFlag`.
+   */
+  flags: {
+    "new-checkout": { type: "boolean", default: false },
+    "cta-copy": { type: "string", values: ["default", "urgent"] },
+  },
+
+  /**
+   * Experimenten op de flags: wie welke waarde krijgt,
+   * en de dictionaries en tabellen die de flag volgen.
+   */
+  experiments: {
+    "cta-copy": {
+      flag: "cta-copy",
+      dictionaries: ["cta"],
+      rules: [
+        {
+          kind: "experiment",
+          arms: [{ value: "default" }, { value: "urgent" }],
+        },
+      ],
+    },
   },
 
   /**
@@ -738,7 +780,7 @@ Definieert instellingen met betrekking tot internationalisering, waaronder besch
 
 ### Authenticatieconfiguratie (Auth)
 
-Definieert de credentials die het project verbinden met het Intlayer-platform (Studio, Live Content, Intlayer Database, analytics) en de URL van de applicatie.
+Definieert de credentials die het project verbinden met het Intlayer-platform (Studio, Live Content, Intlayer Database, feature flags, analytics) en de URL van de applicatie.
 
 | Veld             | Beschrijving                                                                                                                                                           | Type                              | Standaard   | Voorbeeld                                                                                       | Opmerking                                                                                                                                                    |
 | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | ----------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -769,13 +811,13 @@ Definieert waar het Intlayer Studio draait en hoe de woordenboeken ervan worden 
 
 ### Live Content-configuratie (Live Content)
 
-Definieert Live Content, dat Studio-wijzigingen zonder rebuild naar draaiende applicaties stuurt. Zie [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/live-sync.md).
+Live Content werkt de content van een draaiende applicatie bij, ook in productie, zonder opnieuw te bouwen of te deployen. Wijzigingen in Intlayer Studio of de visuele editor bereiken geopende pagina's. Zie [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/live-sync.md).
 
-| Veld      | Beschrijving                                                                                                                                       | Type      | Standaard                           | Voorbeeld               | Opmerking                                                                                                                                                                                                                                                         |
-| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | ----------------------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `enabled` | Of de applicatieserver content onmiddellijk opnieuw moet laden bij detectie van wijzigingen in de Studio <br/> Visuele editor <br/> Backendserver. | `boolean` | `false`                             | `true`                  | • Bij toevoegen/bijwerken van een woordenboek vernieuwt de applicatie de pagina-inhoud.<br/>• Live Content verplaatst content naar een andere server, wat de prestaties licht kan beinvloeden.<br/>• Het wordt aangeraden om beide op dezelfde machine te hosten. |
-| `port`    | Poort van de live sync server.                                                                                                                     | `number`  | `4000`                              | `4000`                  |                                                                                                                                                                                                                                                                   |
-| `url`     | URL van de live sync server.                                                                                                                       | `string`  | `'http://localhost:{liveSyncPort}'` | `'https://example.com'` | Verwijst standaard naar localhost; kan worden gewijzigd naar een externe live sync server.                                                                                                                                                                        |
+| Veld      | Beschrijving                                                                                         | Type      | Standaard                          | Voorbeeld                 | Opmerking                                                                                                                                                |
+| --------- | ---------------------------------------------------------------------------------------------------- | --------- | ---------------------------------- | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled` | Werkt geopende pagina's bij wanneer de content verandert in Studio, de visuele editor of de backend. | `boolean` | `false`                            | `true`                    | • Een build zonder Live Content laat de code ervan uit de bundle.<br/>• Pagina's lezen de content van `intlayer live`: host het dicht bij de applicatie. |
+| `port`    | De poort waarop `intlayer live` luistert wanneer het zonder poorten wordt gestart (geen proxy).      | `number`  | poort van `url`, anders `4000`     | `4000`                    |                                                                                                                                                          |
+| `url`     | Origin van `intlayer live`, zonder pad. De live-routes staan altijd onder `/_intlayer`.              | `string`  | `undefined` (origin van de pagina) | `'http://localhost:4000'` | • Laat het leeg in de proxymodus (`intlayer live 3000:4143`).<br/>• Stel het in wanneer `intlayer live` op een eigen poort draait, en voor React Native. |
 
 ### Analytics-configuratie (Analytics)
 
@@ -994,34 +1036,29 @@ export default config;
 
 Instellingen met betrekking tot hoe content in de applicatie wordt beheerd, inclusief mapnamen, bestandsextensies en afgeleide configuraties.
 
-| Veld             | Beschrijving                                                                                                       | Type       | Standaard                                                                                                                                                                                                                                     | Voorbeeld                                                                                                                                                                                                                                              | Opmerking                                                                                                                                                                                                   |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------ | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `watch`          | Geeft aan of Intlayer wijzigingen in contentdeclaratiebestanden moet volgen voor regeneratie van de woordenboeken. | `boolean`  | `true`                                                                                                                                                                                                                                        |                                                                                                                                                                                                                                                        |                                                                                                                                                                                                             |
-| `fileExtensions` | Bestandsextensies voor het scannen tijdens de compilatie van woordenboeken.                                        | `string[]` | `['.content.ts', '.content.js', '.content.cjs', '.content.mjs', '.content.json', '.content.json5', '.content.jsonc', '.content.tsx', '.content.jsx']`                                                                                         | `['.data.ts', '.data.js', '.data.json']`                                                                                                                                                                                                               | Aanpassing kan helpen conflicten te vermijden.                                                                                                                                                              |
-| `contentDir`     | Pad naar de map waar contentdefinitiebestanden (`.content.*`) worden bewaard.                                      | `string[]` | `['.']`                                                                                                                                                                                                                                       | `['src', '../../ui-library', require.resolve("@my-package/content"), '@my-package/content']`                                                                                                                                                           | Wordt gebruikt voor het volgen van contentbestanden en regeneratie van woordenboeken.                                                                                                                       |
-| `codeDir`        | Pad naar de map waar code wordt bewaard, relatief aan de hoofdasmap.                                               | `string[]` | `['.']`                                                                                                                                                                                                                                       | `['src', '../../ui-library']`                                                                                                                                                                                                                          | • Wordt gebruikt voor het volgen van cadebestanden voor transformatie (verwijderen van onnodige delen, optimalisatie).<br/>• Scheiding van `contentDir` kan de prestaties verhogen.                         |
-| `excludedPath`   | Glob-patronen uitgesloten van het zoeken naar content en het scannen van code.                                     | `string[]` | `['**/node_modules/**', '**/dist/**', '**/build/**', '**/.intlayer/**', '**/.next/**', '**/.nuxt/**', '**/.expo/**', '**/.vercel/**', '**/.turbo/**', '**/.tanstack/**', '**/.output/**', '**/.svelte-kit/**', '**/*.test.*', '**/*.spec.*']` | `['**/node_modules/**', '**/*.stories.*']`                                                                                                                                                                                                             | • Overeenkomende bestanden worden niet gelezen als contentdefinitiebestanden.<br/>• De VS Code-extensie stelt niet voor om er content uit te extraheren.<br/>• Een eigen waarde vervangt de standaardlijst. |
-| `formatCommand`  | Opdracht voor het formatteren van contentbestanden bij hun lokale schrijven door Intlayer.                         | `string`   | `undefined`                                                                                                                                                                                                                                   | `'npx oxfmt "{{file}}"'` (oxfmt), `'vp fmt "{{file}}"'` (Vite+), `'npx prettier --write "{{file}}" --log-level silent'` (Prettier), `'npx biome format "{{file}}" --write --log-level none'` (Biome), `'npx eslint --fix "{{file}}" --quiet'` (ESLint) | • `{{file}}` wordt vervangen door het pad naar het bestand.<br/>• Als het niet gedefinieerd is, bepaalt Intlayer dit automatisch (test prettier, biome, eslint).                                            |
+| Veld             | Beschrijving                                                                                                       | Type       | Standaard                                                                                                                                             | Voorbeeld                                                                                                                                                                                                                                              | Opmerking                                                                                                                                                        |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------ | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `watch`          | Geeft aan of Intlayer wijzigingen in contentdeclaratiebestanden moet volgen voor regeneratie van de woordenboeken. | `boolean`  | `true`                                                                                                                                                |                                                                                                                                                                                                                                                        |                                                                                                                                                                  |
+| `fileExtensions` | Bestandsextensies voor het scannen tijdens de compilatie van woordenboeken.                                        | `string[]` | `['.content.ts', '.content.js', '.content.cjs', '.content.mjs', '.content.json', '.content.json5', '.content.jsonc', '.content.tsx', '.content.jsx']` | `['.data.ts', '.data.js', '.data.json']`                                                                                                                                                                                                               | Aanpassing kan helpen conflicten te vermijden.                                                                                                                   |
+| `contentDir`     | Pad naar de map waar contentdefinitiebestanden (`.content.*`) worden bewaard.                                      | `string[]` | `['.']`                                                                                                                                               | `['src', '../../ui-library', require.resolve("@my-package/content"), '@my-package/content']`                                                                                                                                                           | Wordt gebruikt voor het volgen van contentbestanden en regeneratie van woordenboeken.                                                                            |
+| `formatCommand`  | Opdracht voor het formatteren van contentbestanden bij hun lokale schrijven door Intlayer.                         | `string`   | `undefined`                                                                                                                                           | `'npx oxfmt "{{file}}"'` (oxfmt), `'vp fmt "{{file}}"'` (Vite+), `'npx prettier --write "{{file}}" --log-level silent'` (Prettier), `'npx biome format "{{file}}" --write --log-level none'` (Biome), `'npx eslint --fix "{{file}}" --quiet'` (ESLint) | • `{{file}}` wordt vervangen door het pad naar het bestand.<br/>• Als het niet gedefinieerd is, bepaalt Intlayer dit automatisch (test prettier, biome, eslint). |
 
 ### Woordenboekconfiguratie (Dictionary)
 
 Parameters die operaties met woordenboeken regelen, inclusief het gedrag bij automatisch invullen en het genereren van content.
 
-| Veld                        | Beschrijving                                                                                                                                                                           | Type                                                                                                            | Standaard      | Voorbeeld                                                                                   | Opmerking                                                                                                                                                                                                                                                                                                                                                                                                         |
-| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | -------------- | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `fill`                      | Beheert hoe de uitvoerbestanden van automatisch invullen (AI-vertaling) worden gegenereerd.                                                                                            | `boolean` &#124; <br/> `FilePathPattern` &#124; <br/> `Partial<Record<Locale, boolean &#124; FilePathPattern>>` | `true`         | `{ en: '/locales/en/{{key}}.json', fr: ({ key }) => '/locales/fr/${key}.json', es: false }` | • `true`: standaardpad (hetzelfde bestand als de bron).<br/>• `false`: uitschakelen.<br/>• Sjabloon string/functie genereert bestanden per locale.<br/>• Object per locale: elke locale komt overeen met zijn sjabloon; `false` negeert deze locale.<br/>• Inclusie van `{{locale}}` activeert genereren per locale.<br/>• `fill` op woordenboek-niveau heeft altijd voorrang op deze globale instelling.         |
-| `description`               | Helpt de editor en Studio het doel van het woordenboek te begrijpen. Wordt ook gebruikt als context voor het genereren van vertalingen met behulp van AI.                              | `string`                                                                                                        | `undefined`    | `'User profile section'`                                                                    |                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| `locale`                    | Transformeert het woordenboek naar een formaat voor een specifieke locale. Elk gedeclareerd veld wordt een vertaalnode. Indien afwezig, wordt het woordenboek als meertalig beschouwd. | `LocalesValues`                                                                                                 | `undefined`    | `'en'`                                                                                      | Gebruik dit als het woordenboek bedoeld is voor een specifieke locale, in plaats van meerdere vertalingen.                                                                                                                                                                                                                                                                                                        |
-| `contentAutoTransformation` | Transformeert de contentstrings automatisch naar getypeerde nodes (markdown, HTML of invoeging).                                                                                       | `boolean` &#124; <br/> `{ markdown?: boolean; html?: boolean; insertion?: boolean }`                            | `false`        | `true`                                                                                      | • Markdown : `### Title` → `md('### Title')`.<br/>• HTML : `<div>Title</div>` → `html('<div>Title</div>')`.<br/>• Invoeging : `Hello {{name}}` → `insert('Hello {{name}}')`.                                                                                                                                                                                                                                      |
-| `location`                  | Geeft aan waar de woordenboekbestanden worden bewaard en hoe ze worden gesynchroniseerd met de Studio.                                                                                 | `'local'` &#124; <br/> `'remote'` &#124; <br/> `'hybrid'` &#124; <br/> `'plugin'` &#124; <br/> `string`         | `'local'`      | `'hybrid'`                                                                                  | • `'local'`: alleen lokaal beheer.<br/>• `'remote'`: alleen extern beheer (Studio).<br/>• `'hybrid'`: zowel lokaal als extern beheer.<br/>• `'plugin'` of een aangepaste string: beheer door een plugin of aangepaste bron.                                                                                                                                                                                       |
-| `importMode`                | Beheert de manier waarop woordenboeken worden geimporteerd.                                                                                                                            | `'static'` &#124; <br/> `'dynamic'` &#124; <br/> `'fetch'`                                                      | `'static'`     | `'dynamic'`                                                                                 | • `'static'`: statische import.<br/>• `'dynamic'`: dynamische import via Suspense.<br/>• `'fetch'`: ophalen via Live Content API; uitstel tot `'dynamic'` bij mislukking.<br/>• Vereist plug-ins `@intlayer/babel` en `@intlayer/swc`.<br/>• Sleutels moeten statisch worden gedeclareerd.<br/>• Wordt genegeerd als `optimize` is uitgeschakeld.<br/>• Heeft geen invloed op `getIntlayer`, `getDictionary` enz. |
-| `format`                    | Het standaard berichtformaat voor alle woordenboeken in het project.                                                                                                                   | `'intlayer'` &#124; <br/> `'icu'` &#124; <br/> `'i18next'` &#124; <br/> `'vue-i18n'` &#124; <br/> `'po'`        | `'intlayer'`   | `'icu'`                                                                                     | • `'intlayer'`: Native intlayer-formaat.<br/>• `'icu'`: ICU-berichtformaat.<br/>• `'i18next'`: i18next-formaat.<br/>• `'vue-i18n'`: Vue I18n-formaat.<br/>• `'po'`: GNU Gettext PO-formaat.                                                                                                                                                                                                                       |
-| `priority`                  | Prioriteit van het woordenboek. Hogere waarden winnen van lagere bij het oplossen van conflicten tussen woordenboeken.                                                                 | `number`                                                                                                        | `undefined`    | `1`                                                                                         |                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| `live`                      | Verouderd - gebruik `importMode: 'fetch'`. Geeft aan of de inhoud van het woordenboek dynamisch via de Live Content API moet worden opgehaald.                                         | `boolean`                                                                                                       | `undefined`    |                                                                                             | Hernoemd naar `importMode: 'fetch'` in v8.0.0.                                                                                                                                                                                                                                                                                                                                                                    |
-| `schema`                    | Automatisch gegenereerd door Intlayer voor validatie van het JSON-schema.                                                                                                              | `'https://intlayer.org/schema.json'`                                                                            | auto-generatie |                                                                                             | Niet handmatig bewerken.                                                                                                                                                                                                                                                                                                                                                                                          |
-| `title`                     | Helpt bij het identificeren van het woordenboek in de editor en Studio.                                                                                                                | `string`                                                                                                        | `undefined`    | `'User Profile'`                                                                            |                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| `tags`                      | Categoriseert woordenboeken en biedt context of instructies voor de editor en AI.                                                                                                      | `string[]`                                                                                                      | `undefined`    | `['user', 'profile']`                                                                       |                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| `version`                   | Versie van het externe woordenboek; helpt de momenteel gebruikte versie te volgen.                                                                                                     | `string`                                                                                                        | `undefined`    | `'1.0.0'`                                                                                   | • Beheerd in de Studio.<br/>• Niet lokaal bewerken.                                                                                                                                                                                                                                                                                                                                                               |
+| Veld                        | Beschrijving                                                                                                                                                                           | Type                                                                                                            | Standaard    | Voorbeeld                                                                                   | Opmerking                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ------------ | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `fill`                      | Beheert hoe de uitvoerbestanden van automatisch invullen (AI-vertaling) worden gegenereerd.                                                                                            | `boolean` &#124; <br/> `FilePathPattern` &#124; <br/> `Partial<Record<Locale, boolean &#124; FilePathPattern>>` | `true`       | `{ en: '/locales/en/{{key}}.json', fr: ({ key }) => '/locales/fr/${key}.json', es: false }` | • `true`: standaardpad (hetzelfde bestand als de bron).<br/>• `false`: uitschakelen.<br/>• Sjabloon string/functie genereert bestanden per locale.<br/>• Object per locale: elke locale komt overeen met zijn sjabloon; `false` negeert deze locale.<br/>• Inclusie van `{{locale}}` activeert genereren per locale.<br/>• `fill` op woordenboek-niveau heeft altijd voorrang op deze globale instelling.                       |
+| `description`               | Helpt de editor en Studio het doel van het woordenboek te begrijpen. Wordt ook gebruikt als context voor het genereren van vertalingen met behulp van AI.                              | `string`                                                                                                        | `undefined`  | `'User profile section'`                                                                    |                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `locale`                    | Transformeert het woordenboek naar een formaat voor een specifieke locale. Elk gedeclareerd veld wordt een vertaalnode. Indien afwezig, wordt het woordenboek als meertalig beschouwd. | `LocalesValues`                                                                                                 | `undefined`  | `'en'`                                                                                      | Gebruik dit als het woordenboek bedoeld is voor een specifieke locale, in plaats van meerdere vertalingen.                                                                                                                                                                                                                                                                                                                      |
+| `contentAutoTransformation` | Transformeert de contentstrings automatisch naar getypeerde nodes (markdown, HTML of invoeging).                                                                                       | `boolean` &#124; <br/> `{ markdown?: boolean; html?: boolean; insertion?: boolean }`                            | `false`      | `true`                                                                                      | • Markdown : `### Title` → `md('### Title')`.<br/>• HTML : `<div>Title</div>` → `html('<div>Title</div>')`.<br/>• Invoeging : `Hello {{name}}` → `insert('Hello {{name}}')`.                                                                                                                                                                                                                                                    |
+| `location`                  | Geeft aan waar de woordenboekbestanden worden bewaard en hoe ze worden gesynchroniseerd met de Studio.                                                                                 | `'local'` &#124; <br/> `'remote'` &#124; <br/> `'hybrid'` &#124; <br/> `'plugin'` &#124; <br/> `string`         | `'local'`    | `'hybrid'`                                                                                  | • `'local'`: alleen lokaal beheer.<br/>• `'remote'`: alleen extern beheer (Studio).<br/>• `'hybrid'`: zowel lokaal als extern beheer.<br/>• `'plugin'` of een aangepaste string: beheer door een plugin of aangepaste bron.                                                                                                                                                                                                     |
+| `importMode`                | Beheert de manier waarop woordenboeken worden geimporteerd.                                                                                                                            | `'static'` &#124; <br/> `'dynamic'` &#124; <br/> `'fetch'`                                                      | `'static'`   | `'dynamic'`                                                                                 | • `'static'`: statische import.<br/>• `'dynamic'`: dynamische import via Suspense.<br/>• `'fetch'`: tijdens runtime opgehaald via Live Content; valt bij een fout terug op `'dynamic'`.<br/>• Vereist plug-ins `@intlayer/babel` en `@intlayer/swc`.<br/>• Sleutels moeten statisch worden gedeclareerd.<br/>• Wordt genegeerd als `optimize` is uitgeschakeld.<br/>• Heeft geen invloed op `getIntlayer`, `getDictionary` enz. |
+| `format`                    | Het standaard berichtformaat voor alle woordenboeken in het project.                                                                                                                   | `'intlayer'` &#124; <br/> `'icu'` &#124; <br/> `'i18next'` &#124; <br/> `'vue-i18n'` &#124; <br/> `'po'`        | `'intlayer'` | `'icu'`                                                                                     | • `'intlayer'`: Native intlayer-formaat.<br/>• `'icu'`: ICU-berichtformaat.<br/>• `'i18next'`: i18next-formaat.<br/>• `'vue-i18n'`: Vue I18n-formaat.<br/>• `'po'`: GNU Gettext PO-formaat.                                                                                                                                                                                                                                     |
+| `priority`                  | Prioriteit van het woordenboek. Hogere waarden winnen van lagere bij het oplossen van conflicten tussen woordenboeken.                                                                 | `number`                                                                                                        | `undefined`  | `1`                                                                                         |                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `title`                     | Helpt bij het identificeren van het woordenboek in de editor en Studio.                                                                                                                | `string`                                                                                                        | `undefined`  | `'User Profile'`                                                                            |                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `tags`                      | Categoriseert woordenboeken en biedt context of instructies voor de editor en AI.                                                                                                      | `string[]`                                                                                                      | `undefined`  | `['user', 'profile']`                                                                       |                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 
 **Voorbeeld `fill`**:
 
@@ -1099,25 +1136,31 @@ Build-opties worden toegepast op de plug-ins `@intlayer/babel` en `@intlayer/swc
 | `optimize`            | Beheert of er build-optimalisatie moet plaatsvinden.                                                                                            | `boolean`                        | `undefined`                                                                                                                                                                       | `process.env.NODE_ENV === 'production'`                                       | • Indien niet gedefinieerd, wordt optimalisatie gestart bij de build van het framework (Vite/Next.js).<br/>• `true` forceert optimalisatie zelfs in dev-modus.<br/>• `false` schakelt het uit.<br/>• Indien ingeschakeld, vervangt het woordenboekaanroepen voor chunking-optimalisatie.<br/>• Vereist plug-ins `@intlayer/babel` en `@intlayer/swc`.                                                                                                                                                                                           |
 | `minify`              | Minimaliseer de woordenboeken om de bundelgrootte te verkleinen.                                                                                | `boolean`                        | `false`                                                                                                                                                                           |                                                                               | • Geeft aan of de bundel moet worden geminimaliseerd.<br/>• Standaard: `true` in productie.<br/>• Deze optie wordt genegeerd als `optimize` is uitgeschakeld.<br/>• Deze optie wordt genegeerd als `editor.enabled` is waar.                                                                                                                                                                                                                                                                                                                    |
 | `purge`               | Verwijder ongebruikte sleutels in woordenboeken.                                                                                                | `boolean`                        | `false`                                                                                                                                                                           |                                                                               | • Geeft aan of de bundel moet worden opgeschoond.<br/>• Standaard: `true` in productie.<br/>• Deze optie wordt genegeerd als `optimize` is uitgeschakeld.                                                                                                                                                                                                                                                                                                                                                                                       |
+| `cache`               | Bewaart de buildcache op schijf (`.intlayer/cache`) tussen runs.                                                                                | `boolean`                        | `true`                                                                                                                                                                            | `false`                                                                       |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | `checkTypes`          | Geeft aan of de build TypeScript types moet controleren en fouten moet loggen.                                                                  | `boolean`                        | `false`                                                                                                                                                                           |                                                                               | Kan het buildproces vertragen.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | `chunkGrouping`       | Geeft aan of de dictionary-chunks per taal gegroepeerd moeten worden op de code-splitting-grens die ze gebruikt.                                | `boolean`                        | `true`                                                                                                                                                                            |                                                                               | • Zonder groepering doet een pagina die uit veel componenten bestaat één verzoek per dictionary.<br/>• Dictionaries die vanuit meerdere grenzen bereikt worden, gaan naar een gedeelde chunk, zodat geen pagina de inhoud van een andere meelevert.<br/>• Geldt alleen voor dictionaries die `importMode: 'dynamic'` gebruiken.<br/>• Geldt alleen voor de client-build, en alleen bij het bundelen (niet in dev).                                                                                                                              |
 | `dictionariesPreload` | Geeft aan of een dictionary samen met de chunk die hem gebruikt geladen moet worden, in plaats van opgehaald te worden zodra die chunk rendert. | `boolean`                        | `true`                                                                                                                                                                            |                                                                               | • Het gegenereerde entry point wacht de browse-taal op topniveau af, zodat een lazy geladen route pas als geladen geldt wanneer de inhoud er is.<br/>• Lezers renderen synchroon in plaats van te suspenden, zodat navigeren geen laadstatus meer laat flitsen.<br/>• Alleen de opgeloste taal wordt afgewacht, dus de pagina downloadt alleen de taal die ze toont.<br/>• Geldt alleen voor dictionaries die `importMode: 'dynamic'` gebruiken, in de client-build.<br/>• Vereist een bundler die top-level await ondersteunt (Vite, esbuild). |
-| `outputFormat`        | Beheert het uitvoerformaat van woordenboeken.                                                                                                   | `('esm' &#124; 'cjs')[]`         | `['esm', 'cjs']`                                                                                                                                                                  | `['cjs']`                                                                     |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | `traversePattern`     | Patronen die definieren welke bestanden tijdens de optimalisatie moeten worden gescand.                                                         | `string[]`                       | `['**/*.{tsx,ts,js,mjs,cjs,jsx,vue,svelte,svte}', '!**/node_modules/**', '!**/dist/**', '!**/.intlayer/**', '!**/*.config.*', '!**/*.test.*', '!**/*.spec.*', '!**/*.stories.*']` | `['src/**/*.{ts,tsx}', '../ui-library/**/*.{ts,tsx}', '!**/node_modules/**']` | • Beperk de optimalisatie tot relevante bestanden voor het verhogen van de buildprestaties.<br/>• Zou worden genegeerd als `optimize` was uitgeschakeld.<br/>• Gebruikt glob-patronen.                                                                                                                                                                                                                                                                                                                                                          |
 
 ### Systeemconfiguratie (System)
 
-Deze instellingen zijn bedoeld voor geavanceerde use cases en interne configuratie van Intlayer.
+Paden die Intlayer leest en schrijft. Ze zijn intern en worden zelden gewijzigd. Om code buiten het project te lezen of mappen weg te laten, gebruik je de `code` en `exclude` van de contentregels.
 
-| Veld                      | Beschrijving                                       | Type     | Standaard                         | Voorbeeld | Opmerking |
-| ------------------------- | -------------------------------------------------- | -------- | --------------------------------- | --------- | --------- |
-| `dictionariesDir`         | Map voor de gecompileerde woordenboeken.           | `string` | `'.intlayer/dictionary'`          |           |           |
-| `moduleAugmentationDir`   | Map voor TypeScript module uitbreidingen.          | `string` | `'.intlayer/types'`               |           |           |
-| `unmergedDictionariesDir` | Map voor het opslaan van ongevouwen woordenboeken. | `string` | `'.intlayer/unmerged_dictionary'` |           |           |
-| `typesDir`                | Map voor gegenereerde types.                       | `string` | `'.intlayer/types'`               |           |           |
-| `mainDir`                 | Map van het Intlayer hoofdbestand.                 | `string` | `'.intlayer/main'`                |           |           |
-| `configDir`               | Map van de gecompileerde configuratiebestanden.    | `string` | `'.intlayer/config'`              |           |           |
-| `cacheDir`                | Map voor cachebestanden.                           | `string` | `'.intlayer/cache'`               |           |           |
+| Veld                      | Beschrijving                                                           | Type                     | Standaard                         | Voorbeeld | Opmerking                                                                       |
+| ------------------------- | ---------------------------------------------------------------------- | ------------------------ | --------------------------------- | --------- | ------------------------------------------------------------------------------- |
+| `dictionariesDir`         | Map voor de gecompileerde woordenboeken.                               | `string`                 | `'.intlayer/dictionary'`          |           |                                                                                 |
+| `moduleAugmentationDir`   | Map voor TypeScript module uitbreidingen.                              | `string`                 | `'.intlayer/types'`               |           |                                                                                 |
+| `unmergedDictionariesDir` | Map voor het opslaan van ongevouwen woordenboeken.                     | `string`                 | `'.intlayer/unmerged_dictionary'` |           |                                                                                 |
+| `typesDir`                | Map voor gegenereerde types.                                           | `string`                 | `'.intlayer/types'`               |           |                                                                                 |
+| `mainDir`                 | Map van het Intlayer hoofdbestand.                                     | `string`                 | `'.intlayer/main'`                |           |                                                                                 |
+| `configDir`               | Map van de gecompileerde configuratiebestanden.                        | `string`                 | `'.intlayer/config'`              |           |                                                                                 |
+| `cacheDir`                | Map voor cachebestanden.                                               | `string`                 | `'.intlayer/cache'`               |           |                                                                                 |
+| `remoteDictionariesDir`   | De map waarin de vanuit Studio geladen dictionaries worden opgeslagen. | `string`                 | `'.intlayer/remote_dictionary'`   |           |                                                                                 |
+| `dynamicDictionariesDir`  | De map met de dictionaries per locale van `importMode: 'dynamic'`.     | `string`                 | `'.intlayer/dynamic_dictionary'`  |           |                                                                                 |
+| `fetchDictionariesDir`    | De map met de dictionaries van `importMode: 'fetch'`.                  | `string`                 | `'.intlayer/fetch_dictionary'`    |           |                                                                                 |
+| `tempDir`                 | De map met tijdelijke bestanden.                                       | `string`                 | `'.intlayer/tmp'`                 |           |                                                                                 |
+| `flagsDir`                | De map met de huidige waarden van de feature flags (`flags.json`).     | `string`                 | `'.intlayer/flag'`                |           | Blijft behouden bij een schone build: `flags.json` is bewerkbaar.               |
+| `outputFormat`            | Formaten van de gegenereerde entrypoints van de dictionaries.          | `('esm' &#124; 'cjs')[]` | `['esm', 'cjs']`                  | `['esm']` | Houd alleen het formaat dat je bundler leest, om minder bestanden te schrijven. |
 
 ### Compilerconfiguratie (Compiler)
 
@@ -1125,7 +1168,7 @@ Instellingen die de Intlayer-compiler regelen, die woordenboeken rechtstreeks ui
 
 | Veld                    | Beschrijving                                                                                                                                                                                                                                                                                                                  | Type                                                                                                            | Standaard   | Voorbeeld                                                                                                                                                | Opmerking                                                                                                                                                                                                       |
 | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `enabled`               | Geeft aan of de compiler moet worden ingeschakeld voor de extractie van woordenboeken.                                                                                                                                                                                                                                        | `boolean` &#124; <br/> `'build-only'`                                                                           | `true`      | `'build-only'`                                                                                                                                           | `'build-only'` slaat de compiler over tijdens ontwikkeling voor een snellere build; wordt alleen uitgevoerd bij build-opdrachten.                                                                               |
+| `enabled`               | Geeft aan of de compiler moet worden ingeschakeld voor de extractie van woordenboeken.                                                                                                                                                                                                                                        | `boolean` &#124; <br/> `'build-only'`                                                                           | `false`     | `'build-only'`                                                                                                                                           | `'build-only'` slaat de compiler over tijdens ontwikkeling voor een snellere build; wordt alleen uitgevoerd bij build-opdrachten.                                                                               |
 | `dictionaryKeyPrefix`   | Voorvoegsel voor geextraheerde woordenboeksleutels.                                                                                                                                                                                                                                                                           | `string`                                                                                                        | `''`        | `'my-prefix-'`                                                                                                                                           | Wordt toegevoegd aan de gegenereerde sleutel (gebaseerd op de bestandsnaam) om conflicten te voorkomen.                                                                                                         |
 | `saveComponents`        | Of componenten moeten worden opgeslagen na hun transformatie.                                                                                                                                                                                                                                                                 | `boolean`                                                                                                       | `false`     |                                                                                                                                                          | • Indien `true`, overschrijft het de originele bestanden met hun getransformeerde versies.<br/>• De compiler kan na eenmalige uitvoering worden verwijderd.                                                     |
 | `output`                | Definieert het pad voor de uitvoerbestanden. Vervangt `outputDir`. Ondersteunt variabele sjablonen: `{{fileName}}`, <br/> `{{key}}`, <br/> `{{locale}}`, <br/> `{{extension}}`, <br/> `{{componentFileName}}`, <br/> `{{componentExtension}}`, <br/> `{{format}}`, <br/> `{{componentFormat}}`, <br/> `{{componentDirPath}}`. | `boolean` &#124; <br/> `FilePathPattern` &#124; <br/> `Partial<Record<Locale, boolean &#124; FilePathPattern>>` | `undefined` | `'./{{fileName}}{{extension}}'` <br/> `'/locales/{{locale}}/{{key}}.json'` <br/> `{ en: ({ key }) => './locales/en/${key}.json', fr: '...', es: false }` | • Paden `./` worden relatief aan de map van de component opgelost.<br/>• Paden `/` relatief aan de hoofdasmap.<br/>• `{{locale}}` omvat generatie per locale.<br/>• Ondersteunt objectnotatie voor elke locale. |
@@ -1137,12 +1180,95 @@ Instellingen die de Intlayer-compiler regelen, die woordenboeken rechtstreeks ui
 
 ### Aangepaste schema's (Custom Schemas)
 
-| Veld      | Beschrijving                                                                                         | Type                        |
-| --------- | ---------------------------------------------------------------------------------------------------- | --------------------------- |
-| `schemas` | Stelt u in staat om Zod-schema's te definieren voor validatie van de structuur van uw woordenboeken. | `Record<string, ZodSchema>` |
+| Veld      | Beschrijving                                                                                                                                                                                | Type                        |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| `schemas` | Benoemde Zod-schema's. Koppel er een aan een dictionary met het veld `schema` om de content van elke locale te valideren, of vermeld het in `database.tables` om er een tabel van te maken. | `Record<string, ZodSchema>` |
+
+Hetzelfde schema valideert dictionaries en definieert de velden van een Intlayer Database-tabel, zodat content en records één bron van waarheid delen. Zie [Dictionaries valideren met schema's](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/schema.md) en [Intlayer Database](https://github.com/aymericzip/intlayer/blob/main/docs/docs/nl/intlayer_database.md).
+
+### Databaseconfiguratie
+
+`database` verandert schema's in tabellen van [Intlayer Database](https://github.com/aymericzip/intlayer/blob/main/docs/docs/nl/intlayer_database.md): meertalige records die in Studio worden beheerd en met `@intlayer/db` worden gelezen en geschreven. Elke sleutel van `database.tables` is de naam van een schema uit `schemas`. Voer `npx intlayer config push` uit om de tabellen aan te maken of bij te werken.
+
+```ts
+schemas: {
+  product: z.object({ name: z.string(), price: z.number() }),
+},
+database: {
+  tables: {
+    product: { indexes: [["price"]], autoFill: true, publicRead: true },
+  },
+},
+```
+
+| Veld            | Beschrijving                                                                                               | Type                                  | Standaard           | Opmerking                                                                                      |
+| --------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------- | ------------------- | ---------------------------------------------------------------------------------------------- |
+| `tables`        | Aan te maken tabellen, op de naam van hun schema in `schemas`.                                             | `Record<string, DatabaseTableConfig>` | `undefined`         | Zie de tabelopties hieronder.                                                                  |
+| `auth`          | Uitgever van de tokens van eindgebruikers (`{ jwt: { jwksURL, issuer, audience } }`), voor `owner`-regels. | `DatabaseAuthConfig`                  | `undefined`         | Meerdere uitgevers in een array tijdens het wisselen van authenticatieprovider.                |
+| `migrationsDir` | Map met de migratiebestanden, relatief aan de projectroot.                                                 | `string`                              | `'./db/migrations'` |                                                                                                |
+| `functions`     | Module die de functies `query` en `mutation` exporteert, relatief aan de projectroot.                      | `string`                              | `undefined`         | Aangeroepen met `functions.<name>()` van `@intlayer/db`, zowel op de server als in de browser. |
+
+Tabelopties (`database.tables.<name>`):
+
+| Veld         | Beschrijving                                                                                    | Type                                                           | Standaard   |
+| ------------ | ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | ----------- |
+| `indexes`    | Indexen van de tabel.                                                                           | `(string[] &#124; { fields: string[] })[]`                     | `undefined` |
+| `autoFill`   | Vertaalt de meertalige velden met AI na elke schrijfactie.                                      | `boolean` &#124; <br/> `{ locales?, mode?, overwriteManual? }` | `false`     |
+| `publicRead` | Laat de browser de tabel lezen met het publieke token. De objectvorm beperkt records en velden. | `boolean` &#124; <br/> `{ where?, fields? }`                   | `false`     |
+| `owner`      | Laat eindgebruikers hun eigen records lezen en schrijven (`{ field, allow, writableFields? }`). | `DatabaseOwnerConfig`                                          | `undefined` |
+| `relations`  | Benoemde relaties die `include` kan laden.                                                      | `Record<string, { table?, field }>`                            | `undefined` |
+| `variants`   | Recordvarianten (A/B-tests, campagnes, overrides per tenant).                                   | `boolean` &#124; <br/> `{ names?, objects? }`                  | `false`     |
+| `tags`       | Tags die de tabel in Studio groeperen.                                                          | `string[]`                                                     | `undefined` |
+
+### Feature flags-configuratie
+
+`flags` declareert de [feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/feature_flags.md) van het project, op sleutel. Lees ze met `useFlag` (`react-intlayer/flags`, …) of `getFlag` (`intlayer/flags`) en schakel ze vanuit Studio om zonder rebuild wanneer Live Content aanstaat. De huidige waarden staan in `.intlayer/flag/flags.json`.
+
+```ts
+flags: {
+  "new-checkout": { type: "boolean", default: false },
+  "pricing-layout": { type: "string", values: ["grid", "list"] },
+},
+```
+
+| Veld          | Beschrijving                                               | Type                          | Standaard                          |
+| ------------- | ---------------------------------------------------------- | ----------------------------- | ---------------------------------- |
+| `type`        | Type van de waarde.                                        | `'boolean'` &#124; `'string'` |                                    |
+| `values`      | Toegestane waarden van een string-flag.                    | `string[]`                    | Vereist voor `type: 'string'`      |
+| `default`     | Waarde die wordt geleverd als niets anders er een instelt. | `boolean` &#124; `string`     | `false`, of de eerste van `values` |
+| `description` | Doel van de flag, getoond in Studio.                       | `string`                      | `undefined`                        |
+
+### Experimentenconfiguratie
+
+`experiments` bepaalt per bezoeker welke waarde van een flag wordt geleverd en welke content die volgt: targeting, geleidelijke rollouts en [A/B-tests](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/ab_testing.md). Regels worden op volgorde geprobeerd; de eerste die van toepassing is wint.
+
+```ts
+experiments: {
+  "cta-copy": {
+    flag: "cta-copy",
+    dictionaries: ["cta"],
+    rules: [
+      { kind: "target", when: { countries: ["FR"] }, value: "urgent" },
+      { kind: "experiment", arms: [{ value: "default" }, { value: "urgent" }] },
+    ],
+  },
+},
+```
+
+| Veld           | Beschrijving                                                                                                                                                                           | Type       |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| `flag`         | Sleutel van de flag (`flags.<key>`) die het experiment instelt.                                                                                                                        | `string`   |
+| `dictionaries` | Dictionaries waarvan de variant de flag volgt. Een string-flag levert de variant die heet zoals zijn waarde, een boolean-flag de variant die heet zoals de flag wanneer hij `true` is. | `string[]` |
+| `database`     | Databasetabellen waarvan de recordvariant de flag volgt.                                                                                                                               | `string[]` |
+| `rules`        | Regels per bezoeker: `target` (een doelgroep), `rollout` (een stabiel deel van de bezoekers) of `experiment` (varianten die in analytics worden vergeleken).                           | `Rule[]`   |
+| `description`  | Doel van het experiment.                                                                                                                                                               | `string`   |
+
+Een doelgroep (`when`) kan matchen op `locales`, `countries`, `urlPatterns` (`/blog/*`) en `devices`. Een `experiment`-regel neemt `arms` (`{ value, weight? }`, de eerste is de controle) en een `allocation` van 0 tot 100.
 
 ### Plug-ins (Plugins)
 
-| Veld      | Beschrijving                                | Type               |
-| --------- | ------------------------------------------- | ------------------ |
-| `plugins` | Lijst van Intlayer plug-ins om op te nemen. | `IntlayerPlugin[]` |
+| Veld      | Beschrijving                                                                                           | Type               |
+| --------- | ------------------------------------------------------------------------------------------------------ | ------------------ |
+| `plugins` | Plugins die dictionaries uit een andere bron halen, of ze elders wegschrijven, rond de Intlayer-build. | `IntlayerPlugin[]` |
+
+Een plugin verbindt Intlayer met een extern systeem, zoals een vertaalplatform. Om de berichtbestanden van een bibliotheek (JSON, PO, Lingui-catalogi…) te lezen of te schrijven, gebruik je in plaats daarvan [contentregels](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md): `content: { format: "next-intl" }` is alles wat een project nodig heeft. De plugins [`syncJSON`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/plugins/sync-json.md) en [`syncPO`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/plugins/sync-po.md) werken nog steeds en behouden hun v9-gedrag.

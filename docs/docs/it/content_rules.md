@@ -19,6 +19,9 @@ slugs:
   - content-rules
 history:
   - version: 10.0.0
+    date: 2026-12-20
+    changes: "Aggiunta di `exclude` alle regole, che sostituisce `system.excludedPath`; la regola più precisa decide cosa viene escluso. `code` indica codice fuori dal progetto o in un pacchetto, e sostituisce `system.codeDir`"
+  - version: 10.0.0
     date: 2026-12-19
     changes: "Aggiunta delle regole di contenuto, che sostituiscono `content.contentDir`, `compiler.output`, `dictionary.fill` e i plugin sync"
 author: aymericzip
@@ -62,7 +65,38 @@ export default config;
 
 Senza `content`, Intlayer legge tutti i file `.content.*` del progetto (`.ts`, `.tsx`, `.js`, `.json`, `.jsonc`, `.json5`, `.md`, `.mdx`, `.yaml`…) e il compilatore scrive `./{{fileName}}.content.ts` accanto a ogni componente (`.content.js` in un progetto senza TypeScript).
 
-I file `.content.*` vengono sempre letti, qualunque regola tu aggiunga.
+I file `.content.*` vengono sempre letti, qualunque regola tu aggiunga. `node_modules`, gli output di build (`dist`, `build`, `.next`…) e i file di test sono esclusi per impostazione predefinita.
+
+## Aggiungere un design system
+
+Per usare i componenti di un design system che si trova fuori dal progetto, aggiungi una regola che indica il suo codice. Il comportamento predefinito resta valido per il resto del progetto.
+
+```ts fileName="intlayer.config.ts"
+content: [{ code: "../../packages/design-system/src/**" }],
+```
+
+Anche i file `.content` accanto ai componenti del design system vengono letti, e il compilatore estrae il loro contenuto accanto a essi. Un pacchetto installato funziona allo stesso modo: `{ code: "@my-org/design-system/dist/**" }`. I file `.content` compilati in `dist` o `node_modules` non vengono letti, quindi nessun dizionario è dichiarato due volte.
+
+## Escludere file
+
+`exclude` elenca i percorsi che una regola esclude, per il suo codice e il suo contenuto. Senza di esso, si applica l'elenco predefinito.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  // Il resto del progetto
+  { exclude: ["**/node_modules/**", "**/*.stories.*"] },
+  // Il design system mantiene l'elenco predefinito
+  { code: "../../packages/design-system/src/**" },
+],
+```
+
+- Impostare `exclude` sostituisce l'elenco predefinito per quella regola.
+- Le regole senza `code` definiscono ciò che il resto del progetto esclude.
+- Come in un `.gitignore`, un nome (`generated`) si applica a qualsiasi profondità, un percorso (`src/legacy/**`) dalla radice del progetto.
+- La cartella da cui parte un glob `code` o `content` viene letta anche dentro una cartella esclusa (`node_modules/@my-org/ui`). Le esclusioni si applicano al di sotto.
+- Quando più regole corrispondono a un file, si applica la più precisa e il suo `exclude` decide. Una regola più ampia, o il resto del progetto, non riprende mai un file che essa esclude.
+- Per trattare una cartella a parte, dalle una regola propria: con { code: "src/**", exclude: ["src/admin"] }, aggiungere { code: "src/admin/public/**" } riporta dentro quella cartella.
+- `code` non accetta pattern `!`: elenca quei percorsi in `exclude`.
 
 ## Forme accettate
 
@@ -77,18 +111,19 @@ Il `content` di un progetto sostituisce quello del suo [preset](https://github.c
 
 ## Campi di una regola
 
-| Campo       | Descrizione                                                                                                                     | Predefinito                         |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
-| `code`      | Glob (o elenco di glob) dei componenti il cui contenuto estratto segue questa regola.                                           | nessuno: la regola viene solo letta |
-| `content`   | Percorso o glob del contenuto.                                                                                                  | convenzione del `format`            |
-| `fill`      | Dove vanno le traduzioni IA. `false` disattiva il fill, per la regola o per un locale.                                          | `content`, o lo stesso file         |
-| `key`       | Chiave del dizionario, come `` ({ key }) => `shop-${key}` `` o `'common'`.                                                      | dal nome del componente             |
-| `format`    | Libreria per cui sono scritti i file: `next-intl`, `react-intl`, `i18next`, `vue-i18n`, `lingui`, `icu`, `po`, `intlayer`.      | `intlayer`                          |
-| `locale`    | Locale di un file il cui percorso non contiene `{{locale}}`.                                                                    | `defaultLocale`                     |
-| `readOnly`  | Non riscrivere mai questi file. Le traduzioni richiedono allora un percorso `fill`.                                             | `false`                             |
-| `priority`  | Ordine di unione quando più sorgenti dichiarano la stessa chiave.                                                               | `0`                                 |
-| `name`      | Nome della sorgente nei log e in Studio.                                                                                        | derivato dal percorso               |
-| `splitKeys` | Se ogni chiave di primo livello di un file è un dizionario a sé. `'key-prefix'` divide gli id Lingui in base al primo segmento. | convenzione del `format`            |
+| Campo       | Descrizione                                                                                                                              | Predefinito                         |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| `code`      | Glob (o elenco di glob) dei componenti il cui contenuto estratto segue questa regola. Può trovarsi fuori dal progetto o in un pacchetto. | nessuno: la regola viene solo letta |
+| `content`   | Percorso o glob del contenuto.                                                                                                           | convenzione del `format`            |
+| `fill`      | Dove vanno le traduzioni IA. `false` disattiva il fill, per la regola o per un locale.                                                   | `content`, o lo stesso file         |
+| `key`       | Chiave del dizionario, come `` ({ key }) => `shop-${key}` `` o `'common'`.                                                               | dal nome del componente             |
+| `format`    | Libreria per cui sono scritti i file: `next-intl`, `react-intl`, `i18next`, `vue-i18n`, `lingui`, `icu`, `po`, `intlayer`.               | `intlayer`                          |
+| `locale`    | Locale di un file il cui percorso non contiene `{{locale}}`.                                                                             | `defaultLocale`                     |
+| `readOnly`  | Non riscrivere mai questi file. Le traduzioni richiedono allora un percorso `fill`.                                                      | `false`                             |
+| `priority`  | Ordine di unione quando più sorgenti dichiarano la stessa chiave.                                                                        | `0`                                 |
+| `name`      | Nome della sorgente nei log e in Studio.                                                                                                 | derivato dal percorso               |
+| `splitKeys` | Se ogni chiave di primo livello di un file è un dizionario a sé. `'key-prefix'` divide gli id Lingui in base al primo segmento.          | convenzione del `format`            |
+| `exclude`   | Percorsi esclusi dal codice e dal contenuto della regola. Impostarlo sostituisce l'elenco predefinito.                                   | `node_modules`, build, test         |
 
 ## Percorsi e variabili
 
@@ -295,20 +330,21 @@ npx intlayer@latest upgrade
 
 Se i tuoi pacchetti sono già alla v10, `npx intlayer config migrate` migra solo la configurazione. Una configurazione senza `content` non ha bisogno di regole: tutti i file `.content.*` vengono letti per impostazione predefinita.
 
-| v9                                | v10                                                 |
-| --------------------------------- | --------------------------------------------------- |
-| `content.contentDir`              | una regola senza `code`, con un glob                |
-| `content.fileExtensions`          | rimosso: viene letta ogni estensione                |
-| `content.codeDir`, `excludedPath` | `system.codeDir`, `system.excludedPath`             |
-| `content.watch`, `formatCommand`  | `build.watch`, `build.formatCommand`                |
-| `compiler.output`                 | `{ code: '**/*', content }`                         |
-| `compiler.dictionaryKeyPrefix`    | `` key: ({ key }) => `prefix-${key}` ``             |
-| `compiler.noMetadata`             | rimosso: i file di messaggi non contengono metadati |
-| `dictionary.fill`                 | `fill` di una regola                                |
-| `syncJSON({ source, format })`    | `{ content, format }`                               |
-| `syncPO({ source })`              | `{ content }` con un percorso `.po`                 |
-| `loadJSON`, `loadPO`              | `{ content, readOnly: true }`                       |
-| `location` di un plugin           | `name`                                              |
+| v9                               | v10                                                    |
+| -------------------------------- | ------------------------------------------------------ |
+| `content.contentDir`             | una regola senza `code`, con un glob                   |
+| `content.fileExtensions`         | rimosso: viene letta ogni estensione                   |
+| `content.codeDir`                | una regola con `code`, come `{ code: '../ui/src/**' }` |
+| `content.excludedPath`           | `exclude` delle regole                                 |
+| `content.watch`, `formatCommand` | `build.watch`, `build.formatCommand`                   |
+| `compiler.output`                | `{ code: '**/*', content }`                            |
+| `compiler.dictionaryKeyPrefix`   | `` key: ({ key }) => `prefix-${key}` ``                |
+| `compiler.noMetadata`            | rimosso: i file di messaggi non contengono metadati    |
+| `dictionary.fill`                | `fill` di una regola                                   |
+| `syncJSON({ source, format })`   | `{ content, format }`                                  |
+| `syncPO({ source })`             | `{ content }` con un percorso `.po`                    |
+| `loadJSON`, `loadPO`             | `{ content, readOnly: true }`                          |
+| `location` di un plugin          | `name`                                                 |
 
 I plugin sync funzionano ancora nella v10, con un avviso, e saranno rimossi nella v11. Vedi le [note di rilascio della v10](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/releases/v10.md).
 

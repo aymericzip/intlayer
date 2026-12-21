@@ -17,6 +17,9 @@ slugs:
   - configuration
 history:
   - version: 10.0.0
+    date: 2026-12-20
+    changes: "Convert `codeDir` and `excludedPath` to the `code` and `exclude` of the content rules in `configuration migrate`"
+  - version: 10.0.0
     date: 2026-12-19
     changes: "Convert `content`, `compiler`, `dictionary.fill` and the sync plugins to content rules in `configuration migrate`, and add `configuration explain`"
   - version: 10.0.0
@@ -104,9 +107,9 @@ The `configuration migrate` command moves the v9 keys of your configuration file
 From v9, run `npx intlayer@latest upgrade` instead: it upgrades the packages, then runs this migration.
 
 - The migration renames `cms` to `studio` and `liveSync` to `liveContent`. If both sections exist, it leaves them in place for you to merge.
-- `build.codeDir`, `build.excludedPath` and `build.outputFormat` move to `system`.
+- `build.outputFormat` moves to `system`. `codeDir` and `excludedPath`, in `content`, `build` or `system`, become the `code` and `exclude` of the content rules: only the code directories outside the project become rules, the others are dropped since the project is always read.
 - `editor` keys move to `auth`, `studio` and `liveContent`.
-- `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix` and `dictionary.fill` become [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/content_rules.md). `content.codeDir` and `excludedPath` move to `system`, `watch` and `formatCommand` to `build`.
+- `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix` and `dictionary.fill` become [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/content_rules.md). `watch` and `formatCommand` move to `build`.
 - `syncJSON`, `syncPO`, `loadJSON` and `loadPO` plugins become content rules, their imports are removed and the packages to uninstall are listed. `format: 'icu'` becomes `next-intl`, `react-intl` or `lingui` when only one of them is installed.
 - What cannot be converted, such as a `contentDir` computed at runtime, is left in place and reported with the reason.
 

@@ -19,6 +19,9 @@ slugs:
   - content-rules
 history:
   - version: 10.0.0
+    date: 2026-12-20
+    changes: "Dodanie `exclude` do reguł, zastępującego `system.excludedPath`; o pominięciu decyduje najdokładniejsza reguła. `code` wskazuje kod spoza projektu lub z pakietu i zastępuje `system.codeDir`"
+  - version: 10.0.0
     date: 2026-12-19
     changes: "Dodanie reguł treści zastępujących `content.contentDir`, `compiler.output`, `dictionary.fill` i pluginy sync"
 author: aymericzip
@@ -62,7 +65,38 @@ export default config;
 
 Bez `content` Intlayer odczytuje wszystkie pliki `.content.*` projektu (`.ts`, `.tsx`, `.js`, `.json`, `.jsonc`, `.json5`, `.md`, `.mdx`, `.yaml`…), a kompilator zapisuje `./{{fileName}}.content.ts` obok każdego komponentu (`.content.js` w projekcie bez TypeScript).
 
-Pliki `.content.*` są zawsze odczytywane, niezależnie od dodanych reguł.
+Pliki `.content.*` są zawsze odczytywane, niezależnie od dodanych reguł. `node_modules`, wyniki buildu (`dist`, `build`, `.next`…) i pliki testowe są domyślnie pomijane.
+
+## Dodanie design systemu
+
+Aby używać komponentów design systemu leżącego poza projektem, dodaj regułę wskazującą jego kod. Dla reszty projektu zachowanie domyślne pozostaje bez zmian.
+
+```ts fileName="intlayer.config.ts"
+content: [{ code: "../../packages/design-system/src/**" }],
+```
+
+Pliki `.content` obok komponentów design systemu są również odczytywane, a kompilator wyodrębnia ich treść obok nich. Zainstalowany pakiet działa tak samo: `{ code: "@my-org/design-system/dist/**" }`. Pliki `.content` skompilowane do `dist` lub `node_modules` nie są odczytywane, więc żaden słownik nie jest deklarowany dwa razy.
+
+## Pomijanie plików
+
+`exclude` wymienia ścieżki pomijane przez regułę, w jej kodzie i w jej treści. Bez niego obowiązuje lista domyślna.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  // Reszta projektu
+  { exclude: ["**/node_modules/**", "**/*.stories.*"] },
+  // Design system zachowuje listę domyślną
+  { code: "../../packages/design-system/src/**" },
+],
+```
+
+- Ustawienie `exclude` zastępuje listę domyślną dla tej reguły.
+- Reguły bez `code` określają, co pomija reszta projektu.
+- Tak jak w `.gitignore`, nazwa (`generated`) obowiązuje na każdej głębokości, a ścieżka (`src/legacy/**`) liczy się od korzenia projektu.
+- Folder, od którego zaczyna się glob `code` lub `content`, jest odczytywany nawet wewnątrz pomijanego folderu (`node_modules/@my-org/ui`). Wykluczenia obowiązują poniżej niego.
+- Gdy do pliku pasuje kilka reguł, obowiązuje najdokładniejsza i to jej `exclude` decyduje. Szersza reguła ani reszta projektu nigdy nie przywracają pliku, który ona pomija.
+- Aby potraktować folder osobno, nadaj mu własną regułę: przy { code: "src/**", exclude: ["src/admin"] } dodanie { code: "src/admin/public/**" } przywraca ten folder.
+- `code` nie przyjmuje wzorców `!`: wypisz te ścieżki w `exclude`.
 
 ## Akceptowane formy
 
@@ -79,7 +113,7 @@ Pliki `.content.*` są zawsze odczytywane, niezależnie od dodanych reguł.
 
 | Pole        | Opis                                                                                                                                       | Domyślnie                           |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------- |
-| `code`      | Glob (lub lista globów) komponentów, których wyodrębniona treść podlega tej regule.                                                        | brak: reguła jest tylko odczytywana |
+| `code`      | Glob (lub lista globów) komponentów, których wyodrębniona treść podlega tej regule. Może leżeć poza projektem lub w pakiecie.              | brak: reguła jest tylko odczytywana |
 | `content`   | Ścieżka lub glob treści.                                                                                                                   | konwencja `format`                  |
 | `fill`      | Dokąd trafiają tłumaczenia AI. `false` wyłącza fill dla reguły lub dla jednego locale.                                                     | `content` lub ten sam plik          |
 | `key`       | Klucz słownika, na przykład `` ({ key }) => `shop-${key}` `` lub `'common'`.                                                               | według nazwy komponentu             |
@@ -89,6 +123,7 @@ Pliki `.content.*` są zawsze odczytywane, niezależnie od dodanych reguł.
 | `priority`  | Kolejność scalania, gdy kilka źródeł deklaruje ten sam klucz.                                                                              | `0`                                 |
 | `name`      | Nazwa źródła w logach i w Studio.                                                                                                          | wyprowadzona ze ścieżki             |
 | `splitKeys` | Czy każdy klucz najwyższego poziomu pliku jest osobnym słownikiem. `'key-prefix'` dzieli identyfikatory Lingui według pierwszego segmentu. | konwencja `format`                  |
+| `exclude`   | Ścieżki pomijane w kodzie i w treści reguły. Ustawienie zastępuje listę domyślną.                                                          | `node_modules`, buildy, testy       |
 
 ## Ścieżki i zmienne
 
@@ -295,20 +330,21 @@ npx intlayer@latest upgrade
 
 Jeśli Twoje pakiety są już w v10, `npx intlayer config migrate` migruje tylko konfigurację. Konfiguracja bez `content` nie potrzebuje żadnej reguły: domyślnie odczytywane są wszystkie pliki `.content.*`.
 
-| v9                                | v10                                                  |
-| --------------------------------- | ---------------------------------------------------- |
-| `content.contentDir`              | reguła bez `code`, z globem                          |
-| `content.fileExtensions`          | usunięte: odczytywane są wszystkie rozszerzenia      |
-| `content.codeDir`, `excludedPath` | `system.codeDir`, `system.excludedPath`              |
-| `content.watch`, `formatCommand`  | `build.watch`, `build.formatCommand`                 |
-| `compiler.output`                 | `{ code: '**/*', content }`                          |
-| `compiler.dictionaryKeyPrefix`    | `` key: ({ key }) => `prefix-${key}` ``              |
-| `compiler.noMetadata`             | usunięte: pliki komunikatów nie zawierają metadanych |
-| `dictionary.fill`                 | `fill` reguły                                        |
-| `syncJSON({ source, format })`    | `{ content, format }`                                |
-| `syncPO({ source })`              | `{ content }` ze ścieżką `.po`                       |
-| `loadJSON`, `loadPO`              | `{ content, readOnly: true }`                        |
-| `location` pluginu                | `name`                                               |
+| v9                               | v10                                                     |
+| -------------------------------- | ------------------------------------------------------- |
+| `content.contentDir`             | reguła bez `code`, z globem                             |
+| `content.fileExtensions`         | usunięte: odczytywane są wszystkie rozszerzenia         |
+| `content.codeDir`                | reguła z `code`, na przykład `{ code: '../ui/src/**' }` |
+| `content.excludedPath`           | `exclude` reguł                                         |
+| `content.watch`, `formatCommand` | `build.watch`, `build.formatCommand`                    |
+| `compiler.output`                | `{ code: '**/*', content }`                             |
+| `compiler.dictionaryKeyPrefix`   | `` key: ({ key }) => `prefix-${key}` ``                 |
+| `compiler.noMetadata`            | usunięte: pliki komunikatów nie zawierają metadanych    |
+| `dictionary.fill`                | `fill` reguły                                           |
+| `syncJSON({ source, format })`   | `{ content, format }`                                   |
+| `syncPO({ source })`             | `{ content }` ze ścieżką `.po`                          |
+| `loadJSON`, `loadPO`             | `{ content, readOnly: true }`                           |
+| `location` pluginu               | `name`                                                  |
 
 Pluginy sync nadal działają w v10, z ostrzeżeniem, i zostaną usunięte w v11. Zobacz [informacje o wydaniu v10](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/releases/v10.md).
 

@@ -19,6 +19,9 @@ slugs:
   - content-rules
 history:
   - version: 10.0.0
+    date: 2026-12-20
+    changes: "Thêm `exclude` vào các rule, thay thế `system.excludedPath`; rule chính xác nhất quyết định những gì bị loại trừ. `code` chỉ định code nằm ngoài dự án hoặc trong một package, thay thế `system.codeDir`"
+  - version: 10.0.0
     date: 2026-12-19
     changes: "Thêm content rules thay thế `content.contentDir`, `compiler.output`, `dictionary.fill` và các plugin sync"
 author: aymericzip
@@ -62,7 +65,38 @@ export default config;
 
 Không có `content`, Intlayer đọc tất cả file `.content.*` của dự án (`.ts`, `.tsx`, `.js`, `.json`, `.jsonc`, `.json5`, `.md`, `.mdx`, `.yaml`…) và compiler ghi `./{{fileName}}.content.ts` cạnh mỗi component (`.content.js` trong dự án không dùng TypeScript).
 
-File `.content.*` luôn được đọc, dù bạn thêm rule nào.
+File `.content.*` luôn được đọc, dù bạn thêm rule nào. `node_modules`, output build (`dist`, `build`, `.next`…) và các file test mặc định bị loại trừ.
+
+## Thêm một design system
+
+Để dùng các component của một design system nằm ngoài dự án, hãy thêm một rule chỉ ra code của nó. Phần còn lại của dự án vẫn giữ hành vi mặc định.
+
+```ts fileName="intlayer.config.ts"
+content: [{ code: "../../packages/design-system/src/**" }],
+```
+
+Các file `.content` cạnh component của design system cũng được đọc, và compiler trích xuất nội dung của chúng ngay cạnh. Một package đã cài đặt hoạt động tương tự: `{ code: "@my-org/design-system/dist/**" }`. Các file `.content` đã biên dịch vào `dist` hoặc `node_modules` không được đọc, nên không có dictionary nào bị khai báo hai lần.
+
+## Loại trừ file
+
+`exclude` liệt kê các đường dẫn mà một rule loại trừ, cho code và nội dung của nó. Khi không có, danh sách mặc định được áp dụng.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  // Phần còn lại của dự án
+  { exclude: ["**/node_modules/**", "**/*.stories.*"] },
+  // Design system giữ danh sách mặc định
+  { code: "../../packages/design-system/src/**" },
+],
+```
+
+- Đặt `exclude` sẽ thay thế danh sách mặc định của rule đó.
+- Các rule không có `code` quy định những gì phần còn lại của dự án loại trừ.
+- Giống `.gitignore`, một tên (`generated`) áp dụng ở mọi độ sâu, một đường dẫn (`src/legacy/**`) bắt đầu từ thư mục gốc dự án.
+- Thư mục mà một glob `code` hoặc `content` bắt đầu được đọc ngay cả khi nằm trong thư mục bị loại trừ (`node_modules/@my-org/ui`). Các loại trừ áp dụng bên dưới nó.
+- Khi nhiều rule khớp với một file, rule chính xác nhất được áp dụng và `exclude` của nó quyết định. Một rule rộng hơn, hoặc phần còn lại của dự án, không bao giờ lấy lại file mà rule đó đã loại trừ.
+- Để xử lý riêng một thư mục, hãy cho nó một rule riêng: với `{ code: "src/**", exclude: ["src/admin"] }`, thêm `{ code: "src/admin/public/**" }` sẽ đưa thư mục đó trở lại.
+- `code` không chấp nhận pattern `!`: hãy liệt kê các đường dẫn đó trong `exclude`.
 
 ## Các dạng được chấp nhận
 
@@ -77,18 +111,19 @@ File `.content.*` luôn được đọc, dù bạn thêm rule nào.
 
 ## Các trường của rule
 
-| Trường      | Mô tả                                                                                                                           | Mặc định                    |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
-| `code`      | Glob (hoặc danh sách glob) của các component mà nội dung trích xuất tuân theo rule này.                                         | không có: rule chỉ được đọc |
-| `content`   | Đường dẫn hoặc glob của nội dung.                                                                                               | quy ước `format`            |
-| `fill`      | Nơi bản dịch AI được ghi. `false` tắt fill cho rule hoặc cho một locale.                                                        | `content`, hoặc cùng file   |
-| `key`       | Dictionary key, ví dụ `` ({ key }) => `shop-${key}` `` hoặc `'common'`.                                                         | theo tên component          |
-| `format`    | Thư viện mà file được ghi cho: `next-intl`, `react-intl`, `i18next`, `vue-i18n`, `lingui`, `icu`, `po`, `intlayer`.             | `intlayer`                  |
-| `locale`    | Locale của một file có đường dẫn không chứa `{{locale}}`.                                                                       | `defaultLocale`             |
-| `readOnly`  | Không bao giờ ghi lại các file này. Khi đó bản dịch cần một đường dẫn `fill`.                                                   | `false`                     |
-| `priority`  | Thứ tự hợp nhất khi nhiều nguồn khai báo cùng một key.                                                                          | `0`                         |
-| `name`      | Tên nguồn trong log và trong Studio.                                                                                            | suy ra từ đường dẫn         |
-| `splitKeys` | Mỗi key cấp cao nhất của file có phải là một dictionary riêng hay không. `'key-prefix'` tách id Lingui theo phân đoạn đầu tiên. | quy ước `format`            |
+| Trường      | Mô tả                                                                                                                                  | Mặc định                    |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| `code`      | Glob (hoặc danh sách glob) của các component mà nội dung trích xuất tuân theo rule này. Có thể nằm ngoài dự án hoặc trong một package. | không có: rule chỉ được đọc |
+| `content`   | Đường dẫn hoặc glob của nội dung.                                                                                                      | quy ước `format`            |
+| `fill`      | Nơi bản dịch AI được ghi. `false` tắt fill cho rule hoặc cho một locale.                                                               | `content`, hoặc cùng file   |
+| `key`       | Dictionary key, ví dụ `` ({ key }) => `shop-${key}` `` hoặc `'common'`.                                                                | theo tên component          |
+| `format`    | Thư viện mà file được ghi cho: `next-intl`, `react-intl`, `i18next`, `vue-i18n`, `lingui`, `icu`, `po`, `intlayer`.                    | `intlayer`                  |
+| `locale`    | Locale của một file có đường dẫn không chứa `{{locale}}`.                                                                              | `defaultLocale`             |
+| `readOnly`  | Không bao giờ ghi lại các file này. Khi đó bản dịch cần một đường dẫn `fill`.                                                          | `false`                     |
+| `priority`  | Thứ tự hợp nhất khi nhiều nguồn khai báo cùng một key.                                                                                 | `0`                         |
+| `name`      | Tên nguồn trong log và trong Studio.                                                                                                   | suy ra từ đường dẫn         |
+| `splitKeys` | Mỗi key cấp cao nhất của file có phải là một dictionary riêng hay không. `'key-prefix'` tách id Lingui theo phân đoạn đầu tiên.        | quy ước `format`            |
+| `exclude`   | Các đường dẫn bị loại khỏi code và nội dung của rule. Đặt giá trị sẽ thay thế danh sách mặc định.                                      | `node_modules`, build, test |
 
 ## Đường dẫn và biến
 
@@ -295,20 +330,21 @@ npx intlayer@latest upgrade
 
 Nếu các package của bạn đã ở v10, `npx intlayer config migrate` chỉ migrate cấu hình. Cấu hình không có `content` không cần rule nào: tất cả file `.content.*` được đọc theo mặc định.
 
-| v9                                | v10                                         |
-| --------------------------------- | ------------------------------------------- |
-| `content.contentDir`              | rule không có `code`, có glob               |
-| `content.fileExtensions`          | đã xóa: tất cả phần mở rộng đều được đọc    |
-| `content.codeDir`, `excludedPath` | `system.codeDir`, `system.excludedPath`     |
-| `content.watch`, `formatCommand`  | `build.watch`, `build.formatCommand`        |
-| `compiler.output`                 | `{ code: '**/*', content }`                 |
-| `compiler.dictionaryKeyPrefix`    | `` key: ({ key }) => `prefix-${key}` ``     |
-| `compiler.noMetadata`             | đã xóa: file thông điệp không chứa metadata |
-| `dictionary.fill`                 | `fill` của rule                             |
-| `syncJSON({ source, format })`    | `{ content, format }`                       |
-| `syncPO({ source })`              | `{ content }` với đường dẫn `.po`           |
-| `loadJSON`, `loadPO`              | `{ content, readOnly: true }`               |
-| `location` của plugin             | `name`                                      |
+| v9                               | v10                                                |
+| -------------------------------- | -------------------------------------------------- |
+| `content.contentDir`             | rule không có `code`, có glob                      |
+| `content.fileExtensions`         | đã xóa: tất cả phần mở rộng đều được đọc           |
+| `content.codeDir`                | một rule có `code`, như `{ code: '../ui/src/**' }` |
+| `content.excludedPath`           | `exclude` của các rule                             |
+| `content.watch`, `formatCommand` | `build.watch`, `build.formatCommand`               |
+| `compiler.output`                | `{ code: '**/*', content }`                        |
+| `compiler.dictionaryKeyPrefix`   | `` key: ({ key }) => `prefix-${key}` ``            |
+| `compiler.noMetadata`            | đã xóa: file thông điệp không chứa metadata        |
+| `dictionary.fill`                | `fill` của rule                                    |
+| `syncJSON({ source, format })`   | `{ content, format }`                              |
+| `syncPO({ source })`             | `{ content }` với đường dẫn `.po`                  |
+| `loadJSON`, `loadPO`             | `{ content, readOnly: true }`                      |
+| `location` của plugin            | `name`                                             |
 
 Các plugin sync vẫn hoạt động trong v10, kèm cảnh báo, và sẽ bị xóa trong v11. Xem [ghi chú phát hành v10](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/releases/v10.md).
 

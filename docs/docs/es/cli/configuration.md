@@ -17,6 +17,9 @@ slugs:
   - configuration
 history:
   - version: 10.0.0
+    date: 2026-12-20
+    changes: "Convertir `codeDir` y `excludedPath` en `code` y `exclude` de las reglas de contenido en `configuration migrate`"
+  - version: 10.0.0
     date: 2026-12-19
     changes: "Convertir `content`, `compiler`, `dictionary.fill` y los plugins sync en reglas de contenido en `configuration migrate`, y añadir `configuration explain`"
   - version: 10.0.0
@@ -104,9 +107,9 @@ El comando `configuration migrate` mueve las claves v9 de tu archivo de configur
 Desde la v9, ejecuta en su lugar `npx intlayer@latest upgrade`: actualiza los paquetes y después ejecuta esta migración.
 
 - La migración renombra `cms` a `studio` y `liveSync` a `liveContent`. Si existen ambas secciones, las deja como están para que las fusiones a mano.
-- `build.codeDir`, `build.excludedPath` y `build.outputFormat` pasan a `system`.
+- `build.outputFormat` pasa a `system`. `codeDir` y `excludedPath`, en `content`, `build` o `system`, pasan a ser `code` y `exclude` de las reglas de contenido: solo los directorios de código fuera del proyecto se convierten en reglas, los demás se descartan porque el proyecto siempre se lee.
 - Las claves de `editor` pasan a `auth`, `studio` y `liveContent`.
-- `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix` y `dictionary.fill` se convierten en [reglas de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/content_rules.md). `content.codeDir` y `excludedPath` pasan a `system`, y `watch` y `formatCommand` a `build`.
+- `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix` y `dictionary.fill` se convierten en [reglas de contenido](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/content_rules.md). `watch` y `formatCommand` pasan a `build`.
 - Los plugins `syncJSON`, `syncPO`, `loadJSON` y `loadPO` se convierten en reglas de contenido, se eliminan sus imports y se listan los paquetes que hay que desinstalar. `format: 'icu'` pasa a ser `next-intl`, `react-intl` o `lingui` cuando solo uno de ellos está instalado.
 - Lo que no se puede convertir, como un `contentDir` calculado en runtime, se deja en su sitio y se indica el motivo.
 

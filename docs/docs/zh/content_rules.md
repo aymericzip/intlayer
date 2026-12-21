@@ -19,6 +19,9 @@ slugs:
   - content-rules
 history:
   - version: 10.0.0
+    date: 2026-12-20
+    changes: "为规则新增 `exclude`，取代 `system.excludedPath`；由最精确的规则决定排除什么。`code` 可指定项目之外或包中的代码，取代 `system.codeDir`"
+  - version: 10.0.0
     date: 2026-12-19
     changes: "新增内容规则，取代 `content.contentDir`、`compiler.output`、`dictionary.fill` 和 sync 插件"
 author: aymericzip
@@ -62,7 +65,38 @@ export default config;
 
 没有 `content` 时，Intlayer 会读取项目中所有 `.content.*` 文件（`.ts`、`.tsx`、`.js`、`.json`、`.jsonc`、`.json5`、`.md`、`.mdx`、`.yaml`…），编译器会在每个组件旁写入 `./{{fileName}}.content.ts`（没有 TypeScript 的项目中为 `.content.js`）。
 
-无论添加什么规则，`.content.*` 文件始终会被读取。
+无论添加什么规则，`.content.*` 文件始终会被读取。`node_modules`、构建输出（`dist`、`build`、`.next`…）和测试文件默认被排除。
+
+## 添加设计系统
+
+要使用位于项目之外的设计系统的组件，请添加一条指定其代码的规则。项目的其余部分保持默认行为。
+
+```ts fileName="intlayer.config.ts"
+content: [{ code: "../../packages/design-system/src/**" }],
+```
+
+设计系统组件旁的 `.content` 文件也会被读取，编译器会把提取的内容写在它们旁边。已安装的包同理：`{ code: "@my-org/design-system/dist/**" }`。编译到 `dist` 或 `node_modules` 中的 `.content` 文件不会被读取，因此不会重复声明字典。
+
+## 排除文件
+
+`exclude` 列出规则在其代码和内容中排除的路径。未设置时，应用默认列表。
+
+```ts fileName="intlayer.config.ts"
+content: [
+  // 项目的其余部分
+  { exclude: ["**/node_modules/**", "**/*.stories.*"] },
+  // 设计系统保留默认列表
+  { code: "../../packages/design-system/src/**" },
+],
+```
+
+- 设置 `exclude` 会替换该规则的默认列表。
+- 不带 `code` 的规则决定项目其余部分排除什么。
+- 与 `.gitignore` 一样，名称（`generated`）适用于任意层级，路径（`src/legacy/**`）则从项目根目录开始。
+- `code` 或 `content` 的 glob 所起始的文件夹，即使位于被排除的文件夹内也会被读取（`node_modules/@my-org/ui`）。排除规则作用于它之下。
+- 当多条规则匹配同一个文件时，应用最精确的那条，由它的 `exclude` 决定。更宽泛的规则或项目其余部分，永远不会收回它已排除的文件。
+- 要单独处理某个文件夹，请为它设置专属规则：在 `{ code: "src/**", exclude: ["src/admin"] }` 的基础上，添加 `{ code: "src/admin/public/**" }` 即可把该文件夹找回来。
+- `code` 不接受 `!` 模式：请把这些路径列在 `exclude` 中。
 
 ## 接受的写法
 
@@ -77,18 +111,19 @@ export default config;
 
 ## 规则字段
 
-| 字段        | 说明                                                                                                  | 默认值                |
-| ----------- | ----------------------------------------------------------------------------------------------------- | --------------------- |
-| `code`      | 组件的 glob（或 glob 列表），这些组件提取出的内容遵循此规则。                                         | 无：该规则仅用于读取  |
-| `content`   | 内容的路径或 glob。                                                                                   | `format` 的约定       |
-| `fill`      | AI 翻译的写入位置。`false` 会为该规则或某个 locale 禁用 fill。                                        | `content`，或同一文件 |
-| `key`       | 字典键，例如 `` ({ key }) => `shop-${key}` `` 或 `'common'`。                                         | 以组件命名            |
-| `format`    | 文件所面向的库：`next-intl`、`react-intl`、`i18next`、`vue-i18n`、`lingui`、`icu`、`po`、`intlayer`。 | `intlayer`            |
-| `locale`    | 路径中没有 `{{locale}}` 的文件的 locale。                                                             | `defaultLocale`       |
-| `readOnly`  | 从不改写这些文件。此时翻译需要一个 `fill` 路径。                                                      | `false`               |
-| `priority`  | 多个来源声明同一个键时的合并顺序。                                                                    | `0`                   |
-| `name`      | 日志和 Studio 中的来源名称。                                                                          | 由路径推导            |
-| `splitKeys` | 文件的每个顶层键是否各自成为一个字典。`'key-prefix'` 会按第一段拆分 Lingui 的 id。                    | `format` 的约定       |
+| 字段        | 说明                                                                                                  | 默认值                         |
+| ----------- | ----------------------------------------------------------------------------------------------------- | ------------------------------ |
+| `code`      | 组件的 glob（或 glob 列表），这些组件提取出的内容遵循此规则。可以位于项目之外或包中。                 | 无：该规则仅用于读取           |
+| `content`   | 内容的路径或 glob。                                                                                   | `format` 的约定                |
+| `fill`      | AI 翻译的写入位置。`false` 会为该规则或某个 locale 禁用 fill。                                        | `content`，或同一文件          |
+| `key`       | 字典键，例如 `` ({ key }) => `shop-${key}` `` 或 `'common'`。                                         | 以组件命名                     |
+| `format`    | 文件所面向的库：`next-intl`、`react-intl`、`i18next`、`vue-i18n`、`lingui`、`icu`、`po`、`intlayer`。 | `intlayer`                     |
+| `locale`    | 路径中没有 `{{locale}}` 的文件的 locale。                                                             | `defaultLocale`                |
+| `readOnly`  | 从不改写这些文件。此时翻译需要一个 `fill` 路径。                                                      | `false`                        |
+| `priority`  | 多个来源声明同一个键时的合并顺序。                                                                    | `0`                            |
+| `name`      | 日志和 Studio 中的来源名称。                                                                          | 由路径推导                     |
+| `splitKeys` | 文件的每个顶层键是否各自成为一个字典。`'key-prefix'` 会按第一段拆分 Lingui 的 id。                    | `format` 的约定                |
+| `exclude`   | 从规则的代码和内容中排除的路径。设置后会替换默认列表。                                                | `node_modules`、构建输出、测试 |
 
 ## 路径与变量
 
@@ -295,20 +330,21 @@ npx intlayer@latest upgrade
 
 如果你的包已经是 v10，`npx intlayer config migrate` 只迁移配置。没有 `content` 的配置不需要任何规则：默认读取所有 `.content.*` 文件。
 
-| v9                                | v10                                     |
-| --------------------------------- | --------------------------------------- |
-| `content.contentDir`              | 不带 `code`、使用 glob 的规则           |
-| `content.fileExtensions`          | 已移除：读取所有扩展名                  |
-| `content.codeDir`, `excludedPath` | `system.codeDir`, `system.excludedPath` |
-| `content.watch`, `formatCommand`  | `build.watch`, `build.formatCommand`    |
-| `compiler.output`                 | `{ code: '**/*', content }`             |
-| `compiler.dictionaryKeyPrefix`    | `` key: ({ key }) => `prefix-${key}` `` |
-| `compiler.noMetadata`             | 已移除：消息文件不包含元数据            |
-| `dictionary.fill`                 | 规则的 `fill`                           |
-| `syncJSON({ source, format })`    | `{ content, format }`                   |
-| `syncPO({ source })`              | 使用 `.po` 路径的 `{ content }`         |
-| `loadJSON`, `loadPO`              | `{ content, readOnly: true }`           |
-| 插件的 `location`                 | `name`                                  |
+| v9                               | v10                                               |
+| -------------------------------- | ------------------------------------------------- |
+| `content.contentDir`             | 不带 `code`、使用 glob 的规则                     |
+| `content.fileExtensions`         | 已移除：读取所有扩展名                            |
+| `content.codeDir`                | 带 `code` 的规则，例如 `{ code: '../ui/src/**' }` |
+| `content.excludedPath`           | 规则的 `exclude`                                  |
+| `content.watch`, `formatCommand` | `build.watch`, `build.formatCommand`              |
+| `compiler.output`                | `{ code: '**/*', content }`                       |
+| `compiler.dictionaryKeyPrefix`   | `` key: ({ key }) => `prefix-${key}` ``           |
+| `compiler.noMetadata`            | 已移除：消息文件不包含元数据                      |
+| `dictionary.fill`                | 规则的 `fill`                                     |
+| `syncJSON({ source, format })`   | `{ content, format }`                             |
+| `syncPO({ source })`             | 使用 `.po` 路径的 `{ content }`                   |
+| `loadJSON`, `loadPO`             | `{ content, readOnly: true }`                     |
+| 插件的 `location`                | `name`                                            |
 
 sync 插件在 v10 中仍可使用（会显示警告），并将在 v11 中移除。参见 [v10 发布说明](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/releases/v10.md)。
 

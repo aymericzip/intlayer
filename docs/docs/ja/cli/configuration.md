@@ -17,6 +17,9 @@ slugs:
   - configuration
 history:
   - version: 10.0.0
+    date: 2026-12-20
+    changes: "`configuration migrate` で `codeDir` と `excludedPath` をコンテンツルールの `code` と `exclude` に変換"
+  - version: 10.0.0
     date: 2026-12-19
     changes: "`configuration migrate` で `content`、`compiler`、`dictionary.fill`、sync プラグインをコンテンツルールに変換し、`configuration explain` を追加"
   - version: 10.0.0
@@ -104,9 +107,9 @@ bun x intlayer configuration push
 v9 からの場合は、代わりに `npx intlayer@latest upgrade` を実行してください：パッケージを更新してから、この移行を実行します。
 
 - マイグレーションは `cms` を `studio` に、`liveSync` を `liveContent` に名前変更します。両方のセクションがある場合は、手動でマージできるようそのまま残します。
-- `build.codeDir`、`build.excludedPath`、`build.outputFormat` は `system` に移動します。
+- `build.outputFormat` は `system` に移動します。`content`、`build`、`system` にある `codeDir` と `excludedPath` は、コンテンツルールの `code` と `exclude` になります：プロジェクト外のコードのディレクトリだけがルールになり、それ以外はプロジェクトが常に読み込まれるため削除されます。
 - `editor` のキーは `auth`、`studio`、`liveContent` に移動します。
-- `content.contentDir`、`compiler.output`、`compiler.dictionaryKeyPrefix`、`dictionary.fill` は[コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)になります。`content.codeDir` と `excludedPath` は `system` に、`watch` と `formatCommand` は `build` に移動します。
+- `content.contentDir`、`compiler.output`、`compiler.dictionaryKeyPrefix`、`dictionary.fill` は[コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)になります。`watch` と `formatCommand` は `build` に移動します。
 - `syncJSON`、`syncPO`、`loadJSON`、`loadPO` プラグインはコンテンツルールになり、その import は削除され、アンインストールすべきパッケージが一覧表示されます。`format: 'icu'` は、`next-intl`、`react-intl`、`lingui` のうち 1 つだけがインストールされている場合、それに置き換わります。
 - 実行時に計算される `contentDir` など、変換できないものはそのまま残され、理由とともに報告されます。
 

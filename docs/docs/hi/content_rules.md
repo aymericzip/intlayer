@@ -19,6 +19,9 @@ slugs:
   - content-rules
 history:
   - version: 10.0.0
+    date: 2026-12-20
+    changes: "rules में `exclude` जोड़ा गया, जो `system.excludedPath` की जगह लेता है; बहिष्करण का फ़ैसला सबसे सटीक rule करता है। `code` प्रोजेक्ट के बाहर या किसी package में मौजूद कोड बताता है, और `system.codeDir` की जगह लेता है"
+  - version: 10.0.0
     date: 2026-12-19
     changes: "`content.contentDir`, `compiler.output`, `dictionary.fill` और sync plugins की जगह लेने वाले content rules जोड़े गए"
 author: aymericzip
@@ -62,7 +65,38 @@ export default config;
 
 `content` के बिना, Intlayer प्रोजेक्ट की सभी `.content.*` फ़ाइलें (`.ts`, `.tsx`, `.js`, `.json`, `.jsonc`, `.json5`, `.md`, `.mdx`, `.yaml`…) पढ़ता है और compiler हर component के बगल में `./{{fileName}}.content.ts` लिखता है (TypeScript के बिना प्रोजेक्ट में `.content.js`)।
 
-`.content.*` फ़ाइलें हमेशा पढ़ी जाती हैं, चाहे आप कोई भी rules जोड़ें।
+`.content.*` फ़ाइलें हमेशा पढ़ी जाती हैं, चाहे आप कोई भी rules जोड़ें। `node_modules`, build outputs (`dist`, `build`, `.next`…) और test फ़ाइलें डिफ़ॉल्ट रूप से बाहर रखी जाती हैं।
+
+## Design system जोड़ें
+
+प्रोजेक्ट के बाहर मौजूद design system के components इस्तेमाल करने के लिए ऐसा rule जोड़ें जो उसका कोड बताए। बाकी प्रोजेक्ट के लिए डिफ़ॉल्ट व्यवहार बना रहता है।
+
+```ts fileName="intlayer.config.ts"
+content: [{ code: "../../packages/design-system/src/**" }],
+```
+
+design system के components के बगल की `.content` फ़ाइलें भी पढ़ी जाती हैं, और compiler उनका content उन्हीं के बगल में extract करता है। इंस्टॉल किया गया package भी इसी तरह काम करता है: `{ code: "@my-org/design-system/dist/**" }`। `dist` या `node_modules` में compile की गई `.content` फ़ाइलें नहीं पढ़ी जातीं, इसलिए कोई dictionary दो बार declare नहीं होती।
+
+## फ़ाइलें बाहर रखें
+
+`exclude` उन paths की सूची है जिन्हें rule अपने कोड और अपने content से बाहर रखता है। इसके बिना डिफ़ॉल्ट सूची लागू होती है।
+
+```ts fileName="intlayer.config.ts"
+content: [
+  // बाकी प्रोजेक्ट
+  { exclude: ["**/node_modules/**", "**/*.stories.*"] },
+  // design system डिफ़ॉल्ट सूची रखता है
+  { code: "../../packages/design-system/src/**" },
+],
+```
+
+- `exclude` सेट करने पर उस rule की डिफ़ॉल्ट सूची बदल जाती है।
+- `code` के बिना वाले rules तय करते हैं कि बाकी प्रोजेक्ट क्या बाहर रखता है।
+- `.gitignore` की तरह, नाम (`generated`) किसी भी गहराई पर लागू होता है, और path (`src/legacy/**`) प्रोजेक्ट के root से।
+- जिस फ़ोल्डर से `code` या `content` का glob शुरू होता है, वह बाहर रखे गए फ़ोल्डर के अंदर होने पर भी पढ़ा जाता है (`node_modules/@my-org/ui`)। बहिष्करण उसके नीचे लागू होते हैं।
+- जब कई rules किसी फ़ाइल से मेल खाते हैं, तो सबसे सटीक rule लागू होता है और उसका `exclude` तय करता है। कोई अधिक व्यापक rule, या बाकी प्रोजेक्ट, उस फ़ाइल को वापस नहीं लाता जिसे वह बाहर रखता है।
+- किसी फ़ोल्डर को अलग से संभालने के लिए उसे उसका अपना rule दें: { code: "src/**", exclude: ["src/admin"] } के साथ { code: "src/admin/public/**" } जोड़ने पर वह फ़ोल्डर वापस आ जाता है।
+- `code` में `!` patterns स्वीकार नहीं हैं: उन paths को `exclude` में लिखें।
 
 ## स्वीकृत रूप
 
@@ -77,18 +111,19 @@ export default config;
 
 ## Rule fields
 
-| Field       | विवरण                                                                                                                      | डिफ़ॉल्ट                       |
-| ----------- | -------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
-| `code`      | उन components का glob (या globs की सूची) जिनका extracted content इस rule का पालन करता है।                                    | कोई नहीं: rule केवल पढ़ा जाता है |
-| `content`   | Content का path या glob।                                                                                                   | `format` की परंपरा            |
-| `fill`      | AI अनुवाद कहाँ जाते हैं। `false` rule के लिए या किसी एक locale के लिए fill बंद करता है।                                             | `content`, या वही फ़ाइल       |
-| `key`       | Dictionary key, जैसे `` ({ key }) => `shop-${key}` `` या `'common'`।                                                         | Component के नाम के अनुसार      |
-| `format`    | वह लाइब्रेरी जिसके लिए फ़ाइलें लिखी जाती हैं: `next-intl`, `react-intl`, `i18next`, `vue-i18n`, `lingui`, `icu`, `po`, `intlayer`। | `intlayer`                   |
-| `locale`    | उस फ़ाइल का locale जिसके path में `{{locale}}` नहीं है।                                                                          | `defaultLocale`              |
-| `readOnly`  | इन फ़ाइलों को कभी फिर से न लिखें। तब अनुवादों को एक `fill` path चाहिए।                                                            | `false`                      |
-| `priority`  | जब कई स्रोत एक ही key declare करते हैं तो merge का क्रम।                                                                        | `0`                          |
-| `name`      | Logs और Studio में स्रोत का नाम।                                                                                              | Path से निकाला गया            |
-| `splitKeys` | फ़ाइल की हर top-level key अलग dictionary है या नहीं। `'key-prefix'` Lingui ids को पहले segment से बाँटता है।                      | `format` की परंपरा            |
+| Field       | विवरण                                                                                                                                 | डिफ़ॉल्ट                        |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| `code`      | उन components का glob (या globs की सूची) जिनका extracted content इस rule का पालन करता है। यह प्रोजेक्ट के बाहर या किसी package में हो सकता है। | कोई नहीं: rule केवल पढ़ा जाता है  |
+| `content`   | Content का path या glob।                                                                                                              | `format` की परंपरा             |
+| `fill`      | AI अनुवाद कहाँ जाते हैं। `false` rule के लिए या किसी एक locale के लिए fill बंद करता है।                                                        | `content`, या वही फ़ाइल        |
+| `key`       | Dictionary key, जैसे `` ({ key }) => `shop-${key}` `` या `'common'`।                                                                    | Component के नाम के अनुसार       |
+| `format`    | वह लाइब्रेरी जिसके लिए फ़ाइलें लिखी जाती हैं: `next-intl`, `react-intl`, `i18next`, `vue-i18n`, `lingui`, `icu`, `po`, `intlayer`।            | `intlayer`                    |
+| `locale`    | उस फ़ाइल का locale जिसके path में `{{locale}}` नहीं है।                                                                                     | `defaultLocale`               |
+| `readOnly`  | इन फ़ाइलों को कभी फिर से न लिखें। तब अनुवादों को एक `fill` path चाहिए।                                                                       | `false`                       |
+| `priority`  | जब कई स्रोत एक ही key declare करते हैं तो merge का क्रम।                                                                                   | `0`                           |
+| `name`      | Logs और Studio में स्रोत का नाम।                                                                                                         | Path से निकाला गया             |
+| `splitKeys` | फ़ाइल की हर top-level key अलग dictionary है या नहीं। `'key-prefix'` Lingui ids को पहले segment से बाँटता है।                                 | `format` की परंपरा             |
+| `exclude`   | rule के कोड और content से बाहर रखे गए paths। इसे सेट करने पर डिफ़ॉल्ट सूची बदल जाती है।                                                         | `node_modules`, builds, tests |
 
 ## Paths और variables
 
@@ -295,20 +330,21 @@ npx intlayer@latest upgrade
 
 अगर आपके packages पहले से v10 पर हैं, तो `npx intlayer config migrate` केवल configuration migrate करता है। `content` के बिना configuration को किसी rule की ज़रूरत नहीं: डिफ़ॉल्ट रूप से सभी `.content.*` फ़ाइलें पढ़ी जाती हैं।
 
-| v9                                | v10                                          |
-| --------------------------------- | -------------------------------------------- |
-| `content.contentDir`              | `code` के बिना, glob वाला rule                |
-| `content.fileExtensions`          | हटाया गया: सभी extensions पढ़े जाते हैं           |
-| `content.codeDir`, `excludedPath` | `system.codeDir`, `system.excludedPath`      |
-| `content.watch`, `formatCommand`  | `build.watch`, `build.formatCommand`         |
-| `compiler.output`                 | `{ code: '**/*', content }`                  |
-| `compiler.dictionaryKeyPrefix`    | `` key: ({ key }) => `prefix-${key}` ``      |
-| `compiler.noMetadata`             | हटाया गया: message फ़ाइलों में metadata नहीं होता |
-| `dictionary.fill`                 | rule का `fill`                               |
-| `syncJSON({ source, format })`    | `{ content, format }`                        |
-| `syncPO({ source })`              | `.po` path वाला `{ content }`                |
-| `loadJSON`, `loadPO`              | `{ content, readOnly: true }`                |
-| Plugin का `location`              | `name`                                       |
+| v9                               | v10                                             |
+| -------------------------------- | ----------------------------------------------- |
+| `content.contentDir`             | `code` के बिना, glob वाला rule                   |
+| `content.fileExtensions`         | हटाया गया: सभी extensions पढ़े जाते हैं              |
+| `content.codeDir`                | `code` वाला rule, जैसे `{ code: '../ui/src/**' }` |
+| `content.excludedPath`           | rules का `exclude`                              |
+| `content.watch`, `formatCommand` | `build.watch`, `build.formatCommand`            |
+| `compiler.output`                | `{ code: '**/*', content }`                     |
+| `compiler.dictionaryKeyPrefix`   | `` key: ({ key }) => `prefix-${key}` ``         |
+| `compiler.noMetadata`            | हटाया गया: message फ़ाइलों में metadata नहीं होता    |
+| `dictionary.fill`                | rule का `fill`                                  |
+| `syncJSON({ source, format })`   | `{ content, format }`                           |
+| `syncPO({ source })`             | `.po` path वाला `{ content }`                   |
+| `loadJSON`, `loadPO`             | `{ content, readOnly: true }`                   |
+| Plugin का `location`             | `name`                                          |
 
 Sync plugins v10 में अब भी काम करते हैं, एक warning के साथ, और v11 में हटा दिए जाएँगे। [v10 release notes](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/releases/v10.md) देखें।
 
