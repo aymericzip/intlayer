@@ -1708,7 +1708,9 @@ export type CustomSystemConfig = Partial<
 export type SystemConfig = {
   /**
    * Absolute path of the project's base directory, from which the other paths
-   * are resolved.
+   * are resolved. Set in the configuration file, a relative path is read from
+   * the directory of that file; the `baseDir` option of the CLI and plugins
+   * takes precedence.
    *
    * Default: process.cwd()
    */

@@ -1,4 +1,5 @@
 import { createRequire } from 'node:module';
+import { dirname, resolve } from 'node:path';
 import type {
   CustomIntlayerConfig,
   IntlayerConfig,
@@ -9,7 +10,10 @@ import type { LoadExternalFileOptions } from '../loadExternalFile/loadExternalFi
 import type { SandBoxContextOptions } from '../loadExternalFile/parseFileContent';
 import { cacheMemory } from '../utils/cacheMemory';
 import { getPackageJsonPath } from '../utils/getPackageJsonPath';
-import { buildConfigurationFields } from './buildConfigurationFields';
+import {
+  buildConfigurationFields,
+  buildSystemFields,
+} from './buildConfigurationFields';
 import { applyEditorServerOverride } from './editorServerOverride';
 import { loadConfigurationFile } from './loadConfigurationFile';
 import { resolveContentConfig } from './normalizeContentRules';
@@ -112,10 +116,15 @@ export const getConfigurationAndFilePath = (
         buildOptions: options?.buildOptions,
       }));
 
+    // A relative `system.baseDir` is read from the configuration file
+    const configuredBaseDir = customConfiguration?.system?.baseDir;
+
     // Save the configuration to avoid reading the file again
     storedConfiguration = buildConfigurationFields(
       customConfiguration,
-      options?.baseDir,
+      options?.baseDir ??
+        (configuredBaseDir &&
+          resolve(dirname(configurationFilePath), configuredBaseDir)),
       options?.logFunctions
     );
   } else {
@@ -148,6 +157,15 @@ export const getConfigurationAndFilePath = (
     override,
     configWithProjectRequire
   ) as IntlayerConfig;
+
+  // The folders derive from `system.dir`: an overridden `system` is resolved
+  // again, so that `dir` moves them all and `outputFormat` replaces the list
+  if (override.system) {
+    configuration.system = buildSystemFields(
+      override.system.baseDir ?? configWithProjectRequire.system.baseDir,
+      { ...customConfiguration?.system, ...override.system }
+    );
+  }
 
   // `defu` concatenates arrays, while overridden rules replace the others
   if (overriddenContent) {
