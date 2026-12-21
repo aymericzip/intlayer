@@ -77,22 +77,22 @@ Intlayer, это **современное решение i18n** для веб- �
 </a>
 
 ```bash packageManager="npm"
-npm install intlayer react-intlayer
+npx intlayer init
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer react-intlayer
+yarn dlx intlayer init
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer react-intlayer
+pnpm dlx intlayer init
 ```
 
 ```bash packageManager="bun"
-bun add intlayer react-intlayer
+bunx intlayer init
 ```
 
-⚡ Быстрый старт (Next.js)
+⚡ Быстрый старт (React)
 
 ```ts fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -134,7 +134,7 @@ const HomePage = () => {
 };
 ```
 
-<a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_with_nextjs_16.md"> Получить полное руководство → </a>
+<a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_with_vite+react.md"> Получить полное руководство → </a>
 
 ## 🎥 Прямой урок на YouTube
 

@@ -78,10 +78,10 @@ Start your journey with Intlayer today and experience a smoother, more powerful 
 </a>
 
 ```bash
-npm install intlayer react-intlayer
+npx intlayer init
 ```
 
-⚡ Quick Start (Next.js)
+⚡ Quick Start (React)
 
 ```ts
 // intlayer.config.ts
@@ -126,7 +126,7 @@ const HomePage = () => {
 };
 ```
 
-<a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_with_nextjs_16.md"> Get the full guide → </a>
+<a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/intlayer_with_vite+react.md"> Get the full guide → </a>
 
 ## 🎥 Live tutorial on YouTube
 

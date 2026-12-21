@@ -77,22 +77,22 @@ Mulailah perjalanan Anda dengan Intlayer hari ini dan rasakan pendekatan interna
 </a>
 
 ```bash packageManager="npm"
-npm install intlayer react-intlayer
+npx intlayer init
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer react-intlayer
+yarn dlx intlayer init
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer react-intlayer
+pnpm dlx intlayer init
 ```
 
 ```bash packageManager="bun"
-bun add intlayer react-intlayer
+bunx intlayer init
 ```
 
-⚡ Mulai Cepat (Next.js)
+⚡ Mulai Cepat (React)
 
 ```ts fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -134,7 +134,7 @@ const HomePage = () => {
 };
 ```
 
-<a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_with_nextjs_16.md"> Dapatkan panduan lengkap → </a>
+<a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_with_vite+react.md"> Dapatkan panduan lengkap → </a>
 
 ## 🎥 Tutorial langsung di YouTube
 
