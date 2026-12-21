@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="280" viewBox="0 0 480 280" font-family="SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace">
+  <title>Component and dictionary in the same folder</title>
+  <defs>
+    <radialGradient id="light" cx=".5" cy=".25" r=".78">
+      <stop stop-color="#2c2c2c"/>
+      <stop offset="1" stop-color="#090909"/>
+    </radialGradient>
+    <pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse">
+      <circle cx="6" cy="5" r="1" fill="white" opacity=".15"/>
+    </pattern>
+    <linearGradient id="panel" x2="0" y2="1">
+      <stop stop-color="#262626"/>
+      <stop offset="1" stop-color="#111"/>
+    </linearGradient>
+    <linearGradient id="edge" x2=".24" y2="1">
+      <stop stop-color="#a2a2a2"/>
+      <stop offset=".5" stop-color="#626262"/>
+      <stop offset="1" stop-color="#393939"/>
+    </linearGradient>
+    <clipPath id="frame">
+      <rect width="480" height="280" rx="18"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="480" height="280" fill="url(#light)"/>
+    <rect width="480" height="280" fill="url(#grid)"/>
+    <rect x="47" y="40" width="386" height="200" rx="17" fill="url(#panel)" stroke="url(#edge)"/>
+    <g transform="translate(83 76) scale(1)">
+      <path d="M0 3Q0 0 3 0H13L18 5H32V25H0Z" fill="white"/>
+      <text x="49" y="22" font-size="24" fill="#fff" text-anchor="start" font-weight="500">Home</text>
+      <path d="M16 43V115Q16 125 26 125H49M16 60Q16 70 26 70H49" stroke="#777" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+      <g transform="translate(68 58) scale(1)">
+        <path d="M0 0H12L19 7V24H0ZM12 0V7H19M5 13H14M5 18H11" stroke="#ccc" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+        <text x="32" y="19" font-size="20" fill="#fff" text-anchor="start" font-weight="500">Home.tsx</text>
+      </g>
+      <g transform="translate(68 113) scale(1)">
+        <path d="M0 0H12L19 7V24H0ZM12 0V7H19M5 13H14M5 18H11" stroke="#ccc" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+        <text x="32" y="19" font-size="20" fill="#fff" text-anchor="start" font-weight="500">home.content.ts</text>
+      </g>
+    </g>
+  </g>
+  <rect x=".5" y=".5" width="479" height="279" rx="17.5" stroke="#444" fill="none"/>
+</svg>
