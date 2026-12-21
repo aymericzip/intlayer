@@ -17,6 +17,9 @@ slugs:
   - configuration
 history:
   - version: 10.0.0
+    date: 2026-12-20
+    changes: "Mengonversi `codeDir` dan `excludedPath` menjadi `code` dan `exclude` pada aturan konten di `configuration migrate`"
+  - version: 10.0.0
     date: 2026-12-19
     changes: "Mengubah `content`, `compiler`, `dictionary.fill`, dan plugin sync menjadi aturan konten di `configuration migrate`, dan menambahkan `configuration explain`"
   - version: 10.0.0
@@ -103,9 +106,9 @@ Perintah `configuration migrate` memindahkan kunci v9 dari file konfigurasi Anda
 Saat upgrade dari v9, jalankan `npx intlayer@latest upgrade` sebagai gantinya: perintah ini meng-upgrade paket lalu menjalankan migrasi ini.
 
 - Migrasi mengganti nama `cms` menjadi `studio` dan `liveSync` menjadi `liveContent`. Jika kedua bagian ada, migrasi membiarkannya agar Anda gabungkan sendiri.
-- `build.codeDir`, `build.excludedPath`, dan `build.outputFormat` dipindahkan ke `system`.
+- `build.outputFormat` dipindahkan ke `system`. `codeDir` dan `excludedPath`, di `content`, `build`, atau `system`, menjadi `code` dan `exclude` pada aturan konten: hanya direktori kode di luar proyek yang menjadi aturan, sisanya dihapus karena proyek selalu dibaca.
 - Kunci `editor` dipindahkan ke `auth`, `studio`, dan `liveContent`.
-- `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix`, dan `dictionary.fill` menjadi [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md). `content.codeDir` dan `excludedPath` dipindahkan ke `system`, sedangkan `watch` dan `formatCommand` ke `build`.
+- `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix`, dan `dictionary.fill` menjadi [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md). `watch` dan `formatCommand` dipindahkan ke `build`.
 - Plugin `syncJSON`, `syncPO`, `loadJSON`, dan `loadPO` menjadi aturan konten, import-nya dihapus, dan paket yang perlu di-uninstall ditampilkan. `format: 'icu'` menjadi `next-intl`, `react-intl`, atau `lingui` jika hanya salah satunya yang terinstal.
 - Apa yang tidak dapat dikonversi, seperti `contentDir` yang dihitung saat runtime, tetap di tempatnya dan dilaporkan beserta alasannya.
 

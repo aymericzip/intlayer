@@ -16,8 +16,14 @@ slugs:
   - configuration
 history:
   - version: 10.0.0
+    date: 2026-12-20
+    changes: "Nahradit `system.codeDir` a `system.excludedPath` poli `code` a `exclude` pravidel obsahu"
+  - version: 10.0.0
+    date: 2026-12-20
+    changes: "Přesunout `codeDir`, `excludedPath` a `outputFormat` do `system`, přejmenovat `liveSync` na `liveContent`. `excludedPath` ve výchozím stavu vynechává `out` a další výstupy buildu, čte názvy jako `.gitignore` a platí i pro extrakci. Zdokumentovat `flags`, `experiments` a `database`"
+  - version: 10.0.0
     date: 2026-12-19
-    changes: "`editor` je rozdělen na `auth`, `editor`, `studio` a `liveSync`: přihlašovací údaje a `applicationURL` se přesouvají do `auth`, `cmsURL` a `backendURL` do `studio`, pole `liveSync*` do `liveSync` a z `editorURL` se stává `editor.url`. Spusťte `npx intlayer config migrate` pro aktualizaci konfiguračního souboru"
+    changes: "`editor` je rozdělen na `auth`, `editor`, `studio` a `liveContent`: přihlašovací údaje a `applicationURL` se přesouvají do `auth`, `cmsURL` a `backendURL` do `studio`, pole `liveSync*` do `liveContent` a z `editorURL` se stává `editor.url`. Spusťte `npx intlayer config migrate` pro aktualizaci konfiguračního souboru"
   - version: 9.11.0
     date: 2026-12-08
     changes: "Ve výchozím nastavení vyloučit soubory test a spec v `excludedPath`"
@@ -210,10 +216,21 @@ const config: IntlayerConfig = {
      * Ovládá způsob importu slovníků.
      * - "static": Statický import během sestavení.
      * - "dynamic": Dynamický import pomocí Suspense.
-     * - "fetch": Dynamické načítání přes API Live Content.
+     * - "fetch": Načítá se za běhu z Live Content.
      * Výchozí: "static"
      */
     importMode: "static",
+
+    /**
+     * Výchozí formát zpráv slovníků.
+     * - "intlayer": nativní formát Intlayer.
+     * - "icu": formát zpráv ICU (next-intl, react-intl…).
+     * - "i18next": interpolační formát i18next.
+     * - "vue-i18n": formát vue-i18n.
+     * - "po": formát GNU gettext.
+     * Výchozí: "intlayer"
+     */
+    format: "intlayer",
 
     /**
      * Strategie pro automatické doplnění chybějících překladů pomocí AI.
@@ -318,19 +335,6 @@ const config: IntlayerConfig = {
     contentDir: ["src"],
 
     /**
-     * Zdrojový adresář kódu.
-     * Používá se pro optimalizaci sestavení a transformaci kódu.
-     * Výchozí: ["."]
-     */
-    codeDir: ["src"],
-
-    /**
-     * Vzory pro vyloučení ze skenování.
-     * Výchozí: ['node_modules', '.intlayer', atd.]
-     */
-    excludedPath: ["node_modules"],
-
-    /**
      * Zda sledovat změny a regenerovat slovníky během vývoje.
      * Výchozí: true ve vývojovém režimu
      */
@@ -346,6 +350,12 @@ const config: IntlayerConfig = {
    * Přihlašovací údaje, které propojují projekt s platformou Intlayer.
    */
   auth: {
+    /**
+     * Přístupový klíč projektu z Intlayer Studio.
+     */
+    clientId: process.env.INTLAYER_CLIENT_ID,
+    clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+
     /**
      * URL vaší aplikace pro validaci původu (origin).
      * Výchozí: ""
@@ -381,6 +391,12 @@ const config: IntlayerConfig = {
    */
   studio: {
     /**
+     * Načítá slovníky z Intlayer Studio při buildu.
+     * Výchozí: true
+     */
+    enabled: true,
+
+    /**
      * URL Intlayer Studio.
      * Výchozí: "https://studio.intlayer.org"
      */
@@ -391,14 +407,23 @@ const config: IntlayerConfig = {
      * Výchozí: "https://back.intlayer.org"
      */
     backendURL: "https://back.intlayer.org",
+
+    /**
+     * Která strana vyhraje, když slovník existuje lokálně i ve Studiu.
+     * Výchozí: "local_first"
+     */
+    dictionaryPriorityStrategy: "local_first",
   },
 
   /**
    * Konfigurace Live Content.
+   *
+   * Aktualizujte obsah své aplikace v produkci
+   * bez rebuildu nebo opětovného nasazení.
    */
   liveContent: {
     /**
-     * Zda povolit synchronizaci obsahu v reálném čase.
+     * Zda povolit aktualizace obsahu za běhu.
      * Výchozí: false
      */
     enabled: true,
@@ -531,12 +556,6 @@ const config: IntlayerConfig = {
     dictionariesPreload: true,
 
     /**
-     * Výstupní formát pro generované soubory slovníku.
-     * Výchozí: ['cjs', 'esm']
-     */
-    outputFormat: ["cjs", "esm"],
-
-    /**
      * Zda má sestavení kontrolovat typy TypeScript.
      * Výchozí: false
      */
@@ -567,6 +586,12 @@ const config: IntlayerConfig = {
    * Konfigurace systému (pokročilé případy užití)
    */
   system: {
+    /**
+     * Formáty generovaných vstupních bodů slovníků.
+     * Výchozí: ["esm", "cjs"]
+     */
+    outputFormat: ["esm", "cjs"],
+
     /**
      * Adresář pro uložení lokalizovaných slovníků.
      */
@@ -676,35 +701,52 @@ const config: IntlayerConfig = {
   },
 
   /**
-   * Vlastní schémata pro validaci obsahu slovníků.
+   * Zod schémata podle názvu.
+   * - Validují obsah slovníku (jeho pole `schema`).
+   * - Definují tabulky Intlayer Database (viz `database`).
    */
   schemas: {
     "my-schema": z.object({
       title: z.string(),
     }),
+    product: z.object({
+      name: z.string(),
+      price: z.number(),
+    }),
   },
 
   /**
-   * Konfigurace slovníku.
+   * Intlayer Database: schémata, která se stávají tabulkami, a jejich volby.
    */
-  dictionary: {
-    /**
-     * Řídí, jak se slovníky importují.
-     * - "static": Staticky importováno v době sestavení.
-     * - "dynamic": Dynamicky importováno pomocí Suspense.
-     * - "fetch": Dynamicky načteno přes API pro živou synchronizaci.
-     */
-    importMode: "static",
+  database: {
+    tables: {
+      product: { indexes: [["price"]], autoFill: true, publicRead: true },
+    },
+  },
 
-    /**
-     * Výchozí formát zpráv pro všechny slovníky v projektu.
-     * - 'intlayer': Nativní formát intlayer (výchozí).
-     * - 'icu': Formát zpráv ICU.
-     * - 'i18next': Formát i18next.
-     * - 'vue-i18n': Formát Vue I18n.
-     * - 'po': Formát GNU Gettext PO.
-     */
-    format: "icu",
+  /**
+   * Feature flagy podle klíče. Čtěte je pomocí `useFlag` nebo `getFlag`.
+   */
+  flags: {
+    "new-checkout": { type: "boolean", default: false },
+    "cta-copy": { type: "string", values: ["default", "urgent"] },
+  },
+
+  /**
+   * Experimenty nad flagy: kdo dostane kterou hodnotu,
+   * a slovníky a tabulky, které flag sledují.
+   */
+  experiments: {
+    "cta-copy": {
+      flag: "cta-copy",
+      dictionaries: ["cta"],
+      rules: [
+        {
+          kind: "experiment",
+          arms: [{ value: "default" }, { value: "urgent" }],
+        },
+      ],
+    },
   },
 
   /**
@@ -738,7 +780,7 @@ Definuje nastavení související s internacionalizací, včetně dostupných lo
 
 ### Konfigurace ověřování (Auth)
 
-Definuje přihlašovací údaje, které propojují projekt s platformou Intlayer (Studio, Live Content, Intlayer Database, analytics), a URL aplikace.
+Definuje přihlašovací údaje, které propojují projekt s platformou Intlayer (Studio, Live Content, Intlayer Database, feature flagy, analytika), a URL aplikace.
 
 | Pole             | Popis                                                                                                                                                                  | Typ                               | Výchozí     | Příklad                                                                                         | Poznámka                                                                                                                                            |
 | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | ----------- | ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -769,13 +811,13 @@ Definuje, kde běží Intlayer Studio a jak se jeho slovníky slučují s lokál
 
 ### Konfigurace Live Content (Live Content)
 
-Definuje Live Content, který posílá změny z Studio do běžících aplikací bez rebuildu. Viz [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/live-sync.md).
+Live Content aktualizuje obsah běžící aplikace, i v produkci, bez rebuildu nebo opětovného nasazení. Úpravy provedené v Intlayer Studio nebo ve vizuálním editoru se dostanou na otevřené stránky. Viz [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/live-sync.md).
 
-| Pole      | Popis                                                                                                                       | Typ       | Výchozí                             | Příklad                 | Poznámka                                                                                                                                                                                                      |
-| --------- | --------------------------------------------------------------------------------------------------------------------------- | --------- | ----------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `enabled` | Zda má server aplikace okamžitě znovu načíst obsah při detekci změn v Studio <br/> Vizuálním editoru <br/> Backend serveru. | `boolean` | `false`                             | `true`                  | • Při přidání/aktualizaci slovníku aplikace aktualizuje obsah stránky.<br/>• Live Content přesouvá obsah na jiný server, což může mírně ovlivnit výkon.<br/>• Doporučuje se hostovat obojí na stejném stroji. |
-| `port`    | Port serveru live sync.                                                                                                     | `number`  | `4000`                              | `4000`                  |                                                                                                                                                                                                               |
-| `url`     | URL serveru live sync.                                                                                                      | `string`  | `'http://localhost:{liveSyncPort}'` | `'https://example.com'` | Ve výchozím nastavení ukazuje na localhost; lze změnit na vzdálený server live sync.                                                                                                                          |
+| Pole      | Popis                                                                                              | Typ       | Výchozí                      | Příklad                   | Poznámka                                                                                                                                          |
+| --------- | -------------------------------------------------------------------------------------------------- | --------- | ---------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled` | Aktualizuje otevřené stránky, když se obsah změní ve Studiu, ve vizuálním editoru nebo v backendu. | `boolean` | `false`                      | `true`                    | • Build bez Live Content odstraní jeho kód z bundlu.<br/>• Stránky čtou obsah z `intlayer live`: hostujte jej blízko aplikace.                    |
+| `port`    | Port, na kterém `intlayer live` naslouchá, když se spustí bez portů (bez proxy).                   | `number`  | port z `url`, jinak `4000`   | `4000`                    |                                                                                                                                                   |
+| `url`     | Origin `intlayer live`, bez cesty. Live trasy jsou vždy pod `/_intlayer`.                          | `string`  | `undefined` (origin stránky) | `'http://localhost:4000'` | • Nechte nenastavené v režimu proxy (`intlayer live 3000:4143`).<br/>• Nastavte, když `intlayer live` běží na vlastním portu, a pro React Native. |
 
 ### Konfigurace analytiky (Analytics)
 
@@ -994,34 +1036,29 @@ export default config;
 
 Nastavení související s tím, jak se obsah spravuje v aplikaci, včetně názvů adresářů, přípon souborů a odvozených konfigurací.
 
-| Pole             | Popis                                                                                       | Typ        | Výchozí                                                                                                                                                                                                                                       | Příklad                                                                                                                                                                                                                                                | Poznámka                                                                                                                                                                 |
-| ---------------- | ------------------------------------------------------------------------------------------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `watch`          | Udává, zda má Intlayer sledovat změny v souborech deklarace obsahu pro regeneraci slovníků. | `boolean`  | `true`                                                                                                                                                                                                                                        |                                                                                                                                                                                                                                                        |                                                                                                                                                                          |
-| `fileExtensions` | Přípony souborů pro skenování při kompilaci slovníků.                                       | `string[]` | `['.content.ts', '.content.js', '.content.cjs', '.content.mjs', '.content.json', '.content.json5', '.content.jsonc', '.content.tsx', '.content.jsx']`                                                                                         | `['.data.ts', '.data.js', '.data.json']`                                                                                                                                                                                                               | Přizpůsobení pomůže vyhnout se konfliktům.                                                                                                                               |
-| `contentDir`     | Cesta k adresáři, kde jsou uloženy soubory definice obsahu (`.content.*`).                  | `string[]` | `['.']`                                                                                                                                                                                                                                       | `['src', '../../ui-library', require.resolve("@my-package/content"), '@my-package/content']`                                                                                                                                                           | Používá se pro sledování souborů obsahu a regeneraci slovníků.                                                                                                           |
-| `codeDir`        | Cesta k adresáři, kde je uložen kód, relativně k základnímu adresáři.                       | `string[]` | `['.']`                                                                                                                                                                                                                                       | `['src', '../../ui-library']`                                                                                                                                                                                                                          | • Používá se pro sledování souborů kódu pro transformaci (odstranění zbytečného, optimalizace).<br/>• Oddělení od `contentDir` může zvýšit výkon.                        |
-| `excludedPath`   | Glob vzory vyloučené z vyhledávání obsahu a skenování kódu.                                 | `string[]` | `['**/node_modules/**', '**/dist/**', '**/build/**', '**/.intlayer/**', '**/.next/**', '**/.nuxt/**', '**/.expo/**', '**/.vercel/**', '**/.turbo/**', '**/.tanstack/**', '**/.output/**', '**/.svelte-kit/**', '**/*.test.*', '**/*.spec.*']` | `['**/node_modules/**', '**/*.stories.*']`                                                                                                                                                                                                             | • Odpovídající soubory se nenačítají jako soubory definice obsahu.<br/>• Rozšíření VS Code z nich nenabízí extrakci obsahu.<br/>• Jeho nastavení nahradí výchozí seznam. |
-| `formatCommand`  | Příkaz pro formátování souborů obsahu při jejich lokálním zápisu Intlayerem.                | `string`   | `undefined`                                                                                                                                                                                                                                   | `'npx oxfmt "{{file}}"'` (oxfmt), `'vp fmt "{{file}}"'` (Vite+), `'npx prettier --write "{{file}}" --log-level silent'` (Prettier), `'npx biome format "{{file}}" --write --log-level none'` (Biome), `'npx eslint --fix "{{file}}" --quiet'` (ESLint) | • `{{file}}` bude nahrazeno cestou k souboru.<br/>• Pokud není definováno, Intlayer určí automaticky (testuje prettier, biome, eslint).                                  |
+| Pole             | Popis                                                                                       | Typ        | Výchozí                                                                                                                                               | Příklad                                                                                                                                                                                                                                                | Poznámka                                                                                                                                |
+| ---------------- | ------------------------------------------------------------------------------------------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `watch`          | Udává, zda má Intlayer sledovat změny v souborech deklarace obsahu pro regeneraci slovníků. | `boolean`  | `true`                                                                                                                                                |                                                                                                                                                                                                                                                        |                                                                                                                                         |
+| `fileExtensions` | Přípony souborů pro skenování při kompilaci slovníků.                                       | `string[]` | `['.content.ts', '.content.js', '.content.cjs', '.content.mjs', '.content.json', '.content.json5', '.content.jsonc', '.content.tsx', '.content.jsx']` | `['.data.ts', '.data.js', '.data.json']`                                                                                                                                                                                                               | Přizpůsobení pomůže vyhnout se konfliktům.                                                                                              |
+| `contentDir`     | Cesta k adresáři, kde jsou uloženy soubory definice obsahu (`.content.*`).                  | `string[]` | `['.']`                                                                                                                                               | `['src', '../../ui-library', require.resolve("@my-package/content"), '@my-package/content']`                                                                                                                                                           | Používá se pro sledování souborů obsahu a regeneraci slovníků.                                                                          |
+| `formatCommand`  | Příkaz pro formátování souborů obsahu při jejich lokálním zápisu Intlayerem.                | `string`   | `undefined`                                                                                                                                           | `'npx oxfmt "{{file}}"'` (oxfmt), `'vp fmt "{{file}}"'` (Vite+), `'npx prettier --write "{{file}}" --log-level silent'` (Prettier), `'npx biome format "{{file}}" --write --log-level none'` (Biome), `'npx eslint --fix "{{file}}" --quiet'` (ESLint) | • `{{file}}` bude nahrazeno cestou k souboru.<br/>• Pokud není definováno, Intlayer určí automaticky (testuje prettier, biome, eslint). |
 
 ### Konfigurace slovníků (Dictionary)
 
 Parametry ovládající operace se slovníky, včetně chování automatického doplnění a generování obsahu.
 
-| Pole                        | Popis                                                                                                                                                     | Typ                                                                                                             | Výchozí       | Příklad                                                                                     | Poznámka                                                                                                                                                                                                                                                                                                                                                                                   |
-| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `fill`                      | Ovládá, jak se generují výstupní soubory automatického doplnění (překlad AI).                                                                             | `boolean` &#124; <br/> `FilePathPattern` &#124; <br/> `Partial<Record<Locale, boolean &#124; FilePathPattern>>` | `true`        | `{ en: '/locales/en/{{key}}.json', fr: ({ key }) => '/locales/fr/${key}.json', es: false }` | • `true`: výchozí cesta (stejný soubor jako zdroj).<br/>• `false`: zakázat.<br/>• Šablona řetězec/funkce generuje soubory podle lokalit.<br/>• Objekt podle lokalit: každá lokalita odpovídá své šabloně; `false` ignoruje tuto lokalitu.<br/>• Zahrnutí `{{locale}}` aktivuje generování podle lokalit.<br/>• `fill` na úrovni slovníku má vždy prioritu před tímto globálním nastavením. |
-| `description`               | Pomáhá editoru a CMS pochopit účel slovníku. Také se používá jako kontext pro generování překladů pomocí AI.                                              | `string`                                                                                                        | `undefined`   | `'User profile section'`                                                                    |                                                                                                                                                                                                                                                                                                                                                                                            |
-| `locale`                    | Transformuje slovník do formátu pro konkrétní lokalitu. Každé deklarované pole se stává uzlem překladu. Pokud chybí, slovník je považován za vícejazyčný. | `LocalesValues`                                                                                                 | `undefined`   | `'en'`                                                                                      | Použijte toto, pokud je slovník určen pro jednu konkrétní lokalitu, nikoli pro více překladů.                                                                                                                                                                                                                                                                                              |
-| `contentAutoTransformation` | Automaticky transformuje řetězce obsahu do typovaných uzlů (markdown, HTML nebo vložení).                                                                 | `boolean` &#124; <br/> `{ markdown?: boolean; html?: boolean; insertion?: boolean }`                            | `false`       | `true`                                                                                      | • Markdown : `### Title` → `md('### Title')`.<br/>• HTML : `<div>Title</div>` → `html('<div>Title</div>')`.<br/>• Vložení : `Hello {{name}}` → `insert('Hello {{name}}')`.                                                                                                                                                                                                                 |
-| `location`                  | Udává, kde jsou uloženy soubory slovníků a jak jsou synchronizovány s Studio.                                                                             | `'local'` &#124; <br/> `'remote'` &#124; <br/> `'hybrid'` &#124; <br/> `'plugin'` &#124; <br/> `string`         | `'local'`     | `'hybrid'`                                                                                  | • `'local'`: správa pouze lokálně.<br/>• `'remote'`: správa pouze vzdáleně (Studio).<br/>• `'hybrid'`: správa lokálně i vzdáleně.<br/>• `'plugin'` nebo vlastní řetězec: správa pluginem nebo vlastním zdrojem.                                                                                                                                                                            |
-| `importMode`                | Ovládá způsob importu slovníků.                                                                                                                           | `'static'` &#124; <br/> `'dynamic'` &#124; <br/> `'fetch'`                                                      | `'static'`    | `'dynamic'`                                                                                 | • `'static'`: statický import.<br/>• `'dynamic'`: dynamický import přes Suspense.<br/>• `'fetch'`: načtení přes Live Content API; odklad na `'dynamic'` při neúspěchu.<br/>• Vyžaduje pluginy `@intlayer/babel` a `@intlayer/swc`.<br/>• Klíče musí být deklarovány staticky.<br/>• Ignorováno, pokud je `optimize` vypnuto.<br/>• Neovlivňuje `getIntlayer`, `getDictionary` atd.         |
-| `format`                    | Výchozí formát zpráv pro všechny slovníky v projektu.                                                                                                     | `'intlayer'` &#124; <br/> `'icu'` &#124; <br/> `'i18next'` &#124; <br/> `'vue-i18n'` &#124; <br/> `'po'`        | `'intlayer'`  | `'icu'`                                                                                     | • `'intlayer'`: Nativní formát intlayer.<br/>• `'icu'`: Formát zpráv ICU.<br/>• `'i18next'`: Formát i18next.<br/>• `'vue-i18n'`: Formát Vue I18n.<br/>• `'po'`: Formát GNU Gettext PO.                                                                                                                                                                                                     |
-| `priority`                  | Priorita slovníku. Vyšší hodnoty vítězí nad nižšími při řešení konfliktů mezi slovníky.                                                                   | `number`                                                                                                        | `undefined`   | `1`                                                                                         |                                                                                                                                                                                                                                                                                                                                                                                            |
-| `live`                      | Zastaralé - použijte `importMode: 'fetch'`. Udávalo, zda se má obsah slovníku načítat dynamicky přes Live Content API.                                    | `boolean`                                                                                                       | `undefined`   |                                                                                             | Přejmenováno na `importMode: 'fetch'` ve v8.0.0.                                                                                                                                                                                                                                                                                                                                           |
-| `schema`                    | Generováno automaticky Intlayerem pro validaci JSON schématu.                                                                                             | `'https://intlayer.org/schema.json'`                                                                            | auto-generace |                                                                                             | Neupravujte ručně.                                                                                                                                                                                                                                                                                                                                                                         |
-| `title`                     | Pomáhá identifikovat slovník v editoru a CMS.                                                                                                             | `string`                                                                                                        | `undefined`   | `'User Profile'`                                                                            |                                                                                                                                                                                                                                                                                                                                                                                            |
-| `tags`                      | Kategorizuje slovníky a poskytuje kontext nebo instrukce pro editor a AI.                                                                                 | `string[]`                                                                                                      | `undefined`   | `['user', 'profile']`                                                                       |                                                                                                                                                                                                                                                                                                                                                                                            |
-| `version`                   | Verze vzdáleného slovníku; pomáhá sledovat aktuálně používanou verzi.                                                                                     | `string`                                                                                                        | `undefined`   | `'1.0.0'`                                                                                   | • Spravováno v Studio.<br/>• Neupravujte lokálně.                                                                                                                                                                                                                                                                                                                                          |
+| Pole                        | Popis                                                                                                                                                     | Typ                                                                                                             | Výchozí      | Příklad                                                                                     | Poznámka                                                                                                                                                                                                                                                                                                                                                                                   |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ------------ | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `fill`                      | Ovládá, jak se generují výstupní soubory automatického doplnění (překlad AI).                                                                             | `boolean` &#124; <br/> `FilePathPattern` &#124; <br/> `Partial<Record<Locale, boolean &#124; FilePathPattern>>` | `true`       | `{ en: '/locales/en/{{key}}.json', fr: ({ key }) => '/locales/fr/${key}.json', es: false }` | • `true`: výchozí cesta (stejný soubor jako zdroj).<br/>• `false`: zakázat.<br/>• Šablona řetězec/funkce generuje soubory podle lokalit.<br/>• Objekt podle lokalit: každá lokalita odpovídá své šabloně; `false` ignoruje tuto lokalitu.<br/>• Zahrnutí `{{locale}}` aktivuje generování podle lokalit.<br/>• `fill` na úrovni slovníku má vždy prioritu před tímto globálním nastavením. |
+| `description`               | Pomáhá editoru a CMS pochopit účel slovníku. Také se používá jako kontext pro generování překladů pomocí AI.                                              | `string`                                                                                                        | `undefined`  | `'User profile section'`                                                                    |                                                                                                                                                                                                                                                                                                                                                                                            |
+| `locale`                    | Transformuje slovník do formátu pro konkrétní lokalitu. Každé deklarované pole se stává uzlem překladu. Pokud chybí, slovník je považován za vícejazyčný. | `LocalesValues`                                                                                                 | `undefined`  | `'en'`                                                                                      | Použijte toto, pokud je slovník určen pro jednu konkrétní lokalitu, nikoli pro více překladů.                                                                                                                                                                                                                                                                                              |
+| `contentAutoTransformation` | Automaticky transformuje řetězce obsahu do typovaných uzlů (markdown, HTML nebo vložení).                                                                 | `boolean` &#124; <br/> `{ markdown?: boolean; html?: boolean; insertion?: boolean }`                            | `false`      | `true`                                                                                      | • Markdown : `### Title` → `md('### Title')`.<br/>• HTML : `<div>Title</div>` → `html('<div>Title</div>')`.<br/>• Vložení : `Hello {{name}}` → `insert('Hello {{name}}')`.                                                                                                                                                                                                                 |
+| `location`                  | Udává, kde jsou uloženy soubory slovníků a jak jsou synchronizovány s Studio.                                                                             | `'local'` &#124; <br/> `'remote'` &#124; <br/> `'hybrid'` &#124; <br/> `'plugin'` &#124; <br/> `string`         | `'local'`    | `'hybrid'`                                                                                  | • `'local'`: správa pouze lokálně.<br/>• `'remote'`: správa pouze vzdáleně (Studio).<br/>• `'hybrid'`: správa lokálně i vzdáleně.<br/>• `'plugin'` nebo vlastní řetězec: správa pluginem nebo vlastním zdrojem.                                                                                                                                                                            |
+| `importMode`                | Ovládá způsob importu slovníků.                                                                                                                           | `'static'` &#124; <br/> `'dynamic'` &#124; <br/> `'fetch'`                                                      | `'static'`   | `'dynamic'`                                                                                 | • `'static'`: statický import.<br/>• `'dynamic'`: dynamický import přes Suspense.<br/>• `'fetch'`: načítá se za běhu z Live Content; při selhání se vrací k `'dynamic'`.<br/>• Vyžaduje pluginy `@intlayer/babel` a `@intlayer/swc`.<br/>• Klíče musí být deklarovány staticky.<br/>• Ignorováno, pokud je `optimize` vypnuto.<br/>• Neovlivňuje `getIntlayer`, `getDictionary` atd.       |
+| `format`                    | Výchozí formát zpráv pro všechny slovníky v projektu.                                                                                                     | `'intlayer'` &#124; <br/> `'icu'` &#124; <br/> `'i18next'` &#124; <br/> `'vue-i18n'` &#124; <br/> `'po'`        | `'intlayer'` | `'icu'`                                                                                     | • `'intlayer'`: Nativní formát intlayer.<br/>• `'icu'`: Formát zpráv ICU.<br/>• `'i18next'`: Formát i18next.<br/>• `'vue-i18n'`: Formát Vue I18n.<br/>• `'po'`: Formát GNU Gettext PO.                                                                                                                                                                                                     |
+| `priority`                  | Priorita slovníku. Vyšší hodnoty vítězí nad nižšími při řešení konfliktů mezi slovníky.                                                                   | `number`                                                                                                        | `undefined`  | `1`                                                                                         |                                                                                                                                                                                                                                                                                                                                                                                            |
+| `title`                     | Pomáhá identifikovat slovník v editoru a CMS.                                                                                                             | `string`                                                                                                        | `undefined`  | `'User Profile'`                                                                            |                                                                                                                                                                                                                                                                                                                                                                                            |
+| `tags`                      | Kategorizuje slovníky a poskytuje kontext nebo instrukce pro editor a AI.                                                                                 | `string[]`                                                                                                      | `undefined`  | `['user', 'profile']`                                                                       |                                                                                                                                                                                                                                                                                                                                                                                            |
 
 **Příklad `fill`**:
 
@@ -1099,25 +1136,31 @@ Volby sestavení se aplikují na pluginy `@intlayer/babel` a `@intlayer/swc`.
 | `optimize`            | Ovládá, zda se má provádět optimalizace sestavení.                                                                     | `boolean`                        | `undefined`                                                                                                                                                                       | `process.env.NODE_ENV === 'production'`                                       | • Pokud není definováno, optimalizace se spustí při sestavení frameworku (Vite/Next.js).<br/>• `true` vynutí optimalizaci i v dev režimu.<br/>• `false` ji vypne.<br/>• Pokud je zapnuto, nahradí volání slovníků pro optimalizaci chunkingu.<br/>• Vyžaduje pluginy `@intlayer/babel` a `@intlayer/swc`.                                                                                                                                                                                                                   |
 | `minify`              | Minifikujte slovníky pro snížení velikosti balíčku.                                                                    | `boolean`                        | `false`                                                                                                                                                                           |                                                                               | • Určuje, zda má být balíček minifikován.<br/>• Výchozí: `true` v produkci.<br/>• Tato volba bude ignorována, pokud je `optimize` zakázáno.<br/>• Tato volba bude ignorována, pokud je `editor.enabled` true.                                                                                                                                                                                                                                                                                                               |
 | `purge`               | Odstraňte nepoužívané klíče ve slovnících.                                                                             | `boolean`                        | `false`                                                                                                                                                                           |                                                                               | • Určuje, zda má být balíček vyčištěn.<br/>• Výchozí: `true` v produkci.<br/>• Tato volba bude ignorována, pokud je `optimize` zakázáno.                                                                                                                                                                                                                                                                                                                                                                                    |
+| `cache`               | Uchovává cache buildu na disku (`.intlayer/cache`) mezi spuštěními.                                                    | `boolean`                        | `true`                                                                                                                                                                            | `false`                                                                       |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | `checkTypes`          | Udává, zda má sestavení kontrolovat typy TypeScript a logovat chyby.                                                   | `boolean`                        | `false`                                                                                                                                                                           |                                                                               | Může zpomalit proces sestavení.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | `chunkGrouping`       | Určuje, zda se mají chunky slovníků podle jazyka seskupovat podle hranice dělení kódu, která je používá.               | `boolean`                        | `true`                                                                                                                                                                            |                                                                               | • Bez seskupení vyšle stránka složená z mnoha komponent jeden požadavek na každý slovník.<br/>• Slovníky dosažitelné z více hranic se přesunou do sdíleného chunku, takže žádná stránka nenese obsah jiné stránky.<br/>• Platí pouze pro slovníky používající `importMode: 'dynamic'`.<br/>• Platí pouze pro klientský build a jen při bundlování (ne ve vývojovém režimu).                                                                                                                                                 |
 | `dictionariesPreload` | Určuje, zda se má slovník načítat společně s chunkem, který jej používá, místo stažení až po vykreslení daného chunku. | `boolean`                        | `true`                                                                                                                                                                            |                                                                               | • Vygenerovaný vstupní bod čeká na jazyk prohlížení na nejvyšší úrovni, takže líně načtená trasa není považována za načtenou, dokud není k dispozici její obsah.<br/>• Čtení se vykreslí synchronně místo pozastavení, takže navigace už neproblikne stavem načítání.<br/>• Čeká se pouze na vyhodnocený jazyk, stránka tedy stahuje jen jazyk, který zobrazuje.<br/>• Platí pouze pro slovníky používající `importMode: 'dynamic'` v klientském buildu.<br/>• Vyžaduje bundler s podporou top-level await (Vite, esbuild). |
-| `outputFormat`        | Ovládá výstupní formát slovníků.                                                                                       | `('esm' &#124; 'cjs')[]`         | `['esm', 'cjs']`                                                                                                                                                                  | `['cjs']`                                                                     |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | `traversePattern`     | Vzory definující, které soubory skenovat během optimalizace.                                                           | `string[]`                       | `['**/*.{tsx,ts,js,mjs,cjs,jsx,vue,svelte,svte}', '!**/node_modules/**', '!**/dist/**', '!**/.intlayer/**', '!**/*.config.*', '!**/*.test.*', '!**/*.spec.*', '!**/*.stories.*']` | `['src/**/*.{ts,tsx}', '../ui-library/**/*.{ts,tsx}', '!**/node_modules/**']` | • Omezte optimalizaci na relevantní soubory pro zvýšení výkonu sestavení.<br/>• Ignorovalo by se, kdyby byl `optimize` vypnutý.<br/>• Používá vzory glob.                                                                                                                                                                                                                                                                                                                                                                   |
 
 ### Systémová konfigurace (System)
 
-Tato nastavení jsou určena pro pokročilé případy užití a vnitřní konfiguraci Intlayer.
+Cesty, které Intlayer čte a zapisuje. Jsou interní a málokdy se mění. Chcete-li číst kód mimo projekt nebo vynechat složky, použijte pole `code` a `exclude` [pravidel obsahu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md).
 
-| Pole                      | Popis                                       | Typ      | Výchozí                           | Příklad | Poznámka |
-| ------------------------- | ------------------------------------------- | -------- | --------------------------------- | ------- | -------- |
-| `dictionariesDir`         | Adresář pro zkompilované slovníky.          | `string` | `'.intlayer/dictionary'`          |         |          |
-| `moduleAugmentationDir`   | Adresář pro rozšíření modulů TypeScript.    | `string` | `'.intlayer/types'`               |         |          |
-| `unmergedDictionariesDir` | Adresář pro uložení nesloučených slovníků.  | `string` | `'.intlayer/unmerged_dictionary'` |         |          |
-| `typesDir`                | Adresář pro vygenerované typy.              | `string` | `'.intlayer/types'`               |         |          |
-| `mainDir`                 | Adresář hlavního souboru Intlayer.          | `string` | `'.intlayer/main'`                |         |          |
-| `configDir`               | Adresář zkompilovaných souborů konfigurace. | `string` | `'.intlayer/config'`              |         |          |
-| `cacheDir`                | Adresář souborů mezipaměti (cache).         | `string` | `'.intlayer/cache'`               |         |          |
+| Pole                      | Popis                                                   | Typ                      | Výchozí                           | Příklad   | Poznámka                                                             |
+| ------------------------- | ------------------------------------------------------- | ------------------------ | --------------------------------- | --------- | -------------------------------------------------------------------- |
+| `dictionariesDir`         | Adresář pro zkompilované slovníky.                      | `string`                 | `'.intlayer/dictionary'`          |           |                                                                      |
+| `moduleAugmentationDir`   | Adresář pro rozšíření modulů TypeScript.                | `string`                 | `'.intlayer/types'`               |           |                                                                      |
+| `unmergedDictionariesDir` | Adresář pro uložení nesloučených slovníků.              | `string`                 | `'.intlayer/unmerged_dictionary'` |           |                                                                      |
+| `typesDir`                | Adresář pro vygenerované typy.                          | `string`                 | `'.intlayer/types'`               |           |                                                                      |
+| `mainDir`                 | Adresář hlavního souboru Intlayer.                      | `string`                 | `'.intlayer/main'`                |           |                                                                      |
+| `configDir`               | Adresář zkompilovaných souborů konfigurace.             | `string`                 | `'.intlayer/config'`              |           |                                                                      |
+| `cacheDir`                | Adresář souborů mezipaměti (cache).                     | `string`                 | `'.intlayer/cache'`               |           |                                                                      |
+| `remoteDictionariesDir`   | Adresář, kam se ukládají slovníky načtené ze Studia.    | `string`                 | `'.intlayer/remote_dictionary'`   |           |                                                                      |
+| `dynamicDictionariesDir`  | Adresář slovníků po locale pro `importMode: 'dynamic'`. | `string`                 | `'.intlayer/dynamic_dictionary'`  |           |                                                                      |
+| `fetchDictionariesDir`    | Adresář slovníků pro `importMode: 'fetch'`.             | `string`                 | `'.intlayer/fetch_dictionary'`    |           |                                                                      |
+| `tempDir`                 | Adresář dočasných souborů.                              | `string`                 | `'.intlayer/tmp'`                 |           |                                                                      |
+| `flagsDir`                | Adresář aktuálních hodnot feature flagů (`flags.json`). | `string`                 | `'.intlayer/flag'`                |           | Zachovává se při čistém buildu: `flags.json` je upravitelný.         |
+| `outputFormat`            | Formáty generovaných vstupních bodů slovníků.           | `('esm' &#124; 'cjs')[]` | `['esm', 'cjs']`                  | `['esm']` | Ponechte jen formát, který čte váš bundler, a zapíšete méně souborů. |
 
 ### Konfigurace kompilátoru (Compiler)
 
@@ -1125,7 +1168,7 @@ Nastavení ovládající kompilátor Intlayer, který extrahuje slovníky přím
 
 | Pole                    | Popis                                                                                                                                                                                                                                                                                                             | Typ                                                                                                             | Výchozí     | Příklad                                                                                                                                                  | Poznámka                                                                                                                                                                                                   |
 | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `enabled`               | Udává, zda má být kompilátor povolen pro extrakci slovníků.                                                                                                                                                                                                                                                       | `boolean` &#124; <br/> `'build-only'`                                                                           | `true`      | `'build-only'`                                                                                                                                           | `'build-only'` přeskočí kompilátor při vývoji pro rychlejší sestavení; provede se pouze při příkazech sestavení.                                                                                           |
+| `enabled`               | Udává, zda má být kompilátor povolen pro extrakci slovníků.                                                                                                                                                                                                                                                       | `boolean` &#124; <br/> `'build-only'`                                                                           | `false`     | `'build-only'`                                                                                                                                           | `'build-only'` přeskočí kompilátor při vývoji pro rychlejší sestavení; provede se pouze při příkazech sestavení.                                                                                           |
 | `dictionaryKeyPrefix`   | Prefix pro extrahované klíče slovníků.                                                                                                                                                                                                                                                                            | `string`                                                                                                        | `''`        | `'my-prefix-'`                                                                                                                                           | Přidává se k vygenerovanému klíči (na základě názvu souboru) pro zamezení konfliktům.                                                                                                                      |
 | `saveComponents`        | Zda mají být komponenty uloženy po jejich transformaci.                                                                                                                                                                                                                                                           | `boolean`                                                                                                       | `false`     |                                                                                                                                                          | • Pokud `true`, přepíše původní soubory jejich transformovanými verzemi.<br/>• Kompilátor lze po jednom spuštění odstranit.                                                                                |
 | `output`                | Definuje cestu pro výstupní soubory. Nahrazuje `outputDir`. Podporuje proměnné šablony: `{{fileName}}`, <br/> `{{key}}`, <br/> `{{locale}}`, <br/> `{{extension}}`, <br/> `{{componentFileName}}`, <br/> `{{componentExtension}}`, <br/> `{{format}}`, <br/> `{{componentFormat}}`, <br/> `{{componentDirPath}}`. | `boolean` &#124; <br/> `FilePathPattern` &#124; <br/> `Partial<Record<Locale, boolean &#124; FilePathPattern>>` | `undefined` | `'./{{fileName}}{{extension}}'` <br/> `'/locales/{{locale}}/{{key}}.json'` <br/> `{ en: ({ key }) => './locales/en/${key}.json', fr: '...', es: false }` | • Cesty `./` se rozliší relativně k adresáři komponenty.<br/>• Cesty `/` relativně ke kořenu.<br/>• `{{locale}}` zahrnuje generování podle lokalit.<br/>• Podporuje objektovou notaci pro každou lokalitu. |
@@ -1137,12 +1180,95 @@ Nastavení ovládající kompilátor Intlayer, který extrahuje slovníky přím
 
 ### Vlastní schémata (Custom Schemas)
 
-| Pole      | Popis                                                                   | Typ                         |
-| --------- | ----------------------------------------------------------------------- | --------------------------- |
-| `schemas` | Umožňuje definovat schémata Zod pro validaci struktury vašich slovníků. | `Record<string, ZodSchema>` |
+| Pole      | Popis                                                                                                                                                                     | Typ                         |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| `schemas` | Pojmenovaná Zod schémata. Připojte jedno ke slovníku jeho polem `schema`, aby se validoval obsah každé locale, nebo ho uveďte v `database.tables`, aby se stalo tabulkou. | `Record<string, ZodSchema>` |
+
+Stejné schéma validuje slovníky a definuje pole tabulky Intlayer Database, takže obsah a záznamy sdílejí jeden zdroj pravdy. Viz [Validace slovníků pomocí schémat](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/dictionary/schema.md) a [Intlayer Database](https://github.com/aymericzip/intlayer/blob/main/docs/docs/cs/intlayer_database.md).
+
+### Konfigurace databáze
+
+`database` mění schémata na tabulky [Intlayer Database](https://github.com/aymericzip/intlayer/blob/main/docs/docs/cs/intlayer_database.md): vícejazyčné záznamy spravované ve Studiu, čtené a zapisované pomocí `@intlayer/db`. Každý klíč `database.tables` je název schématu ze `schemas`. Spusťte `npx intlayer config push`, abyste tabulky vytvořili nebo aktualizovali.
+
+```ts
+schemas: {
+  product: z.object({ name: z.string(), price: z.number() }),
+},
+database: {
+  tables: {
+    product: { indexes: [["price"]], autoFill: true, publicRead: true },
+  },
+},
+```
+
+| Pole            | Popis                                                                                                 | Typ                                   | Výchozí             | Poznámka                                                                         |
+| --------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------- | ------------------- | -------------------------------------------------------------------------------- |
+| `tables`        | Tabulky k vytvoření, klíčované názvem jejich schématu ve `schemas`.                                   | `Record<string, DatabaseTableConfig>` | `undefined`         | Viz volby tabulky níže.                                                          |
+| `auth`          | Vydavatel tokenů koncových uživatelů (`{ jwt: { jwksURL, issuer, audience } }`) pro pravidla `owner`. | `DatabaseAuthConfig`                  | `undefined`         | Více vydavatelů v poli během změny poskytovatele autentizace.                    |
+| `migrationsDir` | Adresář migračních souborů, relativně ke kořeni projektu.                                             | `string`                              | `'./db/migrations'` |                                                                                  |
+| `functions`     | Modul exportující funkce `query` a `mutation`, relativně ke kořeni projektu.                          | `string`                              | `undefined`         | Volají se přes `functions.<name>()` z `@intlayer/db`, na serveru i v prohlížeči. |
+
+Volby tabulky (`database.tables.<name>`):
+
+| Pole         | Popis                                                                                                     | Typ                                                            | Výchozí     |
+| ------------ | --------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | ----------- |
+| `indexes`    | Indexy tabulky.                                                                                           | `(string[] &#124; { fields: string[] })[]`                     | `undefined` |
+| `autoFill`   | Po každém zápisu přeloží vícejazyčná pole pomocí AI.                                                      | `boolean` &#124; <br/> `{ locales?, mode?, overwriteManual? }` | `false`     |
+| `publicRead` | Umožní prohlížeči číst tabulku s veřejným tokenem. Objektový tvar omezuje záznamy a pole.                 | `boolean` &#124; <br/> `{ where?, fields? }`                   | `false`     |
+| `owner`      | Umožní koncovým uživatelům číst a zapisovat jejich vlastní záznamy (`{ field, allow, writableFields? }`). | `DatabaseOwnerConfig`                                          | `undefined` |
+| `relations`  | Pojmenované relace, které může `include` načíst.                                                          | `Record<string, { table?, field }>`                            | `undefined` |
+| `variants`   | Varianty záznamů (A/B testy, kampaně, přepisy pro jednotlivé tenanty).                                    | `boolean` &#124; <br/> `{ names?, objects? }`                  | `false`     |
+| `tags`       | Tagy seskupující tabulku ve Studiu.                                                                       | `string[]`                                                     | `undefined` |
+
+### Konfigurace feature flagů
+
+`flags` deklaruje [feature flagy](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/feature_flags.md) projektu podle klíče. Čtěte je pomocí `useFlag` (`react-intlayer/flags`, …) nebo `getFlag` (`intlayer/flags`) a přepínejte je ze Studia bez rebuildu, když je zapnutý Live Content. Aktuální hodnoty jsou v `.intlayer/flag/flags.json`.
+
+```ts
+flags: {
+  "new-checkout": { type: "boolean", default: false },
+  "pricing-layout": { type: "string", values: ["grid", "list"] },
+},
+```
+
+| Pole          | Popis                                                     | Typ                           | Výchozí                        |
+| ------------- | --------------------------------------------------------- | ----------------------------- | ------------------------------ |
+| `type`        | Typ hodnoty.                                              | `'boolean'` &#124; `'string'` |                                |
+| `values`      | Povolené hodnoty flagu typu string.                       | `string[]`                    | Povinné pro `type: 'string'`   |
+| `default`     | Hodnota, která se poskytne, když ji nic jiného nenastaví. | `boolean` &#124; `string`     | `false`, nebo první z `values` |
+| `description` | Účel flagu, zobrazený ve Studiu.                          | `string`                      | `undefined`                    |
+
+### Konfigurace experimentů
+
+`experiments` rozhoduje pro každého návštěvníka, která hodnota flagu se poskytne a jaký obsah ji následuje: cílení, postupné rollouty a [A/B testy](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/ab_testing.md). Pravidla se zkoušejí popořadě; vyhraje první, které platí.
+
+```ts
+experiments: {
+  "cta-copy": {
+    flag: "cta-copy",
+    dictionaries: ["cta"],
+    rules: [
+      { kind: "target", when: { countries: ["FR"] }, value: "urgent" },
+      { kind: "experiment", arms: [{ value: "default" }, { value: "urgent" }] },
+    ],
+  },
+},
+```
+
+| Pole           | Popis                                                                                                                                                                     | Typ        |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| `flag`         | Klíč flagu (`flags.<key>`), který experiment nastavuje.                                                                                                                   | `string`   |
+| `dictionaries` | Slovníky, jejichž varianta sleduje flag. Flag typu string poskytne variantu pojmenovanou jako jeho hodnota, boolean flag variantu pojmenovanou jako flag, když je `true`. | `string[]` |
+| `database`     | Databázové tabulky, jejichž varianta záznamu sleduje flag.                                                                                                                | `string[]` |
+| `rules`        | Pravidla pro návštěvníka: `target` (publikum), `rollout` (stabilní podíl návštěvníků) nebo `experiment` (varianty porovnávané v analytice).                               | `Rule[]`   |
+| `description`  | Účel experimentu.                                                                                                                                                         | `string`   |
+
+Publikum (`when`) může odpovídat `locales`, `countries`, `urlPatterns` (`/blog/*`) a `devices`. Pravidlo `experiment` přijímá `arms` (`{ value, weight? }`, první je kontrolní) a `allocation` od 0 do 100.
 
 ### Pluginy (Plugins)
 
-| Pole      | Popis                                 | Typ                |
-| --------- | ------------------------------------- | ------------------ |
-| `plugins` | Seznam pluginů Intlayer pro zahrnutí. | `IntlayerPlugin[]` |
+| Pole      | Popis                                                                                           | Typ                |
+| --------- | ----------------------------------------------------------------------------------------------- | ------------------ |
+| `plugins` | Pluginy, které přinášejí slovníky z jiného zdroje nebo je zapisují jinam kolem buildu Intlayer. | `IntlayerPlugin[]` |
+
+Plugin propojuje Intlayer s externím systémem, například s překladatelskou platformou. Ke čtení nebo zápisu souborů zpráv knihovny (JSON, PO, katalogy Lingui…) použijte místo toho [pravidla obsahu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md): projektu stačí `content: { format: "next-intl" }`. Pluginy [`syncJSON`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/plugins/sync-json.md) a [`syncPO`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/plugins/sync-po.md) stále fungují a zachovávají chování z v9.

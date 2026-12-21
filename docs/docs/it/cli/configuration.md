@@ -17,6 +17,9 @@ slugs:
   - configuration
 history:
   - version: 10.0.0
+    date: 2026-12-20
+    changes: "Convertire `codeDir` e `excludedPath` in `code` ed `exclude` delle regole di contenuto in `configuration migrate`"
+  - version: 10.0.0
     date: 2026-12-19
     changes: "Convertire `content`, `compiler`, `dictionary.fill` e i plugin sync in regole di contenuto in `configuration migrate`, e aggiungere `configuration explain`"
   - version: 10.0.0
@@ -104,9 +107,9 @@ Il comando `configuration migrate` sposta le chiavi v9 del tuo file di configura
 Dalla v9, esegui invece `npx intlayer@latest upgrade`: aggiorna i pacchetti, poi esegue questa migrazione.
 
 - La migrazione rinomina `cms` in `studio` e `liveSync` in `liveContent`. Se esistono entrambe le sezioni, le lascia dov'erano perché tu possa unirle.
-- `build.codeDir`, `build.excludedPath` e `build.outputFormat` passano in `system`.
+- `build.outputFormat` passa in `system`. `codeDir` ed `excludedPath`, in `content`, `build` o `system`, diventano `code` ed `exclude` delle regole di contenuto: solo le directory di codice fuori dal progetto diventano regole, le altre vengono scartate perché il progetto viene sempre letto.
 - Le chiavi di `editor` passano in `auth`, `studio` e `liveContent`.
-- `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix` e `dictionary.fill` diventano [regole di contenuto](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/content_rules.md). `content.codeDir` e `excludedPath` passano in `system`, `watch` e `formatCommand` in `build`.
+- `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix` e `dictionary.fill` diventano [regole di contenuto](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/content_rules.md). `watch` e `formatCommand` passano in `build`.
 - I plugin `syncJSON`, `syncPO`, `loadJSON` e `loadPO` diventano regole di contenuto, i loro import vengono rimossi e i pacchetti da disinstallare vengono elencati. `format: 'icu'` diventa `next-intl`, `react-intl` o `lingui` quando è installato solo uno di essi.
 - Ciò che non può essere convertito, come un `contentDir` calcolato a runtime, resta al suo posto e viene segnalato con il motivo.
 

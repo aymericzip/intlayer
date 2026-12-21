@@ -19,6 +19,9 @@ slugs:
   - content-rules
 history:
   - version: 10.0.0
+    date: 2026-12-20
+    changes: "`system.excludedPath` を置き換える `exclude` をルールに追加し、最も限定的なルールが除外対象を決める。`code` でプロジェクト外やパッケージ内のコードを指定でき、`system.codeDir` を置き換え"
+  - version: 10.0.0
     date: 2026-12-19
     changes: "`content.contentDir`、`compiler.output`、`dictionary.fill`、sync プラグインを置き換えるコンテンツルールを追加"
 author: aymericzip
@@ -62,7 +65,38 @@ export default config;
 
 `content` がない場合、Intlayer はプロジェクト内のすべての `.content.*` ファイル（`.ts`、`.tsx`、`.js`、`.json`、`.jsonc`、`.json5`、`.md`、`.mdx`、`.yaml`…）を読み込み、コンパイラーは各コンポーネントの隣に `./{{fileName}}.content.ts` を書き込みます（TypeScript を使わないプロジェクトでは `.content.js`）。
 
-`.content.*` ファイルは、どのルールを追加しても常に読み込まれます。
+`.content.*` ファイルは、どのルールを追加しても常に読み込まれます。`node_modules`、ビルド出力（`dist`、`build`、`.next`…）、テストファイルは、デフォルトで除外されます。
+
+## デザインシステムを追加する
+
+プロジェクト外にあるデザインシステムのコンポーネントを使うには、そのコードを指定するルールを追加します。プロジェクトの残りの部分はデフォルトの動作のままです。
+
+```ts fileName="intlayer.config.ts"
+content: [{ code: "../../packages/design-system/src/**" }],
+```
+
+デザインシステムのコンポーネントの隣にある `.content` ファイルも読み込まれ、コンパイラーはそのコンテンツをその隣に抽出します。インストール済みのパッケージも同じように動作します：`{ code: "@my-org/design-system/dist/**" }`。`dist` や `node_modules` にコンパイルされた `.content` ファイルは読み込まれないため、辞書が二重に宣言されることはありません。
+
+## ファイルを除外する
+
+`exclude` は、ルールのコードとコンテンツから除外するパスを指定します。指定しない場合は、デフォルトのリストが適用されます。
+
+```ts fileName="intlayer.config.ts"
+content: [
+  // プロジェクトの残りの部分
+  { exclude: ["**/node_modules/**", "**/*.stories.*"] },
+  // デザインシステムはデフォルトのリストを使う
+  { code: "../../packages/design-system/src/**" },
+],
+```
+
+- `exclude` を設定すると、そのルールのデフォルトのリストを置き換えます。
+- `code` のないルールは、プロジェクトの残りの部分で除外するものを設定します。
+- `.gitignore` と同様に、名前（`generated`）はどの階層にも適用され、パス（`src/legacy/**`）はプロジェクトのルートから適用されます。
+- `code` や `content` の glob の起点となるフォルダーは、除外されたフォルダー内にあっても読み込まれます（`node_modules/@my-org/ui`）。除外はその下に適用されます。
+- 複数のルールがファイルに一致する場合は、最も限定的なルールが適用され、その `exclude` が決定します。より広いルールやプロジェクトの残りの部分が、除外されたファイルを元に戻すことはありません。
+- フォルダーを別扱いにするには、専用のルールを与えます。{ code: "src/**", exclude: ["src/admin"] } に { code: "src/admin/public/**" } を追加すると、そのフォルダーが戻ります。
+- `code` は `!` パターンを受け付けません：それらのパスは `exclude` に指定してください。
 
 ## 受け付ける形
 
@@ -77,18 +111,19 @@ export default config;
 
 ## ルールのフィールド
 
-| フィールド  | 説明                                                                                                                      | デフォルト                    |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
-| `code`      | 抽出したコンテンツがこのルールに従うコンポーネントの glob（または glob のリスト）。                                       | なし：ルールは読み込みのみ    |
-| `content`   | コンテンツのパスまたは glob。                                                                                             | `format` の規約               |
-| `fill`      | AI 翻訳の書き込み先。`false` で、ルールまたは 1 つのロケールの fill を無効にします。                                      | `content`、または同じファイル |
-| `key`       | 辞書キー。たとえば `` ({ key }) => `shop-${key}` `` や `'common'`。                                                       | コンポーネント名に基づく      |
-| `format`    | ファイルを書き込む対象のライブラリ：`next-intl`、`react-intl`、`i18next`、`vue-i18n`、`lingui`、`icu`、`po`、`intlayer`。 | `intlayer`                    |
-| `locale`    | パスに `{{locale}}` がないファイルのロケール。                                                                            | `defaultLocale`               |
-| `readOnly`  | これらのファイルを決して書き換えない。その場合、翻訳には `fill` のパスが必要です。                                        | `false`                       |
-| `priority`  | 複数のソースが同じキーを宣言したときのマージ順序。                                                                        | `0`                           |
-| `name`      | ログと Studio でのソース名。                                                                                              | パスから導出                  |
-| `splitKeys` | ファイルの各トップレベルキーを個別の辞書にするかどうか。`'key-prefix'` は Lingui の id を最初のセグメントで分割します。   | `format` の規約               |
+| フィールド  | 説明                                                                                                                              | デフォルト                     |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| `code`      | 抽出したコンテンツがこのルールに従うコンポーネントの glob（または glob のリスト）。プロジェクト外やパッケージ内でも指定できます。 | なし：ルールは読み込みのみ     |
+| `content`   | コンテンツのパスまたは glob。                                                                                                     | `format` の規約                |
+| `fill`      | AI 翻訳の書き込み先。`false` で、ルールまたは 1 つのロケールの fill を無効にします。                                              | `content`、または同じファイル  |
+| `key`       | 辞書キー。たとえば `` ({ key }) => `shop-${key}` `` や `'common'`。                                                               | コンポーネント名に基づく       |
+| `format`    | ファイルを書き込む対象のライブラリ：`next-intl`、`react-intl`、`i18next`、`vue-i18n`、`lingui`、`icu`、`po`、`intlayer`。         | `intlayer`                     |
+| `locale`    | パスに `{{locale}}` がないファイルのロケール。                                                                                    | `defaultLocale`                |
+| `readOnly`  | これらのファイルを決して書き換えない。その場合、翻訳には `fill` のパスが必要です。                                                | `false`                        |
+| `priority`  | 複数のソースが同じキーを宣言したときのマージ順序。                                                                                | `0`                            |
+| `name`      | ログと Studio でのソース名。                                                                                                      | パスから導出                   |
+| `splitKeys` | ファイルの各トップレベルキーを個別の辞書にするかどうか。`'key-prefix'` は Lingui の id を最初のセグメントで分割します。           | `format` の規約                |
+| `exclude`   | ルールのコードとコンテンツから除外するパス。設定するとデフォルトのリストを置き換えます。                                          | `node_modules`、ビルド、テスト |
 
 ## パスと変数
 
@@ -295,20 +330,21 @@ npx intlayer@latest upgrade
 
 パッケージがすでに v10 の場合、`npx intlayer config migrate` は設定だけを移行します。`content` のない設定にルールは不要です：デフォルトですべての `.content.*` ファイルが読み込まれます。
 
-| v9                                | v10                                            |
-| --------------------------------- | ---------------------------------------------- |
-| `content.contentDir`              | `code` なし、glob ありのルール                 |
-| `content.fileExtensions`          | 削除：すべての拡張子が読み込まれる             |
-| `content.codeDir`, `excludedPath` | `system.codeDir`, `system.excludedPath`        |
-| `content.watch`, `formatCommand`  | `build.watch`, `build.formatCommand`           |
-| `compiler.output`                 | `{ code: '**/*', content }`                    |
-| `compiler.dictionaryKeyPrefix`    | `` key: ({ key }) => `prefix-${key}` ``        |
-| `compiler.noMetadata`             | 削除：メッセージファイルはメタデータを持たない |
-| `dictionary.fill`                 | ルールの `fill`                                |
-| `syncJSON({ source, format })`    | `{ content, format }`                          |
-| `syncPO({ source })`              | `.po` パスを指定した `{ content }`             |
-| `loadJSON`, `loadPO`              | `{ content, readOnly: true }`                  |
-| プラグインの `location`           | `name`                                         |
+| v9                               | v10                                                     |
+| -------------------------------- | ------------------------------------------------------- |
+| `content.contentDir`             | `code` なし、glob ありのルール                          |
+| `content.fileExtensions`         | 削除：すべての拡張子が読み込まれる                      |
+| `content.codeDir`                | `code` を指定したルール。例：`{ code: '../ui/src/**' }` |
+| `content.excludedPath`           | ルールの `exclude`                                      |
+| `content.watch`, `formatCommand` | `build.watch`, `build.formatCommand`                    |
+| `compiler.output`                | `{ code: '**/*', content }`                             |
+| `compiler.dictionaryKeyPrefix`   | `` key: ({ key }) => `prefix-${key}` ``                 |
+| `compiler.noMetadata`            | 削除：メッセージファイルはメタデータを持たない          |
+| `dictionary.fill`                | ルールの `fill`                                         |
+| `syncJSON({ source, format })`   | `{ content, format }`                                   |
+| `syncPO({ source })`             | `.po` パスを指定した `{ content }`                      |
+| `loadJSON`, `loadPO`             | `{ content, readOnly: true }`                           |
+| プラグインの `location`          | `name`                                                  |
 
 sync プラグインは v10 でも警告付きで動作し、v11 で削除されます。[v10 のリリースノート](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/releases/v10.md)を参照してください。
 

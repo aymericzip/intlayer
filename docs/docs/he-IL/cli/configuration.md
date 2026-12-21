@@ -18,6 +18,9 @@ slugs:
   - configuration
 history:
   - version: 10.0.0
+    date: 2026-12-20
+    changes: "המרת `codeDir` ו-`excludedPath` ל-`code` ול-`exclude` של כללי התוכן ב-`configuration migrate`"
+  - version: 10.0.0
     date: 2026-12-19
     changes: "המרת `content`, `compiler`, `dictionary.fill` ותוספי sync לכללי תוכן ב-`configuration migrate`, והוספת `configuration explain`"
   - version: 10.0.0
@@ -105,9 +108,9 @@ bun x intlayer configuration push
 בשדרוג מ-v9, הריצו במקום זאת `npx intlayer@latest upgrade`: הפקודה משדרגת את החבילות ואז מריצה את המיגרציה הזו.
 
 - המיגרציה משנה את השם של `cms` ל-`studio` ושל `liveSync` ל-`liveContent`. אם שני המקטעים קיימים, היא משאירה אותם כפי שהם כדי שתמזגו אותם ידנית.
-- `build.codeDir`, `build.excludedPath` ו-`build.outputFormat` עוברים ל-`system`.
+- `build.outputFormat` עובר ל-`system`. ‏`codeDir` ו-`excludedPath`, ב-`content`, ב-`build` או ב-`system`, הופכים ל-`code` ול-`exclude` של כללי התוכן: רק תיקיות הקוד שמחוץ לפרויקט הופכות לכללים, והאחרות נמחקות כי הפרויקט תמיד נקרא.
 - מפתחות `editor` עוברים ל-`auth`, `studio` ו-`liveContent`.
-- `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix` ו-`dictionary.fill` הופכים ל[כללי תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md). `content.codeDir` ו-`excludedPath` עוברים ל-`system`, ו-`watch` ו-`formatCommand` עוברים ל-`build`.
+- `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix` ו-`dictionary.fill` הופכים ל[כללי תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md). ‏`watch` ו-`formatCommand` עוברים ל-`build`.
 - התוספים `syncJSON`, `syncPO`, `loadJSON` ו-`loadPO` הופכים לכללי תוכן, ה-imports שלהם נמחקים, והחבילות שיש להסיר מוצגות ברשימה. `format: 'icu'` הופך ל-`next-intl`, `react-intl` או `lingui` כשרק אחת מהן מותקנת.
 - מה שלא ניתן להמיר, כמו `contentDir` שמחושב בזמן ריצה, נשאר במקומו ומדווח יחד עם הסיבה.
 

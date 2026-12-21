@@ -17,6 +17,9 @@ slugs:
   - configuration
 history:
   - version: 10.0.0
+    date: 2026-12-20
+    changes: "Konwersja `codeDir` i `excludedPath` na pola `code` i `exclude` reguł treści w `configuration migrate`"
+  - version: 10.0.0
     date: 2026-12-19
     changes: "Konwersja `content`, `compiler`, `dictionary.fill` i pluginów sync na reguły treści w `configuration migrate` oraz dodanie `configuration explain`"
   - version: 10.0.0
@@ -104,9 +107,9 @@ Polecenie `configuration migrate` przenosi klucze v9 z pliku konfiguracyjnego na
 Przy aktualizacji z v9 uruchom zamiast tego `npx intlayer@latest upgrade`: aktualizuje pakiety, a następnie wykonuje tę migrację.
 
 - Migracja zmienia nazwę `cms` na `studio` i `liveSync` na `liveContent`. Jeśli istnieją obie sekcje, zostawia je bez zmian, aby można je było połączyć ręcznie.
-- `build.codeDir`, `build.excludedPath` i `build.outputFormat` trafiają do `system`.
+- `build.outputFormat` trafia do `system`. `codeDir` i `excludedPath`, w `content`, `build` lub `system`, stają się polami `code` i `exclude` reguł treści: tylko katalogi kodu spoza projektu stają się regułami, pozostałe są pomijane, ponieważ projekt jest zawsze odczytywany.
 - Klucze `editor` trafiają do `auth`, `studio` i `liveContent`.
-- `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix` i `dictionary.fill` stają się [regułami treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/content_rules.md). `content.codeDir` i `excludedPath` trafiają do `system`, a `watch` i `formatCommand` do `build`.
+- `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix` i `dictionary.fill` stają się [regułami treści](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pl/content_rules.md). `watch` i `formatCommand` trafiają do `build`.
 - Pluginy `syncJSON`, `syncPO`, `loadJSON` i `loadPO` stają się regułami treści, ich importy są usuwane, a pakiety do odinstalowania są wypisywane. `format: 'icu'` staje się `next-intl`, `react-intl` lub `lingui`, gdy zainstalowany jest tylko jeden z nich.
 - To, czego nie da się przekonwertować, na przykład `contentDir` obliczany w czasie działania, pozostaje na miejscu i jest zgłaszane wraz z przyczyną.
 

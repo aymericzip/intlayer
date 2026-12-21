@@ -17,6 +17,9 @@ slugs:
   - configuration
 history:
   - version: 10.0.0
+    date: 2026-12-20
+    changes: "Converter `codeDir` e `excludedPath` em `code` e `exclude` das regras de conteúdo em `configuration migrate`"
+  - version: 10.0.0
     date: 2026-12-19
     changes: "Converter `content`, `compiler`, `dictionary.fill` e os plugins sync em regras de conteúdo no `configuration migrate`, e adicionar `configuration explain`"
   - version: 10.0.0
@@ -104,9 +107,9 @@ O comando `configuration migrate` move as chaves v9 do seu arquivo de configura�
 A partir da v9, execute `npx intlayer@latest upgrade`: ele atualiza os pacotes e depois executa esta migração.
 
 - A migração renomeia `cms` para `studio` e `liveSync` para `liveContent`. Se as duas seções existirem, ela as deixa no lugar para você mesclá-las.
-- `build.codeDir`, `build.excludedPath` e `build.outputFormat` passam para `system`.
+- `build.outputFormat` passa para `system`. `codeDir` e `excludedPath`, em `content`, `build` ou `system`, viram `code` e `exclude` das regras de conteúdo: apenas os diretórios de código fora do projeto viram regras, os outros são descartados porque o projeto é sempre lido.
 - As chaves de `editor` passam para `auth`, `studio` e `liveContent`.
-- `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix` e `dictionary.fill` viram [regras de conteúdo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/content_rules.md). `content.codeDir` e `excludedPath` passam para `system`, e `watch` e `formatCommand` para `build`.
+- `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix` e `dictionary.fill` viram [regras de conteúdo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/pt/content_rules.md). `watch` e `formatCommand` passam para `build`.
 - Os plugins `syncJSON`, `syncPO`, `loadJSON` e `loadPO` viram regras de conteúdo, seus imports são removidos e os pacotes a desinstalar são listados. `format: 'icu'` vira `next-intl`, `react-intl` ou `lingui` quando apenas um deles está instalado.
 - O que não pode ser convertido, como um `contentDir` calculado em runtime, fica no lugar e é informado com o motivo.
 

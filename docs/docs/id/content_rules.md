@@ -19,6 +19,9 @@ slugs:
   - content-rules
 history:
   - version: 10.0.0
+    date: 2026-12-20
+    changes: "Menambahkan `exclude` pada aturan, menggantikan `system.excludedPath`; aturan yang paling spesifik menentukan apa yang dikecualikan. `code` menyebut kode di luar proyek atau di dalam package, menggantikan `system.codeDir`"
+  - version: 10.0.0
     date: 2026-12-19
     changes: "Menambahkan aturan konten yang menggantikan `content.contentDir`, `compiler.output`, `dictionary.fill`, dan plugin sync"
 author: aymericzip
@@ -62,7 +65,38 @@ export default config;
 
 Tanpa `content`, Intlayer membaca semua file `.content.*` proyek (`.ts`, `.tsx`, `.js`, `.json`, `.jsonc`, `.json5`, `.md`, `.mdx`, `.yaml`…) dan compiler menulis `./{{fileName}}.content.ts` di sebelah setiap komponen (`.content.js` di proyek tanpa TypeScript).
 
-File `.content.*` selalu dibaca, apa pun aturan yang Anda tambahkan.
+File `.content.*` selalu dibaca, apa pun aturan yang Anda tambahkan. `node_modules`, output build (`dist`, `build`, `.next`…), dan file test dikecualikan secara default.
+
+## Menambahkan design system
+
+Untuk memakai komponen design system yang berada di luar proyek, tambahkan aturan yang menyebut kodenya. Perilaku default tetap berlaku untuk bagian proyek lainnya.
+
+```ts fileName="intlayer.config.ts"
+content: [{ code: "../../packages/design-system/src/**" }],
+```
+
+File `.content` di sebelah komponen design system juga dibaca, dan compiler mengekstrak kontennya di sebelahnya. Package yang terpasang bekerja dengan cara yang sama: `{ code: "@my-org/design-system/dist/**" }`. File `.content` yang dikompilasi ke dalam `dist` atau `node_modules` tidak dibaca, sehingga tidak ada kamus yang dideklarasikan dua kali.
+
+## Mengecualikan file
+
+`exclude` mendaftar path yang dikecualikan oleh sebuah aturan, untuk kodenya dan kontennya. Tanpanya, daftar default berlaku.
+
+```ts fileName="intlayer.config.ts"
+content: [
+  // Bagian proyek lainnya
+  { exclude: ["**/node_modules/**", "**/*.stories.*"] },
+  // Design system tetap memakai daftar default
+  { code: "../../packages/design-system/src/**" },
+],
+```
+
+- Mengatur `exclude` menggantikan daftar default untuk aturan tersebut.
+- Aturan tanpa `code` menentukan apa yang dikecualikan oleh bagian proyek lainnya.
+- Seperti `.gitignore`, sebuah nama (`generated`) berlaku di kedalaman mana pun, dan sebuah path (`src/legacy/**`) dimulai dari root proyek.
+- Folder tempat glob `code` atau `content` dimulai tetap dibaca meskipun berada di dalam folder yang dikecualikan (`node_modules/@my-org/ui`). Pengecualian berlaku di bawahnya.
+- Jika beberapa aturan cocok dengan sebuah file, aturan yang paling spesifik berlaku dan `exclude`-nya yang menentukan. Aturan yang lebih luas, atau bagian proyek lainnya, tidak pernah mengembalikan file yang dikecualikannya.
+- Untuk memperlakukan sebuah folder secara terpisah, berikan aturannya sendiri: dengan { code: "src/**", exclude: ["src/admin"] }, menambahkan { code: "src/admin/public/**" } mengembalikan folder tersebut.
+- `code` tidak menerima pola `!`: tuliskan path tersebut di `exclude`.
 
 ## Bentuk yang diterima
 
@@ -77,18 +111,19 @@ File `.content.*` selalu dibaca, apa pun aturan yang Anda tambahkan.
 
 ## Field aturan
 
-| Field       | Deskripsi                                                                                                                        | Default                        |
-| ----------- | -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
-| `code`      | Glob (atau daftar glob) komponen yang konten hasil ekstraksinya mengikuti aturan ini.                                            | tidak ada: aturan hanya dibaca |
-| `content`   | Path atau glob konten.                                                                                                           | konvensi `format`              |
-| `fill`      | Ke mana terjemahan AI pergi. `false` menonaktifkan fill untuk aturan atau untuk satu locale.                                     | `content`, atau file yang sama |
-| `key`       | Kunci kamus, misalnya `` ({ key }) => `shop-${key}` `` atau `'common'`.                                                          | berdasarkan nama komponen      |
-| `format`    | Library yang menjadi tujuan penulisan file: `next-intl`, `react-intl`, `i18next`, `vue-i18n`, `lingui`, `icu`, `po`, `intlayer`. | `intlayer`                     |
-| `locale`    | Locale dari file yang path-nya tidak memiliki `{{locale}}`.                                                                      | `defaultLocale`                |
-| `readOnly`  | Jangan pernah menulis ulang file ini. Terjemahan kemudian memerlukan path `fill`.                                                | `false`                        |
-| `priority`  | Urutan penggabungan saat beberapa sumber mendeklarasikan kunci yang sama.                                                        | `0`                            |
-| `name`      | Nama sumber di log dan di Studio.                                                                                                | diturunkan dari path           |
-| `splitKeys` | Apakah setiap kunci tingkat atas file adalah kamus tersendiri. `'key-prefix'` memecah id Lingui berdasarkan segmen pertama.      | konvensi `format`              |
+| Field       | Deskripsi                                                                                                                               | Default                        |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| `code`      | Glob (atau daftar glob) komponen yang konten hasil ekstraksinya mengikuti aturan ini. Bisa berada di luar proyek atau di dalam package. | tidak ada: aturan hanya dibaca |
+| `content`   | Path atau glob konten.                                                                                                                  | konvensi `format`              |
+| `fill`      | Ke mana terjemahan AI pergi. `false` menonaktifkan fill untuk aturan atau untuk satu locale.                                            | `content`, atau file yang sama |
+| `key`       | Kunci kamus, misalnya `` ({ key }) => `shop-${key}` `` atau `'common'`.                                                                 | berdasarkan nama komponen      |
+| `format`    | Library yang menjadi tujuan penulisan file: `next-intl`, `react-intl`, `i18next`, `vue-i18n`, `lingui`, `icu`, `po`, `intlayer`.        | `intlayer`                     |
+| `locale`    | Locale dari file yang path-nya tidak memiliki `{{locale}}`.                                                                             | `defaultLocale`                |
+| `readOnly`  | Jangan pernah menulis ulang file ini. Terjemahan kemudian memerlukan path `fill`.                                                       | `false`                        |
+| `priority`  | Urutan penggabungan saat beberapa sumber mendeklarasikan kunci yang sama.                                                               | `0`                            |
+| `name`      | Nama sumber di log dan di Studio.                                                                                                       | diturunkan dari path           |
+| `splitKeys` | Apakah setiap kunci tingkat atas file adalah kamus tersendiri. `'key-prefix'` memecah id Lingui berdasarkan segmen pertama.             | konvensi `format`              |
+| `exclude`   | Path yang dikecualikan dari kode dan konten aturan. Mengaturnya menggantikan daftar default.                                            | `node_modules`, build, test    |
 
 ## Path dan variabel
 
@@ -295,20 +330,21 @@ npx intlayer@latest upgrade
 
 Jika paket Anda sudah di v10, `npx intlayer config migrate` hanya memigrasikan konfigurasi. Konfigurasi tanpa `content` tidak memerlukan aturan: semua file `.content.*` dibaca secara default.
 
-| v9                                | v10                                        |
-| --------------------------------- | ------------------------------------------ |
-| `content.contentDir`              | aturan tanpa `code`, dengan glob           |
-| `content.fileExtensions`          | dihapus: semua ekstensi dibaca             |
-| `content.codeDir`, `excludedPath` | `system.codeDir`, `system.excludedPath`    |
-| `content.watch`, `formatCommand`  | `build.watch`, `build.formatCommand`       |
-| `compiler.output`                 | `{ code: '**/*', content }`                |
-| `compiler.dictionaryKeyPrefix`    | `` key: ({ key }) => `prefix-${key}` ``    |
-| `compiler.noMetadata`             | dihapus: file pesan tidak membawa metadata |
-| `dictionary.fill`                 | `fill` aturan                              |
-| `syncJSON({ source, format })`    | `{ content, format }`                      |
-| `syncPO({ source })`              | `{ content }` dengan path `.po`            |
-| `loadJSON`, `loadPO`              | `{ content, readOnly: true }`              |
-| `location` plugin                 | `name`                                     |
+| v9                               | v10                                                       |
+| -------------------------------- | --------------------------------------------------------- |
+| `content.contentDir`             | aturan tanpa `code`, dengan glob                          |
+| `content.fileExtensions`         | dihapus: semua ekstensi dibaca                            |
+| `content.codeDir`                | aturan dengan `code`, misalnya `{ code: '../ui/src/**' }` |
+| `content.excludedPath`           | `exclude` pada aturan                                     |
+| `content.watch`, `formatCommand` | `build.watch`, `build.formatCommand`                      |
+| `compiler.output`                | `{ code: '**/*', content }`                               |
+| `compiler.dictionaryKeyPrefix`   | `` key: ({ key }) => `prefix-${key}` ``                   |
+| `compiler.noMetadata`            | dihapus: file pesan tidak membawa metadata                |
+| `dictionary.fill`                | `fill` aturan                                             |
+| `syncJSON({ source, format })`   | `{ content, format }`                                     |
+| `syncPO({ source })`             | `{ content }` dengan path `.po`                           |
+| `loadJSON`, `loadPO`             | `{ content, readOnly: true }`                             |
+| `location` plugin                | `name`                                                    |
 
 Plugin sync masih berfungsi di v10, dengan peringatan, dan akan dihapus di v11. Lihat [catatan rilis v10](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/releases/v10.md).
 

@@ -17,6 +17,9 @@ slugs:
   - configuration
 history:
   - version: 10.0.0
+    date: 2026-12-20
+    changes: "Перетворення `codeDir` і `excludedPath` на `code` та `exclude` правил контенту в `configuration migrate`"
+  - version: 10.0.0
     date: 2026-12-19
     changes: "Перетворення `content`, `compiler`, `dictionary.fill` і sync-плагінів на правила контенту в `configuration migrate`, додано `configuration explain`"
   - version: 10.0.0
@@ -104,9 +107,9 @@ bun x intlayer configuration push
 Під час переходу з v9 запустіть натомість `npx intlayer@latest upgrade`: команда оновить пакети, а потім виконає цю міграцію.
 
 - Міграція перейменовує `cms` на `studio`, а `liveSync` на `liveContent`. Якщо існують обидві секції, вона залишає їх на місці, щоб ви об'єднали їх вручну.
-- `build.codeDir`, `build.excludedPath` і `build.outputFormat` переходять до `system`.
+- `build.outputFormat` переходить до `system`. `codeDir` і `excludedPath` у `content`, `build` або `system` стають полями `code` та `exclude` правил контенту: правилами стають лише каталоги коду поза проєктом, решта відкидаються, оскільки проєкт читається завжди.
 - Ключі `editor` переходять до `auth`, `studio` і `liveContent`.
-- `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix` і `dictionary.fill` стають [правилами контенту](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/content_rules.md). `content.codeDir` і `excludedPath` переходять до `system`, а `watch` і `formatCommand` до `build`.
+- `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix` і `dictionary.fill` стають [правилами контенту](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/content_rules.md). `watch` і `formatCommand` переходять до `build`.
 - Плагіни `syncJSON`, `syncPO`, `loadJSON` і `loadPO` стають правилами контенту, їхні import видаляються, а пакети для видалення виводяться списком. `format: 'icu'` перетворюється на `next-intl`, `react-intl` або `lingui`, якщо встановлено лише один із них.
 - Те, що не можна перетворити, наприклад `contentDir`, який обчислюється під час виконання, залишається на місці, а у звіті вказується причина.
 

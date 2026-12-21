@@ -17,6 +17,9 @@ slugs:
   - configuration
 history:
   - version: 10.0.0
+    date: 2026-12-20
+    changes: "Convertir `codeDir` et `excludedPath` en `code` et `exclude` des règles de contenu dans `configuration migrate`"
+  - version: 10.0.0
     date: 2026-12-19
     changes: "Convertir `content`, `compiler`, `dictionary.fill` et les plugins sync en règles de contenu dans `configuration migrate`, et ajouter `configuration explain`"
   - version: 10.0.0
@@ -104,9 +107,9 @@ La commande `configuration migrate` déplace les clés v9 de votre fichier de co
 Depuis la v9, lancez plutôt `npx intlayer@latest upgrade` : la commande met à jour les packages, puis lance cette migration.
 
 - La migration renomme `cms` en `studio` et `liveSync` en `liveContent`. Si les deux sections existent, elle vous laisse les fusionner manuellement.
-- `build.codeDir`, `build.excludedPath` et `build.outputFormat` passent dans `system`.
+- `build.outputFormat` passe dans `system`. `codeDir` et `excludedPath`, dans `content`, `build` ou `system`, deviennent les `code` et `exclude` des règles de contenu : seuls les répertoires de code hors du projet deviennent des règles, les autres sont abandonnés puisque le projet est toujours lu.
 - Les clés de `editor` passent dans `auth`, `studio` et `liveContent`.
-- `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix` et `dictionary.fill` deviennent des [règles de contenu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/content_rules.md). `content.codeDir` et `excludedPath` passent dans `system`, `watch` et `formatCommand` dans `build`.
+- `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix` et `dictionary.fill` deviennent des [règles de contenu](https://github.com/aymericzip/intlayer/blob/main/docs/docs/fr/content_rules.md). `watch` et `formatCommand` passent dans `build`.
 - Les plugins `syncJSON`, `syncPO`, `loadJSON` et `loadPO` deviennent des règles de contenu, leurs imports sont supprimés et les packages à désinstaller sont listés. `format: 'icu'` devient `next-intl`, `react-intl` ou `lingui` quand un seul d'entre eux est installé.
 - Ce qui ne peut pas être converti, comme un `contentDir` calculé au runtime, est laissé en place et signalé avec la raison.
 
