@@ -21,8 +21,8 @@ import { writeJsonIfChanged } from './writeJsonIfChanged';
 const ARTIFACT_REMOVAL_DELAY_MS = 3000;
 
 /**
- * Source ids of a merged dictionary. A dictionary built from a single source
- * is written as-is, so it carries `localId` rather than `localIds`.
+ * Source ids of a merged dictionary. Outputs written before `toBuiltDictionary`
+ * carry `localId` rather than `localIds` when built from a single source.
  */
 const getMergedLocalIds = (dictionary: Dictionary): LocalDictionaryId[] =>
   dictionary.localIds ?? (dictionary.localId ? [dictionary.localId] : []);

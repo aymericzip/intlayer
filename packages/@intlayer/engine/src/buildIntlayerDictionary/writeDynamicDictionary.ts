@@ -13,6 +13,7 @@ import {
   QUALIFIER_DYNAMIC_METADATA_KEY,
   QUALIFIER_DYNAMIC_TYPES_KEY,
   reconstructQualifiedEntry,
+  toBuiltDictionaryChunk,
 } from '@intlayer/core/dictionaryManipulator';
 import { getPerLocaleDictionary } from '@intlayer/core/plugins';
 import type { Locale } from '@intlayer/types/allLocales';
@@ -322,10 +323,12 @@ export const writeDynamicDictionary = async (
       await mkdir(keyDir, { recursive: true });
 
       await parallelize(locales, async (locale) => {
-        const localizedDictionary = getPerLocaleDictionary(
-          dictionaryEntry.dictionary,
-          locale,
-          defaultLocale
+        const localizedDictionary = toBuiltDictionaryChunk(
+          getPerLocaleDictionary(
+            dictionaryEntry.dictionary,
+            locale,
+            defaultLocale
+          )
         );
 
         // Directory structure: json/key/locale.json
@@ -494,10 +497,8 @@ export const writeDynamicQualifiedDictionaries = async (
         await mkdir(entryDir, { recursive: true });
 
         await parallelize(locales, async (locale) => {
-          const localizedDictionary = getPerLocaleDictionary(
-            entry,
-            locale,
-            defaultLocale
+          const localizedDictionary = toBuiltDictionaryChunk(
+            getPerLocaleDictionary(entry, locale, defaultLocale)
           );
 
           // Directory structure: json/key/<…segments>/locale.json

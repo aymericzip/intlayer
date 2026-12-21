@@ -5,6 +5,7 @@ import {
   isQualifiedDictionaryGroup,
   mergeQualifiedDictionaries,
   normalizeDictionaries,
+  toBuiltDictionary,
 } from '@intlayer/core/dictionaryManipulator';
 import type { LiveState } from '@intlayer/core/live';
 import {
@@ -116,12 +117,11 @@ export const createLiveServerState = (
 
     if (dictionaries.length === 0) return undefined;
 
-    return withDictionaryRevision(
-      mergeQualifiedDictionaries(
-        normalizeDictionaries(dictionaries, configuration)
-      ),
-      true
+    const mergedDictionary = mergeQualifiedDictionaries(
+      normalizeDictionaries(dictionaries, configuration)
     );
+
+    return withDictionaryRevision(toBuiltDictionary(mergedDictionary), true);
   };
 
   const remergeKeys = (keys: Iterable<string>) => {
