@@ -68,8 +68,7 @@ const PURGE_CACHE_TIMEOUT_MS = 30 * 1000;
 const getCacheFilePath = (
   intlayerConfig: IntlayerConfig,
   fileName: string
-): string =>
-  join(intlayerConfig.system.baseDir, '.intlayer', 'cache', fileName);
+): string => join(intlayerConfig.system.cacheDir, fileName);
 
 /**
  * Resolves the verbosity the `@intlayer/swc` plugin should report at.

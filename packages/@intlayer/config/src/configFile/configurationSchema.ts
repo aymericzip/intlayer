@@ -373,24 +373,13 @@ export const aiSchema = z.object({
 });
 
 /**
- * Loose so that `codeDir` and `excludedPath` reach the check below, which
- * tells what replaces them.
+ * Loose so that the v9 options reach the check below, which tells what
+ * replaces them.
  */
 export const systemSchema = z
   .looseObject({
     baseDir: z.optional(z.string()),
-    moduleAugmentationDir: z.optional(z.string()),
-    unmergedDictionariesDir: z.optional(z.string()),
-    remoteDictionariesDir: z.optional(z.string()),
-    dictionariesDir: z.optional(z.string()),
-    dynamicDictionariesDir: z.optional(z.string()),
-    fetchDictionariesDir: z.optional(z.string()),
-    typesDir: z.optional(z.string()),
-    mainDir: z.optional(z.string()),
-    configDir: z.optional(z.string()),
-    cacheDir: z.optional(z.string()),
-    tempDir: z.optional(z.string()),
-    flagsDir: z.optional(z.string()),
+    dir: z.optional(z.string()),
     outputFormat: z.optional(z.array(z.enum(['cjs', 'esm']))),
   })
   .check(

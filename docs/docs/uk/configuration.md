@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-21
 priority: 8
 title: "Конфігурація Intlayer (intlayer.config.ts)"
 description: Дізнайтеся, як налаштувати Intlayer для вашого додатка. Зрозумійте різні налаштування та параметри, доступні для адаптації Intlayer під ваші потреби.
@@ -15,6 +15,9 @@ slugs:
   - concept
   - configuration
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Замінити папки `system` (`dictionariesDir`, `mainDir`, `cacheDir`…) на `system.dir`: кожна згенерована папка виводиться з нього. Запустіть `npx intlayer config migrate`, щоб оновити файл конфігурації"
   - version: 10.0.0
     date: 2026-12-20
     changes: "Замінити `system.codeDir` і `system.excludedPath` полями `code` та `exclude` правил контенту"
@@ -601,39 +604,10 @@ const config: IntlayerConfig = {
     outputFormat: ["esm", "cjs"],
 
     /**
-     * Директорія, де зберігаються локалізовані словники.
+     * Каталог усіх файлів, які генерує Intlayer, відносно `baseDir`.
+     * За замовчуванням: ".intlayer"
      */
-    dictionariesDir: ".intlayer/dictionary",
-
-    /**
-     * Директорія для module augmentation.
-     */
-    moduleAugmentationDir: ".intlayer/types",
-
-    /**
-     * Директорія для незлитих словників.
-     */
-    unmergedDictionariesDir: ".intlayer/unmerged_dictionary",
-
-    /**
-     * Директорія для типів словників.
-     */
-    typesDir: ".intlayer/types",
-
-    /**
-     * Де знаходяться основні файли додатка.
-     */
-    mainDir: ".intlayer/main",
-
-    /**
-     * Директорія для скомпільованих файлів конфігурації.
-     */
-    configDir: ".intlayer/config",
-
-    /**
-     * Директорія для кеш-файлів.
-     */
-    cacheDir: ".intlayer/cache",
+    dir: ".intlayer",
   },
 
   /**
@@ -1001,22 +975,11 @@ content: [
 
 Шляхи, які Intlayer читає та записує. Вони внутрішні й змінюються рідко. Щоб читати код поза проєктом або виключити теки, використовуйте `code` та `exclude` [правил контенту](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/content_rules.md).
 
-| Field                     | Description                                                                            | Type                     | Default                           | Example              | Note                                                                        |
-| ------------------------- | -------------------------------------------------------------------------------------- | ------------------------ | --------------------------------- | -------------------- | --------------------------------------------------------------------------- |
-| `baseDir`                 | Базова директорія проекту.                                                             | `string`                 | `process.cwd()`                   | `'/path/to/project'` | Використовується для розпізнавання всіх каталогів Intlayer.                 |
-| `dictionariesDir`         | Шлях директорії для зберігання словників локалізації.                                  | `string`                 | `'.intlayer/dictionary'`          |                      |                                                                             |
-| `moduleAugmentationDir`   | Директорія для розширення модулю, що дозволяє краще пропозиції IDE та перевірку типів. | `string`                 | `'.intlayer/types'`               | `'intlayer-types'`   | Переконайтеся, що це включено в `tsconfig.json`.                            |
-| `unmergedDictionariesDir` | Директорія для зберігання об'єднаних словників.                                        | `string`                 | `'.intlayer/unmerged_dictionary'` |                      |                                                                             |
-| `typesDir`                | Директорія для зберігання типів словників.                                             | `string`                 | `'.intlayer/types'`               |                      |                                                                             |
-| `mainDir`                 | Директорія, де зберігаються основні файли додатку.                                     | `string`                 | `'.intlayer/main'`                |                      |                                                                             |
-| `configDir`               | Директорія, де зберігаються файли конфігурації.                                        | `string`                 | `'.intlayer/config'`              |                      |                                                                             |
-| `cacheDir`                | Директорія, де зберігаються файли кешу.                                                | `string`                 | `'.intlayer/cache'`               |                      |                                                                             |
-| `remoteDictionariesDir`   | Каталог, де зберігаються словники, завантажені зі Studio.                              | `string`                 | `'.intlayer/remote_dictionary'`   |                      |                                                                             |
-| `dynamicDictionariesDir`  | Каталог словників за локалями для `importMode: 'dynamic'`.                             | `string`                 | `'.intlayer/dynamic_dictionary'`  |                      |                                                                             |
-| `fetchDictionariesDir`    | Каталог словників для `importMode: 'fetch'`.                                           | `string`                 | `'.intlayer/fetch_dictionary'`    |                      |                                                                             |
-| `tempDir`                 | Каталог тимчасових файлів.                                                             | `string`                 | `'.intlayer/tmp'`                 |                      |                                                                             |
-| `flagsDir`                | Каталог поточних значень feature flags (`flags.json`).                                 | `string`                 | `'.intlayer/flag'`                |                      | Зберігається при чистій збірці: `flags.json` можна редагувати.              |
-| `outputFormat`            | Формати згенерованих точок входу словників.                                            | `('esm' &#124; 'cjs')[]` | `['esm', 'cjs']`                  | `['esm']`            | Залишайте лише формат, який читає ваш бандлер, щоб записувати менше файлів. |
+| Field          | Description                                                                   | Type                     | Default          | Example              | Note                                                                        |
+| -------------- | ----------------------------------------------------------------------------- | ------------------------ | ---------------- | -------------------- | --------------------------------------------------------------------------- |
+| `baseDir`      | Базова директорія проекту.                                                    | `string`                 | `process.cwd()`  | `'/path/to/project'` | Використовується для розпізнавання всіх каталогів Intlayer.                 |
+| `dir`          | Каталог усіх файлів, які генерує Intlayer: словники, типи, entry points, кеш. | `string`                 | `'.intlayer'`    | `'build/intlayer'`   | Додайте його до `.gitignore`. Папки всередині нього фіксовані.              |
+| `outputFormat` | Формати згенерованих точок входу словників.                                   | `('esm' &#124; 'cjs')[]` | `['esm', 'cjs']` | `['esm']`            | Залишайте лише формат, який читає ваш бандлер, щоб записувати менше файлів. |
 
 ### Конфігурація словника (Dictionary)
 

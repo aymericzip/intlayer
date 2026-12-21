@@ -18,12 +18,7 @@ export const logConfigDetails = (options?: GetConfigurationOptions) => {
   const appLogger = getAppLogger(configuration);
 
   runOnce(
-    join(
-      configuration.system.baseDir,
-      '.intlayer',
-      'cache',
-      'intlayer-config-locaded.lock'
-    ),
+    join(configuration.system.cacheDir, 'intlayer-config-locaded.lock'),
     () => {
       if (numCustomConfiguration === 0) {
         appLogger(

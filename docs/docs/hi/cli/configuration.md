@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-20
+updatedAt: 2026-12-21
 priority: 5
 title: "intlayer configuration: कॉन्फ़िग पढ़ें और भेजें"
 description: "Intlayer CLI से अपना रिज़ॉल्व हुआ कॉन्फ़िगरेशन देखें और Intlayer Studio पर भेजें, ताकि डैशबोर्ड और प्रोजेक्ट सिंक रहें।"
@@ -16,6 +16,9 @@ slugs:
   - cli
   - configuration
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "`system` फ़ोल्डरों की जगह लेने वाले `system.dir` का दस्तावेज़ीकरण"
   - version: 10.0.0
     date: 2026-12-20
     changes: "`configuration migrate` में `codeDir` और `excludedPath` को content rules के `code` और `exclude` में बदलें"
@@ -108,6 +111,7 @@ v9 से अपग्रेड करते समय, इसके बजा�
 
 - माइग्रेशन `cms` का नाम बदलकर `studio` और `liveSync` का नाम बदलकर `liveContent` कर देता है। अगर दोनों सेक्शन मौजूद हैं, तो वह उन्हें जस का तस छोड़ देता है ताकि आप उन्हें मर्ज कर सकें।
 - `build.outputFormat` `system` में चला जाता है। `content`, `build` या `system` में मौजूद `codeDir` और `excludedPath` content rules के `code` और `exclude` बन जाते हैं: केवल प्रोजेक्ट के बाहर की कोड डायरेक्टरी rules बनती हैं, बाकी हटा दी जाती हैं क्योंकि प्रोजेक्ट हमेशा पढ़ा जाता है।
+- `system` फ़ोल्डर (`dictionariesDir`, `mainDir`, `cacheDir`…) एक ही पैरेंट साझा करने पर `system.dir` बन जाते हैं, और डिफ़ॉल्ट मान पर छोड़े जाने पर हटा दिए जाते हैं।
 - `editor` keys `auth`, `studio` और `liveContent` में चली जाती हैं।
 - `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix` और `dictionary.fill` [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/content_rules.md) बन जाते हैं। `watch` और `formatCommand` `build` में चले जाते हैं।
 - `syncJSON`, `syncPO`, `loadJSON` और `loadPO` plugins content rules बन जाते हैं, उनके imports हटा दिए जाते हैं, और हटाने वाले packages की सूची दिखाई जाती है। जब `next-intl`, `react-intl` या `lingui` में से केवल एक इंस्टॉल हो, तो `format: 'icu'` वही बन जाता है।

@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-21
 priority: 8
 title: "הגדרות Intlayer (intlayer.config.ts)"
 description: למדו כיצד להגדיר את Intlayer עבור האפליקציה שלכם. הבינו את ההגדרות והאפשרויות השונות הזמינות להתאמת Intlayer לצרכים שלכם.
@@ -15,6 +15,9 @@ slugs:
   - concept
   - configuration
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "החלפת תיקיות `system` (`dictionariesDir`, `mainDir`, `cacheDir`…) ב-`system.dir`: כל תיקייה שנוצרת נגזרת ממנו. הריצו `npx intlayer config migrate` כדי לעדכן קובץ תצורה"
   - version: 10.0.0
     date: 2026-12-20
     changes: "החלפת `system.codeDir` ו-`system.excludedPath` ב-`code` וב-`exclude` של כללי התוכן"
@@ -600,39 +603,10 @@ const config: IntlayerConfig = {
     outputFormat: ["esm", "cjs"],
 
     /**
-     * תיקייה לאחסון מילוני לוקליזציה.
+     * התיקייה של כל הקבצים ש-Intlayer מייצר, יחסית ל-`baseDir`.
+     * ברירת מחדל: ".intlayer"
      */
-    dictionariesDir: ".intlayer/dictionary",
-
-    /**
-     * תיקייה עבור module augmentation.
-     */
-    moduleAugmentationDir: ".intlayer/types",
-
-    /**
-     * תיקייה לאחסון מילונים שטרם מוזגו (unmerged).
-     */
-    unmergedDictionariesDir: ".intlayer/unmerged_dictionary",
-
-    /**
-     * תיקייה לאחסון טיפוסי מילון.
-     */
-    typesDir: ".intlayer/types",
-
-    /**
-     * תיקייה שבה שמורים קובצי האפליקציה הראשיים.
-     */
-    mainDir: ".intlayer/main",
-
-    /**
-     * תיקייה שבה שמורים קובצי ההגדרות.
-     */
-    configDir: ".intlayer/config",
-
-    /**
-     * תיקייה שבה שמורים קובצי המטמון (cache).
-     */
-    cacheDir: ".intlayer/cache",
+    dir: ".intlayer",
   },
 
   /**
@@ -1003,22 +977,11 @@ content: [
 
 הנתיבים ש-Intlayer קורא וכותב. הם פנימיים ומשתנים לעיתים רחוקות. כדי לקרוא קוד מחוץ לפרויקט או להוציא תיקיות, השתמשו ב-`code` וב-`exclude` של [כללי התוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md).
 
-| שדה                       | תיאור                                                                         | טיפוס                    | ברירת מחדל                        | דוגמה                | הערה                                                           |
-| ------------------------- | ----------------------------------------------------------------------------- | ------------------------ | --------------------------------- | -------------------- | -------------------------------------------------------------- |
-| `baseDir`                 | תיקיית הבסיס של הפרויקט.                                                      | `string`                 | `process.cwd()`                   | `'/path/to/project'` | משמש לפענוח כל התיקיות הקשורות ל-Intlayer.                     |
-| `dictionariesDir`         | נתיב התיקייה לאחסון מילוני לוקליזציה.                                         | `string`                 | `'.intlayer/dictionary'`          |                      |                                                                |
-| `moduleAugmentationDir`   | תיקייה עבור module augmentation, המאפשרת הצעות IDE טובות יותר ובדיקת טיפוסים. | `string`                 | `'.intlayer/types'`               | `'intlayer-types'`   | הקפידו לכלול זאת ב-`tsconfig.json`.                            |
-| `unmergedDictionariesDir` | התיקייה לאחסון מילונים שטרם מוזגו.                                            | `string`                 | `'.intlayer/unmerged_dictionary'` |                      |                                                                |
-| `typesDir`                | התיקייה לאחסון טיפוסי מילון.                                                  | `string`                 | `'.intlayer/types'`               |                      |                                                                |
-| `mainDir`                 | התיקייה שבה שמורים קובצי האפליקציה הראשיים.                                   | `string`                 | `'.intlayer/main'`                |                      |                                                                |
-| `configDir`               | התיקייה שבה שמורים קובצי ההגדרות.                                             | `string`                 | `'.intlayer/config'`              |                      |                                                                |
-| `cacheDir`                | התיקייה שבה שמורים קובצי המטמון.                                              | `string`                 | `'.intlayer/cache'`               |                      |                                                                |
-| `remoteDictionariesDir`   | התיקייה שבה נשמרים המילונים שנטענו מ-Studio.                                  | `string`                 | `'.intlayer/remote_dictionary'`   |                      |                                                                |
-| `dynamicDictionariesDir`  | התיקייה של המילונים לפי locale של `importMode: 'dynamic'`.                    | `string`                 | `'.intlayer/dynamic_dictionary'`  |                      |                                                                |
-| `fetchDictionariesDir`    | התיקייה של המילונים של `importMode: 'fetch'`.                                 | `string`                 | `'.intlayer/fetch_dictionary'`    |                      |                                                                |
-| `tempDir`                 | התיקייה של קבצים זמניים.                                                      | `string`                 | `'.intlayer/tmp'`                 |                      |                                                                |
-| `flagsDir`                | התיקייה של הערכים הנוכחיים של ה-feature flags‏ (`flags.json`).                 | `string`                 | `'.intlayer/flag'`                |                      | נשמרת ב-build נקי: אפשר לערוך את `flags.json`.                 |
-| `outputFormat`            | הפורמטים של נקודות הכניסה שנוצרות למילונים.                                   | `('esm' &#124; 'cjs')[]` | `['esm', 'cjs']`                  | `['esm']`            | השאירו רק את הפורמט שה-bundler שלכם קורא כדי לכתוב פחות קבצים. |
+| שדה            | תיאור                                                                         | טיפוס                    | ברירת מחדל       | דוגמה                | הערה                                                           |
+| -------------- | ----------------------------------------------------------------------------- | ------------------------ | ---------------- | -------------------- | -------------------------------------------------------------- |
+| `baseDir`      | תיקיית הבסיס של הפרויקט.                                                      | `string`                 | `process.cwd()`  | `'/path/to/project'` | משמש לפענוח כל התיקיות הקשורות ל-Intlayer.                     |
+| `dir`          | התיקייה של כל הקבצים ש-Intlayer מייצר: מילונים, טיפוסים, נקודות כניסה, מטמון. | `string`                 | `'.intlayer'`    | `'build/intlayer'`   | הוסיפו אותה ל-`.gitignore`. התיקיות שבתוכה קבועות.             |
+| `outputFormat` | הפורמטים של נקודות הכניסה שנוצרות למילונים.                                   | `('esm' &#124; 'cjs')[]` | `['esm', 'cjs']` | `['esm']`            | השאירו רק את הפורמט שה-bundler שלכם קורא כדי לכתוב פחות קבצים. |
 
 ### הגדרות מילון (Dictionary)
 

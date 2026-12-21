@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-21
 priority: 8
 title: "Konfigurasi Intlayer (intlayer.config.ts)"
 description: Pelajari cara mengonfigurasi Intlayer untuk aplikasi Anda. Pahami berbagai pengaturan dan opsi yang tersedia untuk menyesuaikan Intlayer sesuai kebutuhan Anda.
@@ -15,6 +15,9 @@ slugs:
   - concept
   - configuration
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Mengganti folder `system` (`dictionariesDir`, `mainDir`, `cacheDir`…) dengan `system.dir`: setiap folder yang dihasilkan diturunkan darinya. Jalankan `npx intlayer config migrate` untuk memperbarui file konfigurasi"
   - version: 10.0.0
     date: 2026-12-20
     changes: "Mengganti `system.codeDir` dan `system.excludedPath` dengan `code` dan `exclude` pada aturan konten"
@@ -601,39 +604,10 @@ const config: IntlayerConfig = {
     outputFormat: ["esm", "cjs"],
 
     /**
-     * Direktori untuk menyimpan kamus lokalisasi.
+     * Direktori semua file yang dihasilkan Intlayer, relatif terhadap `baseDir`.
+     * Default: ".intlayer"
      */
-    dictionariesDir: ".intlayer/dictionary",
-
-    /**
-     * Direktori untuk augmentasi modul.
-     */
-    moduleAugmentationDir: ".intlayer/types",
-
-    /**
-     * Direktori untuk menyimpan kamus yang tidak digabungkan.
-     */
-    unmergedDictionariesDir: ".intlayer/unmerged_dictionary",
-
-    /**
-     * Direktori untuk menyimpan tipe kamus.
-     */
-    typesDir: ".intlayer/types",
-
-    /**
-     * Direktori tempat file aplikasi utama disimpan.
-     */
-    mainDir: ".intlayer/main",
-
-    /**
-     * Direktori tempat file konfigurasi disimpan.
-     */
-    configDir: ".intlayer/config",
-
-    /**
-     * Direktori tempat file cache disimpan.
-     */
-    cacheDir: ".intlayer/cache",
+    dir: ".intlayer",
   },
 
   /**
@@ -1001,22 +975,11 @@ Lihat [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs
 
 Path yang dibaca dan ditulis Intlayer. Path ini bersifat internal dan jarang diubah. Untuk membaca kode di luar proyek atau mengecualikan folder, gunakan `code` dan `exclude` pada [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md).
 
-| Field                     | Description                                                                                    | Type                     | Default                           | Example              | Note                                                                          |
-| ------------------------- | ---------------------------------------------------------------------------------------------- | ------------------------ | --------------------------------- | -------------------- | ----------------------------------------------------------------------------- |
-| `baseDir`                 | Direktori dasar untuk proyek.                                                                  | `string`                 | `process.cwd()`                   | `'/path/to/project'` | Digunakan untuk menyelesaikan semua direktori terkait Intlayer.               |
-| `dictionariesDir`         | Path direktori untuk menyimpan kamus lokalisasi.                                               | `string`                 | `'.intlayer/dictionary'`          |                      |                                                                               |
-| `moduleAugmentationDir`   | Direktori untuk augmentasi modul, memungkinkan saran IDE yang lebih baik dan pemeriksaan tipe. | `string`                 | `'.intlayer/types'`               | `'intlayer-types'`   | Pastikan ini disertakan dalam `tsconfig.json`.                                |
-| `unmergedDictionariesDir` | Direktori untuk menyimpan kamus yang belum digabungkan.                                        | `string`                 | `'.intlayer/unmerged_dictionary'` |                      |                                                                               |
-| `typesDir`                | Direktori untuk menyimpan tipe kamus.                                                          | `string`                 | `'.intlayer/types'`               |                      |                                                                               |
-| `mainDir`                 | Direktori tempat file aplikasi utama disimpan.                                                 | `string`                 | `'.intlayer/main'`                |                      |                                                                               |
-| `configDir`               | Direktori tempat file konfigurasi disimpan.                                                    | `string`                 | `'.intlayer/config'`              |                      |                                                                               |
-| `cacheDir`                | Direktori tempat file cache disimpan.                                                          | `string`                 | `'.intlayer/cache'`               |                      |                                                                               |
-| `remoteDictionariesDir`   | Direktori tempat dictionary yang dimuat dari Studio disimpan.                                  | `string`                 | `'.intlayer/remote_dictionary'`   |                      |                                                                               |
-| `dynamicDictionariesDir`  | Direktori dictionary per locale untuk `importMode: 'dynamic'`.                                 | `string`                 | `'.intlayer/dynamic_dictionary'`  |                      |                                                                               |
-| `fetchDictionariesDir`    | Direktori dictionary untuk `importMode: 'fetch'`.                                              | `string`                 | `'.intlayer/fetch_dictionary'`    |                      |                                                                               |
-| `tempDir`                 | Direktori file sementara.                                                                      | `string`                 | `'.intlayer/tmp'`                 |                      |                                                                               |
-| `flagsDir`                | Direktori nilai feature flag saat ini (`flags.json`).                                          | `string`                 | `'.intlayer/flag'`                |                      | Dipertahankan oleh build bersih: `flags.json` dapat diedit.                   |
-| `outputFormat`            | Format entry point dictionary yang dihasilkan.                                                 | `('esm' &#124; 'cjs')[]` | `['esm', 'cjs']`                  | `['esm']`            | Simpan hanya format yang dibaca bundler Anda agar menulis lebih sedikit file. |
+| Field          | Description                                                                     | Type                     | Default          | Example              | Note                                                                          |
+| -------------- | ------------------------------------------------------------------------------- | ------------------------ | ---------------- | -------------------- | ----------------------------------------------------------------------------- |
+| `baseDir`      | Direktori dasar untuk proyek.                                                   | `string`                 | `process.cwd()`  | `'/path/to/project'` | Digunakan untuk menyelesaikan semua direktori terkait Intlayer.               |
+| `dir`          | Direktori semua file yang dihasilkan Intlayer: kamus, tipe, entry point, cache. | `string`                 | `'.intlayer'`    | `'build/intlayer'`   | Tambahkan ke `.gitignore`. Folder di dalamnya tetap.                          |
+| `outputFormat` | Format entry point dictionary yang dihasilkan.                                  | `('esm' &#124; 'cjs')[]` | `['esm', 'cjs']` | `['esm']`            | Simpan hanya format yang dibaca bundler Anda agar menulis lebih sedikit file. |
 
 ### Konfigurasi Kamus (Dictionary)
 

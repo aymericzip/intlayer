@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-21
 priority: 8
 title: "Configurazione di Intlayer (intlayer.config.ts)"
 description: Scopri come configurare Intlayer per la tua applicazione. Comprendi le diverse impostazioni e opzioni disponibili per personalizzare Intlayer secondo le tue necessità.
@@ -15,6 +15,9 @@ slugs:
   - concept
   - configuration
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "Sostituire le cartelle di `system` (`dictionariesDir`, `mainDir`, `cacheDir`…) con `system.dir`: ogni cartella generata ne deriva. Eseguire `npx intlayer config migrate` per aggiornare un file di configurazione"
   - version: 10.0.0
     date: 2026-12-20
     changes: "Sostituire `system.codeDir` e `system.excludedPath` con `code` ed `exclude` delle regole di contenuto"
@@ -601,39 +604,10 @@ const config: IntlayerConfig = {
     outputFormat: ["esm", "cjs"],
 
     /**
-     * Directory in cui memorizzare i dizionari localizzati.
+     * Directory di tutti i file generati da Intlayer, relativa a `baseDir`.
+     * Predefinito: ".intlayer"
      */
-    dictionariesDir: ".intlayer/dictionary",
-
-    /**
-     * Directory per l'aumento del modulo (module augmentation).
-     */
-    moduleAugmentationDir: ".intlayer/types",
-
-    /**
-     * Directory in cui memorizzare i dizionari non fusi (unmerged).
-     */
-    unmergedDictionariesDir: ".intlayer/unmerged_dictionary",
-
-    /**
-     * Directory in cui memorizzare i tipi del dizionario.
-     */
-    typesDir: ".intlayer/types",
-
-    /**
-     * Directory in cui si trovano i file principali dell'applicazione.
-     */
-    mainDir: ".intlayer/main",
-
-    /**
-     * Directory in cui si trovano i file di configurazione compilati.
-     */
-    configDir: ".intlayer/config",
-
-    /**
-     * Directory per i file di cache.
-     */
-    cacheDir: ".intlayer/cache",
+    dir: ".intlayer",
   },
 
   /**
@@ -1004,22 +978,11 @@ Vedi le [regole di contenuto](https://github.com/aymericzip/intlayer/blob/main/d
 
 Percorsi che Intlayer legge e scrive. Sono interni e raramente modificati. Per leggere codice fuori dal progetto o escludere cartelle, usa `code` ed `exclude` delle [regole di contenuto](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/content_rules.md).
 
-| Field                     | Description                                                                                                 | Type                     | Default                           | Example              | Note                                                                   |
-| ------------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------ | --------------------------------- | -------------------- | ---------------------------------------------------------------------- |
-| `baseDir`                 | La directory di base per il progetto.                                                                       | `string`                 | `process.cwd()`                   | `'/path/to/project'` | Utilizzato per risolvere tutte le directory correlate a Intlayer.      |
-| `dictionariesDir`         | Il percorso della directory per archiviare i dizionari di localizzazione.                                   | `string`                 | `'.intlayer/dictionary'`          |                      |                                                                        |
-| `moduleAugmentationDir`   | Directory per l'augmentazione dei moduli, che consente migliori suggerimenti dell'IDE e controllo dei tipi. | `string`                 | `'.intlayer/types'`               | `'intlayer-types'`   | Assicurati di includerlo in `tsconfig.json`.                           |
-| `unmergedDictionariesDir` | La directory per l'archiviazione dei dizionari non uniti.                                                   | `string`                 | `'.intlayer/unmerged_dictionary'` |                      |                                                                        |
-| `typesDir`                | La directory per l'archiviazione dei tipi di dizionario.                                                    | `string`                 | `'.intlayer/types'`               |                      |                                                                        |
-| `mainDir`                 | La directory in cui vengono archiviati i file dell'applicazione principale.                                 | `string`                 | `'.intlayer/main'`                |                      |                                                                        |
-| `configDir`               | La directory in cui vengono archiviati i file di configurazione.                                            | `string`                 | `'.intlayer/config'`              |                      |                                                                        |
-| `cacheDir`                | La directory in cui vengono archiviati i file della cache.                                                  | `string`                 | `'.intlayer/cache'`               |                      |                                                                        |
-| `remoteDictionariesDir`   | La directory in cui sono archiviati i dizionari caricati da Studio.                                         | `string`                 | `'.intlayer/remote_dictionary'`   |                      |                                                                        |
-| `dynamicDictionariesDir`  | La directory dei dizionari per locale di `importMode: 'dynamic'`.                                           | `string`                 | `'.intlayer/dynamic_dictionary'`  |                      |                                                                        |
-| `fetchDictionariesDir`    | La directory dei dizionari di `importMode: 'fetch'`.                                                        | `string`                 | `'.intlayer/fetch_dictionary'`    |                      |                                                                        |
-| `tempDir`                 | La directory dei file temporanei.                                                                           | `string`                 | `'.intlayer/tmp'`                 |                      |                                                                        |
-| `flagsDir`                | La directory dei valori correnti dei feature flag (`flags.json`).                                           | `string`                 | `'.intlayer/flag'`                |                      | Mantenuta da un build pulito: `flags.json` è modificabile.             |
-| `outputFormat`            | Formati dei punti di ingresso dei dizionari generati.                                                       | `('esm' &#124; 'cjs')[]` | `['esm', 'cjs']`                  | `['esm']`            | Mantieni solo il formato letto dal tuo bundler per scrivere meno file. |
+| Field          | Description                                                                          | Type                     | Default          | Example              | Note                                                                   |
+| -------------- | ------------------------------------------------------------------------------------ | ------------------------ | ---------------- | -------------------- | ---------------------------------------------------------------------- |
+| `baseDir`      | La directory di base per il progetto.                                                | `string`                 | `process.cwd()`  | `'/path/to/project'` | Utilizzato per risolvere tutte le directory correlate a Intlayer.      |
+| `dir`          | Directory di tutti i file generati da Intlayer: dizionari, tipi, entry point, cache. | `string`                 | `'.intlayer'`    | `'build/intlayer'`   | Aggiungerla a `.gitignore`. Le cartelle al suo interno sono fisse.     |
+| `outputFormat` | Formati dei punti di ingresso dei dizionari generati.                                | `('esm' &#124; 'cjs')[]` | `['esm', 'cjs']` | `['esm']`            | Mantieni solo il formato letto dal tuo bundler per scrivere meno file. |
 
 ### Configurazione Dizionario (Dictionary)
 

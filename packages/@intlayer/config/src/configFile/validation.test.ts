@@ -43,6 +43,21 @@ describe('Configuration Validation', () => {
     consoleSpy.mockRestore();
   });
 
+  it('reports a v9 system folder replaced by system.dir', async () => {
+    const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    buildConfigurationFields({
+      system: { mainDir: '.intlayer/main' },
+    } as unknown as CustomIntlayerConfig);
+
+    await vi.waitFor(() =>
+      expect(consoleSpy).toHaveBeenCalledWith(
+        expect.stringContaining('system.mainDir: Replaced by `system.dir`')
+      )
+    );
+    consoleSpy.mockRestore();
+  });
+
   it('should use logFunctions.error if provided', async () => {
     const errorSpy = vi.fn();
 

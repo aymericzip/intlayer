@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-21
 priority: 8
 title: "Intlayer の設定（intlayer.config.ts）"
 description: アプリケーションにIntlayerを設定する方法について説明します。ニーズに合わせてIntlayerをカスタマイズするためのさまざまな設定とオプションを理解してください。
@@ -15,6 +15,9 @@ slugs:
   - concept
   - configuration
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "`system` のフォルダ（`dictionariesDir`、`mainDir`、`cacheDir`…）を `system.dir` に置き換え：生成されるすべてのフォルダはそこから導出されます。設定ファイルを更新するには `npx intlayer config migrate` を実行してください"
   - version: 10.0.0
     date: 2026-12-20
     changes: "`system.codeDir` と `system.excludedPath` をコンテンツルールの `code` と `exclude` に置き換え"
@@ -596,39 +599,10 @@ const config: IntlayerConfig = {
     outputFormat: ["esm", "cjs"],
 
     /**
-     * ローカライズされた辞書を保存するディレクトリ。
+     * Intlayer が生成するすべてのファイルのディレクトリ（`baseDir` からの相対パス）。
+     * デフォルト: ".intlayer"
      */
-    dictionariesDir: ".intlayer/dictionary",
-
-    /**
-     * モジュール拡張 (module augmentation) 用のディレクトリ。
-     */
-    moduleAugmentationDir: ".intlayer/types",
-
-    /**
-     * マージされていない辞書を保存するディレクトリ。
-     */
-    unmergedDictionariesDir: ".intlayer/unmerged_dictionary",
-
-    /**
-     * 辞書の型を保存するディレクトリ。
-     */
-    typesDir: ".intlayer/types",
-
-    /**
-     * メインアプリケーションファイルが保存されるディレクトリ。
-     */
-    mainDir: ".intlayer/main",
-
-    /**
-     * コンパイルされた設定ファイルが保存されるディレクトリ。
-     */
-    configDir: ".intlayer/config",
-
-    /**
-     * キャッシュファイルが保存されるディレクトリ。
-     */
-    cacheDir: ".intlayer/cache",
+    dir: ".intlayer",
   },
 
   /**
@@ -996,22 +970,11 @@ content: [
 
 Intlayer が読み書きするパス。内部用で、ほとんど変更しません。プロジェクト外のコードを読み込む場合やフォルダーを除外する場合は、[コンテンツルール](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/content_rules.md)の `code` と `exclude` を使います。
 
-| Field                     | Description                                                           | Type                     | Default                           | Example              | Note                                                                   |
-| ------------------------- | --------------------------------------------------------------------- | ------------------------ | --------------------------------- | -------------------- | ---------------------------------------------------------------------- |
-| `baseDir`                 | プロジェクトのベースディレクトリ。                                    | `string`                 | `process.cwd()`                   | `'/path/to/project'` | すべてのIntlayer関連ディレクトリを解決するために使用される。           |
-| `dictionariesDir`         | ローカライゼーション辞書を保存するディレクトリパス。                  | `string`                 | `'.intlayer/dictionary'`          |                      |                                                                        |
-| `moduleAugmentationDir`   | モジュール拡張用ディレクトリ。IDEの提案とタイプチェックを向上させる。 | `string`                 | `'.intlayer/types'`               | `'intlayer-types'`   | `tsconfig.json`に含めることを確認する。                                |
-| `unmergedDictionariesDir` | マージされていない辞書を保存するディレクトリ。                        | `string`                 | `'.intlayer/unmerged_dictionary'` |                      |                                                                        |
-| `typesDir`                | 辞書タイプを保存するディレクトリ。                                    | `string`                 | `'.intlayer/types'`               |                      |                                                                        |
-| `mainDir`                 | メインアプリケーションファイルが保存されるディレクトリ。              | `string`                 | `'.intlayer/main'`                |                      |                                                                        |
-| `configDir`               | 設定ファイルが保存されるディレクトリ。                                | `string`                 | `'.intlayer/config'`              |                      |                                                                        |
-| `cacheDir`                | キャッシュファイルが保存されるディレクトリ。                          | `string`                 | `'.intlayer/cache'`               |                      |                                                                        |
-| `remoteDictionariesDir`   | Studio から読み込んだ辞書の保存先ディレクトリ。                       | `string`                 | `'.intlayer/remote_dictionary'`   |                      |                                                                        |
-| `dynamicDictionariesDir`  | `importMode: 'dynamic'` のロケールごとの辞書のディレクトリ。          | `string`                 | `'.intlayer/dynamic_dictionary'`  |                      |                                                                        |
-| `fetchDictionariesDir`    | `importMode: 'fetch'` の辞書のディレクトリ。                          | `string`                 | `'.intlayer/fetch_dictionary'`    |                      |                                                                        |
-| `tempDir`                 | 一時ファイルのディレクトリ。                                          | `string`                 | `'.intlayer/tmp'`                 |                      |                                                                        |
-| `flagsDir`                | 現在の feature flag の値（`flags.json`）のディレクトリ。              | `string`                 | `'.intlayer/flag'`                |                      | クリーンビルドでも保持されます。`flags.json` は編集可能です。          |
-| `outputFormat`            | 生成される辞書のエントリポイントの形式。                              | `('esm' &#124; 'cjs')[]` | `['esm', 'cjs']`                  | `['esm']`            | 書き込むファイルを減らすため、バンドラーが読み込む形式だけを残します。 |
+| Field          | Description                                                                                 | Type                     | Default          | Example              | Note                                                                   |
+| -------------- | ------------------------------------------------------------------------------------------- | ------------------------ | ---------------- | -------------------- | ---------------------------------------------------------------------- |
+| `baseDir`      | プロジェクトのベースディレクトリ。                                                          | `string`                 | `process.cwd()`  | `'/path/to/project'` | すべてのIntlayer関連ディレクトリを解決するために使用される。           |
+| `dir`          | Intlayer が生成するすべてのファイルのディレクトリ：辞書、型、エントリポイント、キャッシュ。 | `string`                 | `'.intlayer'`    | `'build/intlayer'`   | `.gitignore` に追加してください。中のフォルダは固定です。              |
+| `outputFormat` | 生成される辞書のエントリポイントの形式。                                                    | `('esm' &#124; 'cjs')[]` | `['esm', 'cjs']` | `['esm']`            | 書き込むファイルを減らすため、バンドラーが読み込む形式だけを残します。 |
 
 ### 辞書設定 (Dictionary)
 

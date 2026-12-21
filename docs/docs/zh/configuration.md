@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-21
 priority: 8
 title: "Intlayer 配置（intlayer.config.ts）"
 description: 了解如何为您的应用程序配置 Intlayer。了解可用于根据您的需求自定义 Intlayer 的各种设置和选项。
@@ -15,6 +15,9 @@ slugs:
   - concept
   - configuration
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "用 `system.dir` 替换 `system` 的各个文件夹（`dictionariesDir`、`mainDir`、`cacheDir`…）：所有生成的文件夹都由它派生。运行 `npx intlayer config migrate` 以更新配置文件"
   - version: 10.0.0
     date: 2026-12-20
     changes: "用内容规则的 `code` 和 `exclude` 取代 `system.codeDir` 和 `system.excludedPath`"
@@ -594,39 +597,10 @@ const config: IntlayerConfig = {
     outputFormat: ["esm", "cjs"],
 
     /**
-     * 存储本地化字典的目录。
+     * Intlayer 生成的所有文件所在的目录，相对于 `baseDir`。
+     * 默认值： ".intlayer"
      */
-    dictionariesDir: ".intlayer/dictionary",
-
-    /**
-     * 模块扩充 (module augmentation) 的目录。
-     */
-    moduleAugmentationDir: ".intlayer/types",
-
-    /**
-     * 存储未合并字典的目录。
-     */
-    unmergedDictionariesDir: ".intlayer/unmerged_dictionary",
-
-    /**
-     * 存储字典类型的目录。
-     */
-    typesDir: ".intlayer/types",
-
-    /**
-     * 应用程序主文件所在的目录。
-     */
-    mainDir: ".intlayer/main",
-
-    /**
-     * 已编译配置文件的目录。
-     */
-    configDir: ".intlayer/config",
-
-    /**
-     * 缓存文件的目录。
-     */
-    cacheDir: ".intlayer/cache",
+    dir: ".intlayer",
   },
 
   /**
@@ -997,22 +971,11 @@ content: [
 
 Intlayer 读取和写入的路径。它们是内部使用的，很少修改。要读取项目之外的代码或排除文件夹，请使用[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)的 `code` 和 `exclude`。
 
-| Field                     | Description                                          | Type                     | Default                           | Example              | Note                                       |
-| ------------------------- | ---------------------------------------------------- | ------------------------ | --------------------------------- | -------------------- | ------------------------------------------ |
-| `baseDir`                 | 项目的基础目录。                                     | `string`                 | `process.cwd()`                   | `'/path/to/project'` | 用于解析所有 Intlayer 相关的目录。         |
-| `dictionariesDir`         | 存储本地化字典的目录路径。                           | `string`                 | `'.intlayer/dictionary'`          |                      |                                            |
-| `moduleAugmentationDir`   | 模块增强的目录，允许更好的 IDE 建议和类型检查。      | `string`                 | `'.intlayer/types'`               | `'intlayer-types'`   | 确保在 `tsconfig.json` 中包含此目录。      |
-| `unmergedDictionariesDir` | 存储未合并字典的目录。                               | `string`                 | `'.intlayer/unmerged_dictionary'` |                      |                                            |
-| `typesDir`                | 存储字典类型的目录。                                 | `string`                 | `'.intlayer/types'`               |                      |                                            |
-| `mainDir`                 | 存储主应用程序文件的目录。                           | `string`                 | `'.intlayer/main'`                |                      |                                            |
-| `configDir`               | 存储配置文件的目录。                                 | `string`                 | `'.intlayer/config'`              |                      |                                            |
-| `cacheDir`                | 存储缓存文件的目录。                                 | `string`                 | `'.intlayer/cache'`               |                      |                                            |
-| `remoteDictionariesDir`   | 存放从 Studio 加载的词典的目录。                     | `string`                 | `'.intlayer/remote_dictionary'`   |                      |                                            |
-| `dynamicDictionariesDir`  | `importMode: 'dynamic'` 的按 locale 划分的词典目录。 | `string`                 | `'.intlayer/dynamic_dictionary'`  |                      |                                            |
-| `fetchDictionariesDir`    | `importMode: 'fetch'` 的词典目录。                   | `string`                 | `'.intlayer/fetch_dictionary'`    |                      |                                            |
-| `tempDir`                 | 临时文件目录。                                       | `string`                 | `'.intlayer/tmp'`                 |                      |                                            |
-| `flagsDir`                | 当前 feature flag 值（`flags.json`）所在的目录。     | `string`                 | `'.intlayer/flag'`                |                      | 干净构建时会保留：`flags.json` 可编辑。    |
-| `outputFormat`            | 生成的词典入口文件的格式。                           | `('esm' &#124; 'cjs')[]` | `['esm', 'cjs']`                  | `['esm']`            | 只保留打包器会读取的格式，以少写一些文件。 |
+| Field          | Description                                                     | Type                     | Default          | Example              | Note                                            |
+| -------------- | --------------------------------------------------------------- | ------------------------ | ---------------- | -------------------- | ----------------------------------------------- |
+| `baseDir`      | 项目的基础目录。                                                | `string`                 | `process.cwd()`  | `'/path/to/project'` | 用于解析所有 Intlayer 相关的目录。              |
+| `dir`          | Intlayer 生成的所有文件所在的目录：字典、类型、入口文件、缓存。 | `string`                 | `'.intlayer'`    | `'build/intlayer'`   | 将其添加到 `.gitignore`。其中的文件夹是固定的。 |
+| `outputFormat` | 生成的词典入口文件的格式。                                      | `('esm' &#124; 'cjs')[]` | `['esm', 'cjs']` | `['esm']`            | 只保留打包器会读取的格式，以少写一些文件。      |
 
 ### 字典配置 (Dictionary)
 

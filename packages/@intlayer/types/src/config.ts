@@ -1375,7 +1375,7 @@ export type CustomIntlayerConfig = {
   /**
    * Custom system configuration
    */
-  system?: Partial<SystemConfig>;
+  system?: CustomSystemConfig;
 
   /**
    * Custom schemas to validate the dictionaries content.
@@ -1693,128 +1693,86 @@ export type IntlayerConfig = {
   plugins?: Plugin[];
 };
 
+/**
+ * System options set in the configuration file. Every generated folder is
+ * derived from `dir`.
+ */
+export type CustomSystemConfig = Partial<
+  Pick<SystemConfig, 'baseDir' | 'dir' | 'outputFormat'>
+>;
+
+/**
+ * Resolved system configuration: absolute paths of the project and of the
+ * folders Intlayer generates under `dir`.
+ */
 export type SystemConfig = {
   /**
-   * Absolute path of the project's base directory
+   * Absolute path of the project's base directory, from which the other paths
+   * are resolved.
    *
    * Default: process.cwd()
-   *
-   * The root directory of the project, typically used for resolving other paths.
    */
   baseDir: string;
 
   /**
-   * Directory for module augmentation, relative to the base directory
+   * Directory of every file Intlayer generates, relative to the base
+   * directory. Add it to `.gitignore`.
    *
-   * Default: .intlayer/types
-   *
-   * Defines the derived path for module augmentation.
+   * Default: .intlayer
    */
+  dir: string;
+
+  /** Module augmentation types: `<dir>/types`. */
   moduleAugmentationDir: string;
 
-  /**
-   * Directory where unmerged dictionaries are stored, relative to the result directory
-   *
-   * Default: .intlayer/unmerged_dictionary
-   *
-   * Specifies the derived path for unmerged dictionaries relative to the result directory.
-   */
+  /** Dictionaries before the merge of their locales: `<dir>/unmerged_dictionary`. */
   unmergedDictionariesDir: string;
 
-  /**
-   * Directory where remote dictionaries are stored, relative to the result directory
-   *
-   * Default: .intlayer/remote_dictionary
-   *
-   * Specifies the derived path for remote dictionaries relative to the result directory.
-   */
+  /** Dictionaries fetched from Intlayer Studio: `<dir>/remote_dictionary`. */
   remoteDictionariesDir: string;
 
-  /**
-   * Directory where final dictionaries are stored, relative to the result directory
-   *
-   * Default: .intlayer/dictionary
-   *
-   * Specifies the derived path for dictionaries relative to the result directory.
-   */
+  /** Final dictionaries: `<dir>/dictionary`. */
   dictionariesDir: string;
 
-  /**
-   * Directory where dynamic dictionaries are stored, relative to the result directory
-   *
-   * Default: .intlayer/dynamic_dictionary
-   *
-   * Specifies the derived path for dynamic dictionaries relative to the result directory.
-   */
+  /** Per-locale dictionaries of the `dynamic` import mode: `<dir>/dynamic_dictionary`. */
   dynamicDictionariesDir: string;
 
-  /**
-   * Directory where fetch dictionaries are stored, relative to the result directory
-   *
-   * Default: .intlayer/fetch_dictionary
-   *
-   * Specifies the derived path for fetch dictionaries relative to the result directory.
-   */
+  /** Dictionaries of the `fetch` import mode: `<dir>/fetch_dictionary`. */
   fetchDictionariesDir: string;
 
-  /**
-   * Directory where dictionary types are stored, relative to the result directory
-   *
-   * Default: .intlayer/types
-   *
-   * Specifies the derived path for dictionary types relative to the result directory.
-   */
+  /** Dictionary types: `<dir>/types`. */
   typesDir: string;
 
-  /**
-   * Directory where the main files are stored, relative to the result directory
-   *
-   * Default: .intlayer/main
-   *
-   * Specifies the derived path for the main files relative to the result directory.
-   */
+  /** Generated entry points: `<dir>/main`. */
   mainDir: string;
 
-  /**
-   * Directory where the configuration files are stored, relative to the result directory
-   *
-   * Default: .intlayer/config
-   *
-   * Specifies the derived path for the configuration files relative to the result directory.
-   */
+  /** Built configuration: `<dir>/config`. */
   configDir: string;
 
-  /**
-   * Directory where the cache files are stored, relative to the result directory
-   *
-   * Default: .intlayer/cache
-   *
-   * Specifies the derived path for the cache files relative to the result directory.
-   */
+  /** Cache, kept by a clean build: `<dir>/cache`. */
   cacheDir: string;
 
-  /**
-   * Directory where the temp files are stored, relative to the result directory
-   *
-   * Default: .intlayer/tmp
-   *
-   * Specifies the derived path for the tmp files relative to the result directory.
-   */
+  /** Temporary files: `<dir>/tmp`. */
   tempDir: string;
 
   /**
-   * Directory where the current feature flag values are stored, relative to
-   * the base directory. Kept by a clean build: its `flags.json` is editable.
-   *
-   * Default: .intlayer/flag
+   * Current feature flag values, kept by a clean build: its `flags.json` is
+   * editable. `<dir>/flag`.
    */
   flagsDir: string;
+
+  /**
+   * Localized navigation modules served as files (webpack, Turbopack, Metro):
+   * `<dir>/navigation`. Not inside `mainDir`, which builds clean in other
+   * processes.
+   */
+  navigationDir: string;
 
   /**
    * Formats of the generated entry points of the dictionaries. The
    * dictionaries are JSON; their entry points are written once per format.
    *
-   * Default: ['cjs', 'esm']
+   * Default: ['esm', 'cjs']
    */
   outputFormat: ('cjs' | 'esm')[];
 };

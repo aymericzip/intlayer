@@ -160,9 +160,7 @@ const writeDictionary = async (
   }
 
   const lockFilePath = join(
-    configuration.system.baseDir,
-    '.intlayer',
-    'cache',
+    configuration.system.cacheDir,
     WRITE_LOCK_FILE_NAME
   );
 

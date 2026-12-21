@@ -1,9 +1,10 @@
-import { resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 import type {
   AiConfig,
   BuildConfig,
   CompilerConfig,
   CustomIntlayerConfig,
+  CustomSystemConfig,
   DictionaryConfig,
   IntlayerConfig,
   LogFunctions,
@@ -32,21 +33,12 @@ import {
   LOCATION,
 } from '../defaultValues/dictionary';
 import {
-  CACHE_DIR,
-  CONFIG_DIR,
-  DICTIONARIES_DIR,
-  DYNAMIC_DICTIONARIES_DIR,
-  FETCH_DICTIONARIES_DIR,
-  FLAGS_DIR,
-  MAIN_DIR,
-  MODULE_AUGMENTATION_DIR,
-  REMOTE_DICTIONARIES_DIR,
-  TEMP_DIR,
-  TYPES_DIR,
-  UNMERGED_DICTIONARIES_DIR,
+  INTLAYER_DIR,
+  SYSTEM_DIRECTORIES,
+  type SystemDirectoryField,
 } from '../defaultValues/system';
 import { x } from '../logger';
-import { isPackageInstalled, resolveDirectory } from '../utils';
+import { isPackageInstalled } from '../utils';
 import {
   bindLogFunction,
   buildAnalyticsFields,
@@ -89,9 +81,8 @@ const ANALYTICS_PACKAGE_NAME = '@intlayer/analytics';
 /**
  * Build the `system` section of the Intlayer configuration.
  *
- * Resolves all directory paths (dictionaries, types, cache, …) relative to
- * the project base directory, using Node.js `require.resolve` where available
- * and falling back to `path.join` otherwise.
+ * Resolves `dir` from the project base directory, then every generated folder
+ * from `dir`, following {@link SYSTEM_DIRECTORIES}.
  *
  * @param baseDir - Project root directory. Defaults to `process.cwd()`.
  * @param customConfiguration - Partial user-supplied system config.
@@ -99,44 +90,26 @@ const ANALYTICS_PACKAGE_NAME = '@intlayer/analytics';
  */
 const buildSystemFields = (
   baseDir?: string,
-  customConfiguration?: Partial<SystemConfig>
+  customConfiguration?: CustomSystemConfig
 ): SystemConfig => {
   // A relative `--base-dir` is read from the working directory
   const projectBaseDir = resolve(baseDir ?? process.cwd());
-
-  const optionalJoinBaseDir = (pathInput: string): string =>
-    resolveDirectory(pathInput, projectBaseDir);
-
-  const dictionariesDir = optionalJoinBaseDir(
-    customConfiguration?.dictionariesDir ?? DICTIONARIES_DIR
+  const intlayerDir = resolve(
+    projectBaseDir,
+    customConfiguration?.dir ?? INTLAYER_DIR
   );
+
+  const directories = Object.fromEntries(
+    Object.entries(SYSTEM_DIRECTORIES).map(([field, folderName]) => [
+      field,
+      join(intlayerDir, folderName),
+    ])
+  ) as Record<SystemDirectoryField, string>;
 
   return {
     baseDir: projectBaseDir,
-    moduleAugmentationDir: optionalJoinBaseDir(
-      customConfiguration?.moduleAugmentationDir ?? MODULE_AUGMENTATION_DIR
-    ),
-    unmergedDictionariesDir: optionalJoinBaseDir(
-      customConfiguration?.unmergedDictionariesDir ?? UNMERGED_DICTIONARIES_DIR
-    ),
-    remoteDictionariesDir: optionalJoinBaseDir(
-      customConfiguration?.remoteDictionariesDir ?? REMOTE_DICTIONARIES_DIR
-    ),
-    dictionariesDir,
-    dynamicDictionariesDir: optionalJoinBaseDir(
-      customConfiguration?.dynamicDictionariesDir ?? DYNAMIC_DICTIONARIES_DIR
-    ),
-    fetchDictionariesDir: optionalJoinBaseDir(
-      customConfiguration?.fetchDictionariesDir ?? FETCH_DICTIONARIES_DIR
-    ),
-    typesDir: optionalJoinBaseDir(customConfiguration?.typesDir ?? TYPES_DIR),
-    mainDir: optionalJoinBaseDir(customConfiguration?.mainDir ?? MAIN_DIR),
-    configDir: optionalJoinBaseDir(
-      customConfiguration?.configDir ?? CONFIG_DIR
-    ),
-    cacheDir: optionalJoinBaseDir(customConfiguration?.cacheDir ?? CACHE_DIR),
-    tempDir: optionalJoinBaseDir(customConfiguration?.tempDir ?? TEMP_DIR),
-    flagsDir: optionalJoinBaseDir(customConfiguration?.flagsDir ?? FLAGS_DIR),
+    dir: intlayerDir,
+    ...directories,
     outputFormat: customConfiguration?.outputFormat ?? OUTPUT_FORMAT,
   };
 };

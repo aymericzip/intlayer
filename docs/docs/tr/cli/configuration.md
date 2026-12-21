@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-11
-updatedAt: 2026-12-20
+updatedAt: 2026-12-21
 priority: 5
 title: "intlayer configuration: yapılandırmayı alın ve gönderin"
 description: "Intlayer CLI ile çözümlenmiş yapılandırmanızı görüntüleyin ve Intlayer Studio'e gönderin; panel ile projeniz senkron kalsın."
@@ -16,6 +16,9 @@ slugs:
   - cli
   - configuration
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "`system` klasörlerinin yerini alan `system.dir` belgelendi"
   - version: 10.0.0
     date: 2026-12-20
     changes: "`configuration migrate` içinde `codeDir` ve `excludedPath`'i içerik kurallarının `code` ve `exclude` alanlarına dönüştürme"
@@ -108,6 +111,7 @@ v9'dan yükseltiyorsanız bunun yerine `npx intlayer@latest upgrade` çalıştı
 
 - Taşıma, `cms` bölümünü `studio` ve `liveSync` bölümünü `liveContent` olarak yeniden adlandırır. İki bölüm de varsa, birleştirmeniz için olduğu gibi bırakır.
 - `build.outputFormat` `system`'e taşınır. `content`, `build` veya `system` içindeki `codeDir` ve `excludedPath`, içerik kurallarının `code` ve `exclude` alanlarına dönüşür: yalnızca proje dışındaki kod dizinleri kural olur, diğerleri proje her zaman okunduğu için bırakılır.
+- `system` klasörleri (`dictionariesDir`, `mainDir`, `cacheDir`…) aynı üst klasörü paylaştıklarında `system.dir` olur, varsayılan değerlerinde bırakıldıklarında kaldırılır.
 - `editor` anahtarları `auth`, `studio` ve `liveContent`'e taşınır.
 - `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix` ve `dictionary.fill` [içerik kurallarına](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/content_rules.md) dönüşür. `watch` ve `formatCommand` `build`'e taşınır.
 - `syncJSON`, `syncPO`, `loadJSON` ve `loadPO` eklentileri içerik kurallarına dönüşür, import'ları silinir ve kaldırılması gereken paketler listelenir. `next-intl`, `react-intl` veya `lingui`'den yalnızca biri kuruluysa `format: 'icu'` ona dönüşür.

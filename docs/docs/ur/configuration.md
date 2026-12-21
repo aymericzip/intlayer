@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-21
 priority: 8
 title: ترتیب (Configuration)
 description: سیکھیں کہ اپنی ایپلیکیشن کے لیے Intlayer کو کیسے ترتیب دینا ہے۔ اپنی ضروریات کے مطابق Intlayer کو اپنی مرضی کے مطابق بنانے کے لیے دستیاب مختلف ترتیبات اور اختیارات کو سمجھیں۔
@@ -17,6 +17,9 @@ slugs:
   - concept
   - configuration
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "`system` کے فولڈرز (`dictionariesDir`، `mainDir`، `cacheDir`…) کو `system.dir` سے بدلیں: ہر بنایا گیا فولڈر اسی سے اخذ ہوتا ہے۔ کنفیگریشن فائل اپ ڈیٹ کرنے کے لیے `npx intlayer config migrate` چلائیں"
   - version: 10.0.0
     date: 2026-12-20
     changes: "`system.codeDir` اور `system.excludedPath` کی جگہ content rules کے `code` اور `exclude` کا استعمال"
@@ -597,39 +600,10 @@ const config: IntlayerConfig = {
     outputFormat: ["esm", "cjs"],
 
     /**
-     * لوکلائزیشن لغات کو محفوظ کرنے کے لیے ڈائریکٹری۔
+     * Intlayer کی بنائی گئی تمام فائلوں کی ڈائریکٹری، `baseDir` کے لحاظ سے۔
+     * ڈیفالٹ: ".intlayer"
      */
-    dictionariesDir: ".intlayer/dictionary",
-
-    /**
-     * ماڈیول آگمینٹیشن (augmentation) کے لیے ڈائریکٹری۔
-     */
-    moduleAugmentationDir: ".intlayer/types",
-
-    /**
-     * غیر ضم شدہ (unmerged) لغات کو محفوظ کرنے کے لیے ڈائریکٹری۔
-     */
-    unmergedDictionariesDir: ".intlayer/unmerged_dictionary",
-
-    /**
-     * لغت کی اقسام کو محفوظ کرنے کے لیے ڈائریکٹری۔
-     */
-    typesDir: ".intlayer/types",
-
-    /**
-     * جہاں مین ایپلیکیشن فائلیں محفوظ ہیں۔
-     */
-    mainDir: ".intlayer/main",
-
-    /**
-     * جہاں کنفیگریشن فائلیں محفوظ ہیں۔
-     */
-    configDir: ".intlayer/config",
-
-    /**
-     * جہاں کیشے فائلیں محفوظ ہیں۔
-     */
-    cacheDir: ".intlayer/cache",
+    dir: ".intlayer",
   },
 
   /**
@@ -1150,21 +1124,10 @@ Intlayer زیادہ سے زیادہ لچک کو یقینی بنانے کے لی�
 
 وہ راستے جنہیں Intlayer پڑھتا اور لکھتا ہے۔ یہ اندرونی ہیں اور شاذ و نادر بدلے جاتے ہیں۔ پروجیکٹ سے باہر کا کوڈ پڑھنے یا فولڈرز خارج کرنے کے لیے [content rules](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en/content_rules.md) کے `code` اور `exclude` استعمال کریں۔
 
-| فیلڈ                      | وضاحت                                                          | قسم                      | ڈیفالٹ                            | مثال      | نوٹ                                                                   |
-| ------------------------- | -------------------------------------------------------------- | ------------------------ | --------------------------------- | --------- | --------------------------------------------------------------------- |
-| `dictionariesDir`         | کمپائل شدہ لغات کے لیے محل وقوع۔                               | `string`                 | `'.intlayer/dictionary'`          |           |                                                                       |
-| `moduleAugmentationDir`   | وہ ڈائریکٹری جہاں TypeScript ماڈیول آگمینٹیشن واقع ہے۔         | `string`                 | `'.intlayer/types'`               |           |                                                                       |
-| `unmergedDictionariesDir` | وہ ڈائریکٹری جہاں غیر ضم شدہ لغات واقع ہیں۔                    | `string`                 | `'.intlayer/unmerged_dictionary'` |           |                                                                       |
-| `typesDir`                | وہ ڈائریکٹری جہاں تیار کردہ اقسام واقع ہیں۔                    | `string`                 | `'.intlayer/types'`               |           |                                                                       |
-| `mainDir`                 | وہ ڈائریکٹری جہاں Intlayer کی مین فائلیں واقع ہیں۔             | `string`                 | `'.intlayer/main'`                |           |                                                                       |
-| `configDir`               | وہ ڈائریکٹری جہاں کمپائل شدہ کنفیگریشن فائلیں واقع ہیں۔        | `string`                 | `'.intlayer/config'`              |           |                                                                       |
-| `cacheDir`                | وہ ڈائریکٹری جہاں کیشے فائلیں واقع ہیں۔                        | `string`                 | `'.intlayer/cache'`               |           |                                                                       |
-| `remoteDictionariesDir`   | وہ ڈائریکٹری جہاں Studio سے لوڈ کی گئی ڈکشنریز محفوظ ہوتی ہیں۔ | `string`                 | `'.intlayer/remote_dictionary'`   |           |                                                                       |
-| `dynamicDictionariesDir`  | `importMode: 'dynamic'` کی فی-locale ڈکشنریز کی ڈائریکٹری۔     | `string`                 | `'.intlayer/dynamic_dictionary'`  |           |                                                                       |
-| `fetchDictionariesDir`    | `importMode: 'fetch'` کی ڈکشنریز کی ڈائریکٹری۔                 | `string`                 | `'.intlayer/fetch_dictionary'`    |           |                                                                       |
-| `tempDir`                 | عارضی فائلوں کی ڈائریکٹری۔                                     | `string`                 | `'.intlayer/tmp'`                 |           |                                                                       |
-| `flagsDir`                | موجودہ feature flag ویلیوز (`flags.json`) کی ڈائریکٹری۔        | `string`                 | `'.intlayer/flag'`                |           | clean build میں برقرار رہتی ہے: `flags.json` قابلِ ترمیم ہے۔           |
-| `outputFormat`            | تیار کردہ ڈکشنری اینٹری پوائنٹس کے فارمیٹس۔                    | `('esm' &#124; 'cjs')[]` | `['esm', 'cjs']`                  | `['esm']` | کم فائلیں لکھنے کے لیے صرف وہ فارمیٹ رکھیں جو آپ کا bundler پڑھتا ہے۔ |
+| فیلڈ           | وضاحت                                                                               | قسم                      | ڈیفالٹ           | مثال               | نوٹ                                                                   |
+| -------------- | ----------------------------------------------------------------------------------- | ------------------------ | ---------------- | ------------------ | --------------------------------------------------------------------- |
+| `dir`          | Intlayer کی بنائی گئی تمام فائلوں کی ڈائریکٹری: ڈکشنریز، ٹائپس، انٹری پوائنٹس، کیش۔ | `string`                 | `'.intlayer'`    | `'build/intlayer'` | اسے `.gitignore` میں شامل کریں۔ اس کے اندر کے فولڈرز مقرر ہیں۔        |
+| `outputFormat` | تیار کردہ ڈکشنری اینٹری پوائنٹس کے فارمیٹس۔                                         | `('esm' &#124; 'cjs')[]` | `['esm', 'cjs']` | `['esm']`          | کم فائلیں لکھنے کے لیے صرف وہ فارمیٹ رکھیں جو آپ کا bundler پڑھتا ہے۔ |
 
 ### کمپائلر کنفیگریشن (Compiler)
 

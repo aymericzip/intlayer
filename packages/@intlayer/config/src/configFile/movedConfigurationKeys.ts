@@ -1,3 +1,5 @@
+import type { SystemDirectoryField } from '../defaultValues/system';
+
 /** Sections of the configuration the v9 `editor` keys moved to. */
 export type MovedEditorKeySection =
   | 'auth'
@@ -49,6 +51,28 @@ export const getMovedEditorKeyMessage = (key: MovedEditorKey): string => {
   return `Moved to \`${section}.${field}\` in v10. Run \`npx intlayer config migrate\` to update the configuration file.`;
 };
 
+/**
+ * v9 `system` folders, each settable on its own. v10 derives them all from
+ * `system.dir`.
+ */
+export const V9_SYSTEM_DIRECTORY_KEYS = [
+  'moduleAugmentationDir',
+  'unmergedDictionariesDir',
+  'remoteDictionariesDir',
+  'dictionariesDir',
+  'dynamicDictionariesDir',
+  'fetchDictionariesDir',
+  'typesDir',
+  'mainDir',
+  'configDir',
+  'cacheDir',
+  'tempDir',
+  'flagsDir',
+] as const satisfies readonly SystemDirectoryField[];
+
+const SYSTEM_DIR_MESSAGE =
+  "Replaced by `system.dir` in v10 (default: '.intlayer'): every generated folder is derived from it.";
+
 const MIGRATION_HINT =
   'Run `npx intlayer config migrate` to update the configuration file.';
 
@@ -94,6 +118,9 @@ const REPLACED_KEYS = {
       "Replaced by the `code` of a content rule in v10: `content: [{ code: '../../packages/design-system/src/**' }]`.",
     excludedPath:
       'Replaced by the `exclude` of a content rule in v10: `content: { exclude: [...] }`.',
+    ...Object.fromEntries(
+      V9_SYSTEM_DIRECTORY_KEYS.map((key) => [key, SYSTEM_DIR_MESSAGE])
+    ),
   },
 } as const satisfies Record<string, Record<string, string>>;
 

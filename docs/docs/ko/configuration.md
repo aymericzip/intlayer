@@ -1,6 +1,6 @@
 ---
 createdAt: 2024-08-13
-updatedAt: 2026-12-20
+updatedAt: 2026-12-21
 priority: 8
 title: "Intlayer 설정 (intlayer.config.ts)"
 description: 애플리케이션에 Intlayer를 구성하는 방법을 알아보세요. 필요에 따라 Intlayer를 맞춤설정하는 데 사용할 수 있는 다양한 설정과 옵션을 이해하세요.
@@ -15,6 +15,9 @@ slugs:
   - concept
   - configuration
 history:
+  - version: 10.0.0
+    date: 2026-12-21
+    changes: "`system` 폴더(`dictionariesDir`, `mainDir`, `cacheDir`…)를 `system.dir`로 대체: 생성되는 모든 폴더가 여기서 파생됩니다. 설정 파일을 업데이트하려면 `npx intlayer config migrate`를 실행하세요"
   - version: 10.0.0
     date: 2026-12-20
     changes: "`system.codeDir`와 `system.excludedPath`를 콘텐츠 규칙의 `code`와 `exclude`로 대체"
@@ -597,39 +600,10 @@ const config: IntlayerConfig = {
     outputFormat: ["esm", "cjs"],
 
     /**
-     * 로컬라이즈된 딕셔너리가 저장되는 디렉토리.
+     * Intlayer가 생성하는 모든 파일의 디렉터리, `baseDir` 기준 상대 경로.
+     * 기본값: ".intlayer"
      */
-    dictionariesDir: ".intlayer/dictionary",
-
-    /**
-     * 모듈 보강(module augmentation) 디렉토리.
-     */
-    moduleAugmentationDir: ".intlayer/types",
-
-    /**
-     * 병합되지 않은 딕셔너리 저장 디렉토리.
-     */
-    unmergedDictionariesDir: ".intlayer/unmerged_dictionary",
-
-    /**
-     * 딕셔너리 타입 디렉토리.
-     */
-    typesDir: ".intlayer/types",
-
-    /**
-     * 주 애플리케이션 파일 위치.
-     */
-    mainDir: ".intlayer/main",
-
-    /**
-     * 컴파일된 구성 파일 디렉토리.
-     */
-    configDir: ".intlayer/config",
-
-    /**
-     * 캐시 파일 디렉토리.
-     */
-    cacheDir: ".intlayer/cache",
+    dir: ".intlayer",
   },
 
   /**
@@ -997,22 +971,11 @@ content: [
 
 Intlayer가 읽고 쓰는 경로. 내부용이며 거의 바꾸지 않습니다. 프로젝트 밖의 코드를 읽거나 폴더를 제외하려면 [콘텐츠 규칙](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/content_rules.md)의 `code`와 `exclude`를 사용하세요.
 
-| Field                     | Description                                                          | Type                     | Default                           | Example              | Note                                                           |
-| ------------------------- | -------------------------------------------------------------------- | ------------------------ | --------------------------------- | -------------------- | -------------------------------------------------------------- |
-| `baseDir`                 | 프로젝트의 기본 디렉토리입니다.                                      | `string`                 | `process.cwd()`                   | `'/path/to/project'` | 모든 Intlayer 관련 디렉토리를 해석하는 데 사용됩니다.          |
-| `dictionariesDir`         | 로컬라이제이션 딕셔너리를 저장할 디렉토리 경로입니다.                | `string`                 | `'.intlayer/dictionary'`          |                      |                                                                |
-| `moduleAugmentationDir`   | 모듈 확대용 디렉토리이며, IDE 제안 및 타입 검사 기능을 향상시킵니다. | `string`                 | `'.intlayer/types'`               | `'intlayer-types'`   | `tsconfig.json`에 포함되어 있는지 확인하세요.                  |
-| `unmergedDictionariesDir` | 병합되지 않은 딕셔너리를 저장할 디렉토리입니다.                      | `string`                 | `'.intlayer/unmerged_dictionary'` |                      |                                                                |
-| `typesDir`                | 딕셔너리 타입을 저장할 디렉토리입니다.                               | `string`                 | `'.intlayer/types'`               |                      |                                                                |
-| `mainDir`                 | 주요 애플리케이션 파일이 저장된 디렉토리입니다.                      | `string`                 | `'.intlayer/main'`                |                      |                                                                |
-| `configDir`               | 구성 파일이 저장된 디렉토리입니다.                                   | `string`                 | `'.intlayer/config'`              |                      |                                                                |
-| `cacheDir`                | 캐시 파일이 저장된 디렉토리입니다.                                   | `string`                 | `'.intlayer/cache'`               |                      |                                                                |
-| `remoteDictionariesDir`   | Studio에서 불러온 딕셔너리가 저장되는 디렉터리.                      | `string`                 | `'.intlayer/remote_dictionary'`   |                      |                                                                |
-| `dynamicDictionariesDir`  | `importMode: 'dynamic'`의 로케일별 딕셔너리 디렉터리.                | `string`                 | `'.intlayer/dynamic_dictionary'`  |                      |                                                                |
-| `fetchDictionariesDir`    | `importMode: 'fetch'`의 딕셔너리 디렉터리.                           | `string`                 | `'.intlayer/fetch_dictionary'`    |                      |                                                                |
-| `tempDir`                 | 임시 파일 디렉터리.                                                  | `string`                 | `'.intlayer/tmp'`                 |                      |                                                                |
-| `flagsDir`                | 현재 feature flag 값(`flags.json`)의 디렉터리.                       | `string`                 | `'.intlayer/flag'`                |                      | 클린 빌드에서도 유지됩니다. `flags.json`은 편집할 수 있습니다. |
-| `outputFormat`            | 생성되는 딕셔너리 엔트리 포인트의 형식.                              | `('esm' &#124; 'cjs')[]` | `['esm', 'cjs']`                  | `['esm']`            | 더 적은 파일을 쓰려면 번들러가 읽는 형식만 남기세요.           |
+| Field          | Description                                                                | Type                     | Default          | Example              | Note                                                  |
+| -------------- | -------------------------------------------------------------------------- | ------------------------ | ---------------- | -------------------- | ----------------------------------------------------- |
+| `baseDir`      | 프로젝트의 기본 디렉토리입니다.                                            | `string`                 | `process.cwd()`  | `'/path/to/project'` | 모든 Intlayer 관련 디렉토리를 해석하는 데 사용됩니다. |
+| `dir`          | Intlayer가 생성하는 모든 파일의 디렉터리: 사전, 타입, 엔트리 포인트, 캐시. | `string`                 | `'.intlayer'`    | `'build/intlayer'`   | `.gitignore`에 추가하세요. 내부 폴더는 고정입니다.    |
+| `outputFormat` | 생성되는 딕셔너리 엔트리 포인트의 형식.                                    | `('esm' &#124; 'cjs')[]` | `['esm', 'cjs']` | `['esm']`            | 더 적은 파일을 쓰려면 번들러가 읽는 형식만 남기세요.  |
 
 ### 딕셔너리 구성 (Dictionary)
 
