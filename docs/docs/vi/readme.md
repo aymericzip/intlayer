@@ -77,22 +77,22 @@ Bắt đầu hành trình với Intlayer ngay hôm nay và trải nghiệm một
 </a>
 
 ```bash packageManager="npm"
-npm install intlayer react-intlayer
+npx intlayer init
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer react-intlayer
+yarn dlx intlayer init
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer react-intlayer
+pnpm dlx intlayer init
 ```
 
 ```bash packageManager="bun"
-bun add intlayer react-intlayer
+bunx intlayer init
 ```
 
-⚡ Bắt đầu nhanh (Next.js)
+⚡ Bắt đầu nhanh (React)
 
 ```ts fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -134,7 +134,7 @@ const HomePage = () => {
 };
 ```
 
-<a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_with_nextjs_16.md"> Xem hướng dẫn đầy đủ → </a>
+<a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/intlayer_with_vite+react.md"> Xem hướng dẫn đầy đủ → </a>
 
 ## 🎥 Video hướng dẫn trên YouTube
 

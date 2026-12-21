@@ -77,22 +77,22 @@ Intlayer هو **حل i18n حديث** لتطبيقات الويب والهاتف 
 </a>
 
 ```bash packageManager="npm"
-npm install intlayer react-intlayer
+npx intlayer init
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer react-intlayer
+yarn dlx intlayer init
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer react-intlayer
+pnpm dlx intlayer init
 ```
 
 ```bash packageManager="bun"
-bun add intlayer react-intlayer
+bunx intlayer init
 ```
 
-⚡ بداية سريعة (Next.js)
+⚡ بداية سريعة (React)
 
 ```ts fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -134,7 +134,7 @@ const HomePage = () => {
 };
 ```
 
-<a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_nextjs_16.md"> احصل على الدليل الكامل → </a>
+<a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_with_vite+react.md"> احصل على الدليل الكامل → </a>
 
 ## 🎥 درس مباشر على يوتيوب
 

@@ -77,22 +77,22 @@ Intlayer는 웹 및 모바일 애플리케이션을 위한 **최신 i18n 솔루�
 </a>
 
 ```bash packageManager="npm"
-npm install intlayer react-intlayer
+npx intlayer init
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer react-intlayer
+yarn dlx intlayer init
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer react-intlayer
+pnpm dlx intlayer init
 ```
 
 ```bash packageManager="bun"
-bun add intlayer react-intlayer
+bunx intlayer init
 ```
 
-⚡ 빠른 시작 (Next.js)
+⚡ 빠른 시작 (React)
 
 ```ts fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -134,7 +134,7 @@ const HomePage = () => {
 };
 ```
 
-<a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_with_nextjs_16.md"> 전체 가이드 받기 → </a>
+<a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/ko/intlayer_with_vite+react.md"> 전체 가이드 받기 → </a>
 
 ## 🎥 YouTube 라이브 튜토리얼
 

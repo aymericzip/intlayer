@@ -77,22 +77,22 @@ Comience su viaje con Intlayer hoy y experimente un enfoque más fluido y potent
 </a>
 
 ```bash packageManager="npm"
-npm install intlayer react-intlayer
+npx intlayer init
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer react-intlayer
+yarn dlx intlayer init
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer react-intlayer
+pnpm dlx intlayer init
 ```
 
 ```bash packageManager="bun"
-bun add intlayer react-intlayer
+bunx intlayer init
 ```
 
-⚡ Inicio rápido (Next.js)
+⚡ Inicio rápido (React)
 
 ```ts fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -134,7 +134,7 @@ const HomePage = () => {
 };
 ```
 
-<a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_with_nextjs_16.md"> Obtenga la guía completa → </a>
+<a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_with_vite+react.md"> Obtenga la guía completa → </a>
 
 ## 🎥 Tutorial en vivo en YouTube
 

@@ -77,22 +77,22 @@ Bugün Intlayer ile yolculuğunuza başlayın ve uluslararasılaştırmada daha 
 </a>
 
 ```bash packageManager="npm"
-npm install intlayer react-intlayer
+npx intlayer init
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer react-intlayer
+yarn dlx intlayer init
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer react-intlayer
+pnpm dlx intlayer init
 ```
 
 ```bash packageManager="bun"
-bun add intlayer react-intlayer
+bunx intlayer init
 ```
 
-⚡ Hızlı Başlangıç (Next.js)
+⚡ Hızlı Başlangıç (React)
 
 ```ts fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -134,7 +134,7 @@ const HomePage = () => {
 };
 ```
 
-<a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_nextjs_16.md"> Tam rehberi al → </a>
+<a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_with_vite+react.md"> Tam rehberi al → </a>
 
 ## 🎥 YouTube'da Canlı Eğitim
 

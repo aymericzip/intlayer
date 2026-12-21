@@ -77,22 +77,22 @@ Intlayer वेब और मोबाइल एप्लिकेशन के 
 </a>
 
 ```bash packageManager="npm"
-npm install intlayer react-intlayer
+npx intlayer init
 ```
 
 ```bash packageManager="yarn"
-yarn add intlayer react-intlayer
+yarn dlx intlayer init
 ```
 
 ```bash packageManager="pnpm"
-pnpm add intlayer react-intlayer
+pnpm dlx intlayer init
 ```
 
 ```bash packageManager="bun"
-bun add intlayer react-intlayer
+bunx intlayer init
 ```
 
-⚡ त्वरित शुरुआत (Next.js)
+⚡ त्वरित शुरुआत (React)
 
 ```ts fileName="intlayer.config.ts"
 import { Locales, type IntlayerConfig } from "intlayer";
@@ -134,7 +134,7 @@ const HomePage = () => {
 };
 ```
 
-<a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_with_nextjs_16.md"> पूरी मार्गदर्शिका प्राप्त करें → </a>
+<a href="https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_with_vite+react.md"> पूरी मार्गदर्शिका प्राप्त करें → </a>
 
 ## 🎥 YouTube पर लाइव ट्यूटोरियल
 
