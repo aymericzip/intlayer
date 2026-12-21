@@ -18,9 +18,9 @@ describe('listDictionaries', () => {
     excludedPath = ['**/node_modules/**', '**/dist/**']
   ): IntlayerConfig =>
     ({
-      system: { baseDir, excludedPath },
+      system: { baseDir },
       internationalization: { locales: ['en', 'fr'], defaultLocale: 'en' },
-      content,
+      content: { rules: content, exclude: excludedPath },
       log: { mode: 'disabled' },
     }) as unknown as IntlayerConfig;
 

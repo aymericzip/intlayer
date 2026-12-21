@@ -64,14 +64,19 @@ export const buildMessageFileDictionaries = async ({
 
     const configuration = {
       system: {
-        excludedPath: ['**/node_modules/**', '**/.intlayer/**'],
         baseDir,
         cacheDir: join(baseDir, '.intlayer/cache'),
         tempDir: join(baseDir, '.intlayer/tmp'),
         unmergedDictionariesDir: join(baseDir, '.intlayer/unmerged'),
       },
       internationalization: { locales, defaultLocale: locales[0] },
-      content: [rule],
+      content: {
+        rules: [
+          { ...rule, exclude: ['**/node_modules/**', '**/.intlayer/**'] },
+        ],
+        exclude: ['**/node_modules/**', '**/.intlayer/**'],
+        codeDirectories: [],
+      },
       dictionary: { location: 'local' },
       log: { mode: 'disabled' },
     };

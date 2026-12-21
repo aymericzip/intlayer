@@ -74,8 +74,12 @@ export type DictionaryKeyPattern =
   | ((variables: DictionaryKeyVariables) => string);
 
 /**
- * Glob(s) of the components a rule applies to, from the project root. A
- * pattern starting with `!` excludes files from the rule.
+ * Glob(s) of the components a rule applies to, from the project root. The
+ * files to leave out go in the `exclude` of the rule.
+ *
+ * Code outside the project is read from the directory a pattern starts with:
+ * `../../packages/design-system/src/**`, or an installed package
+ * (`@my-org/design-system/dist/**`).
  */
 export type CodePattern =
   | string
@@ -244,6 +248,23 @@ export type ContentRule = {
 
   /** Overrides how `format` maps the keys of a file onto dictionaries. */
   splitKeys?: SplitKeysMode;
+
+  /**
+   * Paths the rule leaves out, in its code and in its content files. Replaces
+   * the default list.
+   *
+   * A name (`generated`) or `**\/generated/**` applies at any depth, a path
+   * (`src/legacy/**`) from the project root. The directory a `code` or
+   * `content` pattern starts from is read even inside an excluded one.
+   *
+   * The rules without `code` set what the rest of the project leaves out.
+   *
+   * Default: `['**\/node_modules/**', '**\/dist/**', '**\/build/**',
+   * '**\/.intlayer/**', '**\/*.test.*', '**\/*.spec.*', …]`
+   *
+   * @example ['**\/node_modules/**', '**\/*.stories.*']
+   */
+  exclude?: string[];
 };
 
 /**
@@ -253,3 +274,21 @@ export type ContentRule = {
  * is confused with `Array.prototype.fill` and its variables lose their type.
  */
 export type ContentConfig = ContentRule | readonly ContentRule[];
+
+/** `content` of a resolved configuration. */
+export type ResolvedContentConfig = {
+  /** Rules, in the order they are declared. */
+  rules: ContentRule[];
+
+  /**
+   * Paths the rest of the project leaves out: the `exclude` of the rules
+   * without `code`, the default list when none sets one.
+   */
+  exclude: string[];
+
+  /**
+   * Directories the code lives in, as absolute paths: the project root, then
+   * the directory each `code` pattern starts from. Not configurable.
+   */
+  codeDirectories: string[];
+};

@@ -111,6 +111,23 @@ export const explainContentRule = async (
 
   const fallbackRule = rules.find(({ index }) => index === -1)!;
   const componentMatches = findRulesForComponent(filePath, rules, baseDir);
+
+  if (componentMatches.length === 0) {
+    // The rule that would apply without its `exclude`
+    const [closestMatch] = findRulesForComponent(
+      filePath,
+      rules.map((rule) => ({ ...rule, exclude: [] })),
+      baseDir
+    );
+
+    return {
+      kind: 'component',
+      matches: [],
+      key,
+      contentFiles: [],
+      error: `Left out by the \`exclude\` of ${getLabel(closestMatch?.rule ?? fallbackRule)}: no content is extracted from it.`,
+    };
+  }
   const matches = explainMatches(componentMatches).map(
     ({ match: _match, ...explained }) => explained
   );

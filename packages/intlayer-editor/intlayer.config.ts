@@ -31,9 +31,6 @@ const config: IntlayerConfig = {
   dictionary: {
     importMode: 'static',
   },
-  system: {
-    codeDir: ['./client/src', '@intlayer/design-system'],
-  },
   build: {
     minify: false,
     purge: false,
@@ -44,6 +41,9 @@ const config: IntlayerConfig = {
     },
     {
       content: '@intlayer/design-system/**/*.content.*',
+    },
+    {
+      code: '@intlayer/design-system/dist/**',
     },
   ],
 };

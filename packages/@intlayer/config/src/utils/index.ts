@@ -3,6 +3,7 @@ export * from './builtConfigKeys';
 export * from './cacheDisk';
 export * from './cacheMemory';
 export * from './chunkArray';
+export * from './codePattern';
 export * from './clearModuleCache';
 export * from './compareVersions';
 export * from './escapeRegExp';

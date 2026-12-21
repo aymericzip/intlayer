@@ -43,7 +43,8 @@ Intlayer integrates with major AI providers (OpenAI, Anthropic, Gemini, etc.) to
 Manages how and where your translation files are handled.
 
 - **Content rules**: `content` lists where content lives, as rules `{ code, content, fill, key, format }`. Without it, every `.content.*` file is read and the compiler writes `./{{fileName}}.content.ts`. `content: { format: 'next-intl' }` reads the message files of a library (also `react-intl`, `i18next`, `vue-i18n`, `lingui`). The most precise rule wins; `npx intlayer config explain <file>` shows which one applies. See [Content rules](https://intlayer.org/doc/concept/content-rules.md).
-- **Moved in v10**: `content.codeDir` and `content.excludedPath` are now `system.codeDir` and `system.excludedPath`, `build.outputFormat` is `system.outputFormat`, `content.watch` and `content.formatCommand` are `build.watch` and `build.formatCommand`, `editor.liveSync` is `liveContent.enabled`. Run `npx intlayer@latest upgrade` on a v9 project, or `npx intlayer config migrate` for the configuration only.
+- **Code outside the project and exclusions**: `content: [{ code: '../../packages/design-system/src/**' }]` adds a design system (or `@my-org/ui/dist/**` for a package) and keeps the default behavior. `exclude` on a rule leaves paths out of its code and content and replaces the default list (`node_modules`, builds, tests); the rules without `code` set it for the rest of the project. When rules overlap, the most precise one decides and a broader rule never takes back what it leaves out: give a folder its own rule to treat it apart. `code` does not accept `!`.
+- **Moved in v10**: `codeDir` and `excludedPath` are replaced by the `code` and `exclude` of the rules, `build.outputFormat` is `system.outputFormat`, `content.watch` and `content.formatCommand` are `build.watch` and `build.formatCommand`, `editor.liveSync` is `liveContent.enabled`. Run `npx intlayer@latest upgrade` on a v9 project, or `npx intlayer config migrate` for the configuration only.
 - **Import Mode**: Choose between **Static** (faster performance), **Dynamic** (lazy loading), or **Fetch** (content served by Live Content).
 - **Auto-Transformation**: Automatically convert Markdown or HTML strings into processed components.
 
@@ -56,7 +57,7 @@ Manages how and where your translation files are handled.
 
 ### Editor & System
 
-Settings for the visual editor and internal plumbing. `system` also holds `codeDir`, `excludedPath` and `outputFormat`.
+Settings for the visual editor and internal plumbing. `system` also holds `outputFormat`.
 
 ## Retrieving configuration into your app
 

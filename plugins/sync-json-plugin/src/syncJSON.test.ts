@@ -23,14 +23,17 @@ let baseDir: string;
 const createConfiguration = (plugins: Plugin[]): IntlayerConfig =>
   ({
     system: {
-      excludedPath: ['**/node_modules/**', '**/.intlayer/**'],
       baseDir,
       cacheDir: join(baseDir, '.intlayer/cache'),
       tempDir: join(baseDir, '.intlayer/tmp'),
       unmergedDictionariesDir: join(baseDir, '.intlayer/unmerged'),
     },
     internationalization: { locales: ['en', 'fr'], defaultLocale: 'en' },
-    content: [],
+    content: {
+      rules: [],
+      exclude: ['**/node_modules/**', '**/.intlayer/**'],
+      codeDirectories: [],
+    },
     plugins,
     dictionary: { location: 'hybrid' },
     log: { mode: 'disabled' },

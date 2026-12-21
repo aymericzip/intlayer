@@ -21,16 +21,15 @@ const describePath = (contentPath: ResolvedContentPath | false | undefined) =>
 export const getContentRuleFingerprint = ({
   rule,
   code,
+  exclude,
   content,
   fill,
   isReadOnly,
   priority,
 }: ResolvedContentRule): string =>
   JSON.stringify({
-    code: code && [
-      code.include.map(({ source }) => source),
-      code.exclude.map(({ source }) => source),
-    ],
+    code: code?.include.map(({ source }) => source),
+    exclude,
     content: describePath(content),
     fill: Object.entries(fill).map(([locale, contentPath]) => [
       locale,

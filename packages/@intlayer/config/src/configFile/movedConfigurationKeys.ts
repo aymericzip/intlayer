@@ -53,8 +53,8 @@ const MIGRATION_HINT =
   'Run `npx intlayer config migrate` to update the configuration file.';
 
 /**
- * v9 options of the `content`, `compiler`, `dictionary` and `build` sections that v10
- * replaces, and what replaces them.
+ * Options of the `content`, `compiler`, `dictionary`, `build` and `system`
+ * sections that v10 replaces, and what replaces them.
  */
 const REPLACED_KEYS = {
   content: {
@@ -62,8 +62,10 @@ const REPLACED_KEYS = {
       'Removed in v10: every `.content` file extension is read by default.',
     contentDir:
       "Replaced by a content rule in v10: `content: [{ content: '/src/**/*.content.*' }]`.",
-    codeDir: 'Moved to `system.codeDir` in v10.',
-    excludedPath: 'Moved to `system.excludedPath` in v10.',
+    codeDir:
+      "Replaced by the `code` of a content rule in v10: `content: [{ code: '../../packages/design-system/src/**' }]`.",
+    excludedPath:
+      'Replaced by the `exclude` of a content rule in v10: `content: { exclude: [...] }`.',
     watch: 'Moved to `build.watch` in v10.',
     formatCommand: 'Moved to `build.formatCommand` in v10.',
   },
@@ -81,9 +83,17 @@ const REPLACED_KEYS = {
     fill: 'Replaced by the `fill` of a content rule in v10.',
   },
   build: {
-    codeDir: 'Moved to `system.codeDir` in v10.',
-    excludedPath: 'Moved to `system.excludedPath` in v10.',
+    codeDir:
+      "Replaced by the `code` of a content rule in v10: `content: [{ code: '../../packages/design-system/src/**' }]`.",
+    excludedPath:
+      'Replaced by the `exclude` of a content rule in v10: `content: { exclude: [...] }`.',
     outputFormat: 'Moved to `system.outputFormat` in v10.',
+  },
+  system: {
+    codeDir:
+      "Replaced by the `code` of a content rule in v10: `content: [{ code: '../../packages/design-system/src/**' }]`.",
+    excludedPath:
+      'Replaced by the `exclude` of a content rule in v10: `content: { exclude: [...] }`.',
   },
 } as const satisfies Record<string, Record<string, string>>;
 

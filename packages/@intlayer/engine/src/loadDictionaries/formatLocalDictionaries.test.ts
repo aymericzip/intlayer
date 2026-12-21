@@ -33,10 +33,12 @@ describe('formatLocalDictionaries', () => {
       ...getConfiguration('i18next'),
       system: { baseDir: '/project' },
       internationalization: { locales: ['en'], defaultLocale: 'en' },
-      content: [
-        { content: '/src/**/*.content.json', format: 'next-intl' },
-        { content: '/docs/**/*.content.json' },
-      ],
+      content: {
+        rules: [
+          { content: '/src/**/*.content.json', format: 'next-intl' },
+          { content: '/docs/**/*.content.json' },
+        ],
+      },
     } as unknown as IntlayerConfig;
     const formattedDictionaries = formatLocalDictionaries(
       {

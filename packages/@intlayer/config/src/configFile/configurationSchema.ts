@@ -105,25 +105,6 @@ export const routingSchema = z.object({
   domains: z.optional(z.record(z.string(), z.string())),
 });
 
-export const systemSchema = z.object({
-  baseDir: z.optional(z.string()),
-  moduleAugmentationDir: z.optional(z.string()),
-  unmergedDictionariesDir: z.optional(z.string()),
-  remoteDictionariesDir: z.optional(z.string()),
-  dictionariesDir: z.optional(z.string()),
-  dynamicDictionariesDir: z.optional(z.string()),
-  fetchDictionariesDir: z.optional(z.string()),
-  typesDir: z.optional(z.string()),
-  mainDir: z.optional(z.string()),
-  configDir: z.optional(z.string()),
-  cacheDir: z.optional(z.string()),
-  tempDir: z.optional(z.string()),
-  flagsDir: z.optional(z.string()),
-  codeDir: z.optional(z.array(z.string())),
-  excludedPath: z.optional(z.array(z.string())),
-  outputFormat: z.optional(z.array(z.enum(['cjs', 'esm']))),
-});
-
 /** Receives the issues of a `superRefine` check. */
 type IssueContext = Parameters<Parameters<typeof z.superRefine>[0]>[1];
 
@@ -205,6 +186,7 @@ const contentRuleShape = {
   priority: z.optional(z.number()),
   name: z.optional(z.string()),
   splitKeys: z.optional(z.union([z.boolean(), z.literal('key-prefix')])),
+  exclude: z.optional(z.array(z.string())),
 };
 
 /**
@@ -214,6 +196,24 @@ const contentRuleShape = {
 export const contentRuleSchema = z.looseObject(contentRuleShape).check(
   z.superRefine((rule, context) => {
     checkReplacedKeys('content', rule, context);
+
+    const codePatterns =
+      typeof rule.code === 'string' ? [rule.code] : (rule.code ?? []);
+
+    if (
+      Array.isArray(codePatterns) &&
+      codePatterns.some(
+        (pattern) => typeof pattern === 'string' && pattern.startsWith('!')
+      )
+    ) {
+      context.addIssue({
+        code: 'custom',
+        input: rule.code,
+        message:
+          'A `code` pattern cannot start with `!`: list the paths to leave out in the `exclude` of the rule.',
+        path: ['code'],
+      });
+    }
 
     for (const key of Object.keys(rule)) {
       if (Object.hasOwn(contentRuleShape, key)) continue;
@@ -371,6 +371,33 @@ export const aiSchema = z.object({
   baseURL: z.optional(z.url()),
   dataSerialization: z.optional(z.enum(['json', 'toon'])),
 });
+
+/**
+ * Loose so that `codeDir` and `excludedPath` reach the check below, which
+ * tells what replaces them.
+ */
+export const systemSchema = z
+  .looseObject({
+    baseDir: z.optional(z.string()),
+    moduleAugmentationDir: z.optional(z.string()),
+    unmergedDictionariesDir: z.optional(z.string()),
+    remoteDictionariesDir: z.optional(z.string()),
+    dictionariesDir: z.optional(z.string()),
+    dynamicDictionariesDir: z.optional(z.string()),
+    fetchDictionariesDir: z.optional(z.string()),
+    typesDir: z.optional(z.string()),
+    mainDir: z.optional(z.string()),
+    configDir: z.optional(z.string()),
+    cacheDir: z.optional(z.string()),
+    tempDir: z.optional(z.string()),
+    flagsDir: z.optional(z.string()),
+    outputFormat: z.optional(z.array(z.enum(['cjs', 'esm']))),
+  })
+  .check(
+    z.superRefine((system, context) =>
+      checkReplacedKeys('system', system, context)
+    )
+  );
 
 /** Loose so that the options moved to `system` are reported, not dropped. */
 export const buildSchema = z

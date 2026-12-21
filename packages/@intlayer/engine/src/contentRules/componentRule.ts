@@ -1,6 +1,7 @@
 import { basename, dirname, extname, relative } from 'node:path';
+import { EXCLUDED_PATHS } from '@intlayer/config/defaultValues';
 import { colorizePath, getAppLogger } from '@intlayer/config/logger';
-import { normalizePath } from '@intlayer/config/utils';
+import { getProjectExclude, normalizePath } from '@intlayer/config/utils';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type {
   ContentRule,
@@ -14,16 +15,24 @@ import { findRulesForComponent, hasAmbiguousMatch } from './findContentRule';
 import { type ResolvedContentRule, resolveCode } from './resolveContentRules';
 
 /** Rule of a component, read without waiting for the paths to be resolved. */
-export type ComponentRule = Pick<ResolvedContentRule, 'index' | 'code'> & {
+export type ComponentRule = Pick<
+  ResolvedContentRule,
+  'index' | 'code' | 'exclude'
+> & {
   rule: ContentRule;
 };
 
-const FALLBACK_RULE = { index: -1, rule: {} } as const satisfies ComponentRule;
+const FALLBACK_RULE: ComponentRule = {
+  index: -1,
+  rule: {},
+  exclude: EXCLUDED_PATHS,
+};
 
 type CompiledCodeRules = {
+  /** Rules with a `code`, then the fallback one. */
   rules: ComponentRule[];
-  /** Rule of each component, until the configuration changes. */
-  ruleByComponent: Map<string, ComponentRule>;
+  /** Rule of each component, `undefined` when it is left out. */
+  ruleByComponent: Map<string, ComponentRule | undefined>;
 };
 
 const compiledCodeRules = new WeakMap<
@@ -35,46 +44,62 @@ const getCompiledCodeRules = ({
   content,
   system,
 }: Pick<IntlayerConfig, 'content' | 'system'>): CompiledCodeRules => {
-  const rulesByBaseDir = compiledCodeRules.get(content) ?? new Map();
+  const { rules } = content;
+  const rulesByBaseDir = compiledCodeRules.get(rules) ?? new Map();
   const cachedRules = rulesByBaseDir.get(system.baseDir);
 
   if (cachedRules) return cachedRules;
 
   const compiledRules: CompiledCodeRules = {
-    rules: content.flatMap((rule, index) =>
-      rule.code === undefined
-        ? []
-        : [{ index, rule, code: resolveCode(rule.code, system.baseDir) }]
-    ),
+    rules: [
+      ...rules.flatMap((rule, index) =>
+        rule.code === undefined
+          ? []
+          : [
+              {
+                index,
+                rule,
+                code: resolveCode(rule.code, system.baseDir),
+                exclude: rule.exclude ?? EXCLUDED_PATHS,
+              },
+            ]
+      ),
+      // The rest of the project
+      {
+        ...FALLBACK_RULE,
+        code: resolveCode('**/*', system.baseDir),
+        exclude: content.exclude ?? getProjectExclude(rules),
+      },
+    ],
     ruleByComponent: new Map(),
   };
 
   rulesByBaseDir.set(system.baseDir, compiledRules);
-  compiledCodeRules.set(content, rulesByBaseDir);
+  compiledCodeRules.set(rules, rulesByBaseDir);
 
   return compiledRules;
 };
 
 /**
- * Rule receiving the content extracted from a component. Synchronous, for the
- * compilers that cannot wait.
- *
- * Equally precise rules are reported: the last one applies.
+ * Rule of a component, `undefined` when the most precise rule matching it
+ * leaves it out with its `exclude`: a broader rule does not take it back.
  */
-export const getComponentRule = (
+const findComponentRule = (
   componentPath: string,
   configuration: IntlayerConfig
-): ComponentRule => {
-  if (!configuration.content?.length) return FALLBACK_RULE;
+): ComponentRule | undefined => {
+  // A partial configuration
+  if (!configuration.content?.rules) return FALLBACK_RULE;
 
   const { rules, ruleByComponent } = getCompiledCodeRules(configuration);
-  const cachedRule = ruleByComponent.get(componentPath);
 
-  if (cachedRule) return cachedRule;
+  if (ruleByComponent.has(componentPath)) {
+    return ruleByComponent.get(componentPath);
+  }
 
   const { baseDir } = configuration.system;
   const matches = findRulesForComponent(componentPath, rules, baseDir);
-  const componentRule = matches[0]?.rule ?? FALLBACK_RULE;
+  const componentRule = matches[0]?.rule;
 
   if (hasAmbiguousMatch(matches)) {
     getAppLogger(configuration)(
@@ -87,6 +112,32 @@ export const getComponentRule = (
 
   return componentRule;
 };
+
+/**
+ * Rule receiving the content extracted from a component. Synchronous, for the
+ * compilers that cannot wait.
+ *
+ * Equally precise rules are reported: the last one applies.
+ */
+export const getComponentRule = (
+  componentPath: string,
+  configuration: IntlayerConfig
+): ComponentRule =>
+  findComponentRule(componentPath, configuration) ?? FALLBACK_RULE;
+
+/**
+ * Whether a component is left out of the extraction: by the `exclude` of the
+ * most precise rule whose `code` matches it, or by the one of the rest of the
+ * project.
+ *
+ * @example
+ * // content: [{ code: 'src/**', exclude: ['src/legacy'] }]
+ * isComponentExcluded('/app/src/legacy/Hero.tsx', configuration); // true
+ */
+export const isComponentExcluded = (
+  componentPath: string,
+  configuration: IntlayerConfig
+): boolean => findComponentRule(componentPath, configuration) === undefined;
 
 /**
  * Text of a function of a rule: what it returns with placeholders. Its source

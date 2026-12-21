@@ -140,6 +140,50 @@ const getContentTemplate = (ruleNode: unknown): string | undefined => {
     .replace(/^['"`]|['"`]$/g, '');
 };
 
+/** `content` of a JSON configuration: one rule or a list. */
+type JSONContent = InitContentRule | InitContentRule[];
+
+/** Adds a rule to the `content` of a JSON configuration. */
+const addJSONContentRule = (
+  configuration: { content?: JSONContent },
+  rule: InitContentRule
+): { content?: JSONContent } | undefined => {
+  const { content } = configuration;
+  const rules =
+    content === undefined ? [] : Array.isArray(content) ? content : [content];
+
+  if (rules.some((existingRule) => existingRule.content === rule.content)) {
+    return undefined;
+  }
+
+  return { ...configuration, content: [...rules, rule] };
+};
+
+/**
+ * Rules of a `content` node a rule can be added to. A single rule becomes the
+ * first of a list.
+ *
+ * @returns `null` when `content` holds something else.
+ */
+const getRuleList = (
+  contentProperty: ReturnType<typeof findProperty>
+): recast.types.namedTypes.ArrayExpression | undefined | null => {
+  const value = getPropertyValue(contentProperty);
+
+  if (!contentProperty || !value) return undefined;
+  if (n.ArrayExpression.check(value)) return value;
+
+  if ('value' in contentProperty && n.ObjectExpression.check(value)) {
+    const ruleList = b.arrayExpression([value as never]);
+
+    contentProperty.value = ruleList as never;
+
+    return ruleList;
+  }
+
+  return null;
+};
+
 /**
  * Adds a content rule to an Intlayer configuration file. A v9 configuration
  * is migrated first. Idempotent: a rule with the same `content` is not added
@@ -151,16 +195,14 @@ export const addIntlayerConfigContentRule = (
   rule: InitContentRule
 ): string => {
   if (extension === 'json') {
-    const parsed = JSON.parse(
-      migrateIntlayerConfig(content, extension).content
-    ) as { content?: InitContentRule[] };
-    const rules = Array.isArray(parsed.content) ? parsed.content : [];
+    const updatedConfiguration = addJSONContentRule(
+      JSON.parse(migrateIntlayerConfig(content, extension).content),
+      rule
+    );
 
-    if (rules.some((existingRule) => existingRule.content === rule.content)) {
-      return content;
-    }
-
-    return `${JSON.stringify({ ...parsed, content: [...rules, rule] }, null, 2)}\n`;
+    return updatedConfiguration
+      ? `${JSON.stringify(updatedConfiguration, null, 2)}\n`
+      : content;
   }
 
   const migratedContent = migrateIntlayerConfig(content, extension).content;
@@ -172,11 +214,9 @@ export const addIntlayerConfigContentRule = (
     if (!n.ObjectExpression.check(configObject)) return;
 
     const contentProperty = findProperty(configObject, 'content');
-    const value = getPropertyValue(contentProperty);
+    const rules = getRuleList(contentProperty);
 
-    if (value && !n.ArrayExpression.check(value)) return;
-
-    const rules = value as recast.types.namedTypes.ArrayExpression | undefined;
+    if (rules === null) return;
 
     if (
       rules?.elements.some(

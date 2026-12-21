@@ -33,7 +33,6 @@ const createConfiguration = (
 ): IntlayerConfig =>
   ({
     system: {
-      excludedPath: ['**/node_modules/**', '**/.intlayer/**'],
       baseDir,
       cacheDir: join(baseDir, '.intlayer/cache'),
       tempDir: join(baseDir, '.intlayer/tmp'),
@@ -43,7 +42,10 @@ const createConfiguration = (
       locales: ['en', 'fr', 'de'],
       defaultLocale: 'en',
     },
-    content,
+    content: {
+      rules: content,
+      exclude: ['**/node_modules/**', '**/.intlayer/**'],
+    },
     dictionary: { location: 'hybrid' },
     log: { mode: 'disabled' },
     ...overrides,

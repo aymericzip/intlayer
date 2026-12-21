@@ -5,7 +5,9 @@ vi.mock('@intlayer/config/node', async () => {
   const actual = await vi.importActual<any>('@intlayer/config/node');
   return {
     ...actual,
-    getConfiguration: vi.fn(),
+    // The real configuration until a test sets its own: `@intlayer/config/built`
+    // reads it on import
+    getConfiguration: vi.fn(actual.getConfiguration),
   };
 });
 
@@ -84,7 +86,7 @@ describe('extractIntlayer', () => {
         locales: ['en', 'fr'],
         defaultLocale: 'en',
       },
-      content: [{ code: '**/*', content: '/{{key}}.content.ts' }],
+      content: { rules: [{ code: '**/*', content: '/{{key}}.content.ts' }] },
       compiler: {},
       log: { mode: 'disabled' },
       build: {
@@ -1286,7 +1288,7 @@ export function IgnoreFileTest() {
       writeFormatterConfig(tmpDir);
       vi.mocked(getConfiguration).mockReturnValue({
         internationalization: { locales: ['en'], defaultLocale: 'en' },
-        content: [{ code: '**/*', content: '/{{key}}.content.ts' }],
+        content: { rules: [{ code: '**/*', content: '/{{key}}.content.ts' }] },
         compiler: {},
         log: { mode: 'disabled' },
         build: {
@@ -1585,7 +1587,7 @@ export function LocaleSwitcher() {
       writeFormatterConfig(tmpDir);
       vi.mocked(getConfiguration).mockReturnValue({
         internationalization: { locales: ['en'], defaultLocale: 'en' },
-        content: [{ code: '**/*', content: '/{{key}}.content.ts' }],
+        content: { rules: [{ code: '**/*', content: '/{{key}}.content.ts' }] },
         compiler: {},
         log: { mode: 'disabled' },
         build: {

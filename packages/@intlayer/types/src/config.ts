@@ -1,6 +1,10 @@
 import type { AiProviderModelMap } from './aiModels';
 import type { Locale } from './allLocales';
-import type { ContentConfig, ContentRule } from './contentRule';
+import type {
+  ContentConfig,
+  ContentRule,
+  ResolvedContentConfig,
+} from './contentRule';
 import type {
   ContentAutoTransformation,
   DictionaryFormat,
@@ -11,7 +15,7 @@ import type { LocalesValues, StrictModeLocaleMap } from './module_augmentation';
 import type { Plugin } from './plugin';
 
 export type * from './aiModels';
-export type { ContentConfig, ContentRule } from './contentRule';
+export type { ContentConfig, ContentRule, ResolvedContentConfig };
 
 /**
  * Structural type for schema validation, compatible with Zod and other
@@ -1245,7 +1249,7 @@ export type CustomIntlayerConfig = {
    *   resolved from there through the package's `exports`.
    * - With several presets, later ones override earlier ones.
    * - Objects are deep merged; arrays are replaced, not concatenated.
-   * - Paths inside a preset (e.g. `system.codeDir`) are resolved from the
+   * - Paths inside a preset (e.g. a `code` glob) are resolved from the
    *   inheriting project's `baseDir`.
    *
    * Example: `preset: '../../shared/intlayer.config.ts'` or
@@ -1293,6 +1297,21 @@ export type CustomIntlayerConfig = {
    *     content: ({ locale, key }) => `/public/locales/${locale}/${key}.json`,
    *   },
    * ]
+   * ```
+   *
+   * @example
+   * ```ts
+   * // Adds a design system, the rest of the project as by default
+   * content: [{ code: '../../packages/design-system/src/**' }]
+   * ```
+   *
+   * @example
+   * ```ts
+   * content: {
+   *   code: ['src/**', '../../packages/design-system/src/**'],
+   *   content: './{{fileName}}.content.ts',
+   *   exclude: ['**\/node_modules/**', '**\/*.stories.*'],
+   * }
    * ```
    */
   content?: ContentConfig;
@@ -1593,9 +1612,10 @@ export type IntlayerConfig = {
   routing: RoutingConfig;
 
   /**
-   * Rules of the content, in the order they are declared
+   * Rules of the content, in the order they are declared, and the
+   * directories of the code
    */
-  content: ContentRule[];
+  content: ResolvedContentConfig;
 
   /**
    * System configuration
@@ -1789,28 +1809,6 @@ export type SystemConfig = {
    * Default: .intlayer/flag
    */
   flagsDir: string;
-
-  /**
-   * Directories of the code to optimize and to extract content from,
-   * relative to the base directory. Add the folders of the code that lives
-   * outside the project, such as a design system.
-   *
-   * Default: ['.']
-   */
-  codeDir: string[];
-
-  /**
-   * Glob patterns excluded from content processing
-   *
-   * Default: ['**\/node_modules/**', '**\/dist/**', '**\/out/**', '**\/.next/**', '**\/*.test.*', '**\/*.spec.*', ...]
-   *
-   * Applied to the lookup of the content files, and to the code files content
-   * is extracted from (compiler, `intlayer extract`, VS Code extension).
-   *
-   * A name (`generated`) or `**\/generated/**` applies at any depth, a path
-   * (`src/legacy/**`) from the project root.
-   */
-  excludedPath: string[];
 
   /**
    * Formats of the generated entry points of the dictionaries. The

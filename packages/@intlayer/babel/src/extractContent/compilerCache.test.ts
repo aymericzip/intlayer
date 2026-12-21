@@ -9,6 +9,7 @@ import {
 import { join } from 'node:path';
 import { COMPILER_CACHE_DIR } from '@intlayer/config/defaultValues';
 import type { IntlayerConfig } from '@intlayer/types/config';
+import type { ContentRule } from '@intlayer/types/contentRule';
 import { SourceMap } from 'magic-string';
 import {
   type CompilerCacheInput,
@@ -29,7 +30,11 @@ const contentFilePath = join(temporaryDirectory, 'src/home.content.json');
 
 const createConfiguration = (
   compiler: Partial<IntlayerConfig['compiler']> = {},
-  content: IntlayerConfig['content'] = []
+  content: IntlayerConfig['content'] = {
+    rules: [],
+    exclude: [],
+    codeDirectories: [],
+  }
 ): IntlayerConfig =>
   ({
     internationalization: { locales: ['en', 'fr'], defaultLocale: 'en' },
@@ -140,17 +145,27 @@ describe('compilerCache', () => {
   it('only depends on the content rule of the component', () => {
     storeHomeDictionary({ hello: 'Hello' });
 
-    const readWith = (content: IntlayerConfig['content']) =>
+    const readWith = (rules: ContentRule[]) =>
       readCompilerCache(
-        createInput({ configuration: createConfiguration({}, content) })
+        createInput({
+          configuration: createConfiguration(
+            {},
+            { rules, exclude: [], codeDirectories: [] }
+          ),
+        })
       );
-    const appliedRule: IntlayerConfig['content'][number] = {
+    const appliedRule: ContentRule = {
       code: 'src/**',
       key: ({ key }) => `app-${key}`,
     };
 
     writeCompilerCache(
-      createInput({ configuration: createConfiguration({}, [appliedRule]) }),
+      createInput({
+        configuration: createConfiguration(
+          {},
+          { rules: [appliedRule], exclude: [], codeDirectories: [] }
+        ),
+      }),
       extraction
     );
 

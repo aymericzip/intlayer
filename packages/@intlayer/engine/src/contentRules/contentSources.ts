@@ -1,6 +1,9 @@
 import { existsSync } from 'node:fs';
-import { join, relative, resolve } from 'node:path';
-import { FILE_EXTENSIONS } from '@intlayer/config/defaultValues';
+import { isAbsolute, join, relative, resolve } from 'node:path';
+import {
+  EXCLUDED_PATHS,
+  FILE_EXTENSIONS,
+} from '@intlayer/config/defaultValues';
 import { normalizePath, resolveDirectory } from '@intlayer/config/utils';
 import fg from 'fast-glob';
 import {
@@ -8,6 +11,7 @@ import {
   getExclusionGlobs,
   isPathExcluded,
 } from './excludedPath';
+import { findRulesForContentFile } from './findContentRule';
 import {
   compilePathPattern,
   getStaticDirectory,
@@ -25,7 +29,12 @@ export type ContentSource = {
   directory: string;
   /** Files of the directory that are content declarations. */
   pattern: PathPattern;
+  /** Paths left out below the directory: the `exclude` of the rule. */
+  exclude: string[];
 };
+
+/** Stands for any file of a directory. */
+const ANY_FILE_NAME = '\0';
 
 const PACKAGE_EXPRESSION = /^((?:@[^/]+\/)?[^/]+)(?:\/(.+))?$/;
 
@@ -60,13 +69,75 @@ const getSourceDirectory = (
   return join(packageDirectory, subDirectory);
 };
 
+type ContentPathSource = NonNullable<ResolvedContentRule['content']>;
+
+/** Adds the directories the patterns of a declaration path start from. */
+const addPathSources = (
+  sources: Map<string, ContentSource>,
+  contentPath: ContentPathSource,
+  exclude: string[],
+  baseDir: string,
+  isSearched: (directory: string) => boolean
+): void => {
+  for (const { source } of contentPath.patterns) {
+    const staticDirectory = getStaticDirectory(source);
+    const directory = normalizePath(
+      getSourceDirectory(contentPath.path, staticDirectory, baseDir)
+    );
+
+    if (!isSearched(directory)) continue;
+
+    const pattern = source
+      .replace(/^(?:\.\/)+/, '')
+      .slice(staticDirectory.length)
+      .replace(/^\/+/, '');
+
+    sources.set(JSON.stringify([directory, pattern, exclude]), {
+      directory,
+      pattern: compilePathPattern(pattern),
+      exclude,
+    });
+  }
+};
+
+/** A declaration path of a rule: where content is read, extracted, filled. */
+type DeclarationPath = {
+  contentPath: ContentPathSource;
+  /** `exclude` of the rule. */
+  exclude: string[];
+  /** Whether the rule names components: the path follows their code. */
+  hasCode: boolean;
+};
+
+const getDeclarationPaths = (rules: ResolvedContentRule[]): DeclarationPath[] =>
+  rules
+    .filter(({ index }) => index !== -1)
+    .flatMap(({ code, content, exclude, fill }) =>
+      [content, ...Object.values(fill)].flatMap((contentPath) =>
+        contentPath &&
+        contentPath.kind === 'declaration' &&
+        contentPath.path !== ANY_DECLARATION_PATTERN
+          ? [{ contentPath, exclude, hasCode: code !== undefined }]
+          : []
+      )
+    );
+
 /**
  * Directories content declarations are searched in: the whole project, unless
  * rules without `code` list some with a glob (`/src/**\/*.content.*`).
+ *
+ * The declarations next to code outside the project, such as a design system
+ * a `code` pattern names, are searched next to that code, as those of a rule
+ * that leaves out other paths than the rest of the project. Not in a build
+ * output or a dependency (`dist`, `node_modules`): its declarations are
+ * compiled copies.
+ *
+ * @param projectExclude - What the rest of the project leaves out.
  */
 export const getContentSources = (
   rules: ResolvedContentRule[],
-  baseDir: string
+  baseDir: string,
+  projectExclude: string[] = EXCLUDED_PATHS
 ): ContentSource[] => {
   const declarationRules = rules.filter(
     ({ content, index }) => index !== -1 && content?.kind === 'declaration'
@@ -78,41 +149,45 @@ export const getContentSources = (
       content.path.includes('*') &&
       content.path !== ANY_DECLARATION_PATTERN
   );
+  const rootDirectory = normalizePath(resolve(baseDir));
+  const getRelativeDirectory = (directory: string): string =>
+    normalizePath(relative(rootDirectory, directory));
+  const isOutOfProject = (directory: string): boolean => {
+    const relativeDirectory = getRelativeDirectory(directory);
+
+    return relativeDirectory.startsWith('../') || isAbsolute(relativeDirectory);
+  };
+  const hasProjectExclusions = (exclude: string[]): boolean =>
+    exclude.length === projectExclude.length &&
+    exclude.every((exclusion) => projectExclude.includes(exclusion));
+  // Matched without the parents it climbs, `**/dist/**` applies anywhere
+  const isCompiledCode = (directory: string, exclude: string[]): boolean =>
+    isPathExcluded(
+      `${getRelativeDirectory(directory).replace(/^(?:\.\.\/)+/, '')}/${ANY_FILE_NAME}`,
+      { baseDir, excludedPath: exclude }
+    );
+  const sources = new Map<string, ContentSource>();
 
   if (!isLimited) {
-    return [
-      {
-        directory: normalizePath(resolve(baseDir)),
-        pattern: compilePathPattern(ANY_DECLARATION_PATTERN),
-      },
-    ];
+    sources.set(rootDirectory, {
+      directory: rootDirectory,
+      pattern: compilePathPattern(ANY_DECLARATION_PATTERN),
+      exclude: projectExclude,
+    });
   }
 
-  const sources = new Map<string, ContentSource>();
   // Destinations of the extraction and of the translations are read too
-  const contentPaths = rules
-    .filter(({ index }) => index !== -1)
-    .flatMap(({ content, fill }) => [content, ...Object.values(fill)]);
+  for (const { contentPath, exclude, hasCode } of getDeclarationPaths(rules)) {
+    addPathSources(sources, contentPath, exclude, baseDir, (directory) => {
+      if (!hasCode) return isLimited;
+      if (isCompiledCode(directory, exclude)) return false;
 
-  for (const contentPath of contentPaths) {
-    if (!contentPath || contentPath.kind !== 'declaration') continue;
-    if (contentPath.path === ANY_DECLARATION_PATTERN) continue;
-
-    for (const { source } of contentPath.patterns) {
-      const staticDirectory = getStaticDirectory(source);
-      const directory = normalizePath(
-        getSourceDirectory(contentPath.path, staticDirectory, baseDir)
+      // The project root already covers the code it holds, unless it leaves
+      // out other paths
+      return (
+        isLimited || isOutOfProject(directory) || !hasProjectExclusions(exclude)
       );
-      const pattern = source
-        .replace(/^(?:\.\/)+/, '')
-        .slice(staticDirectory.length)
-        .replace(/^\/+/, '');
-
-      sources.set(`${directory}/${pattern}`, {
-        directory,
-        pattern: compilePathPattern(pattern),
-      });
-    }
+    });
   }
 
   return [...sources.values()];
@@ -120,6 +195,21 @@ export const getContentSources = (
 
 const hasDeclarationExtension = (filePath: string): boolean =>
   FILE_EXTENSIONS.some((extension) => filePath.endsWith(extension));
+
+/** Where the declarations are searched, and the rules deciding on them. */
+export type DeclarationContext = Pick<ExclusionContext, 'baseDir'> & {
+  /** Rules of `resolveContentRules`. */
+  rules: ResolvedContentRule[];
+};
+
+/**
+ * Whether the most precise rule designating a declaration keeps it: a
+ * broader one does not take back a file it leaves out.
+ */
+const isKeptByClosestRule = (
+  filePath: string,
+  { baseDir, rules }: DeclarationContext
+): boolean => findRulesForContentFile(filePath, rules, baseDir).length > 0;
 
 /**
  * Whether a file is a content declaration of the project.
@@ -129,31 +219,36 @@ const hasDeclarationExtension = (filePath: string): boolean =>
 export const isContentDeclarationFile = (
   filePath: string,
   sources: ContentSource[],
-  exclusionContext: Pick<ExclusionContext, 'baseDir' | 'excludedPath'>
+  context: DeclarationContext
 ): boolean =>
   hasDeclarationExtension(filePath) &&
-  sources.some(({ directory, pattern }) => {
+  isKeptByClosestRule(filePath, context) &&
+  sources.some(({ directory, pattern, exclude }) => {
     const relativePath = normalizePath(relative(directory, filePath));
 
     return (
       !relativePath.startsWith('../') &&
       pattern.expression.test(relativePath) &&
-      !isPathExcluded(filePath, { ...exclusionContext, directory })
+      !isPathExcluded(filePath, {
+        baseDir: context.baseDir,
+        directory,
+        excludedPath: exclude,
+      })
     );
   });
 
 /** Lists the content declarations of the sources, as absolute paths. */
 export const listContentDeclarations = async (
   sources: ContentSource[],
-  exclusionContext: Pick<ExclusionContext, 'baseDir' | 'excludedPath'>
+  context: DeclarationContext
 ): Promise<string[]> => {
-  const ignore = getExclusionGlobs(exclusionContext.excludedPath);
+  const { baseDir } = context;
   const filePaths = await Promise.all(
-    sources.map(async ({ directory, pattern }) => {
+    sources.map(async ({ directory, pattern, exclude }) => {
       // Matched from the directory: its own parents are never excluded
       const sourceFilePaths = await fg(toGlob(pattern.source), {
         cwd: directory,
-        ignore,
+        ignore: getExclusionGlobs(exclude),
         absolute: true,
         dot: true,
       });
@@ -161,10 +256,16 @@ export const listContentDeclarations = async (
       return sourceFilePaths.filter(
         (filePath) =>
           hasDeclarationExtension(filePath) &&
-          !isPathExcluded(filePath, { ...exclusionContext, directory })
+          !isPathExcluded(filePath, {
+            baseDir,
+            directory,
+            excludedPath: exclude,
+          })
       );
     })
   );
 
-  return [...new Set(filePaths.flat())];
+  return [...new Set(filePaths.flat())].filter((filePath) =>
+    isKeptByClosestRule(filePath, context)
+  );
 };

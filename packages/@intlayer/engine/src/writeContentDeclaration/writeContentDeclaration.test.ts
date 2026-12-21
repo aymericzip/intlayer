@@ -28,7 +28,7 @@ describe('writeContentDeclaration (JSON)', () => {
     configuration = {
       system: { baseDir, unmergedDictionariesDir: join(baseDir, 'unmerged') },
       internationalization: { locales: ['en', 'fr'], defaultLocale: 'en' },
-      content: [],
+      content: { rules: [] },
     } as unknown as IntlayerConfig;
   });
 

@@ -1,106 +1,75 @@
-import { describe, expect, it, vi } from 'bun:test';
-import { matchesGlob, relative } from 'node:path';
-import { EXCLUDED_PATHS } from '@intlayer/config/defaultValues';
-import type { IntlayerConfig } from '@intlayer/types';
+import { describe, expect, it } from 'bun:test';
+import { resolveContentConfig } from '@intlayer/config/node';
+import type { ContentRule, IntlayerConfig } from '@intlayer/types';
 import type { TextDocument } from 'vscode';
 import { isDocumentInCodeDir } from './isDocumentInCodeDir';
 
-/** Minimal stand-in for the VS Code relative glob matching. */
-vi.mock('vscode', () => ({
-  Uri: { file: (fsPath: string) => ({ fsPath }) },
-  RelativePattern: class {
-    constructor(
-      public readonly baseUri: { fsPath: string },
-      public readonly pattern: string
-    ) {}
-  },
-  languages: {
-    match: (
-      selector: { pattern: { baseUri: { fsPath: string }; pattern: string } },
-      document: TextDocument
-    ): number => {
-      const relativePath = relative(
-        selector.pattern.baseUri.fsPath,
-        document.uri.fsPath
-      );
-      const isInside = relativePath !== '' && !relativePath.startsWith('..');
-
-      return isInside && matchesGlob(relativePath, selector.pattern.pattern)
-        ? 10
-        : 0;
-    },
-  },
-}));
+const baseDir = '/app';
 
 const createDocument = (fsPath: string): TextDocument =>
   ({ uri: { fsPath } }) as TextDocument;
 
-const createConfiguration = (
-  codeDir: string[],
-  excludedPath: string[] = EXCLUDED_PATHS
-): IntlayerConfig =>
-  ({ system: { codeDir, excludedPath } }) as unknown as IntlayerConfig;
+const createConfiguration = (rules: ContentRule[] = []): IntlayerConfig =>
+  ({
+    system: { baseDir },
+    content: resolveContentConfig(rules, baseDir),
+  }) as unknown as IntlayerConfig;
+
+const isInCodeDir = (filePath: string, rules?: ContentRule[]): boolean =>
+  isDocumentInCodeDir(createDocument(filePath), createConfiguration(rules));
 
 describe('isDocumentInCodeDir', () => {
-  const configuration = createConfiguration(['/app/src']);
-
-  it('accepts a component inside a code directory', () => {
-    expect(
-      isDocumentInCodeDir(
-        createDocument('/app/src/components/Hero.tsx'),
-        configuration
-      )
-    ).toBe(true);
+  it('accepts a component of the project', () => {
+    expect(isInCodeDir('/app/src/components/Hero.tsx')).toBe(true);
   });
 
   it('rejects a file outside every code directory', () => {
-    expect(
-      isDocumentInCodeDir(
-        createDocument('/app/scripts/seed.tsx'),
-        configuration
-      )
-    ).toBe(false);
+    expect(isInCodeDir('/other/src/Hero.tsx')).toBe(false);
   });
 
   it('rejects test and spec files by default', () => {
-    expect(
-      isDocumentInCodeDir(
-        createDocument('/app/src/components/Hero.test.tsx'),
-        configuration
-      )
-    ).toBe(false);
-    expect(
-      isDocumentInCodeDir(
-        createDocument('/app/src/components/Hero.spec.jsx'),
-        configuration
-      )
-    ).toBe(false);
+    expect(isInCodeDir('/app/src/components/Hero.test.tsx')).toBe(false);
+    expect(isInCodeDir('/app/src/components/Hero.spec.jsx')).toBe(false);
   });
 
-  it('rejects build output inside a code directory', () => {
-    expect(
-      isDocumentInCodeDir(
-        createDocument('/app/src/dist/Hero.tsx'),
-        configuration
-      )
-    ).toBe(false);
+  it('rejects build output', () => {
+    expect(isInCodeDir('/app/src/dist/Hero.tsx')).toBe(false);
   });
 
-  it('applies exclusions below the code directory only', () => {
+  it('accepts the code a rule names inside an excluded directory', () => {
+    const rules = [{ code: 'node_modules/ds/src/**' }];
+
+    expect(isInCodeDir('/app/node_modules/ds/src/Button.tsx', rules)).toBe(
+      true
+    );
+    expect(isInCodeDir('/app/node_modules/ds/dist/Button.js', rules)).toBe(
+      false
+    );
+  });
+
+  it('accepts the code of a design system outside the project', () => {
     expect(
-      isDocumentInCodeDir(
-        createDocument('/app/node_modules/ds/src/Button.tsx'),
-        createConfiguration(['/app/src', '/app/node_modules/ds/src'])
-      )
+      isInCodeDir('/packages/ds/src/Button.tsx', [
+        { code: '../packages/ds/src/**' },
+      ])
     ).toBe(true);
   });
 
-  it('follows a custom excludedPath', () => {
+  it('follows the exclude of the most precise rule', () => {
+    const rules: ContentRule[] = [
+      { exclude: [] },
+      { code: 'src/**', exclude: ['**/*.stories.*'] },
+    ];
+
+    expect(isInCodeDir('/app/src/Hero.stories.tsx', rules)).toBe(false);
+    expect(isInCodeDir('/app/lib/Hero.stories.tsx', rules)).toBe(true);
+  });
+
+  it('follows a custom exclude', () => {
     expect(
-      isDocumentInCodeDir(
-        createDocument('/app/src/components/Hero.test.tsx'),
-        createConfiguration(['/app/src'], ['**/node_modules/**'])
-      )
+      isInCodeDir('/app/src/components/Hero.test.tsx', [
+        { exclude: ['**/node_modules/**'] },
+      ])
     ).toBe(true);
   });
 });

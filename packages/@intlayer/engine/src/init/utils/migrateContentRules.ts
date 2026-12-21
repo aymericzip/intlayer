@@ -14,10 +14,12 @@ import {
   getStringValue,
   type ObjectExpression,
   type ObjectMember,
+  removeEmptiedSection,
   removeProperty,
   takeComments,
   addComments,
 } from './configObjectProperties';
+import { migrateCodePaths } from './migrateCodePaths';
 
 const { builders: b, namedTypes: n } = recast.types;
 
@@ -468,30 +470,6 @@ const migrateCompilerRule = (
   return rule;
 };
 
-/**
- * Removes a section the migration emptied, unless comments are attached to
- * it: they may describe other sections.
- */
-const removeEmptiedSection = (
-  configObject: ObjectExpression,
-  name: string
-): void => {
-  const property = findProperty(configObject, name);
-  const value = getPropertyValue(property);
-  const hasComments = Boolean(
-    (property as { comments?: unknown[] } | undefined)?.comments?.length
-  );
-
-  if (
-    property &&
-    n.ObjectExpression.check(value) &&
-    value.properties.length === 0 &&
-    !hasComments
-  ) {
-    removeProperty(configObject, property);
-  }
-};
-
 /** Plugin call of the array, `syncJSON({…})` or `await syncJSON({…})`. */
 const getPluginCall = (
   element: unknown
@@ -744,12 +722,10 @@ const migrateSyncPlugins = (
 };
 
 /**
- * Migrates how a configuration declares its content, from v9 to v10: the
- * `content` section, `compiler.output`, `dictionary.fill` and the sync
- * plugins become one array of content rules (EX-MIG). What cannot be
- * converted is left in place and reported.
+ * Converts the `content` section, `compiler.output`, `dictionary.fill` and
+ * the sync plugins to one array of content rules.
  */
-export const migrateContentRules = (
+const migrateContentDeclarations = (
   configObject: ObjectExpression,
   options: MigrateContentRulesOptions,
   report: ContentMigrationReport
@@ -816,6 +792,22 @@ export const migrateContentRules = (
 
   addComments(contentProperty, carriedComments, true);
   configObject.properties.push(contentProperty as never);
+};
+
+/**
+ * Migrates how a configuration declares its content, from v9 to v10: the
+ * `content` section, `compiler.output`, `dictionary.fill` and the sync
+ * plugins become content rules (EX-MIG), `codeDir` becomes rules with `code`
+ * and `excludedPath` becomes the `exclude` of the rules. What cannot be converted is
+ * left in place and reported.
+ */
+export const migrateContentRules = (
+  configObject: ObjectExpression,
+  options: MigrateContentRulesOptions,
+  report: ContentMigrationReport
+): void => {
+  migrateContentDeclarations(configObject, options, report);
+  migrateCodePaths(configObject, options, report);
 };
 
 /**

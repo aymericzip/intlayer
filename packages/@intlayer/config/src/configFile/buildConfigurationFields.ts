@@ -1,3 +1,4 @@
+import { resolve } from 'node:path';
 import type {
   AiConfig,
   BuildConfig,
@@ -24,7 +25,7 @@ import {
   COMPILER_ENABLED,
   COMPILER_SAVE_COMPONENTS,
 } from '../defaultValues/compiler';
-import { CODE_DIR, EXCLUDED_PATHS, WATCH } from '../defaultValues/content';
+import { WATCH } from '../defaultValues/content';
 import {
   CONTENT_AUTO_TRANSFORMATION,
   IMPORT_MODE,
@@ -54,7 +55,7 @@ import {
   buildInternationalizationFields,
   buildLogFields,
 } from './buildBrowserConfiguration';
-import { normalizeContentRules } from './normalizeContentRules';
+import { resolveContentConfig } from './normalizeContentRules';
 import { validateConfiguration } from './validateConfiguration';
 
 export {
@@ -100,7 +101,8 @@ const buildSystemFields = (
   baseDir?: string,
   customConfiguration?: Partial<SystemConfig>
 ): SystemConfig => {
-  const projectBaseDir = baseDir ?? process.cwd();
+  // A relative `--base-dir` is read from the working directory
+  const projectBaseDir = resolve(baseDir ?? process.cwd());
 
   const optionalJoinBaseDir = (pathInput: string): string =>
     resolveDirectory(pathInput, projectBaseDir);
@@ -135,10 +137,6 @@ const buildSystemFields = (
     cacheDir: optionalJoinBaseDir(customConfiguration?.cacheDir ?? CACHE_DIR),
     tempDir: optionalJoinBaseDir(customConfiguration?.tempDir ?? TEMP_DIR),
     flagsDir: optionalJoinBaseDir(customConfiguration?.flagsDir ?? FLAGS_DIR),
-    codeDir: (customConfiguration?.codeDir ?? CODE_DIR).map(
-      optionalJoinBaseDir
-    ),
-    excludedPath: customConfiguration?.excludedPath ?? EXCLUDED_PATHS,
     outputFormat: customConfiguration?.outputFormat ?? OUTPUT_FORMAT,
   };
 };
@@ -594,7 +592,10 @@ export const buildConfigurationFields = (
     log: logConfig,
     // Server-only fields
     system: systemConfig,
-    content: normalizeContentRules(customConfiguration?.content),
+    content: resolveContentConfig(
+      customConfiguration?.content,
+      systemConfig.baseDir
+    ),
     ai: buildAiFields(customConfiguration?.ai),
     build: buildBuildFields(customConfiguration?.build),
     compiler: buildCompilerFields(customConfiguration?.compiler),
