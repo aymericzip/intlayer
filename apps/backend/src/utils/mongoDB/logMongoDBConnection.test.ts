@@ -45,3 +45,17 @@ describe('formatMongoDBConnection', () => {
     );
   });
 });
+
+describe('formatMongoDBConnection with SRV', () => {
+  it('omits unresolved hosts and shows the SRV name', () => {
+    expect(
+      formatMongoDBConnection(
+        new mongo.MongoClient(
+          'mongodb+srv://user:secret@cluster0.example.mongodb.net/intlayer'
+        ).options
+      )
+    ).toBe(
+      'MongoDB connected: database intlayer | SRV cluster0.example.mongodb.net | user user (authSource intlayer) | TLS on | server unknown'
+    );
+  });
+});

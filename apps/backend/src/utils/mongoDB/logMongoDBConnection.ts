@@ -59,7 +59,8 @@ export const formatMongoDBConnection = (
   const hosts = options.hosts.map((host) => host.toString()).join(', ');
   const parts = [
     `database ${options.dbName}`,
-    `host ${hosts}`,
+    // SRV hosts are known only once resolved
+    ...(hosts ? [`host ${hosts}`] : []),
     ...(options.srvHost ? [`SRV ${options.srvHost}`] : []),
     `user ${describeUser(options)}`,
     `TLS ${describeTls(options)}`,
@@ -106,7 +107,7 @@ export const logMongoDBConnection = async (
 
   if (client.options.dbName === DEFAULT_DATABASE_NAME) {
     logger.warn(
-      `MongoDB: using the default "${DEFAULT_DATABASE_NAME}" database. Set DB_NAME or put the database in the connection string path.`
+      `MongoDB: using the default "${DEFAULT_DATABASE_NAME}" database. Put the database in the MONGODB_URI path (e.g. …:27017/intlayer).`
     );
   }
 };

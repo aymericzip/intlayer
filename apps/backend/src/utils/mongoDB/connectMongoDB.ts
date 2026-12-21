@@ -1,10 +1,6 @@
 import { logger } from '@logger';
 import { connect, type Mongoose } from 'mongoose';
-import {
-  getMongoDBUri,
-  getMongoDBUriSource,
-  redactMongoDBUri,
-} from './getMongoDBUri';
+import { getMongoDBUri, redactMongoDBUri } from './getMongoDBUri';
 import { logMongoDBConnection } from './logMongoDBConnection';
 
 /**
@@ -15,9 +11,7 @@ import { logMongoDBConnection } from './logMongoDBConnection';
 export const connectMongoDB = async (): Promise<Mongoose> => {
   const uri = getMongoDBUri();
 
-  logger.info(
-    `MongoDB connecting to ${redactMongoDBUri(uri)} (from ${getMongoDBUriSource()})`
-  );
+  logger.info(`MongoDB connecting to ${redactMongoDBUri(uri)}`);
 
   const mongooseInstance = await connect(uri);
 
