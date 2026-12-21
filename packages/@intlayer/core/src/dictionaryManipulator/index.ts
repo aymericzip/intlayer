@@ -19,4 +19,5 @@ export * from './qualifiedDictionaryDeclaration';
 export * from './qualifiedDynamicLoader';
 export * from './removeContentNodeByKeyPath';
 export * from './renameContentNodeByKeyPath';
+export * from './toBuiltDictionary';
 export * from './updateNodeChildren';
