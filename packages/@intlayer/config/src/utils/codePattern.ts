@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import type { CodePattern, ContentRule } from '@intlayer/types/contentRule';
 import { EXCLUDED_PATHS } from '../defaultValues/content';
@@ -94,20 +94,19 @@ const findPackageDirectory = (
 };
 
 /**
- * Replaces the installed package a `code` pattern starts with by its path from
- * the project root. A pattern whose first segment exists in the project, or
- * that starts with `./`, `../` or `/`, is kept.
- *
- * @example
- * resolveCodePattern('@my-org/ds/dist/**', baseDir);
- * // '../../node_modules/@my-org/ds/dist/**'
+ * Path of a pattern from the project root, unless it is an absolute path
+ * inside the project or on another drive. `/` starts from the project root,
+ * as in a rule.
  */
-export const resolveCodePattern = (
-  pattern: string,
-  baseDir: string
-): string => {
-  const path = normalizePath(pattern);
+const toProjectPath = (pattern: string, baseDir: string): string => {
+  const isInProject = pattern.startsWith(`${normalizePath(baseDir)}/`);
+  const isOtherDrive = isAbsolute(pattern) && !pattern.startsWith('/');
 
+  return isInProject || isOtherDrive ? pattern : pattern.replace(/^\/+/, '');
+};
+
+/** Path of an installed package a pattern starts with, from the project root. */
+const resolvePackagePath = (path: string, baseDir: string): string => {
   if (PATH_PREFIX_EXPRESSION.test(path)) return path;
 
   const [packageName] = PACKAGE_EXPRESSION.exec(path) ?? [];
@@ -127,17 +126,49 @@ export const resolveCodePattern = (
   return `${normalizePath(relative(baseDir, packageDirectory))}${path.slice(packageName.length)}`;
 };
 
+const isDirectory = (path: string): boolean => {
+  try {
+    return statSync(path).isDirectory();
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * Turns a `code` pattern into a glob from the project root:
+ * - the installed package it starts with is replaced by its path. A pattern
+ *   whose first segment exists in the project, or that starts with `./`,
+ *   `../` or `/`, is kept;
+ * - a directory named without a glob stands for its files.
+ *
+ * @example
+ * resolveCodePattern('@my-org/ds/dist/**', baseDir);
+ * // '../../node_modules/@my-org/ds/dist/**'
+ * resolveCodePattern('@my-org/ds', baseDir);
+ * // '../../node_modules/@my-org/ds/**'
+ */
+export const resolveCodePattern = (
+  pattern: string,
+  baseDir: string
+): string => {
+  const path = resolvePackagePath(normalizePath(pattern), baseDir);
+  const hasGlob = path
+    .split('/')
+    .some((segment) => GLOB_EXPRESSION.test(segment));
+
+  if (hasGlob || !isDirectory(resolve(baseDir, toProjectPath(path, baseDir)))) {
+    return path;
+  }
+
+  return `${path.replace(/\/+$/, '')}/**`;
+};
+
 /**
  * Absolute directory a pattern starts from: its segments before the first
  * glob. `/` starts from the project root, as in a rule.
  */
 const getPatternDirectory = (pattern: string, baseDir: string): string => {
-  const normalizedBaseDir = normalizePath(baseDir);
-  const isInProject = pattern.startsWith(`${normalizedBaseDir}/`);
-  const isOtherDrive = isAbsolute(pattern) && !pattern.startsWith('/');
-  const path =
-    isInProject || isOtherDrive ? pattern : pattern.replace(/^\/+/, '');
-  const segments = path.split('/');
+  const segments = toProjectPath(pattern, baseDir).split('/');
   const firstGlobIndex = segments.findIndex((segment) =>
     GLOB_EXPRESSION.test(segment)
   );

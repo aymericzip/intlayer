@@ -62,6 +62,21 @@ describe('resolveCodePattern', () => {
   it('keeps a pattern naming no installed package', () => {
     expect(resolveCodePattern('lib/**', baseDir)).toBe('lib/**');
   });
+
+  it('reads a directory named without a glob as its files', () => {
+    expect(resolveCodePattern('@my-org/ds', baseDir)).toBe(
+      '../../node_modules/@my-org/ds/**'
+    );
+    expect(resolveCodePattern('src', baseDir)).toBe('src/**');
+    expect(resolveCodePattern('/src/', baseDir)).toBe('/src/**');
+    expect(resolveCodePattern(join(baseDir, 'src'), baseDir)).toBe(
+      `${normalizePath(join(baseDir, 'src'))}/**`
+    );
+  });
+
+  it('keeps a file named without a glob', () => {
+    expect(resolveCodePattern('package.json', baseDir)).toBe('package.json');
+  });
 });
 
 describe('getProjectExclude', () => {
@@ -90,6 +105,7 @@ describe('getCodeDirectories', () => {
         { code: '../../packages/design-system/src/**' },
         { code: () => '@my-org/ds/dist/**' },
         { code: '**/*.vue' },
+        { code: '@my-org/ds' },
       ],
       baseDir
     );
@@ -101,6 +117,8 @@ describe('getCodeDirectories', () => {
       normalizePath(
         join(rootDirectory, 'node_modules', '@my-org', 'ds', 'dist')
       ),
+      // Named without a glob: the package itself, not its parent
+      normalizePath(join(rootDirectory, 'node_modules', '@my-org', 'ds')),
     ]);
   });
 });
