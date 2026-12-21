@@ -2,8 +2,8 @@
 createdAt: 2026-07-08
 updatedAt: 2026-12-20
 priority: 8
-title: Sincronizzazione live | Rifletti le modifiche dei contenuti di Studio in tempo reale
-description: Consenti alla tua applicazione di riflettere le modifiche dei contenuti di Intlayer Studio in tempo reale, senza ricompilazione né nuova distribuzione.
+title: Live Content | Aggiorna i contenuti della tua app in produzione senza rebuild
+description: Aggiorna i contenuti di un'applicazione in esecuzione, anche in produzione, da Intlayer Studio o dall'editor visuale, senza ricompilarla né ridistribuirla.
 keywords:
   - Sincronizzazione live
   - Live Content
@@ -22,6 +22,9 @@ slugs:
   - live-sync
 history:
   - version: 10.0.0
+    date: 2026-12-20
+    changes: "Rinominata la configurazione `liveSync` in `liveContent`"
+  - version: 10.0.0
     date: 2026-12-17
     changes: "Modalità proxy (`intlayer live 3000:4143`), route live sotto `/_intlayer`, `liveSyncURL` opzionale (solo origin), le pagine si aggiornano senza ricaricare in ogni modalità di import, nulla viene scritto in `.intlayer`"
   - version: 9.0.0
@@ -36,9 +39,9 @@ history:
 author: aymericzip
 ---
 
-# Sincronizzazione live
+# Intlayer Live Content
 
-Live Content applica le modifiche di [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_studio.md) a un'app in esecuzione, senza rebuild né nuovo deploy. Le pagine aperte si aggiornano senza ricaricare, e il tuo server renderizza il nuovo contenuto.
+Live Content aggiorna i contenuti di un'app in esecuzione, anche in produzione, senza rebuild né nuovo deploy: le modifiche fatte in [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_studio.md) o nell'editor visuale la raggiungono. Le pagine aperte si aggiornano senza ricaricare, e il tuo server renderizza il nuovo contenuto.
 
 La tua app mantiene il contenuto del suo build. `intlayer live` gira accanto ad essa, tiene in memoria le modifiche di Studio e serve solo i dizionari cambiati dal build. Non scrive mai in `.intlayer`, quindi funziona in container in sola lettura.
 

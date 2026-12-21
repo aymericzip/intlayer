@@ -92,10 +92,10 @@ Intlayer מותאם לפעול בצורה מושלמת עם Nuxt על ידי א�
 </Accordion>
 <Accordion header="הרחבה עם אנשי צוות שאינם מפתחים">
 
-יותר מסתם פתרון i18n, Intlayer מספק **[עורך חזותי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) באחסון עצמי** ו**[CMS מלא](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)** שיעזרו לך לנהל את התוכן הרב-לשוני שלך **בזמן אמת**, מה שהופך את שיתוף הפעולה עם מתרגמים, קופירייטרים וחברי צוות אחרים לחלק. ניתן לאחסן תוכן באופן מקומי ו/או מרחוק.
+יותר מסתם פתרון i18n, Intlayer מספק **[עורך חזותי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) באחסון עצמי** ו**[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)** שיעזרו לך לנהל את התוכן הרב-לשוני שלך **בזמן אמת**, מה שהופך את שיתוף הפעולה עם מתרגמים, קופירייטרים וחברי צוות אחרים לחלק. ניתן לאחסן תוכן באופן מקומי ו/או מרחוק.
 
 - [עורך חזותי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
-- [CMS מלא](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>
@@ -792,7 +792,7 @@ import LocaleSwitcher from "~/components/LocaleSwitcher.vue";
 שתי אפשרויות מעשיות:
 
 - **`@nuxtjs/i18n`**: המודול המבוסס הוותיק, הבנוי על `vue-i18n`, עם קובצי שפה הנטענים לכל דף ומשטח תצורה רחב. ל-`vue-i18n` אין דרך לבודד מרחבי שמות להודעות, כך שכל דף מאגד את ההודעות של כל דף אחר, וחבילה זו ממשיכה לגדול ככל שמתווספים דפים לאפליקציה.
-- **`Intlayer`**: הפתרון המתקדם ביותר. תוכן מוצהר בכל מקום בבסיס הקוד שלך ([לצד כל רכיב או מרוכז](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he/per-component_vs_centralized_i18n.md)) ומעובד בזמן הבנייה, בעל טיפוסיות מלאה, עם ניתוב מודע לשפה, תרגום AI, עורך חזותי ו-CMS.
+- **`Intlayer`**: הפתרון המתקדם ביותר. תוכן מוצהר בכל מקום בבסיס הקוד שלך ([לצד כל רכיב או מרוכז](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he/per-component_vs_centralized_i18n.md)) ומעובד בזמן הבנייה, בעל טיפוסיות מלאה, עם ניתוב מודע לשפה, תרגום AI, עורך חזותי ו-Intlayer Studio.
 
 ההבדל הוא היכן התוכן חי. `@nuxtjs/i18n` מרכז אותו בקובצי `locales/*.json`, בעוד ש-Intlayer ממקם אותו לצד הרכיב שמרנדר אותו, כך שדף שולח רק את הרשומות שבהן הוא משתמש, וניתן להעביר או למחוק תיקיית פיצ'ר כיחידה אחת. עיין ב[למה Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/interest_of_intlayer.md) וב[השוואת ביצועים עבור Vue i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/vue.md).
 

@@ -179,7 +179,7 @@ Mevcut dillerin veya diğer parametrelerin nasıl yapılandırılacağını öğ
 ### Düzenleyici ve Canlı Senkronizasyon (Live Content)
 
 - [Editor Commands](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/editor.md)
-- [Live Content Commands](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/live.md)
+- [Live Content komutları](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/live.md)
 
 ### Denetim & Teşhis
 

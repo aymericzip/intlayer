@@ -27,7 +27,7 @@ author: aymericzip
 
 # Sync PO (jembatan i18n) - Sync PO dengan dukungan ICU / i18next
 
-> **Deprecated di v10, akan dihapus di v11.** Deklarasikan file PO Anda dengan [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md) sebagai gantinya: tanpa paket tambahan, file yang sama. `npx intlayer config migrate` mengonversi plugin Anda.
+> **Deprecated di v10, akan dihapus di v11.** Plugin tetap menjadi cara menghubungkan Intlayer ke sistem eksternal, tetapi file pesan tidak lagi membutuhkannya. Deklarasikan file PO Anda dengan [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md) sebagai gantinya: tanpa paket tambahan, file yang sama. `npx intlayer config migrate` mengonversi plugin Anda.
 >
 > ```ts
 > // v9
@@ -44,19 +44,11 @@ author: aymericzip
 Gunakan Intlayer sebagai tambahan untuk stack i18n Anda yang sudah ada. Plugin ini menjaga pesan Gettext PO Anda tetap sinkron dengan kamus Intlayer sehingga Anda dapat:
 
 - Mempertahankan alur kerja terjemahan berbasis PO yang sudah ada.
-- Mengelola dan menerjemahkan pesan Anda dengan Intlayer (CLI, CI, penyedia, CMS), tanpa merombak aplikasi Anda.
-- Mengirimkan tutorial dan konten SEO yang menargetkan setiap ekosistem, sambil menyarankan Intlayer sebagai lapisan manajemen PO.
-
-Catatan dan cakupan saat ini:
-
-- Eksternalisasi ke CMS berfungsi untuk terjemahan dan teks klasik.
-- Belum ada dukungan untuk penyisipan, jamak/ICU, atau fitur runtime lanjutan dari pustaka lain di dalam entri PO itu sendiri.
-- Editor visual belum didukung untuk output i18n pihak ketiga.
+- Mengelola dan menerjemahkan pesan Anda dengan Intlayer (CLI, CI, penyedia AI, Intlayer Studio), tanpa perlu merombak aplikasi Anda.
 
 ## Kapan menggunakan plugin ini
 
-- Anda sudah menggunakan file Gettext PO untuk terjemahan Anda.
-- Anda ingin pengisian berbantuan AI, pengujian di CI, dan operasi konten tanpa mengubah runtime rendering Anda.
+Hanya jika aplikasi Anda membaca file PO sendiri dan membutuhkan key yang dideklarasikan di file `.content` disalin ke dalamnya. Jika tidak, sebuah [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md) membaca dan menulis file yang sama tanpa plugin.
 
 ## Instalasi
 
@@ -74,7 +66,7 @@ Paket ini menyediakan dua plugin:
   - Plugin ini digunakan untuk memuat file PO dari sumber dan akan dimuat ke dalam kamus Intlayer. Ini dapat memindai semua basis kode dan mencari file PO tertentu.
     Plugin ini dapat digunakan:
     - jika Anda menggunakan pustaka i18n yang mengharuskan lokasi tertentu untuk file PO Anda dimuat, tetapi Anda ingin menempatkan deklarasi konten di mana pun Anda inginkan dalam basis kode Anda.
-    - Ini juga dapat digunakan jika Anda ingin mengambil pesan Anda dari sumber jarak jauh (misalnya: CMS, API, dll.) dan menyimpan pesan Anda dalam file PO.
+    - Ini juga dapat digunakan jika Anda ingin mengambil pesan Anda dari sumber jarak jauh (misalnya: Intlayer Studio, API, dll.) dan menyimpan pesan Anda dalam file PO.
 
   > Di balik layar, plugin ini akan memindai semua basis kode dan mencari file PO tertentu serta memuatnya ke dalam kamus Intlayer.
   > Perhatikan bahwa plugin ini tidak akan menulis output dan terjemahan kembali ke file PO.

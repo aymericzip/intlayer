@@ -746,7 +746,7 @@ import "@formatjs/intl-listformat/locale-data/es";
 ## التعمق أكثر
 
 - [المحرر المرئي لـ Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md)
-- [نظام إدارة المحتوى (CMS)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md)
 - [أدوات سطر الأوامر لـ Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/index.md)
 
 استمتع ببناء تطبيقات **React Native** الخاصة بك مع دعم كامل للترجمة الدولية (i18n) من خلال **Intlayer**!
@@ -759,7 +759,7 @@ import "@formatjs/intl-listformat/locale-data/es";
 
 - **`i18n-js`** مع `expo-localization`: الثنائي التقليدي، كائن رسائل بسيط بدون أنواع.
 - **`react-i18next`**: المعيار في منظومة React، مع فضاءات أسماء JSON تُحمَّل وقت التشغيل.
-- **`Intlayer`**: الحل الأكثر تقدمًا. يُعلَن المحتوى في أي مكان من قاعدة الكود ([بجانب كل مكون أو بشكل مركزي](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ar/per-component_vs_centralized_i18n.md)) ويُصرَّف بواسطة ملحق Metro وقت البناء، مع أنواع كاملة وترجمة بالذكاء الاصطناعي ومحرر مرئي وCMS.
+- **`Intlayer`**: الحل الأكثر تقدمًا. يُعلَن المحتوى في أي مكان من قاعدة الكود ([بجانب كل مكون أو بشكل مركزي](https://github.com/aymericzip/intlayer/blob/main/docs/blog/ar/per-component_vs_centralized_i18n.md)) ويُصرَّف بواسطة ملحق Metro وقت البناء، مع أنواع كاملة وترجمة بالذكاء الاصطناعي ومحرر مرئي وIntlayer Studio.
 
 على الأجهزة المحمولة، يُضمَّن كل المحتوى داخل الملف الثنائي للتطبيق. المحتوى المُعلَن بجانب مكونه يختفي مع الميزة عند حذفها، والمفاتيح ذات الأنواع تكتشف المفتاح الخاطئ وقت التصريف. انظر [لماذا Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/interest_of_intlayer.md).
 
@@ -857,7 +857,7 @@ import "@formatjs/intl-listformat/locale-data/es";
 من خلال [المحرر المرئي (visual editor)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md)، الذي يسمح لأي شخص بتحرير النصوص مباشرة على التطبيق قيد التشغيل، أو عبر [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md)، الذي يفصل المحتوى ليتم تحديثه دون الحاجة لإعادة نشر الكود.
 
 - [المحرر المرئي (visual editor)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_visual_editor.md)
-- [نظام إدارة المحتوى (CMS)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md)
 
 </Question>
 <Question title="هل Intlayer مجاني ومفتوح المصدر؟">

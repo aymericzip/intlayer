@@ -449,7 +449,7 @@ export const pushDictionaries = dictionary.pushDictionaries;
 await pushDictionaries([{ key: "home", content: { title: "Home" } }]);
 ```
 
-## लाइव सिंक
+## Live Content
 
 लाइव सिंक आपकी ऐप को रनटाइम पर Studio सामग्री परिवर्तनों को प्रतिबिंबित करने देता है। पुनर्निर्माण या पुनः तैनाती की आवश्यकता नहीं होती। जब सक्षम किया जाता है, तो अपडेट्स लाइव सिंक सर्वर को स्ट्रीम किए जाते हैं जो आपके एप्लिकेशन द्वारा पढ़े जाने वाले शब्दकोशों को ताज़ा करता है।
 
@@ -565,9 +565,9 @@ curl -fsSL https://intlayer.org/install.sh | sh
 </Question>
 <Question title="क्या सामग्री संपादकों को परिवर्तन प्रकाशित करने के लिए किसी डेवलपर की आवश्यकता होती है?">
 
-नहीं। दूरस्थ शब्दकोशों का मुख्य उद्देश्य यही है: संपादक Studio में टेक्स्ट बदलता है और साइट उसे दर्शाती है, क्योंकि [लाइव सिंक](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/live.md) बिल्ड की प्रतीक्षा करने के बजाय रनटाइम पर अपडेट लागू करता है।
+नहीं। दूरस्थ शब्दकोशों का मुख्य उद्देश्य यही है: संपादक Studio में टेक्स्ट बदलता है और साइट उसे दर्शाती है, क्योंकि [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/live.md) बिल्ड की प्रतीक्षा करने के बजाय रनटाइम पर अपडेट लागू करता है।
 
-- [लाइव सिंक](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/live.md)
+- [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/cli/live.md)
 
 </Question>
 <Question title="क्या मैं इंटरफ़ेस के बजाय Studio को स्वचालित कर सकता हूँ?">

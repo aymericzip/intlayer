@@ -91,10 +91,10 @@ La connessione di enormi file JSON ai componenti può portare a problemi di pres
 </Accordion>
 <Accordion header="Scalabilità con nessuno sviluppatore">
 
-Più di una semplice soluzione i18n, Intlayer fornisce un **[editor visivo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_visual_editor.md)** self-hosted e un **[CMS completo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_studio.md)** per aiutarti gestisci i tuoi contenuti multilingue in **tempo reale**, semplificando la collaborazione con traduttori, copywriter e altri membri del team. I contenuti possono essere archiviati localmente e/o in remoto.
+Più di una semplice soluzione i18n, Intlayer fornisce un **[editor visivo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_visual_editor.md)** self-hosted e **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_studio.md)** per aiutarti gestisci i tuoi contenuti multilingue in **tempo reale**, semplificando la collaborazione con traduttori, copywriter e altri membri del team. I contenuti possono essere archiviati localmente e/o in remoto.
 
 - [editor visivo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_visual_editor.md)
-- [CMS completo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_studio.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>
@@ -809,7 +809,7 @@ Per approfondire, puoi implementare l’[editor visuale](https://github.com/ayme
 
 - **`react-i18next` / `i18next`**: la più diffusa, con namespace JSON caricati a runtime.
 - **`react-intl`** e **`Lingui`**: formato di messaggi ICU, basati su estrazione.
-- **`Intlayer`**: contenuto dichiarato accanto a ogni componente e compilato in fase di build tramite `react-scripts-intlayer`, completamente tipizzato, con traduzione AI, un editor visivo e un CMS.
+- **`Intlayer`**: contenuto dichiarato accanto a ogni componente e compilato in fase di build tramite `react-scripts-intlayer`, completamente tipizzato, con traduzione AI, un editor visivo e Intlayer Studio.
 
 Create React App incapsula la propria configurazione webpack, quindi l'integrazione passa attraverso il sostituto diretto `react-scripts-intlayer` di `react-scripts` invece che un plugin che registri tu stesso. Vedi [perché Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/interest_of_intlayer.md) e il [benchmark](https://github.com/aymericzip/intlayer/blob/main/docs/docs/it/benchmark/index.md).
 

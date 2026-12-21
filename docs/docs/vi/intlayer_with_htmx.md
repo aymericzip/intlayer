@@ -700,7 +700,7 @@ Phục vụ các trang của bạn dưới một tiền tố locale (`/fr/cart`)
 </Question>
 <Question title="Có phải tôi phải escape các giá trị được dịch không?">
 
-Có, đối với bất kỳ thứ gì bạn nội suy vào một template string, giống như đối với bất kỳ giá trị động nào khác. Nội dung đến từ CMS hoặc từ một người dịch không phải là markup mà bạn kiểm soát. Bước 5 cho thấy một hàm escape tối thiểu.
+Có, đối với bất kỳ thứ gì bạn nội suy vào một template string, giống như đối với bất kỳ giá trị động nào khác. Nội dung đến từ Intlayer Studio hoặc từ một người dịch không phải là markup mà bạn kiểm soát. Bước 5 cho thấy một hàm escape tối thiểu.
 
 </Question>
 <Question title="Nội dung tương tự có thể phục vụ cho các phản hồi API của tôi không?">

@@ -113,10 +113,10 @@ Intlayer מותאם לפעול בצורה מושלמת עם SvelteKit על יד�
 </Accordion>
 <Accordion header="הרחבה עם אנשי צוות שאינם מפתחים">
 
-יותר מסתם פתרון i18n, Intlayer מספק **[עורך חזותי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) באחסון עצמי** ו**[CMS מלא](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)** שיעזרו לך לנהל את התוכן הרב-לשוני שלך **בזמן אמת**, מה שהופך את שיתוף הפעולה עם מתרגמים, קופירייטרים וחברי צוות אחרים לחלק. ניתן לאחסן תוכן באופן מקומי ו/או מרחוק.
+יותר מסתם פתרון i18n, Intlayer מספק **[עורך חזותי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) באחסון עצמי** ו**[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)** שיעזרו לך לנהל את התוכן הרב-לשוני שלך **בזמן אמת**, מה שהופך את שיתוף הפעולה עם מתרגמים, קופירייטרים וחברי צוות אחרים לחלק. ניתן לאחסן תוכן באופן מקומי ו/או מרחוק.
 
 - [עורך חזותי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
-- [CMS מלא](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>
@@ -724,7 +724,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={12} title="הגדרת עורך / CMS של Intlayer" isOptional={true}>
+<Step number={12} title="הגדרת העורך החזותי ו-Intlayer Studio" isOptional={true}>
 
 כדי להגדיר את עורך Intlayer, עליך לעקוב אחר [תיעוד עורך Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md).
 
@@ -887,7 +887,7 @@ bun run build # או bun run dev
 
 - **`svelte-i18n`** ו-**`typesafe-i18n`**: קטלוגי הודעות מבוססי store, המחוברים לפונקציות ה-load באופן ידני.
 - **`Paraglide`**: הודעות מהודרות עם טיפוסיות חזקה, המתמקדות בשכבת ההודעות בלבד.
-- **`Intlayer`**: הפתרון המתקדם ביותר. תוכן מוצהר בכל מקום בבסיס הקוד שלך ([לצד כל רכיב או מרוכז](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he/per-component_vs_centralized_i18n.md)) ומעובד בזמן הבנייה, עם ניתוב מודע לשפה, זיהוי שפה בצד השרת, תרגום AI, עורך חזותי ו-CMS.
+- **`Intlayer`**: הפתרון המתקדם ביותר. תוכן מוצהר בכל מקום בבסיס הקוד שלך ([לצד כל רכיב או מרוכז](https://github.com/aymericzip/intlayer/blob/main/docs/blog/he/per-component_vs_centralized_i18n.md)) ומעובד בזמן הבנייה, עם ניתוב מודע לשפה, זיהוי שפה בצד השרת, תרגום AI, עורך חזותי ו-Intlayer Studio.
 
 ב-SvelteKit ההבדל ניכר בחלקים של צד השרת: זיהוי שפה ב-hooks, קישורים מותאמים לשפה ושילוב העורך מגיעים מובנים עם הספרייה במקום להיבנות מחדש בכל פרויקט. עיין ב[למה Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/interest_of_intlayer.md) וב[השוואת ביצועים עבור Svelte i18n](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/benchmark/svelte.md).
 

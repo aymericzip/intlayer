@@ -316,7 +316,7 @@ Para isso, você pode adicionar as seguintes instruções ao seu arquivo `.gitig
 
 <Question title="Quais são as diferentes soluções disponíveis para internacionalizar um backend Express?">
 
-A opção histórica é o `i18next` com o `i18next-http-middleware`, que carrega catálogos JSON por namespace e armazena o locale no objeto da requisição. A alternativa é o `Intlayer` através do `express-intlayer`, que declara o conteúdo em arquivos tipados compartilhados com o seu frontend, resolve o locale por requisição e inclui tradução por IA e CMS.
+A opção histórica é o `i18next` com o `i18next-http-middleware`, que carrega catálogos JSON por namespace e armazena o locale no objeto da requisição. A alternativa é o `Intlayer` através do `express-intlayer`, que declara o conteúdo em arquivos tipados compartilhados com o seu frontend, resolve o locale por requisição e inclui tradução por IA e Intlayer Studio.
 
 A principal razão para internacionalizar o backend é que grande parte do texto lido pelo usuário nunca passa pelo frontend: mensagens de erro da API, e-mails transacionais, notificações push, SMS e geração de PDFs. Todos esses casos exigem o idioma do destinatário, resolvido por requisição em vez de por sessão.
 

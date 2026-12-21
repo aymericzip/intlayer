@@ -2,8 +2,8 @@
 createdAt: 2026-07-08
 updatedAt: 2026-12-20
 priority: 8
-title: Canlı senkronizasyon | Studio içerik değişikliklerini çalışma zamanında yansıtın
-description: Uygulamanızın, yeniden derleme veya yeniden dağıtım gerektirmeden Intlayer Studio içerik değişikliklerini çalışma zamanında yansıtmasını sağlayın.
+title: Live Content | Uygulamanızın içeriğini yeniden derleme olmadan canlıda güncelleyin
+description: Çalışan bir uygulamanın içeriğini, canlı ortamda da, Intlayer Studio veya görsel editörden yeniden derleme ve yeniden dağıtım olmadan güncelleyin.
 keywords:
   - Canlı senkronizasyon
   - Live Content
@@ -22,6 +22,9 @@ slugs:
   - live-sync
 history:
   - version: 10.0.0
+    date: 2026-12-20
+    changes: "`liveSync` yapılandırması `liveContent` olarak yeniden adlandırıldı"
+  - version: 10.0.0
     date: 2026-12-17
     changes: "Proxy modu (`intlayer live 3000:4143`), `/_intlayer` altında live rotaları, isteğe bağlı `liveSyncURL` (yalnızca origin), sayfalar her import modunda yeniden yüklenmeden güncellenir, `.intlayer` içine hiçbir şey yazılmaz"
   - version: 9.0.0
@@ -36,9 +39,9 @@ history:
 author: aymericzip
 ---
 
-# Canlı senkronizasyon
+# Intlayer Live Content
 
-Live Content, [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md) değişikliklerini çalışan bir uygulamaya rebuild veya yeniden deploy olmadan uygular. Açık sayfalar yeniden yüklenmeden güncellenir ve sunucunuz yeni içeriği render eder.
+Live Content, çalışan bir uygulamanın içeriğini canlı ortamda da rebuild veya yeniden deploy olmadan günceller: [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md) veya görsel editörde yapılan değişiklikler uygulamaya ulaşır. Açık sayfalar yeniden yüklenmeden güncellenir ve sunucunuz yeni içeriği render eder.
 
 Uygulamanız build'inin içeriğini korur. `intlayer live` onun yanında çalışır, Studio değişikliklerini bellekte tutar ve yalnızca build'den sonra değişen sözlükleri sunar. `.intlayer` klasörüne asla yazmaz, bu yüzden salt okunur container'larda çalışır.
 

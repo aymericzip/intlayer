@@ -114,10 +114,10 @@ Das Verbinden großer JSON-Dateien mit Komponenten kann zu Leistungs- und Reakti
 </Accordion>
 <Accordion header="Skalierung mit Nicht-Entwickler">
 
-Intlayer ist mehr als nur eine i18n-Lösung. Es bietet einen **selbstgehosteten [visuellen Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_visual_editor.md)** und ein **[vollständiges CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md)**, um Ihnen zu helfen Verwalten Sie Ihre mehrsprachigen Inhalte in **Echtzeit** und gestalten Sie die Zusammenarbeit mit Übersetzern, Textern und anderen Teammitgliedern reibungslos. Inhalte können lokal und/oder remote gespeichert werden.
+Intlayer ist mehr als nur eine i18n-Lösung. Es bietet einen **selbstgehosteten [visuellen Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_visual_editor.md)** und **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md)**, um Ihnen zu helfen Verwalten Sie Ihre mehrsprachigen Inhalte in **Echtzeit** und gestalten Sie die Zusammenarbeit mit Übersetzern, Textern und anderen Teammitgliedern reibungslos. Inhalte können lokal und/oder remote gespeichert werden.
 
 - [visuellen Editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_visual_editor.md)
-- [vollständiges CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>
@@ -761,7 +761,7 @@ Astro liefert eine `i18n`-Option auf Routing-Ebene mit, die sich um Locale-Präf
 
 - **Astros eingebautes `i18n`** plus handgeschriebene JSON- oder TypeScript-Wörterbücher: keine Abhängigkeit, aber keine Typisierung, keine Pluralregeln und keine Werkzeuge.
 - **`i18next`** oder **`vue-i18n` / `svelte-i18n`** innerhalb von Islands: eine vollständige Bibliothek pro Island-Framework, jede mit ihrem eigenen Katalog.
-- **`Intlayer`**: eine Inhaltsebene, die von Astro-Seiten und jedem Island-Framework geteilt wird, zur Build-Zeit kompiliert, vollständig typisiert, mit KI-Übersetzung, visuellem Editor und CMS.
+- **`Intlayer`**: eine Inhaltsebene, die von Astro-Seiten und jedem Island-Framework geteilt wird, zur Build-Zeit kompiliert, vollständig typisiert, mit KI-Übersetzung, visuellem Editor und Intlayer Studio.
 
 Der Astro-spezifische Gewinn ist, dass dasselbe Wörterbuch eine `.astro`-Seite und eine React-, Vue-, Svelte-, Solid-, Preact- oder Lit-Island bedient, statt einer i18n-Bibliothek pro Island-Runtime. Siehe [warum Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/interest_of_intlayer.md).
 

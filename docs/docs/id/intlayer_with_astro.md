@@ -114,10 +114,10 @@ Menghubungkan file JSON berukuran besar ke komponen dapat menyebabkan masalah pe
 </Accordion>
 <Accordion header="Menskalakan tanpa pengembang">
 
-Lebih dari sekedar solusi i18n, Intlayer menyediakan **[editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md)** yang dihosting sendiri dan **[CMS lengkap](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)** untuk membantu Anda mengelola konten multibahasa secara **real-time**, membuat kolaborasi dengan penerjemah, copywriter, dan anggota tim lainnya menjadi lancar. Konten dapat disimpan secara lokal dan/atau jarak jauh.
+Lebih dari sekedar solusi i18n, Intlayer menyediakan **[editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md)** yang dihosting sendiri dan **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)** untuk membantu Anda mengelola konten multibahasa secara **real-time**, membuat kolaborasi dengan penerjemah, copywriter, dan anggota tim lainnya menjadi lancar. Konten dapat disimpan secara lokal dan/atau jarak jauh.
 
 - [editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md)
-- [CMS lengkap](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>
@@ -762,7 +762,7 @@ Astro menyediakan routing `i18n` untuk prefix URL, tetapi menyerahkan pengelolaa
 
 - **Bawaan `i18n` Astro** plus file JSON/TS manual: tanpa typing, aturan jamak, atau alat deteksi terjemahan hilang.
 - **`i18next`** atau library pulau terpisah (`vue-i18n`, `svelte-i18n`): satu library lengkap per jenis pulau dengan katalog masing-masing.
-- **`Intlayer`**: satu lapisan konten bersama untuk halaman Astro dan setiap framework pulau, dikompilasi saat build time, dengan typing lengkap, AI terjemahan, visual editor, dan CMS.
+- **`Intlayer`**: satu lapisan konten bersama untuk halaman Astro dan setiap framework pulau, dikompilasi saat build time, dengan typing lengkap, AI terjemahan, visual editor, dan Intlayer Studio.
 
 Keunggulan utamanya adalah kamus yang sama melayani halaman `.astro` dan pulau React, Vue, Svelte, Solid, Preact, atau Lit. Lihat [mengapa Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/interest_of_intlayer.md).
 

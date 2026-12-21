@@ -289,7 +289,7 @@ Para hacer esto, puedes añadir las siguientes instrucciones a tu archivo `.giti
 
 <Question title="¿Qué soluciones existen para internacionalizar un backend de NestJS?">
 
-NestJS tiene `nestjs-i18n`, que es la opción común y cubre catálogos JSON o YAML con un servicio con alcance de solicitud. La alternativa es `Intlayer` mediante `express-intlayer`, que usa el mismo contenido declarado que tu frontend, está tipado frente a tus diccionarios y viene con traducción con IA y un CMS.
+NestJS tiene `nestjs-i18n`, que es la opción común y cubre catálogos JSON o YAML con un servicio con alcance de solicitud. La alternativa es `Intlayer` mediante `express-intlayer`, que usa el mismo contenido declarado que tu frontend, está tipado frente a tus diccionarios y viene con traducción con IA e Intlayer Studio.
 
 El motivo para internacionalizar el backend en primer lugar es que una gran parte del texto que lee un usuario nunca pasa por el frontend: mensajes de error de la API, correos transaccionales, notificaciones push, SMS y exportaciones a PDF. Estos necesitan el idioma del destinatario, resuelto por solicitud y no por sesión.
 

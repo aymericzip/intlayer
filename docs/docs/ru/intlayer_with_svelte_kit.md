@@ -113,10 +113,10 @@ Intlayer оптимизирован для идеальной работы со 
 </Accordion>
 <Accordion header="Масштабирование с помощью не-разработчиками">
 
-Intlayer это больше, чем просто решение i18n. Он предоставляет **автономный [визуальный редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md)** и **[полный CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md)**, чтобы помочь вам управлять многоязычным контентом в **реальном времени**, упрощая сотрудничество с переводчиками, копирайтерами и другими членами команды. Контент может храниться локально и/или удаленно.
+Intlayer это больше, чем просто решение i18n. Он предоставляет **автономный [визуальный редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md)** и **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md)**, чтобы помочь вам управлять многоязычным контентом в **реальном времени**, упрощая сотрудничество с переводчиками, копирайтерами и другими членами команды. Контент может храниться локально и/или удаленно.
 
 - [визуальный редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md)
-- [полный CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>
@@ -723,7 +723,7 @@ export default defineConfig({
 ```
 
 </Step>
-<Step number={12} title="Настройка редактора / CMS intlayer" isOptional={true}>
+<Step number={12} title="Настройка визуального редактора и Intlayer Studio" isOptional={true}>
 
 Для настройки редактора intlayer необходимо следовать [документации редактора intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md).
 
@@ -882,7 +882,7 @@ bun run build # Or bun run dev
 
 - **`svelte-i18n`** и **`typesafe-i18n`**: каталоги сообщений на основе store, вручную подключённые к функциям load.
 - **`Paraglide`**: скомпилированные сообщения с сильной типизацией, сфокусированные только на слое сообщений.
-- **`Intlayer`**: контент, объявленный рядом с каждым компонентом и скомпилированный во время сборки, с маршрутизацией с учётом локали, серверным определением локали, ИИ-переводом, визуальным редактором и CMS.
+- **`Intlayer`**: контент, объявленный рядом с каждым компонентом и скомпилированный во время сборки, с маршрутизацией с учётом локали, серверным определением локали, ИИ-переводом, визуальным редактором и Intlayer Studio.
 
 В SvelteKit разница проявляется в серверных частях: определение локали в hooks, локализованные ссылки и интеграция редактора идут в комплекте с библиотекой, а не собираются для каждого проекта. См. [почему Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/interest_of_intlayer.md) и [бенчмарк i18n для Svelte](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/benchmark/svelte.md).
 

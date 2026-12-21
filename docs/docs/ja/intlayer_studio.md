@@ -452,7 +452,7 @@ export const pushDictionaries = dictionary.pushDictionaries;
 await pushDictionaries([{ key: "home", content: { title: "Home" } }]);
 ```
 
-## ライブ同期
+## Live Content
 
 ライブ同期は、アプリが実行時に Studio のコンテンツ変更を反映できるようにします。再ビルドや再デプロイは不要です。有効にすると、更新がライブ同期サーバーにストリームされ、アプリケーションが読み込む辞書が更新されます。
 
@@ -568,9 +568,9 @@ Studioで問題が発生した場合は、以下を確認してください：
 </Question>
 <Question title="コンテンツ編集者は変更を公開するために開発者を必要としますか？">
 
-いいえ。それがリモート辞書の利点です。編集者が Studio でテキストを変更すると、サイトにそれが反映され、[ライブ同期](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/live.md) によってビルドを待つことなく実行時に更新が適用されます。
+いいえ。それがリモート辞書の利点です。編集者が Studio でテキストを変更すると、サイトにそれが反映され、[Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/live.md) によってビルドを待つことなく実行時に更新が適用されます。
 
-- [ライブ同期](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/live.md)
+- [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/cli/live.md)
 
 </Question>
 <Question title="インターフェースを使用する代わりに Studio を自動化できますか？">

@@ -2,8 +2,8 @@
 createdAt: 2026-07-08
 updatedAt: 2026-12-20
 priority: 8
-title: Sincronización en vivo | Refleja los cambios de contenido de Studio en tiempo real
-description: Permite que tu aplicación refleje los cambios de contenido de Intlayer Studio en tiempo de ejecución, sin necesidad de reconstruir ni volver a implementar.
+title: Live Content | Actualiza el contenido de tu app en producción sin rebuild
+description: Actualiza el contenido de una aplicación en ejecución, también en producción, desde Intlayer Studio o el editor visual, sin reconstruirla ni volver a desplegarla.
 keywords:
   - Sincronización en vivo
   - Live Content
@@ -22,6 +22,9 @@ slugs:
   - live-sync
 history:
   - version: 10.0.0
+    date: 2026-12-20
+    changes: "Renombrada la configuración `liveSync` a `liveContent`"
+  - version: 10.0.0
     date: 2026-12-17
     changes: "Modo proxy (`intlayer live 3000:4143`), rutas live bajo `/_intlayer`, `liveSyncURL` opcional (solo origen), las páginas se actualizan sin recargar en todos los modos de importación, no se escribe nada en `.intlayer`"
   - version: 9.0.0
@@ -36,9 +39,9 @@ history:
 author: aymericzip
 ---
 
-# Sincronización en vivo
+# Intlayer Live Content
 
-Live Content aplica los cambios de [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md) a una aplicación en ejecución, sin rebuild ni nuevo despliegue. Las páginas abiertas se actualizan sin recargar, y tu servidor renderiza el nuevo contenido.
+Live Content actualiza el contenido de una app en ejecución, también en producción, sin rebuild ni nuevo despliegue: los cambios hechos en [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md) o en el editor visual llegan a ella. Las páginas abiertas se actualizan sin recargar, y tu servidor renderiza el nuevo contenido.
 
 Tu aplicación conserva el contenido de su build. `intlayer live` se ejecuta a su lado, guarda los cambios de Studio en memoria y solo sirve los diccionarios que cambiaron desde el build. Nunca escribe en `.intlayer`, por lo que funciona en contenedores de solo lectura.
 

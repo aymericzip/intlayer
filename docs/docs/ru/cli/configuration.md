@@ -103,8 +103,10 @@ bun x intlayer configuration push
 
 При переходе с v9 запустите вместо этого `npx intlayer@latest upgrade`: команда обновит пакеты, а затем выполнит эту миграцию.
 
+- Миграция переименовывает `cms` в `studio` и `liveSync` в `liveContent`. Если существуют обе секции, она оставляет их на месте, чтобы вы объединили их вручную.
+- `build.codeDir`, `build.excludedPath` и `build.outputFormat` переходят в `system`.
 - Ключи `editor` переходят в `auth`, `studio` и `liveContent`.
-- `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix` и `dictionary.fill` становятся [правилами контента](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/content_rules.md). `content.codeDir`, `excludedPath`, `watch` и `formatCommand` переходят в `build`.
+- `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix` и `dictionary.fill` становятся [правилами контента](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/content_rules.md). `content.codeDir` и `excludedPath` переходят в `system`, а `watch` и `formatCommand` в `build`.
 - Плагины `syncJSON`, `syncPO`, `loadJSON` и `loadPO` становятся правилами контента, их import удаляются, а пакеты для удаления выводятся списком. `format: 'icu'` превращается в `next-intl`, `react-intl` или `lingui`, если установлен только один из них.
 - То, что нельзя преобразовать, например `contentDir`, вычисляемый во время выполнения, остаётся на месте, а в отчёте указывается причина.
 

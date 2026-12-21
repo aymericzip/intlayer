@@ -446,7 +446,7 @@ export const pushDictionaries = dictionary.pushDictionaries;
 await pushDictionaries([{ key: "home", content: { title: "Home" } }]);
 ```
 
-## Sinkronisasi langsung
+## Live Content
 
 Sinkronisasi Langsung memungkinkan aplikasi Anda mencerminkan perubahan konten Studio secara real-time. Tidak perlu membangun ulang atau menerapkan ulang. Saat diaktifkan, pembaruan dikirimkan ke server Sinkronisasi Langsung yang menyegarkan kamus yang dibaca aplikasi Anda.
 
@@ -562,9 +562,9 @@ Ya. Studio dapat dijalankan di infrastruktur Anda sendiri untuk kebutuhan di man
 </Question>
 <Question title="Apakah editor konten memerlukan developer untuk mempublikasikan perubahan?">
 
-Tidak. Itulah tujuan kamus remote: editor mengubah teks di Studio dan situs langsung mencerminkannya, dengan [sinkronisasi langsung](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/live.md) yang menerapkan pembaruan saat runtime alih-alih menunggu build.
+Tidak. Itulah tujuan kamus remote: editor mengubah teks di Studio dan situs langsung mencerminkannya, dengan [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/live.md) yang menerapkan pembaruan saat runtime alih-alih menunggu build.
 
-- [sinkronisasi langsung](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/live.md)
+- [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/live.md)
 
 </Question>
 <Question title="Bisakah saya mengotomatiskan Studio alih-alih menggunakan antarmuka?">

@@ -67,10 +67,10 @@ Connecting massive JSON files to components can lead to performance and reactivi
 </Accordion>
 <Accordion header="Scaling with non-dev">
 
-More than just an i18n solution, Intlayer provides a **self-hosted [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_visual_editor.md)** and a **[full CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_studio.md)** to help you manage your multilingual content in **real-time**, making collaboration with translators, copywriters, and other team members seamless. Content can be stored locally and/or remotely.
+More than just an i18n solution, Intlayer provides a **self-hosted [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_visual_editor.md)** and **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_studio.md)** to help you manage your multilingual content in **real-time**, making collaboration with translators, copywriters, and other team members seamless. Content can be stored locally and/or remotely.
 
 - [visual editor](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_visual_editor.md)
-- [full CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_studio.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/en-GB/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>
@@ -85,7 +85,7 @@ The recommended approach for existing apps is the **compat adapter**: install `@
 
 You keep your existing `useTranslations`, `getTranslations`, `NextIntlClientProvider` and friends, **the only change is the import path**. No refactoring of call signatures, prop shapes, or component structure is required.
 
-Over time you can optionally migrate individual files to Intlayer's richer `.content.ts` format to unlock the visual editor, CMS, and per-component content scoping, but that step is entirely optional and can be done incrementally.
+Over time you can optionally migrate individual files to Intlayer's richer `.content.ts` format to unlock the visual editor, Intlayer Studio, and per-component content scoping, but that step is entirely optional and can be done incrementally.
 
 ## Table of Contents
 
@@ -236,7 +236,7 @@ That's it for the quick migration. Your app now runs on Intlayer while keeping e
 
 ## Complete migration
 
-The steps below are optional and can be done incrementally. They unlock the full Intlayer feature set: visual editor, CMS, typed content files, AI-powered translation, and more.
+The steps below are optional and can be done incrementally. They unlock the full Intlayer feature set: visual editor, Intlayer Studio, typed content files, AI-powered translation, and more.
 
 <Steps>
 <Step number={5} title="Explicit import renaming (optional)" isOptional={true}>

@@ -77,12 +77,12 @@ Remix 3 מרנדר רכיבי JSX בשרת ומזרים את ה-HTML ללקוח.
 Intlayer ממקמת את הגדרות התוכן (`.content.ts`) לצד לוגיקת הניתוב שלכם, מה שמפחית את הקשר הטוקנים הנדרש למודלי שפה גדולים (LLMs). פקודות CLI מובנות כגון `intlayer fill` ו-`intlayer test` מאפשרות להפוך תרגומים לאוטומטיים בצינורות CI/CD בעלות של ספק ה-AI שלכם.
 
 </Accordion>
-<Accordion header="עורך חזותי ואינטגרציית CMS">
+<Accordion header="עורך חזותי ו-Intlayer Studio">
 
 מעבר לתהליכי עבודה מוטי-קוד (code-first), Intlayer מספקת [עורך חזותי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) באחסון עצמי ו-[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md) המאפשרים לעורכים, מתרגמים ואנשי תוכן ללא רקע טכני לעדכן תכנים מבלי לפרוס מחדש את הקוד.
 
 - [עורך חזותי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
-- [Remote CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>

@@ -93,10 +93,10 @@ Intlayer מותאם לעבודה מושלמת עם Angular ומציע **הגדר
 </Accordion>
 <Accordion header="הרחבה וניהול ללא מתכנתים">
 
-יותר מסתם פתרון i18n,‏ Intlayer מספק **[עורך חזותי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) באחסון עצמי** ו-**[CMS מלא](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)** שיעזרו לכם לנהל את התוכן הרב-לשוני שלכם ב**זמן אמת**, מה שהופך את שיתוף הפעולה עם מתרגמים, כותבי תוכן וחברי צוות אחרים לחלק ופשוט. ניתן לאחסן תוכן באופן מקומי ו/או מרחוק.
+יותר מסתם פתרון i18n,‏ Intlayer מספק **[עורך חזותי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) באחסון עצמי** ו-**[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)** שיעזרו לכם לנהל את התוכן הרב-לשוני שלכם ב**זמן אמת**, מה שהופך את שיתוף הפעולה עם מתרגמים, כותבי תוכן וחברי צוות אחרים לחלק ופשוט. ניתן לאחסן תוכן באופן מקומי ו/או מרחוק.
 
 - [עורך חזותי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
-- [CMS מלא](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>
@@ -695,7 +695,7 @@ Intlayer עושה שימוש ב-module augmentation כדי להפיק תועלת
 
 - **`@angular/localize`**, פתרון ה-i18n המובנה: הודעות מחולצות ל-XLIFF וכל שפה עוברת קומפילציה ל-build ייעודי משלה, מה שמשמעותו artifact פריסה נפרד לכל שפה וללא אפשרות להחלפת שפה בזמן ריצה.
 - **`ngx-translate`** ו-**`Transloco`**: קטלוגי JSON הנטענים בזמן ריצה באמצעות שירות, עם החלפת שפה אך ללא טיפוסיות בזמן בנייה.
-- **`Intlayer`**: הפתרון המתקדם ביותר. תוכן מוגדר בכל מקום בבסיס הקוד שלכם ([לצד כל רכיב או בצורה מרוכזת](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/per-component_vs_centralized_i18n.md)) ומקומפל בזמן בנייה, בעל טיפוסיות מלאה, עם החלפת שפה בזמן ריצה, תרגום AI, עורך חזותי ו-CMS.
+- **`Intlayer`**: הפתרון המתקדם ביותר. תוכן מוגדר בכל מקום בבסיס הקוד שלכם ([לצד כל רכיב או בצורה מרוכזת](https://github.com/aymericzip/intlayer/blob/main/docs/blog/en/per-component_vs_centralized_i18n.md)) ומקומפל בזמן בנייה, בעל טיפוסיות מלאה, עם החלפת שפה בזמן ריצה, תרגום AI, עורך חזותי ו-Intlayer Studio.
 
 הסיבה הרגילה לעזיבת `@angular/localize` היא מודל הבנייה הנפרדת לכל שפה. Intlayer שומר על גרסת build יחידה ומחליף שפה בזמן ריצה. ראו [למה כדאי להשתמש ב-Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/interest_of_intlayer.md).
 

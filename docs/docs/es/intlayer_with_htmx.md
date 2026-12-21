@@ -703,7 +703,7 @@ Sirva sus páginas bajo un prefijo de locale (`/fr/cart`) y lea el locale de la 
 </Question>
 <Question title="¿Tengo que escapar los valores traducidos?">
 
-Sí, para cualquier cosa que interpoles en una cadena de plantilla, exactamente como para cualquier otro valor dinámico. El contenido proveniente del CMS o de un traductor no es markup que controles. El paso 5 muestra un escapador mínimo.
+Sí, para cualquier cosa que interpoles en una cadena de plantilla, exactamente como para cualquier otro valor dinámico. El contenido proveniente de Intlayer Studio o de un traductor no es markup que controles. El paso 5 muestra un escapador mínimo.
 
 </Question>
 <Question title="¿Puede el mismo contenido servir también mis respuestas de API?">

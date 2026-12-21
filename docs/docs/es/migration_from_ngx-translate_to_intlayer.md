@@ -56,7 +56,7 @@ Traduce los mensajes faltantes en tu pipeline de CI/CD con el LLM que prefieras,
 </Accordion>
 <Accordion header="Escalar con perfiles no técnicos">
 
-Intlayer ofrece un **[editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_visual_editor.md)** autoalojado y un **[CMS completo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md)** para que traductores y redactores editen el contenido en tiempo real.
+Intlayer ofrece un **[editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_visual_editor.md)** autoalojado e **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md)** para que traductores y redactores editen el contenido en tiempo real.
 
 </Accordion>
 </AccordionGroup>

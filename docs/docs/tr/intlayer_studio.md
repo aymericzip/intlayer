@@ -449,7 +449,7 @@ export const pushDictionaries = dictionary.pushDictionaries;
 await pushDictionaries([{ key: "home", content: { title: "Home" } }]);
 ```
 
-## Canlı senkronizasyon
+## Live Content
 
 Canlı Senkronizasyon, uygulamanızın Studio içerik değişikliklerini çalışma zamanında yansıtmasını sağlar. Yeniden derleme veya yeniden dağıtım gerekmez. Etkinleştirildiğinde, güncellemeler uygulamanızın okuduğu sözlükleri yenileyen bir Canlı Senkronizasyon sunucusuna aktarılır.
 
@@ -565,9 +565,9 @@ Evet. Studio verilerinizin ağınızdan çıkmaması gereken kurumsal senaryolar
 </Question>
 <Question title="İçerik editörlerinin değişiklik yayınlamak için bir geliştiriciye ihtiyacı var mı?">
 
-Hayır. Uzak sözlüklerin amacı budur: editör metni Studio'te değiştirir ve site bunu yansıtır; [canlı senkronizasyon](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/live.md) güncellemeyi bir build beklemek yerine runtime'da uygular.
+Hayır. Uzak sözlüklerin amacı budur: editör metni Studio'te değiştirir ve site bunu yansıtır; [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/live.md) güncellemeyi bir build beklemek yerine runtime'da uygular.
 
-- [canlı senkronizasyon](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/live.md)
+- [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/live.md)
 
 </Question>
 <Question title="Arayüz yerine Studio'i otomatikleştirebilir miyim?">

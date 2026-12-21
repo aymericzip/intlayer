@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-11-25
+updatedAt: 2026-12-20
 priority: 8
 title: "Pliki deklaracji treści (.content.ts)"
 description: "Deklaruj wielojęzyczne treści w plikach .content obok komponentów: obsługiwane formaty, rozszerzenia plików i sposób, w jaki Intlayer je wykrywa."
@@ -594,7 +594,7 @@ Tryb importu określa, jak słownik jest importowany w aplikacji.
 
 - `'static'`: Słownik jest importowany statycznie w czasie budowania. To jest domyślny tryb.
 - `'dynamic'`: Słownik jest importowany dynamicznie w czasie działania za pomocą API suspense.
-- `'fetch'`: Słownik jest importowany dynamicznie za pomocą API synchronizacji na żywo.
+- `'fetch'`: Słownik jest importowany dynamicznie za pomocą API Live Content.
 
 Jeśli ustawione, ta właściwość nadpisuje globalny `importMode` zdefiniowany w `the `dictionary`property of`intlayer.config.ts``.
 

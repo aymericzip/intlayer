@@ -54,7 +54,7 @@ Terjemahkan pesan yang hilang di pipeline CI/CD dengan LLM pilihan Anda, atau di
 </Accordion>
 <Accordion header="Skalabilitas bersama non-developer">
 
-Intlayer menyediakan **[editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md)** self-hosted dan **[CMS lengkap](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)** agar penerjemah dan copywriter dapat mengedit konten secara real-time.
+Intlayer menyediakan **[editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_visual_editor.md)** self-hosted dan **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)** agar penerjemah dan copywriter dapat mengedit konten secara real-time.
 
 </Accordion>
 </AccordionGroup>

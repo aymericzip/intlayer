@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-07
+updatedAt: 2026-12-20
 priority: 8
 title: "Coleções: listas localizadas por posição ou ID"
 description: "Crie listas localizadas no Intlayer com um arquivo de conteúdo por item: FAQs, posts de blog ou registros de banco de dados, selecionados por posição ou ID, com metadados para páginas de listagem."
@@ -321,7 +321,7 @@ title: First post
 
 Em um arquivo `.content.ts`, defina o campo `metadata`, por exemplo `metadata: { id: "65f1c0a2b3c4d5e6f7a8b9c0", date: "2026-11-24" }`. Em uma declaração multilíngue, ele se aplica a todas as locales.
 
-No editor visual e no CMS, a aba **Metadata** de um dicionário edita esses campos e os salva no arquivo de declaração.
+No editor visual e no Intlayer Studio, a aba **Metadata** de um dicionário edita esses campos e os salva no arquivo de declaração.
 
 ### Páginas de listagem e de detalhe
 

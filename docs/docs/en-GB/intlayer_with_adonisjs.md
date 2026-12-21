@@ -352,7 +352,7 @@ To do this, you can add the following instructions to your `.gitignore` file:
 
 <Question title="What are the different solutions available to internationalize a AdonisJS backend?">
 
-AdonisJS ships `@adonisjs/i18n`, which covers ICU messages in `resources/lang` files with a request scoped service. The alternative is `Intlayer` through `adonis-intlayer`, which declares content in typed files shared with your frontend, resolves the locale per request, and adds AI translation, missing translation checks and a CMS.
+AdonisJS ships `@adonisjs/i18n`, which covers ICU messages in `resources/lang` files with a request scoped service. The alternative is `Intlayer` through `adonis-intlayer`, which declares content in typed files shared with your frontend, resolves the locale per request, and adds AI translation, missing translation checks and Intlayer Studio.
 
 The reason to internationalize the backend at all is that a large part of the text a user reads never passes through the frontend: API error messages, transactional emails, push notifications, SMS and PDF exports. Those need the recipient's language, resolved per request rather than per session.
 

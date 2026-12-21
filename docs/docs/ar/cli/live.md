@@ -18,7 +18,7 @@ slugs:
 author: aymericzip
 ---
 
-# أوامر المزامنة الحية
+# أوامر Live Content
 
 تتيح لك المزامنة الحية أن يعكس تطبيقك تغييرات محتوى Studio أثناء وقت التشغيل. لا حاجة لإعادة البناء أو إعادة النشر. عند التفعيل، يتم بث التحديثات إلى خادم المزامنة الحية الذي يقوم بتحديث القواميس التي يقرأها تطبيقك. راجع [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md) لمزيد من التفاصيل.
 

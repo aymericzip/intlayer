@@ -351,7 +351,7 @@ export default config;
 
 <Question title="国际化 AdonisJS 后端有哪些不同的解决方案？">
 
-AdonisJS 提供了 `@adonisjs/i18n`，它涵盖了 `resources/lang` 文件中的 ICU 消息，并带有请求作用域的服务。另一种替代方案是通过 `adonis-intlayer` 使用 `Intlayer`，它在与前端共享的类型化文件中声明内容，按请求解析语言环境，并提供 AI 翻译、缺失翻译检查和 CMS 功能。
+AdonisJS 提供了 `@adonisjs/i18n`，它涵盖了 `resources/lang` 文件中的 ICU 消息，并带有请求作用域的服务。另一种替代方案是通过 `adonis-intlayer` 使用 `Intlayer`，它在与前端共享的类型化文件中声明内容，按请求解析语言环境，并提供 AI 翻译、缺失翻译检查和 Intlayer Studio。
 
 后端国际化的核心原因在于，用户阅读的大量文本并不经过前端：API 错误消息、事务性邮件、推送通知、短信以及导出的 PDF 文件。这些内容都需要根据接收者的语言进行解析，且应针对每个请求独立解析，而非按会话存储。
 

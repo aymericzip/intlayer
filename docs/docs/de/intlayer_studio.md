@@ -451,11 +451,11 @@ await pushDictionaries([{ key: "home", content: { title: "Home" } }]);
 
 ## Live Content
 
-Live Content ermöglicht es deiner App, Studio-Inhaltsänderungen zur Laufzeit zu reflektieren, kein Rebuild oder Redeploy erforderlich. Wenn aktiviert, werden Updates zu einem Live-Sync-Server gestreamt, der die Wörterbücher aktualisiert, die deine Anwendung liest.
+Live Content ermöglicht es deiner App, Studio-Inhaltsänderungen zur Laufzeit zu reflektieren, kein Rebuild oder Redeploy erforderlich. Wenn aktiviert, werden Updates zu einem Live-Content-Server gestreamt, der die Wörterbücher aktualisiert, die deine Anwendung liest.
 
-Für die vollständige Setupanleitung (Konfiguration, Starten des Live-Sync-Servers, der lokalen Entwicklungs-Workflow und Einschränkungen) siehe die [Live-Sync-Dokumentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/live-sync.md).
+Für die vollständige Setupanleitung (Konfiguration, Starten des Live-Content-Servers, der lokalen Entwicklungs-Workflow und Einschränkungen) siehe die [Live-Content-Dokumentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/live-sync.md).
 
-- [Live-Sync-Dokumentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/live-sync.md)
+- [Live-Content-Dokumentation](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/live-sync.md)
 
 ## Self-Hosting
 
@@ -565,9 +565,9 @@ Ja. Studio kann auf Ihrer eigenen Infrastruktur laufen, was die übliche Antwort
 </Question>
 <Question title="Brauchen Inhaltsredakteure einen Entwickler, um eine Änderung zu veröffentlichen?">
 
-Nein. Genau das ist der Sinn entfernter Wörterbücher: Ein Redakteur ändert den Text in Studio und die Website spiegelt ihn wider, wobei der [Live-Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/cli/live.md) die Aktualisierung zur Laufzeit anwendet, statt auf einen Build zu warten.
+Nein. Genau das ist der Sinn entfernter Wörterbücher: Ein Redakteur ändert den Text in Studio und die Website spiegelt ihn wider, wobei der [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/cli/live.md) die Aktualisierung zur Laufzeit anwendet, statt auf einen Build zu warten.
 
-- [Live-Sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/cli/live.md)
+- [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/cli/live.md)
 
 </Question>
 <Question title="Kann ich Studio automatisieren, statt die Oberfläche zu verwenden?">

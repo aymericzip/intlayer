@@ -295,19 +295,20 @@ npx intlayer@latest upgrade
 
 אם החבילות שלכם כבר ב-v10, `npx intlayer config migrate` מעביר רק את התצורה. תצורה ללא `content` לא צריכה אף כלל: כל קבצי `.content.*` נקראים כברירת מחדל.
 
-| v9                                                          | v10                                     |
-| ----------------------------------------------------------- | --------------------------------------- |
-| `content.contentDir`                                        | כלל ללא `code`, עם glob                 |
-| `content.fileExtensions`                                    | הוסר: כל הסיומות נקראות                 |
-| `content.codeDir`, `excludedPath`, `watch`, `formatCommand` | `build.codeDir`, `build.excludedPath`…  |
-| `compiler.output`                                           | `{ code: '**/*', content }`             |
-| `compiler.dictionaryKeyPrefix`                              | `` key: ({ key }) => `prefix-${key}` `` |
-| `compiler.noMetadata`                                       | הוסר: קבצי הודעות לא נושאים metadata    |
-| `dictionary.fill`                                           | ה-`fill` של הכלל                        |
-| `syncJSON({ source, format })`                              | `{ content, format }`                   |
-| `syncPO({ source })`                                        | `{ content }` עם נתיב `.po`             |
-| `loadJSON`, `loadPO`                                        | `{ content, readOnly: true }`           |
-| ה-`location` של התוסף                                       | `name`                                  |
+| v9                                | v10                                     |
+| --------------------------------- | --------------------------------------- |
+| `content.contentDir`              | כלל ללא `code`, עם glob                 |
+| `content.fileExtensions`          | הוסר: כל הסיומות נקראות                 |
+| `content.codeDir`, `excludedPath` | `system.codeDir`, `system.excludedPath` |
+| `content.watch`, `formatCommand`  | `build.watch`, `build.formatCommand`    |
+| `compiler.output`                 | `{ code: '**/*', content }`             |
+| `compiler.dictionaryKeyPrefix`    | `` key: ({ key }) => `prefix-${key}` `` |
+| `compiler.noMetadata`             | הוסר: קבצי הודעות לא נושאים metadata    |
+| `dictionary.fill`                 | ה-`fill` של הכלל                        |
+| `syncJSON({ source, format })`    | `{ content, format }`                   |
+| `syncPO({ source })`              | `{ content }` עם נתיב `.po`             |
+| `loadJSON`, `loadPO`              | `{ content, readOnly: true }`           |
+| ה-`location` של התוסף             | `name`                                  |
 
 תוספי ה-sync עדיין עובדים ב-v10, עם אזהרה, ויוסרו ב-v11. ראו את [הערות השחרור של v10](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/releases/v10.md).
 

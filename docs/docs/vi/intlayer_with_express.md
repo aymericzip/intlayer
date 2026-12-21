@@ -310,7 +310,7 @@ Khuyến nghị bạn nên bỏ qua các tệp được tạo bởi Intlayer. Đ
 
 <Question title="Những giải pháp khác nhau nào có sẵn để quốc tế hóa ứng dụng Express?">
 
-Tùy chọn truyền thống là `i18next` với `i18next-http-middleware`, tải các catalog JSON theo namespace và lưu trữ locale trên request. Giải pháp thay thế là `Intlayer` thông qua `express-intlayer`, khai báo nội dung trong các tệp có kiểu dữ liệu dùng chung với frontend của bạn, giải quyết locale theo từng request, đồng thời bổ sung bản dịch bằng AI và CMS.
+Tùy chọn truyền thống là `i18next` với `i18next-http-middleware`, tải các catalog JSON theo namespace và lưu trữ locale trên request. Giải pháp thay thế là `Intlayer` thông qua `express-intlayer`, khai báo nội dung trong các tệp có kiểu dữ liệu dùng chung với frontend của bạn, giải quyết locale theo từng request, đồng thời bổ sung bản dịch bằng AI và Intlayer Studio.
 
 Lý do để quốc tế hóa backend là phần lớn văn bản mà người dùng đọc không bao giờ đi qua frontend: thông báo lỗi API, email giao dịch, thông báo push, SMS và xuất PDF. Những nội dung này cần ngôn ngữ của người nhận, được giải quyết theo từng yêu cầu thay vì theo từng phiên.
 

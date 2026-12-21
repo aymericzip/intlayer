@@ -613,10 +613,10 @@ Locale'i yerinde değiştiren veya sunucuda render eden etkileşimli uygulamalar
 </Question>
 <Question title="Bir çeviri eklediğimde uygulamayı yeniden derlemem gerekir mi?">
 
-Geliştirme ortamında hayır: eklenti içerik dosyalarınızı izler ve kaydettiğinizde etkilenen sözlükleri yeniden oluşturur. Üretimde sözlükler derlemenin bir parçasıdır; içerik uzaksa bu durumd[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md) ve [canlı senkronizasyon](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/live.md) değişikliği dağıtım yapmadan uygular.
+Geliştirme ortamında hayır: eklenti içerik dosyalarınızı izler ve kaydettiğinizde etkilenen sözlükleri yeniden oluşturur. Üretimde sözlükler derlemenin bir parçasıdır; içerik uzaksa bu durumd[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md) ve [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/live.md) değişikliği dağıtım yapmadan uygular.
 
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)
-- [canlı senkronizasyon](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/live.md)
+- [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/cli/live.md)
 
 </Question>
 

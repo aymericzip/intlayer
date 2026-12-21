@@ -127,10 +127,10 @@ export const MyComponent: FC = () => {
 </Accordion>
 <Accordion header="নন-ডেভদের সাথে স্কেলিং (Scaling with non-dev)">
 
-শুধুমাত্র একটি i18n সমাধানের চেয়ে বেশি, Intlayer আপনাকে **রিয়েল-টাইমে** আপনার বহুভাষিক সামগ্রী পরিচালনা করতে সহায়তা করার জন্য একটি **স্ব-হোস্টেড (self-hosted) [ভিজ্যুয়াল এডিটর](https://github.com/aymericzip/intlayer/blob/main/docs/docs/bn/intlayer_visual_editor.md)** এবং একটি **[সম্পূর্ণ CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/bn/intlayer_studio.md)** প্রদান করে, যা অনুবাদক, কপিরাইটার এবং অন্যান্য দলের সদস্যদের সাথে সহযোগিতা নির্বিঘ্ন করে। সামগ্রী স্থানীয়ভাবে এবং/বা দূরবর্তীভাবে সংরক্ষণ করা যেতে পারে।
+শুধুমাত্র একটি i18n সমাধানের চেয়ে বেশি, Intlayer আপনাকে **রিয়েল-টাইমে** আপনার বহুভাষিক সামগ্রী পরিচালনা করতে সহায়তা করার জন্য একটি **স্ব-হোস্টেড (self-hosted) [ভিজ্যুয়াল এডিটর](https://github.com/aymericzip/intlayer/blob/main/docs/docs/bn/intlayer_visual_editor.md)** এবং **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/bn/intlayer_studio.md)** প্রদান করে, যা অনুবাদক, কপিরাইটার এবং অন্যান্য দলের সদস্যদের সাথে সহযোগিতা নির্বিঘ্ন করে। সামগ্রী স্থানীয়ভাবে এবং/বা দূরবর্তীভাবে সংরক্ষণ করা যেতে পারে।
 
 - [ভিজ্যুয়াল এডিটর](https://github.com/aymericzip/intlayer/blob/main/docs/docs/bn/intlayer_visual_editor.md)
-- [সম্পূর্ণ CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/bn/intlayer_studio.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/bn/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>

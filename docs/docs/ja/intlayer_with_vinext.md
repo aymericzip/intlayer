@@ -81,10 +81,10 @@ Intlayerは2つのパッケージでこの構成に組み込まれます。Next.
 </Accordion>
 <Accordion header="非開発者との協業">
 
-Intlayerは、**セルフホスト可能な[ビジュアルエディター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)**と**[フルCMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)**を提供し、翻訳者やコピーライターと**リアルタイム**で多言語コンテンツを管理できます。コンテンツはローカルまたはリモート（あるいは両方）に保存できます。
+Intlayerは、**セルフホスト可能な[ビジュアルエディター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)**と**[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)**を提供し、翻訳者やコピーライターと**リアルタイム**で多言語コンテンツを管理できます。コンテンツはローカルまたはリモート（あるいは両方）に保存できます。
 
 - [ビジュアルエディター](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_visual_editor.md)
-- [フルCMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>

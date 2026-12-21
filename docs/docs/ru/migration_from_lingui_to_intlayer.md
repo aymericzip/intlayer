@@ -58,7 +58,7 @@ Lingui загружает один скомпилированный катало
 </Accordion>
 <Accordion header="Масштабирование с не-разработчиками">
 
-Intlayer предоставляет self-hosted **[визуальный редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md)** и **[полноценную CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md)**, чтобы переводчики и копирайтеры редактировали контент в реальном времени.
+Intlayer предоставляет self-hosted **[визуальный редактор](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_visual_editor.md)** и **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/intlayer_studio.md)**, чтобы переводчики и копирайтеры редактировали контент в реальном времени.
 
 </Accordion>
 </AccordionGroup>

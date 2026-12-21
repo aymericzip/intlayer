@@ -105,10 +105,10 @@ Büyük JSON dosyalarını bileşenlere bağlamak performans ve tepkime sorunlar
 </Accordion>
 <Accordion header="Non-dev ile ölçeklendirme">
 
-Bir i18n çözümünden çok daha fazlası olan Intlayer, **kendi kendine barındırılan bir [görsel düzenleyici](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md)** ve **[tam CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)** çok dilli içeriğinizi **gerçek zamanlı** olarak yönetmenize yardımcı olarak çevirmenler, metin yazarları ve diğer ekip üyeleriyle işbirliğini kusursuz hale getirir. İçerik yerel olarak ve/veya uzaktan depolanabilir.
+Bir i18n çözümünden çok daha fazlası olan Intlayer, **kendi kendine barındırılan bir [görsel düzenleyici](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md)** ve **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)** çok dilli içeriğinizi **gerçek zamanlı** olarak yönetmenize yardımcı olarak çevirmenler, metin yazarları ve diğer ekip üyeleriyle işbirliğini kusursuz hale getirir. İçerik yerel olarak ve/veya uzaktan depolanabilir.
 
 - [görsel düzenleyici](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md)
-- [tam CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>
@@ -759,7 +759,7 @@ import "@formatjs/intl-listformat/locale-data/es";
 
 - **`i18n-js`** ve `expo-localization`: tarihsel ikili, tip desteği olmayan düz bir mesaj nesnesi.
 - **`react-i18next`**: React ekosisteminin standardı, JSON ad alanları çalışma zamanında yüklenir.
-- **`Intlayer`**: en gelişmiş çözüm. İçerik codebase'inizin herhangi bir yerinde tanımlanır ([her bileşenin yanında veya merkezi olarak](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/per-component_vs_centralized_i18n.md)) ve Metro eklentisi tarafından build sırasında derlenir; tamamen tiplidir, AI çevirisi, görsel editör ve CMS sunar.
+- **`Intlayer`**: en gelişmiş çözüm. İçerik codebase'inizin herhangi bir yerinde tanımlanır ([her bileşenin yanında veya merkezi olarak](https://github.com/aymericzip/intlayer/blob/main/docs/blog/tr/per-component_vs_centralized_i18n.md)) ve Metro eklentisi tarafından build sırasında derlenir; tamamen tiplidir, AI çevirisi, görsel editör ve Intlayer Studio sunar.
 
 Mobilde tüm içerik uygulamanın binary dosyasına girer. Bileşeninin yanında tanımlanan içerik, özelliği sildiğinizde onunla birlikte kaybolur ve tipli anahtarlar yanlış bir anahtarı derleme sırasında yakalar. Bkz. [neden Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/interest_of_intlayer.md).
 

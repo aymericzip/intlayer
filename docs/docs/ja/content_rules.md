@@ -295,19 +295,20 @@ npx intlayer@latest upgrade
 
 パッケージがすでに v10 の場合、`npx intlayer config migrate` は設定だけを移行します。`content` のない設定にルールは不要です：デフォルトですべての `.content.*` ファイルが読み込まれます。
 
-| v9                                                          | v10                                            |
-| ----------------------------------------------------------- | ---------------------------------------------- |
-| `content.contentDir`                                        | `code` なし、glob ありのルール                 |
-| `content.fileExtensions`                                    | 削除：すべての拡張子が読み込まれる             |
-| `content.codeDir`, `excludedPath`, `watch`, `formatCommand` | `build.codeDir`, `build.excludedPath`…         |
-| `compiler.output`                                           | `{ code: '**/*', content }`                    |
-| `compiler.dictionaryKeyPrefix`                              | `` key: ({ key }) => `prefix-${key}` ``        |
-| `compiler.noMetadata`                                       | 削除：メッセージファイルはメタデータを持たない |
-| `dictionary.fill`                                           | ルールの `fill`                                |
-| `syncJSON({ source, format })`                              | `{ content, format }`                          |
-| `syncPO({ source })`                                        | `.po` パスを指定した `{ content }`             |
-| `loadJSON`, `loadPO`                                        | `{ content, readOnly: true }`                  |
-| プラグインの `location`                                     | `name`                                         |
+| v9                                | v10                                            |
+| --------------------------------- | ---------------------------------------------- |
+| `content.contentDir`              | `code` なし、glob ありのルール                 |
+| `content.fileExtensions`          | 削除：すべての拡張子が読み込まれる             |
+| `content.codeDir`, `excludedPath` | `system.codeDir`, `system.excludedPath`        |
+| `content.watch`, `formatCommand`  | `build.watch`, `build.formatCommand`           |
+| `compiler.output`                 | `{ code: '**/*', content }`                    |
+| `compiler.dictionaryKeyPrefix`    | `` key: ({ key }) => `prefix-${key}` ``        |
+| `compiler.noMetadata`             | 削除：メッセージファイルはメタデータを持たない |
+| `dictionary.fill`                 | ルールの `fill`                                |
+| `syncJSON({ source, format })`    | `{ content, format }`                          |
+| `syncPO({ source })`              | `.po` パスを指定した `{ content }`             |
+| `loadJSON`, `loadPO`              | `{ content, readOnly: true }`                  |
+| プラグインの `location`           | `name`                                         |
 
 sync プラグインは v10 でも警告付きで動作し、v11 で削除されます。[v10 のリリースノート](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ja/releases/v10.md)を参照してください。
 

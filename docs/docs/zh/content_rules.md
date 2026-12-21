@@ -295,19 +295,20 @@ npx intlayer@latest upgrade
 
 如果你的包已经是 v10，`npx intlayer config migrate` 只迁移配置。没有 `content` 的配置不需要任何规则：默认读取所有 `.content.*` 文件。
 
-| v9                                                          | v10                                     |
-| ----------------------------------------------------------- | --------------------------------------- |
-| `content.contentDir`                                        | 不带 `code`、使用 glob 的规则           |
-| `content.fileExtensions`                                    | 已移除：读取所有扩展名                  |
-| `content.codeDir`, `excludedPath`, `watch`, `formatCommand` | `build.codeDir`, `build.excludedPath`…  |
-| `compiler.output`                                           | `{ code: '**/*', content }`             |
-| `compiler.dictionaryKeyPrefix`                              | `` key: ({ key }) => `prefix-${key}` `` |
-| `compiler.noMetadata`                                       | 已移除：消息文件不包含元数据            |
-| `dictionary.fill`                                           | 规则的 `fill`                           |
-| `syncJSON({ source, format })`                              | `{ content, format }`                   |
-| `syncPO({ source })`                                        | 使用 `.po` 路径的 `{ content }`         |
-| `loadJSON`, `loadPO`                                        | `{ content, readOnly: true }`           |
-| 插件的 `location`                                           | `name`                                  |
+| v9                                | v10                                     |
+| --------------------------------- | --------------------------------------- |
+| `content.contentDir`              | 不带 `code`、使用 glob 的规则           |
+| `content.fileExtensions`          | 已移除：读取所有扩展名                  |
+| `content.codeDir`, `excludedPath` | `system.codeDir`, `system.excludedPath` |
+| `content.watch`, `formatCommand`  | `build.watch`, `build.formatCommand`    |
+| `compiler.output`                 | `{ code: '**/*', content }`             |
+| `compiler.dictionaryKeyPrefix`    | `` key: ({ key }) => `prefix-${key}` `` |
+| `compiler.noMetadata`             | 已移除：消息文件不包含元数据            |
+| `dictionary.fill`                 | 规则的 `fill`                           |
+| `syncJSON({ source, format })`    | `{ content, format }`                   |
+| `syncPO({ source })`              | 使用 `.po` 路径的 `{ content }`         |
+| `loadJSON`, `loadPO`              | `{ content, readOnly: true }`           |
+| 插件的 `location`                 | `name`                                  |
 
 sync 插件在 v10 中仍可使用（会显示警告），并将在 v11 中移除。参见 [v10 发布说明](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/releases/v10.md)。
 

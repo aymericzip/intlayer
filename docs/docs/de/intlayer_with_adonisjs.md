@@ -351,7 +351,7 @@ Fügen Sie dazu die folgenden Anweisungen zu Ihrer `.gitignore`-Datei hinzu:
 
 <Question title="Welche verschiedenen Lösungen gibt es, um ein AdonisJS-Backend zu internationalisieren?">
 
-AdonisJS liefert `@adonisjs/i18n` mit, das ICU-Nachrichten in `resources/lang`-Dateien mit einem anfragebezogenen Service abdeckt. Die Alternative ist `Intlayer` über `adonis-intlayer`, das Inhalte in typisierten, mit Ihrem Frontend geteilten Dateien deklariert, die Locale pro Anfrage auflöst und KI-Übersetzung, Prüfungen fehlender Übersetzungen und ein CMS hinzufügt.
+AdonisJS liefert `@adonisjs/i18n` mit, das ICU-Nachrichten in `resources/lang`-Dateien mit einem anfragebezogenen Service abdeckt. Die Alternative ist `Intlayer` über `adonis-intlayer`, das Inhalte in typisierten, mit Ihrem Frontend geteilten Dateien deklariert, die Locale pro Anfrage auflöst und KI-Übersetzung, Prüfungen fehlender Übersetzungen und Intlayer Studio hinzufügt.
 
 Der Grund, das Backend überhaupt zu internationalisieren, ist, dass ein großer Teil des Textes, den ein Nutzer liest, nie durch das Frontend läuft: API-Fehlermeldungen, Transaktions-E-Mails, Push-Benachrichtigungen, SMS und PDF-Exporte. Diese brauchen die Sprache des Empfängers, aufgelöst pro Anfrage statt pro Sitzung.
 

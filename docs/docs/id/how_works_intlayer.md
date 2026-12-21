@@ -613,10 +613,10 @@ Pertahankan provider untuk aplikasi interaktif yang mengganti locale di tempat a
 </Question>
 <Question title="Apakah saya perlu me-rebuild saat menambahkan terjemahan?">
 
-Di lingkungan development, tidak: plugin memantau file konten Anda dan membangun ulang kamus yang terpengaruh saat disimpan. Di produksi, kamus merupakan bagian dari build, kecuali jika kontennya remote, dalam hal ini [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md) dan [live sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/live.md) menerapkan perubahan tanpa deployment.
+Di lingkungan development, tidak: plugin memantau file konten Anda dan membangun ulang kamus yang terpengaruh saat disimpan. Di produksi, kamus merupakan bagian dari build, kecuali jika kontennya remote, dalam hal ini [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md) dan [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/live.md) menerapkan perubahan tanpa deployment.
 
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/intlayer_studio.md)
-- [live sync](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/live.md)
+- [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/cli/live.md)
 
 </Question>
 

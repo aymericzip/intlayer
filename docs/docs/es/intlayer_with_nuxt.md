@@ -86,10 +86,10 @@ La conexión de archivos JSON masivos a componentes puede provocar problemas de 
 </Accordion>
 <Accordion header="Escalando sin ningún desarrollador">
 
-Más que una simple solución i18n, Intlayer proporciona un **[editor visual] autohospedado(https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_visual_editor.md)** y un **[CMS completo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md)** para ayudarle a administrar su contenido multilingüe en **tiempo real**, lo que facilita la colaboración con traductores, redactores y otros miembros del equipo. El contenido se puede almacenar de forma local y/o remota.
+Más que una simple solución i18n, Intlayer proporciona un **[editor visual] autohospedado(https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_visual_editor.md)** e **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md)** para ayudarle a administrar su contenido multilingüe en **tiempo real**, lo que facilita la colaboración con traductores, redactores y otros miembros del equipo. El contenido se puede almacenar de forma local y/o remota.
 
 - [Editor visual de Intlayer: edita el contenido en contexto](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_visual_editor.md)
-- [CMS completo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>
@@ -777,7 +777,7 @@ Para ir más allá, puedes implementar el [editor visual](https://github.com/aym
 Dos opciones realistas:
 
 - **`@nuxtjs/i18n`**: el módulo consolidado, construido sobre `vue-i18n`, con archivos de idioma cargados por página y una gran superficie de configuración.
-- **`Intlayer`**: contenido declarado junto a cada componente y compilado en tiempo de compilación, totalmente tipado, con enrutamiento por idioma, traducción con IA, un editor visual y un CMS.
+- **`Intlayer`**: contenido declarado junto a cada componente y compilado en tiempo de compilación, totalmente tipado, con enrutamiento por idioma, traducción con IA, un editor visual e Intlayer Studio.
 
 La diferencia está en dónde vive el contenido. `@nuxtjs/i18n` lo centraliza en archivos `locales/*.json`, mientras que Intlayer lo co-ubica con el componente que lo renderiza, así que una página entrega solo las entradas que usa y una carpeta de funcionalidad se puede mover o eliminar de una pieza. Consulta [por qué Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/interest_of_intlayer.md) y el [benchmark de i18n de Vue](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/benchmark/vue.md).
 

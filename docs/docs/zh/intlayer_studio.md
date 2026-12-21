@@ -446,7 +446,7 @@ export const pushDictionaries = dictionary.pushDictionaries;
 await pushDictionaries([{ key: "home", content: { title: "Home" } }]);
 ```
 
-## 实时同步
+## Live Content
 
 实时同步让您的应用在运行时反映 Studio 内容的更改。无需重新构建或重新部署。启用后，更新会被流式传输到实时同步服务器，刷新您的应用读取的字典。
 
@@ -562,9 +562,9 @@ curl -fsSL https://intlayer.org/install.sh | sh
 </Question>
 <Question title="内容编辑人员发布更改需要开发者介入吗？">
 
-不需要。这正是远程字典的核心价值：编辑人员在 Studio 中修改文案，线上站点便会直接反映更新，通过 [实时同步 (live sync)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/live.md) 在运行时即时应用更新，无需等待构建和发布流水线。
+不需要。这正是远程字典的核心价值：编辑人员在 Studio 中修改文案，线上站点便会直接反映更新，通过 [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/live.md) 在运行时即时应用更新，无需等待构建和发布流水线。
 
-- [实时同步 (live sync)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/live.md)
+- [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/cli/live.md)
 
 </Question>
 <Question title="除了使用图形界面外，我可以对 Studio 进行自动化操作吗？">

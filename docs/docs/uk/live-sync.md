@@ -2,8 +2,8 @@
 createdAt: 2026-07-08
 updatedAt: 2026-12-20
 priority: 8
-title: Live Content | Відображення змін контенту Studio у реальному часі
-description: Дозвольте вашому застосунку відображати зміни контенту Intlayer Studio у реальному часі, без пересборки чи повторного розгортання.
+title: Live Content | Оновлюйте контент застосунку в продакшені без пересборки
+description: Оновлюйте контент запущеного застосунку, зокрема в продакшені, з Intlayer Studio або візуального редактора, без пересборки та повторного розгортання.
 keywords:
   - Live Content
   - Жива синхронізація
@@ -22,6 +22,9 @@ slugs:
   - live-sync
 history:
   - version: 10.0.0
+    date: 2026-12-20
+    changes: "Конфігурацію `liveSync` перейменовано на `liveContent`"
+  - version: 10.0.0
     date: 2026-12-17
     changes: "Режим проксі (`intlayer live 3000:4143`), live-маршрути під `/_intlayer`, необов'язковий `liveSyncURL` (лише origin), сторінки оновлюються без перезавантаження в будь-якому режимі імпорту, у `.intlayer` нічого не записується"
   - version: 9.0.0
@@ -36,9 +39,9 @@ history:
 author: aymericzip
 ---
 
-# Live Content
+# Intlayer Live Content
 
-Live Content застосовує зміни [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_studio.md) до запущеного застосунку без rebuild і повторного деплою. Відкриті сторінки оновлюються без перезавантаження, а ваш сервер рендерить новий контент.
+Live Content оновлює контент запущеного застосунку, зокрема в продакшені, без rebuild і повторного деплою: зміни, зроблені в [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_studio.md) або візуальному редакторі, доходять до нього. Відкриті сторінки оновлюються без перезавантаження, а ваш сервер рендерить новий контент.
 
 Застосунок зберігає контент своєї збірки. `intlayer live` працює поруч, тримає зміни з Studio у пам'яті та віддає лише ті словники, які змінилися після збірки. Він ніколи не пише в `.intlayer`, тому працює в контейнерах лише для читання.
 

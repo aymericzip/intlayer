@@ -2,8 +2,8 @@
 createdAt: 2026-07-08
 updatedAt: 2026-12-20
 priority: 8
-title: التزامن الحي | اعكس تغييرات محتوى Studio في الوقت الفعلي
-description: اجعل تطبيقك يعكس تغييرات محتوى Intlayer Studio في وقت التشغيل، دون الحاجة لإعادة البناء أو إعادة النشر.
+title: Live Content | حدّث محتوى تطبيقك في الإنتاج دون إعادة بناء
+description: حدّث محتوى تطبيق قيد التشغيل، في الإنتاج أيضًا، من Intlayer Studio أو المحرر المرئي، دون إعادة البناء أو إعادة النشر.
 keywords:
   - التزامن الحي
   - Live Content
@@ -22,6 +22,9 @@ slugs:
   - live-sync
 history:
   - version: 10.0.0
+    date: 2026-12-20
+    changes: "إعادة تسمية إعداد `liveSync` إلى `liveContent`"
+  - version: 10.0.0
     date: 2026-12-17
     changes: "وضع proxy (`intlayer live 3000:4143`)، ومسارات live تحت `/_intlayer`، و`liveSyncURL` اختياري (origin فقط)، وتتحدث الصفحات دون إعادة تحميل في كل أوضاع الاستيراد، ولا يُكتب شيء في `.intlayer`"
   - version: 9.0.0
@@ -36,9 +39,9 @@ history:
 author: aymericzip
 ---
 
-# التزامن الحي
+# Intlayer Live Content
 
-يطبّق Live Content تغييرات [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md) على تطبيق قيد التشغيل، دون rebuild أو إعادة نشر. تتحدث الصفحات المفتوحة دون إعادة تحميل، ويعرض خادمك المحتوى الجديد.
+يحدّث Live Content محتوى تطبيق قيد التشغيل، في الإنتاج أيضًا، دون rebuild أو إعادة نشر: تصل إليه التغييرات التي تُجرى في [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/intlayer_studio.md) أو المحرر المرئي. تتحدث الصفحات المفتوحة دون إعادة تحميل، ويعرض خادمك المحتوى الجديد.
 
 يحتفظ تطبيقك بمحتوى الـ build الخاص به. يعمل `intlayer live` بجانبه، ويحتفظ بتغييرات Studio في الذاكرة، ويقدّم فقط القواميس التي تغيرت منذ الـ build. لا يكتب أبدًا في `.intlayer`، لذا يعمل في حاويات للقراءة فقط.
 

@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-11-25
+updatedAt: 2026-12-20
 priority: 8
 title: "File deklarasi konten (.content.ts)"
 description: "Deklarasikan konten multibahasa dalam file .content di samping komponen: format yang didukung, ekstensi file, dan cara Intlayer menemukannya."
@@ -594,7 +594,7 @@ Mode impor menentukan bagaimana kamus Anda diimpor ke aplikasi Anda.
 
 - `'static'`: Kamus diimpor secara statis pada waktu build. Ini adalah mode default.
 - `'dynamic'`: Kamus diimpor secara dinamis pada runtime menggunakan API suspense.
-- `'fetch'`: Kamus diimpor secara dinamis menggunakan API sinkronisasi langsung.
+- `'fetch'`: Kamus diimpor secara dinamis menggunakan API Live Content.
 
 Jika disetel, properti ini akan menggantikan `importMode` global yang didefinisikan di `intlayer.config.ts`.
 

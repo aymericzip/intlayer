@@ -295,19 +295,20 @@ npx intlayer@latest upgrade
 
 Sind Ihre Pakete bereits auf v10, migriert `npx intlayer config migrate` nur die Konfiguration. Eine Konfiguration ohne `content` braucht keine Regel: Jede `.content.*`-Datei wird standardmäßig gelesen.
 
-| v9                                                          | v10                                                    |
-| ----------------------------------------------------------- | ------------------------------------------------------ |
-| `content.contentDir`                                        | eine Regel ohne `code`, mit einem Glob                 |
-| `content.fileExtensions`                                    | entfernt: jede Endung wird gelesen                     |
-| `content.codeDir`, `excludedPath`, `watch`, `formatCommand` | `build.codeDir`, `build.excludedPath`…                 |
-| `compiler.output`                                           | `{ code: '**/*', content }`                            |
-| `compiler.dictionaryKeyPrefix`                              | `` key: ({ key }) => `prefix-${key}` ``                |
-| `compiler.noMetadata`                                       | entfernt: Nachrichtendateien enthalten keine Metadaten |
-| `dictionary.fill`                                           | `fill` einer Regel                                     |
-| `syncJSON({ source, format })`                              | `{ content, format }`                                  |
-| `syncPO({ source })`                                        | `{ content }` mit einem `.po`-Pfad                     |
-| `loadJSON`, `loadPO`                                        | `{ content, readOnly: true }`                          |
-| `location` eines Plugins                                    | `name`                                                 |
+| v9                                | v10                                                    |
+| --------------------------------- | ------------------------------------------------------ |
+| `content.contentDir`              | eine Regel ohne `code`, mit einem Glob                 |
+| `content.fileExtensions`          | entfernt: jede Endung wird gelesen                     |
+| `content.codeDir`, `excludedPath` | `system.codeDir`, `system.excludedPath`                |
+| `content.watch`, `formatCommand`  | `build.watch`, `build.formatCommand`                   |
+| `compiler.output`                 | `{ code: '**/*', content }`                            |
+| `compiler.dictionaryKeyPrefix`    | `` key: ({ key }) => `prefix-${key}` ``                |
+| `compiler.noMetadata`             | entfernt: Nachrichtendateien enthalten keine Metadaten |
+| `dictionary.fill`                 | `fill` einer Regel                                     |
+| `syncJSON({ source, format })`    | `{ content, format }`                                  |
+| `syncPO({ source })`              | `{ content }` mit einem `.po`-Pfad                     |
+| `loadJSON`, `loadPO`              | `{ content, readOnly: true }`                          |
+| `location` eines Plugins          | `name`                                                 |
 
 Die Sync-Plugins funktionieren in v10 weiterhin, mit einer Warnung, und werden in v11 entfernt. Siehe die [Release Notes zu v10](https://github.com/aymericzip/intlayer/blob/main/docs/docs/de/releases/v10.md).
 

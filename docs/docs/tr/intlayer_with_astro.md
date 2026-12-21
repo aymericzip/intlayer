@@ -114,10 +114,10 @@ Büyük JSON dosyalarını bileşenlere bağlamak performans ve tepkime sorunlar
 </Accordion>
 <Accordion header="Non-dev ile ölçeklendirme">
 
-Bir i18n çözümünden çok daha fazlası olan Intlayer, **kendi kendine barındırılan bir [görsel düzenleyici](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md)** ve **[tam CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)** çok dilli içeriğinizi **gerçek zamanlı** olarak yönetmenize yardımcı olarak çevirmenler, metin yazarları ve diğer ekip üyeleriyle işbirliğini kusursuz hale getirir. İçerik yerel olarak ve/veya uzaktan depolanabilir.
+Bir i18n çözümünden çok daha fazlası olan Intlayer, **kendi kendine barındırılan bir [görsel düzenleyici](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md)** ve **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)** çok dilli içeriğinizi **gerçek zamanlı** olarak yönetmenize yardımcı olarak çevirmenler, metin yazarları ve diğer ekip üyeleriyle işbirliğini kusursuz hale getirir. İçerik yerel olarak ve/veya uzaktan depolanabilir.
 
 - [görsel düzenleyici](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_visual_editor.md)
-- [tam CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>
@@ -766,7 +766,7 @@ Astro, yerel ön eklerini ve yönlendirmeleri işleyen bir yönlendirme düzeyi 
 
 - **Astro'nun yerleşik `i18n`'i** ve elle yazılmış JSON veya TypeScript sözlükleri: bağımlılık yok, ancak tip desteği, çoğul kuralları ve araçlar yok.
 - **`i18next`** veya adalar içinde **`vue-i18n` / `svelte-i18n`**: ada framework'ü başına tam bir kütüphane, her biri kendi kataloğuna sahip.
-- **`Intlayer`**: Astro sayfaları ve her ada framework'ü tarafından paylaşılan, derleme zamanında derlenen, tam tipli, AI çevirili, görsel düzenleyicili ve CMS'li tek içerik katmanı.
+- **`Intlayer`**: Astro sayfaları ve her ada framework'ü tarafından paylaşılan, derleme zamanında derlenen, tam tipli, AI çevirili, görsel düzenleyicili ve Intlayer Studio'lu tek içerik katmanı.
 
 Astro'ya özgü kazanç, ada çalışma zamanı başına bir i18n kütüphanesi yerine aynı sözlüğün hem bir `.astro` sayfasına hem de React, Vue, Svelte, Solid, Preact veya Lit adasına hizmet vermesidir. Bkz. [neden Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/tr/interest_of_intlayer.md).
 

@@ -103,8 +103,10 @@ bun x intlayer configuration push
 
 عند الترقية من v9، شغّل بدلًا من ذلك `npx intlayer@latest upgrade`: فهو يرقّي الحزم ثم ينفّذ هذا الترحيل.
 
+- تعيد الهجرة تسمية `cms` إلى `studio` و`liveSync` إلى `liveContent`. إذا وُجد القسمان معًا، فإنها تتركهما كما هما لتدمجهما يدويًا.
+- تنتقل `build.codeDir` و`build.excludedPath` و`build.outputFormat` إلى `system`.
 - تنتقل مفاتيح `editor` إلى `auth` و`studio` و`liveContent`.
-- تصبح `content.contentDir` و`compiler.output` و`compiler.dictionaryKeyPrefix` و`dictionary.fill` [قواعد محتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md). وتنتقل `content.codeDir` و`excludedPath` و`watch` و`formatCommand` إلى `build`.
+- تصبح `content.contentDir` و`compiler.output` و`compiler.dictionaryKeyPrefix` و`dictionary.fill` [قواعد محتوى](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/content_rules.md). وتنتقل ينتقل `content.codeDir` و`excludedPath` إلى `system`، وينتقل `watch` و`formatCommand` إلى `build`.
 - تصبح إضافات `syncJSON` و`syncPO` و`loadJSON` و`loadPO` قواعد محتوى، وتُحذف عمليات import الخاصة بها، وتُعرض قائمة بالحزم الواجب إزالتها. تصبح `format: 'icu'` هي `next-intl` أو `react-intl` أو `lingui` عندما تكون واحدة فقط منها مثبّتة.
 - ما لا يمكن تحويله، مثل `contentDir` المحسوب وقت التشغيل، يبقى في مكانه ويُبلَّغ عنه مع السبب.
 

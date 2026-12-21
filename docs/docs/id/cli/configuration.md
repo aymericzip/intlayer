@@ -102,8 +102,10 @@ Perintah `configuration migrate` memindahkan kunci v9 dari file konfigurasi Anda
 
 Saat upgrade dari v9, jalankan `npx intlayer@latest upgrade` sebagai gantinya: perintah ini meng-upgrade paket lalu menjalankan migrasi ini.
 
+- Migrasi mengganti nama `cms` menjadi `studio` dan `liveSync` menjadi `liveContent`. Jika kedua bagian ada, migrasi membiarkannya agar Anda gabungkan sendiri.
+- `build.codeDir`, `build.excludedPath`, dan `build.outputFormat` dipindahkan ke `system`.
 - Kunci `editor` dipindahkan ke `auth`, `studio`, dan `liveContent`.
-- `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix`, dan `dictionary.fill` menjadi [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md). `content.codeDir`, `excludedPath`, `watch`, dan `formatCommand` dipindahkan ke `build`.
+- `content.contentDir`, `compiler.output`, `compiler.dictionaryKeyPrefix`, dan `dictionary.fill` menjadi [aturan konten](https://github.com/aymericzip/intlayer/blob/main/docs/docs/id/content_rules.md). `content.codeDir` dan `excludedPath` dipindahkan ke `system`, sedangkan `watch` dan `formatCommand` ke `build`.
 - Plugin `syncJSON`, `syncPO`, `loadJSON`, dan `loadPO` menjadi aturan konten, import-nya dihapus, dan paket yang perlu di-uninstall ditampilkan. `format: 'icu'` menjadi `next-intl`, `react-intl`, atau `lingui` jika hanya salah satunya yang terinstal.
 - Apa yang tidak dapat dikonversi, seperti `contentDir` yang dihitung saat runtime, tetap di tempatnya dan dilaporkan beserta alasannya.
 

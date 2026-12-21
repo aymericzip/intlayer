@@ -179,7 +179,7 @@ bun add @intlayer/cli -g
 ### المحرر والمزامنة المباشرة (Live Content)
 
 - [Editor Commands](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/editor.md)
-- [أوامر المزامنة المباشرة](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/live.md)
+- [أوامر Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ar/cli/live.md)
 
 ### التدقيق والتشخيص
 

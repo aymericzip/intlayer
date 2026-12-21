@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-02-07
-updatedAt: 2026-11-25
+updatedAt: 2026-12-20
 priority: 8
 title: "File khai báo nội dung (.content.ts)"
 description: "Khai báo nội dung đa ngôn ngữ trong file .content cạnh component: định dạng hỗ trợ, phần mở rộng file và cách Intlayer tìm chúng."
@@ -597,7 +597,7 @@ Chế độ nhập khẩu xác định cách từ điển của bạn được n
 
 - `'static'`: Từ điển được nhập khẩu tĩnh tại thời điểm build. Đây là chế độ mặc định.
 - `'dynamic'`: Từ điển được nhập khẩu động tại thời gian chạy bằng cách sử dụng API suspense.
-- `'fetch'`: Từ điển được nhập khẩu động bằng cách sử dụng API đồng bộ trực tiếp.
+- `'fetch'`: Từ điển được nhập khẩu động bằng cách sử dụng API Live Content.
 
 Nếu được đặt, thuộc tính này sẽ ghi đè `importMode` toàn cục được định nghĩa trong `the `dictionary`property of`intlayer.config.ts``.
 

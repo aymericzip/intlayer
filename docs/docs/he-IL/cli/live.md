@@ -20,7 +20,7 @@ slugs:
 author: aymericzip
 ---
 
-# פקודות סנכרון חי (Live Content commands)
+# פקודות Live Content
 
 סנכרון חי (Live Content) מאפשר לאפליקציה שלך לשקף שינויי תוכן מה-Studio בזמן ריצה. אין צורך בבנייה מחדש (rebuild) או פריסה מחדש (redeploy). כאשר התכונה מופעלת, העדכונים מוזרמים לשרת Live Content שמרענן את המילונים שהאפליקציה שלך קוראת. ראה [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md) לפרטים נוספים.
 

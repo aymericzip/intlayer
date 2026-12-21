@@ -179,7 +179,7 @@ Intlayer принимает несколько форматов файлов к�
 ### Редактор и Live Content
 
 - [Editor Commands](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/editor.md)
-- [Live Content Commands](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/live.md)
+- [Команды Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/live.md)
 
 ### Аудит и диагностика
 

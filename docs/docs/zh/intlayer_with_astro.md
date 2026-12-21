@@ -114,10 +114,10 @@ Intlayer 经过深度优化，可与 Astro 完美配合，提供**语言环境�
 </Accordion>
 <Accordion header="赋能非技术人员协同扩展 (Scaling with non-dev)">
 
-Intlayer 不仅仅是一个简单的 i18n 解决方案。它还提供了 **支持自托管的[可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)** 以及 **[完整的 CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)**。借此，您可以 **实时** 管理多语言内容，让译者、文案及团队其他成员实现无缝协作。内容可存储在本地和/或远程服务器上。
+Intlayer 不仅仅是一个简单的 i18n 解决方案。它还提供了 **支持自托管的[可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)** 以及 **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)**。借此，您可以 **实时** 管理多语言内容，让译者、文案及团队其他成员实现无缝协作。内容可存储在本地和/或远程服务器上。
 
 - [可视化编辑器](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_visual_editor.md)
-- [完整的 CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>
@@ -762,7 +762,7 @@ Astro 提供了路由层面的 `i18n` 选项来处理语言前缀和重定向，
 
 - **Astro 内置的 `i18n`** 配合手写 JSON 或 TypeScript 字典：零额外依赖，但缺乏类型提示、复数规则和辅助工具。
 - 在 Islands 内部使用 **`i18next`** 或 **`vue-i18n` / `svelte-i18n`**：每个 Island 框架都需要安装一套完整的独立库及其专属目录。
-- **`Intlayer`**：Astro 页面与所有 Island 框架共享同一个内容层，在构建时编译，完全类型安全，并内置 AI 翻译、可视化编辑器和 CMS。
+- **`Intlayer`**：Astro 页面与所有 Island 框架共享同一个内容层，在构建时编译，完全类型安全，并内置 AI 翻译、可视化编辑器和 Intlayer Studio。
 
 对 Astro 而言，最大的收益在于同一份字典既可服务于 `.astro` 页面，也能服务于 React、Vue、Svelte、Solid、Preact 或 Lit Island，无需为每个 Island 运行时单独引入不同的 i18n 库。请参阅 [为什么选择 Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/interest_of_intlayer.md)。
 

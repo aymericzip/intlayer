@@ -451,7 +451,7 @@ export const pushDictionaries = dictionary.pushDictionaries;
 await pushDictionaries([{ key: "home", content: { title: "Home" } }]);
 ```
 
-## סנכרון חי (Live sync)
+## Live Content
 
 Live Content מאפשר לאפליקציה שלכם לשקף שינויי תוכן מה-Studio בזמן ריצה, ללא צורך בבנייה מחדש או ב-deployment. כאשר הוא מופעל, עדכונים מוזרמים לשרת Live Content המרענן את המילונים שהאפליקציה שלכם קוראת.
 
@@ -563,9 +563,9 @@ curl -fsSL https://intlayer.org/install.sh | sh
 </Question>
 <Question title="האם עורכי תוכן זקוקים למפתח כדי לפרסם שינוי?">
 
-לא. זו המטרה המרכזית של מילונים מרוחקים: עורך משנה את הטקסט ב-Studio והאתר משקף זאת, כאשר [סנכרון חי (live sync)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/live.md) מחיל את העדכון בזמן ריצה במקום להמתין לבנייה מחדש.
+לא. זו המטרה המרכזית של מילונים מרוחקים: עורך משנה את הטקסט ב-Studio והאתר משקף זאת, כאשר [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/live.md) מחיל את העדכון בזמן ריצה במקום להמתין לבנייה מחדש.
 
-- [סנכרון חי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/live.md)
+- [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/live.md)
 
 </Question>
 <Question title="האם ניתן לבצע אוטומציה של ה-Studio במקום להשתמש בממשק?">

@@ -295,19 +295,20 @@ npx intlayer@latest upgrade
 
 Nếu các package của bạn đã ở v10, `npx intlayer config migrate` chỉ migrate cấu hình. Cấu hình không có `content` không cần rule nào: tất cả file `.content.*` được đọc theo mặc định.
 
-| v9                                                          | v10                                         |
-| ----------------------------------------------------------- | ------------------------------------------- |
-| `content.contentDir`                                        | rule không có `code`, có glob               |
-| `content.fileExtensions`                                    | đã xóa: tất cả phần mở rộng đều được đọc    |
-| `content.codeDir`, `excludedPath`, `watch`, `formatCommand` | `build.codeDir`, `build.excludedPath`…      |
-| `compiler.output`                                           | `{ code: '**/*', content }`                 |
-| `compiler.dictionaryKeyPrefix`                              | `` key: ({ key }) => `prefix-${key}` ``     |
-| `compiler.noMetadata`                                       | đã xóa: file thông điệp không chứa metadata |
-| `dictionary.fill`                                           | `fill` của rule                             |
-| `syncJSON({ source, format })`                              | `{ content, format }`                       |
-| `syncPO({ source })`                                        | `{ content }` với đường dẫn `.po`           |
-| `loadJSON`, `loadPO`                                        | `{ content, readOnly: true }`               |
-| `location` của plugin                                       | `name`                                      |
+| v9                                | v10                                         |
+| --------------------------------- | ------------------------------------------- |
+| `content.contentDir`              | rule không có `code`, có glob               |
+| `content.fileExtensions`          | đã xóa: tất cả phần mở rộng đều được đọc    |
+| `content.codeDir`, `excludedPath` | `system.codeDir`, `system.excludedPath`     |
+| `content.watch`, `formatCommand`  | `build.watch`, `build.formatCommand`        |
+| `compiler.output`                 | `{ code: '**/*', content }`                 |
+| `compiler.dictionaryKeyPrefix`    | `` key: ({ key }) => `prefix-${key}` ``     |
+| `compiler.noMetadata`             | đã xóa: file thông điệp không chứa metadata |
+| `dictionary.fill`                 | `fill` của rule                             |
+| `syncJSON({ source, format })`    | `{ content, format }`                       |
+| `syncPO({ source })`              | `{ content }` với đường dẫn `.po`           |
+| `loadJSON`, `loadPO`              | `{ content, readOnly: true }`               |
+| `location` của plugin             | `name`                                      |
 
 Các plugin sync vẫn hoạt động trong v10, kèm cảnh báo, và sẽ bị xóa trong v11. Xem [ghi chú phát hành v10](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/releases/v10.md).
 

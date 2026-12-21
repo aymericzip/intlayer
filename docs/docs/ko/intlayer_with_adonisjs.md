@@ -352,7 +352,7 @@ Intlayer에서 생성된 파일을 무시하는 것이 좋습니다. 이를 통�
 
 <Question title="AdonisJS 백엔드를 국제화하는 데 사용할 수 있는 다양한 솔루션은 무엇인가요?">
 
-AdonisJS는 요청 범위(request-scoped) 서비스와 함께 `resources/lang` 파일의 ICU 메시지를 지원하는 `@adonisjs/i18n`을 제공합니다. 대안은 `adonis-intlayer`를 통한 `Intlayer`로, 프론트엔드와 공유되는 타입 정의 파일에 콘텐츠를 선언하고 요청별로 로케일을 확인하며 AI 번역, 누락된 번역 검사 및 CMS를 추가합니다.
+AdonisJS는 요청 범위(request-scoped) 서비스와 함께 `resources/lang` 파일의 ICU 메시지를 지원하는 `@adonisjs/i18n`을 제공합니다. 대안은 `adonis-intlayer`를 통한 `Intlayer`로, 프론트엔드와 공유되는 타입 정의 파일에 콘텐츠를 선언하고 요청별로 로케일을 확인하며 AI 번역, 누락된 번역 검사 및 Intlayer Studio를 추가합니다.
 
 백엔드를 국제화해야 하는 이유는 사용자가 읽는 텍스트의 상당 부분이 프론트엔드를 거치지 않기 때문입니다: API 오류 메시지, 트랜잭션 이메일, 푸시 알림, SMS 및 PDF 내보내기 등이 여기에 해당합니다. 이러한 텍스트는 세션이 아닌 요청별로 수신자의 언어가 확인되어야 합니다.
 

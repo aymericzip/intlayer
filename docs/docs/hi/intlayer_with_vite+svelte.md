@@ -420,7 +420,7 @@ Intlayer Svelte में Markdown और HTML सामग्री को र�
 > आप `$content.markdownContent.metadata.xxx` property का उपयोग करके अपने markdown front-matter डेटा को भी access कर सकते हैं।
 
 </Step>
-<Step number={9} title="intlayer संपादक / CMS सेट करें" isOptional={true}>
+<Step number={9} title="विज़ुअल एडिटर और Intlayer Studio सेट करें" isOptional={true}>
 
 intlayer संपादक सेट करने के लिए, आपको [intlayer संपादक दस्तावेज़](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md) का पालन करना होगा।
 

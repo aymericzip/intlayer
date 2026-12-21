@@ -353,7 +353,7 @@ Untuk melakukannya, Anda dapat menambahkan instruksi berikut ke file `.gitignore
 <Question title="Apa saja solusi berbeda yang tersedia untuk menginternasionalkan aplikasi AdonisJS?">
 
 - **`@adonisjs/i18n`**: paket resmi AdonisJS.
-- **`Intlayer`**: integrasi baik untuk backend maupun frontend modern, typing TypeScript lengkap, terjemahan AI, dan CMS.
+- **`Intlayer`**: integrasi baik untuk backend maupun frontend modern, typing TypeScript lengkap, terjemahan AI, dan Intlayer Studio.
 
 Alasan utama untuk menginternasionalkan backend adalah karena sebagian besar teks yang dibaca pengguna tidak pernah melewati frontend: pesan kesalahan API, email transaksional, push notification, SMS, dan ekspor PDF. Hal-hal tersebut memerlukan bahasa penerima, yang diselesaikan per permintaan dan bukan per sesi.
 

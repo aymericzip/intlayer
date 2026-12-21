@@ -780,7 +780,7 @@ Intlayer के साथ अपने विकास अनुभव को �
 दो यथार्थवादी विकल्प:
 
 - **`@nuxtjs/i18n`**: `vue-i18n` पर आधारित मानक मॉड्यूल।
-- **`Intlayer`**: स्वचालित ट्री-शेकिंग, पूर्ण TypeScript प्रकार, AI अनुवाद, विज़ुअल एडिटर और CMS।
+- **`Intlayer`**: स्वचालित ट्री-शेकिंग, पूर्ण TypeScript प्रकार, AI अनुवाद, विज़ुअल एडिटर और Intlayer Studio।
 
 [Intlayer क्यों चुनें](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/interest_of_intlayer.md) देखें।
 

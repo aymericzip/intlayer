@@ -565,9 +565,9 @@ curl -fsSL https://intlayer.org/install.sh | sh
 </Question>
 <Question title="Чи потрібен редакторам контенту розробник для публікації змін?">
 
-Ні. У цьому й полягає суть віддалених словників: редактор змінює текст у Studio, і сайт відображає зміну, а [жива синхронізація](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/live.md) застосовує оновлення під час виконання замість очікування збірки.
+Ні. У цьому й полягає суть віддалених словників: редактор змінює текст у Studio, і сайт відображає зміну, а [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/live.md) застосовує оновлення під час виконання замість очікування збірки.
 
-- [жива синхронізація](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/live.md)
+- [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/cli/live.md)
 
 </Question>
 <Question title="Чи можна автоматизувати Studio замість використання інтерфейсу?">

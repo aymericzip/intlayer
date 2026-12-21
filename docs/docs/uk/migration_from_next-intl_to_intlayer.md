@@ -67,10 +67,10 @@ Intlayer також є рішенням з **найбільш активною �
 </Accordion>
 <Accordion header="Масштабування без розробників">
 
-Більше ніж просто i18n рішення, Intlayer надає **самостійно розміщений [редактор видимості](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_visual_editor.md)** та **[повну CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_studio.md)** для допомоги в управлінні вашим багатомовним вмістом в **реальному часі**, що робить співпрацю з перекладачами, копірайтерами та іншими членами команди безпроблемною. Вміст може зберігатися локально та/або віддалено.
+Більше ніж просто i18n рішення, Intlayer надає **самостійно розміщений [редактор видимості](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_visual_editor.md)** та **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_studio.md)** для допомоги в управлінні вашим багатомовним вмістом в **реальному часі**, що робить співпрацю з перекладачами, копірайтерами та іншими членами команди безпроблемною. Вміст може зберігатися локально та/або віддалено.
 
 - [редактор видимості](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_visual_editor.md)
-- [повну CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_studio.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/uk/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>
@@ -85,7 +85,7 @@ Intlayer також є рішенням з **найбільш активною �
 
 Ви зберігаєте свої існуючі `useTranslations`, `getTranslations`, `NextIntlClientProvider` та подібне, **єдина зміна це шлях імпорту**. Переструктуризація сигнатур викликів, форм реквізитів або структури компонентів не потрібна.
 
-З часом ви можете опціонально мігрувати окремі файли до багатішого формату `.content.ts` Intlayer, щоб розблокувати візуальний редактор, CMS та область видимості вмісту на рівні компонентів, але цей крок повністю опціональний і може бути виконаний поступово.
+З часом ви можете опціонально мігрувати окремі файли до багатішого формату `.content.ts` Intlayer, щоб розблокувати візуальний редактор, Intlayer Studio та область видимості вмісту на рівні компонентів, але цей крок повністю опціональний і може бути виконаний поступово.
 
 ## Зміст
 
@@ -236,7 +236,7 @@ export default withIntlayer(nextConfig);
 
 ## Повна міграція
 
-Кроки, наведені нижче, є необов'язковими і можуть виконуватися поступово. Вони розблоковують повний набір функцій Intlayer: візуальний редактор, CMS, типізовані файли вмісту, автоматизований переклад на основі AI та інше.
+Кроки, наведені нижче, є необов'язковими і можуть виконуватися поступово. Вони розблоковують повний набір функцій Intlayer: візуальний редактор, Intlayer Studio, типізовані файли вмісту, автоматизований переклад на основі AI та інше.
 
 <Steps>
 <Step number={5} title="Явне перейменування імпортів (опціонально)" isOptional={true}>

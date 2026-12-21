@@ -701,7 +701,7 @@ Servire le tue pagine con un prefisso di locale (`/fr/cart`) e leggere la locale
 </Question>
 <Question title="Devo fare l'escape dei valori tradotti?">
 
-Sì, per qualsiasi cosa tu interpoli in una template string, esattamente come per qualsiasi altro valore dinamico. Il contenuto proveniente dal CMS o da un traduttore non è markup che controlli. Il passaggio 5 mostra un escaper minimalista.
+Sì, per qualsiasi cosa tu interpoli in una template string, esattamente come per qualsiasi altro valore dinamico. Il contenuto proveniente da Intlayer Studio o da un traduttore non è markup che controlli. Il passaggio 5 mostra un escaper minimalista.
 
 </Question>
 <Question title="Lo stesso contenuto può servire anche le mie risposte API?">

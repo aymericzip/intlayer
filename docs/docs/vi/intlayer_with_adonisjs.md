@@ -353,7 +353,7 @@ Khuyến nghị bỏ qua các tệp được tạo bởi Intlayer. Điều này 
 <Question title="Những giải pháp khác nhau nào có sẵn để quốc tế hóa ứng dụng AdonisJS?">
 
 - **`@adonisjs/i18n`**: gói chính thức của AdonisJS.
-- **`Intlayer`**: tích hợp cho cả backend và frontend hiện đại, kiểu dữ liệu TypeScript đầy đủ, dịch thuật AI và CMS.
+- **`Intlayer`**: tích hợp cho cả backend và frontend hiện đại, kiểu dữ liệu TypeScript đầy đủ, dịch thuật AI và Intlayer Studio.
 
 Lý do chính để quốc tế hóa backend là vì một phần lớn văn bản mà người dùng đọc không bao giờ đi qua frontend: thông báo lỗi API, email giao dịch, thông báo đẩy, SMS và xuất file PDF. Những nội dung này cần ngôn ngữ của người nhận, được phân giải theo từng yêu cầu thay vì theo phiên.
 

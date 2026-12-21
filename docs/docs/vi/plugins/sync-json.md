@@ -42,7 +42,7 @@ author: aymericzip
 
 # Đồng bộ JSON (cầu nối i18n) - Đồng bộ JSON với hỗ trợ ICU / i18next
 
-> **Deprecated trong v10, sẽ bị xóa trong v11.** Thay vào đó hãy khai báo các file JSON bằng một [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md): không cần package bổ sung, cùng các file. `npx intlayer config migrate` chuyển đổi các plugin của bạn.
+> **Deprecated trong v10, sẽ bị xóa trong v11.** Plugin vẫn là cách kết nối Intlayer với một hệ thống bên ngoài, nhưng các file thông điệp không còn cần đến plugin nữa. Thay vào đó hãy khai báo các file JSON bằng một [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md): không cần package bổ sung, cùng các file. `npx intlayer config migrate` chuyển đổi các plugin của bạn.
 >
 > ```ts
 > // v9
@@ -61,19 +61,11 @@ author: aymericzip
 Sử dụng Intlayer như một tiện ích bổ sung cho bộ công cụ i18n hiện có của bạn. Plugin này giữ cho các thông điệp JSON của bạn đồng bộ với từ điển Intlayer để bạn có thể:
 
 - Giữ nguyên i18next, next-intl, react-intl, vue-i18n, next-translate, nuxt-i18n, Solid-i18next, svelte-i18n, v.v.
-- Quản lý và dịch các thông điệp của bạn với Intlayer (CLI, CI, nhà cung cấp, CMS), mà không cần tái cấu trúc ứng dụng của bạn.
-- Phát hành các hướng dẫn và nội dung SEO nhắm mục tiêu từng hệ sinh thái, đồng thời đề xuất Intlayer như lớp quản lý JSON.
-
-Ghi chú và phạm vi hiện tại:
-
-- Việc ngoại hóa sang CMS hoạt động cho cả bản dịch và văn bản cổ điển.
-- Chưa hỗ trợ chèn, số nhiều/ICU, hoặc các tính năng runtime nâng cao của các thư viện khác.
-- Trình chỉnh sửa trực quan chưa được hỗ trợ cho các đầu ra i18n của bên thứ ba.
+- Quản lý và dịch các thông điệp của bạn với Intlayer (CLI, CI, nhà cung cấp AI, Intlayer Studio), mà không cần tái cấu trúc ứng dụng của bạn.
 
 ## Khi nào nên sử dụng plugin này
 
-- Bạn đã sử dụng một thư viện i18n và lưu trữ các thông điệp trong các tệp JSON.
-- Bạn muốn hỗ trợ điền bằng AI, kiểm tra trong CI, và vận hành nội dung mà không thay đổi runtime kết xuất của bạn.
+Chỉ khi ứng dụng của bạn tự đọc các file JSON và cần các key được khai báo trong file `.content` được sao chép vào đó. Ngược lại, một [content rule](https://github.com/aymericzip/intlayer/blob/main/docs/docs/vi/content_rules.md) đọc và ghi cùng các file mà không cần plugin.
 
 ## Cài đặt
 
@@ -91,7 +83,7 @@ This package provides two plugins:
   - This plugin is used to load JSON files from a source and will be loaded into Intlayer dictionaries. It can scan all the codebase and search for specific JSON files.
     This plugin can be used
     - if you use an i18n library that impose a specific location for your JSON to be loaded (ex: `next-intl`, `i18next`, `react-intl`, `vue-i18n`, etc.), but you want to place your content declaration where you want in your code base.
-    - It can also be used if you want to fetch your messages from a remote source (ex: a CMS, a API, etc.) and store your messages in JSON files.
+    - It can also be used if you want to fetch your messages from a remote source (ex: Intlayer Studio, an API, etc.) and store your messages in JSON files.
 
   > Under the hood, this plugin will scan all the codebase and search for specific JSON files and load them into Intlayer dictionaries.
   > Note that this plugin will not write the output and translations back to the JSON files.

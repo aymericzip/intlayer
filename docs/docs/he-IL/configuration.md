@@ -17,13 +17,13 @@ slugs:
 history:
   - version: 10.0.0
     date: 2026-12-20
-    changes: "`build.excludedPath` מחריג כברירת מחדל את `out` ואת שאר פלטי ה-build, קורא שמות כמו `.gitignore` וחל גם על החילוץ"
+    changes: "העברת `codeDir`, ‏`excludedPath` ו-`outputFormat` אל `system`, ושינוי שם `liveSync` ל-`liveContent`. `excludedPath` מוציא כברירת מחדל את `out` ושאר פלטי ה-build, קורא שמות כמו `.gitignore` וחל גם על החילוץ. תיעוד של `flags`, ‏`experiments` ו-`database`"
   - version: 10.0.0
     date: 2026-12-19
-    changes: "`content.contentDir`, `content.fileExtensions`, `compiler.output`, `compiler.noMetadata`, `compiler.dictionaryKeyPrefix`, `dictionary.fill` ותוספי sync הוחלפו בכללי תוכן. `codeDir`, `excludedPath`, `watch` ו-`formatCommand` עברו ל-`build`"
+    changes: "החלפת `content.contentDir`, ‏`content.fileExtensions`, ‏`compiler.output`, ‏`compiler.noMetadata`, ‏`compiler.dictionaryKeyPrefix`, ‏`dictionary.fill` ותוספי הסנכרון בכללי תוכן. `codeDir` ו-`excludedPath` עוברים ל-`system`, ו-`watch` ו-`formatCommand` עוברים ל-`build`"
   - version: 10.0.0
     date: 2026-12-19
-    changes: "`editor` מפוצל ל-`auth`, `editor`, `studio` ו-`liveSync`: פרטי ההתחברות ו-`applicationURL` עוברים ל-`auth`, `cmsURL` ו-`backendURL` ל-`studio`, שדות `liveSync*` ל-`liveSync`, ו-`editorURL` הופך ל-`editor.url`. הריצו `npx intlayer config migrate` כדי לעדכן קובץ הגדרות"
+    changes: "`editor` מפוצל ל-`auth`, `editor`, `studio` ו-`liveContent`: פרטי ההתחברות ו-`applicationURL` עוברים ל-`auth`, `cmsURL` ו-`backendURL` ל-`studio`, שדות `liveSync*` ל-`liveContent`, ו-`editorURL` הופך ל-`editor.url`. הריצו `npx intlayer config migrate` כדי לעדכן קובץ הגדרות"
   - version: 10.0.0
     date: 2026-12-17
     changes: "`liveSyncURL` הוא אופציונלי ומקבל origin בלבד: נתיבי ה-live נמצאים תחת `/_intlayer`, על ה-origin של העמוד כשלא מוגדר. ברירת המחדל של `liveSyncPort` היא ה-port של `liveSyncURL`"
@@ -218,10 +218,21 @@ const config: IntlayerConfig = {
      * שולט באופן שבו מילונים מיובאים.
      * - "static": מיובא סטטית בזמן הבנייה.
      * - "dynamic": מיובא דינמית באמצעות Suspense.
-     * - "fetch": נשלף דינמית דרך API של live sync.
+     * - "fetch": נטען בזמן ריצה מ-Live Content.
      * ברירת מחדל: "static"
      */
     importMode: "static",
+
+    /**
+     * פורמט ההודעות המוגדר כברירת מחדל של המילונים.
+     * - "intlayer": פורמט Intlayer המקורי.
+     * - "icu": פורמט הודעות ICU (next-intl, react-intl…).
+     * - "i18next": פורמט האינטרפולציה של i18next.
+     * - "vue-i18n": פורמט vue-i18n.
+     * - "po": פורמט GNU gettext.
+     * ברירת מחדל: "intlayer"
+     */
+    format: "intlayer",
 
     /**
      * המיקום הפיזי של קובצי המילון.
@@ -327,6 +338,12 @@ const config: IntlayerConfig = {
    */
   auth: {
     /**
+     * מפתח הגישה של הפרויקט, מ-Intlayer Studio.
+     */
+    clientId: process.env.INTLAYER_CLIENT_ID,
+    clientSecret: process.env.INTLAYER_CLIENT_SECRET,
+
+    /**
      * כתובת ה-URL של האפליקציה שלכם לאימות מקור (origin).
      * ברירת מחדל: ""
      */
@@ -361,6 +378,12 @@ const config: IntlayerConfig = {
    */
   studio: {
     /**
+     * טוען את המילונים של Intlayer Studio בזמן ה-build.
+     * ברירת מחדל: true
+     */
+    enabled: true,
+
+    /**
      * כתובת URL של ה-Studio של Intlayer.
      * ברירת מחדל: "https://studio.intlayer.org"
      */
@@ -371,14 +394,23 @@ const config: IntlayerConfig = {
      * ברירת מחדל: "https://back.intlayer.org"
      */
     backendURL: "https://back.intlayer.org",
+
+    /**
+     * איזה צד גובר כשמילון קיים גם מקומית וגם ב-Studio.
+     * ברירת מחדל: "local_first"
+     */
+    dictionaryPriorityStrategy: "local_first",
   },
 
   /**
    * הגדרות Live Content.
+   *
+   * עדכנו את תוכן האפליקציה שלכם בפרודקשן
+   * בלי לבנות מחדש או לפרוס מחדש.
    */
   liveContent: {
     /**
-     * האם להפעיל סנכרון תוכן בזמן אמת.
+     * האם להפעיל עדכוני תוכן בזמן ריצה.
      * ברירת מחדל: false
      */
     enabled: true,
@@ -465,18 +497,6 @@ const config: IntlayerConfig = {
     mode: "auto",
 
     /**
-     * ספריות שבהן ממוקם קוד המקור.
-     * משמש לאופטימיזציית בנייה וטרנספורמציית קוד.
-     * ברירת מחדל: ["."]
-     */
-    codeDir: ["src"],
-
-    /**
-     * תבניות שמוחרגות מחיפוש התוכן ומסריקת הקוד.
-     */
-    excludedPath: ["**/node_modules/**"],
-
-    /**
      * האם להאזין לשינויים ולבנות מחדש מילונים בזמן פיתוח.
      * ברירת מחדל: true בזמן פיתוח
      */
@@ -534,12 +554,6 @@ const config: IntlayerConfig = {
     dictionariesPreload: true,
 
     /**
-     * פורמט הפלט עבור קובצי המילון שנוצרו.
-     * ברירת מחדל: ['cjs', 'esm']
-     */
-    outputFormat: ["cjs", "esm"],
-
-    /**
      * האם הבנייה צריכה לבדוק טיפוסי TypeScript.
      * ברירת מחדל: false
      */
@@ -570,6 +584,26 @@ const config: IntlayerConfig = {
    * הגדרות מערכת (למקרים מתקדמים)
    */
   system: {
+    /**
+     * תיקיות הקוד לאופטימיזציה ולחילוץ תוכן.
+     * הוסיפו תיקיות קוד מחוץ לפרויקט, כמו design system.
+     * ברירת מחדל: ["."]
+     */
+    codeDir: ["src", "../../packages/design-system/src"],
+
+    /**
+     * תבניות שמוצאות מחיפוש התוכן ומהחילוץ.
+     * הגדרתן מחליפה את רשימת ברירת המחדל.
+     * ברירת מחדל: ["**/node_modules/**", "**/dist/**", "**/.next/**", …]
+     */
+    excludedPath: ["**/node_modules/**", "**/dist/**", "**/*.stories.*"],
+
+    /**
+     * הפורמטים של נקודות הכניסה שנוצרות למילונים.
+     * ברירת מחדל: ["esm", "cjs"]
+     */
+    outputFormat: ["esm", "cjs"],
+
     /**
      * תיקייה לאחסון מילוני לוקליזציה.
      */
@@ -632,35 +666,52 @@ const config: IntlayerConfig = {
   },
 
   /**
-   * סכמות מותאמות אישית לאימות תוכן המילונים.
+   * סכמות Zod, לפי שם.
+   * - מאמתות את התוכן של מילון (השדה `schema` שלו).
+   * - מגדירות את הטבלאות של Intlayer Database (ראו `database`).
    */
   schemas: {
     "my-schema": z.object({
       title: z.string(),
     }),
+    product: z.object({
+      name: z.string(),
+      price: z.number(),
+    }),
   },
 
   /**
-   * הגדרות מילון.
+   * Intlayer Database: הסכמות שהופכות לטבלאות, והאפשרויות שלהן.
    */
-  dictionary: {
-    /**
-     * שולט באופן שבו מילונים מיובאים.
-     * - "static": מיובא סטטית בזמן הבנייה.
-     * - "dynamic": מיובא דינמית באמצעות Suspense.
-     * - "fetch": נשלף דינמית דרך API של live sync.
-     */
-    importMode: "static",
+  database: {
+    tables: {
+      product: { indexes: [["price"]], autoFill: true, publicRead: true },
+    },
+  },
 
-    /**
-     * פורמט הודעות ברירת מחדל לכל המילונים בפרויקט.
-     * - 'intlayer': פורמט intlayer המקורי (ברירת מחדל).
-     * - 'icu': פורמט הודעות ICU (בשימוש על ידי next-intl, react-intl וכו').
-     * - 'i18next': פורמט אינטרפולציה של i18next (בשימוש על ידי i18next, react-i18next, next-i18next).
-     * - 'vue-i18n': פורמט Vue I18n (בשימוש על ידי vue-i18n).
-     * - 'po': פורמט GNU Gettext PO.
-     */
-    format: "icu",
+  /**
+   * Feature flags, לפי מפתח. קראו אותם עם `useFlag` או `getFlag`.
+   */
+  flags: {
+    "new-checkout": { type: "boolean", default: false },
+    "cta-copy": { type: "string", values: ["default", "urgent"] },
+  },
+
+  /**
+   * ניסויים על ה-flags: מי מקבל איזה ערך,
+   * והמילונים והטבלאות שעוקבים אחרי ה-flag.
+   */
+  experiments: {
+    "cta-copy": {
+      flag: "cta-copy",
+      dictionaries: ["cta"],
+      rules: [
+        {
+          kind: "experiment",
+          arms: [{ value: "default" }, { value: "urgent" }],
+        },
+      ],
+    },
   },
 };
 
@@ -684,7 +735,7 @@ export default config;
 
 ### הגדרות אימות (Auth)
 
-מגדיר את פרטי ההתחברות שמחברים את הפרויקט לפלטפורמת Intlayer (Studio, Live Content, Intlayer Database, analytics) ואת כתובת ה-URL של האפליקציה.
+מגדיר את פרטי ההתחברות שמחברים את הפרויקט לפלטפורמת Intlayer (Studio, Live Content, Intlayer Database, feature flags, analytics) ואת כתובת ה-URL של האפליקציה.
 
 | שדה              | תיאור                                                                                                                                         | טיפוס                             | ברירת מחדל  | דוגמה                                                                                           | הערה                                                                                        |
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | ----------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
@@ -715,13 +766,13 @@ export default config;
 
 ### הגדרות Live Content (Live Content)
 
-מגדיר את Live Content, ששולח שינויים מה-Studio לאפליקציות רצות ללא rebuild. ראו [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/live-sync.md).
+Live Content מעדכן את התוכן של אפליקציה שרצה, גם בפרודקשן, בלי לבנות מחדש או לפרוס מחדש. עריכות שנעשו ב-Intlayer Studio או בעורך החזותי מגיעות לדפים הפתוחים. ראו [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/live-sync.md).
 
-| שדה       | תיאור                                                                                                              | טיפוס     | ברירת מחדל                      | דוגמה                     | הערה                                                                                                                                                                     |
-| --------- | ------------------------------------------------------------------------------------------------------------------ | --------- | ------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `enabled` | מציין אם שרת האפליקציה יבצע רענון חם (hot reload) של תוכן כאשר מזוהה שינוי ב-Studio, בעורך הוויזואלי או ב-Backend. | `boolean` | `false`                         | `true`                    | • כאשר מילון נוסף או מתעדכן, האפליקציה מעדכנת את תוכן הדף.<br/>• סנכרון חי מוציא תוכן לשרת אחר, מה שעלול להשפיע קלות על הביצועים.<br/>• מומלץ לארח את שניהם באותו המחשב. |
-| `port`    | ה-port שעליו `intlayer live` מאזין כשהוא מופעל בלי ports (בלי proxy).                                              | `number`  | ה-port של `url`, אחרת `4000`    | `4000`                    |                                                                                                                                                                          |
-| `url`     | ה-origin של `intlayer live`, בלי path. נתיבי ה-live תמיד תחת `/_intlayer`.                                         | `string`  | `undefined` (ה-origin של העמוד) | `'http://localhost:4000'` | • השאירו לא מוגדר במצב proxy (`intlayer live 3000:4143`).<br/>• הגדירו כש-`intlayer live` רץ על port משלו, וב-React Native.                                              |
+| שדה       | תיאור                                                                      | טיפוס     | ברירת מחדל                      | דוגמה                     | הערה                                                                                                                            |
+| --------- | -------------------------------------------------------------------------- | --------- | ------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled` | מעדכן את הדפים הפתוחים כשהתוכן משתנה ב-Studio, בעורך החזותי או ב-backend.  | `boolean` | `false`                         | `true`                    | • build בלי Live Content מוציא את הקוד שלו מה-bundle.<br/>• הדפים קוראים את התוכן מ-`intlayer live`: אחסנו אותו קרוב לאפליקציה. |
+| `port`    | ה-port שעליו `intlayer live` מאזין כשהוא מופעל בלי ports (בלי proxy).      | `number`  | ה-port של `url`, אחרת `4000`    | `4000`                    |                                                                                                                                 |
+| `url`     | ה-origin של `intlayer live`, בלי path. נתיבי ה-live תמיד תחת `/_intlayer`. | `string`  | `undefined` (ה-origin של העמוד) | `'http://localhost:4000'` | • השאירו לא מוגדר במצב proxy (`intlayer live 3000:4143`).<br/>• הגדירו כש-`intlayer live` רץ על port משלו, וב-React Native.     |
 
 ### הגדרות Analytics
 
@@ -953,18 +1004,26 @@ content: [
 
 ### הגדרות מערכת (System)
 
-הגדרות הקשורות לנתיבים פנימיים ולתוצאות הפלט של Intlayer. הגדרות אלו הן פנימיות בדרך כלל ואין צורך לשנותן.
+הנתיבים ש-Intlayer קורא וכותב. הגדירו `codeDir` כשחלק מהקוד שלכם נמצא מחוץ לפרויקט, ו-`excludedPath` כדי להוציא תיקיות; שאר השדות פנימיים ומשתנים לעיתים רחוקות.
 
-| שדה                       | תיאור                                                                         | טיפוס    | ברירת מחדל                        | דוגמה                | הערה                                       |
-| ------------------------- | ----------------------------------------------------------------------------- | -------- | --------------------------------- | -------------------- | ------------------------------------------ |
-| `baseDir`                 | תיקיית הבסיס של הפרויקט.                                                      | `string` | `process.cwd()`                   | `'/path/to/project'` | משמש לפענוח כל התיקיות הקשורות ל-Intlayer. |
-| `dictionariesDir`         | נתיב התיקייה לאחסון מילוני לוקליזציה.                                         | `string` | `'.intlayer/dictionary'`          |                      |                                            |
-| `moduleAugmentationDir`   | תיקייה עבור module augmentation, המאפשרת הצעות IDE טובות יותר ובדיקת טיפוסים. | `string` | `'.intlayer/types'`               | `'intlayer-types'`   | הקפידו לכלול זאת ב-`tsconfig.json`.        |
-| `unmergedDictionariesDir` | התיקייה לאחסון מילונים שטרם מוזגו.                                            | `string` | `'.intlayer/unmerged_dictionary'` |                      |                                            |
-| `typesDir`                | התיקייה לאחסון טיפוסי מילון.                                                  | `string` | `'.intlayer/types'`               |                      |                                            |
-| `mainDir`                 | התיקייה שבה שמורים קובצי האפליקציה הראשיים.                                   | `string` | `'.intlayer/main'`                |                      |                                            |
-| `configDir`               | התיקייה שבה שמורים קובצי ההגדרות.                                             | `string` | `'.intlayer/config'`              |                      |                                            |
-| `cacheDir`                | התיקייה שבה שמורים קובצי המטמון.                                              | `string` | `'.intlayer/cache'`               |                      |                                            |
+| שדה                       | תיאור                                                                         | טיפוס                    | ברירת מחדל                                                                                                                                                                                                                   | דוגמה                                      | הערה                                                                                                                                                                                                                                                                                                                                                       |
+| ------------------------- | ----------------------------------------------------------------------------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `baseDir`                 | תיקיית הבסיס של הפרויקט.                                                      | `string`                 | `process.cwd()`                                                                                                                                                                                                              | `'/path/to/project'`                       | משמש לפענוח כל התיקיות הקשורות ל-Intlayer.                                                                                                                                                                                                                                                                                                                 |
+| `dictionariesDir`         | נתיב התיקייה לאחסון מילוני לוקליזציה.                                         | `string`                 | `'.intlayer/dictionary'`                                                                                                                                                                                                     |                                            |                                                                                                                                                                                                                                                                                                                                                            |
+| `moduleAugmentationDir`   | תיקייה עבור module augmentation, המאפשרת הצעות IDE טובות יותר ובדיקת טיפוסים. | `string`                 | `'.intlayer/types'`                                                                                                                                                                                                          | `'intlayer-types'`                         | הקפידו לכלול זאת ב-`tsconfig.json`.                                                                                                                                                                                                                                                                                                                        |
+| `unmergedDictionariesDir` | התיקייה לאחסון מילונים שטרם מוזגו.                                            | `string`                 | `'.intlayer/unmerged_dictionary'`                                                                                                                                                                                            |                                            |                                                                                                                                                                                                                                                                                                                                                            |
+| `typesDir`                | התיקייה לאחסון טיפוסי מילון.                                                  | `string`                 | `'.intlayer/types'`                                                                                                                                                                                                          |                                            |                                                                                                                                                                                                                                                                                                                                                            |
+| `mainDir`                 | התיקייה שבה שמורים קובצי האפליקציה הראשיים.                                   | `string`                 | `'.intlayer/main'`                                                                                                                                                                                                           |                                            |                                                                                                                                                                                                                                                                                                                                                            |
+| `configDir`               | התיקייה שבה שמורים קובצי ההגדרות.                                             | `string`                 | `'.intlayer/config'`                                                                                                                                                                                                         |                                            |                                                                                                                                                                                                                                                                                                                                                            |
+| `cacheDir`                | התיקייה שבה שמורים קובצי המטמון.                                              | `string`                 | `'.intlayer/cache'`                                                                                                                                                                                                          |                                            |                                                                                                                                                                                                                                                                                                                                                            |
+| `remoteDictionariesDir`   | התיקייה שבה נשמרים המילונים שנטענו מ-Studio.                                  | `string`                 | `'.intlayer/remote_dictionary'`                                                                                                                                                                                              |                                            |                                                                                                                                                                                                                                                                                                                                                            |
+| `dynamicDictionariesDir`  | התיקייה של המילונים לפי locale של `importMode: 'dynamic'`.                    | `string`                 | `'.intlayer/dynamic_dictionary'`                                                                                                                                                                                             |                                            |                                                                                                                                                                                                                                                                                                                                                            |
+| `fetchDictionariesDir`    | התיקייה של המילונים של `importMode: 'fetch'`.                                 | `string`                 | `'.intlayer/fetch_dictionary'`                                                                                                                                                                                               |                                            |                                                                                                                                                                                                                                                                                                                                                            |
+| `tempDir`                 | התיקייה של קבצים זמניים.                                                      | `string`                 | `'.intlayer/tmp'`                                                                                                                                                                                                            |                                            |                                                                                                                                                                                                                                                                                                                                                            |
+| `flagsDir`                | התיקייה של הערכים הנוכחיים של ה-feature flags‏ (`flags.json`).                 | `string`                 | `'.intlayer/flag'`                                                                                                                                                                                                           |                                            | נשמרת ב-build נקי: אפשר לערוך את `flags.json`.                                                                                                                                                                                                                                                                                                             |
+| `codeDir`                 | תיקיות הקוד לאופטימיזציה ולחילוץ תוכן.                                        | `string[]`               | `['.']`                                                                                                                                                                                                                      | `['src', '../../ui-library']`              | • הוסיפו תיקיות קוד מחוץ לפרויקט, כמו design system.<br/>• אילו רכיבים מחולצים ואיפה נקבע על ידי `code` בכללי התוכן.                                                                                                                                                                                                                                       |
+| `excludedPath`            | תבניות glob שמוחרגות מחיפוש תוכן ומסריקת קוד.                                 | `string[]`               | `['**/node_modules/**', '**/dist/**', '**/build/**', '**/out/**', '**/.intlayer/**', '**/.next/**', '**/.nuxt/**', '**/.output/**', '**/.svelte-kit/**', '**/.angular/**', '**/.astro/**', …, '**/*.test.*', '**/*.spec.*']` | `['**/node_modules/**', '**/*.stories.*']` | • קבצים תואמים לא נקראים כתוכן, ולא ה-compiler, לא `intlayer extract` ולא הרחבת VS Code מחלצים מהם תוכן.<br/>• כמו ב-`.gitignore`, שם (`generated`) או `**/generated/**` חלים בכל עומק, ונתיב (`src/legacy/**`) מתחיל משורש הפרויקט.<br/>• תיקייה שכלל תוכן או `codeDir` מציינים נקראת גם בתוך תיקייה מוחרגת.<br/>• הגדרת ערך מחליפה את רשימת ברירת המחדל. |
+| `outputFormat`            | הפורמטים של נקודות הכניסה שנוצרות למילונים.                                   | `('esm' &#124; 'cjs')[]` | `['esm', 'cjs']`                                                                                                                                                                                                             | `['esm']`                                  | השאירו רק את הפורמט שה-bundler שלכם קורא כדי לכתוב פחות קבצים.                                                                                                                                                                                                                                                                                             |
 
 ### הגדרות מילון (Dictionary)
 
@@ -979,20 +1038,17 @@ content: [
 
 - [תיעוד קובצי תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/content_file.md)
 
-| שדה                         | תיאור                                                                                                                   | טיפוס                                                                                                    | ברירת מחדל     | דוגמה                    | הערה                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| --------------------------- | ----------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | -------------- | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `description`               | עוזר להבין את מטרת המילון בעורך וב-Studio. משמש גם כהקשר ליצירת תרגומי AI.                                              | `string`                                                                                                 | `undefined`    | `'User profile section'` |                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| `locale`                    | ממיר את המילון לפורמט לפי שפה. כל שדה שמוצהר הופך לצומת תרגום. בהיעדרו, המילון מטופל כרב-לשוני.                         | `LocalesValues`                                                                                          | `undefined`    | `'en'`                   | השתמשו בזה כאשר המילון ספציפי לשפה אחת בלבד במקום להכיל תרגומים למספר שפות.                                                                                                                                                                                                                                                                                                                                                                        |
-| `contentAutoTransformation` | ממיר אוטומטית מחרוזות תוכן לצמתים בעלי טיפוסיות (markdown, HTML, או insertion).                                         | `boolean` &#124; <br/> `{ markdown?: boolean; html?: boolean; insertion?: boolean }`                     | `false`        | `true`                   | • Markdown: `### Title` → `md('### Title')`.<br/>• HTML: `<div>Title</div>` → `html('<div>Title</div>')`.<br/>• Insertion: `Hello {{name}}` → `insert('Hello {{name}}')`.                                                                                                                                                                                                                                                                          |
-| `location`                  | מציין היכן נשמרים קובצי המילון ואת מצב סנכרון ה-Studio שלהם.                                                            | `'local'` &#124; <br/> `'remote'` &#124; <br/> `'hybrid'` &#124; <br/> `'plugin'` &#124; <br/> `string`  | `'hybrid'`     | `'local'`                | • `'local'`: מנוהל מקומית בלבד.<br/>• `'remote'`: מנוהל מרחוק בלבד (Studio).<br/>• `'hybrid'`: מנוהל הן מקומית והן מרחוק.<br/>• `'plugin'` או מחרוזת מותאמת אישית: מנוהל על ידי תוסף או מקור מותאם אישית.                                                                                                                                                                                                                                          |
-| `importMode`                | שולט באופן שבו מילונים מיובאים.                                                                                         | `'static'` &#124; <br/> `'dynamic'` &#124; <br/> `'fetch'`                                               | `'static'`     | `'dynamic'`              | • `'static'`: מיובא סטטית (מחליף את `useIntlayer` ב-`useDictionary`).<br/>• `'dynamic'`: מיובא דינמית דרך Suspense (מחליף ב-`useDictionaryDynamic`).<br/>• `'fetch'`: נשלף דרך ה-API של live sync; עובר ל-`'dynamic'` במקרה של כשל.<br/>• מסתמך על תוספי `@intlayer/babel` ו-`@intlayer/swc`.<br/>• המפתחות חייבים להיות מוצהרים סטטית.<br/>• מתעלם אם `optimize` מושבת.<br/>• אינו משפיע על `getIntlayer`, `getDictionary`, `useDictionary` וכו'. |
-| `format`                    | פורמט ברירת המחדל להודעות עבור כל המילונים בפרויקט.                                                                     | `'intlayer'` &#124; <br/> `'icu'` &#124; <br/> `'i18next'` &#124; <br/> `'vue-i18n'` &#124; <br/> `'po'` | `'intlayer'`   | `'icu'`                  | • `'intlayer'`: פורמט intlayer המקורי.<br/>• `'icu'`: פורמט הודעות ICU.<br/>• `'i18next'`: פורמט אינטרפולציה של i18next.<br/>• `'vue-i18n'`: פורמט Vue I18n.<br/>• `'po'`: פורמט GNU Gettext PO.                                                                                                                                                                                                                                                   |
-| `priority`                  | עדיפות המילון. ערכים גבוהים יותר מקבלים קדימות על פני נמוכים יותר בעת פתרון התנגשויות בין מילונים.                      | `number`                                                                                                 | `undefined`    | `1`                      |                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| `live`                      | מיושן (Deprecated) - השתמשו ב-`importMode: 'fetch'` במקום זאת. ציין האם תוכן המילון נשלף דינמית דרך ה-API של live sync. | `boolean`                                                                                                | `undefined`    |                          | שונה שמו ל-`importMode: 'fetch'` בגרסה v8.0.0.                                                                                                                                                                                                                                                                                                                                                                                                     |
-| `schema`                    | נוצר אוטומטית על ידי Intlayer לאימות סכמת JSON.                                                                         | `'https://intlayer.org/schema.json'`                                                                     | auto-generated |                          | אין לשנות ידנית.                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| `title`                     | עוזר לזהות את המילון בעורך וב-Studio.                                                                                   | `string`                                                                                                 | `undefined`    | `'User Profile'`         |                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| `tags`                      | מקטלג מילונים ומספק הקשר או הנחיות לעורך ול-AI.                                                                         | `string[]`                                                                                               | `undefined`    | `['user', 'profile']`    |                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| `version`                   | גרסת המילון המרוחק; עוזר לעקוב איזו גרסה נמצאת כעת בשימוש.                                                              | `string`                                                                                                 | `undefined`    | `'1.0.0'`                | • ניתן לניהול ב-Studio.<br/>• אין לשנות מקומית.                                                                                                                                                                                                                                                                                                                                                                                                    |
+| שדה                         | תיאור                                                                                              | טיפוס                                                                                                    | ברירת מחדל   | דוגמה                    | הערה                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| --------------------------- | -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ------------ | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `description`               | עוזר להבין את מטרת המילון בעורך וב-Studio. משמש גם כהקשר ליצירת תרגומי AI.                         | `string`                                                                                                 | `undefined`  | `'User profile section'` |                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `locale`                    | ממיר את המילון לפורמט לפי שפה. כל שדה שמוצהר הופך לצומת תרגום. בהיעדרו, המילון מטופל כרב-לשוני.    | `LocalesValues`                                                                                          | `undefined`  | `'en'`                   | השתמשו בזה כאשר המילון ספציפי לשפה אחת בלבד במקום להכיל תרגומים למספר שפות.                                                                                                                                                                                                                                                                                                                                                                     |
+| `contentAutoTransformation` | ממיר אוטומטית מחרוזות תוכן לצמתים בעלי טיפוסיות (markdown, HTML, או insertion).                    | `boolean` &#124; <br/> `{ markdown?: boolean; html?: boolean; insertion?: boolean }`                     | `false`      | `true`                   | • Markdown: `### Title` → `md('### Title')`.<br/>• HTML: `<div>Title</div>` → `html('<div>Title</div>')`.<br/>• Insertion: `Hello {{name}}` → `insert('Hello {{name}}')`.                                                                                                                                                                                                                                                                       |
+| `location`                  | מציין היכן נשמרים קובצי המילון ואת מצב סנכרון ה-Studio שלהם.                                       | `'local'` &#124; <br/> `'remote'` &#124; <br/> `'hybrid'` &#124; <br/> `'plugin'` &#124; <br/> `string`  | `'hybrid'`   | `'local'`                | • `'local'`: מנוהל מקומית בלבד.<br/>• `'remote'`: מנוהל מרחוק בלבד (Studio).<br/>• `'hybrid'`: מנוהל הן מקומית והן מרחוק.<br/>• `'plugin'` או מחרוזת מותאמת אישית: מנוהל על ידי תוסף או מקור מותאם אישית.                                                                                                                                                                                                                                       |
+| `importMode`                | שולט באופן שבו מילונים מיובאים.                                                                    | `'static'` &#124; <br/> `'dynamic'` &#124; <br/> `'fetch'`                                               | `'static'`   | `'dynamic'`              | • `'static'`: מיובא סטטית (מחליף את `useIntlayer` ב-`useDictionary`).<br/>• `'dynamic'`: מיובא דינמית דרך Suspense (מחליף ב-`useDictionaryDynamic`).<br/>• `'fetch'`: נטען בזמן ריצה מ-Live Content; חוזר ל-`'dynamic'` בכישלון.<br/>• מסתמך על תוספי `@intlayer/babel` ו-`@intlayer/swc`.<br/>• המפתחות חייבים להיות מוצהרים סטטית.<br/>• מתעלם אם `optimize` מושבת.<br/>• אינו משפיע על `getIntlayer`, `getDictionary`, `useDictionary` וכו'. |
+| `format`                    | פורמט ברירת המחדל להודעות עבור כל המילונים בפרויקט.                                                | `'intlayer'` &#124; <br/> `'icu'` &#124; <br/> `'i18next'` &#124; <br/> `'vue-i18n'` &#124; <br/> `'po'` | `'intlayer'` | `'icu'`                  | • `'intlayer'`: פורמט intlayer המקורי.<br/>• `'icu'`: פורמט הודעות ICU.<br/>• `'i18next'`: פורמט אינטרפולציה של i18next.<br/>• `'vue-i18n'`: פורמט Vue I18n.<br/>• `'po'`: פורמט GNU Gettext PO.                                                                                                                                                                                                                                                |
+| `priority`                  | עדיפות המילון. ערכים גבוהים יותר מקבלים קדימות על פני נמוכים יותר בעת פתרון התנגשויות בין מילונים. | `number`                                                                                                 | `undefined`  | `1`                      |                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `title`                     | עוזר לזהות את המילון בעורך וב-Studio.                                                              | `string`                                                                                                 | `undefined`  | `'User Profile'`         |                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `tags`                      | מקטלג מילונים ומספק הקשר או הנחיות לעורך ול-AI.                                                    | `string[]`                                                                                               | `undefined`  | `['user', 'profile']`    |                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 
 ### הגדרות Logger
 
@@ -1052,21 +1108,19 @@ Intlayer תומך במספר ספקי AI לגמישות וחופש בחירה מ
 
 > בעת אופטימיזציה, Intlayer יחליף קריאות למילונים כדי לבצע אופטימיזציה לפיצול מקטעים (chunking), כך שה-bundle הסופי מייבא אך ורק מילונים שנמצאים בשימוש בפועל.
 
-| שדה                   | תיאור                                                                                      | טיפוס                            | ברירת מחדל                                                                                                                                                                                                                   | דוגמה                                                                                                                                                                                                                                                  | הערה                                                                                                                                                                                                                                                                                                                                                                                                          |
-| --------------------- | ------------------------------------------------------------------------------------------ | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `mode`                | שולט במצב הבנייה.                                                                          | `'auto'` &#124; <br/> `'manual'` | `'auto'`                                                                                                                                                                                                                     | `'manual'`                                                                                                                                                                                                                                             | • `'auto'`: הבנייה מופעלת אוטומטית בעת בניית האפליקציה.<br/>• `'manual'`: רץ רק כאשר פקודת הבנייה מופעלת במפורש.<br/>• יכול לשמש להשבתת בניית מילונים (לדוגמה כדי למנוע הרצה בסביבות Node.js מסוימות).                                                                                                                                                                                                        |
-| `optimize`            | שולט האם יש לבצע אופטימיזציה לבנייה.                                                       | `boolean`                        | `undefined`                                                                                                                                                                                                                  | `process.env.NODE_ENV === 'production'`                                                                                                                                                                                                                | • אם לא מוגדר, אופטימיזציה מופעלת בבניית ה-framework ‏(Vite/Next.js).<br/>• `true` כופה אופטימיזציה כולל במצב dev.<br/>• `false` משבית אותה.<br/>• כאשר מופעל, מחליף קריאות מילון לשיפור ה-chunking - רק מילונים בשימוש מיובאים.<br/>• מסתמך על תוספי `@intlayer/babel` ו-`@intlayer/swc`.<br/>• מפתחות חייבים להיות מוצהרים סטטית.                                                                            |
-| `minify`              | האם למזער (minify) את המילונים כדי להפחית את גודל ה-bundle.                                | `boolean`                        | `false`                                                                                                                                                                                                                      |                                                                                                                                                                                                                                                        | • מציין האם יש למזער את ה-bundle.<br/>• ברירת מחדל: `false`.<br/>• אפשרות זו תתעלם אם `optimize` מושבת.<br/>• אפשרות זו תתעלם אם `editor.enabled` מוגדר כ-true.                                                                                                                                                                                                                                               |
-| `purge`               | האם לנקות (purge) מפתחות שאינם בשימוש במילונים.                                            | `boolean`                        | `false`                                                                                                                                                                                                                      |                                                                                                                                                                                                                                                        | • מציין האם יש לנקות את ה-bundle ממפתחות שאינם בשימוש.<br/>• ברירת מחדל: `false`.<br/>• אפשרות זו תתעלם אם `optimize` מושבת.                                                                                                                                                                                                                                                                                  |
-| `checkTypes`          | מציין אם על הבנייה לבדוק טיפוסי TypeScript ולרשום שגיאות.                                  | `boolean`                        | `false`                                                                                                                                                                                                                      |                                                                                                                                                                                                                                                        | יכול להאט את תהליך הבנייה.                                                                                                                                                                                                                                                                                                                                                                                    |
-| `chunkGrouping`       | האם לקבץ מקטעי מילון לפי שפה בהתאם לגבול פיצול הקוד המשתמש בהם.                            | `boolean`                        | `true`                                                                                                                                                                                                                       |                                                                                                                                                                                                                                                        | • ללא קיבוץ, דף המורכב מרכיבים רבים מוציא בקשה נפרדת לכל מילון.<br/>• מילונים הנגישים ממספר גבולות מועברים למקטע משותף, כך שאף דף אינו שולח תוכן של דף אחר.<br/>• חל רק על מילונים המשתמשים ב-`importMode: 'dynamic'`.<br/>• חל רק על בניית הלקוח (client build), ורק בעת bundling (לא בפיתוח).                                                                                                               |
-| `dictionariesPreload` | האם מילון צריך להיטען יחד עם המקטע (chunk) שמשתמש בו, במקום להישלף לאחר שאותו מקטע מרונדר. | `boolean`                        | `true`                                                                                                                                                                                                                       |                                                                                                                                                                                                                                                        | • נקודת הכניסה שנוצרה מבקשת את השפה הנדרשת תוך כדי הערכתה, כך שהבקשה יוצאת יחד עם המקטע שזקוק לה ולא רק לאחר הרינדור.<br/>• קריאות רינדור נעשות לרוב סינכרונית ללא suspension, כך שניווט אינו מהבהב מצב טעינה.<br/>• רק השפה שנבחרה מתבקשת, כך שדף עדיין מוריד רק את השפה שהוא מרנדר.<br/>• חל רק על מילונים המשתמשים ב-`importMode: 'dynamic'`, בבניית הלקוח.<br/>• אינו מיושם על ידי bundlers מבוססי Metro. |
-| `outputFormat`        | שולט בפורמט הפלט של המילונים.                                                              | `('esm' &#124; 'cjs')[]`         | `['esm', 'cjs']`                                                                                                                                                                                                             | `['cjs']`                                                                                                                                                                                                                                              |                                                                                                                                                                                                                                                                                                                                                                                                               |
-| `traversePattern`     | תבניות המגדירות אילו קבצים ייסרקו במהלך האופטימיזציה.                                      | `string[]`                       | `['**/*.{tsx,ts,js,mjs,cjs,jsx,vue,svelte,svte}', '!**/node_modules/**', '!**/dist/**', '!**/.intlayer/**', '!**/*.config.*', '!**/*.test.*', '!**/*.spec.*', '!**/*.stories.*']`                                            | `['src/**/*.{ts,tsx}', '../ui-library/**/*.{ts,tsx}', '!**/node_modules/**']`                                                                                                                                                                          | • הגבלת האופטימיזציה לקבצים רלוונטיים בלבד משפרת את ביצועי הבנייה.<br/>• מתעלם אם `optimize` מושבת.<br/>• משתמש בתבנית glob.                                                                                                                                                                                                                                                                                  |
-| `codeDir`             | נתיב התיקייה שבה שמור קוד המקור, ביחס לתיקיית הבסיס.                                       | `string[]`                       | `['.']`                                                                                                                                                                                                                      | `['src', '../../ui-library']`                                                                                                                                                                                                                          | • משמש למעקב אחר קבצי קוד שיש לבצע עליהם טרנספורמציה (prune, optimize).<br/>• לא משמש לבחירת הרכיבים לחילוץ: ראו `code` בכללי התוכן.                                                                                                                                                                                                                                                                          |
-| `excludedPath`        | תבניות glob שמוחרגות מחיפוש תוכן ומסריקת קוד.                                              | `string[]`                       | `['**/node_modules/**', '**/dist/**', '**/build/**', '**/out/**', '**/.intlayer/**', '**/.next/**', '**/.nuxt/**', '**/.output/**', '**/.svelte-kit/**', '**/.angular/**', '**/.astro/**', …, '**/*.test.*', '**/*.spec.*']` | `['**/node_modules/**', '**/*.stories.*']`                                                                                                                                                                                                             | • קבצים תואמים לא נקראים כתוכן, ולא ה-compiler, לא `intlayer extract` ולא הרחבת VS Code מחלצים מהם תוכן.<br/>• כמו ב-`.gitignore`, שם (`generated`) או `**/generated/**` חלים בכל עומק, ונתיב (`src/legacy/**`) מתחיל משורש הפרויקט.<br/>• תיקייה שכלל תוכן או `codeDir` מציינים נקראת גם בתוך תיקייה מוחרגת.<br/>• הגדרת ערך מחליפה את רשימת ברירת המחדל.                                                    |
-| `watch`               | מציין אם Intlayer צריך להאזין לשינויים בקובצי הצהרת תוכן כדי לבנות מחדש מילונים.           | `boolean`                        | `true`                                                                                                                                                                                                                       |                                                                                                                                                                                                                                                        |                                                                                                                                                                                                                                                                                                                                                                                                               |
-| `formatCommand`       | פקודה לעיצוב קובצי תוכן כאשר Intlayer כותב אותם מקומית.                                    | `string`                         | `undefined`                                                                                                                                                                                                                  | `'npx oxfmt "{{file}}"'` (oxfmt), `'vp fmt "{{file}}"'` (Vite+), `'npx prettier --write "{{file}}" --log-level silent'` (Prettier), `'npx biome format "{{file}}" --write --log-level none'` (Biome), `'npx eslint --fix "{{file}}" --quiet'` (ESLint) | • `{{file}}` מוחלף בנתיב הקובץ.<br/>• אם לא הוגדר, Intlayer מזהה אוטומטית (מנסה prettier, biome, eslint).                                                                                                                                                                                                                                                                                                     |
+| שדה                   | תיאור                                                                                      | טיפוס                            | ברירת מחדל                                                                                                                                                                        | דוגמה                                                                                                                                                                                                                                                  | הערה                                                                                                                                                                                                                                                                                                                                                                                                          |
+| --------------------- | ------------------------------------------------------------------------------------------ | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `mode`                | שולט במצב הבנייה.                                                                          | `'auto'` &#124; <br/> `'manual'` | `'auto'`                                                                                                                                                                          | `'manual'`                                                                                                                                                                                                                                             | • `'auto'`: הבנייה מופעלת אוטומטית בעת בניית האפליקציה.<br/>• `'manual'`: רץ רק כאשר פקודת הבנייה מופעלת במפורש.<br/>• יכול לשמש להשבתת בניית מילונים (לדוגמה כדי למנוע הרצה בסביבות Node.js מסוימות).                                                                                                                                                                                                        |
+| `optimize`            | שולט האם יש לבצע אופטימיזציה לבנייה.                                                       | `boolean`                        | `undefined`                                                                                                                                                                       | `process.env.NODE_ENV === 'production'`                                                                                                                                                                                                                | • אם לא מוגדר, אופטימיזציה מופעלת בבניית ה-framework ‏(Vite/Next.js).<br/>• `true` כופה אופטימיזציה כולל במצב dev.<br/>• `false` משבית אותה.<br/>• כאשר מופעל, מחליף קריאות מילון לשיפור ה-chunking - רק מילונים בשימוש מיובאים.<br/>• מסתמך על תוספי `@intlayer/babel` ו-`@intlayer/swc`.<br/>• מפתחות חייבים להיות מוצהרים סטטית.                                                                            |
+| `minify`              | האם למזער (minify) את המילונים כדי להפחית את גודל ה-bundle.                                | `boolean`                        | `false`                                                                                                                                                                           |                                                                                                                                                                                                                                                        | • מציין האם יש למזער את ה-bundle.<br/>• ברירת מחדל: `false`.<br/>• אפשרות זו תתעלם אם `optimize` מושבת.<br/>• אפשרות זו תתעלם אם `editor.enabled` מוגדר כ-true.                                                                                                                                                                                                                                               |
+| `purge`               | האם לנקות (purge) מפתחות שאינם בשימוש במילונים.                                            | `boolean`                        | `false`                                                                                                                                                                           |                                                                                                                                                                                                                                                        | • מציין האם יש לנקות את ה-bundle ממפתחות שאינם בשימוש.<br/>• ברירת מחדל: `false`.<br/>• אפשרות זו תתעלם אם `optimize` מושבת.                                                                                                                                                                                                                                                                                  |
+| `cache`               | שומר את מטמון ה-build בדיסק (`.intlayer/cache`) בין הרצות.                                 | `boolean`                        | `true`                                                                                                                                                                            | `false`                                                                                                                                                                                                                                                |                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `checkTypes`          | מציין אם על הבנייה לבדוק טיפוסי TypeScript ולרשום שגיאות.                                  | `boolean`                        | `false`                                                                                                                                                                           |                                                                                                                                                                                                                                                        | יכול להאט את תהליך הבנייה.                                                                                                                                                                                                                                                                                                                                                                                    |
+| `chunkGrouping`       | האם לקבץ מקטעי מילון לפי שפה בהתאם לגבול פיצול הקוד המשתמש בהם.                            | `boolean`                        | `true`                                                                                                                                                                            |                                                                                                                                                                                                                                                        | • ללא קיבוץ, דף המורכב מרכיבים רבים מוציא בקשה נפרדת לכל מילון.<br/>• מילונים הנגישים ממספר גבולות מועברים למקטע משותף, כך שאף דף אינו שולח תוכן של דף אחר.<br/>• חל רק על מילונים המשתמשים ב-`importMode: 'dynamic'`.<br/>• חל רק על בניית הלקוח (client build), ורק בעת bundling (לא בפיתוח).                                                                                                               |
+| `dictionariesPreload` | האם מילון צריך להיטען יחד עם המקטע (chunk) שמשתמש בו, במקום להישלף לאחר שאותו מקטע מרונדר. | `boolean`                        | `true`                                                                                                                                                                            |                                                                                                                                                                                                                                                        | • נקודת הכניסה שנוצרה מבקשת את השפה הנדרשת תוך כדי הערכתה, כך שהבקשה יוצאת יחד עם המקטע שזקוק לה ולא רק לאחר הרינדור.<br/>• קריאות רינדור נעשות לרוב סינכרונית ללא suspension, כך שניווט אינו מהבהב מצב טעינה.<br/>• רק השפה שנבחרה מתבקשת, כך שדף עדיין מוריד רק את השפה שהוא מרנדר.<br/>• חל רק על מילונים המשתמשים ב-`importMode: 'dynamic'`, בבניית הלקוח.<br/>• אינו מיושם על ידי bundlers מבוססי Metro. |
+| `traversePattern`     | תבניות המגדירות אילו קבצים ייסרקו במהלך האופטימיזציה.                                      | `string[]`                       | `['**/*.{tsx,ts,js,mjs,cjs,jsx,vue,svelte,svte}', '!**/node_modules/**', '!**/dist/**', '!**/.intlayer/**', '!**/*.config.*', '!**/*.test.*', '!**/*.spec.*', '!**/*.stories.*']` | `['src/**/*.{ts,tsx}', '../ui-library/**/*.{ts,tsx}', '!**/node_modules/**']`                                                                                                                                                                          | • הגבלת האופטימיזציה לקבצים רלוונטיים בלבד משפרת את ביצועי הבנייה.<br/>• מתעלם אם `optimize` מושבת.<br/>• משתמש בתבנית glob.                                                                                                                                                                                                                                                                                  |
+| `watch`               | מציין אם Intlayer צריך להאזין לשינויים בקובצי הצהרת תוכן כדי לבנות מחדש מילונים.           | `boolean`                        | `true`                                                                                                                                                                            |                                                                                                                                                                                                                                                        |                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `formatCommand`       | פקודה לעיצוב קובצי תוכן כאשר Intlayer כותב אותם מקומית.                                    | `string`                         | `undefined`                                                                                                                                                                       | `'npx oxfmt "{{file}}"'` (oxfmt), `'vp fmt "{{file}}"'` (Vite+), `'npx prettier --write "{{file}}" --log-level silent'` (Prettier), `'npx biome format "{{file}}" --write --log-level none'` (Biome), `'npx eslint --fix "{{file}}" --quiet'` (ESLint) | • `{{file}}` מוחלף בנתיב הקובץ.<br/>• אם לא הוגדר, Intlayer מזהה אוטומטית (מנסה prettier, biome, eslint).                                                                                                                                                                                                                                                                                                     |
 
 ### הגדרות מהדר (Compiler)
 
@@ -1075,7 +1129,7 @@ Intlayer תומך במספר ספקי AI לגמישות וחופש בחירה מ
 
 | שדה                     | תיאור                                                                                                         | טיפוס                                 | ברירת מחדל  | דוגמה                     | הערה                                                                                                                                                                                                                    |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------- | ----------- | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `enabled`               | מציין אם המהדר מופעל לחילוץ מילונים.                                                                          | `boolean` &#124; <br/> `'build-only'` | `true`      | `'build-only'`            | `'build-only'` מדלג על המהדר בזמן פיתוח כדי להאיץ בנייה; רץ רק בפקודות build.                                                                                                                                           |
+| `enabled`               | מציין אם המהדר מופעל לחילוץ מילונים.                                                                          | `boolean` &#124; <br/> `'build-only'` | `false`     | `'build-only'`            | `'build-only'` מדלג על המהדר בזמן פיתוח כדי להאיץ בנייה; רץ רק בפקודות build.                                                                                                                                           |
 | `saveComponents`        | מציין האם לשמור את הרכיבים לאחר הטרנספורמציה שלהם.                                                            | `boolean`                             | `false`     |                           | • אם `true`, המהדר ישכתב את קובץ הרכיב בדיסק. הטרנספורמציה תהיה קבועה, ולאחר מכן ניתן להסיר את המהדר.<br/>• אם `false`, המהדר יזריק את קריאת `useIntlayer()` לקוד בפלט הבנייה בלבד, וישמור על בסיס הקוד המקורי ללא פגע. |
 | `extractAttributes`     | מאפיינים שמחולצים מכל רכיב, בנוסף ל-`title`, `description`, `placeholder`, `alt`, `aria-label` ו-`label`.     | `string[]`                            | `undefined` | `['subtitle', 'tooltip']` | • חל על רכיבי React, Vue ו-Svelte.                                                                                                                                                                                      |
 | `extractComponentProps` | מחלץ גם props מחרוזת דמויי טקסט חופשי של רכיבים (`<SettingsRow hint="Shown in the sidebar" />`).              | `boolean`                             | `false`     | `true`                    | • רק ברכיבים ששמם מתחיל באות גדולה, עבור ערכים בני שתי מילים ומעלה.<br/>• props של מזהים ושל עיצוב לעולם אינם מחולצים: `className`, `variant`, `href`, `*Id`, `data-*`, `on*`…                                          |
@@ -1083,15 +1137,98 @@ Intlayer תומך במספר ספקי AI לגמישות וחופש בחירה מ
 
 ### סכמות מותאמות אישית (Custom Schemas)
 
-| שדה       | תיאור                                                  | טיפוס                       |
-| --------- | ------------------------------------------------------ | --------------------------- |
-| `schemas` | מאפשר להגדיר סכמות Zod כדי לאמת את מבנה המילונים שלכם. | `Record<string, ZodSchema>` |
+| שדה       | תיאור                                                                                                                                        | טיפוס                       |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| `schemas` | סכמות Zod בעלות שם. צרפו אחת למילון דרך השדה `schema` כדי לאמת את התוכן של כל locale, או רשמו אותה ב-`database.tables` כדי להפוך אותה לטבלה. | `Record<string, ZodSchema>` |
+
+אותה סכמה מאמתת מילונים ומגדירה את השדות של טבלה ב-Intlayer Database, כך שהתוכן והרשומות חולקים מקור אמת אחד. ראו [אימות מילונים עם סכמות](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dictionary/schema.md) ו-[Intlayer Database](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_database.md).
+
+### הגדרות מסד נתונים (Database Configuration)
+
+`database` הופך סכמות לטבלאות של [Intlayer Database](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_database.md): רשומות רב-לשוניות שמנוהלות ב-Studio ונקראות ונכתבות עם `@intlayer/db`. כל מפתח של `database.tables` הוא שם של סכמה מתוך `schemas`. הריצו `npx intlayer config push` כדי ליצור או לעדכן את הטבלאות.
+
+```ts
+schemas: {
+  product: z.object({ name: z.string(), price: z.number() }),
+},
+database: {
+  tables: {
+    product: { indexes: [["price"]], autoFill: true, publicRead: true },
+  },
+},
+```
+
+| שדה             | תיאור                                                                                         | טיפוס                                 | ברירת מחדל          | הערה                                                                 |
+| --------------- | --------------------------------------------------------------------------------------------- | ------------------------------------- | ------------------- | -------------------------------------------------------------------- |
+| `tables`        | הטבלאות ליצירה, לפי שם הסכמה שלהן ב-`schemas`.                                                | `Record<string, DatabaseTableConfig>` | `undefined`         | ראו את אפשרויות הטבלה בהמשך.                                         |
+| `auth`          | מנפיק האסימונים של משתמשי הקצה (`{ jwt: { jwksURL, issuer, audience } }`), עבור כללי `owner`. | `DatabaseAuthConfig`                  | `undefined`         | כמה מנפיקים במערך בזמן החלפת ספק האימות.                             |
+| `migrationsDir` | תיקיית קובצי ה-migration, יחסית לשורש הפרויקט.                                                | `string`                              | `'./db/migrations'` |                                                                      |
+| `functions`     | מודול שמייצא את הפונקציות `query` ו-`mutation`, יחסית לשורש הפרויקט.                          | `string`                              | `undefined`         | נקראות עם `functions.<name>()` של `@intlayer/db`, בשרת ובדפדפן כאחד. |
+
+אפשרויות הטבלה (`database.tables.<name>`):
+
+| שדה          | תיאור                                                                                 | טיפוס                                                          | ברירת מחדל  |
+| ------------ | ------------------------------------------------------------------------------------- | -------------------------------------------------------------- | ----------- |
+| `indexes`    | האינדקסים של הטבלה.                                                                   | `(string[] &#124; { fields: string[] })[]`                     | `undefined` |
+| `autoFill`   | מתרגם את השדות הרב-לשוניים באמצעות AI אחרי כל כתיבה.                                  | `boolean` &#124; <br/> `{ locales?, mode?, overwriteManual? }` | `false`     |
+| `publicRead` | מאפשר לדפדפן לקרוא את הטבלה עם האסימון הציבורי. הצורה של אובייקט מגבילה רשומות ושדות. | `boolean` &#124; <br/> `{ where?, fields? }`                   | `false`     |
+| `owner`      | מאפשר למשתמשי קצה לקרוא ולכתוב את הרשומות שלהם (`{ field, allow, writableFields? }`). | `DatabaseOwnerConfig`                                          | `undefined` |
+| `relations`  | יחסים בעלי שם ש-`include` יכול לטעון.                                                 | `Record<string, { table?, field }>`                            | `undefined` |
+| `variants`   | וריאנטים של רשומות (בדיקות A/B, קמפיינים, דריסות לכל tenant).                         | `boolean` &#124; <br/> `{ names?, objects? }`                  | `false`     |
+| `tags`       | תגיות שמקבצות את הטבלה ב-Studio.                                                      | `string[]`                                                     | `undefined` |
+
+### הגדרות Feature Flags (Feature Flags Configuration)
+
+`flags` מצהיר על ה-[feature flags](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/feature_flags.md) של הפרויקט, לפי מפתח. קראו אותם עם `useFlag` (`react-intlayer/flags`, …) או `getFlag` (`intlayer/flags`), והחליפו אותם מ-Studio בלי rebuild כש-Live Content פעיל. הערכים הנוכחיים נמצאים ב-`.intlayer/flag/flags.json`.
+
+```ts
+flags: {
+  "new-checkout": { type: "boolean", default: false },
+  "pricing-layout": { type: "string", values: ["grid", "list"] },
+},
+```
+
+| שדה           | תיאור                                | טיפוס                         | ברירת מחדל                       |
+| ------------- | ------------------------------------ | ----------------------------- | -------------------------------- |
+| `type`        | סוג הערך.                            | `'boolean'` &#124; `'string'` |                                  |
+| `values`      | הערכים המותרים של flag מסוג string.  | `string[]`                    | חובה עבור `type: 'string'`       |
+| `default`     | הערך שמוגש כשום דבר אחר לא קובע ערך. | `boolean` &#124; `string`     | `false`, או הראשון מתוך `values` |
+| `description` | מטרת ה-flag, מוצגת ב-Studio.         | `string`                      | `undefined`                      |
+
+### הגדרות ניסויים (Experiments Configuration)
+
+`experiments` מחליט, לכל מבקר, איזה ערך של flag מוגש ואיזה תוכן עוקב אחריו: טירגוט, rollout הדרגתי ו-[בדיקות A/B](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/ab_testing.md). הכללים נבדקים לפי הסדר; הראשון שחל מנצח.
+
+```ts
+experiments: {
+  "cta-copy": {
+    flag: "cta-copy",
+    dictionaries: ["cta"],
+    rules: [
+      { kind: "target", when: { countries: ["FR"] }, value: "urgent" },
+      { kind: "experiment", arms: [{ value: "default" }, { value: "urgent" }] },
+    ],
+  },
+},
+```
+
+| שדה            | תיאור                                                                                                                                               | טיפוס      |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| `flag`         | המפתח של ה-flag‏ (`flags.<key>`) שהניסוי קובע.                                                                                                       | `string`   |
+| `dictionaries` | מילונים שהוריאנט שלהם עוקב אחרי ה-flag. flag מסוג string מגיש את הוריאנט ששמו כשם הערך שלו, ו-flag בוליאני את הוריאנט ששמו כשם ה-flag כשהוא `true`. | `string[]` |
+| `database`     | טבלאות במסד הנתונים שוריאנט הרשומה שלהן עוקב אחרי ה-flag.                                                                                           | `string[]` |
+| `rules`        | כללים לכל מבקר: `target` (קהל), ‏`rollout` (חלק יציב מהמבקרים) או `experiment` (זרועות שמושוות ב-analytics).                                         | `Rule[]`   |
+| `description`  | מטרת הניסוי.                                                                                                                                        | `string`   |
+
+קהל (`when`) יכול להתאים ל-`locales`, ‏`countries`, ‏`urlPatterns` (`/blog/*`) ו-`devices`. כלל `experiment` מקבל `arms` (`{ value, weight? }`, הראשון הוא הביקורת) ו-`allocation` בין 0 ל-100.
 
 ### תוספים (Plugins)
 
-| שדה       | תיאור                                                                                                                                                                      | טיפוס              |
-| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
-| `plugins` | תוספי Intlayer להפעלה. התוספים `syncJSON` ו-`syncPO` הוצאו משימוש: השתמשו ב[כללי תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md). | `IntlayerPlugin[]` |
+| שדה       | תיאור                                                                                 | טיפוס              |
+| --------- | ------------------------------------------------------------------------------------- | ------------------ |
+| `plugins` | תוספים שמביאים מילונים ממקור אחר, או כותבים אותם למקום אחר, סביב ה-build של Intlayer. | `IntlayerPlugin[]` |
+
+תוסף מחבר את Intlayer למערכת חיצונית, כמו פלטפורמת תרגום. כדי לקרוא או לכתוב את קובצי ההודעות של ספרייה (JSON, ‏PO, קטלוגים של Lingui…), השתמשו במקום זאת ב[כללי תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md): `content: { format: "next-intl" }` הוא כל מה שפרויקט צריך. התוספים [`syncJSON`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-json.md) ו-[`syncPO`](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-po.md) עדיין עובדים ושומרים על התנהגות v9.
 
 ## שאלות נפוצות
 
@@ -1127,10 +1264,9 @@ Intlayer תומך במספר ספקי AI לגמישות וחופש בחירה מ
 </Question>
 <Question title="האם ניתן לשמור על קובצי תרגום ה-JSON הקיימים שלי?">
 
-כן. ה-[תוסף לסנכרון JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-json.md) שומר על קובצי ה-`/messages/{locale}/{namespace}.json` שלכם כמקור האמת ומייצר מהם מילוני Intlayer, בשני הכיוונים. [תוסף לסנכרון PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-po.md) עושה את אותו הדבר עבור קטלוגי gettext, ו-[קבצים לפי שפה (per locale files)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/per_locale_file.md) מאפשרים לפצל תוכן לפי שפה במקום לקבץ את כל השפות בקובץ יחיד.
+כן. [כלל תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md) קורא אותם במקומם: `content: { format: "next-intl" }` עבור `/messages/{locale}.json`, וכך גם עבור קטלוגים של `i18next`, ‏`react-intl`, ‏`vue-i18n` או `lingui` (JSON ו-PO). הקבצים נשארים מקור האמת: תוכן שחולץ על ידי הקומפיילר ותרגומי AI של `fill` נכתבים בחזרה אליהם. [קבצים לפי locale](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/per_locale_file.md) מאפשרים גם לפצל קובצי `.content` לפי שפה.
 
-- [תוסף לסנכרון JSON](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-json.md)
-- [תוסף לסנכרון PO](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/plugins/sync-po.md)
+- [כללי תוכן](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/content_rules.md)
 - [קבצים לפי שפה](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/per_locale_file.md)
 
 </Question>
@@ -1183,7 +1319,7 @@ Intlayer תומך במספר ספקי AI לגמישות וחופש בחירה מ
 </Question>
 <Question title="מה ההבדל בין מצבי importMode של static, dynamic ו-fetch?">
 
-`"static"`, ברירת המחדל, מייבא מילונים באופן סטטי כך שהם נארזים ב-bundle ונקראים סינכרונית. `"dynamic"` מייבא אותם דרך Suspense, כך ששפה מורדת רק כאשר רכיב מרנדר אותה, מה שמתאים במיוחד למאגרי תוכן גדולים. `"fetch"` שולף אותם מ-API של live sync ונסוג ל-`"dynamic"` במקרה של כשל. ראו [אופטימיזציית bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md) ו-[מילונים דינמיים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dynamic_dictionaries/index.md).
+`"static"`, ברירת המחדל, מייבא מילונים באופן סטטי כך שהם נארזים ב-bundle ונקראים באופן סינכרוני. `"dynamic"` מייבא אותם דרך Suspense, כך שה-locale יורד רק כשרכיב מרנדר אותו, וזה מה שרוצים עבור סטים גדולים של תוכן. `"fetch"` מביא אותם בזמן ריצה מ-Live Content וחוזר ל-`"dynamic"` בכישלון. ראו [אופטימיזציית bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md) ו-[מילונים דינמיים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dynamic_dictionaries/index.md).
 
 - [אופטימיזציית bundle](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/bundle_optimization.md)
 - [מילונים דינמיים](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/dynamic_dictionaries/index.md)

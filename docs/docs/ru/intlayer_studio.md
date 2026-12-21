@@ -452,7 +452,7 @@ export const pushDictionaries = dictionary.pushDictionaries;
 await pushDictionaries([{ key: "home", content: { title: "Home" } }]);
 ```
 
-## Живая синхронизация
+## Live Content
 
 Живая синхронизация позволяет вашему приложению отражать изменения контента Studio в режиме реального времени. Пересборка или повторный деплой не требуются. Когда функция включена, обновления передаются на сервер живой синхронизации, который обновляет словари, используемые вашим приложением.
 
@@ -568,9 +568,9 @@ curl -fsSL https://intlayer.org/install.sh | sh
 </Question>
 <Question title="Нужен ли редакторам контента разработчик, чтобы опубликовать изменение?">
 
-Нет. В этом и смысл удалённых словарей: редактор меняет текст в Studio, и сайт это отражает, при этом [живая синхронизация](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/live.md) применяет обновление во время выполнения, а не ждёт сборки.
+Нет. В этом и смысл удалённых словарей: редактор меняет текст в Studio, и сайт это отражает, при этом [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/live.md) применяет обновление во время выполнения, а не ждёт сборки.
 
-- [живая синхронизация](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/live.md)
+- [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/ru/cli/live.md)
 
 </Question>
 <Question title="Могу ли я автоматизировать Studio вместо использования интерфейса?">

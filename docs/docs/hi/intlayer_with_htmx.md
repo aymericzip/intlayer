@@ -711,7 +711,7 @@ Extension का उपयोग कैसे करें इसके बा�
 </Question>
 <Question title="क्या मुझे अनुवादित मानों को एस्केप करना है?">
 
-हां, किसी भी चीज़ के लिए जो आप एक template string में interpolate करते हैं, बिल्कुल किसी भी अन्य dynamic value की तरह। CMS से या translator से आने वाली content markup नहीं है जिसे आप नियंत्रित करते हैं। Step 5 एक minimal escaper दिखाता है।
+हां, किसी भी चीज़ के लिए जो आप एक template string में interpolate करते हैं, बिल्कुल किसी भी अन्य dynamic value की तरह। Intlayer Studio से या translator से आने वाली content markup नहीं है जिसे आप नियंत्रित करते हैं। Step 5 एक minimal escaper दिखाता है।
 
 </Question>
 <Question title="क्या वही content मेरे API responses को भी serve कर सकता है?">

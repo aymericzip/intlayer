@@ -115,10 +115,10 @@ Intlayer מותאם לעבוד בצורה מושלמת עם Astro ומציע **�
 </Accordion>
 <Accordion header="הרחבה לעבודה עם צוותים שאינם מפתחים">
 
-מעבר להיותו פתרון i18n בלבד, Intlayer מספק **[עורך חזותי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) באחסון עצמי (self-hosted)** ו-**[CMS מלא](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)** שיעזרו לכם לנהל את התוכן הרב-לשוני שלכם ב**זמן אמת**, מה שהופך את שיתוף הפעולה עם מתרגמים, כותבי תוכן וחברי צוות אחרים לפשוט וחלק. ניתן לאחסן תוכן באופן מקומי ו/או מרחוק.
+מעבר להיותו פתרון i18n בלבד, Intlayer מספק **[עורך חזותי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md) באחסון עצמי (self-hosted)** ו-**[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)** שיעזרו לכם לנהל את התוכן הרב-לשוני שלכם ב**זמן אמת**, מה שהופך את שיתוף הפעולה עם מתרגמים, כותבי תוכן וחברי צוות אחרים לפשוט וחלק. ניתן לאחסן תוכן באופן מקומי ו/או מרחוק.
 
 - [עורך חזותי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_visual_editor.md)
-- [CMS מלא](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>
@@ -825,7 +825,7 @@ Astro מספקת אפשרות `i18n` ברמת הניתוב המטפלת בקיד
 
 - **ה-`i18n` המובנה של Astro** בתוספת מילוני JSON או TypeScript שנכתבו ידנית: אין תלויות חיצוניות, אך אין טיפוסיות (typing), אין כללי ריבוי (plural rules) ואין כלי עזר.
 - **`i18next`** או **`vue-i18n` / `svelte-i18n`** בתוך islands: ספרייה מלאה לכל framework של island, כל אחת עם קטלוג נפרד משלה.
-- **`Intlayer`**: שכבת תוכן אחת המשותפת לדפי Astro ולכל framework של island, מקומפלת בזמן הבנייה, בעלת טיפוסיות מלאה, עם תרגום באמצעות AI, עורך חזותי ו-CMS.
+- **`Intlayer`**: שכבת תוכן אחת המשותפת לדפי Astro ולכל framework של island, מקומפלת בזמן הבנייה, בעלת טיפוסיות מלאה, עם תרגום באמצעות AI, עורך חזותי ו-Intlayer Studio.
 
 היתרון הייחודי ל-Astro הוא שאותו מילון משרת הן דף `.astro` והן island של React, Vue, Svelte, Solid, Preact או Lit, במקום ספריית i18n נפרדת לכל סביבת ריצה של island. ראו [מדוע כדאי לבחור ב-Intlayer](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/interest_of_intlayer.md).
 

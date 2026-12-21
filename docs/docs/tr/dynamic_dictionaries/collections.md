@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-07
+updatedAt: 2026-12-20
 priority: 8
 title: "Koleksiyonlar: konuma veya ID'ye göre yerelleştirilmiş listeler"
 description: "Intlayer'da öğe başına bir içerik dosyasıyla yerelleştirilmiş listeler oluşturun: SSS, blog yazıları veya veritabanı kayıtları, konuma veya ID'ye göre seçilir ve liste sayfaları için meta verilerle gelir."
@@ -321,7 +321,7 @@ title: First post
 
 Bir `.content.ts` dosyasında `metadata` alanını ayarlayın, örneğin `metadata: { id: "65f1c0a2b3c4d5e6f7a8b9c0", date: "2026-11-24" }`. Çok dilli bir bildirimde tüm locale'lere uygulanır.
 
-Görsel editörde ve CMS'te, bir sözlüğün **Metadata** sekmesi bu alanları düzenler ve bildirim dosyasına geri kaydeder.
+Görsel editörde ve Intlayer Studio'da, bir sözlüğün **Metadata** sekmesi bu alanları düzenler ve bildirim dosyasına geri kaydeder.
 
 ### Liste ve detay sayfaları
 

@@ -701,7 +701,7 @@ Sayfalarınızı bir yerel ön eki altında sunun (`/fr/cart`) ve tam sayfa rend
 </Question>
 <Question title="Çevrilmiş değerleri kaçış karakteri ile işlemek zorunda mıyım?">
 
-Evet, bir şablon dizesine interpolate ettiğiniz herhangi bir şey için, diğer dinamik değerler gibi tam olarak aynı şekilde. CMS'den veya çevirmen tarafından gelen içerik kontrol ettiğiniz markup değildir. Adım 5 minimal bir escaper göstermektedir.
+Evet, bir şablon dizesine interpolate ettiğiniz herhangi bir şey için, diğer dinamik değerler gibi tam olarak aynı şekilde. Intlayer Studio'dan veya çevirmen tarafından gelen içerik kontrol ettiğiniz markup değildir. Adım 5 minimal bir escaper göstermektedir.
 
 </Question>
 <Question title="Aynı içerik API yanıtlarıma da hizmet verebilir mi?">

@@ -105,10 +105,10 @@ Intlayer को **घटक-स्तरीय सामग्री स्क�
 </Accordion>
 <Accordion header="बिना डेव के स्केलिंग">
 
-सिर्फ एक i18n समाधान से अधिक, Intlayer एक **स्व-होस्टेड [विज़ुअल एडिटर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md)** और एक **[पूर्ण CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md)** प्रदान करता है आपकी बहुभाषी सामग्री को **वास्तविक समय** में प्रबंधित करने में मदद करता है, जिससे अनुवादकों, कॉपीराइटरों और टीम के अन्य सदस्यों के साथ सहयोग सहज हो जाता है। सामग्री को स्थानीय और/या दूरस्थ रूप से संग्रहीत किया जा सकता है।
+सिर्फ एक i18n समाधान से अधिक, Intlayer एक **स्व-होस्टेड [विज़ुअल एडिटर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md)** और **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md)** प्रदान करता है आपकी बहुभाषी सामग्री को **वास्तविक समय** में प्रबंधित करने में मदद करता है, जिससे अनुवादकों, कॉपीराइटरों और टीम के अन्य सदस्यों के साथ सहयोग सहज हो जाता है। सामग्री को स्थानीय और/या दूरस्थ रूप से संग्रहीत किया जा सकता है।
 
 - [विज़ुअल एडिटर](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_visual_editor.md)
-- [पूर्ण CMS](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>
@@ -759,7 +759,7 @@ import "@formatjs/intl-listformat/locale-data/es";
 
 - **`i18n-js`** के साथ `expo-localization`: पारंपरिक जोड़ी, बिना typing वाला messages का एक साधारण object।
 - **`react-i18next`**: React ecosystem का मानक, runtime पर लोड होने वाले JSON namespaces के साथ।
-- **`Intlayer`**: सबसे उन्नत समाधान। content आपके codebase में कहीं भी घोषित किया जाता है ([हर component के बगल में या केंद्रीकृत](https://github.com/aymericzip/intlayer/blob/main/docs/blog/hi/per-component_vs_centralized_i18n.md)) और build के समय Metro plugin द्वारा compile किया जाता है, पूरी तरह typed, AI अनुवाद, visual editor और CMS के साथ।
+- **`Intlayer`**: सबसे उन्नत समाधान। content आपके codebase में कहीं भी घोषित किया जाता है ([हर component के बगल में या केंद्रीकृत](https://github.com/aymericzip/intlayer/blob/main/docs/blog/hi/per-component_vs_centralized_i18n.md)) और build के समय Metro plugin द्वारा compile किया जाता है, पूरी तरह typed, AI अनुवाद, visual editor और Intlayer Studio के साथ।
 
 mobile पर सारा content app की binary में जाता है। अपने component के बगल में घोषित content, feature हटाने पर उसके साथ ही हट जाता है, और typed keys गलत key को compile के समय ही पकड़ लेती हैं। [Intlayer क्यों चुनें](https://github.com/aymericzip/intlayer/blob/main/docs/docs/hi/interest_of_intlayer.md) देखें।
 

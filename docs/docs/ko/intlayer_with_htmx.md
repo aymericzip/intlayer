@@ -703,7 +703,7 @@ Intlayer를 사용한 개발 경험을 향상시키기 위해 공식 **Intlayer 
 </Question>
 <Question title="번역된 값을 escape해야 하나요?">
 
-네, 템플릿 문자열에 보간하는 모든 것에 대해, 다른 동적 값과 정확히 동일하게 escape해야 합니다. CMS 또는 번역가로부터 오는 콘텐츠는 제어하는 마크업이 아닙니다. 5단계에서 최소한의 escaper를 보여줍니다.
+네, 템플릿 문자열에 보간하는 모든 것에 대해, 다른 동적 값과 정확히 동일하게 escape해야 합니다. Intlayer Studio 또는 번역가로부터 오는 콘텐츠는 제어하는 마크업이 아닙니다. 5단계에서 최소한의 escaper를 보여줍니다.
 
 </Question>
 <Question title="동일한 콘텐츠를 API 응답에도 사용할 수 있나요?">

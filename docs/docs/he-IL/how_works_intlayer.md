@@ -612,10 +612,10 @@ Intlayer מורכב ממספר חבילות, שלכל אחת מהן תפקיד �
 </Question>
 <Question title="האם עליי לבצע בנייה מחדש בעת הוספת תרגום?">
 
-בפיתוח, לא: התוסף מאזין לקובצי התוכן שלכם ובונה מחדש את המילונים שהושפעו בעת שמירה. בייצור המילונים הם חלק מהבנייה, אלא אם כן התוכן הוא מרוחק, ובמקרה זה ה-[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md) וה-[סנכרון החי (live sync)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/live.md) מחילים את השינוי ללא צורך ב-deployment.
+בפיתוח, לא: התוסף מאזין לקובצי התוכן שלכם ובונה מחדש את המילונים שהושפעו בעת שמירה. בייצור המילונים הם חלק מהבנייה, אלא אם כן התוכן הוא מרוחק, ובמקרה זה ה-[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md) וה-[Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/live.md) מחילים את השינוי ללא צורך ב-deployment.
 
 - [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/intlayer_studio.md)
-- [סנכרון חי](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/live.md)
+- [Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/live.md)
 
 </Question>
 

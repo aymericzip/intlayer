@@ -179,7 +179,7 @@ Intlayer תומך במספר פורמטים של קובצי תצורה:
 ### עורך וסנכרון בזמן אמת (Editor & Live Content)
 
 - [Editor Commands (פקודות עורך)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/editor.md)
-- [Live Content Commands (פקודות סנכרון חי)](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/live.md)
+- [פקודות Live Content](https://github.com/aymericzip/intlayer/blob/main/docs/docs/he-IL/cli/live.md)
 
 ### ביקורת ואבחון
 

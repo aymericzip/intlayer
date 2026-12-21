@@ -1,6 +1,6 @@
 ---
 createdAt: 2026-06-12
-updatedAt: 2026-12-07
+updatedAt: 2026-12-20
 priority: 8
 title: "Collection: danh sách đã bản địa hóa theo vị trí hoặc ID"
 description: "Xây dựng danh sách đã bản địa hóa trong Intlayer với một tệp nội dung cho mỗi mục: FAQ, bài viết blog hoặc bản ghi cơ sở dữ liệu, chọn theo vị trí hoặc ID, kèm metadata cho trang danh sách."
@@ -321,7 +321,7 @@ title: First post
 
 Trong tệp `.content.ts`, hãy đặt trường `metadata`, ví dụ `metadata: { id: "65f1c0a2b3c4d5e6f7a8b9c0", date: "2026-11-24" }`. Với một khai báo đa ngôn ngữ, nó áp dụng cho mọi locale.
 
-Trong trình chỉnh sửa trực quan và CMS, tab **Metadata** của một từ điển chỉnh sửa các trường này và lưu chúng lại vào tệp khai báo.
+Trong trình chỉnh sửa trực quan và Intlayer Studio, tab **Metadata** của một từ điển chỉnh sửa các trường này và lưu chúng lại vào tệp khai báo.
 
 ### Trang danh sách và trang chi tiết
 

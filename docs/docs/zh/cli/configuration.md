@@ -103,8 +103,10 @@ bun x intlayer configuration push
 
 如果从 v9 升级，请改为运行 `npx intlayer@latest upgrade`：它会先升级包，再执行此迁移。
 
+- 迁移会将 `cms` 重命名为 `studio`，将 `liveSync` 重命名为 `liveContent`。如果两个部分都存在，它会保持原样，由您自行合并。
+- `build.codeDir`、`build.excludedPath` 和 `build.outputFormat` 移到 `system`。
 - `editor` 的键移到 `auth`、`studio` 和 `liveContent`。
-- `content.contentDir`、`compiler.output`、`compiler.dictionaryKeyPrefix` 和 `dictionary.fill` 变为[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)。`content.codeDir`、`excludedPath`、`watch` 和 `formatCommand` 移到 `build`。
+- `content.contentDir`、`compiler.output`、`compiler.dictionaryKeyPrefix` 和 `dictionary.fill` 变为[内容规则](https://github.com/aymericzip/intlayer/blob/main/docs/docs/zh/content_rules.md)。`content.codeDir` 和 `excludedPath` 移到 `system`，`watch` 和 `formatCommand` 移到 `build`。
 - `syncJSON`、`syncPO`、`loadJSON` 和 `loadPO` 插件变为内容规则，它们的 import 会被删除，并列出需要卸载的包。当 `next-intl`、`react-intl`、`lingui` 中只安装了一个时，`format: 'icu'` 会变为该值。
 - 无法转换的内容（例如运行时计算的 `contentDir`）会保留原样，并附上原因报告出来。
 

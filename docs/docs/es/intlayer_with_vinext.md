@@ -81,10 +81,10 @@ Traduce en tu pipeline de CI/CD con el LLM que prefieras, a cargo de tu proveedo
 </Accordion>
 <Accordion header="Escalar con perfiles no técnicos">
 
-Intlayer ofrece un **[editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_visual_editor.md) autoalojado** y un **[CMS completo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md)** para gestionar contenido multilingüe en **tiempo real** con traductores y redactores. El contenido puede almacenarse en local y/o en remoto.
+Intlayer ofrece un **[editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_visual_editor.md) autoalojado** e **[Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md)** para gestionar contenido multilingüe en **tiempo real** con traductores y redactores. El contenido puede almacenarse en local y/o en remoto.
 
 - [Editor visual](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_visual_editor.md)
-- [CMS completo](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md)
+- [Intlayer Studio](https://github.com/aymericzip/intlayer/blob/main/docs/docs/es/intlayer_studio.md)
 
 </Accordion>
 </AccordionGroup>
