@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-25
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "i18n ב-TanStack Start + Solid (1 & 2): מדריך תרגום מלא"
 description: "הגדירו את Intlayer ב-TanStack Start עם Solid: פרמטרי ניתוב של שפה (locale), תוכן מתורגם ריאקטיבי, מטא-נתונים מותאמים אישית ב-head ותגי hreflang."
@@ -23,6 +23,9 @@ applicationTemplate: https://github.com/aymericzip/intlayer-tanstack-start-solid
 applicationShowcase: https://intlayer-tanstack-start-solid.vercel.app
 youtubeVideo: https://www.youtube.com/watch?v=_XTdKVWaeqg
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "החזרת סטטוס 404 אמיתי עבור קידומות ונתיבים לא מוכרים"
   - version: 10.0.0
     date: 2026-12-19
     changes: "שימוש בכללי תוכן במקום `contentDir` ו-`compiler.output`"
@@ -335,13 +338,14 @@ import {
 } from "@tanstack/solid-router";
 import { Loading, type ParentComponent } from "solid-js";
 import { IntlayerProvider } from "solid-intlayer";
-import { defaultLocale, getHTMLTextDir } from "intlayer";
+import { defaultLocale, getHTMLTextDir, validatePrefix } from "intlayer";
 
 const localeRoute = getRouteApi("/{-$locale}");
 
 const RootComponent: ParentComponent = (props) => {
   const params = localeRoute.useParams();
-  const locale = params()?.locale ?? defaultLocale;
+  const { localePrefix } = validatePrefix(params()?.locale);
+  const locale = localePrefix ?? defaultLocale;
 
   return (
     <html dir={getHTMLTextDir(locale)} lang={locale}>
@@ -378,13 +382,14 @@ import {
 import { HydrationScript } from "solid-js/web";
 import { Suspense, type ParentComponent } from "solid-js";
 import { IntlayerProvider } from "solid-intlayer";
-import { defaultLocale, getHTMLTextDir } from "intlayer";
+import { defaultLocale, getHTMLTextDir, validatePrefix } from "intlayer";
 
 const localeRoute = getRouteApi("/{-$locale}");
 
 const RootComponent: ParentComponent = (props) => {
   const params = localeRoute.useParams();
-  const locale = params()?.locale ?? defaultLocale;
+  const { localePrefix } = validatePrefix(params()?.locale);
+  const locale = localePrefix ?? defaultLocale;
 
   return (
     <html dir={getHTMLTextDir(locale)} lang={locale}>
@@ -418,23 +423,15 @@ export const Route = createRootRouteWithContext()({
 > שלב זה הוא אופציונלי אם אינכם צריכים לאמת את קידומת השפה ברמת הנתיב.
 
 ```tsx fileName="src/routes/{-$locale}/route.tsx"
-import { createFileRoute, Outlet, redirect } from "@tanstack/solid-router";
+import { createFileRoute, notFound, Outlet } from "@tanstack/solid-router";
 import { validatePrefix } from "intlayer";
 
 export const Route = createFileRoute("/{-$locale}")({
   beforeLoad: ({ params }) => {
-    const localeParam = params.locale;
+    const { localePrefix } = validatePrefix(params.locale);
 
-    // אימות קידומת השפה
-    const { isValid, localePrefix } = validatePrefix(localeParam);
-
-    if (!isValid) {
-      throw redirect({
-        to: "/{-$locale}/404",
-        params: { locale: localePrefix },
-        replace: true,
-      });
-    }
+    // לא שפה מוצהרת (`/xx`, `/concept`): להחזיר 404 במקום, ללא הפניה
+    if (localePrefix !== params.locale) throw notFound();
   },
   component: Outlet,
 });
@@ -735,7 +732,8 @@ export default LocaleSwitcher;
 ```tsx fileName="src/routes/__root.tsx"
 const RootComponent: ParentComponent = (props) => {
   const params = localeRoute.useParams();
-  const locale = params()?.locale ?? defaultLocale;
+  const { localePrefix } = validatePrefix(params()?.locale);
+  const locale = localePrefix ?? defaultLocale;
 
   return (
     <html dir={getHTMLTextDir(locale)} lang={locale}>
@@ -968,7 +966,7 @@ export const getLocaleServer = createServerFn().handler(async () => {
 ב-TanStack Router, הטיפול בדפי 404 עם נתיבים מותאמים לשפה דורש גישה רב-שכבתית:
 
 1. **נתיב 404 ייעודי**: נתיב ספציפי להצגת ממשק המשתמש של 404
-2. **אימות ברמת הנתיב**: מאמת קידומות שפה ומפנה קידומות לא חוקיות ל-404
+2. **אימות ברמת הנתיב**: מאמת קידומות שפה ומחזיר 404 לקידומות לא מוכרות
 3. **נתיב Catch-all**: תופס כל נתיב שלא נמצאה לו התאמה בתוך מקטע השפה
 
 ```tsx fileName="src/routes/{-$locale}/404.tsx"
@@ -980,7 +978,7 @@ export const Route = createFileRoute("/{-$locale}/404")({
   component: NotFoundComponent,
 });
 
-// מיוצא בנפרד כדי שניתן יהיה לעשות בו שימוש חוזר ב-notFoundComponent ובנתיבי catch-all
+// מיוצא בנפרד כדי ש-`route.tsx` יוכל להשתמש בו כ-`notFoundComponent`
 export function NotFoundComponent() {
   return (
     <div>
@@ -991,7 +989,7 @@ export function NotFoundComponent() {
 ```
 
 ```tsx fileName="src/routes/{-$locale}/route.tsx"
-import { createFileRoute, Outlet, redirect } from "@tanstack/solid-router";
+import { createFileRoute, notFound, Outlet } from "@tanstack/solid-router";
 import { validatePrefix } from "intlayer";
 import { NotFoundComponent } from "./404";
 
@@ -999,18 +997,10 @@ export const Route = createFileRoute("/{-$locale}")({
   // beforeLoad רץ לפני שהנתיב מתרנדר (הן בשרת והן בלקוח)
   // זהו המקום האידיאלי לאימות קידומת השפה
   beforeLoad: ({ params }) => {
-    const localeParam = params.locale;
+    const { localePrefix } = validatePrefix(params.locale);
 
-    // validatePrefix בודק אם השפה חוקית בהתאם להגדרות ה-intlayer שלכם
-    const { isValid, localePrefix } = validatePrefix(localeParam);
-
-    if (!isValid) {
-      // קידומת שפה לא חוקית - הפניה לדף 404 עם קידומת שפה חוקית
-      throw redirect({
-        to: "/{-$locale}/404",
-        params: { locale: localePrefix },
-      });
-    }
+    // לא שפה מוצהרת (`/xx`, `/concept`): להחזיר 404 במקום, ללא הפניה
+    if (localePrefix !== params.locale) throw notFound();
   },
   component: Outlet,
   // notFoundComponent נקרא כאשר נתיב צאצא אינו קיים
@@ -1020,16 +1010,17 @@ export const Route = createFileRoute("/{-$locale}")({
 ```
 
 ```tsx fileName="src/routes/{-$locale}/$.tsx"
-import { createFileRoute } from "@tanstack/solid-router";
-
-import { NotFoundComponent } from "./404";
+import { createFileRoute, notFound } from "@tanstack/solid-router";
 
 // נתיב ה-$ (splat/catch-all) תואם לכל נתיב שאינו תואם לנתיבים אחרים
 // לדוגמה, /en/some/deeply/nested/invalid/path
 // זה מבטיח שכל הנתיבים ללא התאמה בתוך שפה יציגו את דף ה-404
 // ללא זה, נתיבים עמוקים ללא התאמה עלולים להציג דף ריק או שגיאה
 export const Route = createFileRoute("/{-$locale}/$")({
-  component: NotFoundComponent,
+  // `notFound()` מרנדר את ה-`notFoundComponent` של ה-layout ושולח סטטוס 404
+  loader: () => {
+    throw notFound();
+  },
 });
 ```
 

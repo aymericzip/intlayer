@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 10
 title: "TanStack Start i18n - Panduan lengkap menerjemahkan aplikasi Anda"
 description: "Siapkan Intlayer di TanStack Start: parameter locale di rute, konten terjemahan yang aman untuk SSR, metadata head terlokalisasi, hreflang, dan sitemap."
@@ -21,6 +21,9 @@ applicationTemplate: https://github.com/aymericzip/intlayer-tanstack-start-templ
 applicationShowcase: https://intlayer-tanstack-start-template.vercel.app
 youtubeVideo: https://www.youtube.com/watch?v=_XTdKVWaeqg
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Menjawab awalan dan jalur yang tidak dikenal dengan status 404 yang sebenarnya"
   - version: 10.0.0
     date: 2026-12-19
     changes: "Gunakan aturan konten sebagai ganti `contentDir` dan `compiler.output`"
@@ -340,7 +343,7 @@ import {
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
-import { defaultLocale, getHTMLTextDir } from "intlayer";
+import { defaultLocale, getHTMLTextDir, validatePrefix } from "intlayer";
 import { type ReactNode } from "react";
 import { IntlayerProvider } from "react-intlayer";
 
@@ -367,7 +370,8 @@ export const Route = createRootRouteWithContext<{}>()({
 
 function RootDocument({ children }: { children: ReactNode }) {
   const params = localeRoute.useParams();
-  const locale = params?.locale ?? defaultLocale;
+  const { localePrefix } = validatePrefix(params?.locale);
+  const locale = localePrefix ?? defaultLocale;
 
   return (
     <html dir={getHTMLTextDir(locale)} lang={locale}>
@@ -389,22 +393,15 @@ function RootDocument({ children }: { children: ReactNode }) {
 Buat layout yang menangani awalan locale dan melakukan validasi.
 
 ```tsx fileName="src/routes/{-$locale}/route.tsx"
-import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
+import { createFileRoute, notFound, Outlet } from "@tanstack/react-router";
 import { validatePrefix } from "intlayer";
 
 export const Route = createFileRoute("/{-$locale}")({
   beforeLoad: ({ params }) => {
-    const localeParam = params.locale;
+    const { localePrefix } = validatePrefix(params.locale);
 
-    // Validasi awalan locale
-    const { isValid, localePrefix } = validatePrefix(localeParam);
-
-    if (!isValid) {
-      throw redirect({
-        to: "/{-$locale}/404",
-        params: { locale: localePrefix },
-      });
-    }
+    // Bukan locale yang dideklarasikan (`/xx`, `/concept`): jawab 404 di tempat, tanpa pengalihan
+    if (localePrefix !== params.locale) throw notFound();
   },
   component: Outlet,
 });
@@ -738,7 +735,8 @@ const localeRoute = getRouteApi("/{-$locale}");
 
 function RootDocument({ children }: { children: ReactNode }) {
   const params = localeRoute.useParams();
-  const locale = params?.locale ?? defaultLocale;
+  const { localePrefix } = validatePrefix(params?.locale);
+  const locale = localePrefix ?? defaultLocale;
 
   return (
     <html dir={getHTMLTextDir(locale)} lang={locale}>
@@ -971,7 +969,7 @@ Ketika seorang pengguna mengunjungi halaman yang tidak ada, Anda dapat menampilk
 Di TanStack Router, menangani halaman 404 dengan rute yang dilokalisasi memerlukan pendekatan berlapis:
 
 1. **Rute 404 khusus**: Rute khusus untuk menampilkan UI 404
-2. **Validasi tingkat rute**: Memvalidasi awalan locale dan mengalihkan yang tidak valid ke 404
+2. **Validasi tingkat rute**: Memvalidasi awalan locale dan menjawab 404 untuk awalan yang tidak dikenal
 3. **Rute catch-all**: Menangkap setiap jalur yang tidak cocok dalam segmen locale
 
 ```tsx fileName="src/routes/{-$locale}/404.tsx"
@@ -983,7 +981,7 @@ export const Route = createFileRoute("/{-$locale}/404")({
   component: NotFoundComponent,
 });
 
-// Diekspor secara terpisah sehingga dapat digunakan kembali dalam notFoundComponent dan rute catch-all
+// Diekspor secara terpisah agar `route.tsx` dapat menggunakannya sebagai `notFoundComponent`
 export function NotFoundComponent() {
   return (
     <div>
@@ -994,7 +992,7 @@ export function NotFoundComponent() {
 ```
 
 ```tsx fileName="src/routes/{-$locale}/route.tsx"
-import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
+import { createFileRoute, notFound, Outlet } from "@tanstack/react-router";
 import { validatePrefix } from "intlayer";
 import { NotFoundComponent } from "./404";
 
@@ -1002,18 +1000,10 @@ export const Route = createFileRoute("/{-$locale}")({
   // beforeLoad berjalan sebelum rute merender (di server maupun klien)
   // Ini adalah tempat yang ideal untuk memvalidasi awalan locale
   beforeLoad: ({ params }) => {
-    const localeParam = params.locale;
+    const { localePrefix } = validatePrefix(params.locale);
 
-    // validatePrefix memeriksa apakah locale valid sesuai dengan konfigurasi intlayer Anda
-    const { isValid, localePrefix } = validatePrefix(localeParam);
-
-    if (!isValid) {
-      // Awalan locale tidak valid - alihkan ke halaman 404 dengan awalan locale yang valid
-      throw redirect({
-        to: "/{-$locale}/404",
-        params: { locale: localePrefix },
-      });
-    }
+    // Bukan locale yang dideklarasikan (`/xx`, `/concept`): jawab 404 di tempat, tanpa pengalihan
+    if (localePrefix !== params.locale) throw notFound();
   },
   component: Outlet,
   // notFoundComponent dipanggil ketika rute anak tidak ada
@@ -1023,16 +1013,17 @@ export const Route = createFileRoute("/{-$locale}")({
 ```
 
 ```tsx fileName="src/routes/{-$locale}/$.tsx"
-import { createFileRoute } from "@tanstack/react-router";
-
-import { NotFoundComponent } from "./404";
+import { createFileRoute, notFound } from "@tanstack/react-router";
 
 // Rute $ (splat/catch-all) cocok dengan jalur mana pun yang tidak cocok dengan rute lain
 // misal, /en/some/deeply/nested/invalid/path
 // Ini memastikan SEMUA jalur yang tidak cocok dalam suatu locale menampilkan halaman 404
 // Tanpa ini, jalur dalam yang tidak cocok mungkin menampilkan halaman kosong atau kesalahan
 export const Route = createFileRoute("/{-$locale}/$")({
-  component: NotFoundComponent,
+  // `notFound()` merender `notFoundComponent` milik layout dan mengirim status 404
+  loader: () => {
+    throw notFound();
+  },
 });
 ```
 

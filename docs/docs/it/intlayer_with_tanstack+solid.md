@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-25
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "i18n in TanStack Start + Solid (1 & 2): guida completa alla traduzione"
 description: "Configura Intlayer in TanStack Start con Solid: parametro di locale nelle route, contenuti tradotti reattivi, metadati head localizzati e hreflang."
@@ -23,6 +23,9 @@ applicationTemplate: https://github.com/aymericzip/intlayer-tanstack-start-solid
 applicationShowcase: https://intlayer-tanstack-start-solid.vercel.app
 youtubeVideo: https://www.youtube.com/watch?v=_XTdKVWaeqg
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Rispondere con un vero stato 404 ai prefissi e ai percorsi sconosciuti"
   - version: 10.0.0
     date: 2026-12-19
     changes: "Usare le regole di contenuto al posto di `contentDir` e `compiler.output`"
@@ -332,13 +335,14 @@ import {
 } from "@tanstack/solid-router";
 import { Loading, type ParentComponent } from "solid-js";
 import { IntlayerProvider } from "solid-intlayer";
-import { defaultLocale, getHTMLTextDir } from "intlayer";
+import { defaultLocale, getHTMLTextDir, validatePrefix } from "intlayer";
 
 const localeRoute = getRouteApi("/{-$locale}");
 
 const RootComponent: ParentComponent = (props) => {
   const params = localeRoute.useParams();
-  const locale = params()?.locale ?? defaultLocale;
+  const { localePrefix } = validatePrefix(params()?.locale);
+  const locale = localePrefix ?? defaultLocale;
 
   return (
     <html dir={getHTMLTextDir(locale)} lang={locale}>
@@ -375,13 +379,14 @@ import {
 import { HydrationScript } from "solid-js/web";
 import { Suspense, type ParentComponent } from "solid-js";
 import { IntlayerProvider } from "solid-intlayer";
-import { defaultLocale, getHTMLTextDir } from "intlayer";
+import { defaultLocale, getHTMLTextDir, validatePrefix } from "intlayer";
 
 const localeRoute = getRouteApi("/{-$locale}");
 
 const RootComponent: ParentComponent = (props) => {
   const params = localeRoute.useParams();
-  const locale = params()?.locale ?? defaultLocale;
+  const { localePrefix } = validatePrefix(params()?.locale);
+  const locale = localePrefix ?? defaultLocale;
 
   return (
     <html dir={getHTMLTextDir(locale)} lang={locale}>
@@ -415,23 +420,15 @@ Crea un layout che gestisca il prefisso della lingua ed effettui la validazione.
 > Questo passaggio è opzionale se non hai bisogno di validare il prefisso della lingua a livello di rotta.
 
 ```tsx fileName="src/routes/{-$locale}/route.tsx"
-import { createFileRoute, Outlet, redirect } from "@tanstack/solid-router";
+import { createFileRoute, notFound, Outlet } from "@tanstack/solid-router";
 import { validatePrefix } from "intlayer";
 
 export const Route = createFileRoute("/{-$locale}")({
   beforeLoad: ({ params }) => {
-    const localeParam = params.locale;
+    const { localePrefix } = validatePrefix(params.locale);
 
-    // Convalida il prefisso della lingua
-    const { isValid, localePrefix } = validatePrefix(localeParam);
-
-    if (!isValid) {
-      throw redirect({
-        to: "/{-$locale}/404",
-        params: { locale: localePrefix },
-        replace: true,
-      });
-    }
+    // Non è una locale dichiarata (`/xx`, `/concept`): rispondere 404 sul posto, senza redirect
+    if (localePrefix !== params.locale) throw notFound();
   },
   component: Outlet,
 });
@@ -726,7 +723,8 @@ Come visto nel Passaggio 5, puoi gestire gli attributi `lang` e `dir` del tag `h
 ```tsx fileName="src/routes/__root.tsx"
 const RootComponent: ParentComponent = (props) => {
   const params = localeRoute.useParams();
-  const locale = params()?.locale ?? defaultLocale;
+  const { localePrefix } = validatePrefix(params()?.locale);
+  const locale = localePrefix ?? defaultLocale;
 
   return (
     <html dir={getHTMLTextDir(locale)} lang={locale}>
@@ -959,7 +957,7 @@ Quando un utente visita una pagina inesistente, puoi mostrare una pagina di erro
 In TanStack Router, la gestione delle pagine 404 con rotte localizzate richiede un approccio a più livelli:
 
 1. **Rotta 404 dedicata**: Una rotta specifica per visualizzare l'interfaccia utente 404
-2. **Validazione a livello di rotta**: Convalida i prefissi della lingua e reindirizza quelli non validi alla pagina 404
+2. **Validazione a livello di rotta**: Convalida i prefissi di locale e risponde 404 per quelli sconosciuti
 3. **Rotta catch-all**: Cattura qualsiasi percorso non corrispondente all'interno del segmento della lingua
 
 ```tsx fileName="src/routes/{-$locale}/404.tsx"
@@ -971,7 +969,7 @@ export const Route = createFileRoute("/{-$locale}/404")({
   component: NotFoundComponent,
 });
 
-// Esportata separatamente in modo da poter essere riutilizzata in notFoundComponent e nelle rotte catch-all
+// Esportato separatamente in modo che `route.tsx` possa usarlo come `notFoundComponent`
 export function NotFoundComponent() {
   return (
     <div>
@@ -982,7 +980,7 @@ export function NotFoundComponent() {
 ```
 
 ```tsx fileName="src/routes/{-$locale}/route.tsx"
-import { createFileRoute, Outlet, redirect } from "@tanstack/solid-router";
+import { createFileRoute, notFound, Outlet } from "@tanstack/solid-router";
 import { validatePrefix } from "intlayer";
 import { NotFoundComponent } from "./404";
 
@@ -990,18 +988,10 @@ export const Route = createFileRoute("/{-$locale}")({
   // beforeLoad viene eseguito prima del rendering della rotta (sia sul server che sul client)
   // È il posto ideale per convalidare il prefisso della lingua
   beforeLoad: ({ params }) => {
-    const localeParam = params.locale;
+    const { localePrefix } = validatePrefix(params.locale);
 
-    // validatePrefix controlla se la lingua è valida secondo la tua configurazione intlayer
-    const { isValid, localePrefix } = validatePrefix(localeParam);
-
-    if (!isValid) {
-      // Prefisso della lingua non valido - reindirizza alla pagina 404 con un prefisso della lingua valido
-      throw redirect({
-        to: "/{-$locale}/404",
-        params: { locale: localePrefix },
-      });
-    }
+    // Non è una locale dichiarata (`/xx`, `/concept`): rispondere 404 sul posto, senza redirect
+    if (localePrefix !== params.locale) throw notFound();
   },
   component: Outlet,
   // notFoundComponent viene chiamato quando una rotta figlia non esiste
@@ -1011,16 +1001,17 @@ export const Route = createFileRoute("/{-$locale}")({
 ```
 
 ```tsx fileName="src/routes/{-$locale}/$.tsx"
-import { createFileRoute } from "@tanstack/solid-router";
-
-import { NotFoundComponent } from "./404";
+import { createFileRoute, notFound } from "@tanstack/solid-router";
 
 // La rotta $ (splat/catch-all) corrisponde a qualsiasi percorso che non corrisponde ad altre rotte
 // ad esempio, /en/qualche/percorso/profondo/non-valido
 // Questo assicura che TUTTI i percorsi non corrispondenti all'interno di una lingua mostrino la pagina 404
 // Senza questo, i percorsi profondi non corrispondenti potrebbero mostrare una pagina bianca o un errore
 export const Route = createFileRoute("/{-$locale}/$")({
-  component: NotFoundComponent,
+  // `notFound()` mostra il `notFoundComponent` del layout e invia uno stato 404
+  loader: () => {
+    throw notFound();
+  },
 });
 ```
 

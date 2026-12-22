@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-03-25
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 9
 title: "TanStack Start + Solid (1 & 2) i18n: eksiksiz çeviri rehberi"
 description: "Solid kullanan TanStack Start'ta Intlayer kurulumu: rotalarda locale parametresi, reaktif çevrilmiş içerik, yerelleştirilmiş head metadata ve hreflang."
@@ -22,6 +22,9 @@ applicationTemplate: https://github.com/aymericzip/intlayer-tanstack-start-solid
 applicationShowcase: https://intlayer-tanstack-start-solid.vercel.app
 youtubeVideo: https://www.youtube.com/watch?v=_XTdKVWaeqg
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Bilinmeyen öneklere ve yollara gerçek bir 404 durum koduyla yanıt verin"
   - version: 10.0.0
     date: 2026-12-19
     changes: "`contentDir` ve `compiler.output` yerine içerik kurallarını kullanın"
@@ -331,13 +334,14 @@ import {
 } from "@tanstack/solid-router";
 import { Loading, type ParentComponent } from "solid-js";
 import { IntlayerProvider } from "solid-intlayer";
-import { defaultLocale, getHTMLTextDir } from "intlayer";
+import { defaultLocale, getHTMLTextDir, validatePrefix } from "intlayer";
 
 const localeRoute = getRouteApi("/{-$locale}");
 
 const RootComponent: ParentComponent = (props) => {
   const params = localeRoute.useParams();
-  const locale = params()?.locale ?? defaultLocale;
+  const { localePrefix } = validatePrefix(params()?.locale);
+  const locale = localePrefix ?? defaultLocale;
 
   return (
     <html dir={getHTMLTextDir(locale)} lang={locale}>
@@ -374,13 +378,14 @@ import {
 import { HydrationScript } from "solid-js/web";
 import { Suspense, type ParentComponent } from "solid-js";
 import { IntlayerProvider } from "solid-intlayer";
-import { defaultLocale, getHTMLTextDir } from "intlayer";
+import { defaultLocale, getHTMLTextDir, validatePrefix } from "intlayer";
 
 const localeRoute = getRouteApi("/{-$locale}");
 
 const RootComponent: ParentComponent = (props) => {
   const params = localeRoute.useParams();
-  const locale = params()?.locale ?? defaultLocale;
+  const { localePrefix } = validatePrefix(params()?.locale);
+  const locale = localePrefix ?? defaultLocale;
 
   return (
     <html dir={getHTMLTextDir(locale)} lang={locale}>
@@ -414,23 +419,15 @@ Yerel ayar önekini işleyen ve doğrulama gerçekleştiren bir düzen oluşturu
 > Rota düzeyinde yerel ayar önekini doğrulamanız gerekmiyorsa bu adım isteğe bağlıdır.
 
 ```tsx fileName="src/routes/{-$locale}/route.tsx"
-import { createFileRoute, Outlet, redirect } from "@tanstack/solid-router";
+import { createFileRoute, notFound, Outlet } from "@tanstack/solid-router";
 import { validatePrefix } from "intlayer";
 
 export const Route = createFileRoute("/{-$locale}")({
   beforeLoad: ({ params }) => {
-    const localeParam = params.locale;
+    const { localePrefix } = validatePrefix(params.locale);
 
-    // Yerel ayar önekini doğrula
-    const { isValid, localePrefix } = validatePrefix(localeParam);
-
-    if (!isValid) {
-      throw redirect({
-        to: "/{-$locale}/404",
-        params: { locale: localePrefix },
-        replace: true,
-      });
-    }
+    // Tanımlı bir yerel ayar değil (`/xx`, `/concept`): yönlendirme yapmadan, yerinde 404 yanıtı ver
+    if (localePrefix !== params.locale) throw notFound();
   },
   component: Outlet,
 });
@@ -725,7 +722,8 @@ Adım 5'te görüldüğü gibi, kök bileşeninizde `useParams` kullanarak `html
 ```tsx fileName="src/routes/__root.tsx"
 const RootComponent: ParentComponent = (props) => {
   const params = localeRoute.useParams();
-  const locale = params()?.locale ?? defaultLocale;
+  const { localePrefix } = validatePrefix(params()?.locale);
+  const locale = localePrefix ?? defaultLocale;
 
   return (
     <html dir={getHTMLTextDir(locale)} lang={locale}>
@@ -958,7 +956,7 @@ Bir kullanıcı var olmayan bir sayfayı ziyaret ettiğinde, özel bir bulunamad
 TanStack Router'da, yerelleştirilmiş rotalarla 404 sayfalarını işlemek çok katmanlı bir yaklaşım gerektirir:
 
 1. **Özel 404 rotası**: 404 kullanıcı arabirimini görüntülemek için belirli bir rota
-2. **Rota düzeyinde doğrulama**: Yerel ayar öneklerini doğrular ve geçersiz olanları 404'e yönlendirir
+2. **Rota düzeyinde doğrulama**: Yerel ayar öneklerini doğrular ve bilinmeyenlere 404 yanıtı verir
 3. **Catch-all rotası**: Yerel ayar segmentindeki eşleşmeyen tüm yolları yakalar
 
 ```tsx fileName="src/routes/{-$locale}/404.tsx"
@@ -970,7 +968,7 @@ export const Route = createFileRoute("/{-$locale}/404")({
   component: NotFoundComponent,
 });
 
-// notFoundComponent ve catch-all rotalarında yeniden kullanılabilmesi için ayrı olarak dışa aktarıldı
+// `route.tsx` dosyasının `notFoundComponent` olarak kullanabilmesi için ayrı olarak dışa aktarılır
 export function NotFoundComponent() {
   return (
     <div>
@@ -981,7 +979,7 @@ export function NotFoundComponent() {
 ```
 
 ```tsx fileName="src/routes/{-$locale}/route.tsx"
-import { createFileRoute, Outlet, redirect } from "@tanstack/solid-router";
+import { createFileRoute, notFound, Outlet } from "@tanstack/solid-router";
 import { validatePrefix } from "intlayer";
 import { NotFoundComponent } from "./404";
 
@@ -989,18 +987,10 @@ export const Route = createFileRoute("/{-$locale}")({
   // beforeLoad, rota işlenmeden (render) önce çalışır (hem sunucu hem istemci)
   // Yerel ayar önekini doğrulamak için ideal yerdir
   beforeLoad: ({ params }) => {
-    const localeParam = params.locale;
+    const { localePrefix } = validatePrefix(params.locale);
 
-    // validatePrefix, yerel ayarın intlayer yapılandırmanıza göre geçerli olup olmadığını kontrol eder
-    const { isValid, localePrefix } = validatePrefix(localeParam);
-
-    if (!isValid) {
-      // Geçersiz yerel ayar öneki - geçerli bir yerel ayar önekiyle 404 sayfasına yönlendir
-      throw redirect({
-        to: "/{-$locale}/404",
-        params: { locale: localePrefix },
-      });
-    }
+    // Tanımlı bir yerel ayar değil (`/xx`, `/concept`): yönlendirme yapmadan, yerinde 404 yanıtı ver
+    if (localePrefix !== params.locale) throw notFound();
   },
   component: Outlet,
   // notFoundComponent, bir alt rota mevcut olmadığında çağrılır
@@ -1010,16 +1000,17 @@ export const Route = createFileRoute("/{-$locale}")({
 ```
 
 ```tsx fileName="src/routes/{-$locale}/$.tsx"
-import { createFileRoute } from "@tanstack/solid-router";
-
-import { NotFoundComponent } from "./404";
+import { createFileRoute, notFound } from "@tanstack/solid-router";
 
 // $ (splat/catch-all) rotası, diğer rotalarla eşleşmeyen tüm yollarla eşleşir
 // ör: /en/derin/ic-ice/gecersiz/yol
 // Bu, bir yerel ayar içindeki TÜM eşleşmeyen yolların 404 sayfasını göstermesini sağlar
 // Bu olmadan, derin eşleşmeyen yollar boş bir sayfa veya hata gösterebilir
 export const Route = createFileRoute("/{-$locale}/$")({
-  component: NotFoundComponent,
+  // `notFound()`, layout'un `notFoundComponent` bileşenini render eder ve 404 durum kodu gönderir
+  loader: () => {
+    throw notFound();
+  },
 });
 ```
 

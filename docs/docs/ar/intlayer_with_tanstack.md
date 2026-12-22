@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 10
 title: "تدويل TanStack Start - الدليل الكامل لترجمة تطبيقك"
 description: "إعداد Intlayer في TanStack Start: معامل اللغة في المسارات، ومحتوى مترجم متوافق مع SSR، وبيانات head مترجمة، وhreflang وخريطة موقع."
@@ -21,6 +21,9 @@ applicationTemplate: https://github.com/aymericzip/intlayer-tanstack-start-templ
 applicationShowcase: https://intlayer-tanstack-start-template.vercel.app
 youtubeVideo: https://www.youtube.com/watch?v=_XTdKVWaeqg
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "الاستجابة برمز حالة 404 حقيقي للبادئات والمسارات غير المعروفة"
   - version: 10.0.0
     date: 2026-12-19
     changes: "استخدام قواعد المحتوى بدلًا من `contentDir` و`compiler.output`"
@@ -340,7 +343,7 @@ import {
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
-import { defaultLocale, getHTMLTextDir } from "intlayer";
+import { defaultLocale, getHTMLTextDir, validatePrefix } from "intlayer";
 import { type ReactNode } from "react";
 import { IntlayerProvider } from "react-intlayer";
 
@@ -367,7 +370,8 @@ export const Route = createRootRouteWithContext<{}>()({
 
 function RootDocument({ children }: { children: ReactNode }) {
   const params = localeRoute.useParams();
-  const locale = params?.locale ?? defaultLocale;
+  const { localePrefix } = validatePrefix(params?.locale);
+  const locale = localePrefix ?? defaultLocale;
 
   return (
     <html dir={getHTMLTextDir(locale)} lang={locale}>
@@ -389,22 +393,15 @@ function RootDocument({ children }: { children: ReactNode }) {
 أنشئ تخطيطًا يتعامل مع بادئة اللغة ويقوم بالتحقق من الصحة.
 
 ```tsx fileName="src/routes/{-$locale}/route.tsx"
-import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
+import { createFileRoute, notFound, Outlet } from "@tanstack/react-router";
 import { validatePrefix } from "intlayer";
 
 export const Route = createFileRoute("/{-$locale}")({
   beforeLoad: ({ params }) => {
-    const localeParam = params.locale;
+    const { localePrefix } = validatePrefix(params.locale);
 
-    // التحقق من صحة بادئة اللغة
-    const { isValid, localePrefix } = validatePrefix(localeParam);
-
-    if (!isValid) {
-      throw redirect({
-        to: "/{-$locale}/404",
-        params: { locale: localePrefix },
-      });
-    }
+    // ليست لغة معلنة (`/xx`، `/concept`): الاستجابة بالرمز 404 في المكان نفسه، دون إعادة توجيه
+    if (localePrefix !== params.locale) throw notFound();
   },
   component: Outlet,
 });
@@ -736,7 +733,8 @@ export const LocaleSwitcher: FC = () => {
 ```tsx fileName="src/routes/__root.tsx"
 function RootDocument({ children }: { children: ReactNode }) {
   const params = localeRoute.useParams();
-  const locale = params?.locale ?? defaultLocale;
+  const { localePrefix } = validatePrefix(params?.locale);
+  const locale = localePrefix ?? defaultLocale;
 
   return (
     <html dir={getHTMLTextDir(locale)} lang={locale}>
@@ -969,7 +967,7 @@ export const getLocaleServer = createServerFn().handler(async () => {
 في TanStack Router، تتطلب معالجة صفحات 404 مع المسارات المترجمة نهجًا متعدد الطبقات:
 
 1. **مسار 404 مخصص**: مسار محدد لعرض واجهة مستخدم 404
-2. **التحقق من الصحة على مستوى المسار**: يتحقق من صحة بادئات اللغة ويعيد توجيه البادئات غير الصالحة إلى 404
+2. **التحقق من الصحة على مستوى المسار**: يتحقق من صحة بادئات اللغة ويستجيب بالرمز 404 للبادئات غير المعروفة
 3. **مسار catch-all**: يلتقط أي مسارات غير متطابقة داخل جزء اللغة
 
 ```tsx fileName="src/routes/{-$locale}/404.tsx"
@@ -981,7 +979,7 @@ export const Route = createFileRoute("/{-$locale}/404")({
   component: NotFoundComponent,
 });
 
-// يتم تصديره بشكل منفصل بحيث يمكن إعادة استخدامه في notFoundComponent ومسارات catch-all
+// يتم تصديره بشكل منفصل حتى يتمكن `route.tsx` من استخدامه كـ `notFoundComponent`
 export function NotFoundComponent() {
   return (
     <div>
@@ -992,7 +990,7 @@ export function NotFoundComponent() {
 ```
 
 ```tsx fileName="src/routes/{-$locale}/route.tsx"
-import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
+import { createFileRoute, notFound, Outlet } from "@tanstack/react-router";
 import { validatePrefix } from "intlayer";
 import { NotFoundComponent } from "./404";
 
@@ -1000,18 +998,10 @@ export const Route = createFileRoute("/{-$locale}")({
   // يتم تشغيل beforeLoad قبل رندر المسار (على كل من الخادم والعميل)
   // إنه المكان المثالي للتحقق من صحة بادئة اللغة
   beforeLoad: ({ params }) => {
-    const localeParam = params.locale;
+    const { localePrefix } = validatePrefix(params.locale);
 
-    // validatePrefix يتحقق مما إذا كانت اللغة صالحة وفقًا لتكوين intlayer الخاص بك
-    const { isValid, localePrefix } = validatePrefix(localeParam);
-
-    if (!isValid) {
-      // بادئة لغة غير صالحة - إعادة التوجيه إلى صفحة 404 ببادئة لغة صالحة
-      throw redirect({
-        to: "/{-$locale}/404",
-        params: { locale: localePrefix },
-      });
-    }
+    // ليست لغة معلنة (`/xx`، `/concept`): الاستجابة بالرمز 404 في المكان نفسه، دون إعادة توجيه
+    if (localePrefix !== params.locale) throw notFound();
   },
   component: Outlet,
   // يتم استدعاء notFoundComponent عندما لا يوجد مسار طفل
@@ -1021,16 +1011,17 @@ export const Route = createFileRoute("/{-$locale}")({
 ```
 
 ```tsx fileName="src/routes/{-$locale}/$.tsx"
-import { createFileRoute } from "@tanstack/react-router";
-
-import { NotFoundComponent } from "./404";
+import { createFileRoute, notFound } from "@tanstack/react-router";
 
 // المسار $ (splat/catch-all) يطابق أي مسار لا يطابق المسارات الأخرى
 // على سبيل المثال، /en/some/deeply/nested/invalid/path
 // هذا يضمن أن جميع المسارات غير المتطابقة داخل اللغة تعرض صفحة 404
 // بدون هذا، قد تعرض المسارات العميقة غير المتطابقة صفحة فارغة أو خطأ
 export const Route = createFileRoute("/{-$locale}/$")({
-  component: NotFoundComponent,
+  // تعرض `notFound()` مكوّن `notFoundComponent` الخاص بالـ layout وترسل رمز الحالة 404
+  loader: () => {
+    throw notFound();
+  },
 });
 ```
 
