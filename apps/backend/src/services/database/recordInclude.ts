@@ -294,7 +294,36 @@ const loadRelations = async (
     const targetContext = await operationContext.getTable(relation.table);
     const targetField = targetContext.analysis.fieldsByPath.get(relation.field);
     const isArrayField = targetField?.kind === 'array';
-    const defaultLocale = input.locale ?? targetContext.locales.defaultLocale;
+
+    if (options.count || input.mode === 'list') {
+      // The relation replaces a filter of `where` on the same field
+      const { [relation.field]: _relationFilter, ...where } = (options.where ??
+        {}) as PlainObject;
+      const filter = parseFilter(where as WhereInput, targetContext.analysis, {
+        locale: input.locale ?? targetContext.locales.defaultLocale,
+      });
+      const counts = await operationContext.store.countRecordsByReference(
+        relation.table,
+        relation.field,
+        [...result.keys()],
+        {
+          $and: [
+            filterToMongo(filter),
+            ...(access.accessFilter
+              ? [filterToMongo(access.accessFilter)]
+              : []),
+          ],
+        }
+      );
+
+      for (const [recordId, relationsOfRecord] of result) {
+        relationsOfRecord[name] = {
+          kind: 'count',
+          count: counts.get(recordId) ?? 0,
+        };
+      }
+      continue;
+    }
 
     for (const record of records) {
       const recordId = record._id.toHexString();
@@ -306,25 +335,6 @@ const loadRelations = async (
         ...(options.where ?? {}),
         [relation.field]: isArrayField ? { has: recordId } : recordId,
       } as WhereInput;
-
-      if (options.count || input.mode === 'list') {
-        const filter = parseFilter(where, targetContext.analysis, {
-          locale: defaultLocale,
-        });
-
-        relationsOfRecord[name] = {
-          kind: 'count',
-          count: await operationContext.store.countRecords(relation.table, {
-            $and: [
-              filterToMongo(filter),
-              ...(access.accessFilter
-                ? [filterToMongo(access.accessFilter)]
-                : []),
-            ],
-          }),
-        };
-        continue;
-      }
 
       const page = await listRecords(operationContext, relation.table, {
         where,

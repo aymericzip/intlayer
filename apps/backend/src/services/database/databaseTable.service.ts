@@ -31,7 +31,6 @@ import type {
   DatabasePreviousVersion,
   DatabaseScope,
   DatabaseTableDocument,
-  RecordDocument,
 } from '@/types/database.types';
 import {
   isRecordValidAfterSteps,
@@ -40,6 +39,7 @@ import {
 import { reserveStorage } from './databaseStorage.service';
 import { toRecordObjectId } from './filterToMongo';
 import type { RecordStore } from './recordStore';
+import { scopeFilter } from './scopeFilter';
 import {
   createTableContext,
   type ProjectLocales,
@@ -47,12 +47,6 @@ import {
   toTableDefinition,
   toWireValue,
 } from './tableContext';
-
-/** Filter of the tables of a scope. */
-const scopeFilter = (scope: DatabaseScope) => ({
-  projectId: scope.projectId,
-  environmentId: scope.environmentId,
-});
 
 /** Raises `TABLE_NOT_FOUND`. */
 const tableNotFound = (table: string): never => {
@@ -211,7 +205,7 @@ const findInvalidRecordIds = async (
 
   for await (const record of store.iterateRecords(context.definition.name)) {
     const isValid = steps.length
-      ? isRecordValidAfterSteps(context, record as RecordDocument, steps)
+      ? isRecordValidAfterSteps(context, record, steps)
       : context.validator.safeParse(toWireValue(record.data)).success;
 
     if (!isValid) invalidIds.push(record._id);

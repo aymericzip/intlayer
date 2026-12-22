@@ -240,6 +240,9 @@ export type OutgoingReference = Omit<
 export type ReferenceEntry = OutgoingReference &
   Pick<ReferenceDocument, 'fromId'>;
 
+/** Records read at once by `iterateRecords`. */
+const ITERATION_PAGE_SIZE = 100;
+
 /** Operations of the data plane of one scope. */
 const createRecordOperations = (
   scope: DatabaseScope,
@@ -270,6 +273,28 @@ const createRecordOperations = (
     table,
     variantOf: { $in: baseIds },
   });
+
+  /** Deletes exactly the given values of `unique` indexes. */
+  const deleteUniqueKeyEntries = async (
+    table: string,
+    entries: UniqueKeyEntry[]
+  ): Promise<void> => {
+    if (entries.length === 0) return;
+
+    await getUniqueKeysCollection().deleteMany(
+      {
+        ...scopeFilter,
+        table,
+        $or: entries.map(({ recordId, field, locale, value }) => ({
+          recordId,
+          field,
+          locale,
+          value,
+        })),
+      },
+      options
+    );
+  };
 
   /** Stores references held by records of `fromTable`. */
   const insertOutgoingReferences = async (
@@ -305,18 +330,7 @@ const createRecordOperations = (
       );
     } catch (error) {
       // Without a transaction, undo the keys inserted before the conflict
-      if (!session) {
-        await getUniqueKeysCollection().deleteMany({
-          ...scopeFilter,
-          table,
-          $or: entries.map(({ recordId, field, locale, value }) => ({
-            recordId,
-            field,
-            locale,
-            value,
-          })),
-        });
-      }
+      if (!session) await deleteUniqueKeyEntries(table, entries);
       throw error;
     }
   };
@@ -325,6 +339,7 @@ const createRecordOperations = (
     scope,
     insertOutgoingReferences,
     insertUniqueKeys,
+    deleteUniqueKeyEntries,
 
     findRecord: (table: string, recordId: Types.ObjectId) =>
       getRecordsCollection().findOne(scoped(table, { _id: recordId }), options),
@@ -368,15 +383,80 @@ const createRecordOperations = (
         })
         .toArray(),
 
-    /** Every base record of a table, in id order, for exports and checks. */
-    iterateRecords: (table: string, filter: RecordFilter = {}) =>
-      getRecordsCollection().find(scoped(table, filter), {
-        ...options,
-        sort: { _id: 1 },
-      }),
+    /**
+     * Every base record of a table, in id order. Read page by page: a cursor
+     * expires after ten idle minutes, which a translation job exceeds.
+     */
+    iterateRecords: async function* (
+      table: string,
+      filter: RecordFilter = {}
+    ): AsyncGenerator<RecordDocument, void, undefined> {
+      let lastRecordId: Types.ObjectId | null = null;
+
+      for (;;) {
+        const pageFilter: RecordFilter = lastRecordId
+          ? { $and: [filter, { _id: { $gt: lastRecordId } }] }
+          : filter;
+        const page: RecordDocument[] = await getRecordsCollection()
+          .find(scoped(table, pageFilter), {
+            ...options,
+            sort: { _id: 1 },
+            limit: ITERATION_PAGE_SIZE,
+          })
+          .toArray();
+
+        yield* page;
+
+        lastRecordId = page.at(-1)?._id ?? null;
+
+        if (page.length < ITERATION_PAGE_SIZE) return;
+      }
+    },
 
     countRecords: (table: string, filter: RecordFilter = {}) =>
       getRecordsCollection().countDocuments(scoped(table, filter), options),
+
+    /**
+     * Number of records of a table holding each id of `ids` in a reference
+     * field, in one scan of the table.
+     *
+     * @param path - Reference field, one id or an array of ids.
+     */
+    countRecordsByReference: async (
+      table: string,
+      path: string,
+      ids: string[],
+      filter: RecordFilter = {}
+    ): Promise<Map<string, number>> => {
+      const value = `$data.${path}`;
+      const counts = await getRecordsCollection()
+        .aggregate<{ _id: string; count: number }>(
+          [
+            {
+              $match: scoped(table, {
+                $and: [filter, { [`data.${path}`]: { $in: ids } }],
+              }),
+            },
+            {
+              // An id repeated in an array counts its record once
+              $project: {
+                ids: {
+                  $setIntersection: [
+                    { $cond: [{ $isArray: value }, value, [value]] },
+                    ids,
+                  ],
+                },
+              },
+            },
+            { $unwind: '$ids' },
+            { $group: { _id: '$ids', count: { $sum: 1 } } },
+          ],
+          options
+        )
+        .toArray();
+
+      return new Map(counts.map((count) => [count._id, count.count]));
+    },
 
     insertRecords: async (records: RecordDocument[]): Promise<void> => {
       if (records.length === 0) return;
@@ -525,6 +605,42 @@ const createRecordOperations = (
           options
         )
         .toArray(),
+
+    /**
+     * Deletes the variants of a table with the given key.
+     *
+     * @returns The number of variants deleted and the bytes freed.
+     */
+    deleteTableVariants: async (
+      table: string,
+      variantKey: string
+    ): Promise<{ deletedCount: number; freedBytes: number }> => {
+      const variants = await getRecordsCollection()
+        .find(
+          { ...scopeFilter, table, variantOf: { $ne: null }, variantKey },
+          { ...options, projection: { sizeBytes: 1 } }
+        )
+        .toArray();
+
+      if (variants.length === 0) return { deletedCount: 0, freedBytes: 0 };
+
+      await getRecordsCollection().deleteMany(
+        {
+          ...scopeFilter,
+          table,
+          _id: { $in: variants.map((variant) => variant._id) },
+        },
+        options
+      );
+
+      return {
+        deletedCount: variants.length,
+        freedBytes: variants.reduce(
+          (total, variant) => total + (variant.sizeBytes ?? 0),
+          0
+        ),
+      };
+    },
 
     /** Records referencing the given records (spec §4.6). */
     findIncomingReferences: (toTable: string, toIds: Types.ObjectId[]) =>
@@ -711,6 +827,8 @@ const createRecordOperations = (
 
 /** Data plane bound to one project and one environment. */
 export type RecordStore = ReturnType<typeof createRecordOperations> & {
+  /** Whether {@link RecordStore.withTransaction} undoes a failed `work`. */
+  supportsTransactions: () => Promise<boolean>;
   /**
    * Runs `work` in a transaction when the server supports them (replica
    * set, Atlas); runs it as is on a standalone server.
@@ -732,6 +850,7 @@ export const createRecordStore = (
   session?: mongo.ClientSession
 ): RecordStore => ({
   ...createRecordOperations(scope, session),
+  supportsTransactions,
   withTransaction: async (work) => {
     if (session || !(await supportsTransactions())) {
       return work(createRecordStore(scope, session));

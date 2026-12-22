@@ -90,7 +90,7 @@ export const reconcileOrganizationStorage = async (
     { projectId: 1, environmentId: 1, name: 1 }
   ).lean();
 
-  for (const table of tables) {
+  const tableUpdates = tables.map((table) => {
     const measured = measuredByTable.get(
       [
         String(table.projectId),
@@ -99,16 +99,20 @@ export const reconcileOrganizationStorage = async (
       ].join(':')
     );
 
-    await DatabaseTableModel.updateOne(
-      { _id: table._id },
-      {
-        $set: {
-          recordCount: measured?.recordCount ?? 0,
-          storageBytes: measured?.storageBytes ?? 0,
+    return {
+      updateOne: {
+        filter: { _id: table._id },
+        update: {
+          $set: {
+            recordCount: measured?.recordCount ?? 0,
+            storageBytes: measured?.storageBytes ?? 0,
+          },
         },
-      }
-    );
-  }
+      },
+    };
+  });
+
+  if (tableUpdates.length) await DatabaseTableModel.bulkWrite(tableUpdates);
 
   const databaseBytes = measuredTables.reduce(
     (total, table) => total + table.storageBytes,

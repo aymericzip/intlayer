@@ -104,8 +104,9 @@ export const enqueueDatabaseWork = async (
 ): Promise<void> => {
   if (isRedisEnabled()) {
     await getDatabaseWorkQueue().add(work.kind, work, {
-      // BullMQ ignores a job whose id is already waiting or running
-      ...(dedupeKey ? { jobId: dedupeKey } : {}),
+      // BullMQ ignores a job whose id is already waiting or running, and
+      // refuses a colon in it
+      ...(dedupeKey ? { jobId: dedupeKey.replaceAll(':', '-') } : {}),
       delay,
       attempts: MAX_ATTEMPTS,
       backoff: { type: 'exponential', delay: 5_000 },

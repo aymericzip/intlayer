@@ -33,7 +33,8 @@ import { adjustTableCounters, reserveStorage } from './databaseStorage.service';
 import { enqueueDatabaseWork } from './databaseWorkQueue';
 import { toRecordObjectId } from './filterToMongo';
 import { hashSourceValue } from './recordData';
-import { createRecordStore } from './recordStore';
+import { createRecordStore, type RecordStore } from './recordStore';
+import { getScopeKey, scopeFilter } from './scopeFilter';
 import {
   createTableContext,
   type ProjectLocales,
@@ -44,6 +45,9 @@ import {
 
 /** Records migrated between two progress saves and pause checks. */
 const MIGRATION_BATCH_SIZE = 500;
+
+/** Attempts to migrate a record modified in the meantime. */
+const MAX_WRITE_ATTEMPTS = 3;
 
 /** Most failures kept on a migration. */
 const MAX_MIGRATION_FAILURES = 100;
@@ -64,18 +68,6 @@ const UNFINISHED_STATUSES: DatabaseMigrationDocument['status'][] = [
   'paused',
 ];
 
-const scopeFilter = (scope: DatabaseScope) => ({
-  projectId: scope.projectId,
-  environmentId: scope.environmentId,
-});
-
-const getRunKey = (scope: DatabaseScope, table: string): string =>
-  [
-    scope.projectId.toHexString(),
-    scope.environmentId?.toHexString() ?? 'production',
-    table,
-  ].join(':');
-
 /**
  * Pauses the migrations a stopped server left running, so the CMS can resume
  * them.
@@ -95,7 +87,7 @@ export const pauseInterruptedMigrations = async (
   }).lean<DatabaseMigrationDocument[]>();
 
   for (const migration of staleMigrations) {
-    if (runningTables.has(getRunKey(scope, migration.table))) continue;
+    if (runningTables.has(getScopeKey(scope, migration.table))) continue;
 
     await DatabaseMigrationModel.updateOne(
       { _id: migration._id, status: 'running' },
@@ -147,11 +139,17 @@ const migrateRecord = (
       toWireValue(transformed.data)
     );
 
+    const { sizeBytes: _previousSizeBytes, ...previousRecord } = record;
+    const migratedRecord = {
+      ...previousRecord,
+      data: transformed.data,
+      translations: transformed.translations,
+    };
+
     return {
       record: {
-        ...record,
-        data: transformed.data,
-        translations: transformed.translations,
+        ...migratedRecord,
+        sizeBytes: measureRecord(context.definition.name, migratedRecord),
       },
       schemaValid: validation.success,
       ...(validation.success
@@ -183,6 +181,63 @@ export const isRecordValidAfterSteps = (
   const result = migrateRecord(context, record, steps, new Date());
 
   return 'record' in result && result.schemaValid;
+};
+
+/**
+ * Migrates one stored record. A record that cannot be is kept as it was and
+ * marked invalid; one modified in the meantime is read and migrated again.
+ *
+ * @returns Bytes added to the table, and why the record failed.
+ */
+const migrateStoredRecord = async (
+  store: RecordStore,
+  context: TableContext,
+  stored: RecordDocument,
+  steps: TransformStep[]
+): Promise<{ addedBytes: number; reason?: string }> => {
+  const table = context.definition.name;
+  const { version } = context.document;
+  let record: RecordDocument | null = stored;
+  let reason = 'RECORD_MODIFIED';
+
+  for (let attempt = 0; attempt < MAX_WRITE_ATTEMPTS && record; attempt += 1) {
+    const result = migrateRecord(context, record, steps, new Date());
+
+    if (!('record' in result)) {
+      reason = result.reason;
+      break;
+    }
+
+    const { data, translations, sizeBytes } = result.record;
+    const isWritten = await store.replaceRecordFields(
+      table,
+      record._id,
+      record.updatedAt,
+      {
+        data,
+        translations,
+        sizeBytes,
+        schemaVersion: version,
+        schemaValid: result.schemaValid,
+      }
+    );
+
+    if (isWritten) {
+      return {
+        addedBytes: sizeBytes - record.sizeBytes,
+        ...(result.reason ? { reason: result.reason } : {}),
+      };
+    }
+
+    record = await store.findRecord(table, record._id);
+  }
+
+  // Deleted in the meantime: nothing left to migrate
+  if (!record) return { addedBytes: 0 };
+
+  await store.markSchemaValidity(table, [record._id], false, version);
+
+  return { addedBytes: 0, reason };
 };
 
 /** Reopens a table to writes once none of its migrations is left. */
@@ -240,13 +295,48 @@ export const runTableMigrations = async (
   table: string,
   locales: ProjectLocales
 ): Promise<void> => {
-  const runKey = getRunKey(scope, table);
+  const runKey = getScopeKey(scope, table);
 
   if (runningTables.has(runKey)) return;
 
   runningTables.add(runKey);
 
   let migrationIds: Types.ObjectId[] = [];
+  let failures: DatabaseRecordFailure[] = [];
+  let processed = 0;
+  let lastRecordId: Types.ObjectId | null = null;
+  /** Bytes of the records migrated, not counted yet. */
+  let addedBytes = 0;
+
+  /** Stores where the run stands: it resumes from there. */
+  const saveProgress = async (): Promise<void> => {
+    const countedBytes = addedBytes;
+
+    addedBytes = 0;
+    await reserveStorage(scope.organizationId, countedBytes, null);
+    await adjustTableCounters(scope, table, { storageBytes: countedBytes });
+    await DatabaseMigrationModel.updateMany(
+      { _id: { $in: migrationIds } },
+      {
+        $set: {
+          processed,
+          lastRecordId,
+          failures: failures.slice(0, MAX_MIGRATION_FAILURES),
+        },
+      }
+    );
+  };
+
+  /** Whether the run goes on: `false` once paused from the CMS. */
+  const isStillRunning = async (): Promise<boolean> => {
+    const result = await DatabaseMigrationModel.updateMany(
+      // `pending`: resumed from the CMS while this run was still going
+      { _id: { $in: migrationIds }, status: { $in: ['running', 'pending'] } },
+      { $set: { status: 'running' } }
+    );
+
+    return result.matchedCount === migrationIds.length;
+  };
 
   try {
     // Migrations written as a function run on the user's machine
@@ -273,11 +363,15 @@ export const runTableMigrations = async (
     const store = createRecordStore(scope);
     const steps = migrations.flatMap((migration) => migration.steps ?? []);
     const [firstMigration] = migrations;
-    const failures: DatabaseRecordFailure[] = [
-      ...(firstMigration?.failures ?? []),
-    ];
-    let processed = firstMigration?.processed ?? 0;
-    let lastRecordId = firstMigration?.lastRecordId ?? null;
+    // Without a new version, migrated records cannot be told from the others
+    const hasNewVersion = migrations.every(
+      (migration) => migration.fromVersion < tableDocument.version
+    );
+
+    failures = [...(firstMigration?.failures ?? [])];
+    processed = firstMigration?.processed ?? 0;
+    lastRecordId = firstMigration?.lastRecordId ?? null;
+
     const total = await store.countRecords(table);
 
     await DatabaseMigrationModel.updateMany(
@@ -285,74 +379,26 @@ export const runTableMigrations = async (
       { $set: { status: 'running', total } }
     );
 
-    const saveProgress = async (): Promise<boolean> => {
-      const result = await DatabaseMigrationModel.updateMany(
-        // `pending`: resumed from the CMS while this run was still going
-        { _id: { $in: migrationIds }, status: { $in: ['running', 'pending'] } },
-        {
-          $set: {
-            status: 'running',
-            processed,
-            lastRecordId,
-            failures: failures.slice(0, MAX_MIGRATION_FAILURES),
-          },
-        }
-      );
-
-      // Paused from the CMS: stop after this batch
-      return result.matchedCount === migrationIds.length;
-    };
-
     let batchCount = 0;
 
-    for await (const stored of store.iterateRecords(
+    for await (const record of store.iterateRecords(
       table,
       lastRecordId ? { _id: { $gt: lastRecordId } } : {}
     )) {
-      const record = stored as RecordDocument;
-      const now = new Date();
-      const result = migrateRecord(context, record, steps, now);
+      // Migrated by a run that stopped before saving its progress: some steps
+      // (`wrap`, `mapEnum`) must not be applied twice
+      if (!hasNewVersion || record.schemaVersion < tableDocument.version) {
+        const result = await migrateStoredRecord(store, context, record, steps);
 
-      if ('record' in result) {
-        const { sizeBytes: previousSizeBytes, ...withoutSize } = result.record;
-        const changedFields = {
-          data: result.record.data,
-          translations: result.record.translations,
-          schemaVersion: tableDocument.version,
-          schemaValid: result.schemaValid,
-        };
-        const sizeBytes = measureRecord(table, {
-          ...withoutSize,
-          ...changedFields,
-        });
+        addedBytes += result.addedBytes;
 
-        await reserveStorage(
-          scope.organizationId,
-          sizeBytes - previousSizeBytes,
-          null
-        );
-        await store.replaceRecordFields(table, record._id, record.updatedAt, {
-          ...changedFields,
-          sizeBytes,
-        });
-        await adjustTableCounters(scope, table, {
-          storageBytes: sizeBytes - previousSizeBytes,
-        });
-      } else {
-        await store.markSchemaValidity(
-          table,
-          [record._id],
-          false,
-          tableDocument.version
-        );
-      }
-
-      if (result.reason) {
-        failures.push({
-          recordId: record._id.toHexString(),
-          table,
-          reason: result.reason,
-        });
+        if (result.reason) {
+          failures.push({
+            recordId: record._id.toHexString(),
+            table,
+            reason: result.reason,
+          });
+        }
       }
 
       processed += 1;
@@ -361,25 +407,27 @@ export const runTableMigrations = async (
 
       if (batchCount >= MIGRATION_BATCH_SIZE) {
         batchCount = 0;
+        await saveProgress();
 
-        if (!(await saveProgress())) return;
+        if (!(await isStillRunning())) return;
       }
     }
 
-    if (!(await saveProgress())) return;
+    await saveProgress();
+
+    if (!(await isStillRunning())) return;
 
     await finishTableRun(scope, table, migrationIds, 'done');
   } catch (error) {
     logger.error('Database migration failed', { table, error });
 
     if (migrationIds.length) {
+      failures.unshift({ table, reason: 'MIGRATION_FAILED' });
       await DatabaseMigrationModel.updateMany(
         { _id: { $in: migrationIds } },
-        {
-          $set: { status: 'paused' },
-          $push: { failures: { table, reason: 'MIGRATION_FAILED' } },
-        }
+        { $set: { status: 'paused' } }
       );
+      await saveProgress();
     }
   } finally {
     runningTables.delete(runKey);
@@ -402,14 +450,7 @@ export const startTableMigrations = (
 
   void enqueueDatabaseWork(
     { kind: 'migrateTable', projectId, environmentId, table },
-    {
-      dedupeKey: [
-        'migrateTable',
-        projectId,
-        environmentId ?? 'production',
-        table,
-      ].join(':'),
-    }
+    { dedupeKey: `migrateTable:${getScopeKey(scope, table)}` }
   ).catch((error) =>
     logger.error('Database migration not queued', { table, error })
   );
@@ -547,16 +588,21 @@ export const writeFunctionMigrationRecords = async (
   const { store } = operationContext;
   const context = await operationContext.getTable(migration.table);
   const failures: DatabaseRecordFailure[] = [];
+  const storedRecords = new Map(
+    (
+      await store.findRecords(
+        migration.table,
+        records.flatMap(({ _id: recordId }) => toRecordObjectId(recordId) ?? [])
+      )
+    ).map((record): [string, RecordDocument] => [
+      record._id.toHexString(),
+      record,
+    ])
+  );
   let processed = 0;
 
   for (const { _id: recordId, data } of records) {
-    const objectId = toRecordObjectId(recordId);
-    const previous = objectId
-      ? ((await store.findRecord(
-          migration.table,
-          objectId
-        )) as RecordDocument | null)
-      : null;
+    const previous = storedRecords.get(recordId.toLowerCase());
 
     if (!previous) continue;
 
@@ -591,11 +637,20 @@ export const writeFunctionMigrationRecords = async (
     );
 
     try {
-      await updateStoredRecord(operationContext, context, previous, {
-        data: migratedData,
-        translations,
-        sourceLocale: previous.sourceLocale,
-      });
+      const updated = await store.withTransaction((transactionStore) =>
+        updateStoredRecord(
+          { ...operationContext, store: transactionStore },
+          context,
+          previous,
+          {
+            data: migratedData,
+            translations,
+            sourceLocale: previous.sourceLocale,
+          }
+        )
+      );
+
+      storedRecords.set(updated._id.toHexString(), updated);
     } catch (error) {
       await store.markSchemaValidity(
         migration.table,
