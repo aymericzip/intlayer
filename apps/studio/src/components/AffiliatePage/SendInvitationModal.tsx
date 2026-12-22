@@ -15,6 +15,7 @@ export const SendInvitationModal: FC<SendInvitationModalProps> = ({
   const content = useIntlayer('send-invitation-modal');
   return (
     <Modal
+      aria-label={content.sendAffiliateInvitation.value}
       isOpen={isOpen}
       onClose={onClose}
       padding="md"

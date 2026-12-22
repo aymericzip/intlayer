@@ -41,6 +41,7 @@ export const DeleteProjectModal: FC<DeleteProjectModalProps> = ({
       description={description}
       confirmLabel={confirmButton.text.value}
       isDestructive
+      isSensitive
       isLoading={isDeleting}
     />
   );

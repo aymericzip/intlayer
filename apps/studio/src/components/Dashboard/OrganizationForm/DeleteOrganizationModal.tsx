@@ -50,6 +50,7 @@ export const DeleteOrganizationModal: FC<DeleteOrganizationModalProps> = ({
       description={description}
       confirmLabel={confirmButton.text.value}
       isDestructive
+      isSensitive
       isLoading={isDeleting}
       isConfirmDisabled={!isOrganizationAdmin}
     />

@@ -75,6 +75,7 @@ export const ProjectCreation: FC<ProjectCreationProps> = ({
         form
       ) : (
         <Modal
+          aria-label={createProjectButton.text.value}
           isOpen={Boolean(isOpen && !provider)}
           onClose={onClose}
           size="unset"

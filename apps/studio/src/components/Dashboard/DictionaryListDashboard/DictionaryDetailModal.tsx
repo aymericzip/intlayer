@@ -25,6 +25,7 @@ export const DictionaryDetailModal: FC<DictionaryDetailModalProps> = ({
 
   return (
     <Modal
+      aria-label={dictionary?.title ?? dictionaryKey ?? undefined}
       isOpen={isOpen}
       onClose={onClose}
       hasCloseButton

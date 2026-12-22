@@ -49,6 +49,7 @@ export const AddPasskeyModal: FC<AddPasskeyModalProps> = ({
 
   return (
     <Modal
+      aria-label={modalTitle.value}
       isOpen={isOpen}
       onClose={handleClose}
       padding="md"

@@ -74,6 +74,7 @@ export const UserDeleteAction: FC<{ userId: string }> = ({ userId }) => {
             description={deleteSection.modalDescription}
             confirmLabel={deleteSection.confirmButton.value}
             isDestructive
+            isSensitive
             isLoading={isDeleting}
           >
             <p className="text-sm">

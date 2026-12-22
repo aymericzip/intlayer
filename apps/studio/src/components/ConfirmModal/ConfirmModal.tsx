@@ -1,4 +1,5 @@
 import { Button } from '@intlayer/design-system/button';
+import { FormButton } from '@intlayer/design-system/form';
 import { Input } from '@intlayer/design-system/input';
 import { Modal } from '@intlayer/design-system/modal';
 import { ScrollFade } from '@intlayer/design-system/scroll-fade';
@@ -34,6 +35,11 @@ type ConfirmModalProps = {
   confirmLabel: string;
   /** Destructive action: red confirm button. */
   isDestructive?: boolean;
+  /**
+   * Critical action: Enter only confirms from the confirm button itself, or
+   * once the `typedConfirmations` are typed.
+   */
+  isSensitive?: boolean;
   isLoading?: boolean;
   /** Keeps the confirm button disabled (blocked action). */
   isConfirmDisabled?: boolean;
@@ -76,8 +82,9 @@ const TypedConfirmationField: FC<
 
 /**
  * Confirmation of an action, shared by the whole dashboard. `Escape` and the
- * cancel button close it, `Enter` in a typed confirmation submits it, and the
- * actions stay visible when the content scrolls.
+ * cancel button close it, `Enter` confirms it (unless `isSensitive`) once the
+ * typed confirmations match, and the actions stay visible when the content
+ * scrolls.
  */
 export const ConfirmModal: FC<ConfirmModalProps> = ({
   isOpen,
@@ -88,6 +95,7 @@ export const ConfirmModal: FC<ConfirmModalProps> = ({
   children,
   confirmLabel,
   isDestructive = false,
+  isSensitive = false,
   isLoading = false,
   isConfirmDisabled = false,
   typedConfirmations = [],
@@ -98,6 +106,8 @@ export const ConfirmModal: FC<ConfirmModalProps> = ({
     (confirmation, index) => typedValues[index] === confirmation.expected
   );
   const isLocked = isConfirmDisabled || !isConfirmationTyped;
+
+  const isSubmittedOnEnter = !isSensitive || typedConfirmations.length > 0;
 
   const close = () => {
     setTypedValues([]);
@@ -124,6 +134,7 @@ export const ConfirmModal: FC<ConfirmModalProps> = ({
       border
       borderColor="neutral"
       hasCloseButton
+      isSubmittedOnEnter={isSubmittedOnEnter}
     >
       <form
         onSubmit={handleSubmit}
@@ -159,7 +170,7 @@ export const ConfirmModal: FC<ConfirmModalProps> = ({
           >
             {cancel}
           </Button>
-          <Button
+          <FormButton
             type="submit"
             label={confirmLabel}
             color={isDestructive ? 'error' : 'text'}
@@ -167,7 +178,7 @@ export const ConfirmModal: FC<ConfirmModalProps> = ({
             isLoading={isLoading}
           >
             {confirmLabel}
-          </Button>
+          </FormButton>
         </div>
       </form>
     </Modal>

@@ -52,8 +52,12 @@ const OrganizationFormContent: FC = () => {
   const [isCreationModalOpen, setIsCreationModalOpen] = useState(false);
   const [isDeletionModalOpen, setIsDeletionModalOpen] = useState(false);
   const { data: organizations, isPending, isSuccess } = useGetOrganizations();
-  const { dangerZoneTitle, dangerZoneDescription, deleteOrganizationButton } =
-    useIntlayer('organization-form');
+  const {
+    createOrganizationButton,
+    dangerZoneTitle,
+    dangerZoneDescription,
+    deleteOrganizationButton,
+  } = useIntlayer('organization-form');
   const { sections: sectionLabels } = useIntlayer('settings-section-layout');
 
   if (organization) {
@@ -172,6 +176,7 @@ const OrganizationFormContent: FC = () => {
         className="flex justify-center"
       >
         <Modal
+          aria-label={createOrganizationButton.text.value}
           isOpen={isCreationModalOpen}
           onClose={() => setIsCreationModalOpen(false)}
           hasCloseButton

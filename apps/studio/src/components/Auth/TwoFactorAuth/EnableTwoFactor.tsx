@@ -252,7 +252,7 @@ const QRCodeVerification: FC<{
           />
         </div>
 
-        <Button
+        <FormButton
           type="submit"
           color="text"
           isLoading={isVerifying}
@@ -260,7 +260,7 @@ const QRCodeVerification: FC<{
           className="w-full"
         >
           {qrCode.submitButton}
-        </Button>
+        </FormButton>
       </Form>
     </div>
   );

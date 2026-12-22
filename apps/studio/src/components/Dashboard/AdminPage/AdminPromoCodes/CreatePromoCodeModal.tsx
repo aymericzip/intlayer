@@ -17,6 +17,7 @@ export const CreatePromoCodeModal: FC<CreatePromoCodeModalProps> = ({
   const content = useIntlayer('admin-promo-codes');
   return (
     <Modal
+      aria-label={content.modalTitle.value}
       isOpen={isOpen}
       onClose={onClose}
       padding="md"

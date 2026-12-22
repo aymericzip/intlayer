@@ -1,8 +1,7 @@
 // @vitest-environment jsdom
 import { expect, it, onTestFinished, vi } from 'bun:test';
 import { fireEvent, within } from '@testing-library/dom';
-import type { ComponentProps, ReactNode } from 'react';
-import { flushSync } from 'react-dom';
+import { act, type ComponentProps } from 'react';
 import { createRoot } from 'react-dom/client';
 import { IntlayerProvider } from 'react-intlayer';
 import { ConfirmModal } from './ConfirmModal';
@@ -16,24 +15,22 @@ vi.stubGlobal(
   }
 );
 
-vi.mock('@intlayer/design-system/modal', () => ({
-  Modal: ({ isOpen, children }: { isOpen: boolean; children: ReactNode }) =>
-    isOpen ? <dialog open>{children}</dialog> : null,
-}));
+vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
 
 const renderModal = (props: Partial<ComponentProps<typeof ConfirmModal>>) => {
   // A form is only submitted once attached to the document
   const container = document.body.appendChild(document.createElement('div'));
   const root = createRoot(container);
   onTestFinished(() => {
-    root.unmount();
+    act(() => root.unmount());
     container.remove();
   });
   const onClose = vi.fn();
   const onConfirm = vi.fn();
   const onParentSubmit = vi.fn();
 
-  flushSync(() =>
+  // The modal only renders once an effect found its container
+  act(() =>
     root.render(
       <IntlayerProvider locale="en">
         <div onSubmit={onParentSubmit}>
@@ -50,7 +47,8 @@ const renderModal = (props: Partial<ComponentProps<typeof ConfirmModal>>) => {
     )
   );
 
-  return { modal: within(container), onClose, onConfirm, onParentSubmit };
+  // The modal renders in the body
+  return { modal: within(document.body), onClose, onConfirm, onParentSubmit };
 };
 
 it('confirms without submitting the form of the page', () => {
@@ -78,11 +76,15 @@ it('unlocks the action once the expected text is typed', () => {
   const input = modal.getByRole('textbox');
   const form = input.closest('form') as HTMLFormElement;
 
-  flushSync(() => fireEvent.change(input, { target: { value: 'blog' } }));
+  act(() => {
+    fireEvent.change(input, { target: { value: 'blog' } });
+  });
   fireEvent.submit(form);
   expect(onConfirm).not.toHaveBeenCalled();
 
-  flushSync(() => fireEvent.change(input, { target: { value: 'blogPost' } }));
+  act(() => {
+    fireEvent.change(input, { target: { value: 'blogPost' } });
+  });
   fireEvent.submit(form);
   expect(onConfirm).toHaveBeenCalledOnce();
 });
@@ -104,4 +106,34 @@ it('blocks a second confirmation while the first one is pending', () => {
   expect(confirmButton).toHaveProperty('disabled', true);
   fireEvent.submit(confirmButton.closest('form') as HTMLFormElement);
   expect(onConfirm).not.toHaveBeenCalled();
+});
+
+it('shows the Enter shortcut unless the action is sensitive', () => {
+  const { modal } = renderModal({ isDestructive: true });
+  renderModal({
+    isDestructive: true,
+    isSensitive: true,
+    confirmLabel: 'Delete all',
+  });
+  const getShortcut = (name: string) =>
+    modal.getByRole('button', { name }).getAttribute('aria-keyshortcuts');
+
+  expect(getShortcut('Delete')).toBe('Enter');
+  expect(getShortcut('Delete all')).toBeNull();
+});
+
+it('shows the Enter shortcut once the expected text is typed', () => {
+  const { modal } = renderModal({
+    isSensitive: true,
+    typedConfirmations: [{ expected: 'blogPost', label: 'Type' }],
+  });
+  const confirmButton = modal.getByRole('button', { name: 'Delete' });
+  expect(confirmButton.getAttribute('aria-keyshortcuts')).toBeNull();
+
+  act(() => {
+    fireEvent.change(modal.getByRole('textbox'), {
+      target: { value: 'blogPost' },
+    });
+  });
+  expect(confirmButton.getAttribute('aria-keyshortcuts')).toBe('Enter');
 });

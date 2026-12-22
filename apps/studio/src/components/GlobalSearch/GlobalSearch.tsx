@@ -215,6 +215,7 @@ export const GlobalSearch: FC<GlobalSearchProps> = ({ pages }) => {
       </button>
 
       <Modal
+        aria-label={content.triggerLabel.value}
         isOpen={isOpen}
         onClose={closeSearch}
         size="lg"
@@ -226,8 +227,7 @@ export const GlobalSearch: FC<GlobalSearchProps> = ({ pages }) => {
         {isOpen && (
           <CommandRoot className="min-h-0 flex-1 gap-2 px-5 pt-6 pb-0">
             <Command.Input
-              // oxlint-disable-next-line jsx-a11y/no-autofocus -- palette opens to type
-              autoFocus
+              data-autofocus
               value={search}
               onValueChange={setSearch}
               placeholder={content.placeholder.value}
