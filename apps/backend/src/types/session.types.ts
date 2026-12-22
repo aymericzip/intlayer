@@ -2,7 +2,7 @@ import type { Locale } from '@intlayer/types/allLocales';
 import type { OmitId, RenameId } from '@utils/mongoDB/types';
 import type { Permission, Roles } from '@utils/permissions';
 import type { Session as BetterAuthSession } from 'better-auth';
-import type { Document, Model, ObjectIdToString, Types } from 'mongoose';
+import type { Model, ObjectIdToString, Types } from 'mongoose';
 import type { Organization, OrganizationAPI } from './organization.types';
 import type {
   Environment,
@@ -66,4 +66,3 @@ export type SessionAPI = ObjectIdToString<Session>;
 
 export type SessionSchema = RenameId<SessionData>;
 export type SessionModelType = Model<Session>;
-export type SessionDocument = Document<unknown, {}, Session> & Session;

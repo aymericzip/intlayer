@@ -31,7 +31,7 @@ export const configureDBFunctions = (options: DBFunctionsOptions): void => {
  * @throws DatabaseError `MISSING_BACKEND` without endpoint outside a page,
  * or the error the handler answered.
  */
-export const callRemoteFunction = async (
+const callRemoteFunction = async (
   name: string,
   callArguments: unknown,
   { locale, signal }: FunctionCallOptions

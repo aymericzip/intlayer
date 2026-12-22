@@ -24,7 +24,7 @@ import type {
 export type WriteKind = 'insert' | 'update' | 'variant';
 
 /** Dependencies of {@link createDatabaseClient}. */
-export type DatabaseClientContext = TableReaderContext & {
+type DatabaseClientContext = TableReaderContext & {
   adapter: DataAdapter;
   /** Validates (and transforms) written data with the local zod schema. */
   validateWrite?: (

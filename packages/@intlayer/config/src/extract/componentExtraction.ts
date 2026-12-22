@@ -44,7 +44,7 @@ export type TextPart =
   | { expression: string; start: number; end: number };
 
 /** Code written around a content read (`{{ ` and ` }}` in a Vue template). */
-export type Delimiters = { prefix: string; suffix: string };
+type Delimiters = { prefix: string; suffix: string };
 
 /** Functions whose string argument is a key, not a text. */
 const KEY_READER_FUNCTIONS = new Set<string>([

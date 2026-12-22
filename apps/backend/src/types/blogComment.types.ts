@@ -1,5 +1,5 @@
 import type { RenameId } from '@utils/mongoDB/types';
-import type { Document, Model, ObjectIdToString, Types } from 'mongoose';
+import type { ObjectIdToString, Types } from 'mongoose';
 
 /**
  * Moderation status. New comments start `pending`; `rejected` is shown as
@@ -33,6 +33,3 @@ export type BlogCommentAPI = ObjectIdToString<Omit<BlogComment, 'likerIds'>>;
 export type BlogCommentPublicAPI = Omit<BlogCommentAPI, 'authorEmail'>;
 
 export type BlogCommentSchema = RenameId<BlogComment>;
-export type BlogCommentModelType = Model<BlogComment>;
-export type BlogCommentDocument = Document<unknown, {}, BlogComment> &
-  BlogComment;

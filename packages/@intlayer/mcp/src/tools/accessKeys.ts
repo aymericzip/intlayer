@@ -16,7 +16,7 @@ import {
 } from './registerAPITool';
 
 /** Options of {@link loadAccessKeyTools}. */
-export type AccessKeyToolsOptions = APIToolsOptions & {
+type AccessKeyToolsOptions = APIToolsOptions & {
   /** Whether the server can write the credentials to a local project. */
   isLocal?: boolean;
 };

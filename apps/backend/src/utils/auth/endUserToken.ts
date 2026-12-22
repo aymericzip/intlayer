@@ -20,7 +20,7 @@ export type EndUserTokenIssuer = {
 };
 
 /** End user proven by a verified token. */
-export type VerifiedEndUser = {
+type VerifiedEndUser = {
   /** `sub` claim: the value stored in the `owner` field. */
   subject: string;
   /** Issuer that signed the token. */
@@ -28,7 +28,7 @@ export type VerifiedEndUser = {
 };
 
 /** Why a token was refused; every case answers 401. */
-export type EndUserTokenRejection =
+type EndUserTokenRejection =
   /** Not a compact JWT, or too long. */
   | 'malformed'
   /** `iss` matches no configured issuer. */
@@ -39,7 +39,7 @@ export type EndUserTokenRejection =
   | 'invalid';
 
 /** Result of {@link EndUserTokenVerifier.verify}. */
-export type EndUserTokenVerification =
+type EndUserTokenVerification =
   | { status: 'verified'; endUser: VerifiedEndUser }
   | { status: 'rejected'; reason: EndUserTokenRejection };
 
@@ -130,13 +130,13 @@ type KeySetEntry = {
 };
 
 /** Dependencies of {@link createEndUserTokenVerifier}, replaced in tests. */
-export type EndUserTokenVerifierOptions = {
+type EndUserTokenVerifierOptions = {
   fetchKeySet?: (jwksURL: string) => Promise<JSONWebKeySet>;
   now?: () => number;
 };
 
 /** Verifies end-user tokens against the issuers of a project. */
-export type EndUserTokenVerifier = {
+type EndUserTokenVerifier = {
   /**
    * @param token - Value of the `X-Intlayer-User-Token` header.
    * @param issuers - `database.auth.jwt` of the project.

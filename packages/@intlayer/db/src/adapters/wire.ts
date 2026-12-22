@@ -21,7 +21,7 @@ export type WireRecord = Omit<
 };
 
 /** JSON form of an {@link IncludedRelation}. */
-export type WireIncludedRelation =
+type WireIncludedRelation =
   | { kind: 'one'; record: WireRecord | null }
   | { kind: 'many'; records: WireRecord[] }
   | { kind: 'page'; records: WireRecord[]; cursor: string | null }

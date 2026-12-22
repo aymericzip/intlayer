@@ -98,7 +98,7 @@ const applyDatabaseEvent = (
 };
 
 /** Inputs of {@link subscribeDatabaseEvents}. */
-export type DatabaseEventsSubscription = {
+type DatabaseEventsSubscription = {
   /** URL of `GET /api/database/events`. */
   url: string;
   scope: StreamScope;

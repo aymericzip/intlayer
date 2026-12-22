@@ -44,7 +44,7 @@ export type FlagContentData = {
 };
 
 /** Feature flag of a project environment, as stored. */
-export type FlagData = {
+type FlagData = {
   key: string;
   type: FlagType;
   /** Allowed values of a string flag. */

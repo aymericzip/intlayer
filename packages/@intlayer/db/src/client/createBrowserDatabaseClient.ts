@@ -8,7 +8,7 @@ import {
 import type { DBClient, ReadonlyTableClient } from './types';
 
 /** Dependencies of {@link createBrowserDatabaseClient}. */
-export type BrowserDatabaseClientContext = TableReaderContext & {
+type BrowserDatabaseClientContext = TableReaderContext & {
   /**
    * Writes of a signed-in end user, from `createEndUserAuth()` (spec §9.7).
    * Without them, every write raises `SERVER_ONLY`.

@@ -1,5 +1,5 @@
 import type { Account as BetterAuthAccount } from 'better-auth';
-import type { Document, Model } from 'mongoose';
+import type { Model } from 'mongoose';
 
 export type Account = BetterAuthAccount & {
   issuer?: string;
@@ -17,4 +17,3 @@ export type Account = BetterAuthAccount & {
 
 export type AccountSchema = Account;
 export type AccountModelType = Model<Account>;
-export type AccountDocument = Document<unknown, {}, Account> & Account;
