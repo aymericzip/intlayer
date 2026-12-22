@@ -5,6 +5,7 @@ import type {
   LocalizedPathname,
   ResolvedDefaultLocale,
 } from '@intlayer/types/module_augmentation';
+import { joinBasePath, splitBasePath } from './basePath';
 import { getCanonicalPath } from './getCanonicalPath';
 import { getPathWithoutLocale } from './getPathWithoutLocale';
 import {
@@ -35,18 +36,32 @@ const computeLocalizedPath = (
   locale: LocalesValues,
   options: RoutingOptions
 ): string => {
-  const { defaultLocale, mode, locales, rewrite, domains } =
+  const { defaultLocale, mode, locales, rewrite, domains, basePath } =
     resolveRoutingConfig(options);
 
-  const pathWithoutLocale = getPathWithoutLocale(canonicalPath, locales);
   const rewriteRules = getRewriteRules(rewrite, 'url');
 
   // Parsed against a dummy origin to split the path from its query and hash.
   // An absolute input parses on its own, and only its path is kept.
-  const parsedPath = new URL(pathWithoutLocale, 'http://e.com');
+  const parsedPath = new URL(canonicalPath, 'http://e.com');
+
+  // A base path carried by the input is kept in front of the locale. None is
+  // added to an input without it: routers prepend it to their links themselves.
+  const { basePath: carriedBasePath, pathname } = splitBasePath(
+    parsedPath.pathname,
+    basePath
+  );
+
+  const pathWithoutLocale = new URL(
+    getPathWithoutLocale(
+      `${pathname}${parsedPath.search}${parsedPath.hash}`,
+      locales
+    ),
+    'http://e.com'
+  );
 
   const translatedPathname = resolveLocalizedPath(
-    getCanonicalPath(parsedPath.pathname, undefined, rewriteRules),
+    getCanonicalPath(pathWithoutLocale.pathname, undefined, rewriteRules),
     locale as Locale,
     rewriteRules
   ).path;
@@ -58,7 +73,7 @@ const computeLocalizedPath = (
     ) &&
     mode === 'no-prefix'
   ) {
-    return `${translatedPathname}${parsedPath.search}${parsedPath.hash}`;
+    return `${joinBasePath(carriedBasePath, translatedPathname)}${pathWithoutLocale.search}${pathWithoutLocale.hash}`;
   }
 
   if (
@@ -68,13 +83,13 @@ const computeLocalizedPath = (
     ) &&
     mode === 'search-params'
   ) {
-    const searchParams = new URLSearchParams(parsedPath.search);
+    const searchParams = new URLSearchParams(pathWithoutLocale.search);
 
     searchParams.set('locale', locale.toString());
 
     const queryParams = searchParams.toString();
 
-    return `${translatedPathname}${queryParams ? `?${queryParams}` : ''}${parsedPath.hash}`;
+    return `${joinBasePath(carriedBasePath, translatedPathname)}${queryParams ? `?${queryParams}` : ''}${pathWithoutLocale.hash}`;
   }
 
   const { prefix } = getPrefix(locale, {
@@ -90,7 +105,7 @@ const computeLocalizedPath = (
     localizedPath = localizedPath.slice(0, -1);
   }
 
-  return `${localizedPath}${parsedPath.search}${parsedPath.hash}`;
+  return `${joinBasePath(carriedBasePath, localizedPath)}${pathWithoutLocale.search}${pathWithoutLocale.hash}`;
 };
 
 /**
@@ -120,6 +135,10 @@ const computeLocalizedPath = (
  * // routing: { domains: { zh: 'intlayer.cn' } } — zh is alone on that hostname
  * getLocalizedPath('/about', 'zh');       // '/about'  (the domain identifies the locale)
  *
+ * // routing: { basePath: '/app' } — kept when present, never added
+ * getLocalizedPath('/app/about', 'fr');   // '/app/fr/about'
+ * getLocalizedPath('/about', 'fr');       // '/fr/about'  (the router adds '/app')
+ *
  * // Manual rules, bypassing the configuration
  * getLocalizedPath('/contact', 'fr', {
  *   rewrite: { '/contact': { fr: '/contactez-nous' } },
@@ -131,7 +150,7 @@ const computeLocalizedPath = (
  *   An absolute URL is accepted; only its path, query and hash are kept.
  * @param locale - The target locale. Defaults to the configured default locale.
  * @param options - Routing overrides (`locales`, `defaultLocale`, `mode`, `rewrite`,
- *   `domains`). Each one defaults to the project configuration. `domains` only
+ *   `domains`, `basePath`). Each one defaults to the project configuration. `domains` only
  *   suppresses the prefix of a locale served from its own domain — the origin
  *   itself is never emitted.
  * @returns The localized path for the target locale.

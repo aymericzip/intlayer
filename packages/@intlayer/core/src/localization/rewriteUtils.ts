@@ -4,6 +4,7 @@ import type {
   LocalesValues,
   ResolvedDefaultLocale,
 } from '@intlayer/types/module_augmentation';
+import { joinBasePath, splitBasePath } from './basePath';
 import { getCanonicalPath } from './getCanonicalPath';
 import { extractParams, fillPath, getRewriteRules } from './rewriteMatch';
 
@@ -147,8 +148,11 @@ export const getRewritePath = <
   const rules = getRewriteRules(rewrite, 'url');
   if (!rules) return undefined;
 
+  // The rules are relative to the base path
+  const { basePath, pathname: applicationPathname } = splitBasePath(pathname);
+
   // Identify canonical path (relative to root, no locale prefix expected in 'url' context)
-  const canonicalPath = getCanonicalPath(pathname, undefined, rules);
+  const canonicalPath = getCanonicalPath(applicationPathname, undefined, rules);
 
   // Get the localized path for the current locale
   const { path: localizedPath, isRewritten } = resolveLocalizedPath(
@@ -157,8 +161,8 @@ export const getRewritePath = <
     rules
   );
 
-  if (isRewritten && localizedPath !== pathname) {
-    return localizedPath;
+  if (isRewritten && localizedPath !== applicationPathname) {
+    return joinBasePath(basePath, localizedPath);
   }
 
   return undefined;

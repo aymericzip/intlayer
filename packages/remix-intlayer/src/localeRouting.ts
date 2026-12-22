@@ -7,6 +7,7 @@ import {
   getRewriteRules,
   isProxyStorageLocaleEnabled,
   localeDetector,
+  normalizeBasePath,
   resolveLocalizedPath,
   resolveProxyMode,
 } from '@intlayer/core/localization';
@@ -126,7 +127,7 @@ export const createLocaleRouting = (
     options;
   const { locales, defaultLocale } = configuration.internationalization;
   const {
-    basePath = '',
+    basePath,
     mode = ROUTING_MODE,
     rewrite,
     domains,
@@ -143,9 +144,7 @@ export const createLocaleRouting = (
   const noPrefix = mode === 'no-prefix' || isSearchParamsMode;
   const prefixDefault = mode === 'prefix-all';
   const rewriteRules = getRewriteRules(rewrite, 'url');
-  const normalizedBasePath = trimTrailingSlash(
-    basePath && !basePath.startsWith('/') ? `/${basePath}` : basePath
-  );
+  const normalizedBasePath = normalizeBasePath(basePath);
 
   const isSupportedLocale = (value: string | undefined): value is Locale =>
     value !== undefined && locales.includes(value as Locale);
@@ -425,7 +424,7 @@ export const createLocaleRouting = (
     if (localeDomain && getDomainHostname(localeDomain) !== url.hostname) {
       return {
         kind: 'redirect',
-        location: `${getDomainOrigin(localeDomain)}${encodeURI(stripLocalePrefix(pathname, pathLocale))}${url.search}`,
+        location: `${getDomainOrigin(localeDomain)}${encodeURI(`${normalizedBasePath}${stripLocalePrefix(pathname, pathLocale)}`)}${url.search}`,
         status: 301,
       };
     }

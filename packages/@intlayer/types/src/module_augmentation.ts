@@ -309,6 +309,74 @@ export type IsDomainExclusive<
   Domains extends DomainRuleMap = ResolvedDomains,
 > = L extends keyof Domains ? Domains[L]['exclusive'] : false;
 
+// ── Base path (routing.basePath) ──────────────────────────────────────────────
+
+/**
+ * The normalized `routing.basePath` resolved from the generated registry. Falls
+ * back to an empty string when the project declares none, or when the types have
+ * not been generated yet.
+ */
+export type ResolvedBasePath = __RoutingRegistry extends {
+  basePath: infer BasePath extends string;
+}
+  ? BasePath
+  : '';
+
+/**
+ * The base path a pathname carries, or `''` when it carries none — the
+ * type-level counterpart of `splitBasePath(pathname).basePath`.
+ *
+ * @example
+ * type A = CarriedBasePath<'/app/fr', '/app'>;      // '/app'
+ * type B = CarriedBasePath<'/application', '/app'>; // ''
+ */
+type CarriedBasePath<
+  Pathname extends string,
+  BasePath extends string,
+> = BasePath extends ''
+  ? ''
+  : Pathname extends BasePath | `${BasePath}/${string}`
+    ? BasePath
+    : '';
+
+/**
+ * Removes the base path of a pathname — the type-level counterpart of
+ * `stripBasePath`.
+ *
+ * @example
+ * type A = WithoutBasePath<'/app/fr', '/app'>; // '/fr'
+ * type B = WithoutBasePath<'/app', '/app'>;    // '/'
+ * type C = WithoutBasePath<'/fr', '/app'>;     // '/fr'
+ */
+export type WithoutBasePath<
+  Pathname extends string,
+  BasePath extends string = ResolvedBasePath,
+> = BasePath extends ''
+  ? Pathname
+  : Pathname extends BasePath
+    ? '/'
+    : Pathname extends `${BasePath}/${infer Rest}`
+      ? `/${Rest}`
+      : Pathname;
+
+/**
+ * Puts a base path in front of a path — the type-level counterpart of
+ * `joinBasePath`.
+ *
+ * @example
+ * type A = JoinBasePath<'/app', '/fr'>; // '/app/fr'
+ * type B = JoinBasePath<'/app', '/'>;   // '/app'
+ * type C = JoinBasePath<'', '/'>;       // '/'
+ */
+type JoinBasePath<
+  BasePath extends string,
+  Path extends string,
+> = BasePath extends ''
+  ? Path
+  : Path extends '/'
+    ? BasePath
+    : `${BasePath}${Path}`;
+
 // ── Template-literal URL types ────────────────────────────────────────────────
 
 /** Computes the locale path segment (e.g. `'fr/'`) for a given locale and routing mode. */
@@ -390,8 +458,9 @@ type UrlOrigin<Url extends string> =
       : '';
 
 /**
- * The path half of a localized URL, shared by {@link LocalizedPathname} and
- * {@link LocalizedUrl}: the origin and the existing locale segment are stripped,
+ * The path half of a localized URL, relative to the base path, shared by
+ * {@link LocalizedPathname} and {@link LocalizedUrl}: the origin, the base path
+ * and the existing locale segment are stripped,
  * the project's `routing.rewrite` rules are applied, then the locale prefix of
  * the routing mode is prepended — unless the locale is served from its own
  * exclusive domain, where the hostname already identifies it.
@@ -403,9 +472,10 @@ type LocalizedPathBody<
   Default extends LocalesValues,
   Locales extends string,
   Domains extends DomainRuleMap,
+  BasePath extends string,
 > =
   LocalizedPath<
-    PathWithoutLocale<UrlPathname<Path>, Locales>,
+    PathWithoutLocale<WithoutBasePath<UrlPathname<Path>, BasePath>, Locales>,
     L
   > extends infer Rewritten extends string
     ? Mode extends 'no-prefix'
@@ -447,6 +517,9 @@ type LocalizedPathBody<
  *
  * // with domains: { zh: 'intlayer.cn' } (exclusive → no locale prefix)
  * type H = LocalizedUrl<'/about', 'zh'>;      // 'https://intlayer.cn/about' | '/about'
+ *
+ * // with basePath: '/app' (kept when the path carries it)
+ * type I = LocalizedUrl<'/app/about', 'fr'>;  // '/app/fr/about'
  */
 export type LocalizedUrl<
   Path extends string,
@@ -455,6 +528,7 @@ export type LocalizedUrl<
   Default extends LocalesValues = ResolvedDefaultLocale,
   Locales extends string = DeclaredLocales & string,
   Domains extends DomainRuleMap = ResolvedDomains,
+  BasePath extends string = ResolvedBasePath,
 > = [string] extends [Mode]
   ? string // mode is wide → can't narrow
   : Mode extends 'search-params'
@@ -465,13 +539,23 @@ export type LocalizedUrl<
           Mode,
           Default,
           Locales,
-          Domains
+          Domains,
+          BasePath
         > extends infer LocalPath extends string
-      ? [LocaleDomainOrigin<L & string, Domains>] extends [never]
-        ? `${UrlOrigin<Path>}${LocalPath}`
-        :
-            | `${LocaleDomainOrigin<L & string, Domains>}${LocalPath}`
-            | `${UrlOrigin<Path>}${LocalPath}`
+      ? CarriedBasePath<
+          UrlPathname<Path>,
+          BasePath
+        > extends infer Carried extends string
+        ? [LocaleDomainOrigin<L & string, Domains>] extends [never]
+          ? `${UrlOrigin<Path>}${JoinBasePath<Carried, LocalPath>}`
+          :
+              | `${LocaleDomainOrigin<L & string, Domains>}${JoinBasePath<
+                  // A relative path moved to another origin gains the base path
+                  UrlOrigin<Path> extends '' ? BasePath : Carried,
+                  LocalPath
+                >}`
+              | `${UrlOrigin<Path>}${JoinBasePath<Carried, LocalPath>}`
+        : never
       : never;
 
 /**
@@ -499,11 +583,15 @@ export type LocalizedPathname<
   Default extends LocalesValues = ResolvedDefaultLocale,
   Locales extends string = DeclaredLocales & string,
   Domains extends DomainRuleMap = ResolvedDomains,
+  BasePath extends string = ResolvedBasePath,
 > = [string] extends [Mode]
   ? string // mode is wide → can't narrow
   : Mode extends 'search-params'
     ? string // search params too dynamic to type precisely
-    : LocalizedPathBody<Path, L, Mode, Default, Locales, Domains>;
+    : JoinBasePath<
+        CarriedBasePath<UrlPathname<Path>, BasePath>,
+        LocalizedPathBody<Path, L, Mode, Default, Locales, Domains, BasePath>
+      >;
 
 /**
  * Extracts the language subtag from a locale string.
@@ -516,7 +604,8 @@ export type GetLocaleLang<L extends string> =
   L extends `${infer Lang}-${string}` ? Lang : L;
 
 /**
- * Removes the locale path segment from a URL (relative or absolute).
+ * Removes the locale path segment from a URL (relative or absolute). A base
+ * path in front of the locale is kept.
  *
  * @example
  * // relative
@@ -527,8 +616,26 @@ export type GetLocaleLang<L extends string> =
  * type D = PathWithoutLocale<'https://example.com/fr/about', 'fr' | 'en'>;     // 'https://example.com/about'
  * type E = PathWithoutLocale<'https://sub.example.com/fr/about', 'fr' | 'en'>; // 'https://sub.example.com/about'
  * type F = PathWithoutLocale<'https://example.com/fr', 'fr' | 'en'>;           // 'https://example.com/'
+ * // with basePath: '/app'
+ * type G = PathWithoutLocale<'/app/fr/about', 'fr' | 'en'>; // '/app/about'
  */
-export type PathWithoutLocale<Path extends string, Locales extends string> =
+export type PathWithoutLocale<
+  Path extends string,
+  Locales extends string,
+  BasePath extends string = ResolvedBasePath,
+> =
+  CarriedBasePath<UrlPathname<Path>, BasePath> extends ''
+    ? WithoutLocaleSegment<Path, Locales>
+    : `${UrlOrigin<Path>}${JoinBasePath<
+        BasePath,
+        WithoutLocaleSegment<
+          WithoutBasePath<UrlPathname<Path>, BasePath>,
+          Locales
+        >
+      >}`;
+
+/** {@link PathWithoutLocale} of a URL that carries no base path. */
+type WithoutLocaleSegment<Path extends string, Locales extends string> =
   // Absolute URL: protocol://domain/locale/rest
   Path extends `${infer Protocol}://${infer Domain}/${infer Seg}/${infer Rest}`
     ? Seg extends Locales

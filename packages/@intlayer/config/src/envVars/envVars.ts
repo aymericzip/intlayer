@@ -136,6 +136,11 @@ export const getConfigEnvVars = (
     envVars[wrapKey('INTLAYER_ROUTING_DOMAINS')] = wrapValue('false');
   }
 
+  // `'/'` is the root: it adds nothing to the URLs either
+  if (!routing.basePath || routing.basePath === '/') {
+    envVars[wrapKey('INTLAYER_ROUTING_BASE_PATH')] = wrapValue('false');
+  }
+
   if (!routing.storage.cookies || routing.storage.cookies.length === 0) {
     envVars[wrapKey('INTLAYER_ROUTING_STORAGE_COOKIES')] = wrapValue('false');
   }

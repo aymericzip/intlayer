@@ -1,14 +1,18 @@
-import { getPathWithoutLocale } from '@intlayer/core/localization';
+import {
+  getPathWithoutLocale,
+  stripBasePath,
+} from '@intlayer/core/localization';
 import { type Readable, readable } from 'svelte/store';
 
 /**
  * Svelte composable that returns a readable store containing the current
- * pathname with the locale segment removed.
+ * pathname with the
+ * `routing.basePath` and the locale segment removed.
  *
  * Reacts to browser back/forward navigation via the `popstate` event.
  * Falls back to an empty string during server-side rendering.
  *
- * @returns A readable store containing the current pathname without the locale prefix.
+ * @returns A readable store containing the current pathname without the base path nor the locale prefix.
  *
  * @example
  * ```svelte
@@ -25,14 +29,14 @@ import { type Readable, readable } from 'svelte/store';
 export const usePathname = (): Readable<string> => {
   const initialPathname =
     typeof window !== 'undefined'
-      ? getPathWithoutLocale(window.location.pathname)
+      ? getPathWithoutLocale(stripBasePath(window.location.pathname))
       : '';
 
   return readable<string>(initialPathname, (set) => {
     if (typeof window === 'undefined') return;
 
     const handleLocationChange = (): void => {
-      set(getPathWithoutLocale(window.location.pathname));
+      set(getPathWithoutLocale(stripBasePath(window.location.pathname)));
     };
 
     window.addEventListener('popstate', handleLocationChange);

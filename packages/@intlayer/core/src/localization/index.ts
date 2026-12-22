@@ -1,3 +1,10 @@
+export type { SplitPathname } from './basePath';
+export {
+  joinBasePath,
+  normalizeBasePath,
+  splitBasePath,
+  stripBasePath,
+} from './basePath';
 export { comparePaths, normalizePath } from './comparePaths';
 export type { LocaleDomainMap } from './domainUtils';
 export {

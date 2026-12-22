@@ -1,15 +1,18 @@
-import { getPathWithoutLocale } from '@intlayer/core/localization';
+import {
+  getPathWithoutLocale,
+  stripBasePath,
+} from '@intlayer/core/localization';
 import { type Accessor, createSignal } from 'solid-js';
 import { onMounted } from '../solidCompat';
 
 /**
- * Solid hook that returns an accessor containing the current pathname with
- * the locale segment removed.
+ * Solid hook that returns an accessor containing the current pathname with the
+ * `routing.basePath` and the locale segment removed.
  *
  * Reacts to browser back/forward navigation via the `popstate` event.
  * Falls back to an empty string during server-side rendering.
  *
- * @returns An accessor containing the current pathname without the locale prefix.
+ * @returns An accessor containing the current pathname without the base path nor the locale prefix.
  *
  * @example
  * ```tsx
@@ -42,5 +45,5 @@ export const usePathname = (): Accessor<string> => {
     return () => window.removeEventListener('popstate', handleLocationChange);
   });
 
-  return () => getPathWithoutLocale(rawPathname());
+  return () => getPathWithoutLocale(stripBasePath(rawPathname()));
 };
