@@ -9,6 +9,9 @@ import type { DictionaryAPI } from '@/types/dictionary.types';
 /** Hard cap on keys accepted per request, so one call cannot scan the project. */
 const MAX_KEYS_PER_REQUEST = 100;
 
+/** Only the production content is public: a draft environment is not. */
+const PUBLIC_ENVIRONMENT_ID = null;
+
 export type GetPublicDictionariesQuery = {
   /** Comma-separated dictionary keys to fetch. */
   keys?: string;
@@ -58,8 +61,9 @@ export const getPublicDictionaryKeys = async (
   }
 
   try {
-    const dictionaries = await dictionaryService.findDictionaries({
+    const dictionaries = await dictionaryService.findDictionarySummaries({
       projectIds: projectId,
+      environmentId: PUBLIC_ENVIRONMENT_ID,
     });
 
     return reply.status(200).send(
@@ -110,7 +114,8 @@ export const getPublicDictionaries = async (
   try {
     const dictionaries = await dictionaryService.getDictionariesByKeys(
       keys,
-      projectId
+      projectId,
+      PUBLIC_ENVIRONMENT_ID
     );
 
     return reply.status(200).send(

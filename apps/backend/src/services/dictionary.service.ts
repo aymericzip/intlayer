@@ -2,6 +2,7 @@ import { logger } from '@logger';
 import { DictionaryModel } from '@schemas/dictionary.schema';
 import { getDemoDictionaries } from '@utils/demoDictionaries';
 import { ensureMongoDocumentToObject } from '@utils/ensureMongoDocumentToObject';
+import type { DictionaryEnvironmentFilter } from '@utils/environmentAccess';
 import { GenericError } from '@utils/errors';
 import type { DictionaryFilters } from '@utils/filtersAndPagination/getDictionaryFiltersAndPagination';
 import { removeObjectKeys } from '@utils/removeObjectKeys';
@@ -17,6 +18,32 @@ import type {
   DictionarySourceSync,
 } from '@/types/dictionary.types';
 import type { Project } from '@/types/project.types';
+
+/**
+ * Casts the ids of a filter to ObjectIds: Mongoose does it for `find`, not for
+ * the `$match` of an aggregation.
+ */
+const castFilters = (filters: DictionaryFilters): DictionaryFilters =>
+  DictionaryModel.find().cast(DictionaryModel, filters) as DictionaryFilters;
+
+/** Fields of a dictionary listed without its content. */
+export type DictionarySummary = Pick<
+  DictionaryDocument,
+  '_id' | 'key' | 'projectIds' | 'updatedAt'
+>;
+
+/**
+ * Lists every dictionary matching the filters, without its content.
+ *
+ * @param filters - MongoDB filter query.
+ */
+export const findDictionarySummaries = (
+  filters: DictionaryFilters
+): Promise<DictionarySummary[]> =>
+  DictionaryModel.find(filters)
+    .select({ key: 1, projectIds: 1, updatedAt: 1 })
+    .lean<DictionarySummary[]>()
+    .exec();
 
 /**
  * Finds dictionaries based on filters and pagination options.
@@ -37,7 +64,7 @@ export const findDictionaries = async (
   try {
     const dictionaries = await DictionaryModel.aggregate<DictionaryDocument>([
       // Stage 1: Match the filters
-      { $match: filters },
+      { $match: castFilters(filters) },
 
       // Stage 2: Sort if provided (default handled in filter builder)
       ...(sortOptions && Object.keys(sortOptions).length > 0
@@ -114,9 +141,14 @@ export const getDictionaryById = async (
  */
 export const getDictionaryByKey = async (
   dictionaryKey: string,
-  projectId: string | Types.ObjectId
+  projectId: string | Types.ObjectId,
+  environmentId: DictionaryEnvironmentFilter['environmentId'] | Types.ObjectId
 ): Promise<DictionaryDocument> => {
-  const dictionaries = await getDictionariesByKeys([dictionaryKey], projectId);
+  const dictionaries = await getDictionariesByKeys(
+    [dictionaryKey],
+    projectId,
+    environmentId
+  );
 
   return dictionaries[0];
 };
@@ -124,16 +156,16 @@ export const getDictionaryByKey = async (
 export const getDictionariesByKeys = async (
   dictionaryKeys: string[],
   projectId: string | Types.ObjectId,
-  environmentId?: Types.ObjectId | null
+  environmentId: DictionaryEnvironmentFilter['environmentId'] | Types.ObjectId
 ): Promise<DictionaryDocument[]> => {
   const dictionaries = await DictionaryModel.aggregate<DictionaryDocument>([
     // Stage 1: Match the document by key
     {
-      $match: {
+      $match: castFilters({
         key: { $in: dictionaryKeys },
         projectIds: projectId,
-        ...(environmentId !== undefined && { environmentId }),
-      },
+        environmentId,
+      }),
     },
 
     // Stage 2: Add the 'versions' field
@@ -314,13 +346,16 @@ export const deleteDictionaryById = async (
  * dictionary of the project (already deleted, other project) are skipped.
  * @param dictionaryIds - The IDs of the dictionaries to delete.
  * @param projectId - The project the dictionaries must belong to.
+ * @param environmentFilter - Environments the dictionaries must belong to.
  * @returns The deleted dictionaries.
  */
 export const deleteDictionariesByIds = async (
   dictionaryIds: string[],
-  projectId: string | Types.ObjectId
+  projectId: string | Types.ObjectId,
+  environmentFilter: DictionaryFilters = {}
 ): Promise<DictionaryDocument[]> => {
   const dictionaries = await DictionaryModel.find({
+    ...environmentFilter,
     _id: { $in: dictionaryIds },
     projectIds: projectId,
   });

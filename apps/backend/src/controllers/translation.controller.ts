@@ -11,9 +11,11 @@ import {
 } from '@services/translationQueue.service';
 import { prepareAICreditMeter } from '@utils/AI/aiCreditMetering';
 import { getProjectAIOptions } from '@utils/AI/getProjectAIOptions';
+import { requireDictionaryEnvironmentFilter } from '@utils/environmentAccess';
 import { type AppError, ErrorHandler } from '@utils/errors';
 import { getRedisClient } from '@utils/redis/connectRedis';
 import { formatResponse, type ResponseData } from '@utils/responseData';
+import { assertPermission } from '@utils/sessionGuards';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { Types } from 'mongoose';
 
@@ -42,6 +44,8 @@ export const translateDictionaries = async (
   }
 
   try {
+    assertPermission(request.session, 'dictionary:write');
+
     // Fail fast instead of queueing a job that would stop on its first chunk
     await prepareAICreditMeter({
       organization,
@@ -63,7 +67,12 @@ export const translateDictionaries = async (
     }
 
     const dictionaries = await dictionaryService.findDictionaries(
-      { _id: { $in: validIds.map((id) => new Types.ObjectId(id)) } },
+      {
+        _id: { $in: validIds.map((id) => new Types.ObjectId(id)) },
+        // The ids come from the client: never another project's dictionaries
+        projectIds: project.id,
+        ...requireDictionaryEnvironmentFilter(request.session),
+      },
       0,
       validIds.length,
       undefined,

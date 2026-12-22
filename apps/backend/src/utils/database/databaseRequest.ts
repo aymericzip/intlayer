@@ -9,6 +9,7 @@ import type {
   ProjectLocales,
   TableContext,
 } from '@services/database/tableContext';
+import { isEnvironmentAllowed } from '@utils/environmentAccess';
 import {
   type AppError,
   ErrorHandler,
@@ -56,13 +57,6 @@ export type DatabaseRequestContext = {
 /** Default locale of a project that has not pushed its configuration yet. */
 const FALLBACK_LOCALE = 'en' as Locale;
 
-/** Roles that ignore `allowedEnvironmentIds`, as for dictionaries. */
-const ENVIRONMENT_UNRESTRICTED_ROLES = new Set([
-  'admin',
-  'org_admin',
-  'project_admin',
-]);
-
 /** Locales of the project, from the environment or the project configuration. */
 const getProjectLocales = (session: Session): ProjectLocales => {
   const internationalization =
@@ -108,17 +102,8 @@ export const getDatabaseRequestContext = (
     ? null
     : new Types.ObjectId(String(activeEnvironmentId));
   const roles = session.roles ?? [];
-  const allowedEnvironmentIds = session.allowedEnvironmentIds ?? null;
 
-  if (
-    allowedEnvironmentIds !== null &&
-    !roles.some((role) => ENVIRONMENT_UNRESTRICTED_ROLES.has(role)) &&
-    !allowedEnvironmentIds.some((allowedId) =>
-      environmentId === null
-        ? allowedId === null
-        : String(allowedId) === environmentId.toHexString()
-    )
-  ) {
+  if (!isEnvironmentAllowed(session, environmentId)) {
     throw new GenericError('ENVIRONMENT_NOT_ALLOWED');
   }
 

@@ -368,7 +368,7 @@ export const ROLE_POLICY = {
       project,
       targetDictionaries,
     }: SessionContext & {
-      targetDictionaries: (Dictionary | DictionaryAPI)[];
+      targetDictionaries: Pick<Dictionary | DictionaryAPI, 'projectIds'>[];
     }) =>
       project?.membersIds?.map(String).includes(String(user?.id)) &&
       targetDictionaries.every((dictionary) =>
