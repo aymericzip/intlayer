@@ -1,6 +1,6 @@
 ---
 createdAt: 2025-09-09
-updatedAt: 2026-12-20
+updatedAt: 2026-12-22
 priority: 10
 title: "TanStack Start i18n - Повний посібник з перекладу вашого застосунку"
 description: "Налаштування Intlayer у TanStack Start: параметр локалі в маршрутах, сумісний із SSR перекладений контент, локалізовані head-метадані, hreflang і sitemap."
@@ -21,6 +21,9 @@ applicationTemplate: https://github.com/aymericzip/intlayer-tanstack-start-templ
 applicationShowcase: https://intlayer-tanstack-start-template.vercel.app
 youtubeVideo: https://www.youtube.com/watch?v=_XTdKVWaeqg
 history:
+  - version: 10.0.0
+    date: 2026-12-22
+    changes: "Справжній статус 404 для невідомих префіксів і шляхів"
   - version: 10.0.0
     date: 2026-12-19
     changes: "Правила контенту замість `contentDir` і `compiler.output`"
@@ -340,7 +343,7 @@ import {
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
-import { defaultLocale, getHTMLTextDir } from "intlayer";
+import { defaultLocale, getHTMLTextDir, validatePrefix } from "intlayer";
 import { type ReactNode } from "react";
 import { IntlayerProvider } from "react-intlayer";
 
@@ -367,7 +370,8 @@ export const Route = createRootRouteWithContext<{}>()({
 
 function RootDocument({ children }: { children: ReactNode }) {
   const params = localeRoute.useParams();
-  const locale = params?.locale ?? defaultLocale;
+  const { localePrefix } = validatePrefix(params?.locale);
+  const locale = localePrefix ?? defaultLocale;
 
   return (
     <html dir={getHTMLTextDir(locale)} lang={locale}>
@@ -389,22 +393,15 @@ function RootDocument({ children }: { children: ReactNode }) {
 Створіть layout, який обробляє префікс локалі та виконує валідацію.
 
 ```tsx fileName="src/routes/{-$locale}/route.tsx"
-import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
+import { createFileRoute, notFound, Outlet } from "@tanstack/react-router";
 import { validatePrefix } from "intlayer";
 
 export const Route = createFileRoute("/{-$locale}")({
   beforeLoad: ({ params }) => {
-    const localeParam = params.locale;
+    const { localePrefix } = validatePrefix(params.locale);
 
-    // Валідація префіксу локалі
-    const { isValid, localePrefix } = validatePrefix(localeParam);
-
-    if (!isValid) {
-      throw redirect({
-        to: "/{-$locale}/404",
-        params: { locale: localePrefix },
-      });
-    }
+    // Не оголошена локаль (`/xx`, `/concept`): відповісти 404 на місці, без перенаправлення
+    if (localePrefix !== params.locale) throw notFound();
   },
   component: Outlet,
 });
@@ -738,7 +735,8 @@ const localeRoute = getRouteApi("/{-$locale}");
 
 function RootDocument({ children }: { children: ReactNode }) {
   const params = localeRoute.useParams();
-  const locale = params?.locale ?? defaultLocale;
+  const { localePrefix } = validatePrefix(params?.locale);
+  const locale = localePrefix ?? defaultLocale;
 
   return (
     <html dir={getHTMLTextDir(locale)} lang={locale}>
@@ -971,7 +969,7 @@ export const getLocaleServer = createServerFn().handler(async () => {
 У TanStack Router обробка сторінок 404 для локалізованих маршрутів вимагає багаторівневого підходу:
 
 1. **Виділений маршрут 404**: спеціальний маршрут для відображення інтерфейсу сторінки 404
-2. **Валідація на рівні маршруту**: перевіряє префікси локалі та перенаправляє некоректні на 404
+2. **Валідація на рівні маршруту**: Перевіряє префікси локалі та відповідає 404 на невідомі
 3. **Catch-all route**: Перехоплює будь-які невідповідні шляхи в межах сегмента локалі
 
 ```tsx fileName="src/routes/{-$locale}/404.tsx"
@@ -983,7 +981,7 @@ export const Route = createFileRoute("/{-$locale}/404")({
   component: NotFoundComponent,
 });
 
-// Експортується окремо, щоб його можна було повторно використовувати в notFoundComponent та catch-all маршрутах
+// Експортується окремо, щоб `route.tsx` міг використовувати його як `notFoundComponent`
 export function NotFoundComponent() {
   return (
     <div>
@@ -994,7 +992,7 @@ export function NotFoundComponent() {
 ```
 
 ```tsx fileName="src/routes/{-$locale}/route.tsx"
-import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
+import { createFileRoute, notFound, Outlet } from "@tanstack/react-router";
 import { validatePrefix } from "intlayer";
 import { NotFoundComponent } from "./404";
 
@@ -1002,18 +1000,10 @@ export const Route = createFileRoute("/{-$locale}")({
   // beforeLoad виконується перед відображенням маршруту (як на сервері, так і на клієнті)
   // Це ідеальне місце для валідації префіксу локалі
   beforeLoad: ({ params }) => {
-    const localeParam = params.locale;
+    const { localePrefix } = validatePrefix(params.locale);
 
-    // validatePrefix перевіряє, чи дійсна локаль згідно з вашою конфігурацією intlayer
-    const { isValid, localePrefix } = validatePrefix(localeParam);
-
-    if (!isValid) {
-      // Неприпустимий префікс локалі - перенаправити на сторінку 404 з дійсним префіксом локалі
-      throw redirect({
-        to: "/{-$locale}/404",
-        params: { locale: localePrefix },
-      });
-    }
+    // Не оголошена локаль (`/xx`, `/concept`): відповісти 404 на місці, без перенаправлення
+    if (localePrefix !== params.locale) throw notFound();
   },
   component: Outlet,
   // notFoundComponent викликається, коли дочірній маршрут не існує
@@ -1023,16 +1013,17 @@ export const Route = createFileRoute("/{-$locale}")({
 ```
 
 ```tsx fileName="src/routes/{-$locale}/$.tsx"
-import { createFileRoute } from "@tanstack/react-router";
-
-import { NotFoundComponent } from "./404";
+import { createFileRoute, notFound } from "@tanstack/react-router";
 
 // Маркер $ (splat/catch-all) маршрут відповідає будь-якому шляху, який не відповідає іншим маршрутам
 // наприклад, /en/some/deeply/nested/invalid/path
 // Це гарантує, що ВСІ невідповідні шляхи всередині локалі показуватимуть сторінку 404
 // Без цього, невідповідні глибокі шляхи можуть показувати порожню сторінку або викликати помилку
 export const Route = createFileRoute("/{-$locale}/$")({
-  component: NotFoundComponent,
+  // `notFound()` рендерить `notFoundComponent` layout-а та надсилає статус 404
+  loader: () => {
+    throw notFound();
+  },
 });
 ```
 
