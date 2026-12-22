@@ -1,18 +1,13 @@
+import type { Locale } from '@intlayer/types/allLocales';
 import {
-  Body,
-  Button,
-  Container,
-  Head,
-  Heading,
-  Html,
-  Img,
-  Link,
-  Preview,
-  pixelBasedPreset,
-  Section,
-  Tailwind,
-  Text,
-} from 'react-email';
+  resolveLocaleCopy,
+  resolveTransactionalCopy,
+  type TransactionalCopies,
+} from './components/emailCopy';
+import {
+  SubscriptionEmail,
+  type SubscriptionEmailCopy,
+} from './components/SubscriptionEmail';
 
 export type SubscriptionPaymentErrorProps = {
   username: string; // The name of the user receiving the email
@@ -24,1280 +19,229 @@ export type SubscriptionPaymentErrorProps = {
   billingLink?: string; // A link for the user to see their billing
 };
 
-// Payment Error Email - English (EN)
-export const SubscriptionPaymentErrorEN = ({
-  username,
-  planName,
-  organizationName,
-  errorDate,
-  retryPaymentLink,
-  billingLink,
-}: SubscriptionPaymentErrorProps) => {
-  const previewText = `There was an issue with your ${planName} subscription payment`;
-
-  return (
-    <Html>
-      <Head />
-      <Preview>{previewText}</Preview>
-      <Tailwind config={{ presets: [pixelBasedPreset] }}>
-        <Body className="m-auto px-2 font-sans">
-          <Container className="mx-auto my-10 max-w-116.25 rounded-xl border border-solid border-[#eaeaea] bg-white p-5">
-            <Section className="mt-8">
-              <Img
-                src="https://intlayer.org/apple-touch-icon.png"
-                width="40"
-                height="37"
-                alt="Intlayer"
-                className="mx-auto my-0"
-              />
-            </Section>
-            <Heading className="mx-0 my-7.5 p-0 text-center text-2xl font-normal text-black">
-              Payment Issue Detected
-            </Heading>
-            <Text className="text-sm leading-6 text-black">
-              Hello {username},
-            </Text>
-            <Text className="text-sm leading-6 text-black">
-              We encountered an issue processing your payment for the{' '}
-              <strong>{planName}</strong> plan on <strong>{errorDate}</strong>.
-              Please update your payment information to ensure continued access
-              to your subscription.
-            </Text>
-            <Text className="text-sm leading-6 text-black">
-              Organization: <strong>{organizationName}</strong>
-            </Text>
-            <Section className="my-8 text-center">
-              <Button
-                className="rounded-md bg-[#000000] px-5 py-3 text-center text-xs font-semibold text-white no-underline"
-                href={retryPaymentLink}
-              >
-                Retry Payment
-              </Button>
-            </Section>
-            {billingLink && (
-              <Section className="mt-8 text-center">
-                <Text className="text-xs leading-6 text-[#666666]">
-                  <Link href={billingLink} className="text-black underline">
-                    See your billing
-                  </Link>
-                </Text>
-              </Section>
-            )}
-          </Container>
-        </Body>
-      </Tailwind>
-    </Html>
-  );
+const englishCopy: TransactionalCopies<SubscriptionEmailCopy>['en'] = {
+  subject: 'There was an issue with your Intlayer subscription payment',
+  preview: 'There was an issue with your {planName} subscription payment',
+  heading: 'Payment Issue Detected',
+  body: 'We encountered an issue processing your payment for the **{planName}** plan on **{errorDate}**. Please update your payment information to ensure continued access to your subscription.',
+  organization: 'Organization: **{organizationName}**',
+  button: 'Retry Payment',
+  billing: 'See your billing',
 };
 
-// Payment Error Email - French (FR)
-export const SubscriptionPaymentErrorFR = ({
-  username,
-  planName,
-  organizationName,
-  errorDate,
-  retryPaymentLink,
-  billingLink,
-}: SubscriptionPaymentErrorProps) => {
-  const previewText = `Un problème est survenu avec votre paiement pour l'abonnement ${planName}`;
-
-  return (
-    <Html>
-      <Head />
-      <Preview>{previewText}</Preview>
-      <Tailwind config={{ presets: [pixelBasedPreset] }}>
-        <Body className="m-auto px-2 font-sans">
-          <Container className="mx-auto my-10 max-w-116.25 rounded-xl border border-solid border-[#eaeaea] bg-white p-5">
-            <Section className="mt-8">
-              <Img
-                src="https://intlayer.org/apple-touch-icon.png"
-                width="40"
-                height="37"
-                alt="Intlayer"
-                className="mx-auto my-0"
-              />
-            </Section>
-            <Heading className="mx-0 my-7.5 p-0 text-center text-2xl font-normal text-black">
-              Problème de Paiement
-            </Heading>
-            <Text className="text-sm leading-6 text-black">
-              Bonjour {username},
-            </Text>
-            <Text className="text-sm leading-6 text-black">
-              Nous avons rencontré un problème lors du traitement de votre
-              paiement pour le plan <strong>{planName}</strong> le{' '}
-              <strong>{errorDate}</strong>. Veuillez mettre à jour vos
-              informations de paiement pour garantir un accès continu à votre
-              abonnement.
-            </Text>
-            <Text className="text-sm leading-6 text-black">
-              Organisation : <strong>{organizationName}</strong>
-            </Text>
-            <Section className="my-8 text-center">
-              <Button
-                className="rounded-md bg-[#000000] px-5 py-3 text-center text-xs font-semibold text-white no-underline"
-                href={retryPaymentLink}
-              >
-                Réessayer le Paiement
-              </Button>
-            </Section>
-            {billingLink && (
-              <Section className="mt-8 text-center">
-                <Text className="text-xs leading-6 text-[#666666]">
-                  <Link href={billingLink} className="text-black underline">
-                    See your billing
-                  </Link>
-                </Text>
-              </Section>
-            )}
-          </Container>
-        </Body>
-      </Tailwind>
-    </Html>
-  );
+const localeCopies: TransactionalCopies<SubscriptionEmailCopy> = {
+  en: englishCopy,
+  fr: {
+    subject:
+      "Un problème est survenu avec votre paiement pour l'abonnement Intlayer",
+    preview:
+      "Un problème est survenu avec votre paiement pour l'abonnement {planName}",
+    heading: 'Problème de Paiement',
+    body: 'Nous avons rencontré un problème lors du traitement de votre paiement pour le plan **{planName}** le **{errorDate}**. Veuillez mettre à jour vos informations de paiement pour garantir un accès continu à votre abonnement.',
+    organization: 'Organisation : **{organizationName}**',
+    button: 'Réessayer le Paiement',
+    billing: 'See your billing',
+  },
+  es: {
+    subject: 'Hubo un problema con el pago de tu suscripción de Intlayer',
+    preview: 'Hubo un problema con el pago de tu suscripción {planName}',
+    heading: 'Problema de Pago',
+    body: 'Hubo un problema al procesar tu pago para el plan **{planName}** el **{errorDate}**. Por favor, actualiza tu información de pago para garantizar el acceso continuo a tu suscripción.',
+    organization: 'Organización : **{organizationName}**',
+    button: 'Reintentar el Pago',
+    billing: 'See your billing',
+  },
+  ru: {
+    subject: 'Возникла проблема с оплатой подписки Intlayer',
+    preview: 'Возникла проблема с оплатой вашей подписки на {planName}',
+    heading: 'Обнаружена проблема с оплатой',
+    body: 'При обработке вашего платежа за тарифный план **{planName}** от **{errorDate}** возникла проблема. Пожалуйста, обновите свою платежную информацию, чтобы обеспечить непрерывный доступ к вашей подписке.',
+    organization: 'Организация: **{organizationName}**',
+    button: 'Повторить попытку оплаты',
+    billing: 'See your billing',
+  },
+  ja: {
+    subject: 'Intlayerサブスクリプションの支払いに問題が発生しました',
+    preview: '{planName}のサブスクリプション支払いに問題が発生しました',
+    heading: '支払いの問題が検出されました',
+    body: '**{errorDate}**に行われた**{planName}**プランのお支払い処理中に問題が発生しました。サブスクリプションへのアクセスを継続するために、お支払い情報を更新してください。',
+    organization: '組織: **{organizationName}**',
+    button: '支払いを再試行する',
+    billing: 'See your billing',
+  },
+  ko: {
+    subject: 'Intlayer 구독 결제 중 문제가 발생했습니다',
+    preview: '{planName} 구독 결제에 문제가 발생했습니다',
+    heading: '결제 문제 발생',
+    body: '**{errorDate}**에 귀하의 **{planName}** 플랜 결제를 처리하는 도중 문제가 발생했습니다. 구독을 계속 유지하시려면 결제 정보를 업데이트해 주세요.',
+    organization: '조직: **{organizationName}**',
+    button: '결제 재시도하기',
+    billing: 'See your billing',
+  },
+  zh: {
+    subject: '您的 Intlayer 订阅付款出现问题',
+    preview: '您的 {planName} 订阅支付出现问题',
+    heading: '检测到支付问题',
+    body: '我们在处理您 **{errorDate}** 的 **{planName}** 计划支付时遇到问题。请更新您的支付信息， 以确保能够持续访问您的订阅。',
+    organization: '组织：**{organizationName}**',
+    button: '重试支付',
+    billing: 'See your billing',
+  },
+  de: {
+    subject: 'Es gab ein Problem mit Ihrer Intlayer-Abonnementzahlung',
+    preview:
+      'Es gab ein Problem mit Ihrer Zahlung für das {planName}-Abonnement',
+    heading: 'Zahlungsproblem erkannt',
+    body: 'beim Verarbeiten Ihrer Zahlung für den **{planName}**-Plan am **{errorDate}** ist ein Problem aufgetreten. Bitte aktualisieren Sie Ihre Zahlungsinformationen, um den fortlaufenden Zugriff auf Ihr Abonnement zu gewährleisten.',
+    organization: 'Organisation: **{organizationName}**',
+    button: 'Zahlung erneut versuchen',
+    billing: 'See your billing',
+  },
+  ar: {
+    subject: 'كانت هناك مشكلة في دفع اشتراك Intlayer الخاص بك',
+    preview: 'كانت هناك مشكلة في دفع اشتراكك في {planName}',
+    heading: 'تم اكتشاف مشكلة في الدفع',
+    body: 'لقد واجهنا مشكلة في معالجة دفعتك لخطة **{planName}** بتاريخ **{errorDate}**. يرجى تحديث معلومات الدفع الخاصة بك لضمان استمرار الوصول إلى اشتراكك.',
+    organization: 'المنظمة: **{organizationName}**',
+    button: 'إعادة محاولة الدفع',
+    billing: 'See your billing',
+  },
+  it: {
+    subject: "C'è stato un problema con il pagamento dell'abbonamento Intlayer",
+    preview:
+      'Si è verificato un problema con il pagamento del tuo abbonamento {planName}',
+    heading: 'Problema di Pagamento Rilevato',
+    body: "Abbiamo riscontrato un problema durante l'elaborazione del tuo pagamento per il piano **{planName}** il **{errorDate}**. Aggiorna le tue informazioni di pagamento per garantire l'accesso continuo al tuo abbonamento.",
+    organization: 'Organizzazione: **{organizationName}**',
+    button: 'Riprova il Pagamento',
+    billing: 'See your billing',
+  },
+  'en-GB': {
+    ...englishCopy,
+    organization: 'Organisation: **{organizationName}**',
+  },
+  pt: {
+    subject: 'Houve um problema com o pagamento da sua assinatura Intlayer',
+    preview: 'Houve um problema com o pagamento da sua assinatura {planName}',
+    heading: 'Problema de Pagamento Detetado',
+    body: 'Encontramos um problema ao processar o seu pagamento para o plano **{planName}** em **{errorDate}**. Por favor, atualize as suas informações de pagamento para garantir o acesso contínuo à sua assinatura.',
+    organization: 'Organização: **{organizationName}**',
+    button: 'Repetir Pagamento',
+    billing: 'See your billing',
+  },
+  hi: {
+    subject: 'आपकी Intlayer सदस्यता के भुगतान में कोई समस्या थी',
+    preview: 'आपकी {planName} सदस्यता के भुगतान में समस्या आई थी',
+    heading: 'भुगतान समस्या का पता चला',
+    body: 'हमें **{errorDate}** को आपके **{planName}** प्लान के भुगतान को संसाधित करने में एक समस्या आई। अपनी सदस्यता तक निरंतर पहुँच सुनिश्चित करने के लिए कृपया अपनी भुगतान जानकारी अपडेट करें।',
+    organization: 'संगठन: **{organizationName}**',
+    button: 'भुगतान पुनः प्रयास करें',
+    billing: 'See your billing',
+  },
+  tr: {
+    subject: 'Intlayer abonelik ödemenizde bir sorun oluştu',
+    preview: '{planName} abonelik ödemenizde bir sorun oluştu',
+    heading: 'Ödeme Sorunu Tespit Edildi',
+    body: '**{errorDate}** tarihinde **{planName}** planı için ödemenizi işleme koyarken bir sorunla karşılaştık. Aboneliğinize kesintisiz erişim sağlamak için lütfen ödeme bilgilerinizi güncelleyin.',
+    organization: 'Kuruluş: **{organizationName}**',
+    button: 'Ödemeyi Tekrar Dene',
+    billing: 'See your billing',
+  },
+  pl: {
+    subject: 'Wystąpił problem z płatnością za subskrypcję Intlayer',
+    preview: 'Wystąpił problem z płatnością za Twoją subskrypcję {planName}',
+    heading: 'Wykryto Problem z Płatnością',
+    body: 'Napotkaliśmy problem podczas przetwarzania płatności za plan **{planName}** w dniu **{errorDate}**. Zaktualizuj swoje dane płatnicze, aby zapewnić nieprzerwany dostęp do subskrypcji.',
+    organization: 'Organizacja: **{organizationName}**',
+    button: 'Ponów Płatność',
+    billing: 'See your billing',
+  },
+  id: {
+    subject: 'Terjadi masalah dengan pembayaran langganan Intlayer Anda',
+    preview: 'Ada masalah dengan pembayaran langganan {planName} Anda',
+    heading: 'Masalah Pembayaran Terdeteksi',
+    body: 'Kami mengalami masalah saat memproses pembayaran Anda untuk paket **{planName}** pada **{errorDate}**. Harap perbarui informasi pembayaran Anda untuk memastikan akses berlanjut ke langganan Anda.',
+    organization: 'Organisasi: **{organizationName}**',
+    button: 'Coba Lagi Pembayaran',
+    billing: 'See your billing',
+  },
+  vi: {
+    subject:
+      'Đã xảy ra vấn đề với việc thanh toán gói thuê bao Intlayer của bạn',
+    preview: 'Đã xảy ra vấn đề với thanh toán gói thuê bao {planName} của bạn',
+    heading: 'Phát Hiện Vấn Đề Thanh Toán',
+    body: 'Chúng tôi đã gặp sự cố khi xử lý thanh toán của bạn cho gói **{planName}** vào ngày **{errorDate}**. Vui lòng cập nhật thông tin thanh toán của bạn để đảm bảo quyền truy cập liên tục vào gói thuê bao của bạn.',
+    organization: 'Tổ chức: **{organizationName}**',
+    button: 'Thử lại Thanh toán',
+    billing: 'See your billing',
+  },
+  uk: {
+    subject: 'Виникла проблема з оплатою підписки Intlayer',
+    preview: 'Виникла проблема з оплатою вашої підписки на {planName}',
+    heading: 'Виявлено проблему з оплатою',
+    body: 'Ми зіткнулися з проблемою під час обробки вашого платежу за тарифний план **{planName}** від **{errorDate}**. Будь ласка, оновіть свою платіжну інформацію, щоб забезпечити безперервний доступ до вашої підписки.',
+    organization: 'Організація: **{organizationName}**',
+    button: 'Повторити спробу оплати',
+    billing: 'See your billing',
+  },
+  'he-IL': {
+    subject: 'אירעה בעיה בתשלום המנוי שלכם ל-Intlayer',
+    preview: 'אירעה בעיה בתשלום המנוי שלכם לתוכנית {planName}',
+    heading: 'זוהתה בעיה בתשלום',
+    body: 'נתקלנו בבעיה בעיבוד התשלום שלכם עבור תוכנית **{planName}** בתאריך **{errorDate}**. עדכנו את פרטי התשלום כדי להבטיח גישה רציפה למנוי שלכם.',
+    organization: 'ארגון: **{organizationName}**',
+    button: 'ניסיון תשלום חוזר',
+    billing: 'צפייה בחיובים',
+  },
 };
 
-// Payment Error Email - Spanish (ES)
-export const SubscriptionPaymentErrorES = ({
-  username,
-  planName,
-  organizationName,
-  errorDate,
-  retryPaymentLink,
-  billingLink,
-}: SubscriptionPaymentErrorProps) => {
-  const previewText = `Hubo un problema con el pago de tu suscripción ${planName}`;
+/**
+ * Localized subject of the payment failure email.
+ *
+ * @param locale - The recipient locale.
+ */
+export const getSubscriptionPaymentErrorSubject = (locale?: Locale): string =>
+  resolveLocaleCopy(localeCopies, locale).subject;
 
-  return (
-    <Html>
-      <Head />
-      <Preview>{previewText}</Preview>
-      <Tailwind config={{ presets: [pixelBasedPreset] }}>
-        <Body className="m-auto px-2 font-sans">
-          <Container className="mx-auto my-10 max-w-116.25 rounded-xl border border-solid border-[#eaeaea] bg-white p-5">
-            <Section className="mt-8">
-              <Img
-                src="https://intlayer.org/apple-touch-icon.png"
-                width="40"
-                height="37"
-                alt="Intlayer"
-                className="mx-auto my-0"
-              />
-            </Section>
-            <Heading className="mx-0 my-7.5 p-0 text-center text-2xl font-normal text-black">
-              Problema de Pago
-            </Heading>
-            <Text className="text-sm leading-6 text-black">
-              Hola {username},
-            </Text>
-            <Text className="text-sm leading-6 text-black">
-              Hubo un problema al procesar tu pago para el plan{' '}
-              <strong>{planName}</strong> el <strong>{errorDate}</strong>. Por
-              favor, actualiza tu información de pago para garantizar el acceso
-              continuo a tu suscripción.
-            </Text>
-            <Text className="text-sm leading-6 text-black">
-              Organización : <strong>{organizationName}</strong>
-            </Text>
-            <Section className="my-8 text-center">
-              <Button
-                className="rounded-md bg-[#000000] px-5 py-3 text-center text-xs font-semibold text-white no-underline"
-                href={retryPaymentLink}
-              >
-                Reintentar el Pago
-              </Button>
-            </Section>
-            {billingLink && (
-              <Section className="mt-8 text-center">
-                <Text className="text-xs leading-6 text-[#666666]">
-                  <Link href={billingLink} className="text-black underline">
-                    See your billing
-                  </Link>
-                </Text>
-              </Section>
-            )}
-          </Container>
-        </Body>
-      </Tailwind>
-    </Html>
-  );
+/**
+ * Builds the payment failure email component in one locale.
+ *
+ * @param locale - The locale of the copy.
+ */
+export const createSubscriptionPaymentErrorEmail = (locale?: Locale) => {
+  const SubscriptionPaymentErrorEmail = ({
+    username,
+    planName,
+    organizationName,
+    errorDate,
+    retryPaymentLink,
+    billingLink,
+  }: SubscriptionPaymentErrorProps) => {
+    const copy = resolveTransactionalCopy(localeCopies, locale);
+
+    return (
+      <SubscriptionEmail
+        locale={locale}
+        copy={copy}
+        paragraphs={[copy.body, copy.organization]}
+        values={{ username, planName, organizationName, errorDate }}
+        actionUrl={retryPaymentLink}
+        billingUrl={billingLink}
+      />
+    );
+  };
+
+  SubscriptionPaymentErrorEmail.PreviewProps = {
+    username: 'John Doe',
+    email: 'john.doe@example.com',
+    planName: 'Pro Plan',
+    organizationName: 'My Organization',
+    errorDate: 'November 18, 2024',
+    retryPaymentLink: 'https://intlayer.org/retry-payment',
+  } satisfies SubscriptionPaymentErrorProps;
+
+  return SubscriptionPaymentErrorEmail;
 };
 
-// Payment Error Email - Russian (RU)
-export const SubscriptionPaymentErrorRU = ({
-  username,
-  planName,
-  organizationName,
-  errorDate,
-  retryPaymentLink,
-  billingLink,
-}: SubscriptionPaymentErrorProps) => {
-  const previewText = `Возникла проблема с оплатой вашей подписки на ${planName}`;
-
-  return (
-    <Html>
-      <Head />
-      <Preview>{previewText}</Preview>
-      <Tailwind config={{ presets: [pixelBasedPreset] }}>
-        <Body className="m-auto px-2 font-sans">
-          <Container className="mx-auto my-10 max-w-116.25 rounded-xl border border-solid border-[#eaeaea] bg-white p-5">
-            <Section className="mt-8">
-              <Img
-                src="https://intlayer.org/apple-touch-icon.png"
-                width="40"
-                height="37"
-                alt="Intlayer"
-                className="mx-auto my-0"
-              />
-            </Section>
-            <Heading className="mx-0 my-7.5 p-0 text-center text-2xl font-normal text-black">
-              Обнаружена проблема с оплатой
-            </Heading>
-            <Text className="text-sm leading-6 text-black">
-              Здравствуйте, {username},
-            </Text>
-            <Text className="text-sm leading-6 text-black">
-              При обработке вашего платежа за тарифный план{' '}
-              <strong>{planName}</strong> от <strong>{errorDate}</strong>{' '}
-              возникла проблема. Пожалуйста, обновите свою платежную информацию,
-              чтобы обеспечить непрерывный доступ к вашей подписке.
-            </Text>
-            <Text className="text-sm leading-6 text-black">
-              Организация: <strong>{organizationName}</strong>
-            </Text>
-            <Section className="my-8 text-center">
-              <Button
-                className="rounded-md bg-[#000000] px-5 py-3 text-center text-xs font-semibold text-white no-underline"
-                href={retryPaymentLink}
-              >
-                Повторить попытку оплаты
-              </Button>
-            </Section>
-            {billingLink && (
-              <Section className="mt-8 text-center">
-                <Text className="text-xs leading-6 text-[#666666]">
-                  <Link href={billingLink} className="text-black underline">
-                    See your billing
-                  </Link>
-                </Text>
-              </Section>
-            )}
-          </Container>
-        </Body>
-      </Tailwind>
-    </Html>
-  );
-};
-
-// Payment Error Email - Japanese (JA)
-export const SubscriptionPaymentErrorJA = ({
-  username,
-  planName,
-  organizationName,
-  errorDate,
-  retryPaymentLink,
-  billingLink,
-}: SubscriptionPaymentErrorProps) => {
-  const previewText = `${planName}のサブスクリプション支払いに問題が発生しました`;
-
-  return (
-    <Html>
-      <Head />
-      <Preview>{previewText}</Preview>
-      <Tailwind config={{ presets: [pixelBasedPreset] }}>
-        <Body className="m-auto px-2 font-sans">
-          <Container className="mx-auto my-10 max-w-116.25 rounded-xl border border-solid border-[#eaeaea] bg-white p-5">
-            <Section className="mt-8">
-              <Img
-                src="https://intlayer.org/apple-touch-icon.png"
-                width="40"
-                height="37"
-                alt="Intlayer"
-                className="mx-auto my-0"
-              />
-            </Section>
-            <Heading className="mx-0 my-7.5 p-0 text-center text-2xl font-normal text-black">
-              支払いの問題が検出されました
-            </Heading>
-            <Text className="text-sm leading-6 text-black">
-              {username}様、こんにちは。
-            </Text>
-            <Text className="text-sm leading-6 text-black">
-              <strong>{errorDate}</strong>に行われた<strong>{planName}</strong>
-              プランのお支払い処理中に問題が発生しました。サブスクリプションへのアクセスを継続するために、お支払い情報を更新してください。
-            </Text>
-            <Text className="text-sm leading-6 text-black">
-              組織: <strong>{organizationName}</strong>
-            </Text>
-            <Section className="my-8 text-center">
-              <Button
-                className="rounded-md bg-[#000000] px-5 py-3 text-center text-xs font-semibold text-white no-underline"
-                href={retryPaymentLink}
-              >
-                支払いを再試行する
-              </Button>
-            </Section>
-            {billingLink && (
-              <Section className="mt-8 text-center">
-                <Text className="text-xs leading-6 text-[#666666]">
-                  <Link href={billingLink} className="text-black underline">
-                    See your billing
-                  </Link>
-                </Text>
-              </Section>
-            )}
-          </Container>
-        </Body>
-      </Tailwind>
-    </Html>
-  );
-};
-
-// Payment Error Email - Korean (KO)
-export const SubscriptionPaymentErrorKO = ({
-  username,
-  planName,
-  organizationName,
-  errorDate,
-  retryPaymentLink,
-  billingLink,
-}: SubscriptionPaymentErrorProps) => {
-  const previewText = `${planName} 구독 결제에 문제가 발생했습니다`;
-
-  return (
-    <Html>
-      <Head />
-      <Preview>{previewText}</Preview>
-      <Tailwind config={{ presets: [pixelBasedPreset] }}>
-        <Body className="m-auto px-2 font-sans">
-          <Container className="mx-auto my-10 max-w-116.25 rounded-xl border border-solid border-[#eaeaea] bg-white p-5">
-            <Section className="mt-8">
-              <Img
-                src="https://intlayer.org/apple-touch-icon.png"
-                width="40"
-                height="37"
-                alt="Intlayer"
-                className="mx-auto my-0"
-              />
-            </Section>
-            <Heading className="mx-0 my-7.5 p-0 text-center text-2xl font-normal text-black">
-              결제 문제 발생
-            </Heading>
-            <Text className="text-sm leading-6 text-black">
-              안녕하세요 {username}님,
-            </Text>
-            <Text className="text-sm leading-6 text-black">
-              <strong>{errorDate}</strong>에 귀하의 <strong>{planName}</strong>{' '}
-              플랜 결제를 처리하는 도중 문제가 발생했습니다. 구독을 계속
-              유지하시려면 결제 정보를 업데이트해 주세요.
-            </Text>
-            <Text className="text-sm leading-6 text-black">
-              조직: <strong>{organizationName}</strong>
-            </Text>
-            <Section className="my-8 text-center">
-              <Button
-                className="rounded-md bg-[#000000] px-5 py-3 text-center text-xs font-semibold text-white no-underline"
-                href={retryPaymentLink}
-              >
-                결제 재시도하기
-              </Button>
-            </Section>
-            {billingLink && (
-              <Section className="mt-8 text-center">
-                <Text className="text-xs leading-6 text-[#666666]">
-                  <Link href={billingLink} className="text-black underline">
-                    See your billing
-                  </Link>
-                </Text>
-              </Section>
-            )}
-          </Container>
-        </Body>
-      </Tailwind>
-    </Html>
-  );
-};
-
-// Payment Error Email - Chinese (ZH)
-export const SubscriptionPaymentErrorZH = ({
-  username,
-  planName,
-  organizationName,
-  errorDate,
-  retryPaymentLink,
-  billingLink,
-}: SubscriptionPaymentErrorProps) => {
-  const previewText = `您的 ${planName} 订阅支付出现问题`;
-
-  return (
-    <Html>
-      <Head />
-      <Preview>{previewText}</Preview>
-      <Tailwind config={{ presets: [pixelBasedPreset] }}>
-        <Body className="m-auto px-2 font-sans">
-          <Container className="mx-auto my-10 max-w-116.25 rounded-xl border border-solid border-[#eaeaea] bg-white p-5">
-            <Section className="mt-8">
-              <Img
-                src="https://intlayer.org/apple-touch-icon.png"
-                width="40"
-                height="37"
-                alt="Intlayer"
-                className="mx-auto my-0"
-              />
-            </Section>
-            <Heading className="mx-0 my-7.5 p-0 text-center text-2xl font-normal text-black">
-              检测到支付问题
-            </Heading>
-            <Text className="text-sm leading-6 text-black">
-              {username}，您好！
-            </Text>
-            <Text className="text-sm leading-6 text-black">
-              我们在处理您 <strong>{errorDate}</strong> 的{' '}
-              <strong>{planName}</strong>{' '}
-              计划支付时遇到问题。请更新您的支付信息，
-              以确保能够持续访问您的订阅。
-            </Text>
-            <Text className="text-sm leading-6 text-black">
-              组织：<strong>{organizationName}</strong>
-            </Text>
-            <Section className="my-8 text-center">
-              <Button
-                className="rounded-md bg-[#000000] px-5 py-3 text-center text-xs font-semibold text-white no-underline"
-                href={retryPaymentLink}
-              >
-                重试支付
-              </Button>
-            </Section>
-            {billingLink && (
-              <Section className="mt-8 text-center">
-                <Text className="text-xs leading-6 text-[#666666]">
-                  <Link href={billingLink} className="text-black underline">
-                    See your billing
-                  </Link>
-                </Text>
-              </Section>
-            )}
-          </Container>
-        </Body>
-      </Tailwind>
-    </Html>
-  );
-};
-
-// Payment Error Email - German (DE)
-export const SubscriptionPaymentErrorDE = ({
-  username,
-  planName,
-  organizationName,
-  errorDate,
-  retryPaymentLink,
-  billingLink,
-}: SubscriptionPaymentErrorProps) => {
-  const previewText = `Es gab ein Problem mit Ihrer Zahlung für das ${planName}-Abonnement`;
-
-  return (
-    <Html>
-      <Head />
-      <Preview>{previewText}</Preview>
-      <Tailwind config={{ presets: [pixelBasedPreset] }}>
-        <Body className="m-auto px-2 font-sans">
-          <Container className="mx-auto my-10 max-w-116.25 rounded-xl border border-solid border-[#eaeaea] bg-white p-5">
-            <Section className="mt-8">
-              <Img
-                src="https://intlayer.org/apple-touch-icon.png"
-                width="40"
-                height="37"
-                alt="Intlayer"
-                className="mx-auto my-0"
-              />
-            </Section>
-            <Heading className="mx-0 my-7.5 p-0 text-center text-2xl font-normal text-black">
-              Zahlungsproblem erkannt
-            </Heading>
-            <Text className="text-sm leading-6 text-black">
-              Hallo {username},
-            </Text>
-            <Text className="text-sm leading-6 text-black">
-              beim Verarbeiten Ihrer Zahlung für den <strong>{planName}</strong>
-              -Plan am <strong>{errorDate}</strong> ist ein Problem aufgetreten.
-              Bitte aktualisieren Sie Ihre Zahlungsinformationen, um den
-              fortlaufenden Zugriff auf Ihr Abonnement zu gewährleisten.
-            </Text>
-            <Text className="text-sm leading-6 text-black">
-              Organisation: <strong>{organizationName}</strong>
-            </Text>
-            <Section className="my-8 text-center">
-              <Button
-                className="rounded-md bg-[#000000] px-5 py-3 text-center text-xs font-semibold text-white no-underline"
-                href={retryPaymentLink}
-              >
-                Zahlung erneut versuchen
-              </Button>
-            </Section>
-            {billingLink && (
-              <Section className="mt-8 text-center">
-                <Text className="text-xs leading-6 text-[#666666]">
-                  <Link href={billingLink} className="text-black underline">
-                    See your billing
-                  </Link>
-                </Text>
-              </Section>
-            )}
-          </Container>
-        </Body>
-      </Tailwind>
-    </Html>
-  );
-};
-
-// Payment Error Email - Arabic (AR)
-export const SubscriptionPaymentErrorAR = ({
-  username,
-  planName,
-  organizationName,
-  errorDate,
-  retryPaymentLink,
-  billingLink,
-}: SubscriptionPaymentErrorProps) => {
-  const previewText = `كانت هناك مشكلة في دفع اشتراكك في ${planName}`;
-
-  return (
-    <Html dir="rtl">
-      <Head />
-      <Preview>{previewText}</Preview>
-      <Tailwind config={{ presets: [pixelBasedPreset] }}>
-        <Body className="m-auto px-2 font-sans">
-          <Container className="mx-auto my-10 max-w-116.25 rounded-xl border border-solid border-[#eaeaea] bg-white p-5">
-            <Section className="mt-8">
-              <Img
-                src="https://intlayer.org/apple-touch-icon.png"
-                width="40"
-                height="37"
-                alt="Intlayer"
-                className="mx-auto my-0"
-              />
-            </Section>
-            <Heading className="mx-0 my-7.5 p-0 text-center text-2xl font-normal text-black">
-              تم اكتشاف مشكلة في الدفع
-            </Heading>
-            <Text className="text-sm leading-6 text-black">
-              أهلاً {username}،
-            </Text>
-            <Text className="text-sm leading-6 text-black">
-              لقد واجهنا مشكلة في معالجة دفعتك لخطة <strong>{planName}</strong>{' '}
-              بتاريخ <strong>{errorDate}</strong>. يرجى تحديث معلومات الدفع
-              الخاصة بك لضمان استمرار الوصول إلى اشتراكك.
-            </Text>
-            <Text className="text-sm leading-6 text-black">
-              المنظمة: <strong>{organizationName}</strong>
-            </Text>
-            <Section className="my-8 text-center">
-              <Button
-                className="rounded-md bg-[#000000] px-5 py-3 text-center text-xs font-semibold text-white no-underline"
-                href={retryPaymentLink}
-              >
-                إعادة محاولة الدفع
-              </Button>
-            </Section>
-            {billingLink && (
-              <Section className="mt-8 text-center">
-                <Text className="text-xs leading-6 text-[#666666]">
-                  <Link href={billingLink} className="text-black underline">
-                    See your billing
-                  </Link>
-                </Text>
-              </Section>
-            )}
-          </Container>
-        </Body>
-      </Tailwind>
-    </Html>
-  );
-};
-
-// Payment Error Email - Italian (IT)
-export const SubscriptionPaymentErrorIT = ({
-  username,
-  planName,
-  organizationName,
-  errorDate,
-  retryPaymentLink,
-  billingLink,
-}: SubscriptionPaymentErrorProps) => {
-  const previewText = `Si è verificato un problema con il pagamento del tuo abbonamento ${planName}`;
-
-  return (
-    <Html>
-      <Head />
-      <Preview>{previewText}</Preview>
-      <Tailwind config={{ presets: [pixelBasedPreset] }}>
-        <Body className="m-auto px-2 font-sans">
-          <Container className="mx-auto my-10 max-w-116.25 rounded-xl border border-solid border-[#eaeaea] bg-white p-5">
-            <Section className="mt-8">
-              <Img
-                src="https://intlayer.org/apple-touch-icon.png"
-                width="40"
-                height="37"
-                alt="Intlayer"
-                className="mx-auto my-0"
-              />
-            </Section>
-            <Heading className="mx-0 my-7.5 p-0 text-center text-2xl font-normal text-black">
-              Problema di Pagamento Rilevato
-            </Heading>
-            <Text className="text-sm leading-6 text-black">
-              Ciao {username},
-            </Text>
-            <Text className="text-sm leading-6 text-black">
-              Abbiamo riscontrato un problema durante l'elaborazione del tuo
-              pagamento per il piano <strong>{planName}</strong> il{' '}
-              <strong>{errorDate}</strong>. Aggiorna le tue informazioni di
-              pagamento per garantire l'accesso continuo al tuo abbonamento.
-            </Text>
-            <Text className="text-sm leading-6 text-black">
-              Organizzazione: <strong>{organizationName}</strong>
-            </Text>
-            <Section className="my-8 text-center">
-              <Button
-                className="rounded-md bg-[#000000] px-5 py-3 text-center text-xs font-semibold text-white no-underline"
-                href={retryPaymentLink}
-              >
-                Riprova il Pagamento
-              </Button>
-            </Section>
-            {billingLink && (
-              <Section className="mt-8 text-center">
-                <Text className="text-xs leading-6 text-[#666666]">
-                  <Link href={billingLink} className="text-black underline">
-                    See your billing
-                  </Link>
-                </Text>
-              </Section>
-            )}
-          </Container>
-        </Body>
-      </Tailwind>
-    </Html>
-  );
-};
-
-// Payment Error Email - English (UK) (EN_GB)
-export const SubscriptionPaymentErrorEN_GB = ({
-  username,
-  planName,
-  organizationName,
-  errorDate,
-  retryPaymentLink,
-  billingLink,
-}: SubscriptionPaymentErrorProps) => {
-  const previewText = `There was an issue with your ${planName} subscription payment`;
-
-  return (
-    <Html>
-      <Head />
-      <Preview>{previewText}</Preview>
-      <Tailwind config={{ presets: [pixelBasedPreset] }}>
-        <Body className="m-auto px-2 font-sans">
-          <Container className="mx-auto my-10 max-w-116.25 rounded-xl border border-solid border-[#eaeaea] bg-white p-5">
-            <Section className="mt-8">
-              <Img
-                src="https://intlayer.org/apple-touch-icon.png"
-                width="40"
-                height="37"
-                alt="Intlayer"
-                className="mx-auto my-0"
-              />
-            </Section>
-            <Heading className="mx-0 my-7.5 p-0 text-center text-2xl font-normal text-black">
-              Payment Issue Detected
-            </Heading>
-            <Text className="text-sm leading-6 text-black">
-              Hello {username},
-            </Text>
-            <Text className="text-sm leading-6 text-black">
-              We encountered an issue processing your payment for the{' '}
-              <strong>{planName}</strong> plan on <strong>{errorDate}</strong>.
-              Please update your payment information to ensure continued access
-              to your subscription.
-            </Text>
-            <Text className="text-sm leading-6 text-black">
-              Organisation: <strong>{organizationName}</strong>
-            </Text>
-            <Section className="my-8 text-center">
-              <Button
-                className="rounded-md bg-[#000000] px-5 py-3 text-center text-xs font-semibold text-white no-underline"
-                href={retryPaymentLink}
-              >
-                Retry Payment
-              </Button>
-            </Section>
-            {billingLink && (
-              <Section className="mt-8 text-center">
-                <Text className="text-xs leading-6 text-[#666666]">
-                  <Link href={billingLink} className="text-black underline">
-                    See your billing
-                  </Link>
-                </Text>
-              </Section>
-            )}
-          </Container>
-        </Body>
-      </Tailwind>
-    </Html>
-  );
-};
-
-// Payment Error Email - Portuguese (PT)
-export const SubscriptionPaymentErrorPT = ({
-  username,
-  planName,
-  organizationName,
-  errorDate,
-  retryPaymentLink,
-  billingLink,
-}: SubscriptionPaymentErrorProps) => {
-  const previewText = `Houve um problema com o pagamento da sua assinatura ${planName}`;
-
-  return (
-    <Html>
-      <Head />
-      <Preview>{previewText}</Preview>
-      <Tailwind config={{ presets: [pixelBasedPreset] }}>
-        <Body className="m-auto px-2 font-sans">
-          <Container className="mx-auto my-10 max-w-116.25 rounded-xl border border-solid border-[#eaeaea] bg-white p-5">
-            <Section className="mt-8">
-              <Img
-                src="https://intlayer.org/apple-touch-icon.png"
-                width="40"
-                height="37"
-                alt="Intlayer"
-                className="mx-auto my-0"
-              />
-            </Section>
-            <Heading className="mx-0 my-7.5 p-0 text-center text-2xl font-normal text-black">
-              Problema de Pagamento Detetado
-            </Heading>
-            <Text className="text-sm leading-6 text-black">
-              Olá {username},
-            </Text>
-            <Text className="text-sm leading-6 text-black">
-              Encontramos um problema ao processar o seu pagamento para o plano{' '}
-              <strong>{planName}</strong> em <strong>{errorDate}</strong>. Por
-              favor, atualize as suas informações de pagamento para garantir o
-              acesso contínuo à sua assinatura.
-            </Text>
-            <Text className="text-sm leading-6 text-black">
-              Organização: <strong>{organizationName}</strong>
-            </Text>
-            <Section className="my-8 text-center">
-              <Button
-                className="rounded-md bg-[#000000] px-5 py-3 text-center text-xs font-semibold text-white no-underline"
-                href={retryPaymentLink}
-              >
-                Repetir Pagamento
-              </Button>
-            </Section>
-            {billingLink && (
-              <Section className="mt-8 text-center">
-                <Text className="text-xs leading-6 text-[#666666]">
-                  <Link href={billingLink} className="text-black underline">
-                    See your billing
-                  </Link>
-                </Text>
-              </Section>
-            )}
-          </Container>
-        </Body>
-      </Tailwind>
-    </Html>
-  );
-};
-
-// Payment Error Email - Hindi (HI)
-export const SubscriptionPaymentErrorHI = ({
-  username,
-  planName,
-  organizationName,
-  errorDate,
-  retryPaymentLink,
-  billingLink,
-}: SubscriptionPaymentErrorProps) => {
-  const previewText = `आपकी ${planName} सदस्यता के भुगतान में समस्या आई थी`;
-
-  return (
-    <Html>
-      <Head />
-      <Preview>{previewText}</Preview>
-      <Tailwind config={{ presets: [pixelBasedPreset] }}>
-        <Body className="m-auto px-2 font-sans">
-          <Container className="mx-auto my-10 max-w-116.25 rounded-xl border border-solid border-[#eaeaea] bg-white p-5">
-            <Section className="mt-8">
-              <Img
-                src="https://intlayer.org/apple-touch-icon.png"
-                width="40"
-                height="37"
-                alt="Intlayer"
-                className="mx-auto my-0"
-              />
-            </Section>
-            <Heading className="mx-0 my-7.5 p-0 text-center text-2xl font-normal text-black">
-              भुगतान समस्या का पता चला
-            </Heading>
-            <Text className="text-sm leading-6 text-black">
-              नमस्ते {username},
-            </Text>
-            <Text className="text-sm leading-6 text-black">
-              हमें <strong>{errorDate}</strong> को आपके <strong>{planName}</strong>{' '}
-              प्लान के भुगतान को संसाधित करने में एक समस्या आई। अपनी सदस्यता तक निरंतर पहुँच
-              सुनिश्चित करने के लिए कृपया अपनी भुगतान जानकारी अपडेट करें।
-            </Text>
-            <Text className="text-sm leading-6 text-black">
-              संगठन: <strong>{organizationName}</strong>
-            </Text>
-            <Section className="my-8 text-center">
-              <Button
-                className="rounded-md bg-[#000000] px-5 py-3 text-center text-xs font-semibold text-white no-underline"
-                href={retryPaymentLink}
-              >
-                भुगतान पुनः प्रयास करें
-              </Button>
-            </Section>
-            {billingLink && (
-              <Section className="mt-8 text-center">
-                <Text className="text-xs leading-6 text-[#666666]">
-                  <Link href={billingLink} className="text-black underline">
-                    See your billing
-                  </Link>
-                </Text>
-              </Section>
-            )}
-          </Container>
-        </Body>
-      </Tailwind>
-    </Html>
-  );
-};
-
-// Payment Error Email - Turkish (TR)
-export const SubscriptionPaymentErrorTR = ({
-  username,
-  planName,
-  organizationName,
-  errorDate,
-  retryPaymentLink,
-  billingLink,
-}: SubscriptionPaymentErrorProps) => {
-  const previewText = `${planName} abonelik ödemenizde bir sorun oluştu`;
-
-  return (
-    <Html>
-      <Head />
-      <Preview>{previewText}</Preview>
-      <Tailwind config={{ presets: [pixelBasedPreset] }}>
-        <Body className="m-auto px-2 font-sans">
-          <Container className="mx-auto my-10 max-w-116.25 rounded-xl border border-solid border-[#eaeaea] bg-white p-5">
-            <Section className="mt-8">
-              <Img
-                src="https://intlayer.org/apple-touch-icon.png"
-                width="40"
-                height="37"
-                alt="Intlayer"
-                className="mx-auto my-0"
-              />
-            </Section>
-            <Heading className="mx-0 my-7.5 p-0 text-center text-2xl font-normal text-black">
-              Ödeme Sorunu Tespit Edildi
-            </Heading>
-            <Text className="text-sm leading-6 text-black">
-              Merhaba {username},
-            </Text>
-            <Text className="text-sm leading-6 text-black">
-              <strong>{errorDate}</strong> tarihinde <strong>{planName}</strong>{' '}
-              planı için ödemenizi işleme koyarken bir sorunla karşılaştık.
-              Aboneliğinize kesintisiz erişim sağlamak için lütfen ödeme
-              bilgilerinizi güncelleyin.
-            </Text>
-            <Text className="text-sm leading-6 text-black">
-              Kuruluş: <strong>{organizationName}</strong>
-            </Text>
-            <Section className="my-8 text-center">
-              <Button
-                className="rounded-md bg-[#000000] px-5 py-3 text-center text-xs font-semibold text-white no-underline"
-                href={retryPaymentLink}
-              >
-                Ödemeyi Tekrar Dene
-              </Button>
-            </Section>
-            {billingLink && (
-              <Section className="mt-8 text-center">
-                <Text className="text-xs leading-6 text-[#666666]">
-                  <Link href={billingLink} className="text-black underline">
-                    See your billing
-                  </Link>
-                </Text>
-              </Section>
-            )}
-          </Container>
-        </Body>
-      </Tailwind>
-    </Html>
-  );
-};
-
-// Payment Error Email - Polish (PL)
-export const SubscriptionPaymentErrorPL = ({
-  username,
-  planName,
-  organizationName,
-  errorDate,
-  retryPaymentLink,
-  billingLink,
-}: SubscriptionPaymentErrorProps) => {
-  const previewText = `Wystąpił problem z płatnością za Twoją subskrypcję ${planName}`;
-
-  return (
-    <Html>
-      <Head />
-      <Preview>{previewText}</Preview>
-      <Tailwind config={{ presets: [pixelBasedPreset] }}>
-        <Body className="m-auto px-2 font-sans">
-          <Container className="mx-auto my-10 max-w-116.25 rounded-xl border border-solid border-[#eaeaea] bg-white p-5">
-            <Section className="mt-8">
-              <Img
-                src="https://intlayer.org/apple-touch-icon.png"
-                width="40"
-                height="37"
-                alt="Intlayer"
-                className="mx-auto my-0"
-              />
-            </Section>
-            <Heading className="mx-0 my-7.5 p-0 text-center text-2xl font-normal text-black">
-              Wykryto Problem z Płatnością
-            </Heading>
-            <Text className="text-sm leading-6 text-black">
-              Witaj {username},
-            </Text>
-            <Text className="text-sm leading-6 text-black">
-              Napotkaliśmy problem podczas przetwarzania płatności za plan{' '}
-              <strong>{planName}</strong> w dniu <strong>{errorDate}</strong>.
-              Zaktualizuj swoje dane płatnicze, aby zapewnić nieprzerwany dostęp
-              do subskrypcji.
-            </Text>
-            <Text className="text-sm leading-6 text-black">
-              Organizacja: <strong>{organizationName}</strong>
-            </Text>
-            <Section className="my-8 text-center">
-              <Button
-                className="rounded-md bg-[#000000] px-5 py-3 text-center text-xs font-semibold text-white no-underline"
-                href={retryPaymentLink}
-              >
-                Ponów Płatność
-              </Button>
-            </Section>
-            {billingLink && (
-              <Section className="mt-8 text-center">
-                <Text className="text-xs leading-6 text-[#666666]">
-                  <Link href={billingLink} className="text-black underline">
-                    See your billing
-                  </Link>
-                </Text>
-              </Section>
-            )}
-          </Container>
-        </Body>
-      </Tailwind>
-    </Html>
-  );
-};
-
-// Preview Props Example
-// Payment Error Email - Indonesian (ID)
-export const SubscriptionPaymentErrorID = ({
-  username,
-  planName,
-  organizationName,
-  errorDate,
-  retryPaymentLink,
-  billingLink,
-}: SubscriptionPaymentErrorProps) => {
-  const previewText = `Ada masalah dengan pembayaran langganan ${planName} Anda`;
-
-  return (
-    <Html>
-      <Head />
-      <Preview>{previewText}</Preview>
-      <Tailwind config={{ presets: [pixelBasedPreset] }}>
-        <Body className="m-auto px-2 font-sans">
-          <Container className="mx-auto my-10 max-w-116.25 rounded-xl border border-solid border-[#eaeaea] bg-white p-5">
-            <Section className="mt-8">
-              <Img
-                src="https://intlayer.org/apple-touch-icon.png"
-                width="40"
-                height="37"
-                alt="Intlayer"
-                className="mx-auto my-0"
-              />
-            </Section>
-            <Heading className="mx-0 my-7.5 p-0 text-center text-2xl font-normal text-black">
-              Masalah Pembayaran Terdeteksi
-            </Heading>
-            <Text className="text-sm leading-6 text-black">
-              Halo {username},
-            </Text>
-            <Text className="text-sm leading-6 text-black">
-              Kami mengalami masalah saat memproses pembayaran Anda untuk paket{' '}
-              <strong>{planName}</strong> pada <strong>{errorDate}</strong>.
-              Harap perbarui informasi pembayaran Anda untuk memastikan akses
-              berlanjut ke langganan Anda.
-            </Text>
-            <Text className="text-sm leading-6 text-black">
-              Organisasi: <strong>{organizationName}</strong>
-            </Text>
-            <Section className="my-8 text-center">
-              <Button
-                className="rounded-md bg-[#000000] px-5 py-3 text-center text-xs font-semibold text-white no-underline"
-                href={retryPaymentLink}
-              >
-                Coba Lagi Pembayaran
-              </Button>
-            </Section>
-            {billingLink && (
-              <Section className="mt-8 text-center">
-                <Text className="text-xs leading-6 text-[#666666]">
-                  <Link href={billingLink} className="text-black underline">
-                    See your billing
-                  </Link>
-                </Text>
-              </Section>
-            )}
-          </Container>
-        </Body>
-      </Tailwind>
-    </Html>
-  );
-};
-
-// Payment Error Email - Vietnamese (VI)
-export const SubscriptionPaymentErrorVI = ({
-  username,
-  planName,
-  organizationName,
-  errorDate,
-  retryPaymentLink,
-  billingLink,
-}: SubscriptionPaymentErrorProps) => {
-  const previewText = `Đã xảy ra vấn đề với thanh toán gói thuê bao ${planName} của bạn`;
-
-  return (
-    <Html>
-      <Head />
-      <Preview>{previewText}</Preview>
-      <Tailwind config={{ presets: [pixelBasedPreset] }}>
-        <Body className="m-auto px-2 font-sans">
-          <Container className="mx-auto my-10 max-w-116.25 rounded-xl border border-solid border-[#eaeaea] bg-white p-5">
-            <Section className="mt-8">
-              <Img
-                src="https://intlayer.org/apple-touch-icon.png"
-                width="40"
-                height="37"
-                alt="Intlayer"
-                className="mx-auto my-0"
-              />
-            </Section>
-            <Heading className="mx-0 my-7.5 p-0 text-center text-2xl font-normal text-black">
-              Phát Hiện Vấn Đề Thanh Toán
-            </Heading>
-            <Text className="text-sm leading-6 text-black">
-              Xin chào {username},
-            </Text>
-            <Text className="text-sm leading-6 text-black">
-              Chúng tôi đã gặp sự cố khi xử lý thanh toán của bạn cho gói{' '}
-              <strong>{planName}</strong> vào ngày <strong>{errorDate}</strong>.
-              Vui lòng cập nhật thông tin thanh toán của bạn để đảm bảo quyền
-              truy cập liên tục vào gói thuê bao của bạn.
-            </Text>
-            <Text className="text-sm leading-6 text-black">
-              Tổ chức: <strong>{organizationName}</strong>
-            </Text>
-            <Section className="my-8 text-center">
-              <Button
-                className="rounded-md bg-[#000000] px-5 py-3 text-center text-xs font-semibold text-white no-underline"
-                href={retryPaymentLink}
-              >
-                Thử lại Thanh toán
-              </Button>
-            </Section>
-            {billingLink && (
-              <Section className="mt-8 text-center">
-                <Text className="text-xs leading-6 text-[#666666]">
-                  <Link href={billingLink} className="text-black underline">
-                    See your billing
-                  </Link>
-                </Text>
-              </Section>
-            )}
-          </Container>
-        </Body>
-      </Tailwind>
-    </Html>
-  );
-};
-
-// Payment Error Email - Ukrainian (UK)
-export const SubscriptionPaymentErrorUK = ({
-  username,
-  planName,
-  organizationName,
-  errorDate,
-  retryPaymentLink,
-  billingLink,
-}: SubscriptionPaymentErrorProps) => {
-  const previewText = `Виникла проблема з оплатою вашої підписки на ${planName}`;
-
-  return (
-    <Html>
-      <Head />
-      <Preview>{previewText}</Preview>
-      <Tailwind config={{ presets: [pixelBasedPreset] }}>
-        <Body className="m-auto px-2 font-sans">
-          <Container className="mx-auto my-10 max-w-116.25 rounded-xl border border-solid border-[#eaeaea] bg-white p-5">
-            <Section className="mt-8">
-              <Img
-                src="https://intlayer.org/apple-touch-icon.png"
-                width="40"
-                height="37"
-                alt="Intlayer"
-                className="mx-auto my-0"
-              />
-            </Section>
-            <Heading className="mx-0 my-7.5 p-0 text-center text-2xl font-normal text-black">
-              Виявлено проблему з оплатою
-            </Heading>
-            <Text className="text-sm leading-6 text-black">
-              Вітаємо, {username},
-            </Text>
-            <Text className="text-sm leading-6 text-black">
-              Ми зіткнулися з проблемою під час обробки вашого платежу за
-              тарифний план <strong>{planName}</strong> від{' '}
-              <strong>{errorDate}</strong>. Будь ласка, оновіть свою платіжну
-              інформацію, щоб забезпечити безперервний доступ до вашої підписки.
-            </Text>
-            <Text className="text-sm leading-6 text-black">
-              Організація: <strong>{organizationName}</strong>
-            </Text>
-            <Section className="my-8 text-center">
-              <Button
-                className="rounded-md bg-[#000000] px-5 py-3 text-center text-xs font-semibold text-white no-underline"
-                href={retryPaymentLink}
-              >
-                Повторити спробу оплати
-              </Button>
-            </Section>
-            {billingLink && (
-              <Section className="mt-8 text-center">
-                <Text className="text-xs leading-6 text-[#666666]">
-                  <Link href={billingLink} className="text-black underline">
-                    See your billing
-                  </Link>
-                </Text>
-              </Section>
-            )}
-          </Container>
-        </Body>
-      </Tailwind>
-    </Html>
-  );
-};
-
-export const SubscriptionPaymentErrorHE_IL = ({
-  username,
-  planName,
-  organizationName,
-  errorDate,
-  retryPaymentLink,
-  billingLink,
-}: SubscriptionPaymentErrorProps) => {
-  const previewText = `אירעה בעיה בתשלום המנוי שלכם לתוכנית ${planName}`;
-
-  return (
-    <Html lang="he" dir="rtl">
-      <Head />
-      <Preview>{previewText}</Preview>
-      <Tailwind config={{ presets: [pixelBasedPreset] }}>
-        <Body className="m-auto px-2 font-sans">
-          <Container className="mx-auto my-10 max-w-116.25 rounded-xl border border-solid border-[#eaeaea] bg-white p-5">
-            <Section className="mt-8">
-              <Img
-                src="https://intlayer.org/apple-touch-icon.png"
-                width="40"
-                height="37"
-                alt="Intlayer"
-                className="mx-auto my-0"
-              />
-            </Section>
-            <Heading className="mx-0 my-7.5 p-0 text-center text-2xl font-normal text-black">
-              זוהתה בעיה בתשלום
-            </Heading>
-            <Text className="text-sm leading-6 text-black">
-              שלום {username},
-            </Text>
-            <Text className="text-sm leading-6 text-black">
-              נתקלנו בבעיה בעיבוד התשלום שלכם עבור תוכנית{' '}
-              <strong>{planName}</strong> בתאריך <strong>{errorDate}</strong>.
-              עדכנו את פרטי התשלום כדי להבטיח גישה רציפה למנוי שלכם.
-            </Text>
-            <Text className="text-sm leading-6 text-black">
-              ארגון: <strong>{organizationName}</strong>
-            </Text>
-            <Section className="my-8 text-center">
-              <Button
-                className="rounded-md bg-[#000000] px-5 py-3 text-center text-xs font-semibold text-white no-underline"
-                href={retryPaymentLink}
-              >
-                ניסיון תשלום חוזר
-              </Button>
-            </Section>
-            {billingLink && (
-              <Section className="mt-8 text-center">
-                <Text className="text-xs leading-6 text-[#666666]">
-                  <Link href={billingLink} className="text-black underline">
-                    צפייה בחיובים
-                  </Link>
-                </Text>
-              </Section>
-            )}
-          </Container>
-        </Body>
-      </Tailwind>
-    </Html>
-  );
-};
-
-const PreviewProps: SubscriptionPaymentErrorProps = {
-  username: 'John Doe',
-  email: 'john.doe@example.com',
-  planName: 'Pro Plan',
-  organizationName: 'My Organization',
-  errorDate: 'November 18, 2024',
-  retryPaymentLink: 'https://intlayer.org/retry-payment',
-};
-
-SubscriptionPaymentErrorEN.PreviewProps = PreviewProps;
-SubscriptionPaymentErrorFR.PreviewProps = PreviewProps;
-SubscriptionPaymentErrorES.PreviewProps = PreviewProps;
-SubscriptionPaymentErrorRU.PreviewProps = PreviewProps;
-SubscriptionPaymentErrorJA.PreviewProps = PreviewProps;
-SubscriptionPaymentErrorKO.PreviewProps = PreviewProps;
-SubscriptionPaymentErrorZH.PreviewProps = PreviewProps;
-SubscriptionPaymentErrorDE.PreviewProps = PreviewProps;
-SubscriptionPaymentErrorAR.PreviewProps = PreviewProps;
-SubscriptionPaymentErrorIT.PreviewProps = PreviewProps;
-SubscriptionPaymentErrorEN_GB.PreviewProps = PreviewProps;
-SubscriptionPaymentErrorPT.PreviewProps = PreviewProps;
-SubscriptionPaymentErrorHI.PreviewProps = PreviewProps;
-SubscriptionPaymentErrorTR.PreviewProps = PreviewProps;
-SubscriptionPaymentErrorPL.PreviewProps = PreviewProps;
-SubscriptionPaymentErrorID.PreviewProps = PreviewProps;
-SubscriptionPaymentErrorVI.PreviewProps = PreviewProps;
-SubscriptionPaymentErrorUK.PreviewProps = PreviewProps;
-SubscriptionPaymentErrorHE_IL.PreviewProps = PreviewProps;
+/** Preview of the react-email server. */
+export default createSubscriptionPaymentErrorEmail();

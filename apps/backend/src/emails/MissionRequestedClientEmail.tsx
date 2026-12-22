@@ -1,18 +1,17 @@
+import type { Locale } from '@intlayer/types/allLocales';
 import {
-  Body,
-  Button,
-  Container,
-  Head,
-  Heading,
-  Hr,
-  Html,
-  Img,
-  Preview,
-  pixelBasedPreset,
-  Section,
-  Tailwind,
-  Text,
-} from 'react-email';
+  type EmailLocale,
+  type PartialLocaleCopies,
+  renderCopy,
+  resolveLocaleCopy,
+  fillPlaceholders,
+} from './components/emailCopy';
+import {
+  EmailButton,
+  EmailFooter,
+  EmailLayout,
+  EmailText,
+} from './components/EmailLayout';
 
 export type MissionRequestedClientEmailProps = {
   clientUsername: string;
@@ -20,181 +19,125 @@ export type MissionRequestedClientEmailProps = {
   missionLink: string;
 };
 
-export const MissionRequestedClientEmailEN = ({
-  clientUsername,
-  reviewerName,
-  missionLink,
-}: MissionRequestedClientEmailProps) => (
-  <Html>
-    <Head />
-    <Preview>Your request to {reviewerName} has been sent</Preview>
-    <Tailwind config={{ presets: [pixelBasedPreset] }}>
-      <Body className="m-auto px-2 font-sans">
-        <Container className="mx-auto my-10 max-w-116.25 rounded-xl border border-solid border-[#eaeaea] bg-white p-5">
-          <Section className="mt-8">
-            <Img
-              src="https://intlayer.org/apple-touch-icon.png"
-              width="40"
-              height="37"
-              alt="Intlayer"
-              className="mx-auto my-0"
-            />
-          </Section>
-          <Heading className="mx-0 my-7.5 p-0 text-center text-2xl font-normal text-black">
-            Your request has been <strong>sent</strong>
-          </Heading>
-          <Text className="text-sm leading-6 text-black">
-            Hello {clientUsername},
-          </Text>
-          <Text className="text-sm leading-6 text-black">
-            Your contact request to <strong>{reviewerName}</strong> has been
-            successfully sent. They will review your project details and get
-            back to you with a custom offer.
-          </Text>
-          <Text className="text-sm leading-6 text-black">
-            You can track the status of your request and communicate directly
-            with the reviewer from your dashboard.
-          </Text>
-          <Section className="my-8 text-center">
-            <Button
-              className="rounded-md bg-[#000000] px-5 py-3 text-center text-xs font-semibold text-white no-underline"
-              href={missionLink}
-            >
-              View your request
-            </Button>
-          </Section>
-          <Hr className="mx-0 my-6.5 w-full border border-solid border-[#eaeaea]" />
-          <Text className="text-xs leading-6 text-[#666666]">
-            Intlayer connects you with professional reviewers. The final price
-            will be agreed directly between you and the reviewer.
-          </Text>
-        </Container>
-      </Body>
-    </Tailwind>
-  </Html>
-);
+type MissionRequestedClientCopy = {
+  /** Supports the `{reviewerName}` placeholder. */
+  preview: string;
+  heading: string;
+  /** Supports the `{username}` placeholder. */
+  greeting: string;
+  /** Supports the `{reviewerName}` placeholder. */
+  body: string;
+  tracking: string;
+  button: string;
+  footer: string;
+};
 
-export const MissionRequestedClientEmailFR = ({
-  clientUsername,
-  reviewerName,
-  missionLink,
-}: MissionRequestedClientEmailProps) => (
-  <Html>
-    <Head />
-    <Preview>Votre demande à {reviewerName} a été envoyée</Preview>
-    <Tailwind config={{ presets: [pixelBasedPreset] }}>
-      <Body className="m-auto px-2 font-sans">
-        <Container className="mx-auto my-10 max-w-116.25 rounded-xl border border-solid border-[#eaeaea] bg-white p-5">
-          <Section className="mt-8">
-            <Img
-              src="https://intlayer.org/apple-touch-icon.png"
-              width="40"
-              height="37"
-              alt="Intlayer"
-              className="mx-auto my-0"
-            />
-          </Section>
-          <Heading className="mx-0 my-7.5 p-0 text-center text-2xl font-normal text-black">
-            Votre demande a été <strong>envoyée</strong>
-          </Heading>
-          <Text className="text-sm leading-6 text-black">
-            Bonjour {clientUsername},
-          </Text>
-          <Text className="text-sm leading-6 text-black">
-            Votre demande de contact à <strong>{reviewerName}</strong> a bien
-            été envoyée. Il/elle va examiner les détails de votre projet et vous
-            recontacter avec une offre personnalisée.
-          </Text>
-          <Text className="text-sm leading-6 text-black">
-            Vous pouvez suivre l'état de votre demande et communiquer
-            directement avec le traducteur depuis votre tableau de bord.
-          </Text>
-          <Section className="my-8 text-center">
-            <Button
-              className="rounded-md bg-[#000000] px-5 py-3 text-center text-xs font-semibold text-white no-underline"
-              href={missionLink}
-            >
-              Voir ma demande
-            </Button>
-          </Section>
-          <Hr className="mx-0 my-6.5 w-full border border-solid border-[#eaeaea]" />
-          <Text className="text-xs leading-6 text-[#666666]">
-            Intlayer vous met en relation avec des traducteurs professionnels.
-            Le prix final sera convenu directement entre vous et le traducteur.
-          </Text>
-        </Container>
-      </Body>
-    </Tailwind>
-  </Html>
-);
+const englishCopy: MissionRequestedClientCopy = {
+  preview: 'Your request to {reviewerName} has been sent',
+  heading: 'Your request has been **sent**',
+  greeting: 'Hello {username},',
+  body: 'Your contact request to **{reviewerName}** has been successfully sent. They will review your project details and get back to you with a custom offer.',
+  tracking:
+    'You can track the status of your request and communicate directly with the reviewer from your dashboard.',
+  button: 'View your request',
+  footer:
+    'Intlayer connects you with professional reviewers. The final price will be agreed directly between you and the reviewer.',
+};
 
-export const MissionRequestedClientEmailES = ({
-  clientUsername,
-  reviewerName,
-  missionLink,
-}: MissionRequestedClientEmailProps) => (
-  <Html>
-    <Head />
-    <Preview>Tu solicitud a {reviewerName} ha sido enviada</Preview>
-    <Tailwind config={{ presets: [pixelBasedPreset] }}>
-      <Body className="m-auto px-2 font-sans">
-        <Container className="mx-auto my-10 max-w-116.25 rounded-xl border border-solid border-[#eaeaea] bg-white p-5">
-          <Section className="mt-8">
-            <Img
-              src="https://intlayer.org/apple-touch-icon.png"
-              width="40"
-              height="37"
-              alt="Intlayer"
-              className="mx-auto my-0"
-            />
-          </Section>
-          <Heading className="mx-0 my-7.5 p-0 text-center text-2xl font-normal text-black">
-            Tu solicitud ha sido <strong>enviada</strong>
-          </Heading>
-          <Text className="text-sm leading-6 text-black">
-            Hola {clientUsername},
-          </Text>
-          <Text className="text-sm leading-6 text-black">
-            Tu solicitud de contacto a <strong>{reviewerName}</strong> ha sido
-            enviada con éxito. Revisará los detalles de tu proyecto y te
-            responderá con una oferta personalizada.
-          </Text>
-          <Text className="text-sm leading-6 text-black">
-            Puedes seguir el estado de tu solicitud y comunicarte directamente
-            con el revisor desde tu panel.
-          </Text>
-          <Section className="my-8 text-center">
-            <Button
-              className="rounded-md bg-[#000000] px-5 py-3 text-center text-xs font-semibold text-white no-underline"
-              href={missionLink}
-            >
-              Ver mi solicitud
-            </Button>
-          </Section>
-          <Hr className="mx-0 my-6.5 w-full border border-solid border-[#eaeaea]" />
-          <Text className="text-xs leading-6 text-[#666666]">
-            Intlayer te conecta con revisores profesionales. El precio final se
-            acordará directamente entre tú y el revisor.
-          </Text>
-        </Container>
-      </Body>
-    </Tailwind>
-  </Html>
-);
+const localeCopies: PartialLocaleCopies<MissionRequestedClientCopy> = {
+  en: englishCopy,
+  fr: {
+    preview: 'Votre demande à {reviewerName} a été envoyée',
+    heading: 'Votre demande a été **envoyée**',
+    greeting: 'Bonjour {username},',
+    body: 'Votre demande de contact à **{reviewerName}** a bien été envoyée. Il/elle va examiner les détails de votre projet et vous recontacter avec une offre personnalisée.',
+    tracking:
+      "Vous pouvez suivre l'état de votre demande et communiquer directement avec le traducteur depuis votre tableau de bord.",
+    button: 'Voir ma demande',
+    footer:
+      'Intlayer vous met en relation avec des traducteurs professionnels. Le prix final sera convenu directement entre vous et le traducteur.',
+  },
+  es: {
+    preview: 'Tu solicitud a {reviewerName} ha sido enviada',
+    heading: 'Tu solicitud ha sido **enviada**',
+    greeting: 'Hola {username},',
+    body: 'Tu solicitud de contacto a **{reviewerName}** ha sido enviada con éxito. Revisará los detalles de tu proyecto y te responderá con una oferta personalizada.',
+    tracking:
+      'Puedes seguir el estado de tu solicitud y comunicarte directamente con el revisor desde tu panel.',
+    button: 'Ver mi solicitud',
+    footer:
+      'Intlayer te conecta con revisores profesionales. El precio final se acordará directamente entre tú y el revisor.',
+  },
+};
 
-export const MissionRequestedClientEmailRU = MissionRequestedClientEmailEN;
-export const MissionRequestedClientEmailJA = MissionRequestedClientEmailEN;
-export const MissionRequestedClientEmailKO = MissionRequestedClientEmailEN;
-export const MissionRequestedClientEmailZH = MissionRequestedClientEmailEN;
-export const MissionRequestedClientEmailDE = MissionRequestedClientEmailEN;
-export const MissionRequestedClientEmailAR = MissionRequestedClientEmailEN;
-export const MissionRequestedClientEmailIT = MissionRequestedClientEmailEN;
-export const MissionRequestedClientEmailEN_GB = MissionRequestedClientEmailEN;
-export const MissionRequestedClientEmailPT = MissionRequestedClientEmailEN;
-export const MissionRequestedClientEmailHI = MissionRequestedClientEmailEN;
-export const MissionRequestedClientEmailTR = MissionRequestedClientEmailEN;
-export const MissionRequestedClientEmailPL = MissionRequestedClientEmailEN;
-export const MissionRequestedClientEmailID = MissionRequestedClientEmailEN;
-export const MissionRequestedClientEmailVI = MissionRequestedClientEmailEN;
-export const MissionRequestedClientEmailUK = MissionRequestedClientEmailEN;
-export const MissionRequestedClientEmailHE_IL = MissionRequestedClientEmailEN;
+/** Subjects are translated in more locales than the content. */
+const localeSubjects: Record<EmailLocale, string> = {
+  en: 'Your request has been sent — Intlayer',
+  fr: 'Votre demande a été envoyée — Intlayer',
+  es: 'Tu solicitud ha sido enviada — Intlayer',
+  ru: 'Ваш запрос отправлен — Intlayer',
+  ja: 'リクエストが送信されました — Intlayer',
+  ko: '요청이 전송되었습니다 — Intlayer',
+  zh: '您的请求已发送 — Intlayer',
+  de: 'Ihre Anfrage wurde gesendet — Intlayer',
+  ar: 'تم إرسال طلبك — Intlayer',
+  it: 'La tua richiesta è stata inviata — Intlayer',
+  'en-GB': 'Your request has been sent — Intlayer',
+  pt: 'Sua solicitação foi enviada — Intlayer',
+  hi: 'आपका अनुरोध भेज दिया गया — Intlayer',
+  tr: 'İsteğiniz gönderildi — Intlayer',
+  pl: 'Twoje zgłoszenie zostało wysłane — Intlayer',
+  id: 'Permintaan Anda telah dikirim — Intlayer',
+  vi: 'Yêu cầu của bạn đã được gửi — Intlayer',
+  uk: 'Ваш запит надіслано — Intlayer',
+  'he-IL': 'הבקשה שלכם נשלחה — Intlayer',
+};
+
+/**
+ * Localized subject of the translation request confirmation email.
+ *
+ * @param locale - The recipient locale.
+ */
+export const getMissionRequestedClientSubject = (locale?: Locale): string =>
+  resolveLocaleCopy(localeSubjects, locale);
+
+/**
+ * Builds the translation request confirmation email component in one locale.
+ *
+ * @param locale - The locale of the copy.
+ */
+export const createMissionRequestedClientEmail = (locale?: Locale) => {
+  const MissionRequestedClientEmail = ({
+    clientUsername,
+    reviewerName,
+    missionLink,
+  }: MissionRequestedClientEmailProps) => {
+    const copy = resolveLocaleCopy(localeCopies, locale);
+
+    return (
+      <EmailLayout
+        previewText={fillPlaceholders(copy.preview, { reviewerName })}
+        heading={renderCopy(copy.heading)}
+      >
+        <EmailText>
+          {renderCopy(copy.greeting, { username: clientUsername })}
+        </EmailText>
+        <EmailText>{renderCopy(copy.body, { reviewerName })}</EmailText>
+        <EmailText>{copy.tracking}</EmailText>
+        <EmailButton href={missionLink}>{copy.button}</EmailButton>
+        <EmailFooter>{copy.footer}</EmailFooter>
+      </EmailLayout>
+    );
+  };
+
+  MissionRequestedClientEmail.PreviewProps = {
+    clientUsername: 'alanturing',
+    reviewerName: 'Ada Lovelace',
+    missionLink: 'https://marketplace.intlayer.org/missions/foo',
+  } satisfies MissionRequestedClientEmailProps;
+
+  return MissionRequestedClientEmail;
+};
+
+/** Preview of the react-email server. */
+export default createMissionRequestedClientEmail();

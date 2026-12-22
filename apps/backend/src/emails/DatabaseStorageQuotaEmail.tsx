@@ -2,9 +2,11 @@ import type { Locale } from '@intlayer/types/allLocales';
 import {
   type EmailLocale,
   fillPlaceholders,
+  resolveLocaleCopy,
+} from './components/emailCopy';
+import {
   getCommonEmailCopy,
   NotificationEmailLayout,
-  resolveLocaleCopy,
 } from './components/NotificationEmailLayout';
 
 /** Threshold an email warns about: 80 % of the limit, or the limit itself. */
@@ -470,6 +472,5 @@ export const createDatabaseStorageQuotaEmail = (
   return DatabaseStorageQuotaEmail;
 };
 
-/** Default export for the react-email preview server. */
-export const DatabaseStorageQuotaEmailEN =
-  createDatabaseStorageQuotaEmail('warning');
+/** Preview of the react-email server. */
+export default createDatabaseStorageQuotaEmail('warning');
