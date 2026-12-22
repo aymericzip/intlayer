@@ -3,6 +3,7 @@ import type {
   LocalesValues,
 } from '@intlayer/types/module_augmentation';
 import { checkIsURLAbsolute } from '../utils/checkIsURLAbsolute';
+import { stripBasePath } from './basePath';
 import { getPathWithoutLocale } from './getPathWithoutLocale';
 
 /**
@@ -12,6 +13,7 @@ import { getPathWithoutLocale } from './getPathWithoutLocale';
  *
  * The normalization:
  * - strips the locale segment (reusing {@link getPathWithoutLocale})
+ * - strips the `routing.basePath`
  * - strips the protocol/host so absolute and relative inputs compare equally
  * - drops the query string and hash
  * - ensures a single leading slash
@@ -46,7 +48,7 @@ export const normalizePath = <const L extends LocalesValues = DeclaredLocales>(
     ? new URL(withoutLocale)
     : new URL(withoutLocale, 'http://e.com');
 
-  const { pathname } = url;
+  const pathname = stripBasePath(url.pathname);
 
   // Remove a trailing slash, keeping the root path intact.
   if (pathname.length > 1 && pathname.endsWith('/')) {

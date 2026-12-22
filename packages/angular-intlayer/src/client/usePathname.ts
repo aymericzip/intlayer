@@ -5,17 +5,20 @@ import {
   type Signal,
   signal,
 } from '@angular/core';
-import { getPathWithoutLocale } from '@intlayer/core/localization';
+import {
+  getPathWithoutLocale,
+  stripBasePath,
+} from '@intlayer/core/localization';
 
 /**
  * Angular hook that returns a signal containing the current pathname with
- * the locale segment removed.
+ * the `routing.basePath` and the locale segment removed.
  *
  * Reacts to browser back/forward navigation via the `popstate` event.
  * Uses `DestroyRef` to clean up the event listener when the component is destroyed.
  * Falls back to an empty string during server-side rendering.
  *
- * @returns A signal containing the current pathname without the locale prefix.
+ * @returns A signal containing the current pathname without the base path nor the locale prefix.
  *
  * @example
  * ```ts
@@ -55,5 +58,5 @@ export const usePathname = (): Signal<string> => {
     });
   }
 
-  return computed(() => getPathWithoutLocale(rawPathname()));
+  return computed(() => getPathWithoutLocale(stripBasePath(rawPathname())));
 };

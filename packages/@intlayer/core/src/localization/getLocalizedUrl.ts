@@ -5,6 +5,7 @@ import type {
   ResolvedDefaultLocale,
 } from '@intlayer/types/module_augmentation';
 import { checkIsURLAbsolute } from '../utils/checkIsURLAbsolute';
+import { joinBasePath, normalizeBasePath, splitBasePath } from './basePath';
 import { getDomainHostname, getDomainOrigin } from './domainUtils';
 import { getLocalizedPath } from './getLocalizedPath';
 import { type RoutingOptions, resolveRoutingConfig } from './getPrefix';
@@ -43,6 +44,10 @@ import { type RoutingOptions, resolveRoutingConfig } from './getPrefix';
  *  // domain routing
  *  getLocalizedUrl('/about', 'zh', { domains: { zh: 'intlayer.cn' }, currentDomain: 'intlayer.org' });
  *  // Returns 'https://intlayer.cn/about' — the domain identifies the locale, so no prefix
+ *
+ *  // base path: kept when the URL carries it, left to the router otherwise
+ *  getLocalizedUrl('https://example.com/app/about', 'fr', { basePath: '/app' });
+ *  // Returns 'https://example.com/app/fr/about'
  * ```
  *
  * @param url - The original URL string to be processed.
@@ -73,7 +78,7 @@ export const getLocalizedUrl = <
   currentLocale: L = internationalization?.defaultLocale as L,
   options: RoutingOptions = {}
 ): LocalizedUrl<T, L> => {
-  const { domains, currentDomain } = resolveRoutingConfig(options);
+  const { domains, currentDomain, basePath } = resolveRoutingConfig(options);
 
   const isAbsoluteUrl = checkIsURLAbsolute(url);
   const parsedUrl = isAbsoluteUrl ? new URL(url) : new URL(url, 'http://e.com');
@@ -134,6 +139,20 @@ export const getLocalizedUrl = <
     currentLocale,
     options
   );
+
+  // No router prepends the base path to an absolute URL built from a relative
+  // path, so it has to carry it already.
+  if (
+    process.env.INTLAYER_ROUTING_BASE_PATH !== 'false' &&
+    normalizedDomain &&
+    !isAbsoluteUrl &&
+    !splitBasePath(parsedUrl.pathname, basePath).basePath
+  ) {
+    return `${baseUrl}${joinBasePath(normalizeBasePath(basePath), localizedPath)}` as LocalizedUrl<
+      T,
+      L
+    >;
+  }
 
   return `${baseUrl}${localizedPath}` as LocalizedUrl<T, L>;
 };

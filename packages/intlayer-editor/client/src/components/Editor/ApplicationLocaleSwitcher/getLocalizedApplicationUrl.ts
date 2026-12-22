@@ -26,5 +26,6 @@ export const getLocalizedApplicationUrl = (
     mode: routing?.mode,
     rewrite: routing?.rewrite,
     domains: routing?.domains,
+    basePath: routing?.basePath,
   });
 };

@@ -879,6 +879,38 @@ describe('intlayerProxy', () => {
       expect(result.__type).toBe('next');
     });
 
+    it('prefixes a route whose name starts like the base path', async () => {
+      mockConfig.routing.mode = 'prefix-all';
+      await reimportProxy();
+      const result = intlayerProxy(
+        makeRequest('/application', { basePathPrefix: '/app' })
+      );
+      mockConfig.routing.mode = 'prefix-no-default';
+      await reimportProxy();
+
+      expect(getResponsePathname(result)).toBe('/app/en/application');
+    });
+
+    it('keeps the base path in no-prefix and search-params redirects', async () => {
+      mockConfig.routing.mode = 'no-prefix';
+      await reimportProxy();
+      const noPrefixResult = intlayerProxy(
+        makeRequest('/fr/about', { basePathPrefix: '/app' })
+      );
+      mockConfig.routing.mode = 'search-params';
+      await reimportProxy();
+      const searchParamsResult = intlayerProxy(
+        makeRequest('/about', { basePathPrefix: '/app' })
+      );
+      mockConfig.routing.mode = 'prefix-no-default';
+      await reimportProxy();
+
+      expect(noPrefixResult.__type).toBe('redirect');
+      expect(getResponsePathname(noPrefixResult)).toBe('/app/about');
+      expect(searchParamsResult.__type).toBe('redirect');
+      expect(getResponsePathname(searchParamsResult)).toBe('/app/about');
+    });
+
     it('preserves search params in basePath rewrite (/app/about?q=1 → /app/en/about?q=1)', () => {
       const result = intlayerProxy(
         makeRequest('/about', { basePathPrefix: '/app', search: '?q=1' })

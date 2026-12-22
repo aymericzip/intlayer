@@ -10,7 +10,9 @@ import {
   getLocaleFromDomain,
   getRewriteRules,
   isProxyStorageLocaleEnabled,
+  joinBasePath,
   type LocaleDomainMap,
+  normalizeBasePath,
   resolveLocalizedPath,
   resolveProxyMode,
 } from '@intlayer/core/localization';
@@ -58,7 +60,16 @@ import { localeDetector } from './localeDetector';
 const DEFAULT_DETECT_LOCALE_ON_PREFETCH_NO_PREFIX = false;
 
 const { locales, defaultLocale } = internationalization ?? {};
-const { basePath, mode, rewrite, domains, enableProxy } = routing ?? {};
+const { mode, rewrite, domains, enableProxy } = routing ?? {};
+
+/**
+ * Base path of the application. Next.js strips it from `nextUrl.pathname`, so
+ * every redirect and rewrite target has to get it back.
+ */
+const basePath =
+  process.env.INTLAYER_ROUTING_BASE_PATH !== 'false'
+    ? normalizeBasePath(routing?.basePath)
+    : '';
 
 // Resolved behaviour of the locale-routing proxy. `disabled` turns
 // `intlayerProxy` into a pass-through so apps can handle routing themselves.
@@ -250,7 +261,10 @@ export const intlayerProxy = (
         const targetOrigin = getDomainOrigin(localeDomain);
 
         return NextResponse.redirect(
-          new URL(`${rawPath}${request.nextUrl.search}`, targetOrigin)
+          new URL(
+            `${joinBasePath(basePath, rawPath)}${request.nextUrl.search}`,
+            targetOrigin
+          )
         );
       }
     }
@@ -331,8 +345,8 @@ const handleNoPrefix = (
     );
 
     const redirectPath = search
-      ? `${canonicalPath}${search}`
-      : `${canonicalPath}${request.nextUrl.search ?? ''}`;
+      ? `${joinBasePath(basePath, canonicalPath)}${search}`
+      : `${joinBasePath(basePath, canonicalPath)}${request.nextUrl.search ?? ''}`;
 
     // Persist the explicitly-requested locale: stripping the prefix drops the
     // only locale signal from the URL, so without this the follow-up request
@@ -382,8 +396,8 @@ const handleNoPrefix = (
     );
     // Use original pathname for redirect to preserve user's URL input, just adding params
     const redirectPath = search
-      ? `${pathname}${search}`
-      : `${pathname}${request.nextUrl.search ?? ''}`;
+      ? `${joinBasePath(basePath, pathname)}${search}`
+      : `${joinBasePath(basePath, pathname)}${request.nextUrl.search ?? ''}`;
 
     return redirectUrl(request, redirectPath);
   }
@@ -518,7 +532,6 @@ const handleMissingPathLocale = (
   const newPath = constructPath(
     locale,
     targetLocalizedPath,
-    basePath as string,
     appendLocaleSearchIfNeeded(request.nextUrl.search, locale)
   );
 
@@ -573,7 +586,6 @@ const handleExistingPathLocale = (
     const newPath = constructPath(
       pathLocale,
       targetLocalizedPath,
-      basePath as string,
       appendLocaleSearchIfNeeded(request.nextUrl.search, pathLocale)
     );
     return redirectUrl(request, newPath);
@@ -629,12 +641,7 @@ const handleDefaultLocaleRedirect = (
     rewriteRules
   );
 
-  const basePathValue = (basePath as string) || '';
-  const basePathTrailingSlash = basePathValue.endsWith('/');
-  let finalPath = targetLocalizedPath;
-  if (finalPath.startsWith('/')) finalPath = finalPath.slice(1);
-
-  const fullPath = `${basePathValue}${basePathTrailingSlash ? '' : '/'}${finalPath}`;
+  const fullPath = `${basePath}${targetLocalizedPath.startsWith('/') ? '' : '/'}${targetLocalizedPath}`;
 
   const searchWithLocale = appendLocaleSearchIfNeeded(
     request.nextUrl.search,
@@ -657,14 +664,12 @@ const handleDefaultLocaleRedirect = (
  *
  * @param locale - The locale to include in the path.
  * @param path - The original path from the request.
- * @param basePath - The base path of the application.
  * @param [search] - The query string from the request URL (optional).
  * @returns - The constructed new path.
  */
 const constructPath = (
   locale: Locale,
   path: string,
-  basePath: string,
   search?: string
 ): string => {
   // Remove existing locale prefix from path if it was passed by mistake,
@@ -687,7 +692,7 @@ const constructPath = (
   ) {
     // `search` is either undefined or already has a leading '?' (from
     // appendLocaleSearchIfNeeded / request.nextUrl.search), so append as-is.
-    return `${pathWithoutPrefix}${search ?? ''}`;
+    return `${joinBasePath(basePath, pathWithoutPrefix)}${search ?? ''}`;
   }
 
   // Prefix handling
@@ -695,9 +700,7 @@ const constructPath = (
     ? path
     : `${locale}${path.startsWith('/') ? '' : '/'}${path}`;
 
-  const basePathValue = basePath || '';
-  const basePathTrailingSlash = basePathValue.endsWith('/');
-  const newPath = `${basePathValue}${basePathTrailingSlash ? '' : '/'}${pathWithLocalePrefix}`;
+  const newPath = `${basePath}/${pathWithLocalePrefix}`;
 
   // Clean double slashes
   const cleanPath = newPath.replace(/\/+/g, '/');
@@ -729,11 +732,7 @@ const rewriteUrl = (
   // basePath (e.g. `new URL('/en/', 'http://host/weather/')` →
   // `http://host/en/`). Prepending the configured basePath restores the
   // correct mount-point so rewrites resolve under the app root.
-  const basePathValue = (basePath as string) || '';
-  const pathWithBase =
-    basePathValue && !newPath.startsWith(basePathValue)
-      ? `${basePathValue}${newPath}`
-      : newPath;
+  const pathWithBase = `${basePath}${newPath}`;
 
   const pathWithSearch =
     search && !pathWithBase.includes('?')

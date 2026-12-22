@@ -7,6 +7,7 @@ import { nextjsRewrite } from 'intlayer/routing';
 import { z } from 'zod';
 import {
   createModuleAugmentation,
+  formatBasePath,
   formatDomains,
   formatFlagRegistryInterface,
   formatRewriteRules,
@@ -35,6 +36,18 @@ describe('formatRewriteRules', () => {
     expect(formatRewriteRules({ '/about': { fr: '/a-propos' } })).toBe(
       "; rewrite: { '/about': { 'fr': '/a-propos' } }"
     );
+  });
+});
+
+describe('formatBasePath', () => {
+  it('should emit nothing when no base path is declared', () => {
+    expect(formatBasePath(undefined)).toBe('');
+    expect(formatBasePath('')).toBe('');
+    expect(formatBasePath('/')).toBe('');
+  });
+
+  it('should emit the normalized base path', () => {
+    expect(formatBasePath('app/')).toBe("; basePath: '/app'");
   });
 });
 

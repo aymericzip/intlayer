@@ -1,15 +1,19 @@
 'use client';
 
-import { getPathWithoutLocale } from '@intlayer/core/localization';
+import {
+  getPathWithoutLocale,
+  stripBasePath,
+} from '@intlayer/core/localization';
 import { useEffect, useMemo, useState } from 'react';
 
 /**
- * React hook that returns the current pathname with the locale segment removed.
+ * React hook that returns the current pathname with the
+ * `routing.basePath` and the locale segment removed.
  *
  * Reacts to browser back/forward navigation via the `popstate` event.
  * Falls back to an empty string during server-side rendering.
  *
- * @returns The current pathname without the locale prefix.
+ * @returns The current pathname without the base path nor the locale prefix.
  *
  * @example
  * ```tsx
@@ -35,5 +39,8 @@ export const usePathname = (): string => {
     return () => window.removeEventListener('popstate', handleLocationChange);
   }, []);
 
-  return useMemo(() => getPathWithoutLocale(rawPathname), [rawPathname]);
+  return useMemo(
+    () => getPathWithoutLocale(stripBasePath(rawPathname)),
+    [rawPathname]
+  );
 };

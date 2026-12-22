@@ -3,6 +3,7 @@ import {
   getLocalizedUrl,
   isProxyStorageLocaleEnabled,
   resolveProxyMode,
+  stripBasePath,
 } from '@intlayer/core/localization';
 import { getLocaleFromStorageClient } from '@intlayer/core/utils';
 import type { Locale } from '@intlayer/types/allLocales';
@@ -16,7 +17,7 @@ const getExplicitUrlLocale = (url: URL): Locale | undefined => {
   const candidate =
     routing.mode === 'search-params'
       ? url.searchParams.get('locale')
-      : url.pathname.split('/')[1];
+      : stripBasePath(url.pathname).split('/')[1];
 
   return candidate && internationalization.locales.includes(candidate as Locale)
     ? (candidate as Locale)

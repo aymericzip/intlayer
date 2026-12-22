@@ -1,5 +1,6 @@
 import { colorizeNumber, getAppLogger } from '@intlayer/config/logger';
 import { normalizePath } from '@intlayer/config/utils';
+import { normalizeBasePath } from '@intlayer/core/localization';
 import type { IntlayerConfig } from '@intlayer/types/config';
 import type { HtmlTagDescriptor, Plugin } from 'vite';
 import {
@@ -190,6 +191,7 @@ export type LocaleResolverOptions = {
   defaultLocale: string;
   mode: IntlayerConfig['routing']['mode'];
   domains?: IntlayerConfig['routing']['domains'];
+  basePath?: IntlayerConfig['routing']['basePath'];
   storage: IntlayerConfig['routing']['storage'];
 };
 
@@ -259,18 +261,22 @@ export const buildStartupPreloadScript = (
   const serialize = (value: unknown): string => JSON.stringify(value);
   const statements: string[] = [];
 
+  // First path segment, once past the base path the application is served from
+  const basePath = normalizeBasePath(options.basePath);
+  const localeSegment = basePath
+    ? `location.pathname.split("/")[(location.pathname+"/").indexOf(${serialize(`${basePath}/`)})?1:${basePath.split('/').length}]`
+    : 'location.pathname.split("/")[1]';
+
   const exclusiveDomains = buildExclusiveDomainMap(domains);
   if (Object.keys(exclusiveDomains).length > 0) {
     statements.push(`l=${serialize(exclusiveDomains)}[location.hostname];`);
   }
 
   if (mode === 'prefix-all') {
-    statements.push(`l=l||v(location.pathname.split("/")[1]);`);
+    statements.push(`l=l||v(${localeSegment});`);
   } else if (mode === 'prefix-no-default') {
     // An unprefixed URL *is* the default locale: storage is not consulted.
-    statements.push(
-      `l=l||v(location.pathname.split("/")[1])||${serialize(defaultLocale)};`
-    );
+    statements.push(`l=l||v(${localeSegment})||${serialize(defaultLocale)};`);
   } else if (mode === 'search-params') {
     statements.push(
       `if(!l){var q=new URLSearchParams(location.search);q.has("locale")&&(l=v(q.get("locale"))||${serialize(defaultLocale)})}`
@@ -408,10 +414,10 @@ export const intlayerHtmlPreload = (
         );
 
         const { locales, defaultLocale } = intlayerConfig.internationalization;
-        const { mode, domains, storage } = intlayerConfig.routing;
+        const { mode, domains, storage, basePath } = intlayerConfig.routing;
 
         const script = buildStartupPreloadScript(
-          { locales, defaultLocale, mode, domains, storage },
+          { locales, defaultLocale, mode, domains, storage, basePath },
           chunksByLocale,
           resolveAssetBase(base, context.path)
         );

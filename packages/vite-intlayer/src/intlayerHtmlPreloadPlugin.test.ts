@@ -306,6 +306,22 @@ describe('buildStartupPreloadScript', () => {
     ).toEqual(['/base/assets/en.js']);
   });
 
+  it('reads the locale after the base path', () => {
+    const script = buildStartupPreloadScript(
+      routing('prefix-no-default', { basePath: '/my/app' }),
+      CHUNKS,
+      '/'
+    ) as string;
+
+    expect(runScript(script, { pathname: '/my/app/fr/a' })).toEqual([
+      '/assets/fr.js',
+    ]);
+    expect(runScript(script, { pathname: '/my/app' })).toEqual([
+      '/assets/en.js',
+    ]);
+    expect(runScript(script, { pathname: '/fr/a' })).toEqual(['/assets/fr.js']);
+  });
+
   it('prefix-all: falls back to storage when the URL has no locale', () => {
     const script = buildStartupPreloadScript(
       routing('prefix-all'),

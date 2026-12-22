@@ -1,13 +1,17 @@
-import { getPathWithoutLocale } from '@intlayer/core/localization';
+import {
+  getPathWithoutLocale,
+  stripBasePath,
+} from '@intlayer/core/localization';
 import { type ComputedRef, computed, onMounted, onUnmounted, ref } from 'vue';
 
 /**
- * Vue composable that returns the current pathname with the locale segment removed.
+ * Vue composable that returns the current pathname with the
+ * `routing.basePath` and the locale segment removed.
  *
  * Reacts to browser back/forward navigation via the `popstate` event.
  * Falls back to an empty string during server-side rendering.
  *
- * @returns A computed ref containing the current pathname without the locale prefix.
+ * @returns A computed ref containing the current pathname without the base path nor the locale prefix.
  *
  * @example
  * ```vue
@@ -41,5 +45,5 @@ export const usePathname = (): ComputedRef<string> => {
     window.removeEventListener('popstate', handleLocationChange);
   });
 
-  return computed(() => getPathWithoutLocale(rawPathname.value));
+  return computed(() => getPathWithoutLocale(stripBasePath(rawPathname.value)));
 };

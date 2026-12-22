@@ -43,6 +43,22 @@ describe('getConfigEnvVars: live sync', () => {
   });
 });
 
+describe('getConfigEnvVars: base path', () => {
+  const getBasePathEnvVar = (basePath: string | undefined) =>
+    getConfigEnvVars({
+      routing: { mode: 'prefix-no-default', storage: {}, basePath },
+      editor: {},
+    } as unknown as Parameters<typeof getConfigEnvVars>[0])
+      .INTLAYER_ROUTING_BASE_PATH;
+
+  it('drops the base path logic from the bundle unless one is set', () => {
+    expect(getBasePathEnvVar(undefined)).toBe('false');
+    expect(getBasePathEnvVar('')).toBe('false');
+    expect(getBasePathEnvVar('/')).toBe('false');
+    expect(getBasePathEnvVar('/app')).toBeUndefined();
+  });
+});
+
 describe('getConfigEnvVars: flags', () => {
   const getFlagEnvVars = (experiments: Record<string, unknown> | undefined) => {
     const envVars = getConfigEnvVars({
