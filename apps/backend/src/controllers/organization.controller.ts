@@ -23,6 +23,7 @@ import {
   type PaginatedResponse,
   type ResponseData,
 } from '@utils/responseData';
+import { assertPermission, requireSession } from '@utils/sessionGuards';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { t } from 'fastify-intlayer';
 import type { Types } from 'mongoose';
@@ -46,15 +47,12 @@ export const getOrganizations = async (
   request: FastifyRequest<{ Querystring: GetOrganizationsParams }>,
   reply: FastifyReply
 ) => {
-  const { user, roles } = request.session || {};
   const { filters, sortOptions, pageSize, skip, page, getNumberOfPages } =
     getOrganizationFiltersAndPagination(request);
 
-  if (!user) {
-    return ErrorHandler.handleGenericErrorResponse(reply, 'USER_NOT_DEFINED');
-  }
-
   try {
+    requireSession(request, 'user');
+
     const organizations = await organizationService.findOrganizations(
       filters,
       skip,
@@ -62,20 +60,9 @@ export const getOrganizations = async (
       sortOptions
     );
 
-    if (
-      !hasPermission(
-        roles || [],
-        'organization:read'
-      )({
-        ...request.session,
-        targetOrganizations: organizations,
-      })
-    ) {
-      return ErrorHandler.handleGenericErrorResponse(
-        reply,
-        'PERMISSION_DENIED'
-      );
-    }
+    assertPermission(request.session, 'organization:read', {
+      targetOrganizations: organizations,
+    });
 
     const totalItems = await organizationService.countOrganizations(filters);
 
@@ -103,7 +90,6 @@ export const getOrganization = async (
   request: FastifyRequest<{ Params: GetOrganizationParam }>,
   reply: FastifyReply
 ): Promise<void> => {
-  const { roles } = request.session || {};
   const { organizationId } = request.params;
 
   if (!organizationId) {
@@ -117,20 +103,9 @@ export const getOrganization = async (
     const organization =
       await organizationService.getOrganizationById(organizationId);
 
-    if (
-      !hasPermission(
-        roles || [],
-        'organization:read'
-      )({
-        ...request.session,
-        targetOrganizations: [organization],
-      })
-    ) {
-      return ErrorHandler.handleGenericErrorResponse(
-        reply,
-        'PERMISSION_DENIED'
-      );
-    }
+    assertPermission(request.session, 'organization:read', {
+      targetOrganizations: [organization],
+    });
 
     const responseData = formatResponse<OrganizationAPI>({
       data: mapOrganizationToAPI(organization),
@@ -152,7 +127,6 @@ export const addOrganization = async (
   request: FastifyRequest<{ Body: AddOrganizationBody }>,
   reply: FastifyReply
 ): Promise<void> => {
-  const { user, session } = request.session || {};
   const organization = request.body;
 
   if (!organization) {
@@ -162,11 +136,9 @@ export const addOrganization = async (
     );
   }
 
-  if (!user) {
-    return ErrorHandler.handleGenericErrorResponse(reply, 'USER_NOT_DEFINED');
-  }
-
   try {
+    const { user, session } = requireSession(request, 'user');
+
     const newOrganization = await organizationService.createOrganization(
       organization,
       user.id
@@ -245,7 +217,6 @@ export const updateOrganization = async (
   request: FastifyRequest<{ Body: UpdateOrganizationBody }>,
   reply: FastifyReply
 ): Promise<void> => {
-  const { organization, roles } = request.session || {};
   const organizationFields = request.body;
 
   if (!organizationFields) {
@@ -255,26 +226,12 @@ export const updateOrganization = async (
     );
   }
 
-  if (!organization) {
-    return ErrorHandler.handleGenericErrorResponse(
-      reply,
-      'ORGANIZATION_NOT_DEFINED'
-    );
-  }
-
-  if (
-    !hasPermission(
-      roles || [],
-      'organization:write'
-    )({
-      ...request.session,
-      targetOrganizations: [organization],
-    })
-  ) {
-    return ErrorHandler.handleGenericErrorResponse(reply, 'PERMISSION_DENIED');
-  }
-
   try {
+    const { organization } = requireSession(request, 'organization');
+    assertPermission(request.session, 'organization:write', {
+      targetOrganizations: [organization],
+    });
+
     const updatedOrganization =
       await organizationService.updateOrganizationById(
         organization.id,
@@ -347,36 +304,22 @@ export const updateOrganizationMailerConfig = async (
   request: FastifyRequest<{ Body: UpdateOrganizationMailerConfigBody }>,
   reply: FastifyReply
 ): Promise<void> => {
-  const { organization, roles } = request.session || {};
   const mailerConfig = request.body;
 
-  if (!organization) {
-    return ErrorHandler.handleGenericErrorResponse(
-      reply,
-      'ORGANIZATION_NOT_DEFINED'
-    );
-  }
-
-  if (!mailerConfig) {
-    return ErrorHandler.handleGenericErrorResponse(
-      reply,
-      'ORGANIZATION_DATA_NOT_FOUND'
-    );
-  }
-
-  if (
-    !hasPermission(
-      roles || [],
-      'organization:admin'
-    )({
-      ...request.session,
-      targetOrganizations: [organization],
-    })
-  ) {
-    return ErrorHandler.handleGenericErrorResponse(reply, 'PERMISSION_DENIED');
-  }
-
   try {
+    const { organization } = requireSession(request, 'organization');
+
+    if (!mailerConfig) {
+      return ErrorHandler.handleGenericErrorResponse(
+        reply,
+        'ORGANIZATION_DATA_NOT_FOUND'
+      );
+    }
+
+    assertPermission(request.session, 'organization:admin', {
+      targetOrganizations: [organization],
+    });
+
     const updatedOrganization =
       await organizationService.updateOrganizationMailerConfig(
         organization.id,
@@ -1018,7 +961,6 @@ export const deleteOrganizationByIdAdmin = async (
   reply: FastifyReply
 ): Promise<void> => {
   const { organizationId } = request.params;
-  const { roles } = request.session || {};
 
   try {
     const organization =
@@ -1031,20 +973,9 @@ export const deleteOrganizationByIdAdmin = async (
       );
     }
 
-    if (
-      !hasPermission(
-        roles || [],
-        'organization:admin'
-      )({
-        ...request.session,
-        targetOrganizations: [organization],
-      })
-    ) {
-      return ErrorHandler.handleGenericErrorResponse(
-        reply,
-        'PERMISSION_DENIED'
-      );
-    }
+    assertPermission(request.session, 'organization:admin', {
+      targetOrganizations: [organization],
+    });
 
     const deletedOrganization =
       await organizationService.deleteOrganizationById(organization.id);
@@ -1101,7 +1032,7 @@ export const selectOrganization = async (
   reply: FastifyReply
 ): Promise<void> => {
   const { organizationId } = request.params;
-  const { session, roles, user } = request.session || {};
+  const { session, user } = request.session || {};
 
   if (!organizationId) {
     return ErrorHandler.handleGenericErrorResponse(
@@ -1121,20 +1052,9 @@ export const selectOrganization = async (
     const organization =
       await organizationService.getOrganizationById(organizationId);
 
-    if (
-      !hasPermission(
-        roles || [],
-        'organization:read'
-      )({
-        ...request.session,
-        targetOrganizations: [organization],
-      })
-    ) {
-      return ErrorHandler.handleGenericErrorResponse(
-        reply,
-        'PERMISSION_DENIED'
-      );
-    }
+    assertPermission(request.session, 'organization:read', {
+      targetOrganizations: [organization],
+    });
 
     await setActiveSessionContext({
       sessionId: session.id,

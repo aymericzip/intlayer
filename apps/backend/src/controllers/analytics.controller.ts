@@ -10,7 +10,7 @@ import * as analyticsService from '@services/analytics.service';
 import * as analyticsReportService from '@services/analyticsReport.service';
 import type { ContractRequest } from '@utils/contract/registerContractRoutes';
 import { verifyPublicBrowserTokenScope } from '@utils/crypto/publicBrowserToken';
-import { type AppError, ErrorHandler } from '@utils/errors';
+import { type AppError, ErrorHandler, GenericError } from '@utils/errors';
 import { isBotRequest } from '@utils/isBotRequest';
 import { hasPermission } from '@utils/permissions';
 import { resolveRequestGeo } from '@utils/requestGeo';
@@ -27,6 +27,7 @@ import type {
   IncomingAnalyticsEvent,
   PageMetadata,
 } from '@/types/analytics.types';
+import type { Project } from '@/types/project.types';
 
 /**
  * Whether the session may read the active project's analytics. OAuth2 access
@@ -39,6 +40,20 @@ const canReadAnalytics = (request: FastifyRequest): boolean =>
       'analytics:read'
     )(request.session ?? {})
   );
+
+/**
+ * Returns the session project, once its analytics may be read.
+ *
+ * @throws GenericError `PROJECT_NOT_FOUND` or `PERMISSION_DENIED`.
+ */
+const requireReadableProject = (request: FastifyRequest): Project => {
+  const project = request.session?.project;
+
+  if (!project) throw new GenericError('PROJECT_NOT_FOUND');
+  if (!canReadAnalytics(request)) throw new GenericError('PERMISSION_DENIED');
+
+  return project;
+};
 
 /** Hard cap on events accepted per ingestion request. */
 const MAX_EVENTS_PER_BATCH = 1000;
@@ -153,17 +168,8 @@ export const getAnalyticsOverview = async (
   request: FastifyRequest,
   reply: FastifyReply
 ): Promise<void> => {
-  const { project } = request.session ?? {};
-
-  if (!project) {
-    return ErrorHandler.handleGenericErrorResponse(reply, 'PROJECT_NOT_FOUND');
-  }
-
-  if (!canReadAnalytics(request)) {
-    return ErrorHandler.handleGenericErrorResponse(reply, 'PERMISSION_DENIED');
-  }
-
   try {
+    const project = requireReadableProject(request);
     const data = await analyticsService.getOverview(
       new Types.ObjectId(String(project.id))
     );
@@ -182,17 +188,8 @@ export const getContentStats = async (
   request: FastifyRequest,
   reply: FastifyReply
 ): Promise<void> => {
-  const { project } = request.session ?? {};
-
-  if (!project) {
-    return ErrorHandler.handleGenericErrorResponse(reply, 'PROJECT_NOT_FOUND');
-  }
-
-  if (!canReadAnalytics(request)) {
-    return ErrorHandler.handleGenericErrorResponse(reply, 'PERMISSION_DENIED');
-  }
-
   try {
+    const project = requireReadableProject(request);
     const data = await analyticsService.getContentStats(
       new Types.ObjectId(String(project.id))
     );
@@ -233,17 +230,8 @@ export const getLiveVisitorFlow = async (
   request: FastifyRequest<{ Params: { visitorId: string } }>,
   reply: FastifyReply
 ): Promise<void> => {
-  const { project } = request.session ?? {};
-
-  if (!project) {
-    return ErrorHandler.handleGenericErrorResponse(reply, 'PROJECT_NOT_FOUND');
-  }
-
-  if (!canReadAnalytics(request)) {
-    return ErrorHandler.handleGenericErrorResponse(reply, 'PERMISSION_DENIED');
-  }
-
   try {
+    const project = requireReadableProject(request);
     const data = await analyticsService.getLiveVisitorFlow(
       new Types.ObjectId(String(project.id)),
       request.params.visitorId
@@ -265,17 +253,8 @@ export const getAnalyticsAudience = async (
   request: FastifyRequest<{ Querystring: { range?: string; days?: string } }>,
   reply: FastifyReply
 ): Promise<void> => {
-  const { project } = request.session ?? {};
-
-  if (!project) {
-    return ErrorHandler.handleGenericErrorResponse(reply, 'PROJECT_NOT_FOUND');
-  }
-
-  if (!canReadAnalytics(request)) {
-    return ErrorHandler.handleGenericErrorResponse(reply, 'PERMISSION_DENIED');
-  }
-
   try {
+    const project = requireReadableProject(request);
     const data = await analyticsService.getAudience(
       new Types.ObjectId(String(project.id)),
       resolveAudienceRange(request.query ?? {})
@@ -319,20 +298,11 @@ export const getPageFlow = async (
   }>,
   reply: FastifyReply
 ): Promise<void> => {
-  const { project } = request.session ?? {};
-
-  if (!project) {
-    return ErrorHandler.handleGenericErrorResponse(reply, 'PROJECT_NOT_FOUND');
-  }
-
-  if (!canReadAnalytics(request)) {
-    return ErrorHandler.handleGenericErrorResponse(reply, 'PERMISSION_DENIED');
-  }
-
-  const startUrl =
-    request.query?.startUrl?.slice(0, MAX_START_URL_LENGTH) || '/';
-
   try {
+    const project = requireReadableProject(request);
+    const startUrl =
+      request.query?.startUrl?.slice(0, MAX_START_URL_LENGTH) || '/';
+
     const data = await analyticsService.getPageFlow(
       new Types.ObjectId(String(project.id)),
       resolveAudienceRange(request.query ?? {}),
@@ -434,17 +404,8 @@ export const getAnalyticsSchema = async (
   request: FastifyRequest,
   reply: FastifyReply
 ): Promise<void> => {
-  const { project } = request.session ?? {};
-
-  if (!project) {
-    return ErrorHandler.handleGenericErrorResponse(reply, 'PROJECT_NOT_FOUND');
-  }
-
-  if (!canReadAnalytics(request)) {
-    return ErrorHandler.handleGenericErrorResponse(reply, 'PERMISSION_DENIED');
-  }
-
   try {
+    const project = requireReadableProject(request);
     const data = await analyticsReportService.getSchemaInfo(
       new Types.ObjectId(String(project.id)),
       (project.configuration?.internationalization?.locales ?? []).map(String)
@@ -465,17 +426,8 @@ export const runAnalyticsReport = async (
   request: ContractRequest<AnalyticsRoutes['runAnalyticsReport']>,
   reply: FastifyReply
 ): Promise<void> => {
-  const { project } = request.session ?? {};
-
-  if (!project) {
-    return ErrorHandler.handleGenericErrorResponse(reply, 'PROJECT_NOT_FOUND');
-  }
-
-  if (!canReadAnalytics(request)) {
-    return ErrorHandler.handleGenericErrorResponse(reply, 'PERMISSION_DENIED');
-  }
-
   try {
+    const project = requireReadableProject(request);
     const data = await analyticsReportService.runReport(
       new Types.ObjectId(String(project.id)),
       request.body
@@ -494,17 +446,8 @@ export const runAnalyticsRealtimeReport = async (
   request: ContractRequest<AnalyticsRoutes['runAnalyticsRealtimeReport']>,
   reply: FastifyReply
 ): Promise<void> => {
-  const { project } = request.session ?? {};
-
-  if (!project) {
-    return ErrorHandler.handleGenericErrorResponse(reply, 'PROJECT_NOT_FOUND');
-  }
-
-  if (!canReadAnalytics(request)) {
-    return ErrorHandler.handleGenericErrorResponse(reply, 'PERMISSION_DENIED');
-  }
-
   try {
+    const project = requireReadableProject(request);
     const data = await analyticsReportService.runRealtimeReport(
       new Types.ObjectId(String(project.id)),
       request.body
@@ -534,20 +477,11 @@ export const getAnalyticsAnnotations = async (
   request: ContractRequest<AnalyticsRoutes['getAnalyticsAnnotations']>,
   reply: FastifyReply
 ): Promise<void> => {
-  const { project } = request.session ?? {};
-
-  if (!project) {
-    return ErrorHandler.handleGenericErrorResponse(reply, 'PROJECT_NOT_FOUND');
-  }
-
-  if (!canReadAnalytics(request)) {
-    return ErrorHandler.handleGenericErrorResponse(reply, 'PERMISSION_DENIED');
-  }
-
-  const { startDate, endDate, types, limit } = request.query ?? {};
-  const parsedLimit = limit ? Number.parseInt(limit, 10) : undefined;
-
   try {
+    const project = requireReadableProject(request);
+    const { startDate, endDate, types, limit } = request.query ?? {};
+    const parsedLimit = limit ? Number.parseInt(limit, 10) : undefined;
+
     const data = await analyticsReportService.getAnnotations(
       new Types.ObjectId(String(project.id)),
       {

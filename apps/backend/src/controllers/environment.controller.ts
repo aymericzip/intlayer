@@ -14,6 +14,7 @@ import {
 } from '@utils/mapper/project';
 import { hasPermission } from '@utils/permissions';
 import { formatResponse, type ResponseData } from '@utils/responseData';
+import { assertPermission, requireSession } from '@utils/sessionGuards';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { t } from 'fastify-intlayer';
 import { Types } from 'mongoose';
@@ -66,7 +67,7 @@ export const addEnvironment = async (
   request: FastifyRequest<{ Body: AddEnvironmentBody }>,
   reply: FastifyReply
 ): Promise<void> => {
-  const { user, project, roles } = request.session || {};
+  const { user, project } = request.session || {};
   const { name, configuration } = request.body;
 
   if (!user)
@@ -81,18 +82,12 @@ export const addEnvironment = async (
       reply,
       'INVALID_REQUEST_BODY'
     );
-  if (
-    !hasPermission(
-      roles || [],
-      'project:write'
-    )({
-      ...request.session,
-      targetProjectIds: [String(project.id)],
-    })
-  )
-    return ErrorHandler.handleGenericErrorResponse(reply, 'PERMISSION_DENIED');
 
   try {
+    assertPermission(request.session, 'project:write', {
+      targetProjectIds: [String(project.id)],
+    });
+
     const projectDoc = await projectService.getProjectById(project.id);
 
     const sanitizedName = name.trim().replace(/\s+/g, '_');
@@ -160,29 +155,15 @@ export const updateEnvironment = async (
   }>,
   reply: FastifyReply
 ): Promise<void> => {
-  const { user, project, roles } = request.session || {};
   const { environmentId } = request.params;
   const { name, configuration } = request.body;
 
-  if (!user)
-    return ErrorHandler.handleGenericErrorResponse(reply, 'USER_NOT_DEFINED');
-  if (!project)
-    return ErrorHandler.handleGenericErrorResponse(
-      reply,
-      'PROJECT_NOT_DEFINED'
-    );
-  if (
-    !hasPermission(
-      roles || [],
-      'project:write'
-    )({
-      ...request.session,
-      targetProjectIds: [String(project.id)],
-    })
-  )
-    return ErrorHandler.handleGenericErrorResponse(reply, 'PERMISSION_DENIED');
-
   try {
+    const { project } = requireSession(request, 'user', 'project');
+    assertPermission(request.session, 'project:write', {
+      targetProjectIds: [String(project.id)],
+    });
+
     const projectDoc = await projectService.getProjectById(project.id);
     const environment = (projectDoc.environments ?? []).find(
       (env) => String(env.id) === environmentId
@@ -240,33 +221,21 @@ export const deleteEnvironment = async (
   request: FastifyRequest<{ Params: DeleteEnvironmentParams }>,
   reply: FastifyReply
 ): Promise<void> => {
-  const { user, project, session, roles } = request.session || {};
   const { environmentId } = request.params;
 
-  if (!user)
-    return ErrorHandler.handleGenericErrorResponse(reply, 'USER_NOT_DEFINED');
-  if (!project)
-    return ErrorHandler.handleGenericErrorResponse(
-      reply,
-      'PROJECT_NOT_DEFINED'
-    );
-  if (typeof session === 'undefined')
-    return ErrorHandler.handleGenericErrorResponse(
-      reply,
-      'SESSION_NOT_DEFINED'
-    );
-  if (
-    !hasPermission(
-      roles || [],
-      'project:admin'
-    )({
-      ...request.session,
-      targetProjectIds: [String(project.id)],
-    })
-  )
-    return ErrorHandler.handleGenericErrorResponse(reply, 'PERMISSION_DENIED');
-
   try {
+    const { project, session } = requireSession(request, 'user', 'project');
+
+    if (typeof session === 'undefined')
+      return ErrorHandler.handleGenericErrorResponse(
+        reply,
+        'SESSION_NOT_DEFINED'
+      );
+
+    assertPermission(request.session, 'project:admin', {
+      targetProjectIds: [String(project.id)],
+    });
+
     const projectDoc = await projectService.getProjectById(project.id);
     const environmentIndex = (projectDoc.environments ?? []).findIndex(
       (env) => String(env.id) === environmentId
@@ -335,23 +304,17 @@ export const selectEnvironment = async (
   request: FastifyRequest<{ Params: SelectEnvironmentParams }>,
   reply: FastifyReply
 ): Promise<void> => {
-  const { user, project, session } = request.session || {};
   const { environmentId } = request.params;
 
-  if (!user)
-    return ErrorHandler.handleGenericErrorResponse(reply, 'USER_NOT_DEFINED');
-  if (!project)
-    return ErrorHandler.handleGenericErrorResponse(
-      reply,
-      'PROJECT_NOT_DEFINED'
-    );
-  if (typeof session === 'undefined')
-    return ErrorHandler.handleGenericErrorResponse(
-      reply,
-      'SESSION_NOT_DEFINED'
-    );
-
   try {
+    const { project, session } = requireSession(request, 'user', 'project');
+
+    if (typeof session === 'undefined')
+      return ErrorHandler.handleGenericErrorResponse(
+        reply,
+        'SESSION_NOT_DEFINED'
+      );
+
     const projectDoc = await projectService.getProjectById(project.id);
     const environment = (projectDoc.environments ?? []).find(
       (env) => String(env.id) === environmentId
@@ -420,22 +383,15 @@ export const resetToProductionEnvironment = async (
   request: FastifyRequest,
   reply: FastifyReply
 ): Promise<void> => {
-  const { user, project, session } = request.session || {};
-
-  if (!user)
-    return ErrorHandler.handleGenericErrorResponse(reply, 'USER_NOT_DEFINED');
-  if (!project)
-    return ErrorHandler.handleGenericErrorResponse(
-      reply,
-      'PROJECT_NOT_DEFINED'
-    );
-  if (typeof session === 'undefined')
-    return ErrorHandler.handleGenericErrorResponse(
-      reply,
-      'SESSION_NOT_DEFINED'
-    );
-
   try {
+    const { project, session } = requireSession(request, 'user', 'project');
+
+    if (typeof session === 'undefined')
+      return ErrorHandler.handleGenericErrorResponse(
+        reply,
+        'SESSION_NOT_DEFINED'
+      );
+
     await setActiveEnvironment(session, null);
 
     // Return the default env for display if one exists in DB
@@ -502,7 +458,6 @@ export const migrateEnvironment = async (
   request: FastifyRequest<{ Body: MigrateEnvironmentBody }>,
   reply: FastifyReply
 ): Promise<void> => {
-  const { user, project, roles } = request.session || {};
   const {
     sourceEnvironmentId,
     targetEnvironmentId,
@@ -512,46 +467,40 @@ export const migrateEnvironment = async (
     migrateDatabase = false,
   } = request.body;
 
-  if (!user)
-    return ErrorHandler.handleGenericErrorResponse(reply, 'USER_NOT_DEFINED');
-  if (!project)
-    return ErrorHandler.handleGenericErrorResponse(
-      reply,
-      'PROJECT_NOT_DEFINED'
-    );
-  if (
-    !hasPermission(
-      roles || [],
-      'project:write'
-    )({
+  try {
+    const { user, project, roles } = requireSession(request, 'user', 'project');
+    assertPermission(request.session, 'project:write', {
+      targetProjectIds: [String(project.id)],
+    });
+
+    if (!sourceEnvironmentId || !targetEnvironmentId)
+      return ErrorHandler.handleGenericErrorResponse(
+        reply,
+        'INVALID_REQUEST_BODY'
+      );
+    if (sourceEnvironmentId === targetEnvironmentId)
+      return ErrorHandler.handleGenericErrorResponse(
+        reply,
+        'INVALID_MIGRATION'
+      );
+    // Checked before anything is copied, so a migration is never partial
+    const permissionTarget = {
       ...request.session,
       targetProjectIds: [String(project.id)],
-    })
-  )
-    return ErrorHandler.handleGenericErrorResponse(reply, 'PERMISSION_DENIED');
-  if (!sourceEnvironmentId || !targetEnvironmentId)
-    return ErrorHandler.handleGenericErrorResponse(
-      reply,
-      'INVALID_REQUEST_BODY'
-    );
-  if (sourceEnvironmentId === targetEnvironmentId)
-    return ErrorHandler.handleGenericErrorResponse(reply, 'INVALID_MIGRATION');
-  // Checked before anything is copied, so a migration is never partial
-  const permissionTarget = {
-    ...request.session,
-    targetProjectIds: [String(project.id)],
-  };
+    };
 
-  if (
-    migrateDatabase &&
-    !(
-      hasPermission(roles || [], 'databaseSchema:write')(permissionTarget) &&
-      hasPermission(roles || [], 'databaseRecord:write')(permissionTarget)
+    if (
+      migrateDatabase &&
+      !(
+        hasPermission(roles || [], 'databaseSchema:write')(permissionTarget) &&
+        hasPermission(roles || [], 'databaseRecord:write')(permissionTarget)
+      )
     )
-  )
-    return ErrorHandler.handleGenericErrorResponse(reply, 'PERMISSION_DENIED');
+      return ErrorHandler.handleGenericErrorResponse(
+        reply,
+        'PERMISSION_DENIED'
+      );
 
-  try {
     const projectDoc = await projectService.getProjectById(project.id);
     const projectEnvironments = projectDoc.environments ?? [];
 
