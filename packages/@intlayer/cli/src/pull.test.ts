@@ -35,7 +35,8 @@ vi.mock('./utils/checkAccess', () => ({
   getAuthenticatedAPI: async () => ({
     dictionary: {
       getDictionariesUpdateTimestamp: async () => ({
-        data: { hero: { updatedAt: Date.now() } },
+        // By dictionary id, as the backend answers
+        data: { 'dictionary-id': { key: 'hero', updatedAt: Date.now() } },
       }),
       getDictionary: async () => ({ data: state.distantDictionary }),
     },

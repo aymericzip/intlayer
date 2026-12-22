@@ -139,8 +139,17 @@ export const pull = async (
       throw new Error('No distant dictionaries found');
     }
 
-    let distantDictionariesUpdateTimeStamp: Record<string, any> =
-      getDictionariesUpdateTimestampResult.data;
+    // Answered by dictionary id: the variants of a key keep the last update
+    let distantDictionariesUpdateTimeStamp: Record<string, number> = {};
+
+    for (const { key, updatedAt } of Object.values(
+      getDictionariesUpdateTimestampResult.data
+    )) {
+      distantDictionariesUpdateTimeStamp[key] = Math.max(
+        updatedAt,
+        distantDictionariesUpdateTimeStamp[key] ?? 0
+      );
+    }
 
     // Optional filtering by requested dictionaries
     if (options?.dictionaries) {
@@ -176,13 +185,8 @@ export const pull = async (
     // Determine which keys need fetching by comparing updatedAt with local cache
     const entries = Object.entries(distantDictionariesUpdateTimeStamp);
     const keysToFetch = entries
-      .filter(([key, remoteUpdatedAtValue]) => {
-        if (!remoteUpdatedAtValue) return true;
-
-        const remoteUpdatedAt =
-          typeof remoteUpdatedAtValue === 'object'
-            ? (remoteUpdatedAtValue as any).updatedAt
-            : remoteUpdatedAtValue;
+      .filter(([key, remoteUpdatedAt]) => {
+        if (!remoteUpdatedAt) return true;
 
         const local = (remoteDictionariesRecord as any)[key];
         if (!local) return true;
@@ -202,12 +206,7 @@ export const pull = async (
       .map(([key]) => key);
 
     const cachedKeys = entries
-      .filter(([key, remoteUpdatedAtValue]) => {
-        const remoteUpdatedAt =
-          typeof remoteUpdatedAtValue === 'object'
-            ? (remoteUpdatedAtValue as any).updatedAt
-            : remoteUpdatedAtValue;
-
+      .filter(([key, remoteUpdatedAt]) => {
         const local = (remoteDictionariesRecord as any)[key];
         const localUpdatedAtRaw = (local as any)?.updatedAt as
           | number
